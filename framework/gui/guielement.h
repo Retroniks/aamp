@@ -18,64 +18,64 @@
 #include "guievent.h"
 
 class FCanvas;
-class CGTK_Skin;
-class CGTK_Element;
-class CGTK_System;
-class CGTK_DragAndDrop;
+class FGTKSkin;
+class FGTKElement;
+class FGTKSystem;
+class FGTKDragAndDrop;
 
-typedef FWeakPtr<CGTK_Element> CGTK_ElementWP;
-typedef FSharedPtr<CGTK_Element> CGTK_ElementSP;
-typedef FWeakPtr<CGTK_DragAndDrop> CDragAndDropWP;
-typedef FSharedPtr<CGTK_DragAndDrop> CDragAndDropSP;
+typedef FWeakPtr<FGTKElement> FGTKElementWP;
+typedef FSharedPtr<FGTKElement> FGTKElementSP;
+typedef FWeakPtr<FGTKDragAndDrop> CDragAndDropWP;
+typedef FSharedPtr<FGTKDragAndDrop> CDragAndDropSP;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_DragAndDrop
+// Class:		FGTKDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_DragAndDrop : public FClass
+class FGTKDragAndDrop : public FClass
 {
-	F_CLASS_DECLARE(CGTK_DragAndDrop, FClass);
+	F_CLASS_DECLARE(FGTKDragAndDrop, FClass);
 
 public:
-	virtual void OnPaint(FCanvas*, const CGTK_Skin*, const ivec2& Position) pure;
+	virtual void OnPaint(FCanvas*, const FGTKSkin*, const ivec2& Position) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_DragAndDrop
+// Class:		FGTKDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_DragAndDropEvent : public CGTK_Event
+class FGTKDragAndDropEvent : public FGTKEvent
 {
 public:
-	CGTK_DragAndDropEvent(CGTK_ElementSP Source, CDragAndDropSP DragAndDrop) : CGTK_Event(Source), m_DragAndDrop(DragAndDrop) { }
+	FGTKDragAndDropEvent(FGTKElementSP Source, CDragAndDropSP DragAndDrop) : FGTKEvent(Source), m_DragAndDrop(DragAndDrop) { }
 	CDragAndDropSP m_DragAndDrop;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ElementLook
+// Class:		FGTKElementLook
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ElementLook
+class FGTKElementLook
 {
 public:
-	virtual ~CGTK_ElementLook() { }
-	virtual void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data = 0) pure;
+	virtual ~FGTKElementLook() { }
+	virtual void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data = 0) pure;
 	virtual ivec2 GetSize() const { return ivec2(0, 0); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_Element
+// Class:		FGTKElement
 // Description: GUI base class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_Element : public FClass
+class FGTKElement : public FClass
 {
-	F_CLASS_DECLARE(CGTK_Element, FClass);
+	F_CLASS_DECLARE(FGTKElement, FClass);
 
-	friend class CGTK_System;
+	friend class FGTKSystem;
 
-	typedef FArray<CGTK_ElementSP> CElementArray;
-	typedef FSignal1<CGTK_FocusEvent> LSignalFocus;
-	typedef FSignal1<CGTK_DragAndDropEvent> LSignalDragAndDrop;
+	typedef FArray<FGTKElementSP> CElementArray;
+	typedef FSignal1<FGTKFocusEvent> LSignalFocus;
+	typedef FSignal1<FGTKDragAndDropEvent> LSignalDragAndDrop;
 
 public:
 	enum LStyle
@@ -95,8 +95,8 @@ public:
 	};
 
 public:
-	CGTK_Element();
-	virtual ~CGTK_Element();
+	FGTKElement();
+	virtual ~FGTKElement();
 
 	virtual void			Initialize()														{ }
 	virtual void			SetProperties(const FRegistry<>& );
@@ -127,13 +127,13 @@ public:
 	virtual void			OnHide();
 	virtual void			OnShow();
 
-	virtual void			AddElement(const CGTK_ElementSP& Element, int iTab = -1);
-	virtual void			RemoveElement(const CGTK_ElementSP&);
+	virtual void			AddElement(const FGTKElementSP& Element, int iTab = -1);
+	virtual void			RemoveElement(const FGTKElementSP&);
 	virtual void			RemoveAllElements();
 	virtual bool			IsTopElement() const;
 
 	void					SetId(const FString& Id)											{ m_Id = Id; }
-	void					SetLook(CGTK_ElementLook* pLook)									{ m_pLook = pLook; }
+	void					SetLook(FGTKElementLook* pLook)									{ m_pLook = pLook; }
 	void					SetSizeX(const int x)												{ SetSize(ivec2(x, m_Size.y)); }
 	void					SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
 	void					SetPositionX(const int x)											{ SetPosition(ivec2(x, m_Position.y)); }
@@ -141,16 +141,16 @@ public:
 	void					SetPercentualSize(const ivec2& s)									{ m_PercentualSize = s; }
 	void					SetPercentualPosition(const ivec2& p)								{ m_PercentualPosition = p; }
 	void					SetUserData(int64 UserData)											{ m_UserData = UserData; }
-	void					SetGuiSystem(CGTK_System* pGUI);
+	void					SetGuiSystem(FGTKSystem* pGUI);
 
 	void					AddStyle(int Style);
 	void					RemoveStyle(int Style);
 	bool					HasStyle(int Style)											const	{ return (m_Styles & Style) != 0;}
 
 	const FString&			GetId()														const	{ return m_Id; }
-	const CGTK_ElementWP&	GetParent()													const	{ return m_Parent; }
-	CGTK_ElementLook*		GetLook()															{ return m_pLook; }
-	CGTK_System*			GetSystem()															{ return m_pSystem; }
+	const FGTKElementWP&	GetParent()													const	{ return m_Parent; }
+	FGTKElementLook*		GetLook()															{ return m_pLook; }
+	FGTKSystem*			GetSystem()															{ return m_pSystem; }
 	CElementArray&			GetElements()														{ return m_Elements; }
 	int64					GetUserData()														{ return m_UserData; }
 	const int64				GetUserData()												const	{ return m_UserData; }
@@ -173,7 +173,7 @@ public:
 	LSignalDragAndDrop		Signal_OnDragAndDrop;
 
 private:
-	CGTK_ElementSP			GetFocusedElement(const ivec2&, ivec2 = ivec2(0,0));
+	FGTKElementSP			GetFocusedElement(const ivec2&, ivec2 = ivec2(0,0));
 
 protected:
 	uint32					m_Styles;
@@ -187,21 +187,21 @@ protected:
 
 	FString					m_Id;
 
-	CGTK_ElementWP			m_Parent;
+	FGTKElementWP			m_Parent;
 	CElementArray			m_Elements;
 
-	CGTK_Skin*				m_pSkin;
-	CGTK_ElementLook*		m_pLook;
-	CGTK_System*			m_pSystem;
+	FGTKSkin*				m_pSkin;
+	FGTKElementLook*		m_pLook;
+	FGTKSystem*			m_pSystem;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ElementContainer
+// Class:		FGTKElementContainer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ElementContainer : public CGTK_Element
+class FGTKElementContainer : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_ElementContainer, CGTK_Element);
+	F_CLASS_DECLARE(FGTKElementContainer, FGTKElement);
 
 public:
 	bool IsPointInside(const ivec2& p) const;
@@ -212,7 +212,7 @@ public:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FSharedPtr<T> CGTK_Element::FindElement(const FString& Id)
+FSharedPtr<T> FGTKElement::FindElement(const FString& Id)
 {
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 	{

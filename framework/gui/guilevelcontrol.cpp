@@ -7,13 +7,13 @@
 #include <framework/base/class.h>
 #include "guilevelcontrol.h"
 
-F_CLASS_REGISTER(CGTK_LevelControl);
+F_CLASS_REGISTER(FGTKLevelControl);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_LevelControl
+// Function:	FGTKLevelControl
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_LevelControl::CGTK_LevelControl()
+FGTKLevelControl::FGTKLevelControl()
 {
 }
 
@@ -21,13 +21,13 @@ CGTK_LevelControl::CGTK_LevelControl()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_LevelControl::Initialize()
+void FGTKLevelControl::Initialize()
 {
 	ivec4 Coords;
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("LevelControl");
 	Container.GetValue("Coords", Coords);
 
-	m_SkinPart = CGTK_SkinPart(Coords);
+	m_SkinPart = FGTKSkinPart(Coords);
 	m_Size.x = m_SkinPart.GetWidth();
 	m_Size.y = m_SkinPart.GetHeight();
 
@@ -40,7 +40,7 @@ void CGTK_LevelControl::Initialize()
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_LevelControl::OnPaint(FCanvas* pCanvas)
+void FGTKLevelControl::OnPaint(FCanvas* pCanvas)
 {
 	m_pSkin->Paint(pCanvas, m_SkinPart, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
@@ -72,7 +72,7 @@ void CGTK_LevelControl::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_LevelControl::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
@@ -87,7 +87,7 @@ bool CGTK_LevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_LevelControl::OnMouseRelease(const CMouse&, int Button)
+bool FGTKLevelControl::OnMouseRelease(const CMouse&, int Button)
 {
 	m_pSystem->UnlockElement();
 
@@ -101,7 +101,7 @@ bool CGTK_LevelControl::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_LevelControl::OnMouseMove(const CMouse& Mouse)
+bool FGTKLevelControl::OnMouseMove(const CMouse& Mouse)
 {
 	if (m_ButtonStatus)
 		m_CurValue = FClamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);

@@ -11,34 +11,34 @@
 #include "guisystem.h"
 #include "guibutton.h"
 
-class CGTK_Event;
+class FGTKEvent;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_WindowLook_Standard
+// Class:		FGTKWindowLook_Standard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_WindowLook_Standard : public CGTK_ElementLook
+class FGTKWindowLook_Standard : public FGTKElementLook
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin*);
-	void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data);
+	static FGTKElementLook* Create(const FGTKSkin*);
+	void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 
 	ivec2 m_CaptionOffset;
 
-	CGTK_SkinPart m_SkinPart_Form;
-	CGTK_SkinPart m_SkinPart_TitleBar;
-	CGTK_SkinPart m_SkinPart_TitleBarActive;
+	FGTKSkinPart m_SkinPart_Form;
+	FGTKSkinPart m_SkinPart_TitleBar;
+	FGTKSkinPart m_SkinPart_TitleBarActive;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_Window
+// Class:		FGTKWindow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_Window : public CGTK_Element
+class FGTKWindow : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_Window, CGTK_Element);
+	F_CLASS_DECLARE(FGTKWindow, FGTKElement);
 
-	typedef FSignal1<CGTK_ButtonEvent_Click> CSignalClick;
+	typedef FSignal1<FGTKButtonEvent_Click> CSignalClick;
 
 public:
 	enum EState
@@ -56,8 +56,8 @@ public:
 	};
 
 public:
-	CGTK_Window();
-	virtual ~CGTK_Window() { }
+	FGTKWindow();
+	virtual ~FGTKWindow() { }
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<>& );

@@ -10,10 +10,10 @@
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_Element
+// Function:	FGTKElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_Element::CGTK_Element()
+FGTKElement::FGTKElement()
 {
 	m_Styles = STYLE_VISIBLE;
 	m_pSkin = 0x0;
@@ -25,10 +25,10 @@ CGTK_Element::CGTK_Element()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CGTK_Element
+// Function:	~FGTKElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_Element::~CGTK_Element()
+FGTKElement::~FGTKElement()
 {
 }
 
@@ -36,7 +36,7 @@ CGTK_Element::~CGTK_Element()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetProperties(const FRegistry<>& Reg)
+void FGTKElement::SetProperties(const FRegistry<>& Reg)
 {
 	const char* ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",
@@ -64,7 +64,7 @@ void CGTK_Element::SetProperties(const FRegistry<>& Reg)
 // Function:	SetGuiSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetGuiSystem(CGTK_System* pGuiSystem)
+void FGTKElement::SetGuiSystem(FGTKSystem* pGuiSystem)
 {
 	m_pSkin = pGuiSystem->GetSkin();
 	m_pSystem = pGuiSystem;
@@ -74,7 +74,7 @@ void CGTK_Element::SetGuiSystem(CGTK_System* pGuiSystem)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::AddElement(const CGTK_ElementSP& Element, int iTab)
+void FGTKElement::AddElement(const FGTKElementSP& Element, int iTab)
 {
 	if (m_pSystem && Element.IsValidPtr())
 	{
@@ -103,7 +103,7 @@ void CGTK_Element::AddElement(const CGTK_ElementSP& Element, int iTab)
 // Function:	RemoveElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::RemoveElement(const CGTK_ElementSP& Element)
+void FGTKElement::RemoveElement(const FGTKElementSP& Element)
 {
 	m_Elements.Remove(Element);
 }
@@ -112,7 +112,7 @@ void CGTK_Element::RemoveElement(const CGTK_ElementSP& Element)
 // Function:	RemoveAllElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::RemoveAllElements()
+void FGTKElement::RemoveAllElements()
 {
 	m_Elements.Clear();
 }
@@ -121,7 +121,7 @@ void CGTK_Element::RemoveAllElements()
 // Function:	GetAbsolutePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_Element::GetAbsolutePosition() const
+ivec2 FGTKElement::GetAbsolutePosition() const
 {
 	if (m_Parent.IsValidPtr())
 		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
@@ -133,7 +133,7 @@ ivec2 CGTK_Element::GetAbsolutePosition() const
 // Function:	GetAbsolutePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_Element::GetAbsolutePosition(const ivec2& RelativePosition) const
+ivec2 FGTKElement::GetAbsolutePosition(const ivec2& RelativePosition) const
 {
 	return GetAbsolutePosition() + RelativePosition;
 }
@@ -142,7 +142,7 @@ ivec2 CGTK_Element::GetAbsolutePosition(const ivec2& RelativePosition) const
 // Function:	GetRelativePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_Element::GetRelativePosition(const ivec2& AbsolutePosition) const
+ivec2 FGTKElement::GetRelativePosition(const ivec2& AbsolutePosition) const
 {
 	return AbsolutePosition - GetAbsolutePosition();
 }
@@ -151,14 +151,14 @@ ivec2 CGTK_Element::GetRelativePosition(const ivec2& AbsolutePosition) const
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetSize(const ivec2& Size)
+void FGTKElement::SetSize(const ivec2& Size)
 {
-	CGTK_ElementSP Parent = m_Parent.Lock();
+	FGTKElementSP Parent = m_Parent.Lock();
 	ivec2 Delta = Size - m_Size;
 
 	m_Size = Size;
 
-	while (Parent.IsValidPtr() && FClass::RTC_IsClass<CGTK_ElementContainer>(Parent))
+	while (Parent.IsValidPtr() && FClass::RTC_IsClass<FGTKElementContainer>(Parent))
 		Parent = Parent->GetParent().Lock();
 
 	if (Parent.IsValidPtr())
@@ -177,7 +177,7 @@ void CGTK_Element::SetSize(const ivec2& Size)
 
 	for (int i = 0; i < Elements.GetSize(); i++)
 	{
-		if (FClass::RTC_IsClass<CGTK_ElementContainer>(Elements[i]))
+		if (FClass::RTC_IsClass<FGTKElementContainer>(Elements[i]))
 		{
 			Elements.Append(Elements[i]->m_Elements);
 			Elements.RemoveAt(i--);
@@ -187,7 +187,7 @@ void CGTK_Element::SetSize(const ivec2& Size)
 	// Resize anchored children
 	for (int i = Elements.GetSize(); i--;)
 	{
-		CGTK_Element* pElement = Elements[i].GetPtr();
+		FGTKElement* pElement = Elements[i].GetPtr();
 
 		ivec2 ChildSize = pElement->GetSize();
 		ivec2 ChildPosition = pElement->GetRelativePosition();
@@ -195,19 +195,19 @@ void CGTK_Element::SetSize(const ivec2& Size)
 		ivec2 PercentualPos = pElement->m_PercentualPosition;
 
 		// Handle anchors
-		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_LEFT))
+		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_LEFT))
 		{
 			ChildSize.x -= Delta.x;
 			ChildPosition.x += Delta.x;
 		}
-		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_TOP))
+		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_TOP))
 		{
 			ChildSize.y -= Delta.y;
 			ChildPosition.y += Delta.y;
 		}
-		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_RIGHT))
+		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_RIGHT))
 			ChildSize.x += Delta.x;
-		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_BOTTOM))
+		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
 		// Handle percentual size
@@ -229,11 +229,11 @@ void CGTK_Element::SetSize(const ivec2& Size)
 // Function:	IsTopElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Element::IsTopElement() const
+bool FGTKElement::IsTopElement() const
 {
 	if (m_Parent.IsValidPtr())
 	{
-		CGTK_ElementSP Parent = m_Parent.Lock();
+		FGTKElementSP Parent = m_Parent.Lock();
 		return Parent->m_Elements.GetLast().GetPtr() == this && Parent->IsTopElement();
 	}
 
@@ -244,34 +244,34 @@ bool CGTK_Element::IsTopElement() const
 // Function:	OnGotFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnGotFocus()
+void FGTKElement::OnGotFocus()
 {
-	Signal_OnFocusChanged(CGTK_FocusEvent(m_This.Lock(), true));
+	Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnLostFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnLostFocus()
+void FGTKElement::OnLostFocus()
 {
-	Signal_OnFocusChanged(CGTK_FocusEvent(m_This.Lock(), false));
+	Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), false));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFocusedElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2& MousePosition, ivec2 AbsolutePosition)
+FGTKElementSP FGTKElement::GetFocusedElement(const ivec2& MousePosition, ivec2 AbsolutePosition)
 {
 	if (!HasStyle(STYLE_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
-		return CGTK_ElementSP();
+		return FGTKElementSP();
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
 	for (int i = m_Elements.GetSize(); i--;)
 	{
-		CGTK_ElementSP Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
+		FGTKElementSP Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
 		if (Element.IsValidPtr())
 			return Element;
@@ -284,7 +284,7 @@ CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2& MousePosition, ivec2
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnPaint(FCanvas* pCanvas)
+void FGTKElement::OnPaint(FCanvas* pCanvas)
 {
 	if (m_pLook && !HasStyle(STYLE_NO_DRAW))
 		m_pLook->Draw(pCanvas, m_pSkin, this);
@@ -294,7 +294,7 @@ void CGTK_Element::OnPaint(FCanvas* pCanvas)
 // Function:	OnPainHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
+void FGTKElement::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	if (!HasStyle(STYLE_VISIBLE))
 		return;
@@ -346,7 +346,7 @@ void CGTK_Element::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 // Function:	IsHot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Element::IsHot() const
+bool FGTKElement::IsHot() const
 {
 	return m_pSystem->GetHotElement() == m_This;
 }
@@ -355,7 +355,7 @@ bool CGTK_Element::IsHot() const
 // Function:	HasFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Element::HasFocus() const
+bool FGTKElement::HasFocus() const
 {
 	return m_pSystem->GetFocusElement() == m_This;
 }
@@ -364,7 +364,7 @@ bool CGTK_Element::HasFocus() const
 // Function:	AddStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::AddStyle(int Style)
+void FGTKElement::AddStyle(int Style)
 {
 	if (!(m_Styles & Style))
 	{
@@ -377,7 +377,7 @@ void CGTK_Element::AddStyle(int Style)
 // Function:	RemoveStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::RemoveStyle(int Style)
+void FGTKElement::RemoveStyle(int Style)
 {
 	if (m_Styles & Style)
 	{
@@ -390,7 +390,7 @@ void CGTK_Element::RemoveStyle(int Style)
 // Function:	OnStyleChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnStyleChanged(int Style, bool bOn)
+void FGTKElement::OnStyleChanged(int Style, bool bOn)
 {
 	if (Style == STYLE_VISIBLE)
 	{
@@ -405,7 +405,7 @@ void CGTK_Element::OnStyleChanged(int Style, bool bOn)
 // Function:	OnHide
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnHide()
+void FGTKElement::OnHide()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
@@ -418,7 +418,7 @@ void CGTK_Element::OnHide()
 // Function:	OnShow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnShow()
+void FGTKElement::OnShow()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
@@ -431,7 +431,7 @@ void CGTK_Element::OnShow()
 // Function:	IsVisible
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Element::IsVisible() const
+bool FGTKElement::IsVisible() const
 {
 	if (HasStyle(STYLE_VISIBLE))
 	{
@@ -448,7 +448,7 @@ bool CGTK_Element::IsVisible() const
 // Function:	GetDefaultFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFont* CGTK_Element::GetDefaultFont()
+FFont* FGTKElement::GetDefaultFont()
 {
 	if (m_Styles & STYLE_TEXT_BOLD)
 		return m_pSkin->GetFont(GTK_FONT_DEFAULT_BOLD);
@@ -460,20 +460,20 @@ FFont* CGTK_Element::GetDefaultFont()
 // Function:	GetDefaultFontSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_Element::GetDefaultFontSize() const
+int FGTKElement::GetDefaultFontSize() const
 {
 	return m_pSkin->GetFontSize();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-F_CLASS_REGISTER(CGTK_ElementContainer);
+F_CLASS_REGISTER(FGTKElementContainer);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsPointInside
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ElementContainer::IsPointInside(const ivec2& p) const
+bool FGTKElementContainer::IsPointInside(const ivec2& p) const
 {
 	ivec2 p2 = p - (m_Position + m_Margin);
 

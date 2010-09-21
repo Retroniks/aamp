@@ -11,56 +11,56 @@
 #include "guisystem.h"
 #include "guievent.h"
 
-class CGTK_Button;
+class FGTKButton;
 
-typedef FWeakPtr<CGTK_Button> CButtonWP;
-typedef FSharedPtr<CGTK_Button> CButtonSP;
+typedef FWeakPtr<FGTKButton> CButtonWP;
+typedef FSharedPtr<FGTKButton> CButtonSP;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ButtonLook_Standard
+// Class:		FGTKButtonLook_Standard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ButtonLook_Standard : public CGTK_ElementLook
+class FGTKButtonLook_Standard : public FGTKElementLook
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin*);
-	void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data);
+	static FGTKElementLook* Create(const FGTKSkin*);
+	void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 	ivec2 GetSize() const { return m_SkinPart_ButtonUp.GetSize(); }
 
-	CGTK_SkinPart m_SkinPart_ButtonUp;
-	CGTK_SkinPart m_SkinPart_ButtonDown;
+	FGTKSkinPart m_SkinPart_ButtonUp;
+	FGTKSkinPart m_SkinPart_ButtonDown;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ButtonLook_Toggle
+// Class:		FGTKButtonLook_Toggle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ButtonLook_Toggle : public CGTK_ButtonLook_Standard
+class FGTKButtonLook_Toggle : public FGTKButtonLook_Standard
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin*);
-	void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data);
+	static FGTKElementLook* Create(const FGTKSkin*);
+	void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ButtonLook_Tab
+// Class:		FGTKButtonLook_Tab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ButtonLook_Tab : public CGTK_ButtonLook_Standard
+class FGTKButtonLook_Tab : public FGTKButtonLook_Standard
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin*);
-	void Draw(FCanvas*, CGTK_Skin*, const ivec2& Position, const ivec2& Size, uint32 Data);
+	static FGTKElementLook* Create(const FGTKSkin*);
+	void Draw(FCanvas*, FGTKSkin*, const ivec2& Position, const ivec2& Size, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ButtonEvent_Click
+// Class:		FGTKButtonEvent_Click
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ButtonEvent_Click : public CGTK_Event
+class FGTKButtonEvent_Click : public FGTKEvent
 {
 public:
-	CGTK_ButtonEvent_Click(CGTK_ElementSP Source, bool bDown) : CGTK_Event(Source), m_bDown(bDown) { }
+	FGTKButtonEvent_Click(FGTKElementSP Source, bool bDown) : FGTKEvent(Source), m_bDown(bDown) { }
 
 	bool IsDown() const { return m_bDown; }
 
@@ -69,14 +69,14 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_Button
+// Class:		FGTKButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_Button : public CGTK_Element
+class FGTKButton : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_Button, CGTK_Element);
+	F_CLASS_DECLARE(FGTKButton, FGTKElement);
 
-	typedef FSignal1<CGTK_ButtonEvent_Click> CSignalClick;
+	typedef FSignal1<FGTKButtonEvent_Click> CSignalClick;
 
 public:
 	enum EType
@@ -88,8 +88,8 @@ public:
 	};
 
 public:
-	CGTK_Button(EType Type = TYPE_STANDARD);
-	virtual ~CGTK_Button() { }
+	FGTKButton(EType Type = TYPE_STANDARD);
+	virtual ~FGTKButton() { }
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<>& );
@@ -115,8 +115,8 @@ protected:
 	EType			m_Type;
 	FString			m_Text;
 
-	CGTK_SkinPart	m_SkinPart_ButtonUp;
-	CGTK_SkinPart	m_SkinPart_ButtonDown;
+	FGTKSkinPart	m_SkinPart_ButtonUp;
+	FGTKSkinPart	m_SkinPart_ButtonDown;
 };
 
 #endif

@@ -9,34 +9,34 @@
 
 #include <framework/base/base.h>
 
-class CGTK_Element;
+class FGTKElement;
 
-typedef FSharedPtr<CGTK_Element> CGTK_ElementSP;
+typedef FSharedPtr<FGTKElement> FGTKElementSP;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_Event
+// Class:		FGTKEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_Event
+class FGTKEvent
 {
 public:
-	CGTK_Event(CGTK_ElementSP Source) : m_Source(Source) { }
-	virtual ~CGTK_Event() { }
+	FGTKEvent(FGTKElementSP Source) : m_Source(Source) { }
+	virtual ~FGTKEvent() { }
 
-	CGTK_ElementSP GetSource() { return m_Source; }
+	FGTKElementSP GetSource() { return m_Source; }
 
 private:
-	CGTK_ElementSP m_Source;
+	FGTKElementSP m_Source;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_FocusEvent
+// Class:		FGTKFocusEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_FocusEvent : public CGTK_Event
+class FGTKFocusEvent : public FGTKEvent
 {
 public:
-	CGTK_FocusEvent(CGTK_ElementSP Source, bool bFocus) : CGTK_Event(Source), m_bFocus(bFocus) { }
+	FGTKFocusEvent(FGTKElementSP Source, bool bFocus) : FGTKEvent(Source), m_bFocus(bFocus) { }
 
 	bool InFocus() const { return m_bFocus; }
 

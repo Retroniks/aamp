@@ -12,12 +12,12 @@
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ImageBox
+// Class:		FGTKImageBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ImageBox : public CGTK_Element
+class FGTKImageBox : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_ImageBox, CGTK_Element);
+	F_CLASS_DECLARE(FGTKImageBox, FGTKElement);
 
 public:
 	void			Initialize();

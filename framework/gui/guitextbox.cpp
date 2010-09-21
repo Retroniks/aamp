@@ -8,13 +8,13 @@
 #include <framework/render/canvas.h>
 #include "guitextbox.h"
 
-F_CLASS_REGISTER(CGTK_TextBox);
+F_CLASS_REGISTER(FGTKTextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_TextBox
+// Function:	FGTKTextBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_TextBox::CGTK_TextBox()
+FGTKTextBox::FGTKTextBox()
 {
 	m_bReadOnly = false;
 	m_bMultiLine = false;
@@ -28,7 +28,7 @@ CGTK_TextBox::CGTK_TextBox()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::Initialize()
+void FGTKTextBox::Initialize()
 {
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("TextBox");
 
@@ -38,7 +38,7 @@ void CGTK_TextBox::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_SkinPart = CGTK_SkinPart(Coords, BorderSize);
+	m_SkinPart = FGTKSkinPart(Coords, BorderSize);
 	m_TextSize = GetDefaultFontSize();
 }
 
@@ -46,9 +46,9 @@ void CGTK_TextBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetProperties(const FRegistry<>& Reg)
+void FGTKTextBox::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	Reg.GetValue("Text", m_Text);
 }
@@ -57,7 +57,7 @@ void CGTK_TextBox::SetProperties(const FRegistry<>& Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::OnPaint(FCanvas* pCanvas)
+void FGTKTextBox::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
@@ -111,7 +111,7 @@ void CGTK_TextBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnKeyEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
+void FGTKTextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 {
 	if (m_bReadOnly)
 		return;
@@ -172,7 +172,7 @@ void CGTK_TextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 			SetCursorPos(m_CursorPos + 1);
 		}
 
-		Signal_OnType(CGTK_TypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
+		Signal_OnType(FGTKTypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
 	}
 
 	if (Event.m_Flags & INPUTFLAG_RELEASED)
@@ -191,7 +191,7 @@ void CGTK_TextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TextBox::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKTextBox::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
@@ -224,7 +224,7 @@ bool CGTK_TextBox::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TextBox::OnMouseRelease(const CMouse&, int Button)
+bool FGTKTextBox::OnMouseRelease(const CMouse&, int Button)
 {
 	return false;
 }
@@ -233,7 +233,7 @@ bool CGTK_TextBox::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TextBox::OnMouseMove(const CMouse&)
+bool FGTKTextBox::OnMouseMove(const CMouse&)
 {
 	return false;
 }
@@ -242,7 +242,7 @@ bool CGTK_TextBox::OnMouseMove(const CMouse&)
 // Function:	SetText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetText(const FString& Text)
+void FGTKTextBox::SetText(const FString& Text)
 {
 	m_Text = Text;
 	m_bDoSelect = false;
@@ -254,7 +254,7 @@ void CGTK_TextBox::SetText(const FString& Text)
 // Function:	SetCursorPos
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetCursorPos(int Pos)
+void FGTKTextBox::SetCursorPos(int Pos)
 {
 	Pos = FClamp(Pos, 0, m_Text.GetLength());
 	m_CursorPos = Pos;

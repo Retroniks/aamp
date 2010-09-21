@@ -11,26 +11,26 @@
 #include "guisystem.h"
 #include "guievent.h"
 
-class CGTK_ListView;
-class CGTK_ScrollBar;
-class CGTK_ListViewItem;
-class CGTK_VerticalScrollBar;
+class FGTKListView;
+class FGTKScrollBar;
+class FGTKListViewItem;
+class FGTKScrollBarVertical;
 
-typedef FWeakPtr<CGTK_ListView> CGTK_ListViewWP;
-typedef FSharedPtr<CGTK_ListView> CGTK_ListViewSP;
-typedef FWeakPtr<CGTK_ListViewItem> CGTK_ListViewItemWP;
-typedef FSharedPtr<CGTK_ListViewItem> CGTK_ListViewItemSP;
+typedef FWeakPtr<FGTKListView> FGTKListViewWP;
+typedef FSharedPtr<FGTKListView> FGTKListViewSP;
+typedef FWeakPtr<FGTKListViewItem> FGTKListViewItemWP;
+typedef FSharedPtr<FGTKListViewItem> FGTKListViewItemSP;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ListViewItem
+// Class:		FGTKListViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ListViewItem : public CGTK_Element
+class FGTKListViewItem : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_ListViewItem, CGTK_Element);
+	F_CLASS_DECLARE(FGTKListViewItem, FGTKElement);
 
 public:
-	CGTK_ListViewItem() : m_bSelectionAquired(false), m_bTryDragAndDrop(false) { }
+	FGTKListViewItem() : m_bSelectionAquired(false), m_bTryDragAndDrop(false) { }
 
 	virtual bool		AcquireSelection();
 	virtual void		ReleaseSelection();
@@ -47,7 +47,7 @@ public:
 	const FColor&		GetSelectionColor() const;
 
 protected:
-	CGTK_ListViewSP		GetListView() const;
+	FGTKListViewSP		GetListView() const;
 
 protected:
 	bool				m_bTryDragAndDrop;
@@ -55,13 +55,13 @@ protected:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ListViewItem_String
+// Class:		FGTKListViewItem_String
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ListViewItem_String : public CGTK_ListViewItem
+class FGTKListViewItem_String : public FGTKListViewItem
 {
 public:
-	CGTK_ListViewItem_String(const FString& Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
+	FGTKListViewItem_String(const FString& Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
 
 	void OnPaint(FCanvas* pCanvas);
 
@@ -75,33 +75,33 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_SelectEvent
+// Class:		FGTKSelectEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_SelectEvent : public CGTK_Event
+class FGTKSelectEvent : public FGTKEvent
 {
 public:
-	CGTK_SelectEvent(CGTK_ElementSP Source, CGTK_ListViewItemSP SelectedItem) : CGTK_Event(Source), m_SelectedItem(SelectedItem) { }
+	FGTKSelectEvent(FGTKElementSP Source, FGTKListViewItemSP SelectedItem) : FGTKEvent(Source), m_SelectedItem(SelectedItem) { }
 
-	CGTK_ListViewItemSP GetSelectedItem() const { return m_SelectedItem; }
+	FGTKListViewItemSP GetSelectedItem() const { return m_SelectedItem; }
 
 private:
-	CGTK_ListViewItemSP m_SelectedItem;
+	FGTKListViewItemSP m_SelectedItem;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ListView
+// Class:		FGTKListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ListView : public CGTK_Element
+class FGTKListView : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_ListView, CGTK_Element);
+	F_CLASS_DECLARE(FGTKListView, FGTKElement);
 
-	typedef FSignal1<CGTK_SelectEvent> CSignalSelect;
+	typedef FSignal1<FGTKSelectEvent> CSignalSelect;
 
 public:
-	CGTK_ListView();
-	~CGTK_ListView();
+	FGTKListView();
+	~FGTKListView();
 
 	void							Initialize();
 	void							SetProperties(const FRegistry<>& );
@@ -109,11 +109,11 @@ public:
 	void							OnPaint(FCanvas* pCanvas);
 	void							OnPainHierarchy(FCanvas* pCanvas, ivec2);
 
-	void							Select(const CGTK_ListViewItemSP&);
+	void							Select(const FGTKListViewItemSP&);
 
 	void							Clear();
-	void							AddItem(const CGTK_ListViewItemSP&);
-	void							RemoveItem(const CGTK_ListViewItemSP&);
+	void							AddItem(const FGTKListViewItemSP&);
+	void							RemoveItem(const FGTKListViewItemSP&);
 	void							RemoveItem(int iItem);
 
 	void							SetSize(const ivec2&);
@@ -121,12 +121,12 @@ public:
 	void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
 	int								GetNumItems()							const	{ return m_Items.GetSize(); }
-	CGTK_ListViewItemSP&			GetItem(int i)									{ return m_Items[i]; }
-	const CGTK_ListViewItemSP&		GetItem(int i)							const	{ return m_Items[i]; }
+	FGTKListViewItemSP&			GetItem(int i)									{ return m_Items[i]; }
+	const FGTKListViewItemSP&		GetItem(int i)							const	{ return m_Items[i]; }
 	const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
-	const CGTK_ListViewItemWP		GetSelectedItem()						const	{ return m_SelectedItem; }
-	CGTK_ListViewItemWP				GetSelectedItem()								{ return m_SelectedItem; }
-	FSharedPtr<CGTK_ScrollBar>		GetScrollBar();
+	const FGTKListViewItemWP		GetSelectedItem()						const	{ return m_SelectedItem; }
+	FGTKListViewItemWP				GetSelectedItem()								{ return m_SelectedItem; }
+	FSharedPtr<FGTKScrollBar>		GetScrollBar();
 
 	CSignalSelect					Signal_OnSelect;
 	CSignalSelect					Signal_OnDeselect;
@@ -149,11 +149,11 @@ private:
 	ivec2							m_TileSize;
 	ivec4							m_DisplayArea;
 
-	CGTK_SkinPart					m_SkinPart;
-	FArray<CGTK_ListViewItemSP>		m_Items;
-	FSharedPtr<CGTK_Element>		m_ItemLayer;
-	FWeakPtr<CGTK_ListViewItem>		m_SelectedItem;
-	FSharedPtr<CGTK_VerticalScrollBar> m_ScrollElement;
+	FGTKSkinPart					m_SkinPart;
+	FArray<FGTKListViewItemSP>		m_Items;
+	FSharedPtr<FGTKElement>		m_ItemLayer;
+	FWeakPtr<FGTKListViewItem>		m_SelectedItem;
+	FSharedPtr<FGTKScrollBarVertical> m_ScrollElement;
 };
 
 #endif

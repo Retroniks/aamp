@@ -11,15 +11,15 @@
 #include "guilistview.h"
 #include "guiskin.h"
 
-F_CLASS_REGISTER(CGTK_ListView);
+F_CLASS_REGISTER(FGTKListView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AcquireSelection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::AcquireSelection()
+bool FGTKListViewItem::AcquireSelection()
 {
-	CGTK_ListViewItemSP Null;
+	FGTKListViewItemSP Null;
 	GetListView()->Select(Null);
 
 	m_bSelectionAquired = true;
@@ -30,7 +30,7 @@ bool CGTK_ListViewItem::AcquireSelection()
 // Function:	ReleaseSelection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListViewItem::ReleaseSelection()
+void FGTKListViewItem::ReleaseSelection()
 {
 	m_bSelectionAquired = false;
 }
@@ -39,11 +39,11 @@ void CGTK_ListViewItem::ReleaseSelection()
 // Function:	ConfirmSelection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListViewItem::ConfirmSelection()
+void FGTKListViewItem::ConfirmSelection()
 {
 	if (m_bSelectionAquired)
 	{
-		CGTK_ListViewSP ListView = GetListView();
+		FGTKListViewSP ListView = GetListView();
 		ListView->Select(m_This.Lock());
 
 		m_bSelectionAquired = false;
@@ -54,7 +54,7 @@ void CGTK_ListViewItem::ConfirmSelection()
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::OnMouseMove(const CMouse& Mouse)
+bool FGTKListViewItem::OnMouseMove(const CMouse& Mouse)
 {
 	// Handle drag and drop
 	if (m_bTryDragAndDrop && !m_pSystem->IsDragAndDropping())
@@ -77,7 +77,7 @@ bool CGTK_ListViewItem::OnMouseMove(const CMouse& Mouse)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKListViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	m_bTryDragAndDrop = Button == MOUSEBUTTON_LEFT;
 	ConfirmSelection();
@@ -88,7 +88,7 @@ bool CGTK_ListViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::OnMouseRelease(const CMouse&, int Button)
+bool FGTKListViewItem::OnMouseRelease(const CMouse&, int Button)
 {
 	m_bTryDragAndDrop = false;
 
@@ -99,7 +99,7 @@ bool CGTK_ListViewItem::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnGotFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListViewItem::OnGotFocus()
+void FGTKListViewItem::OnGotFocus()
 {
 	AcquireSelection();
 }
@@ -108,7 +108,7 @@ void CGTK_ListViewItem::OnGotFocus()
 // Function:	OnLostFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListViewItem::OnLostFocus()
+void FGTKListViewItem::OnLostFocus()
 {
 	ReleaseSelection();
 }
@@ -117,11 +117,11 @@ void CGTK_ListViewItem::OnLostFocus()
 // Function:	GetListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ListViewSP CGTK_ListViewItem::GetListView() const
+FGTKListViewSP FGTKListViewItem::GetListView() const
 {
-	CGTK_ElementSP Layer = m_Parent.Lock();
+	FGTKElementSP Layer = m_Parent.Lock();
 	F_ASSERT(Layer.IsValidPtr());
-	CGTK_ListViewSP ListView = Layer->GetParent().Lock();
+	FGTKListViewSP ListView = Layer->GetParent().Lock();
 	F_ASSERT(ListView.IsValidPtr());
 
 	return ListView;
@@ -131,7 +131,7 @@ CGTK_ListViewSP CGTK_ListViewItem::GetListView() const
 // Function:	IsSelected
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::IsSelected() const
+bool FGTKListViewItem::IsSelected() const
 {
 	return HasFocus() || GetListView()->GetSelectedItem().Lock().GetPtr() == this;
 }
@@ -140,7 +140,7 @@ bool CGTK_ListViewItem::IsSelected() const
 // Function:	GetSelectionColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FColor& CGTK_ListViewItem::GetSelectionColor() const
+const FColor& FGTKListViewItem::GetSelectionColor() const
 {
 	if (HasFocus())
 		return m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT);
@@ -154,7 +154,7 @@ const FColor& CGTK_ListViewItem::GetSelectionColor() const
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListViewItem_String::OnPaint(FCanvas* pCanvas)
+void FGTKListViewItem_String::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
@@ -175,10 +175,10 @@ void CGTK_ListViewItem_String::OnPaint(FCanvas* pCanvas)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_ListView
+// Function:	FGTKListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ListView::CGTK_ListView()
+FGTKListView::FGTKListView()
 {
 	m_bHorizontalTiling = true;
 	m_bButtonPressed = false;
@@ -186,10 +186,10 @@ CGTK_ListView::CGTK_ListView()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CGTK_ListView
+// Function:	~FGTKListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ListView::~CGTK_ListView()
+FGTKListView::~FGTKListView()
 {
 }
 
@@ -197,7 +197,7 @@ CGTK_ListView::~CGTK_ListView()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::Initialize()
+void FGTKListView::Initialize()
 {
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("TextBox");
 
@@ -207,11 +207,11 @@ void CGTK_ListView::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_SkinPart = CGTK_SkinPart(Coords, BorderSize);
+	m_SkinPart = FGTKSkinPart(Coords, BorderSize);
 
 	// Create sub-elements
-	m_ItemLayer.Reset(FNew CGTK_Element);
-	m_ScrollElement.Reset(FNew CGTK_VerticalScrollBar);
+	m_ItemLayer.Reset(FNew FGTKElement);
+	m_ScrollElement.Reset(FNew FGTKScrollBarVertical);
 
 	AddElement(m_ItemLayer);
 	AddElement(m_ScrollElement);
@@ -221,9 +221,9 @@ void CGTK_ListView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::SetProperties(const FRegistry<>& Reg)
+void FGTKListView::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	m_ScrollElement->SetProperties(Reg.GetContainer("ScrollBar"));
 
@@ -239,7 +239,7 @@ void CGTK_ListView::SetProperties(const FRegistry<>& Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::OnPaint(FCanvas* pCanvas)
+void FGTKListView::OnPaint(FCanvas* pCanvas)
 {
 	if (HasStyle(STYLE_NO_DRAW))
 		return;
@@ -253,7 +253,7 @@ void CGTK_ListView::OnPaint(FCanvas* pCanvas)
 // Function:	OnPainHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
+void FGTKListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	ivec2 Translation = AbsolutePosition + m_Position;
 
@@ -292,12 +292,12 @@ void CGTK_ListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::Clear()
+void FGTKListView::Clear()
 {
 	if (m_SelectedItem.IsValidPtr())
 	{
 		m_SelectedItem.Reset();
-		Signal_OnDeselect(CGTK_SelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
+		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
 	}
 
 	m_Items.Clear();
@@ -316,7 +316,7 @@ void CGTK_ListView::Clear()
 // Function:	AddItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::AddItem(const CGTK_ListViewItemSP& Item)
+void FGTKListView::AddItem(const FGTKListViewItemSP& Item)
 {
 	bool bAtEnd = m_ScrollElement->GetValue() == m_ScrollElement->GetMaxValue();
 
@@ -333,14 +333,14 @@ void CGTK_ListView::AddItem(const CGTK_ListViewItemSP& Item)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::RemoveItem(const CGTK_ListViewItemSP& Item)
+void FGTKListView::RemoveItem(const FGTKListViewItemSP& Item)
 {
 	m_ItemLayer->RemoveElement(Item);
 	m_Items.Remove(Item);
 
 	if (Item == m_SelectedItem)
 	{
-		Signal_OnDeselect(CGTK_SelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
+		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
 		m_SelectedItem.Reset();
 	}
 
@@ -351,7 +351,7 @@ void CGTK_ListView::RemoveItem(const CGTK_ListViewItemSP& Item)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::RemoveItem(int iItem)
+void FGTKListView::RemoveItem(int iItem)
 {
 	if (m_Items.IsValidIndex(iItem))
 		RemoveItem(m_Items[iItem]);
@@ -361,9 +361,9 @@ void CGTK_ListView::RemoveItem(int iItem)
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::SetSize(const ivec2& Size)
+void FGTKListView::SetSize(const ivec2& Size)
 {
-	CGTK_Element::SetSize(Size);
+	FGTKElement::SetSize(Size);
 	OnChanged();
 }
 
@@ -371,7 +371,7 @@ void CGTK_ListView::SetSize(const ivec2& Size)
 // Function:	SetTileSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::SetTileSize(const ivec2& TileSize)
+void FGTKListView::SetTileSize(const ivec2& TileSize)
 {
 	m_TileSize = TileSize;
 	F_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
@@ -382,7 +382,7 @@ void CGTK_ListView::SetTileSize(const ivec2& TileSize)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListView::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKListView::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 		m_bButtonPressed = true;
@@ -394,7 +394,7 @@ bool CGTK_ListView::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListView::OnMouseRelease(const CMouse&, int Button)
+bool FGTKListView::OnMouseRelease(const CMouse&, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 		m_bButtonPressed = false;
@@ -406,7 +406,7 @@ bool CGTK_ListView::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListView::OnMouseWheel(const ivec2&, int Delta)
+bool FGTKListView::OnMouseWheel(const ivec2&, int Delta)
 {
 	m_ScrollElement->Scroll(-Delta);
 	return m_ScrollElement->GetMaxValue() > 0;
@@ -416,7 +416,7 @@ bool CGTK_ListView::OnMouseWheel(const ivec2&, int Delta)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::OnMouseLeave(const CMouse&)
+void FGTKListView::OnMouseLeave(const CMouse&)
 {
 	m_bButtonPressed = false;
 }
@@ -425,7 +425,7 @@ void CGTK_ListView::OnMouseLeave(const CMouse&)
 // Function:	OnChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::OnChanged()
+void FGTKListView::OnChanged()
 {
 	int nItems = m_Items.GetSize();
 
@@ -495,7 +495,7 @@ void CGTK_ListView::OnChanged()
 // Function:	GetItemPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_ListView::GetItemPosition(int Index)
+ivec2 FGTKListView::GetItemPosition(int Index)
 {
 	int x = 0;
 	int y = 0;
@@ -513,22 +513,22 @@ ivec2 CGTK_ListView::GetItemPosition(int Index)
 // Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::Select(const CGTK_ListViewItemSP& Item)
+void FGTKListView::Select(const FGTKListViewItemSP& Item)
 {
-	CGTK_ListViewItemSP PrevSelected = m_SelectedItem.Lock();
+	FGTKListViewItemSP PrevSelected = m_SelectedItem.Lock();
 	m_SelectedItem = Item;
 
 	if (Item.IsValidPtr())
-		Signal_OnSelect(CGTK_SelectEvent(m_This.Lock(), Item));
+		Signal_OnSelect(FGTKSelectEvent(m_This.Lock(), Item));
 	else
-		Signal_OnDeselect(CGTK_SelectEvent(m_This.Lock(), PrevSelected));
+		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), PrevSelected));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<CGTK_ScrollBar> CGTK_ListView::GetScrollBar()
+FSharedPtr<FGTKScrollBar> FGTKListView::GetScrollBar()
 {
 	return m_ScrollElement;
 }

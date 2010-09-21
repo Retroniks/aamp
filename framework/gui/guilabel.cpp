@@ -8,15 +8,15 @@
 #include <framework/render/canvas.h>
 #include "guilabel.h"
 
-F_CLASS_REGISTER(CGTK_Label);
+F_CLASS_REGISTER(FGTKLabel);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Label::SetProperties(const FRegistry<>& Reg)
+void FGTKLabel::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	Reg.GetValue("Text", m_Text);
 }
@@ -25,7 +25,7 @@ void CGTK_Label::SetProperties(const FRegistry<>& Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Label::OnPaint(FCanvas* pCanvas)
+void FGTKLabel::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 

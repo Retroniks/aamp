@@ -17,13 +17,13 @@ class FStepInfo;
 class FRenderDevice;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_System
+// Class:		FGTKSystem
 // Description: Graphical User Interface
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_System
+class FGTKSystem
 {
-	friend class CGTK_Element;
-	typedef CGTK_System ThisClass;
+	friend class FGTKElement;
+	typedef FGTKSystem ThisClass;
 
 public:
 	enum EFlag
@@ -31,8 +31,8 @@ public:
 		FLAG_SHOW_CURSOR		= 0x1,
 	};
 
-	CGTK_System();
-	~CGTK_System();
+	FGTKSystem();
+	~FGTKSystem();
 
 	bool						Initialize(FRenderDevice*, const ivec2& GuiSize);
 	void						Enable();
@@ -40,35 +40,33 @@ public:
 	void						Update(const FStepInfo&);
 	void						Paint(FCanvas* pCanvas);
 
-	void						AddElement(const CGTK_ElementSP&);
-	void						RemoveElement(const CGTK_ElementSP&);
-	void						LockElement(const CGTK_ElementSP&);
+	void						AddElement(const FGTKElementSP&);
+	void						RemoveElement(const FGTKElementSP&);
+	void						LockElement(const FGTKElementSP&);
 	void						UnlockElement();
-	bool						MakeElementOnTop(const CGTK_ElementSP&, CGTK_Element* = 0x0);
+	bool						BringOnTop(const FGTKElementSP&, FGTKElement* = 0x0);
 
 	void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 	void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
-	void						SetSkin(CGTK_Skin* pSkin)										{ m_pSkin = pSkin; }
+	void						SetSkin(FGTKSkin* pSkin)										{ m_pSkin = pSkin; }
 	void						SetDragAndDrop(const CDragAndDropSP& d, const ivec2& Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
-	void						SetMouseCursor(const CGTK_SkinPart& Image)						{ m_SkinPart_MouseCursor = Image; }
-	void						SetFocusElement(const CGTK_ElementSP& Element);
+	void						SetMouseCursor(const FGTKSkinPart& Image)						{ m_SkinPart_MouseCursor = Image; }
+	void						SetFocusElement(const FGTKElementSP& Element);
 
 	const ivec2&				GetMousePosition()												{ return m_MousePosition; }
-	const CGTK_ElementWP&		GetHotElement()											const	{ return m_HotElement; }
-	const CGTK_ElementWP&		GetFocusElement()										const	{ return m_FocusElement; }
-	const CGTK_ElementSP&		GetRoot()												const	{ return m_Root; }
-	CGTK_Skin*					GetSkin()														{ return m_pSkin; }
+	const FGTKElementWP&		GetHotElement()											const	{ return m_HotElement; }
+	const FGTKElementWP&		GetFocusElement()										const	{ return m_FocusElement; }
+	const FGTKElementSP&		GetRoot()												const	{ return m_Root; }
+	FGTKSkin*					GetSkin()														{ return m_pSkin; }
 	bool						IsEnabled()												const	{ return m_bEnabled; }
 	bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
 
 private:
-	void						UpdateAllElements();
-	void						UpdateLockedElement();
-	void						HandleMouseMove(const CGTK_ElementSP&);
-	void						HandleMouseDown(const CGTK_ElementSP&, int Button);
-	void						HandleMouseUp(const CGTK_ElementSP&, int Button);
-	void						HandleMouseWheel(const CGTK_ElementSP&, int Value);
+	void						HandleMouseMove(const FGTKElementSP&);
+	void						HandleMouseDown(const FGTKElementSP&, int Button);
+	void						HandleMouseUp(const FGTKElementSP&, int Button);
+	void						HandleMouseWheel(const FGTKElementSP&, int Value);
 	void						OnResize(FRenderDevice*);
 
 private:
@@ -77,13 +75,13 @@ private:
 	fp32						m_DblClickTimer;
 	fp32						m_DblClickSpeed;
 
-	CGTK_Skin*					m_pSkin;
+	FGTKSkin*					m_pSkin;
 
 	// Elements
-	CGTK_ElementSP				m_Root;
-	CGTK_ElementWP				m_LockedElement;
-	CGTK_ElementWP				m_HotElement;
-	CGTK_ElementWP				m_FocusElement;
+	FGTKElementSP				m_Root;
+	FGTKElementWP				m_LockedElement;
+	FGTKElementWP				m_HotElement;
+	FGTKElementWP				m_FocusElement;
 
 	// Drag and drop
 	CDragAndDropSP				m_DragAndDrop;
@@ -92,7 +90,7 @@ private:
 	// Mouse handling
 	ivec2						m_MouseDelta;
 	ivec2						m_MousePosition;
-	CGTK_SkinPart				m_SkinPart_MouseCursor;
+	FGTKSkinPart				m_SkinPart_MouseCursor;
 	CMouse						m_MouseController;
 	CKeyboard					m_KeyboardController;
 };

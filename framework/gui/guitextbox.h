@@ -12,13 +12,13 @@
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_TypeEvent
+// Class:		FGTKTypeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_TypeEvent : public CGTK_Event
+class FGTKTypeEvent : public FGTKEvent
 {
 public:
-	CGTK_TypeEvent(CGTK_ElementSP Source, int Key, int Char) : CGTK_Event(Source), m_Key(Key), m_Char(Char) { }
+	FGTKTypeEvent(FGTKElementSP Source, int Key, int Char) : FGTKEvent(Source), m_Key(Key), m_Char(Char) { }
 
 	int GetKey() const { return m_Key; }
 	int GetChar() const { return m_Char; }
@@ -29,17 +29,17 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_TextBox
+// Class:		FGTKTextBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_TextBox : public CGTK_Element
+class FGTKTextBox : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_TextBox, CGTK_Element);
+	F_CLASS_DECLARE(FGTKTextBox, FGTKElement);
 
-	typedef FSignal1<CGTK_TypeEvent> CSignalType;
+	typedef FSignal1<FGTKTypeEvent> CSignalType;
 
 public:
-	CGTK_TextBox();
+	FGTKTextBox();
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<>& );
@@ -73,7 +73,7 @@ private:
 	int				m_SelectionPos;
 
 	FString			m_Text;
-	CGTK_SkinPart	m_SkinPart;
+	FGTKSkinPart	m_SkinPart;
 };
 
 #endif

@@ -38,17 +38,17 @@ enum EGTK_Color
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_SkinPart
+// Class:		FGTKSkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_SkinPart
+class FGTKSkinPart
 {
-	friend class CGTK_Skin;
+	friend class FGTKSkin;
 
 public:
-	CGTK_SkinPart();
-	CGTK_SkinPart(const ivec4& Rect, int iPaletteColor = 0);
-	CGTK_SkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor = 0);
+	FGTKSkinPart();
+	FGTKSkinPart(const ivec4& Rect, int iPaletteColor = 0);
+	FGTKSkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor = 0);
 
 	int						GetWidth()		const	{ return u1-u0; }
 	int						GetHeight()		const	{ return v1-v0; }
@@ -63,24 +63,24 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_Skin
+// Class:		FGTKSkin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_Skin
+class FGTKSkin
 {
 public:
-	CGTK_Skin();
-	~CGTK_Skin();
+	FGTKSkin();
+	~FGTKSkin();
 
 	bool						Load(FInputStream&);
 
 	void						PaintIcon16(FCanvas*, const ivec2& Position, int iIcon) const;
 	void						PaintIcon32(FCanvas*, const ivec2& Position, int iIcon) const;
 
-	void						Paint(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTile(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, const ivec2& Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileH(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, int Width, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileV(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, int Height, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						Paint(FCanvas*, const FGTKSkinPart&, const ivec2& Position, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTile(FCanvas*, const FGTKSkinPart&, const ivec2& Position, const ivec2& Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileH(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Width, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileV(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Height, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
 
 	FFont*						GetFont(EGTK_Font Font);
 	int							GetFontSize()								const	{ return m_FontSize; }

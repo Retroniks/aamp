@@ -14,18 +14,18 @@
 #include "guitextbox.h"
 #include "guiskin.h"
 
-F_CLASS_REGISTER(CGTK_PropertyList);
+F_CLASS_REGISTER(FGTKPropertyList);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_PropertyItem
+// Class:		FGTKPropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_PropertyItem : public CGTK_ListViewItem
+class FGTKPropertyItem : public FGTKListViewItem
 {
-	F_CLASS_DECLARE(CGTK_PropertyItem, CGTK_ListViewItem);
+	F_CLASS_DECLARE(FGTKPropertyItem, FGTKListViewItem);
 
 public:
-	CGTK_PropertyItem(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly = false)
+	FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly = false)
 		: m_pOwner(pOwner), m_Key(Key), m_pProperty(pProperty), m_TemplateValue(TemplateValue), m_bReadOnly(bReadOnly)
 	{
 		UpdateChangedFlag();
@@ -85,10 +85,10 @@ public:
 protected:
 	virtual void OnPropertyChanged()
 	{
-		CGTK_ElementSP Owner = m_pOwner->m_This.Lock();
+		FGTKElementSP Owner = m_pOwner->m_This.Lock();
 		const FRegistryStr& Container = m_pOwner->GetContainer();
 
-		CGTK_PropertyListChangeEvent Event(Owner, &Container, "");
+		FGTKPropertyListChangeEvent Event(Owner, &Container, "");
 		m_pOwner->Signal_OnChange(Event);
 
 		UpdateChangedFlag();
@@ -102,7 +102,7 @@ protected:
 		return Value;
 	}
 
-	void OnChildFocusChanged(CGTK_FocusEvent Event)
+	void OnChildFocusChanged(FGTKFocusEvent Event)
 	{
 		if (Event.InFocus())
 			OnGotFocus();
@@ -128,19 +128,19 @@ protected:
 	FString m_Key;
 	FString m_TemplateValue;
 	FProperty* m_pProperty;
-	CGTK_PropertyList* m_pOwner;
+	FGTKPropertyList* m_pOwner;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_CategoryItem
+// Class:		FGTKCategoryItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_CategoryItem : public CGTK_ListViewItem
+class FGTKCategoryItem : public FGTKListViewItem
 {
-	F_CLASS_DECLARE(CGTK_CategoryItem, CGTK_ListViewItem);
+	F_CLASS_DECLARE(FGTKCategoryItem, FGTKListViewItem);
 
 public:
-	CGTK_CategoryItem(CGTK_PropertyList* pOwner, const FString& Text) : m_Text(Text), m_pOwner(pOwner)
+	FGTKCategoryItem(FGTKPropertyList* pOwner, const FString& Text) : m_Text(Text), m_pOwner(pOwner)
 	{
 	}
 
@@ -158,25 +158,25 @@ public:
 
 	void SetSize(const ivec2& Size)
 	{
-		CGTK_Element::SetSize(Size);
+		FGTKElement::SetSize(Size);
 	}
 
 private:
 	FString m_Text;
-	CGTK_PropertyList* m_pOwner;
+	FGTKPropertyList* m_pOwner;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_PropertyItem_CheckBox
+// Class:		FGTKPropertyItem_CheckBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_PropertyItem_CheckBox : public CGTK_PropertyItem
+class FGTKPropertyItem_CheckBox : public FGTKPropertyItem
 {
-	F_CLASS_DECLARE(CGTK_PropertyItem_CheckBox, CGTK_PropertyItem);
+	F_CLASS_DECLARE(FGTKPropertyItem_CheckBox, FGTKPropertyItem);
 
 public:
-	CGTK_PropertyItem_CheckBox(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue)
-		: CGTK_PropertyItem(pOwner, Key, pProperty, TemplateValue)
+	FGTKPropertyItem_CheckBox(FGTKPropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue)
+		: FGTKPropertyItem(pOwner, Key, pProperty, TemplateValue)
 	{
 	}
 
@@ -186,9 +186,9 @@ public:
 
 		m_pProperty->GetValue(bChecked);
 
-		m_CheckBox = FSharedPtr<CGTK_CheckBox>(FNew CGTK_CheckBox);
+		m_CheckBox = FSharedPtr<FGTKCheckBox>(FNew FGTKCheckBox);
 		m_CheckBox->Signal_OnChange.AddListener(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
-		m_CheckBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, CGTK_FocusEvent));
+		m_CheckBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
 		m_CheckBox->SetChecked(bChecked);
 
 		AddElement(m_CheckBox);
@@ -196,7 +196,7 @@ public:
 
 	void OnPaint(FCanvas* pCanvas)
 	{
-		CGTK_PropertyItem::OnPaint(pCanvas);
+		FGTKPropertyItem::OnPaint(pCanvas);
 
 		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 		const int SeparatorX = GetSeparatorPosition();
@@ -215,7 +215,7 @@ public:
 
 	void OnPropertyChanged()
 	{
-		CGTK_PropertyItem::OnPropertyChanged();
+		FGTKPropertyItem::OnPropertyChanged();
 
 		bool bChecked;
 		m_pProperty->GetValue(bChecked);
@@ -223,31 +223,31 @@ public:
 	}
 
 private:
-	FSharedPtr<CGTK_CheckBox> m_CheckBox;
+	FSharedPtr<FGTKCheckBox> m_CheckBox;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_PropertyItem_TextBox
+// Class:		FGTKPropertyItem_TextBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_PropertyItem_TextBox : public CGTK_PropertyItem
+class FGTKPropertyItem_TextBox : public FGTKPropertyItem
 {
-	F_CLASS_DECLARE(CGTK_PropertyItem_TextBox, CGTK_PropertyItem);
+	F_CLASS_DECLARE(FGTKPropertyItem_TextBox, FGTKPropertyItem);
 
 public:
-	CGTK_PropertyItem_TextBox(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
-		: CGTK_PropertyItem(pOwner, Key, pProperty, TemplateValue, bReadOnly)
+	FGTKPropertyItem_TextBox(FGTKPropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
+		: FGTKPropertyItem(pOwner, Key, pProperty, TemplateValue, bReadOnly)
 	{
 	}
 
 	void Initialize()
 	{
-		m_TextBox = FSharedPtr<CGTK_TextBox>(FNew CGTK_TextBox);
+		m_TextBox = FSharedPtr<FGTKTextBox>(FNew FGTKTextBox);
 		m_TextBox->SetText(GetValueAsString());
 		m_TextBox->SetReadOnly(m_bReadOnly);
 		m_TextBox->SetEmbeddedMode(true);
-		m_TextBox->Signal_OnType.AddListener(F_MEMBERFUNCTOR1(OnType, CGTK_TypeEvent));
-		m_TextBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, CGTK_FocusEvent));
+		m_TextBox->Signal_OnType.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKTypeEvent));
+		m_TextBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
 
 		AddElement(m_TextBox);
 	}
@@ -260,10 +260,10 @@ public:
 		m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
 		m_TextBox->SetSize(ivec2(m_Size.x - SeparatorX, m_Size.y) - Offset);
 
-		CGTK_PropertyItem::OnPaint(pCanvas);
+		FGTKPropertyItem::OnPaint(pCanvas);
 	}
 
-	void OnType(CGTK_TypeEvent Event)
+	void OnType(FGTKTypeEvent Event)
 	{
 		AcquireSelection();
 		ConfirmSelection();
@@ -284,7 +284,7 @@ public:
 
 	void OnLostFocus()
 	{
-		CGTK_PropertyItem::OnLostFocus();
+		FGTKPropertyItem::OnLostFocus();
 
 		m_pProperty->SetValue(m_pProperty->GetType(), m_TextBox->GetText());
 
@@ -293,25 +293,25 @@ public:
 
 	void OnPropertyChanged()
 	{
-		CGTK_PropertyItem::OnPropertyChanged();
+		FGTKPropertyItem::OnPropertyChanged();
 		m_TextBox->SetText(GetValueAsString());
 	}
 
 protected:
-	FSharedPtr<CGTK_TextBox> m_TextBox;
+	FSharedPtr<FGTKTextBox> m_TextBox;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_PropertyItem_Slider
+// Class:		FGTKPropertyItem_Slider
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_PropertyItem_Slider : public CGTK_PropertyItem_TextBox
+class FGTKPropertyItem_Slider : public FGTKPropertyItem_TextBox
 {
-	F_CLASS_DECLARE(CGTK_PropertyItem_Slider, CGTK_PropertyItem);
+	F_CLASS_DECLARE(FGTKPropertyItem_Slider, FGTKPropertyItem);
 
 public:
-	CGTK_PropertyItem_Slider(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue)
-		: CGTK_PropertyItem_TextBox(pOwner, Key, pProperty, TemplateValue, false), m_bLocked(false)
+	FGTKPropertyItem_Slider(FGTKPropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue)
+		: FGTKPropertyItem_TextBox(pOwner, Key, pProperty, TemplateValue, false), m_bLocked(false)
 	{
 	}
 
@@ -357,7 +357,7 @@ private:
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_PropertyList::Initialize()
+void FGTKPropertyList::Initialize()
 {
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("PropertyFile");
 
@@ -367,10 +367,10 @@ void CGTK_PropertyList::Initialize()
 	Container.GetValue("Cell", CellRect);
 	Container.GetValue("CellBorderSize", CellBorderSize);
 
-	m_SkinPart_Cell = CGTK_SkinPart(CellRect, CellBorderSize);
+	m_SkinPart_Cell = FGTKSkinPart(CellRect, CellBorderSize);
 
 	// Create listview
-	m_ListView.Reset(FNew CGTK_ListView);
+	m_ListView.Reset(FNew FGTKListView);
 	AddElement(m_ListView);
 }
 
@@ -378,9 +378,9 @@ void CGTK_PropertyList::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_PropertyList::SetProperties(const FRegistry<>& Reg)
+void FGTKPropertyList::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	m_ListView->SetProperties(Reg.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
@@ -393,7 +393,7 @@ void CGTK_PropertyList::SetProperties(const FRegistry<>& Reg)
 // Function:	SetContainer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_PropertyList::SetContainer(const CContainer& Template, const CContainer& Properties)
+void FGTKPropertyList::SetContainer(const CContainer& Template, const CContainer& Properties)
 {
 	m_ListView->Clear();
 	m_PropertyContainer.Clear();
@@ -422,7 +422,7 @@ void CGTK_PropertyList::SetContainer(const CContainer& Template, const CContaine
 
 		if (Type == "category")
 		{
-			CGTK_ListViewItemSP Item(FNew CGTK_CategoryItem(this, Key));
+			FGTKListViewItemSP Item(FNew FGTKCategoryItem(this, Key));
 			m_ListView->AddItem(Item);
 		}
 		else
@@ -446,7 +446,7 @@ void CGTK_PropertyList::SetContainer(const CContainer& Template, const CContaine
 
 				if (!pProperty->SetValue(FProperty::GetTypeFromString(Type), Value))
 				{
-					FTraceMsg("CGTK_PropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
+					FTraceMsg("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
 				}
 
 				// Create list item
@@ -455,7 +455,7 @@ void CGTK_PropertyList::SetContainer(const CContainer& Template, const CContaine
 					// Try to override the key with a display name
 					(*It)->GetValue("Name", Key);
 
-					CGTK_ListViewItemSP Item = CreatePropertyItem(Key, pProperty, TemplateValue, bReadOnly);
+					FGTKListViewItemSP Item = CreatePropertyItem(Key, pProperty, TemplateValue, bReadOnly);
 					m_ListView->AddItem(Item);
 				}
 			}
@@ -469,9 +469,9 @@ void CGTK_PropertyList::SetContainer(const CContainer& Template, const CContaine
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_PropertyList::SetSize(const ivec2& Size)
+void FGTKPropertyList::SetSize(const ivec2& Size)
 {
-	CGTK_Element::SetSize(Size);
+	FGTKElement::SetSize(Size);
 	m_ListView->SetSize(m_Size);
 }
 
@@ -479,17 +479,17 @@ void CGTK_PropertyList::SetSize(const ivec2& Size)
 // Function:	CreatePropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ListViewItemSP CGTK_PropertyList::CreatePropertyItem(const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
+FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
 {
 	FProperty::LType Type = pProperty->GetType();
 
 	switch (Type)
 	{
 		case FProperty::T_BOOL:
-			return CGTK_ListViewItemSP(FNew CGTK_PropertyItem_CheckBox(this, Key, pProperty, TemplateValue));
+			return FGTKListViewItemSP(FNew FGTKPropertyItem_CheckBox(this, Key, pProperty, TemplateValue));
 		case FProperty::T_FLOAT32:
-			return CGTK_ListViewItemSP(FNew CGTK_PropertyItem_Slider(this, Key, pProperty, TemplateValue));
+			return FGTKListViewItemSP(FNew FGTKPropertyItem_Slider(this, Key, pProperty, TemplateValue));
 		default:
-			return CGTK_ListViewItemSP(FNew CGTK_PropertyItem_TextBox(this, Key, pProperty, TemplateValue, bReadOnly));
+			return FGTKListViewItemSP(FNew FGTKPropertyItem_TextBox(this, Key, pProperty, TemplateValue, bReadOnly));
 	}
 }

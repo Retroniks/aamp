@@ -9,13 +9,13 @@
 #include <framework/render/canvas.h>
 #include "guiimagebox.h"
 
-F_CLASS_REGISTER(CGTK_ImageBox);
+F_CLASS_REGISTER(FGTKImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ImageBox::Initialize()
+void FGTKImageBox::Initialize()
 {
 }
 
@@ -23,9 +23,9 @@ void CGTK_ImageBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ImageBox::SetProperties(const FRegistry<>& Reg)
+void FGTKImageBox::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	FImage Image;
 	FString Filename;
@@ -44,7 +44,7 @@ void CGTK_ImageBox::SetProperties(const FRegistry<>& Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ImageBox::OnPaint(FCanvas* pCanvas)
+void FGTKImageBox::OnPaint(FCanvas* pCanvas)
 {
 	pCanvas->PaintTexture(FCanvasRect(m_Position, m_Position + m_Texture.GetDimensions()), &m_Texture, F_COLOR_WHITE);
 }

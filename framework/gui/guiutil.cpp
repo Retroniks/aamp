@@ -13,14 +13,14 @@
 // Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Util::CreateElements(CGTK_Element* pRoot, const FRegistry<>& Container)
+void FGTKUtil::CreateElements(FGTKElement* pRoot, const FRegistry<>& Container)
 {
 	FString ClassName;
 
 	if (Container.GetValue("ClassName", ClassName))
 	{
 		FClassSP Class = FClassFactory::Create(ClassName);
-		CGTK_ElementSP Element = Class;
+		FGTKElementSP Element = Class;
 
 		if (Element.IsValidPtr())
 		{
@@ -49,7 +49,7 @@ void CGTK_Util::CreateElements(CGTK_Element* pRoot, const FRegistry<>& Container
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Util::CreateElementsFromFile(CGTK_Element* pRoot, const FString& Filename)
+bool FGTKUtil::CreateElementsFromFile(FGTKElement* pRoot, const FString& Filename)
 {
 	FRegistry<> Reg;
 	FBlockFileReader Stream(Filename);

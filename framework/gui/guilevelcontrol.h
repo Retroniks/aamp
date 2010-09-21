@@ -11,15 +11,15 @@
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_LevelControl
+// Class:		FGTKLevelControl
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_LevelControl : public CGTK_Element
+class FGTKLevelControl : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_LevelControl, CGTK_Element);
+	F_CLASS_DECLARE(FGTKLevelControl, FGTKElement);
 
 public:
-	CGTK_LevelControl();
+	FGTKLevelControl();
 
 	void			Initialize();
 	void			OnPaint(FCanvas* pCanvas);
@@ -42,7 +42,7 @@ private:
 	uint8			m_ButtonStatus;
 	FString			m_Text;
 
-	CGTK_SkinPart	m_SkinPart;
+	FGTKSkinPart	m_SkinPart;
 };
 
 #endif

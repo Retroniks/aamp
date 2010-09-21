@@ -7,23 +7,23 @@
 #include <framework/base/class.h>
 #include "guitoolbar.h"
 
-F_CLASS_REGISTER(CGTK_ToolBar);
+F_CLASS_REGISTER(FGTKToolBar);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_ToolBar
+// Function:	FGTKToolBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ToolBar::CGTK_ToolBar()
+FGTKToolBar::FGTKToolBar()
 {
 	m_Spacing = 2;
 	m_iPushedButton = -1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CGTK_ToolBar
+// Function:	~FGTKToolBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ToolBar::~CGTK_ToolBar()
+FGTKToolBar::~FGTKToolBar()
 {
 }
 
@@ -31,7 +31,7 @@ CGTK_ToolBar::~CGTK_ToolBar()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::Initialize()
+void FGTKToolBar::Initialize()
 {
 	m_Size.y = 32;
 }
@@ -40,7 +40,7 @@ void CGTK_ToolBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::SetProperties(const FRegistry<>& )
+void FGTKToolBar::SetProperties(const FRegistry<>& )
 {
 }
 
@@ -48,7 +48,7 @@ void CGTK_ToolBar::SetProperties(const FRegistry<>& )
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::OnPaint(FCanvas* pCanvas)
+void FGTKToolBar::OnPaint(FCanvas* pCanvas)
 {
 	int x = m_Margin.x;
 
@@ -67,7 +67,7 @@ void CGTK_ToolBar::OnPaint(FCanvas* pCanvas)
 // Function:	AddButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::AddButton(int iIcon, int Spacing)
+void FGTKToolBar::AddButton(int iIcon, int Spacing)
 {
 	m_Buttons.PushBack(SButton(iIcon, Spacing));
 }
@@ -76,7 +76,7 @@ void CGTK_ToolBar::AddButton(int iIcon, int Spacing)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ToolBar::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKToolBar::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	int iHotButton = GetHotButton(Mouse.GetCursorPosition());
 
@@ -89,10 +89,10 @@ bool CGTK_ToolBar::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ToolBar::OnMouseRelease(const CMouse&, int Button)
+bool FGTKToolBar::OnMouseRelease(const CMouse&, int Button)
 {
 	if (m_iPushedButton >= 0)
-		Signal_OnClick(CGTK_ToolBarEvent(m_This.Lock(), m_iPushedButton));
+		Signal_OnClick(FGTKToolBarEvent(m_This.Lock(), m_iPushedButton));
 
 	m_iPushedButton = -1;
 
@@ -103,7 +103,7 @@ bool CGTK_ToolBar::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::OnMouseLeave(const CMouse&)
+void FGTKToolBar::OnMouseLeave(const CMouse&)
 {
 	m_iPushedButton = -1;
 }
@@ -112,7 +112,7 @@ void CGTK_ToolBar::OnMouseLeave(const CMouse&)
 // Function:	GetHotButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_ToolBar::GetHotButton(const ivec2& Position)
+int FGTKToolBar::GetHotButton(const ivec2& Position)
 {
 	if (Position.x < m_Margin.x)
 		return -1;

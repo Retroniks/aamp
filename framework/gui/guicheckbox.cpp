@@ -8,13 +8,13 @@
 #include <framework/render/canvas.h>
 #include "guicheckbox.h"
 
-F_CLASS_REGISTER(CGTK_CheckBox);
+F_CLASS_REGISTER(FGTKCheckBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_CheckBox
+// Function:	FGTKCheckBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_CheckBox::CGTK_CheckBox()
+FGTKCheckBox::FGTKCheckBox()
 {
 	m_bChecked = false;
 }
@@ -23,7 +23,7 @@ CGTK_CheckBox::CGTK_CheckBox()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_CheckBox::Initialize()
+void FGTKCheckBox::Initialize()
 {
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("CheckBox");
 
@@ -33,8 +33,8 @@ void CGTK_CheckBox::Initialize()
 	Container.GetValue("Checked", CheckedRect);
 	Container.GetValue("Unchecked", UncheckedRect);
 
-	m_SkinPart_Checked = CGTK_SkinPart(CheckedRect);
-	m_SkinPart_Unchecked = CGTK_SkinPart(UncheckedRect);
+	m_SkinPart_Checked = FGTKSkinPart(CheckedRect);
+	m_SkinPart_Unchecked = FGTKSkinPart(UncheckedRect);
 
 	m_Size = m_SkinPart_Checked.GetSize();
 }
@@ -43,9 +43,9 @@ void CGTK_CheckBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_CheckBox::SetProperties(const FRegistry<>& Reg)
+void FGTKCheckBox::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	Reg.GetValue("Text", m_Text);
 }
@@ -54,7 +54,7 @@ void CGTK_CheckBox::SetProperties(const FRegistry<>& Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_CheckBox::OnPaint(FCanvas* pCanvas)
+void FGTKCheckBox::OnPaint(FCanvas* pCanvas)
 {
 	if (m_bChecked)
 		m_pSkin->Paint(pCanvas, m_SkinPart_Checked, ivec2(0, 0));
@@ -72,7 +72,7 @@ void CGTK_CheckBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_CheckBox::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKCheckBox::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{

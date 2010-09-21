@@ -13,18 +13,18 @@
 
 class FCanvas;
 class FProperty;
-class CGTK_Skin;
-class CGTK_ListView;
+class FGTKSkin;
+class FGTKListView;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_PropertyListChangeEvent
+// Class:		FGTKPropertyListChangeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_PropertyListChangeEvent : public CGTK_Event
+class FGTKPropertyListChangeEvent : public FGTKEvent
 {
 public:
-	CGTK_PropertyListChangeEvent(CGTK_ElementSP Source, const FRegistryStr* pContainer, const FString& Key)
-		: CGTK_Event(Source), m_pContainer(pContainer), m_Key(Key) { }
+	FGTKPropertyListChangeEvent(FGTKElementSP Source, const FRegistryStr* pContainer, const FString& Key)
+		: FGTKEvent(Source), m_pContainer(pContainer), m_Key(Key) { }
 
 	const FString& GetKey() const { return m_Key; }
 	const FRegistryStr& GetContainer() const { return *m_pContainer; }
@@ -35,16 +35,16 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_PropertyList
+// Class:		FGTKPropertyList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_PropertyList : public CGTK_Element
+class FGTKPropertyList : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_PropertyList, CGTK_Element);
+	F_CLASS_DECLARE(FGTKPropertyList, FGTKElement);
 
 	typedef FRegistryStr CContainer;
-	typedef FSharedPtr<CGTK_ListView> CGTK_ListViewSP;
-	typedef FSignal1<CGTK_PropertyListChangeEvent> CSignalChange;
+	typedef FSharedPtr<FGTKListView> FGTKListViewSP;
+	typedef FSignal1<FGTKPropertyListChangeEvent> CSignalChange;
 
 public:
 	void				Initialize();
@@ -52,20 +52,20 @@ public:
 	void				SetContainer(const CContainer& Template, const CContainer& Properties);
 	void				SetSize(const ivec2& Size);
 
-	CGTK_SkinPart&		GetCellPart()					{ return m_SkinPart_Cell; }
-	CGTK_ListViewSP&	GetListView()					{ return m_ListView; }
+	FGTKSkinPart&		GetCellPart()					{ return m_SkinPart_Cell; }
+	FGTKListViewSP&	GetListView()					{ return m_ListView; }
 	const CContainer&	GetContainer()			const	{ return m_PropertyContainer; }
 
 	CSignalChange		Signal_OnChange;
 
 private:
-	CGTK_ListViewItemSP	CreatePropertyItem(const FString& Key, FProperty*, const FString& TemplateValue, bool bReadOnly);
+	FGTKListViewItemSP	CreatePropertyItem(const FString& Key, FProperty*, const FString& TemplateValue, bool bReadOnly);
 	ivec2				GetItemPosition(int Index);
 	ivec2				GetItemAbsolutePosition(int Index);
 
 private:
-	CGTK_ListViewSP		m_ListView;
-	CGTK_SkinPart		m_SkinPart_Cell;
+	FGTKListViewSP		m_ListView;
+	FGTKSkinPart		m_SkinPart_Cell;
 	CContainer			m_PropertyContainer;
 };
 

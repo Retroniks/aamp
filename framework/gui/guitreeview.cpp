@@ -8,38 +8,38 @@
 #include <framework/render/canvas.h>
 #include "guitreeview.h"
 
-F_CLASS_REGISTER(CGTK_TreeView);
+F_CLASS_REGISTER(FGTKTreeView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_TreeViewItem
+// Class:		FGTKTreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CDragAndDrop_TreeViewItem : public CGTK_DragAndDrop
+class CDragAndDrop_TreeViewItem : public FGTKDragAndDrop
 {
-	F_CLASS_DECLARE(CDragAndDrop_TreeViewItem, CGTK_DragAndDrop);
+	F_CLASS_DECLARE(CDragAndDrop_TreeViewItem, FGTKDragAndDrop);
 
 public:
-	CDragAndDrop_TreeViewItem(const CGTK_TreeViewItemWP& TreeViewItem)
+	CDragAndDrop_TreeViewItem(const FGTKTreeViewItemWP& TreeViewItem)
 	{
 		m_Item = TreeViewItem;
 	}
 
-	void OnPaint(FCanvas* pCanvas, const CGTK_Skin* pSkin, const ivec2& Position)
+	void OnPaint(FCanvas* pCanvas, const FGTKSkin* pSkin, const ivec2& Position)
 	{
 		pCanvas->SetTranslation(Position);
 		m_Item.Lock()->OnPaint(pCanvas);
 	}
 
-	CGTK_TreeViewItemWP m_Item;
+	FGTKTreeViewItemWP m_Item;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_TreeViewItem
+// Function:	FGTKTreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_TreeViewItem::CGTK_TreeViewItem(const FString& Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
+FGTKTreeViewItem::FGTKTreeViewItem(const FString& Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
 {
 	m_bUnfolded = false;
 	m_IconIndex = IconIndex;
@@ -50,7 +50,7 @@ CGTK_TreeViewItem::CGTK_TreeViewItem(const FString& Text, int IconIndex) : m_Tex
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeViewItem::Initialize()
+void FGTKTreeViewItem::Initialize()
 {
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("TreeView");
 
@@ -60,15 +60,15 @@ void CGTK_TreeViewItem::Initialize()
 	Container.GetValue("Expand", ExpandRect);
 	Container.GetValue("Contract", ContractRect);
 
-	m_SkinPart_Expand = CGTK_SkinPart(ExpandRect);
-	m_SkinPart_Contract = CGTK_SkinPart(ContractRect);
+	m_SkinPart_Expand = FGTKSkinPart(ExpandRect);
+	m_SkinPart_Contract = FGTKSkinPart(ContractRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeViewItem::OnPaint(FCanvas* pCanvas)
+void FGTKTreeViewItem::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = GetDefaultFont();
 
@@ -103,7 +103,7 @@ void CGTK_TreeViewItem::OnPaint(FCanvas* pCanvas)
 // Function:	TryDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TreeViewItem::TryDragAndDrop(CDragAndDropSP& rDragAndDrop)
+bool FGTKTreeViewItem::TryDragAndDrop(CDragAndDropSP& rDragAndDrop)
 {
 	rDragAndDrop.Reset(FNew CDragAndDrop_TreeViewItem(m_This));
 	return true;
@@ -113,9 +113,9 @@ bool CGTK_TreeViewItem::TryDragAndDrop(CDragAndDropSP& rDragAndDrop)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TreeViewItem::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKTreeViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	CGTK_ListViewItem::OnMouseClick(Mouse, Button);
+	FGTKListViewItem::OnMouseClick(Mouse, Button);
 
 	int x = m_Indentation;
 
@@ -135,9 +135,9 @@ bool CGTK_TreeViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseDblClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TreeViewItem::OnMouseDblClick(const CMouse& Mouse, int Button)
+bool FGTKTreeViewItem::OnMouseDblClick(const CMouse& Mouse, int Button)
 {
-	CGTK_ListViewItem::OnMouseDblClick(Mouse, Button);
+	FGTKListViewItem::OnMouseDblClick(Mouse, Button);
 
 	m_bUnfolded = !m_bUnfolded;
 	RebuildItemList();
@@ -149,9 +149,9 @@ bool CGTK_TreeViewItem::OnMouseDblClick(const CMouse& Mouse, int Button)
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeViewItem::RebuildItemList()
+void FGTKTreeViewItem::RebuildItemList()
 {
-	FSharedPtr<CGTK_TreeView> Owner = m_Owner.Lock();
+	FSharedPtr<FGTKTreeView> Owner = m_Owner.Lock();
 
 	if (Owner.IsValidPtr())
 		Owner->RebuildItemList();
@@ -161,7 +161,7 @@ void CGTK_TreeViewItem::RebuildItemList()
 // Function:	GetIconOffset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_TreeViewItem::GetIconOffset() const
+ivec2 FGTKTreeViewItem::GetIconOffset() const
 {
 	return ivec2(m_Indentation + m_SkinPart_Expand.GetWidth() + 2, 0);
 }
@@ -170,7 +170,7 @@ ivec2 CGTK_TreeViewItem::GetIconOffset() const
 // Function:	GetTextOffset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_TreeViewItem::GetTextOffset() const
+ivec2 FGTKTreeViewItem::GetTextOffset() const
 {
 	return ivec2(GetIconOffset().x + 18, 1);
 }
@@ -178,18 +178,18 @@ ivec2 CGTK_TreeViewItem::GetTextOffset() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_TreeView
+// Function:	FGTKTreeView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_TreeView::CGTK_TreeView()
+FGTKTreeView::FGTKTreeView()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_TreeView
+// Function:	FGTKTreeView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_TreeView::~CGTK_TreeView()
+FGTKTreeView::~FGTKTreeView()
 {
 }
 
@@ -197,10 +197,10 @@ CGTK_TreeView::~CGTK_TreeView()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::Initialize()
+void FGTKTreeView::Initialize()
 {
 	// Create listview
-	m_ListView.Reset(FNew CGTK_ListView);
+	m_ListView.Reset(FNew FGTKListView);
 	AddElement(m_ListView);
 }
 
@@ -208,24 +208,24 @@ void CGTK_TreeView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::SetProperties(const FRegistry<>& Reg)
+void FGTKTreeView::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	m_ListView->SetProperties(Reg.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->Signal_OnSelect.AddListener(FNew FSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
-	m_ListView->Signal_OnDeselect.AddListener(FNew FSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
+	m_ListView->Signal_OnSelect.AddListener(FNew FSignalFunction1<FGTKSelectEvent>(Signal_OnSelect));
+	m_ListView->Signal_OnDeselect.AddListener(FNew FSignalFunction1<FGTKSelectEvent>(Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::Clear()
+void FGTKTreeView::Clear()
 {
 	m_AllItems.ClearAndDeallocate();
 	m_RootItems.ClearAndDeallocate();
@@ -236,7 +236,7 @@ void CGTK_TreeView::Clear()
 // Function:	AddItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::AddItem(const CGTK_TreeViewItemSP& Item, CGTK_TreeViewItemSP Parent)
+void FGTKTreeView::AddItem(const FGTKTreeViewItemSP& Item, FGTKTreeViewItemSP Parent)
 {
 	Item->SetOwner(m_This.Lock());
 
@@ -254,7 +254,7 @@ void CGTK_TreeView::AddItem(const CGTK_TreeViewItemSP& Item, CGTK_TreeViewItemSP
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::RemoveItem(int Index)
+void FGTKTreeView::RemoveItem(int Index)
 {
 	m_RootItems.RemoveAt(Index);
 	RebuildItemList();
@@ -264,7 +264,7 @@ void CGTK_TreeView::RemoveItem(int Index)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::RemoveItem(const CGTK_TreeViewItemSP& Parent, int Index)
+void FGTKTreeView::RemoveItem(const FGTKTreeViewItemSP& Parent, int Index)
 {
 	Parent->m_Items.RemoveAt(Index);
 	RebuildItemList();
@@ -274,7 +274,7 @@ void CGTK_TreeView::RemoveItem(const CGTK_TreeViewItemSP& Parent, int Index)
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::RebuildItemList()
+void FGTKTreeView::RebuildItemList()
 {
 	m_ListView->Clear();
 
@@ -293,7 +293,7 @@ void CGTK_TreeView::RebuildItemList()
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::RebuildItemList(const CGTK_TreeViewItemSP& Item, int Indentation)
+void FGTKTreeView::RebuildItemList(const FGTKTreeViewItemSP& Item, int Indentation)
 {
 	Item->m_Indentation = Indentation * 8;
 	m_ListView->AddItem(Item);
@@ -309,9 +309,9 @@ void CGTK_TreeView::RebuildItemList(const CGTK_TreeViewItemSP& Item, int Indenta
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::SetSize(const ivec2& Size)
+void FGTKTreeView::SetSize(const ivec2& Size)
 {
-	CGTK_Element::SetSize(Size);
+	FGTKElement::SetSize(Size);
 	m_ListView->SetSize(m_Size);
 }
 
@@ -319,7 +319,7 @@ void CGTK_TreeView::SetSize(const ivec2& Size)
 // Function:	GetSelectedItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_TreeViewItemWP CGTK_TreeView::GetSelectedItem()
+FGTKTreeViewItemWP FGTKTreeView::GetSelectedItem()
 {
 	return m_ListView->GetSelectedItem();
 }
@@ -328,7 +328,7 @@ CGTK_TreeViewItemWP CGTK_TreeView::GetSelectedItem()
 // Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::Select(const CGTK_TreeViewItemSP& Item)
+void FGTKTreeView::Select(const FGTKTreeViewItemSP& Item)
 {
 	m_ListView->Select(Item);
 }

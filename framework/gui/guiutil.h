@@ -12,16 +12,16 @@
 class FString;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_Util
+// Class:		FGTKUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_Util
+class FGTKUtil
 {
 public:
-	static bool CreateElementsFromFile(CGTK_Element* pRoot, const FString& Filename);
+	static bool CreateElementsFromFile(FGTKElement* pRoot, const FString& Filename);
 
 private:
-	static void CreateElements(CGTK_Element* pRoot, const FRegistry<>& );
+	static void CreateElements(FGTKElement* pRoot, const FRegistry<>& );
 };
 
 // Macros

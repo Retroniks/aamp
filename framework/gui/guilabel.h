@@ -10,12 +10,12 @@
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_Label
+// Class:		FGTKLabel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_Label : public CGTK_Element
+class FGTKLabel : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_Label, CGTK_Element);
+	F_CLASS_DECLARE(FGTKLabel, FGTKElement);
 
 public:
 	void SetText(const FString& Text) { m_Text = Text; }

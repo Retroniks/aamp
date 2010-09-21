@@ -11,17 +11,17 @@
 #include "guielement.h"
 #include "guiskin.h"
 
-class CGTK_ToolBarEvent : public CGTK_Event
+class FGTKToolBarEvent : public FGTKEvent
 {
 public:
-	CGTK_ToolBarEvent(CGTK_ElementSP Source, int iButton) : CGTK_Event(Source), m_iButton(iButton) { }
+	FGTKToolBarEvent(FGTKElementSP Source, int iButton) : FGTKEvent(Source), m_iButton(iButton) { }
 
 	int m_iButton;
 };
 
-class CGTK_ToolBar : public CGTK_Element
+class FGTKToolBar : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_ToolBar, CGTK_Element);
+	F_CLASS_DECLARE(FGTKToolBar, FGTKElement);
 
 	struct SButton
 	{
@@ -31,11 +31,11 @@ class CGTK_ToolBar : public CGTK_Element
 		int m_Width;
 	};
 
-	typedef FSignal1<CGTK_ToolBarEvent> CSignalClick;
+	typedef FSignal1<FGTKToolBarEvent> CSignalClick;
 
 public:
-	CGTK_ToolBar();
-	~CGTK_ToolBar();
+	FGTKToolBar();
+	~FGTKToolBar();
 
 	void Initialize();
 	void SetProperties(const FRegistry<>& );
@@ -55,7 +55,7 @@ private:
 	int m_Spacing;
 	int m_iPushedButton;
 
-	CGTK_SkinPart m_SkinPart;
+	FGTKSkinPart m_SkinPart;
 	FArray<SButton> m_Buttons;
 };
 

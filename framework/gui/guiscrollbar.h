@@ -11,12 +11,12 @@
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_ScrollBar
+// Class:		FGTKScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_ScrollBar : public CGTK_Element
+class FGTKScrollBar : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_ScrollBar, CGTK_Element);
+	F_CLASS_DECLARE(FGTKScrollBar, FGTKElement);
 
 	enum EScrollUnit
 	{
@@ -25,8 +25,8 @@ class CGTK_ScrollBar : public CGTK_Element
 	};
 
 public:
-	CGTK_ScrollBar();
-	virtual ~CGTK_ScrollBar() { }
+	FGTKScrollBar();
+	virtual ~FGTKScrollBar() { }
 
 	void			SetProperties(const FRegistry<>& );
 
@@ -46,10 +46,10 @@ protected:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_HorizontalScrollBar
+// Class:		FGTKScrollBarHorizontal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_HorizontalScrollBar : public CGTK_ScrollBar
+class FGTKScrollBarHorizontal : public FGTKScrollBar
 {
 	enum EButton
 	{
@@ -61,10 +61,10 @@ class CGTK_HorizontalScrollBar : public CGTK_ScrollBar
 		BUTTON_SLIDER
 	};
 
-	F_CLASS_DECLARE(CGTK_HorizontalScrollBar, CGTK_ScrollBar);
+	F_CLASS_DECLARE(FGTKScrollBarHorizontal, FGTKScrollBar);
 
 public:
-	CGTK_HorizontalScrollBar();
+	FGTKScrollBarHorizontal();
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<>& );
@@ -82,20 +82,20 @@ private:
 private:
 	EButton			m_PressedButton;
 
-	CGTK_SkinPart 	m_SkinPart_LeftButtonUp;
-	CGTK_SkinPart 	m_SkinPart_LeftButtonDown;
-	CGTK_SkinPart 	m_SkinPart_RightButtonUp;
-	CGTK_SkinPart 	m_SkinPart_RightButtonDown;
-	CGTK_SkinPart 	m_SkinPart_SliderUp;
-	CGTK_SkinPart 	m_SkinPart_SliderDown;
-	CGTK_SkinPart 	m_SkinPart_Fill;
+	FGTKSkinPart 	m_SkinPart_LeftButtonUp;
+	FGTKSkinPart 	m_SkinPart_LeftButtonDown;
+	FGTKSkinPart 	m_SkinPart_RightButtonUp;
+	FGTKSkinPart 	m_SkinPart_RightButtonDown;
+	FGTKSkinPart 	m_SkinPart_SliderUp;
+	FGTKSkinPart 	m_SkinPart_SliderDown;
+	FGTKSkinPart 	m_SkinPart_Fill;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_VerticalScrollBar
+// Class:		FGTKScrollBarVertical
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_VerticalScrollBar : public CGTK_ScrollBar
+class FGTKScrollBarVertical : public FGTKScrollBar
 {
 	enum EButton
 	{
@@ -107,10 +107,10 @@ class CGTK_VerticalScrollBar : public CGTK_ScrollBar
 		BUTTON_SLIDER
 	};
 
-	F_CLASS_DECLARE(CGTK_VerticalScrollBar, CGTK_ScrollBar);
+	F_CLASS_DECLARE(FGTKScrollBarVertical, FGTKScrollBar);
 
 public:
-	CGTK_VerticalScrollBar();
+	FGTKScrollBarVertical();
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<>& );
@@ -128,13 +128,13 @@ private:
 private:
 	EButton			m_PressedButton;
 
-	CGTK_SkinPart 	m_SkinPart_UpButtonUp;
-	CGTK_SkinPart 	m_SkinPart_UpButtonDown;
-	CGTK_SkinPart 	m_SkinPart_DownButtonUp;
-	CGTK_SkinPart 	m_SkinPart_DownButtonDown;
-	CGTK_SkinPart 	m_SkinPart_SliderUp;
-	CGTK_SkinPart 	m_SkinPart_SliderDown;
-	CGTK_SkinPart 	m_SkinPart_Fill;
+	FGTKSkinPart 	m_SkinPart_UpButtonUp;
+	FGTKSkinPart 	m_SkinPart_UpButtonDown;
+	FGTKSkinPart 	m_SkinPart_DownButtonUp;
+	FGTKSkinPart 	m_SkinPart_DownButtonDown;
+	FGTKSkinPart 	m_SkinPart_SliderUp;
+	FGTKSkinPart 	m_SkinPart_SliderDown;
+	FGTKSkinPart 	m_SkinPart_Fill;
 };
 
 #endif

@@ -9,15 +9,15 @@
 #include "guibutton.h"
 #include "guiframe.h"
 
-F_CLASS_REGISTER(CGTK_Frame);
+F_CLASS_REGISTER(FGTKFrame);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin* pSkin)
+FGTKElementLook* FGTKFrameLook_Default::Create(const FGTKSkin* pSkin)
 {
-	static FScopePtr<CGTK_FrameLook_Default> Look;
+	static FScopePtr<FGTKFrameLook_Default> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -29,8 +29,8 @@ CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin* pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(FNew CGTK_FrameLook_Default);
-		Look->m_SkinPart = CGTK_SkinPart(FrameRect, BorderSize);
+		Look.Reset(FNew FGTKFrameLook_Default);
+		Look->m_SkinPart = FGTKSkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -40,7 +40,7 @@ CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin* pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_FrameLook_Default::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element* pElement, uint32 Data)
+void FGTKFrameLook_Default::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -51,9 +51,9 @@ void CGTK_FrameLook_Default::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Eleme
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin* pSkin)
+FGTKElementLook* FGTKFrameLook_Fold::Create(const FGTKSkin* pSkin)
 {
-	static FScopePtr<CGTK_FrameLook_Fold> Look;
+	static FScopePtr<FGTKFrameLook_Fold> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -65,8 +65,8 @@ CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin* pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(FNew CGTK_FrameLook_Fold);
-		Look->m_SkinPart = CGTK_SkinPart(FrameRect, BorderSize);
+		Look.Reset(FNew FGTKFrameLook_Fold);
+		Look->m_SkinPart = FGTKSkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -76,7 +76,7 @@ CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin* pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_FrameLook_Fold::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element* pElement, uint32 Data)
+void FGTKFrameLook_Fold::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -84,10 +84,10 @@ void CGTK_FrameLook_Fold::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element*
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_Frame
+// Function:	FGTKFrame
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_Frame::CGTK_Frame()
+FGTKFrame::FGTKFrame()
 {
 	m_Type = TYPE_TAB;
 	m_iActiveTab = 0;
@@ -97,7 +97,7 @@ CGTK_Frame::CGTK_Frame()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::Initialize()
+void FGTKFrame::Initialize()
 {
 	CreateLook();
 }
@@ -106,9 +106,9 @@ void CGTK_Frame::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::SetProperties(const FRegistry<>& Reg)
+void FGTKFrame::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	// Parse flags
 	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "tabinvisible", 0x0 };
@@ -130,8 +130,8 @@ void CGTK_Frame::SetProperties(const FRegistry<>& Reg)
 	if (m_Type == TYPE_FOLD)
 	{
 		FString Title;
-		FSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TOGGLE));
-		FFunction1<CGTK_ButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<CGTK_Frame, CGTK_ButtonEvent_Click>(this, &CGTK_Frame::OnClickTabButton);
+		FSharedPtr<FGTKButton> Button(FNew FGTKButton(FGTKButton::TYPE_TOGGLE));
+		FFunction1<FGTKButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<FGTKFrame, FGTKButtonEvent_Click>(this, &FGTKFrame::OnClickTabButton);
 
 		bool bFolded = false;
 
@@ -184,13 +184,13 @@ void CGTK_Frame::SetProperties(const FRegistry<>& Reg)
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_Frame::AddTab(const FString& Text)
+int FGTKFrame::AddTab(const FString& Text)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
-	FSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TAB));
-	FSharedPtr<CGTK_Element> Frame(FNew CGTK_ElementContainer);
-	FFunction1<CGTK_ButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CGTK_ButtonEvent_Click);
+	FSharedPtr<FGTKButton> Button(FNew FGTKButton(FGTKButton::TYPE_TAB));
+	FSharedPtr<FGTKElement> Frame(FNew FGTKElementContainer);
+	FFunction1<FGTKButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, FGTKButtonEvent_Click);
 
 	if (HasStyle(STYLE_TAB_OUTSIDE))
 	{
@@ -225,19 +225,19 @@ int CGTK_Frame::AddTab(const FString& Text)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::AddElement(const CGTK_ElementSP& Element, int iTab)
+void FGTKFrame::AddElement(const FGTKElementSP& Element, int iTab)
 {
 	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
 		m_TabFrames[iTab]->AddElement(Element);
 	else
-		CGTK_Element::AddElement(Element);
+		FGTKElement::AddElement(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetActiveTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::SetActiveTab(int iTab)
+void FGTKFrame::SetActiveTab(int iTab)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
@@ -254,14 +254,14 @@ void CGTK_Frame::SetActiveTab(int iTab)
 	m_Buttons[iTab]->SetDown(true);
 	m_iActiveTab = iTab;
 
-	Signal_OnChangeTab(CGTK_FrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
+	Signal_OnChangeTab(FGTKFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnClickTabButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::OnClickTabButton(CGTK_ButtonEvent_Click Event)
+void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 {
 	if (m_Type == TYPE_TAB)
 	{
@@ -298,31 +298,31 @@ void CGTK_Frame::OnClickTabButton(CGTK_ButtonEvent_Click Event)
 // Function:	GetInnerSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_Frame::GetInnerSize() const
+ivec2 FGTKFrame::GetInnerSize() const
 {
 	if (m_Type == TYPE_TAB && !HasStyle(STYLE_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
-	return CGTK_Element::GetInnerSize();
+	return FGTKElement::GetInnerSize();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateLook
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::CreateLook()
+void FGTKFrame::CreateLook()
 {
 	if (m_Type == TYPE_TAB)
-		m_pLook = CGTK_FrameLook_Default::Create(m_pSkin);
+		m_pLook = FGTKFrameLook_Default::Create(m_pSkin);
 	else if (m_Type == TYPE_FOLD)
-		m_pLook = CGTK_FrameLook_Fold::Create(m_pSkin);
+		m_pLook = FGTKFrameLook_Fold::Create(m_pSkin);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::OnPaint(FCanvas* pCanvas)
+void FGTKFrame::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
@@ -358,5 +358,5 @@ void CGTK_Frame::OnPaint(FCanvas* pCanvas)
 		}
 	}
 
-	CGTK_Element::OnPaint(pCanvas);
+	FGTKElement::OnPaint(pCanvas);
 }

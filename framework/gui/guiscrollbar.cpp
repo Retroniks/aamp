@@ -7,14 +7,14 @@
 #include <framework/base/class.h>
 #include "guiscrollbar.h"
 
-F_CLASS_REGISTER(CGTK_VerticalScrollBar);
-F_CLASS_REGISTER(CGTK_HorizontalScrollBar);
+F_CLASS_REGISTER(FGTKScrollBarVertical);
+F_CLASS_REGISTER(FGTKScrollBarHorizontal);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_ScrollBar
+// Function:	FGTKScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ScrollBar::CGTK_ScrollBar()
+FGTKScrollBar::FGTKScrollBar()
 {
 	m_Value = 0;
 	m_MaxValue = 0;
@@ -26,9 +26,9 @@ CGTK_ScrollBar::CGTK_ScrollBar()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ScrollBar::SetProperties(const FRegistry<>& Reg)
+void FGTKScrollBar::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_Element::SetProperties(Reg);
+	FGTKElement::SetProperties(Reg);
 
 	bool bUsePercent = false;
 
@@ -47,7 +47,7 @@ void CGTK_ScrollBar::SetProperties(const FRegistry<>& Reg)
 // Function:	Scroll
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ScrollBar::Scroll(int nSteps)
+void FGTKScrollBar::Scroll(int nSteps)
 {
 	if (m_ScrollUnit == UNIT_VALUE)
 		SetValue(m_Value + nSteps * m_ScrollChange);
@@ -58,10 +58,10 @@ void CGTK_ScrollBar::Scroll(int nSteps)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_HorizontalScrollBar
+// Function:	FGTKScrollBarHorizontal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_HorizontalScrollBar::CGTK_HorizontalScrollBar()
+FGTKScrollBarHorizontal::FGTKScrollBarHorizontal()
 {
 	m_PressedButton = BUTTON_NONE;
 }
@@ -70,7 +70,7 @@ CGTK_HorizontalScrollBar::CGTK_HorizontalScrollBar()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::Initialize()
+void FGTKScrollBarHorizontal::Initialize()
 {
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
 
@@ -90,22 +90,22 @@ void CGTK_HorizontalScrollBar::Initialize()
 	Container.GetValue("SliderDown", SliderDown);
 	Container.GetValue("Fill", Fill);
 
-	m_SkinPart_LeftButtonUp = CGTK_SkinPart(LeftButtonUp);
-	m_SkinPart_LeftButtonDown = CGTK_SkinPart(LeftButtonDown);
-	m_SkinPart_RightButtonUp = CGTK_SkinPart(RightButtonUp);
-	m_SkinPart_RightButtonDown = CGTK_SkinPart(RightButtonDown);
-	m_SkinPart_SliderUp = CGTK_SkinPart(SliderUp);
-	m_SkinPart_SliderDown = CGTK_SkinPart(SliderDown);
-	m_SkinPart_Fill = CGTK_SkinPart(Fill);
+	m_SkinPart_LeftButtonUp = FGTKSkinPart(LeftButtonUp);
+	m_SkinPart_LeftButtonDown = FGTKSkinPart(LeftButtonDown);
+	m_SkinPart_RightButtonUp = FGTKSkinPart(RightButtonUp);
+	m_SkinPart_RightButtonDown = FGTKSkinPart(RightButtonDown);
+	m_SkinPart_SliderUp = FGTKSkinPart(SliderUp);
+	m_SkinPart_SliderDown = FGTKSkinPart(SliderDown);
+	m_SkinPart_Fill = FGTKSkinPart(Fill);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::SetProperties(const FRegistry<>& Reg)
+void FGTKScrollBarHorizontal::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_ScrollBar::SetProperties(Reg);
+	FGTKScrollBar::SetProperties(Reg);
 
 	m_Size.y = m_SkinPart_Fill.GetHeight();
 }
@@ -114,7 +114,7 @@ void CGTK_HorizontalScrollBar::SetProperties(const FRegistry<>& Reg)
 // Function:	GetValueFromPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_HorizontalScrollBar::GetValueFromPoint(int p)
+int FGTKScrollBarHorizontal::GetValueFromPoint(int p)
 {
 	if (m_MaxValue == 0)
 		return 0;
@@ -134,7 +134,7 @@ int CGTK_HorizontalScrollBar::GetValueFromPoint(int p)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::OnPaint(FCanvas* pCanvas)
+void FGTKScrollBarHorizontal::OnPaint(FCanvas* pCanvas)
 {
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
@@ -186,7 +186,7 @@ void CGTK_HorizontalScrollBar::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_HorizontalScrollBar::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKScrollBarHorizontal::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button != MOUSEBUTTON_LEFT)
 		return true;
@@ -243,7 +243,7 @@ bool CGTK_HorizontalScrollBar::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_HorizontalScrollBar::OnMouseMove(const CMouse& Mouse)
+bool FGTKScrollBarHorizontal::OnMouseMove(const CMouse& Mouse)
 {
 	if (m_PressedButton != BUTTON_SLIDER)
 		return true;
@@ -259,7 +259,7 @@ bool CGTK_HorizontalScrollBar::OnMouseMove(const CMouse& Mouse)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_HorizontalScrollBar::OnMouseRelease(const CMouse&, int Button)
+bool FGTKScrollBarHorizontal::OnMouseRelease(const CMouse&, int Button)
 {
 	if (Button != MOUSEBUTTON_LEFT)
 		return true;
@@ -276,7 +276,7 @@ bool CGTK_HorizontalScrollBar::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::OnMouseEnter(const CMouse&)
+void FGTKScrollBarHorizontal::OnMouseEnter(const CMouse&)
 {
 }
 
@@ -284,7 +284,7 @@ void CGTK_HorizontalScrollBar::OnMouseEnter(const CMouse&)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::OnMouseLeave(const CMouse&)
+void FGTKScrollBarHorizontal::OnMouseLeave(const CMouse&)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, false);
@@ -293,10 +293,10 @@ void CGTK_HorizontalScrollBar::OnMouseLeave(const CMouse&)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGTK_VerticalScrollBar
+// Function:	FGTKScrollBarVertical
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_VerticalScrollBar::CGTK_VerticalScrollBar()
+FGTKScrollBarVertical::FGTKScrollBarVertical()
 {
 	m_PressedButton = BUTTON_NONE;
 }
@@ -305,7 +305,7 @@ CGTK_VerticalScrollBar::CGTK_VerticalScrollBar()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::Initialize()
+void FGTKScrollBarVertical::Initialize()
 {
 	const FRegistry<>& Container = m_pSkin->GetElementContainer("VerticalScrollBar");
 
@@ -325,13 +325,13 @@ void CGTK_VerticalScrollBar::Initialize()
 	Container.GetValue("SliderDown", SliderDown);
 	Container.GetValue("Fill", Fill);
 
-	m_SkinPart_UpButtonUp = CGTK_SkinPart(UpButtonUp);
-	m_SkinPart_UpButtonDown = CGTK_SkinPart(UpButtonDown);
-	m_SkinPart_DownButtonUp = CGTK_SkinPart(DownButtonUp);
-	m_SkinPart_DownButtonDown = CGTK_SkinPart(DownButtonDown);
-	m_SkinPart_SliderUp = CGTK_SkinPart(SliderUp);
-	m_SkinPart_SliderDown = CGTK_SkinPart(SliderDown);
-	m_SkinPart_Fill = CGTK_SkinPart(Fill);
+	m_SkinPart_UpButtonUp = FGTKSkinPart(UpButtonUp);
+	m_SkinPart_UpButtonDown = FGTKSkinPart(UpButtonDown);
+	m_SkinPart_DownButtonUp = FGTKSkinPart(DownButtonUp);
+	m_SkinPart_DownButtonDown = FGTKSkinPart(DownButtonDown);
+	m_SkinPart_SliderUp = FGTKSkinPart(SliderUp);
+	m_SkinPart_SliderDown = FGTKSkinPart(SliderDown);
+	m_SkinPart_Fill = FGTKSkinPart(Fill);
 
 	m_Size.x = m_SkinPart_Fill.GetWidth();
 }
@@ -340,9 +340,9 @@ void CGTK_VerticalScrollBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::SetProperties(const FRegistry<>& Reg)
+void FGTKScrollBarVertical::SetProperties(const FRegistry<>& Reg)
 {
-	CGTK_ScrollBar::SetProperties(Reg);
+	FGTKScrollBar::SetProperties(Reg);
 
 	m_Size.x = m_SkinPart_Fill.GetWidth();
 }
@@ -351,7 +351,7 @@ void CGTK_VerticalScrollBar::SetProperties(const FRegistry<>& Reg)
 // Function:	GetValueFromPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_VerticalScrollBar::GetValueFromPoint(int p)
+int FGTKScrollBarVertical::GetValueFromPoint(int p)
 {
 	if (m_MaxValue == 0)
 		return 0;
@@ -371,7 +371,7 @@ int CGTK_VerticalScrollBar::GetValueFromPoint(int p)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::OnPaint(FCanvas* pCanvas)
+void FGTKScrollBarVertical::OnPaint(FCanvas* pCanvas)
 {
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
@@ -423,7 +423,7 @@ void CGTK_VerticalScrollBar::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_VerticalScrollBar::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKScrollBarVertical::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -482,7 +482,7 @@ bool CGTK_VerticalScrollBar::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_VerticalScrollBar::OnMouseRelease(const CMouse&, int Button)
+bool FGTKScrollBarVertical::OnMouseRelease(const CMouse&, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -499,7 +499,7 @@ bool CGTK_VerticalScrollBar::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_VerticalScrollBar::OnMouseMove(const CMouse& Mouse)
+bool FGTKScrollBarVertical::OnMouseMove(const CMouse& Mouse)
 {
 	if (m_PressedButton != 5)
 		return true;
@@ -516,7 +516,7 @@ bool CGTK_VerticalScrollBar::OnMouseMove(const CMouse& Mouse)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::OnMouseEnter(const CMouse&)
+void FGTKScrollBarVertical::OnMouseEnter(const CMouse&)
 {
 }
 
@@ -524,7 +524,7 @@ void CGTK_VerticalScrollBar::OnMouseEnter(const CMouse&)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::OnMouseLeave(const CMouse&)
+void FGTKScrollBarVertical::OnMouseLeave(const CMouse&)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, false);
@@ -534,7 +534,7 @@ void CGTK_VerticalScrollBar::OnMouseLeave(const CMouse&)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ScrollBar::SetValue(int Value)
+void FGTKScrollBar::SetValue(int Value)
 {
 	m_Value = FClamp(Value, 0, m_MaxValue);
 }
@@ -543,7 +543,7 @@ void CGTK_ScrollBar::SetValue(int Value)
 // Function:	SetMaxValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ScrollBar::SetMaxValue(int MaxValue)
+void FGTKScrollBar::SetMaxValue(int MaxValue)
 {
 	m_MaxValue = FMax(MaxValue, 0);
 	m_Value = FClamp(m_Value, 0, m_MaxValue);

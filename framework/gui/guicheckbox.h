@@ -13,15 +13,15 @@
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGTK_CheckBox
+// Class:		FGTKCheckBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGTK_CheckBox : public CGTK_Element
+class FGTKCheckBox : public FGTKElement
 {
-	F_CLASS_DECLARE(CGTK_CheckBox, CGTK_Element);
+	F_CLASS_DECLARE(FGTKCheckBox, FGTKElement);
 
 public:
-	CGTK_CheckBox();
+	FGTKCheckBox();
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<>& );
@@ -39,8 +39,8 @@ private:
 	bool			m_bChecked;
 	FString			m_Text;
 
-	CGTK_SkinPart	m_SkinPart_Checked;
-	CGTK_SkinPart	m_SkinPart_Unchecked;
+	FGTKSkinPart	m_SkinPart_Checked;
+	FGTKSkinPart	m_SkinPart_Unchecked;
 };
 
 #endif
