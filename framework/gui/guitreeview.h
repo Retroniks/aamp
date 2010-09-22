@@ -66,7 +66,7 @@ private:
 	FString						m_Text;
 	FGTKSkinPart				m_SkinPart_Expand;
 	FGTKSkinPart				m_SkinPart_Contract;
-	FWeakPtr<FGTKTreeView> 	m_Owner;
+	FWeakPtr<FGTKTreeView> 		m_Owner;
 	FArray<FGTKTreeViewItemSP>	m_Items;
 };
 

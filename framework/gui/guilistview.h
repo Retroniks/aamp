@@ -121,7 +121,7 @@ public:
 	void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
 	int								GetNumItems()							const	{ return m_Items.GetSize(); }
-	FGTKListViewItemSP&			GetItem(int i)									{ return m_Items[i]; }
+	FGTKListViewItemSP&				GetItem(int i)									{ return m_Items[i]; }
 	const FGTKListViewItemSP&		GetItem(int i)							const	{ return m_Items[i]; }
 	const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
 	const FGTKListViewItemWP		GetSelectedItem()						const	{ return m_SelectedItem; }
@@ -151,7 +151,7 @@ private:
 
 	FGTKSkinPart					m_SkinPart;
 	FArray<FGTKListViewItemSP>		m_Items;
-	FSharedPtr<FGTKElement>		m_ItemLayer;
+	FSharedPtr<FGTKElement>			m_ItemLayer;
 	FWeakPtr<FGTKListViewItem>		m_SelectedItem;
 	FSharedPtr<FGTKScrollBarVertical> m_ScrollElement;
 };

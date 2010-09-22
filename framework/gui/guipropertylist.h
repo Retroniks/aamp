@@ -53,7 +53,7 @@ public:
 	void				SetSize(const ivec2& Size);
 
 	FGTKSkinPart&		GetCellPart()					{ return m_SkinPart_Cell; }
-	FGTKListViewSP&	GetListView()					{ return m_ListView; }
+	FGTKListViewSP&		GetListView()					{ return m_ListView; }
 	const CContainer&	GetContainer()			const	{ return m_PropertyContainer; }
 
 	CSignalChange		Signal_OnChange;
