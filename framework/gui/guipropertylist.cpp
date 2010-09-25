@@ -17,121 +17,6 @@
 F_CLASS_REGISTER(FGTKPropertyList);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyItem
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyItem : public FGTKListViewItem
-{
-	F_CLASS_DECLARE(FGTKPropertyItem, FGTKListViewItem);
-
-public:
-	FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly = false)
-		: m_pOwner(pOwner), m_Key(Key), m_pProperty(pProperty), m_TemplateValue(TemplateValue), m_bReadOnly(bReadOnly)
-	{
-		UpdateChangedFlag();
-	}
-
-	void OnPaint(FCanvas* pCanvas)
-	{
-		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
-		const int SeparatorX = GetSeparatorPosition();
-		const int Width = m_Size.x;
-
-		if (m_bReadOnly)
-			m_pSkin->PaintIcon16(pCanvas, ivec2(SeparatorX-16, 0), 12);
-		else if (m_bChanged)
-			m_pSkin->PaintIcon16(pCanvas, ivec2(SeparatorX-16, 0), 13);
-
-		if (!m_bReadOnly && IsSelected())
-		{
-//				pCanvas->SetAddColor(m_pSkin->GetColor(COLOR_SELECTED));
-			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
-//				pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
-		}
-		else
-			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
-
-		if (m_bChanged)
-		{
-//				pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
-//				pCanvas->PaintRect(FCanvasRect(SeparatorX, 0, Width, m_pOwner->GetCellPart().GetHeight()), FColor(230, 255, 212), RD_BLENDMODE_MODULATE);
-			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
-//				pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
-		}
-		else
-			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
-
-		pCanvas->PaintText(pFont, ivec2(2, 1), F_COLOR_BLACK, m_Key, GetDefaultFontSize());
-	}
-
-	bool OnMouseDblClick(const CMouse& Mouse, int Button)
-	{
-		if (Button == MOUSEBUTTON_LEFT && m_bChanged)
-		{
-			ivec2 AbsPosition = Mouse.GetCursorPosition();
-			ivec2 RelPosition = GetRelativePosition(AbsPosition);
-			int SepPosition = GetSeparatorPosition();
-
-			if (RelPosition.x >= SepPosition - 16 && RelPosition.x < SepPosition)
-			{
-				m_pProperty->SetValue(m_pProperty->GetType(), m_TemplateValue);
-				OnPropertyChanged();
-			}
-		}
-
-		return true;
-	}
-
-protected:
-	virtual void OnPropertyChanged()
-	{
-		FGTKElementSP Owner = m_pOwner->m_This.Lock();
-		const FRegistryStr& Container = m_pOwner->GetContainer();
-
-		FGTKPropertyListChangeEvent Event(Owner, &Container, "");
-		m_pOwner->Signal_OnChange(Event);
-
-		UpdateChangedFlag();
-	}
-
-	FString GetValueAsString() const
-	{
-		FString Value;
-		bool bValueOK = m_pProperty->GetValueAsString(Value);
-		F_ASSERT(bValueOK);
-		return Value;
-	}
-
-	void OnChildFocusChanged(FGTKFocusEvent Event)
-	{
-		if (Event.InFocus())
-			OnGotFocus();
-		else
-			OnLostFocus();
-	}
-
-	int GetSeparatorPosition() const
-	{
-		return m_Size.x / 2;
-	}
-
-	void UpdateChangedFlag()
-	{
-		FProperty TemplateProperty;
-		TemplateProperty.SetValue(m_pProperty->GetType(), m_TemplateValue);
-		m_bChanged = *m_pProperty != TemplateProperty;
-	}
-
-protected:
-	bool m_bChanged;
-	bool m_bReadOnly;
-	FString m_Key;
-	FString m_TemplateValue;
-	FProperty* m_pProperty;
-	FGTKPropertyList* m_pOwner;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKCategoryItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -393,17 +278,18 @@ void FGTKPropertyList::SetProperties(const FRegistry<>& Reg)
 // Function:	SetContainer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::SetContainer(const CContainer& Template, const CContainer& Properties)
+void FGTKPropertyList::SetContainer(const LContainer& Template, const LContainer& Properties)
 {
 	m_ListView->Clear();
-	m_PropertyContainer.Clear();
+	m_Properties.Clear();
 
-	CContainer::FConstContainerIterator It = Template.GetContainerIterator();
+	LContainer::FConstContainerIterator It = Template.GetContainerIterator();
 
 	FString Key;
-	FString Type;
 	FString Value;
 	FString TemplateValue;
+	FString Type;
+	FString EditType;
 
 	while (It)
 	{
@@ -412,6 +298,8 @@ void FGTKPropertyList::SetContainer(const CContainer& Template, const CContainer
 		bValid |= (*It)->GetValue("Key", Key);
 		bValid |= (*It)->GetValue("Type", Type);
 		bValid |= (*It)->GetValue("Value", TemplateValue);
+
+		(*It)->GetValue("EditType", EditType, FString(""));
 
 		if (!bValid)
 			continue;
@@ -431,7 +319,7 @@ void FGTKPropertyList::SetContainer(const CContainer& Template, const CContainer
 
 			if (PropertyType != FProperty::T_UNASSIGNED)
 			{
-				F_ASSERT(!m_PropertyContainer.IsPropertyKeyUsed(Key));
+				F_ASSERT(!m_Properties.IsPropertyKeyUsed(Key));
 
 				// Read properties
 				bool bHidden = false;
@@ -442,7 +330,7 @@ void FGTKPropertyList::SetContainer(const CContainer& Template, const CContainer
 
 				// Create property
 				FProperty* pProperty = FNew FProperty;
-				m_PropertyContainer.SetProperty(Key, pProperty);
+				m_Properties.SetProperty(Key, pProperty);
 
 				if (!pProperty->SetValue(FProperty::GetTypeFromString(Type), Value))
 				{
@@ -455,7 +343,7 @@ void FGTKPropertyList::SetContainer(const CContainer& Template, const CContainer
 					// Try to override the key with a display name
 					(*It)->GetValue("Name", Key);
 
-					FGTKListViewItemSP Item = CreatePropertyItem(Key, pProperty, TemplateValue, bReadOnly);
+					FGTKListViewItemSP Item = CreatePropertyItem(pProperty, Key, EditType, TemplateValue, bReadOnly);
 					m_ListView->AddItem(Item);
 				}
 			}
@@ -479,7 +367,7 @@ void FGTKPropertyList::SetSize(const ivec2& Size)
 // Function:	CreatePropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
+FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(FProperty* pProperty, const FString& Key, const FString& EditType, const FString& TemplateValue, bool bReadOnly)
 {
 	FProperty::LType Type = pProperty->GetType();
 
@@ -492,4 +380,114 @@ FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FString& Key, FPro
 		default:
 			return FGTKListViewItemSP(FNew FGTKPropertyItem_TextBox(this, Key, pProperty, TemplateValue, bReadOnly));
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FGTKPropertyItem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FGTKPropertyItem::FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
+: m_pOwner(pOwner), m_Key(Key), m_pProperty(pProperty), m_TemplateValue(TemplateValue), m_bReadOnly(bReadOnly)
+{
+	UpdateChangedFlag();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPaint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKPropertyItem::OnPaint(FCanvas* pCanvas)
+{
+	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	const int SeparatorX = GetSeparatorPosition();
+	const int Width = m_Size.x;
+
+	if (m_bReadOnly)
+		m_pSkin->PaintIcon16(pCanvas, ivec2(SeparatorX-16, 0), 12);
+	else if (m_bChanged)
+		m_pSkin->PaintIcon16(pCanvas, ivec2(SeparatorX-16, 0), 13);
+
+	if (!m_bReadOnly && IsSelected())
+		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
+	else
+		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
+
+	if (m_bChanged)
+		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
+	else
+		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
+
+	pCanvas->PaintText(pFont, ivec2(2, 1), F_COLOR_BLACK, m_Key, GetDefaultFontSize());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseDblClick
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FGTKPropertyItem::OnMouseDblClick(const CMouse& Mouse, int Button)
+{
+	if (Button == MOUSEBUTTON_LEFT && m_bChanged)
+	{
+		ivec2 AbsPosition = Mouse.GetCursorPosition();
+		ivec2 RelPosition = GetRelativePosition(AbsPosition);
+		int SepPosition = GetSeparatorPosition();
+
+		if (RelPosition.x >= SepPosition - 16 && RelPosition.x < SepPosition)
+		{
+			m_pProperty->SetValue(m_pProperty->GetType(), m_TemplateValue);
+			OnPropertyChanged();
+		}
+	}
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPropertyChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKPropertyItem::OnPropertyChanged()
+{
+	FGTKElementSP Owner = m_pOwner->m_This.Lock();
+	const FRegistryStr& Container = m_pOwner->GetContainer();
+
+	FGTKPropertyListChangeEvent Event(Owner, &Container, "");
+	m_pOwner->Signal_OnChange(Event);
+
+	UpdateChangedFlag();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValueAsString
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FString FGTKPropertyItem::GetValueAsString() const
+{
+	FString Value;
+	bool bValueOK = m_pProperty->GetValueAsString(Value);
+	F_ASSERT(bValueOK);
+	return Value;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnChildFocusChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKPropertyItem::OnChildFocusChanged(FGTKFocusEvent Event)
+{
+	if (Event.InFocus())
+		OnGotFocus();
+	else
+		OnLostFocus();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	UpdateChangedFlag
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKPropertyItem::UpdateChangedFlag()
+{
+	FProperty TemplateProperty;
+	TemplateProperty.SetValue(m_pProperty->GetType(), m_TemplateValue);
+	m_bChanged = *m_pProperty != TemplateProperty;
 }

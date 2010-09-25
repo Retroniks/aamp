@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_ELEMENT
-#define FRAMEWORK_GTK_ELEMENT
+#ifndef FRAMEWORK_GTK_ELEMENT_H
+#define FRAMEWORK_GTK_ELEMENT_H
 
 #include <framework/base/class.h>
 #include <framework/math/vec2.h>

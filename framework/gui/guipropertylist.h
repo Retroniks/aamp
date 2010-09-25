@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_PROPERTYLIST
-#define FRAMEWORK_GTK_PROPERTYLIST
+#ifndef FRAMEWORK_GTK_PROPERTYLIST_H
+#define FRAMEWORK_GTK_PROPERTYLIST_H
 
 #include <framework/base/registry.h>
 #include "guilistview.h"
@@ -26,8 +26,8 @@ public:
 	FGTKPropertyListChangeEvent(FGTKElementSP Source, const FRegistryStr* pContainer, const FString& Key)
 		: FGTKEvent(Source), m_pContainer(pContainer), m_Key(Key) { }
 
-	const FString& GetKey() const { return m_Key; }
-	const FRegistryStr& GetContainer() const { return *m_pContainer; }
+	const FString& GetKey() const				{ return m_Key; }
+	const FRegistryStr& GetContainer() const	{ return *m_pContainer; }
 
 private:
 	FString m_Key;
@@ -42,31 +42,61 @@ class FGTKPropertyList : public FGTKElement
 {
 	F_CLASS_DECLARE(FGTKPropertyList, FGTKElement);
 
-	typedef FRegistryStr CContainer;
-	typedef FSharedPtr<FGTKListView> FGTKListViewSP;
-	typedef FSignal1<FGTKPropertyListChangeEvent> CSignalChange;
+	typedef FRegistryStr LContainer;
+	typedef FSharedPtr<FGTKListView> LGTKListViewSP;
+	typedef FSignal1<FGTKPropertyListChangeEvent> LSignalChange;
 
 public:
-	void				Initialize();
-	void				SetProperties(const FRegistry<>& );
-	void				SetContainer(const CContainer& Template, const CContainer& Properties);
-	void				SetSize(const ivec2& Size);
+	void Initialize();
+	void SetProperties(const FRegistry<>& );
+	void SetContainer(const LContainer& Template, const LContainer& Properties);
+	void SetSize(const ivec2& Size);
 
-	FGTKSkinPart&		GetCellPart()					{ return m_SkinPart_Cell; }
-	FGTKListViewSP&		GetListView()					{ return m_ListView; }
-	const CContainer&	GetContainer()			const	{ return m_PropertyContainer; }
+	FGTKSkinPart& GetCellPart()					{ return m_SkinPart_Cell; }
+	LGTKListViewSP& GetListView()				{ return m_ListView; }
+	const LContainer& GetContainer() const		{ return m_Properties; }
 
-	CSignalChange		Signal_OnChange;
+	LSignalChange Signal_OnChange;
 
-private:
-	FGTKListViewItemSP	CreatePropertyItem(const FString& Key, FProperty*, const FString& TemplateValue, bool bReadOnly);
-	ivec2				GetItemPosition(int Index);
-	ivec2				GetItemAbsolutePosition(int Index);
+protected:
+	virtual FGTKListViewItemSP CreatePropertyItem(FProperty*, const FString& Key, const FString& EditType, const FString& TemplateValue, bool bReadOnly);
 
 private:
-	FGTKListViewSP		m_ListView;
-	FGTKSkinPart		m_SkinPart_Cell;
-	CContainer			m_PropertyContainer;
+	LGTKListViewSP m_ListView;
+	FGTKSkinPart m_SkinPart_Cell;
+	LContainer m_Properties;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FGTKPropertyItem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FGTKPropertyItem : public FGTKListViewItem
+{
+	F_CLASS_DECLARE(FGTKPropertyItem, FGTKListViewItem);
+
+public:
+	FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly = false);
+
+	void OnPaint(FCanvas* pCanvas);
+	bool OnMouseDblClick(const CMouse& Mouse, int Button);
+
+protected:
+	virtual void OnPropertyChanged();
+	virtual void OnChildFocusChanged(FGTKFocusEvent Event);
+
+	void UpdateChangedFlag();
+
+	FString GetValueAsString() const;
+	int GetSeparatorPosition() const { return m_Size.x / 2; }
+
+protected:
+	FString m_Key;
+	FString m_TemplateValue;
+	FGTKPropertyList* m_pOwner;
+	FProperty* m_pProperty;
+	bool m_bChanged;
+	bool m_bReadOnly;
 };
 
 #endif

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_EVENT
-#define FRAMEWORK_GTK_EVENT
+#ifndef FRAMEWORK_GTK_EVENT_H
+#define FRAMEWORK_GTK_EVENT_H
 
 #include <framework/base/base.h>
 
