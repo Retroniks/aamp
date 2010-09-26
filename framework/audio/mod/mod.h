@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_MOD_H
 #define FRAMEWORK_MOD_H
 
+#include <framework/base/class.h>
 #include <framework/base/string.h>
 
 class FInputStream;
@@ -43,10 +44,10 @@ enum
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FModInfo
+// Class:		FMODInfo
 // Description: Optional Module Information
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FModInfo
+class FMODInfo
 {
 public:
 	FString						m_Name;
@@ -56,12 +57,14 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMod
+// Class:		FMODSong
 // Description: Mod container object
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMod
+class FMODSong : public FClass
 {
-	friend class FModReplayer;
+	friend class FMODReplayer;
+
+	F_CLASS_DECLARE(FMODSong, FClass);
 
 public:
 	// Note
@@ -173,14 +176,14 @@ public:
 		LSample*				m_pSamples;
 	};
 
-	friend class				FModTrack;
+	friend class				FMODTrack;
 
 public:
-	FMod();
-	~FMod();
+	FMODSong();
+	~FMODSong();
 
 	void						CleanUp();
-	bool						Load(FInputStream&, FModInfo * = 0x0);		// Loads any supported format
+	bool						Load(FInputStream&, FMODInfo * = 0x0);		// Loads any supported format
 
 	bool						IsReady()											const	{ return m_bReady; }
 	bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
@@ -196,10 +199,10 @@ private:
 	void						AllocatePatterns(int n);
 	void						AllocateInstruments(int n);
 
-	bool						LoadMOD(FInputStream&, FModInfo * = 0x0);	// Loads a .mod module
-	bool						LoadMTM(FInputStream&, FModInfo * = 0x0);	// Loads a .mtm module
-	bool						LoadS3M(FInputStream&, FModInfo * = 0x0);	// Loads a .s3m module
-	bool						LoadXM (FInputStream&, FModInfo * = 0x0);	// Loads a .xm module
+	bool						LoadMOD(FInputStream&, FMODInfo * = 0x0);	// Loads a .mod module
+	bool						LoadMTM(FInputStream&, FMODInfo * = 0x0);	// Loads a .mtm module
+	bool						LoadS3M(FInputStream&, FMODInfo * = 0x0);	// Loads a .s3m module
+	bool						LoadXM (FInputStream&, FMODInfo * = 0x0);	// Loads a .xm module
 
 private:
 	bool						m_bReady;									// If loaded

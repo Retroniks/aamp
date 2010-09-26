@@ -10,7 +10,7 @@
 #if defined MODULE_MOD || defined MODULE_MTM || defined MODULE_S3M
 
 // Used by MOD/MTM/S3M. Includes 16 finetunes used by MOD/MTM.
-int16 g_ModTable_AmigaPeriod[16][60] = {
+int16 g_MODTable_AmigaPeriod[16][60] = {
 	{1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960 , 906,	// Finetune 0
 	856 , 808 , 762 , 720 , 678 , 640 , 604 , 570 , 538 , 508 , 480 , 453,
 	428 , 404 , 381 , 360 , 339 , 320 , 302 , 285 , 269 , 254 , 240 , 226,
@@ -107,7 +107,7 @@ int16 g_ModTable_AmigaPeriod[16][60] = {
 // Generated with: lutgen.py "int(107*2**(8 - i/12.0/8)+0.5)" "12*4*8-8" "12*5*8" 12 --cols
 //
 // Used only by XM files with amiga periods
-int16 g_ModTable_XMAmigaPeriod[12*8+9] = {
+int16 g_MODTable_XMAmigaPeriod[12*8+9] = {
 	1814,1801,1788,1775,1762,1749,1737,1724,1712,1700,1687,1675,
 	1663,1651,1639,1628,1616,1604,1593,1581,1570,1559,1547,1536,
 	1525,1514,1503,1493,1482,1471,1461,1450,1440,1429,1419,1409,
@@ -131,7 +131,7 @@ int16 g_ModTable_XMAmigaPeriod[12*8+9] = {
 
 // Linear frequency table used by XM files with linear periods.
 // Generated with: lutgen.py "int(8363*2**((4608.0-i)/768.0)+0.5)" 0 767 8
-int32 g_ModTable_XMLinearFreq[768] = {
+int32 g_MODTable_XMLinearFreq[768] = {
 	535232,534749,534267,533785,533303,532822,532341,531861,
 	531381,530902,530423,529945,529466,528989,528512,528035,
 	527558,527083,526607,526132,525657,525183,524709,524236,
@@ -238,7 +238,7 @@ int32 g_ModTable_XMLinearFreq[768] = {
 // Values are in 16.16 fixed point.
 //
 // Formula: 0x10000 * 2^(-i/12)
-int32 g_ModTable_AmigaPeriodRaise[16] = {
+int32 g_MODTable_AmigaPeriodRaise[16] = {
 	65536,61858,58386,55109,52016,49097,46341,43740,41285,38968,36781,34716,
 	32768,30929,29193,27554
 };
@@ -246,7 +246,7 @@ int32 g_ModTable_AmigaPeriodRaise[16] = {
 #ifdef MODULE_S3M
 
 // 16 finetune values used by Scream Tracker 3. From ST3 documentation.
-int16 g_ModTable_S3MFinetuneFreq[16] = {
+int16 g_MODTable_S3MFinetuneFreq[16] = {
 	7895, 7941, 7985, 8046,
 	8107, 8169, 8232, 8280,
 	8363, 8413, 8463, 8529,
@@ -256,7 +256,7 @@ int16 g_ModTable_S3MFinetuneFreq[16] = {
 #endif
 
 // Sine vibrato table. From Protracker.
-int16 g_ModTable_SinVibrato[64] = {
+int16 g_MODTable_SinVibrato[64] = {
 	0,   24,   49,   74,   97,  120,  141,  161,
 	180,  197,  212,  224,  235,  244,  250,  253,
 	255,  253,  250,  244,  235,  224,  212,  197,
@@ -271,7 +271,7 @@ int16 g_ModTable_SinVibrato[64] = {
 
 // XM Instrument Sine Vibrato Table
 // Formula: 64 * sin(i * 2 * PI / 256.0f);
-int8 g_ModTable_XMInstSinVibrato[256] = {
+int8 g_MODTable_XMInstSinVibrato[256] = {
 	0,  2,  3,  5,  6,  8,  9,  11, 12, 14, 16, 17, 19, 20, 22, 23,
 	24, 26, 27, 29, 30, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
 	45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 56, 57, 58, 59,
@@ -293,19 +293,19 @@ int8 g_ModTable_XMInstSinVibrato[256] = {
 #endif
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mod_GetNoteFromAmigaPeriod
+// Function:	MOD_GetNoteFromAmigaPeriod
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int Mod_GetNoteFromAmigaPeriod(int Period)
+int MOD_GetNoteFromAmigaPeriod(int Period)
 {
 	return int(96 - 12*FLog2(fp32(Period) / 107.0f) + 0.5f);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mod_RaiseAmigaPeriod
+// Function:	MOD_RaiseAmigaPeriod
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int Mod_RaiseAmigaPeriod(int Period, int HalfNotes)
+int MOD_RaiseAmigaPeriod(int Period, int HalfNotes)
 {
-	return Period * g_ModTable_AmigaPeriodRaise[HalfNotes] >> 16;
+	return Period * g_MODTable_AmigaPeriodRaise[HalfNotes] >> 16;
 }

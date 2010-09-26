@@ -10,23 +10,23 @@
 #include <framework/audio/audiodevice.h>
 #include "mod.h"
 
-class FModTrack;
+class FMODTrack;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FModReplayer
+// Class:		FMODReplayer
 // Description: Module replayer main class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FModReplayer : public FMusic
+class FMODReplayer : public FMusic
 {
 public:
-	friend class FModTrack;
+	friend class FMODTrack;
 
 public:
-	FModReplayer(FAudioDevice*);
-	~FModReplayer();
+	FMODReplayer(FAudioDevice*);
+	~FMODReplayer();
 
 	// Play control
-	void			StartPlayback(FMod*, bool bLooped);		// Start playing
+	void			StartPlayback(FMODSong*, bool bLooped);		// Start playing
 	void			StopPlayback();							// Stop playing
 	void			PausePlayback();						// Toggle pause on/off
 	void			NextPattern();							// Jump to next pattern
@@ -78,8 +78,8 @@ private:
 	uint16			m_PatternEffectParam;
 	uint8			m_PatternDelay;				// Current Pattern Delay
 
-	FMod*			m_pMod;						// Current module
-	FModTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
+	FMODSong*			m_pMod;						// Current module
+	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 	uint8			m_nTracks;					// Number of tracks allocated
 
 	// Internal

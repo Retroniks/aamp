@@ -58,7 +58,7 @@ struct S3M_Sample
 // Function:	S3M_LoadInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool S3M_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrument)
+static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -96,7 +96,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstru
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
-		FMod::LSample& rSample = rInstrument.GetSampleRef(0);
+		FMODSong::LSample& rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
 		rSample.m_bValid		= true;
@@ -151,14 +151,14 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstru
 // Function:	S3M_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool S3M_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int8 ChannelMap[32], int NumChannels, int& rNumUsedChannels)
+static bool S3M_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, int8 ChannelMap[32], int NumChannels, int& rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
 	uint8 Row = 0;
 	uint8 Data;
 
-	FArray<FMod::LNote> Notes;
+	FArray<FMODSong::LNote> Notes;
 
 	while (Row < 64)
 	{
@@ -175,7 +175,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int
 				if ((Data & (32 | 64 | 128)) && Channel+1 > rNumUsedChannels)
 					rNumUsedChannels = Channel+1;
 
-				FMod::LNote Note;
+				FMODSong::LNote Note;
 				Note.m_Index = Row * NumChannels + Channel;
 
 				// Has note
@@ -256,7 +256,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int
 // Function:	LoadS3M
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadS3M(FInputStream& rStream, FModInfo* pModuleInfo)
+bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 {
 	CleanUp();
 

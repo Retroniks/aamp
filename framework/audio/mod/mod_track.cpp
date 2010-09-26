@@ -14,7 +14,7 @@
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::Initialize(FMod* pModule, FModReplayer* pPlayer, FVoice* pChannel, int DefaultPan)
+void FMODTrack::Initialize(FMODSong* pModule, FMODReplayer* pPlayer, FVoice* pChannel, int DefaultPan)
 {
 	m_pModule = pModule;
 	m_pPlayer = pPlayer;
@@ -28,7 +28,7 @@ void FModTrack::Initialize(FMod* pModule, FModReplayer* pPlayer, FVoice* pChanne
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::Reset()
+void FMODTrack::Reset()
 {
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
@@ -53,7 +53,7 @@ void FModTrack::Reset()
 // Function:	SetPlayerGlobalVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::SetPlayerGlobalVolume(int v)
+void FMODTrack::SetPlayerGlobalVolume(int v)
 {
 	for (int i = 0; i < m_pPlayer->m_nTracks; i++)
 		m_pPlayer->m_Tracks[i]->FlagMixerChange(MIXERCHANGE_VOLUME);
@@ -65,7 +65,7 @@ void FModTrack::SetPlayerGlobalVolume(int v)
 // Function:	StopSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::StopSample()
+void FMODTrack::StopSample()
 {
 	if (m_pMixerVoice)
 		m_pMixerVoice->Disable();
@@ -77,7 +77,7 @@ void FModTrack::StopSample()
 // Function:	SetPeriod
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::SetPeriod(int Period)
+void FMODTrack::SetPeriod(int Period)
 {
 	m_Period = Period;
 	m_MixerChanges |= MIXERCHANGE_PERIOD;
@@ -87,7 +87,7 @@ void FModTrack::SetPeriod(int Period)
 // Function:	SetPeriodAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::SetPeriodAdd(int Add)
+void FMODTrack::SetPeriodAdd(int Add)
 {
 	m_PeriodAdd = Add;
 	m_MixerChanges |= MIXERCHANGE_PERIOD;
@@ -97,7 +97,7 @@ void FModTrack::SetPeriodAdd(int Add)
 // Function:	SetVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::SetVolume(int Volume)
+void FMODTrack::SetVolume(int Volume)
 {
 	m_bMuted = false;
 	m_Volume = FClamp(Volume, 0, 64);
@@ -108,7 +108,7 @@ void FModTrack::SetVolume(int Volume)
 // Function:	SetVolumeAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::SetVolumeAdd(int Add)
+void FMODTrack::SetVolumeAdd(int Add)
 {
 	m_VolumeAdd = Add;
 	m_MixerChanges |= MIXERCHANGE_VOLUME;
@@ -118,7 +118,7 @@ void FModTrack::SetVolumeAdd(int Add)
 // Function:	SetPan
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::SetPan(int Pan)
+void FMODTrack::SetPan(int Pan)
 {
 	m_Pan = FClamp(Pan, 0, 255);
 	m_MixerChanges |= MIXERCHANGE_PAN;
@@ -128,7 +128,7 @@ void FModTrack::SetPan(int Pan)
 // Function:	ApplyMixerChanges
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::ApplyMixerChanges()
+void FMODTrack::ApplyMixerChanges()
 {
 	// Period
 	if (m_MixerChanges & MIXERCHANGE_PERIOD && m_Period > 0)
@@ -182,7 +182,7 @@ void FModTrack::ApplyMixerChanges()
 // Function:	ResetPatternRepeat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::ResetPatternRepeat()
+void FMODTrack::ResetPatternRepeat()
 {
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
@@ -192,7 +192,7 @@ void FModTrack::ResetPatternRepeat()
 // Function:	IsPlaying
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FModTrack::IsPlaying() const
+bool FMODTrack::IsPlaying() const
 {
 	return m_pMixerVoice && m_pMixerVoice->IsEnabled();
 }
@@ -201,7 +201,7 @@ bool FModTrack::IsPlaying() const
 // Function:	GetMixerVoice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FVoice* FModTrack::GetMixerVoice() const
+FVoice* FMODTrack::GetMixerVoice() const
 {
 	return m_pMixerVoice;
 }

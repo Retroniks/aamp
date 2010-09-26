@@ -52,7 +52,7 @@ struct MTM_Track
 // Function:	MTM_LoadSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MTM_LoadSample(FInputStream& rStream, FMod::LInstrument& rInstrument, bool& rb16Bit)
+static bool MTM_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstrument, bool& rb16Bit)
 {
 	MTM_Sample s;
 	FMemZero(&s, sizeof(s));
@@ -60,7 +60,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FMod::LInstrument& rInstrument
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FMod::LSample& rSample = rInstrument.GetSampleRef(0);
+	FMODSong::LSample& rSample = rInstrument.GetSampleRef(0);
 
 	// Read sample
 	rStream.Read(s.m_SampleName, 22);
@@ -105,7 +105,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FMod::LInstrument& rInstrument
 // Function:	MTM_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MTM_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int NumChannels)
+static bool MTM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -113,8 +113,8 @@ static bool MTM_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, con
 	for (int j = 0; j < 32; j++)
 		rStream.ReadLE(TrackSeqData[j]);
 
-	FMod::LNote Note;
-	FArray<FMod::LNote> Notes;
+	FMODSong::LNote Note;
+	FArray<FMODSong::LNote> Notes;
 
 	for (int j = 0; j < 64; j++)
 	{
@@ -151,7 +151,7 @@ static bool MTM_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, con
 // Function:	LoadMTM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadMTM(FInputStream& rStream, FModInfo* pModuleInfo)
+bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 {
 	CleanUp();
 

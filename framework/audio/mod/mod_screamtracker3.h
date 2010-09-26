@@ -14,10 +14,10 @@
 #include "mod_track.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FModTrack_ScreamTracker3
+// Class:		FMODTrack_ScreamTracker3
 // Description: Scream Tracker 3 emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FModTrack_ScreamTracker3 : public FModTrack
+class FMODTrack_ScreamTracker3 : public FMODTrack
 {
 public:
 	enum
@@ -126,7 +126,7 @@ public:
 	{
 		// Set Finetune Command
 		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
-			return g_ModTable_S3MFinetuneFreq[m_Note.GetEffectParam1()];
+			return g_MODTable_S3MFinetuneFreq[m_Note.GetEffectParam1()];
 		else
 			return m_pSample->m_FineTune;
 	}
@@ -166,7 +166,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputePeriod(int Note, int FineTune) const
 	{
-		return (8363 * 16 * g_ModTable_AmigaPeriod[0][Note % 12] >> (Note / 12)) / FineTune;
+		return (8363 * 16 * g_MODTable_AmigaPeriod[0][Note % 12] >> (Note / 12)) / FineTune;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -278,7 +278,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::LNote& Note)
+	void HandleNote(const FMODSong::LNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -580,11 +580,11 @@ public:
 				break;
 
 			case 1:
-				SetPeriodAdd( Mod_RaiseAmigaPeriod(m_TrigPeriod, Note0) - m_Period );
+				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_TrigPeriod, Note0) - m_Period );
 				break;
 
 			case 2:
-				SetPeriodAdd( Mod_RaiseAmigaPeriod(m_TrigPeriod, Note1) - m_Period );
+				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_TrigPeriod, Note1) - m_Period );
 				break;
 		}
 	}
@@ -797,7 +797,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * g_ModTable_SinVibrato[m_VibratoPosition] >> 5);
+				SetPeriodAdd(m_VibratoDepth * g_MODTable_SinVibrato[m_VibratoPosition] >> 5);
 				break;
 
 			case 1: // Ramp down
@@ -825,7 +825,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * g_ModTable_SinVibrato[m_VibratoPosition] >> 7);
+				SetPeriodAdd(m_VibratoDepth * g_MODTable_SinVibrato[m_VibratoPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -865,7 +865,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * g_ModTable_SinVibrato[m_TremoloPosition] >> 7);
+				SetVolumeAdd(m_TremoloDepth * g_MODTable_SinVibrato[m_TremoloPosition] >> 7);
 				break;
 
 			case 1: // Ramp down

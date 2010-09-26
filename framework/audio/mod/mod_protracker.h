@@ -13,10 +13,10 @@
 #include "mod_track.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FModTrack_ProTracker
+// Class:		FMODTrack_ProTracker
 // Description: Pro Tracker emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FModTrack_ProTracker : public FModTrack
+class FMODTrack_ProTracker : public FMODTrack
 {
 public:
 	enum
@@ -116,7 +116,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputePeriod(int Note, int FineTune) const
 	{
-		return g_ModTable_AmigaPeriod[FineTune][Note];
+		return g_MODTable_AmigaPeriod[FineTune][Note];
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -247,7 +247,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::LNote& Note)
+	void HandleNote(const FMODSong::LNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -606,11 +606,11 @@ public:
 				break;
 
 			case 1:
-				SetPeriodAdd( Mod_RaiseAmigaPeriod(m_Period, Note0) - m_Period );
+				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_Period, Note0) - m_Period );
 				break;
 
 			case 2:
-				SetPeriodAdd( Mod_RaiseAmigaPeriod(m_Period, Note1) - m_Period );
+				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_Period, Note1) - m_Period );
 				break;
 		}
 	}
@@ -638,7 +638,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -g_ModTable_SinVibrato[m_VibratoPosition] >> 7);
+				SetPeriodAdd(m_VibratoDepth * -g_MODTable_SinVibrato[m_VibratoPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -676,7 +676,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -g_ModTable_SinVibrato[m_TremoloPosition] >> 6);
+				SetVolumeAdd(m_TremoloDepth * -g_MODTable_SinVibrato[m_TremoloPosition] >> 6);
 				break;
 
 			case 1: // Ramp down

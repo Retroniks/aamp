@@ -13,10 +13,10 @@
 #include "mod_track.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FModReplayer
+// Function:	FMODReplayer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FModReplayer::FModReplayer(FAudioDevice* pAudioDevice)
+FMODReplayer::FMODReplayer(FAudioDevice* pAudioDevice)
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
@@ -29,10 +29,10 @@ FModReplayer::FModReplayer(FAudioDevice* pAudioDevice)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FModReplayer
+// Function:	~FMODReplayer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FModReplayer::~FModReplayer()
+FMODReplayer::~FMODReplayer()
 {
 	StopPlayback();
 	ReleaseTracks();
@@ -43,7 +43,7 @@ FModReplayer::~FModReplayer()
 // Function:	AllocateTracks
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::AllocateTracks()
+void FMODReplayer::AllocateTracks()
 {
 	for (int i = 0; i < m_nTracks; i++)
 	{
@@ -51,17 +51,17 @@ void FModReplayer::AllocateTracks()
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_PT)
-			m_Tracks[i] = FNew FModTrack_ProTracker;
+			m_Tracks[i] = FNew FMODTrack_ProTracker;
 #endif
 
 #ifdef MODULE_S3M
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_ST3)
-			m_Tracks[i] = FNew FModTrack_ScreamTracker3;
+			m_Tracks[i] = FNew FMODTrack_ScreamTracker3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_FT2)
-			m_Tracks[i] = FNew FModTrack_FastTracker2;
+			m_Tracks[i] = FNew FMODTrack_FastTracker2;
 #endif
 
 		F_ASSERT(m_Tracks[i] != 0x0);
@@ -72,7 +72,7 @@ void FModReplayer::AllocateTracks()
 // Function:	ReleaseTracks
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::ReleaseTracks()
+void FMODReplayer::ReleaseTracks()
 {
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		F_SAFEDELETE(m_Tracks[i]);
@@ -84,7 +84,7 @@ void FModReplayer::ReleaseTracks()
 // Function:	AllocateInternalChannels
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::AllocateInternalChannels()
+void FMODReplayer::AllocateInternalChannels()
 {
 	F_ASSERT(m_pMixer == 0x0);
 	m_pMixer = m_pAudioDevice->CreateVoicePool(m_nTracks);
@@ -94,7 +94,7 @@ void FModReplayer::AllocateInternalChannels()
 // Function:	ReleaseInternalChannels
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::ReleaseInternalChannels()
+void FMODReplayer::ReleaseInternalChannels()
 {
 	if (m_pMixer)
 	{
@@ -107,7 +107,7 @@ void FModReplayer::ReleaseInternalChannels()
 // Function:	StartPlayback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::StartPlayback(FMod* pModule, bool bLooped)
+void FMODReplayer::StartPlayback(FMODSong* pModule, bool bLooped)
 {
 	StopPlayback();
 	ReleaseTracks();
@@ -148,7 +148,7 @@ void FModReplayer::StartPlayback(FMod* pModule, bool bLooped)
 // Function:	StopPlayback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::StopPlayback()
+void FMODReplayer::StopPlayback()
 {
 	m_bPlaying = false;
 
@@ -168,7 +168,7 @@ void FModReplayer::StopPlayback()
 // Function:	PausePlayback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::PausePlayback()
+void FMODReplayer::PausePlayback()
 {
 	if (IsReady())
 		m_bPlaying = !m_bPlaying;
@@ -178,7 +178,7 @@ void FModReplayer::PausePlayback()
 // Function:	NextPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::NextPattern()
+void FMODReplayer::NextPattern()
 {
 	// End of song?
 	int LastPosition = m_pMod->m_nOrders;
@@ -205,7 +205,7 @@ void FModReplayer::NextPattern()
 // Function:	OnTick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::OnTick()
+void FMODReplayer::OnTick()
 {
 	if (m_bPlaying)
 	{
@@ -228,7 +228,7 @@ void FModReplayer::OnTick()
 // Function:	ProcessRow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::ProcessRow()
+void FMODReplayer::ProcessRow()
 {
 	m_PatternEffect = -1;
 
@@ -244,7 +244,7 @@ void FModReplayer::ProcessRow()
 
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		const FMod::LNote& Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
+		const FMODSong::LNote& Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
 		m_Tracks[i]->HandleNote(Note);
 	}
 
@@ -291,7 +291,7 @@ void FModReplayer::ProcessRow()
 // Function:	ProcessEffects
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::ProcessEffects()
+void FMODReplayer::ProcessEffects()
 {
 	for (int i = 0; i < m_nTracks; i++)
 		m_Tracks[i]->UpdateEffects(m_Tick);
@@ -305,7 +305,7 @@ void FModReplayer::ProcessEffects()
 // Function:	IsLastPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FModReplayer::IsLastPattern() const
+bool FMODReplayer::IsLastPattern() const
 {
 	return m_iCurrentPosition == m_pMod->m_nOrders - 1;
 }
@@ -314,10 +314,10 @@ bool FModReplayer::IsLastPattern() const
 // Function:	SetMasterVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::SetMasterVolume(uint8 Volume)
+void FMODReplayer::SetMasterVolume(uint8 Volume)
 {
 	m_MasterVolume = Volume;
 
 	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->FlagMixerChange(FModTrack::MIXERCHANGE_VOLUME);
+		m_Tracks[i]->FlagMixerChange(FMODTrack::MIXERCHANGE_VOLUME);
 }

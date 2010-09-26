@@ -36,7 +36,7 @@ struct XM_EnvelopePoint
 // Function:	XM_ConvertDPCMToPCM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void XM_ConvertDPCMToPCM(FMod::LSample& rSample)
+static void XM_ConvertDPCMToPCM(FMODSong::LSample& rSample)
 {
 	int16 PCM = 0;
 
@@ -107,7 +107,7 @@ static void XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 // Function:	XM_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool XM_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int NumChannels)
+static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -128,8 +128,8 @@ static bool XM_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int 
 	{
 		int NumNotes = PatternLength * NumChannels;
 
-		FMod::LNote Note;
-		FArray<FMod::LNote> Notes;
+		FMODSong::LNote Note;
+		FArray<FMODSong::LNote> Notes;
 
 		for (int j = 0; j < NumNotes; j++)
 		{
@@ -201,7 +201,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int 
 // Function:	XM_LoadInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrument)
+static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -321,7 +321,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrum
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
 			rStream.Seek(F_SEEK_OFFSET, 23);
 
-			FMod::LSample& rSample = rInstrument.GetSampleRef(j);
+			FMODSong::LSample& rSample = rInstrument.GetSampleRef(j);
 
 			if (pXMSamples[j].m_DataLength > 0)
 			{
@@ -352,7 +352,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrum
 			{
 				int Bits = pXMSamples[j].m_Flags & 16 ? 16 : 8;
 
-				FMod::LSample& rSample = rInstrument.GetSampleRef(j);
+				FMODSong::LSample& rSample = rInstrument.GetSampleRef(j);
 
 				if (Bits == 8)
 				{
@@ -397,7 +397,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrum
 // Function:	LoadXM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadXM(FInputStream& rStream, FModInfo* pModuleInfo)
+bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -510,9 +510,9 @@ bool FMod::LoadXM(FInputStream& rStream, FModInfo* pModuleInfo)
 	m_bReady = true;
 
 	if (Flags & 1)
-		m_FormatFlags = FModTrack_FastTracker2::FLAG_PERIOD_SCALE_LINEAR;
+		m_FormatFlags = FMODTrack_FastTracker2::FLAG_PERIOD_SCALE_LINEAR;
 	else
-		m_FormatFlags = FModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA;
+		m_FormatFlags = FMODTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA;
 
 	// Module info
 	if (pModuleInfo)

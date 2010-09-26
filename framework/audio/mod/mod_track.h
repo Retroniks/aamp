@@ -11,13 +11,13 @@
 #include "mod_replayer.h"
 
 class FVoice;
-class FModReplayer;
+class FMODReplayer;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FModTrack
-// Description: Mod replayer track
+// Class:		FMODTrack
+// Description: MOD replayer track
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FModTrack
+class FMODTrack
 {
 public:
 	enum
@@ -28,10 +28,10 @@ public:
 		MIXERCHANGE_RETRIG		= 0x8,
 	};
 
-	virtual ~FModTrack() { }
+	virtual ~FMODTrack() { }
 
 	virtual void				OnReset()													pure;
-	virtual void				HandleNote(const FMod::LNote&)								pure;
+	virtual void				HandleNote(const FMODSong::LNote&)								pure;
 	virtual void				UpdateEffects(int Tick)										pure;
 
 	virtual int					ComputePeriod(int Note, int FineTune) const					pure;
@@ -39,7 +39,7 @@ public:
 	virtual int					ComputeChannelVolume() const								pure;
 	virtual int					ComputeChannelPan() const									pure;
 
-	void						Initialize(FMod* pModule, FModReplayer* pPlayer, FVoice* pVoice, int DefaultPan);
+	void						Initialize(FMODSong* pModule, FMODReplayer* pPlayer, FVoice* pVoice, int DefaultPan);
 	void						ResetPatternRepeat();
 	void						StopSample();
 
@@ -78,13 +78,13 @@ protected:
 	// Flags
 	bool						m_bMuted;
 
-	FMod*						m_pModule;					// Pointer to module
-	FModReplayer*				m_pPlayer;					// Pointer to player
+	FMODSong*						m_pModule;					// Pointer to module
+	FMODReplayer*				m_pPlayer;					// Pointer to player
 	uint8						m_MixerChanges;				// Mixer changes made in a tick (period, volume, pan)
 
-	FMod::LNote					m_Note;						// Current note
-	FMod::LSample*				m_pSample;					// Active sample
-	FMod::LInstrument*			m_pInstrument;				// Active instrument
+	FMODSong::LNote					m_Note;						// Current note
+	FMODSong::LSample*				m_pSample;					// Active sample
+	FMODSong::LInstrument*			m_pInstrument;				// Active instrument
 	uint8						m_PrevEffect;
 	uint8						m_PrevEffectParam;
 	int16						m_iInstrument;				// Last instrument number
