@@ -1,5 +1,26 @@
 [Visualizer]
 
+FArray<*>{
+	preview (
+		#("Size=", $c.m_Size, ", Capacity=", $c.m_Capacity)
+	)
+    children (
+        #(
+            [raw members]: [$c,!],
+            #array (
+                expr: $c.m_pData[$i],
+                size: $c.m_Size
+            )
+        )
+    )
+}
+
+FString{
+	preview (
+		$c.m_Array.m_pData
+	)
+}
+
 fix32 {
 	preview				((float)$c.n/65536.0f)
 }
