@@ -225,7 +225,7 @@ function CreateProfileConf()
 	conf.debug = 0
 	conf.optimize = 1
 	conf.cc.defines:Add("F_CONF_PROFILE")
-	conf.cc.defines:Add("F_ENABLE_ASSERT")
+--	conf.cc.defines:Add("F_ENABLE_ASSERT")
 	conf.cc.defines:Add("F_ENABLE_PROFILER")
 --	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 

@@ -25,6 +25,7 @@ F_STATICASSERT(sizeof(uint16) == 2);
 F_STATICASSERT(sizeof(uint32) == 4);
 F_STATICASSERT(sizeof(uint64) == 8);
 F_STATICASSERT(sizeof(pint) == sizeof(void*));
+F_STATICASSERT(sizeof(puint) == sizeof(void*));
 
 FSignal0 FSignalContext::ms_AbortSignal;
 

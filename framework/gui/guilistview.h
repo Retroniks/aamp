@@ -107,7 +107,7 @@ public:
 	void							SetProperties(const FRegistry<>& );
 
 	void							OnPaint(FCanvas* pCanvas);
-	void							OnPainHierarchy(FCanvas* pCanvas, ivec2);
+	void							OnPaintHierarchy(FCanvas* pCanvas, ivec2);
 
 	void							Select(const FGTKListViewItemSP&);
 

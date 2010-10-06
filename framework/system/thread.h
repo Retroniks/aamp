@@ -9,7 +9,7 @@
 
 #include <framework/base/base.h>
 
-typedef pint FThreadHandle;
+typedef puint FThreadHandle;
 typedef void (*FThreadFunc)(void*);
 
 const FThreadHandle F_THREAD_INVALID = -1;

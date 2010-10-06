@@ -222,8 +222,7 @@ FString FString::operator + (const FString& String) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FString::operator += (char Char)
 {
-	m_Array.PopBack(); // Remove traling zero
-	m_Array.PushBack(Char);
+	m_Array.GetLast() = Char; // Replace traling zero
 	m_Array.PushBack(0); // Insert trailing zero
 }
 
@@ -235,28 +234,6 @@ void FString::operator += (const FString& String)
 {
 	m_Array.PopBack(); // Remove traling zero
 	m_Array.Append(String.m_Array);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	operator []
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char& FString::operator [] (int i)
-{
-	F_ASSERT(i >= 0 && i < GetLength());
-
-	return m_Array[i];
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	operator []
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char FString::operator [] (int i) const
-{
-	F_ASSERT(i >= 0 && i < GetLength());
-
-	return m_Array[i];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -303,9 +280,9 @@ void FString::PopBack()
 {
 	if (GetLength() > 0)
 	{
+		int ArrayLen = m_Array.GetSize();
+		m_Array[ArrayLen-2] = m_Array[ArrayLen-1];
 		m_Array.PopBack();
-		m_Array.PopBack();
-		m_Array.PushBack(0);
 	}
 }
 
@@ -513,9 +490,9 @@ bool FString::Replace(const FString& Replace, const FString& With)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FString::RemoveAll(char Char)
 {
-	for (int i = 0; i < GetLength(); i++)
+	for (int i = GetLength(); i--;)
 		if (m_Array[i] == Char)
-			m_Array.RemoveAt(i--);
+			m_Array.RemoveAt(i);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

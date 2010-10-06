@@ -291,10 +291,10 @@ void FGTKElement::OnPaint(FCanvas* pCanvas)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnPainHierarchy
+// Function:	OnPaintHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
+void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	if (!HasStyle(STYLE_VISIBLE))
 		return;
@@ -310,7 +310,7 @@ void FGTKElement::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 		//OnPaint(FCanvas* pCanvas);
 
 		//for (int i = 0; i < m_Elements.GetSize(); i++)
-		//	m_Elements[i]->OnPainHierarchy(ChildPosition);
+		//	m_Elements[i]->OnPaintHierarchy(ChildPosition);
 
 		//pCanvas->SetMainDrawBuffer();
 	}
@@ -334,7 +334,7 @@ void FGTKElement::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 		if (!HasStyle(STYLE_NO_DRAW_CHILDREN))
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
-				m_Elements[i]->OnPainHierarchy(pCanvas, ChildPosition);
+				m_Elements[i]->OnPaintHierarchy(pCanvas, ChildPosition);
 		}
 
 		if (HasStyle(STYLE_CLIP))

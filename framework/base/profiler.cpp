@@ -8,18 +8,16 @@
 
 #include <framework/base/map.h>
 #include <framework/base/array.h>
+#include <framework/system/thread.h>
 
 bool					FProfiler::ms_bTrace = false;
 FScope					FProfiler::ms_RootScope("ROOT");
 int32					FProfiler::ms_iActiveScope = 0;
-FMemHeap_Incremental	FProfiler::ms_Heap(128*1024);
+FMemHeapIncremental		FProfiler::ms_Heap(128*1024);
 FArrayPOD<FScope>		FProfiler::ms_TopScopes;
 FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
 
-struct FScopeLink
-{
-	FArrayPOD<int16>	m_iSubScopes;
-};
+static FMutex			g_ProfileMutex;
 
 static bool Compare(FScope* const& A, FScope* const& B, void* pContext)
 {
@@ -60,6 +58,8 @@ void FProfiler::Reset()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FProfiler::PushScope(FScope* pScope)
 {
+	FMutexLock Lock(g_ProfileMutex);
+
 	pScope->m_Time = 0.0f;
 	pScope->m_iSuper = ms_iActiveScope;
 
@@ -73,6 +73,8 @@ void FProfiler::PushScope(FScope* pScope)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FProfiler::PopScope(fp64 TimeSec)
 {
+	FMutexLock Lock(g_ProfileMutex);
+
 	FScope* pActiveScope = GetActiveScope();
 	pActiveScope->m_Time += TimeSec;
 	ms_iActiveScope = pActiveScope->m_iSuper;

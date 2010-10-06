@@ -92,16 +92,18 @@ void FMemHeap::Delete(T* pObj)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMemHeap_Incremental
+// Class:		FMemHeapIncremental
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMemHeap_Incremental
+class FMemHeapIncremental
 {
-public:
-	FMemHeap_Incremental(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
-	~FMemHeap_Incremental();
+	F_CLASS_COPYPROTECT(FMemHeapIncremental);
 
-	// Allocates n bytes of memory
+public:
+	FMemHeapIncremental(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
+	~FMemHeapIncremental();
+
+	// Allocates n bytes of memory (THREAD SAFE)
 	void* Alloc(int Size, int Alignment = 0);
 	// Free function defined for consistency
 	void Free(void*) { }
@@ -119,9 +121,6 @@ public:
 	// Returns allocated size in bytes
 	uint32 GetBytesAllocated() const { return m_Cursor; }
 
-	// Empty
-	void operator = (const FMemHeap_Incremental&) { }
-
 private:
 	uint8* m_pStorage;
 	uint32 m_Size;
@@ -135,7 +134,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-T* FMemHeap_Incremental::New(int Alignment)
+T* FMemHeapIncremental::New(int Alignment)
 {
 	void* pMem = Alloc(sizeof(T), Alignment);
 	return FPlacementNew (pMem) T;
@@ -146,7 +145,7 @@ T* FMemHeap_Incremental::New(int Alignment)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FMemHeap_Incremental::Delete(T* pObj)
+void FMemHeapIncremental::Delete(T* pObj)
 {
 	pObj->~T();
 }

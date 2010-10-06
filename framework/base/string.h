@@ -120,13 +120,14 @@ public:
 	bool operator != (const FString&) const;
 	bool operator < (const FString&) const;
 	bool operator > (const FString&) const;
-	char operator [] (int) const;
 	void operator += (char);
 	void operator += (const FString&);
-	char& operator [] (int);
 	FString operator + (char) const;
 	FString operator + (const FString&) const;
 	friend FString operator + (const char* pString1, const FString& String2)		{ return FString(pString1) + String2; }
+
+	F_FORCEINLINE char			operator [] (int i) const							{ return m_Array[i]; }
+	F_FORCEINLINE char&			operator [] (int i)									{ return m_Array[i]; }
 
 	F_FORCEINLINE int			GetLength() const									{ return m_Array.GetSize()-1; }
 	F_FORCEINLINE char&			GetFirst()											{ return m_Array.GetFirst(); }

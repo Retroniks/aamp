@@ -339,7 +339,7 @@ void FGTKSystem::Paint(FCanvas* pCanvas)
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
-	m_Root->OnPainHierarchy(pCanvas);
+	m_Root->OnPaintHierarchy(pCanvas);
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)

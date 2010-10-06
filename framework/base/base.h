@@ -54,7 +54,9 @@
 // ----------------------------------------------------------------
 // Types
 
-// pint		- Pointer-sized unsigned integer
+// Assume int and uint is atlest 32-bit
+//
+// puint	- Pointer-sized unsigned integer
 // bint		- Boolean integer
 // fp32		- 32-bit floating point
 // fp64		- 64-bit floating point
@@ -69,7 +71,8 @@
 	typedef unsigned __int16	      			uint16;
 	typedef unsigned __int32           			uint32;
 	typedef unsigned __int64		  			uint64;
-	typedef unsigned int 						pint;
+	typedef unsigned int 						puint;
+	typedef signed int							pint;
 #elif defined F_COMPILER_GCC
 	typedef signed int8_t             			int8;
 	typedef signed int16_t			  			int16;
@@ -80,7 +83,8 @@
 	typedef unsigned int16_t      				uint16;
 	typedef unsigned int32_t           			uint32;
 	typedef unsigned int64_t	  				uint64;
-	typedef unsigned int 						pint;
+	typedef unsigned int 						puint;
+	typedef signed int	 						pint;
 #endif
 
 typedef int										bint;

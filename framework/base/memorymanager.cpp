@@ -39,22 +39,21 @@ FMemHeap::~FMemHeap()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void* FMemHeap::Alloc(int Size, int Alignment)
 {
-	void* pMem;
-	Alignment = FMax(Alignment, m_DefaultAlignment);
+	void* pBlock;
 
-	if (Alignment > 4)
-		pMem = tlsf_memalign(m_hPool, Alignment, Size);
+	int RealAlign = FMax(Alignment, m_DefaultAlignment);
+	if (RealAlign > 4)
+		pBlock = tlsf_memalign(m_hPool, RealAlign, Size);
 	else
-		pMem = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
+		pBlock = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
 
-	if (!pMem)
+	if (!pBlock)
 	{
 		FTraceMsg("FMemHeap: OUT OF MEMORY. HALTING!");
 		F_BREAKPOINT; // Out-of-memory
-		return 0x0;
 	}
 
-	return pMem;
+	return pBlock;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -69,51 +68,48 @@ void FMemHeap::Free(void* pMem)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMemHeap_Incremental
+// Function:	FMemHeapIncremental
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemHeap_Incremental::FMemHeap_Incremental(int Size, void* pStorage, int DefaultAlignment)
+FMemHeapIncremental::FMemHeapIncremental(int Size, void* pStorage, int DefaultAlignment)
 {
 	m_Size = Size;
 	m_Cursor = 0;
 	m_pStorage = pStorage ? (uint8*)pStorage : (uint8*)malloc(Size);
 	m_bSystemStorage = pStorage == 0x0;
-	m_DefaultAlignment = DefaultAlignment;
+	m_DefaultAlignment = FMax(1, DefaultAlignment);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FMemHeap_Incremental
+// Function:	~FMemHeapIncremental
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemHeap_Incremental::~FMemHeap_Incremental()
+FMemHeapIncremental::~FMemHeapIncremental()
 {
 	if (m_bSystemStorage)
 		free(m_pStorage);
 }
-
+#include <framework/system/atomic.h>
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Alloc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void* FMemHeap_Incremental::Alloc(int Size, int Alignment)
+void* FMemHeapIncremental::Alloc(int Size, int Alignment)
 {
-	F_ASSERT(m_pStorage != 0x0);
+	uint32 RealAlign = FMax(Alignment, m_DefaultAlignment) - 1;
+	uint32 RealSize = Size + RealAlign;
+	uint32 BaseOffset = FAtomicAdd(m_Cursor, RealSize);
 
-	if (m_Cursor + Size > m_Size)
+	if (BaseOffset + RealSize > m_Size)
 	{
-		FTraceMsg("FMemHeap_Incremental: OUT OF MEMORY. HALTING!");
+		FTraceMsg("FMemHeapIncremental: OUT OF MEMORY. HALTING!");
 		F_BREAKPOINT; // Out-of-memory
-		return 0x0;
 	}
 
-	void* pMem = m_pStorage + m_Cursor;
+	puint Address = (puint)m_pStorage + (puint)BaseOffset;
+	Address = (Address + RealAlign) & ~RealAlign;
 
-	Alignment = FMax(Alignment, m_DefaultAlignment);
-
-	m_Cursor += Size;
-	m_Cursor = (m_Cursor + (Alignment-1)) & ~(Alignment-1);
-
-	return pMem;
+	return (void*)Address;
 }
 
 
@@ -348,8 +344,8 @@ void NMemoryManager::Initialize()
 	g_pMemMutex = FPlacementNew (malloc(sizeof FMutex)) FMutex;
 
 //	int nBytes = 40*1024*1024;
-//	void *pMem = malloc(nBytes);
-//	g_hPool = tlsf_create(pMem, nBytes);
+//	void *pBlock = malloc(nBytes);
+//	g_hPool = tlsf_create(pBlock, nBytes);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

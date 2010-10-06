@@ -250,10 +250,10 @@ void FGTKListView::OnPaint(FCanvas* pCanvas)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnPainHierarchy
+// Function:	OnPaintHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
+void FGTKListView::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	ivec2 Translation = AbsolutePosition + m_Position;
 
@@ -262,7 +262,7 @@ void FGTKListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 	OnPaint(pCanvas);
 
 	// Paint scrollbar
-	m_ScrollElement->OnPainHierarchy(pCanvas, Translation);
+	m_ScrollElement->OnPaintHierarchy(pCanvas, Translation);
 
 	// Paint items
 	{
@@ -282,7 +282,7 @@ void FGTKListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 		LastItem = FMin(LastItem, m_Items.GetSize());
 
 		for (int i = FirstItem; i < LastItem; i++)
-			m_Items[i]->OnPainHierarchy(pCanvas, Translation);
+			m_Items[i]->OnPaintHierarchy(pCanvas, Translation);
 
 		pCanvas->PopClipRect();
 	}
