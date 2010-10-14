@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIODEVICE
 #define FRAMEWORK_AUDIODEVICE
 
-#include <framework/base/class.h>
+#include <framework/base/devicedriver.h>
 
 class FVoice;
 class FVoicePool;
@@ -47,9 +47,9 @@ public:
 // Class:		FAudioDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FAudioDevice : public FClass
+class FAudioDevice : public FDeviceDriver
 {
-	F_CLASS_DECLARE(FAudioDevice, FClass);
+	F_CLASS_DECLARE(FAudioDevice, FDeviceDriver);
 
 public:
 	// Initialize
