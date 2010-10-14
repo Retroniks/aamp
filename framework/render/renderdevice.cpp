@@ -47,8 +47,8 @@ void FRenderAttrib::SetDefault()
 	m_bStencil = false;
 	m_VertexAttribBitMask = 0xFF;
 
-	FMemZero(m_Textures, sizeof(m_Textures));
-	FMemZero(m_ShaderConstants, sizeof(m_ShaderConstants));
+	FMemZero(m_pTextures, sizeof(m_pTextures));
+	FMemZero(m_pShaderConstants, sizeof(m_pShaderConstants));
 
 #ifdef F_CONF_DEBUG
 	m_pShaderName = "";
@@ -142,7 +142,7 @@ void FRenderAttrib::SetShaderConstants(int iBinding, FRenderBuffer* pBuffer)
 {
 	F_ASSERT(pBuffer->m_Type == RD_BUFFER_CONSTANT);
 	F_ASSERT2(iBinding >= 0 && iBinding < RD_MAX_CONSTANTBINDINGS, "Index out of range");
-	m_ShaderConstants[iBinding] = pBuffer;
+	m_pShaderConstants[iBinding] = pBuffer;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -152,7 +152,7 @@ void FRenderAttrib::SetShaderConstants(int iBinding, FRenderBuffer* pBuffer)
 void FRenderAttrib::SetTexture(int iBinding, FTexture* pTexture)
 {
 	F_ASSERT(iBinding >= 0 && iBinding < RD_MAX_TEXTUREBINDINGS);
-	m_Textures[iBinding] = pTexture;
+	m_pTextures[iBinding] = pTexture;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -188,7 +188,7 @@ void FRenderAttrib::ClearClipRect()
 void FRenderAttrib::ClearTextures()
 {
 	for (int i = RD_MAX_TEXTUREBINDINGS; i--;)
-		m_Textures[i] = 0;
+		m_pTextures[i] = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

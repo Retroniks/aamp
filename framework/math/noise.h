@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_NOISE_H
 #define FRAMEWORK_NOISE_H
 
+#include <framework/base/base.h>
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPerlinNoise
 // Description: Improved Perlin Noise

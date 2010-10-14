@@ -48,7 +48,8 @@ subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp",
 subprojects["system"	] = CreateSubproject( CollectRecursive(path .. "system/*.cpp"), {}, {}, true )
 subprojects["math"		] = CreateSubproject( CollectRecursive(path .. "math/*.cpp"), {}, {}, true )
 subprojects["input"		] = CreateSubproject( CollectRecursive(path .. "input/*.cpp"), {}, {}, true )
-subprojects["audio"		] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
+subprojects["audio"		] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
+subprojects["drivers"	] = CreateSubproject( CollectRecursive(path .. "drivers/*.cpp"), {"AUDIO_USE_PORTAUDIO"}, {}, true )
 subprojects["gui"		] = CreateSubproject( CollectRecursive(path .. "gui/*.cpp"), {}, {}, true )
 subprojects["graphics"	] = CreateSubproject( CollectRecursive(path .. "render/*.cpp"), {}, {}, true )
 subprojects["terminal"	] = CreateSubproject( CollectRecursive(path .. "terminal/*.cpp"), {}, {}, true )
@@ -208,7 +209,7 @@ function CreateDebugConf()
 	conf.optimize = 0
 	conf.cc.defines:Add("F_CONF_DEBUG")
 	conf.cc.defines:Add("F_ENABLE_ASSERT")
---	conf.cc.defines:Add("F_ENABLE_PROFILER")
+	conf.cc.defines:Add("F_ENABLE_PROFILER")
 	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then
@@ -230,9 +231,10 @@ function CreateProfileConf()
 --	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then
-		conf.cc.flags:Add("/Zi")			-- enable debug info
+		conf.cc.flags:Add("/Z7")			-- enable debug info
 		conf.cc.flags:Add("/Oi")			-- enable intrinsic
 		conf.cc.flags:Add("/Ot")			-- favor code speed
+		conf.cc.flags:Add("/GS-")			-- disable security checks
 		conf.link.flags:Add("/DEBUG")
 	end
 
@@ -250,6 +252,7 @@ function CreateReleaseConf()
 	if family == "windows" then
 		conf.cc.flags:Add("/Oi")			-- enable intrinsic
 		conf.cc.flags:Add("/Ot")			-- favor code speed
+		conf.cc.flags:Add("/GS-")			-- disable security checks
 	end
 
 	return conf

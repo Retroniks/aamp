@@ -8,6 +8,7 @@
 #ifndef FRAMEWORK_LIBC_H
 #define FRAMEWORK_LIBC_H
 
+#include <cstdarg>
 #include "base.h"
 
 // ----------------------------------------------------------------
@@ -127,9 +128,11 @@ fp32 FCStringToFloat(const char* pStr);
 //
 int FCStringParse(const char* pStr, const char* pFormat, ...);
 //
+int FCStringParseArgList(const char* pStr, const char* pFormat, va_list ArgList);
+//
 char* FCStringFormat(char* pDest, int BufferSize, const char* pFormat, ...);
 //
-char* FCStringFormatPtr(char* pDest, int BufferSize, const char** ppFormatsAndArgs);
+char* FCStringFormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
 
 // Fill memory range with zeros
 void FMemZero(void* pDest, int Size);

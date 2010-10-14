@@ -69,6 +69,8 @@ public:
 	void PopBack();
 	// Format string using printf syntax
 	const FString& Format(const char* pFormat, ...);
+	// Parse string using scanf syntax
+	void Parse(const char* pFormat, ...);
 
 	// Find the specified char, returns -1 if not found
 	int Find(char Char, int Start = 0) const;
@@ -160,7 +162,7 @@ public:
 	// Creates a copy of another string
 	FStringLower(const FStaticString& String) : FString(String) { this->ToLowerCase(); }
 	// Destruct string
-	~FStringLower() { m_Array.ClearAndDeallocate(); }
+	~FStringLower() { FString::~FString(); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -179,7 +181,7 @@ public:
 	// Creates a copy of another string
 	FStringUpper(const FStaticString& String) : FString(String) { this->ToUpperCase(); }
 	// Destruct string
-	~FStringUpper() { m_Array.ClearAndDeallocate(); }
+	~FStringUpper() { FString::~FString(); }
 };
 
 // Easy printf style string construction

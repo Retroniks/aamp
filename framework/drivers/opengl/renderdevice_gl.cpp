@@ -30,12 +30,12 @@ public:
 	FRenderDevice_GL();
 	~FRenderDevice_GL();
 
-	virtual bool Open(int Flags, int Width, int Height, const char* pName);
+	virtual bool Open(int Width, int Height, int Flags, const char* pName);
 	virtual void Close();
 	virtual void Wait();
 	virtual void PageFlip();
 
-	virtual void LoadShaders(const char* pPath);
+	virtual void LoadShaders(const FString& Path);
 	virtual void ReloadShaders();
 
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions);
@@ -45,8 +45,9 @@ public:
 
 	virtual void Clear(int ClearFlags);
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*);
+	virtual void GenerateMips(FTexture*);
 
-	virtual bool IsAlive()							const { return m_bAlive; }
+	virtual bool IsResponding()							const { return m_bAlive; }
 	virtual int GetCapability(ERenderDeviceCaps);
 	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual ERenderDeviceVendor GetVendor()			const { return m_Vendor; };
@@ -102,7 +103,7 @@ private:
 	static FRenderDevice_GL* ms_pInstance;
 };
 
-F_CLASS_REGISTER_EX(FRenderDevice_GL, "RenderDevice.OpenGL");
+F_CLASS_REGISTER_EX(FRenderDevice_GL, "Driver.OpenGL");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderGL_Resource
@@ -200,7 +201,7 @@ public:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
 		}
 
-		if (pTexture->m_Filter == RD_TEXTURE_FILTER_TRILINEAR)
+		if (pTexture->HasMipmapFilter())
 			glGenerateMipmap(GL_TEXTURE_2D);
 	}
 
@@ -240,7 +241,7 @@ public:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
-			case RD_TEXTURE_FILTER_TRILINEAR:
+			case RD_TEXTURE_FILTER_BILINEAR_MIPMAP:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
@@ -544,7 +545,7 @@ FRenderDevice_GL::~FRenderDevice_GL()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char* pName)
+bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
 {
 	FTraceMsg("Initializing OpenGL Render Device\n");
 
@@ -625,8 +626,11 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char* pName)
 
 	glEnable(GL_DEPTH_TEST);
 
-	ReplicateAttrib(0x0, &m_MirrorState, true);
+	// Hints
+	glHint(GL_GENERATE_MIPMAP_HINT, GL_NICEST);
 
+	// Set default states
+	ReplicateAttrib(0x0, &m_MirrorState, true);
 	SetViewport(ivec2(0, 0), ivec2(Width, Height));
 
 	// Get capabilities
@@ -689,9 +693,9 @@ void FRenderDevice_GL::PageFlip()
 // Function:	LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::LoadShaders(const char* pPath)
+void FRenderDevice_GL::LoadShaders(const FString& Path)
 {
-	m_ShaderContext.LoadShaders(pPath);
+	m_ShaderContext.LoadShaders(Path);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -833,9 +837,6 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 		}
 #endif
 	}
-
-	if (pShader /*&& bNewShader*/)
-		glUseProgram(pShader->m_hProgram);
 
 	// Z-Test
 	if (m_MirrorState.m_ZTest != pAttrib->m_ZTest || bForce)
@@ -990,7 +991,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 
 		for (int i = 0; i < RD_MAX_CONSTANTBINDINGS; i++)
 		{
-			FRenderBuffer* pBuffer = pAttrib->m_ShaderConstants[i];
+			FRenderBuffer* pBuffer = pAttrib->m_pShaderConstants[i];
 			if (pBuffer)
 			{
 				RefreshBuffer(pBuffer);
@@ -1028,9 +1029,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 	// Textures
 	for (int i = 0; i < RD_MAX_TEXTUREBINDINGS; i++)
 	{
-		if (m_MirrorState.m_Textures[i] != pAttrib->m_Textures[i] || bForce)
+		if (m_MirrorState.m_pTextures[i] != pAttrib->m_pTextures[i] || bForce)
 		{
-			FTexture* pTexture = m_MirrorState.m_Textures[i] = pAttrib->m_Textures[i];
+			FTexture* pTexture = m_MirrorState.m_pTextures[i] = pAttrib->m_pTextures[i];
 
 			glActiveTexture(GL_TEXTURE0 + i);
 
@@ -1303,9 +1304,10 @@ int FRenderDevice_GL::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 {
 	switch (TexFilter)
 	{
-		case RD_TEXTURE_FILTER_NEAREST:		return GL_NEAREST;
-		case RD_TEXTURE_FILTER_BILINEAR:	return GL_LINEAR;
-		case RD_TEXTURE_FILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
+		case RD_TEXTURE_FILTER_NEAREST:			return GL_NEAREST;
+		case RD_TEXTURE_FILTER_NEAREST_MIPMAP:	return GL_NEAREST_MIPMAP_LINEAR;
+		case RD_TEXTURE_FILTER_BILINEAR:		return GL_LINEAR;
+		case RD_TEXTURE_FILTER_BILINEAR_MIPMAP:	return GL_LINEAR_MIPMAP_LINEAR;
 	}
 
 	F_BREAKPOINT;
@@ -1503,4 +1505,25 @@ int FRenderDevice_GL::GetCapability(ERenderDeviceCaps Cap)
 	}
 
 	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GenerateMips
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FRenderDevice_GL::GenerateMips(FTexture* pTexture)
+{
+	F_ASSERT2(pTexture->HasMipmapFilter(), "Texture needs to have mipmapping enabled in order for GenerateMips to work");
+
+	RefreshTexture(pTexture);
+
+	FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
+
+	// Let OpenGL generate mips
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, pTextureGL->m_hTextureGL);
+	glGenerateMipmap(GL_TEXTURE_2D);
+
+	// Clear cached texture since it is invalid
+	m_MirrorState.m_pTextures[0] = 0x0;
 }

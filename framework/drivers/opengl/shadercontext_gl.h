@@ -46,7 +46,7 @@ public:
 	FShaderContext_GL();
 	~FShaderContext_GL();
 
-	void LoadShaders(const char* pPath);
+	void LoadShaders(const FString& Path);
 	void ReloadShaders();
 	void UnloadShaders();
 
@@ -113,9 +113,9 @@ void FShaderContext_GL::DeleteShaderPrograms()
 // Name:		LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FShaderContext_GL::LoadShaders(const char* pPath)
+void FShaderContext_GL::LoadShaders(const FString& Path)
 {
-	FTraverseDirectory(pPath, false, this);
+	FTraverseDirectory(Path, false, this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

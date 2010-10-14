@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9.00"
+	Version="9,00"
 	Name="framework"
 	ProjectGUID="{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 	RootNamespace="uncreation"
@@ -41,6 +41,27 @@
 			/>
 		</Configuration>
 		<Configuration
+			Name="Debug|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
 			Name="Release|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -63,49 +84,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Profile|Win32"
-			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			WholeProgramOptimization="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine=""
-				ReBuildCommandLine=""
-				CleanCommandLine=""
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
-			Name="Debug|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Release|x64"
 			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
 			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
@@ -118,6 +96,28 @@
 				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
 				ReBuildCommandLine=""
 				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Profile|Win32"
+			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
+			IntermediateDirectory="$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			WholeProgramOptimization="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine=""
+				ReBuildCommandLine=""
+				CleanCommandLine=""
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -186,10 +186,6 @@
 			</File>
 			<File
 				RelativePath="..\base\debugutil.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\driver.h"
 				>
 			</File>
 			<File
@@ -464,38 +460,6 @@
 				RelativePath="..\render\vertexbuffer.h"
 				>
 			</File>
-			<Filter
-				Name="gl"
-				>
-				<File
-					RelativePath="..\render\gl\gl3.h"
-					>
-				</File>
-				<File
-					RelativePath="..\render\gl\renderdevice_gl.cpp"
-					>
-				</File>
-				<File
-					RelativePath="..\render\gl\shadercontext_gl.h"
-					>
-				</File>
-				<File
-					RelativePath="..\render\gl\vertexbuffer_gl.cpp"
-					>
-				</File>
-			</Filter>
-			<Filter
-				Name="d3d"
-				>
-			</Filter>
-			<Filter
-				Name="null"
-				>
-				<File
-					RelativePath="..\..\..\..\..\framework\render\null\renderdevice_null.cpp"
-					>
-				</File>
-			</Filter>
 		</Filter>
 		<Filter
 			Name="input"
@@ -776,10 +740,6 @@
 				RelativePath="..\audio\audiodevice.h"
 				>
 			</File>
-			<File
-				RelativePath="..\audio\audiodevice_portaudio.cpp"
-				>
-			</File>
 			<Filter
 				Name="mixer"
 				>
@@ -996,6 +956,30 @@
 				RelativePath="..\system\threadpool.h"
 				>
 			</File>
+		</Filter>
+		<Filter
+			Name="drivers"
+			>
+			<Filter
+				Name="opengl"
+				>
+				<File
+					RelativePath="..\drivers\opengl\renderdevice_gl.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\drivers\opengl\shadercontext_gl.h"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="portaudio"
+				>
+				<File
+					RelativePath="..\drivers\portaudio\audiodevice_portaudio.cpp"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<File
 			RelativePath="..\build_framework.lua"

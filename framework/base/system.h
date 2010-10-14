@@ -31,7 +31,7 @@ fp32 FGetTime32();
 // Returns the elapsed time since program start in 64-bit precision
 fp64 FGetTime64();
 // Trace a message (to stdout, loggers etc)
-void FTraceMsg(const char* pFmt, ...);
+void FTraceMsg(const char* pFormat, ...);
 // Copy a file
 bool FFileCopy(const FString& SourceFile, const FString& DestFile);
 // Checks if a file exists

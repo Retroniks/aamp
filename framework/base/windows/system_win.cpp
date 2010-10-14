@@ -137,12 +137,15 @@ void FSetCurrentDirectory(const FString& Path)
 // Function:	FTraceMsg
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTraceMsg(const char* pFmt, ...)
+void FTraceMsg(const char* pFormat, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
 
-	FCStringFormatPtr(pBuffer, BufferSize, &pFmt);
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	FCStringFormatArgList(pBuffer, BufferSize, pFormat, ArgList);
+	va_end(ArgList);
 
 	printf(pBuffer);
 	OutputDebugStringA(pBuffer);

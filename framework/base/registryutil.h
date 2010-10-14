@@ -82,6 +82,8 @@ public:
 	static void		ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& rOut);
 	static void		ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& rOut);
 
+	template <typename T> static FString ReadWriteValue(FRegistry<T>&, const T& Key, const FString& DefaultValue);
+
 	template <typename T> static bool LoadText(const FString& Filename, FRegistry<T>&, LLoadContext* pContext = 0x0);
 	template <typename T> static bool LoadText(FInputStream&, FRegistry<T>&, LLoadContext* pContext = 0x0);
 	template <typename T> static bool SaveText(FOutputStream&, const FRegistry<T>&, int Indentation = 0);
@@ -95,6 +97,22 @@ private:
 	static void		LoadBinaryProperty(FInputStream&, FProperty*);
 	static void		SaveBinaryProperty(FOutputStream&, const FProperty*);
 };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReadWriteValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+FString FRegistryUtil::ReadWriteValue(FRegistry<T>& rReg, const T& Key, const FString& DefaultValue)
+{
+	FString Value;
+
+	if (rReg.GetValue(Key, Value))
+		return Value;
+
+	rReg.SetValue(Key, DefaultValue);
+	return DefaultValue;
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DoJoin

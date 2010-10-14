@@ -139,7 +139,7 @@ template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 FClamp(T0 Valu
 template <typename T> F_FORCEINLINE T FSaturate(T Value) { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
 template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b = c; }
 
-void FTraceMsg(const char* pFmt, ...);
+void FTraceMsg(const char* pFormat, ...);
 
 // ----------------------------------------------------------------
 // Standard includes

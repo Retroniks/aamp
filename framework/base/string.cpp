@@ -371,14 +371,27 @@ const FString& FString::Format(const char* pFormat,...)
 {
 	char pBuffer[1024];
 
-	Clear();
-	FCStringFormatPtr(pBuffer, 1024, &pFormat);
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	FCStringFormatArgList(pBuffer, 1024, pFormat, ArgList);
+	va_end(ArgList);
 
-	m_Array.PopBack();
-	m_Array.Append(pBuffer, FCStringLength(pBuffer));
-	m_Array.PushBack(0);
+	m_Array.Clear();
+	m_Array.Append(pBuffer, FCStringLength(pBuffer)+1);
 
 	return *this;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Parse
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FString::Parse(const char* pFormat, ...)
+{
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	FCStringParseArgList(GetPtr(), pFormat, ArgList);
+	va_end(ArgList);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -387,11 +400,11 @@ const FString& FString::Format(const char* pFormat,...)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FString::Trim()
 {
-	while (GetLength() > 0 && (GetFirst() == ' ' || GetFirst() == '\t'))
-		RemoveAt(0);
-
 	while (GetLength() > 0 && (GetLast() == ' ' || GetLast() == '\t'))
 		PopBack();
+
+	while (GetLength() > 0 && (GetFirst() == ' ' || GetFirst() == '\t'))
+		RemoveAt(0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

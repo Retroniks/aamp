@@ -438,24 +438,20 @@ fp32 FCStringToFloat(const char* pStr)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char* FCStringFormat(char* pDest, int BufferSize, const char* pFormat, ...)
 {
-	va_list Args;
-	va_start(Args, pFormat);
-	vsnprintf(pDest, BufferSize, pFormat, Args);
-	va_end(Args);
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	vsnprintf(pDest, BufferSize, pFormat, ArgList);
+	va_end(ArgList);
 	return pDest;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringFormatPtr
+// Function:	FCStringFormatArgList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* FCStringFormatPtr(char* pDest, int BufferSize, const char** ppFormatsAndArgs)
+char* FCStringFormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
 {
-	//va_list Args;
-	//va_start(Args, *ppFormatsAndArgs);
-	//vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, Args);
-	//va_end(Args);
-	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, (char*)(ppFormatsAndArgs) + sizeof(char*));
+	vsnprintf(pDest, BufferSize, pFormat, ArgList);
 	return pDest;
 }
 
@@ -465,11 +461,20 @@ char* FCStringFormatPtr(char* pDest, int BufferSize, const char** ppFormatsAndAr
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int FCStringParse(const char* pStr, const char* pFormat, ...)
 {
-	va_list Args;
-	va_start(Args, pFormat);
-	int Ret = vsscanf(pStr, pFormat, Args);
-	va_end(Args);
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	int Ret = vsscanf(pStr, pFormat, ArgList);
+	va_end(ArgList);
 	return Ret;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FCStringParseArgList
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FCStringParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
+{
+	return vsscanf(pStr, pFormat, ArgList);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

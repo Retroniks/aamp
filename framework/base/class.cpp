@@ -39,6 +39,8 @@ FClass* FClassFactory::CreateRaw(uint32 Hash)
 			return m_pClasses[i].m_pfnCreate();
 	}
 
+	FTraceMsg("Failed to create class 0x%x\n", Hash);
+
 	return 0x0;
 }
 

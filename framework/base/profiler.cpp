@@ -19,6 +19,11 @@ FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
 
 static FMutex			g_ProfileMutex;
 
+struct FScopeLink
+{
+	FArrayPOD<int16>	m_iSubScopes;
+};
+
 static bool Compare(FScope* const& A, FScope* const& B, void* pContext)
 {
 	return A->m_Time > B->m_Time;

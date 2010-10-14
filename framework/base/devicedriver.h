@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: driver.h
+// File: devicedriver.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_DRIVER_H
-#define FRAMEWORK_DRIVER_H
+#ifndef FRAMEWORK_DEVICEDRIVER_H
+#define FRAMEWORK_DEVICEDRIVER_H
 
 #include <framework/base/class.h>
 

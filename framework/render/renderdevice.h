@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_RENDERDEVICE_H
 #define FRAMEWORK_RENDERDEVICE_H
 
-#include <framework/base/class.h>
 #include <framework/base/signal.h>
+#include <framework/base/devicedriver.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
@@ -16,6 +16,7 @@
 #include <framework/system/atomic.h>
 
 class FImage;
+class FString;
 class FTexture;
 class FRenderBuffer;
 class FRenderTarget;
@@ -24,7 +25,6 @@ class FRenderGeometry;
 // Flags
 enum ERenderDeviceFlag
 {
-	RD_FLAG_NONE						= 0,
 	RD_FLAG_FULLSCREEN					= F_BIT(0),
 	RD_FLAG_MSAA_X1						= F_BIT(1),
 	RD_FLAG_MSAA_X2						= F_BIT(2),
@@ -113,8 +113,9 @@ enum ERenderDeviceTexClamp
 enum ERenderDeviceTexFilter
 {
 	RD_TEXTURE_FILTER_NEAREST,							// Simple point sampling
-	RD_TEXTURE_FILTER_BILINEAR,							// Bilinear sampling (four samples interpolated)
-	RD_TEXTURE_FILTER_TRILINEAR,						// Bilinear with linear mipmap interpolation
+	RD_TEXTURE_FILTER_NEAREST_MIPMAP,					// Simple point sampling with interpolation
+	RD_TEXTURE_FILTER_BILINEAR,							// Bilinear sampling
+	RD_TEXTURE_FILTER_BILINEAR_MIPMAP,					// Bilinear sampling with mipmap interpolation
 };
 
 // Primitives
@@ -329,8 +330,8 @@ public:
 	void ClearClipRect();
 
 public:
-	FRenderBuffer*	m_ShaderConstants[RD_MAX_CONSTANTBINDINGS];
-	FTexture*		m_Textures[RD_MAX_TEXTUREBINDINGS];
+	FRenderBuffer*	m_pShaderConstants[RD_MAX_CONSTANTBINDINGS];
+	FTexture*		m_pTextures[RD_MAX_TEXTUREBINDINGS];
 	uint64			m_ClipRect				: 48;
 	uint32			m_Shader				: 32;
 	uint32			m_ShaderVariation		: 32;
@@ -375,13 +376,13 @@ public:
 // Class:		FRenderDevice
 // Description: Render device abstraction layer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDevice : public FClass
+class FRenderDevice : public FDeviceDriver
 {
-	F_CLASS_DECLARE(FRenderDevice, FClass);
+	F_CLASS_DECLARE(FRenderDevice, FDeviceDriver);
 
 public:
 	// Initialize
-	virtual bool Open(int Flags, int Width, int Height, const char* pName) pure;
+	virtual bool Open(int Width, int Height, int Flags, const char* pName) pure;
 	// Finalize
 	virtual void Close() pure;
 	// Wait for command buffer to be empty (for debugging purposes only)
@@ -390,7 +391,7 @@ public:
 	virtual void PageFlip() pure;
 
 	// Loads all shaders from the specified path
-	virtual void LoadShaders(const char* pPath) pure;
+	virtual void LoadShaders(const FString& Path) pure;
 	// Reloads all loaded shaders
 	virtual void ReloadShaders() pure;
 
@@ -407,9 +408,11 @@ public:
 	virtual void Clear(int ClearFlags) pure;
 	// Render vertex buffer
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure;
+	// Generate mipmaps for the specified texture
+	virtual void GenerateMips(FTexture*) pure;
 
-	// Returns true if the device is alive
-	virtual bool IsAlive() const pure;
+	// Returns true if the device is responding correctly
+	virtual bool IsResponding() const pure;
 	// Returns the value of the specified capability
 	virtual int GetCapability(ERenderDeviceCaps) pure;
 	// Returns the dimensions of the backbuffer

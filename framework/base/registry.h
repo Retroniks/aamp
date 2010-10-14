@@ -180,7 +180,8 @@ private:
 
 // ----------------------------------------------------------------
 // Type definitions
-typedef FRegistry<FStringUpper> FRegistryStr;
+typedef FStringUpper FStringKey;
+typedef FRegistry<FStringKey> FRegistryStr;
 
 // ----------------------------------------------------------------
 // Function definitions

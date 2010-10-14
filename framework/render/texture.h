@@ -43,6 +43,8 @@ public:
 	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
 	// Returns true if this is a depth texture
 	bool IsDepthTexture() const { return (m_Format & RD_ZFMT_BIT) != 0; }
+	// Returns true if texture has mipmap filtering enabled
+	inline bool HasMipmapFilter() const;
 
 public:
 	FRenderResource F_ALIGN(4)* m_pHandle;
@@ -56,6 +58,15 @@ public:
 	ERenderDeviceTexFilter m_Filter : 8;
 	ERenderDeviceTexClamp m_Clamp : 8;
 };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	HasMipmapFilter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FTexture::HasMipmapFilter() const
+{
+	return m_Filter == RD_TEXTURE_FILTER_BILINEAR_MIPMAP || m_Filter == RD_TEXTURE_FILTER_NEAREST_MIPMAP;
+}
 
 typedef FWeakPtr<FTexture> FTextureWP;
 typedef FSharedPtr<FTexture> FTextureSP;
