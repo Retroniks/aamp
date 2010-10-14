@@ -35,14 +35,13 @@ const char* g_pOptions[] =
 	0x0
 };
 
-const char* g_pVersion = "0.9";
+const char* g_pVersion = "0.9";																		 
 
 class AAMP
 {
-	FMemberFunction0<AAMP> m_SignalFunc;
 	FSharedPtr<FAudioDevice> m_AudioDevice;
-	FScopePtr<FModReplayer> m_Replayer;
-	FScopePtr<FMod> m_Module;
+	FScopePtr<FMODReplayer> m_Replayer;
+	FScopePtr<FMODSong> m_Song;
 	FArray<FString> m_Playlist;
 
 	int32 m_iModule;
@@ -53,16 +52,13 @@ class AAMP
 public:
 	void Initialize()
 	{
-		m_SignalFunc = FMemberFunction0<AAMP>(this, &AAMP::Finalize);
-		FSignalContext::ms_AbortSignal.AddListener(&m_SignalFunc);
+		//FSignalContext::ms_AbortSignal.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::Finalize));
 
 		FMemZero(m_KeyState, sizeof m_KeyState);
 	}
 
 	void Finalize()
 	{
-		FSignalContext::ms_AbortSignal.RemoveListener(&m_SignalFunc);
-
 		if (m_AudioDevice)
 			m_AudioDevice->Close();
 
@@ -123,7 +119,7 @@ public:
 		PrintHeading();
 		PrintPlaylist();
 
-		for (int i = 0; i < m_Module->GetNumTracks(); i++)
+		for (int i = 0; i < m_Song->GetNumTracks(); i++)
 		{
 			FTerminalUtil::SetCursorPosition(2, ROW_PLAYER + i);
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
@@ -159,19 +155,19 @@ public:
 	void StartPlayback()
 	{
 		m_Replayer.Reset();
-		m_Module.Reset();
+		m_Song.Reset();
 
 		FBlockFileReader Reader(m_Playlist[m_iModule]);
    		if (!Reader.IsReady())
 			return;
 
 		// Load module
-		m_Module.Reset(FNew FMod);
+		m_Song.Reset(FNew FMODSong);
 
-		if (!m_Module->Load(Reader))
+		if (!m_Song->Load(Reader))
 		{
 			// Module fail to load
-			m_Module.Reset();
+			m_Song.Reset();
 			
 			// Remove from playlist
 			m_Playlist.RemoveAt(m_iModule--);
@@ -181,8 +177,8 @@ public:
 			return;
 		}
 
-		m_Replayer.Reset(FNew FModReplayer(m_AudioDevice));
-		m_Replayer->StartPlayback(m_Module, false);
+		m_Replayer.Reset(FNew FMODReplayer(m_AudioDevice));
+		m_Replayer->StartPlayback(m_Song, false);
 	}
 
 	void Execute(int nArgs, char** pArgs)
@@ -275,8 +271,8 @@ public:
 			int Row			= m_Replayer->GetCurrentRow();
 			int MaxRows		= m_Replayer->GetCurrentPatternLength();
 			int Position	= m_Replayer->GetCurrentPosition();
-			int nOrders		= m_Module->GetNumOrders();
-			int nMaxVoices	= m_Module->GetNumTracks();
+			int nOrders		= m_Song->GetNumOrders();
+			int nMaxVoices	= m_Song->GetNumTracks();
 
 			FAudioDeviceInfo Info = m_AudioDevice->GetInfo();
 
