@@ -63,11 +63,10 @@ void FProfiler::Reset()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FProfiler::PushScope(FScope* pScope)
 {
-	FMutexLock Lock(g_ProfileMutex);
-
 	pScope->m_Time = 0.0f;
 	pScope->m_iSuper = ms_iActiveScope;
 
+	FMutexLock Lock(g_ProfileMutex);
 	ms_iActiveScope = ms_AllScopes.GetSize();
 	ms_AllScopes.PushBack(pScope);
 }
