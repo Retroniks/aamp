@@ -8,8 +8,8 @@
 #include <framework/base/string.h>
 #include "class.h"
 
-int FClassFactory::m_nClasses = 0;
-FClassFactory::LClassCreate FClassFactory::m_pClasses[MAX_CLASSES];
+int FClassFactory::ms_nClasses = 0;
+FClassFactory::LClassCreate FClassFactory::ms_pClasses[MAX_CLASSES];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FClassFactory
@@ -33,10 +33,10 @@ FClassFactory::~FClassFactory()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FClass* FClassFactory::CreateRaw(uint32 Hash)
 {
-	for (int i = m_nClasses; i--;)
+	for (int i = ms_nClasses; i--;)
 	{
-		if (m_pClasses[i].m_Hash == Hash)
-			return m_pClasses[i].m_pfnCreate();
+		if (ms_pClasses[i].m_Hash == Hash)
+			return ms_pClasses[i].m_pfnCreate();
 	}
 
 	FTraceMsg("Failed to create class 0x%x\n", Hash);
@@ -104,15 +104,15 @@ FClassSP FClassFactory::Create(const FString& ClassName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FClassFactory::Register(uint32 Hash, CreateClassFunc pfnCreateFunc)
 {
-	F_ASSERT(m_nClasses < MAX_CLASSES);
-	for (int i = 0; i < m_nClasses; i++)
-		F_ASSERT(m_pClasses[i].m_Hash != Hash);
+	F_ASSERT(ms_nClasses < MAX_CLASSES);
+	for (int i = 0; i < ms_nClasses; i++)
+		F_ASSERT(ms_pClasses[i].m_Hash != Hash);
 
 	LClassCreate Creator;
 	Creator.m_Hash = Hash;
 	Creator.m_pfnCreate = pfnCreateFunc;
 
-	m_pClasses[m_nClasses++] = Creator;
+	ms_pClasses[ms_nClasses++] = Creator;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

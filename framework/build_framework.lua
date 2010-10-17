@@ -209,7 +209,7 @@ function CreateDebugConf()
 	conf.optimize = 0
 	conf.cc.defines:Add("F_CONF_DEBUG")
 	conf.cc.defines:Add("F_ENABLE_ASSERT")
-	conf.cc.defines:Add("F_ENABLE_PROFILER")
+--	conf.cc.defines:Add("F_ENABLE_PROFILER")
 	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then

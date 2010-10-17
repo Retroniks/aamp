@@ -213,8 +213,8 @@ void FGTKListView::Initialize()
 	m_ItemLayer.Reset(FNew FGTKElement);
 	m_ScrollElement.Reset(FNew FGTKScrollBarVertical);
 
-	AddElement(m_ItemLayer);
-	AddElement(m_ScrollElement);
+	AddChild(m_ItemLayer);
+	AddChild(m_ScrollElement);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -303,7 +303,7 @@ void FGTKListView::Clear()
 	m_Items.Clear();
 
 	if (m_ItemLayer.IsValidPtr())
-		m_ItemLayer->RemoveAllElements();
+		m_ItemLayer->RemoveChildren();
 
 	if (m_ScrollElement.IsValidPtr())
 	{
@@ -320,7 +320,7 @@ void FGTKListView::AddItem(const FGTKListViewItemSP& Item)
 {
 	bool bAtEnd = m_ScrollElement->GetValue() == m_ScrollElement->GetMaxValue();
 
-	m_ItemLayer->AddElement(Item);
+	m_ItemLayer->AddChild(Item);
 	m_Items.PushBack(Item);
 
 	OnChanged();
@@ -335,7 +335,7 @@ void FGTKListView::AddItem(const FGTKListViewItemSP& Item)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKListView::RemoveItem(const FGTKListViewItemSP& Item)
 {
-	m_ItemLayer->RemoveElement(Item);
+	m_ItemLayer->RemoveChild(Item);
 	m_Items.Remove(Item);
 
 	if (Item == m_SelectedItem)

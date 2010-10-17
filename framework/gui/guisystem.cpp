@@ -97,7 +97,7 @@ void FGTKSystem::Disable()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKSystem::AddElement(const FGTKElementSP& Element)
 {
-	m_Root->AddElement(Element);
+	m_Root->AddChild(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -106,7 +106,7 @@ void FGTKSystem::AddElement(const FGTKElementSP& Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKSystem::RemoveElement(const FGTKElementSP& Element)
 {
-	m_Root->RemoveElement(Element);
+	m_Root->RemoveChild(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,7 +121,7 @@ bool FGTKSystem::BringOnTop(const FGTKElementSP& Element, FGTKElement* pRootElem
 	if (pRootElement == 0x0)
 		pRootElement = m_Root.GetPtr();
 
-	FArray<FGTKElementSP>& rChildElements = pRootElement->GetElements();
+	FArray<FGTKElementSP>& rChildElements = pRootElement->GetChildren();
 	int Size = rChildElements.GetSize();
 
 	for (int i = 0; i < Size; i++)

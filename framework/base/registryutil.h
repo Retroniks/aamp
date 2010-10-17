@@ -335,7 +335,7 @@ bool FRegistryUtil::SaveText(FOutputStream& rStream, const FRegistry<T>& Contain
 	bool bExtraNewline = false;
 
 	// Write properties
-	typename FRegistry<T>::FConstPropertyIterator PropertyIt = Container.GetPropertyIterator();
+	typename FRegistry<T>::LConstPropertyIterator PropertyIt = Container.GetPropertyIterator();
 
 	while (PropertyIt)
 	{
@@ -359,7 +359,7 @@ bool FRegistryUtil::SaveText(FOutputStream& rStream, const FRegistry<T>& Contain
 	}
 
 	// Write containers
-	typename FRegistry<T>::FConstContainerIterator ContainerIt = Container.GetContainerIterator();
+	typename FRegistry<T>::LConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 	if (bExtraNewline && Container.GetNumContainers() > 0)
 		FStreamUtil::WriteNewLine(rStream);

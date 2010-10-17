@@ -15,9 +15,6 @@
 #define F_BIT(i)								(1 << (i))
 #define F_SAFEDELETE(p)							{ FDelete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = 0x0; }
-#define F_CLASS_FWDDECLARE0(Class)				class Class;
-#define F_CLASS_FWDDECLARE1(N0, Class)			namespace N0 { class Class; }
-#define F_CLASS_FWDDECLARE2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
 #define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
 
 #define F_KILOBYTES(Bytes)						(Bytes << 10) // Actually kibibyte but kilobyte sounds better

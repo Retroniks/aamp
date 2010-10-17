@@ -48,7 +48,7 @@ void FGTKElement::SetProperties(const FRegistry<>& Reg)
 
 	ivec2 Position, Size;
 
-	Reg.GetValue("Id", m_Id);
+	Reg.GetValue("Id", m_Identifier);
 	Reg.GetValue("Margin", m_Margin);
 	Reg.GetValue("PercentualSize", m_PercentualSize);
 	Reg.GetValue("PercentualPosition", m_PercentualPosition);
@@ -71,10 +71,10 @@ void FGTKElement::SetGuiSystem(FGTKSystem* pGuiSystem)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddElement
+// Function:	AddChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::AddElement(const FGTKElementSP& Element, int iTab)
+void FGTKElement::AddChild(const FGTKElementSP& Element, int iTab)
 {
 	if (m_pSystem && Element.IsValidPtr())
 	{
@@ -85,9 +85,9 @@ void FGTKElement::AddElement(const FGTKElementSP& Element, int iTab)
 		Element->Initialize();
 
 		if (Element->HasStyle(STYLE_ALWAYS_ON_BOTTOM))
-			m_Elements.InsertAt(0, Element);
+			m_Children.InsertAt(0, Element);
 		else
-			m_Elements.PushBack(Element);
+			m_Children.PushBack(Element);
 
 		// Update attached children
 		SetSize(m_Size);
@@ -100,21 +100,21 @@ void FGTKElement::AddElement(const FGTKElementSP& Element, int iTab)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RemoveElement
+// Function:	RemoveChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::RemoveElement(const FGTKElementSP& Element)
+void FGTKElement::RemoveChild(const FGTKElementSP& Element)
 {
-	m_Elements.Remove(Element);
+	m_Children.Remove(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RemoveAllElements
+// Function:	RemoveChildren
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::RemoveAllElements()
+void FGTKElement::RemoveChildren()
 {
-	m_Elements.Clear();
+	m_Children.Clear();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -173,13 +173,13 @@ void FGTKElement::SetSize(const ivec2& Size)
 			m_Position.y = (Parent->GetInnerSize().y * m_PercentualPosition.y + 50) / 100;
 	}
 
-	CElementArray Elements = m_Elements;
+	LElementArray Elements = m_Children;
 
 	for (int i = 0; i < Elements.GetSize(); i++)
 	{
 		if (FClass::RTC_IsClass<FGTKElementContainer>(Elements[i]))
 		{
-			Elements.Append(Elements[i]->m_Elements);
+			Elements.Append(Elements[i]->m_Children);
 			Elements.RemoveAt(i--);
 		}
 	}
@@ -234,7 +234,7 @@ bool FGTKElement::IsTopElement() const
 	if (m_Parent.IsValidPtr())
 	{
 		FGTKElementSP Parent = m_Parent.Lock();
-		return Parent->m_Elements.GetLast().GetPtr() == this && Parent->IsTopElement();
+		return Parent->m_Children.GetLast().GetPtr() == this && Parent->IsTopElement();
 	}
 
 	return true;
@@ -269,9 +269,9 @@ FGTKElementSP FGTKElement::GetFocusedElement(const ivec2& MousePosition, ivec2 A
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
-	for (int i = m_Elements.GetSize(); i--;)
+	for (int i = m_Children.GetSize(); i--;)
 	{
-		FGTKElementSP Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
+		FGTKElementSP Element = m_Children[i]->GetFocusedElement(MousePosition, ChildPosition);
 
 		if (Element.IsValidPtr())
 			return Element;
@@ -309,8 +309,8 @@ void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 
 		//OnPaint(FCanvas* pCanvas);
 
-		//for (int i = 0; i < m_Elements.GetSize(); i++)
-		//	m_Elements[i]->OnPaintHierarchy(ChildPosition);
+		//for (int i = 0; i < m_Children.GetSize(); i++)
+		//	m_Children[i]->OnPaintHierarchy(ChildPosition);
 
 		//pCanvas->SetMainDrawBuffer();
 	}
@@ -333,8 +333,8 @@ void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 
 		if (!HasStyle(STYLE_NO_DRAW_CHILDREN))
 		{
-			for (int i = 0; i < m_Elements.GetSize(); i++)
-				m_Elements[i]->OnPaintHierarchy(pCanvas, ChildPosition);
+			for (int i = 0; i < m_Children.GetSize(); i++)
+				m_Children[i]->OnPaintHierarchy(pCanvas, ChildPosition);
 		}
 
 		if (HasStyle(STYLE_CLIP))
@@ -407,10 +407,10 @@ void FGTKElement::OnStyleChanged(int Style, bool bOn)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKElement::OnHide()
 {
-	for (int i = m_Elements.GetSize(); i--;)
+	for (int i = m_Children.GetSize(); i--;)
 	{
-		if (m_Elements[i]->HasStyle(STYLE_VISIBLE))
-			m_Elements[i]->OnHide();
+		if (m_Children[i]->HasStyle(STYLE_VISIBLE))
+			m_Children[i]->OnHide();
 	}
 }
 
@@ -420,10 +420,10 @@ void FGTKElement::OnHide()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKElement::OnShow()
 {
-	for (int i = m_Elements.GetSize(); i--;)
+	for (int i = m_Children.GetSize(); i--;)
 	{
-		if (m_Elements[i]->HasStyle(STYLE_VISIBLE))
-			m_Elements[i]->OnShow();
+		if (m_Children[i]->HasStyle(STYLE_VISIBLE))
+			m_Children[i]->OnShow();
 	}
 }
 
@@ -477,8 +477,8 @@ bool FGTKElementContainer::IsPointInside(const ivec2& p) const
 {
 	ivec2 p2 = p - (m_Position + m_Margin);
 
-	for (int i = 0; i < m_Elements.GetSize(); i++)
-		if (m_Elements[i]->IsPointInside(p2))
+	for (int i = 0; i < m_Children.GetSize(); i++)
+		if (m_Children[i]->IsPointInside(p2))
 			return true;
 
 	return false;

@@ -13,28 +13,28 @@
 // Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKUtil::CreateElements(FGTKElement* pRoot, const FRegistry<>& Container)
+void FGTKUtil::CreateElements(FGTKElement* pRoot, const FRegistry<>& Reg)
 {
 	FString ClassName;
 
-	if (Container.GetValue("ClassName", ClassName))
+	if (Reg.GetValue("ClassName", ClassName))
 	{
 		FClassSP Class = FClassFactory::Create(ClassName);
 		FGTKElementSP Element = Class;
 
-		if (Element.IsValidPtr())
+		if (Element)
 		{
 			// Add element
 			int iTab = -1;
-			Container.GetValue("TabIndex", iTab);
+			Reg.GetValue("TabIndex", iTab);
 
-			pRoot->AddElement(Element, iTab);
+			pRoot->AddChild(Element, iTab);
 
 			// Init
-			Element->SetProperties(Container);
+			Element->SetProperties(Reg);
 
 			// Recursively
-			FRegistry<>::FConstContainerIterator ContainerIt = Container.GetContainerIterator();
+			FRegistry<>::LConstContainerIterator ContainerIt = Reg.GetContainerIterator();
 
 			while (ContainerIt)
 			{

@@ -98,7 +98,7 @@ FShaderContext_GL::~FShaderContext_GL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FShaderContext_GL::DeleteShaderPrograms()
 {
-	FMap<uint64, LShader>::FIterator It = m_Shaders.GetIterator();
+	FMap<uint64, LShader>::LIterator It = m_Shaders.GetIterator();
 
 	while (It)
 	{
@@ -150,7 +150,7 @@ FShaderContext_GL::LShader* FShaderContext_GL::GetShader(int32 Shader, int32 Var
 {
 	uint64 Key = GetKey(Shader, Variation);
 
-	FMap<uint64, LShader>::FIterator It = m_Shaders.Find(Key);
+	FMap<uint64, LShader>::LIterator It = m_Shaders.Find(Key);
 
 	if (It)
 		return &*It;

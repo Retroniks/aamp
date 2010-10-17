@@ -90,7 +90,7 @@ public:
 	void				OnPaint(FCanvas* pCanvas);
 
 	int 				AddTab(const FString&);
-	void 				AddElement(const FGTKElementSP&, int iTab = -1);
+	void 				AddChild(const FGTKElementSP&, int iTab = -1);
 
 	void 				SetActiveTab(int TabIndex);
 	void 				SetTabOffset(const ivec2& p)		{ m_TabOffset = p; }
@@ -104,6 +104,8 @@ private:
 	void 				OnClickTabButton(FGTKButtonEvent_Click);
 
 private:
+	bool				m_bFolded;
+
 	int16				m_iActiveTab;
 	int16				m_FoldedHeight;
 	int16				m_UnfoldedHeight;
@@ -112,7 +114,7 @@ private:
 	LType				m_Type;
 
 	FArray<CButtonSP>	m_Buttons;
-	FArray<FGTKElementSP>	m_TabFrames;
+	FArray<FGTKElementSP> m_TabFrames;
 };
 
 #endif

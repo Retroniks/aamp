@@ -201,7 +201,7 @@ void FGTKTreeView::Initialize()
 {
 	// Create listview
 	m_ListView.Reset(FNew FGTKListView);
-	AddElement(m_ListView);
+	AddChild(m_ListView);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

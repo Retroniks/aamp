@@ -17,14 +17,14 @@
 template <typename TKey, typename TValue>
 class FMap
 {
-	class CKeyValue
+	class LKeyValue
 	{
 	public:
-		CKeyValue() { }
-		CKeyValue(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
+		LKeyValue() { }
+		LKeyValue(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
 
-		bool operator <  (const CKeyValue& Other) const { return m_Key < Other.m_Key; }
-		bool operator == (const CKeyValue& Other) const { return m_Key == Other.m_Key; }
+		bool operator <  (const LKeyValue& Other) const { return m_Key < Other.m_Key; }
+		bool operator == (const LKeyValue& Other) const { return m_Key == Other.m_Key; }
 
 		TKey m_Key;
 		TValue m_Value;
@@ -32,13 +32,13 @@ class FMap
 
 public:
 	// Iterator
-	class FIterator
+	class LIterator
 	{
 		friend class FMap;
 
 	public:
-		FIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
-		FIterator(CKeyValue* pCurrent, const CKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
+		LIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
+		LIterator(LKeyValue* pCurrent, const LKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
 		F_FORCEINLINE void operator ++ ()
 		{
@@ -63,18 +63,18 @@ public:
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
 	private:
-		CKeyValue* m_pCurrent;
-		const CKeyValue* m_pLast;
+		LKeyValue* m_pCurrent;
+		const LKeyValue* m_pLast;
 	};
 
 	// Const iterator
-	class FConstIterator
+	class LConstIterator
 	{
 		friend class FMap;
 
 	public:
-		FConstIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
-		FConstIterator(const CKeyValue* pCurrent, const CKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
+		LConstIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
+		LConstIterator(const LKeyValue* pCurrent, const LKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
 		F_FORCEINLINE void operator ++ ()
 		{
@@ -99,8 +99,8 @@ public:
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
 	private:
-		const CKeyValue* m_pCurrent;
-		const CKeyValue* m_pLast;
+		const LKeyValue* m_pCurrent;
+		const LKeyValue* m_pLast;
 	};
 
 public:
@@ -147,52 +147,52 @@ public:
 	// Function:	GetIterator
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FIterator GetIterator()
+	LIterator GetIterator()
 	{
 		if (m_Array.IsEmpty())
-			return FIterator();
+			return LIterator();
 		else
-			return FIterator(&m_Array.GetFirst(), &m_Array.GetLast());
+			return LIterator(&m_Array.GetFirst(), &m_Array.GetLast());
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetIterator
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FConstIterator GetIterator() const
+	LConstIterator GetIterator() const
 	{
 		if (m_Array.IsEmpty())
-			return FConstIterator();
+			return LConstIterator();
 		else
-			return FConstIterator(&m_Array.GetFirst(), &m_Array.GetLast());
+			return LConstIterator(&m_Array.GetFirst(), &m_Array.GetLast());
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Find
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FIterator Find(const TKey& Key)
+	LIterator Find(const TKey& Key)
 	{
 		int i;
 
 		if (BinarySearch(Key, i))
-			return FIterator(&m_Array[i], &m_Array.GetLast());
+			return LIterator(&m_Array[i], &m_Array.GetLast());
 
-		return FIterator();
+		return LIterator();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Find
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FConstIterator Find(const TKey& Key) const
+	LConstIterator Find(const TKey& Key) const
 	{
 		int i;
 
 		if (BinarySearch(Key, i))
-			return FConstIterator(&m_Array[i], &m_Array.GetLast());
+			return LConstIterator(&m_Array[i], &m_Array.GetLast());
 
-		return FConstIterator();
+		return LConstIterator();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -209,15 +209,15 @@ public:
 	// Function:	Remove
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FIterator Remove(const FIterator& It)
+	LIterator Remove(const LIterator& It)
 	{
 		int i = m_Array.Find(*It.m_pCurrent);
 		m_Array.RemoveAt(i);
 
 		if (m_Array.IsValidIndex(i))
-			return FIterator(&m_Array[i], &m_Array.GetLast());
+			return LIterator(&m_Array[i], &m_Array.GetLast());
 
-		return FIterator();
+		return LIterator();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -231,7 +231,7 @@ public:
 		if (BinarySearch(Key, i))
 			return m_Array[i].m_Value;
 
-		return InsertAt(i, CKeyValue(Key, TValue()));
+		return InsertAt(i, LKeyValue(Key, TValue()));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -272,7 +272,7 @@ private:
 	// Function:	InsertAt
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TValue& InsertAt(int Index, const CKeyValue& KeyValue)
+	TValue& InsertAt(int Index, const LKeyValue& KeyValue)
 	{
 		m_Array.InsertAt(Index, KeyValue);
 		return m_Array[Index].m_Value;
@@ -305,7 +305,7 @@ private:
 	}
 
 private:
-	FArray<CKeyValue> m_Array;
+	FArray<LKeyValue> m_Array;
 };
 
 #endif

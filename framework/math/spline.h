@@ -4,9 +4,48 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_SPLINE
-#define FRAMEWORK_MATH_SPLINE
+#ifndef FRAMEWORK_SPLINE_H
+#define FRAMEWORK_SPLINE_H
 
+#include <framework/base/array.h>
+#include <framework/math/vec3.h>
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FSplineRN
+// Description: Rounded Non-Uniform Spline (Game Programming Gems 4)
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FSplineRN
+{
+	struct LNode
+	{
+		vec3 m_Position;
+		vec3 m_Velocity;
+		fp32 m_Distance;
+	};
+
+public:
+	FSplineRN() : m_MaxDistance(0.0f) { }
+	~FSplineRN() { }
+
+	void Begin();
+	void AddNode(const vec3& Position);
+	void End();
+
+	vec3 Evaluate(fp32 Time);
+	void Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent);
+
+	int GetNumNodes() const { return m_Nodes.GetSize(); }
+	fp32 GetApproxLength() const { return m_MaxDistance; }
+
+private:
+	vec3 GetStartVelocity(int iNode);
+	vec3 GetEndVelocity(int iNode);
+
+	FArrayPOD<LNode> m_Nodes;
+	fp32 m_MaxDistance;
+};
+
+#if 0
 #include <framework/func/vector.h>
 
 //
@@ -122,5 +161,6 @@ T TSpline<TSPLINE,T>::Evaluate(fp32 t) const
 
 	return EvaluateArc(i, w);
 }
+#endif
 
 #endif

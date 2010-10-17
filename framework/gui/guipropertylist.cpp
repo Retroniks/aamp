@@ -76,7 +76,7 @@ public:
 		m_CheckBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
 		m_CheckBox->SetChecked(bChecked);
 
-		AddElement(m_CheckBox);
+		AddChild(m_CheckBox);
 	}
 
 	void OnPaint(FCanvas* pCanvas)
@@ -134,7 +134,7 @@ public:
 		m_TextBox->Signal_OnType.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKTypeEvent));
 		m_TextBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
 
-		AddElement(m_TextBox);
+		AddChild(m_TextBox);
 	}
 
 	void OnPaint(FCanvas* pCanvas)
@@ -256,7 +256,7 @@ void FGTKPropertyList::Initialize()
 
 	// Create listview
 	m_ListView.Reset(FNew FGTKListView);
-	AddElement(m_ListView);
+	AddChild(m_ListView);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -283,7 +283,7 @@ void FGTKPropertyList::SetContainer(const LContainer& Template, const LContainer
 	m_ListView->Clear();
 	m_Properties.Clear();
 
-	LContainer::FConstContainerIterator It = Template.GetContainerIterator();
+	LContainer::LConstContainerIterator It = Template.GetContainerIterator();
 
 	FString Key;
 	FString Value;

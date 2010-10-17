@@ -144,8 +144,8 @@ public:
 	static void Register(const char* pClassName, CreateClassFunc pfnCreateFunc);
 
 private:
-	static int32 m_nClasses;
-	static LClassCreate m_pClasses[MAX_CLASSES];
+	static int32 ms_nClasses;
+	static LClassCreate ms_pClasses[MAX_CLASSES];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -207,7 +207,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)														\
 	FClass* FClassCreate_##Class() { return FNew Class::ThisClass; }				\
-	void FClassReference_##Class() { Class *pInstance = 0x0; }						\
+	void FClassReference_##Class() { Class* pInstance = 0x0; }						\
 	struct FClassRegister_##Class													\
 	{																				\
 		FClassRegister_##Class()													\
@@ -219,7 +219,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Register a class in the factory, extended version
 #define F_CLASS_REGISTER_EX(Class, Tag)												\
 	FClass* FClassCreate_##Class() { return FNew Class::ThisClass; }				\
-	void FClassReference_##Class() { Class *pInstance = 0x0; }						\
+	void FClassReference_##Class() { Class* pInstance = 0x0; }						\
 	struct FClassRegister_##Class													\
 	{																				\
 		FClassRegister_##Class()													\

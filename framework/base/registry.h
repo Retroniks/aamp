@@ -130,10 +130,10 @@ class FRegistry
 {
 public:
 	typedef const TKey& KeyCRef;
-	typedef typename FMap<TKey, FProperty*>::FIterator FPropertyIterator;
-	typedef typename FMap<TKey, FProperty*>::FConstIterator FConstPropertyIterator;
-	typedef typename FMap<TKey, FRegistry*>::FIterator FContainerIterator;
-	typedef typename FMap<TKey, FRegistry*>::FConstIterator FConstContainerIterator;
+	typedef typename FMap<TKey, FProperty*>::LIterator LPropertyIterator;
+	typedef typename FMap<TKey, FProperty*>::LConstIterator LConstPropertyIterator;
+	typedef typename FMap<TKey, FRegistry*>::LIterator LContainerIterator;
+	typedef typename FMap<TKey, FRegistry*>::LConstIterator LConstContainerIterator;
 
 public:
 	FRegistry();
@@ -156,10 +156,10 @@ public:
 	FRegistry&						GetContainer(KeyCRef Key);
 	const FRegistry&				GetContainer(KeyCRef Key)						const;
 
-	FPropertyIterator				GetPropertyIterator()									{ return m_Properties.GetIterator(); }
-	FConstPropertyIterator			GetPropertyIterator()							const	{ return m_Properties.GetIterator(); }
-	FContainerIterator				GetContainerIterator()									{ return m_Containers.GetIterator(); }
-	FConstContainerIterator 		GetContainerIterator()							const	{ return m_Containers.GetIterator(); }
+	LPropertyIterator				GetPropertyIterator()									{ return m_Properties.GetIterator(); }
+	LConstPropertyIterator			GetPropertyIterator()							const	{ return m_Properties.GetIterator(); }
+	LContainerIterator				GetContainerIterator()									{ return m_Containers.GetIterator(); }
+	LConstContainerIterator 		GetContainerIterator()							const	{ return m_Containers.GetIterator(); }
 
 	int								GetNumProperties()								const	{ return m_Properties.GetSize(); }
 	int								GetNumContainers()								const	{ return m_Containers.GetSize(); }
@@ -233,7 +233,7 @@ void FRegistry<TKey>::Clear()
 template <typename TKey>
 void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty* pProperty)
 {
-	FPropertyIterator It = m_Properties.Find(Key);
+	LPropertyIterator It = m_Properties.Find(Key);
 
 	if (It)
 	{
@@ -251,7 +251,7 @@ void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty* pProperty)
 template <typename TKey>
 void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry* pContainer)
 {
-	FContainerIterator It = m_Containers.Find(Key);
+	LContainerIterator It = m_Containers.Find(Key);
 
 	if (It)
 	{
@@ -269,7 +269,7 @@ void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry* pContainer)
 template <typename TKey>
 void FRegistry<TKey>::RemoveProperty(KeyCRef Key)
 {
-	FPropertyIterator It = m_Properties.Find(Key);
+	LPropertyIterator It = m_Properties.Find(Key);
 
 	if (It)
 	{
@@ -285,7 +285,7 @@ void FRegistry<TKey>::RemoveProperty(KeyCRef Key)
 template <typename TKey>
 void FRegistry<TKey>::RemoveContainer(KeyCRef Key)
 {
-	FContainerIterator It = m_Containers.Find(Key);
+	LContainerIterator It = m_Containers.Find(Key);
 
 	if (It)
 	{
@@ -312,7 +312,7 @@ void FRegistry<TKey>::RemoveAllContainers()
 template <typename TKey>
 bool FRegistry<TKey>::IsPropertyKeyUsed(KeyCRef Key) const
 {
-	FConstPropertyIterator It = m_Properties.Find(Key);
+	LConstPropertyIterator It = m_Properties.Find(Key);
 	return It;
 }
 
@@ -323,7 +323,7 @@ bool FRegistry<TKey>::IsPropertyKeyUsed(KeyCRef Key) const
 template <typename TKey>
 bool FRegistry<TKey>::IsContainerKeyUsed(KeyCRef Key) const
 {
-	FConstContainerIterator It = m_Containers.Find(Key);
+	LConstContainerIterator It = m_Containers.Find(Key);
 	return It;
 }
 
@@ -334,7 +334,7 @@ bool FRegistry<TKey>::IsContainerKeyUsed(KeyCRef Key) const
 template <typename TKey>
 FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key)
 {
-	FPropertyIterator It = m_Properties.Find(Key);
+	LPropertyIterator It = m_Properties.Find(Key);
 	if (It)
 		return **It;
 
@@ -350,7 +350,7 @@ FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key)
 template <typename TKey>
 const FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key) const
 {
-	FConstPropertyIterator It = m_Properties.Find(Key);
+	LConstPropertyIterator It = m_Properties.Find(Key);
 	if (It)
 		return **It;
 
@@ -365,7 +365,7 @@ const FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key) const
 template <typename TKey>
 FRegistry<TKey>& FRegistry<TKey>::GetContainer(KeyCRef Key)
 {
-	FContainerIterator It = m_Containers.Find(Key);
+	LContainerIterator It = m_Containers.Find(Key);
 	if (It)
 		return **It;
 
@@ -381,7 +381,7 @@ FRegistry<TKey>& FRegistry<TKey>::GetContainer(KeyCRef Key)
 template <typename TKey>
 const FRegistry<TKey>& FRegistry<TKey>::GetContainer(KeyCRef Key) const
 {
-	FConstContainerIterator It = m_Containers.Find(Key);
+	LConstContainerIterator It = m_Containers.Find(Key);
 	if (It)
 		return **It;
 
@@ -399,7 +399,7 @@ void FRegistry<TKey>::operator = (const FRegistry<TKey> &Other)
 	Clear();
 
 	// Copy properties
-	FConstPropertyIterator PropertyIt = Other.m_Properties.GetIterator();
+	LConstPropertyIterator PropertyIt = Other.m_Properties.GetIterator();
 
 	while (PropertyIt)
 	{
@@ -409,7 +409,7 @@ void FRegistry<TKey>::operator = (const FRegistry<TKey> &Other)
 	}
 
 	// Copy containers
-	FConstContainerIterator ContainerIt = Other.m_Containers.GetIterator();
+	LConstContainerIterator ContainerIt = Other.m_Containers.GetIterator();
 
 	while (ContainerIt)
 	{
@@ -440,7 +440,7 @@ template <typename TKey>
 template <typename TValue>
 bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue& rValue) const
 {
-	FConstPropertyIterator It = m_Properties.Find(Key);
+	LConstPropertyIterator It = m_Properties.Find(Key);
 	if (It)
 		return (*It)->GetValue(rValue);
 	return false;
@@ -454,7 +454,7 @@ template <typename TKey>
 template <typename TValue>
 bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
 {
-	FConstPropertyIterator It = m_Properties.Find(Key);
+	LConstPropertyIterator It = m_Properties.Find(Key);
 	if (It && (*It)->GetValue(rValue))
 		return true;
 
@@ -536,7 +536,7 @@ bool FRegistry<TKey>::ParseFlags(KeyCRef Key, TValue& rValue, const char** ppTbl
 template <typename TKey>
 bool FRegistry<TKey>::GetValueAsString(KeyCRef Key, FString& rValue) const
 {
-	FConstPropertyIterator It = m_Properties.Find(Key);
+	LConstPropertyIterator It = m_Properties.Find(Key);
 	if (It)
 		return (*It)->GetValueAsString(rValue);
 	return false;
@@ -551,7 +551,7 @@ void FRegistry<TKey>::Join(const FRegistry<TKey> &Super)
 {
 	// Copy properties
 	{
-		FConstPropertyIterator It = Super.GetPropertyIterator();
+		LConstPropertyIterator It = Super.GetPropertyIterator();
 
 		while (It)
 		{
@@ -562,7 +562,7 @@ void FRegistry<TKey>::Join(const FRegistry<TKey> &Super)
 
 	// Copy containers
 	{
-		FConstContainerIterator It = Super.GetContainerIterator();
+		LConstContainerIterator It = Super.GetContainerIterator();
 
 		while (It)
 		{

@@ -561,6 +561,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\math\spline.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\math\spline.h"
 				>
 			</File>
@@ -588,6 +592,10 @@
 		<Filter
 			Name="gui"
 			>
+			<File
+				RelativePath="..\gui\gtkgridattach.cpp"
+				>
+			</File>
 			<File
 				RelativePath="..\gui\guibutton.cpp"
 				>

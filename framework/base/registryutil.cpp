@@ -246,13 +246,13 @@ bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FRegistryStr& Reg)
 		return false;
 
 	FString Value;
-	FRegistryStr::FConstContainerIterator ContainerIt = Reg.GetContainerIterator();
+	FRegistryStr::LConstContainerIterator ContainerIt = Reg.GetContainerIterator();
 
 	while (ContainerIt.IsValid())
 	{
 		FStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");
 
-		FRegistryStr::FPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
+		FRegistryStr::LPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
 		while (PropertyIt.IsValid())
 		{
 			bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
@@ -316,8 +316,8 @@ bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FRegistry<>& Reg)
 	if (!rStream.IsReady())
 		return false;
 
-	FRegistry<>::FConstPropertyIterator PropertyIt;
-	FRegistry<>::FConstContainerIterator ContainerIt;
+	FRegistry<>::LConstPropertyIterator PropertyIt;
+	FRegistry<>::LConstContainerIterator ContainerIt;
 
 	rStream.Write<int32>(Reg.GetNumProperties());
 	rStream.Write<int32>(Reg.GetNumContainers());
@@ -476,14 +476,14 @@ void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& 
 {
 	rOut.Clear();
 
-	FRegistryStr::FConstPropertyIterator PropertyIt = In.GetPropertyIterator();
+	FRegistryStr::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
 	while (PropertyIt)
 	{
 		rOut.SetProperty(PropertyIt.GetKey(), FNew FProperty(**PropertyIt));
 		++PropertyIt;
 	}
 
-	FRegistryStr::FConstContainerIterator ContainerIt = In.GetContainerIterator();
+	FRegistryStr::LConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
 		FRegistry<> *pPC = FNew FRegistry<>;
@@ -505,7 +505,7 @@ void FRegistryUtil::ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& 
 
 	FString Key;
 
-	FRegistry<>::FConstPropertyIterator PropertyIt = In.GetPropertyIterator();
+	FRegistry<>::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
 	while (PropertyIt)
 	{
 		Key.Format("%x", (int)PropertyIt.GetKey());
@@ -514,7 +514,7 @@ void FRegistryUtil::ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& 
 		++PropertyIt;
 	}
 
-	FRegistry<>::FConstContainerIterator ContainerIt = In.GetContainerIterator();
+	FRegistry<>::LConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());

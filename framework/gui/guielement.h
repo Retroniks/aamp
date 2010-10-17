@@ -73,7 +73,7 @@ class FGTKElement : public FClass
 
 	friend class FGTKSystem;
 
-	typedef FArray<FGTKElementSP> CElementArray;
+	typedef FArray<FGTKElementSP> LElementArray;
 	typedef FSignal1<FGTKFocusEvent> LSignalFocus;
 	typedef FSignal1<FGTKDragAndDropEvent> LSignalDragAndDrop;
 
@@ -113,9 +113,9 @@ public:
 	virtual bool			IsPointInside(const ivec2& p)								const;
 
 	virtual void			OnKeyEvent(const FInputDevice::LEvent&)								{ }
-	virtual void 			OnMouseEnter(const CMouse&)										{ }
-	virtual void 			OnMouseLeave(const CMouse&)										{ }
-	virtual bool			OnMouseClick(const CMouse&, int Button)							{ return false; }
+	virtual void 			OnMouseEnter(const CMouse&)											{ }
+	virtual void 			OnMouseLeave(const CMouse&)											{ }
+	virtual bool			OnMouseClick(const CMouse&, int Button)								{ return false; }
 	virtual bool			OnMouseDblClick(const CMouse& Mouse, int Button)					{ return OnMouseClick(Mouse, Button); }
 	virtual bool			OnMouseRelease(const CMouse&, int Button)							{ return false; }
 	virtual bool 			OnMouseMove(const CMouse&)											{ return false; }
@@ -127,13 +127,13 @@ public:
 	virtual void			OnHide();
 	virtual void			OnShow();
 
-	virtual void			AddElement(const FGTKElementSP& Element, int iTab = -1);
-	virtual void			RemoveElement(const FGTKElementSP&);
-	virtual void			RemoveAllElements();
+	virtual void			AddChild(const FGTKElementSP& Element, int iTab = -1);
+	virtual void			RemoveChild(const FGTKElementSP&);
+	virtual void			RemoveChildren();
 	virtual bool			IsTopElement() const;
 
-	void					SetId(const FString& Id)											{ m_Id = Id; }
-	void					SetLook(FGTKElementLook* pLook)									{ m_pLook = pLook; }
+	void					SetIdentifier(const FString& Identifier)							{ m_Identifier = Identifier; }
+	void					SetLook(FGTKElementLook* pLook)										{ m_pLook = pLook; }
 	void					SetSizeX(const int x)												{ SetSize(ivec2(x, m_Size.y)); }
 	void					SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
 	void					SetPositionX(const int x)											{ SetPosition(ivec2(x, m_Position.y)); }
@@ -147,11 +147,11 @@ public:
 	void					RemoveStyle(int Style);
 	bool					HasStyle(int Style)											const	{ return (m_Styles & Style) != 0;}
 
-	const FString&			GetId()														const	{ return m_Id; }
+	const FString&			GetIdentifier()												const	{ return m_Identifier; }
 	const FGTKElementWP&	GetParent()													const	{ return m_Parent; }
 	FGTKElementLook*		GetLook()															{ return m_pLook; }
-	FGTKSystem*			GetSystem()															{ return m_pSystem; }
-	CElementArray&			GetElements()														{ return m_Elements; }
+	FGTKSystem*				GetSystem()															{ return m_pSystem; }
+	LElementArray&			GetChildren()														{ return m_Children; }
 	int64					GetUserData()														{ return m_UserData; }
 	const int64				GetUserData()												const	{ return m_UserData; }
 	class FFont*			GetDefaultFont();
@@ -185,14 +185,14 @@ protected:
 	ivec2					m_PercentualSize;
 	ivec2					m_PercentualPosition;
 
-	FString					m_Id;
+	FString					m_Identifier;
 
 	FGTKElementWP			m_Parent;
-	CElementArray			m_Elements;
+	LElementArray			m_Children;
 
 	FGTKSkin*				m_pSkin;
 	FGTKElementLook*		m_pLook;
-	FGTKSystem*			m_pSystem;
+	FGTKSystem*				m_pSystem;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -214,12 +214,12 @@ public:
 template <typename T>
 FSharedPtr<T> FGTKElement::FindElement(const FString& Id)
 {
-	for (int i = 0; i < m_Elements.GetSize(); i++)
+	for (int i = 0; i < m_Children.GetSize(); i++)
 	{
-		if (m_Elements[i]->GetId() == Id && FClass::RTC_IsClass<T>(m_Elements[i]))
-			return m_Elements[i];
+		if (m_Children[i]->GetIdentifier() == Id && FClass::RTC_IsClass<T>(m_Children[i]))
+			return m_Children[i];
 
-		FSharedPtr<T> Element = m_Elements[i]->FindElement<T>(Id);
+		FSharedPtr<T> Element = m_Children[i]->FindElement<T>(Id);
 
 		if (Element.IsValidPtr())
 			return Element;

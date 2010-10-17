@@ -139,7 +139,7 @@ void FGTKFrame::SetProperties(const FRegistry<>& Reg)
 		Reg.GetValue("bFolded", bFolded);
 		Reg.GetValue("UnfoldedHeight", m_UnfoldedHeight);
 
-		AddElement(Button);
+		AddChild(Button);
 		m_FoldedHeight = Button->GetLook()->GetSize().y;
 
 		Button->SetText(Title);
@@ -194,15 +194,15 @@ int FGTKFrame::AddTab(const FString& Text)
 
 	if (HasStyle(STYLE_TAB_OUTSIDE))
 	{
-		AddElement(Frame);
-		m_Parent.Lock()->AddElement(Button);
+		AddChild(Frame);
+		m_Parent.Lock()->AddChild(Button);
 
 		Button->SetPositionY(m_Position.y - Button->GetLook()->GetSize().y);
 	}
 	else
 	{
-		AddElement(Frame);
-		AddElement(Button);
+		AddChild(Frame);
+		AddChild(Button);
 
 		Frame->SetPositionY(Button->GetLook()->GetSize().y + m_TabOffset.y);
 		Button->SetPositionY(m_TabOffset.y);
@@ -222,15 +222,15 @@ int FGTKFrame::AddTab(const FString& Text)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddElement
+// Function:	AddChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::AddElement(const FGTKElementSP& Element, int iTab)
+void FGTKFrame::AddChild(const FGTKElementSP& Element, int iTab)
 {
 	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
-		m_TabFrames[iTab]->AddElement(Element);
+		m_TabFrames[iTab]->AddChild(Element);
 	else
-		FGTKElement::AddElement(Element);
+		FGTKElement::AddChild(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -284,12 +284,12 @@ void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 		if (Event.IsDown())
 		{
 			SetSizeY(m_UnfoldedHeight);
-			//SetFlag(FLAG_NO_DRAW_CHILDREN, false);
+//			RemoveStyle(STYLE_NO_DRAW_CHILDREN);
 		}
 		else
 		{
 			SetSizeY(m_FoldedHeight);
-			//SetFlag(FLAG_NO_DRAW_CHILDREN, true);
+//			AddStyle(STYLE_NO_DRAW_CHILDREN);
 		}
 	}
 }
