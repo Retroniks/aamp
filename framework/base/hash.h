@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_HASH
-#define FRAMEWORK_HASH
+#ifndef FRAMEWORK_HASH_H
+#define FRAMEWORK_HASH_H
 
 #include "base.h"
 

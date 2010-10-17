@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_GTK_ELEMENT_H
 #define FRAMEWORK_GTK_ELEMENT_H
 
+#include <framework/base/hash.h>
 #include <framework/base/class.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
@@ -132,7 +133,7 @@ public:
 	virtual void			RemoveChildren();
 	virtual bool			IsTopElement() const;
 
-	void					SetIdentifier(const FString& Identifier)							{ m_Identifier = Identifier; }
+	void					SetIdentifier(uint32 Identifier)									{ m_Identifier = Identifier; }
 	void					SetLook(FGTKElementLook* pLook)										{ m_pLook = pLook; }
 	void					SetSizeX(const int x)												{ SetSize(ivec2(x, m_Size.y)); }
 	void					SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
@@ -147,7 +148,7 @@ public:
 	void					RemoveStyle(int Style);
 	bool					HasStyle(int Style)											const	{ return (m_Styles & Style) != 0;}
 
-	const FString&			GetIdentifier()												const	{ return m_Identifier; }
+	uint32					GetIdentifier()												const	{ return m_Identifier; }
 	const FGTKElementWP&	GetParent()													const	{ return m_Parent; }
 	FGTKElementLook*		GetLook()															{ return m_pLook; }
 	FGTKSystem*				GetSystem()															{ return m_pSystem; }
@@ -166,8 +167,8 @@ public:
 	bool					IsVisible()													const;
 	bool					HasFocus()													const;
 
-	template <typename T>
-	FSharedPtr<T>			FindElement(const FString& Id);
+	template <typename T> FSharedPtr<T> FindChild(uint32 Identifier) const;
+	template <typename T> FSharedPtr<T> FindChild(const FString& Identifier) const { return FindChild<T>(FHash32(Identifier)); }
 
 	LSignalFocus			Signal_OnFocusChanged;
 	LSignalDragAndDrop		Signal_OnDragAndDrop;
@@ -185,7 +186,7 @@ protected:
 	ivec2					m_PercentualSize;
 	ivec2					m_PercentualPosition;
 
-	FString					m_Identifier;
+	uint32					m_Identifier;
 
 	FGTKElementWP			m_Parent;
 	LElementArray			m_Children;
@@ -208,18 +209,18 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FindElement
+// Function:	FindChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FSharedPtr<T> FGTKElement::FindElement(const FString& Id)
+FSharedPtr<T> FGTKElement::FindChild(uint32 Identifier) const
 {
 	for (int i = 0; i < m_Children.GetSize(); i++)
 	{
-		if (m_Children[i]->GetIdentifier() == Id && FClass::RTC_IsClass<T>(m_Children[i]))
+		if (m_Children[i]->GetIdentifier() == Identifier && FClass::RTC_IsClass<T>(m_Children[i]))
 			return m_Children[i];
 
-		FSharedPtr<T> Element = m_Children[i]->FindElement<T>(Id);
+		FSharedPtr<T> Element = m_Children[i]->FindChild<T>(Identifier);
 
 		if (Element.IsValidPtr())
 			return Element;

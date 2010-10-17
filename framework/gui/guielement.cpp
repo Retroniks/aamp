@@ -47,8 +47,9 @@ void FGTKElement::SetProperties(const FRegistry<>& Reg)
 	};
 
 	ivec2 Position, Size;
+	FString Identifier;
 
-	Reg.GetValue("Id", m_Identifier);
+	Reg.GetValue("Id", Identifier);
 	Reg.GetValue("Margin", m_Margin);
 	Reg.GetValue("PercentualSize", m_PercentualSize);
 	Reg.GetValue("PercentualPosition", m_PercentualPosition);
@@ -58,6 +59,8 @@ void FGTKElement::SetProperties(const FRegistry<>& Reg)
 		SetPosition(Position);
 	if (Reg.GetValue("Size", Size))
 		SetSize(Size);
+
+	m_Identifier = FHash32(Identifier);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
