@@ -1,0 +1,92 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: gtkgridattach.cpp
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#include <framework/base/class.h>
+#include <framework/render/canvas.h>
+#include "guielement.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FGTKImageBox
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FGTKGridAttach : public FGTKElement
+{
+	F_CLASS_DECLARE(FGTKGridAttach, FGTKElement);
+
+public:
+	void SetSize(const ivec2& Size);
+	void SetProperties(const FRegistry<>&);
+
+private:
+	FMap<uint32, uint16> m_GridMapping;
+
+	int m_GridCountH;
+	int m_GridCountV;
+	int m_GridSpacingH;
+	int m_GridSpacingV;
+};
+
+F_CLASS_REGISTER(FGTKGridAttach);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetProperties
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKGridAttach::SetProperties(const FRegistry<>& Reg)
+{
+	FGTKElement::SetProperties(Reg);
+
+	Reg.GetValue("GridCountH", m_GridCountH, 2);
+	Reg.GetValue("GridCountV", m_GridCountV, 2);
+	Reg.GetValue("GridSpacingH", m_GridSpacingH, 4);
+	Reg.GetValue("GridSpacingV", m_GridSpacingV, 4);
+
+	m_GridMapping.Clear();
+
+	FRegistry<>::LConstContainerIterator It = Reg.GetContainerIterator();
+	while (It)
+	{
+		int GridIndex = 0;
+		FString Identifier;
+
+		(*It)->GetValue("Id", Identifier);
+		(*It)->GetValue("GridIndex", GridIndex);
+
+		m_GridMapping[FHash32(Identifier)] = GridIndex;
+
+		++It;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKGridAttach::SetSize(const ivec2& Size)
+{
+	FGTKElement::SetSize(Size);
+
+	int GridW = (m_Size.x - m_GridSpacingH*(m_GridCountH-1)) / m_GridCountH;
+	int GridH = (m_Size.y - m_GridSpacingV*(m_GridCountV-1)) / m_GridCountV;
+	int GridCountH = m_GridCountH;
+	int GridCountV = m_GridCountV;
+	int GridSpacingHHalf = m_GridSpacingH/2;
+	int GridSpacingVHalf = m_GridSpacingV/2;
+	int RectW = m_Size.x;
+	int RectH = m_Size.y;
+
+	int nChildren = m_Children.GetSize();
+
+	for (int iChild = 0; iChild < nChildren; iChild++)
+	{
+		int iGrid = m_GridMapping[m_Children[iChild]->GetIdentifier()];
+		int GridX = RectW * (iGrid % GridCountH) / GridCountH + GridSpacingHHalf;
+		int GridY = RectH * (iGrid / GridCountH) / GridCountV + GridSpacingVHalf;
+
+		m_Children[iChild]->SetSize(ivec2(GridW, GridH));
+		m_Children[iChild]->SetPosition(ivec2(GridX, GridY));
+	}
+}
