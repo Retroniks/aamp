@@ -89,7 +89,6 @@ void FGTKFrameLook_Fold::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pE
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FGTKFrame::FGTKFrame()
 {
-	m_Type = TYPE_TAB;
 	m_iActiveTab = 0;
 }
 
@@ -111,48 +110,34 @@ void FGTKFrame::SetProperties(const FRegistry<>& Reg)
 	FGTKElement::SetProperties(Reg);
 
 	// Parse flags
-	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "tabinvisible", 0x0 };
+	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "foldable", "unfolded", 0x0 };
 	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
-	// Frame type
-	{
-		int Type = -1;
+	CreateLook();
 
-		if (Reg.GetValue("Type", Type))
-		{
-			F_ASSERT(Type >= 0 && Type < MAX_TYPES);
-			m_Type = LType(Type);
-
-			CreateLook();
-		}
-	}
-
-	if (m_Type == TYPE_FOLD)
+	if (HasStyle(STYLE_FOLDABLE))
 	{
 		FString Title;
 		FSharedPtr<FGTKButton> Button(FNew FGTKButton(FGTKButton::TYPE_TOGGLE));
 		FFunction1<FGTKButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<FGTKFrame, FGTKButtonEvent_Click>(this, &FGTKFrame::OnClickTabButton);
 
-		bool bFolded = false;
-
 		Reg.GetValue("Title", Title);
-		Reg.GetValue("bFolded", bFolded);
-		Reg.GetValue("UnfoldedHeight", m_UnfoldedHeight);
+		Reg.GetValue("FoldDownHeight", m_FoldDownHeight);
 
 		AddChild(Button);
-		m_FoldedHeight = Button->GetLook()->GetSize().y;
+		m_FoldUpHeight = Button->GetLook()->GetSize().y;
 
 		Button->SetText(Title);
-		Button->SetSizeY(m_FoldedHeight);
+		Button->SetSizeY(m_FoldUpHeight);
 		Button->SetPercentualSize(ivec2(100, -1));
 		Button->Signal_OnClick.AddListener(pClickFunction);
 		m_Buttons.PushBack(Button);
 
-		SetSizeY(m_FoldedHeight);
+		SetSizeY(m_FoldUpHeight);
 
-		if (!bFolded)
+		if (HasStyle(STYLE_UNFOLDED))
 		{
-			SetSizeY(m_UnfoldedHeight);
+			SetSizeY(m_FoldDownHeight);
 			Button->SetDown(true);
 		}
 	}
@@ -186,7 +171,7 @@ void FGTKFrame::SetProperties(const FRegistry<>& Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int FGTKFrame::AddTab(const FString& Text)
 {
-	F_ASSERT(m_Type == TYPE_TAB);
+	F_ASSERT(!HasStyle(STYLE_FOLDABLE));
 
 	FSharedPtr<FGTKButton> Button(FNew FGTKButton(FGTKButton::TYPE_TAB));
 	FSharedPtr<FGTKElement> Frame(FNew FGTKElementContainer);
@@ -227,7 +212,7 @@ int FGTKFrame::AddTab(const FString& Text)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKFrame::AddChild(const FGTKElementSP& Element, int iTab)
 {
-	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
+	if (!HasStyle(STYLE_FOLDABLE) && m_TabFrames.IsValidIndex(iTab))
 		m_TabFrames[iTab]->AddChild(Element);
 	else
 		FGTKElement::AddChild(Element);
@@ -239,7 +224,7 @@ void FGTKFrame::AddChild(const FGTKElementSP& Element, int iTab)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKFrame::SetActiveTab(int iTab)
 {
-	F_ASSERT(m_Type == TYPE_TAB);
+	F_ASSERT(!HasStyle(STYLE_FOLDABLE));
 
 	if (!m_TabFrames.IsValidIndex(iTab))
 		return;
@@ -263,7 +248,22 @@ void FGTKFrame::SetActiveTab(int iTab)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 {
-	if (m_Type == TYPE_TAB)
+	if (HasStyle(STYLE_FOLDABLE))
+	{
+		if (Event.IsDown())
+		{
+			AddStyle(STYLE_UNFOLDED);
+			SetSizeY(m_FoldDownHeight);
+			//RemoveStyle(STYLE_NO_DRAW_CHILDREN);
+		}
+		else
+		{
+			RemoveStyle(STYLE_UNFOLDED);
+			SetSizeY(m_FoldUpHeight);
+			//AddStyle(STYLE_NO_DRAW_CHILDREN);
+		}
+	}
+	else
 	{
 		int Index = -1;
 
@@ -279,19 +279,6 @@ void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 		if (Index != -1)
 			SetActiveTab(Index);
 	}
-	else
-	{
-		if (Event.IsDown())
-		{
-			SetSizeY(m_UnfoldedHeight);
-//			RemoveStyle(STYLE_NO_DRAW_CHILDREN);
-		}
-		else
-		{
-			SetSizeY(m_FoldedHeight);
-//			AddStyle(STYLE_NO_DRAW_CHILDREN);
-		}
-	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -300,7 +287,7 @@ void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FGTKFrame::GetInnerSize() const
 {
-	if (m_Type == TYPE_TAB && !HasStyle(STYLE_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
+	if (!HasStyle(STYLE_FOLDABLE) && !HasStyle(STYLE_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
 	return FGTKElement::GetInnerSize();
@@ -312,10 +299,10 @@ ivec2 FGTKFrame::GetInnerSize() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKFrame::CreateLook()
 {
-	if (m_Type == TYPE_TAB)
-		m_pLook = FGTKFrameLook_Default::Create(m_pSkin);
-	else if (m_Type == TYPE_FOLD)
+	if (HasStyle(STYLE_FOLDABLE))
 		m_pLook = FGTKFrameLook_Fold::Create(m_pSkin);
+	else
+		m_pLook = FGTKFrameLook_Default::Create(m_pSkin);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -326,7 +313,7 @@ void FGTKFrame::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
-	if (m_Type == TYPE_TAB)
+	if (!HasStyle(STYLE_FOLDABLE))
 	{
 		// Update tab size
 		for (int i = 0; i < m_Buttons.GetSize(); i++)

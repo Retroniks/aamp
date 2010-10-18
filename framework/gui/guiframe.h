@@ -68,17 +68,12 @@ class FGTKFrame : public FGTKElement
 	F_CLASS_DECLARE(FGTKFrame, FGTKElement);
 
 public:
-	enum LType
-	{
-		TYPE_TAB,
-		TYPE_FOLD,
-		MAX_TYPES
-	};
-
 	enum LStyle
 	{
 		STYLE_TAB_ALIGN_RIGHT	= F_BIT(STYLE_EXTENDED_BIT+0),	// Tabs will be aligned to the right instead of left
 		STYLE_TAB_OUTSIDE		= F_BIT(STYLE_EXTENDED_BIT+1),	// Tabs will be added to the parent instead of this frame
+		STYLE_FOLDABLE			= F_BIT(STYLE_EXTENDED_BIT+2),	// Frame can be fold up and down
+		STYLE_UNFOLDED			= F_BIT(STYLE_EXTENDED_BIT+3),	// If currently unfolded
 	};
 
 public:
@@ -107,11 +102,9 @@ private:
 	bool				m_bFolded;
 
 	int16				m_iActiveTab;
-	int16				m_FoldedHeight;
-	int16				m_UnfoldedHeight;
+	int16				m_FoldUpHeight;
+	int16				m_FoldDownHeight;
 	ivec2				m_TabOffset;
-
-	LType				m_Type;
 
 	FArray<CButtonSP>	m_Buttons;
 	FArray<FGTKElementSP> m_TabFrames;
