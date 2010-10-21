@@ -194,12 +194,12 @@ FGTKListView::~FGTKListView()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListView::Initialize()
+void FGTKListView::OnCreate()
 {
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("TextBox");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;

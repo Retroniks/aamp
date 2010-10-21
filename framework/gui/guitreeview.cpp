@@ -47,12 +47,12 @@ FGTKTreeViewItem::FGTKTreeViewItem(const FString& Text, int IconIndex) : m_Text(
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeViewItem::Initialize()
+void FGTKTreeViewItem::OnCreate()
 {
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("TreeView");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("TreeView");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
@@ -194,10 +194,10 @@ FGTKTreeView::~FGTKTreeView()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeView::Initialize()
+void FGTKTreeView::OnCreate()
 {
 	// Create listview
 	m_ListView.Reset(FNew FGTKListView);

@@ -25,12 +25,12 @@ FGTKTextBox::FGTKTextBox()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::Initialize()
+void FGTKTextBox::OnCreate()
 {
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("TextBox");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;

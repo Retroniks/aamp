@@ -65,7 +65,7 @@ public:
 	{
 	}
 
-	void Initialize()
+	void OnCreate()
 	{
 		bool bChecked = false;
 
@@ -125,7 +125,7 @@ public:
 	{
 	}
 
-	void Initialize()
+	void OnCreate()
 	{
 		m_TextBox = FSharedPtr<FGTKTextBox>(FNew FGTKTextBox);
 		m_TextBox->SetText(GetValueAsString());
@@ -239,12 +239,12 @@ private:
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::Initialize()
+void FGTKPropertyList::OnCreate()
 {
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("PropertyFile");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("PropertyFile");
 
 	ivec4 CellRect;
 	ivec2 CellBorderSize;

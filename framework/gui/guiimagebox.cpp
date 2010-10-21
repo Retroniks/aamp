@@ -12,10 +12,10 @@
 F_CLASS_REGISTER(FGTKImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKImageBox::Initialize()
+void FGTKImageBox::OnCreate()
 {
 }
 

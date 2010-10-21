@@ -18,13 +18,13 @@ FGTKLevelControl::FGTKLevelControl()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKLevelControl::Initialize()
+void FGTKLevelControl::OnCreate()
 {
 	ivec4 Coords;
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("LevelControl");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("LevelControl");
 	Container.GetValue("Coords", Coords);
 
 	m_SkinPart = FGTKSkinPart(Coords);

@@ -20,7 +20,7 @@ class FGTKImageBox : public FGTKElement
 	F_CLASS_DECLARE(FGTKImageBox, FGTKElement);
 
 public:
-	void			Initialize();
+	void			OnCreate();
 	//void			SetImage(const FTexture& Image) { m_Texture = Image; }
 	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);

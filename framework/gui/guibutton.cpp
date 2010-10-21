@@ -20,7 +20,7 @@ FGTKElementLook* FGTKButtonLook_Standard::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<>& Container = pSkin->GetElementContainer("Button");
+		const FRegistry<>& Container = pSkin->GetElementProperties("Button");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -77,7 +77,7 @@ FGTKElementLook* FGTKButtonLook_Toggle::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<>& Container = pSkin->GetElementContainer("ToggleButton");
+		const FRegistry<>& Container = pSkin->GetElementProperties("ToggleButton");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -131,7 +131,7 @@ FGTKElementLook* FGTKButtonLook_Tab::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<>& Container = pSkin->GetElementContainer("TabButton");
+		const FRegistry<>& Container = pSkin->GetElementProperties("TabButton");
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
@@ -174,10 +174,10 @@ FGTKButton::FGTKButton(EType Type)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButton::Initialize()
+void FGTKButton::OnCreate()
 {
 	CreateLook();
 }

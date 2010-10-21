@@ -62,8 +62,8 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FGTKFrame : public FGTKElement
 {
-	typedef FSharedPtr<FGTKButton> CButtonSP;
-	typedef FSignal1<FGTKFrameEvent_ChangeTab> CSignalOnChangeTab;
+	typedef FSharedPtr<FGTKButton> LButtonSP;
+	typedef FSignal1<FGTKFrameEvent_ChangeTab> LSignalOnChangeTab;
 
 	F_CLASS_DECLARE(FGTKFrame, FGTKElement);
 
@@ -80,7 +80,7 @@ public:
 	FGTKFrame();
 	~FGTKFrame() { }
 
-	void				Initialize();
+	void				OnCreate();
 	void				SetProperties(const FRegistry<>& );
 	void				OnPaint(FCanvas* pCanvas);
 
@@ -90,9 +90,9 @@ public:
 	void 				SetActiveTab(int TabIndex);
 	void 				SetTabOffset(const ivec2& p)		{ m_TabOffset = p; }
 	ivec2				GetInnerSize() const;
-	CButtonSP			GetTabButton(int i) const			{ return m_Buttons[i]; }
+	LButtonSP			GetTabButton(int i) const			{ return m_Buttons[i]; }
 
-	CSignalOnChangeTab	Signal_OnChangeTab;
+	LSignalOnChangeTab	Signal_OnChangeTab;
 
 private:
 	void				CreateLook();
@@ -106,7 +106,7 @@ private:
 	int16				m_FoldDownHeight;
 	ivec2				m_TabOffset;
 
-	FArray<CButtonSP>	m_Buttons;
+	FArray<LButtonSP>	m_Buttons;
 	FArray<FGTKElementSP> m_TabFrames;
 };
 

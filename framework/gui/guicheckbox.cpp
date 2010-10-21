@@ -20,12 +20,12 @@ FGTKCheckBox::FGTKCheckBox()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::Initialize()
+void FGTKCheckBox::OnCreate()
 {
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("CheckBox");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("CheckBox");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;

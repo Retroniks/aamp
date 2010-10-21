@@ -59,7 +59,7 @@ public:
 	FGTKWindow();
 	virtual ~FGTKWindow() { }
 
-	void			Initialize();
+	void			OnCreate();
 	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 

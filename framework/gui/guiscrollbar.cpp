@@ -67,12 +67,12 @@ FGTKScrollBarHorizontal::FGTKScrollBarHorizontal()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::Initialize()
+void FGTKScrollBarHorizontal::OnCreate()
 {
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -302,12 +302,12 @@ FGTKScrollBarVertical::FGTKScrollBarVertical()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::Initialize()
+void FGTKScrollBarVertical::OnCreate()
 {
-	const FRegistry<>& Container = m_pSkin->GetElementContainer("VerticalScrollBar");
+	const FRegistry<>& Container = m_pSkin->GetElementProperties("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;

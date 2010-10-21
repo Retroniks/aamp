@@ -99,11 +99,11 @@ public:
 	FGTKElement();
 	virtual ~FGTKElement();
 
-	virtual void			Initialize()														{ }
-	virtual void			SetProperties(const FRegistry<>& );
+	virtual void			OnCreate()														{ }
 	virtual void			OnPaint(FCanvas* pCanvas);
 	virtual void			OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
 
+	virtual void			SetProperties(const FRegistry<>&);
 	virtual void			SetSize(const ivec2& Size);
 	virtual void			SetMargin(const ivec2& Margin)										{ m_Margin = Margin; }
 	virtual void			SetPosition(const ivec2& Position)									{ m_Position = Position; }

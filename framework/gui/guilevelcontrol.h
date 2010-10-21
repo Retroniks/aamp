@@ -21,7 +21,7 @@ class FGTKLevelControl : public FGTKElement
 public:
 	FGTKLevelControl();
 
-	void			Initialize();
+	void			OnCreate();
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = FMax(MaxValue, 1); }

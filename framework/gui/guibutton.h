@@ -91,7 +91,7 @@ public:
 	FGTKButton(EType Type = TYPE_STANDARD);
 	virtual ~FGTKButton() { }
 
-	void			Initialize();
+	void			OnCreate();
 	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 

@@ -37,7 +37,7 @@ public:
 	FGTKToolBar();
 	~FGTKToolBar();
 
-	void Initialize();
+	void OnCreate();
 	void SetProperties(const FRegistry<>& );
 	void AddButton(int iIcon, int Width = 32);
 	void OnPaint(FCanvas* pCanvas);

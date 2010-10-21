@@ -51,7 +51,6 @@ FGTKSkinPart::FGTKSkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPale
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FGTKSkin::FGTKSkin()
 {
-	m_bLoaded = false;
 	m_FontSize = 16;
 }
 
@@ -82,6 +81,10 @@ bool FGTKSkin::Load(FInputStream& Stream)
 	SkinReg.GetValue("Icons16x16", Icons16Filename);
 	SkinReg.GetValue("Icons32x32", Icons32Filename);
 
+	m_TextureNames[TEXTUREID_SKIN] = TextureFilename;
+	m_TextureNames[TEXTUREID_ICON16] = Icons16Filename;
+	m_TextureNames[TEXTUREID_ICON32] = Icons32Filename;
+
 	// Read color palette
 	{
 		const FRegistry<>& Palette = SkinReg.GetContainer("ColorPalette");
@@ -96,24 +99,6 @@ bool FGTKSkin::Load(FInputStream& Stream)
 
 		Palette.GetValue("HighlightInactive", Color);
 		m_ColorPalette[GTK_COLOR_HIGHLIGHT_INACTIVE] = Color;
-	}
-
-	// Create icons
-	if (Icons16Filename.IsNotEmpty())
-	{
-		m_Icons16.Reset(FNew FTexture);
-		m_Icons16->Create(Icons16Filename, RD_TEXTURE_FILTER_NEAREST, RD_TEXTURE_CLAMP_NONE);
-	}
-	if (Icons32Filename.IsNotEmpty())
-	{
-		m_Icons32.Reset(FNew FTexture);
-		m_Icons32->Create(Icons32Filename, RD_TEXTURE_FILTER_NEAREST, RD_TEXTURE_CLAMP_NONE);
-	}
-
-	// Create skin texture
-	{
-		m_Texture.Reset(FNew FTexture);
-		m_Texture->Create(TextureFilename, RD_TEXTURE_FILTER_NEAREST, RD_TEXTURE_CLAMP_NONE);
 	}
 
 	// Create fonts
@@ -140,10 +125,27 @@ bool FGTKSkin::Load(FInputStream& Stream)
 		FontReg.GetValue("DefaultSize", m_FontSize);
 	}
 
-	m_Container = SkinReg.GetContainer("Elements");
-	m_bLoaded = true;
+	m_Properties = SkinReg.GetContainer("Elements");
 
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetTextureLoadInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FArray<FGTKSkin::LTextureLoadInfo> FGTKSkin::GetTextureLoadInfo()
+{
+	FArrayInplace<LTextureLoadInfo, TEXTUREID_MAX> LoadInfoList;
+	LoadInfoList.SetSize(TEXTUREID_MAX);
+
+	for (int i = 0; i < TEXTUREID_MAX; i++)
+	{
+		LoadInfoList[i].m_Name = m_TextureNames[i];
+		LoadInfoList[i].m_pTexture = &m_Textures[i];
+	}
+
+	return LoadInfoList;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -161,11 +163,13 @@ FFont* FGTKSkin::GetFont(EGTK_Font Font)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKSkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) const
 {
-	int w = m_Icons16->GetWidth() / 16;
+	const FTextureSP& Texture = m_Textures[TEXTUREID_ICON16];
+
+	int w = Texture->GetWidth() / 16;
 	int u = 16 * (iIcon % w);
 	int v = 16 * (iIcon / w);
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(16)), FCanvasRect(u, v, u+16, v+16), m_Icons16, F_COLOR_WHITE);
+	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(16)), FCanvasRect(u, v, u+16, v+16), Texture, F_COLOR_WHITE);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -174,11 +178,13 @@ void FGTKSkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKSkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) const
 {
-	int w = m_Icons32->GetWidth() / 32;
+	const FTextureSP& Texture = m_Textures[TEXTUREID_ICON32];
+
+	int w = Texture->GetWidth() / 32;
 	int u = 32 * (iIcon % w);
 	int v = 32 * (iIcon / w);
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(32)), FCanvasRect(u, v, u+32, v+32), m_Icons32);
+	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(32)), FCanvasRect(u, v, u+32, v+32), Texture);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -190,7 +196,9 @@ void FGTKSkin::Paint(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Po
 	if (!Part.m_bValid)
 		return;
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position+Part.GetSize()), FCanvasRect(Part.u0, Part.v0, Part.u1, Part.v1), m_Texture, F_COLOR_WHITE, BlendMode);
+	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
+
+	pCanvas->PaintTexture(FCanvasRect(Position, Position+Part.GetSize()), FCanvasRect(Part.u0, Part.v0, Part.u1, Part.v1), Texture, F_COLOR_WHITE, BlendMode);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -201,6 +209,8 @@ void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 {
 	if (!Part.m_bValid)
 		return;
+
+	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
 
 	int x = Position.x;
 	int y = Position.y;
@@ -214,8 +224,8 @@ void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 	// Start and end parts
 	if (cw)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + h), FCanvasRect(u0, v0, u0 + cw, v1), m_Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + h), FCanvasRect(u1 - cw, v0, u1, v1), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + h), FCanvasRect(u0, v0, u0 + cw, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + h), FCanvasRect(u1 - cw, v0, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
 	}
 
 	// Paint the middle as tiled rects
@@ -227,7 +237,7 @@ void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 	{
 		int BlockSize = FMin(MaxBlockSize, Left);
 
-		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), Texture, F_COLOR_WHITE, BlendMode);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -243,6 +253,8 @@ void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 	if (!Part.m_bValid)
 		return;
 
+	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
+
 	int x = Position.x;
 	int y = Position.y;
 	int w = Part.GetWidth();
@@ -255,8 +267,8 @@ void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 	// Start and end parts
 	if (ch)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + w, y + ch), FCanvasRect(u0, v0, u1, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + w, y + h), FCanvasRect(u0, v1 - ch, u1, v1), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + w, y + ch), FCanvasRect(u0, v0, u1, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + w, y + h), FCanvasRect(u0, v1 - ch, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
 	}
 
 	// Paint the middle as tiled rects
@@ -268,7 +280,7 @@ void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 	{
 		int BlockSize = FMin(MaxBlockSize, Left);
 
-		pCanvas->PaintTexture(FCanvasRect(x, Start, x + w, Start + BlockSize), FCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, Start, x + w, Start + BlockSize), FCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), Texture, F_COLOR_WHITE, BlendMode);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -284,6 +296,8 @@ void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2
 	if (!Part.m_bValid)
 		return;
 
+	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
+
 	int x = Position.x;
 	int y = Position.y;
 	int w = Size.x;
@@ -298,11 +312,11 @@ void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2
 	// Start and end parts
 	if (cw && ch)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
 
-		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), m_Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
 	}
 
 	// Horizontal tile
@@ -315,8 +329,8 @@ void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2
 		{
 			int BlockSize = FMin(MaxBlockSize, Left);
 
-			pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
-			pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_Texture, F_COLOR_WHITE, BlendMode);
+			pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
+			pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), Texture, F_COLOR_WHITE, BlendMode);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -333,8 +347,8 @@ void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2
 		{
 			int BlockSize = FMin(MaxBlockSize, Left);
 
-			pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_Texture);
-			pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_Texture);
+			pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), Texture);
+			pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), Texture);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -343,6 +357,6 @@ void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2
 
 	// Central part
 	{
-		pCanvas->PaintTexture(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), Texture);
 	}
 }

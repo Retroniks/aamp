@@ -25,7 +25,7 @@ FGTKElementLook* FGTKWindowLook_Standard::Create(const FGTKSkin* pSkin)
 	{
 		Look.Reset(FNew FGTKWindowLook_Standard);
 
-		const FRegistry<>& Container = pSkin->GetElementContainer("Window");
+		const FRegistry<>& Container = pSkin->GetElementProperties("Window");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -99,10 +99,10 @@ FGTKWindow::FGTKWindow()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKWindow::Initialize()
+void FGTKWindow::OnCreate()
 {
 	m_pLook = FGTKWindowLook_Standard::Create(m_pSkin);
 	FGTKWindowLook_Standard* pLook = static_cast<FGTKWindowLook_Standard*>(m_pLook);

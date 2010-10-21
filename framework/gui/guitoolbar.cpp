@@ -28,10 +28,10 @@ FGTKToolBar::~FGTKToolBar()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::Initialize()
+void FGTKToolBar::OnCreate()
 {
 	m_Size.y = 32;
 }

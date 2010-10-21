@@ -41,7 +41,7 @@ class FGTKTextBox : public FGTKElement
 public:
 	FGTKTextBox();
 
-	void			Initialize();
+	void			OnCreate();
 	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 

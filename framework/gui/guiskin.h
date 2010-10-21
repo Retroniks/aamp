@@ -68,11 +68,26 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FGTKSkin
 {
+	enum
+	{
+		TEXTUREID_SKIN,
+		TEXTUREID_ICON16,
+		TEXTUREID_ICON32,
+		TEXTUREID_MAX
+	};
+
 public:
+	struct LTextureLoadInfo
+	{
+		FString m_Name;
+		FTextureSP* m_pTexture;
+	};
+
 	FGTKSkin();
 	~FGTKSkin();
 
 	bool						Load(FInputStream&);
+	FArray<LTextureLoadInfo>	GetTextureLoadInfo();
 
 	void						PaintIcon16(FCanvas*, const ivec2& Position, int iIcon) const;
 	void						PaintIcon32(FCanvas*, const ivec2& Position, int iIcon) const;
@@ -84,21 +99,19 @@ public:
 
 	FFont*						GetFont(EGTK_Font Font);
 	int							GetFontSize()								const	{ return m_FontSize; }
-	const FTextureSP&			GetTexture()								const	{ return m_Texture; }
-	const FRegistry<>&			GetElementContainer(const char* pName)		const	{ return m_Container.GetContainer(pName); }
 	const FColor&				GetColor(EGTK_Color Color)					const	{ return m_ColorPalette[Color]; }
-	bool						IsLoaded()									const	{ return m_bLoaded; }
+	const FRegistry<>&			GetElementProperties(const char* pName)		const	{ return m_Properties.GetContainer(pName); }
+	
+	bool						IsLoaded()									const	{ return m_Textures[0] != 0x0; }
 
-protected:
-	bool						m_bLoaded;
-	int							m_FontSize;
+private:
+	int32						m_FontSize;
 
 	FColor						m_ColorPalette[MAX_COLORS];
+	FString						m_TextureNames[TEXTUREID_MAX];
+	FTextureSP					m_Textures[TEXTUREID_MAX];
 
-	FTextureSP					m_Icons16;
-	FTextureSP					m_Icons32;
-	FTextureSP					m_Texture;
-	FRegistry<>					m_Container;
+	FRegistry<>					m_Properties;
 	FFontContainer				m_FontContainer;
 };
 

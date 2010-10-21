@@ -103,7 +103,7 @@ public:
 	FGTKListView();
 	~FGTKListView();
 
-	void							Initialize();
+	void							OnCreate();
 	void							SetProperties(const FRegistry<>& );
 
 	void							OnPaint(FCanvas* pCanvas);

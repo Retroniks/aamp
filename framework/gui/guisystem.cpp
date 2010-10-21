@@ -44,12 +44,12 @@ bool FGTKSystem::Initialize(FRenderDevice* pRenderDevice, const ivec2& GuiSize)
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
 	m_Root.Reset(FNew FGTKElement);
-	m_Root->Initialize();
+	m_Root->OnCreate();
 	m_Root->SetGuiSystem(this);
 	m_Root->SetSize(GuiSize);
 	m_Root->m_This = m_Root;
 
-	// Initialize controllers
+	// OnCreate controllers
 	m_MouseController.SetButtonEvents(true);
 	m_KeyboardController.SetKeyRepeat(true);
 	m_KeyboardController.SetKeyEvents(true);

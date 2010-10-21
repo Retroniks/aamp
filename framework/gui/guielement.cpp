@@ -85,7 +85,7 @@ void FGTKElement::AddChild(const FGTKElementSP& Element, int iTab)
 		Element->m_pSystem = m_pSystem;
 		Element->m_Parent = m_This;
 		Element->m_This = Element;
-		Element->Initialize();
+		Element->OnCreate();
 
 		if (Element->HasStyle(STYLE_ALWAYS_ON_BOTTOM))
 			m_Children.InsertAt(0, Element);
