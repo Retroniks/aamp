@@ -672,7 +672,7 @@ void DWad::LoadTextureDef(const char* pLumpName)
 DTexture* DWad::LoadFlat(const FString& Name)
 {
 	uint32 Key = FHash32(Name.GetUpperCase());
-	FMap<uint32, DTexture*>::FIterator It = m_LoadedTextures.Find(Key);
+	FMap<uint32, DTexture*>::LIterator It = m_LoadedTextures.Find(Key);
 
 	if (It.IsValid())
 		return *It;
@@ -715,13 +715,13 @@ DTexture* DWad::LoadWall(const FString& Name)
 		return 0x0;
 		
 	uint32 Key = FHash32(Name.GetUpperCase());
-	FMap<uint32, DTexture*>::FIterator It = m_LoadedTextures.Find(Key);
+	FMap<uint32, DTexture*>::LIterator It = m_LoadedTextures.Find(Key);
 
 	if (It.IsValid())
 		return *It;
 
 	// Find texture def
-	FMap<uint32, DWad_TextureDef*>::FIterator DefIt = m_TextureDefs.Find(Key);
+	FMap<uint32, DWad_TextureDef*>::LIterator DefIt = m_TextureDefs.Find(Key);
 
 	if (!DefIt.IsValid())
 		return 0x0;

@@ -58,9 +58,11 @@ bool IsKeyDown(int Key)
 int main()
 {
 	DWad Wad;
-	Wad.Open("doom2.wad");
+	Wad.Open("c:/jdoom/jdoom/doom2.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP17");
+	FSharedPtr<DWorld> World = Wad.LoadMap("MAP06");
+	if (!World)
+		return 1;
 
 	DDisplay Display;
 	DRenderContext RenderContext(&Display);

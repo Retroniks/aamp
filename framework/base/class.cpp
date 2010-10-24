@@ -33,6 +33,7 @@ FClassFactory::~FClassFactory()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FClass* FClassFactory::CreateRaw(uint32 Hash)
 {
+	// FIXME: Linear search is a bad idea
 	for (int i = ms_nClasses; i--;)
 	{
 		if (ms_pClasses[i].m_Hash == Hash)

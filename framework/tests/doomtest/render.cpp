@@ -113,6 +113,9 @@ void DRenderContext::RenderPlanes()
 	Rnd.Seed(0);
 #endif
 
+	fp32 ViewPosX = m_pView->GetPosition().x;
+	fp32 ViewPosY = m_pView->GetPosition().y;
+
 	for (int i = m_Planes.GetSize(); i--;)
 	{
 		const DRasterPlane* pPlane = m_Planes[i];
@@ -136,10 +139,7 @@ void DRenderContext::RenderPlanes()
 		fp32 ProjXMin = fp32(SxMin - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
 		fp32 ProjXMax = fp32(SxMax - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
 		fp32 WidthRcp = 1.0f / (SxMax - SxMin);
-
 		fp32 Numenator = pPlane->m_Height * (VP_HEIGHT*PROJ_FV / 2);
-		fp32 ViewPosX = m_pView->GetPosition().x;
-		fp32 ViewPosY = m_pView->GetPosition().y;
 
 		int TvShift = 16 - TexHeightBit;
 		int TvMask = (TexHeight-1) << TexHeightBit;
