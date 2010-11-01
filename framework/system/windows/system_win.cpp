@@ -170,6 +170,9 @@ void FSystem::Initilize()
 	// 	int CPUInfo[4];
 	// 	__cpuid(CPUInfo, 1);
 	// 	return (CPUInfo[1] >> 16) & 0x7F;
+
+	// Retrieve system info
+	g_SystemInfo.m_nHardwareThreads = glfwGetNumberOfProcessors();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -331,7 +334,6 @@ int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance
 
 	// Retrieve system info
 	g_SystemInfo.m_ExePath = FFilePath(Args[0]).GetPath();
-	g_SystemInfo.m_nHardwareThreads = glfwGetNumberOfProcessors();
 
 	return main(Args.GetSize(), ArgsPtr.GetPtr());
 }

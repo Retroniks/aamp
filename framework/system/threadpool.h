@@ -13,8 +13,8 @@
 
 enum
 {
-	FTHREADPOOL_INVALID_JOB = -1,
-	FTHREADPOOL_MAX_DEPENDENCIES = 2,
+	FTHREADPOOL_INVALID_JOB					= -1,		// Invalid job handle
+	FTHREADPOOL_THREADS_AUTODETECT			= 0x8000,	// Pass to constructor for autodetection of number of supported hardware threads
 };
 
 enum FThreadPoolPriority
