@@ -33,23 +33,23 @@ FSignal0 FSignalContext::ms_AbortSignal;
 // Class:		SSystemInit
 // Description: Initializes the framework core
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct SSystemInit
+struct FSystemInitialize
 {
-	SSystemInit()
+	FSystemInitialize()
 	{
 		// Initialize glfw
 		glfwInit();
 
-		// Initialize system backend
-		FSystemInitilize();
+		// Initialize target system
+		FSystem::Initilize();
 
 		// Initialize memory manager
 		NMemoryManager::Initialize();
 	}
 
-	~SSystemInit()
+	~FSystemInitialize()
 	{
-		FSystemFinalize();
+		FSystem::Finalize();
 
 		NMemoryManager::DumpAllocations();
 		NMemoryManager::Finalize();
@@ -62,33 +62,63 @@ struct SSystemInit
 #ifdef F_COMPILER_CL
 #pragma warning(disable : 4073)
 #pragma init_seg(lib)
-SSystemInit g_SystemInit;
+FSystemInitialize g_SystemInit;
 #else
-SSystemInit g_SystemInit __attribute__ ((init_priority (101)));
+FSystemInitialize g_SystemInit __attribute__ ((init_priority (101)));
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGetNumProcessors
+// Function:	Sleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FGetNumProcessors()
+void FSystem::Sleep(fp32 Seconds)
 {
-	// #ifdef F_COMPILER_CL
-	// 	int CPUInfo[4];
-	// 	__cpuid(CPUInfo, 1);
-	// 	return (CPUInfo[1] >> 16) & 0x7F;
-	// #else
-	return glfwGetNumberOfProcessors();
-	//#endif
+	glfwSleep(Seconds);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGetLocalTime
+// Function:	Yield
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGetLocalTime(int& rHour, int& rMin, int& rSec)
+void FSystem::Yield()
+{
+	glfwSleep(0); // FIXME: Not a proper solution
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetThreadID
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FSystem::GetThreadID()
+{
+	return glfwGetThreadID();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetTime32
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fp32 FSystem::GetTime32()
+{
+	return (fp32)glfwGetTime();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetTime64
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fp64 FSystem::GetTime64()
+{
+	return (fp64)glfwGetTime();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetLocalTime
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
 {
 	time_t t;
 	tm* tinfo;
@@ -102,10 +132,10 @@ void FGetLocalTime(int& rHour, int& rMin, int& rSec)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGetLocalDate
+// Function:	GetLocalDate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGetLocalDate(int& rYear, int& rMonth, int& rDay)
+void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 {
 	time_t t;
 	tm* tinfo;
@@ -119,28 +149,10 @@ void FGetLocalDate(int& rYear, int& rMonth, int& rDay)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGetTime32
+// Function:	FileExist
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FGetTime32()
-{
-	return (fp32)glfwGetTime();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGetTime64
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FGetTime64()
-{
-	return (fp64)glfwGetTime();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FFileExist
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileExist(const FString& Filename)
+bool FSystem::FileExist(const FString& Filename)
 {
 	FFileReader FileReader;
 	return FileReader.Open(Filename);

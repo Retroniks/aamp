@@ -85,7 +85,7 @@ FThreadPool::FThreadPool(int nWorkerThreads)
 		{
 			m_Threads[i].m_iThread = i;
 			m_Threads[i].m_pThreadPool = this;
-			m_Threads[i].m_hThread = FThread_Create(WorkerThread, &m_Threads[i]);
+			m_Threads[i].m_Thread.Create(WorkerThread, &m_Threads[i]);
 		}
 	}
 }
@@ -114,7 +114,7 @@ FThreadPool::~FThreadPool()
 		m_JobQueueNotEmpty.Broadcast();
 
 		for (int i = 0; i < m_Threads.GetSize(); i++)
-			FThread_Wait(m_Threads[i].m_hThread);
+			m_Threads[i].m_Thread.Wait();
 	}
 
 	m_Threads.Clear();

@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
+#include <framework/system/system.h>
 #include <framework/audio/audiodevice.h>
 #include "mod.h"
 
@@ -45,13 +46,13 @@ void FMODSong::LSample::Prepare()
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
-			FTraceMsg("DEBUG: invalid loop\n");
+			FSystem::Trace("DEBUG: invalid loop\n");
 			m_PlayMode = MOD_PLAYMODE_NORMAL;
 		}
 
 		if (m_LoopEnd > m_nSamples)
 		{
-			FTraceMsg("DEBUG: 'loop end' out of range\n");
+			FSystem::Trace("DEBUG: 'loop end' out of range\n");
 			m_LoopEnd = m_nSamples;
 		}
 	}

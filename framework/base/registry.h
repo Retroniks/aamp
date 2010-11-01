@@ -522,7 +522,7 @@ bool FRegistry<TKey>::ParseFlags(KeyCRef Key, TValue& rValue, const char** ppTbl
 			}
 
 //				if (!bFlagFound)
-//					FTraceMsg("FRegistry: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
+//					FSystem::Trace("FRegistry: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
 		}
 	}
 

@@ -4,9 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/base.h>
-
 #ifdef F_ENABLE_ASSERT
+
+#include <framework/system/system.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FAssertMessage
@@ -17,7 +17,7 @@ void FAssertMessage(const char* pStatement, const char* pMessage, const char* pF
 	if (pMessage == 0x0)
 		pMessage = "No message";
 
-	FTraceMsg("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
+	FSystem::Trace("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }
 
 #endif

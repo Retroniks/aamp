@@ -16,7 +16,7 @@ static FArray< FSharedPtr<FTraceLog::FTraceCallback> > g_TraceCallbacks;
 // Function:	Attach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTraceLog::Attach(const FSharedPtr<FTraceCallback> &Logger)
+void FTraceLog::Attach(const FSharedPtr<FTraceCallback>& Logger)
 {
 	FMutexLock Lock(g_LogMutex);
 	g_TraceCallbacks.PushBack(Logger);
@@ -26,7 +26,7 @@ void FTraceLog::Attach(const FSharedPtr<FTraceCallback> &Logger)
 // Function:	Detach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTraceLog::Detach(const FSharedPtr<FTraceCallback> &Logger)
+void FTraceLog::Detach(const FSharedPtr<FTraceCallback>& Logger)
 {
 	FMutexLock Lock(g_LogMutex);
 	g_TraceCallbacks.Remove(Logger);

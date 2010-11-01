@@ -562,7 +562,7 @@ char FToLower(char Char)
 // Function:	FGetLocalTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 FGetLocalTime()
+int64 FTimeGetLocalTime()
 {
 	return (int64)time(0x0);
 }

@@ -8,6 +8,7 @@
 
 #include <framework/base/map.h>
 #include <framework/base/array.h>
+#include <framework/system/system.h>
 #include <framework/system/thread.h>
 
 bool					FProfiler::ms_bTrace = false;
@@ -111,11 +112,11 @@ void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
 	for (int i = 0; i < CurrentIndent; i++)
-		FTraceMsg(" ");
+		FSystem::Trace(" ");
 
 	FScope* pScope = ms_AllScopes[iScope];
 
-	FTraceMsg("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
+	FSystem::Trace("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
 	NewIndent += 2;
 
 	int nSubScopes = rGraph[iScope].m_iSubScopes.GetSize();

@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/base.h>
-#include <framework/base/system.h>
 #include <framework/base/file.h>
 #include "registryutil.h"
 
@@ -164,7 +163,7 @@ void FRegistryUtil::LoadText_ReportError(FInputStream& rStream, const FString& M
 	FString ErrorString;
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
 
-	FTraceMsg(ErrorString.GetPtr());
+	FSystem::Trace(ErrorString.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

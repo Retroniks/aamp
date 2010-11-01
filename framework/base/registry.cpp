@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include <framework/base/system.h>
 #include <framework/math/mat4.h>
 #include "registry.h"
 

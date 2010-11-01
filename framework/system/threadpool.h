@@ -55,7 +55,7 @@ class FThreadPool
 
 		int32			m_hRunningJob;
 		int16			m_iThread;
-		FThreadHandle	m_hThread;
+		FThread			m_Thread;
 		FThreadPool*	m_pThreadPool;
 	};
 

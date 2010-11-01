@@ -333,14 +333,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\system.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\system.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\timer.cpp"
 				>
 			</File>
@@ -356,26 +348,6 @@
 				RelativePath="..\base\tracelog.h"
 				>
 			</File>
-			<Filter
-				Name="win"
-				>
-				<File
-					RelativePath="..\base\windows\system_win.cpp"
-					>
-				</File>
-				<File
-					RelativePath="..\base\windows\vsscanf.cpp"
-					>
-				</File>
-			</Filter>
-			<Filter
-				Name="posix"
-				>
-				<File
-					RelativePath="..\base\posix\system_posix.cpp"
-					>
-				</File>
-			</Filter>
 		</Filter>
 		<Filter
 			Name="render"
@@ -949,6 +921,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\system\system.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\system\system.h"
+				>
+			</File>
+			<File
 				RelativePath="..\system\thread.cpp"
 				>
 			</File>
@@ -964,6 +944,26 @@
 				RelativePath="..\system\threadpool.h"
 				>
 			</File>
+			<Filter
+				Name="windows"
+				>
+				<File
+					RelativePath="..\system\windows\system_win.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\system\windows\vsscanf.cpp"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="posix"
+				>
+				<File
+					RelativePath="..\system\posix\system_posix.cpp"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="drivers"

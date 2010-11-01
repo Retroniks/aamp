@@ -12,9 +12,9 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/signal.h>
-#include <framework/base/system.h>
 #include <framework/base/tracelog.h>
 #include <framework/base/filepath.h>
+#include <framework/system/system.h>
 #include <framework/system/atomic.h>
 
 // Feel the pain of including windows.h, ARGH
@@ -23,11 +23,15 @@
 #define VC_EXTRA_LEAN
 #include <signal.h>
 #include <windows.h>
+#undef Yield
+
+#include <sdk/glfw/include/GL/glfw.h>
 
 int main(int nArgs, char** ppArgs);
 
 //	int64 g_TimeStart;
-FSignal0 g_AbortSignal;
+static FSignal0 g_AbortSignal;
+static FSystemInfo g_SystemInfo;
 
 static struct SSignalHandler
 {
@@ -45,10 +49,10 @@ static struct SSignalHandler
 } g_SignalHandler;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FTraverseDirectory
+// Function:	DirectoryTraverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTraverseDirectory(const FFilePath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
+bool FSystem::DirectoryTraverse(const FFilePath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
 {
 	FString Path = PathPattern.GetPath();
 	FString Pattern = PathPattern.GetFile();
@@ -94,7 +98,7 @@ bool FTraverseDirectory(const FFilePath& PathPattern, bool bRecursive, FTraverse
 			NewPathPattern.Concat(SubDirectory);
 			NewPathPattern.SetFile(Pattern);
 
-			FTraverseDirectory(NewPathPattern, true, pCallback);
+			FSystem::DirectoryTraverse(NewPathPattern, true, pCallback);
 
 			pCallback->OnLeaveDirectory();
 		}
@@ -107,37 +111,37 @@ bool FTraverseDirectory(const FFilePath& PathPattern, bool bRecursive, FTraverse
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FFileCopy
+// Function:	FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileCopy(const FString& SourceFile, const FString& DestFile)
+bool FSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCreateDirectory
+// Function:	DirectoryCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCreateDirectory(const FString& Directory)
+bool FSystem::DirectoryCreate(const FString& Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSetCurrentDirectory
+// Function:	DirectoryChange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSetCurrentDirectory(const FString& Path)
+void FSystem::DirectoryChange(const FString& Path)
 {
 	SetCurrentDirectoryA(Path.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FTraceMsg
+// Function:	Trace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTraceMsg(const char* pFormat, ...)
+void FSystem::Trace(const char* pFormat, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
@@ -159,17 +163,30 @@ void FTraceMsg(const char* pFormat, ...)
 // Function:	FSystemInitilize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystemInitilize()
+void FSystem::Initilize()
 {
 //	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
+	
+	// 	int CPUInfo[4];
+	// 	__cpuid(CPUInfo, 1);
+	// 	return (CPUInfo[1] >> 16) & 0x7F;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FSystemFinalize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystemFinalize()
+void FSystem::Finalize()
 {
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FSystemGetInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FSystemInfo* FSystem::GetInfo()
+{
+	return &g_SystemInfo;
 }
 
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -311,6 +328,10 @@ int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance
 
 	for (int i = 0; i < Args.GetSize(); i++)
 		ArgsPtr.PushBack(Args[i].GetPtr());
+
+	// Retrieve system info
+	g_SystemInfo.m_ExePath = FFilePath(Args[0]).GetPath();
+	g_SystemInfo.m_nHardwareThreads = glfwGetNumberOfProcessors();
 
 	return main(Args.GetSize(), ArgsPtr.GetPtr());
 }

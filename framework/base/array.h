@@ -641,7 +641,7 @@ void FArray<T, TMemCopy>::InternalAllocate(int Capacity, bool bAllocShrink)
 	}
 	else if (m_bUserAllocated && !m_bUserAllowHeapGrow)
 	{
-		FTraceMsg("ARRAY OUT OF USER-MEMORY. HALTING!\n");
+		//FSystem::Trace("ARRAY OUT OF USER-MEMORY. HALTING!\n");
 		F_BREAKPOINT;
 	}
 

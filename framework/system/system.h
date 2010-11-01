@@ -7,52 +7,66 @@
 #ifndef FRAMEWORK_SYSTEM_H
 #define FRAMEWORK_SYSTEM_H
 
-#include "base.h"
-#include "signal.h"
-#include "string.h"
+#include <framework/base/base.h>
+#include <framework/base/signal.h>
+#include <framework/base/string.h>
 
-// ----------------------------------------------------------------
-// System initialization
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FSystemInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FSystemInfo
+{
+	// Path to executable
+	FString m_ExePath;
+	// Number of hardware threads
+	int32 m_nHardwareThreads;
+};
 
-// Initializes the target system
-void FSystemInitilize();
-// Finalizes the target system
-void FSystemFinalize();
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FSystem
+// Description: Target system abstraction layer
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FSystem
+{
+public:
+	// Initializes the target system
+	static void Initilize();
+	// Finalizes the target system
+	static void Finalize();
+	// Retrieve system info
+	static const FSystemInfo* GetInfo();
 
-// ----------------------------------------------------------------
-// Operating System
+	// Trace message (stdout and loggers)
+	static void Trace(const char* pFormat, ...);
 
-// Returns the local time
-void FGetLocalTime(int& rHour, int& rMin, int& rSec);
-// Returns the local date
-void FGetLocalDate(int& rYear, int& rMonth, int& rDay);
-// Returns the elapsed time since program start in 32-bit precision
-fp32 FGetTime32();
-// Returns the elapsed time since program start in 64-bit precision
-fp64 FGetTime64();
-// Trace a message (to stdout, loggers etc)
-void FTraceMsg(const char* pFormat, ...);
-// Copy a file
-bool FFileCopy(const FString& SourceFile, const FString& DestFile);
-// Checks if a file exists
-bool FFileExist(const FString& Filename);
-// Creates a new directory
-bool FCreateDirectory(const FString& Directory);
-// Set current working directory
-void FSetCurrentDirectory(const FString& Path);
-// Traverse all files in a directory and subdirectories
-bool FTraverseDirectory(const class FFilePath&, bool bRecursive, class FTraverseCallback*);
+	// Suspend execution of the current thread for the specified time
+	static void Sleep(fp32 Seconds);
+	// Yield execution of the current thread in favor for other threads
+	static void Yield();
+	// Returns the current thread ID
+	static int GetThreadID();
 
+	// Returns the elapsed time since program start in 32-bit precision
+	static fp32 GetTime32();
+	// Returns the elapsed time since program start in 64-bit precision
+	static fp64 GetTime64();
+	// Returns the local time
+	static void GetLocalTime(int& rHour, int& rMin, int& rSec);
+	// Returns the local date
+	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);
 
-// ----------------------------------------------------------------
-// CPU
-int						FGetNumProcessors();
-template <class T> void	FByteSwapLEtoCPU(T& v);
-template <class T> void	FByteSwapBEtoCPU(T& v);
-template <class T> void	FByteSwapCPUtoLE(T& v);
-template <class T> void	FByteSwapCPUtoBE(T& v);
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Copy a file
+	static bool FileCopy(const FString& SourceFile, const FString& DestFile);
+	// Checks if a file exists
+	static bool FileExist(const FString& Filename);
+	// Creates a new directory
+	static bool DirectoryCreate(const FString& Directory);
+	// Set current working directory
+	static void DirectoryChange(const FString& Path);
+	// Traverse all files in a directory and subdirectories
+	static bool DirectoryTraverse(const class FFilePath&, bool bRecursive, class FTraverseCallback*);
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FTraverseCallback
@@ -159,17 +173,17 @@ public:
 };
 
 #if defined F_CPU_ENDIAN_LITTLE
-template<class T> void FByteSwapLEtoCPU(T& v) { }
-template<class T> void FByteSwapBEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-template<class T> void FByteSwapCPUtoLE(T& v) { }
-template<class T> void FByteSwapCPUtoBE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapLEtoCPU(T& v) { }
+	template<class T> void FByteSwapBEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapCPUtoLE(T& v) { }
+	template<class T> void FByteSwapCPUtoBE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
 #elif defined F_CPU_ENDIAN_BIG
-template<class T> void FByteSwapLEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-template<class T> void FByteSwapBEtoCPU(T& v) { }
-template<class T> void FByteSwapCPUtoLE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-template<class T> void FByteSwapCPUtoBE(T& v) { }
+	template<class T> void FByteSwapLEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapBEtoCPU(T& v) { }
+	template<class T> void FByteSwapCPUtoLE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapCPUtoBE(T& v) { }
 #else
-#error "CPU endian not defined"
+#	error "CPU endian not defined"
 #endif
 
 #endif

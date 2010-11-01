@@ -45,6 +45,7 @@
 
 #if defined F_COMPILER_CL
 #	pragma warning(disable : 4018)
+#	pragma warning(disable : 4221)
 #endif
 
 
@@ -135,8 +136,6 @@ template <typename T0, typename T1> F_FORCEINLINE T0 FMax(const T0& x, const T1&
 template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 FClamp(T0 Value, T1 Min, T2 Max) { return Value < Min ? Min : (Value > Max ? Max : Value); }
 template <typename T> F_FORCEINLINE T FSaturate(T Value) { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
 template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b = c; }
-
-void FTraceMsg(const char* pFormat, ...);
 
 // ----------------------------------------------------------------
 // Standard includes

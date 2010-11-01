@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/system.h>
 #include "linesegment.h"
 #include "intersect.h"
 #include "triangle.h"

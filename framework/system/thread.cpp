@@ -8,50 +8,67 @@
 #include "thread.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThread_Create
+// Function:	FThread
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FThreadHandle FThread_Create(FThreadFunc pfnFunc, void* pData)
+FThread::FThread() : m_hHandle(-1)
 {
-	return glfwCreateThread(pfnFunc, pData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThread_Destroy
+// Function:	~FThread
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread_Destroy(FThreadHandle hThread)
+FThread::~FThread()
 {
-	if (hThread != F_THREAD_INVALID)
-		glfwDestroyThread(hThread);
+	Destroy();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThread_Wait
+// Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread_Wait(FThreadHandle hThread)
+void FThread::Create(LThreadFunc pfnFunc, void* pData)
 {
-	glfwWaitThread(hThread, GLFW_WAIT);
+	F_ASSERT(m_hHandle == -1);
+	m_hHandle = glfwCreateThread(pfnFunc, pData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThread_IsActive
+// Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FThread_IsActive(FThreadHandle hThread)
+void FThread::Destroy()
 {
-	return glfwWaitThread(hThread, GLFW_NOWAIT) == false;
+	if (m_hHandle >= 0)
+	{
+		glfwDestroyThread(m_hHandle);
+		m_hHandle = -1;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThread_GetHandle
+// Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FThreadHandle FThread_GetHandle()
+void FThread::Wait()
 {
-	return glfwGetThreadID();
+	F_ASSERT(m_hHandle >= 0);
+	glfwWaitThread(m_hHandle, GLFW_WAIT);
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TryWait
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FThread::TryWait()
+{
+	F_ASSERT(m_hHandle >= 0);
+	return !glfwWaitThread(m_hHandle, GLFW_NOWAIT);
+}
+
+
+
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FThread_Sleep
@@ -68,7 +85,7 @@ void FThread_Sleep(fp32 Seconds)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread_Yield()
 {
-	FThread_Sleep(0.0f);
+	glfwSleep(0); // FIXME: Not a proper solution
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -79,7 +96,7 @@ void FThread_Yield()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMutex::FMutex()
 {
-	m_hMutex = glfwCreateMutex();
+	m_hHandle = glfwCreateMutex();
 	m_bOwner = true;
 }
 
@@ -89,7 +106,7 @@ FMutex::FMutex()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMutex::FMutex(const FMutex& Mutex)
 {
-	m_hMutex = Mutex.m_hMutex;
+	m_hHandle = Mutex.m_hHandle;
 	m_bOwner = false;
 }
 
@@ -100,9 +117,9 @@ FMutex::FMutex(const FMutex& Mutex)
 FMutex::~FMutex()
 {
 	if (m_bOwner)
-		glfwDestroyMutex(m_hMutex);
+		glfwDestroyMutex(m_hHandle);
 
-	m_hMutex = 0;
+	m_hHandle = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -111,7 +128,7 @@ FMutex::~FMutex()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMutex::Lock()
 {
-	glfwLockMutex(m_hMutex);
+	glfwLockMutex(m_hHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -120,7 +137,7 @@ void FMutex::Lock()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMutex::Unlock()
 {
-	glfwUnlockMutex(m_hMutex);
+	glfwUnlockMutex(m_hHandle);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -149,7 +166,7 @@ FCondition::~FCondition()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCondition::Wait(const FMutex& Mutex)
 {
-	glfwWaitCond(m_hHandle, Mutex.m_hMutex, GLFW_INFINITY);
+	glfwWaitCond(m_hHandle, Mutex.m_hHandle, GLFW_INFINITY);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "system.h"
+#include <framework/system/system.h>
 #include "timer.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -32,7 +32,7 @@ void FTimer::Start()
 {
 	F_ASSERT(!m_bStarted);
 	m_bStarted = true;
-	m_StartTime = FGetTime32();
+	m_StartTime = FSystem::GetTime32();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,7 +43,7 @@ fp32 FTimer::Stop()
 {
 	if (m_bStarted)
 	{
-		m_StopTime = FGetTime32();
+		m_StopTime = FSystem::GetTime32();
 		m_bStarted = false;
 	}
 	return m_StopTime - m_StartTime;
@@ -67,7 +67,7 @@ fp32 FTimer::Reset()
 fp32 FTimer::GetTime() const
 {
 	if (m_bStarted)
-		return FGetTime32() - m_StartTime;
+		return FSystem::GetTime32() - m_StartTime;
 	else
 		return m_StopTime - m_StartTime;
 }
@@ -89,5 +89,5 @@ FScopeTimer::FScopeTimer(const char* pName) : m_pName(pName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FScopeTimer::~FScopeTimer()
 {
-	FTraceMsg("%s: %.04f ms\n", m_pName, FTimer::Stop() * 1000.0f);
+	FSystem::Trace("%s: %.04f ms\n", m_pName, FTimer::Stop() * 1000.0f);
 }

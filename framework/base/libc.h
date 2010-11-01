@@ -144,7 +144,7 @@ void FMemCopy(void* pDest, const void* pSrc, int Size);
 bool FMemEqual(void* pPtr0, const void* pPtr1, int Size);
 
 // Returns the local time in seconds since 1970
-int64 FGetLocalTime();
+int64 FTimeGetLocalTime();
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FSqrtInvFast

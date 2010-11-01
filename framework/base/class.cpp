@@ -6,6 +6,7 @@
 
 #include <framework/base/hash.h>
 #include <framework/base/string.h>
+#include <framework/system/system.h>
 #include "class.h"
 
 int FClassFactory::ms_nClasses = 0;
@@ -40,7 +41,7 @@ FClass* FClassFactory::CreateRaw(uint32 Hash)
 			return ms_pClasses[i].m_pfnCreate();
 	}
 
-	FTraceMsg("Failed to create class 0x%x\n", Hash);
+	FSystem::Trace("Failed to create class 0x%x\n", Hash);
 
 	return 0x0;
 }

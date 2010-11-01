@@ -10,7 +10,6 @@
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
 #include <framework/base/array.h>
-#include <framework/base/system.h>
 #include <framework/base/string.h>
 #include <framework/base/stream.h>
 #include <framework/base/streamutil.h>
@@ -134,7 +133,7 @@ bool FRegistryUtil::DoJoin(FRegistry<T>& rReg, const FString& Parameter, LLoadCo
 		// Join container from other registry file
 		FString JoinFilename = pContext->m_Path + Parameter;
 
-		if (FFileExist(JoinFilename))
+		if (FSystem::FileExist(JoinFilename))
 		{
 			FRegistry<T> Super;
 			if (LoadText(JoinFilename, Super, pContext))

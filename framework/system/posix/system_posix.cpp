@@ -156,10 +156,10 @@ void FSetCurrentDirectory(const FString& Directory)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FTraceMsg
+// Function:	FSystem::Trace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTraceMsg(const char* pFmt, ...)
+void FSystem::Trace(const char* pFmt, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];

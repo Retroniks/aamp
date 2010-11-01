@@ -9,7 +9,6 @@
 #include <framework/base/file.h>
 #include <framework/base/hash.h>
 #include <framework/base/string.h>
-#include <framework/base/system.h>
 #include <framework/base/stream.h>
 #include <framework/render/color.h>
 #include "image.h"

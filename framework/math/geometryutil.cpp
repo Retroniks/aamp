@@ -68,7 +68,7 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndic
 
 		if (n == 0.0)
 		{
-			//FTraceMsg("Warning: Illegal UV mapping found when computing tangent space\n");
+			//FSystem::Trace("Warning: Illegal UV mapping found when computing tangent space\n");
 
 			DirsU[i] = vec3(0, 0, 0);
 			DirsV[i] = vec3(0, 0, 0);
@@ -122,7 +122,7 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndic
 			Fetch(pNormals, i, Stride) = vec3(0, 0, 0);
 			Fetch(pTangents, i, Stride) = vec4(1, 0, 0, 1);
 
-			//FTraceMsg("Warning: Invalid tangent space computed for vertex\n");
+			//FSystem::Trace("Warning: Invalid tangent space computed for vertex\n");
 		}
 	}
 }

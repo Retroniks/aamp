@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include "libc.h"
-#include "system.h"
 #include "random.h"
 
 namespace
@@ -163,7 +162,7 @@ void FRandom::Seed(uint32 OneSeed)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRandom::Seed()
 {
-	Seed((int32)FGetLocalTime());
+	Seed((int32)FTimeGetLocalTime());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

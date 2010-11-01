@@ -8,8 +8,8 @@
 #define FRAMEWORK_STREAM_H
 
 #include <framework/base/array.h>
-#include <framework/base/system.h>
 #include <framework/base/string.h>
+#include <framework/system/system.h>
 
 enum FSeekOrigin
 {

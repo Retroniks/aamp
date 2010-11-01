@@ -15,7 +15,7 @@
 void FGuid64::Generate()
 {
 	uint32 a = FRandom::ms_Global.RandomInt32();
-	uint32 b = (uint32)FGetLocalTime();
+	uint32 b = (uint32)FTimeGetLocalTime();
 	m_Guid64 = ((uint64)a << (uint64)32) | (uint64)b;
 }
 

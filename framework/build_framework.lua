@@ -56,7 +56,7 @@ subprojects["terminal"	] = CreateSubproject( CollectRecursive(path .. "terminal/
 subprojects["concurrent"] = CreateSubproject( CollectRecursive(path .. "concurrent/*.cpp"), {}, {}, true )
 subprojects["zlib"		] = CreateSubproject( Collect(path .. "sdk/zlib/*.c"), {}, {}, false )
 subprojects["glew"		] = CreateSubproject( Collect(path .. "sdk/glew/*.c"), {}, {}, false )
-subprojects["glfw"		] = CreateSubproject( Collect(path .. "sdk/glfw/*.c"), {},  opengl_libs(), false )
+subprojects["glfw"		] = CreateSubproject( Collect(path .. "sdk/glfw/*.c"), {"GLFW_NO_GLU"},  opengl_libs(), false )
 subprojects["portaudio"	] = CreateSubproject( Collect(path .. "sdk/portaudio/*.c"), {}, portaudio_libs(), false )
 
 ---- global functions -----------------
@@ -193,6 +193,8 @@ function CreateBasicConf()
 		conf.cc.flags:Add("/EHs-c-")		-- disable exceptions
 		conf.cc.flags:Add("/fp:fast")		-- fast floating point
 		conf.cc.flags:Add("/arch:SSE2")		-- SSE required for fast int-float conversions
+		conf.lib.flags:Add("/ignore:4221")	-- disable 'no public symbols found'
+		conf.link.flags:Add("/ignore:4221")	-- disable 'no public symbols found'
 		conf.link.libs:Add("ole32")
 		conf.link.libs:Add("gdi32")
 		conf.link.libs:Add("user32")

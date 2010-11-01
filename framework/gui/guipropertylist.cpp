@@ -334,7 +334,7 @@ void FGTKPropertyList::SetContainer(const LContainer& Template, const LContainer
 
 				if (!pProperty->SetValue(FProperty::GetTypeFromString(Type), Value))
 				{
-					FTraceMsg("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
+					FSystem::Trace("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
 				}
 
 				// Create list item

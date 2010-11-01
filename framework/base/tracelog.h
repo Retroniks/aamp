@@ -26,8 +26,8 @@ public:
 		virtual void OnTrace(const char*) pure;
 	};
 
-	static void Attach(const FSharedPtr<FTraceCallback> &);
-	static void Detach(const FSharedPtr<FTraceCallback> &);
+	static void Attach(const FSharedPtr<FTraceCallback>&);
+	static void Detach(const FSharedPtr<FTraceCallback>&);
 	static void DetachAll();
 	static void OnTrace(const char*);
 };

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SIGNAL
-#define FRAMEWORK_SIGNAL
+#ifndef FRAMEWORK_SIGNAL_H
+#define FRAMEWORK_SIGNAL_H
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>

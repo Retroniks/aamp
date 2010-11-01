@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <cstdlib>
+#include <framework/system/system.h>
 #include <framework/system/thread.h>
 #include <sdk/tlsf/tlsf.h>
 #include "libc.h"
@@ -49,7 +50,7 @@ void* FMemHeap::Alloc(int Size, int Alignment)
 
 	if (!pBlock)
 	{
-		FTraceMsg("FMemHeap: OUT OF MEMORY. HALTING!");
+		FSystem::Trace("FMemHeap: OUT OF MEMORY. HALTING!");
 		F_BREAKPOINT; // Out-of-memory
 	}
 
@@ -102,7 +103,7 @@ void* FMemHeapIncremental::Alloc(int Size, int Alignment)
 
 	if (BaseOffset + RealSize > m_Size)
 	{
-		FTraceMsg("FMemHeapIncremental: OUT OF MEMORY. HALTING!");
+		FSystem::Trace("FMemHeapIncremental: OUT OF MEMORY. HALTING!");
 		F_BREAKPOINT; // Out-of-memory
 	}
 
@@ -197,7 +198,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pBlock->m_HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		FTraceMsg("MEMORY OVERRUN DETECTED. HALTING!\n");
+		FSystem::Trace("MEMORY OVERRUN DETECTED. HALTING!\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -208,7 +209,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		FTraceMsg("MEMORY OVERRUN DETECTED. HALTING!\n");
+		FSystem::Trace("MEMORY OVERRUN DETECTED. HALTING!\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -233,7 +234,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 
 	if (pPtr == 0x0)
 	{
-		FTraceMsg("OUT OF MEMORY. HALTING!\n");
+		FSystem::Trace("OUT OF MEMORY. HALTING!\n");
 		F_BREAKPOINT;
 		return 0x0;
 	}
@@ -385,7 +386,7 @@ int NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		FCStringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
-		FTraceMsg(Buffer);
+		FSystem::Trace(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->m_Size;
 		pCurrentBlock = pCurrentBlock->m_pNext;
@@ -394,7 +395,7 @@ int NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		FCStringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		FTraceMsg(Buffer);
+		FSystem::Trace(Buffer);
 	}
 
 	return TotalLeakedBytes;

@@ -514,7 +514,7 @@ static void APIENTRY GL_DebugMessage(GLuint id, GLenum category, GLenum severity
 	else if (severity == GL_DEBUG_SEVERITY_LOW_AMD)
 		pSeverity = "LOW";
 
-	FTraceMsg("FRenderDevice_GL: Debug Message (%s) '%s'\n", pSeverity, message);
+	FSystem::Trace("FRenderDevice_GL: Debug Message (%s) '%s'\n", pSeverity, message);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -547,7 +547,7 @@ FRenderDevice_GL::~FRenderDevice_GL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
 {
-	FTraceMsg("Initializing OpenGL Render Device\n");
+	FSystem::Trace("Initializing OpenGL Render Device\n");
 
 #ifdef F_CONF_RELEASE
 	bool bDebugContext = false;
@@ -573,7 +573,7 @@ bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
-		FTraceMsg("OpenGL context creation failed\n");
+		FSystem::Trace("OpenGL context creation failed\n");
 		return false;
 	}
 
@@ -588,7 +588,7 @@ bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
 
 	if (glewInit() != GLEW_OK)
 	{
-		FTraceMsg("GLEW initialization failed\n");
+		FSystem::Trace("GLEW initialization failed\n");
 		return false;
 	}
 
@@ -606,9 +606,9 @@ bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
 	else
 		m_Vendor = RD_VENDOR_UNKNOWN;
 
-	FTraceMsg("FRenderDevice_GL: GL_VENDOR: %s\n", pVendorString);
-	FTraceMsg("FRenderDevice_GL: GL_VERSION: %s\n", glGetString(GL_VERSION));
-	FTraceMsg("FRenderDevice_GL: GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+	FSystem::Trace("FRenderDevice_GL: GL_VENDOR: %s\n", pVendorString);
+	FSystem::Trace("FRenderDevice_GL: GL_VERSION: %s\n", glGetString(GL_VERSION));
+	FSystem::Trace("FRenderDevice_GL: GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Initialize
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -832,7 +832,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 #ifdef F_CONF_DEBUG
 		if (!bForce && !pShader)
 		{
-			FTraceMsg("Shader '%s' was not found\n", pAttrib->m_pShaderName);
+			FSystem::Trace("Shader '%s' was not found\n", pAttrib->m_pShaderName);
 			F_BREAKPOINT;
 		}
 #endif
@@ -1133,20 +1133,20 @@ void RD_CheckErrors(const char* pFile, int Line)
 
 	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		FTraceMsg("%s", pFile);
-		FTraceMsg(" (%i) : OpenGL error ", Line);
+		FSystem::Trace("%s", pFile);
+		FSystem::Trace(" (%i) : OpenGL error ", Line);
 
 		switch (Error)
 		{
-			case GL_INVALID_ENUM:							FTraceMsg("'GL_INVALID_ENUM'"); break;
-			case GL_INVALID_VALUE:							FTraceMsg("'GL_INVALID_VALUE'"); break;
-			case GL_INVALID_OPERATION:						FTraceMsg("'GL_INVALID_OPERATION'"); break;
-			case GL_OUT_OF_MEMORY:							FTraceMsg("'GL_OUT_OF_MEMORY'"); break;
-			case GL_INVALID_FRAMEBUFFER_OPERATION:			FTraceMsg("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
-			default:										FTraceMsg("UNKNOWN ERROR (FIXME)"); break;
+			case GL_INVALID_ENUM:							FSystem::Trace("'GL_INVALID_ENUM'"); break;
+			case GL_INVALID_VALUE:							FSystem::Trace("'GL_INVALID_VALUE'"); break;
+			case GL_INVALID_OPERATION:						FSystem::Trace("'GL_INVALID_OPERATION'"); break;
+			case GL_OUT_OF_MEMORY:							FSystem::Trace("'GL_OUT_OF_MEMORY'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION:			FSystem::Trace("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
+			default:										FSystem::Trace("UNKNOWN ERROR (FIXME)"); break;
 		};
 
-		FTraceMsg(" catched\n");
+		FSystem::Trace(" catched\n");
 		F_BREAKPOINT;
 	}
 #endif

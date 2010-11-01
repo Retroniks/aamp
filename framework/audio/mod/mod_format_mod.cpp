@@ -208,7 +208,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 				if (NoteNumber == -1)
 				{
 					// FIXME: no note found
-					FTraceMsg("DEBUG: no matching note found for period '%d'\n", Period);
+					FSystem::Trace("DEBUG: no matching note found for period '%d'\n", Period);
 					return false;
 				}
 				else

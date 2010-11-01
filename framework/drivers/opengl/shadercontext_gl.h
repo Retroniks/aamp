@@ -6,7 +6,6 @@
 
 #include <framework/base/map.h>
 #include <framework/base/file.h>
-#include <framework/base/system.h>
 #include <framework/base/filepath.h>
 #include <framework/base/streamutil.h>
 
@@ -115,7 +114,7 @@ void FShaderContext_GL::DeleteShaderPrograms()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FShaderContext_GL::LoadShaders(const FString& Path)
 {
-	FTraverseDirectory(Path, false, this);
+	FSystem::DirectoryTraverse(Path, false, this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -178,7 +177,7 @@ void FShaderContext_GL::OnFile(const FFilePath& ParentDirectory, const char* pNa
 	}
 	else
 	{
-		FTraceMsg("Failed to load shader '%s'\n", pName);
+		FSystem::Trace("Failed to load shader '%s'\n", pName);
 		F_BREAKPOINT;
 	}
 }
@@ -194,7 +193,7 @@ bool FShaderContext_GL::LoadShader(const FFilePath& Filename)
 
 	if (!File.Open(Filename))
 	{
-		FTraceMsg("FShaderContext_GL: '%s' not found\n", Filename.GetString().GetPtr());
+		FSystem::Trace("FShaderContext_GL: '%s' not found\n", Filename.GetString().GetPtr());
 		return false;
 	}
 
@@ -428,7 +427,7 @@ bool FShaderContext_GL::CompileCombination(LShader& rShader, const LShaderConten
 			glGetProgramInfoLog(hProgram, LogLength, 0x0, pLog);
 			glDeleteProgram(hProgram);
 
-			FTraceMsg("Shader link error: %s\n", pLog);
+			FSystem::Trace("Shader link error: %s\n", pLog);
 
 			F_SAFEARRAYDELETE(pLog);
 
@@ -475,7 +474,7 @@ void FShaderContext_GL::ParseShader(FInputStream& rStream, const FFilePath& Path
 
 			if (!FileStream.Open(NewPath))
 			{
-				FTraceMsg("  error: include file '%s' not found.\n", Filename.GetPtr());
+				FSystem::Trace("  error: include file '%s' not found.\n", Filename.GetPtr());
 				F_ASSERT(false);
 				continue;
 			}
@@ -556,7 +555,7 @@ bool FShaderContext_GL::CompileProgram(int hProgram)
 
 		glGetShaderInfoLog(hProgram, LogLength, 0x0, pLog);
 
-		FTraceMsg("Shader compilation error: %s\n", pLog);
+		FSystem::Trace("Shader compilation error: %s\n", pLog);
 		F_SAFEARRAYDELETE(pLog);
 	}
 
