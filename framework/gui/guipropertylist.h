@@ -47,8 +47,9 @@ class FGTKPropertyList : public FGTKElement
 	typedef FSignal1<FGTKPropertyListChangeEvent> LSignalChange;
 
 public:
-	void OnCreate();
-	void SetProperties(const FRegistry<>& );
+	void OnCreate(FGTKSystem* pRoot);
+	void OnProperties(const FRegistry<>& );
+
 	void SetContainer(const LContainer& Template, const LContainer& Properties);
 	void SetSize(const ivec2& Size);
 

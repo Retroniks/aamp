@@ -18,9 +18,10 @@ class FGTKLabel : public FGTKElement
 	F_CLASS_DECLARE(FGTKLabel, FGTKElement);
 
 public:
-	void SetText(const FString& Text) { m_Text = Text; }
-	void SetProperties(const FRegistry<>& );
+	void OnProperties(const FRegistry<>& );
 	void OnPaint(FCanvas* pCanvas);
+
+	void SetText(const FString& Text) { m_Text = Text; }
 
 private:
 	FString m_Text;

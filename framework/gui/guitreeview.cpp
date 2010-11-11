@@ -14,12 +14,12 @@ F_CLASS_REGISTER(FGTKTreeView);
 // Class:		FGTKTreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CDragAndDrop_TreeViewItem : public FGTKDragAndDrop
+class FGTKDragAndDrop_TreeViewItem : public FGTKDragAndDrop
 {
-	F_CLASS_DECLARE(CDragAndDrop_TreeViewItem, FGTKDragAndDrop);
+	F_CLASS_DECLARE(FGTKDragAndDrop_TreeViewItem, FGTKDragAndDrop);
 
 public:
-	CDragAndDrop_TreeViewItem(const FGTKTreeViewItemWP& TreeViewItem)
+	FGTKDragAndDrop_TreeViewItem(const FGTKTreeViewItemWP& TreeViewItem)
 	{
 		m_Item = TreeViewItem;
 	}
@@ -50,8 +50,10 @@ FGTKTreeViewItem::FGTKTreeViewItem(const FString& Text, int IconIndex) : m_Text(
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeViewItem::OnCreate()
+void FGTKTreeViewItem::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKListViewItem::OnCreate(pRoot);
+
 	const FRegistry<>& Container = m_pSkin->GetElementProperties("TreeView");
 
 	ivec4 ExpandRect;
@@ -105,7 +107,7 @@ void FGTKTreeViewItem::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKTreeViewItem::TryDragAndDrop(CDragAndDropSP& rDragAndDrop)
 {
-	rDragAndDrop.Reset(FNew CDragAndDrop_TreeViewItem(m_This));
+	rDragAndDrop.Reset(FNew FGTKDragAndDrop_TreeViewItem(m_This));
 	return true;
 }
 
@@ -197,22 +199,24 @@ FGTKTreeView::~FGTKTreeView()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeView::OnCreate()
+void FGTKTreeView::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	// Create listview
 	m_ListView.Reset(FNew FGTKListView);
 	AddChild(m_ListView);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeView::SetProperties(const FRegistry<>& Reg)
+void FGTKTreeView::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
-	m_ListView->SetProperties(Reg.GetContainer("ListView"));
+	m_ListView->OnProperties(Reg.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);

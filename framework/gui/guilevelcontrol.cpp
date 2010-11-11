@@ -21,8 +21,10 @@ FGTKLevelControl::FGTKLevelControl()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKLevelControl::OnCreate()
+void FGTKLevelControl::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	ivec4 Coords;
 	const FRegistry<>& Container = m_pSkin->GetElementProperties("LevelControl");
 	Container.GetValue("Coords", Coords);
@@ -76,7 +78,7 @@ bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
-		m_pSystem->LockElement(m_This.Lock());
+		m_pRoot->LockElement(m_This.Lock());
 		m_ButtonStatus = 1;
 	}
 
@@ -89,7 +91,7 @@ bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKLevelControl::OnMouseRelease(const CMouse&, int Button)
 {
-	m_pSystem->UnlockElement();
+	m_pRoot->UnlockElement();
 
 	if (Button == MOUSEBUTTON_LEFT)
 		m_ButtonStatus = 0;

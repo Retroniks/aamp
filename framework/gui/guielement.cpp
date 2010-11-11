@@ -18,7 +18,7 @@ FGTKElement::FGTKElement()
 	m_Styles = STYLE_VISIBLE;
 	m_pSkin = 0x0;
 	m_pLook = 0x0;
-	m_pSystem = 0x0;
+	m_pRoot = 0x0;
 	m_UserData = 0;
 	m_PercentualSize = ivec2(-1, -1);
 	m_PercentualPosition = ivec2(-1, -1);
@@ -32,11 +32,22 @@ FGTKElement::~FGTKElement()
 {
 }
 
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::SetProperties(const FRegistry<>& Reg)
+void FGTKElement::OnCreate(FGTKSystem* pRoot)
+{
+	m_pRoot = pRoot;
+	m_pSkin = pRoot->GetSkin();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnProperties
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKElement::OnProperties(const FRegistry<>& Reg)
 {
 	const char* ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",
@@ -64,42 +75,30 @@ void FGTKElement::SetProperties(const FRegistry<>& Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetGuiSystem
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::SetGuiSystem(FGTKSystem* pGuiSystem)
-{
-	m_pSkin = pGuiSystem->GetSkin();
-	m_pSystem = pGuiSystem;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKElement::AddChild(const FGTKElementSP& Element, int iTab)
 {
-	if (m_pSystem && Element.IsValidPtr())
-	{
-		Element->m_pSkin = m_pSystem->GetSkin();
-		Element->m_pSystem = m_pSystem;
-		Element->m_Parent = m_This;
-		Element->m_This = Element;
-		Element->OnCreate();
+	F_ASSERT2(m_pRoot != 0x0, "Element not initialized properly");
 
-		if (Element->HasStyle(STYLE_ALWAYS_ON_BOTTOM))
-			m_Children.InsertAt(0, Element);
-		else
-			m_Children.PushBack(Element);
+	if (!Element->m_pRoot)
+		m_pRoot->InitializeElement(Element);
 
-		// Update attached children
-		SetSize(m_Size);
+	Element->m_Parent = m_This;
 
-		if (Element->IsVisible())
-			Element->OnShow();
-		else
-			Element->OnHide();
-	}
+	if (Element->HasStyle(STYLE_ALWAYS_ON_BOTTOM))
+		m_Children.InsertAt(0, Element);
+	else
+		m_Children.PushBack(Element);
+
+	// Update attached children
+	SetSize(m_Size);
+
+	if (Element->IsVisible())
+		Element->OnShow();
+	else
+		Element->OnHide();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -290,7 +289,7 @@ FGTKElementSP FGTKElement::GetFocusedElement(const ivec2& MousePosition, ivec2 A
 void FGTKElement::OnPaint(FCanvas* pCanvas)
 {
 	if (m_pLook && !HasStyle(STYLE_NO_DRAW))
-		m_pLook->Draw(pCanvas, m_pSkin, this);
+		m_pLook->OnPaint(pCanvas, m_pSkin, this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -351,7 +350,7 @@ void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKElement::IsHot() const
 {
-	return m_pSystem->GetHotElement() == m_This;
+	return m_pRoot->GetHotElement() == m_This;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -360,7 +359,7 @@ bool FGTKElement::IsHot() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKElement::HasFocus() const
 {
-	return m_pSystem->GetFocusElement() == m_This;
+	return m_pRoot->GetFocusElement() == m_This;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

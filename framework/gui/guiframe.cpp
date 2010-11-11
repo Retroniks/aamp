@@ -37,10 +37,10 @@ FGTKElementLook* FGTKFrameLook_Default::Create(const FGTKSkin* pSkin)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrameLook_Default::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
+void FGTKFrameLook_Default::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -73,10 +73,10 @@ FGTKElementLook* FGTKFrameLook_Fold::Create(const FGTKSkin* pSkin)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrameLook_Fold::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
+void FGTKFrameLook_Fold::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -96,18 +96,20 @@ FGTKFrame::FGTKFrame()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnCreate()
+void FGTKFrame::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	CreateLook();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::SetProperties(const FRegistry<>& Reg)
+void FGTKFrame::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
 	// Parse flags
 	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "foldable", "unfolded", 0x0 };

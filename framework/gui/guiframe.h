@@ -36,7 +36,7 @@ class FGTKFrameLook_Default : public FGTKElementLook
 {
 public:
 	static FGTKElementLook* Create(const FGTKSkin*);
-	virtual void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	virtual void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 
 private:
 	FGTKSkinPart m_SkinPart;
@@ -50,7 +50,7 @@ class FGTKFrameLook_Fold : public FGTKElementLook
 {
 public:
 	static FGTKElementLook* Create(const FGTKSkin*);
-	virtual void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	virtual void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 
 private:
 	FGTKSkinPart m_SkinPart;
@@ -80,8 +80,8 @@ public:
 	FGTKFrame();
 	~FGTKFrame() { }
 
-	void				OnCreate();
-	void				SetProperties(const FRegistry<>& );
+	void				OnCreate(FGTKSystem* pRoot);
+	void				OnProperties(const FRegistry<>& );
 	void				OnPaint(FCanvas* pCanvas);
 
 	int 				AddTab(const FString&);

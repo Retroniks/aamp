@@ -49,17 +49,17 @@ FGTKElementLook* FGTKWindowLook_Standard::Create(const FGTKSkin* pSkin)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKWindowLook_Standard::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
+void FGTKWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
 {
 	FGTKWindow* pWnd = static_cast<FGTKWindow*>(pElement);
 
 	ivec2 Size = pWnd->GetSize();
 	const FString& Caption = pWnd->GetCaption();
 
-	// Paint title bar
+	// OnPaint title bar
 	{
 		int FontSize = pElement->GetDefaultFontSize();
 		FFont* pFont = pSkin->GetFont(GTK_FONT_DEFAULT);
@@ -71,12 +71,12 @@ void FGTKWindowLook_Standard::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElemen
 		else
 			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBar, ivec2(0, 0), TitleBarWidth);
 
-		// Paint text
+		// OnPaint text
 		ivec2 TextPosition = m_CaptionOffset;
 		pCanvas->PaintText(pFont, TextPosition, F_COLOR_BLACK, Caption, FontSize);
 	}
 
-	// Paint form
+	// OnPaint form
 	{
 		ivec2 FormOffset(0, m_SkinPart_TitleBar.GetHeight());
 		pSkin->PaintTile(pCanvas, m_SkinPart_Form, FormOffset, Size - FormOffset);
@@ -102,8 +102,10 @@ FGTKWindow::FGTKWindow()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKWindow::OnCreate()
+void FGTKWindow::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	m_pLook = FGTKWindowLook_Standard::Create(m_pSkin);
 	FGTKWindowLook_Standard* pLook = static_cast<FGTKWindowLook_Standard*>(m_pLook);
 
@@ -111,20 +113,20 @@ void FGTKWindow::OnCreate()
 
 	if (HasStyle(STYLE_CENTERED))
 	{
-		const ivec2& ParentSize = m_pSystem->GetRoot()->GetSize();
+		const ivec2& ParentSize = m_pRoot->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKWindow::SetProperties(const FRegistry<>& Reg)
+void FGTKWindow::OnProperties(const FRegistry<>& Reg)
 {
 	const char* ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
 	Reg.GetValue("Caption", m_Caption);
 	Reg.GetValue("Margin", m_Margin);
@@ -133,7 +135,7 @@ void FGTKWindow::SetProperties(const FRegistry<>& Reg)
 
 	if (HasStyle(STYLE_CENTERED))
 	{
-		const ivec2& ParentSize = m_pSystem->GetRoot()->GetSize();
+		const ivec2& ParentSize = m_pRoot->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
 	}
 }
@@ -146,7 +148,7 @@ void FGTKWindow::OnPaint(FCanvas* pCanvas)
 {
 	if (!HasStyle(STYLE_NO_DRAW))
 	{
-		m_pLook->Draw(pCanvas, m_pSkin, this, IsTopElement());
+		m_pLook->OnPaint(pCanvas, m_pSkin, this, IsTopElement());
 	}
 }
 

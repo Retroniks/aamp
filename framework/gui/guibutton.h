@@ -24,7 +24,7 @@ class FGTKButtonLook_Standard : public FGTKElementLook
 {
 public:
 	static FGTKElementLook* Create(const FGTKSkin*);
-	void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 	ivec2 GetSize() const { return m_SkinPart_ButtonUp.GetSize(); }
 
 	FGTKSkinPart m_SkinPart_ButtonUp;
@@ -39,7 +39,7 @@ class FGTKButtonLook_Toggle : public FGTKButtonLook_Standard
 {
 public:
 	static FGTKElementLook* Create(const FGTKSkin*);
-	void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,7 +50,7 @@ class FGTKButtonLook_Tab : public FGTKButtonLook_Standard
 {
 public:
 	static FGTKElementLook* Create(const FGTKSkin*);
-	void Draw(FCanvas*, FGTKSkin*, const ivec2& Position, const ivec2& Size, uint32 Data);
+	void OnPaint(FCanvas*, FGTKSkin*, const ivec2& Position, const ivec2& Size, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -91,8 +91,8 @@ public:
 	FGTKButton(EType Type = TYPE_STANDARD);
 	virtual ~FGTKButton() { }
 
-	void			OnCreate();
-	void			SetProperties(const FRegistry<>& );
+	void			OnCreate(FGTKSystem* pRoot);
+	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetText(const FString& Text)	{ m_Text = Text; }

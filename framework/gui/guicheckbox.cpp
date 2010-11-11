@@ -23,8 +23,10 @@ FGTKCheckBox::FGTKCheckBox()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::OnCreate()
+void FGTKCheckBox::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	const FRegistry<>& Container = m_pSkin->GetElementProperties("CheckBox");
 
 	ivec4 CheckedRect;
@@ -40,12 +42,12 @@ void FGTKCheckBox::OnCreate()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::SetProperties(const FRegistry<>& Reg)
+void FGTKCheckBox::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
 	Reg.GetValue("Text", m_Text);
 }

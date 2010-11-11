@@ -28,7 +28,7 @@ public:
 	FGTKScrollBar();
 	virtual ~FGTKScrollBar() { }
 
-	void			SetProperties(const FRegistry<>& );
+	void			OnProperties(const FRegistry<>& );
 
 	void			Scroll(int Steps);
 
@@ -66,8 +66,8 @@ class FGTKScrollBarHorizontal : public FGTKScrollBar
 public:
 	FGTKScrollBarHorizontal();
 
-	void			OnCreate();
-	void			SetProperties(const FRegistry<>& );
+	void			OnCreate(FGTKSystem* pRoot);
+	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 private:
@@ -112,8 +112,8 @@ class FGTKScrollBarVertical : public FGTKScrollBar
 public:
 	FGTKScrollBarVertical();
 
-	void			OnCreate();
-	void			SetProperties(const FRegistry<>& );
+	void			OnCreate(FGTKSystem* pRoot);
+	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 private:

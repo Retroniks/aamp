@@ -203,14 +203,14 @@ public:
 	bool OnMouseClick(const CMouse&, int Button)
 	{
 		m_bLocked = true;
-		m_pSystem->LockElement(m_This.Lock());
+		m_pRoot->LockElement(m_This.Lock());
 		return true;
 	}
 
 	bool OnMouseRelease(const CMouse&, int Button)
 	{
 		m_bLocked = false;
-		m_pSystem->UnlockElement();
+		m_pRoot->UnlockElement();
 
 		return true;
 	}
@@ -242,8 +242,10 @@ private:
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::OnCreate()
+void FGTKPropertyList::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	const FRegistry<>& Container = m_pSkin->GetElementProperties("PropertyFile");
 
 	ivec4 CellRect;
@@ -260,14 +262,14 @@ void FGTKPropertyList::OnCreate()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::SetProperties(const FRegistry<>& Reg)
+void FGTKPropertyList::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
-	m_ListView->SetProperties(Reg.GetContainer("ListView"));
+	m_ListView->OnProperties(Reg.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, m_SkinPart_Cell.GetHeight()));
 	m_ListView->SetHorizontalTiling(false);

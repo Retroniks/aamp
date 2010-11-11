@@ -15,17 +15,18 @@ F_CLASS_REGISTER(FGTKImageBox);
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKImageBox::OnCreate()
+void FGTKImageBox::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKImageBox::SetProperties(const FRegistry<>& Reg)
+void FGTKImageBox::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
 	FImage Image;
 	FString Filename;

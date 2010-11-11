@@ -60,7 +60,7 @@ class FGTKElementLook
 {
 public:
 	virtual ~FGTKElementLook() { }
-	virtual void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data = 0) pure;
+	virtual void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data = 0) pure;
 	virtual ivec2 GetSize() const { return ivec2(0, 0); }
 };
 
@@ -99,11 +99,11 @@ public:
 	FGTKElement();
 	virtual ~FGTKElement();
 
-	virtual void			OnCreate()														{ }
+	virtual void			OnCreate(FGTKSystem* pRoot);
+	virtual void			OnProperties(const FRegistry<>&);
 	virtual void			OnPaint(FCanvas* pCanvas);
 	virtual void			OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
 
-	virtual void			SetProperties(const FRegistry<>&);
 	virtual void			SetSize(const ivec2& Size);
 	virtual void			SetMargin(const ivec2& Margin)										{ m_Margin = Margin; }
 	virtual void			SetPosition(const ivec2& Position)									{ m_Position = Position; }
@@ -142,7 +142,6 @@ public:
 	void					SetPercentualSize(const ivec2& s)									{ m_PercentualSize = s; }
 	void					SetPercentualPosition(const ivec2& p)								{ m_PercentualPosition = p; }
 	void					SetUserData(int64 UserData)											{ m_UserData = UserData; }
-	void					SetGuiSystem(FGTKSystem* pGUI);
 
 	void					AddStyle(int Style);
 	void					RemoveStyle(int Style);
@@ -151,7 +150,7 @@ public:
 	uint32					GetIdentifier()												const	{ return m_Identifier; }
 	const FGTKElementWP&	GetParent()													const	{ return m_Parent; }
 	FGTKElementLook*		GetLook()															{ return m_pLook; }
-	FGTKSystem*				GetSystem()															{ return m_pSystem; }
+	FGTKSystem*				GetRoot()															{ return m_pRoot; }
 	LElementArray&			GetChildren()														{ return m_Children; }
 	int64					GetUserData()														{ return m_UserData; }
 	const int64				GetUserData()												const	{ return m_UserData; }
@@ -193,7 +192,7 @@ protected:
 
 	FGTKSkin*				m_pSkin;
 	FGTKElementLook*		m_pLook;
-	FGTKSystem*				m_pSystem;
+	FGTKSystem*				m_pRoot;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

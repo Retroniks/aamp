@@ -37,14 +37,15 @@ public:
 	FGTKToolBar();
 	~FGTKToolBar();
 
-	void OnCreate();
-	void SetProperties(const FRegistry<>& );
-	void AddButton(int iIcon, int Width = 32);
+	void OnCreate(FGTKSystem* pRoot);
+	void OnProperties(const FRegistry<>& );
 	void OnPaint(FCanvas* pCanvas);
 
 	bool OnMouseClick(const CMouse&, int Button);
 	bool OnMouseRelease(const CMouse&, int Button);
 	void OnMouseLeave(const CMouse&);
+
+	void AddButton(int iIcon, int Width = 32);
 
 	CSignalClick Signal_OnClick;
 

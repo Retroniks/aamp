@@ -38,7 +38,7 @@ class FGTKTreeViewItem : public FGTKListViewItem
 public:
 	FGTKTreeViewItem(const FString& Text, int IconIndex);
 
-	void						OnCreate();
+	void						OnCreate(FGTKSystem* pRoot);
 	void						OnPaint(FCanvas* pCanvas);
 
 	bool						TryDragAndDrop(CDragAndDropSP&);
@@ -86,8 +86,8 @@ public:
 	FGTKTreeView();
 	~FGTKTreeView();
 
-	void						OnCreate();
-	void						SetProperties(const FRegistry<>& );
+	void						OnCreate(FGTKSystem* pRoot);
+	void						OnProperties(const FRegistry<>& );
 
 	void						Clear();
 	void						Select(const FGTKTreeViewItemSP&);

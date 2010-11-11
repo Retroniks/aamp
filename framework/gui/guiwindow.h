@@ -21,7 +21,7 @@ class FGTKWindowLook_Standard : public FGTKElementLook
 {
 public:
 	static FGTKElementLook* Create(const FGTKSkin*);
-	void Draw(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
 
 	ivec2 m_CaptionOffset;
 
@@ -59,8 +59,8 @@ public:
 	FGTKWindow();
 	virtual ~FGTKWindow() { }
 
-	void			OnCreate();
-	void			SetProperties(const FRegistry<>& );
+	void			OnCreate(FGTKSystem* pRoot);
+	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			Close();

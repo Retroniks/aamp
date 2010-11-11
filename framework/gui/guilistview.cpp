@@ -57,14 +57,14 @@ void FGTKListViewItem::ConfirmSelection()
 bool FGTKListViewItem::OnMouseMove(const CMouse& Mouse)
 {
 	// Handle drag and drop
-	if (m_bTryDragAndDrop && !m_pSystem->IsDragAndDropping())
+	if (m_bTryDragAndDrop && !m_pRoot->IsDragAndDropping())
 	{
 		CDragAndDropSP DragAndDrop;
 
 		if (TryDragAndDrop(DragAndDrop))
 		{
 			ivec2 Offset = Mouse.GetCursorPosition() - GetAbsolutePosition();
-			m_pSystem->SetDragAndDrop(DragAndDrop, Offset);
+			m_pRoot->SetDragAndDrop(DragAndDrop, Offset);
 		}
 
 		m_bTryDragAndDrop = false;
@@ -197,8 +197,10 @@ FGTKListView::~FGTKListView()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListView::OnCreate()
+void FGTKListView::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	const FRegistry<>& Container = m_pSkin->GetElementProperties("TextBox");
 
 	ivec4 Coords;
@@ -218,14 +220,14 @@ void FGTKListView::OnCreate()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListView::SetProperties(const FRegistry<>& Reg)
+void FGTKListView::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
-	m_ScrollElement->SetProperties(Reg.GetContainer("ScrollBar"));
+	m_ScrollElement->OnProperties(Reg.GetContainer("ScrollBar"));
 
 	Reg.GetValue("bTiled", m_bHorizontalTiling);
 	Reg.GetValue("TileSize", m_TileSize);

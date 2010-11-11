@@ -501,6 +501,7 @@ void FMemFill(void* pDest, int Size, uint8 Pattern)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMemCopy(void* pDest, const void* pSrc, int Size)
 {
+//	F_ASSERT2((pSrc < pDest || pSrc >= (int8*)pDest+Size) && (pDest < pSrc || pDest >= (int8*)pSrc+Size), "Source and destination range can not overlap");
 	memcpy(pDest, pSrc, Size);
 }
 

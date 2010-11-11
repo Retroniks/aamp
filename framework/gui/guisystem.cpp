@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/timer.h>
+#include <framework/base/class.h>
 #include <framework/base/stepinfo.h>
 #include <framework/input/inputkit.h>
 #include <framework/render/canvas.h>
@@ -42,10 +42,9 @@ FGTKSystem::~FGTKSystem()
 bool FGTKSystem::Initialize(FRenderDevice* pRenderDevice, const ivec2& GuiSize)
 {
 	m_MousePosition = m_MouseController.GetCursorPosition();
-
+									
 	m_Root.Reset(FNew FGTKElement);
-	m_Root->OnCreate();
-	m_Root->SetGuiSystem(this);
+	m_Root->OnCreate(this);
 	m_Root->SetSize(GuiSize);
 	m_Root->m_This = m_Root;
 
@@ -88,6 +87,21 @@ void FGTKSystem::Disable()
 		m_bEnabled = false;
 		NInputKit::RemoveController(&m_MouseController);
 		NInputKit::RemoveController(&m_KeyboardController);
+	}
+}
+
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InitializeElement
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKSystem::InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties)
+{
+	if (!Element->m_pRoot)
+	{
+		Element->m_This = Element;
+		Element->OnCreate(this);
+		Element->OnProperties(Properties);
 	}
 }
 

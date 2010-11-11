@@ -39,10 +39,10 @@ FGTKElementLook* FGTKButtonLook_Standard::Create(const FGTKSkin* pSkin)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButtonLook_Standard::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
+void FGTKButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
 {
 	FGTKButton* pButton = (FGTKButton*)pElement;
 
@@ -51,7 +51,7 @@ void FGTKButtonLook_Standard::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElemen
 	else
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
-	// Draw text
+	// OnPaint text
 	int FontSize = pElement->GetDefaultFontSize();
 	FFont* pFont = pElement->GetDefaultFont();
 	const ivec2& Size = pButton->GetSize();
@@ -96,10 +96,10 @@ FGTKElementLook* FGTKButtonLook_Toggle::Create(const FGTKSkin* pSkin)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButtonLook_Toggle::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
+void FGTKButtonLook_Toggle::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
 {
 	FGTKButton* pButton = (FGTKButton*)pElement;
 
@@ -108,7 +108,7 @@ void FGTKButtonLook_Toggle::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement*
 	else
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
-	// Draw text
+	// OnPaint text
 	int FontSize = pElement->GetDefaultFontSize();
 	FFont* pFont = pElement->GetDefaultFont();
 	const ivec2& Size = pButton->GetSize();
@@ -150,10 +150,10 @@ FGTKElementLook* FGTKButtonLook_Tab::Create(const FGTKSkin* pSkin)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButtonLook_Tab::Draw(FCanvas* pCanvas, FGTKSkin* pSkin, const ivec2& Position, const ivec2& Size, uint32 Data)
+void FGTKButtonLook_Tab::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, const ivec2& Position, const ivec2& Size, uint32 Data)
 {
 	if (Data)
 		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);
@@ -177,18 +177,20 @@ FGTKButton::FGTKButton(EType Type)
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButton::OnCreate()
+void FGTKButton::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKElement::OnCreate(pRoot);
+
 	CreateLook();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButton::SetProperties(const FRegistry<>& Reg)
+void FGTKButton::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
 	int Type = -1;
 
@@ -208,7 +210,7 @@ void FGTKButton::SetProperties(const FRegistry<>& Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKButton::OnPaint(FCanvas* pCanvas)
 {
-	m_pLook->Draw(pCanvas, m_pSkin, this, m_bDown);
+	m_pLook->OnPaint(pCanvas, m_pSkin, this, m_bDown);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

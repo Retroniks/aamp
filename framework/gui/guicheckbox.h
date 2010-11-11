@@ -23,8 +23,8 @@ class FGTKCheckBox : public FGTKElement
 public:
 	FGTKCheckBox();
 
-	void			OnCreate();
-	void			SetProperties(const FRegistry<>& );
+	void			OnCreate(FGTKSystem* pRoot);
+	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetChecked(bool b)			{ m_bChecked = b;}

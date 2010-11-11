@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/class.h>
 #include <framework/base/file.h>
+#include <framework/base/class.h>
 #include <framework/base/registryutil.h>
 #include "guiutil.h"
 
@@ -13,28 +13,28 @@
 // Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKUtil::CreateElements(FGTKElement* pRoot, const FRegistry<>& Reg)
+void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FRegistry<>& Properties)
 {
 	FString ClassName;
 
-	if (Reg.GetValue("ClassName", ClassName))
+	if (Properties.GetValue("ClassName", ClassName))
 	{
-		FClassSP Class = FClassFactory::Create(ClassName);
-		FGTKElementSP Element = Class;
+		FGTKElementSP Element = FClassFactory::Create(ClassName);
 
 		if (Element)
 		{
-			// Add element
 			int iTab = -1;
-			Reg.GetValue("TabIndex", iTab);
+			Properties.GetValue("TabIndex", iTab);
 
-			pRoot->AddChild(Element, iTab);
+			// Initiailize
+			Element->OnCreate(pRootElement->GetRoot());
+			Element->OnProperties(Properties);
 
-			// Init
-			Element->SetProperties(Reg);
+			// Add as child
+			pRootElement->AddChild(Element, iTab);
 
 			// Recursively
-			FRegistry<>::LConstContainerIterator ContainerIt = Reg.GetContainerIterator();
+			FRegistry<>::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
 
 			while (ContainerIt)
 			{
@@ -57,7 +57,7 @@ bool FGTKUtil::CreateElementsFromFile(FGTKElement* pRoot, const FString& Filenam
 	if (FRegistryUtil::LoadText(Stream, Reg))
 	{
 		CreateElements(pRoot, Reg);
-		//SetSize(Root->GetSystem()->GetRootElement()->GetSize());
+		//SetSize(Root->GetRoot()->GetRootElement()->GetSize());
 
 		return true;
 	}

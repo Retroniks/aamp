@@ -72,6 +72,9 @@ public:
 	// Wait for all jobs to complete
 	void WaitAllJobs();
 
+	// Returns the number of worker threads
+	int GetNumThreads() const { return m_Threads.GetSize(); }
+
 private:
 	// Returns wether a job is consumed or not
 	bool IsConsumed(int32 hJob);

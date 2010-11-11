@@ -23,12 +23,12 @@ FGTKScrollBar::FGTKScrollBar()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBar::SetProperties(const FRegistry<>& Reg)
+void FGTKScrollBar::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKElement::SetProperties(Reg);
+	FGTKElement::OnProperties(Reg);
 
 	bool bUsePercent = false;
 
@@ -70,8 +70,10 @@ FGTKScrollBarHorizontal::FGTKScrollBarHorizontal()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::OnCreate()
+void FGTKScrollBarHorizontal::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKScrollBar::OnCreate(pRoot);
+
 	const FRegistry<>& Container = m_pSkin->GetElementProperties("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
@@ -100,12 +102,12 @@ void FGTKScrollBarHorizontal::OnCreate()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::SetProperties(const FRegistry<>& Reg)
+void FGTKScrollBarHorizontal::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKScrollBar::SetProperties(Reg);
+	FGTKScrollBar::OnProperties(Reg);
 
 	m_Size.y = m_SkinPart_Fill.GetHeight();
 }
@@ -218,7 +220,7 @@ bool FGTKScrollBarHorizontal::OnMouseClick(const CMouse& Mouse, int Button)
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.x - AbsolutePosition.x);
 
-		m_pSystem->LockElement(m_This.Lock());
+		m_pRoot->LockElement(m_This.Lock());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, true);
 	}
 	else if (x < m_Size.x - RightButtonWidth)
@@ -266,7 +268,7 @@ bool FGTKScrollBarHorizontal::OnMouseRelease(const CMouse&, int Button)
 
 	m_PressedButton = BUTTON_NONE;
 
-	m_pSystem->UnlockElement();
+	m_pRoot->UnlockElement();
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, false);
 
 	return true;
@@ -305,8 +307,10 @@ FGTKScrollBarVertical::FGTKScrollBarVertical()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::OnCreate()
+void FGTKScrollBarVertical::OnCreate(FGTKSystem* pRoot)
 {
+	FGTKScrollBar::OnCreate(pRoot);
+
 	const FRegistry<>& Container = m_pSkin->GetElementProperties("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
@@ -337,12 +341,12 @@ void FGTKScrollBarVertical::OnCreate()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::SetProperties(const FRegistry<>& Reg)
+void FGTKScrollBarVertical::OnProperties(const FRegistry<>& Reg)
 {
-	FGTKScrollBar::SetProperties(Reg);
+	FGTKScrollBar::OnProperties(Reg);
 
 	m_Size.x = m_SkinPart_Fill.GetWidth();
 }
@@ -455,7 +459,7 @@ bool FGTKScrollBarVertical::OnMouseClick(const CMouse& Mouse, int Button)
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.y - AbsolutePosition.y);
 
-		m_pSystem->LockElement(m_This.Lock());
+		m_pRoot->LockElement(m_This.Lock());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, true);
 	}
 	else if (y < m_Size.y - DownButtonHeight)
@@ -489,7 +493,7 @@ bool FGTKScrollBarVertical::OnMouseRelease(const CMouse&, int Button)
 
 	m_PressedButton = BUTTON_NONE;
 
-	m_pSystem->UnlockElement();
+	m_pRoot->UnlockElement();
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, false);
 
 	return true;

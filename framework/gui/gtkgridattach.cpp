@@ -17,8 +17,11 @@ class FGTKGridAttach : public FGTKElement
 	F_CLASS_DECLARE(FGTKGridAttach, FGTKElement);
 
 public:
+	FGTKGridAttach();
+	~FGTKGridAttach();
+
+	void OnProperties(const FRegistry<>&);
 	void SetSize(const ivec2& Size);
-	void SetProperties(const FRegistry<>&);
 
 private:
 	FMap<uint32, uint16> m_GridMapping;
@@ -32,19 +35,39 @@ private:
 F_CLASS_REGISTER(FGTKGridAttach);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProperties
+// Function:	FGTKGridAttach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKGridAttach::SetProperties(const FRegistry<>& Reg)
+FGTKGridAttach::FGTKGridAttach()
 {
-	FGTKElement::SetProperties(Reg);
+	m_GridCountH = 0;
+	m_GridCountV = 0;
+	m_GridSpacingH = 0;
+	m_GridSpacingV = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FGTKGridAttach
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FGTKGridAttach::~FGTKGridAttach()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnProperties
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKGridAttach::OnProperties(const FRegistry<>& Reg)
+{
+	m_GridMapping.Clear();
 
 	Reg.GetValue("GridCountH", m_GridCountH, 2);
 	Reg.GetValue("GridCountV", m_GridCountV, 2);
 	Reg.GetValue("GridSpacingH", m_GridSpacingH, 4);
 	Reg.GetValue("GridSpacingV", m_GridSpacingV, 4);
 
-	m_GridMapping.Clear();
+	F_ASSERT2(m_GridCountH > 0 && m_GridCountV > 0, "Grid count must be larger than zero");
 
 	FRegistry<>::LConstContainerIterator It = Reg.GetContainerIterator();
 	while (It)
@@ -59,6 +82,8 @@ void FGTKGridAttach::SetProperties(const FRegistry<>& Reg)
 
 		++It;
 	}
+
+	FGTKElement::OnProperties(Reg);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,6 +93,8 @@ void FGTKGridAttach::SetProperties(const FRegistry<>& Reg)
 void FGTKGridAttach::SetSize(const ivec2& Size)
 {
 	FGTKElement::SetSize(Size);
+
+	F_ASSERT(m_GridCountH > 0 && m_GridCountV > 0);
 
 	int GridW = (m_Size.x - m_GridSpacingH*(m_GridCountH-1)) / m_GridCountH;
 	int GridH = (m_Size.y - m_GridSpacingV*(m_GridCountV-1)) / m_GridCountV;
