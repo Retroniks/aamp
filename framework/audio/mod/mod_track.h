@@ -75,16 +75,15 @@ protected:
 	bool						IsValidInstrument(int iInst)						const	{ return m_pModule->IsValidInstrument(iInst); }
 
 protected:
-	// Flags
 	bool						m_bMuted;
 
-	FMODSong*						m_pModule;					// Pointer to module
+	FMODSong*					m_pModule;					// Pointer to module
 	FMODReplayer*				m_pPlayer;					// Pointer to player
 	uint8						m_MixerChanges;				// Mixer changes made in a tick (period, volume, pan)
 
-	FMODSong::LNote					m_Note;						// Current note
-	FMODSong::LSample*				m_pSample;					// Active sample
-	FMODSong::LInstrument*			m_pInstrument;				// Active instrument
+	FMODSong::LNote				m_Note;						// Current note
+	FMODSong::LSample*			m_pSample;					// Active sample
+	FMODSong::LInstrument*		m_pInstrument;				// Active instrument
 	uint8						m_PrevEffect;
 	uint8						m_PrevEffectParam;
 	int16						m_iInstrument;				// Last instrument number
