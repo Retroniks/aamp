@@ -109,10 +109,11 @@ public:
 		FDeleteArray m_pData;
 	}
 
-	void Create(const FImage& Image)
+	void Create(const FImage& Image, bool bSky)
 	{
 		F_ASSERT(Image.IsValid() && Image.GetFormat() == FImage::FMT_GREY8);
 
+		m_bSky = bSky;
 		m_Width = Image.GetWidth();
 		m_Height = Image.GetHeight();
 		m_WidthBit = FLog2((uint32)m_Width);
@@ -133,6 +134,7 @@ public:
 	int16 m_Height;
 	int16 m_HeightBit;
 	uint8* m_pData;
+	bool m_bSky;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -149,25 +151,37 @@ public:
 		m_YMin = VP_HEIGHT+1;
 		m_YMax = -1;
 
+		// Initialize column spans to invalid
 		for (int i = 0; i < VP_WIDTH; i++)
-		{
-			m_ColumnYMin[i] = VP_HEIGHT+1;
-			m_ColumnYMax[i] = -1;
-		}
+			m_ColumnSpan[i] = VP_HEIGHT << 16;
 	}
 
-	DTexture* m_pTexture;
+	void ExpandColumnSpan(int iColumn, int YMin, int YMax)
+	{
+		F_ASSERT(YMin >= 0 && YMax >= YMin);
 
-	fp32 m_Height;
-	
+		YMin = FMin(m_ColumnSpan[iColumn] >> 16, YMin);
+		YMax = FMax(m_ColumnSpan[iColumn] & 0xFFFF, YMax);
+
+		m_ColumnSpan[iColumn] = (YMin << 16) | YMax;
+	}
+
+	F_FORCEINLINE void GetColumnSpan(int iColumn, int& rYMin, int& rYMax)
+	{
+		rYMin = m_ColumnSpan[iColumn] >> 16;
+		rYMax = m_ColumnSpan[iColumn] & 0xFFFF;
+	}
+
+	int32 m_ColumnSpan[VP_WIDTH];	// min {inclusive), max (exclisive)
 	int16 m_XMin;					// inclusive
 	int16 m_XMax;					// exclusive
 	int16 m_YMin;					// inclusive
 	int16 m_YMax;					// exclusive
-	int16 m_ColumnYMin[VP_WIDTH];	// inclusive
-	int16 m_ColumnYMax[VP_WIDTH];	// exclisive
 
+	fp32 m_Height;
 	uint8 m_LightLevel;
+
+	DTexture* m_pTexture;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

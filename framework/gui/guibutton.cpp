@@ -219,7 +219,7 @@ void FGTKButton::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKButton::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	if (Button == MOUSEBUTTON_LEFT)
+	if (Button == FMOUSEBUTTON_LEFT)
 	{
 		if (m_Type == TYPE_STANDARD && !m_bDown)
 		{
@@ -246,7 +246,7 @@ bool FGTKButton::OnMouseClick(const CMouse& Mouse, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKButton::OnMouseRelease(const CMouse&, int Button)
 {
-	if (Button == MOUSEBUTTON_LEFT && m_bDown)
+	if (Button == FMOUSEBUTTON_LEFT && m_bDown)
 	{
 		if (m_Type == TYPE_STANDARD)
 		{

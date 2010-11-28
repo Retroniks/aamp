@@ -13,39 +13,39 @@
 #include "inputkit.h"
 
 struct STranslateKey { const char* m_pName; int16 m_Key; } g_pTranslateKey[] = {
-	"space", 		KEY_SPACE,
-	"esc", 			KEY_ESC,
-	"f1",			KEY_F1,
-	"f2",			KEY_F2,
-	"f3",			KEY_F3,
-	"f4",			KEY_F4,
-	"f5",			KEY_F5,
-	"f6",			KEY_F6,
-	"f7",			KEY_F7,
-	"f8",			KEY_F8,
-	"f9",			KEY_F9,
-	"f10",			KEY_F10,
-	"f11",			KEY_F11,
-	"f12",			KEY_F12,
-	"up",			KEY_UP,
-	"down",			KEY_DOWN,
-	"left",			KEY_LEFT,
-	"right",		KEY_RIGHT,
-	"lshift",		KEY_LSHIFT,
-	"rshift",		KEY_RSHIFT,
-	"lctrl",		KEY_LCTRL,
-	"rctrl",		KEY_RCTRL,
-	"lalt",			KEY_LALT,
-	"ralt",			KEY_RALT,
-	"tab",			KEY_TAB,
-	"enter",		KEY_ENTER,
-	"backspace",	KEY_BACKSPACE,
-	"insert",		KEY_INSERT,
-	"delete",		KEY_DELETE,
-	"pageup",		KEY_PAGEUP,
-	"pagedown",		KEY_PAGEDOWN,
-	"home",			KEY_HOME,
-	"end",			KEY_END,
+	"space", 		FKEY_SPACE,
+	"esc", 			FKEY_ESC,
+	"f1",			FKEY_F1,
+	"f2",			FKEY_F2,
+	"f3",			FKEY_F3,
+	"f4",			FKEY_F4,
+	"f5",			FKEY_F5,
+	"f6",			FKEY_F6,
+	"f7",			FKEY_F7,
+	"f8",			FKEY_F8,
+	"f9",			FKEY_F9,
+	"f10",			FKEY_F10,
+	"f11",			FKEY_F11,
+	"f12",			FKEY_F12,
+	"up",			FKEY_UP,
+	"down",			FKEY_DOWN,
+	"left",			FKEY_LEFT,
+	"right",		FKEY_RIGHT,
+	"lshift",		FKEY_LSHIFT,
+	"rshift",		FKEY_RSHIFT,
+	"lctrl",		FKEY_LCTRL,
+	"rctrl",		FKEY_RCTRL,
+	"lalt",			FKEY_LALT,
+	"ralt",			FKEY_RALT,
+	"tab",			FKEY_TAB,
+	"enter",		FKEY_ENTER,
+	"backspace",	FKEY_BACKSPACE,
+	"insert",		FKEY_INSERT,
+	"delete",		FKEY_DELETE,
+	"pageup",		FKEY_PAGEUP,
+	"pagedown",		FKEY_PAGEDOWN,
+	"home",			FKEY_HOME,
+	"end",			FKEY_END,
 	0x0,			0
 };
 
@@ -59,12 +59,12 @@ FSet<FInputDevice*> g_Controllers;
 void KeyCallback(int Key, int Action)
 {
 	if (Action == GLFW_PRESS)
-		g_KeyFlags[Key] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
+		g_KeyFlags[Key] = FINPUTFLAG_PRESSED | FINPUTFLAG_DOWN;
 	else
-		g_KeyFlags[Key] = INPUTFLAG_RELEASED;
+		g_KeyFlags[Key] = FINPUTFLAG_RELEASED;
 
 	if (Action == GLFW_RELEASE && FIsGraph(Key))
-		g_CharFlags[Key] = INPUTFLAG_RELEASED;
+		g_CharFlags[Key] = FINPUTFLAG_RELEASED;
 }
 
 void CharCallback(int Char, int Action)
@@ -72,11 +72,11 @@ void CharCallback(int Char, int Action)
 	char Upper = FToUpper(Char);
 	char Lower = FToLower(Char);
 
-	g_CharFlags[Upper] = INPUTFLAG_RELEASED;
-	g_CharFlags[Lower] = INPUTFLAG_RELEASED;
+	g_CharFlags[Upper] = FINPUTFLAG_RELEASED;
+	g_CharFlags[Lower] = FINPUTFLAG_RELEASED;
 
 	if (Action == GLFW_PRESS)
-		g_CharFlags[Char] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
+		g_CharFlags[Char] = FINPUTFLAG_PRESSED | FINPUTFLAG_DOWN;
 }
 }
 
@@ -206,65 +206,65 @@ void CMouse::Update(const FStepInfo&)
 	int WheelValue = glfwGetMouseWheel();
 
 	if (WheelValue)
-		AddEvent(MOUSEBUTTON_WHEEL, -1, 0, WheelValue);
+		AddEvent(FMOUSEBUTTON_WHEEL, -1, 0, WheelValue);
 
 	// Button status
-	for (int i = 0; i < MOUSEBUTTON_MAX; i++)
+	for (int i = 0; i < FMOUSEBUTTON_MAX; i++)
 	{
 		int status = glfwGetMouseButton(i);
 
 		if (status == GLFW_PRESS)
 		{
-			if (m_ButtonFlags[i] & INPUTFLAG_DOWN)
+			if (m_ButtonFlags[i] & FINPUTFLAG_DOWN)
 			{
-				m_ButtonFlags[i] &= ~INPUTFLAG_PRESSED;
+				m_ButtonFlags[i] &= ~FINPUTFLAG_PRESSED;
 			}
 			else
 			{
-				m_ButtonFlags[i] |= INPUTFLAG_PRESSED;
+				m_ButtonFlags[i] |= FINPUTFLAG_PRESSED;
 
 				if (m_bButtonEvents)
-					AddEvent(i, -1, INPUTFLAG_PRESSED);
+					AddEvent(i, -1, FINPUTFLAG_PRESSED);
 			}
 
-			m_ButtonFlags[i] |= INPUTFLAG_DOWN;
+			m_ButtonFlags[i] |= FINPUTFLAG_DOWN;
 		}
 		else
 		{
-			if (m_ButtonFlags[i] & INPUTFLAG_DOWN)
+			if (m_ButtonFlags[i] & FINPUTFLAG_DOWN)
 			{
-				m_ButtonFlags[i] |= INPUTFLAG_RELEASED;
+				m_ButtonFlags[i] |= FINPUTFLAG_RELEASED;
 
 				if (m_bButtonEvents)
-					AddEvent(i, -1, INPUTFLAG_RELEASED);
+					AddEvent(i, -1, FINPUTFLAG_RELEASED);
 			}
 			else
-				m_ButtonFlags[i] &= ~INPUTFLAG_RELEASED;
+				m_ButtonFlags[i] &= ~FINPUTFLAG_RELEASED;
 
-			m_ButtonFlags[i] &= ~INPUTFLAG_DOWN;
+			m_ButtonFlags[i] &= ~FINPUTFLAG_DOWN;
 		}
 	}
 }
 
-bool CMouse::IsButtonDown(EMouseButton Button) const
+bool CMouse::IsButtonDown(FMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & INPUTFLAG_DOWN) != 0;
+	return (m_ButtonFlags[Button] & FINPUTFLAG_DOWN) != 0;
 }
 
-bool CMouse::IsButtonPressed(EMouseButton Button) const
+bool CMouse::IsButtonPressed(FMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & INPUTFLAG_PRESSED) != 0;
+	return (m_ButtonFlags[Button] & FINPUTFLAG_PRESSED) != 0;
 }
 
-bool CMouse::IsButtonReleased(EMouseButton Button) const
+bool CMouse::IsButtonReleased(FMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & INPUTFLAG_RELEASED) != 0;
+	return (m_ButtonFlags[Button] & FINPUTFLAG_RELEASED) != 0;
 }
 
 bool CMouse::IsAnyButtonPressed() const
 {
-	for (int i = 0; i < MOUSEBUTTON_MAX; i++)
-		if (m_ButtonFlags[i] & INPUTFLAG_PRESSED)
+	for (int i = 0; i < FMOUSEBUTTON_MAX; i++)
+		if (m_ButtonFlags[i] & FINPUTFLAG_PRESSED)
 			return true;
 
 	return false;
@@ -311,10 +311,10 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 	{
 		for (int i = 0; i < GLFW_KEY_LAST; i++)
 		{
-			if (g_KeyFlags[i] & INPUTFLAG_PRESSED)
-				AddEvent(i, -1, INPUTFLAG_PRESSED);
-			else if (g_KeyFlags[i] & INPUTFLAG_RELEASED)
-				AddEvent(i, -1, INPUTFLAG_RELEASED);
+			if (g_KeyFlags[i] & FINPUTFLAG_PRESSED)
+				AddEvent(i, -1, FINPUTFLAG_PRESSED);
+			else if (g_KeyFlags[i] & FINPUTFLAG_RELEASED)
+				AddEvent(i, -1, FINPUTFLAG_RELEASED);
 		}
 	}
 
@@ -322,10 +322,10 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 	{
 		for (int i = 0; i < 128; i++)
 		{
-			if (g_CharFlags[i] & INPUTFLAG_PRESSED)
-				AddEvent(-1, i, INPUTFLAG_PRESSED);
-			else if (g_CharFlags[i] & INPUTFLAG_RELEASED)
-				AddEvent(-1, i, INPUTFLAG_RELEASED);
+			if (g_CharFlags[i] & FINPUTFLAG_PRESSED)
+				AddEvent(-1, i, FINPUTFLAG_PRESSED);
+			else if (g_CharFlags[i] & FINPUTFLAG_RELEASED)
+				AddEvent(-1, i, FINPUTFLAG_RELEASED);
 		}
 	}
 
@@ -337,7 +337,7 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 		{
 			for (int i = 0; i < GLFW_KEY_LAST; i++)
 			{
-				if (g_KeyFlags[i] & INPUTFLAG_PRESSED)
+				if (g_KeyFlags[i] & FINPUTFLAG_PRESSED)
 				{
 					m_TimeLeft = m_KeyRepeatDelay;
 					m_LastPressedKey = i;
@@ -352,14 +352,14 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 		{
 			for (int i = 0; i < 128; i++)
 			{
-				if (g_CharFlags[i] & INPUTFLAG_PRESSED)
+				if (g_CharFlags[i] & FINPUTFLAG_PRESSED)
 				{
 					m_TimeLeft = m_KeyRepeatDelay;
 					m_LastPressedKey = -1;
 					m_LastPressedChar = i;
 					break;
 				}
-				else if (g_CharFlags[i] & INPUTFLAG_RELEASED)
+				else if (g_CharFlags[i] & FINPUTFLAG_RELEASED)
 				{
 					m_LastPressedKey = -1;
 					m_LastPressedChar = -1;
@@ -374,14 +374,14 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 		else if (m_LastPressedChar != -1)
 			Flags = g_CharFlags[m_LastPressedChar];
 
-		if (Flags & INPUTFLAG_DOWN)
+		if (Flags & FINPUTFLAG_DOWN)
 		{
 			m_TimeLeft -= StepInfo.m_dT;
 
 			if (m_TimeLeft <= 0.0f)
 			{
 				m_TimeLeft = m_KeyRepeatRate;
-				AddEvent(m_LastPressedKey, m_LastPressedChar, INPUTFLAG_PRESSED | INPUTFLAG_REPEATED);
+				AddEvent(m_LastPressedKey, m_LastPressedChar, FINPUTFLAG_PRESSED | FINPUTFLAG_REPEATED);
 			}
 		}
 		else
@@ -395,19 +395,19 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 bool CKeyboard::IsKeyDown(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & INPUTFLAG_DOWN) != 0;
+	return (g_KeyFlags[Key] & FINPUTFLAG_DOWN) != 0;
 }
 
 bool CKeyboard::IsKeyPressed(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & INPUTFLAG_PRESSED) != 0;
+	return (g_KeyFlags[Key] & FINPUTFLAG_PRESSED) != 0;
 }
 
 bool CKeyboard::IsKeyReleased(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & INPUTFLAG_RELEASED) != 0;
+	return (g_KeyFlags[Key] & FINPUTFLAG_RELEASED) != 0;
 }
 
 void CKeyboard::SetKeyRepeat(bool b)
@@ -517,19 +517,19 @@ void NInputKit::Update(const FStepInfo& StepInfo)
 
 	for (int i = 0; i < GLFW_KEY_LAST; i++)
 	{
-		if (g_KeyFlags[i] & INPUTFLAG_PRESSED)
-			g_KeyFlags[i] &= ~INPUTFLAG_PRESSED;
+		if (g_KeyFlags[i] & FINPUTFLAG_PRESSED)
+			g_KeyFlags[i] &= ~FINPUTFLAG_PRESSED;
 
-		if (g_KeyFlags[i] & INPUTFLAG_RELEASED)
+		if (g_KeyFlags[i] & FINPUTFLAG_RELEASED)
 			g_KeyFlags[i] = 0;
 	}
 
 	for (int i = 0; i < 128; i++)
 	{
-		if (g_CharFlags[i] & INPUTFLAG_PRESSED)
-			g_CharFlags[i] &= ~INPUTFLAG_PRESSED;
+		if (g_CharFlags[i] & FINPUTFLAG_PRESSED)
+			g_CharFlags[i] &= ~FINPUTFLAG_PRESSED;
 
-		if (g_CharFlags[i] & INPUTFLAG_RELEASED)
+		if (g_CharFlags[i] & FINPUTFLAG_RELEASED)
 			g_CharFlags[i] = 0;
 	}
 

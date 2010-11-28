@@ -62,17 +62,20 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 	F_ASSERT(x >= 0 && x < VP_WIDTH && y0 < y1 && y0 >= 0 && y1 <= VP_HEIGHT);
 
 	DRasterPlane* pPlane = 0x0;
+	int ColumnYMin, ColumnYMax;
 
 	//for (int i = m_Planes.GetSize(); i--;)
 	for (int i = 0; i < m_Planes.GetSize(); i++)
 	{
 		DRasterPlane* pPlane2 = m_Planes[i];
+		pPlane2->GetColumnSpan(x, ColumnYMin, ColumnYMax);
+
 		if (pPlane2->m_LightLevel == LightLevel &&
 			pPlane2->m_Height == Height &&
 			pPlane2->m_pTexture == pTexture &&
-			(pPlane2->m_ColumnYMax[x] < pPlane2->m_ColumnYMin[x] || 
-			pPlane2->m_ColumnYMax[x] == y0 ||
-			pPlane2->m_ColumnYMin[x] == y1))
+			(ColumnYMax < ColumnYMin || 
+			ColumnYMax == y0 ||
+			ColumnYMin == y1))
 		{
 			pPlane = pPlane2;
 			break;
@@ -88,12 +91,11 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 		m_Planes.PushBack(pPlane);
 	}
 
-	pPlane->m_ColumnYMin[x] = FMin(pPlane->m_ColumnYMin[x], y0);
-	pPlane->m_ColumnYMax[x] = FMax(pPlane->m_ColumnYMax[x], y1);
 	pPlane->m_XMin = FMin(pPlane->m_XMin, x);
 	pPlane->m_XMax = FMax(pPlane->m_XMax, x+1);
 	pPlane->m_YMin = FMin(pPlane->m_YMin, y0);
 	pPlane->m_YMax = FMax(pPlane->m_YMax, y1);
+	pPlane->ExpandColumnSpan(x, y0, y1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -134,8 +136,43 @@ void DRenderContext::RenderPlanes()
 
 		uint8 const* F_RESTRICT pTexel = pTexture->m_pData;
 		uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[pPlane->m_LightLevel];
+		int32 const* F_RESTRICT pColumnSpan = pPlane->m_ColumnSpan;
 		uint32* F_RESTRICT pScreen = m_pDisplay->GetBuffer() + SyMin*VP_WIDTH + SxMin;
 
+		// Render sky
+		if (pTexture->m_bSky)
+		{
+			fp32 ViewAngle = m_pView->GetAngle();
+			while (ViewAngle < 0)
+				ViewAngle += F_FP32_PI2;
+
+			int SkyOffsetX = int(pTexture->m_Width * ViewAngle * (1.0f/F_FP32_PI));
+
+			for (int Sy = SyMin; Sy < SyMax; Sy++)
+			{
+				int	Tv = (Sy>>2) & 127;
+
+				for (int Sx = SxMin; Sx < SxMax; Sx++)
+				{
+					int32 ColumnSpan = pColumnSpan[Sx];
+
+					if (Sy < (ColumnSpan & 0xFFFF) && Sy >= (ColumnSpan >> 16))
+					{
+						int	Tu = ((Sx>>2) + SkyOffsetX) & 255;
+						uint8 Texel = pTexel[(Tv << 8) + Tu];
+						*pScreen = pPalette[Texel];
+					}
+
+					pScreen++;
+				}
+
+				pScreen += Stride;
+			}
+
+			continue;
+		}
+
+		// Render floor/ceiling
 		fp32 ProjXMin = fp32(SxMin - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
 		fp32 ProjXMax = fp32(SxMax - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
 		fp32 WidthRcp = 1.0f / (SxMax - SxMin);
@@ -174,15 +211,14 @@ void DRenderContext::RenderPlanes()
 			// Render a horizontal floor/ceiling span
 			for (int Sx = SxMin; Sx < SxMax; Sx++)
 			{
-				int SyMin = pPlane->m_ColumnYMin[Sx];
-				int SyMax = pPlane->m_ColumnYMax[Sx];
+				int32 ColumnSpan = pColumnSpan[Sx];
 
-				if (Sy >= SyMin && Sy < SyMax)
+				if (Sy < (ColumnSpan & 0xFFFF) && Sy >= (ColumnSpan >> 16))
 				{
 #ifdef DEBUG_PLANE_RENDERING
 					*pScreen = Color;
 #else
-					register uint8 Texel = pTexel[((Tv>>TvShift)&TvMask) + ((Tu>>16)&TuMask)];
+					uint8 Texel = pTexel[((Tv>>TvShift)&TvMask) + ((Tu>>16)&TuMask)];
 					*pScreen = pPalette[pColorMap[Texel]];
 #endif
 				}

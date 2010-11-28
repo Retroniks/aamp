@@ -11,7 +11,7 @@ local release_conf 	= CreateReleaseConf()
 
 ---- functions ------------------------
 function Build(conf)
-	BuildFramework(conf, {"base", "system", "math", "input", "graphics", "glfw", "glew"})
+	BuildFramework(conf, {"base", "system", "math", "input", "graphics", "glfw", "glew", "resampler"})
 
 	srcfiles = Collect(PathJoin(path, "*.cpp"), PathJoin(path, "tinyptc/*.c"))
 	objfiles = Compile(conf, srcfiles)

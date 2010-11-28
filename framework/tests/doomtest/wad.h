@@ -30,8 +30,10 @@ public:
 	void Close();
 
 	FSharedPtr<DWorld> LoadMap(const FString& Name);
+
 	const FPalette* GetPlayPal() const { return &m_PlayPal; }
 	const DColorMap* GetColorMap() const { return &m_ColorMap; }
+	const DTexture* GetLoadedTexture(const FString& Name) const;
 
 private:
 	const LDirectoryEntry* FindEntry(const FString& Name);

@@ -79,7 +79,7 @@ bool FGTKListViewItem::OnMouseMove(const CMouse& Mouse)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKListViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	m_bTryDragAndDrop = Button == MOUSEBUTTON_LEFT;
+	m_bTryDragAndDrop = Button == FMOUSEBUTTON_LEFT;
 	ConfirmSelection();
 	return true;
 }
@@ -386,7 +386,7 @@ void FGTKListView::SetTileSize(const ivec2& TileSize)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKListView::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	if (Button == MOUSEBUTTON_LEFT)
+	if (Button == FMOUSEBUTTON_LEFT)
 		m_bButtonPressed = true;
 
 	return true;
@@ -398,7 +398,7 @@ bool FGTKListView::OnMouseClick(const CMouse& Mouse, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKListView::OnMouseRelease(const CMouse&, int Button)
 {
-	if (Button == MOUSEBUTTON_LEFT)
+	if (Button == FMOUSEBUTTON_LEFT)
 		m_bButtonPressed = false;
 
 	return true;

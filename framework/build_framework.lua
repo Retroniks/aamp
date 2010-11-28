@@ -59,6 +59,7 @@ subprojects["zlib"				] = CreateSubproject( Collect(path .. "sdk/zlib/*.c"), {},
 subprojects["glew"				] = CreateSubproject( Collect(path .. "sdk/glew/*.c"), {}, {}, false )
 subprojects["glfw"				] = CreateSubproject( Collect(path .. "sdk/glfw/*.c"), {"GLFW_NO_GLU"},  opengl_libs(), false )
 subprojects["portaudio"			] = CreateSubproject( Collect(path .. "sdk/portaudio/*.c"), {}, portaudio_libs(), false )
+subprojects["resampler"			] = CreateSubproject( Collect(path .. "sdk/resampler/*.cpp"), {}, {}, true )
 
 ---- global functions -----------------
 function Batch(input, batch_filename)

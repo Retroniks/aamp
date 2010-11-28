@@ -120,23 +120,23 @@ void FGTKTextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 
 	F_ASSERT(m_CursorPos >= 0 && m_CursorPos <= m_Text.GetLength());
 
-	if (Event.m_Flags & INPUTFLAG_PRESSED)
+	if (Event.m_Flags & FINPUTFLAG_PRESSED)
 	{
 		switch (Event.m_Key)
 		{
-			case KEY_RSHIFT:
-			case KEY_LSHIFT:
+			case FKEY_RSHIFT:
+			case FKEY_LSHIFT:
 				m_bDoSelect = true;
 				break;
-			case KEY_DELETE:
-			case KEY_BACKSPACE:
+			case FKEY_DELETE:
+			case FKEY_BACKSPACE:
 			{
 				int i0 = FMin(m_CursorPos, m_SelectionPos);
 				int i1 = FMax(m_CursorPos, m_SelectionPos);
 
 				if (i0 == i1)
 				{
-					if (Event.m_Key == KEY_DELETE)
+					if (Event.m_Key == FKEY_DELETE)
 						i1++;
 					else
 						i0--;
@@ -151,18 +151,18 @@ void FGTKTextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 				m_SelectionPos = m_CursorPos = i0;
 				break;
 			}
-			case KEY_ENTER:
+			case FKEY_ENTER:
 				break;
-			case KEY_LEFT:
+			case FKEY_LEFT:
 				SetCursorPos(m_CursorPos - 1);
 				break;
-			case KEY_RIGHT:
+			case FKEY_RIGHT:
 				SetCursorPos(m_CursorPos + 1);
 				break;
-			case KEY_HOME:
+			case FKEY_HOME:
 				SetCursorPos(0);
 				break;
-			case KEY_END:
+			case FKEY_END:
 				SetCursorPos(m_Text.GetLength());
 				break;
 		}
@@ -177,12 +177,12 @@ void FGTKTextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 		Signal_OnType(FGTKTypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
 	}
 
-	if (Event.m_Flags & INPUTFLAG_RELEASED)
+	if (Event.m_Flags & FINPUTFLAG_RELEASED)
 	{
 		switch (Event.m_Key)
 		{
-			case KEY_RSHIFT:
-			case KEY_LSHIFT:
+			case FKEY_RSHIFT:
+			case FKEY_LSHIFT:
 				m_bDoSelect = false;
 				break;
 		}

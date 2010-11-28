@@ -190,7 +190,7 @@ void FGTKScrollBarHorizontal::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKScrollBarHorizontal::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	if (Button != MOUSEBUTTON_LEFT)
+	if (Button != FMOUSEBUTTON_LEFT)
 		return true;
 
 	const int LeftButtonWidth = m_SkinPart_LeftButtonUp.GetWidth();
@@ -263,7 +263,7 @@ bool FGTKScrollBarHorizontal::OnMouseMove(const CMouse& Mouse)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKScrollBarHorizontal::OnMouseRelease(const CMouse&, int Button)
 {
-	if (Button != MOUSEBUTTON_LEFT)
+	if (Button != FMOUSEBUTTON_LEFT)
 		return true;
 
 	m_PressedButton = BUTTON_NONE;

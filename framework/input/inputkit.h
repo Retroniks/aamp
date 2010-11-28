@@ -7,7 +7,6 @@
 #ifndef FRAMEWORK_INPUTKIT
 #define FRAMEWORK_INPUTKIT
 
-#include <framework/base/base.h>
 #include <framework/base/array.h>
 #include <framework/base/smartptr.h>
 #include <framework/math/vec2.h>
@@ -16,65 +15,65 @@ class FString;
 class FStepInfo;
 
 // Keyboard buttons
-enum EKey
+enum FKey
 {
-	KEY_SPACE	= 0x20,
-	KEY_ESC		= 0x100 + 1,
-	KEY_F1,
-	KEY_F2,
-	KEY_F3,
-	KEY_F4,
-	KEY_F5,
-	KEY_F6,
-	KEY_F7,
-	KEY_F8,
-	KEY_F9,
-	KEY_F10,
-	KEY_F11,
-	KEY_F12,
-	KEY_UP		= 0x100 + 27,
-	KEY_DOWN,
-	KEY_LEFT,
-	KEY_RIGHT,
-	KEY_LSHIFT,
-	KEY_RSHIFT,
-	KEY_LCTRL,
-	KEY_RCTRL,
-	KEY_LALT,
-	KEY_RALT,
-	KEY_TAB,
-	KEY_ENTER,
-	KEY_BACKSPACE,
-	KEY_INSERT,
-	KEY_DELETE,
-	KEY_PAGEUP,
-	KEY_PAGEDOWN,
-	KEY_HOME,
-	KEY_END,
+	FKEY_SPACE		= 0x20,
+	FKEY_ESC		= 0x100 + 1,
+	FKEY_F1,
+	FKEY_F2,
+	FKEY_F3,
+	FKEY_F4,
+	FKEY_F5,
+	FKEY_F6,
+	FKEY_F7,
+	FKEY_F8,
+	FKEY_F9,
+	FKEY_F10,
+	FKEY_F11,
+	FKEY_F12,
+	FKEY_UP			= 0x100 + 27,
+	FKEY_DOWN,
+	FKEY_LEFT,
+	FKEY_RIGHT,
+	FKEY_LSHIFT,
+	FKEY_RSHIFT,
+	FKEY_LCTRL,
+	FKEY_RCTRL,
+	FKEY_LALT,
+	FKEY_RALT,
+	FKEY_TAB,
+	FKEY_ENTER,
+	FKEY_BACKSPACE,
+	FKEY_INSERT,
+	FKEY_DELETE,
+	FKEY_PAGEUP,
+	FKEY_PAGEDOWN,
+	FKEY_HOME,
+	FKEY_END,
 };
 
 // Mouse buttons
-enum EMouseButton
+enum FMouseButton
 {
-	MOUSEBUTTON_LEFT,
-	MOUSEBUTTON_RIGHT,
-	MOUSEBUTTON_MIDDLE,
-	MOUSEBUTTON_EXT_BUTTON_1,
-	MOUSEBUTTON_EXT_BUTTON_2,
-	MOUSEBUTTON_EXT_BUTTON_3,
-	MOUSEBUTTON_EXT_BUTTON_4,
-	MOUSEBUTTON_EXT_BUTTON_5,
-	MOUSEBUTTON_WHEEL,
-	MOUSEBUTTON_MAX
+	FMOUSEBUTTON_LEFT,
+	FMOUSEBUTTON_RIGHT,
+	FMOUSEBUTTON_MIDDLE,
+	FMOUSEBUTTON_EXT_BUTTON_1,
+	FMOUSEBUTTON_EXT_BUTTON_2,
+	FMOUSEBUTTON_EXT_BUTTON_3,
+	FMOUSEBUTTON_EXT_BUTTON_4,
+	FMOUSEBUTTON_EXT_BUTTON_5,
+	FMOUSEBUTTON_WHEEL,
+	FMOUSEBUTTON_MAX
 };
 
 // Flags
-enum EInputFlag
+enum FInputFlag
 {
-	INPUTFLAG_DOWN		= 0x01,
-	INPUTFLAG_PRESSED	= 0x02,
-	INPUTFLAG_RELEASED	= 0x04,
-	INPUTFLAG_REPEATED	= 0x08,
+	FINPUTFLAG_DOWN		= 0x01,
+	FINPUTFLAG_PRESSED	= 0x02,
+	FINPUTFLAG_RELEASED	= 0x04,
+	FINPUTFLAG_REPEATED	= 0x08,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -161,16 +160,16 @@ public:
 	bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
 	ivec2			GetMovement()							const	{ return ivec2(m_MovementX, m_MovementY); }
 	vec2			GetMovementf()							const	{ return vec2((fp32)m_MovementX, (fp32)m_MovementY); }
-	bool			IsButtonDown(EMouseButton Button)		const;
-	bool			IsButtonPressed(EMouseButton Button)	const;
-	bool			IsButtonReleased(EMouseButton Button)	const;
+	bool			IsButtonDown(FMouseButton Button)		const;
+	bool			IsButtonPressed(FMouseButton Button)	const;
+	bool			IsButtonReleased(FMouseButton Button)	const;
 	bool			IsAnyButtonPressed()					const;
 	ivec2			GetCursorPosition()						const;
 	void			SetButtonEvents(bool b);
 
 private:
 	bool			m_bButtonEvents;
-	uint8			m_ButtonFlags[MOUSEBUTTON_MAX];
+	uint8			m_ButtonFlags[FMOUSEBUTTON_MAX];
 	int16			m_OldX;
 	int16			m_OldY;
 	int16			m_MovementX;
@@ -212,10 +211,10 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FInputDeviceManager
+// Class:		FInputDriver
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FInputDeviceManager
+class FInputDriver// : public FDeviceDriver
 {
 public:
 	void AddDevice(const FSharedPtr<FInputDevice> &);

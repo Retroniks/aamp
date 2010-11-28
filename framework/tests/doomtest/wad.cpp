@@ -226,12 +226,12 @@ bool DWad::Open(const FString& Filename)
 	if (FCStringCompare(pType, "IWAD", 4))
 		return false;
 
-	FTraceMsg("Parsing IWAD: %s\n", Filename.GetUpperCase().GetPtr());
+	FSystem::Trace("Parsing IWAD: %s\n", Filename.GetUpperCase().GetPtr());
 
 	int32 nLumps = m_File.ReadLE<int32>();
 	int32 DirectoryOffset = m_File.ReadLE<int32>();
 
-	FTraceMsg(" * LUMPS    : %i\n", nLumps);
+	FSystem::Trace(" * LUMPS    : %i\n", nLumps);
 
 	// Read directory
 	m_File.Seek(F_SEEK_SET, DirectoryOffset);
@@ -246,8 +246,6 @@ bool DWad::Open(const FString& Filename)
 		if (!m_bHexen && FCStringCompare(m_Directory[i].m_pName, "BEHAVIOR", 8) == 0)
 			m_bHexen = true;
 	}
-
-	FTraceMsg(" * HEXEN    : %s\n", m_bHexen ? "YES" : "NO");
 
 	LoadPlayPal();
 	LoadColorMap();
@@ -274,7 +272,7 @@ void DWad::Close()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 {
-	FTraceMsg("Loading Map : %s\n", Name.GetUpperCase().GetPtr());
+	FSystem::Trace("Loading Map : %s\n", Name.GetUpperCase().GetPtr());
 
 	int iStartEntry;
 	int nEntries = m_Directory.GetSize();
@@ -366,7 +364,7 @@ void DWad::LoadLump_Vertices(DWorld* pWorld, int LumpSize)
 		pWorld->m_Vertices[i].y = (fp32)Vertex.m_Y;
 	}
 																   
-	FTraceMsg(" * VERTEXES : %i\n", n);
+	FSystem::Trace(" * VERTEXES : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -390,7 +388,7 @@ void DWad::LoadLump_LineDefs(DWorld* pWorld, int LumpSize)
 		pWorld->m_Lines[i].m_iSides[1] = LineDef.m_iSideLeft;
 	}
 
-	FTraceMsg(" * LINEDEFS : %i\n", n);
+	FSystem::Trace(" * LINEDEFS : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -414,7 +412,7 @@ void DWad::LoadLump_LineDefs_Hexen(DWorld* pWorld, int LumpSize)
 		pWorld->m_Lines[i].m_iSides[1] = LineDef.m_iSideLeft;
 	}
 
-	FTraceMsg(" * LINEDEFS : %i\n", n);
+	FSystem::Trace(" * LINEDEFS : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -440,7 +438,7 @@ void DWad::LoadLump_SideDefs(DWorld* pWorld, int LumpSize)
 		pWorld->m_Sides[i].m_pTextureMiddle = LoadWall(SideDef.m_TextureMiddle);
 	}
 
-	FTraceMsg(" * SIDEDEFS : %i\n", n);
+	FSystem::Trace(" * SIDEDEFS : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -465,7 +463,7 @@ void DWad::LoadLump_Sectors(DWorld* pWorld, int LumpSize)
 		pWorld->m_Sectors[i].m_pTextureCeiling = LoadFlat(Sector.m_CeilingTexture); 
 	}
 
-	FTraceMsg(" * SECTORS  : %i\n", n);
+	FSystem::Trace(" * SECTORS  : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -487,7 +485,7 @@ void DWad::LoadLump_Subsectors(DWorld* pWorld, int LumpSize)
 		pWorld->m_Leafs[i].m_iFirstSeg = Subsector.m_iFirstSeg;
 	}
 
-	FTraceMsg(" * SSECTORS : %i\n", n);
+	FSystem::Trace(" * SSECTORS : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -511,7 +509,7 @@ void DWad::LoadLump_Segments(DWorld* pWorld, int LumpSize)
 		pWorld->m_Segs[i].m_Side = Segment.m_iSide;
 	}
 
-	FTraceMsg(" * SEGS     : %i\n", n);
+	FSystem::Trace(" * SEGS     : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -537,7 +535,7 @@ void DWad::LoadLump_Nodes(DWorld* pWorld, int LumpSize)
 		pWorld->m_Nodes[i].m_iRightChild = Node.m_iRightChild;
 	}
 
-	FTraceMsg(" * NODES    : %i\n", n);
+	FSystem::Trace(" * NODES    : %i\n", n);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -671,10 +669,13 @@ void DWad::LoadTextureDef(const char* pLumpName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 DTexture* DWad::LoadFlat(const FString& Name)
 {
+	if (Name == "F_SKY1")
+		return LoadWall("SKY1");
+
 	uint32 Key = FHash32(Name.GetUpperCase());
 	FMap<uint32, DTexture*>::LIterator It = m_LoadedTextures.Find(Key);
 
-	if (It.IsValid())
+	if (It)
 		return *It;
 
 	// Save file pointer
@@ -698,7 +699,7 @@ DTexture* DWad::LoadFlat(const FString& Name)
 
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
-	pTexture->Create(Image);
+	pTexture->Create(Image, false);
 
 	m_LoadedTextures[Key] = pTexture;
 
@@ -717,13 +718,13 @@ DTexture* DWad::LoadWall(const FString& Name)
 	uint32 Key = FHash32(Name.GetUpperCase());
 	FMap<uint32, DTexture*>::LIterator It = m_LoadedTextures.Find(Key);
 
-	if (It.IsValid())
+	if (It)
 		return *It;
 
 	// Find texture def
 	FMap<uint32, DWad_TextureDef*>::LIterator DefIt = m_TextureDefs.Find(Key);
 
-	if (!DefIt.IsValid())
+	if (!DefIt)
 		return 0x0;
 
 	DWad_TextureDef* pDef = *DefIt;
@@ -758,9 +759,12 @@ DTexture* DWad::LoadWall(const FString& Name)
 	// Restore file pointer
 	m_File.Seek(F_SEEK_SET, SavedPos);
 
+	// Is this a sky?
+	bool bSky = Name.Find("SKY") != -1;
+
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
-	pTexture->Create(Image);
+	pTexture->Create(Image, bSky);
 
 	m_LoadedTextures[Key] = pTexture;
 
@@ -821,4 +825,19 @@ void DWad::LoadPicture(const FString& Name, FImage& rImage)
 			m_File >> Dummy;
 		}
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetLoadedTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const DTexture* DWad::GetLoadedTexture(const FString& Name) const
+{
+	uint32 Key = FHash32(Name.GetUpperCase());
+	FMap<uint32, DTexture*>::LConstIterator It = m_LoadedTextures.Find(Key);
+
+	if (It)
+		return *It;
+
+	return 0x0;
 }

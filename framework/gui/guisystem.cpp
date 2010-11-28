@@ -197,16 +197,16 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 
 			while (m_MouseController.GetEvent(Event))
 			{
-				if (Event.m_Flags & INPUTFLAG_PRESSED)
+				if (Event.m_Flags & FINPUTFLAG_PRESSED)
 				{
 					if (CurHotElement != m_FocusElement)
 						SetFocusElement(CurHotElement);
 
 					HandleMouseDown(CurHotElement, Event.m_Key);
 				}
-				if (Event.m_Flags & INPUTFLAG_RELEASED)
+				if (Event.m_Flags & FINPUTFLAG_RELEASED)
 					HandleMouseUp(CurHotElement, Event.m_Key);
-				if (Event.m_Key == MOUSEBUTTON_WHEEL)
+				if (Event.m_Key == FMOUSEBUTTON_WHEEL)
 					HandleMouseWheel(CurHotElement, Event.m_Value);
 			}
 
@@ -227,7 +227,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 	// Drag and drop
 	if (m_DragAndDrop.IsValidPtr())
 	{
-		if (m_MouseController.IsButtonReleased(MOUSEBUTTON_LEFT))
+		if (m_MouseController.IsButtonReleased(FMOUSEBUTTON_LEFT))
 		{
 			if (m_HotElement.IsValidPtr())
 				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);
