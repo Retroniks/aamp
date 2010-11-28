@@ -65,8 +65,10 @@ public:
 	{
 	}
 
-	void OnCreate()
+	void OnCreate(FGTKRoot* pRoot)
 	{
+		FGTKPropertyItem::OnCreate(pRoot);
+
 		bool bChecked = false;
 
 		m_pProperty->GetValue(bChecked);
@@ -125,8 +127,10 @@ public:
 	{
 	}
 
-	void OnCreate()
+	void OnCreate(FGTKRoot* pRoot)
 	{
+		FGTKPropertyItem::OnCreate(pRoot);
+
 		m_TextBox = FSharedPtr<FGTKTextBox>(FNew FGTKTextBox);
 		m_TextBox->SetText(GetValueAsString());
 		m_TextBox->SetReadOnly(m_bReadOnly);
@@ -203,14 +207,14 @@ public:
 	bool OnMouseClick(const CMouse&, int Button)
 	{
 		m_bLocked = true;
-		m_pRoot->LockElement(m_This.Lock());
+		m_pRoot->LockChild(m_This.Lock());
 		return true;
 	}
 
 	bool OnMouseRelease(const CMouse&, int Button)
 	{
 		m_bLocked = false;
-		m_pRoot->UnlockElement();
+		m_pRoot->UnlockChild();
 
 		return true;
 	}
@@ -242,7 +246,7 @@ private:
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::OnCreate(FGTKSystem* pRoot)
+void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 

@@ -67,7 +67,6 @@ public:
 	static int TranslateStencilTest(ERenderDeviceTest);
 	static int TranslateTexFormat(ERenderDeviceTexFormat);
 	static int TranslateTexClamp(ERenderDeviceTexClamp);
-	static int TranslateTexFilter(ERenderDeviceTexFilter);
 	static int TranslateTexture(ERenderDeviceTexType);
 	static int TranslatePrimitive(ERenderDevicePrimitive);
 	static int TranslateBufferType(FRD_BufferType);
@@ -1290,24 +1289,6 @@ int FRenderDevice_GL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 	{
 		case RD_TEXTURE_CLAMP_NONE:			return GL_REPEAT;
 		case RD_TEXTURE_CLAMP_EDGE:			return GL_CLAMP_TO_EDGE;
-	}
-
-	F_BREAKPOINT;
-	return 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TranslateTexFilter
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
-{
-	switch (TexFilter)
-	{
-		case RD_TEXTURE_FILTER_NEAREST:			return GL_NEAREST;
-		case RD_TEXTURE_FILTER_NEAREST_MIPMAP:	return GL_NEAREST_MIPMAP_LINEAR;
-		case RD_TEXTURE_FILTER_BILINEAR:		return GL_LINEAR;
-		case RD_TEXTURE_FILTER_BILINEAR_MIPMAP:	return GL_LINEAR_MIPMAP_LINEAR;
 	}
 
 	F_BREAKPOINT;

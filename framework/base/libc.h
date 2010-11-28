@@ -72,6 +72,8 @@ fp32 FArcTan(fp32);
 // Arc tangens
 fp32 FArcTan2(fp32, fp32);
 
+// e^x
+fp32 FExp(fp32);
 // Power of
 fp32 FPow(fp32, fp32);
 // Square root
@@ -79,11 +81,11 @@ fp32 FSqrt(fp32);
 // Square root
 fp64 FSqrt(fp64);
 // 1 / square root
-fp32 FSqrtInv(fp32);
+fp32 FSqrtRcp(fp32);
 // 1 / square root
-fp64 FSqrtInv(fp64);
-// 1 / square root approximation
-fp32 FSqrtInvFast(fp32);
+fp64 FSqrtRcp(fp64);
+// 1 / square root estimate
+fp32 FSqrtRcpEst(fp32);
 // Log 2
 fp32 FLog2(fp32);
 // Log 2
@@ -147,10 +149,10 @@ bool FMemEqual(void* pPtr0, const void* pPtr1, int Size);
 int64 FTimeGetLocalTime();
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSqrtInvFast
+// Function:	FSqrtRcpEst
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline fp32 FSqrtInvFast(fp32 x)
+inline fp32 FSqrtRcpEst(fp32 x)
 {
 	fp32 xhalf = 0.5f*x;
 	int i = *(int*)&x;

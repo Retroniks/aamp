@@ -70,7 +70,7 @@ FGTKScrollBarHorizontal::FGTKScrollBarHorizontal()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::OnCreate(FGTKSystem* pRoot)
+void FGTKScrollBarHorizontal::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKScrollBar::OnCreate(pRoot);
 
@@ -220,7 +220,7 @@ bool FGTKScrollBarHorizontal::OnMouseClick(const CMouse& Mouse, int Button)
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.x - AbsolutePosition.x);
 
-		m_pRoot->LockElement(m_This.Lock());
+		m_pRoot->LockChild(m_This.Lock());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, true);
 	}
 	else if (x < m_Size.x - RightButtonWidth)
@@ -268,7 +268,7 @@ bool FGTKScrollBarHorizontal::OnMouseRelease(const CMouse&, int Button)
 
 	m_PressedButton = BUTTON_NONE;
 
-	m_pRoot->UnlockElement();
+	m_pRoot->UnlockChild();
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, false);
 
 	return true;
@@ -307,7 +307,7 @@ FGTKScrollBarVertical::FGTKScrollBarVertical()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::OnCreate(FGTKSystem* pRoot)
+void FGTKScrollBarVertical::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKScrollBar::OnCreate(pRoot);
 
@@ -459,7 +459,7 @@ bool FGTKScrollBarVertical::OnMouseClick(const CMouse& Mouse, int Button)
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.y - AbsolutePosition.y);
 
-		m_pRoot->LockElement(m_This.Lock());
+		m_pRoot->LockChild(m_This.Lock());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, true);
 	}
 	else if (y < m_Size.y - DownButtonHeight)
@@ -493,7 +493,7 @@ bool FGTKScrollBarVertical::OnMouseRelease(const CMouse&, int Button)
 
 	m_PressedButton = BUTTON_NONE;
 
-	m_pRoot->UnlockElement();
+	m_pRoot->UnlockChild();
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, false);
 
 	return true;

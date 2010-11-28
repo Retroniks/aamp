@@ -66,7 +66,7 @@ class FGTKScrollBarHorizontal : public FGTKScrollBar
 public:
 	FGTKScrollBarHorizontal();
 
-	void			OnCreate(FGTKSystem* pRoot);
+	void			OnCreate(FGTKRoot* pRoot);
 	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
@@ -112,7 +112,7 @@ class FGTKScrollBarVertical : public FGTKScrollBar
 public:
 	FGTKScrollBarVertical();
 
-	void			OnCreate(FGTKSystem* pRoot);
+	void			OnCreate(FGTKRoot* pRoot);
 	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 

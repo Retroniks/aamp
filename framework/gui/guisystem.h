@@ -18,21 +18,12 @@ class FRenderDevice;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKRoot
-// Description: N/A
+// Description: Graphical User Interface
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FGTKRoot : public FGTKElement
 {
-public:
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKSystem
-// Description: Graphical User Interface
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKSystem
-{
 	friend class FGTKElement;
-	typedef FGTKSystem ThisClass;
+	typedef FGTKRoot ThisClass;
 
 public:
 	enum EFlag
@@ -40,26 +31,25 @@ public:
 		FLAG_SHOW_CURSOR		= 0x1,
 	};
 
-	FGTKSystem();
-	~FGTKSystem();
+	FGTKRoot();
+	~FGTKRoot();
 
 	bool						Initialize(FRenderDevice*, const ivec2& GuiSize);
 	void						InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties = FRegistry<>());
 
-	void						Enable();
-	void						Disable();
 	void						Update(const FStepInfo&);
 	void						Paint(FCanvas* pCanvas);
 
+	void						Enable();
+	void						Disable();
 
-	void						AddElement(const FGTKElementSP&);
-	void						RemoveElement(const FGTKElementSP&);
-	void						LockElement(const FGTKElementSP&);
-	void						UnlockElement();
+	void						LockChild(const FGTKElementSP&);
+	void						UnlockChild();
+
 	bool						BringOnTop(const FGTKElementSP&, FGTKElement* = 0x0);
 
-	void						SetFlag(int Flag)												{ m_Flags |= Flag; }
-	void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
+	void						AddFlag(int Flag)												{ m_Flags |= Flag; }
+	void						RemoveFlag(int Flag)											{ m_Flags &= ~Flag; }
 
 	void						SetSkin(FGTKSkin* pSkin)										{ m_pSkin = pSkin; }
 	void						SetDragAndDrop(const CDragAndDropSP& d, const ivec2& Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
@@ -69,7 +59,6 @@ public:
 	const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 	const FGTKElementWP&		GetHotElement()											const	{ return m_HotElement; }
 	const FGTKElementWP&		GetFocusElement()										const	{ return m_FocusElement; }
-	const FGTKElementSP&		GetRoot()												const	{ return m_Root; }
 	FGTKSkin*					GetSkin()														{ return m_pSkin; }
 	bool						IsEnabled()												const	{ return m_bEnabled; }
 	bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
@@ -90,10 +79,9 @@ private:
 	FGTKSkin*					m_pSkin;
 
 	// Elements
-	FGTKElementSP				m_Root;
-	FGTKElementWP				m_LockedElement;
 	FGTKElementWP				m_HotElement;
 	FGTKElementWP				m_FocusElement;
+	FGTKElementWP				m_LockedElement;
 
 	// Drag and drop
 	CDragAndDropSP				m_DragAndDrop;

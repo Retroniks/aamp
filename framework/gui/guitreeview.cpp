@@ -50,7 +50,7 @@ FGTKTreeViewItem::FGTKTreeViewItem(const FString& Text, int IconIndex) : m_Text(
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeViewItem::OnCreate(FGTKSystem* pRoot)
+void FGTKTreeViewItem::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKListViewItem::OnCreate(pRoot);
 
@@ -199,7 +199,7 @@ FGTKTreeView::~FGTKTreeView()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeView::OnCreate(FGTKSystem* pRoot)
+void FGTKTreeView::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 

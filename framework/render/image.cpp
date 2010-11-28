@@ -395,7 +395,7 @@ void FImage::SetRawData(uint8* pData)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GenerateMipMap
-// Description: N/A
+// Description: Simple box filter in linear color space
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FImage::GenerateMipMap(FImage& rDest, int MipLevel)
 {
@@ -407,9 +407,11 @@ void FImage::GenerateMipMap(FImage& rDest, int MipLevel)
 		return;
 	}
 
-	int MipScale = 1 << MipLevel;
-	int MipWidth = FMax(1, m_Width/MipScale);
-	int MipHeight = FMax(1, m_Height/MipScale);
+	int MipWidth = FMax(1, m_Width >> MipLevel);
+	int MipHeight = FMax(1, m_Height >> MipLevel);
+	int KernelW = m_Width / MipWidth;
+	int KernelH = m_Height / MipHeight;
+	fp32 Weight = 1.0f / (KernelW*KernelH);
 
 	rDest.Create(m_Format, MipWidth, MipHeight);
 
@@ -422,17 +424,16 @@ void FImage::GenerateMipMap(FImage& rDest, int MipLevel)
 		{
 			Color.SetBlack();
 
-			// Simple box filter in linear color space
-			for (int u = 0; u < MipScale; u++)
-				for (int v = 0; v < MipScale; v++)
+			for (int u = 0; u < KernelW; u++)
+				for (int v = 0; v < KernelH; v++)
 				{
-					Color2 = GetPixel(x*MipScale+u, y*MipScale+v);
-					Color2.GammaCorrect(Gamma);
+					Color2 = GetPixel(x*KernelW+u, y*KernelH+v);
+					Color2.GammaCorrection(Gamma);
 					Color += Color2;
 				}
 
-			Color *= 1.0f / (MipScale*MipScale);
-			Color.GammaCorrect(1.0f/Gamma);
+			Color *= Weight;
+			Color.GammaCorrection(1.0f / Gamma);
 
 			rDest.SetPixel(x, y, Color);
 		}

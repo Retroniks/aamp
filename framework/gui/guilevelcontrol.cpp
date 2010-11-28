@@ -21,7 +21,7 @@ FGTKLevelControl::FGTKLevelControl()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKLevelControl::OnCreate(FGTKSystem* pRoot)
+void FGTKLevelControl::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
@@ -78,7 +78,7 @@ bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
-		m_pRoot->LockElement(m_This.Lock());
+		m_pRoot->LockChild(m_This.Lock());
 		m_ButtonStatus = 1;
 	}
 
@@ -91,7 +91,7 @@ bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKLevelControl::OnMouseRelease(const CMouse&, int Button)
 {
-	m_pRoot->UnlockElement();
+	m_pRoot->UnlockChild();
 
 	if (Button == MOUSEBUTTON_LEFT)
 		m_ButtonStatus = 0;

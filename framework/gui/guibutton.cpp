@@ -177,7 +177,7 @@ FGTKButton::FGTKButton(EType Type)
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButton::OnCreate(FGTKSystem* pRoot)
+void FGTKButton::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 

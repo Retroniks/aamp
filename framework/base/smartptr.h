@@ -201,7 +201,7 @@ public:
 	F_FORCEINLINE bool 	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
 	F_FORCEINLINE bool 	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
 	F_FORCEINLINE operator T* ()										{ return m_pPtr; }
-	F_FORCEINLINE operator const T* ()							const	{ return m_pPtr; }
+	F_FORCEINLINE operator T* ()								const	{ return m_pPtr; }
 
 private:
 	T* m_pPtr;

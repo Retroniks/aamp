@@ -54,7 +54,7 @@ public:
 	// Clamp RGBA from 0 to 1
 	FColor GetSaturated() const;
 	// Gamma correct color
-	void GammaCorrect(fp32 Gamma);
+	void GammaCorrection(fp32 Gamma);
 
 	void SetRi(int R) { m_R = R*COLOR_I2F; }
 	void SetGi(int G) { m_G = G*COLOR_I2F; }

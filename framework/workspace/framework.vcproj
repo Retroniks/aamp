@@ -799,10 +799,6 @@
 			Name="audio"
 			>
 			<File
-				RelativePath="..\audio\audiodevice.cpp"
-				>
-			</File>
-			<File
 				RelativePath="..\audio\audiodevice.h"
 				>
 			</File>

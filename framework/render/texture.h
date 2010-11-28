@@ -45,6 +45,8 @@ public:
 	bool IsDepthTexture() const { return (m_Format & RD_ZFMT_BIT) != 0; }
 	// Returns true if texture has mipmap filtering enabled
 	inline bool HasMipmapFilter() const;
+	// Returns true if texture has bilinear filtering enabled
+	inline bool HasBilinearFilter() const;
 
 public:
 	FRenderResource F_ALIGN(4)* m_pHandle;
@@ -65,7 +67,16 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTexture::HasMipmapFilter() const
 {
-	return m_Filter == RD_TEXTURE_FILTER_BILINEAR_MIPMAP || m_Filter == RD_TEXTURE_FILTER_NEAREST_MIPMAP;
+	return (m_Filter & RD_TEXTURE_FILTER_MIPBIT) != 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	HasBilinearFilter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FTexture::HasBilinearFilter() const
+{
+	return m_Filter == RD_TEXTURE_FILTER_BILINEAR || m_Filter == RD_TEXTURE_FILTER_BILINEAR_MIPMAP;
 }
 
 typedef FWeakPtr<FTexture> FTextureWP;

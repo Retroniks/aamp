@@ -96,7 +96,7 @@ FGTKFrame::FGTKFrame()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnCreate(FGTKSystem* pRoot)
+void FGTKFrame::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 

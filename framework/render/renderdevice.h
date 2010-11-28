@@ -34,11 +34,11 @@ enum ERenderDeviceFlag
 // Render capabilities
 enum ERenderDeviceCaps
 {
-	RD_CAPS_GEOMETRY_PROGRAM,							// "Geometry shader" support
-	RD_CAPS_TESSELLATION_PROGRAM,						// "Tessellation shader" support 
-	RD_CAPS_ALIGNMENT_INDEXBUFFER,						// All index buffers must be aligned to this value
-	RD_CAPS_ALIGNMENT_VERTEXBUFFER,						// All vertex buffers must be aligned to this value
-	RD_CAPS_ALIGNMENT_CONSTANTBUFFER,					// All constant buffers must be aligned to this value
+	RD_CAPS_GEOMETRY_PROGRAM,												// "Geometry shader" support
+	RD_CAPS_TESSELLATION_PROGRAM,											// "Tessellation shader" support 
+	RD_CAPS_ALIGNMENT_INDEXBUFFER,											// All index buffers must be aligned to this value
+	RD_CAPS_ALIGNMENT_VERTEXBUFFER,											// All vertex buffers must be aligned to this value
+	RD_CAPS_ALIGNMENT_CONSTANTBUFFER,										// All constant buffers must be aligned to this value
 };
 
 // Device vendor
@@ -69,53 +69,54 @@ enum ERenderDeviceCull
 // Random constants
 enum
 {
-	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib struct
-	RD_MAX_CONSTANTBINDINGS				= 2,			// Maximum number of constant buffers in a attrib struct
-	RD_ZFMT_BIT							= 0x40			// Bit to indicate depth format
+	RD_MAX_TEXTUREBINDINGS				= 8,								// Maximum number of textures in a attrib struct
+	RD_MAX_CONSTANTBINDINGS				= 2,								// Maximum number of constant buffers in a attrib struct
+	RD_ZFMT_BIT							= 0x40								// Bit to indicate depth format
 };
 
 // Color formats
 enum ERenderDeviceTexFormat
 {
-	RD_FMT_R8,											// Integer format
-	RD_FMT_RGB8,										// Integer format
-	RD_FMT_RGBA8,										// Integer format
-	RD_FMT_RGB10_A2,									// Integer format
-	RD_FMT_SRGB8,										// Integer format
-	RD_FMT_SRGB8_A8,									// Integer format
-	RD_FMT_R16F,										// Float format
-	RD_FMT_R32F,										// Float format
-	RD_FMT_RGBA16F,										// Float format
-	RD_FMT_RGBA32F,										// Float format
+	RD_FMT_R8,																// Integer format
+	RD_FMT_RGB8,															// Integer format
+	RD_FMT_RGBA8,															// Integer format
+	RD_FMT_RGB10_A2,														// Integer format
+	RD_FMT_SRGB8,															// Integer format
+	RD_FMT_SRGB8_A8,														// Integer format
+	RD_FMT_R16F,															// Float format
+	RD_FMT_R32F,															// Float format
+	RD_FMT_RGBA16F,															// Float format
+	RD_FMT_RGBA32F,															// Float format
 
-	RD_ZFMT_Z16 = RD_ZFMT_BIT,							// 16-bit
-	RD_ZFMT_Z24,										// 24-bit
-	RD_ZFMT_Z32,										// 32-bit
-	RD_ZFMT_Z24_S8,										// Interleaved depth (24-bit) and stencil (8-bit)
+	RD_ZFMT_Z16 = RD_ZFMT_BIT,												// 16-bit
+	RD_ZFMT_Z24,															// 24-bit
+	RD_ZFMT_Z32,															// 32-bit
+	RD_ZFMT_Z24_S8,															// Interleaved depth (24-bit) and stencil (8-bit)
 };
 
 // Texture types
 enum ERenderDeviceTexType
 {
-	RD_TEXTURE_2D,										// 2D texture
-	RD_TEXTURE_3D,										// 3D texture
-	RD_TEXTURE_CUBEMAP,									// Cube texture
+	RD_TEXTURE_2D,															// 2D texture
+	RD_TEXTURE_3D,															// 3D texture
+	RD_TEXTURE_CUBEMAP,														// Cube texture
 };
 
 // Texture clamp
 enum ERenderDeviceTexClamp
 {
-	RD_TEXTURE_CLAMP_NONE,								// No clamping so texture will repeat
-	RD_TEXTURE_CLAMP_EDGE,								// Clamp texcoords to edges
+	RD_TEXTURE_CLAMP_NONE,													// No clamping so texture will repeat
+	RD_TEXTURE_CLAMP_EDGE,													// Clamp texcoords to edges
 };
 
 // Texture filters
 enum ERenderDeviceTexFilter
 {
-	RD_TEXTURE_FILTER_NEAREST,							// Simple point sampling
-	RD_TEXTURE_FILTER_NEAREST_MIPMAP,					// Simple point sampling with interpolation
-	RD_TEXTURE_FILTER_BILINEAR,							// Bilinear sampling
-	RD_TEXTURE_FILTER_BILINEAR_MIPMAP,					// Bilinear sampling with mipmap interpolation
+	RD_TEXTURE_FILTER_MIPBIT			= 0x10, 							// Bit set if filter has mipmapping
+	RD_TEXTURE_FILTER_NEAREST			= 0x01,								// Simple point sampling
+	RD_TEXTURE_FILTER_NEAREST_MIPMAP	= 0x02 | RD_TEXTURE_FILTER_MIPBIT,	// Simple point sampling with interpolation
+	RD_TEXTURE_FILTER_BILINEAR			= 0x04,								// Bilinear sampling
+	RD_TEXTURE_FILTER_BILINEAR_MIPMAP	= 0x08 | RD_TEXTURE_FILTER_MIPBIT,	// Bilinear sampling with mipmap interpolation
 };
 
 // Primitives
@@ -177,13 +178,13 @@ enum ERenderDeviceBlend
 // Blend modes
 enum ERenderDeviceBlendMode
 {
-	RD_BLENDMODE_REPLACE,								// sc
-	RD_BLENDMODE_ADD,									// sc + dc
-	RD_BLENDMODE_SCREEN,								// sc + dc*(1-sc)
-	RD_BLENDMODE_MODULATE,								// sc * dc
-	RD_BLENDMODE_ALPHAADD,								// sc*sa + dc)
-	RD_BLENDMODE_ALPHABLEND,							// sc*sa + dc*(1-sa)
-	RD_BLENDMODE_ALPHABLEND_PREMULT,					// sc + dc*(1-sa)
+	RD_BLENDMODE_REPLACE,													// sc
+	RD_BLENDMODE_ADD,														// sc + dc
+	RD_BLENDMODE_SCREEN,													// sc + dc*(1-sc)
+	RD_BLENDMODE_MODULATE,													// sc * dc
+	RD_BLENDMODE_ALPHAADD,													// sc*sa + dc)
+	RD_BLENDMODE_ALPHABLEND,												// sc*sa + dc*(1-sa)
+	RD_BLENDMODE_ALPHABLEND_PREMULT,										// sc + dc*(1-sa)
 };
 
 // Data types
@@ -201,19 +202,19 @@ enum ERenderDeviceDataType
 // Buffer usage
 enum ERenderDeviceUsage
 {
-	RD_USAGE_STATIC,									// Static usage. Fill once render many
-	RD_USAGE_DYNAMIC									// Dynamic usage. Fill many render many
+	RD_USAGE_STATIC,														// Static usage. Fill once render many
+	RD_USAGE_DYNAMIC														// Dynamic usage. Fill many render many
 };
 
 // Vertex attributes
 enum ERenderDeviceVertexAttrib
 {
-	RD_VATTRIB_POSITION,								// "VPosition"
-	RD_VATTRIB_NORMAL,									// "VNormal"
-	RD_VATTRIB_TANGENT,									// "VTangent"
-	RD_VATTRIB_TEXCOORD0,								// "VTexCoord0"
-	RD_VATTRIB_TEXCOORD1,								// "VTexCoord1"
-	RD_VATTRIB_COLOR,									// "VColor"
+	RD_VATTRIB_POSITION,													// "VPosition"
+	RD_VATTRIB_NORMAL,														// "VNormal"
+	RD_VATTRIB_TANGENT,														// "VTangent"
+	RD_VATTRIB_TEXCOORD0,													// "VTexCoord0"
+	RD_VATTRIB_TEXCOORD1,													// "VTexCoord1"
+	RD_VATTRIB_COLOR,														// "VColor"
 	RD_MAX_VATTRIB,
 };
 
@@ -231,27 +232,27 @@ enum ERenderDeviceVertexAttribBit
 // Texture flags
 enum FRD_TextureFlag
 {
-	RD_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),		// Texture is shadow map
+	RD_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),							// Texture is shadow map
 };
 
 // Geometry flags
 enum FRD_GeomeryFlag
 {
-	RD_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),		// Will free render buffers when destructed
+	RD_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),							// Will free render buffers when destructed
 };
 
 // Buffer flags
 enum FRD_BufferFlag
 {
-	RD_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),		// Will free system side memory after uploaded to device
+	RD_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),							// Will free system side memory after uploaded to device
 };
 
 // Buffer types
 enum FRD_BufferType
 {
-	RD_BUFFER_INDEX,									// Index buffer
-	RD_BUFFER_VERTEX,									// Vertex buffer
-	RD_BUFFER_CONSTANT									// Shader constant buffer
+	RD_BUFFER_INDEX,														// Index buffer
+	RD_BUFFER_VERTEX,														// Vertex buffer
+	RD_BUFFER_CONSTANT														// Shader constant buffer
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

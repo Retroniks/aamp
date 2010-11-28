@@ -21,7 +21,7 @@
 class FCanvas;
 class FGTKSkin;
 class FGTKElement;
-class FGTKSystem;
+class FGTKRoot;
 class FGTKDragAndDrop;
 
 typedef FWeakPtr<FGTKElement> FGTKElementWP;
@@ -72,7 +72,7 @@ class FGTKElement : public FClass
 {
 	F_CLASS_DECLARE(FGTKElement, FClass);
 
-	friend class FGTKSystem;
+	friend class FGTKRoot;
 
 	typedef FArray<FGTKElementSP> LElementArray;
 	typedef FSignal1<FGTKFocusEvent> LSignalFocus;
@@ -99,7 +99,7 @@ public:
 	FGTKElement();
 	virtual ~FGTKElement();
 
-	virtual void			OnCreate(FGTKSystem* pRoot);
+	virtual void			OnCreate(FGTKRoot* pRoot);
 	virtual void			OnProperties(const FRegistry<>&);
 	virtual void			OnPaint(FCanvas* pCanvas);
 	virtual void			OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
@@ -150,7 +150,7 @@ public:
 	uint32					GetIdentifier()												const	{ return m_Identifier; }
 	const FGTKElementWP&	GetParent()													const	{ return m_Parent; }
 	FGTKElementLook*		GetLook()															{ return m_pLook; }
-	FGTKSystem*				GetRoot()															{ return m_pRoot; }
+	FGTKRoot*				GetRoot()															{ return m_pRoot; }
 	LElementArray&			GetChildren()														{ return m_Children; }
 	int64					GetUserData()														{ return m_UserData; }
 	const int64				GetUserData()												const	{ return m_UserData; }
@@ -192,7 +192,7 @@ protected:
 
 	FGTKSkin*				m_pSkin;
 	FGTKElementLook*		m_pLook;
-	FGTKSystem*				m_pRoot;
+	FGTKRoot*				m_pRoot;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

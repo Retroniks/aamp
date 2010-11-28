@@ -12,10 +12,10 @@
 #include "guiskin.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKSystem
+// Function:	FGTKRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKSystem::FGTKSystem()
+FGTKRoot::FGTKRoot()
 {
 	m_Flags = 0;
 	m_bEnabled = false;
@@ -25,13 +25,11 @@ FGTKSystem::FGTKSystem()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FGTKSystem
+// Function:	~FGTKRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKSystem::~FGTKSystem()
+FGTKRoot::~FGTKRoot()
 {
-	m_Root.Reset();
-
 	Disable();
 }
 
@@ -39,16 +37,16 @@ FGTKSystem::~FGTKSystem()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKSystem::Initialize(FRenderDevice* pRenderDevice, const ivec2& GuiSize)
+bool FGTKRoot::Initialize(FRenderDevice* pRenderDevice, const ivec2& GuiSize)
 {
+	F_ASSERT(!m_This.Expired());
+
+	m_pRoot = this;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 									
-	m_Root.Reset(FNew FGTKElement);
-	m_Root->OnCreate(this);
-	m_Root->SetSize(GuiSize);
-	m_Root->m_This = m_Root;
+	SetSize(GuiSize);
 
-	// OnCreate controllers
+	// Create controllers
 	m_MouseController.SetButtonEvents(true);
 	m_KeyboardController.SetKeyRepeat(true);
 	m_KeyboardController.SetKeyEvents(true);
@@ -66,7 +64,7 @@ bool FGTKSystem::Initialize(FRenderDevice* pRenderDevice, const ivec2& GuiSize)
 // Function:	Enable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::Enable()
+void FGTKRoot::Enable()
 {
 	if (!m_bEnabled)
 	{
@@ -80,7 +78,7 @@ void FGTKSystem::Enable()
 // Function:	Disable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::Disable()
+void FGTKRoot::Disable()
 {
 	if (m_bEnabled)
 	{
@@ -95,7 +93,7 @@ void FGTKSystem::Disable()
 // Function:	InitializeElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties)
+void FGTKRoot::InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties)
 {
 	if (!Element->m_pRoot)
 	{
@@ -106,34 +104,16 @@ void FGTKSystem::InitializeElement(const FGTKElementSP& Element, const FRegistry
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddElement
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::AddElement(const FGTKElementSP& Element)
-{
-	m_Root->AddChild(Element);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RemoveElement
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::RemoveElement(const FGTKElementSP& Element)
-{
-	m_Root->RemoveChild(Element);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	BringOnTop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKSystem::BringOnTop(const FGTKElementSP& Element, FGTKElement* pRootElement)
+bool FGTKRoot::BringOnTop(const FGTKElementSP& Element, FGTKElement* pRootElement)
 {
 	if (Element->HasStyle(FGTKElement::STYLE_ALWAYS_ON_BOTTOM))
 		return false;
 
 	if (pRootElement == 0x0)
-		pRootElement = m_Root.GetPtr();
+		pRootElement = this;
 
 	FArray<FGTKElementSP>& rChildElements = pRootElement->GetChildren();
 	int Size = rChildElements.GetSize();
@@ -157,19 +137,19 @@ bool FGTKSystem::BringOnTop(const FGTKElementSP& Element, FGTKElement* pRootElem
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LockElement
+// Function:	LockChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::LockElement(const FGTKElementSP& Element)
+void FGTKRoot::LockChild(const FGTKElementSP& Element)
 {
 	m_LockedElement = Element;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UnlockElement
+// Function:	UnlockChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::UnlockElement()
+void FGTKRoot::UnlockChild()
 {
 	m_LockedElement.Reset();
 }
@@ -178,9 +158,9 @@ void FGTKSystem::UnlockElement()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::Update(const FStepInfo& StepInfo)
+void FGTKRoot::Update(const FStepInfo& StepInfo)
 {
-	F_SCOPE(FGTKSystem::Update);
+	F_SCOPE(FGTKRoot::Update);
 
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
@@ -189,7 +169,7 @@ void FGTKSystem::Update(const FStepInfo& StepInfo)
 	m_DblClickTimer += StepInfo.m_dT;
 
 	// Refresh hot element
-	FGTKElementSP Root = m_LockedElement.IsValidPtr() ? m_LockedElement.Lock() : m_Root;
+	FGTKElementSP Root = m_LockedElement.IsValidPtr() ? m_LockedElement.Lock() : m_This.Lock();
 	FGTKElementSP CurHotElement = Root->GetFocusedElement(m_MousePosition);
 	FGTKElementSP PrevHotElement = m_HotElement.Lock();
 
@@ -263,7 +243,7 @@ void FGTKSystem::Update(const FStepInfo& StepInfo)
 // Function:	HandleMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::HandleMouseMove(const FGTKElementSP& Element)
+void FGTKRoot::HandleMouseMove(const FGTKElementSP& Element)
 {
 	if (Element->OnMouseMove(m_MouseController) == false)
 	{
@@ -277,7 +257,7 @@ void FGTKSystem::HandleMouseMove(const FGTKElementSP& Element)
 // Function:	HandleMouseDown
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::HandleMouseDown(const FGTKElementSP& Element, int Button)
+void FGTKRoot::HandleMouseDown(const FGTKElementSP& Element, int Button)
 {
 	bool bHandled = false;
 	bool bDoubleClick = m_DblClickTimer >= 0.0f && m_DblClickTimer < m_DblClickSpeed;
@@ -305,7 +285,7 @@ void FGTKSystem::HandleMouseDown(const FGTKElementSP& Element, int Button)
 // Function:	HandleMouseUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::HandleMouseUp(const FGTKElementSP& Element, int Button)
+void FGTKRoot::HandleMouseUp(const FGTKElementSP& Element, int Button)
 {
 	if (Element->OnMouseRelease(m_MouseController, Button) == false)
 	{
@@ -319,7 +299,7 @@ void FGTKSystem::HandleMouseUp(const FGTKElementSP& Element, int Button)
 // Function:	HandleMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::HandleMouseWheel(const FGTKElementSP& Element, int Value)
+void FGTKRoot::HandleMouseWheel(const FGTKElementSP& Element, int Value)
 {
 	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
 	{
@@ -333,7 +313,7 @@ void FGTKSystem::HandleMouseWheel(const FGTKElementSP& Element, int Value)
 // Function:	SetFocusElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::SetFocusElement(const FGTKElementSP& Element)
+void FGTKRoot::SetFocusElement(const FGTKElementSP& Element)
 {
 	if (m_FocusElement.IsValidPtr())
 		m_FocusElement.Lock()->OnLostFocus();
@@ -348,12 +328,12 @@ void FGTKSystem::SetFocusElement(const FGTKElementSP& Element)
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::Paint(FCanvas* pCanvas)
+void FGTKRoot::Paint(FCanvas* pCanvas)
 {
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
-	m_Root->OnPaintHierarchy(pCanvas);
+	OnPaintHierarchy(pCanvas);
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
@@ -383,7 +363,7 @@ bool FGTKElement::IsPointInside(const ivec2& p) const
 // Function:	OnResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSystem::OnResize(FRenderDevice* pRenderDevice)
+void FGTKRoot::OnResize(FRenderDevice* pRenderDevice)
 {
-	m_Root->SetSize(pRenderDevice->GetBackbufferDimensions());
+	SetSize(pRenderDevice->GetBackbufferDimensions());
 }

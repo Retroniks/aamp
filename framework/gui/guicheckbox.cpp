@@ -23,7 +23,7 @@ FGTKCheckBox::FGTKCheckBox()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::OnCreate(FGTKSystem* pRoot)
+void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 

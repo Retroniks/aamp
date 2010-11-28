@@ -15,7 +15,7 @@ F_CLASS_REGISTER(FGTKImageBox);
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKImageBox::OnCreate(FGTKSystem* pRoot)
+void FGTKImageBox::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 }

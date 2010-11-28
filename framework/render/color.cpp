@@ -30,10 +30,10 @@ FColor FColor::GetSaturated() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GammaCorrect
+// Function:	GammaCorrection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FColor::GammaCorrect(fp32 Gamma)
+void FColor::GammaCorrection(fp32 Gamma)
 {
 	m_R = FPow(m_R, Gamma);
 	m_G = FPow(m_G, Gamma);

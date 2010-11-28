@@ -37,7 +37,7 @@ FGTKElement::~FGTKElement()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnCreate(FGTKSystem* pRoot)
+void FGTKElement::OnCreate(FGTKRoot* pRoot)
 {
 	m_pRoot = pRoot;
 	m_pSkin = pRoot->GetSkin();

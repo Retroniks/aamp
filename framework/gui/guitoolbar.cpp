@@ -31,7 +31,7 @@ FGTKToolBar::~FGTKToolBar()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::OnCreate(FGTKSystem* pRoot)
+void FGTKToolBar::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
