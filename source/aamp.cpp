@@ -22,7 +22,7 @@ enum
 	OPTION_PT3,
 	OPTION_FT2,
 
-	ROW_PLAYER = 3
+	ROW_PLAYER = 5
 };
 
 const char* g_pOptions[] =
@@ -35,7 +35,7 @@ const char* g_pOptions[] =
 	0x0
 };
 
-const char* g_pVersion = "0.9";																		 
+const char* g_pVersion = "0.91";
 
 class AAMP
 {
@@ -178,7 +178,7 @@ public:
 		}
 
 		m_Replayer.Reset(FNew FMODReplayer(m_AudioDevice));
-		m_Replayer->StartPlayback(m_Song, false);
+		m_Replayer->PlaybackStart(m_Song, false);
 	}
 
 	void Execute(int nArgs, char** pArgs)
@@ -233,7 +233,7 @@ public:
 		}
 
 		// Create audio device
-		m_AudioDevice = FClassFactory::Create("AudioDevice.PortAudio");
+		m_AudioDevice = FClassFactory::Create("Driver.PortAudio");
 		if (!m_AudioDevice->Open(AD_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio device\n");
@@ -268,16 +268,21 @@ public:
 
 		while (m_Replayer->IsPlaying())
 		{
-			int Row			= m_Replayer->GetCurrentRow();
-			int MaxRows		= m_Replayer->GetCurrentPatternLength();
-			int Position	= m_Replayer->GetCurrentPosition();
-			int nOrders		= m_Song->GetNumOrders();
-			int nMaxVoices	= m_Song->GetNumTracks();
-
-			FAudioDeviceInfo Info = m_AudioDevice->GetInfo();
+			const FMODFlow* pFlow = m_Replayer->GetFlow();
 
 			FVoicePool* pMixer = m_Replayer->GetVoicePool();
 
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+			FTerminalUtil::SetCursorPosition(2, ROW_PLAYER - 2);
+			printf("Row: %02X, Pattern: %02X, Order: %02X/%02X, Speed: %02X, BPM: %03i",
+				pFlow->GetRow(),
+				pFlow->GetPattern(),
+				pFlow->GetOrder(),
+				m_Song->GetNumOrders(),
+				pFlow->GetSpeed(),
+				pFlow->GetBPM());
+
+			int nMaxVoices = m_Song->GetNumTracks();
 			for (int i = 0; i < nMaxVoices; i++)
 			{
 				const int MaxVisualLevels = 30;
@@ -322,7 +327,7 @@ public:
 			}
 			if (CheckKey(VK_LMENU, false) && CheckKey(VK_MULTIPLY))
 			{
-				m_Replayer->NextPattern();
+				m_Replayer->OrderJumpNext();
 			}
 			if (CheckKey(VK_LMENU, false) && CheckKey(VK_DIVIDE))
 			{
@@ -332,7 +337,7 @@ public:
 					m_Replayer->SetMasterVolume(64);
 			}
 
-			FThread_Sleep(1.0f / 10.0f);
+			FSystem::Sleep(1.0f / 10.0f);
 		}
 
 		// Play next song in list
@@ -342,7 +347,7 @@ public:
 	void BuildPlaylist(const char* pArg, bool bRecursive)
 	{
 		FFileCollector FileCollector(true);
-		FTraverseDirectory(pArg, bRecursive, &FileCollector);
+		FSystem::DirectoryTraverse(pArg, bRecursive, &FileCollector);
 
 		m_iModule = 0;
 		m_Playlist.Reserve(FileCollector.m_Files.GetSize());
