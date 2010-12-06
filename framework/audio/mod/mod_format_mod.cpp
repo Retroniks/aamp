@@ -355,20 +355,20 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 		m_InitialPan[i] = ProtrackerPanTable[i&3];
 
 	// Initialize
-	Prepare();
-
 	m_nTracks = NumChannels;
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_PlayerEmulation = PlaybackMode == MOD_MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
+	m_Emulation = PlaybackMode == MOD_MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
 	m_FormatFlags = FMODTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA | FMODTrack_FastTracker2::FLAG_NO_PAN_POSITION_RESET;
 	m_bReady = true;
+
+	Prepare();
 
 	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_pFormat = NumSamples == 15 ? "15 sample MOD" : "31 sample MOD";
+		pModuleInfo->m_Format = NumSamples == 15 ? "15 sample MOD" : "31 sample MOD";
 		pModuleInfo->m_Name = SongName;
 		pModuleInfo->m_TrackerName = "N/A";
 		pModuleInfo->m_Comment = "N/A";

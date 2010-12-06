@@ -41,6 +41,12 @@ enum
 	MOD_PATTERNEFFECT_BREAK		= 2,
 	MOD_RATE_PAL				= 3546894,
 	MOD_RATE_NTSC				= 3579545,
+
+	// Mixer changes
+	MOD_MIXERCHANGE_PERIOD		= 0x1,
+	MOD_MIXERCHANGE_VOLUME		= 0x2,
+	MOD_MIXERCHANGE_PAN			= 0x4,
+	MOD_MIXERCHANGE_RETRIG		= 0x8,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -53,7 +59,7 @@ public:
 	FString						m_Name;
 	FString						m_Comment;
 	FString						m_TrackerName;
-	const char*					m_pFormat;
+	FStaticString				m_Format;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -189,6 +195,9 @@ public:
 	bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
 	int							GetNumTracks()										const	{ return m_nTracks; }
 	int							GetNumOrders()										const	{ return m_nOrders; }
+	int							GetInitialBPM()										const	{ return m_InitialBPM; }
+	int							GetInitialSpeed()									const	{ return m_InitialSpeed; }
+	int							GetEmulation()										const	{ return m_Emulation; }
 	LInstrument&				GetInstrumentRef(int i)										{ return m_pInstruments[i]; }
 
 private:
@@ -207,7 +216,7 @@ private:
 private:
 	bool						m_bReady;									// If loaded
 	uint16						m_FormatFlags;								// Format specific flags
-	uint8						m_PlayerEmulation;							// Player emulation
+	uint8						m_Emulation;								// Tracker emulation
 	uint8						m_InitialSpeed;								// Initial Speed
 	uint8						m_InitialBPM;								// Initial BPM
 	uint8						m_InitialGlobalVolume;						// 0 - 64

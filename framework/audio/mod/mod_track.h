@@ -20,38 +20,27 @@ class FMODReplayer;
 class FMODTrack
 {
 public:
-	enum
-	{
-		MIXERCHANGE_PERIOD		= 0x1,
-		MIXERCHANGE_VOLUME		= 0x2,
-		MIXERCHANGE_PAN			= 0x4,
-		MIXERCHANGE_RETRIG		= 0x8,
-	};
-
 	virtual ~FMODTrack() { }
 
-	virtual void				OnReset()													pure;
-	virtual void				HandleNote(const FMODSong::LNote&)								pure;
-	virtual void				UpdateEffects(int Tick)										pure;
+	virtual void				OnInitialize()												pure;	// Called once created
+	virtual void				OnProcessRow(FMODFlow*, const FMODSong::LNote&)				pure;	// Called for each new row
+	virtual void				OnProcessEffects(FMODFlow*)									pure;	// Called for each tick when not changing row
 
 	virtual int					ComputePeriod(int Note, int FineTune) const					pure;
 	virtual int					ComputeFrequency(int Period) const							pure;
 	virtual int					ComputeChannelVolume() const								pure;
 	virtual int					ComputeChannelPan() const									pure;
 
-	void						Initialize(FMODSong* pModule, FMODReplayer* pPlayer, FVoice* pVoice, int DefaultPan);
-	void						ResetPatternRepeat();
-	void						StopSample();
+	void						Initialize(FMODSong* pModule, FVoice* pVoice, int DefaultPan);
+	void						StopVoice();
 
 	void						FlagMixerChange(int b)										{ m_MixerChanges |= b; }
-	void						ApplyMixerChanges();
+	void						ApplyMixerChanges(FMODFlow*, int32 MasterVolume);
 
-	bool						IsPlaying() 		const;
-	FVoice*						GetMixerVoice() 	const;
+	bool						IsPlaying() const;
+	FVoice*						GetMixerVoice() const;
 
 protected:
-	void						Reset();
-
 	void						SetPeriod(int);
 	void						SetPeriodAdd(int);
 	void						SetVolume(int);
@@ -59,26 +48,13 @@ protected:
 	void						SetPan(int);
 	void						SetTrigPosition(int Position)								{ m_TrigPosition = Position; }
 
-	// Player Access
-	void						SetPlayerBPM(int BPM)										{ m_pPlayer->m_BPM = BPM; }
-	void						SetPlayerSpeed(int Speed)									{ m_pPlayer->m_Speed = Speed; }
-	void						SetPlayerPatternEffect(int v)								{ m_pPlayer->m_PatternEffect = v; }
-	void						SetPlayerPatternEffectParam(int v)							{ m_pPlayer->m_PatternEffectParam = v; }
-	void						SetPlayerPatternDelay(int v)								{ m_pPlayer->m_PatternDelay = v; }
-	void						SetPlayerGlobalVolume(int v);
-	int							GetPlayerGlobalVolume()								const	{ return m_pPlayer->m_GlobalVolume; }
-	int							GetPlayerCurrentRow()								const	{ return m_pPlayer->m_CurrentRow; }
-	int							GetPlayerSpeed()									const	{ return m_pPlayer->m_Speed; }
-	int							GetPlayerTick()										const	{ return m_pPlayer->m_Tick; }
-
-	bool						IsValidNote(int iInst, int Note)					const	{ return m_pModule->IsValidNote(iInst, Note); }
-	bool						IsValidInstrument(int iInst)						const	{ return m_pModule->IsValidInstrument(iInst); }
+	bool						IsValidNote(int iInst, int Note)					const	{ return m_pSong->IsValidNote(iInst, Note); }
+	bool						IsValidInstrument(int iInst)						const	{ return m_pSong->IsValidInstrument(iInst); }
 
 protected:
 	bool						m_bMuted;
 
-	FMODSong*					m_pModule;					// Pointer to module
-	FMODReplayer*				m_pPlayer;					// Pointer to player
+	FMODSong*					m_pSong;					// Pointer to song
 	uint8						m_MixerChanges;				// Mixer changes made in a tick (period, volume, pan)
 
 	FMODSong::LNote				m_Note;						// Current note
@@ -96,9 +72,6 @@ protected:
 	int8						m_VolumeAdd;				// Used by effects (tremolo)
 	int16						m_PeriodAdd;				// Used by effects (vibrato & arpeggio)
 	int16						m_PeriodInstAdd;			// Used by instrument auto-vibrato
-
-	int16						m_PatternRepeatStart;
-	int16						m_PatternRepeatCount;
 
 private:
 	int32						m_TrigPosition;

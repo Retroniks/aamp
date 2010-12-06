@@ -499,13 +499,11 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 		m_InitialPan[i] = 128;
 
 	// Initialize
-	Prepare();
-
 	m_nTracks = (uint8)NumChannels;
 	m_InitialBPM = (uint8)BPM;
 	m_InitialSpeed = (uint8)Speed;
 	m_InitialGlobalVolume = 64;
-	m_PlayerEmulation = MOD_EMULATION_FT2;
+	m_Emulation = MOD_EMULATION_FT2;
 	m_iRestartPosition = RestartPosition;
 	m_bReady = true;
 
@@ -514,10 +512,12 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 	else
 		m_FormatFlags = FMODTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA;
 
+	Prepare();
+
 	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_pFormat = "FastTracker 2";
+		pModuleInfo->m_Format = "FastTracker 2";
 		pModuleInfo->m_Name = SongName;
 		pModuleInfo->m_TrackerName = TrackerName;
 		pModuleInfo->m_Comment = "N/A";

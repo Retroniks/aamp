@@ -13,6 +13,88 @@
 #include "mod_track.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Reset
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMODFlow::Reset(FMODSong* pSong)
+{
+	m_Row = 0;
+	m_Tick = 0;
+	m_iOrder = 0;
+	m_iPattern = 0;
+	m_GlobalVolume = 64;
+	m_PatternDelay = 0;
+	m_bPatternBreak = false;
+	m_PatternBreakRow = 0;
+	m_PatternBreakOrder = -1;
+	m_PatternRepeatPos = -1;
+	m_PendingMixerChanges = 0;
+
+	m_BPM = pSong->GetInitialBPM();
+	m_Speed = pSong->GetInitialSpeed();
+	m_Emulation = pSong->GetEmulation();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TickPre
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMODFlow::TickPre()
+{
+	m_bPatternBreak = false;
+	m_PatternRepeatPos = -1;
+	m_PatternBreakOrder = -1;
+	m_PatternBreakRow = 0;
+	m_PendingMixerChanges = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TickPost
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMODFlow::TickPost()
+{
+	if (++m_Tick >= m_Speed)
+		m_Tick = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetGlobalVolume
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMODFlow::SetGlobalVolume(int Volume)
+{
+	m_GlobalVolume = FClamp(Volume, 0, 64);
+	m_PendingMixerChanges |= MOD_MIXERCHANGE_VOLUME;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetPatternJump
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMODFlow::SetPatternJump(int Pos)
+{
+	m_bPatternBreak = true;
+	m_PatternBreakOrder = Pos;
+
+	// ST3: No row reset
+	if (m_Emulation != MOD_EMULATION_ST3)
+		m_PatternBreakRow = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetPatternBreak
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMODFlow::SetPatternBreak(int Pos)
+{
+	m_bPatternBreak = true;
+	m_PatternBreakRow = Pos;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FMODReplayer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -20,7 +102,7 @@ FMODReplayer::FMODReplayer(FAudioDevice* pAudioDevice)
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
-	m_pMod = 0x0;
+	m_pSong = 0x0;
 	m_pMixer = 0x0;
 	m_pAudioDevice = pAudioDevice;
 
@@ -34,7 +116,7 @@ FMODReplayer::FMODReplayer(FAudioDevice* pAudioDevice)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMODReplayer::~FMODReplayer()
 {
-	StopPlayback();
+	PlaybackStop();
 	ReleaseTracks();
 	ReleaseInternalChannels();
 }
@@ -50,17 +132,17 @@ void FMODReplayer::AllocateTracks()
 		F_ASSERT(m_Tracks[i] == 0x0);
 
 #if defined MODULE_MOD || defined MODULE_MTM
-		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_PT)
+		if (m_pSong->m_Emulation == MOD_EMULATION_PT)
 			m_Tracks[i] = FNew FMODTrack_ProTracker;
 #endif
 
 #ifdef MODULE_S3M
-		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_ST3)
+		if (m_pSong->m_Emulation == MOD_EMULATION_ST3)
 			m_Tracks[i] = FNew FMODTrack_ScreamTracker3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
-		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_FT2)
+		if (m_pSong->m_Emulation == MOD_EMULATION_FT2)
 			m_Tracks[i] = FNew FMODTrack_FastTracker2;
 #endif
 
@@ -104,51 +186,44 @@ void FMODReplayer::ReleaseInternalChannels()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StartPlayback
+// Function:	PlaybackStart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODReplayer::StartPlayback(FMODSong* pModule, bool bLooped)
+void FMODReplayer::PlaybackStart(FMODSong* pSong, bool bLoop)
 {
-	StopPlayback();
+	PlaybackStop();
 	ReleaseTracks();
 	ReleaseInternalChannels();
 
-	m_pMod = pModule;
-	m_bLooped = bLooped;
+	m_pSong = pSong;
+	m_bLoop = bLoop;
 
 	if (IsReady())
 	{
-		m_BPM = m_pMod->m_InitialBPM;
-		m_Speed = m_pMod->m_InitialSpeed;
-		m_nTracks = m_pMod->GetNumTracks();
-		m_GlobalVolume = 64;
+		m_Flow.Reset(m_pSong);
+		
+		m_nTracks = m_pSong->GetNumTracks();
 		m_MasterVolume = 64;
 
-		m_Tick = 0;
-		m_CurrentRow = 0;
-		m_iCurrentPattern = m_pMod->m_PatternOrders[0];
-		m_iCurrentPosition = 0;
-		m_PatternDelay = 0;
+		// Play from begining
+		OrderJump(0, 0);
 
 		AllocateTracks();
 		AllocateInternalChannels();
 
 		for (int i = 0; i < m_nTracks; i++)
-		{
-			m_Tracks[i]->Initialize(m_pMod, this, &m_pMixer->GetVoice(i), m_pMod->m_InitialPan[i]);
-		}
+			m_Tracks[i]->Initialize(m_pSong, &m_pMixer->GetVoice(i), m_pSong->m_InitialPan[i]);
 
 		m_bPlaying = true;
-
 		m_pAudioDevice->SetMusic(this);
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StopPlayback
+// Function:	PlaybackStop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODReplayer::StopPlayback()
+void FMODReplayer::PlaybackStop()
 {
 	m_bPlaying = false;
 
@@ -157,7 +232,7 @@ void FMODReplayer::StopPlayback()
 		m_pAudioDevice->SetMusic(0x0);
 
 		for (int i = 0; i < m_nTracks; i++)
-			m_Tracks[i]->StopSample();
+			m_Tracks[i]->StopVoice();
 
 		ReleaseTracks();
 //		ReleaseInternalChannels();
@@ -165,40 +240,52 @@ void FMODReplayer::StopPlayback()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PausePlayback
+// Function:	PlaybackPause
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODReplayer::PausePlayback()
+void FMODReplayer::PlaybackPause()
 {
 	if (IsReady())
 		m_bPlaying = !m_bPlaying;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	NextPattern
+// Function:	OrderJump
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODReplayer::NextPattern()
+void FMODReplayer::OrderJump(int iOrder, int Row)
 {
-	// End of song?
-	int LastPosition = m_pMod->m_nOrders;
+	int LastPosition = m_pSong->m_nOrders;
 
-	if (++m_iCurrentPosition >= LastPosition)
+	m_Flow.SetOrder(iOrder);
+
+	if (iOrder >= LastPosition)
 	{
-		m_iCurrentPosition = m_pMod->m_iRestartPosition;
+		iOrder = m_pSong->m_iRestartPosition;
 
-		if (!m_bLooped)
-			StopPlayback();
+		if (!m_bLoop)
+			PlaybackStop();
 	}
 
-	m_iCurrentPattern = m_pMod->m_PatternOrders[m_iCurrentPosition];
-	m_CurrentRow = 0;
+	F_ASSERT(iOrder < m_pSong->m_nOrders);
 
-	if (m_iCurrentPattern >= m_pMod->m_nPatterns)
-		StopPlayback();
+	int iPattern = m_pSong->m_PatternOrders[iOrder];
 
-	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->ResetPatternRepeat();
+	m_Flow.SetRow(Row);
+	m_Flow.SetOrder(iOrder);
+	m_Flow.SetPattern(iPattern);
+
+	if (iPattern >= m_pSong->m_nPatterns)
+		PlaybackStop();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OrderJumpNext
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMODReplayer::OrderJumpNext()
+{
+	OrderJump(m_Flow.GetOrder() + 1, 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -209,18 +296,32 @@ void FMODReplayer::OnTick()
 {
 	if (m_bPlaying)
 	{
-		if (m_Tick == 0)
+		// Pre-tick
+		m_Flow.TickPre();
+
+		int Tick = m_Flow.GetTick();
+		if (Tick == 0)
 		{
-			if (m_PatternDelay == 0)
-				ProcessRow();
+			if (m_Flow.m_PatternDelay > 0)
+			{
+				m_Flow.m_PatternDelay--;
+				ProcessEffects();
+			}
 			else
-				m_PatternDelay--;
+				ProcessRow();
 		}
 		else
 			ProcessEffects();
 
-		if (++m_Tick >= m_Speed)
-			m_Tick = 0;
+		// Update mixer
+		for (int i = 0; i < m_nTracks; i++)
+		{
+			m_Tracks[i]->FlagMixerChange(m_Flow.m_PendingMixerChanges);
+			m_Tracks[i]->ApplyMixerChanges(&m_Flow, m_MasterVolume);
+		}
+
+		// Post-tick
+		m_Flow.TickPost();
 	}
 }
 
@@ -230,61 +331,46 @@ void FMODReplayer::OnTick()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::ProcessRow()
 {
-	m_PatternEffect = -1;
-
 	// End of pattern?
-	if (m_CurrentRow >= m_pMod->m_pPatterns[m_iCurrentPattern].m_Length)
-		NextPattern();
+	if (m_Flow.m_Row >= m_pSong->m_pPatterns[m_Flow.m_iPattern].m_Length)
+		OrderJumpNext();
 
 	if (!m_bPlaying)
 		return;
 
 	// Process each channel/track
-	int CurrentNote = m_CurrentRow * m_nTracks;
+	int CurrentNote = m_Flow.m_Row * m_nTracks;
 
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		const FMODSong::LNote& Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
-		m_Tracks[i]->HandleNote(Note);
+		const FMODSong::LNote& Note = m_pSong->m_pPatterns[m_Flow.m_iPattern].GetNote(CurrentNote++);
+		m_Tracks[i]->OnProcessRow(&m_Flow, Note);
 	}
-
-	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->ApplyMixerChanges();
 
 	// Step
-	m_CurrentRow++;
+	m_Flow.m_Row++;
 
-	// Pattern Effects
-	switch (m_PatternEffect)
+	// Pattern break
 	{
-		case -1:
-			break;
+		bool bPatternBreak = m_Flow.m_bPatternBreak;
 
-		case MOD_PATTERNEFFECT_JUMP:
-			if (m_PatternEffectParam < m_pMod->m_nOrders)
-			{
-				m_CurrentRow = 0;
-				m_iCurrentPosition = m_PatternEffectParam;
-				m_iCurrentPattern = m_pMod->m_PatternOrders[m_iCurrentPosition];
-			}
-			break;
+		// ST3: Only do pattern break if repeat pos is not set
+		if (m_pSong->m_Emulation == MOD_EMULATION_ST3)
+			bPatternBreak &= m_Flow.m_PatternRepeatPos < 0;
 
-		case MOD_PATTERNEFFECT_BREAK:
-			if (IsLastPattern())
-			{
-				m_iCurrentPosition = 0;
-				m_iCurrentPattern = m_pMod->m_PatternOrders[0];
-			}
-			else
-				NextPattern();
+		if (bPatternBreak)
+		{
+			int iOrder = (m_Flow.m_PatternBreakOrder >= 0) ? m_Flow.m_PatternBreakOrder : (m_Flow.m_iOrder + 1);
+			if (iOrder >= m_pSong->GetNumOrders())
+				iOrder = 0;
 
-			m_CurrentRow = m_PatternEffectParam;
-			break;
-
-		case MOD_PATTERNEFFECT_LOOP:
-			m_CurrentRow = m_PatternEffectParam;
-			break;
+			OrderJump(iOrder, m_Flow.m_PatternBreakRow);
+		}
 	}
+
+	// Pattern repeat
+	if (m_Flow.m_PatternRepeatPos >= 0)
+		m_Flow.m_Row = m_Flow.m_PatternRepeatPos;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -294,12 +380,8 @@ void FMODReplayer::ProcessRow()
 void FMODReplayer::ProcessEffects()
 {
 	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->UpdateEffects(m_Tick);
-
-	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->ApplyMixerChanges();
+		m_Tracks[i]->OnProcessEffects(&m_Flow);
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsLastPattern
@@ -307,7 +389,7 @@ void FMODReplayer::ProcessEffects()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FMODReplayer::IsLastPattern() const
 {
-	return m_iCurrentPosition == m_pMod->m_nOrders - 1;
+	return m_Flow.m_iOrder == m_pSong->m_nOrders - 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -319,5 +401,5 @@ void FMODReplayer::SetMasterVolume(uint8 Volume)
 	m_MasterVolume = Volume;
 
 	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->FlagMixerChange(FMODTrack::MIXERCHANGE_VOLUME);
+		m_Tracks[i]->FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
 }

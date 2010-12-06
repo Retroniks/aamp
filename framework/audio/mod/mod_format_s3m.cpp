@@ -422,20 +422,20 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 	}
 
 	// Initialize
-	Prepare();
-
 	m_nTracks = NumChannels;
 	m_InitialBPM = InitialBPM;
 	m_InitialSpeed = InitialSpeed;
 	m_InitialGlobalVolume = GlobalVolume;
-	m_PlayerEmulation = MOD_EMULATION_ST3;
+	m_Emulation = MOD_EMULATION_ST3;
 	m_iRestartPosition = 0;
 	m_bReady = true;
+
+	Prepare();
 
 	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_pFormat = "Scream Tracker 3";
+		pModuleInfo->m_Format = "Scream Tracker 3";
 		pModuleInfo->m_Name = SongName;
 		pModuleInfo->m_TrackerName = "N/A";
 		pModuleInfo->m_Comment = "N/A";

@@ -275,6 +275,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\base\devicedriver.h"
+				>
+			</File>
+			<File
 				RelativePath="..\base\file.cpp"
 				>
 			</File>

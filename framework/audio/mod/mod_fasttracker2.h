@@ -83,10 +83,10 @@ public:
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	OnReset
+	// Function:	OnInitialize
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void OnReset()
+	void OnInitialize()
 	{
 		m_PortaUpSpeed = 0;
 		m_PortaDownSpeed = 0;
@@ -115,7 +115,7 @@ public:
 		m_TremorTick = 0;
 		m_TremorOn = 1;
 		m_TremorOff = 1;
-		m_PatternRepeatStart = -1;
+		m_PatternRepeatStart = 0;
 		m_PatternRepeatCount = -1;
 
 		m_TrigPeriod = -1;
@@ -171,7 +171,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputePeriod(int Note, int FineTune) const
 	{
-		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
+		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
 		{
 			// Amiga Periods
 			int RelNote = Note % 12;
@@ -205,7 +205,7 @@ public:
 	{
 		// Period = ((Period + 32)&~63);         Glissando test
 
-		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
+		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
 			return 8363*1712 / Period;
 		else
 			return g_MODTable_XMLinearFreq[Period % 768] >> (Period / 768);
@@ -266,7 +266,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pModule->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
+			if (m_pSong->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
 				SetPan(m_pSample->m_Pan);
 		}
 
@@ -305,7 +305,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pModule->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
+			if (m_pSong->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
 				SetPan(m_pSample->m_Pan);
 		}
 	}
@@ -319,19 +319,19 @@ public:
 		m_NoteNumber = m_Note.m_Note;
 
 		// Period & Sample
-		bool bPorta = IsTonePortamento();
+		bool bTonePorta = IsTonePortamento();
 		int16 Period = 0;
 
-		if (bPorta == false)
+		if (!bTonePorta)
 		{
 			// What sample is used to play this note on this instrument
 			if (!IsValidNote(m_iInstrument, m_NoteNumber))
 			{
-				StopSample();
+				StopVoice();
 				return 0;
 			}
 
-			m_pInstrument = &m_pModule->GetInstrumentRef(m_iInstrument);
+			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
 			m_pSample = m_pInstrument->GetSampleForNote(m_NoteNumber);
 
 			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolEnvelopeTableSize - 1);
@@ -349,11 +349,11 @@ public:
 			if (!IsValidNote(m_iInstrument, m_NoteNumber))
 				return Period;
 
-			if (bPorta == false)
+			if (!bTonePorta)
 			{
 				SetPeriod(Period);
 				SetPeriodAdd(0);
-				FlagMixerChange(MIXERCHANGE_RETRIG);
+				FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 
 				m_TrigPeriod = m_Period;
 			}
@@ -363,10 +363,10 @@ public:
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	HandleNote
+	// Function:	OnProcessRow
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMODSong::LNote& Note)
+	void OnProcessRow(FMODFlow* pFlow, const FMODSong::LNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -397,7 +397,7 @@ public:
 				ResetInstrumentOnKeyOff();
 
 			// Weird note delay behavior by FT2
-			if (GetPlayerTick() > 0)
+			if (pFlow->GetTick() > 0)
 			{
 				if (m_pInstrument && !m_pInstrument->HasVolumeEnvelope())
 					m_bKeyOff = true;
@@ -409,14 +409,14 @@ public:
 			ResetInstrument();
 
 		// Effects
-		InitEffects(Period);
+		InitEffects(pFlow, Period);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitEffects(int Period)
+	void InitEffects(FMODFlow* pFlow, int Period)
 	{
 		ResetPeriodAdd();
 
@@ -435,11 +435,11 @@ public:
 			switch (VolumeColumn >> 4)
 			{
 				case VOLCOL_VOLUME_SLIDE_DOWN:
-					InitVolumeSlide(-VolumeColumnParam, false);
+					InitVolumeSlide(pFlow, -VolumeColumnParam, false);
 					break;
 
 				case VOLCOL_VOLUME_SLIDE_UP:
-					InitVolumeSlide(VolumeColumnParam, false);
+					InitVolumeSlide(pFlow, VolumeColumnParam, false);
 					break;
 
 				case VOLCOL_FINE_VOLUME_SLIDE_DOWN:
@@ -451,11 +451,11 @@ public:
 					break;
 
 				case VOLCOL_SET_VIBRATO_SPEED:
-					InitVibrato(VolumeColumnParam, 0);
+					InitVibrato(pFlow, VolumeColumnParam, 0);
 					break;
 
 				case VOLCOL_VIBRATO:
-					InitVibrato(0, VolumeColumnParam);
+					InitVibrato(pFlow, 0, VolumeColumnParam);
 					break;
 
 				case VOLCOL_SET_PANNING_POSITION:
@@ -463,11 +463,11 @@ public:
 					break;
 
 				case VOLCOL_PANNING_SLIDE_LEFT:
-					InitPanSlide(-VolumeColumnParam);
+					InitPanSlide(pFlow, -VolumeColumnParam);
 					break;
 
 				case VOLCOL_PANNING_SLIDE_RIGHT:
-					InitPanSlide(VolumeColumnParam);
+					InitPanSlide(pFlow, VolumeColumnParam);
 					break;
 
 				case VOLCOL_TONE_PORTA:
@@ -481,11 +481,11 @@ public:
 			switch (m_Note.m_Effect)
 			{
 				case EFFECT_PORTA_UP:
-					InitPortaUp(EffectParam);
+					InitPortaUp(pFlow, EffectParam);
 					break;
 
 				case EFFECT_PORTA_DOWN:
-					InitPortaDown(EffectParam);
+					InitPortaDown(pFlow, EffectParam);
 					break;
 
 				case EFFECT_TONE_PORTA:
@@ -493,7 +493,7 @@ public:
 					break;
 
 				case EFFECT_VIBRATO:
-					InitVibrato(EffectParam0, EffectParam1);
+					InitVibrato(pFlow, EffectParam0, EffectParam1);
 					break;
 
 				case EFFECT_VOLSLIDE_TONE_PORTA:
@@ -506,15 +506,15 @@ public:
 					int DownSpeed = EffectParam1;
 
 					if (UpSpeed)
-						InitVolumeSlide(UpSpeed, true);
+						InitVolumeSlide(pFlow, UpSpeed, true);
 					else
-						InitVolumeSlide(-DownSpeed, true);
+						InitVolumeSlide(pFlow, -DownSpeed, true);
 
 					break;
 				}
 
 				case EFFECT_TREMOLO:
-					InitTremolo(EffectParam0, EffectParam1);
+					InitTremolo(pFlow, EffectParam0, EffectParam1);
 					break;
 
 				case EFFECT_SET_PANNING_POSITION:
@@ -526,8 +526,7 @@ public:
 					break;
 
 				case EFFECT_PATTERN_JUMP:
-					SetPlayerPatternEffect(MOD_PATTERNEFFECT_JUMP);
-					SetPlayerPatternEffectParam(EffectParam);
+					pFlow->SetPatternJump(EffectParam);
 					break;
 
 				case EFFECT_SET_VOLUME:
@@ -536,8 +535,7 @@ public:
 					break;
 
 				case EFFECT_PATTERN_BREAK:
-					SetPlayerPatternEffect(MOD_PATTERNEFFECT_BREAK);
-					SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
+					pFlow->SetPatternBreak(EffectParam0 * 10 + EffectParam1);
 					break;
 
 				case EFFECT_E_COMMANDS:
@@ -558,11 +556,10 @@ public:
 
 						case EFFECT_E_PATTERN_REPEAT:
 						{
-							int Ret;
-							if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
+							int RepeatPos;
+							if ((RepeatPos = DoPatternRepeat(pFlow, EffectParam1)) != -1)
 							{
-								SetPlayerPatternEffect(MOD_PATTERNEFFECT_LOOP);
-								SetPlayerPatternEffectParam(Ret);
+								pFlow->SetPatternRepeatPos(RepeatPos);
 							}
 							break;
 						}
@@ -576,7 +573,7 @@ public:
 							if (EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								FlagMixerChange(MIXERCHANGE_RETRIG);
+								FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 							}
 							break;
 
@@ -596,7 +593,7 @@ public:
 							break;
 
 						case EFFECT_E_PATTERN_DELAY:
-							SetPlayerPatternDelay(EffectParam1);
+							pFlow->SetPatternDelay(EffectParam1);
 							break;
 					}
 					break;
@@ -605,13 +602,13 @@ public:
 					/*if (EffectParam == 0)
 						m_pPlayer->StopPlayback();
 					else*/ if (EffectParam <= 0x1F)
-						SetPlayerSpeed( FMax(EffectParam, 1) );
+						pFlow->SetSpeed( FMax(EffectParam, 1) );
 					else
-						SetPlayerBPM(EffectParam);
+						pFlow->SetBPM(EffectParam);
 					break;
 
 				case EFFECT_SET_GLOBAL_VOLUME:
-					SetPlayerGlobalVolume(EffectParam);
+					pFlow->SetGlobalVolume(EffectParam);
 					break;
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
@@ -638,9 +635,9 @@ public:
 					int LeftSpeed = EffectParam1;
 
 					if (RightSpeed)
-						InitPanSlide(RightSpeed);
+						InitPanSlide(pFlow, RightSpeed);
 					else
-						InitPanSlide(-LeftSpeed);
+						InitPanSlide(pFlow, -LeftSpeed);
 
 					break;
 				}
@@ -674,16 +671,18 @@ public:
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	UpdateEffects
+	// Function:	OnProcessEffects
 	// Description: Only on tick > 0
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void UpdateEffects(int Tick)
+	void OnProcessEffects(FMODFlow* pFlow)
 	{
 		uint8 Effect		= m_Note.m_Effect;
 		uint8 EffectParam	= m_Note.m_EffectParam;
 		uint8 EffectParam0	= EffectParam >> 4;
 		uint8 EffectParam1	= EffectParam & 0xF;
 		uint8 VolumeColumn	= m_Note.m_VolumeColumn;
+
+		int Tick = pFlow->GetTick();
 
 		if (VolumeColumn)
 		{
@@ -758,7 +757,7 @@ public:
 							if (EffectParam1 && Tick % EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								FlagMixerChange(MIXERCHANGE_RETRIG);
+								FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 							}
 							break;
 
@@ -768,13 +767,13 @@ public:
 
 						case EFFECT_E_NOTE_DELAY:
 							if (EffectParam1 > 0)
-								DoNoteDelay(EffectParam1, Tick);
+								DoNoteDelay(pFlow, EffectParam1);
 							break;
 					}
 					break;
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
-					DoGlobalVolumeSlide();
+					DoGlobalVolumeSlide(pFlow);
 					break;
 
 				case EFFECT_PANNING_SLIDE:
@@ -812,7 +811,7 @@ public:
 		else if (m_PeriodInstAdd)
 		{
 			m_PeriodInstAdd = 0;
-			m_MixerChanges |= MIXERCHANGE_PERIOD;
+			m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 		}
 
 		// Volume Fade Out
@@ -823,7 +822,7 @@ public:
 			else
 				m_FadeOutVolume = 0;
 
-			m_MixerChanges |= MIXERCHANGE_VOLUME;
+			m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
 		}
 
 		// Volume Envelope
@@ -885,7 +884,7 @@ public:
 		m_InstVibPosition = (m_InstVibPosition + VibRate) & 0xFF;
 
 		m_PeriodInstAdd = -Depth >> 6;
-		m_MixerChanges |= MIXERCHANGE_PERIOD;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -909,7 +908,7 @@ public:
 
 		// Value
 		m_EnvelopeVolume = pTable[rPosition];
-		m_MixerChanges |= MIXERCHANGE_VOLUME;
+		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
 
 		// Sustain
 		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
@@ -945,7 +944,7 @@ public:
 
 		// Value
 		m_EnvelopePanning = pTable[rPosition];
-		m_MixerChanges |= MIXERCHANGE_PAN;
+		m_MixerChanges |= MOD_MIXERCHANGE_PAN;
 
 		// Sustain
 		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
@@ -968,9 +967,9 @@ public:
 	// Function:	InitVolumeSlide
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitVolumeSlide(int Speed, bool bRememberLast)
+	void InitVolumeSlide(FMODFlow* pFlow, int Speed, bool bRememberLast)
 	{
-		if (GetPlayerSpeed() == 1)
+		if (pFlow->GetSpeed() == 1)
 			return;
 
 		if (bRememberLast)
@@ -1005,18 +1004,18 @@ public:
 	// Function:	DoGlobalVolumeSlide
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void DoGlobalVolumeSlide()
+	void DoGlobalVolumeSlide(FMODFlow* pFlow)
 	{
-		SetPlayerGlobalVolume( GetPlayerGlobalVolume() + m_GlobalVolumeSlideSpeed );
+		pFlow->SetGlobalVolume(pFlow->GetGlobalVolume() + m_GlobalVolumeSlideSpeed);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	InitPanSlide
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitPanSlide(int Speed)
+	void InitPanSlide(FMODFlow* pFlow, int Speed)
 	{
-		if (GetPlayerSpeed() == 1)
+		if (pFlow->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1036,9 +1035,9 @@ public:
 	// Function:	InitPortaUp
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitPortaUp(int Speed)
+	void InitPortaUp(FMODFlow* pFlow, int Speed)
 	{
-		if (GetPlayerSpeed() == 1)
+		if (pFlow->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1056,16 +1055,16 @@ public:
 		if (m_Period < 1)
 			m_Period = 1;
 
-		m_MixerChanges |= MIXERCHANGE_PERIOD;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	InitPortaDown
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitPortaDown(int Speed)
+	void InitPortaDown(FMODFlow* pFlow, int Speed)
 	{
-		if (GetPlayerSpeed() == 1)
+		if (pFlow->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1080,7 +1079,7 @@ public:
 	{
 		// FIXME: this doesn't sound exactly like FT2 when sliding over variable type limits
 		m_Period += m_PortaDownSpeed;
-		m_MixerChanges |= MIXERCHANGE_PERIOD;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1168,7 +1167,7 @@ public:
 				m_Period = 1;
 		}
 
-		m_MixerChanges |= MIXERCHANGE_PERIOD;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1185,13 +1184,13 @@ public:
 	// Function:	DoNoteDelay
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void DoNoteDelay(int Delay, int CurrentTick)
+	void DoNoteDelay(FMODFlow* pFlow, int Delay)
 	{
-		if (CurrentTick == Delay)
+		if (pFlow->GetTick() == Delay)
 		{
 			m_Note.m_Effect = 0;
 			m_Note.m_EffectParam = 0;
-			HandleNote(m_Note);
+			OnProcessRow(pFlow, m_Note);
 		}
 	}
 
@@ -1219,7 +1218,7 @@ public:
 		int Note0 = m_Note.GetEffectParam0();
 		int Note1 = m_Note.GetEffectParam1();
 
-		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_LINEAR))
+		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_LINEAR))
 		{
 			switch (Tick % 3)
 			{
@@ -1259,9 +1258,9 @@ public:
 	// Function:	InitVibrato
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitVibrato(int Speed, int Depth)
+	void InitVibrato(FMODFlow* pFlow, int Speed, int Depth)
 	{
-		if (GetPlayerSpeed() == 1)
+		if (pFlow->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1300,9 +1299,9 @@ public:
 	// Function:	InitTremolo
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitTremolo(int Speed, int Depth)
+	void InitTremolo(FMODFlow* pFlow, int Speed, int Depth)
 	{
-		if (GetPlayerSpeed() == 1)
+		if (pFlow->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1354,7 +1353,7 @@ public:
 		{
 			if (m_SampleOffset >= m_pSample->m_LoopEnd)
 			{
-				StopSample();
+				StopVoice();
 				return;
 			}
 		}
@@ -1362,7 +1361,7 @@ public:
 		// Stop if >= Data Length
 		if (m_SampleOffset >= m_pSample->m_nSamples)
 		{
-			StopSample();
+			StopVoice();
 			return;
 		}
 
@@ -1395,7 +1394,7 @@ public:
 			m_MultiRetrigTick = 0;
 
 			SetPeriod(m_TrigPeriod);
-			FlagMixerChange(MIXERCHANGE_RETRIG);
+			FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 
 			if (m_MultiRetrigVol)
 			{
@@ -1472,12 +1471,12 @@ public:
 		if (m_TremorTick == 0)
 		{
 			m_bMuted = false;
-			FlagMixerChange(MIXERCHANGE_VOLUME);
+			FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
 		}
 		else if (m_TremorTick == m_TremorOn)
 		{
 			m_bMuted = true;
-			FlagMixerChange(MIXERCHANGE_VOLUME);
+			FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
 		}
 
 		if (++m_TremorTick >= m_TremorOn + m_TremorOff)
@@ -1488,16 +1487,16 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int DoPatternRepeat(int Count)
+	int DoPatternRepeat(FMODFlow* pFlow, int Count)
 	{
-		int Res = -1;
+		int RepeatPos = -1;
 
 		if (Count == 0)
 		{
 			// Set start position
-			m_PatternRepeatStart = GetPlayerCurrentRow();
+			m_PatternRepeatStart = pFlow->GetRow();
 		}
-		else if (m_PatternRepeatStart != -1)
+		else
 		{
 			// Set repeat count
 			if (m_PatternRepeatCount == -1)
@@ -1505,20 +1504,23 @@ public:
 
 			// Jump back
 			if (m_PatternRepeatCount > 0)
-				Res = m_PatternRepeatStart;
+				RepeatPos = m_PatternRepeatStart;
 
 			// End of repeat
 			if (--m_PatternRepeatCount == -1)
-				m_PatternRepeatStart = -1;
+				m_PatternRepeatStart = 0;
 		}
 
-		return Res;
+		return RepeatPos;
 	}
 
 private:
-	// Effects
-	int16	m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used in retrig
+	// Remember the unaltered period (no portamento, etc). Used for retrig
+	int16	m_TrigPeriod;
 
+	// Effects
+	int16	m_PatternRepeatStart;
+	int16	m_PatternRepeatCount;
 	int16	m_PortaUpSpeed;
 	int16	m_PortaDownSpeed;
 	uint8	m_FinePortaUpSpeed;

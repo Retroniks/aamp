@@ -9,6 +9,7 @@
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/array.h>
 #include <framework/system/system.h>
+#include <framework/system/thread.h>
 #include <framework/audio/mixer/mixerdsp.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/audiodevice.h>
@@ -47,6 +48,7 @@ private:
 	FArrayPOD<FVoicePool*>	m_VoicePools;
 	FVoiceMixer				m_Mixer;
 	FMusic*					m_pMusic;
+	FMutex					m_Mutex;
 
 	int32					m_SampleRate;
 	FAudioDeviceFmt			m_Format;
@@ -84,7 +86,9 @@ FAudioDevice_PortAudio::~FAudioDevice_PortAudio()
 {
 	Close();
 
+	FMutexLock Lock(m_Mutex);
 	FDeleteFunction<FVoicePool> Function;
+
 	m_VoicePools.ApplyFunction(Function);
 	m_VoicePools.Clear();
 }
@@ -173,7 +177,8 @@ bool FAudioDevice_PortAudio::Close()
 FVoicePool* FAudioDevice_PortAudio::CreateVoicePool(int nChannels)
 {
 	FVoicePool* pVoicePool = FNew FVoicePool(nChannels);
-
+	FMutexLock Lock(m_Mutex);
+	
 	m_VoicePools.PushBack(pVoicePool);
 
 	return pVoicePool;
@@ -189,6 +194,8 @@ bool FAudioDevice_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 
 	if (i > -1)
 	{
+		FMutexLock Lock(m_Mutex);
+
 		FDelete pVoicePool;
 		m_VoicePools.RemoveAt(i);
 
@@ -290,8 +297,10 @@ void FAudioDevice_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 	FMemZero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voice pools
+	m_Mutex.Lock();
 	for (int i = m_VoicePools.GetSize(); i--;)
 		m_Mixer.MixStereo(pMixBuffer, nSamples, ppVoicePools[i]->GetVoiceArray(), ppVoicePools[i]->GetNumVoices());
+	m_Mutex.Unlock();
 
 	// Fill output buffer
 #ifdef MIXER_DSP
@@ -321,7 +330,7 @@ void FAudioDevice_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 	for (int i = 0; i < nSamples; i++)
 		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> VolumeReduction, ClipMin, ClipMax);
 #else
-	int BitShift = VolumeReduction + VolumeBits;
+	int BitShift = VolumeReduction + /*VolumeBits*/7; // FIXME!!!
 
 	for (int i = 0; i < nSamples; i++)
 		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> BitShift, ClipMin, ClipMax);

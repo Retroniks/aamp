@@ -267,20 +267,20 @@ bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 		m_InitialPan[i] = 255 * h.m_PanPositions[i] / 0xF;
 
 	// Prepare
-	Prepare();
-
 	m_nTracks = h.m_NumChannels;
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_PlayerEmulation = MOD_EMULATION_PT;
+	m_Emulation = MOD_EMULATION_PT;
 	m_iRestartPosition = 0;
 	m_bReady = true;
+
+	Prepare();
 
 	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_pFormat = "MultiTracker Module (MTM)";
+		pModuleInfo->m_Format = "MultiTracker Module (MTM)";
 		pModuleInfo->m_Name = h.m_SongName;
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
 

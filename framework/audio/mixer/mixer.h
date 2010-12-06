@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_MIXER
-#define FRAMEWORK_AUDIO_MIXER
+#ifndef FRAMEWORK_AUDIO_MIXER_H
+#define FRAMEWORK_AUDIO_MIXER_H
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
@@ -14,7 +14,7 @@
 #define MIXER_INTERPOLATION
 #define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
-#define MIXER_DSP
+//#define MIXER_DSP
 #define MIXER_STATISTICS
 
 class FMixerDSP;

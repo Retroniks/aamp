@@ -13,39 +13,93 @@
 class FMODTrack;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FMODFlow
+// Description: Module player flow state
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FMODFlow
+{
+	friend class FMODReplayer;
+
+public:
+	void		Reset(FMODSong*);
+	void		TickPre();
+	void		TickPost();
+
+	void		SetRow(int Row)							{ m_Row = Row; }
+	void		SetOrder(int iOrder)					{ m_iOrder = iOrder; }
+	void		SetPattern(int iPattern)				{ m_iPattern = iPattern; }
+
+	void		SetBPM(int BPM)							{ m_BPM = BPM; }
+	void		SetSpeed(int Speed)						{ m_Speed = Speed; }
+	void		SetGlobalVolume(int Volume);
+
+	void		SetPatternJump(int Pos);
+	void		SetPatternBreak(int Pos);
+	void		SetPatternDelay(int Delay)				{ m_PatternDelay = Delay; }
+	void		SetPatternRepeatPos(int Pos)			{ m_PatternRepeatPos = Pos; }
+
+	int			GetRow() const							{ return m_Row; }
+	int			GetOrder() const						{ return m_iOrder; }
+	int			GetPattern() const						{ return m_iPattern; }
+
+	int			GetBPM() const							{ return m_BPM; }
+	int			GetTick() const							{ return m_Tick; }
+	int			GetSpeed() const						{ return m_Speed; }
+	int			GetGlobalVolume() const					{ return m_GlobalVolume; }
+
+	bool		IsPatternDelay() const					{ return m_PatternDelay > 0; }
+
+private:
+	int			m_Emulation;
+
+	bool		m_bPatternBreak;			// Used both for break and jump
+	int			m_PatternDelay;				// Current Pattern Delay
+	int			m_PatternBreakRow;
+	int			m_PatternBreakOrder;
+	int			m_PatternRepeatPos;
+
+	int			m_BPM;
+	int			m_Tick;
+	int			m_Speed;
+
+	int			m_Row;
+	int			m_iOrder;
+	int			m_iPattern;
+
+	int			m_GlobalVolume;				// 0 - 64
+	int			m_PendingMixerChanges;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMODReplayer
 // Description: Module replayer main class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FMODReplayer : public FMusic
 {
-public:
 	friend class FMODTrack;
 
 public:
 	FMODReplayer(FAudioDevice*);
 	~FMODReplayer();
 
-	// Play control
-	void			StartPlayback(FMODSong*, bool bLooped);		// Start playing
-	void			StopPlayback();							// Stop playing
-	void			PausePlayback();						// Toggle pause on/off
-	void			NextPattern();							// Jump to next pattern
-
-	// Player S
 	void			OnTick();
 
-	// Inlines
-	void			SetBPM(int BPM)												{ m_BPM = BPM; }
-	void			SetMasterVolume(uint8 Volume);
+	void			PlaybackStart(FMODSong*, bool bLoop);	// Start playing
+	void			PlaybackStop();							// Stop playing
+	void			PlaybackPause();						// Toggle pause on/off
 
-	bool			IsReady()											const	{ return m_pMod && m_pMod->IsReady(); }
-	bool			IsPlaying()											const	{ return m_bPlaying; }
-	int				GetBPM()											const	{ return m_BPM; }
-	int				GetMasterVolume()									const	{ return m_MasterVolume; }
-	int				GetCurrentRow()										const	{ return m_CurrentRow; }
-	int				GetCurrentPosition()								const	{ return m_iCurrentPosition; }
-	int				GetCurrentPatternLength()							const	{ return m_pMod->m_pPatterns[m_iCurrentPattern].m_Length; }
-	FVoicePool*		GetVoicePool()												{ return m_pMixer; }
+	void			OrderJump(int iOrder, int Row);
+	void			OrderJumpNext();
+
+	void			SetMasterVolume(uint8 Volume);
+	int				GetMasterVolume() const					{ return m_MasterVolume; }
+
+	int				GetBPM() const							{ return m_Flow.GetBPM(); }
+	const FMODFlow*	GetFlow() const							{ return &m_Flow; }
+	FVoicePool*		GetVoicePool()							{ return m_pMixer; }
+
+	bool			IsReady() const							{ return m_pSong && m_pSong->IsReady(); }
+	bool			IsPlaying() const						{ return m_bPlaying; }
 
 private:
 	void			AllocateTracks();
@@ -57,32 +111,20 @@ private:
 	void			ProcessEffects();
 	void			ProcessInstrument();
 
-	bool			IsLastPattern()										const;
+	bool			IsLastPattern() const;
 
 private:
-	bool			m_bLooped : 1;
-	bool			m_bPlaying : 1;
+	bool			m_bLoop : 1;				// Playback is looped
+	bool			m_bPlaying : 1;				// True if playing, false otherwise
 
-	// Player variables
-	uint8			m_Speed;					// Song Speed
-	uint16			m_BPM;						// Tempo
-	uint8			m_Tick;						// Current Tick
 	uint8			m_MasterVolume;				// 0 - 64
-	uint8			m_GlobalVolume;				// 0 - 64
-	int16			m_CurrentRow;				// Pattern Row
-	int16			m_iCurrentPattern;			// Current Pattern
-	int16			m_iCurrentPosition;			// Current Position in m_PatternOrders
 
-	// Pattern Effects
-	int8			m_PatternEffect;
-	uint16			m_PatternEffectParam;
-	uint8			m_PatternDelay;				// Current Pattern Delay
+	FMODFlow		m_Flow;
 
-	FMODSong*			m_pMod;						// Current module
+	FMODSong*		m_pSong;					// Current module
 	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 	uint8			m_nTracks;					// Number of tracks allocated
 
-	// Internal
 	FVoicePool*		m_pMixer;
 	FAudioDevice* 	m_pAudioDevice;
 };

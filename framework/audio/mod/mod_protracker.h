@@ -54,10 +54,10 @@ public:
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	OnReset
+	// Function:	OnInitialize
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void OnReset()
+	void OnInitialize()
 	{
 		m_TonePortaPeriod = 0;
 		m_TonePortaSpeed = 0;
@@ -69,7 +69,7 @@ public:
 		m_TremoloDepth = 0;
 		m_WaveControl = 0;
 		m_SampleOffset = 0;
-		m_PatternRepeatStart = -1;
+		m_PatternRepeatStart = 0;
 		m_PatternRepeatCount = -1;
 
 		ResetInstrument();
@@ -182,11 +182,11 @@ public:
 		{
 			//if (!IsTonePortamento() && m_Period > 0)
 			//{
-			//	FlagMixerChange(MIXERCHANGE_RETRIG);
+			//	FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 			//}
 		}
 		else
-			StopSample();
+			StopVoice();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -199,7 +199,7 @@ public:
 
 		if (IsValidInstrument(m_iInstrument))
 		{
-			m_pInstrument = &m_pModule->GetInstrumentRef(m_iInstrument);
+			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
 			m_pSample = m_pInstrument->GetSamplePtr(0);
 		}
 		else
@@ -227,16 +227,16 @@ public:
 		// Period & Sample
 		int16 Period = ComputePeriod(m_NoteNumber, GetFineTune());
 
-		bool bPorta = IsTonePortamento();
+		bool bTonePorta = IsTonePortamento();
 
-		if (bPorta == false)
+		if (bTonePorta)
 		{
 			SetPeriod(Period);
 			SetPeriodAdd(0);
 
 			if (IsValidInstrument(m_iInstrument))
 			{
-				FlagMixerChange(MIXERCHANGE_RETRIG);
+				FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 			}
 		}
 
@@ -244,10 +244,10 @@ public:
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	HandleNote
+	// Function:	OnProcessRow
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMODSong::LNote& Note)
+	void OnProcessRow(FMODFlow* pFlow, const FMODSong::LNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -273,14 +273,14 @@ public:
 			ResetInstrument();
 
 		// Effects
-		InitEffects(Period);
+		InitEffects(pFlow, Period);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void InitEffects(int Period)
+	void InitEffects(FMODFlow* pFlow, int Period)
 	{
 		ResetPeriodAdd();
 
@@ -321,8 +321,7 @@ public:
 				break;
 
 			case EFFECT_PATTERN_JUMP:
-				SetPlayerPatternEffect(MOD_PATTERNEFFECT_JUMP);
-				SetPlayerPatternEffectParam(EffectParam);
+				pFlow->SetPatternJump(EffectParam);
 				break;
 
 			case EFFECT_SET_VOLUME:
@@ -331,8 +330,7 @@ public:
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				SetPlayerPatternEffect(MOD_PATTERNEFFECT_BREAK);
-				SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
+				pFlow->SetPatternBreak(EffectParam0 * 10 + EffectParam1);
 				break;
 
 			case EFFECT_E_COMMANDS:
@@ -353,11 +351,10 @@ public:
 
 					case EFFECT_E_PATTERN_REPEAT:
 					{
-						int Ret;
-						if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
+						int RepeatPos;
+						if ((RepeatPos = DoPatternRepeat(pFlow, EffectParam1)) != -1)
 						{
-							SetPlayerPatternEffect(MOD_PATTERNEFFECT_LOOP);
-							SetPlayerPatternEffectParam(Ret);
+							pFlow->SetPatternRepeatPos(RepeatPos);
 						}
 						break;
 					}
@@ -369,7 +366,7 @@ public:
 
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 == 0)
-							FlagMixerChange(MIXERCHANGE_RETRIG);
+							FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
@@ -388,7 +385,7 @@ public:
 						break;
 
 					case EFFECT_E_PATTERN_DELAY:
-						SetPlayerPatternDelay(EffectParam1);
+						pFlow->SetPatternDelay(EffectParam1);
 						break;
 				}
 				break;
@@ -397,18 +394,18 @@ public:
 				/*if (EffectParam == 0)
 					m_pPlayer->StopPlayback();
 				else*/ if (EffectParam <= 0x1F)
-					SetPlayerSpeed( FMax(EffectParam, 1) );
+					pFlow->SetSpeed( FMax(EffectParam, 1) );
 				else
-					SetPlayerBPM(EffectParam);
+					pFlow->SetBPM(EffectParam);
 				break;
 		}
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	UpdateEffects
+	// Function:	OnProcessEffects
 	// Description: Only on tick > 0
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void UpdateEffects(int Tick)
+	void OnProcessEffects(FMODFlow* pFlow)
 	{
 		uint8 Effect		= m_Note.m_Effect;
 		uint8 EffectParam	= m_Note.m_EffectParam;
@@ -417,6 +414,8 @@ public:
 
 		if (Effect == 0 && EffectParam == 0)
 			return;
+
+		int Tick = pFlow->GetTick();
 
 		switch (m_Note.m_Effect)
 		{
@@ -462,7 +461,7 @@ public:
 				{
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 && Tick % EffectParam1 == 0)
-							FlagMixerChange(MIXERCHANGE_RETRIG);
+							FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
 						break;
 
 					case EFFECT_E_NOTE_CUT:
@@ -471,7 +470,7 @@ public:
 
 					case EFFECT_E_NOTE_DELAY:
 						if (EffectParam1 > 0)
-							DoNoteDelay(EffectParam1, Tick);
+							DoNoteDelay(pFlow, EffectParam1);
 						break;
 				}
 				break;
@@ -504,7 +503,7 @@ public:
 		if (m_Period < 1)
 			m_Period = 1;
 
-		m_MixerChanges |= MIXERCHANGE_PERIOD;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -517,7 +516,7 @@ public:
 			return;
 
 		m_Period += Speed;
-		m_MixerChanges |= MIXERCHANGE_PERIOD;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -560,7 +559,7 @@ public:
 				m_Period = 1;
 		}
 
-		m_MixerChanges |= MIXERCHANGE_PERIOD;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -577,13 +576,13 @@ public:
 	// Function:	DoNoteDelay
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void DoNoteDelay(int Delay, int CurrentTick)
+	void DoNoteDelay(FMODFlow* pFlow, int Delay)
 	{
-		if (CurrentTick == Delay)
+		if (pFlow->GetTick() == Delay)
 		{
 			m_Note.m_Effect = 0;
 			m_Note.m_EffectParam = 0;
-			HandleNote(m_Note);
+			OnProcessRow(pFlow, m_Note);
 		}
 	}
 
@@ -709,7 +708,7 @@ public:
 		{
 			if (m_SampleOffset >= m_pSample->m_LoopEnd)
 			{
-				StopSample();
+				StopVoice();
 				return;
 			}
 		}
@@ -717,7 +716,7 @@ public:
 		// Stop if >= Data Length
 		if (m_SampleOffset >= m_pSample->m_nSamples)
 		{
-			StopSample();
+			StopVoice();
 			return;
 		}
 
@@ -728,16 +727,16 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int DoPatternRepeat(int Count)
+	int DoPatternRepeat(FMODFlow* pFlow, int Count)
 	{
-		int Res = -1;
+		int RepeatPos = -1;
 
 		if (Count == 0)
 		{
 			// Set start position
-			m_PatternRepeatStart = GetPlayerCurrentRow();
+			m_PatternRepeatStart = pFlow->GetRow();
 		}
-		else if (m_PatternRepeatStart != -1)
+		else
 		{
 			// Set repeat count
 			if (m_PatternRepeatCount == -1)
@@ -745,17 +744,19 @@ public:
 
 			// Jump back
 			if (m_PatternRepeatCount > 0)
-				Res = m_PatternRepeatStart;
+				RepeatPos = m_PatternRepeatStart;
 
 			// End of repeat
 			if (--m_PatternRepeatCount == -1)
-				m_PatternRepeatStart = -1;
+				m_PatternRepeatStart = 0;
 		}
 
-		return Res;
+		return RepeatPos;
 	}
 
 private:
+	int16	m_PatternRepeatStart;
+	int16	m_PatternRepeatCount;
 	int16	m_TonePortaPeriod;
 	uint8	m_TonePortaSpeed;
 	uint8	m_VibratoSpeed;

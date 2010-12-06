@@ -132,6 +132,9 @@ void FMODSong::Prepare()
 {
 	for (int i = 0; i < m_nInstruments; i++)
 		m_pInstruments[i].Prepare();
+
+	if (m_nOrders <= 0 || m_nPatterns <= 0)
+		m_bReady = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
