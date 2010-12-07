@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CAMERA
-#define FRAMEWORK_CAMERA
+#ifndef FRAMEWORK_CAMERA_H
+#define FRAMEWORK_CAMERA_H
 
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>

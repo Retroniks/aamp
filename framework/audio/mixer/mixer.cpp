@@ -7,7 +7,7 @@
 // TODO: Better volume ramping code
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "mixerdsp.h"
 #include "mixer.h"
 

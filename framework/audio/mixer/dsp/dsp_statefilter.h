@@ -23,8 +23,8 @@ public:
 		FILTER_NOTCH
 	};
 
-	CStateFilter(FAudioDevice*);
-	CStateFilter(FAudioDevice*, fp32 CutOffFrequency, EFilter Filter);
+	CStateFilter(FAudioDriver*);
+	CStateFilter(FAudioDriver*, fp32 CutOffFrequency, EFilter Filter);
 	~CStateFilter();
 
 	void	Reset();

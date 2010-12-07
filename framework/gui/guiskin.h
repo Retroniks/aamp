@@ -92,10 +92,10 @@ public:
 	void						PaintIcon16(FCanvas*, const ivec2& Position, int iIcon) const;
 	void						PaintIcon32(FCanvas*, const ivec2& Position, int iIcon) const;
 
-	void						Paint(FCanvas*, const FGTKSkinPart&, const ivec2& Position, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTile(FCanvas*, const FGTKSkinPart&, const ivec2& Position, const ivec2& Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileH(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Width, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileV(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Height, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						Paint(FCanvas*, const FGTKSkinPart&, const ivec2& Position, ERenderDriverBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTile(FCanvas*, const FGTKSkinPart&, const ivec2& Position, const ivec2& Size, ERenderDriverBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileH(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Width, ERenderDriverBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileV(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Height, ERenderDriverBlendMode = RD_BLENDMODE_ALPHABLEND) const;
 
 	FFont*						GetFont(EGTK_Font Font);
 	int							GetFontSize()								const	{ return m_FontSize; }

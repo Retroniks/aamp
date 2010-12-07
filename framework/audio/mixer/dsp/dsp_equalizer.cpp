@@ -12,13 +12,13 @@
 // Function:	CEqualizer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CEqualizer::CEqualizer(FAudioDevice* pAudioDevice) : FMixerDSP(pAudioDevice)
+CEqualizer::CEqualizer(FAudioDriver* pAudioDriver) : FMixerDSP(pAudioDriver)
 {
 	int16 BandFreqs[10] = { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000 };
 
 	for (int i = 0; i < 10; i++)
 	{
-		m_aBand[i] = FNew CStateFilter(pAudioDevice);
+		m_aBand[i] = FNew CStateFilter(pAudioDriver);
 		m_aBand[i]->SetFilter(CStateFilter::FILTER_BANDPASS);
 		m_aBand[i]->SetCutOffFrequency(BandFreqs[i]);
 

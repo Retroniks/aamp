@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_VERTEXBUFFER_H
 #define FRAMEWORK_VERTEXBUFFER_H
 
-#include "renderdevice.h"
+#include "renderdriver.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderBuffer
@@ -29,7 +29,7 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
+	void Create(FRD_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
 	// Create a subset buffer
 	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer
@@ -42,7 +42,7 @@ public:
 	FRenderBuffer* m_pSuper; // If non-zero this is a subset to a larger buffer
 	LBufferData m_BufferData; // Used to update buffer content
 
-	ERenderDeviceUsage m_Usage;
+	ERenderDriverUsage m_Usage;
 	FRD_BufferType m_Type;
 
 	int32 m_ByteOffset;
@@ -61,11 +61,11 @@ public:
 	~FRenderGeometry();
 
 	// Set geometry and primitive topology
-	void Create(ERenderDevicePrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
+	void Create(ERenderDriverPrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
-	void Create(ERenderDevicePrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
+	void Create(ERenderDriverPrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
 	// Set vertex attribute
-	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
+	void SetVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType = RD_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
 	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
@@ -77,7 +77,7 @@ public:
 	const FRenderBuffer* GetVertexBuffer() const { return m_pVB; }
 
 public:
-	ERenderDevicePrimitive m_Primitive;
+	ERenderDriverPrimitive m_Primitive;
 
 	FRenderBuffer* m_pIB; // Index buffer
 	FRenderBuffer* m_pVB; // Vertex buffer

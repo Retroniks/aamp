@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: renderdevice_gl.cpp
+// File: renderdriver_gl.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,7 +11,7 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
-#include <framework/render/renderdevice.h>
+#include <framework/render/renderdriver.h>
 #include <framework/render/rendertarget.h>
 #include <framework/render/vertexbuffer.h>
 #include <framework/render/image.h>
@@ -19,16 +19,16 @@
 #include "shadercontext_gl.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderDevice_GL
+// Class:		FRenderDriver_GL
 // Description: OpenGL implementation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDevice_GL : public FRenderDevice
+class FRenderDriver_GL : public FRenderDriver
 {
-	F_CLASS_DECLARE(FRenderDevice_GL, FRenderDevice);
+	F_CLASS_DECLARE(FRenderDriver_GL, FRenderDriver);
 
 public:
-	FRenderDevice_GL();
-	~FRenderDevice_GL();
+	FRenderDriver_GL();
+	~FRenderDriver_GL();
 
 	virtual bool Open(int Width, int Height, int Flags, const char* pName);
 	virtual void Close();
@@ -48,10 +48,10 @@ public:
 	virtual void GenerateMips(FTexture*);
 
 	virtual bool IsResponding()							const { return m_bAlive; }
-	virtual int GetCapability(ERenderDeviceCaps);
+	virtual int GetCapability(ERenderDriverCaps);
 	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual ERenderDeviceVendor GetVendor()			const { return m_Vendor; };
-	virtual const FRenderDeviceStat& GetStat()		const { return m_Stat; }
+	virtual ERenderDriverVendor GetVendor()			const { return m_Vendor; };
+	virtual const FRenderDriverInfo& GetInfo()		const { return m_Stat; }
 
 	void OnContextResize(const ivec2& Size);
 	void OnContextDestroy();
@@ -59,16 +59,16 @@ public:
 	void AddToDeleteQueue(FRenderResource*);
 	void ProcessDeleteQueue();
 
-	static FRenderDevice_GL* GetInstance();
-	static int TranslateUsage(ERenderDeviceUsage);
-	static int TranslateDataType(ERenderDeviceDataType);
+	static FRenderDriver_GL* GetInstance();
+	static int TranslateUsage(ERenderDriverUsage);
+	static int TranslateDataType(ERenderDriverDataType);
 	static int TranslateClearFlags(int);
-	static int TranslateStencilOp(ERenderDeviceStencilOp);
-	static int TranslateStencilTest(ERenderDeviceTest);
-	static int TranslateTexFormat(ERenderDeviceTexFormat);
-	static int TranslateTexClamp(ERenderDeviceTexClamp);
-	static int TranslateTexture(ERenderDeviceTexType);
-	static int TranslatePrimitive(ERenderDevicePrimitive);
+	static int TranslateStencilOp(ERenderDriverStencilOp);
+	static int TranslateStencilTest(ERenderDriverTest);
+	static int TranslateTexFormat(ERenderDriverTexFormat);
+	static int TranslateTexClamp(ERenderDriverTexClamp);
+	static int TranslateTexture(ERenderDriverTexType);
+	static int TranslatePrimitive(ERenderDriverPrimitive);
 	static int TranslateBufferType(FRD_BufferType);
 
 private:
@@ -84,8 +84,8 @@ private:
 	FShaderContext_GL m_ShaderContext;
 	FShaderContext_GL::LShader* m_pLastShader;
 
-	ERenderDeviceVendor m_Vendor;
-	FRenderDeviceStat m_Stat;
+	ERenderDriverVendor m_Vendor;
+	FRenderDriverInfo m_Stat;
 	FRenderAttrib m_MirrorState;
 	FRenderTarget* m_pRenderTarget;
 
@@ -99,10 +99,10 @@ private:
 
 	bool m_bAlive;
 
-	static FRenderDevice_GL* ms_pInstance;
+	static FRenderDriver_GL* ms_pInstance;
 };
 
-F_CLASS_REGISTER_EX(FRenderDevice_GL, "Driver.OpenGL");
+F_CLASS_REGISTER_EX(FRenderDriver_GL, "Driver.OpenGL");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderGL_Resource
@@ -113,7 +113,7 @@ class FRenderGL_Resource : public FRenderResource
 public:
 	void OnDestroy()
 	{
-		FRenderDevice_GL* pRenderGL = FRenderDevice_GL::GetInstance();
+		FRenderDriver_GL* pRenderGL = FRenderDriver_GL::GetInstance();
 		pRenderGL->AddToDeleteQueue(this);
 	}
 };
@@ -129,8 +129,8 @@ public:
 	{
 		F_ASSERT(!pBuffer->m_pSuper);
 
-		GLenum UsageGL = FRenderDevice_GL::TranslateUsage(pBuffer->m_Usage);
-		m_TargetGL = FRenderDevice_GL::TranslateBufferType(pBuffer->m_Type);
+		GLenum UsageGL = FRenderDriver_GL::TranslateUsage(pBuffer->m_Usage);
+		m_TargetGL = FRenderDriver_GL::TranslateBufferType(pBuffer->m_Type);
 
 		glGenBuffers(1, &m_hBufferGL);
 		glBindBuffer(m_TargetGL, m_hBufferGL);
@@ -188,7 +188,7 @@ public:
 
 		GLenum TypeGL = GetGLType(pTexture->m_Format);
 		GLenum FormatGL = GetGLFormat(pTexture->m_Format);
-		GLint InternalFormatGL = FRenderDevice_GL::TranslateTexFormat(pTexture->m_Format);
+		GLint InternalFormatGL = FRenderDriver_GL::TranslateTexFormat(pTexture->m_Format);
 
 		glTexImage2D(GL_TEXTURE_2D, 0, InternalFormatGL, pTexture->m_Width, pTexture->m_Height, 0, FormatGL, TypeGL, pTextureData);
 
@@ -209,7 +209,7 @@ public:
 		glDeleteTextures(1, &m_hTextureGL);
 	}
 
-	void SetGLClamp(ERenderDeviceTexClamp Clamp)
+	void SetGLClamp(ERenderDriverTexClamp Clamp)
 	{
 		switch (Clamp)
 		{
@@ -228,7 +228,7 @@ public:
 		}
 	}
 
-	void SetGLFilter(ERenderDeviceTexFilter Filter)
+	void SetGLFilter(ERenderDriverTexFilter Filter)
 	{
 		switch (Filter)
 		{
@@ -249,7 +249,7 @@ public:
 		}
 	}
 
-	int GetGLType(ERenderDeviceTexFormat Fmt)
+	int GetGLType(ERenderDriverTexFormat Fmt)
 	{
 		switch (Fmt)
 		{
@@ -265,7 +265,7 @@ public:
 		}
 	}
 
-	int GetGLFormat(ERenderDeviceTexFormat Fmt)
+	int GetGLFormat(ERenderDriverTexFormat Fmt)
 	{
 		switch (Fmt)
 		{
@@ -374,7 +374,7 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void OnContextResize(int w, int h)
 {
-	FRenderDevice_GL* pDevice = FRenderDevice_GL::GetInstance();
+	FRenderDriver_GL* pDevice = FRenderDriver_GL::GetInstance();
 	pDevice->OnContextResize(ivec2(w, h));
 }
 
@@ -384,7 +384,7 @@ static void OnContextResize(int w, int h)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int OnContextDestroy()
 {
-	FRenderDevice_GL* pDevice = FRenderDevice_GL::GetInstance();
+	FRenderDriver_GL* pDevice = FRenderDriver_GL::GetInstance();
 	pDevice->OnContextDestroy();
 
 	return 0;
@@ -501,7 +501,7 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-FRenderDevice_GL* FRenderDevice_GL::ms_pInstance = 0x0;
+FRenderDriver_GL* FRenderDriver_GL::ms_pInstance = 0x0;
 
 static void APIENTRY GL_DebugMessage(GLuint id, GLenum category, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
 {
@@ -513,14 +513,14 @@ static void APIENTRY GL_DebugMessage(GLuint id, GLenum category, GLenum severity
 	else if (severity == GL_DEBUG_SEVERITY_LOW_AMD)
 		pSeverity = "LOW";
 
-	FSystem::Trace("FRenderDevice_GL: Debug Message (%s) '%s'\n", pSeverity, message);
+	FSystem::Trace("FRenderDriver_GL: Debug Message (%s) '%s'\n", pSeverity, message);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FRenderDevice_GL
+// Function:	FRenderDriver_GL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRenderDevice_GL::FRenderDevice_GL()
+FRenderDriver_GL::FRenderDriver_GL()
 {
 	m_Stat.Reset();
 
@@ -530,10 +530,10 @@ FRenderDevice_GL::FRenderDevice_GL()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FRenderDevice_GL
+// Function:	~FRenderDriver_GL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRenderDevice_GL::~FRenderDevice_GL()
+FRenderDriver_GL::~FRenderDriver_GL()
 {
 	Close();
 
@@ -544,7 +544,7 @@ FRenderDevice_GL::~FRenderDevice_GL()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
+bool FRenderDriver_GL::Open(int Width, int Height, int Flags, const char* pName)
 {
 	FSystem::Trace("Initializing OpenGL Render Device\n");
 
@@ -605,9 +605,9 @@ bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
 	else
 		m_Vendor = RD_VENDOR_UNKNOWN;
 
-	FSystem::Trace("FRenderDevice_GL: GL_VENDOR: %s\n", pVendorString);
-	FSystem::Trace("FRenderDevice_GL: GL_VERSION: %s\n", glGetString(GL_VERSION));
-	FSystem::Trace("FRenderDevice_GL: GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+	FSystem::Trace("FRenderDriver_GL: GL_VENDOR: %s\n", pVendorString);
+	FSystem::Trace("FRenderDriver_GL: GL_VERSION: %s\n", glGetString(GL_VERSION));
+	FSystem::Trace("FRenderDriver_GL: GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Initialize
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -652,7 +652,7 @@ bool FRenderDevice_GL::Open(int Width, int Height, int Flags, const char* pName)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::Close()
+void FRenderDriver_GL::Close()
 {
 	ProcessDeleteQueue();
 
@@ -665,7 +665,7 @@ void FRenderDevice_GL::Close()
 // Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::Wait()
+void FRenderDriver_GL::Wait()
 {
 	glFlush();
 	glFinish();
@@ -675,9 +675,9 @@ void FRenderDevice_GL::Wait()
 // Function:	PageFlip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::PageFlip()
+void FRenderDriver_GL::PageFlip()
 {
-	F_SCOPE(FRenderDevice_GL::PageFlip);
+	F_SCOPE(FRenderDriver_GL::PageFlip);
 
 	RD_CHECKERRORS;
 
@@ -692,7 +692,7 @@ void FRenderDevice_GL::PageFlip()
 // Function:	LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::LoadShaders(const FString& Path)
+void FRenderDriver_GL::LoadShaders(const FString& Path)
 {
 	m_ShaderContext.LoadShaders(Path);
 }
@@ -701,7 +701,7 @@ void FRenderDevice_GL::LoadShaders(const FString& Path)
 // Function:	ReloadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::ReloadShaders()
+void FRenderDriver_GL::ReloadShaders()
 {
 	m_ShaderContext.ReloadShaders();
 }
@@ -710,7 +710,7 @@ void FRenderDevice_GL::ReloadShaders()
 // Function:	GetInstance
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRenderDevice_GL* FRenderDevice_GL::GetInstance()
+FRenderDriver_GL* FRenderDriver_GL::GetInstance()
 {
 	return ms_pInstance;
 }
@@ -719,7 +719,7 @@ FRenderDevice_GL* FRenderDevice_GL::GetInstance()
 // Function:	SetColorClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::SetColorClear(const vec4& ClearColor)
+void FRenderDriver_GL::SetColorClear(const vec4& ClearColor)
 {
 	glClearColor(ClearColor[0], ClearColor[1], ClearColor[2], ClearColor[3]);
 }
@@ -728,7 +728,7 @@ void FRenderDevice_GL::SetColorClear(const vec4& ClearColor)
 // Function:	SetStencilClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::SetStencilClear(int Value)
+void FRenderDriver_GL::SetStencilClear(int Value)
 {
 	glClearStencil(Value);
 }
@@ -737,7 +737,7 @@ void FRenderDevice_GL::SetStencilClear(int Value)
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::Clear(int ClearFlags)
+void FRenderDriver_GL::Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
@@ -766,9 +766,9 @@ void FRenderDevice_GL::Clear(int ClearFlags)
 // Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib)
+void FRenderDriver_GL::Render(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib)
 {
-	GLenum PrimitiveGL = FRenderDevice_GL::TranslatePrimitive(pGeometry->m_Primitive);
+	GLenum PrimitiveGL = FRenderDriver_GL::TranslatePrimitive(pGeometry->m_Primitive);
 
 	if (pGeometry->m_pIB)
 	{
@@ -812,7 +812,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 // Function:	ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib, bool bForce)
+void FRenderDriver_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib, bool bForce)
 {
 	FShaderContext_GL::LShader* pShader = m_pLastShader;
 
@@ -934,7 +934,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 			int Ref = (m_MirrorState.m_StencilTestBack >> 4) & 0xFF;
 			int Mask = (m_MirrorState.m_StencilTestBack >> 12) & 0xFF;
 
-			Test = TranslateStencilTest(ERenderDeviceTest(Test));
+			Test = TranslateStencilTest(ERenderDriverTest(Test));
 
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
@@ -947,7 +947,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 			int Ref = (m_MirrorState.m_StencilTestFront >> 4) & 0xFF;
 			int Mask = (m_MirrorState.m_StencilTestFront >> 12) & 0xFF;
 
-			Test = TranslateStencilTest(ERenderDeviceTest(Test));
+			Test = TranslateStencilTest(ERenderDriverTest(Test));
 
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
@@ -960,9 +960,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 			int ZFail = (m_MirrorState.m_StencilOpBack >> 4)  & 0xF;
 			int ZPass = (m_MirrorState.m_StencilOpBack >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(ERenderDeviceStencilOp(StencilFail));
-			ZFail = TranslateStencilOp(ERenderDeviceStencilOp(ZFail));
-			ZPass = TranslateStencilOp(ERenderDeviceStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(ERenderDriverStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(ERenderDriverStencilOp(ZFail));
+			ZPass = TranslateStencilOp(ERenderDriverStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
@@ -975,9 +975,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 			int ZFail = (m_MirrorState.m_StencilOpFront >> 4)  & 0xF;
 			int ZPass = (m_MirrorState.m_StencilOpFront >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(ERenderDeviceStencilOp(StencilFail));
-			ZFail = TranslateStencilOp(ERenderDeviceStencilOp(ZFail));
-			ZPass = TranslateStencilOp(ERenderDeviceStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(ERenderDriverStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(ERenderDriverStencilOp(ZFail));
+			ZPass = TranslateStencilOp(ERenderDriverStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
 		}
@@ -1015,7 +1015,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 				int nComp = (VertexAttrib >> 24) & 0xF;
 				int Type = (VertexAttrib >> 28) & 0xF;
 
-				Type = TranslateDataType((ERenderDeviceDataType)Type);
+				Type = TranslateDataType((ERenderDriverDataType)Type);
 				Offset += pGeometry->GetVertexBuffer()->m_ByteOffset;
 
 				glEnableVertexAttribArray(i);
@@ -1055,7 +1055,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 // Function:	SetViewport
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
+void FRenderDriver_GL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
 	int RenderTargetHeight = m_pRenderTarget ? m_pRenderTarget->GetHeight() : m_BackbufferHeight;
 
@@ -1069,9 +1069,9 @@ void FRenderDevice_GL::SetViewport(const ivec2& Position, const ivec2& Dimension
 // Function:	SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
+void FRenderDriver_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 {
-	F_SCOPE(FRenderDevice_GL::SetRenderTarget);
+	F_SCOPE(FRenderDriver_GL::SetRenderTarget);
 
 	m_pRenderTarget = pRenderTarget;
 
@@ -1156,7 +1156,7 @@ void RD_CheckErrors(const char* pFile, int Line)
 // Function:	TranslateUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateUsage(ERenderDeviceUsage VBType)
+int FRenderDriver_GL::TranslateUsage(ERenderDriverUsage VBType)
 {
 	switch (VBType)
 	{
@@ -1172,7 +1172,7 @@ int FRenderDevice_GL::TranslateUsage(ERenderDeviceUsage VBType)
 // Function:	TranslateDataType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateDataType(ERenderDeviceDataType DataType)
+int FRenderDriver_GL::TranslateDataType(ERenderDriverDataType DataType)
 {
 	switch (DataType)
 	{
@@ -1193,7 +1193,7 @@ int FRenderDevice_GL::TranslateDataType(ERenderDeviceDataType DataType)
 // Function:	TranslateClearFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateClearFlags(int ClearFlags)
+int FRenderDriver_GL::TranslateClearFlags(int ClearFlags)
 {
 	int glClearFlags = 0;
 
@@ -1211,7 +1211,7 @@ int FRenderDevice_GL::TranslateClearFlags(int ClearFlags)
 // Function:	TranslateStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
+int FRenderDriver_GL::TranslateStencilOp(ERenderDriverStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{
@@ -1233,7 +1233,7 @@ int FRenderDevice_GL::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 // Function:	TranslateStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateStencilTest(ERenderDeviceTest StencilTest)
+int FRenderDriver_GL::TranslateStencilTest(ERenderDriverTest StencilTest)
 {
 	switch (StencilTest)
 	{
@@ -1254,7 +1254,7 @@ int FRenderDevice_GL::TranslateStencilTest(ERenderDeviceTest StencilTest)
 // Function:	TranslateTexFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateTexFormat(ERenderDeviceTexFormat FmtColor)
+int FRenderDriver_GL::TranslateTexFormat(ERenderDriverTexFormat FmtColor)
 {
 	switch (FmtColor)
 	{
@@ -1283,7 +1283,7 @@ int FRenderDevice_GL::TranslateTexFormat(ERenderDeviceTexFormat FmtColor)
 // Function:	TranslateTexClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
+int FRenderDriver_GL::TranslateTexClamp(ERenderDriverTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
@@ -1299,7 +1299,7 @@ int FRenderDevice_GL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 // Function:	TranslateTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateTexture(ERenderDeviceTexType Tex)
+int FRenderDriver_GL::TranslateTexture(ERenderDriverTexType Tex)
 {
 	switch (Tex)
 	{
@@ -1316,7 +1316,7 @@ int FRenderDevice_GL::TranslateTexture(ERenderDeviceTexType Tex)
 // Function:	TranslatePrimitive
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslatePrimitive(ERenderDevicePrimitive Prim)
+int FRenderDriver_GL::TranslatePrimitive(ERenderDriverPrimitive Prim)
 {
 	switch (Prim)
 	{
@@ -1334,7 +1334,7 @@ int FRenderDevice_GL::TranslatePrimitive(ERenderDevicePrimitive Prim)
 // Function:	TranslateBufferType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::TranslateBufferType(FRD_BufferType Type)
+int FRenderDriver_GL::TranslateBufferType(FRD_BufferType Type)
 {
 	switch (Type)
 	{
@@ -1351,7 +1351,7 @@ int FRenderDevice_GL::TranslateBufferType(FRD_BufferType Type)
 // Function:	OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::OnContextResize(const ivec2& Size)
+void FRenderDriver_GL::OnContextResize(const ivec2& Size)
 {
 	m_BackbufferWidth = Size.x;
 	m_BackbufferHeight = Size.y;
@@ -1363,7 +1363,7 @@ void FRenderDevice_GL::OnContextResize(const ivec2& Size)
 // Function:	OnContextDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::OnContextDestroy()
+void FRenderDriver_GL::OnContextDestroy()
 {
 	m_bAlive = false;
 }
@@ -1372,7 +1372,7 @@ void FRenderDevice_GL::OnContextDestroy()
 // Function:	RefreshBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::RefreshBuffer(FRenderBuffer* pBuffer)
+void FRenderDriver_GL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
 	void* pData = FAtomicExchange(pBuffer->m_BufferData.m_pSysMem, 0x0);
 
@@ -1402,7 +1402,7 @@ void FRenderDevice_GL::RefreshBuffer(FRenderBuffer* pBuffer)
 // Function:	RefreshTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::RefreshTexture(FTexture* pTexture)
+void FRenderDriver_GL::RefreshTexture(FTexture* pTexture)
 {
 	void* pData = FAtomicExchange(pTexture->m_pData, 0x0);
 
@@ -1418,7 +1418,7 @@ void FRenderDevice_GL::RefreshTexture(FTexture* pTexture)
 // Function:	RefreshRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
+void FRenderDriver_GL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 {
 	if (!pRenderTarget->m_pHandle)
 	{
@@ -1436,7 +1436,7 @@ void FRenderDevice_GL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 // Function:	AddToDeleteQueue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::AddToDeleteQueue(FRenderResource* pResource)
+void FRenderDriver_GL::AddToDeleteQueue(FRenderResource* pResource)
 {
 	F_ASSERT2(this != 0x0, "Please free resources before destroying the render device");
 
@@ -1448,7 +1448,7 @@ void FRenderDevice_GL::AddToDeleteQueue(FRenderResource* pResource)
 // Function:	ProcessDeleteQueue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::ProcessDeleteQueue()
+void FRenderDriver_GL::ProcessDeleteQueue()
 {
 	// FIXME: Needs lock
 	for (int i = m_DeleteQueue.GetSize(); i--;)
@@ -1461,7 +1461,7 @@ void FRenderDevice_GL::ProcessDeleteQueue()
 // Function:	GetCapability
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice_GL::GetCapability(ERenderDeviceCaps Cap)
+int FRenderDriver_GL::GetCapability(ERenderDriverCaps Cap)
 {
 	switch (Cap)
 	{
@@ -1492,7 +1492,7 @@ int FRenderDevice_GL::GetCapability(ERenderDeviceCaps Cap)
 // Function:	GenerateMips
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::GenerateMips(FTexture* pTexture)
+void FRenderDriver_GL::GenerateMips(FTexture* pTexture)
 {
 	F_ASSERT2(pTexture->HasMipmapFilter(), "Texture needs to have mipmapping enabled in order for GenerateMips to work");
 

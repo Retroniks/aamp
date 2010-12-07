@@ -1,10 +1,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: renderdevice.cpp
+// File: renderdriver.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "renderdevice.h"
+#include "renderdriver.h"
 #include "vertexbuffer.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -59,7 +59,7 @@ void FRenderAttrib::SetDefault()
 // Function:	SetStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTest(ERenderDriverTest Test, int Ref, int Mask)
 {
 	SetStencilTestBack(Test, Ref, Mask);
 	SetStencilTestFront(Test, Ref, Mask);
@@ -69,7 +69,7 @@ void FRenderAttrib::SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask)
 // Function:	SetStencilTestBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTestBack(ERenderDriverTest Test, int Ref, int Mask)
 {
 	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -78,7 +78,7 @@ void FRenderAttrib::SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask
 // Function:	SetStencilTestFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTestFront(ERenderDriverTest Test, int Ref, int Mask)
 {
 	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -87,7 +87,7 @@ void FRenderAttrib::SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mas
 // Function:	SetStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void FRenderAttrib::SetStencilOp(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass)
 {
 	SetStencilOpBack(StencilFail, ZFail, ZPass);
 	SetStencilOpFront(StencilFail, ZFail, ZPass);
@@ -97,7 +97,7 @@ void FRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDevi
 // Function:	SetStencilOpBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void FRenderAttrib::SetStencilOpBack(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass)
 {
 	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -106,7 +106,7 @@ void FRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERender
 // Function:	SetStencilOpFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void FRenderAttrib::SetStencilOpFront(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass)
 {
 	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -197,7 +197,7 @@ void FRenderAttrib::ClearTextures()
 // Function:	GetFormatTexelSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice::GetFormatTexelSize(ERenderDeviceTexFormat Fmt)
+int FRenderDriver::GetFormatTexelSize(ERenderDriverTexFormat Fmt)
 {
 	switch (Fmt)
 	{

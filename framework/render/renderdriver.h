@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: renderdevice.h
+// File: renderdriver.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RENDERDEVICE_H
-#define FRAMEWORK_RENDERDEVICE_H
+#ifndef FRAMEWORK_RENDERDRIVER_H
+#define FRAMEWORK_RENDERDRIVER_H
 
 #include <framework/base/signal.h>
 #include <framework/base/devicedriver.h>
@@ -23,7 +23,7 @@ class FRenderTarget;
 class FRenderGeometry;
 
 // Flags
-enum ERenderDeviceFlag
+enum ERenderDriverFlag
 {
 	RD_FLAG_FULLSCREEN					= F_BIT(0),
 	RD_FLAG_MSAA_X1						= F_BIT(1),
@@ -32,7 +32,7 @@ enum ERenderDeviceFlag
 };
 
 // Render capabilities
-enum ERenderDeviceCaps
+enum ERenderDriverCaps
 {
 	RD_CAPS_GEOMETRY_PROGRAM,												// "Geometry shader" support
 	RD_CAPS_TESSELLATION_PROGRAM,											// "Tessellation shader" support 
@@ -42,7 +42,7 @@ enum ERenderDeviceCaps
 };
 
 // Device vendor
-enum ERenderDeviceVendor
+enum ERenderDriverVendor
 {
 	RD_VENDOR_ATI,
 	RD_VENDOR_INTEL,
@@ -51,7 +51,7 @@ enum ERenderDeviceVendor
 };
 
 // Clear flags
-enum ERenderDeviceClearFlag
+enum ERenderDriverClearFlag
 {
 	RD_CLEARFLAG_COLOR					= F_BIT(0),
 	RD_CLEARFLAG_DEPTH					= F_BIT(1),
@@ -59,7 +59,7 @@ enum ERenderDeviceClearFlag
 };
 
 // Cull mode
-enum ERenderDeviceCull
+enum ERenderDriverCull
 {
 	RD_CULL_NEVER,
 	RD_CULL_BACKFACE,
@@ -75,7 +75,7 @@ enum
 };
 
 // Color formats
-enum ERenderDeviceTexFormat
+enum ERenderDriverTexFormat
 {
 	RD_FMT_R8,																// Integer format
 	RD_FMT_RGB8,															// Integer format
@@ -95,7 +95,7 @@ enum ERenderDeviceTexFormat
 };
 
 // Texture types
-enum ERenderDeviceTexType
+enum ERenderDriverTexType
 {
 	RD_TEXTURE_2D,															// 2D texture
 	RD_TEXTURE_3D,															// 3D texture
@@ -103,14 +103,14 @@ enum ERenderDeviceTexType
 };
 
 // Texture clamp
-enum ERenderDeviceTexClamp
+enum ERenderDriverTexClamp
 {
 	RD_TEXTURE_CLAMP_NONE,													// No clamping so texture will repeat
 	RD_TEXTURE_CLAMP_EDGE,													// Clamp texcoords to edges
 };
 
 // Texture filters
-enum ERenderDeviceTexFilter
+enum ERenderDriverTexFilter
 {
 	RD_TEXTURE_FILTER_MIPBIT			= 0x10, 							// Bit set if filter has mipmapping
 	RD_TEXTURE_FILTER_NEAREST			= 0x01,								// Simple point sampling
@@ -120,7 +120,7 @@ enum ERenderDeviceTexFilter
 };
 
 // Primitives
-enum ERenderDevicePrimitive
+enum ERenderDriverPrimitive
 {
 	RD_PRIMITIVE_LINE_LIST,
 	RD_PRIMITIVE_POINT_LIST,
@@ -129,14 +129,14 @@ enum ERenderDevicePrimitive
 };
 
 // Raster modes
-enum ERenderDeviceRasterMode
+enum ERenderDriverRasterMode
 {
 	RD_RASTERMODE_WIRE,
 	RD_RASTERMODE_FILL,
 };
 
 // Tests
-enum ERenderDeviceTest
+enum ERenderDriverTest
 {
 	RD_TEST_LESS,
 	RD_TEST_LESS_EQUAL,
@@ -148,7 +148,7 @@ enum ERenderDeviceTest
 };
 
 // Stencil operations
-enum ERenderDeviceStencilOp
+enum ERenderDriverStencilOp
 {
 	RD_STENCILOP_ZERO,
 	RD_STENCILOP_KEEP,
@@ -161,7 +161,7 @@ enum ERenderDeviceStencilOp
 };
 
 // Blend operations
-enum ERenderDeviceBlend
+enum ERenderDriverBlend
 {
 	RD_BLEND_ZERO,
 	RD_BLEND_ONE,
@@ -176,7 +176,7 @@ enum ERenderDeviceBlend
 };
 
 // Blend modes
-enum ERenderDeviceBlendMode
+enum ERenderDriverBlendMode
 {
 	RD_BLENDMODE_REPLACE,													// sc
 	RD_BLENDMODE_ADD,														// sc + dc
@@ -188,7 +188,7 @@ enum ERenderDeviceBlendMode
 };
 
 // Data types
-enum ERenderDeviceDataType
+enum ERenderDriverDataType
 {
 	RD_DATATYPE_INT8,
 	RD_DATATYPE_INT16,
@@ -200,14 +200,14 @@ enum ERenderDeviceDataType
 };
 
 // Buffer usage
-enum ERenderDeviceUsage
+enum ERenderDriverUsage
 {
 	RD_USAGE_STATIC,														// Static usage. Fill once render many
 	RD_USAGE_DYNAMIC														// Dynamic usage. Fill many render many
 };
 
 // Vertex attributes
-enum ERenderDeviceVertexAttrib
+enum ERenderDriverVertexAttrib
 {
 	RD_VATTRIB_POSITION,													// "VPosition"
 	RD_VATTRIB_NORMAL,														// "VNormal"
@@ -219,7 +219,7 @@ enum ERenderDeviceVertexAttrib
 };
 
 // Vertex attributes bits
-enum ERenderDeviceVertexAttribBit
+enum ERenderDriverVertexAttribBit
 {
 	RD_VATTRIB_BIT_POSITION				= F_BIT(0),
 	RD_VATTRIB_BIT_NORMAL				= F_BIT(1),
@@ -293,13 +293,13 @@ public:
 	// Set texture
 	void SetTexture(int iBinding, FTexture*);
 	// Sets depth-test mode
-	void SetZTest(ERenderDeviceTest ZTest)						{ m_ZTest = ZTest; }
+	void SetZTest(ERenderDriverTest ZTest)						{ m_ZTest = ZTest; }
 	// Sets face culling mode
-	void SetFaceCull(ERenderDeviceCull FaceCull)				{ m_FaceCull = FaceCull; }
+	void SetFaceCull(ERenderDriverCull FaceCull)				{ m_FaceCull = FaceCull; }
 	// Sets blend mode
-	void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
+	void SetBlendMode(ERenderDriverBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
 	// Sets raster mode
-	void SetRasterMode(ERenderDeviceRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
+	void SetRasterMode(ERenderDriverRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
 	// Sets depth offset values (0 - 15)
 	void SetDepthOffset(int Factor, int Units)					{ m_DepthOffset = (Factor<<4) | Units; }
 	// Enables or disables writes to the depth buffer
@@ -311,17 +311,17 @@ public:
 	// Sets stencil mask to	enable and disable writing of individual bits
 	void SetStencilMask(uint8 Mask)								{ m_StencilMask = Mask; }
 	// Sets stencil test mode for both back and front faces
-	void SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask);
+	void SetStencilTest(ERenderDriverTest Test, int Ref, int Mask);
 	// Sets stencil test mode for back faces
-	void SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask);
+	void SetStencilTestBack(ERenderDriverTest Test, int Ref, int Mask);
 	// Sets stencil test mode for front faces
-	void SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mask);
+	void SetStencilTestFront(ERenderDriverTest Test, int Ref, int Mask);
 	// Sets stencil operation for both back and front faces
-	void SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
+	void SetStencilOp(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
 	// Sets stencil operator for back faces
-	void SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
+	void SetStencilOpBack(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
 	// Sets stencil operator for front faces
-	void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
+	void SetStencilOpFront(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
 	// Set clip rectangle
 	void SetClipRect(const ivec2& Min, const ivec2& Max);
 
@@ -357,10 +357,10 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderDeviceStat
-// Description: Render device stats
+// Class:		FRenderDriverInfo
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDeviceStat
+class FRenderDriverInfo
 {
 public:
 	void Reset()
@@ -374,12 +374,12 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderDevice
+// Class:		FRenderDriver
 // Description: Render device abstraction layer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDevice : public FDeviceDriver
+class FRenderDriver : public FDeviceDriver
 {
-	F_CLASS_DECLARE(FRenderDevice, FDeviceDriver);
+	F_CLASS_DECLARE(FRenderDriver, FDeviceDriver);
 
 public:
 	// Initialize
@@ -415,19 +415,19 @@ public:
 	// Returns true if the device is responding correctly
 	virtual bool IsResponding() const pure;
 	// Returns the value of the specified capability
-	virtual int GetCapability(ERenderDeviceCaps) pure;
+	virtual int GetCapability(ERenderDriverCaps) pure;
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferDimensions() const pure;
 	// Returns the backend vendor
-	virtual ERenderDeviceVendor GetVendor() const pure;
+	virtual ERenderDriverVendor GetVendor() const pure;
 	// Returns the number of draw calls since the last page flip
-	virtual const FRenderDeviceStat& GetStat() const pure;
+	virtual const FRenderDriverInfo& GetInfo() const pure;
 
 	// Returns the number of bytes per texel of specific color format
-	static int GetFormatTexelSize(ERenderDeviceTexFormat);
+	static int GetFormatTexelSize(ERenderDriverTexFormat);
 
 	// Resize signal
-	FSignal1<FRenderDevice*> Signal_OnResize;
+	FSignal1<FRenderDriver*> Signal_OnResize;
 };
 
 // ----------------------------------------------------------------

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include <framework/audio/mixer/mixer.h>
 #include "mod_screamtracker3.h"
 #include "mod_fasttracker2.h"
@@ -98,13 +98,13 @@ void FMODFlow::SetPatternBreak(int Pos)
 // Function:	FMODReplayer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMODReplayer::FMODReplayer(FAudioDevice* pAudioDevice)
+FMODReplayer::FMODReplayer(FAudioDriver* pAudioDriver)
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
 	m_pSong = 0x0;
 	m_pMixer = 0x0;
-	m_pAudioDevice = pAudioDevice;
+	m_pAudioDriver = pAudioDriver;
 
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		m_Tracks[i] = 0x0;
@@ -169,7 +169,7 @@ void FMODReplayer::ReleaseTracks()
 void FMODReplayer::AllocateInternalChannels()
 {
 	F_ASSERT(m_pMixer == 0x0);
-	m_pMixer = m_pAudioDevice->CreateVoicePool(m_nTracks);
+	m_pMixer = m_pAudioDriver->CreateVoicePool(m_nTracks);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -180,7 +180,7 @@ void FMODReplayer::ReleaseInternalChannels()
 {
 	if (m_pMixer)
 	{
-		m_pAudioDevice->DestroyVoicePool(m_pMixer);
+		m_pAudioDriver->DestroyVoicePool(m_pMixer);
 		m_pMixer = 0x0;
 	}
 }
@@ -215,7 +215,7 @@ void FMODReplayer::PlaybackStart(FMODSong* pSong, bool bLoop)
 			m_Tracks[i]->Initialize(m_pSong, &m_pMixer->GetVoice(i), m_pSong->m_InitialPan[i]);
 
 		m_bPlaying = true;
-		m_pAudioDevice->SetMusic(this);
+		m_pAudioDriver->SetMusic(this);
 	}
 }
 
@@ -229,7 +229,7 @@ void FMODReplayer::PlaybackStop()
 
 	if (m_pMixer)
 	{
-		m_pAudioDevice->SetMusic(0x0);
+		m_pAudioDriver->SetMusic(0x0);
 
 		for (int i = 0; i < m_nTracks; i++)
 			m_Tracks[i]->StopVoice();

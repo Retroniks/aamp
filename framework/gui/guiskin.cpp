@@ -191,7 +191,7 @@ void FGTKSkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::Paint(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, ERenderDeviceBlendMode BlendMode) const
+void FGTKSkin::Paint(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -205,7 +205,7 @@ void FGTKSkin::Paint(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Po
 // Function:	PaintTileH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, int w, ERenderDeviceBlendMode BlendMode) const
+void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, int w, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -248,7 +248,7 @@ void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 // Function:	PaintTileV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, int h, ERenderDeviceBlendMode BlendMode) const
+void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, int h, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -291,7 +291,7 @@ void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 // Function:	PaintTile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, const ivec2& Size, ERenderDeviceBlendMode BlendMode) const
+void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, const ivec2& Size, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;

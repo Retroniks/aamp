@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MOD_REPLAYER_H
 #define FRAMEWORK_MOD_REPLAYER_H
 
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "mod.h"
 
 class FMODTrack;
@@ -79,7 +79,7 @@ class FMODReplayer : public FMusic
 	friend class FMODTrack;
 
 public:
-	FMODReplayer(FAudioDevice*);
+	FMODReplayer(FAudioDriver*);
 	~FMODReplayer();
 
 	void			OnTick();
@@ -126,7 +126,7 @@ private:
 	uint8			m_nTracks;					// Number of tracks allocated
 
 	FVoicePool*		m_pMixer;
-	FAudioDevice* 	m_pAudioDevice;
+	FAudioDriver* 	m_pAudioDriver;
 };
 
 #endif

@@ -9,7 +9,7 @@
 #include <framework/base/libc.h>
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "mod_fasttracker2.h"
 #include "mod_protracker.h"
 #include "mod_tables.h"

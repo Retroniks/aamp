@@ -9,7 +9,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/smartptr.h>
-#include <framework/render/renderdevice.h>
+#include <framework/render/renderdriver.h>
 
 class FImage;
 class FInputStream;
@@ -27,11 +27,11 @@ public:
 	virtual ~FTexture();
 
 	// Creates a color texture
-	bool Create(const FImage&, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	bool Create(const FImage&, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp);
 	// Creates a color texture from file
-	bool Create(const FString& Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	bool Create(const FString& Filename, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp);
 	// Creates a texture
-	void Create(int Width, int Height, const void* pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags = 0);
+	void Create(int Width, int Height, const void* pData, ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int Flags = 0);
 	// Destroys texture
 	void Destroy();
 
@@ -56,9 +56,9 @@ public:
 	int16 m_Height;
 	int16 m_Flags;
 
-	ERenderDeviceTexFormat m_Format : 16;
-	ERenderDeviceTexFilter m_Filter : 8;
-	ERenderDeviceTexClamp m_Clamp : 8;
+	ERenderDriverTexFormat m_Format : 16;
+	ERenderDriverTexFilter m_Filter : 8;
+	ERenderDriverTexClamp m_Clamp : 8;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

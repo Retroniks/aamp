@@ -15,7 +15,7 @@
 class CChorus : public FMixerDSP
 {
 public:
-	CChorus(FAudioDevice*, int Delay = 30, int Depth = 5, int Rate = 5000);  // In milliseconds
+	CChorus(FAudioDriver*, int Delay = 30, int Depth = 5, int Rate = 5000);  // In milliseconds
 	~CChorus();
 
 	void	Reset();

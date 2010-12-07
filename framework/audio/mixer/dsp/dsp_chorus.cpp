@@ -7,14 +7,14 @@
 #if 0
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "dsp_chorus.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CChorus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CChorus::CChorus(FAudioDevice* pAudioDevice, int Delay, int Depth, int Rate) : CMixerDSP(pAudioDevice)
+CChorus::CChorus(FAudioDriver* pAudioDriver, int Delay, int Depth, int Rate) : CMixerDSP(pAudioDriver)
 {
 	F_ASSERT(Depth < Delay);
 
@@ -26,7 +26,7 @@ CChorus::CChorus(FAudioDevice* pAudioDevice, int Delay, int Depth, int Rate) : C
 
 	// Create FSin Table
 	m_SinTableIndex = 0;
-	m_SinTableLength = m_pAudioDevice->GetFramesFromTime(Rate);
+	m_SinTableLength = m_pAudioDriver->GetFramesFromTime(Rate);
 	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by Pi/2 in stereo mode
 	m_pSinTable = FNew uint8 [m_SinTableLength];
 
@@ -34,10 +34,10 @@ CChorus::CChorus(FAudioDevice* pAudioDevice, int Delay, int Depth, int Rate) : C
 		m_pSinTable[i] = uint8(255 * FAbs(FSin(FP32_PI2 * i / m_SinTableLength)));
 
 	// Allocate
-	m_BufferSize = m_pAudioDevice->GetFramesFromTime(MaxDelay);
-	m_BufferDepth = m_pAudioDevice->GetFramesFromTime(Depth);
+	m_BufferSize = m_pAudioDriver->GetFramesFromTime(MaxDelay);
+	m_BufferDepth = m_pAudioDriver->GetFramesFromTime(Depth);
 
-	if (m_pAudioDevice->GetFormat() == AD_FMT_STEREO)
+	if (m_pAudioDriver->GetFormat() == AD_FMT_STEREO)
 	{
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
 		m_pBuffers[1] = FNew int32 [m_BufferSize];

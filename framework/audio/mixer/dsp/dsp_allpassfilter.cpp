@@ -7,7 +7,7 @@
 #ifdef FIXME
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "reverb.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -37,11 +37,11 @@ CAllPassFilter::~CAllPassFilter()
 // Function:	AllocateBuffers
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAllPassFilter::AllocateBuffers(FAudioDevice* pAudioDevice, fp32 ms)
+void CAllPassFilter::AllocateBuffers(FAudioDriver* pAudioDriver, fp32 ms)
 {
-	m_BufferSize = pAudioDevice->GetFramesFromTime(ms);
+	m_BufferSize = pAudioDriver->GetFramesFromTime(ms);
 
-	if (pAudioDevice->GetStreamFormat().m_NumChannels == 1)
+	if (pAudioDriver->GetStreamFormat().m_NumChannels == 1)
 	{
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
 		m_pBuffers[1] = 0x0;

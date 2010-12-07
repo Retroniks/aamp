@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "renderdevice.h"
+#include "renderdriver.h"
 #include "rendertarget.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -82,7 +82,7 @@ void FRenderTarget::AttachTexture(const FTextureSP& Texture)
 // Function:	AttachTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderTarget::AttachTexture(ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int TextureFlags)
+void FRenderTarget::AttachTexture(ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int TextureFlags)
 {
 	FTextureSP Texture(FNew FTexture);
 	Texture->Create(m_Width, m_Height, 0x0, Format, Filter, Clamp, TextureFlags);

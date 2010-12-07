@@ -7,7 +7,7 @@
 #ifdef FIXME
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "reverb.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,9 +40,9 @@ CCombFilter::~CCombFilter()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CCombFilter::AllocateBuffers(fp32 ms)
 {
-	m_BufferSize = m_pAudioDevice->GetFramesFromTime(ms);
+	m_BufferSize = m_pAudioDriver->GetFramesFromTime(ms);
 
-	if (pAudioDevice->GetFormat() == FMT_MONO)
+	if (pAudioDriver->GetFormat() == FMT_MONO)
 	{
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
 		m_pBuffers[1] = FNew int32 [m_BufferSize];

@@ -12,21 +12,21 @@
 #include <framework/system/thread.h>
 #include <framework/audio/mixer/mixerdsp.h>
 #include <framework/audio/mixer/mixer.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FAudioDevice_PortAudio
+// Class:		FAudioDriver_PortAudio
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FAudioDevice_PortAudio : public FAudioDevice
+class FAudioDriver_PortAudio : public FAudioDriver
 {
-	F_CLASS_DECLARE(FAudioDevice_PortAudio, FAudioDevice);
+	F_CLASS_DECLARE(FAudioDriver_PortAudio, FAudioDriver);
 
 public:
-	FAudioDevice_PortAudio();
-	virtual ~FAudioDevice_PortAudio();
+	FAudioDriver_PortAudio();
+	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Open(FAudioDeviceFmt Format, int SampleRate);
+	virtual bool Open(FAudioDriverFmt Format, int SampleRate);
 	virtual bool Close();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
@@ -34,7 +34,7 @@ public:
 
 	virtual void SetMusic(FMusic*);
 
-	virtual FAudioDeviceInfo GetInfo() const;
+	virtual FAudioDriverInfo GetInfo() const;
 	virtual bool IsResponding() const { return true; }
 
 	int32 GetNumChannels() const;
@@ -51,12 +51,12 @@ private:
 	FMutex					m_Mutex;
 
 	int32					m_SampleRate;
-	FAudioDeviceFmt			m_Format;
+	FAudioDriverFmt			m_Format;
 
 	PaStream*				m_pStream;
 };
 
-F_CLASS_REGISTER_EX(FAudioDevice_PortAudio, "Driver.PortAudio");
+F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "Driver.PortAudio");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PortAudioCallback
@@ -64,25 +64,25 @@ F_CLASS_REGISTER_EX(FAudioDevice_PortAudio, "Driver.PortAudio");
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pData)
 {
-	static_cast<FAudioDevice_PortAudio*>(pData)->MixerCallback((int16*)pOutputBuffer, Frames);
+	static_cast<FAudioDriver_PortAudio*>(pData)->MixerCallback((int16*)pOutputBuffer, Frames);
 	return 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FAudioDevice
+// Function:	FAudioDriver
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FAudioDevice_PortAudio::FAudioDevice_PortAudio()
+FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 {
 	m_pStream = 0x0;
 	m_SampleRate = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FAudioDevice
+// Function:	~FAudioDriver
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FAudioDevice_PortAudio::~FAudioDevice_PortAudio()
+FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 {
 	Close();
 
@@ -97,7 +97,7 @@ FAudioDevice_PortAudio::~FAudioDevice_PortAudio()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDevice_PortAudio::Open(FAudioDeviceFmt Format, int SampleRate)
+bool FAudioDriver_PortAudio::Open(FAudioDriverFmt Format, int SampleRate)
 {
 	F_ASSERT2(Format == AD_FMT_STEREO, "Only stereo format are supported.");
 
@@ -159,7 +159,7 @@ bool FAudioDevice_PortAudio::Open(FAudioDeviceFmt Format, int SampleRate)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDevice_PortAudio::Close()
+bool FAudioDriver_PortAudio::Close()
 {
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);
@@ -174,7 +174,7 @@ bool FAudioDevice_PortAudio::Close()
 // Function:	CreateVoicePool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FVoicePool* FAudioDevice_PortAudio::CreateVoicePool(int nChannels)
+FVoicePool* FAudioDriver_PortAudio::CreateVoicePool(int nChannels)
 {
 	FVoicePool* pVoicePool = FNew FVoicePool(nChannels);
 	FMutexLock Lock(m_Mutex);
@@ -188,7 +188,7 @@ FVoicePool* FAudioDevice_PortAudio::CreateVoicePool(int nChannels)
 // Function:	DestroyVoicePool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDevice_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
+bool FAudioDriver_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 {
 	int i = m_VoicePools.Find(pVoicePool);
 
@@ -209,7 +209,7 @@ bool FAudioDevice_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 // Function:	SetMusic
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FAudioDevice_PortAudio::SetMusic(FMusic* pCallback)
+void FAudioDriver_PortAudio::SetMusic(FMusic* pCallback)
 {
 	if (pCallback)
 		m_pMusic = pCallback;
@@ -221,7 +221,7 @@ void FAudioDevice_PortAudio::SetMusic(FMusic* pCallback)
 // Function:	GetFramesFromTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FAudioDevice_PortAudio::GetFramesFromTime(int ms) const
+int32 FAudioDriver_PortAudio::GetFramesFromTime(int ms) const
 {
 	return m_SampleRate * ms / 1000;
 }
@@ -230,7 +230,7 @@ int32 FAudioDevice_PortAudio::GetFramesFromTime(int ms) const
 // Function:	GetFramesFromTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FAudioDevice_PortAudio::GetFramesFromTime(fp32 ms) const
+int32 FAudioDriver_PortAudio::GetFramesFromTime(fp32 ms) const
 {
 	return int(m_SampleRate * ms / 1000 + 0.5f);
 }
@@ -239,7 +239,7 @@ int32 FAudioDevice_PortAudio::GetFramesFromTime(fp32 ms) const
 // Function:	GetNumChannels
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FAudioDevice_PortAudio::GetNumChannels() const
+int32 FAudioDriver_PortAudio::GetNumChannels() const
 {
 	return (int)m_Format;
 }
@@ -248,7 +248,7 @@ int32 FAudioDevice_PortAudio::GetNumChannels() const
 // Function:	GetNumPlayingVoices
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FAudioDevice_PortAudio::GetNumPlayingVoices() const
+int32 FAudioDriver_PortAudio::GetNumPlayingVoices() const
 {
 	int n = 0;
 
@@ -266,7 +266,7 @@ int32 FAudioDevice_PortAudio::GetNumPlayingVoices() const
 // Function:	MixerCallback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FAudioDevice_PortAudio::MixerCallback(int16* pOutput, int nFrames)
+void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 {
 	const int ClipMin = -0x8000;
 	const int ClipMax = 0x7FFF;
@@ -341,9 +341,9 @@ void FAudioDevice_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 // Function:	GetInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FAudioDeviceInfo FAudioDevice_PortAudio::GetInfo() const
+FAudioDriverInfo FAudioDriver_PortAudio::GetInfo() const
 {
-	FAudioDeviceInfo Info;
+	FAudioDriverInfo Info;
 	Info.m_Format = m_Format;
 	Info.m_SampleRate = m_SampleRate;
 	Info.m_nPlayingVoices = GetNumPlayingVoices();

@@ -9,7 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 
 #define MIXER_INTERPOLATION
 #define MIXER_VOLUME_RAMPING
@@ -25,7 +25,7 @@ class FMixerDSP;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FVoice
 {
-	friend class FAudioDevice;
+	friend class FAudioDriver;
 	friend class FVoiceMixer;
 
 public:

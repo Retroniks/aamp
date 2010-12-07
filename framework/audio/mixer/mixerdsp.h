@@ -9,7 +9,7 @@
 
 #include <framework/base/base.h>
 
-class FAudioDevice;
+class FAudioDriver;
 
 class FMixerDSPContext
 {
@@ -20,7 +20,7 @@ class FMixerDSP
 {
 public:
 	// Old:
-	FMixerDSP(FAudioDevice* pAudioDevice) { }
+	FMixerDSP(FAudioDriver* pAudioDriver) { }
 	virtual ~FMixerDSP() { }
 	virtual void Reset() pure;
 	virtual void Process(int32 Input, int32& rOutput) pure;

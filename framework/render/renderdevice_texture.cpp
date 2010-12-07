@@ -6,14 +6,14 @@
 
 #include <framework/base/file.h>
 #include <framework/render/image.h>
-#include "renderdevice.h"
+#include "renderdriver.h"
 #include "texture.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	TranslateImageFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static ERenderDeviceTexFormat RD_TranslateImageFormat(const FImage& Image)
+static ERenderDriverTexFormat RD_TranslateImageFormat(const FImage& Image)
 {
 	switch (Image.GetFormat())
 	{
@@ -55,7 +55,7 @@ FTexture::~FTexture()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTexture::Create(const FImage& Image, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
+bool FTexture::Create(const FImage& Image, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp)
 {
 	F_ASSERT(Image.IsValid());
 	Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), RD_TranslateImageFormat(Image), Filter, Clamp);
@@ -66,7 +66,7 @@ bool FTexture::Create(const FImage& Image, ERenderDeviceTexFilter Filter, ERende
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTexture::Create(const FString& Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
+bool FTexture::Create(const FString& Filename, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp)
 {
 	FImage Image;
 	FBlockFileReader Reader(Filename);
@@ -81,7 +81,7 @@ bool FTexture::Create(const FString& Filename, ERenderDeviceTexFilter Filter, ER
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTexture::Create(int Width, int Height, const void* pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags)
+void FTexture::Create(int Width, int Height, const void* pData, ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int Flags)
 {
 	Destroy();
 
@@ -89,7 +89,7 @@ void FTexture::Create(int Width, int Height, const void* pData, ERenderDeviceTex
 
 	if (pData)
 	{
-		int nBytes = Width * Height * FRenderDevice::GetFormatTexelSize(Format);
+		int nBytes = Width * Height * FRenderDriver::GetFormatTexelSize(Format);
 		pDataCopy = FNew uint8 [nBytes];
 		FMemCopy(pDataCopy, pData, nBytes);
 	}

@@ -491,14 +491,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\render\renderdevice.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdevice.h"
-				>
-			</File>
-			<File
 				RelativePath="..\render\renderdevice_rendertarget.cpp"
 				>
 			</File>
@@ -508,6 +500,14 @@
 			</File>
 			<File
 				RelativePath="..\render\renderdevice_vertexbuffer.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\render\renderdriver.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\render\renderdriver.h"
 				>
 			</File>
 			<File
@@ -803,7 +803,7 @@
 			Name="audio"
 			>
 			<File
-				RelativePath="..\audio\audiodevice.h"
+				RelativePath="..\audio\audiodriver.h"
 				>
 			</File>
 			<Filter
@@ -1052,28 +1052,44 @@
 			</Filter>
 		</Filter>
 		<Filter
-			Name="drivers"
+			Name="driver"
 			>
 			<Filter
-				Name="opengl"
+				Name="render_opengl"
 				>
 				<File
-					RelativePath="..\drivers\opengl\renderdevice_gl.cpp"
+					RelativePath="..\driver\render_opengl\renderdevice_gl.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\drivers\opengl\shadercontext_gl.h"
+					RelativePath="..\driver\render_opengl\shadercontext_gl.h"
 					>
 				</File>
 			</Filter>
 			<Filter
-				Name="portaudio"
+				Name="audio_portaudio"
 				>
 				<File
-					RelativePath="..\drivers\portaudio\audiodevice_portaudio.cpp"
+					RelativePath="..\driver\audio_portaudio\audiodriver_portaudio.cpp"
 					>
 				</File>
 			</Filter>
+			<Filter
+				Name="render_null"
+				>
+				<File
+					RelativePath="..\driver\render_null\renderdriver_null.cpp"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="net_socket"
+				>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="net"
+			>
 		</Filter>
 		<File
 			RelativePath="..\build_framework.lua"

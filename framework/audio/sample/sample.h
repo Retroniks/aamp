@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_SAMPLE
 #define FRAMEWORK_AUDIO_SAMPLE
 
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 
 class FInputStream;
 

@@ -8,7 +8,7 @@
 #if 0
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "dsp_statefilter.h"
 
 const int32 PrecisionBits = 10;
@@ -19,7 +19,7 @@ const int32 PrecisionBits = 10;
 // Function:	CStateFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CStateFilter::CStateFilter(FAudioDevice* pAudioDevice) : FMixerDSP(pAudioDevice)
+CStateFilter::CStateFilter(FAudioDriver* pAudioDriver) : FMixerDSP(pAudioDriver)
 {
 	Reset();
 	SetFilter(FILTER_BANDPASS);
@@ -31,7 +31,7 @@ CStateFilter::CStateFilter(FAudioDevice* pAudioDevice) : FMixerDSP(pAudioDevice)
 // Function:	CStateFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CStateFilter::CStateFilter(FAudioDevice* pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : FMixerDSP(pAudioDevice)
+CStateFilter::CStateFilter(FAudioDriver* pAudioDriver, fp32 CutOffFrequency, EFilter Filter) : FMixerDSP(pAudioDriver)
 {
 	Reset();
 	SetFilter(Filter);
@@ -71,7 +71,7 @@ void CStateFilter::SetFilter(EFilter Filter)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CStateFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	int32 SampleRate = m_pAudioDevice->GetSampleRate();
+	int32 SampleRate = m_pAudioDriver->GetSampleRate();
 
 #ifdef DOUBLE_SAMPLED
 	SampleRate <<= 1;

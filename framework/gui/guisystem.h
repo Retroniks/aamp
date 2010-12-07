@@ -14,7 +14,7 @@
 
 class FCanvas;
 class FStepInfo;
-class FRenderDevice;
+class FRenderDriver;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKRoot
@@ -34,7 +34,7 @@ public:
 	FGTKRoot();
 	~FGTKRoot();
 
-	bool						Initialize(FRenderDevice*, const ivec2& GuiSize);
+	bool						Initialize(FRenderDriver*, const ivec2& GuiSize);
 	void						InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties = FRegistry<>());
 
 	void						Update(const FStepInfo&);
@@ -68,7 +68,7 @@ private:
 	void						HandleMouseDown(const FGTKElementSP&, int Button);
 	void						HandleMouseUp(const FGTKElementSP&, int Button);
 	void						HandleMouseWheel(const FGTKElementSP&, int Value);
-	void						OnResize(FRenderDevice*);
+	void						OnResize(FRenderDriver*);
 
 private:
 	int							m_Flags;

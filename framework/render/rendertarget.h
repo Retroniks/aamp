@@ -8,7 +8,7 @@
 #define FRAMEWORK_RENDERTARGET_H
 
 #include <framework/base/smartptr.h>
-#include "renderdevice.h"
+#include "renderdriver.h"
 #include "texture.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -41,7 +41,7 @@ public:
 	// Attach a texture (color/depth/stencil)
 	void AttachTexture(const FTextureSP&);
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int TextureFlags = 0);
+	void AttachTexture(ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int TextureFlags = 0);
 
 	// Returns render target width
 	int GetWidth() const { return m_Width; }

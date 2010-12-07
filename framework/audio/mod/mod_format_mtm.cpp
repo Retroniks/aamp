@@ -10,7 +10,7 @@
 #include <framework/base/array.h>
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "mod_protracker.h"
 #include "mod_tables.h"
 #include "mod.h"

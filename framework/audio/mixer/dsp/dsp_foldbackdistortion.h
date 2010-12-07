@@ -15,7 +15,7 @@
 class CFoldBackDistortion : public FMixerDSP
 {
 public:
-	CFoldBackDistortion(FAudioDevice*, int Threshold);
+	CFoldBackDistortion(FAudioDriver*, int Threshold);
 
 	void	Reset() { }
 	void	Process(int32 Input, int32& rOutput);

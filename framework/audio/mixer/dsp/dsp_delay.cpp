@@ -7,14 +7,14 @@
 #if 0
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include "dsp_delay.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CDelay
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CDelay::CDelay(FAudioDevice* pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
+CDelay::CDelay(FAudioDriver* pAudioDriver, int ms) : CMixerDSP(pAudioDriver)
 {
 	m_BufferIndex = 0;
 	m_DelayMix = 96;
@@ -24,9 +24,9 @@ CDelay::CDelay(FAudioDevice* pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 	m_pBuffers[1] = 0x0;
 
 	// Allocate
-	m_BufferSize = m_pAudioDevice->GetFramesFromTime(ms);
+	m_BufferSize = m_pAudioDriver->GetFramesFromTime(ms);
 
-	if (m_pAudioDevice->GetFormat() == AD_FMT_STEREO)
+	if (m_pAudioDriver->GetFormat() == AD_FMT_STEREO)
 	{
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
 		m_pBuffers[1] = FNew int32 [m_BufferSize];

@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: audiodevice.h
+// File: audiodriver.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIODEVICE
-#define FRAMEWORK_AUDIODEVICE
+#ifndef FRAMEWORK_AUDIODRIVER_H
+#define FRAMEWORK_AUDIODRIVER_H
 
 #include <framework/base/devicedriver.h>
 
@@ -13,7 +13,7 @@ class FVoice;
 class FVoicePool;
 
 // Audio device format
-enum FAudioDeviceFmt
+enum FAudioDriverFmt
 {
 	AD_FMT_STEREO = 2,
 };
@@ -26,34 +26,36 @@ class FMusic
 {
 public:
 	virtual ~FMusic() { }
+	// Returns the number of Beats Per Minute. 125 BPM equals 50 hz
 	virtual int	GetBPM() const pure;
+	// Called for each tick
 	virtual void OnTick() pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FAudioDeviceInfo
+// Class:		FAudioDriverInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FAudioDeviceInfo
+class FAudioDriverInfo
 {
 public:
 	int m_SampleRate;
 	int m_nPlayingVoices;
 
-	FAudioDeviceFmt m_Format;
+	FAudioDriverFmt m_Format;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FAudioDevice
+// Class:		FAudioDriver
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FAudioDevice : public FDeviceDriver
+class FAudioDriver : public FDeviceDriver
 {
-	F_CLASS_DECLARE(FAudioDevice, FDeviceDriver);
+	F_CLASS_DECLARE(FAudioDriver, FDeviceDriver);
 
 public:
 	// Initialize
-	virtual bool Open(FAudioDeviceFmt Format, int SampleRate) pure;
+	virtual bool Open(FAudioDriverFmt Format, int SampleRate) pure;
 	// Finalize
 	virtual bool Close() pure;
 
@@ -65,7 +67,7 @@ public:
 	// Set music player, null to disable
 	virtual void SetMusic(FMusic*) pure;
 	// Retruns info struct
-	virtual FAudioDeviceInfo GetInfo() const pure;
+	virtual FAudioDriverInfo GetInfo() const pure;
 };
 
 #endif

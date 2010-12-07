@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "renderdevice.h"
+#include "renderdriver.h"
 #include "vertexbuffer.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,7 +34,7 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int Flags, int ByteWidth, void* pData)
+void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData)
 {
 	Destroy();
 
@@ -133,7 +133,7 @@ FRenderGeometry::~FRenderGeometry()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount)
+void FRenderGeometry::Create(ERenderDriverPrimitive Primitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pVB->m_Type == RD_BUFFER_VERTEX);
 
@@ -152,7 +152,7 @@ void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRende
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount)
+void FRenderGeometry::Create(ERenderDriverPrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pIB->m_Type == RD_BUFFER_INDEX);
 	F_ASSERT(pVB->m_Type == RD_BUFFER_VERTEX);
@@ -172,7 +172,7 @@ void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRende
 // Function:	SetVertexAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDeviceDataType Type)
+void FRenderGeometry::SetVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 

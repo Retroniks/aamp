@@ -15,7 +15,7 @@
 class CEqualizer  : public FMixerDSP
 {
 public:
-	CEqualizer(FAudioDevice*);
+	CEqualizer(FAudioDriver*);
 	~CEqualizer();
 
 	void			Reset();

@@ -37,7 +37,7 @@ FGTKRoot::~FGTKRoot()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKRoot::Initialize(FRenderDevice* pRenderDevice, const ivec2& GuiSize)
+bool FGTKRoot::Initialize(FRenderDriver* pRenderDriver, const ivec2& GuiSize)
 {
 	F_ASSERT(!m_This.Expired());
 
@@ -55,7 +55,7 @@ bool FGTKRoot::Initialize(FRenderDevice* pRenderDevice, const ivec2& GuiSize)
 	Enable();
 
 	// Resize signal
-	pRenderDevice->Signal_OnResize.AddListener(F_MEMBERFUNCTOR1(OnResize, FRenderDevice*));
+	pRenderDriver->Signal_OnResize.AddListener(F_MEMBERFUNCTOR1(OnResize, FRenderDriver*));
 
 	return true;
 }
@@ -363,7 +363,7 @@ bool FGTKElement::IsPointInside(const ivec2& p) const
 // Function:	OnResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::OnResize(FRenderDevice* pRenderDevice)
+void FGTKRoot::OnResize(FRenderDriver* pRenderDriver)
 {
-	SetSize(pRenderDevice->GetBackbufferDimensions());
+	SetSize(pRenderDriver->GetBackbufferDimensions());
 }
