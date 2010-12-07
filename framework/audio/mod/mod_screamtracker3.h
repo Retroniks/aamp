@@ -1126,8 +1126,5 @@ private:
 	static int16 m_PatternLoopCount;
 };
 
-int16 FMODTrack_ScreamTracker3::m_PatternLoopStart = 0;
-int16 FMODTrack_ScreamTracker3::m_PatternLoopCount = -1;
-
 #endif
 #endif
