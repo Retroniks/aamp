@@ -3,14 +3,14 @@
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
 #include <framework/base/string.h>
-#include <framework/audio/audiodevice.h>
+#include <framework/audio/audiodriver.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/mod_replayer.h>
 #include <framework/system/thread.h>
 #include <framework/terminal/terminalutil.h>
 
-F_CLASS_LINK(FAudioDevice_PortAudio);
+F_CLASS_LINK(FAudioDriver_PortAudio);
 
 #include <windows.h>
 
@@ -39,7 +39,7 @@ const char* g_pVersion = "0.91";
 
 class AAMP
 {
-	FSharedPtr<FAudioDevice> m_AudioDevice;
+	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FScopePtr<FMODReplayer> m_Replayer;
 	FScopePtr<FMODSong> m_Song;
 	FArray<FString> m_Playlist;
@@ -59,8 +59,8 @@ public:
 
 	void Finalize()
 	{
-		if (m_AudioDevice)
-			m_AudioDevice->Close();
+		if (m_AudioDriver)
+			m_AudioDriver->Close();
 
 		FTerminalUtil::Reset();
 	}
@@ -177,7 +177,7 @@ public:
 			return;
 		}
 
-		m_Replayer.Reset(FNew FMODReplayer(m_AudioDevice));
+		m_Replayer.Reset(FNew FMODReplayer(m_AudioDriver));
 		m_Replayer->PlaybackStart(m_Song, false);
 	}
 
@@ -233,8 +233,8 @@ public:
 		}
 
 		// Create audio device
-		m_AudioDevice = FClassFactory::Create("Driver.PortAudio");
-		if (!m_AudioDevice->Open(AD_FMT_STEREO, SampleRate))
+		m_AudioDriver = FClassFactory::Create("Driver.PortAudio");
+		if (!m_AudioDriver->Open(AD_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio device\n");
 			return;
