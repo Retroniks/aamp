@@ -75,14 +75,34 @@ public:
 	~FFileWriter();
 
 	bool			Open(const FString& Filename);
-	int				Write(const void* pSrc, int nBytes);
 	void			Close();
+
+	int				Write(const void* pSrc, int nBytes);
+	void			Flush();
 
 	bool			IsReady()		const;
 	int				GetPosition()	const;
 
 private:
 	void*			m_pHandle;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FBlockFileWriter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FBlockFileWriter : public FBlockWriter
+{
+public:
+	FBlockFileWriter();
+	FBlockFileWriter(const FString& Filename);
+	~FBlockFileWriter();
+
+	bool			Open(const FString& Filename);
+	void			Close();
+
+private:
+	FFileWriter 	m_File;
 };
 
 #endif

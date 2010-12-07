@@ -20,24 +20,6 @@ bool FInputStream::IsEOF() const
 	return GetPosition() >= GetSize();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Pipe
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputStream::Pipe(FOutputStream& rOut)
-{
-	if (IsReady() && rOut.IsReady())
-	{
-		uint8 Byte;
-
-		while (!IsEOF())
-		{
-			*this >> Byte;
-			rOut << Byte;
-		}
-	}
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FInputStream
 //
@@ -54,6 +36,26 @@ FOutputStream& operator << (FOutputStream& s, const char* v)
 	s.Write(v, Length);
 
 	return s;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	operator<<
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FOutputStream& operator << (FOutputStream& rOut, FInputStream& rIn)
+{
+	if (rOut.IsReady() && rIn.IsReady())
+	{
+		// Byte transfer, insane overhead
+		uint8 Byte;
+		while (!rIn.IsEOF())
+		{
+			rIn >> Byte;
+			rOut << Byte;
+		}
+	}
+
+	return rOut;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -151,6 +153,86 @@ bool FBlockReader::IsEOF() const
 int FBlockReader::GetPosition() const
 {
 	return FInputStreamChain::GetPosition() - m_BufferLeft;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// FBlockWriter
+//
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FBlockWriter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FBlockWriter::FBlockWriter(FOutputStream& rStream, int BufferSize) :
+	FOutputStreamChain(rStream), m_BufferSize(BufferSize), m_BufferPos(0)
+{
+	m_pBuffer = FNew int8 [m_BufferSize];
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FBlockWriter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FBlockWriter::~FBlockWriter()
+{
+	InternalFlush();
+
+	F_SAFEARRAYDELETE(m_pBuffer);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Write
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FBlockWriter::Write(const void* pSrc, int nBytes)
+{
+	if (nBytes > m_BufferSize)
+	{
+		InternalFlush();
+		return FOutputStreamChain::Write(pSrc, nBytes);
+	}
+	else
+	{
+		if (m_BufferPos + nBytes > m_BufferSize)
+			InternalFlush();
+
+		FMemCopy(m_pBuffer + m_BufferPos, pSrc, nBytes);
+		m_BufferPos += nBytes;
+	}
+
+	return nBytes;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InternalFlush
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FBlockWriter::InternalFlush()
+{
+	if (m_BufferPos > 0)
+	{
+		FOutputStreamChain::Write(m_pBuffer, m_BufferPos);
+		m_BufferPos = 0;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Flush
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FBlockWriter::Flush()
+{
+	InternalFlush();
+	FOutputStreamChain::Flush();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetPosition
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FBlockWriter::GetPosition() const
+{
+	return FOutputStreamChain::GetPosition() + m_BufferPos;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

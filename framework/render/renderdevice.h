@@ -279,6 +279,11 @@ public:
 	FRenderAttrib();
 	~FRenderAttrib();
 
+	// Clear all texture slots
+	void ClearTextures();
+	// Disables clip rectangle test
+	void ClearClipRect();
+
 	// Set default values
 	void SetDefault();
 	// Set shader from hash
@@ -324,11 +329,6 @@ public:
 	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
 	// Set shader constants
 	void SetShaderConstants(int iBinding, FRenderBuffer*);
-
-	// Clear all texture slots
-	void ClearTextures();
-	// Disables clip rectangle test
-	void ClearClipRect();
 
 public:
 	FRenderBuffer*	m_pShaderConstants[RD_MAX_CONSTANTBINDINGS];

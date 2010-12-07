@@ -103,18 +103,18 @@ class FTrueTypeFont : public FFont
 	{
 		LGlyph() : m_bUsed(false), m_bCached(false) { }
 
-		int8				m_OffsetX;
-		int8				m_OffsetY;
+		fp32 m_AdvanceX;
 
-		fp32 				m_AdvanceX;
+		int16 m_x0;
+		int16 m_x1;
+		int16 m_y0;
+		int16 m_y1;
 
-		int16 				m_x0;
-		int16 				m_x1;
-		int16 				m_y0;
-		int16 				m_y1;
+		int8 m_OffsetX;
+		int8 m_OffsetY;
 
-		bool 				m_bUsed;
-		bool 				m_bCached;
+		bool m_bUsed;
+		bool m_bCached;
 	};
 
 	struct LSortContext

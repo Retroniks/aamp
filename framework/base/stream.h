@@ -21,13 +21,26 @@ enum FSeekOrigin
 // Class:		FInputStream
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FInputStream
+class FStream
+{
+public:
+	virtual ~FStream() { }
+
+	virtual bool				IsReady()						const	pure;
+	virtual int					GetPosition()					const	pure;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInputStream
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FInputStream : public FStream
 {
 	F_CLASS_COPYPROTECT(FInputStream);
 
 public:
 	FInputStream() { }
-	virtual ~FInputStream() { }
+	~FInputStream() { }
 
 	virtual int					Read(void* pDest, int nBytes)			pure;
 	virtual void				Seek(FSeekOrigin, int Offset)			{ F_BREAKPOINT; }
@@ -39,8 +52,6 @@ public:
 	virtual uint32				GetSourceHash()					const	{ return 0; }	// Hash of the source filename or similar
 	virtual uint32				GetFormatHash()					const	{ return 0; }	// Hash of the extension of the source filename
 	virtual FStaticString		GetDebugName()					const	{ return ""; }	// Source filename for debugging purposes
-
-	void						Pipe(class FOutputStream&);
 
 	// Read function templates
 	template <typename T> T 	Read()									{ T v; Read(v); return v; }
@@ -70,16 +81,17 @@ public:
 // Class:		FOutputStream
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FOutputStream
+class FOutputStream : public FStream
 {
 	F_CLASS_COPYPROTECT(FOutputStream);
 
 public:
 	FOutputStream() { }
-	virtual ~FOutputStream() { }
+	~FOutputStream() { }
 
 	virtual int					Write(const void* pSrc, int nBytes)		pure;
-	
+	virtual void				Flush()									pure;
+
 	virtual bool				IsReady()						const	pure;
 	virtual int					GetPosition()					const	pure;
 
@@ -102,6 +114,7 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, uint32 v)		{ s.WriteLE(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, uint64 v)		{ s.WriteLE(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, const char* v);
+	friend FOutputStream& operator << (FOutputStream& s, FInputStream& s2);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,30 +127,50 @@ public:
 	FInputStreamChain(FInputStream& rStream) : m_rStream(rStream) { }
 	FInputStreamChain(FInputStream* pStream) : m_rStream(*pStream) { }
 
-	int				Read(void* pDest, int nBytes)	{ return m_rStream.Read(pDest, nBytes); }
-	void			Seek(FSeekOrigin S, int Offset)	{ return m_rStream.Seek(S, Offset); }
+	int				Read(void* pDest, int nBytes)						{ return m_rStream.Read(pDest, nBytes); }
+	void			Seek(FSeekOrigin S, int Offset)						{ return m_rStream.Seek(S, Offset); }
 
-	bool			IsReady()				const	{ return m_rStream.IsReady(); }
-	bool			IsEOF()					const	{ return m_rStream.IsEOF(); }
-	int				GetSize()				const	{ return m_rStream.GetSize(); }
-	int				GetPosition()			const	{ return m_rStream.GetPosition(); }
-	uint32			GetSourceHash()			const	{ return m_rStream.GetSourceHash(); }
-	uint32			GetFormatHash()			const	{ return m_rStream.GetFormatHash(); }
-	FStaticString	GetDebugName()			const	{ return m_rStream.GetDebugName(); }
+	bool			IsReady()									const	{ return m_rStream.IsReady(); }
+	bool			IsEOF()										const	{ return m_rStream.IsEOF(); }
+	int				GetSize()									const	{ return m_rStream.GetSize(); }
+	int				GetPosition()								const	{ return m_rStream.GetPosition(); }
+	uint32			GetSourceHash()								const	{ return m_rStream.GetSourceHash(); }
+	uint32			GetFormatHash()								const	{ return m_rStream.GetFormatHash(); }
+	FStaticString	GetDebugName()								const	{ return m_rStream.GetDebugName(); }
 
 private:
 	FInputStream&	m_rStream;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FOutputStreamChain
+// Description: Stream that writes to another stream
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FOutputStreamChain : public FOutputStream
+{
+public:
+	FOutputStreamChain(FOutputStream& rStream) : m_rStream(rStream) { }
+	FOutputStreamChain(FOutputStream* pStream) : m_rStream(*pStream) { }
+
+	int				Write(const void* pSrc, int nBytes)					{ return m_rStream.Write(pSrc, nBytes); }
+	void			Flush()												{ return m_rStream.Flush(); }
+
+	bool			IsReady()									const	{ return m_rStream.IsReady(); }
+	int				GetPosition()								const	{ return m_rStream.GetPosition(); }
+
+private:
+	FOutputStream&	m_rStream;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FBlockReader
-// Description: Reads from source stream in large blocks
+// Description: Reads from source stream in buffered blocks
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FBlockReader : public FInputStreamChain
 {
 public:
-	FBlockReader(FInputStream& rStream, int BufferSize = 4*1024);
-	virtual ~FBlockReader();
+	FBlockReader(FInputStream& rStream, int BufferSize = F_KILOBYTES(4));
+	~FBlockReader();
 
 	int		Read(void* pDest, int nBytes);
 	void	Seek(FSeekOrigin, int Offset);
@@ -152,6 +185,29 @@ private:
 	int8*	m_pBufferEnd;
 };
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FBlockWriter
+// Description: Writes in buffered blocks
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FBlockWriter : public FOutputStreamChain
+{
+public:
+	FBlockWriter(FOutputStream& rStream, int BufferSize = F_KILOBYTES(4));
+	~FBlockWriter();
+
+	int		Write(const void* pSrc, int nBytes);
+	void	Flush();
+
+	int		GetPosition() const;
+
+private:
+	void	InternalFlush();
+
+	int32	m_BufferSize;
+	int32	m_BufferPos;
+	int8*	m_pBuffer;
+};
+	
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FBitReader
 // Description: N/A
@@ -186,6 +242,7 @@ public:
 	int		Write(const void* pSrc, int nBytes);
 	void	WriteBit(int Bit);
 	void	WriteByte(uint8 Byte);
+	void	Flush() { }
 	void	Flush(FOutputStream&, bool bWriteTrailBits);
 
 	bool	IsReady() const	{ return true; }
@@ -204,6 +261,8 @@ class FMemoryWriter : public FOutputStream
 {
 public:
 	int				Write(const void* pSrc, int nBytes);
+	void			Flush() { }
+
 	bool			IsReady() const		{ return true; }
 	int				GetSize() const		{ return m_Bytes.GetSize(); }
 	int				GetPosition() const	{ return m_Bytes.GetSize(); }

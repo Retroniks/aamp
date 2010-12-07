@@ -219,7 +219,7 @@ bool FTrueTypeFont::Load(FInputStream& rStream)
 		return false;
 
 	// Read data
-	rStream.Pipe(m_FontData);
+	m_FontData << rStream;
 
 	// Init font
 	stbtt_fontinfo* pFont = FNew stbtt_fontinfo;
@@ -462,12 +462,14 @@ bool FTrueTypeFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2& rMinUV, ivec2&
 
 	const LGlyph& Glyph = m_Glyphs[Size][iGlyph];
 
+	int BaseLine = 12;
+
 	rMinUV.x = Glyph.m_x0;
 	rMinUV.y = Glyph.m_y0;
 	rMaxUV.x = Glyph.m_x1;
 	rMaxUV.y = Glyph.m_y1;
 	rOffset.x = Glyph.m_OffsetX;
-	rOffset.y = Glyph.m_OffsetY + 12;
+	rOffset.y = Glyph.m_OffsetY + BaseLine;
 
 	return true;
 }
