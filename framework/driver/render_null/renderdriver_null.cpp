@@ -17,7 +17,6 @@ class FRenderDriver_NULL : public FRenderDriver
 public:
 	virtual bool Open(int Flags, int Width, int Height, const char* pName) { return true; }
 	virtual void Close() { }
-	virtual void Wait() { }
 	virtual void PageFlip() { }
 
 	virtual void LoadShaders(const FString&) { }

@@ -386,8 +386,6 @@ public:
 	virtual bool Open(int Width, int Height, int Flags, const char* pName) pure;
 	// Finalize
 	virtual void Close() pure;
-	// Wait for command buffer to be empty (for debugging purposes only)
-	virtual void Wait() pure;
 	// Page flip double buffers
 	virtual void PageFlip() pure;
 

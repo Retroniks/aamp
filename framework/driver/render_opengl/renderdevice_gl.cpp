@@ -32,7 +32,6 @@ public:
 
 	virtual bool Open(int Width, int Height, int Flags, const char* pName);
 	virtual void Close();
-	virtual void Wait();
 	virtual void PageFlip();
 
 	virtual void LoadShaders(const FString& Path);
@@ -659,16 +658,6 @@ void FRenderDriver_GL::Close()
 	m_ShaderContext.UnloadShaders();
 
 	glfwCloseWindow();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Wait
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_GL::Wait()
-{
-	glFlush();
-	glFinish();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
