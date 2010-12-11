@@ -226,10 +226,9 @@ public:
 
 		// Period & Sample
 		int16 Period = ComputePeriod(m_NoteNumber, GetFineTune());
-
 		bool bTonePorta = IsTonePortamento();
 
-		if (bTonePorta)
+		if (!bTonePorta)
 		{
 			SetPeriod(Period);
 			SetPeriodAdd(0);

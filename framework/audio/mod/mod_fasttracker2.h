@@ -319,8 +319,8 @@ public:
 		m_NoteNumber = m_Note.m_Note;
 
 		// Period & Sample
-		bool bTonePorta = IsTonePortamento();
 		int16 Period = 0;
+		bool bTonePorta = IsTonePortamento();
 
 		if (!bTonePorta)
 		{
