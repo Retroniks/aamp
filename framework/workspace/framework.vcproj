@@ -938,6 +938,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\audio\mod\mod_screamtracker3.cpp"
+					>
+				</File>
+				<File
 					RelativePath="..\audio\mod\mod_screamtracker3.h"
 					>
 				</File>
