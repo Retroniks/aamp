@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: guisystem.h
+// File: guiroot.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_SYSTEM
-#define FRAMEWORK_GTK_SYSTEM
+#ifndef FRAMEWORK_GTK_ROOT_H
+#define FRAMEWORK_GTK_ROOT_H
 
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>

@@ -8,7 +8,7 @@
 #define FRAMEWORK_GTK_BUTTON
 
 #include <framework/base/registry.h>
-#include "guisystem.h"
+#include "guiroot.h"
 #include "guievent.h"
 
 class FGTKButton;

@@ -7,7 +7,7 @@
 #include <framework/base/class.h>
 #include <framework/render/canvas.h>
 #include "guielement.h"
-#include "guisystem.h"
+#include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FGTKElement

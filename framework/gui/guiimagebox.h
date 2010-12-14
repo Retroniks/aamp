@@ -9,7 +9,7 @@
 
 #include <framework/base/registry.h>
 #include <framework/render/texture.h>
-#include "guisystem.h"
+#include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKImageBox

@@ -8,7 +8,7 @@
 #define FRAMEWORK_GTK_SCROLLBAR
 
 #include <framework/base/registry.h>
-#include "guisystem.h"
+#include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKScrollBar

@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GTK_LABEL
 #define FRAMEWORK_GTK_LABEL
 
-#include "guisystem.h"
+#include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKLabel

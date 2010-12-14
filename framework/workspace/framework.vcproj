@@ -735,6 +735,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guiroot.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiroot.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guiscrollbar.cpp"
 				>
 			</File>
@@ -748,14 +756,6 @@
 			</File>
 			<File
 				RelativePath="..\gui\guiskin.h"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guisystem.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guisystem.h"
 				>
 			</File>
 			<File

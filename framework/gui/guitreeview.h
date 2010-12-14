@@ -9,7 +9,7 @@
 
 #include <framework/base/registry.h>
 #include "guilistview.h"
-#include "guisystem.h"
+#include "guiroot.h"
 #include "guievent.h"
 
 class FCanvas;
