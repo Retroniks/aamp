@@ -13,7 +13,6 @@
 #include "mod_tables.h"
 #include "mod.h"
 
-// Structs
 struct XM_Sample
 {
 	uint32	m_DataLength;
@@ -33,10 +32,10 @@ struct XM_EnvelopePoint
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	XM_ConvertDPCMToPCM
+// Function:	XM_DecompressSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void XM_ConvertDPCMToPCM(FMODSong::LSample& rSample)
+static void XM_DecompressSample(FMODSong::LSample& rSample)
 {
 	int16 PCM = 0;
 
@@ -378,7 +377,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 				}
 
 				// Convert to PCM data
-				XM_ConvertDPCMToPCM(rSample);
+				XM_DecompressSample(rSample);
 			}
 		}
 

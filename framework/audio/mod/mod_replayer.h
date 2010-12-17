@@ -57,6 +57,7 @@ private:
 	int			m_PatternBreakRow;
 	int			m_PatternBreakOrder;
 	int			m_PatternRepeatPos;
+	int			m_FT2_LastPatternRepeatPos; // FT2 specific
 
 	int			m_BPM;
 	int			m_Tick;

@@ -1506,9 +1506,7 @@ public:
 			if (m_PatternRepeatCount > 0)
 				RepeatPos = m_PatternRepeatStart;
 
-			// End of repeat
-			if (--m_PatternRepeatCount == -1)
-				m_PatternRepeatStart = 0;
+			--m_PatternRepeatCount;
 		}
 
 		return RepeatPos;

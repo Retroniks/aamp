@@ -29,6 +29,7 @@ void FMODFlow::Reset(FMODSong* pSong)
 	m_PatternBreakOrder = -1;
 	m_PatternRepeatPos = -1;
 	m_PendingMixerChanges = 0;
+	m_FT2_LastPatternRepeatPos = 0;
 
 	m_BPM = pSong->GetInitialBPM();
 	m_Speed = pSong->GetInitialSpeed();
@@ -285,7 +286,16 @@ void FMODReplayer::OrderJump(int iOrder, int Row)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::OrderJumpNext()
 {
-	OrderJump(m_Flow.GetOrder() + 1, 0);
+	int StartingRow = 0;
+
+	// FT2: Starting row is affected by the last pattern repeat
+	if (m_pSong->m_Emulation == MOD_EMULATION_FT2)
+	{
+		StartingRow = m_Flow.m_FT2_LastPatternRepeatPos;
+		m_Flow.m_FT2_LastPatternRepeatPos = 0;
+	}
+
+	OrderJump(m_Flow.GetOrder() + 1, StartingRow);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -370,7 +380,10 @@ void FMODReplayer::ProcessRow()
 
 	// Pattern repeat
 	if (m_Flow.m_PatternRepeatPos >= 0)
+	{
 		m_Flow.m_Row = m_Flow.m_PatternRepeatPos;
+		m_Flow.m_FT2_LastPatternRepeatPos= m_Flow.m_PatternRepeatPos;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
