@@ -241,6 +241,9 @@ bool FTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 {
 	F_ASSERT2(Size > 0 && Size < TTF_MAX_SIZE, "Font size out of range");
 
+	if (!m_pFont)
+		return false;
+
 	stbtt_fontinfo* pFont = (stbtt_fontinfo*)m_pFont;
 
 	if (m_Glyphs[Size] == 0x0)
@@ -480,9 +483,8 @@ bool FTrueTypeFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2& rMinUV, ivec2&
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int Size, int& rAdvance)
 {
-	CacheGlyph(iGlyph, Size);
-
-	rAdvance = (int)(m_Glyphs[Size][iGlyph].m_AdvanceX + 0.5f);
+	if (CacheGlyph(iGlyph, Size))
+		rAdvance = (int)(m_Glyphs[Size][iGlyph].m_AdvanceX + 0.5f);
 
 	return true;
 }

@@ -13,7 +13,7 @@
 //#define SIMD_NONE
 //#define SIMD_ALTIVEC
 //#define SIMD_SSE 2
-//#define SIMD_SSE 3
+#define SIMD_SSE 3
 //#define SIMD_SSE 4
 
 #if defined(SIMD_NONE)
