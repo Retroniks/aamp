@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_STREAMUTIL
-#define FRAMEWORK_STREAMUTIL
+#pragma once
 
 #include <framework/base/base.h>
 
@@ -29,5 +28,3 @@ public:
 	static void WriteString(FOutputStream&, const FString&);
 	static void WriteNewLine(FOutputStream&);
 };
-
-#endif

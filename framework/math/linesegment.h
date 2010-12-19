@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_LINESEGMENT
-#define FRAMEWORK_MATH_LINESEGMENT
+#pragma once
 
 #include "vec3.h"
 
@@ -32,5 +31,3 @@ private:
 	vec3	m_Start;
 	vec3	m_End;
 };
-
-#endif

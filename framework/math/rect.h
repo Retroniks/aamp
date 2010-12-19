@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RECT_H
-#define FRAMEWORK_RECT_H
+#pragma once
 
 #include "vec2.h"
 
@@ -32,5 +31,3 @@ public:
 	CVec2	m_Min;
 	CVec2	m_Max;
 };
-
-#endif

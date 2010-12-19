@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_QUATERNION
-#define FRAMEWORK_MATH_QUATERNION
+#pragma once
 
 #include <framework/base/libc.h>
 #include "vec3.h"
@@ -218,5 +217,3 @@ inline void Slerp( const FQuaternion& q0, const FQuaternion& q1, fp32 t, FQuater
 }
 
 typedef FQuaternion quat;
-
-#endif

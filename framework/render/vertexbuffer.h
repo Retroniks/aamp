@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_VERTEXBUFFER_H
-#define FRAMEWORK_VERTEXBUFFER_H
+#pragma once
 
 #include "renderdriver.h"
 
@@ -88,5 +87,3 @@ public:
 	uint16 m_Stride;
 	uint16 m_Flags;
 };
-
-#endif

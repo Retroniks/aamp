@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_VEC4_H
-#define FRAMEWORK_VEC4_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
@@ -123,5 +122,3 @@ typedef FVector4<fp64>	dvec4;
 typedef FVector4<int32>	ivec4;
 typedef FVector4<int8>	bvec4;
 typedef FVector4<uint8>	ubvec4;
-
-#endif

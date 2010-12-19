@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_FOLDBACKDISTORTION
-#define FRAMEWORK_AUDIO_FOLDBACKDISTORTION
+#pragma once
 
 #include <framework/audio/mixer/mixerdsp.h>
 
@@ -25,5 +24,3 @@ public:
 private:
 	int32	m_Threshold;
 };
-
-#endif

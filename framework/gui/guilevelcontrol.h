@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_LEVELCONTROL
-#define FRAMEWORK_GTK_LEVELCONTROL
+#pragma once
 
 #include <framework/base/registry.h>
 #include "guiroot.h"
@@ -44,5 +43,3 @@ private:
 
 	FGTKSkinPart	m_SkinPart;
 };
-
-#endif

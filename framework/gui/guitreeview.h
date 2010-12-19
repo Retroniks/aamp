@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_TREEVIEW
-#define FRAMEWORK_GTK_TREEVIEW
+#pragma once
 
 #include <framework/base/registry.h>
 #include "guilistview.h"
@@ -113,5 +112,3 @@ private:
 	FArray<FGTKTreeViewItemSP>	m_RootItems;
 	FArray<FGTKTreeViewItemWP>	m_AllItems;
 };
-
-#endif

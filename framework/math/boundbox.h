@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_BOUNDBOX_H
-#define FRAMEWORK_BOUNDBOX_H
+#pragma once
 
 #include "vec3.h"
 #include "mat4.h"
@@ -53,5 +52,3 @@ private:
 	vec3			m_Center;	// FIXME: Remove to reduce size
 	vec3			m_Extent;	// FIXME: Remove to reduce size
 };
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_LISTVIEW
-#define FRAMEWORK_GTK_LISTVIEW
+#pragma once
 
 #include <framework/base/registry.h>
 #include "guiroot.h"
@@ -155,5 +154,3 @@ private:
 	FWeakPtr<FGTKListViewItem>		m_SelectedItem;
 	FSharedPtr<FGTKScrollBarVertical> m_ScrollElement;
 };
-
-#endif

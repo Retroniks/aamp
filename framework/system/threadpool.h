@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_THREADPOOL_H
-#define FRAMEWORK_THREADPOOL_H
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/base/function.h>
@@ -99,5 +98,3 @@ private:
 	bool m_bTerminating;
 	bool m_bSingleThread;
 };
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_ATOMIC_H
-#define FRAMEWORK_ATOMIC_H
+#pragma once
 
 #include <framework/base/base.h>
 
@@ -38,5 +37,3 @@ uint32 FAtomicCompareExchange(atomic_uint32& rDst, uint32 Cmp, uint32 Val);
 // void*
 void* FAtomicExchange(atomic_voidp& rDst, void* Val);
 void* FAtomicCompareExchange(atomic_voidp& rDst, void* Cmp, void* Val);
-
-#endif

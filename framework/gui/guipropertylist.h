@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_PROPERTYLIST_H
-#define FRAMEWORK_GTK_PROPERTYLIST_H
+#pragma once
 
 #include <framework/base/registry.h>
 #include "guilistview.h"
@@ -99,5 +98,3 @@ protected:
 	bool m_bChanged;
 	bool m_bReadOnly;
 };
-
-#endif

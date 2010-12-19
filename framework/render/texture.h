@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_TEXTURE_H
-#define FRAMEWORK_TEXTURE_H
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/base/smartptr.h>
@@ -81,5 +80,3 @@ bool FTexture::HasBilinearFilter() const
 
 typedef FWeakPtr<FTexture> FTextureWP;
 typedef FSharedPtr<FTexture> FTextureSP;
-
-#endif

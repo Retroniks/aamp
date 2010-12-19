@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_SKIN
-#define FRAMEWORK_GTK_SKIN
+#pragma once
 
 #include <framework/base/registry.h>
 #include <framework/math/vec2.h>
@@ -114,5 +113,3 @@ private:
 	FRegistry<>					m_Properties;
 	FFontContainer				m_FontContainer;
 };
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_TOOLBAR
-#define FRAMEWORK_GTK_TOOLBAR
+#pragma once
 
 #include <framework/base/array.h>
 #include "guielement.h"
@@ -59,5 +58,3 @@ private:
 	FGTKSkinPart m_SkinPart;
 	FArray<SButton> m_Buttons;
 };
-
-#endif

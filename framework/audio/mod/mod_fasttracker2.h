@@ -7,8 +7,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_FASTTRACKER2_H
-#define FRAMEWORK_MOD_FASTTRACKER2_H
+#pragma once
 
 #if defined MODULE_XM || defined MODULE_MOD
 
@@ -1556,5 +1555,4 @@ private:
 	uint16	m_InstVibSweepPosition;
 };
 
-#endif
 #endif

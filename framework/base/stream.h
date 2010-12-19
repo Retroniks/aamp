@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_STREAM_H
-#define FRAMEWORK_STREAM_H
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/base/string.h>
@@ -299,5 +298,3 @@ private:
 	uint32			m_SourceHash;
 	uint32			m_FormatHash;
 };
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_STEPINFO
-#define FRAMEWORK_STEPINFO
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/timer.h>
@@ -44,5 +43,3 @@ public:
 private:
 	FTimer m_Timer;
 };
-
-#endif

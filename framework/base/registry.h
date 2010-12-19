@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_REGISTRY
-#define FRAMEWORK_REGISTRY
+#pragma once
 
 #include <framework/base/map.h>
 #include <framework/base/hash.h>
@@ -577,5 +576,3 @@ void FRegistry<TKey>::Join(const FRegistry<TKey> &Super)
 		}
 	}
 }
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FILEPATH
-#define FRAMEWORK_FILEPATH
+#pragma once
 
 #include <framework/base/string.h>
 
@@ -53,5 +52,3 @@ private:
 private:
 	FString			m_Path;
 };
-
-#endif

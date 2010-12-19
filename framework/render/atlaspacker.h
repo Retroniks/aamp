@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_ATLASPACKER_H
-#define FRAMEWORK_ATLASPACKER_H
+#pragma once
 
 #include <framework/math/vec2.h>
 
@@ -32,5 +31,3 @@ private:
 	ivec2 m_RectSize;
 	FAtlasPacker* m_pChilds[2];
 };
-
-#endif

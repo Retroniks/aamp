@@ -4,8 +4,7 @@
 // Copyright (c) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_COLOR_H
-#define FRAMEWORK_COLOR_H
+#pragma once
 
 #include <framework/math/vec4.h>
 
@@ -113,5 +112,3 @@ public:
 const FColor F_COLOR_BLACK(0, 0, 0, 255);
 const FColor F_COLOR_GREY(128, 128, 128, 255);
 const FColor F_COLOR_WHITE(255, 255, 255, 255);
-
-#endif

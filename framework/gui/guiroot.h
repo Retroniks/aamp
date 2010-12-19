@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_ROOT_H
-#define FRAMEWORK_GTK_ROOT_H
+#pragma once
 
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>
@@ -94,5 +93,3 @@ private:
 	CMouse						m_MouseController;
 	CKeyboard					m_KeyboardController;
 };
-
-#endif

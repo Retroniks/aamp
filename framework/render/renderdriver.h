@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RENDERDRIVER_H
-#define FRAMEWORK_RENDERDRIVER_H
+#pragma once
 
 #include <framework/base/signal.h>
 #include <framework/base/devicedriver.h>
@@ -435,6 +434,4 @@ public:
 #else
 void RD_CheckErrors(const char* pFile, int Line);
 #define RD_CHECKERRORS RD_CheckErrors(__FILE__, __LINE__)
-#endif
-
 #endif

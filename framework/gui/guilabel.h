@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_LABEL
-#define FRAMEWORK_GTK_LABEL
+#pragma once
 
 #include "guiroot.h"
 
@@ -26,5 +25,3 @@ public:
 private:
 	FString m_Text;
 };
-
-#endif

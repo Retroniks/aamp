@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CANVAS_H
-#define FRAMEWORK_CANVAS_H
+#pragma once
 
 #include <framework/math/rect.h>
 #include <framework/render/color.h>
@@ -48,5 +47,3 @@ public:
 	int MeasureText(FFont*, int FontSize, const FString&);
 	int MeasureText(FFont*, int FontSize, const FString&, int iBegin, int iEnd);
 };
-
-#endif

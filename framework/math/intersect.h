@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_INTERSECT
-#define FRAMEWORK_INTERSECT
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/math/vec3.h>
@@ -29,5 +28,3 @@ struct FRayIntersection
 bool QueryIntersection(const FLineSegment&, const FPlane&, FRayIntersection&);
 bool QueryIntersection(const FLineSegment&, const FSphere&, FRayIntersection&);
 bool QueryIntersection(const FLineSegment&, const FTriangle&, FRayIntersection&);
-
-#endif

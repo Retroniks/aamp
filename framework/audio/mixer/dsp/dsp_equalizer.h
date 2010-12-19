@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_EQUALIZER
-#define FRAMEWORK_AUDIO_EQUALIZER
+#pragma once
 
 #include "dsp_statefilter.h"
 

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_NOISE_H
-#define FRAMEWORK_NOISE_H
+#pragma once
 
 #include <framework/base/base.h>
 
@@ -43,5 +42,3 @@ public:
 class FSimplexNoise
 {
 };
-
-#endif

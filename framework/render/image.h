@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_IMAGE
-#define FRAMEWORK_IMAGE
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/math/vec2.h>
@@ -122,5 +121,3 @@ private:
 	int16			m_Height;
 	uint8*			m_pData;
 };
-
-#endif

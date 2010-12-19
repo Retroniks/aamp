@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_TRIANGLE
-#define FRAMEWORK_MATH_TRIANGLE
+#pragma once
 
 #include <framework/base/array.h>
 #include "plane.h"
@@ -41,5 +40,3 @@ private:
 	vec3			m_EdgeNormals[3];
 	FPlane			m_Plane;
 };
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_TABLES_H
-#define FRAMEWORK_MOD_TABLES_H
+#pragma once
 
 // Period Tables
 extern int16		g_MODTable_AmigaPeriod[16][60];			// Note + Finetune -> Period
@@ -21,5 +20,3 @@ extern int8			g_MODTable_XMInstSinVibrato[256];
 // Functions
 int					MOD_GetNoteFromAmigaPeriod(int Period);
 int					MOD_RaiseAmigaPeriod(int Period, int HalfNotes);
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_CHAINEFFECT
-#define FRAMEWORK_AUDIO_CHAINEFFECT
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/audio/mixer/mixerdsp.h>
@@ -26,5 +25,3 @@ public:
 private:
 	FArray<FMixerDSP*> m_Effects;
 };
-
-#endif

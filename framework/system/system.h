@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SYSTEM_H
-#define FRAMEWORK_SYSTEM_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/signal.h>
@@ -184,6 +183,4 @@ public:
 	template<class T> void FByteSwapCPUtoBE(T& v) { }
 #else
 #	error "CPU endian not defined"
-#endif
-
 #endif

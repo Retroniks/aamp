@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GUID_H
-#define FRAMEWORK_GUID_H
+#pragma once
 
 #include "stream.h"
 #include "string.h"
@@ -31,5 +30,3 @@ public:
 private:
 	uint64 m_Guid64;
 };
-  
-#endif

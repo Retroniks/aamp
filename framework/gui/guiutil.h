@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_UTIL
-#define FRAMEWORK_GTK_UTIL
+#pragma once
 
 #include "guielement.h"
 
@@ -31,5 +30,3 @@ private:
 	if (Element.IsValidPtr())																\
 		Element->Signal.AddListener(Function);													\
 }
-
-#endif

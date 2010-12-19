@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FONT_H
-#define FRAMEWORK_FONT_H
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/base/string.h>
@@ -167,5 +166,3 @@ private:
 	FScopePtr<FAtlasPacker> m_Packer;
 	LGlyph*					m_Glyphs[TTF_MAX_SIZE];
 };
-
-#endif

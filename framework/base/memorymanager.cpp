@@ -49,10 +49,7 @@ void* FMemHeap::Alloc(int Size, int Alignment)
 		pBlock = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
 
 	if (!pBlock)
-	{
-		FSystem::Trace("FMemHeap: OUT OF MEMORY. HALTING!");
-		F_BREAKPOINT; // Out-of-memory
-	}
+		F_ERROR_OUTOFMEMORY;
 
 	return pBlock;
 }
@@ -102,10 +99,7 @@ void* FMemHeapIncremental::Alloc(int Size, int Alignment)
 	uint32 BaseOffset = FAtomicAdd(m_Cursor, RealSize);
 
 	if (BaseOffset + RealSize > m_Size)
-	{
-		FSystem::Trace("FMemHeapIncremental: OUT OF MEMORY. HALTING!");
-		F_BREAKPOINT; // Out-of-memory
-	}
+		F_ERROR_OUTOFMEMORY;
 
 	puint Address = (puint)m_pStorage + (puint)BaseOffset;
 	Address = (Address + RealAlign) & ~RealAlign;
@@ -198,7 +192,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pBlock->m_HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		FSystem::Trace("MEMORY OVERRUN DETECTED. HALTING!\n");
+		FSystem::Trace("HALT: Memory overrun detected\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -209,7 +203,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		FSystem::Trace("MEMORY OVERRUN DETECTED. HALTING!\n");
+		FSystem::Trace("HALT: Memory overrun detected\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -234,8 +228,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 
 	if (pPtr == 0x0)
 	{
-		FSystem::Trace("OUT OF MEMORY. HALTING!\n");
-		F_BREAKPOINT;
+		F_ERROR_OUTOFMEMORY;
 		return 0x0;
 	}
 

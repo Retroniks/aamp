@@ -48,6 +48,7 @@ subprojects["base"				] = CreateSubproject( CollectRecursive(path .. "base/*.cpp
 subprojects["system"			] = CreateSubproject( CollectRecursive(path .. "system/*.cpp"), {}, {}, true )
 subprojects["math"				] = CreateSubproject( CollectRecursive(path .. "math/*.cpp"), {}, {}, true )
 subprojects["input"				] = CreateSubproject( CollectRecursive(path .. "input/*.cpp"), {}, {}, true )
+subprojects["net"				] = CreateSubproject( CollectRecursive(path .. "net/*.cpp"), {}, {}, false )
 subprojects["audio"				] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
 subprojects["driver_opengl"		] = CreateSubproject( CollectRecursive(path .. "driver/render_opengl/*.cpp"), {}, {}, true )
 subprojects["driver_portaudio"	] = CreateSubproject( CollectRecursive(path .. "driver/audio_portaudio/*.cpp"), {"AUDIO_USE_PORTAUDIO"}, {}, true )

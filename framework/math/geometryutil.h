@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GEOMETRYUTIL
-#define FRAMEWORK_GEOMETRYUTIL
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/math/vec2.h>
@@ -159,5 +158,3 @@ void TGeometryUtil<T>::Polygon_AddVertex(TVec3Array& rPolygon, const TVec3& Vert
 
 	rPolygon.PushBack(Vertex);
 }
-
-#endif

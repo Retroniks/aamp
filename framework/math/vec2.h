@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_VEC2_H
-#define FRAMEWORK_VEC2_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
@@ -112,5 +111,3 @@ typedef FVector2<fp64>	dvec2;
 typedef FVector2<int32>	ivec2;
 typedef FVector2<int8>	bvec2;
 typedef FVector2<uint8>	ubvec2;
-
-#endif

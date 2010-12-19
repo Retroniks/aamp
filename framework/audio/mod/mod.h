@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_H
-#define FRAMEWORK_MOD_H
+#pragma once
 
 #include <framework/base/class.h>
 #include <framework/base/string.h>
@@ -231,5 +230,3 @@ private:
 	LPattern*					m_pPatterns;
 	LInstrument*				m_pInstruments;
 };
-
-#endif

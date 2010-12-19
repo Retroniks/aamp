@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_TERMINALUTIL
-#define FRAMEWORK_TERMINALUTIL
+#pragma once
 
 #include <framework/base/base.h>
 
@@ -47,5 +46,3 @@ public:
 	static void SetCursorPosition(int x, int y);
 	static void SetColor(LColor Fore, LColor Back = COLOR_BLACK);
 };
-
-#endif

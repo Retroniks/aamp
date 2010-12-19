@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CLIPVOLUME_H
-#define FRAMEWORK_CLIPVOLUME_H
+#pragma once
 
 #include <framework/math/vec3.h>
 #include <framework/math/mat4.h>
@@ -57,5 +56,3 @@ private:
 	FPlane m_Planes[MAX_PLANES];
 	LPlaneTag m_PlaneTypes[MAX_PLANES];
 };
-
-#endif

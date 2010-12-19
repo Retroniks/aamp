@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_SCREAMTRACKER3_H
-#define FRAMEWORK_MOD_SCREAMTRACKER3_H
+#pragma once
 
 #ifdef MODULE_S3M
 
@@ -1126,5 +1125,4 @@ private:
 	static int16 m_PatternLoopCount;
 };
 
-#endif
 #endif

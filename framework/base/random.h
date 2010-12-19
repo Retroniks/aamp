@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RANDOM
-#define FRAMEWORK_RANDOM
+#pragma once
 
 #include "base.h"
 
@@ -55,5 +54,3 @@ private:
 };
 
 F_FORCEINLINE fp32 FRandomFP32() { return FRandom::ms_Global.RandomFP32(); }
-
-#endif

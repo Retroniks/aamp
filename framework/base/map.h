@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MAP
-#define FRAMEWORK_MAP
+#pragma once
 
 #include "base.h"
 #include "array.h"
@@ -307,5 +306,3 @@ private:
 private:
 	FArray<LKeyValue> m_Array;
 };
-
-#endif

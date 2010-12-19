@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_DEVICEDRIVER_H
-#define FRAMEWORK_DEVICEDRIVER_H
+#pragma once
 
 #include <framework/base/class.h>
 
@@ -21,5 +20,3 @@ public:
 	// Returns true if the device driver is responding correctly
 	virtual bool IsResponding() const pure;
 };
-
-#endif

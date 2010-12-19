@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_WAV
-#define FRAMEWORK_AUDIO_WAV
+#pragma once
 
 #include <framework/base/libc.h>
 #include <framework/base/stream.h>
@@ -51,5 +50,3 @@ static bool ReadWavHeader(FInputStream& rStream, SWavHeader& rHeader)
 
 	return true;
 }
-
-#endif

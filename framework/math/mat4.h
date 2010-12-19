@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MAT4_H
-#define FRAMEWORK_MAT4_H
+#pragma once
 
 #include <framework/base/base.h>
 #include "vec3.h"
@@ -94,5 +93,3 @@ private:
 };
 
 typedef FMatrix4 mat4;
-
-#endif

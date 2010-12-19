@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_WINDOW
-#define FRAMEWORK_GTK_WINDOW
+#pragma once
 
 #include <framework/base/registry.h>
 #include "guiroot.h"
@@ -87,5 +86,3 @@ private:
 	ivec2			m_MinSize;
 	FString			m_Caption;
 };
-
-#endif

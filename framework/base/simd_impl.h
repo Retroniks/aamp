@@ -4,8 +4,7 @@
  *	see LICENSE file for more info
  */
 
-#ifndef FRAMEWORK_SIMD_IMPL
-#define FRAMEWORK_SIMD_IMPL
+#pragma once
 
 #include "simd.h"
 

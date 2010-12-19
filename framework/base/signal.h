@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SIGNAL_H
-#define FRAMEWORK_SIGNAL_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
@@ -101,5 +100,3 @@ public:
 private:
 	FSignal1<TArg0>* m_pSignal;
 };
-
-#endif

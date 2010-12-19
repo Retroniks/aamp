@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_INPUTKIT
-#define FRAMEWORK_INPUTKIT
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/base/smartptr.h>
@@ -238,5 +237,3 @@ int TranslateKey(const FString& Name);
 void ShowSystemCursor();
 void HideSystemCursor();
 };
-
-#endif

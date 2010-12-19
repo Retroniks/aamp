@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_BUTTON
-#define FRAMEWORK_GTK_BUTTON
+#pragma once
 
 #include <framework/base/registry.h>
 #include "guiroot.h"
@@ -118,5 +117,3 @@ protected:
 	FGTKSkinPart	m_SkinPart_ButtonUp;
 	FGTKSkinPart	m_SkinPart_ButtonDown;
 };
-
-#endif

@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifndef FRAMEWORK_BASEINCLUDE
-#error "Included from base.h only"
+#	error "Included from base.h only"
 #endif
 
 #ifdef F_ENABLE_PROFILER

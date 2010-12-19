@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_CHECKBOX
-#define FRAMEWORK_GTK_CHECKBOX
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/base/signal.h>
@@ -42,5 +41,3 @@ private:
 	FGTKSkinPart	m_SkinPart_Checked;
 	FGTKSkinPart	m_SkinPart_Unchecked;
 };
-
-#endif

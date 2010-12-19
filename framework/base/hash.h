@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_HASH_H
-#define FRAMEWORK_HASH_H
+#pragma once
 
 #include "base.h"
 
@@ -17,5 +16,3 @@ uint32 FHash32(const class FStaticString&);
 uint64 FHash64(const char* pString);
 uint64 FHash64(const class FString&);
 uint64 FHash64(const class FStaticString&);
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_TEXTBOX
-#define FRAMEWORK_GTK_TEXTBOX
+#pragma once
 
 #include <framework/base/signal.h>
 #include <framework/base/registry.h>
@@ -75,5 +74,3 @@ private:
 	FString			m_Text;
 	FGTKSkinPart	m_SkinPart;
 };
-
-#endif

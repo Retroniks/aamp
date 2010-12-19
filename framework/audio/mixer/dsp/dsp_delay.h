@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_DELAY
-#define FRAMEWORK_AUDIO_DELAY
+#pragma once
 
 #include <framework/audio/mixer/mixerdsp.h>
 

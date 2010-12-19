@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_CHORUS
-#define FRAMEWORK_AUDIO_CHORUS
+#pragma once
 
 #include <framework/audio/mixer/mixerdsp.h>
 

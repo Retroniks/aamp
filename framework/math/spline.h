@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SPLINE_H
-#define FRAMEWORK_SPLINE_H
+#pragma once
 
 #include <framework/base/array.h>
 #include <framework/math/vec3.h>
@@ -161,6 +160,4 @@ T TSpline<TSPLINE,T>::Evaluate(fp32 t) const
 
 	return EvaluateArc(i, w);
 }
-#endif
-
 #endif

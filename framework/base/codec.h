@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CODEC_H
-#define FRAMEWORK_CODEC_H
+#pragma once
 
 #include "class.h"
 #include "array.h"
@@ -69,5 +68,3 @@ public:
 	virtual bool Encode(FInputStream&, FOutputStream&);
 	virtual bool Decode(FInputStream&, FOutputStream&);
 };
-
-#endif

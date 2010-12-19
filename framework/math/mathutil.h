@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATHUTIL_H
-#define FRAMEWORK_MATHUTIL_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
@@ -98,5 +97,3 @@ F_FORCEINLINE T FSmoothStep(T t)
 {
 	return t*t*(3.0f-2.0f*t);
 }
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_ARRAY_H
-#define FRAMEWORK_ARRAY_H
+#pragma once
 
 #include "base.h"
 #include "libc.h"
@@ -641,8 +640,7 @@ void FArray<T, TMemCopy>::InternalAllocate(int Capacity, bool bAllocShrink)
 	}
 	else if (m_bUserAllocated && !m_bUserAllowHeapGrow)
 	{
-		//FSystem::Trace("ARRAY OUT OF USER-MEMORY. HALTING!\n");
-		F_BREAKPOINT;
+		F_BREAKPOINT; // out of memory
 	}
 
 	m_Capacity = Capacity;
@@ -860,5 +858,3 @@ private:
 	T* m_pData;
 	int32 m_Size;
 };
-
-#endif

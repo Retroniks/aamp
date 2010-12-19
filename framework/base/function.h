@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FUNCTION
-#define FRAMEWORK_FUNCTION
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/smartptr.h>
@@ -242,5 +241,3 @@ public:
 
 #define F_MEMBERFUNCTOR0_SAFE(MemberFn)					FNew FMemberFunction0_Safe< ThisClass >(m_This, &ThisClass::MemberFn)
 #define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			FNew FMemberFunction1_Safe< ThisClass, Arg0 >(m_This, &ThisClass::MemberFn)
-
-#endif

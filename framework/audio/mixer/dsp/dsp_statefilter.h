@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_STATEFILTER
-#define FRAMEWORK_AUDIO_STATEFILTER
+#pragma once
 
 #include <framework/audio/mixer/mixerdsp.h>
 

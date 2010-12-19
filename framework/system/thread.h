@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_THREAD_H
-#define FRAMEWORK_THREAD_H
+#pragma once
 
 #include <framework/base/base.h>
 
@@ -99,5 +98,3 @@ public:
 private:
 	FMutex m_Mutex;
 };
-
-#endif

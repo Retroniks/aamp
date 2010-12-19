@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_IMAGEBOX
-#define FRAMEWORK_GTK_IMAGEBOX
+#pragma once
 
 #include <framework/base/registry.h>
 #include <framework/render/texture.h>
@@ -27,5 +26,3 @@ public:
 private:
 	FTexture		m_Texture;
 };
-
-#endif

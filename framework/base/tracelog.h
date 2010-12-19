@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_TRACELOG
-#define FRAMEWORK_TRACELOG
+#pragma once
 
 #include "base.h"
 #include "smartptr.h"
@@ -31,5 +30,3 @@ public:
 	static void DetachAll();
 	static void OnTrace(const char*);
 };
-
-#endif

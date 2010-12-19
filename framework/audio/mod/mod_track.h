@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_TRACK_H
-#define FRAMEWORK_MOD_TRACK_H
+#pragma once
 
 #include "mod.h"
 #include "mod_replayer.h"
@@ -78,5 +77,3 @@ private:
 
 	FVoice*						m_pMixerVoice;				// Pointer to a internal channel
 };
-
-#endif

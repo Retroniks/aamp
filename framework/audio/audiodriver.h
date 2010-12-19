@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIODRIVER_H
-#define FRAMEWORK_AUDIODRIVER_H
+#pragma once
 
 #include <framework/base/devicedriver.h>
 
@@ -69,5 +68,3 @@ public:
 	// Retruns info struct
 	virtual FAudioDriverInfo GetInfo() const pure;
 };
-
-#endif

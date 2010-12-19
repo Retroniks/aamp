@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_SPHERE
-#define FRAMEWORK_MATH_SPHERE
+#pragma once
 
 #include "vec3.h"
 
@@ -29,5 +28,3 @@ private:
 	vec3		m_Position;
 	fp32		m_Radius;
 };
-
-#endif

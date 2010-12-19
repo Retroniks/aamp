@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_ELEMENT_H
-#define FRAMEWORK_GTK_ELEMENT_H
+#pragma once
 
 #include <framework/base/hash.h>
 #include <framework/base/class.h>
@@ -227,5 +226,3 @@ FSharedPtr<T> FGTKElement::FindChild(uint32 Identifier) const
 
 	return FSharedPtr<T>();
 }
-
-#endif

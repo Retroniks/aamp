@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_STRING_H
-#define FRAMEWORK_STRING_H
+#pragma once
 
 #include "array.h"
 
@@ -186,5 +185,3 @@ public:
 
 // Easy printf style string construction
 #define FStringFormat FString().Format
-
-#endif

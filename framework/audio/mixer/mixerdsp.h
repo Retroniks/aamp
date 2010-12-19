@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MIXERDSP
-#define FRAMEWORK_MIXERDSP
+#pragma once
 
 #include <framework/base/base.h>
 
@@ -30,5 +29,3 @@ public:
 	// New interface goes here:
 	//virtual void Process(FMixerDSPContext *, int32 *pSamples, int32 nSamples) pure;
 };
-
-#endif

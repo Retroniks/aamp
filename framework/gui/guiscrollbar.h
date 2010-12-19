@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_SCROLLBAR
-#define FRAMEWORK_GTK_SCROLLBAR
+#pragma once
 
 #include <framework/base/registry.h>
 #include "guiroot.h"
@@ -136,5 +135,3 @@ private:
 	FGTKSkinPart 	m_SkinPart_SliderDown;
 	FGTKSkinPart 	m_SkinPart_Fill;
 };
-
-#endif

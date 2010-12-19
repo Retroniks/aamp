@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SET
-#define FRAMEWORK_SET
+#pragma once
 
 #include "base.h"
 #include "array.h"
@@ -108,5 +107,3 @@ void ::FSet<T>::ArrayDeleteClear()
 {
 	m_Array.ArrayDeleteClear();
 }
-
-#endif

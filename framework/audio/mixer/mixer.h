@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_MIXER_H
-#define FRAMEWORK_AUDIO_MIXER_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
@@ -162,5 +161,3 @@ public:
 	uint64 m_SampleRateFactor;
 	FArrayPOD<int32> m_MixBuffer;
 };
-
-#endif

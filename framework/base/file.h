@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FILE_H
-#define FRAMEWORK_FILE_H
+#pragma once
 
 #include "stream.h"
 #include "string.h"
@@ -104,5 +103,3 @@ public:
 private:
 	FFileWriter 	m_File;
 };
-
-#endif

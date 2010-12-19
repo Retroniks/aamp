@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GTK_FRAME
-#define FRAMEWORK_GTK_FRAME
+#pragma once
 
 #include <framework/base/array.h>
 #include "guielement.h"
@@ -109,5 +108,3 @@ private:
 	FArray<LButtonSP>	m_Buttons;
 	FArray<FGTKElementSP> m_TabFrames;
 };
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_TIMER_H
-#define FRAMEWORK_TIMER_H
+#pragma once
 
 #include "base.h"
 
@@ -47,5 +46,3 @@ public:
 private:
 	const char* m_pName;
 };
-
-#endif

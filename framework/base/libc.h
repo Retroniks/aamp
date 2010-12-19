@@ -5,8 +5,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_LIBC_H
-#define FRAMEWORK_LIBC_H
+#pragma once
 
 #include <cstdarg>
 #include "base.h"
@@ -160,5 +159,3 @@ inline fp32 FSqrtRcpEst(fp32 x)
 	x = *(fp32*)&i;
 	return x*(1.5f - xhalf*x*x);
 }
-
-#endif

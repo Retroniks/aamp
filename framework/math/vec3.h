@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_VEC3_H
-#define FRAMEWORK_VEC3_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
@@ -190,5 +189,3 @@ typedef FVector3<fp64>	dvec3;
 typedef FVector3<int32>	ivec3;
 typedef FVector3<int8>	bvec3;
 typedef FVector3<uint8>	ubvec3;
-
-#endif

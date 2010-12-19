@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_SAMPLE
-#define FRAMEWORK_AUDIO_SAMPLE
+#pragma once
 
 #include <framework/audio/audiodriver.h>
 
@@ -87,5 +86,3 @@ private:
 
 	FVoice*			m_pVoice;
 };
-
-#endif

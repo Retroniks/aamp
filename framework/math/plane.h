@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_PLANE
-#define FRAMEWORK_MATH_PLANE
+#pragma once
 
 #include "vec3.h"
 #include "vec4.h"
@@ -51,5 +50,3 @@ public:
 public:
 	vec4		m_PlaneCoeff;
 };
-
-#endif

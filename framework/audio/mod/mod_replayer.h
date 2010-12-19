@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_REPLAYER_H
-#define FRAMEWORK_MOD_REPLAYER_H
+#pragma once
 
 #include <framework/audio/audiodriver.h>
 #include "mod.h"
@@ -129,5 +128,3 @@ private:
 	FVoicePool*		m_pMixer;
 	FAudioDriver* 	m_pAudioDriver;
 };
-
-#endif

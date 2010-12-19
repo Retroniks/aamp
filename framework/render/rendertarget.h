@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RENDERTARGET_H
-#define FRAMEWORK_RENDERTARGET_H
+#pragma once
 
 #include <framework/base/smartptr.h>
 #include "renderdriver.h"
@@ -69,5 +68,3 @@ public:
 
 typedef FWeakPtr<FRenderTarget> FRenderTargetWP;
 typedef FSharedPtr<FRenderTarget> FRenderTargetSP;
-
-#endif

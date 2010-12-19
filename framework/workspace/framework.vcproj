@@ -1094,6 +1094,14 @@
 		<Filter
 			Name="net"
 			>
+			<File
+				RelativePath="..\net\netdriver.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\net\netdriver.h"
+				>
+			</File>
 		</Filter>
 		<File
 			RelativePath="..\build_framework.lua"

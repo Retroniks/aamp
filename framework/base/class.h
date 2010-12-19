@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CLASS_H
-#define FRAMEWORK_CLASS_H
+#pragma once
 
 #include <framework/base/base.h>
 #include <framework/base/hash.h>
@@ -242,5 +241,3 @@ FSharedPtr<T> FClassFactory::Create()
 
 // Does not really belong here anymore
 #define F_TYPEHASH(Type) FHash32(#Type)
-
-#endif

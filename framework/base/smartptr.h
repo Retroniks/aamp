@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SMARTPTR_H
-#define FRAMEWORK_SMARTPTR_H
+#pragma once
 
 #include "base.h"
 
@@ -414,5 +413,3 @@ private:
 
 	T* m_pPtr;
 };
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_PROTRACKER_H
-#define FRAMEWORK_MOD_PROTRACKER_H
+#pragma once
 
 #if defined MODULE_MOD || defined MODULE_MTM
 
@@ -768,5 +767,4 @@ private:
 	uint32	m_SampleOffset;
 };
 
-#endif
 #endif

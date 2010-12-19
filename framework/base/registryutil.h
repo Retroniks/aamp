@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_REGISTRYUTIL
-#define FRAMEWORK_REGISTRYUTIL
+#pragma once
 
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
@@ -380,5 +379,3 @@ bool FRegistryUtil::SaveText(FOutputStream& rStream, const FRegistry<T>& Contain
 
 	return true;
 }
-
-#endif

@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_BASE_H
-#define FRAMEWORK_BASE_H
+#pragma once
 
 #include <cfloat>
 
@@ -54,7 +53,8 @@
 
 // Assume int and uint is atlest 32-bit
 //
-// puint	- Pointer-sized unsigned integer
+// fsint	- Filesystem integer
+// pint		- Pointer-sized integer
 // bint		- Boolean integer
 // fp32		- 32-bit floating point
 // fp64		- 64-bit floating point
@@ -144,5 +144,3 @@ template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b =
 #include "memorymanager.h"
 #include "profiler.h"
 #undef FRAMEWORK_BASEINCLUDE
-
-#endif
