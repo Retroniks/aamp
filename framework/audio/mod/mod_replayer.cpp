@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include "mod_screamtracker3.h"
 #include "mod_fasttracker2.h"

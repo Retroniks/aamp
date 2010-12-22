@@ -1,0 +1,70 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: audiodrv.h
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#pragma once
+
+#include <framework/base/devicedriver.h>
+
+class FVoice;
+class FVoicePool;
+
+// Audio device format
+enum FAudioDriverFmt
+{
+	AD_FMT_STEREO = 2,
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FMusic
+// Description: Callback for music playback
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FMusic
+{
+public:
+	virtual ~FMusic() { }
+	// Returns the number of Beats Per Minute. 125 BPM equals 50 hz
+	virtual int	GetBPM() const pure;
+	// Called for each tick
+	virtual void OnTick() pure;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FAudioDriverInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FAudioDriverInfo
+{
+public:
+	int m_SampleRate;
+	int m_nPlayingVoices;
+
+	FAudioDriverFmt m_Format;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FAudioDriver
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FAudioDriver : public FDeviceDriver
+{
+	F_CLASS_DECLARE(FAudioDriver, FDeviceDriver);
+
+public:
+	// Initialize
+	virtual bool Open(FAudioDriverFmt Format, int SampleRate) pure;
+	// Finalize
+	virtual bool Close() pure;
+
+	// Allocates a new voice poll
+	virtual FVoicePool* CreateVoicePool(int nChannels) pure;
+	// Destrorys a voice pool
+	virtual bool DestroyVoicePool(FVoicePool*) pure;
+
+	// Set music player, null to disable
+	virtual void SetMusic(FMusic*) pure;
+	// Retruns info struct
+	virtual FAudioDriverInfo GetInfo() const pure;
+};

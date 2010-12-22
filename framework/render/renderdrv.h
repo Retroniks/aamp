@@ -1,0 +1,439 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: renderdrv.h
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#pragma once
+
+#include <framework/base/signal.h>
+#include <framework/base/devicedriver.h>
+#include <framework/math/vec2.h>
+#include <framework/math/vec3.h>
+#include <framework/math/vec4.h>
+#include <framework/math/mat4.h>
+#include <framework/system/atomic.h>
+
+class FImage;
+class FString;
+class FTexture;
+class FRenderBuffer;
+class FRenderTarget;
+class FRenderGeometry;
+struct FRenderTargetInfo;
+
+// Flags
+enum ERenderDriverFlag
+{
+	RD_FLAG_FULLSCREEN					= F_BIT(0),
+	RD_FLAG_MSAA_X1						= F_BIT(1),
+	RD_FLAG_MSAA_X2						= F_BIT(2),
+	RD_FLAG_MSAA_X4						= F_BIT(3),
+};
+
+// Render capabilities
+enum ERenderDriverCaps
+{
+	RD_CAPS_GEOMETRY_PROGRAM,												// "Geometry shader" support
+	RD_CAPS_TESSELLATION_PROGRAM,											// "Tessellation shader" support 
+	RD_CAPS_ALIGNMENT_INDEXBUFFER,											// All index buffers must be aligned to this value
+	RD_CAPS_ALIGNMENT_VERTEXBUFFER,											// All vertex buffers must be aligned to this value
+	RD_CAPS_ALIGNMENT_CONSTANTBUFFER,										// All constant buffers must be aligned to this value
+};
+
+// Device vendor
+enum ERenderDriverVendor
+{
+	RD_VENDOR_ATI,
+	RD_VENDOR_INTEL,
+	RD_VENDOR_NVIDIA,
+	RD_VENDOR_UNKNOWN,
+};
+
+// Clear flags
+enum ERenderDriverClearFlag
+{
+	RD_CLEARFLAG_COLOR					= F_BIT(0),
+	RD_CLEARFLAG_DEPTH					= F_BIT(1),
+	RD_CLEARFLAG_STENCIL				= F_BIT(2),
+};
+
+// Cull mode
+enum ERenderDriverCull
+{
+	RD_CULL_NEVER,
+	RD_CULL_BACKFACE,
+	RD_CULL_FRONTFACE,
+};
+
+// Random constants
+enum
+{
+	RD_MAX_COLORATTACHMENTS				= 8,								// Maximum number of color attachments in a render target
+	RD_MAX_TEXTUREBINDINGS				= 8,								// Maximum number of textures in a attrib struct
+	RD_MAX_CONSTANTBINDINGS				= 2,								// Maximum number of constant buffers in a attrib struct
+	RD_ZFMT_BIT							= 0x40								// Bit to indicate depth format
+};
+
+// Color formats
+enum ERenderDriverTexFormat
+{
+	RD_FMT_R8,																// Integer format
+	RD_FMT_RGB8,															// Integer format
+	RD_FMT_RGBA8,															// Integer format
+	RD_FMT_RGB10_A2,														// Integer format
+	RD_FMT_SRGB8,															// Integer format
+	RD_FMT_SRGB8_A8,														// Integer format
+	RD_FMT_R16F,															// Float format
+	RD_FMT_R32F,															// Float format
+	RD_FMT_RGBA16F,															// Float format
+	RD_FMT_RGBA32F,															// Float format
+
+	RD_ZFMT_Z16 = RD_ZFMT_BIT,												// 16-bit
+	RD_ZFMT_Z24,															// 24-bit
+	RD_ZFMT_Z32,															// 32-bit
+	RD_ZFMT_Z24_S8,															// Interleaved depth (24-bit) and stencil (8-bit)
+};
+
+// Texture types
+enum ERenderDriverTexType
+{
+	RD_TEXTURE_2D,															// 2D texture
+	RD_TEXTURE_3D,															// 3D texture
+	RD_TEXTURE_CUBEMAP,														// Cube texture
+};
+
+// Texture clamp
+enum ERenderDriverTexClamp
+{
+	RD_TEXTURE_CLAMP_NONE,													// No clamping so texture will repeat
+	RD_TEXTURE_CLAMP_EDGE,													// Clamp texcoords to edges
+};
+
+// Texture filters
+enum ERenderDriverTexFilter
+{
+	RD_TEXTURE_FILTER_MIPBIT			= 0x10, 							// Bit set if filter has mipmapping
+	RD_TEXTURE_FILTER_NEAREST			= 0x01,								// Simple point sampling
+	RD_TEXTURE_FILTER_NEAREST_MIPMAP	= 0x02 | RD_TEXTURE_FILTER_MIPBIT,	// Simple point sampling with interpolation
+	RD_TEXTURE_FILTER_BILINEAR			= 0x04,								// Bilinear sampling
+	RD_TEXTURE_FILTER_BILINEAR_MIPMAP	= 0x08 | RD_TEXTURE_FILTER_MIPBIT,	// Bilinear sampling with mipmap interpolation
+};
+
+// Primitives
+enum ERenderDriverPrimitive
+{
+	RD_PRIMITIVE_LINE_LIST,
+	RD_PRIMITIVE_POINT_LIST,
+	RD_PRIMITIVE_TRIANGLE_LIST,
+	RD_PRIMITIVE_TRIANGLE_STRIP,
+};
+
+// Raster modes
+enum ERenderDriverRasterMode
+{
+	RD_RASTERMODE_WIRE,
+	RD_RASTERMODE_FILL,
+};
+
+// Tests
+enum ERenderDriverTest
+{
+	RD_TEST_LESS,
+	RD_TEST_LESS_EQUAL,
+	RD_TEST_EQUAL,
+	RD_TEST_NOT_EQUAL,
+	RD_TEST_GREATER,
+	RD_TEST_GREATER_EQUAL,
+	RD_TEST_ALWAYS,
+};
+
+// Stencil operations
+enum ERenderDriverStencilOp
+{
+	RD_STENCILOP_ZERO,
+	RD_STENCILOP_KEEP,
+	RD_STENCILOP_REPLACE,
+	RD_STENCILOP_INCR,
+	RD_STENCILOP_DECR,
+	RD_STENCILOP_INCR_WRAP,
+	RD_STENCILOP_DECR_WRAP,
+	RD_STENCILOP_INVERT,
+};
+
+// Blend operations
+enum ERenderDriverBlend
+{
+	RD_BLEND_ZERO,
+	RD_BLEND_ONE,
+	RD_BLEND_SRCCOLOR,
+	RD_BLEND_INVSRCCOLOR,
+	RD_BLEND_SRCALPHA,
+	RD_BLEND_INVSRCALPHA,
+	RD_BLEND_DESTCOLOR,
+	RD_BLEND_INVDESTCOLOR,
+	RD_BLEND_DESTALPHA,
+	RD_BLEND_INVDESTALPHA,
+};
+
+// Blend modes
+enum ERenderDriverBlendMode
+{
+	RD_BLENDMODE_REPLACE,													// sc
+	RD_BLENDMODE_ADD,														// sc + dc
+	RD_BLENDMODE_SCREEN,													// sc + dc*(1-sc)
+	RD_BLENDMODE_MODULATE,													// sc * dc
+	RD_BLENDMODE_ALPHAADD,													// sc*sa + dc)
+	RD_BLENDMODE_ALPHABLEND,												// sc*sa + dc*(1-sa)
+	RD_BLENDMODE_ALPHABLEND_PREMULT,										// sc + dc*(1-sa)
+};
+
+// Data types
+enum ERenderDriverDataType
+{
+	RD_DATATYPE_INT8,
+	RD_DATATYPE_INT16,
+	RD_DATATYPE_INT32,
+	RD_DATATYPE_UINT8,
+	RD_DATATYPE_UINT16,
+	RD_DATATYPE_UINT32,
+	RD_DATATYPE_FLOAT32,
+};
+
+// Buffer usage
+enum ERenderDriverUsage
+{
+	RD_USAGE_STATIC,														// Static usage. Fill once render many
+	RD_USAGE_DYNAMIC														// Dynamic usage. Fill many render many
+};
+
+// Vertex attributes
+enum ERenderDriverVertexAttrib
+{
+	RD_VATTRIB_POSITION,													// "VPosition"
+	RD_VATTRIB_NORMAL,														// "VNormal"
+	RD_VATTRIB_TANGENT,														// "VTangent"
+	RD_VATTRIB_TEXCOORD0,													// "VTexCoord0"
+	RD_VATTRIB_TEXCOORD1,													// "VTexCoord1"
+	RD_VATTRIB_COLOR,														// "VColor"
+	RD_MAX_VATTRIB,
+};
+
+// Vertex attributes bits
+enum ERenderDriverVertexAttribBit
+{
+	RD_VATTRIB_BIT_POSITION				= F_BIT(0),
+	RD_VATTRIB_BIT_NORMAL				= F_BIT(1),
+	RD_VATTRIB_BIT_TANGENT				= F_BIT(2),
+	RD_VATTRIB_BIT_TEXCOORD0			= F_BIT(3),
+	RD_VATTRIB_BIT_TEXCOORD1			= F_BIT(4),
+	RD_VATTRIB_BIT_COLOR				= F_BIT(5)
+};
+
+// Texture flags
+enum FRD_TextureFlag
+{
+	RD_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),							// Texture is shadow map
+};
+
+// Geometry flags
+enum FRD_GeomeryFlag
+{
+	RD_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),							// Will free render buffers when destructed
+};
+
+// Buffer flags
+enum FRD_BufferFlag
+{
+	RD_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),							// Will free system side memory after uploaded to device
+};
+
+// Buffer types
+enum FRD_BufferType
+{
+	RD_BUFFER_INDEX,														// Index buffer
+	RD_BUFFER_VERTEX,														// Vertex buffer
+	RD_BUFFER_CONSTANT														// Shader constant buffer
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderResource
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderResource
+{
+	F_CLASS_COPYPROTECT(FRenderResource);
+
+public:
+	FRenderResource() { }
+	virtual ~FRenderResource() { }
+	virtual void OnDestroy() { }
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderAttrib
+// Description: Render attribute state. Need shrinkage
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderAttrib
+{
+public:
+	FRenderAttrib();
+	~FRenderAttrib();
+
+	// Clear all texture slots
+	void ClearTextures();
+	// Disables clip rectangle test
+	void ClearClipRect();
+
+	// Set default values
+	void SetDefault();
+	// Set shader from hash
+	void SetShader(uint32 Hash, uint32 Variation = 0);
+	// Set shader from name (REMOVE)
+	void SetShader(const char* pName, uint32 Variation = 0);
+	// Set texture
+	void SetTexture(int iBinding, FTexture*);
+	// Sets depth-test mode
+	void SetZTest(ERenderDriverTest ZTest)						{ m_ZTest = ZTest; }
+	// Sets face culling mode
+	void SetFaceCull(ERenderDriverCull FaceCull)				{ m_FaceCull = FaceCull; }
+	// Sets blend mode
+	void SetBlendMode(ERenderDriverBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
+	// Sets raster mode
+	void SetRasterMode(ERenderDriverRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
+	// Sets depth offset values (0 - 15)
+	void SetDepthOffset(int Factor, int Units)					{ m_DepthOffset = (Factor<<4) | Units; }
+	// Enables or disables writes to the depth buffer
+	void SetZWrite(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }
+	// Enables or disables writes to the color buffer
+	void SetColorWrite(bool bWriteColor)						{ m_bWriteColor = bWriteColor; }
+	// Enables or disables the stencil buffer
+	void SetStencil(bool bStencil)								{ m_bStencil = bStencil; }
+	// Sets stencil mask to	enable and disable writing of individual bits
+	void SetStencilMask(uint8 Mask)								{ m_StencilMask = Mask; }
+	// Sets stencil test mode for both back and front faces
+	void SetStencilTest(ERenderDriverTest Test, int Ref, int Mask);
+	// Sets stencil test mode for back faces
+	void SetStencilTestBack(ERenderDriverTest Test, int Ref, int Mask);
+	// Sets stencil test mode for front faces
+	void SetStencilTestFront(ERenderDriverTest Test, int Ref, int Mask);
+	// Sets stencil operation for both back and front faces
+	void SetStencilOp(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
+	// Sets stencil operator for back faces
+	void SetStencilOpBack(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
+	// Sets stencil operator for front faces
+	void SetStencilOpFront(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
+	// Set clip rectangle
+	void SetClipRect(const ivec2& Min, const ivec2& Max);
+
+	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
+	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
+	// Set shader constants
+	void SetShaderConstants(int iBinding, FRenderBuffer*);
+
+public:
+	FRenderBuffer*	m_pShaderConstants[RD_MAX_CONSTANTBINDINGS];
+	FTexture*		m_pTextures[RD_MAX_TEXTUREBINDINGS];
+	uint64			m_ClipRect				: 48;
+	uint32			m_Shader				: 32;
+	uint32			m_ShaderVariation		: 32;
+	uint32 			m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint32 			m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint32 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32 			m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32			m_StencilMask			: 8;
+	uint32			m_DepthOffset			: 8;
+	uint32			m_VertexAttribBitMask	: 8;
+	uint32 			m_BlendMode				: 4;
+	uint32 			m_ZTest					: 3;
+	uint32 			m_FaceCull				: 2;
+	uint32 			m_RasterMode			: 2;
+	uint32 			m_bWriteZ				: 1;
+	uint32 			m_bWriteColor			: 1;
+	uint32 			m_bStencil				: 1;
+
+#ifdef F_CONF_DEBUG
+	const char* m_pShaderName;
+#endif
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderDriverInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderDriverInfo
+{
+public:
+	void Reset()
+	{
+		m_nBatches = 0;
+		m_nTriangles = 0;
+	}
+
+	int32 m_nBatches;		// Number of draw calls
+	int32 m_nTriangles;		// Number of triangles
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderDriver
+// Description: Render device abstraction layer
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderDriver : public FDeviceDriver
+{
+	F_CLASS_DECLARE(FRenderDriver, FDeviceDriver);
+
+public:
+	// Initialize
+	virtual bool Open(int Width, int Height, int Flags, const char* pName) pure;
+	// Finalize
+	virtual void Close() pure;
+	// Page flip double buffers
+	virtual void PageFlip() pure;
+
+	// Loads all shaders from the specified path
+	virtual void LoadShaders(const FString& Path) pure;
+	// Reloads all loaded shaders
+	virtual void ReloadShaders() pure;
+
+	// Set viewport
+	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure;
+	// Set active render target, pass null pointer to set backbuffer
+	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo* = 0x0) pure;
+	// Set color clear value
+	virtual void SetColorClear(const vec4& ClearColor) pure;
+	// Set stencil clear value
+	virtual void SetStencilClear(int Value) pure;
+
+	// Clear buffers
+	virtual void Clear(int ClearFlags) pure;
+	// Render vertex buffer
+	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure;
+	// Generate mipmaps for the specified texture
+	virtual void GenerateMips(FTexture*) pure;
+
+	// Returns true if the device is responding correctly
+	virtual bool IsResponding() const pure;
+	// Returns the value of the specified capability
+	virtual int GetCapability(ERenderDriverCaps) pure;
+	// Returns the dimensions of the backbuffer
+	virtual ivec2 GetBackbufferDimensions() const pure;
+	// Returns the backend vendor
+	virtual ERenderDriverVendor GetVendor() const pure;
+	// Returns the number of draw calls since the last page flip
+	virtual const FRenderDriverInfo& GetInfo() const pure;
+
+	// Returns the number of bytes per texel of specific color format
+	static int GetFormatTexelSize(ERenderDriverTexFormat);
+
+	// Resize signal
+	FSignal1<FRenderDriver*> Signal_OnResize;
+};
+
+// ----------------------------------------------------------------
+// Debugging
+#ifdef F_CONF_RELEASE
+#define RD_CHECKERRORS
+#else
+void RD_CheckErrors(const char* pFile, int Line);
+#define RD_CHECKERRORS RD_CheckErrors(__FILE__, __LINE__)
+#endif

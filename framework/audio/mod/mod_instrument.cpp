@@ -6,7 +6,7 @@
 
 #include <framework/base/libc.h>
 #include <framework/system/system.h>
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include "mod.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

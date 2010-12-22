@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include "mod_replayer.h"
 #include "mod_tables.h"

@@ -503,11 +503,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\render\renderdriver.cpp"
+				RelativePath="..\render\renderdrv.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\render\renderdriver.h"
+				RelativePath="..\render\renderdrv.h"
 				>
 			</File>
 			<File
@@ -803,7 +803,7 @@
 			Name="audio"
 			>
 			<File
-				RelativePath="..\audio\audiodriver.h"
+				RelativePath="..\audio\audiodrv.h"
 				>
 			</File>
 			<Filter
@@ -1062,11 +1062,11 @@
 				Name="render_opengl"
 				>
 				<File
-					RelativePath="..\driver\render_opengl\renderdevice_gl.cpp"
+					RelativePath="..\driver\render_opengl\renderdrv_opengl.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\driver\render_opengl\shadercontext_gl.h"
+					RelativePath="..\driver\render_opengl\renderdrv_opengl_shadercontext.h"
 					>
 				</File>
 			</Filter>
@@ -1074,7 +1074,7 @@
 				Name="audio_portaudio"
 				>
 				<File
-					RelativePath="..\driver\audio_portaudio\audiodriver_portaudio.cpp"
+					RelativePath="..\driver\audio_portaudio\audiodrv_portaudio.cpp"
 					>
 				</File>
 			</Filter>
@@ -1082,7 +1082,7 @@
 				Name="render_null"
 				>
 				<File
-					RelativePath="..\driver\render_null\renderdriver_null.cpp"
+					RelativePath="..\driver\render_null\renderdrv_null.cpp"
 					>
 				</File>
 			</Filter>
@@ -1090,7 +1090,7 @@
 				Name="net_posix"
 				>
 				<File
-					RelativePath="..\driver\net_posix\netdriver_posix.cpp"
+					RelativePath="..\driver\net_posix\netdrv_posix.cpp"
 					>
 				</File>
 			</Filter>
@@ -1099,7 +1099,7 @@
 			Name="net"
 			>
 			<File
-				RelativePath="..\net\netdriver.h"
+				RelativePath="..\net\netdrv.h"
 				>
 			</File>
 		</Filter>

@@ -8,7 +8,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/smartptr.h>
-#include <framework/render/renderdriver.h>
+#include <framework/render/renderdrv.h>
 
 class FImage;
 class FInputStream;

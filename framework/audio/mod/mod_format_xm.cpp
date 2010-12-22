@@ -8,7 +8,7 @@
 
 #include <framework/base/stream.h>
 #include <framework/math/mathutil.h>
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include "mod_fasttracker2.h"
 #include "mod_tables.h"
 #include "mod.h"

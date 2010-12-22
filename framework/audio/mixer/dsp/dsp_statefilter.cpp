@@ -8,7 +8,7 @@
 #if 0
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include "dsp_statefilter.h"
 
 const int32 PrecisionBits = 10;

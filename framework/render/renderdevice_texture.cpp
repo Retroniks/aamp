@@ -6,7 +6,7 @@
 
 #include <framework/base/file.h>
 #include <framework/render/image.h>
-#include "renderdriver.h"
+#include "renderdrv.h"
 #include "texture.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

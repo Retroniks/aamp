@@ -8,7 +8,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 
 #define MIXER_INTERPOLATION
 #define MIXER_VOLUME_RAMPING

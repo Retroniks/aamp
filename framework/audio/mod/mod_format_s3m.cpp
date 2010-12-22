@@ -8,7 +8,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/stream.h>
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include "mod_screamtracker3.h"
 #include "mod.h"
 

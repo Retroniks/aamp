@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include "mod.h"
 
 class FMODTrack;

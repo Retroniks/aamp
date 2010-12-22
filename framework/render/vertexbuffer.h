@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "renderdriver.h"
+#include "renderdrv.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderBuffer
