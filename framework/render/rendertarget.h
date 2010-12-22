@@ -18,11 +18,6 @@ class FRenderTarget
 {
 	F_CLASS_COPYPROTECT(FRenderTarget);
 
-	enum
-	{
-		MAX_COLORATTACHMENTS = 8
-	};
-
 	struct LDepthAttachment
 	{
 		FRenderTarget* m_RenderTarget;
@@ -58,12 +53,22 @@ public:
 public:
 	FRenderResource F_ALIGN(4)* m_pHandle;
 
-	FTextureSP m_ColorAttachments[MAX_COLORATTACHMENTS];
+	FTextureSP m_ColorAttachments[RD_MAX_COLORATTACHMENTS];
 	FTextureSP m_DepthAttachment;
 
 	int32 m_Width;
 	int32 m_Height;
 	int32 m_nColorAttachments;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderTargetInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FRenderTargetInfo
+{
+	// Sets the mipmap level to render to
+	int16 m_ColorAttachmentMipLevel[RD_MAX_COLORATTACHMENTS];
 };
 
 typedef FWeakPtr<FRenderTarget> FRenderTargetWP;

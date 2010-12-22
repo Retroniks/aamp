@@ -1087,17 +1087,17 @@
 				</File>
 			</Filter>
 			<Filter
-				Name="net_socket"
+				Name="net_posix"
 				>
+				<File
+					RelativePath="..\driver\net_posix\netdriver_posix.cpp"
+					>
+				</File>
 			</Filter>
 		</Filter>
 		<Filter
 			Name="net"
 			>
-			<File
-				RelativePath="..\net\netdriver.cpp"
-				>
-			</File>
 			<File
 				RelativePath="..\net\netdriver.h"
 				>

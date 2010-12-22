@@ -52,7 +52,7 @@ void FRenderTarget::Destroy()
 		m_pHandle = 0x0;
 	}
 
-	for (int i = MAX_COLORATTACHMENTS; i--;)
+	for (int i = RD_MAX_COLORATTACHMENTS; i--;)
 		m_ColorAttachments[i].Reset();
 
 	m_DepthAttachment.Reset();
@@ -73,7 +73,7 @@ void FRenderTarget::AttachTexture(const FTextureSP& Texture)
 	}
 	else
 	{
-		F_ASSERT2(m_nColorAttachments < MAX_COLORATTACHMENTS, "Too many color attachments");
+		F_ASSERT2(m_nColorAttachments < RD_MAX_COLORATTACHMENTS, "Too many color attachments");
 		m_ColorAttachments[m_nColorAttachments++] = Texture;
 	}
 }
@@ -95,7 +95,7 @@ void FRenderTarget::AttachTexture(ERenderDriverTexFormat Format, ERenderDriverTe
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FTexture* FRenderTarget::GetColorAttachment(int iIndex)
 {
-	F_ASSERT(iIndex >= 0 && iIndex < MAX_COLORATTACHMENTS);
+	F_ASSERT(iIndex >= 0 && iIndex < RD_MAX_COLORATTACHMENTS);
 	return m_ColorAttachments[iIndex];
 }
 

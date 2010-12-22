@@ -20,6 +20,7 @@ class FTexture;
 class FRenderBuffer;
 class FRenderTarget;
 class FRenderGeometry;
+struct FRenderTargetInfo;
 
 // Flags
 enum ERenderDriverFlag
@@ -68,6 +69,7 @@ enum ERenderDriverCull
 // Random constants
 enum
 {
+	RD_MAX_COLORATTACHMENTS				= 8,								// Maximum number of color attachments in a render target
 	RD_MAX_TEXTUREBINDINGS				= 8,								// Maximum number of textures in a attrib struct
 	RD_MAX_CONSTANTBINDINGS				= 2,								// Maximum number of constant buffers in a attrib struct
 	RD_ZFMT_BIT							= 0x40								// Bit to indicate depth format
@@ -396,7 +398,7 @@ public:
 	// Set viewport
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure;
 	// Set active render target, pass null pointer to set backbuffer
-	virtual void SetRenderTarget(FRenderTarget*) pure;
+	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo* = 0x0) pure;
 	// Set color clear value
 	virtual void SetColorClear(const vec4& ClearColor) pure;
 	// Set stencil clear value

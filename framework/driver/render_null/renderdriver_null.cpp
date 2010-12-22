@@ -8,7 +8,7 @@
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderDriver_NULL
-// Description: OpenGL implementation
+// Description: Dummy implementation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FRenderDriver_NULL : public FRenderDriver
 {
@@ -23,7 +23,7 @@ public:
 	virtual void ReloadShaders() { }
 
 	virtual void SetViewport(const ivec2&, const ivec2&) { }
-	virtual void SetRenderTarget(FRenderTarget*) { }
+	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo*) { }
 	virtual void SetBackbuffer() { }
 	virtual void SetColorClear(const vec4&) { }
 	virtual void SetStencilClear(int Value) { }

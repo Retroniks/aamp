@@ -38,7 +38,7 @@ public:
 	virtual void ReloadShaders();
 
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions);
-	virtual void SetRenderTarget(FRenderTarget*);
+	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo*);
 	virtual void SetColorClear(const vec4& ClearColor);
 	virtual void SetStencilClear(int Value);
 
@@ -46,11 +46,11 @@ public:
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*);
 	virtual void GenerateMips(FTexture*);
 
-	virtual bool IsResponding()							const { return m_bAlive; }
+	virtual bool IsResponding() const { return m_bAlive; }
 	virtual int GetCapability(ERenderDriverCaps);
-	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual ERenderDriverVendor GetVendor()			const { return m_Vendor; };
-	virtual const FRenderDriverInfo& GetInfo()		const { return m_Stat; }
+	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
+	virtual ERenderDriverVendor GetVendor() const { return m_Vendor; };
+	virtual const FRenderDriverInfo& GetInfo() const { return m_Stat; }
 
 	void OnContextResize(const ivec2& Size);
 	void OnContextDestroy();
@@ -301,13 +301,13 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderGL_Framebuffer
+// Class:		FRenderGL_FBO
 // Description: Framebuffer object resource
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderGL_Framebuffer : public FRenderGL_Resource
+class FRenderGL_FBO : public FRenderGL_Resource
 {
 public:
-	FRenderGL_Framebuffer(FRenderTarget* pRenderTarget)
+	FRenderGL_FBO(FRenderTarget* pRenderTarget) : m_pRenderTarget(pRenderTarget)
 	{
 		glGenFramebuffers(1, &m_hFramebufferGL);
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
@@ -352,9 +352,25 @@ public:
 		}
 	}
 
-	~FRenderGL_Framebuffer()
+	~FRenderGL_FBO()
 	{
 		glDeleteFramebuffers(1, &m_hFramebufferGL);
+	}
+
+	void Bind(FRenderTargetInfo* pInfo)
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
+
+		// Reattach textures with correct mip level
+		int nColorAttachments = m_pRenderTarget->GetNumColorAttachments();
+
+		for (int i = 0; i < nColorAttachments; i++)
+		{
+			FTexture* pTexture = m_pRenderTarget->GetColorAttachment(i);
+			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
+
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, pInfo ? pInfo->m_ColorAttachmentMipLevel[i] : 0);
+		}
 	}
 
 	void CheckStatus()
@@ -365,6 +381,7 @@ public:
 	}
 
 	GLuint m_hFramebufferGL;
+	FRenderTarget* m_pRenderTarget;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -373,8 +390,8 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void OnContextResize(int w, int h)
 {
-	FRenderDriver_GL* pDevice = FRenderDriver_GL::GetInstance();
-	pDevice->OnContextResize(ivec2(w, h));
+	FRenderDriver_GL* pDrv = FRenderDriver_GL::GetInstance();
+	pDrv->OnContextResize(ivec2(w, h));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -383,8 +400,8 @@ static void OnContextResize(int w, int h)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int OnContextDestroy()
 {
-	FRenderDriver_GL* pDevice = FRenderDriver_GL::GetInstance();
-	pDevice->OnContextDestroy();
+	FRenderDriver_GL* pDrv = FRenderDriver_GL::GetInstance();
+	pDrv->OnContextDestroy();
 
 	return 0;
 }
@@ -502,7 +519,7 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 FRenderDriver_GL* FRenderDriver_GL::ms_pInstance = 0x0;
 
-static void APIENTRY GL_DebugMessage(GLuint id, GLenum category, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
+static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
 {
 	const char* pSeverity;
 	if (severity == GL_DEBUG_SEVERITY_HIGH_AMD)
@@ -512,7 +529,7 @@ static void APIENTRY GL_DebugMessage(GLuint id, GLenum category, GLenum severity
 	else if (severity == GL_DEBUG_SEVERITY_LOW_AMD)
 		pSeverity = "LOW";
 
-	FSystem::Trace("FRenderDriver_GL: Debug Message (%s) '%s'\n", pSeverity, message);
+	FSystem::Trace("[OpenGLDrv] Debug message (%s) '%s'\n", pSeverity, message);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -545,8 +562,6 @@ FRenderDriver_GL::~FRenderDriver_GL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FRenderDriver_GL::Open(int Width, int Height, int Flags, const char* pName)
 {
-	FSystem::Trace("Initializing OpenGL Render Device\n");
-
 #ifdef F_CONF_RELEASE
 	bool bDebugContext = false;
 #else
@@ -571,7 +586,7 @@ bool FRenderDriver_GL::Open(int Width, int Height, int Flags, const char* pName)
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
-		FSystem::Trace("OpenGL context creation failed\n");
+		FSystem::Trace("[OpenGLDrv] Context creation failed\n");
 		return false;
 	}
 
@@ -586,7 +601,7 @@ bool FRenderDriver_GL::Open(int Width, int Height, int Flags, const char* pName)
 
 	if (glewInit() != GLEW_OK)
 	{
-		FSystem::Trace("GLEW initialization failed\n");
+		FSystem::Trace("[OpenGLDrv] GLEW initialization failed\n");
 		return false;
 	}
 
@@ -604,9 +619,9 @@ bool FRenderDriver_GL::Open(int Width, int Height, int Flags, const char* pName)
 	else
 		m_Vendor = RD_VENDOR_UNKNOWN;
 
-	FSystem::Trace("FRenderDriver_GL: GL_VENDOR: %s\n", pVendorString);
-	FSystem::Trace("FRenderDriver_GL: GL_VERSION: %s\n", glGetString(GL_VERSION));
-	FSystem::Trace("FRenderDriver_GL: GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+	FSystem::Trace("[OpenGLDrv] GL_VENDOR: %s\n", pVendorString);
+	FSystem::Trace("[OpenGLDrv] GL_VERSION: %s\n", glGetString(GL_VERSION));
+	FSystem::Trace("[OpenGLDrv] GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Initialize
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -635,10 +650,10 @@ bool FRenderDriver_GL::Open(int Width, int Height, int Flags, const char* pName)
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
 
 	// Enable debug output
-	if (bDebugContext && GLEW_AMD_debug_output)
+	if (bDebugContext && GLEW_ARB_debug_output)
 	{
-		glDebugMessageCallbackAMD(GL_DebugMessage, 0x0);
-		glDebugMessageEnableAMD(0, 0, 0, 0x0, true);
+		glDebugMessageCallbackARB(GL_DebugMessage, 0x0);
+		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_LOW_ARB, 0, 0x0, GL_TRUE);
 	}
 
 	// Check errros
@@ -820,7 +835,7 @@ void FRenderDriver_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 #ifdef F_CONF_DEBUG
 		if (!bForce && !pShader)
 		{
-			FSystem::Trace("Shader '%s' was not found\n", pAttrib->m_pShaderName);
+			FSystem::Trace("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_pShaderName);
 			F_BREAKPOINT;
 		}
 #endif
@@ -1058,7 +1073,7 @@ void FRenderDriver_GL::SetViewport(const ivec2& Position, const ivec2& Dimension
 // Function:	SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
+void FRenderDriver_GL::SetRenderTarget(FRenderTarget* pRenderTarget, FRenderTargetInfo* pInfo)
 {
 	F_SCOPE(FRenderDriver_GL::SetRenderTarget);
 
@@ -1066,6 +1081,11 @@ void FRenderDriver_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 
 	if (pRenderTarget)
 	{
+		RefreshRenderTarget(pRenderTarget);
+
+		FRenderGL_FBO* pFBO = static_cast<FRenderGL_FBO*>(pRenderTarget->m_pHandle);
+		pFBO->Bind(pInfo);
+
 		const uint DrawBuffersConstants[] =
 		{
 			GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1,
@@ -1074,12 +1094,7 @@ void FRenderDriver_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 			GL_COLOR_ATTACHMENT6, GL_COLOR_ATTACHMENT7
 		};
 
-		RefreshRenderTarget(pRenderTarget);
-
 		int nColorAttachments = pRenderTarget->GetNumColorAttachments();
-
-		glBindFramebuffer(GL_FRAMEBUFFER, static_cast<FRenderGL_Framebuffer*>(pRenderTarget->m_pHandle)->m_hFramebufferGL);
-
 		if (nColorAttachments > 0)
 		{
 			glDrawBuffers(nColorAttachments, DrawBuffersConstants);
@@ -1121,8 +1136,8 @@ void RD_CheckErrors(const char* pFile, int Line)
 
 	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		FSystem::Trace("%s", pFile);
-		FSystem::Trace(" (%i) : OpenGL error ", Line);
+		FSystem::Trace("[OpenGLDrv] %s", pFile);
+		FSystem::Trace("[OpenGLDrv] (%i) : OpenGL error ", Line);
 
 		switch (Error)
 		{
@@ -1417,7 +1432,7 @@ void FRenderDriver_GL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 		for (int i = pRenderTarget->GetNumColorAttachments(); i--;)
 			RefreshTexture(pRenderTarget->m_ColorAttachments[i]);
 
-		pRenderTarget->m_pHandle = FNew FRenderGL_Framebuffer(pRenderTarget);
+		pRenderTarget->m_pHandle = FNew FRenderGL_FBO(pRenderTarget);
 	}
 }
 
@@ -1427,7 +1442,7 @@ void FRenderDriver_GL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_GL::AddToDeleteQueue(FRenderResource* pResource)
 {
-	F_ASSERT2(this != 0x0, "Please free resources before destroying the render device");
+	F_ASSERT2(this != 0x0, "Please free resources before destroying the render driver");
 
 	// FIXME: Needs lock
 	m_DeleteQueue.PushBack(pResource);
