@@ -35,7 +35,7 @@ const char* g_pOptions[] =
 	0x0
 };
 
-const char* g_pVersion = "0.91";
+const char* g_pVersion = "0.92";
 
 class AAMP
 {
