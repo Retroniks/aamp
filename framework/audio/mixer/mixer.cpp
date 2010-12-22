@@ -557,7 +557,7 @@ void FVoice::Step()
 		// Looped Playback
 		m_Position += m_Speed;
 
-		if (m_Position >= m_ScaledLoopEnd)
+		while (m_Position >= m_ScaledLoopEnd)
 			m_Position -= m_ScaledLoopEnd - m_ScaledLoopStart;
 	}
 	else// if (m_PlayMode == EPlayMode_PingPong)
@@ -584,6 +584,9 @@ void FVoice::Step()
 			}
 		}
 	}
+
+//	if (m_bEnabled && (m_Position < 0 || (m_Position >> FracBits) >= m_DataLength))
+//		F_BREAKPOINT;
 }
 
 
