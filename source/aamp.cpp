@@ -3,7 +3,7 @@
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
 #include <framework/base/string.h>
-#include <framework/audio/audiodriver.h>
+#include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/mod_replayer.h>
@@ -286,7 +286,11 @@ public:
 			for (int i = 0; i < nMaxVoices; i++)
 			{
 				const int MaxVisualLevels = 30;
-				int Sample = pMixer->GetVoice(i).GetOutputLevel();
+
+				FVoice* pVoice = pMixer->GetVoice(i);
+
+
+				int Sample = pVoice->GetOutputLevel();
 
 				if (Sample > MeanOutput[i])
 					MeanOutput[i] = Sample;
