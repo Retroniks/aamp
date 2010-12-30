@@ -63,9 +63,9 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 
 	DRasterPlane* pPlane = 0x0;
 	int ColumnYMin, ColumnYMax;
+	int nPlanes = m_Planes.GetSize();
 
-	//for (int i = m_Planes.GetSize(); i--;)
-	for (int i = 0; i < m_Planes.GetSize(); i++)
+	for (int i = 0; i < nPlanes; i++)
 	{
 		DRasterPlane* pPlane2 = m_Planes[i];
 		pPlane2->GetColumnSpan(x, ColumnYMin, ColumnYMax);

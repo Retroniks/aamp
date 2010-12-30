@@ -14,7 +14,7 @@
 #include <framework/base/signal.h>
 #include <framework/base/smartptr.h>
 #include <framework/base/registry.h>
-#include <framework/input/inputkit.h>
+#include <framework/input/inputdrv.h>
 #include "guievent.h"
 
 class FCanvas;

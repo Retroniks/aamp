@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/smartptr.h>
 #include <framework/base/devicedriver.h>
 
 class FString;
@@ -81,7 +82,7 @@ public:
 	// Wait for incomming connections
 	bool Listen();
 	// Accept incomming connection
-	FNetSocketTCP* Accept();
+	FSharedPtr<FNetSocketTCP> Accept();
 
 private:
 	int m_hSocket;

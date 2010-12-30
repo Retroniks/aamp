@@ -14,7 +14,6 @@
 #include <framework/math/mat4.h>
 #include <framework/system/atomic.h>
 
-class FImage;
 class FString;
 class FTexture;
 class FRenderBuffer;
@@ -31,11 +30,11 @@ enum ERenderDriverFlag
 	RD_FLAG_MSAA_X4						= F_BIT(3),
 };
 
-// Render capabilities
+// Render driver capabilities
 enum ERenderDriverCaps
 {
-	RD_CAPS_GEOMETRY_PROGRAM,												// "Geometry shader" support
-	RD_CAPS_TESSELLATION_PROGRAM,											// "Tessellation shader" support 
+	RD_CAPS_PROGRAM_GEOMETRY,												// Geometry program support
+	RD_CAPS_PROGRAM_TESSELLATION,											// Tessellation program support 
 	RD_CAPS_ALIGNMENT_INDEXBUFFER,											// All index buffers must be aligned to this value
 	RD_CAPS_ALIGNMENT_VERTEXBUFFER,											// All vertex buffers must be aligned to this value
 	RD_CAPS_ALIGNMENT_CONSTANTBUFFER,										// All constant buffers must be aligned to this value
@@ -253,7 +252,15 @@ enum FRD_BufferType
 {
 	RD_BUFFER_INDEX,														// Index buffer
 	RD_BUFFER_VERTEX,														// Vertex buffer
-	RD_BUFFER_CONSTANT														// Shader constant buffer
+	RD_BUFFER_CONSTANT														// Program constant buffer
+};
+
+enum FRenderDriverCommand
+{
+	RD_CMD_CLEAR,															// Clear buffers
+	RD_CMD_RENDER,															//
+	RD_CMD_VIEWPORT,														// Set viewport
+	RD_CMD_RENDERTARGET,													// Set rendertarget
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -287,10 +294,12 @@ public:
 
 	// Set default values
 	void SetDefault();
-	// Set shader from hash
-	void SetShader(uint32 Hash, uint32 Variation = 0);
-	// Set shader from name (REMOVE)
-	void SetShader(const char* pName, uint32 Variation = 0);
+	// Set program from hash
+	void SetProgram(uint32 Hash, uint32 Variation = 0);
+	// Set program from name (REMOVE)
+	void SetProgram(const char* pName, uint32 Variation = 0);
+	// Set shader constants
+	void SetProgramConstants(int iBinding, FRenderBuffer*);
 	// Set texture
 	void SetTexture(int iBinding, FTexture*);
 	// Sets depth-test mode
@@ -325,18 +334,15 @@ public:
 	void SetStencilOpFront(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
 	// Set clip rectangle
 	void SetClipRect(const ivec2& Min, const ivec2& Max);
-
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
 	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
-	// Set shader constants
-	void SetShaderConstants(int iBinding, FRenderBuffer*);
 
 public:
-	FRenderBuffer*	m_pShaderConstants[RD_MAX_CONSTANTBINDINGS];
+	FRenderBuffer*	m_pProgramConstants[RD_MAX_CONSTANTBINDINGS];
 	FTexture*		m_pTextures[RD_MAX_TEXTUREBINDINGS];
 	uint64			m_ClipRect				: 48;
-	uint32			m_Shader				: 32;
-	uint32			m_ShaderVariation		: 32;
+	uint32			m_Program				: 32;
+	uint32			m_ProgramVariation		: 32;
 	uint32 			m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 			m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
@@ -390,10 +396,10 @@ public:
 	// Page flip double buffers
 	virtual void PageFlip() pure;
 
-	// Loads all shaders from the specified path
-	virtual void LoadShaders(const FString& Path) pure;
-	// Reloads all loaded shaders
-	virtual void ReloadShaders() pure;
+	// Loads all programs from the specified path
+	virtual void LoadPrograms(const FString& Path) pure;
+	// Reloads all loaded programs
+	virtual void ReloadPrograms() pure;
 
 	// Set viewport
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure;

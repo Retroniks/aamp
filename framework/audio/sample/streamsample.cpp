@@ -82,22 +82,22 @@ void CStreamSample::Play(FVoicePool* pMixer, int Channel, uint8 Volume, int8 Pan
 	if (Channel < 0)
 		Channel = pMixer->GetFreeVoiceIndex();
 
-	FVoice& rVoice = pMixer->GetVoice(Channel);
+	FVoice* pVoice = pMixer->GetVoice(Channel);
 
-	rVoice.Disable();
-	rVoice.SetData(m_pData[0], m_pData[1], EBufferSize);
-	rVoice.SetSampleRate(m_SampleRate);
-	rVoice.SetVolume(Volume);
-	rVoice.SetPan(Pan);
-	rVoice.SetPlayMode(FVoice::PLAYMODE_LOOP);
-	rVoice.SetLoopParams(0, EBufferSize);
-	rVoice.ResetPosition();
+	pVoice->Disable();
+	pVoice->SetData(m_pData[0], m_pData[1], EBufferSize);
+	pVoice->SetSampleRate(m_SampleRate);
+	pVoice->SetVolume(Volume);
+	pVoice->SetPan(Pan);
+	pVoice->SetPlayMode(FVoice::PLAYMODE_LOOP);
+	pVoice->SetLoopParams(0, EBufferSize);
+	pVoice->ResetPosition();
 
 	m_BufferToFill = 1; // Second half
 
 	FillFirstHalf();
 
-	rVoice.Enable();
+	pVoice->Enable();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

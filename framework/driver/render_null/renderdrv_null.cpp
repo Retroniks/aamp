@@ -7,20 +7,20 @@
 #include <framework/render/renderdrv.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderDriver_NULL
+// Class:		FRenderDriver_Null
 // Description: Dummy implementation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDriver_NULL : public FRenderDriver
+class FRenderDriver_Null : public FRenderDriver
 {
-	F_CLASS_DECLARE(FRenderDriver_NULL, FRenderDriver);
+	F_CLASS_DECLARE(FRenderDriver_Null, FRenderDriver);
 
 public:
 	virtual bool Open(int Flags, int Width, int Height, const char* pName) { return true; }
 	virtual void Close() { }
 	virtual void PageFlip() { }
 
-	virtual void LoadShaders(const FString&) { }
-	virtual void ReloadShaders() { }
+	virtual void LoadPrograms(const FString&) { }
+	virtual void ReloadPrograms() { }
 
 	virtual void SetViewport(const ivec2&, const ivec2&) { }
 	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo*) { }
@@ -33,10 +33,10 @@ public:
 	virtual void GenerateMips(FTexture*) { }
 
 	virtual bool IsResponding() const { return true; }
-	virtual int GetCapability(ERenderDeviceCaps) { return 0; }
+	virtual int GetCapability(ERenderDriverCaps) { return 0; }
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(800, 600); }
-	virtual ERenderDeviceVendor GetVendor() const { return RD_VENDOR_UNKNOWN; };
-	virtual const FRenderDeviceStat& GetInfo() const { static FRenderDeviceStat Stat; return Stat; }
+	virtual ERenderDriverVendor GetVendor() const { return RD_VENDOR_UNKNOWN; };
+	virtual const FRenderDriverInfo& GetInfo() const { static FRenderDriverInfo Stat; return Stat; }
 };
 
-F_CLASS_REGISTER_EX(FRenderDriver_NULL, "Driver.NullRender");
+F_CLASS_REGISTER_EX(FRenderDriver_Null, "NullRenderDrv");

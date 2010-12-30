@@ -19,6 +19,7 @@
 #	include <winsock2.h>
 #	include <ws2tcpip.h>
 #	pragma comment(lib, "Ws2_32.lib")
+#	define ioctl ioctlsocket
 #else
 #	include <sys/types.h>
 #	include <sys/socket.h>
@@ -27,6 +28,8 @@
 #	include <netdb.h>
 #	include <netinet/in.h>
 #endif
+
+F_CLASS_REGISTER_EX(FNetDriver, "NetDrv");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Net_TypeConvert
@@ -209,11 +212,7 @@ bool FNetSocketUDP::Open(bool bBlocking)
 	m_hSocket = socket(AF_INET, SOCK_DGRAM, 0);
 
 	unsigned long Mode = bBlocking == 0;
-#ifdef F_PLATFORM_WINDOWS
-	ioctlsocket(m_hSocket, FIONBIO, (unsigned long*)&Mode);
-#else
 	ioctl(m_hSocket, FIONBIO, (unsigned long*)&Mode);
-#endif
 
 	return m_hSocket != INVALID_SOCKET;
 }
@@ -271,11 +270,7 @@ bool FNetSocketTCP::Open(bool bBlocking)
 	m_hSocket = socket(AF_INET, SOCK_STREAM, 0);
 
 	unsigned long Mode = bBlocking == 0;
-#ifdef F_PLATFORM_WINDOWS
-	ioctlsocket(m_hSocket, FIONBIO, (unsigned long*)&Mode);
-#else
 	ioctl(m_hSocket, FIONBIO, (unsigned long*)&Mode);
-#endif
 
 	return m_hSocket != INVALID_SOCKET;
 }
@@ -338,15 +333,14 @@ bool FNetSocketTCP::Listen()
 // Function:	Accept
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FNetSocketTCP* FNetSocketTCP::Accept()
+FSharedPtr<FNetSocketTCP> FNetSocketTCP::Accept()
 {
 	F_ASSERT(m_hSocket != INVALID_SOCKET);
 	F_ERROR_NOTIMPLEMENTED;
-	return 0x0;
+	return FSharedPtr<FNetSocketTCP>();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-F_CLASS_REGISTER_EX(FNetDriver, "Driver.Net");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FNetDriver

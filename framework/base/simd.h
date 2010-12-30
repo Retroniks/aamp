@@ -573,11 +573,11 @@ F_FORCEINLINE vec128 vMin(vec128 v1, vec128 v2)
 	return _mm_min_ps(v1, v2);
 #else
 	return vec128(
-	           FMin(v1.x, v2.x),
-	           FMin(v1.y, v2.y),
-	           FMin(v1.z, v2.z),
-	           FMin(v2.w, v2.w)
-	       );
+		FMin(v1.x, v2.x),
+		FMin(v1.y, v2.y),
+		FMin(v1.z, v2.z),
+		FMin(v2.w, v2.w)
+	);
 #endif
 }
 
@@ -595,11 +595,11 @@ F_FORCEINLINE vec128 vMax(vec128 v1, vec128 v2)
 	return _mm_max_ps(v1, v2);
 #else
 	return vec128(
-	           FMax(v1.x, v2.x),
-	           FMax(v1.y, v2.y),
-	           FMax(v1.z, v2.z),
-	           FMax(v2.w, v2.w)
-	       );
+		FMax(v1.x, v2.x),
+		FMax(v1.y, v2.y),
+		FMax(v1.z, v2.z),
+		FMax(v2.w, v2.w)
+	);
 #endif
 }
 
@@ -613,11 +613,11 @@ F_FORCEINLINE vec128 vCmpGE(vec128 v1, vec128 v2)
 	return _mm_cmpge_ps(v1, v2);
 #else
 	return vec128(
-	           v1.x >= v2.x ? 1.0f : 0.0f,
-	           v1.y >= v2.z ? 1.0f : 0.0f,
-	           v1.z >= v2.y ? 1.0f : 0.0f,
-	           v1.w >= v2.w ? 1.0f : 0.0f
-	       );
+		v1.x >= v2.x ? 0xffffffff : 0,
+		v1.y >= v2.z ? 0xffffffff : 0,
+		v1.z >= v2.y ? 0xffffffff : 0,
+		v1.w >= v2.w ? 0xffffffff : 0
+	);
 #endif
 }
 
@@ -631,11 +631,11 @@ F_FORCEINLINE vec128 vCmpG(vec128 v1, vec128 v2)
 	return _mm_cmpgt_ps(v1, v2);
 #else
 	return vec128(
-	           v1.x > v2.x ? 1.0f : 0.0f,
-	           v1.y > v2.z ? 1.0f : 0.0f,
-	           v1.z > v2.y ? 1.0f : 0.0f,
-	           v1.w > v2.w ? 1.0f : 0.0f
-	       );
+		v1.x > v2.x ? 0xffffffff : 0,
+		v1.y > v2.z ? 0xffffffff : 0,
+		v1.z > v2.y ? 0xffffffff : 0,
+		v1.w > v2.w ? 0xffffffff : 0
+	);
 #endif
 }
 
@@ -649,11 +649,11 @@ F_FORCEINLINE vec128 vCmpLE(vec128 v1, vec128 v2)
 	return _mm_cmple_ps(v1, v2);
 #else
 	return vec128(
-	           v1.x <= v2.x ? 1.0f : 0.0f,
-	           v1.y <= v2.z ? 1.0f : 0.0f,
-	           v1.z <= v2.y ? 1.0f : 0.0f,
-	           v1.w <= v2.w ? 1.0f : 0.0f
-	       );
+		v1.x <= v2.x ? 0xffffffff : 0,
+		v1.y <= v2.z ? 0xffffffff : 0,
+		v1.z <= v2.y ? 0xffffffff : 0,
+		v1.w <= v2.w ? 0xffffffff : 0
+	);
 #endif
 }
 
@@ -667,11 +667,11 @@ F_FORCEINLINE vec128 vCmpL(vec128 v1, vec128 v2)
 	return _mm_cmplt_ps(v1, v2);
 #else
 	return vec128(
-	           v1.x < v2.x ? 1.0f : 0.0f,
-	           v1.y < v2.z ? 1.0f : 0.0f,
-	           v1.z < v2.y ? 1.0f : 0.0f,
-	           v1.w < v2.w ? 1.0f : 0.0f
-	       );
+		v1.x < v2.x ? 0xffffffff : 0,
+		v1.y < v2.z ? 0xffffffff : 0,
+		v1.z < v2.y ? 0xffffffff : 0,
+		v1.w < v2.w ? 0xffffffff : 0
+	);
 #endif
 }
 
@@ -685,11 +685,11 @@ F_FORCEINLINE vec128 vCmpEQ(vec128 v1, vec128 v2)
 	return _mm_cmpeq_ps(v1, v2);
 #else
 	return vec128(
-	           v1.x == v2.x ? 1.0f : 0.0f,
-	           v1.y == v2.z ? 1.0f : 0.0f,
-	           v1.z == v2.y ? 1.0f : 0.0f,
-	           v1.w == v2.w ? 1.0f : 0.0f
-	       );
+		v1.x == v2.x ? 0xffffffff : 0,
+		v1.y == v2.z ? 0xffffffff : 0,
+		v1.z == v2.y ? 0xffffffff : 0,
+		v1.w == v2.w ? 0xffffffff : 0
+	);
 #endif
 }
 

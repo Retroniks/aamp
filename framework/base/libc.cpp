@@ -20,8 +20,6 @@
 	#define snprintf sprintf_s
 	#define vsnprintf vsprintf_s
 	
-	#pragma intrinsic(_BitScanReverse)
-
 	int vsscanf(const char* str, const char* format, va_list arglist);
 #endif
 
@@ -323,7 +321,7 @@ uint32 FLog2(uint32 v)
 {
 #ifdef F_COMPILER_CL
 	unsigned long r;
-	_BitScanReverse(&r, v);
+	_BitScanReverse(&r, v); // NOTE: __builtin_clz in gcc
 	return r;
 #else
 	uint32 l = 0;

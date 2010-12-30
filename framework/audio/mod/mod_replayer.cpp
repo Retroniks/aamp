@@ -213,7 +213,7 @@ void FMODReplayer::PlaybackStart(FMODSong* pSong, bool bLoop)
 		AllocateInternalChannels();
 
 		for (int i = 0; i < m_nTracks; i++)
-			m_Tracks[i]->Initialize(m_pSong, &m_pMixer->GetVoice(i), m_pSong->m_InitialPan[i]);
+			m_Tracks[i]->Initialize(m_pSong, m_pMixer->GetVoice(i), m_pSong->m_InitialPan[i]);
 
 		m_bPlaying = true;
 		m_pAudioDriver->SetMusic(this);

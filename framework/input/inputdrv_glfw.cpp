@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: inputkit.cpp
+// File: inputdrv.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -10,7 +10,7 @@
 #include <framework/base/libc.h>
 #include <framework/base/string.h>
 #include <framework/base/stepinfo.h>
-#include "inputkit.h"
+#include "inputdrv.h"
 
 struct STranslateKey { const char* m_pName; int16 m_Key; } g_pTranslateKey[] = {
 	"space", 		FKEY_SPACE,

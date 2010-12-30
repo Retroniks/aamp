@@ -10,6 +10,12 @@
 #include <framework/base/signal.h>
 #include <framework/base/string.h>
 
+#ifdef F_COMPILER_CL
+extern "C" _Check_return_impl_ unsigned short __cdecl _byteswap_ushort(_In_ unsigned short _Short);
+extern "C" _Check_return_impl_ unsigned long  __cdecl _byteswap_ulong (_In_ unsigned long _Long);
+extern "C" _Check_return_impl_ unsigned __int64 __cdecl _byteswap_uint64(_In_ unsigned __int64 _Int64);
+#endif
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSystemInfo
 // Description: N/A
@@ -108,19 +114,19 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FByteSwapper
+// Class:		FByteSwap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, int TSIZE>
-class FByteSwapper
+class FByteSwap
 {
 public:
-	static void Swap(T& v)
+	static void Swap(T& rValue)
 	{
-		T Copy = v;
+		T Copy = rValue;
 
 		int8* pSrc = (int8*)&Copy + TSIZE - 1;
-		int8* pDst = (int8*)&v;
+		int8* pDst = (int8*)&rValue;
 
 		for (int i = 0; i < TSIZE; i++)
 			*pDst++ = *pSrc--;
@@ -128,59 +134,66 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FByteSwapper
+// Class:		FByteSwap
 // Description: 8-bit
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-class FByteSwapper<T, 1>
+class FByteSwap<T, 1>
 {
 public:
-	static void Swap(T& v) { }
+	static void Swap(T&) { }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FByteSwapper
+// Class:		FByteSwap
 // Description: 16-bit integer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-class FByteSwapper<T, 2>
+class FByteSwap<T, 2>
 {
 public:
-	static void Swap(T& v) { v = (v>>8)|((v&0xFF)<<8); }
+	static void Swap(T& rValue)
+	{
+		uint16 Tmp = *(uint16*)&rValue;
+#ifdef F_COMPILER_CL
+		Tmp = _byteswap_ushort(Tmp);
+#else
+		Tmp = (Tmp>>8) | ((Tmp&0xFF)<<8);
+#endif
+		rValue = *(T*)&Tmp;
+	}
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FByteSwapper
+// Class:		FByteSwap
 // Description: 32-bit integer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <>
-class FByteSwapper<int32, 4>
+template <typename T>
+class FByteSwap<T, 4>
 {
 public:
-	static void Swap(int32& v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FByteSwapper
-// Description: 32-bit integer
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <>
-class FByteSwapper<uint32, 4>
-{
-public:
-	static void Swap(uint32& v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
+	static void Swap(T& rValue)
+	{
+		uint32 Tmp = *(uint32*)&rValue;
+#ifdef F_COMPILER_CL
+		Tmp = _byteswap_ulong(Tmp);	// bswap on x86
+#else
+		Tmp = ((Tmp>>24) | ((Tmp&0xFF0000)>>8) | ((Tmp&0xFF00)<<8) | ((Tmp&0xFF)<<24));
+#endif
+		rValue = *(T*)&Tmp;
+	}
 };
 
 #if defined F_CPU_ENDIAN_LITTLE
-	template<class T> void FByteSwapLEtoCPU(T& v) { }
-	template<class T> void FByteSwapBEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void FByteSwapCPUtoLE(T& v) { }
-	template<class T> void FByteSwapCPUtoBE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> F_FORCEINLINE void FByteSwapLEtoCPU(T& v) { }
+	template<class T> F_FORCEINLINE void FByteSwapBEtoCPU(T& v) { FByteSwap<T, sizeof(T)>::Swap(v); }
+	template<class T> F_FORCEINLINE void FByteSwapCPUtoLE(T& v) { }
+	template<class T> F_FORCEINLINE void FByteSwapCPUtoBE(T& v) { FByteSwap<T, sizeof(T)>::Swap(v); }
 #elif defined F_CPU_ENDIAN_BIG
-	template<class T> void FByteSwapLEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void FByteSwapBEtoCPU(T& v) { }
-	template<class T> void FByteSwapCPUtoLE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void FByteSwapCPUtoBE(T& v) { }
+	template<class T> F_FORCEINLINE void FByteSwapLEtoCPU(T& v) { FByteSwap<T, sizeof(T)>::Swap(v); }
+	template<class T> F_FORCEINLINE void FByteSwapBEtoCPU(T& v) { }
+	template<class T> F_FORCEINLINE void FByteSwapCPUtoLE(T& v) { FByteSwap<T, sizeof(T)>::Swap(v); }
+	template<class T> F_FORCEINLINE void FByteSwapCPUtoBE(T& v) { }
 #else
 #	error "CPU endian not defined"
 #endif

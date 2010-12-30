@@ -6,7 +6,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/stepinfo.h>
-#include <framework/input/inputkit.h>
+#include <framework/input/inputdrv.h>
 #include <framework/render/canvas.h>
 #include "guiroot.h"
 #include "guiskin.h"

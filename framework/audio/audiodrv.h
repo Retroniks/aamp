@@ -11,10 +11,17 @@
 class FVoice;
 class FVoicePool;
 
-// Audio device format
+// Audio driver alignment
+enum FAudioDriverAlign
+{
+	AD_ALIGNMENT_WAVEFORM_PTR			= 16,	// All waveform data pointers must be aligned to this value
+	AD_ALIGNMENT_WAVEFORM_LEN			= 4,	// All waveforms must have a byte-length aligned to this value 
+};
+
+// Audio driver format
 enum FAudioDriverFmt
 {
-	AD_FMT_STEREO = 2,
+	AD_FMT_STEREO						= 2,	// 2 channel stereophonic output
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

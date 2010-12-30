@@ -8,15 +8,22 @@
 
 #include <framework/base/base.h>
 
-#ifdef F_COMPILER_CL
-typedef F_ALIGN(4) volatile int32	atomic_int32;
-typedef F_ALIGN(4) volatile uint32	atomic_uint32;
-typedef F_ALIGN(4) volatile void*	atomic_voidp;
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FAtomic
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+class F_ALIGN(4) FAtomic
+{
+public:
+#ifdef F_PLATFORM_WINDOWS
+	operator volatile T& () { return m_Value; } 
+	volatile T m_Value;
 #else
-typedef F_ALIGN(4) int32 			atomic_int32;
-typedef F_ALIGN(4) uint32 			atomic_uint32;
-typedef F_ALIGN(4) void*			atomic_voidp;
+	operator T& () { return m_Value; } 
+	T m_Value;
 #endif
+};
 
 // int32
 int32 FAtomicAdd(atomic_int32& rDst, int32 Add);

@@ -34,8 +34,8 @@ public:
 	virtual void Close();
 	virtual void PageFlip();
 
-	virtual void LoadShaders(const FString& Path);
-	virtual void ReloadShaders();
+	virtual void LoadPrograms(const FString& Path);
+	virtual void ReloadPrograms();
 
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions);
 	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo*);
@@ -101,7 +101,7 @@ private:
 	static FRenderDriver_OpenGL* ms_pInstance;
 };
 
-F_CLASS_REGISTER_EX(FRenderDriver_OpenGL, "Driver.OpenGL");
+F_CLASS_REGISTER_EX(FRenderDriver_OpenGL, "OpenGLDrv");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderGL_Resource
@@ -126,7 +126,7 @@ class FRenderGL_Buffer : public FRenderGL_Resource
 public:
 	FRenderGL_Buffer(FRenderBuffer* pBuffer, const void* pBufferData)
 	{
-		F_ASSERT(!pBuffer->m_pSuper);
+		F_ASSERT(!pBuffer->m_pSuperSet);
 
 		GLenum UsageGL = FRenderDriver_OpenGL::TranslateUsage(pBuffer->m_Usage);
 		m_TargetGL = FRenderDriver_OpenGL::TranslateBufferType(pBuffer->m_Type);
@@ -152,8 +152,8 @@ public:
 	{
 		FRenderResource* pResource;
 
-		if (pBuffer->m_pSuper)
-			pResource = pBuffer->m_pSuper->m_pResource;
+		if (pBuffer->m_pSuperSet)
+			pResource = pBuffer->m_pSuperSet->m_pResource;
 		else
 			pResource = pBuffer->m_pResource;
 
@@ -693,19 +693,19 @@ void FRenderDriver_OpenGL::PageFlip()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadShaders
+// Function:	LoadPrograms
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::LoadShaders(const FString& Path)
+void FRenderDriver_OpenGL::LoadPrograms(const FString& Path)
 {
 	m_ShaderContext.LoadShaders(Path);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReloadShaders
+// Function:	ReloadPrograms
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::ReloadShaders()
+void FRenderDriver_OpenGL::ReloadPrograms()
 {
 	m_ShaderContext.ReloadShaders();
 }
@@ -823,12 +823,12 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	bool bNewShader = false;
 
 	// Shader
-	if (pShader == 0x0 || m_MirrorState.m_Shader != pAttrib->m_Shader || m_MirrorState.m_ShaderVariation != pAttrib->m_ShaderVariation)
+	if (pShader == 0x0 || m_MirrorState.m_Program != pAttrib->m_Program || m_MirrorState.m_ProgramVariation != pAttrib->m_ProgramVariation)
 	{
-		m_MirrorState.m_Shader = pAttrib->m_Shader;
-		m_MirrorState.m_ShaderVariation = pAttrib->m_ShaderVariation;
+		m_MirrorState.m_Program = pAttrib->m_Program;
+		m_MirrorState.m_ProgramVariation = pAttrib->m_ProgramVariation;
 
-		pShader = m_ShaderContext.GetShader(pAttrib->m_Shader, pAttrib->m_ShaderVariation);
+		pShader = m_ShaderContext.GetShader(pAttrib->m_Program, pAttrib->m_ProgramVariation);
 		m_pLastShader = pShader;
 		bNewShader = true;
 
@@ -994,7 +994,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 
 		for (int i = 0; i < RD_MAX_CONSTANTBINDINGS; i++)
 		{
-			FRenderBuffer* pBuffer = pAttrib->m_pShaderConstants[i];
+			FRenderBuffer* pBuffer = pAttrib->m_pProgramConstants[i];
 			if (pBuffer)
 			{
 				RefreshBuffer(pBuffer);
@@ -1136,8 +1136,7 @@ void RD_CheckErrors(const char* pFile, int Line)
 
 	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		FSystem::Trace("[OpenGLDrv] %s", pFile);
-		FSystem::Trace("[OpenGLDrv] (%i) : OpenGL error ", Line);
+		FSystem::Trace("[OpenGLDrv] %s (%i) : OpenGL error ", pFile, Line);
 
 		switch (Error)
 		{
@@ -1380,7 +1379,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
 	void* pData = FAtomicExchange(pBuffer->m_BufferData.m_pSysMem, 0x0);
 
-	if (!pBuffer->m_pSuper && !pBuffer->m_pResource)
+	if (!pBuffer->m_pSuperSet && !pBuffer->m_pResource)
 	{
 		pBuffer->m_pResource = FNew FRenderGL_Buffer(pBuffer, pData);
 	}
@@ -1388,10 +1387,10 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 	{
 		int RealByteOffset = pBuffer->m_ByteOffset;;
 
-		if (pBuffer->m_pSuper)
+		if (pBuffer->m_pSuperSet)
 		{
-			RefreshBuffer(pBuffer->m_pSuper);
-			RealByteOffset += pBuffer->m_pSuper->m_ByteOffset;
+			RefreshBuffer(pBuffer->m_pSuperSet);
+			RealByteOffset += pBuffer->m_pSuperSet->m_ByteOffset;
 		}
 
 		FRenderGL_Buffer* pBufferGL = FRenderGL_Buffer::Get(pBuffer);
@@ -1470,14 +1469,14 @@ int FRenderDriver_OpenGL::GetCapability(ERenderDriverCaps Cap)
 	switch (Cap)
 	{
 #if defined RS_OPENGL_ES2
-		case RD_CAPS_GEOMETRY_PROGRAM:
-		case RD_CAPS_TESSELLATION_PROGRAM:
+		case RD_CAPS_PROGRAM_GEOMETRY:
+		case RD_CAPS_PROGRAM_TESSELLATION:
 			return 0;
 #else
-		case RD_CAPS_GEOMETRY_PROGRAM:
-			return 1;
-		case RD_CAPS_TESSELLATION_PROGRAM:
-			return 0;
+		case RD_CAPS_PROGRAM_GEOMETRY:
+			return GLEW_ARB_geometry_shader4;
+		case RD_CAPS_PROGRAM_TESSELLATION:
+			return GLEW_ARB_tessellation_shader;
 #endif
 		case RD_CAPS_ALIGNMENT_INDEXBUFFER:
 			return 32;

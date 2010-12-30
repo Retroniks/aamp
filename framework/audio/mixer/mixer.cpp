@@ -35,7 +35,7 @@ FVoiceMixer* FVoice::ms_pMixer = 0x0;
 // Function:	SampleMonoData
 // Description: Sample from a mono signal. Supports interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline void SampleMonoData(int32& rOutput, const volatile int16* pData, const volatile int64& Position)
+F_FORCEINLINE void SampleMonoData(int32& rOutput, const int16* pData, const int64& Position)
 {
 #ifdef MIXER_INTERPOLATION
 	int32 iSample	= int32(Position >> FracBits);
@@ -53,7 +53,7 @@ inline void SampleMonoData(int32& rOutput, const volatile int16* pData, const vo
 // Function:	SampleStereoData
 // Description: Sample from a stereo signal. Supports interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline void SampleStereoData(int32& rOutputL, int32& rOutputR, const volatile int16* pData[], const volatile int64& Position)
+F_FORCEINLINE void SampleStereoData(int32& rOutputL, int32& rOutputR, const int16* pData[], const int64& Position)
 {
 #ifdef MIXER_INTERPOLATION
 	int32 iSample = int32(Position >> FracBits);
@@ -101,10 +101,10 @@ void FVoice::EnableRetrigRamping()
 	{
 #ifdef MIXER_DSP
 		if (FAbs((m_pData[0][m_Position >> FracBits] * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-		        FAbs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+			FAbs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
 #else
 		if (FAbs(m_pData[0][m_Position >> FracBits] * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-		        FAbs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+			FAbs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
 #endif
 			EnableRamping();
 	}

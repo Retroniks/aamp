@@ -35,7 +35,7 @@ void FRenderAttrib::SetDefault()
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
 	m_DepthOffset = 0;
-	m_Shader = 0;
+	m_Program = 0;
 	m_ClipRect = 0;
 	m_StencilMask = 0xFF;
 	m_StencilOpBack = 0;
@@ -48,7 +48,7 @@ void FRenderAttrib::SetDefault()
 	m_VertexAttribBitMask = 0xFF;
 
 	FMemZero(m_pTextures, sizeof(m_pTextures));
-	FMemZero(m_pShaderConstants, sizeof(m_pShaderConstants));
+	FMemZero(m_pProgramConstants, sizeof(m_pProgramConstants));
 
 #ifdef F_CONF_DEBUG
 	m_pShaderName = "";
@@ -112,22 +112,22 @@ void FRenderAttrib::SetStencilOpFront(ERenderDriverStencilOp StencilFail, ERende
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetShader
+// Function:	SetProgram
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetShader(uint32 Hash, uint32 Variation)
+void FRenderAttrib::SetProgram(uint32 Hash, uint32 Variation)
 {
-	m_Shader = Hash;
-	m_ShaderVariation = Variation;
+	m_Program = Hash;
+	m_ProgramVariation = Variation;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetShader
+// Function:	SetProgram
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetShader(const char* pName, uint32 Variation)
+void FRenderAttrib::SetProgram(const char* pName, uint32 Variation)
 {
-	SetShader(FHash32(pName), Variation);
+	SetProgram(FHash32(pName), Variation);
 
 #ifdef F_CONF_DEBUG
 	m_pShaderName = pName;
@@ -135,14 +135,14 @@ void FRenderAttrib::SetShader(const char* pName, uint32 Variation)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetShaderConstants
+// Function:	SetProgramConstants
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetShaderConstants(int iBinding, FRenderBuffer* pBuffer)
+void FRenderAttrib::SetProgramConstants(int iBinding, FRenderBuffer* pBuffer)
 {
 	F_ASSERT(pBuffer->m_Type == RD_BUFFER_CONSTANT);
 	F_ASSERT2(iBinding >= 0 && iBinding < RD_MAX_CONSTANTBINDINGS, "Index out of range");
-	m_pShaderConstants[iBinding] = pBuffer;
+	m_pProgramConstants[iBinding] = pBuffer;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

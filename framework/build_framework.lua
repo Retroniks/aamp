@@ -52,6 +52,7 @@ subprojects["net"				] = CreateSubproject( CollectRecursive(path .. "net/*.cpp")
 subprojects["audio"				] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
 subprojects["driver_net"		] = CreateSubproject( CollectRecursive(path .. "driver/net_posix/*.cpp"), {}, {}, false )
 subprojects["driver_opengl"		] = CreateSubproject( CollectRecursive(path .. "driver/render_opengl/*.cpp"), {}, {}, true )
+subprojects["driver_nullrender"	] = CreateSubproject( CollectRecursive(path .. "driver/render_null/*.cpp"), {}, {}, true )
 subprojects["driver_portaudio"	] = CreateSubproject( CollectRecursive(path .. "driver/audio_portaudio/*.cpp"), {"AUDIO_USE_PORTAUDIO"}, {}, true )
 subprojects["gui"				] = CreateSubproject( CollectRecursive(path .. "gui/*.cpp"), {}, {}, true )
 subprojects["graphics"			] = CreateSubproject( CollectRecursive(path .. "render/*.cpp"), {}, {}, true )
@@ -190,6 +191,7 @@ function CreateBasicConf()
 	end
 
 	if family == "windows" then
+		conf.cc.flags:Add("/Oi")			-- enable intrinsic
 		conf.cc.flags:Add("/W3")			-- set warning level
 		conf.cc.flags:Add("/GF")			-- enable string pooling
 		conf.cc.flags:Add("/GA")			-- optimize for windows
@@ -238,7 +240,6 @@ function CreateProfileConf()
 
 	if family == "windows" then
 		conf.cc.flags:Add("/Z7")			-- enable debug info
-		conf.cc.flags:Add("/Oi")			-- enable intrinsic
 		conf.cc.flags:Add("/Ot")			-- favor code speed
 		conf.cc.flags:Add("/GS-")			-- disable security checks
 		conf.link.flags:Add("/DEBUG")
@@ -256,7 +257,6 @@ function CreateReleaseConf()
 	conf.cc.defines:Add("F_CONF_RELEASE")
 
 	if family == "windows" then
-		conf.cc.flags:Add("/Oi")			-- enable intrinsic
 		conf.cc.flags:Add("/Ot")			-- favor code speed
 		conf.cc.flags:Add("/GS-")			-- disable security checks
 	end

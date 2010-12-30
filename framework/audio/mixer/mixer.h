@@ -67,17 +67,17 @@ private:
 	void					Step();
 
 private:
-	volatile bool			m_bEnabled;
-	volatile bool			m_bReverse;			// True if the sample is playing backwards
-	volatile int8			m_Pan;				// -64 - 64, 0 = center
-	volatile uint8			m_Volume;			// 0 - 255, 128 = natural
-	volatile uint8			m_PlayMode;			// Normal, Loop, Ping-Pong Loop
-	volatile int32			m_LoopStart;
-	volatile int32			m_LoopEnd;
-	volatile int64			m_Position;
-	volatile int32			m_Speed;
-	volatile uint32			m_DataLength;
-	volatile const int16*	m_pData[2];
+	bool					m_bEnabled;
+	bool					m_bReverse;			// True if the sample is playing backwards
+	int8					m_Pan;				// -64 - 64, 0 = center
+	uint8					m_Volume;			// 0 - 255, 128 = natural
+	uint8					m_PlayMode;			// Normal, Loop, Ping-Pong Loop
+	int32					m_LoopStart;
+	int32					m_LoopEnd;
+	int64					m_Position;
+	int32					m_Speed;
+	uint32					m_DataLength;
+	const int16*			m_pData[2];
 
 	// Internal
 	uint16					m_VolumeL;			// Left volume; Calculated from m_Volume and m_Pan
@@ -127,7 +127,7 @@ public:
 	int						GetGain()													const	{ return m_Gain; }
 	int						GetNumVoices()												const	{ return m_nVoices; }
 	int						GetNumPlayingVoices()										const;
-	FVoice&					GetVoice(int i)														{ return m_pVoices[i]; }
+	FVoice*					GetVoice(int i)														{ return m_pVoices+i; }
 	FVoice*					GetVoiceArray()														{ return m_pVoices; }
 	int						GetFreeVoiceIndex();
 

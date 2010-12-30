@@ -144,3 +144,4 @@ template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b =
 #include "memorymanager.h"
 #include "profiler.h"
 #undef FRAMEWORK_BASEINCLUDE
+#define FRAMEWORK_INCLUDED

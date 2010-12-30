@@ -38,8 +38,8 @@ public:
 
 public:
 	FRenderResource F_ALIGN(4)* m_pResource;
-	FRenderBuffer* m_pSuper; // If non-zero this is a subset to a larger buffer
-	LBufferData m_BufferData; // Used to update buffer content
+	FRenderBuffer* m_pSuperSet;	// If non-zero this buffer is a subset of a larger buffer
+	LBufferData m_BufferData;	// Used to update buffer content
 
 	ERenderDriverUsage m_Usage;
 	FRD_BufferType m_Type;

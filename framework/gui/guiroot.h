@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/math/vec2.h>
-#include <framework/input/inputkit.h>
+#include <framework/input/inputdrv.h>
 #include "guielement.h"
 #include "guiskin.h"
 

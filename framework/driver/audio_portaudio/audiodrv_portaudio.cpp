@@ -56,7 +56,7 @@ private:
 	PaStream*				m_pStream;
 };
 
-F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "Driver.PortAudio");
+F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PortAudioCallback
@@ -142,7 +142,7 @@ bool FAudioDriver_PortAudio::Open(FAudioDriverFmt Format, int SampleRate)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
-	FSystem::Trace("[PortAudioDrv] %s running %s at %i Hz, 16-bit %s with %i ms latency\n", pDeviceInfo->name, pHostAPI->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
+	FSystem::Trace("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 
 	// Initialize Mixer
 	m_Mixer.Init(nSamples, m_SampleRate);
@@ -253,7 +253,7 @@ int32 FAudioDriver_PortAudio::GetNumPlayingVoices() const
 	for (int i = 0; i < m_VoicePools.GetSize(); i++)
 	{
 		for (int j = 0; j < m_VoicePools[i]->GetNumVoices(); j++)
-			if (m_VoicePools[i]->GetVoice(j).IsEnabled())
+			if (m_VoicePools[i]->GetVoice(j)->IsEnabled())
 				n++;
 	}
 

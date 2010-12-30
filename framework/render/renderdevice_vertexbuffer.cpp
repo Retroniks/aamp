@@ -14,7 +14,7 @@
 FRenderBuffer::FRenderBuffer()
 {
 	m_Flags = 0;
-	m_pSuper = 0x0;
+	m_pSuperSet = 0x0;
 	m_pResource = 0x0;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
@@ -61,7 +61,7 @@ void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int Byt
 	m_Type = pSharedBuffer->m_Type;
 	m_Flags = pSharedBuffer->m_Flags;
 	m_Usage = pSharedBuffer->m_Usage;
-	m_pSuper = pSharedBuffer;
+	m_pSuperSet = pSharedBuffer;
 	m_ByteWidth = ByteWidth;
 	m_ByteOffset = ByteOffset;
 }
@@ -78,7 +78,7 @@ void FRenderBuffer::Destroy()
 	if (m_pResource)
 		m_pResource->OnDestroy();
 
-	m_pSuper = 0x0;
+	m_pSuperSet = 0x0;
 	m_pResource = 0x0;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;

@@ -10,7 +10,7 @@
 #include <framework/math/plane.h>
 #include <framework/math/linesegment.h>
 #include <framework/math/intersect.h>
-#include <framework/input/inputkit.h>
+#include <framework/input/inputdrv.h>
 #include <framework/render/image.h>
 #include <framework/render/color.h>
 #include <framework/system/system.h>
@@ -57,10 +57,14 @@ bool IsKeyDown(int Key)
 
 int main()
 {
+	fp32 Normal = F_FP32_MIN;
+	fp32 Denormal = F_FP32_MIN/2.0f;
+	fp32 Test = Normal + Denormal - Normal;
+
 	DWad Wad;
 	Wad.Open("c:/jdoom/jdoom/doom2.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP15");
+	FSharedPtr<DWorld> World = Wad.LoadMap("MAP16");
 	if (!World)
 		return 1;
 
