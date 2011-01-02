@@ -18,7 +18,7 @@ class FRenderBuffer
 
 	struct LBufferData
 	{
-		atomic_voidp m_pSysMem;
+		void* m_pSysMem;
 		int32 m_ByteOffset;
 		int32 m_ByteWidth;
 	};

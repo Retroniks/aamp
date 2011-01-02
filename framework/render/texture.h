@@ -49,7 +49,7 @@ public:
 
 public:
 	FRenderResource F_ALIGN(4)* m_pHandle;
-	atomic_voidp m_pData;
+	void* m_pData;
 
 	int16 m_Width;
 	int16 m_Height;

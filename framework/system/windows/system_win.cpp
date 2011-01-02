@@ -296,25 +296,25 @@ void Mutex_Unlock(MutexT hMutex)
 }
 */
 
-F_STATICASSERT(sizeof(atomic_int32) == sizeof(volatile long));
-F_STATICASSERT(sizeof(atomic_uint32) == sizeof(volatile long));
+F_STATICASSERT(sizeof(int32) == sizeof(volatile long));
+F_STATICASSERT(sizeof(uint32) == sizeof(volatile long));
 
-int32 FAtomicIncrement     		(atomic_int32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
-int32 FAtomicDecrement     		(atomic_int32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }
-int32 FAtomicAdd           		(atomic_int32& rDst, int32 Add)					{ return InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
-int32 FAtomicSub           		(atomic_int32& rDst, int32 Sub)					{ return InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
-int32 FAtomicExchange      		(atomic_int32& rDst, int32 Val)					{ return InterlockedExchange((volatile long*)&rDst, Val); }
-int32 FAtomicCompareExchange	(atomic_int32& rDst, int32 Cmp, int32 Val)		{ return InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
+int32 FAtomicIncrement     		(int32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
+int32 FAtomicDecrement     		(int32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }
+int32 FAtomicAdd           		(int32& rDst, int32 Add)				{ return InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
+int32 FAtomicSub           		(int32& rDst, int32 Sub)				{ return InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
+int32 FAtomicExchange      		(int32& rDst, int32 Val)				{ return InterlockedExchange((volatile long*)&rDst, Val); }
+int32 FAtomicCompareExchange	(int32& rDst, int32 Cmp, int32 Val)		{ return InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
 
-uint32 FAtomicIncrement     	(atomic_uint32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
-uint32 FAtomicDecrement     	(atomic_uint32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }
-uint32 FAtomicAdd           	(atomic_uint32& rDst, uint32 Add)				{ return InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
-uint32 FAtomicSub           	(atomic_uint32& rDst, uint32 Sub)				{ return InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
-uint32 FAtomicExchange      	(atomic_uint32& rDst, uint32 Val)				{ return InterlockedExchange((volatile long*)&rDst, Val); }
-uint32 FAtomicCompareExchange	(atomic_uint32& rDst, uint32 Cmp, uint32 Val)	{ return InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
+uint32 FAtomicIncrement     	(uint32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
+uint32 FAtomicDecrement     	(uint32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }
+uint32 FAtomicAdd           	(uint32& rDst, uint32 Add)				{ return InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
+uint32 FAtomicSub           	(uint32& rDst, uint32 Sub)				{ return InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
+uint32 FAtomicExchange      	(uint32& rDst, uint32 Val)				{ return InterlockedExchange((volatile long*)&rDst, Val); }
+uint32 FAtomicCompareExchange	(uint32& rDst, uint32 Cmp, uint32 Val)	{ return InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
 
-void* FAtomicExchange			(atomic_voidp& rDst, void* Val)					{ return InterlockedExchangePointer((volatile PVOID*)&rDst, Val); }
-void* FAtomicCompareExchange	(atomic_voidp& rDst, void* Cmp, void* Val)		{ return InterlockedCompareExchangePointer((volatile PVOID*)&rDst, Val, Cmp); }
+void* FAtomicExchange			(void*& rDst, void* Val)				{ return InterlockedExchangePointer((volatile PVOID*)&rDst, Val); }
+void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return InterlockedCompareExchangePointer((volatile PVOID*)&rDst, Val, Cmp); }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WinMain

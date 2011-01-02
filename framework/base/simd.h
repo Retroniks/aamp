@@ -6,81 +6,76 @@
 
 #pragma once
 
-#include "base.h"
 #include <cmath>
+#include "base.h"
 
-#define SIMD_NONE
 //#define SIMD_ALTIVEC
 //#define SIMD_SSE 2
 //#define SIMD_SSE 3
 //#define SIMD_SSE 4
 
-#if defined SIMD_NONE
-class vec128
-{
-public:
-	union
-	{
-		fp32 x;
-		uint32 x_u32;
-	};
-	union
-	{
-		fp32 y;
-		uint32 y_u32;
-	};
-	union
-	{
-		fp32 z;
-		uint32 z_u32;
-	};
-	union
-	{
-		fp32 w;
-		uint32 w_u32;
-	};
-
-	vec128() {}
-	vec128(fp32 _x, fp32 _y, fp32 _z, fp32 _w) : x(_x), y(_y), z(_z), w(_w) {}
-	vec128(uint32 _x, uint32 _y, uint32 _z, uint32 _w) : x_u32(_x), y_u32(_y), z_u32(_z), w_u32(_w) {}
-	vec128(fp32 f) : x(f), y(f), z(f), w(f) {}
-	vec128(uint32 i) : x_u32(i), y_u32(i), z_u32(i), w_u32(i) {}
-	vec128(const vec128& v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
-	const vec128& operator=(const vec128& v) { x = v.x; y = v.y; z = v.z; w = v.w; }
-};
-
-#elif defined SIMD_ALTIVEC
+// Apple, IBM AltiVec/VMX
+#if defined SIMD_ALTIVEC
 #	include <altivec.h>
 #	undef bool
 #	undef pixel
-typedef vector fp32 vec128;
+	
+	typedef vector fp32 vec128;
 
-
-
+// Sony, IBM, Toshiba Cell SPU
 #elif defined SIMD_SPU
-typedef vector fp32 vec128;
+	typedef vector fp32 vec128;
 
-
-
+// Intel SSE
 #elif defined SIMD_SSE
 #	include <xmmintrin.h>
 
 #	if SIMD_SSE >= 2
 #		include <emmintrin.h>
 #	endif
-
 #	if SIMD_SSE >= 3
 #		include <pmmintrin.h>
 #	endif
-
 #	if SIMD_SSE >= 4
 #		include <smmintrin.h>
 #	endif
 
-typedef __m128 vec128;
+	typedef __m128 vec128;
 
+// C++ fallback implementation
 #else
-#error SIMD math not implemented for this platform
+	class vec128
+	{
+	public:
+		vec128() {}
+		vec128(fp32 _x, fp32 _y, fp32 _z, fp32 _w) : x(_x), y(_y), z(_z), w(_w) {}
+		vec128(uint32 _x, uint32 _y, uint32 _z, uint32 _w) : x_u32(_x), y_u32(_y), z_u32(_z), w_u32(_w) {}
+		vec128(fp32 f) : x(f), y(f), z(f), w(f) {}
+		vec128(uint32 i) : x_u32(i), y_u32(i), z_u32(i), w_u32(i) {}
+		vec128(const vec128& v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
+		const vec128& operator=(const vec128& v) { x = v.x; y = v.y; z = v.z; w = v.w; }
+
+		union
+		{
+			fp32 x;
+			uint32 x_u32;
+		};
+		union
+		{
+			fp32 y;
+			uint32 y_u32;
+		};
+		union
+		{
+			fp32 z;
+			uint32 z_u32;
+		};
+		union
+		{
+			fp32 w;
+			uint32 w_u32;
+		};
+	};
 #endif
 
 /*-----------------------------------------------------------------*\
@@ -996,6 +991,7 @@ F_FORCEINLINE vec128 vShiftLeftByte(vec128 v, uint32 nBytes)
 		default:return vec_sld(v,v, 3);
 	}
 #elif defined SIMD_SPU
+	F_ERROR_NOTIMPLEMENTED;
 #elif defined SIMD_SSE
 	switch(nBytes)
 	{
