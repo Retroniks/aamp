@@ -233,7 +233,7 @@ public:
 		}
 
 		// Create audio device
-		m_AudioDriver = FClassFactory::Create("Driver.PortAudio");
+		m_AudioDriver = FClassFactory::Create("PortAudioDrv");
 		if (!m_AudioDriver->Open(AD_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio device\n");
