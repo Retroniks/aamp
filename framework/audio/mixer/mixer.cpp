@@ -6,6 +6,7 @@
 
 // TODO: Better volume ramping code
 
+#include <framework/base/simd.h>
 #include <framework/base/libc.h>
 #include <framework/audio/audiodrv.h>
 #include "mixerdsp.h"
@@ -99,26 +100,16 @@ void FVoice::EnableRetrigRamping()
 	// Stereo sample?
 	if (IsStereo())
 	{
-#ifdef MIXER_DSP
-		if (FAbs((m_pData[0][m_Position >> FracBits] * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			FAbs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
-#else
 		if (FAbs(m_pData[0][m_Position >> FracBits] * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
 			FAbs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
-#endif
 			EnableRamping();
 	}
 	else
 	{
 		int16 Data = m_pData[0][m_Position >> FracBits];
 
-#ifdef MIXER_DSP
-		if (FAbs((Data * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			FAbs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
-#else
 		if (FAbs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
 			FAbs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
-#endif
 			EnableRamping();
 	}
 }
@@ -257,10 +248,6 @@ int32 FVoice::GetOutputLevel()
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
 
-#ifndef MIXER_DSP
-	Output = Output >> VolumeBits;
-#endif
-
 	return FClamp(Output / Samples, 0, ClipMax);
 #else
 	return 0;
@@ -374,82 +361,6 @@ void FVoice::SetSampleRate(uint32 SampleRate)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetMonoData
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVoice::GetMonoData(int32& Output)
-{
-	if (IsStereo())
-	{
-		// Stereo Data
-		int32 LOutput, ROutput;
-
-#ifdef MIXER_DSP
-		if (m_Position < m_ScaledDataLength)
-		{
-			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
-			Output = (LOutput + ROutput) * m_Volume >> VolumeBits; // Apply Volume
-		}
-		else
-			Output = 0;
-
-		if (m_pDSP)
-			m_pDSP->Process(Output, Output);
-#else
-		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
-		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
-#endif
-
-#ifdef MIXER_STATISTICS
-		m_StatsOutputLevel += FAbs(Output);
-		m_StatsOutputSamples++;
-#endif
-	}
-	else
-	{
-		// Mono Data
-#ifdef MIXER_DSP
-		if (m_Position < m_ScaledDataLength)
-		{
-			SampleMonoData(Output, m_pData[0], m_Position);
-			Output = Output * m_Volume >> VolumeBits; // Apply Volume
-		}
-		else
-			Output = 0;
-
-		if (m_pDSP)
-			m_pDSP->Process(Output, Output);
-#else
-		SampleMonoData(Output, m_pData[0], m_Position);
-		Output = Output * m_Volume; // Apply Volume
-#endif
-
-#ifdef MIXER_STATISTICS
-		m_StatsOutputLevel += FAbs(Output);
-		m_StatsOutputSamples++;
-#endif
-	}
-
-#ifdef MIXER_VOLUME_RAMPING
-	if (m_bRamping)
-	{
-		// Interpolate
-		Output = m_LastLOutput + ((Output - m_LastLOutput) * m_RampStep >> RampBits);
-
-		if (++m_RampStep >= RampSteps)
-		{
-			m_LastLOutput = Output;
-			m_bRamping = false;
-		}
-	}
-	else
-		m_LastLOutput = Output;
-#endif
-
-	Step();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetStereoData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -458,25 +369,10 @@ void FVoice::GetStereoData(int32& LOutput, int32& ROutput)
 	if (IsStereo())
 	{
 		// Stereo Data
-#ifdef MIXER_DSP
-		if (m_Position < m_ScaledDataLength)
-		{
-			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
-
-			LOutput = LOutput * m_VolumeL >> VolumeBits; // Apply Volume and Pan
-			ROutput = ROutput * m_VolumeR >> VolumeBits; // Apply Volume and Pan
-		}
-		else
-			LOutput = ROutput = 0;
-
-		if (m_pDSP)
-			m_pDSP->Process(LOutput, ROutput, LOutput, ROutput);
-#else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
 		LOutput = LOutput * m_VolumeL; // Apply Volume and Pan
 		ROutput = ROutput * m_VolumeR; // Apply Volume and Pan
-#endif
 
 #ifdef MIXER_STATISTICS
 		m_StatsOutputLevel += FAbs(LOutput + ROutput);
@@ -486,27 +382,11 @@ void FVoice::GetStereoData(int32& LOutput, int32& ROutput)
 	else
 	{
 		// Mono Data
-#ifdef MIXER_DSP
-		if (m_Position < m_ScaledDataLength)
-		{
-			int32 Data;
-			SampleMonoData(Data, m_pData[0], m_Position);
-
-			LOutput = Data * m_VolumeL >> VolumeBits; // Apply Volume and Pan
-			ROutput = Data * m_VolumeR >> VolumeBits; // Apply Volume and Pan
-		}
-		else
-			LOutput = ROutput = 0;
-
-		if (m_pDSP)
-			m_pDSP->Process(LOutput, ROutput, LOutput, ROutput);
-#else
 		int32 Data;
 		SampleMonoData(Data, m_pData[0], m_Position);
 
 		LOutput = Data * m_VolumeL; // Apply Volume and Pan
 		ROutput = Data * m_VolumeR; // Apply Volume and Pan
-#endif
 
 #ifdef MIXER_STATISTICS
 		m_StatsOutputLevel += FAbs(LOutput + ROutput);

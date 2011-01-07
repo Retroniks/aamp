@@ -10,10 +10,11 @@
 #include "base.h"
 
 //#define SIMD_ALTIVEC
-//#define SIMD_SSE 2
+#define SIMD_SSE 2
 //#define SIMD_SSE 3
 //#define SIMD_SSE 4
 
+// ----------------------------------------------------------------
 // Apple, IBM AltiVec/VMX
 #if defined SIMD_ALTIVEC
 #	include <altivec.h>
@@ -22,12 +23,14 @@
 	
 	typedef vector fp32 vec128;
 
+// ----------------------------------------------------------------
 // Sony, IBM, Toshiba Cell SPU
 #elif defined SIMD_SPU
 	typedef vector fp32 vec128;
 
+// ----------------------------------------------------------------
 // Intel SSE
-#elif defined SIMD_SSE
+#elif defined SIMD_SSE && defined F_COMPILER_CL
 #	include <xmmintrin.h>
 
 #	if SIMD_SSE >= 2
@@ -42,7 +45,8 @@
 
 	typedef __m128 vec128;
 
-// C++ fallback implementation
+// ----------------------------------------------------------------
+// C++ backend
 #else
 	class vec128
 	{
@@ -53,7 +57,6 @@
 		vec128(fp32 f) : x(f), y(f), z(f), w(f) {}
 		vec128(uint32 i) : x_u32(i), y_u32(i), z_u32(i), w_u32(i) {}
 		vec128(const vec128& v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
-		const vec128& operator=(const vec128& v) { x = v.x; y = v.y; z = v.z; w = v.w; }
 
 		union
 		{
@@ -166,65 +169,45 @@ F_FORCEINLINE void vStore			(fp32* p, vec128 v);
 F_FORCEINLINE void vStore_u32		(uint32* p, vec128 v);
 
 /*-----------------------------------------------------------------*\
- | THE IMPLEMENTATION
+ | IMPLEMENTATION
 \*-----------------------------------------------------------------*/
 
-
-// macros
-
-#if defined SIMD_ALTIVEC
-
-#elif defined SIMD_SPU
-#define F_SHUFFLE_MSK(_i0, _i1, _i2, _i3) ((vec128)((vector unsigned char){ _i0*4, _i0*4+1, _i0*4+2, _i0*4+3,\
-	_i1*4, _i1*4+1, _i1*4+2, _i1*4+3,\
-	_i2*4+16, _i2*4+1+16, _i2*4+2+16, _i2*4+3+16,\
-	_i3*4+16, _i3*4+1+16, _i3*4+2+16, _i3*4+3+16}))
-#elif defined SIMD_SSE
-#define F_SHUFFLE_MSK(_i0, _i1, _i2, _i3) ((vec128)_MM_SHUFFLE(3-_i0, 3-_i1, 3-_i2, 3-_i3))
-#else
-
-#endif
-
-
-#if defined SIMD_ALTIVEC
-#define vShuffle2(v1, v2, _i0, _i1, _i2, _i3) \
-		vec_perm(v1, v2, (vector unsigned char){ \
-					_i0*4, _i0*4+1, _i0*4+2, _i0*4+3,\
-					_i1*4, _i1*4+1, _i1*4+2, _i1*4+3,\
-					_i2*4, _i2*4+1, _i2*4+2, _i2*4+3,\
-					_i3*4, _i3*4+1, _i3*4+2, _i3*4+3,\
-					})
-#elif defined SIMD_SPU
-#define vShuffle2(v1, v2, _i0, _i1, _i2, _i3) \
-		spu_shuffle(v1, v2, (vector unsigned char){ \
-					_i0*4, _i0*4+1, _i0*4+2, _i0*4+3,\
-					_i1*4, _i1*4+1, _i1*4+2, _i1*4+3,\
-					_i2*4, _i2*4+1, _i2*4+2, _i2*4+3,\
-					_i3*4, _i3*4+1, _i3*4+2, _i3*4+3,\
-					})
-#elif defined SIMD_SSE
-#else
-#endif
-
-#if defined SIMD_ALTIVEC
-#define vMask(x, y, z, w) vLoad_u32(x * 0xffffffff, y * 0xffffffff, z * 0xffffffff, w * 0xffffffff)
-#elif defined SIMD_SPU
-//#define vMask(x, y, z, w) vLoad_u32(x * 0xffffffff, y * 0xffffffff, z * 0xffffffff, w * 0xffffffff)
-#define vMask(x, y, z, w) ((vec128) spu_maskb((u16)((~(1-x)&0xf000) | (~(1-y)&0xf00) | (~(1-z)&0xf0) | (~(1-w)&0xf))))
-//#define vMask(x, y, z, w) ((vec128) spu_maskw((uint8)((x?8:0) | (y?4:0) | (z?2:0) | (w?1:0))))
-#elif defined SIMD_SSE
-#define vMask(x, y, z, w) vLoad_u32(x * 0xffffffff, y * 0xffffffff, z * 0xffffffff, w * 0xffffffff)
-#else
-#define vMask(x, y, z, w) vLoad_u32(x * 0xffffffff, y * 0xffffffff, z * 0xffffffff, w * 0xffffffff)
-#endif
-
-#if defined SIMD_ALTIVEC || defined SIMD_SPU
+// vShuffle1
 #define vShuffle1(v, _i0, _i1, _i2, _i3) \
 		vShuffle2(v, v, _i0, _i1, _i2, _i3)
+
+// vShuffle2
+#if defined SIMD_ALTIVEC
+	#define vShuffle2(v1, v2, _i0, _i1, _i2, _i3) \
+			vec_perm(v1, v2, (vector unsigned char){ \
+						_i0*4, _i0*4+1, _i0*4+2, _i0*4+3,\
+						_i1*4, _i1*4+1, _i1*4+2, _i1*4+3,\
+						_i2*4, _i2*4+1, _i2*4+2, _i2*4+3,\
+						_i3*4, _i3*4+1, _i3*4+2, _i3*4+3,\
+						})
+#elif defined SIMD_SPU
+	#define vShuffle2(v1, v2, _i0, _i1, _i2, _i3) \
+			spu_shuffle(v1, v2, (vector unsigned char){ \
+						_i0*4, _i0*4+1, _i0*4+2, _i0*4+3,\
+						_i1*4, _i1*4+1, _i1*4+2, _i1*4+3,\
+						_i2*4, _i2*4+1, _i2*4+2, _i2*4+3,\
+						_i3*4, _i3*4+1, _i3*4+2, _i3*4+3,\
+						})
 #elif defined SIMD_SSE
-#define vShuffle1(v, _i0, _i1, _i2, _i3) \
-		_mm_shuffle_ps(v, v, _MM_SHUFFLE(_i3, _i2, _i1, _i0))
+	#define vShuffle2(v1, v2, _i0, _i1, _i2, _i3) \
+		_mm_shuffle_ps(v1, v2, _MM_SHUFFLE(_i3, _i2, _i1, _i0))
 #else
+	vec128 vShuffle2(vec128 v1, vec128 v2, uint8 _i0, uint8 _i1, uint8 _i2, uint8 _i3)
+	{
+		return vec128(*(&v1.x_u32+_i0), *(&v1.x_u32+_i1), *(&v2.x_u32+_i2), *(&v2.x_u32+_i3));
+	}
+#endif
+
+// vMask
+#if defined SIMD_SPU
+	#define vMask(x, y, z, w) ((vec128) spu_maskb((u16)((~(1-x)&0xf000) | (~(1-y)&0xf00) | (~(1-z)&0xf0) | (~(1-w)&0xf))))
+#else
+	#define vMask(x, y, z, w) vLoad_u32(x * 0xffffffff, y * 0xffffffff, z * 0xffffffff, w * 0xffffffff)
 #endif
 
 
