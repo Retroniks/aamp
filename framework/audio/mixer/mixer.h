@@ -10,8 +10,8 @@
 #include <framework/base/array.h>
 #include <framework/audio/audiodrv.h>
 
-#define MIXER_INTERPOLATION
-#define MIXER_VOLUME_RAMPING
+//#define MIXER_INTERPOLATION
+//#define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
 //#define MIXER_DSP
 #define MIXER_STATISTICS
@@ -53,8 +53,7 @@ public:
 	void					SetData(const int16* pData0, const int16* pData1, int Length);
 
 	bool					IsEnabled()													const	{ return m_bEnabled; }
-	bool					IsStereo()													const	{ return m_pData[1] != 0x0; }
-	volatile const int16*	GetData(int i)												const	{ return m_pData[i]; }
+	const int16*			GetData()													const	{ return m_pData; }
 	int32					GetDataLength()												const	{ return m_DataLength; }
 	uint8					GetVolume()													const	{ return m_Volume; }
 	int8					GetPan()													const	{ return m_Pan; }
@@ -77,7 +76,7 @@ private:
 	int64					m_Position;
 	int32					m_Speed;
 	uint32					m_DataLength;
-	const int16*			m_pData[2];
+	const int16*			m_pData;
 
 	// Internal
 	uint16					m_VolumeL;			// Left volume; Calculated from m_Volume and m_Pan
