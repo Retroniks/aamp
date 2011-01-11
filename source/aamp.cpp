@@ -179,6 +179,7 @@ public:
 
 		m_Replayer.Reset(FNew FMODReplayer(m_AudioDriver));
 		m_Replayer->PlaybackStart(m_Song, false);
+		m_Replayer->OrderJump(6,0);
 	}
 
 	void Execute(int nArgs, char** pArgs)
@@ -282,13 +283,15 @@ public:
 				pFlow->GetSpeed(),
 				pFlow->GetBPM());
 
+			extern fp32 g_DebugMixTime;
+			printf(", MixTime: %.02f ms", g_DebugMixTime*1000);
+
 			int nMaxVoices = m_Song->GetNumTracks();
 			for (int i = 0; i < nMaxVoices; i++)
 			{
 				const int MaxVisualLevels = 30;
 
 				FVoice* pVoice = pMixer->GetVoice(i);
-
 
 				int Sample = pVoice->GetOutputLevel();
 
