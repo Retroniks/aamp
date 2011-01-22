@@ -20,16 +20,12 @@
 #define F_MEGABYTES(Bytes)						(Bytes << 20) // Actually mebibyte but megabyte sounds better
 
 // Compiler specifics
-#ifdef F_CONF_DEBUG__
-#	define F_FORCEINLINE						inline
-#else
-#	if defined F_COMPILER_GCC
-#		define F_FORCEINLINE					__attribute__((always_inline))
-#	elif defined F_COMPILER_CL
-#		define F_FORCEINLINE					__forceinline
-#	else
-#		define F_FORCEINLINE					inline
-#	endif
+#if defined F_COMPILER_GCC
+#	define F_FORCEINLINE						__attribute__((always_inline))
+#	define F_NEVERINLINE						__attribute__((noinline))
+#elif defined F_COMPILER_CL
+#	define F_FORCEINLINE						__forceinline
+#	define F_NEVERINLINE						__declspec(noinline)
 #endif
 
 #if defined F_COMPILER_GCC
@@ -69,8 +65,8 @@
 	typedef unsigned __int16	      			uint16;
 	typedef unsigned __int32           			uint32;
 	typedef unsigned __int64		  			uint64;
-	typedef unsigned int 						puint;
-	typedef signed int							pint;
+	typedef unsigned long 						puint;
+	typedef signed long							pint;
 #elif defined F_COMPILER_GCC
 	typedef signed int8_t             			int8;
 	typedef signed int16_t			  			int16;
@@ -81,8 +77,8 @@
 	typedef unsigned int16_t      				uint16;
 	typedef unsigned int32_t           			uint32;
 	typedef unsigned int64_t	  				uint64;
-	typedef unsigned int 						puint;
-	typedef signed int	 						pint;
+	typedef unsigned long 						puint;
+	typedef signed long	 						pint;
 #endif
 
 typedef int										bint;

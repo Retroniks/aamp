@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
+#include <framework/base/simd_impl.h>
 #include "quaternion.h"
 #include "mat4.h"
 
@@ -64,7 +65,7 @@ FMatrix4::FMatrix4(const fp32* pMatrix)
 
 	for (int y = 0; y < 4; y++)
 		for (int x = 0; x < 4; x++)
-			k[y][x] = pMatrix[i++];
+			s[y][x] = pMatrix[i++];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,9 +74,9 @@ FMatrix4::FMatrix4(const fp32* pMatrix)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec3 FMatrix4::operator * (const vec3& v) const
 {
-	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + k[3][0],
-	            v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + k[3][1],
-	            v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + k[3][2]);
+	return vec3(v.x*s[0][0] + v.y*s[1][0] + v.z*s[2][0] + s[3][0],
+	            v.x*s[0][1] + v.y*s[1][1] + v.z*s[2][1] + s[3][1],
+	            v.x*s[0][2] + v.y*s[1][2] + v.z*s[2][2] + s[3][2]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,10 +85,10 @@ vec3 FMatrix4::operator * (const vec3& v) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec4 FMatrix4::operator * (const vec4& v) const
 {
-	return vec4(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + v.w*k[3][0],
-	            v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
-	            v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + v.w*k[3][2],
-	            v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
+	return vec4(v.x*s[0][0] + v.y*s[1][0] + v.z*s[2][0] + v.w*s[3][0],
+	            v.x*s[0][1] + v.y*s[1][1] + v.z*s[2][1] + v.w*s[3][1],
+	            v.x*s[0][2] + v.y*s[1][2] + v.z*s[2][2] + v.w*s[3][2],
+	            v.x*s[0][3] + v.y*s[1][3] + v.z*s[2][3] + v.w*s[3][3]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,9 +97,9 @@ vec4 FMatrix4::operator * (const vec4& v) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec3 operator * (const vec3& v, const FMatrix4& m)
 {
-	return vec3(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
-	            v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
-	            v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
+	return vec3(v.x*m.s[0][0] + v.y*m.s[0][1] + v.z*m.s[0][2] + m.s[0][3],
+	            v.x*m.s[1][0] + v.y*m.s[1][1] + v.z*m.s[1][2] + m.s[1][3],
+	            v.x*m.s[2][0] + v.y*m.s[2][1] + v.z*m.s[2][2] + m.s[2][3]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,10 +108,10 @@ vec3 operator * (const vec3& v, const FMatrix4& m)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec4 operator * (const vec4& v, const FMatrix4& m)
 {
-	return vec4(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + v.w*m.k[0][3],
-	            v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + v.w*m.k[1][3],
-	            v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + v.w*m.k[2][3],
-	            v.x*m.k[3][0] + v.y*m.k[3][1] + v.z*m.k[3][2] + v.w*m.k[3][3]);
+	return vec4(v.x*m.s[0][0] + v.y*m.s[0][1] + v.z*m.s[0][2] + v.w*m.s[0][3],
+	            v.x*m.s[1][0] + v.y*m.s[1][1] + v.z*m.s[1][2] + v.w*m.s[1][3],
+	            v.x*m.s[2][0] + v.y*m.s[2][1] + v.z*m.s[2][2] + v.w*m.s[2][3],
+	            v.x*m.s[3][0] + v.y*m.s[3][1] + v.z*m.s[3][2] + v.w*m.s[3][3]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -124,10 +125,10 @@ FMatrix4 FMatrix4::operator * (const FMatrix4& m) const
 	for (int i = 0; i < 4; i++)
 		for (int j = 0; j < 4; j++)
 		{
-			Result.k[i][j] = 0;
+			Result.s[i][j] = 0;
 
 			for (int a = 0; a < 4; a++)
-				Result.k[i][j] += k[a][j] * m.k[i][a];
+				Result.s[i][j] += s[a][j] * m.s[i][a];
 		}
 
 	return Result;
@@ -148,9 +149,9 @@ void FMatrix4::operator *= (const FMatrix4& m)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec3 FMatrix4::Multiply3x3(const vec3& v) const
 {
-	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
-	            v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
-	            v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
+	return vec3(v.x*s[0][0] + v.y*s[1][0] + v.z*s[2][0],
+	            v.x*s[0][1] + v.y*s[1][1] + v.z*s[2][1],
+	            v.x*s[0][2] + v.y*s[1][2] + v.z*s[2][2]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -159,9 +160,9 @@ vec3 FMatrix4::Multiply3x3(const vec3& v) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec3 FMatrix4::Multiply3x3Transpose(const vec3& v) const
 {
-	return vec3(v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2],
-	            v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
-	            v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2]);
+	return vec3(v.x*s[0][0] + v.y*s[0][1] + v.z*s[0][2],
+	            v.x*s[1][0] + v.y*s[1][1] + v.z*s[1][2],
+	            v.x*s[2][0] + v.y*s[2][1] + v.z*s[2][2]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -170,7 +171,7 @@ vec3 FMatrix4::Multiply3x3Transpose(const vec3& v) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::LoadZero()
 {
-	FMemZero(k, sizeof(k));
+	FMemZero(s, sizeof(s));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -179,11 +180,11 @@ void FMatrix4::LoadZero()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::LoadIdentity()
 {
-	k[0][1] = k[0][2] = k[0][3] = 0;
-	k[1][0] = k[1][2] = k[1][3] = 0;
-	k[2][0] = k[2][1] = k[2][3] = 0;
-	k[3][0] = k[3][1] = k[3][2] = 0;
-	k[0][0] = k[1][1] = k[2][2] = k[3][3] = 1;
+	s[0][1] = s[0][2] = s[0][3] = 0;
+	s[1][0] = s[1][2] = s[1][3] = 0;
+	s[2][0] = s[2][1] = s[2][3] = 0;
+	s[3][0] = s[3][1] = s[3][2] = 0;
+	s[0][0] = s[1][1] = s[2][2] = s[3][3] = 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -225,9 +226,9 @@ void FMatrix4::LoadScale(fp32 x, fp32 y, fp32 z)
 {
 	LoadIdentity();
 
-	k[0][0] = x;
-	k[1][1] = y;
-	k[2][2] = z;
+	s[0][0] = x;
+	s[1][1] = y;
+	s[2][2] = z;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -241,8 +242,8 @@ void FMatrix4::LoadRotateX(fp32 Angle)
 
 	LoadIdentity();
 
-	k[1][1] = cosa; k[2][1] =-sina;
-	k[1][2] = sina; k[2][2] = cosa;
+	s[1][1] = cosa; s[2][1] =-sina;
+	s[1][2] = sina; s[2][2] = cosa;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -256,8 +257,8 @@ void FMatrix4::LoadRotateY(fp32 Angle)
 
 	LoadIdentity();
 
-	k[0][0] = cosa; k[0][2] =-sina;
-	k[2][0] = sina; k[2][2] = cosa;
+	s[0][0] = cosa; s[0][2] =-sina;
+	s[2][0] = sina; s[2][2] = cosa;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -271,8 +272,8 @@ void FMatrix4::LoadRotateZ(fp32 Angle)
 
 	LoadIdentity();
 
-	k[0][0] = cosa; k[1][0] =-sina;
-	k[0][1] = sina; k[1][1] = cosa;
+	s[0][0] = cosa; s[1][0] =-sina;
+	s[0][1] = sina; s[1][1] = cosa;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -373,20 +374,20 @@ bool FMatrix4::InverseSelf()
 	fp32 det, invDet;
 
 	// 2x2 sub-determinants required to calculate 4x4 determinant
-	fp32 det2_01_01 = k[0][0] * k[1][1] - k[0][1] * k[1][0];
-	fp32 det2_01_02 = k[0][0] * k[1][2] - k[0][2] * k[1][0];
-	fp32 det2_01_03 = k[0][0] * k[1][3] - k[0][3] * k[1][0];
-	fp32 det2_01_12 = k[0][1] * k[1][2] - k[0][2] * k[1][1];
-	fp32 det2_01_13 = k[0][1] * k[1][3] - k[0][3] * k[1][1];
-	fp32 det2_01_23 = k[0][2] * k[1][3] - k[0][3] * k[1][2];
+	fp32 det2_01_01 = s[0][0] * s[1][1] - s[0][1] * s[1][0];
+	fp32 det2_01_02 = s[0][0] * s[1][2] - s[0][2] * s[1][0];
+	fp32 det2_01_03 = s[0][0] * s[1][3] - s[0][3] * s[1][0];
+	fp32 det2_01_12 = s[0][1] * s[1][2] - s[0][2] * s[1][1];
+	fp32 det2_01_13 = s[0][1] * s[1][3] - s[0][3] * s[1][1];
+	fp32 det2_01_23 = s[0][2] * s[1][3] - s[0][3] * s[1][2];
 
 	// 3x3 sub-determinants required to calculate 4x4 determinant
-	fp32 det3_201_012 = k[2][0] * det2_01_12 - k[2][1] * det2_01_02 + k[2][2] * det2_01_01;
-	fp32 det3_201_013 = k[2][0] * det2_01_13 - k[2][1] * det2_01_03 + k[2][3] * det2_01_01;
-	fp32 det3_201_023 = k[2][0] * det2_01_23 - k[2][2] * det2_01_03 + k[2][3] * det2_01_02;
-	fp32 det3_201_123 = k[2][1] * det2_01_23 - k[2][2] * det2_01_13 + k[2][3] * det2_01_12;
+	fp32 det3_201_012 = s[2][0] * det2_01_12 - s[2][1] * det2_01_02 + s[2][2] * det2_01_01;
+	fp32 det3_201_013 = s[2][0] * det2_01_13 - s[2][1] * det2_01_03 + s[2][3] * det2_01_01;
+	fp32 det3_201_023 = s[2][0] * det2_01_23 - s[2][2] * det2_01_03 + s[2][3] * det2_01_02;
+	fp32 det3_201_123 = s[2][1] * det2_01_23 - s[2][2] * det2_01_13 + s[2][3] * det2_01_12;
 
-	det = ( - det3_201_123 * k[3][0] + det3_201_023 * k[3][1] - det3_201_013 * k[3][2] + det3_201_012 * k[3][3] );
+	det = ( - det3_201_123 * s[3][0] + det3_201_023 * s[3][1] - det3_201_013 * s[3][2] + det3_201_012 * s[3][3] );
 
 	if ( FAbs( det ) < MAT4_INVERSE_EPSILON ) {
 		return false;
@@ -395,55 +396,55 @@ bool FMatrix4::InverseSelf()
 	invDet = 1.0f / det;
 
 	// remaining 2x2 sub-determinants
-	fp32 det2_03_01 = k[0][0] * k[3][1] - k[0][1] * k[3][0];
-	fp32 det2_03_02 = k[0][0] * k[3][2] - k[0][2] * k[3][0];
-	fp32 det2_03_03 = k[0][0] * k[3][3] - k[0][3] * k[3][0];
-	fp32 det2_03_12 = k[0][1] * k[3][2] - k[0][2] * k[3][1];
-	fp32 det2_03_13 = k[0][1] * k[3][3] - k[0][3] * k[3][1];
-	fp32 det2_03_23 = k[0][2] * k[3][3] - k[0][3] * k[3][2];
+	fp32 det2_03_01 = s[0][0] * s[3][1] - s[0][1] * s[3][0];
+	fp32 det2_03_02 = s[0][0] * s[3][2] - s[0][2] * s[3][0];
+	fp32 det2_03_03 = s[0][0] * s[3][3] - s[0][3] * s[3][0];
+	fp32 det2_03_12 = s[0][1] * s[3][2] - s[0][2] * s[3][1];
+	fp32 det2_03_13 = s[0][1] * s[3][3] - s[0][3] * s[3][1];
+	fp32 det2_03_23 = s[0][2] * s[3][3] - s[0][3] * s[3][2];
 
-	fp32 det2_13_01 = k[1][0] * k[3][1] - k[1][1] * k[3][0];
-	fp32 det2_13_02 = k[1][0] * k[3][2] - k[1][2] * k[3][0];
-	fp32 det2_13_03 = k[1][0] * k[3][3] - k[1][3] * k[3][0];
-	fp32 det2_13_12 = k[1][1] * k[3][2] - k[1][2] * k[3][1];
-	fp32 det2_13_13 = k[1][1] * k[3][3] - k[1][3] * k[3][1];
-	fp32 det2_13_23 = k[1][2] * k[3][3] - k[1][3] * k[3][2];
+	fp32 det2_13_01 = s[1][0] * s[3][1] - s[1][1] * s[3][0];
+	fp32 det2_13_02 = s[1][0] * s[3][2] - s[1][2] * s[3][0];
+	fp32 det2_13_03 = s[1][0] * s[3][3] - s[1][3] * s[3][0];
+	fp32 det2_13_12 = s[1][1] * s[3][2] - s[1][2] * s[3][1];
+	fp32 det2_13_13 = s[1][1] * s[3][3] - s[1][3] * s[3][1];
+	fp32 det2_13_23 = s[1][2] * s[3][3] - s[1][3] * s[3][2];
 
 	// remaining 3x3 sub-determinants
-	fp32 det3_203_012 = k[2][0] * det2_03_12 - k[2][1] * det2_03_02 + k[2][2] * det2_03_01;
-	fp32 det3_203_013 = k[2][0] * det2_03_13 - k[2][1] * det2_03_03 + k[2][3] * det2_03_01;
-	fp32 det3_203_023 = k[2][0] * det2_03_23 - k[2][2] * det2_03_03 + k[2][3] * det2_03_02;
-	fp32 det3_203_123 = k[2][1] * det2_03_23 - k[2][2] * det2_03_13 + k[2][3] * det2_03_12;
+	fp32 det3_203_012 = s[2][0] * det2_03_12 - s[2][1] * det2_03_02 + s[2][2] * det2_03_01;
+	fp32 det3_203_013 = s[2][0] * det2_03_13 - s[2][1] * det2_03_03 + s[2][3] * det2_03_01;
+	fp32 det3_203_023 = s[2][0] * det2_03_23 - s[2][2] * det2_03_03 + s[2][3] * det2_03_02;
+	fp32 det3_203_123 = s[2][1] * det2_03_23 - s[2][2] * det2_03_13 + s[2][3] * det2_03_12;
 
-	fp32 det3_213_012 = k[2][0] * det2_13_12 - k[2][1] * det2_13_02 + k[2][2] * det2_13_01;
-	fp32 det3_213_013 = k[2][0] * det2_13_13 - k[2][1] * det2_13_03 + k[2][3] * det2_13_01;
-	fp32 det3_213_023 = k[2][0] * det2_13_23 - k[2][2] * det2_13_03 + k[2][3] * det2_13_02;
-	fp32 det3_213_123 = k[2][1] * det2_13_23 - k[2][2] * det2_13_13 + k[2][3] * det2_13_12;
+	fp32 det3_213_012 = s[2][0] * det2_13_12 - s[2][1] * det2_13_02 + s[2][2] * det2_13_01;
+	fp32 det3_213_013 = s[2][0] * det2_13_13 - s[2][1] * det2_13_03 + s[2][3] * det2_13_01;
+	fp32 det3_213_023 = s[2][0] * det2_13_23 - s[2][2] * det2_13_03 + s[2][3] * det2_13_02;
+	fp32 det3_213_123 = s[2][1] * det2_13_23 - s[2][2] * det2_13_13 + s[2][3] * det2_13_12;
 
-	fp32 det3_301_012 = k[3][0] * det2_01_12 - k[3][1] * det2_01_02 + k[3][2] * det2_01_01;
-	fp32 det3_301_013 = k[3][0] * det2_01_13 - k[3][1] * det2_01_03 + k[3][3] * det2_01_01;
-	fp32 det3_301_023 = k[3][0] * det2_01_23 - k[3][2] * det2_01_03 + k[3][3] * det2_01_02;
-	fp32 det3_301_123 = k[3][1] * det2_01_23 - k[3][2] * det2_01_13 + k[3][3] * det2_01_12;
+	fp32 det3_301_012 = s[3][0] * det2_01_12 - s[3][1] * det2_01_02 + s[3][2] * det2_01_01;
+	fp32 det3_301_013 = s[3][0] * det2_01_13 - s[3][1] * det2_01_03 + s[3][3] * det2_01_01;
+	fp32 det3_301_023 = s[3][0] * det2_01_23 - s[3][2] * det2_01_03 + s[3][3] * det2_01_02;
+	fp32 det3_301_123 = s[3][1] * det2_01_23 - s[3][2] * det2_01_13 + s[3][3] * det2_01_12;
 
-	k[0][0] = - det3_213_123 * invDet;
-	k[1][0] = + det3_213_023 * invDet;
-	k[2][0] = - det3_213_013 * invDet;
-	k[3][0] = + det3_213_012 * invDet;
+	s[0][0] = - det3_213_123 * invDet;
+	s[1][0] = + det3_213_023 * invDet;
+	s[2][0] = - det3_213_013 * invDet;
+	s[3][0] = + det3_213_012 * invDet;
 
-	k[0][1] = + det3_203_123 * invDet;
-	k[1][1] = - det3_203_023 * invDet;
-	k[2][1] = + det3_203_013 * invDet;
-	k[3][1] = - det3_203_012 * invDet;
+	s[0][1] = + det3_203_123 * invDet;
+	s[1][1] = - det3_203_023 * invDet;
+	s[2][1] = + det3_203_013 * invDet;
+	s[3][1] = - det3_203_012 * invDet;
 
-	k[0][2] = + det3_301_123 * invDet;
-	k[1][2] = - det3_301_023 * invDet;
-	k[2][2] = + det3_301_013 * invDet;
-	k[3][2] = - det3_301_012 * invDet;
+	s[0][2] = + det3_301_123 * invDet;
+	s[1][2] = - det3_301_023 * invDet;
+	s[2][2] = + det3_301_013 * invDet;
+	s[3][2] = - det3_301_012 * invDet;
 
-	k[0][3] = - det3_201_123 * invDet;
-	k[1][3] = + det3_201_023 * invDet;
-	k[2][3] = - det3_201_013 * invDet;
-	k[3][3] = + det3_201_012 * invDet;
+	s[0][3] = - det3_201_123 * invDet;
+	s[1][3] = + det3_201_023 * invDet;
+	s[2][3] = - det3_201_013 * invDet;
+	s[3][3] = + det3_201_012 * invDet;
 
 	return true;
 }
@@ -470,15 +471,17 @@ void FMatrix4::InverseOrthogonalSelf()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::TransposeSelf()
 {
+//	mTranspose(v, v[0], v[1], v[2], v[3]);
+
 	fp32 Tmp;
 
 	for (int i = 0; i < 4; i++)
 	{
 		for (int j = i+1; j < 4; j++)
 		{
-			Tmp = k[i][j];
-			k[i][j] = k[j][i];
-			k[j][i] = Tmp;
+			Tmp = s[i][j];
+			s[i][j] = s[j][i];
+			s[j][i] = Tmp;
 		}
 	}
 }
@@ -495,9 +498,9 @@ void FMatrix4::Transpose3x3Self()
 	{
 		for (int j = i+1; j < 3; j++)
 		{
-			Tmp = k[i][j];
-			k[i][j] = k[j][i];
-			k[j][i] = Tmp;
+			Tmp = s[i][j];
+			s[i][j] = s[j][i];
+			s[j][i] = Tmp;
 		}
 	}
 }
@@ -539,7 +542,7 @@ FMatrix4 FMatrix4::Transpose() const
 	{
 		for (int j = 0; j < 4; j++)
 		{
-			M.k[i][j] = k[j][i];
+			M.s[i][j] = s[j][i];
 		}
 	}
 
@@ -589,19 +592,19 @@ void FMatrix4::LoadLookAt(const vec3& Position, const vec3& View, const vec3& Up
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
 {
-	FMemZero(k, sizeof(k));
+	FMemZero(s, sizeof(s));
 
 	fp32 invxdelta = 1.0f / (xmax - xmin);
 	fp32 invydelta = 1.0f / (ymax - ymin);
 	fp32 invzdelta = 1.0f / (zmax - zmin);
 
-	k[0][0] = 2*invxdelta;
-	k[1][1] = 2*invydelta;
-	k[2][2] = -2*invzdelta;
-	k[3][3] = 1.0f;
-	k[3][0] = -(xmax + xmin) * invxdelta;
-	k[3][1] = -(ymax + ymin) * invydelta;
-	k[3][2] = -(zmax + zmin) * invzdelta;
+	s[0][0] = 2*invxdelta;
+	s[1][1] = 2*invydelta;
+	s[2][2] = -2*invzdelta;
+	s[3][3] = 1.0f;
+	s[3][0] = -(xmax + xmin) * invxdelta;
+	s[3][1] = -(ymax + ymin) * invydelta;
+	s[3][2] = -(zmax + zmin) * invzdelta;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -610,14 +613,14 @@ void FMatrix4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, f
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	FMemZero(k, sizeof(k));
+	FMemZero(s, sizeof(s));
 
 	fp32 f = 1.0f / FTan(Fov * 0.5f);
 	fp32 d = 1.0f / (Near - Far);
 
-	k[0][0] = f / Aspect;
-	k[1][1] = f;
-	k[2][2] = (Far + Near) * d;
-	k[3][2] = (2.0f * Far * Near) * d;
-	k[2][3] = -1;
+	s[0][0] = f / Aspect;
+	s[1][1] = f;
+	s[2][2] = (Far + Near) * d;
+	s[3][2] = (2.0f * Far * Near) * d;
+	s[2][3] = -1;
 }

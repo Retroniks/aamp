@@ -3,50 +3,49 @@
 #include <framework/base/random.h>
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
-#include <framework/base/system.h>
 #include <framework/base/stepinfo.h>
-#include <framework/system/thread.h>
-#include <framework/input/inputkit.h>
+#include <framework/system/system.h>
+#include <framework/system/threadpool.h>
+#include <framework/input/inputdrv.h>
 #include <framework/render/image.h>
 #include <framework/render/texture.h>
-#include <framework/render/renderdevice.h>
+#include <framework/render/renderdrv.h>
 
 #include <sdk/glew/glew.h>
 
 const int MAX_PRECACHE = 8;
 
-struct SImagePrecache
+class AImagePrecacheJob : public FThreadPoolJob
 {
-	SImagePrecache() : m_pFilename(0x0) { }
+public:
+	AImagePrecacheJob() : m_pFilename(0x0) { }
+
+	void operator () ()
+	{
+		FBlockFileReader Stream(m_pFilename);
+
+		m_Mutex.Lock();
+		m_Image.Destroy();
+		m_Image.Load(Stream);
+		m_Mutex.Unlock();
+	}
 
 	FImage m_Image;
 	FMutex m_Mutex;
+	FThread m_Thread;
 	const char* m_pFilename;
-	int* m_pThreadHandle;
 };
 
-static void LoadImageAsync(void* pData)
-{
-	SImagePrecache* pPrecache = (SImagePrecache*)pData;
-	FBlockFileReader Stream(pPrecache->m_pFilename);
-
-	pPrecache->m_Mutex.Lock();
-	pPrecache->m_Image.Destroy();
-	pPrecache->m_Image.Load(Stream);
-	pPrecache->m_Mutex.Unlock();
-	*pPrecache->m_pThreadHandle = F_THREAD_INVALID;
-}
-
-class CApplication : public FTraverseCallback
+class AApplication : public FTraverseCallback
 {
 public:
-	CApplication(const char* pPath)
+	AApplication(const char* pPath)
 	{
 		// Init
 		InitializeDisplay();
 
 		NInputKit::Initialize();
-		//if (m_RenderDevice.IsFullscreen() == false)
+		//if (m_RenderDrv.IsFullscreen() == false)
 		NInputKit::ShowSystemCursor();
 
 		m_hThread = SYS_THREAD_INVALID;
@@ -63,7 +62,7 @@ public:
 		DoSlideShow();
 	}
 
-	~CApplication()
+	~AApplication()
 	{
 		Sys_ThreadWait(m_hThread);
 
@@ -79,7 +78,7 @@ public:
 		const int Width = 640;//1280;
 		const int Height = 480;//1024;
 
-		m_RenderDevice.Create(0, Width, Height, "ImageView");
+		m_RenderDrv.Create(0, Width, Height, "ImageView");
 
 		mat4 P;
 		P.LoadOrthoProjection(-Width/2, Width/2, Height/2, -Height/2, -100, 100);
@@ -92,7 +91,7 @@ public:
 
 	void FinalizeDisplay()
 	{
-		m_RenderDevice.Destroy();
+		m_RenderDrv.Destroy();
 	}
 
 	void OnFile(const FFilePath& ParentDirectory, const char* pName)
@@ -199,7 +198,7 @@ public:
 			if (m_DisplayTexture.IsValid())
 				DrawTexture(m_DisplayTexture);
 
-			NFramework::Sys_Sleep(0.01f);
+			FSystem::Sleep(0.01f);
 			NInputKit::Update(StepInfo);
 
 			StepInfo.Step();
@@ -234,8 +233,8 @@ public:
 
 		int w = Texture.GetWidth();
 		int h = Texture.GetHeight();
-		int sw = m_RenderDevice.GetMainRenderTargetSize().x;
-		int sh = m_RenderDevice.GetMainRenderTargetSize().y;
+		int sw = m_RenderDrv.GetMainRenderTargetSize().x;
+		int sh = m_RenderDrv.GetMainRenderTargetSize().y;
 
 		// Scale down
 		if (w > sw)
@@ -285,7 +284,7 @@ public:
 		glVertex2f(HalfW, -HalfH);
 		glEnd();
 
-		m_RenderDevice.PageFlip();
+		m_RenderDrv.PageFlip();
 		NMemoryManager::ValidateMemory();
 	}
 
@@ -298,11 +297,11 @@ private:
 	fp32 m_Zoom;
 	vec2 m_Translation;
 
-	CRenderDevice m_RenderDevice;
+	FSharedPtr<FRenderDriver> m_RenderDrv;
 
-	CTimer m_Timer;
+	FTimer m_Timer;
 
-	CTexture m_DisplayTexture;
+//	CTexture m_DisplayTexture;
 	SImagePrecache m_Precache[MAX_PRECACHE];
 
 	TArray<CString> m_Files;
@@ -317,9 +316,9 @@ int main(int argc, char** argv)
 	//	return 1;
 	//}
 
-	//CApplication App(argv[1]);
-	CApplication App("e:/media/pictures/");
-	//CApplication App("d:/");
+	//AApplication App(argv[1]);
+	AApplication App("e:/media/pictures/");
+	//AApplication App("d:/");
 
 	return 0;
 }

@@ -162,7 +162,9 @@ void FFilePath::SetFileExt(const FString& Ext)
 
 	StripFileExt();
 
-	m_Path += ".";
+	if (Ext.GetLength() > 0 && Ext[0] != '.')
+		m_Path += ".";
+
 	m_Path += Ext;
 }
 

@@ -58,7 +58,7 @@ public:
 	bool Close();
 
 private:
-	int m_hSocket;
+	puint m_hSocket;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

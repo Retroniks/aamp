@@ -264,6 +264,30 @@ enum FRenderDriverCommand
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderCommand
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderCommand
+{
+public:
+	union
+	{
+		struct
+		{
+			uint32 m_Color;
+		} m_Clear;
+
+		struct
+		{
+			FRenderGeometry const* m_pGeometry;
+		} m_Render;
+	};
+
+	FRenderDriverCommand m_Command : 16;
+	uint16 m_Priority;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderResource
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

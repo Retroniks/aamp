@@ -40,8 +40,8 @@ F_FORCEINLINE v128 vAddH4x4(const v128& _v0, const v128& _v1, v128& _v2, v128& _
 F_FORCEINLINE v128 vAddH4x3(const v128& _v0, const v128& _v1, v128& _v2, v128& _v3);
 
 F_FORCEINLINE v128 vNormalize(v128 _v);
-F_FORCEINLINE void vNormalize4x3(v128 _v0, v128 _v1, v128 _v2, v128 _v3);
-F_FORCEINLINE void vNormalize4x4(v128 _v0, v128 _v1, v128 _v2, v128 _v3);
+//F_FORCEINLINE void vNormalize4x3(v128 _v0, v128 _v1, v128 _v2, v128 _v3);
+//F_FORCEINLINE void vNormalize4x4(v128 _v0, v128 _v1, v128 _v2, v128 _v3);
 F_FORCEINLINE v128 vNormalize3(v128 _v);
 
 /*-----------------------------------------------------------------*\
@@ -81,14 +81,14 @@ F_FORCEINLINE void mTranspose(const v128& _rvS0,const v128& _rvS1, const v128& _
 	const v128 v3 = _rvS3;
 
 	const v128 vTmp0 = v128_MergeHigh(v0, v2);
-	const v128 vTmp1 = v128_MergeLow(v0, v2);
 	const v128 vTmp2 = v128_MergeHigh(v1, v3);
+	const v128 vTmp1 = v128_MergeLow(v0, v2);
 	const v128 vTmp3 = v128_MergeLow(v1, v3);
 
-	const v128 vTrans3 = v128_MergeLow(vTmp1, vTmp3);
-	const v128 vTrans2 = v128_MergeHigh(vTmp1, vTmp3);
-	const v128 vTrans1 = v128_MergeLow(vTmp0, vTmp2);
 	const v128 vTrans0 = v128_MergeHigh(vTmp0, vTmp2);
+	const v128 vTrans1 = v128_MergeLow(vTmp0, vTmp2);
+	const v128 vTrans2 = v128_MergeHigh(vTmp1, vTmp3);
+	const v128 vTrans3 = v128_MergeLow(vTmp1, vTmp3);
 
 	_rvD0 = vTrans0;
 	_rvD1 = vTrans1;
@@ -233,17 +233,17 @@ F_FORCEINLINE v128 vAddH3(v128 _v)
 	return v128_Add(v128_Add(v0, v1), v2);
 }
 
-F_FORCEINLINE v128 vAddH4x4(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
-{
-	mTranspose(_v0, _v1, _v2, _v3);
-	return v128_Add(v128_Add(_v0, _v1), v128_Add(_v2, _v3));
-}
-
-F_FORCEINLINE v128 vAddH4x3(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
-{
-	mTranspose(_v0, _v1, _v2, _v3);
-	return v128_Add(v128_Add(_v0, _v1), _v3);
-}
+//F_FORCEINLINE v128 vAddH4x4(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
+//{
+//	mTranspose(_v0, _v1, _v2, _v3);
+//	return v128_Add(v128_Add(_v0, _v1), v128_Add(_v2, _v3));
+//}
+//
+//F_FORCEINLINE v128 vAddH4x3(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
+//{
+//	mTranspose(_v0, _v1, _v2, _v3);
+//	return v128_Add(v128_Add(_v0, _v1), _v3);
+//}
 
 F_FORCEINLINE v128 vNormalize(v128 _v)
 {
@@ -252,27 +252,27 @@ F_FORCEINLINE v128 vNormalize(v128 _v)
 	return v128_Mul(vRcp, _v);
 }
 
-F_FORCEINLINE void vNormalize4x3(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
-{
-	mTranspose(_v0, _v1, _v2, _v3);
-	v128 vLen2 = v128_Add(v128_Add(v128_Mul(_v0, _v0), v128_Mul(_v1, _v1)), v128_Add(v128_Mul(_v2, _v2), v128_Mul(_v3, _v3)));
-	v128 vLenRc = v128_Rsq(vLen2);
-	_v0 = v128_MskW(v128_Mul(vLenRc, _v0), _v0);
-	_v1 = v128_MskW(v128_Mul(vLenRc, _v1), _v1);
-	_v2 = v128_MskW(v128_Mul(vLenRc, _v2), _v2);
-	_v3 = v128_MskW(v128_Mul(vLenRc, _v3), _v3);
-}
-
-F_FORCEINLINE void vNormalize4x4(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
-{
-	mTranspose(_v0, _v1, _v2, _v3);
-	v128 vLen2 = v128_Add(v128_Add(v128_Mul(_v0, _v0), v128_Mul(_v1, _v1)), v128_Mul(_v2, _v2));
-	v128 vLenRc = v128_Rsq(vLen2);
-	_v0 = v128_Mul(vLenRc, _v0);
-	_v1 = v128_Mul(vLenRc, _v1);
-	_v2 = v128_Mul(vLenRc, _v2);
-	_v3 = v128_Mul(vLenRc, _v3);
-}
+//F_FORCEINLINE void vNormalize4x3(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
+//{
+//	mTranspose(_v0, _v1, _v2, _v3);
+//	v128 vLen2 = v128_Add(v128_Add(v128_Mul(_v0, _v0), v128_Mul(_v1, _v1)), v128_Add(v128_Mul(_v2, _v2), v128_Mul(_v3, _v3)));
+//	v128 vLenRc = v128_Rsq(vLen2);
+//	_v0 = v128_MskW(v128_Mul(vLenRc, _v0), _v0);
+//	_v1 = v128_MskW(v128_Mul(vLenRc, _v1), _v1);
+//	_v2 = v128_MskW(v128_Mul(vLenRc, _v2), _v2);
+//	_v3 = v128_MskW(v128_Mul(vLenRc, _v3), _v3);
+//}
+//
+//F_FORCEINLINE void vNormalize4x4(v128 _v0, v128 _v1, v128 _v2, v128 _v3)
+//{
+//	mTranspose(_v0, _v1, _v2, _v3);
+//	v128 vLen2 = v128_Add(v128_Add(v128_Mul(_v0, _v0), v128_Mul(_v1, _v1)), v128_Mul(_v2, _v2));
+//	v128 vLenRc = v128_Rsq(vLen2);
+//	_v0 = v128_Mul(vLenRc, _v0);
+//	_v1 = v128_Mul(vLenRc, _v1);
+//	_v2 = v128_Mul(vLenRc, _v2);
+//	_v3 = v128_Mul(vLenRc, _v3);
+//}
 
 F_FORCEINLINE v128 vNormalize3(v128 _v)
 {
@@ -280,9 +280,3 @@ F_FORCEINLINE v128 vNormalize3(v128 _v)
 	v128 vLenRc = v128_Rsq(vLen2);
 	return v128_MskW(v128_Mul(vLenRc, _v), _v);
 }
-
-
-
-
-
-#endif //INC_SIMD_IMPL_HPP

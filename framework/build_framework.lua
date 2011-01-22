@@ -218,7 +218,7 @@ function CreateDebugConf()
 	conf.cc.defines:Add("F_CONF_DEBUG")
 	conf.cc.defines:Add("F_ENABLE_ASSERT")
 --	conf.cc.defines:Add("F_ENABLE_PROFILER")
-	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
+--	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then
 		conf.cc.flags:Add("/RTC1")			-- enable run-time checks

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/simd.h>
 #include "vec3.h"
 #include "vec4.h"
 
@@ -14,7 +15,7 @@
 // Class:		FMatrix4
 // Description: 4x4 matrix
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMatrix4
+class F_ALIGN(16) FMatrix4
 {
 public:
 	FMatrix4();
@@ -60,25 +61,25 @@ public:
 	void LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax);
 	void LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
-	F_FORCEINLINE void SetRow(int i, const vec3& v)						{ k[0][i] = v.x; k[1][i] = v.y; k[2][i] = v.z; }
-	F_FORCEINLINE void SetRow(int i, const vec4& v)						{ k[0][i] = v.x; k[1][i] = v.y; k[2][i] = v.z; k[3][i] = v.w; }
-	F_FORCEINLINE void SetColumn(int i, const vec3& v)					{ k[i][0] = v.x; k[i][1] = v.y; k[i][2] = v.z; }
-	F_FORCEINLINE void SetColumn(int i, const vec4& v)					{ k[i][0] = v.x; k[i][1] = v.y; k[i][2] = v.z; k[i][3] = v.w; }
+	F_FORCEINLINE void SetRow(int i, const vec3& v)						{ s[0][i] = v.x; s[1][i] = v.y; s[2][i] = v.z; }
+	F_FORCEINLINE void SetRow(int i, const vec4& v)						{ s[0][i] = v.x; s[1][i] = v.y; s[2][i] = v.z; s[3][i] = v.w; }
+	F_FORCEINLINE void SetColumn(int i, const vec3& v)					{ s[i][0] = v.x; s[i][1] = v.y; s[i][2] = v.z; }
+	F_FORCEINLINE void SetColumn(int i, const vec4& v)					{ s[i][0] = v.x; s[i][1] = v.y; s[i][2] = v.z; s[i][3] = v.w; }
 	F_FORCEINLINE void SetXAxis(const vec3& v)							{ SetColumn(0, v); }
 	F_FORCEINLINE void SetYAxis(const vec3& v)							{ SetColumn(1, v); }
 	F_FORCEINLINE void SetZAxis(const vec3& v)							{ SetColumn(2, v); }
 	F_FORCEINLINE void SetTranslation(const vec3& v)					{ SetColumn(3, v); }
-	F_FORCEINLINE vec3 GetRow(int i)							const	{ return vec3(k[0][i], k[1][i], k[2][i]); }
-	F_FORCEINLINE vec3 GetColumn(int i)							const	{ return vec3(k[i][0], k[i][1], k[i][2]); }
+	F_FORCEINLINE vec3 GetRow(int i)							const	{ return vec3(s[0][i], s[1][i], s[2][i]); }
+	F_FORCEINLINE vec3 GetColumn(int i)							const	{ return vec3(s[i][0], s[i][1], s[i][2]); }
 	F_FORCEINLINE vec3 GetXAxis()								const	{ return GetColumn(0); }
 	F_FORCEINLINE vec3 GetYAxis()								const	{ return GetColumn(1); }
 	F_FORCEINLINE vec3 GetZAxis()								const	{ return GetColumn(2); }
 	F_FORCEINLINE vec3 GetTranslation()							const	{ return GetColumn(3); }
-	F_FORCEINLINE fp32* GetPtr()										{ return &k[0][0]; }
-	F_FORCEINLINE const fp32* GetPtr()							const	{ return &k[0][0]; }
+	F_FORCEINLINE fp32* GetPtr()										{ return &s[0][0]; }
+	F_FORCEINLINE const fp32* GetPtr()							const	{ return &s[0][0]; }
 
-	F_FORCEINLINE fp32* operator [] (int i)								{ return k[i]; }
-	F_FORCEINLINE const fp32* operator [] (int i)				const	{ return k[i]; }
+	F_FORCEINLINE fp32* operator [] (int i)								{ return s[i]; }
+	F_FORCEINLINE const fp32* operator [] (int i)				const	{ return s[i]; }
 	vec3 operator * (const vec3& v) const;
 	vec4 operator * (const vec4& v) const;
 	FMatrix4 operator * (const FMatrix4& m) const;
@@ -89,7 +90,11 @@ public:
 	static FMatrix4 ms_Identity;
 
 private:
-	fp32 k[4][4];
+	union
+	{
+		fp32 s[4][4];	// Scalars
+		v128 v[4];		// Vectors
+	};
 };
 
 typedef FMatrix4 mat4;

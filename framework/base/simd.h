@@ -44,23 +44,18 @@
 	typedef __m128 v128;
 
 // ----------------------------------------------------------------
-// C++ backend
+// C emulation for non-supported architectures
 #else
-	class v128
+	typedef union
 	{
-	public:
-		v128() {}
-		v128(fp32 f)								{ f32[0]=f; f32[1]=f; f32[2]=f; f32[3]=f; }
-		v128(fp32 x, fp32 y, fp32 z, fp32 w)		{ f32[0]=x; f32[1]=y; f32[2]=z; f32[3]=w; }
-		v128(int32 i)								{ i32[0]=i; i32[1]=i; i32[2]=i; i32[3]=i; }
-		v128(int32 x, int32 y, int32 z, int32 w)	{ i32[0]=x; i32[1]=y; i32[2]=z; i32[3]=w; }
+		fp32	f32[4];
+		int32	i32[4];
+	} v128;
 
-		union
-		{
-			fp32	f32[4];
-			int32	i32[4];
-		};
-	};
+	F_FORCEINLINE v128 v128_Construct(fp32 f)								{ v128 v; v.f32[0]=f; v.f32[1]=f; v.f32[2]=f; v.f32[3]=f; return v; }
+	F_FORCEINLINE v128 v128_Construct(fp32 x, fp32 y, fp32 z, fp32 w)		{ v128 v; v.f32[0]=x; v.f32[1]=y; v.f32[2]=z; v.f32[3]=w; return v; }
+	F_FORCEINLINE v128 v128_Construct(int32 i)								{ v128 v; v.i32[0]=i; v.i32[1]=i; v.i32[2]=i; v.i32[3]=i; return v; }
+	F_FORCEINLINE v128 v128_Construct(int32 x, int32 y, int32 z, int32 w)	{ v128 v; v.i32[0]=x; v.i32[1]=y; v.i32[2]=z; v.i32[3]=w; return v; }
 #endif
 
 /*-----------------------------------------------------------------*\
@@ -137,8 +132,8 @@ F_FORCEINLINE v128 v128_Shuffle1(v128 v1, uint8 _i0, uint8 _i1, uint8 _i2, uint8
 F_FORCEINLINE fp32 v128_Extract			(v128 v, uint8 i);
 F_FORCEINLINE int32 v128_Extract_i32	(v128 v, uint8 i);
 
-F_FORCEINLINE v128 v128_Conv_s32float	(v128 v);
-F_FORCEINLINE v128 v128_Conv_floats32	(v128 v);
+F_FORCEINLINE v128 v128_Conv_i32tof32	(v128 v);
+F_FORCEINLINE v128 v128_Conv_f32toi32	(v128 v);
 
 F_FORCEINLINE v128 v128_Inf				();
 F_FORCEINLINE v128 v128_NegInf			();
@@ -149,8 +144,8 @@ F_FORCEINLINE v128 v128_Load			(fp32 x, fp32 y, fp32 z, fp32 w);
 F_FORCEINLINE v128 v128_Load_i32		(int32 x, int32 y, int32 z, int32 w);
 F_FORCEINLINE v128 v128_Load			(fp32* p);
 F_FORCEINLINE v128 v128_Load_i32		(int32* p);
-F_FORCEINLINE void v128_Store			(fp32* p, v128 v);
-F_FORCEINLINE void v128_Store_i32		(int32* p, v128 v);
+F_FORCEINLINE void v128_Store			(v128 v, fp32* p);
+F_FORCEINLINE void v128_Store_i32		(v128 v, int32* p);
 
 
 
@@ -186,7 +181,7 @@ F_FORCEINLINE void v128_Store_i32		(int32* p, v128 v);
 #else
 	inline v128 v128_Shuffle2(v128 v1, v128 v2, uint8 _i0, uint8 _i1, uint8 _i2, uint8 _i3)
 	{
-		return v128(*(&v1.i32[0]+_i0), *(&v1.i32[0]+_i1), *(&v2.i32[0]+_i2), *(&v2.i32[0]+_i3));
+		return v128_Construct(*(&v1.i32[0]+_i0), *(&v1.i32[0]+_i1), *(&v2.i32[0]+_i2), *(&v2.i32[0]+_i3));
 	}
 #endif
 
@@ -218,7 +213,7 @@ F_FORCEINLINE v128 v128_Add(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_add_ps(v1, v2);
 #else
-	return v128(v1.f32[0]+v2.f32[0], v1.f32[1]+v2.f32[1], v1.f32[2]+v2.f32[2], v1.f32[3]+v2.f32[3]);
+	return v128_Construct(v1.f32[0]+v2.f32[0], v1.f32[1]+v2.f32[1], v1.f32[2]+v2.f32[2], v1.f32[3]+v2.f32[3]);
 #endif
 }
 
@@ -231,7 +226,7 @@ F_FORCEINLINE v128 v128_Add_i32(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_castsi128_ps(_mm_add_epi32(_mm_castps_si128(v1), _mm_castps_si128(v2)));
 #else
-	return v128(v1.i32[0]+v2.i32[0], v1.i32[1]+v2.i32[1], v1.i32[2]+v2.i32[2], v1.i32[3]+v2.i32[3]);
+	return v128_Construct(v1.i32[0]+v2.i32[0], v1.i32[1]+v2.i32[1], v1.i32[2]+v2.i32[2], v1.i32[3]+v2.i32[3]);
 #endif
 }
 
@@ -248,7 +243,7 @@ F_FORCEINLINE v128 v128_Sub(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_sub_ps(v1, v2);
 #else
-	return v128(v1.f32[0]-v2.f32[0], v1.f32[1]-v2.f32[1], v1.f32[2]-v2.f32[2], v1.f32[3]-v2.f32[3]);
+	return v128_Construct(v1.f32[0]-v2.f32[0], v1.f32[1]-v2.f32[1], v1.f32[2]-v2.f32[2], v1.f32[3]-v2.f32[3]);
 #endif
 }
 
@@ -261,7 +256,7 @@ F_FORCEINLINE v128 v128_Sub_i32(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_castsi128_ps(_mm_sub_epi32(_mm_castps_si128(v1), _mm_castps_si128(v2)));
 #else
-	return v128(v1.i32[0]-v2.i32[0], v1.i32[1]-v2.i32[1], v1.i32[2]-v2.i32[2], v1.i32[3]-v2.i32[3]);
+	return v128_Construct(v1.i32[0]-v2.i32[0], v1.i32[1]-v2.i32[1], v1.i32[2]-v2.i32[2], v1.i32[3]-v2.i32[3]);
 #endif
 }
 
@@ -278,7 +273,7 @@ F_FORCEINLINE v128 v128_Mul(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_mul_ps(v1, v2);
 #else
-	return v128(v1.f32[0]*v2.f32[0], v1.f32[1]*v2.f32[1], v1.f32[2]*v2.f32[2], v1.f32[3]*v2.f32[3]);
+	return v128_Construct(v1.f32[0]*v2.f32[0], v1.f32[1]*v2.f32[1], v1.f32[2]*v2.f32[2], v1.f32[3]*v2.f32[3]);
 #endif
 }
 
@@ -295,7 +290,7 @@ F_FORCEINLINE v128 v128_Mul_i32(v128 v1, v128 v2)
 	F_BREAKPOINT; return v1; // Integer vector multiplication requires SSE4
 #	endif
 #else
-	return v128(v1.i32[0]*v2.i32[0], v1.i32[1]*v2.i32[1], v1.i32[2]*v2.i32[2], v1.i32[3]*v2.i32[3]);
+	return v128_Construct(v1.i32[0]*v2.i32[0], v1.i32[1]*v2.i32[1], v1.i32[2]*v2.i32[2], v1.i32[3]*v2.i32[3]);
 #endif
 }
 
@@ -319,7 +314,7 @@ F_FORCEINLINE v128 v128_Div(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_div_ps(v1, v2);
 #else
-	return v128(v1.f32[0]/v2.f32[0], v1.f32[1]/v2.f32[1], v1.f32[2]/v2.f32[2], v1.f32[3]/v2.f32[3]);
+	return v128_Construct(v1.f32[0]/v2.f32[0], v1.f32[1]/v2.f32[1], v1.f32[2]/v2.f32[2], v1.f32[3]/v2.f32[3]);
 #endif
 }
 
@@ -344,7 +339,7 @@ F_FORCEINLINE v128 v128_MAdd(v128 v1, v128 v2, v128 v3)
 #elif defined SIMD_SSE
 	return _mm_add_ps(_mm_mul_ps(v1, v2), v3);
 #else
-	return v128(v1.f32[0]*v2.f32[0]+v3.f32[0], v1.f32[1]*v2.f32[1]+v3.f32[1], v1.f32[2]*v2.f32[2]+v3.f32[2], v1.f32[3]*v2.f32[3]+v3.f32[3]);
+	return v128_Construct(v1.f32[0]*v2.f32[0]+v3.f32[0], v1.f32[1]*v2.f32[1]+v3.f32[1], v1.f32[2]*v2.f32[2]+v3.f32[2], v1.f32[3]*v2.f32[3]+v3.f32[3]);
 #endif
 }
 
@@ -385,7 +380,7 @@ F_FORCEINLINE v128 v128_Dot3(v128 v1, v128 v2)
 	return res;
 #	endif
 #else
-	return v128(v1.f32[0]*v2.f32[0] + v1.f32[1]*v2.f32[1] + v1.f32[2]*v2.f32[2]);
+	return v128_Construct(v1.f32[0]*v2.f32[0] + v1.f32[1]*v2.f32[1] + v1.f32[2]*v2.f32[2]);
 #endif
 }
 
@@ -429,7 +424,7 @@ F_FORCEINLINE v128 v128_Dot4(v128 v1, v128 v2)
 	return res;
 #	endif
 #else
-	return v128(v1.f32[0]*v2.f32[0] + v1.f32[1]*v2.f32[1] + v1.f32[2]*v2.f32[2] + v1.f32[3]*v2.f32[3]);
+	return v128_Construct(v1.f32[0]*v2.f32[0] + v1.f32[1]*v2.f32[1] + v1.f32[2]*v2.f32[2] + v1.f32[3]*v2.f32[3]);
 #endif
 }
 
@@ -447,7 +442,7 @@ F_FORCEINLINE v128 v128_Sqrt(v128 v)
 #elif defined SIMD_SSE
 	return _mm_sqrt_ps(v);
 #else
-	return v128(sqrt(v.f32[0]), sqrt(v.f32[1]), sqrt(v.f32[2]), sqrt(v.f32[3]));
+	return v128_Construct(sqrt(v.f32[0]), sqrt(v.f32[1]), sqrt(v.f32[2]), sqrt(v.f32[3]));
 #endif
 }
 
@@ -464,7 +459,7 @@ F_FORCEINLINE v128 v128_Rce(v128 v)
 #elif defined SIMD_SSE
 	return _mm_rcp_ps(v);
 #else
-	return v128(1.0f/v.f32[0], 1.0f/v.f32[1], 1.0f/v.f32[2], 1.0f/v.f32[3]);
+	return v128_Construct(1.0f/v.f32[0], 1.0f/v.f32[1], 1.0f/v.f32[2], 1.0f/v.f32[3]);
 #endif
 }
 
@@ -489,7 +484,7 @@ F_FORCEINLINE v128 v128_Rc(v128 v)
 //	TODO: Is this fast or slow?
 	return v128_Div(v128_Scalar(1.0f), v);
 #else
-	return v128(1.0f/v.f32[0], 1.0f/v.f32[1], 1.0f/v.f32[2], 1.0f/v.f32[3]);
+	return v128_Construct(1.0f/v.f32[0], 1.0f/v.f32[1], 1.0f/v.f32[2], 1.0f/v.f32[3]);
 #endif
 }
 
@@ -506,7 +501,7 @@ F_FORCEINLINE v128 v128_Rsqe(v128 v)
 #elif defined SIMD_SSE
 	return _mm_rsqrt_ps(v);
 #else
-	return v128(1.0f/sqrt(v.f32[0]), 1.0f/sqrt(v.f32[1]), 1.0f/sqrt(v.f32[2]), 1.0f/sqrt(v.f32[3]));
+	return v128_Construct(1.0f/sqrt(v.f32[0]), 1.0f/sqrt(v.f32[1]), 1.0f/sqrt(v.f32[2]), 1.0f/sqrt(v.f32[3]));
 #endif
 }
 
@@ -537,7 +532,7 @@ F_FORCEINLINE v128 v128_Rsq(v128 v)
 //	TODO: Truly horrible
 	return v128_Div(v128_Scalar(1.0f), _mm_sqrt_ps(v));
 #else
-	return v128(1.0f/sqrt(v.f32[0]), 1.0f/sqrt(v.f32[1]), 1.0f/sqrt(v.f32[2]), 1.0f/sqrt(v.f32[3]));
+	return v128_Construct(1.0f/sqrt(v.f32[0]), 1.0f/sqrt(v.f32[1]), 1.0f/sqrt(v.f32[2]), 1.0f/sqrt(v.f32[3]));
 #endif
 }
 
@@ -554,7 +549,7 @@ F_FORCEINLINE v128 v128_Min(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_min_ps(v1, v2);
 #else
-	return v128(
+	return v128_Construct(
 		FMin(v1.f32[0], v2.f32[0]),
 		FMin(v1.f32[1], v2.f32[1]),
 		FMin(v1.f32[2], v2.f32[2]),
@@ -576,7 +571,7 @@ F_FORCEINLINE v128 v128_Max(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_max_ps(v1, v2);
 #else
-	return v128(
+	return v128_Construct(
 		FMax(v1.f32[0], v2.f32[0]),
 		FMax(v1.f32[1], v2.f32[1]),
 		FMax(v1.f32[2], v2.f32[2]),
@@ -594,7 +589,7 @@ F_FORCEINLINE v128 v128_CmpGE(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_cmpge_ps(v1, v2);
 #else
-	return v128(
+	return v128_Construct(
 		v1.f32[0] >= v2.f32[0] ? ~0 : 0,
 		v1.f32[1] >= v2.f32[2] ? ~0 : 0,
 		v1.f32[2] >= v2.f32[1] ? ~0 : 0,
@@ -612,7 +607,7 @@ F_FORCEINLINE v128 v128_CmpG(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_cmpgt_ps(v1, v2);
 #else
-	return v128(
+	return v128_Construct(
 		v1.f32[0] > v2.f32[0] ? ~0 : 0,
 		v1.f32[1] > v2.f32[2] ? ~0 : 0,
 		v1.f32[2] > v2.f32[1] ? ~0 : 0,
@@ -630,7 +625,7 @@ F_FORCEINLINE v128 v128_CmpLE(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_cmple_ps(v1, v2);
 #else
-	return v128(
+	return v128_Construct(
 		v1.f32[0] <= v2.f32[0] ? ~0 : 0,
 		v1.f32[1] <= v2.f32[2] ? ~0 : 0,
 		v1.f32[2] <= v2.f32[1] ? ~0 : 0,
@@ -648,7 +643,7 @@ F_FORCEINLINE v128 v128_CmpL(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_cmplt_ps(v1, v2);
 #else
-	return v128(
+	return v128_Construct(
 		v1.f32[0] < v2.f32[0] ? ~0 : 0,
 		v1.f32[1] < v2.f32[2] ? ~0 : 0,
 		v1.f32[2] < v2.f32[1] ? ~0 : 0,
@@ -666,7 +661,7 @@ F_FORCEINLINE v128 v128_CmpEQ(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_cmpeq_ps(v1, v2);
 #else
-	return v128(
+	return v128_Construct(
 		v1.f32[0] == v2.f32[0] ? ~0 : 0,
 		v1.f32[1] == v2.f32[2] ? ~0 : 0,
 		v1.f32[2] == v2.f32[1] ? ~0 : 0,
@@ -694,7 +689,7 @@ F_FORCEINLINE v128 v128_RotR(v128 v)
 #elif defined SIMD_SSE
 	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 0, 1, 2));
 #else
-	return v128(v.f32[3], v.f32[0], v.f32[1], v.f32[2]);
+	return v128_Construct(v.f32[3], v.f32[0], v.f32[1], v.f32[2]);
 #endif
 }
 
@@ -717,7 +712,7 @@ F_FORCEINLINE v128 v128_RotR2(v128 v)
 #elif defined SIMD_SSE
 	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 3, 0, 1));
 #else
-	return v128(v.f32[2], v.f32[3], v.f32[0], v.f32[1]);
+	return v128_Construct(v.f32[2], v.f32[3], v.f32[0], v.f32[1]);
 #endif
 }
 
@@ -740,7 +735,7 @@ F_FORCEINLINE v128 v128_RotL(v128 v)
 #elif defined SIMD_SSE
 	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(1, 2, 3, 0));
 #else
-	return v128(v.f32[1], v.f32[2], v.f32[3], v.f32[0]);
+	return v128_Construct(v.f32[1], v.f32[2], v.f32[3], v.f32[0]);
 #endif
 }
 
@@ -763,7 +758,7 @@ F_FORCEINLINE v128 v128_RotL2(v128 v)
 #elif defined SIMD_SSE
 	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 3, 0, 1));
 #else
-	return v128(v.f32[2], v.f32[3], v.f32[0], v.f32[1]);
+	return v128_Construct(v.f32[2], v.f32[3], v.f32[0], v.f32[1]);
 #endif
 }
 
@@ -811,14 +806,14 @@ F_FORCEINLINE v128 v128_Splat(v128 v, uint8 i)
 	switch(i)
 	{
 		case 0:
-			return v128(v.f32[0]);
+			return v128_Construct(v.f32[0]);
 		case 1:
-			return v128(v.f32[1]);
+			return v128_Construct(v.f32[1]);
 		case 2:
-			return v128(v.f32[2]);
+			return v128_Construct(v.f32[2]);
 	}
 
-	return v128(v.f32[3]);
+	return v128_Construct(v.f32[3]);
 #endif
 }
 
@@ -837,7 +832,7 @@ F_FORCEINLINE v128 v128_MergeLow(v128 l, v128 h)
 #elif defined SIMD_SSE
 	return _mm_unpackhi_ps(l, h);
 #else
-	return v128(l.f32[2], h.f32[2], l.f32[3], h.f32[3]);
+	return v128_Construct(l.f32[2], h.f32[2], l.f32[3], h.f32[3]);
 #endif
 }
 
@@ -856,7 +851,7 @@ F_FORCEINLINE v128 v128_MergeHigh(v128 l, v128 h)
 #elif defined SIMD_SSE
 	return _mm_unpacklo_ps(l, h);
 #else
-	return v128(l.f32[0], h.f32[0], l.f32[1], h.f32[1]);
+	return v128_Construct(l.f32[0], h.f32[0], l.f32[1], h.f32[1]);
 #endif
 }
 
@@ -879,7 +874,7 @@ F_FORCEINLINE v128 v128_MuxLow(v128 l, v128 h)
 #elif defined SIMD_SSE
 	return _mm_movelh_ps(l, h);
 #else
-	return v128(l.f32[0], l.f32[1], h.f32[0], h.f32[1]);
+	return v128_Construct(l.f32[0], l.f32[1], h.f32[0], h.f32[1]);
 #endif
 }
 
@@ -902,7 +897,7 @@ F_FORCEINLINE v128 v128_MuxHigh(v128 l, v128 h)
 #elif defined SIMD_SSE
 	return _mm_movehl_ps(l, h);
 #else
-	return v128(l.f32[2], l.f32[3], h.f32[2], h.f32[3]);
+	return v128_Construct(l.f32[2], l.f32[3], h.f32[2], h.f32[3]);
 #endif
 }
 
@@ -915,7 +910,7 @@ F_FORCEINLINE v128 v128_SelMsk(v128 m, v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return v128_Or(v128_And(m, v1), _mm_andnot_ps(m, v2));
 #else
-	return v128((m.i32[0] & v1.i32[0]) | (~m.i32[0] & v2.i32[0]),
+	return v128_Construct((m.i32[0] & v1.i32[0]) | (~m.i32[0] & v2.i32[0]),
 	            (m.i32[1] & v1.i32[1]) | (~m.i32[1] & v2.i32[1]),
 	            (m.i32[2] & v1.i32[2]) | (~m.i32[2] & v2.i32[2]),
 	            (m.i32[3] & v1.i32[3]) | (~m.i32[3] & v2.i32[3]));
@@ -937,7 +932,7 @@ F_FORCEINLINE v128 v128_Or(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_castsi128_ps(_mm_or_si128(_mm_castps_si128(v1), _mm_castps_si128(v2)));
 #else
-	return v128(v1.i32[0] | v2.i32[0], v1.i32[1] | v2.i32[1], v1.i32[2] | v2.i32[2], v1.i32[3] | v2.i32[3]);
+	return v128_Construct(v1.i32[0] | v2.i32[0], v1.i32[1] | v2.i32[1], v1.i32[2] | v2.i32[2], v1.i32[3] | v2.i32[3]);
 #endif
 }
 
@@ -950,7 +945,7 @@ F_FORCEINLINE v128 v128_And(v128 v1, v128 v2)
 #elif defined SIMD_SSE
 	return _mm_castsi128_ps(_mm_and_si128(_mm_castps_si128(v1), _mm_castps_si128(v2)));
 #else
-	return v128(v1.i32[0] & v2.i32[0], v1.i32[1] & v2.i32[1], v1.i32[2] & v2.i32[2], v1.i32[3] & v2.i32[3]);
+	return v128_Construct(v1.i32[0] & v2.i32[0], v1.i32[1] & v2.i32[1], v1.i32[2] & v2.i32[2], v1.i32[3] & v2.i32[3]);
 #endif
 }
 
@@ -963,7 +958,7 @@ F_FORCEINLINE v128 v128_Not(v128 v)
 #elif defined SIMD_SSE
 	return _mm_xor_ps(v, v128_Scalar_i32(0xffffffff));
 #else
-	return v128(~v.i32[0], ~v.i32[1], ~v.i32[2], ~v.i32[3]);
+	return v128_Construct(~v.i32[0], ~v.i32[1], ~v.i32[2], ~v.i32[3]);
 #endif
 }
 
@@ -989,7 +984,7 @@ F_FORCEINLINE v128 v128_ShiftLeftByte(v128 v, uint32 nBytes)
 	}
 #else
 	uint32 nBits = nBytes*8;
-	return v128(v.i32[0] << nBits, v.i32[1] << nBits, v.i32[2] << nBits, v.i32[3] << nBits);
+	return v128_Construct(v.i32[0] << nBits, v.i32[1] << nBits, v.i32[2] << nBits, v.i32[3] << nBits);
 #endif
 }
 
@@ -997,7 +992,7 @@ F_FORCEINLINE int32 v128_Extract_i32(v128 v, uint8 i)
 {
 #if defined SIMD_ALTIVEC
 	int32 lU[4];
-	v128_Store_i32(&lU[0], v);
+	v128_Store_i32(v, &lU[0]);
 	return lU[i];
 	//return vec_extract(v, i);
 #elif defined SIMD_SPU
@@ -1012,7 +1007,7 @@ F_FORCEINLINE int32 v128_Extract_i32(v128 v, uint8 i)
 	}
 #else
 	int32 lU[4];
-	v128_Store_i32(&lU[0], v);
+	v128_Store_i32(v, &lU[0]);
 	return lU[i];
 #endif
 }
@@ -1022,7 +1017,7 @@ F_FORCEINLINE fp32 v128_Extract(v128 v, uint8 i)
 {
 #if defined SIMD_ALTIVEC
 	fp32 lF[4];
-	v128_Store(&lF[0], v);
+	v128_Store(v, &lF[0]);
 	return lF[i];
 //	return vec_extract(v, i);
 #elif defined SIMD_SPU
@@ -1037,12 +1032,12 @@ F_FORCEINLINE fp32 v128_Extract(v128 v, uint8 i)
 	}
 #else
 	fp32 lF[4];
-	v128_Store(&lF[0], v);
+	v128_Store(v, &lF[0]);
 	return lF[i];
 #endif
 }
 
-F_FORCEINLINE v128 v128_Conv_floats32(v128 v)
+F_FORCEINLINE v128 v128_Conv_f32toi32(v128 v)
 {
 #if defined SIMD_ALTIVEC
 	return (vector fp32)vec_cts(v, 0);
@@ -1055,7 +1050,7 @@ F_FORCEINLINE v128 v128_Conv_floats32(v128 v)
 #endif
 }
 
-F_FORCEINLINE v128 v128_Conv_s32float(v128 v)
+F_FORCEINLINE v128 v128_Conv_i32tof32(v128 v)
 {
 #if defined SIMD_ALTIVEC
 	return vec_ctf((vector int32)v, 0);
@@ -1077,7 +1072,7 @@ F_FORCEINLINE v128 v128_Inf()
 #elif defined SIMD_SSE
 	return v128_Scalar(F_FP32_INF);
 #else
-	return v128(F_FP32_INF);
+	return v128_Construct(F_FP32_INF);
 #endif
 }
 
@@ -1090,7 +1085,7 @@ F_FORCEINLINE v128 v128_NegInf()
 #elif defined SIMD_SSE
 	return v128_Scalar(F_FP32_NINF);
 #else
-	return v128(F_FP32_NINF);
+	return v128_Construct(F_FP32_NINF);
 #endif
 }
 
@@ -1103,7 +1098,7 @@ F_FORCEINLINE v128 v128_Zero()
 #elif defined SIMD_SSE
 	return  _mm_setzero_ps();
 #else
-	return v128(0.0f);
+	return v128_Construct(0.0f);
 #endif
 }
 
@@ -1116,7 +1111,7 @@ F_FORCEINLINE v128 v128_Scalar(fp32 f)
 #elif defined SIMD_SSE
 	return _mm_set1_ps(f);
 #else
-	return v128(f);
+	return v128_Construct(f);
 #endif
 }
 
@@ -1130,7 +1125,7 @@ F_FORCEINLINE v128 v128_Scalar_i32(int32 i)
 	const int32 F_ALIGN(16) p[4] = {i, i, i, i};
 	return _mm_castsi128_ps(_mm_load_si128((__m128i*)p));
 #else
-	return v128(i);
+	return v128_Construct(i);
 #endif
 }
 
@@ -1144,7 +1139,7 @@ F_FORCEINLINE v128 v128_Load(fp32 x, fp32 y, fp32 z, fp32 w)
 	const fp32 F_ALIGN(16) p[4] = {x,y,z,w};
 	return _mm_load_ps(p);
 #else
-	return v128(x, y, z, w);
+	return v128_Construct(x, y, z, w);
 #endif
 }
 
@@ -1158,7 +1153,7 @@ F_FORCEINLINE v128 v128_Load_i32(int32 x, int32 y, int32 z, int32 w)
 	const int32 F_ALIGN(16) p[4] = {x,y,z,w};
 	return _mm_castsi128_ps(_mm_load_si128((__m128i*)p));
 #else
-	return v128(x, y, z, w);
+	return v128_Construct(x, y, z, w);
 #endif
 }
 
@@ -1172,7 +1167,7 @@ F_FORCEINLINE v128 v128_Load(fp32* p)
 #elif defined SIMD_SSE
 	return _mm_load_ps(p);
 #else
-	return v128(p[0], p[1], p[2], p[3]);
+	return v128_Construct(p[0], p[1], p[2], p[3]);
 #endif
 }
 
@@ -1186,11 +1181,11 @@ F_FORCEINLINE v128 v128_Load_i32(int32* p)
 #elif defined SIMD_SSE
 	return _mm_castsi128_ps(_mm_load_si128((__m128i*)p));
 #else
-	return v128(p[0], p[1], p[2], p[3]);
+	return v128_Construct(p[0], p[1], p[2], p[3]);
 #endif
 }
 
-F_FORCEINLINE void v128_Store(fp32* p, v128 v)
+F_FORCEINLINE void v128_Store(v128 v, fp32* p)
 {
 #if defined SIMD_ALTIVEC
 	vec_st(v, 0, p);
@@ -1207,7 +1202,7 @@ F_FORCEINLINE void v128_Store(fp32* p, v128 v)
 #endif
 }
 
-F_FORCEINLINE void v128_Store_i32(int32* p, v128 v)
+F_FORCEINLINE void v128_Store_i32(v128 v, int32* p)
 {
 #if defined SIMD_ALTIVEC
 	vec_st((vector int32)v, 0, p);

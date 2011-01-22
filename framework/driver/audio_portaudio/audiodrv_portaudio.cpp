@@ -46,14 +46,14 @@ public:
 
 private:
 	FArrayPOD<FVoicePool*>	m_VoicePools;
-	FVoiceMixer				m_Mixer;
-	FMusic*					m_pMusic;
-	FMutex					m_Mutex;
+	FVoiceMixer m_Mixer;
+	FMusic* m_pMusic;
+	FMutex m_Mutex;
 
-	int32					m_SampleRate;
-	FAudioDriverFmt			m_Format;
+	int32 m_SampleRate;
+	FAudioDriverFmt m_Format;
 
-	PaStream*				m_pStream;
+	PaStream* m_pStream;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
@@ -108,6 +108,8 @@ bool FAudioDriver_PortAudio::Open(FAudioDriverFmt Format, int SampleRate)
 #ifdef MIXER_DSP
 //	g_pGlobalPostEffect = 0x0;
 #endif
+
+	FSystem::Trace("[PortAudioDrv] Using '%s'\n", Pa_GetVersionText());
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
