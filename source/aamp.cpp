@@ -28,10 +28,10 @@ enum
 const char* g_pOptions[] =
 {
 	"-r",				"Collect files recursively",
-	"--sample-rate",	"Set mixing sample rate (default 44100)",
-	"--pt2",			"Use Protracker 2.x emulation for .MOD files",
-	"--pt3",			"Use Protracker 3.x emulation for .MOD files",
-	"--ft2",			"Use FastTracker 2 emulation for .MOD files",
+	"-s",				"Set mixing sample rate (default is 44100)",
+	//"--pt2",			"Use Protracker 2.x emulation for .MOD files",
+	//"--pt3",			"Use Protracker 3.x emulation for .MOD files",
+	//"--ft2",			"Use FastTracker 2 emulation for .MOD files",
 	0x0
 };
 
@@ -44,20 +44,27 @@ class AAMP
 	FScopePtr<FMODSong> m_Song;
 	FArray<FString> m_Playlist;
 
+	FThread m_InputThread;
+
 	int32 m_iModule;
 
+	bool m_bExit;
 	bool m_bShuffle;
 	bool m_KeyState[256];
 
 public:
-	void Initialize()
+	AAMP()
 	{
-		//FSignalContext::ms_AbortSignal.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::Finalize));
+		m_bExit = false;
+		m_bShuffle = false;
 
 		FMemZero(m_KeyState, sizeof m_KeyState);
+
+		// Register Ctrl-C callback
+		FSystem::ms_Signal_Break.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::OnAbort));
 	}
 
-	void Finalize()
+	~AAMP()
 	{
 		if (m_AudioDriver)
 			m_AudioDriver->Close();
@@ -65,12 +72,17 @@ public:
 		FTerminalUtil::Reset();
 	}
 
+	void OnAbort()
+	{
+		m_bExit = true;		
+	}
+
 	void PrintHeading()
 	{
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 		
 		printf("aamp - An Accurate Module Player, version %s, built %s\n", g_pVersion, __DATE__ " " __TIME__);
-		printf("       by Markus Buretorp (markus.buretorp@gmail.com)\n\n");
+		printf("       by Markus Buretorp (markus.buretorp@gmail.com). Exit with ^C or ^Break\n\n");
 	}
 
 	void PrintPlaylist()
@@ -179,10 +191,9 @@ public:
 
 		m_Replayer.Reset(FNew FMODReplayer(m_AudioDriver));
 		m_Replayer->PlaybackStart(m_Song, false);
-		m_Replayer->OrderJump(6,0);
 	}
 
-	void Execute(int nArgs, char** pArgs)
+	void Main(int nArgs, char** pArgs)
 	{
 		if (nArgs < 2)
 		{
@@ -251,7 +262,7 @@ public:
 		}
 
 		// Playlist might shrink if modules fail to load
-		while (m_Playlist.GetSize() > 0)
+		while (!m_bExit && m_Playlist.GetSize() > 0)
 		{
 			StartPlayback();
 
@@ -267,7 +278,7 @@ public:
 	{
 		int MeanOutput[64] = { 0 };
 
-		while (m_Replayer->IsPlaying())
+		while (!m_bExit && m_Replayer->IsPlaying())
 		{
 			const FMODFlow* pFlow = m_Replayer->GetFlow();
 
@@ -401,10 +412,7 @@ public:
 int main(int nArgs, char** pArgs)
 {
 	AAMP App;
-
-	App.Initialize();
-	App.Execute(nArgs, pArgs);
-	App.Finalize();
+	App.Main(nArgs, pArgs);
 
 	return 0;
 }
