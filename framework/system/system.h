@@ -71,6 +71,10 @@ public:
 	static void DirectoryChange(const FString& Path);
 	// Traverse all files in a directory and subdirectories
 	static bool DirectoryTraverse(const class FFilePath&, bool bRecursive, class FTraverseCallback*);
+
+public:
+	// Signals on ^C and ^Break. All listeners must be thread-safe
+	static FSignal0 ms_Signal_Break;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -101,16 +105,6 @@ public:
 
 private:
 	bool m_bAbsolute;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FSignalContext
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FSignalContext
-{
-public:
-	static FSignal0 ms_AbortSignal;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

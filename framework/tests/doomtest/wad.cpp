@@ -392,7 +392,7 @@ void DWad::LoadLump_LineDefs(DWorld* pWorld, int LumpSize)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadLump_LineDefs
+// Function:	LoadLump_LineDefs_Hexen
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void DWad::LoadLump_LineDefs_Hexen(DWorld* pWorld, int LumpSize)
@@ -753,14 +753,31 @@ DTexture* DWad::LoadWall(const FString& Name)
 
 	//Image.Save("c:/foo.tga");
 
-	//if (Name.GetUpperCase().Find("SW") != -1)
-	//	F_BREAKPOINT;
-
 	// Restore file pointer
 	m_File.Seek(F_SEEK_SET, SavedPos);
 
 	// Is this a sky?
 	bool bSky = Name.Find("SKY") != -1;
+
+	// Flip image x and y axis
+	if (!bSky)
+	{
+		int Width = Image.GetWidth();
+		int Height = Image.GetHeight();
+
+		FImage ImageFlip;
+		ImageFlip.Create(FImage::FMT_GREY8, Height, Width);
+
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				ImageFlip.SetPixel8(y, x, Image.GetPixel8(x, y));
+			}
+		}
+
+		//Image = ImageFlip;
+	}
 
 	// Create texture
 	DTexture* pTexture = FNew DTexture;

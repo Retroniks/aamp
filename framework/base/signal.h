@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/base.h>
 #include <framework/base/array.h>
 #include <framework/base/function.h>
 
@@ -88,7 +87,7 @@ template <typename TArg0>
 class FSignalFunction1 : public FFunction1<TArg0>
 {
 public:
-	FSignalFunction1(FSignal1<TArg0> &Signal) : m_pSignal(&Signal)
+	FSignalFunction1(FSignal1<TArg0>& rSignal) : m_pSignal(&rSignal)
 	{
 	}
 

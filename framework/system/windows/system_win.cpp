@@ -27,26 +27,35 @@
 
 #include <sdk/glfw/include/GL/glfw.h>
 
-int main(int nArgs, char** ppArgs);
-
 //	int64 g_TimeStart;
-static FSignal0 g_AbortSignal;
 static FSystemInfo g_SystemInfo;
 
-static struct SSignalHandler
-{
-	static void AbortSignalCallback(int)
-	{
-		g_AbortSignal();
-		exit(1);
-	}
+int main(int nArgs, char** ppArgs);
 
-	SSignalHandler()
-	{
-		signal(SIGINT, AbortSignalCallback);
-		signal(SIGBREAK, AbortSignalCallback);
-	}
-} g_SignalHandler;
+static void SignalCallback_Break(int);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetupSignalCallbacks
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+static void SetupSignalCallbacks()
+{
+	signal(SIGINT, SignalCallback_Break);
+	signal(SIGBREAK, SignalCallback_Break);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SignalCallback_Break
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+static void SignalCallback_Break(int)
+{
+	// Reset
+	SetupSignalCallbacks();
+	
+	// Signal
+	FSystem::ms_Signal_Break();
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DirectoryTraverse
@@ -165,6 +174,8 @@ void FSystem::Trace(const char* pFormat, ...)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSystem::Initilize()
 {
+	SetupSignalCallbacks();
+
 //	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
 	
 	// 	int CPUInfo[4];

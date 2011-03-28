@@ -83,8 +83,6 @@ fp64 FSqrt(fp64);
 fp32 FSqrtRcp(fp32);
 // 1 / square root
 fp64 FSqrtRcp(fp64);
-// 1 / square root estimate
-fp32 FSqrtRcpEst(fp32);
 // Log 2
 fp32 FLog2(fp32);
 // Log 2
@@ -146,16 +144,3 @@ bool FMemEqual(void* pPtr0, const void* pPtr1, int Size);
 
 // Returns the local time in seconds since 1970
 int64 FTimeGetLocalTime();
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSqrtRcpEst
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline fp32 FSqrtRcpEst(fp32 x)
-{
-	fp32 xhalf = 0.5f*x;
-	int i = *(int*)&x;
-	i = 0x5f3759df - (i>>1);
-	x = *(fp32*)&i;
-	return x*(1.5f - xhalf*x*x);
-}

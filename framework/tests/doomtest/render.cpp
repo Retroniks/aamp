@@ -436,7 +436,7 @@ void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 
 	if (y1 > ClipLower)
 		y1 = ClipLower;
 
-	uint8 const* F_RESTRICT pTexel = pTexture->m_pData;// + TexWidth*TexU;
+	uint8 const* F_RESTRICT pTexel = pTexture->m_pData;// + TexHeight*TexU;
 	uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[LightLevel];
 	uint32 const* F_RESTRICT pPalette = m_pPalette->m_Data;
 	uint32* F_RESTRICT pScreen = (uint32*)(m_pDisplay->GetBuffer() + y0*VP_WIDTH + x);

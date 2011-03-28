@@ -57,14 +57,10 @@ bool IsKeyDown(int Key)
 
 int main()
 {
-	fp32 Normal = F_FP32_MIN;
-	fp32 Denormal = F_FP32_MIN/2.0f;
-	fp32 Test = Normal + Denormal - Normal;
-
 	DWad Wad;
 	Wad.Open("c:/jdoom/jdoom/doom2.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP16");
+	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
 	if (!World)
 		return 1;
 
