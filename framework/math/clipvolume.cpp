@@ -21,7 +21,7 @@ FClipVolume::FClipVolume()
 // Function:	Extract
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FClipVolume::Extract(const FMatrix4& VPMat, const vec3& Origin, bool bNear, bool bFar)
+void FClipVolume::Extract(const FMatrix4& VPMat, const vec3& ViewPos, bool bNear, bool bFar)
 {
 	const fp32* pVPMat = VPMat.GetPtr();
 
@@ -37,7 +37,7 @@ void FClipVolume::Extract(const FMatrix4& VPMat, const vec3& Origin, bool bNear,
 	if (bFar)
 		AddPlane(FPlane(pVPMat[3] - pVPMat[2], pVPMat[7] - pVPMat[6], pVPMat[11] - pVPMat[10], pVPMat[15] - pVPMat[14]), PLANETAG_FAR); // Far
 
-	m_ViewPos = Origin;
+	m_ViewPos = ViewPos;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

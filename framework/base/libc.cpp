@@ -11,12 +11,12 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <framework/base/cpu/cpu.h>
 #include "random.h"
 #include "string.h"
 #include "libc.h"
 
 #ifdef F_COMPILER_CL
-	#include <intrin.h>
 	#define snprintf sprintf_s
 	#define vsnprintf vsprintf_s
 	
@@ -319,15 +319,7 @@ fp32 FLog2(fp32 v)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint32 FLog2(uint32 v)
 {
-#ifdef F_COMPILER_CL
-	unsigned long r;
-	_BitScanReverse(&r, v); // NOTE: __builtin_clz in gcc
-	return r;
-#else
-	uint32 l = 0;
-	while ((v>>l) > 1) ++l;
-	return l;
-#endif
+	return FBitScanReverse32(v);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -32,7 +32,7 @@ public:
 	FClipVolume();
 	~FClipVolume() {}
 
-	void Extract(const FMatrix4& MVP, const vec3& Origin = vec3(0, 0, 0), bool bNear = true, bool bFar = true);
+	void Extract(const FMatrix4& VPMat, const vec3& ViewPos, bool bNear = true, bool bFar = true);
 
 	void SetViewPos(const vec3& ViewPos) { m_ViewPos = ViewPos; }
 	void AddPlane(const FPlane& Plane, LPlaneTag);

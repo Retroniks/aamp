@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include "stream.h"
+#include <framework/base/io/stream.h>
 #include "string.h"
 
 FStaticString::FStaticString()

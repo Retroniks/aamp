@@ -7,7 +7,7 @@
 #pragma once
 
 #include <cmath>
-#include "base.h"
+#include <framework/base/base.h>
 
 //#define SIMD_ALTIVEC
 #define SIMD_SSE 2

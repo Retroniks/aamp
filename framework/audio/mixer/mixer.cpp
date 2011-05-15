@@ -6,8 +6,8 @@
 
 // TODO: Better volume ramping code
 
-#include <framework/base/simd.h>
 #include <framework/base/libc.h>
+#include <framework/base/cpu/v128.h>
 #include <framework/audio/audiodrv.h>
 #include "mixerdsp.h"
 #include "mixer.h"

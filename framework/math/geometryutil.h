@@ -10,6 +10,7 @@
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
+#include <framework/system/system.h>
 
 // Constants
 enum

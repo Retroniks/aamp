@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/simd.h>
+#include <framework/base/cpu/v128.h>
 #include "vec3.h"
 #include "vec4.h"
 

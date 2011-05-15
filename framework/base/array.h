@@ -21,7 +21,7 @@ public:
 	// Creates a zero length array
 	FArray();
 	// Creates a copy of another array
-	FArray(const FArray<T, TMemCopy> &v);
+	FArray(const FArray<T, TMemCopy>& v);
 	// Creates a zero length array from user allocated memory
 	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);
 	// Deallocates array memory
@@ -34,7 +34,7 @@ public:
 	// Insert another array the end of this array
 	void Append(const T* pElements, int Length);
 	// Insert another array the end of this array
-	void Append(const FArray<T, TMemCopy> &v);
+	void Append(const FArray<T, TMemCopy>& v);
 
 	// Removes the element at the specified index
 	void RemoveAt(int32 iIndex);
@@ -53,7 +53,7 @@ public:
 	// Tries to reduce the capacity to avoid wasting storage
 	void OptimizeCapacity();
 	// Apply a function to each element
-	void ApplyFunction(FFunction1<T&> &);
+	void ApplyFunction(FFunction1<T&>&);
 	// Find the specified element using linear search. Returns -1 if not found
 	int Find(const T& v);
 	// Sort array
@@ -71,9 +71,9 @@ public:
 	void Reserve(int Capacity);
 
 	// Make a copy of another array
-	void operator = (const FArray<T, TMemCopy> &);
+	void operator = (const FArray<T, TMemCopy>&);
 	// Compares this array with the other array
-	bool operator == (const FArray<T, TMemCopy> &);
+	bool operator == (const FArray<T, TMemCopy>&);
 	// Returns a reference to the i'th element
 	F_FORCEINLINE T& operator [] (int i);
 	// Returns a const reference to the i'th element
@@ -133,7 +133,7 @@ FArray<T, TMemCopy>::FArray()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy> &v)
+FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy>& v)
 {
 	m_Size = v.m_Size;
 	m_Capacity = v.m_Size;
@@ -224,7 +224,7 @@ void FArray<T, TMemCopy>::Append(const T* pElements, int Length)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Append(const FArray<T, TMemCopy> &v)
+void FArray<T, TMemCopy>::Append(const FArray<T, TMemCopy>& v)
 {
 	Append(v.GetPtr(), v.GetSize());
 }
@@ -326,7 +326,7 @@ void FArray<T, TMemCopy>::ClearAndDeallocate()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::ApplyFunction(FFunction1<T&> &Function)
+void FArray<T, TMemCopy>::ApplyFunction(FFunction1<T&>& Function)
 {
 	for (int i = 0; i < m_Size; i++)
 		Function(m_pData[i]);
@@ -564,7 +564,7 @@ const T& FArray<T, TMemCopy>::operator [] (int i) const
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::operator = (const FArray<T, TMemCopy> &v)
+void FArray<T, TMemCopy>::operator = (const FArray<T, TMemCopy>& v)
 {
 	Clear();
 	Reserve(v.m_Size);
@@ -578,7 +578,7 @@ void FArray<T, TMemCopy>::operator = (const FArray<T, TMemCopy> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-bool FArray<T, TMemCopy>::operator == (const FArray<T, TMemCopy> &v)
+bool FArray<T, TMemCopy>::operator == (const FArray<T, TMemCopy>& v)
 {
 	if (m_Size != v.m_Size)
 		return false;
@@ -780,7 +780,7 @@ class FArrayPOD : public FArray<T, true>
 {
 public:
 	FArrayPOD() { }
-	FArrayPOD(const FArrayPOD<T> &v) : FArray<T, true>(v) { }
+	FArrayPOD(const FArrayPOD<T>& v) : FArray<T, true>(v) { }
 	~FArrayPOD() { FArray<T, true>::ClearAndDeallocate(); }
 
 	void operator = (const FArrayPOD<T>& v) { FArray<T, true>::operator = (v); }
@@ -852,8 +852,8 @@ public:
 	F_FORCEINLINE bool IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
 
 private:
-	FFixedArray(const FFixedArray<T> &v) { }
-	void operator = (const FFixedArray<T> &) { }
+	FFixedArray(const FFixedArray<T>& v) { }
+	void operator = (const FFixedArray<T>&) { }
 
 	T* m_pData;
 	int32 m_Size;

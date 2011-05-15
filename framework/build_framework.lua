@@ -156,35 +156,29 @@ end
 
 function CreateBasicConf()
 	local conf = NewSettings()
-	local endian_define
-	local compiler_define
-	local platform_define
 
 	-- defines
 	if arch == "ppc" then
-		endian_define = "F_CPU_ENDIAN_BIG"
+		conf.cc.defines:Add("F_CPU_PPC")
+		conf.cc.defines:Add("F_CPU_ENDIAN_BIG")
 	else
-		endian_define = "F_CPU_ENDIAN_LITTLE"
+		conf.cc.defines:Add("F_CPU_X86")
+		conf.cc.defines:Add("F_CPU_ENDIAN_LITTLE")
 	end
 
 	if family == "windows" then
-		compiler_define = "F_COMPILER_CL"
+		conf.cc.defines:Add("F_COMPILER_CL")
 	else
-		compiler_define = "F_COMPILER_GCC"
+		conf.cc.defines:Add("F_COMPILER_GCC")
 	end
 
 	if family == "windows" then
-		platform_define = "F_PLATFORM_WINDOWS"
+		conf.cc.defines:Add("F_PLATFORM_WINDOWS")
 	elseif platform == "linux" then
-		platform_define = "F_PLATFORM_LINUX"
+		conf.cc.defines:Add("F_PLATFORM_LINUX")
 	elseif platform == "macosx" then
-		platform_define = "F_PLATFORM_OSX"
+		conf.cc.defines:Add("F_PLATFORM_OSX")
 	end
-
-	-- compiler specific flags
-	conf.cc.defines:Add(endian_define)
-	conf.cc.defines:Add(compiler_define)
-	conf.cc.defines:Add(platform_define)
 
 	if family == "unix" then
 		conf.cc.flags:Add("-Wstrict-aliasing -g")

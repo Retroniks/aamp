@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "stream.h"
+#include <framework/base/io/stream.h>
 #include "string.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -5,9 +5,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/map.h>
-#include <framework/base/file.h>
+#include <framework/base/io/file.h>
 #include <framework/base/filepath.h>
-#include <framework/base/streamutil.h>
+#include <framework/base/io/streamutil.h>
+#include <framework/system/system.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FShaderContext_OpenGL

@@ -8,7 +8,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/string.h>
-#include <framework/base/stream.h>
+#include <framework/base/io/stream.h>
 #include "texture.h"
 #include "image.h"
 

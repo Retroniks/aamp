@@ -8,7 +8,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/string.h>
-#include <framework/system/system.h>
+#include <framework/base/cpu/cpu.h>
 
 enum FSeekOrigin
 {

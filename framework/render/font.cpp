@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/file.h>
+#include <framework/base/io/file.h>
 #include <framework/base/registryutil.h>
 #include <framework/base/registry.h>
 #include <framework/render/color.h>

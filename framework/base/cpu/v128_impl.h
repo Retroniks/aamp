@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "simd.h"
+#include "v128.h"
 
 /*-----------------------------------------------------------------*\
  | Complex bit and byte twiddling

@@ -75,23 +75,24 @@ FPlane::EClass FPlane::Classify(const vec3& Point) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FPlane::EClass FPlane::Classify(const FTriangle& Triangle) const
 {
-	int NumPositive = 0, NumNegative = 0;
+	int nPositive = 0;
+	int nNegative = 0;
 
 	for (int i = 0; i < 3; i++)
 	{
 		EClass Class = Classify(Triangle.GetVertex(i));
 
 		if (Class == CLASS_INFRONT)
-			NumPositive++;
+			nPositive++;
 		else if (Class == CLASS_BEHIND)
-			NumNegative++;
+			nNegative++;
 	}
 
-	if (NumPositive > 0 && NumNegative == 0)
+	if (nPositive > 0 && nNegative == 0)
 		return CLASS_INFRONT;
-	else if (NumPositive == 0 && NumNegative > 0)
+	else if (nPositive == 0 && nNegative > 0)
 		return CLASS_BEHIND;
-	else if (NumPositive == 0 && NumNegative == 0)
+	else if (nPositive == 0 && nNegative == 0)
 		return CLASS_INFRONT;
 	else
 		return CLASS_CUTS;
@@ -106,21 +107,22 @@ FPlane::EClass FPlane::Classify(const FBoundBox& BoundBox) const
 	vec3 v[8];
 	BoundBox.GetPoints(v);
 
-	int NumPositive = 0, NumNegative = 0;
+	int nPositive = 0;
+	int nNegative = 0;
 
 	for (int i = 0; i < 8; i++)
 	{
 		int Class = Classify(v[i]);
 
 		if (Class == CLASS_INFRONT)
-			NumPositive++;
+			nPositive++;
 		else
-			NumNegative++;
+			nNegative++;
 	}
 
-	if (NumPositive > 0 && NumNegative == 0)
+	if (nPositive > 0 && nNegative == 0)
 		return CLASS_INFRONT;
-	else if (NumPositive == 0 && NumNegative > 0)
+	else if (nPositive == 0 && nNegative > 0)
 		return CLASS_BEHIND;
 	else
 		return CLASS_CUTS;

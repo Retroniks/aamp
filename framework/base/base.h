@@ -16,8 +16,8 @@
 #define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = 0x0; }
 #define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
 
-#define F_KILOBYTES(Bytes)						(Bytes << 10) // Actually kibibyte but kilobyte sounds better
-#define F_MEGABYTES(Bytes)						(Bytes << 20) // Actually mebibyte but megabyte sounds better
+#define F_KILOBYTES(Bytes)						(Bytes << 10UL) // Actually kibibyte but kilobyte sounds better
+#define F_MEGABYTES(Bytes)						(Bytes << 20UL) // Actually mebibyte but megabyte sounds better
 
 // Compiler specifics
 #if defined F_COMPILER_GCC

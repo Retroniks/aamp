@@ -7,9 +7,10 @@
 #ifdef MODULE_MOD
 
 #include <framework/base/libc.h>
-#include <framework/base/stream.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/string.h>
 #include <framework/audio/audiodrv.h>
+#include <framework/system/system.h>
 #include "mod_fasttracker2.h"
 #include "mod_protracker.h"
 #include "mod_tables.h"

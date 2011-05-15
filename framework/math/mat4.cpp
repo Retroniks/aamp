@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include <framework/base/simd_impl.h>
+#include <framework/base/cpu/v128_impl.h>
 #include "quaternion.h"
 #include "mat4.h"
 
