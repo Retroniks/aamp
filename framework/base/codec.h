@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/base/io/stream.h>
+#include "io/stream.h"
+#include "adt/array.h"
 #include "class.h"
-#include "array.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FCodec

@@ -8,7 +8,7 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/io/stream.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/system/system.h>
 #include "mod_fasttracker2.h"

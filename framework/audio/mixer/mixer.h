@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/array.h>
+#include <framework/base/adt/array.h>
 #include <framework/audio/audiodrv.h>
 
 //#define MIXER_INTERPOLATION

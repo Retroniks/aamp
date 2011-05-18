@@ -312,7 +312,7 @@ void DWad::LoadLump(DWorld* pWorld, int iEntry)
 		LoadLump_Vertices(pWorld, Entry.m_Size);
 	
 	// LINEDEFS
-	if (FCStringCompare(Entry.m_pName, "LINEDEFS", 8) == 0)
+	else if (FCStringCompare(Entry.m_pName, "LINEDEFS", 8) == 0)
 	{
 		if (m_bHexen)
 			LoadLump_LineDefs_Hexen(pWorld, Entry.m_Size);
@@ -321,27 +321,27 @@ void DWad::LoadLump(DWorld* pWorld, int iEntry)
 	}
 
 	// SIDEDEFS
-	if (FCStringCompare(Entry.m_pName, "SIDEDEFS", 8) == 0)
+	else if (FCStringCompare(Entry.m_pName, "SIDEDEFS", 8) == 0)
 		LoadLump_SideDefs(pWorld, Entry.m_Size);
 
 	// SECTORS
-	if (FCStringCompare(Entry.m_pName, "SECTORS", 8) == 0)
+	else if (FCStringCompare(Entry.m_pName, "SECTORS", 8) == 0)
 		LoadLump_Sectors(pWorld, Entry.m_Size);
 
 	// SSECTOR
-	if (FCStringCompare(Entry.m_pName, "SSECTORS", 8) == 0)
+	else if (FCStringCompare(Entry.m_pName, "SSECTORS", 8) == 0)
 		LoadLump_Subsectors(pWorld, Entry.m_Size);
 
 	// SEGS
-	if (FCStringCompare(Entry.m_pName, "SEGS", 8) == 0)
+	else if (FCStringCompare(Entry.m_pName, "SEGS", 8) == 0)
 		LoadLump_Segments(pWorld, Entry.m_Size);
 
 	// NODES
-	if (FCStringCompare(Entry.m_pName, "NODES", 8) == 0)
+	else if (FCStringCompare(Entry.m_pName, "NODES", 8) == 0)
 		LoadLump_Nodes(pWorld, Entry.m_Size);
 
 	// THINGS
-	if (FCStringCompare(Entry.m_pName, "THINGS", 8) == 0)
+	else if (FCStringCompare(Entry.m_pName, "THINGS", 8) == 0)
 		LoadLump_Things(pWorld, Entry.m_Size);
 }
 

@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/base/map.h>
+#include <framework/base/adt/map.h>
 #include <framework/base/hash.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>

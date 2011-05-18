@@ -38,9 +38,12 @@
 	typedef unsigned int64_t	  				uint64;
 	typedef unsigned long 						puint;
 	typedef signed long	 						pint;
+#else
+#	error "Unsupported compiler"
 #endif
 
 typedef int										bint;
+typedef int64									fsint;
 typedef float									fp32;
 typedef double									fp64;
 

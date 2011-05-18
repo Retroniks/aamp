@@ -6,9 +6,9 @@
 
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
-#include <framework/base/set.h>
+#include <framework/base/adt/set.h>
 #include <framework/base/libc.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 #include <framework/base/stepinfo.h>
 #include "inputdrv.h"
 

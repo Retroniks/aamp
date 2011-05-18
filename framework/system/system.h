@@ -8,7 +8,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/signal.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSystemInfo

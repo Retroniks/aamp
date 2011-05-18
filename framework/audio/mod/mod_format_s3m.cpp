@@ -6,7 +6,7 @@
 
 #ifdef MODULE_S3M
 
-#include <framework/base/array.h>
+#include <framework/base/adt/array.h>
 #include <framework/base/io/stream.h>
 #include <framework/audio/audiodrv.h>
 #include "mod_screamtracker3.h"

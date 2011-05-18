@@ -135,6 +135,8 @@ template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b =
 
 // ----------------------------------------------------------------
 // Standard includes
+#include "cpu/cpu.h"
+
 #define FRAMEWORK_BASEINCLUDE
 #include "debugutil.h"
 #include "memorymanager.h"

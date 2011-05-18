@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 #include "stream.h"
 #include "streamutil.h"
 

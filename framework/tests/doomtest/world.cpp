@@ -33,13 +33,15 @@ void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 
 	vec2 ViewPos = pRC->GetView()->GetPosition2D();
 
-	if (OnRightSide(Node, ViewPos))
+	if (Dot(Node.m_LineNormal, ViewPos - Node.m_LinePos) > 0)
 	{
+		// Right side
 		RenderNode(pRC, Node.m_iRightChild);
 		RenderNode(pRC, Node.m_iLeftChild);
 	}
 	else
 	{
+		// Left side
 		RenderNode(pRC, Node.m_iLeftChild);
 		RenderNode(pRC, Node.m_iRightChild);
 	}
@@ -57,12 +59,12 @@ void DWorld::RenderLeaf(DRenderContext* pRC, uint16 iLeaf)
 	int iFirstSeg = Leaf.m_iFirstSeg;
 	
 	DSector* pSector = Leaf.m_pSector;
-	DLineSeg* pFirstSeg = &m_Segs[iFirstSeg];
+	DLineSeg* pSeg = &m_Segs[iFirstSeg];
 	
 	while (nSegs--)
 	{
-		RenderSegment(pRC, pFirstSeg);
-		pFirstSeg++;
+		RenderSegment(pRC, pSeg);
+		pSeg++;
 	}
 
 	pRC->m_Stat_LeafsRendered++;
@@ -172,16 +174,4 @@ void DWorld::OnLoad()
 		pLeaf->m_pSector = &m_Sectors[pSide->m_iSector];
 		pLeaf++;
 	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnRightSide
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int DWorld::OnRightSide(const DNode& Node, const vec2& Pos)
-{
-	if (Dot(Node.m_LineNormal, Pos - Node.m_LinePos) > 0)
-		return 1;
-
-	return 0;
 }

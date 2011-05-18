@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/class.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 #include <framework/render/canvas.h>
 #include "guiscrollbar.h"
 #include "guilistview.h"

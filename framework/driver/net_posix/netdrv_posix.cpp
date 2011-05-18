@@ -8,8 +8,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include <framework/base/string.h>
-#include <framework/base/cpu/cpu.h>
+#include <framework/base/adt/string.h>
 #include <framework/system/system.h>
 #include <framework/net/netdrv.h>
 

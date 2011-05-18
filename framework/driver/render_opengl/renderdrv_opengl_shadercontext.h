@@ -4,9 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/map.h>
+#include <framework/base/adt/map.h>
 #include <framework/base/io/file.h>
-#include <framework/base/filepath.h>
+#include <framework/base/adt/filepath.h>
 #include <framework/base/io/streamutil.h>
 #include <framework/system/system.h>
 

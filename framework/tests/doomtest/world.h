@@ -80,8 +80,6 @@ private:
 	void RenderLeaf(DRenderContext*, uint16 iLeaf);
 	void RenderSegment(DRenderContext*, DLineSeg*);
 
-	int OnRightSide(const DNode& Node, const vec2& Pos);
-
 private:
 	FArray<DLine> m_Lines;
 	FArray<DSide> m_Sides;

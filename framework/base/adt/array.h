@@ -6,9 +6,8 @@
 
 #pragma once
 
-#include "base.h"
-#include "libc.h"
-#include "function.h"
+#include <framework/base/libc.h>
+#include <framework/base/function.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArray

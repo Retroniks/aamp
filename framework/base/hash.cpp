@@ -35,7 +35,7 @@ on 1 byte), but shoehorning those bytes into integers efficiently is messy.
 */
 
 #include <framework/base/libc.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 #include "hash.h"
 
 #if defined F_CPU_ENDIAN_LITTLE

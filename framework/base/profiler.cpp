@@ -6,8 +6,8 @@
 
 #ifdef F_ENABLE_PROFILER
 
-#include <framework/base/map.h>
-#include <framework/base/array.h>
+#include <framework/base/adt/map.h>
+#include <framework/base/adt/array.h>
 #include <framework/system/system.h>
 #include <framework/system/thread.h>
 

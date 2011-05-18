@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 
 class FString;
 

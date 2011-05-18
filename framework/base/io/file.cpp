@@ -7,8 +7,8 @@
 #include <cstdio>
 #include <framework/base/hash.h>
 #include <framework/base/libc.h>
-#include <framework/base/string.h>
-#include <framework/base/filepath.h>
+#include <framework/base/adt/string.h>
+#include <framework/base/adt/filepath.h>
 #include "file.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

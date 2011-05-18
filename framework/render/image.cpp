@@ -8,7 +8,7 @@
 #include <framework/base/libc.h>
 #include <framework/base/io/file.h>
 #include <framework/base/hash.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 #include <framework/base/io/stream.h>
 #include <framework/render/color.h>
 #include "image.h"

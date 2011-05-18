@@ -271,51 +271,51 @@
 				Name="adt"
 				>
 				<File
-					RelativePath="..\base\array.h"
+					RelativePath="..\base\adt\array.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\filepath.cpp"
+					RelativePath="..\base\adt\filepath.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\base\filepath.h"
+					RelativePath="..\base\adt\filepath.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\list.h"
+					RelativePath="..\base\adt\list.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\map.h"
+					RelativePath="..\base\adt\map.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\registry.cpp"
+					RelativePath="..\base\adt\registry.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\base\registry.h"
+					RelativePath="..\base\adt\registry.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\registryutil.cpp"
+					RelativePath="..\base\adt\registryutil.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\base\registryutil.h"
+					RelativePath="..\base\adt\registryutil.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\set.h"
+					RelativePath="..\base\adt\set.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\string.cpp"
+					RelativePath="..\base\adt\string.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\base\string.h"
+					RelativePath="..\base\adt\string.h"
 					>
 				</File>
 			</Filter>

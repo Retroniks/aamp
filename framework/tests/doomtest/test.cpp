@@ -60,7 +60,7 @@ int main()
 	DWad Wad;
 	Wad.Open("c:/jdoom/jdoom/doom2.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
+	FSharedPtr<DWorld> World = Wad.LoadMap("MAP04");
 	if (!World)
 		return 1;
 
@@ -166,10 +166,8 @@ int main()
 
 			RenderContext.BeginFrame(&View);
 
-			//R_RenderWorld(&RenderContext);
-			//World->RenderBlueprint(&Display);
-
 			World->Render(&RenderContext);
+//			World->RenderBlueprint(&RenderContext);
 
 			RenderContext.EndFrame();
 

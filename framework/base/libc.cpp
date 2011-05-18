@@ -11,7 +11,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <framework/base/cpu/cpu.h>
 #include "random.h"
 #include "string.h"
 #include "libc.h"

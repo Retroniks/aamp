@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/string.h>
+#include <framework/base/adt/string.h>
 
 class FInputStream;
 

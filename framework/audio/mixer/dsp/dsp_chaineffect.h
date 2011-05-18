@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/array.h>
+#include <framework/base/adt/array.h>
 #include <framework/audio/mixer/mixerdsp.h>
 
 //

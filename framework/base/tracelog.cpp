@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/array.h>
+#include <framework/base/adt/array.h>
 #include <framework/base/smartptr.h>
 #include <framework/system/thread.h>
 #include "tracelog.h"
