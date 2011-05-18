@@ -1,13 +1,14 @@
 #include <cstdio>
 #include <framework/base/libc.h>
-#include <framework/base/file.h>
-#include <framework/base/filepath.h>
-#include <framework/base/string.h>
+#include <framework/base/io/file.h>
+#include <framework/base/adt/filepath.h>
+#include <framework/base/adt/string.h>
+#include <framework/system/system.h>
+#include <framework/system/thread.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/mod_replayer.h>
-#include <framework/system/thread.h>
 #include <framework/terminal/terminalutil.h>
 
 F_CLASS_LINK(FAudioDriver_PortAudio);
