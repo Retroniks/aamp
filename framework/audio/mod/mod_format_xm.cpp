@@ -7,6 +7,7 @@
 #ifdef MODULE_XM
 
 #include <framework/base/io/stream.h>
+#include <framework/system/system.h>
 #include <framework/math/mathutil.h>
 #include <framework/audio/audiodrv.h>
 #include "mod_fasttracker2.h"
@@ -206,7 +207,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 	int8	InstrumentName[22] = { 0 };
 	int16	NumSamples = 0;
 
-	uint32 StreamSampleOffset = rStream.GetPosition();
+	fint StreamSampleOffset = rStream.GetPosition();
 
 	rStream.ReadLE(InstrumentSize);
 	rStream.Read(InstrumentName, 22);

@@ -105,7 +105,7 @@ bool FImage::Load(FInputStream& rStream)
 	if (FormatHash == g_Hash_BMP || FormatHash == g_Hash_TGA || FormatHash == g_Hash_PNG || FormatHash == g_Hash_JPG || FormatHash == g_Hash_JPEG)
 	{
 		int Width, Height, BytesPerPixel;
-		int Size = rStream.GetSize() - rStream.GetPosition();
+		int Size = int(rStream.GetSize() - rStream.GetPosition());
 		FFixedArray<uint8> Data(Size);
 
 		rStream.Read(Data.GetPtr(), Size);

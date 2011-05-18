@@ -107,7 +107,7 @@ bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 {
-	int SavedPos = rIn.GetPosition();
+	fint SavedPos = rIn.GetPosition();
 
 	// Count byte frequencies
 	uint32 ByteCounts[256] = { 0 };

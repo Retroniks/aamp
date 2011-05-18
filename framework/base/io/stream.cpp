@@ -86,12 +86,12 @@ FBlockReader::~FBlockReader()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBlockReader::Read(void* pDest, int nBytes)
+fint FBlockReader::Read(void* pDest, fint nBytes)
 {
 	if (m_BufferLeft >= nBytes)
 	{
-		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, nBytes);
-		m_BufferLeft -= nBytes;
+		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, (int)nBytes);
+		m_BufferLeft -= (int)nBytes;
 		return nBytes;
 	}
 
@@ -107,11 +107,11 @@ int FBlockReader::Read(void* pDest, int nBytes)
 	while (nBytes > 0 && !IsEOF())
 	{
 		// Fill buffer
-		m_BufferLeft = FInputStreamChain::Read(m_pBuffer, m_BufferSize);
+		m_BufferLeft = (int)FInputStreamChain::Read(m_pBuffer, m_BufferSize);
 		m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
 		// Copy
-		int nBytesToCopy = FMin(nBytes, m_BufferLeft);
+		int nBytesToCopy = FMin((int)nBytes, m_BufferLeft);
 		FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
 
 		nBytes -= nBytesToCopy;
@@ -126,7 +126,7 @@ int FBlockReader::Read(void* pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBlockReader::Seek(FSeekOrigin Origin, int Offset)
+void FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	if (Origin == F_SEEK_SET)
 		FInputStreamChain::Seek(F_SEEK_SET, Offset);
@@ -150,7 +150,7 @@ bool FBlockReader::IsEOF() const
 // Function:	GetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBlockReader::GetPosition() const
+fint FBlockReader::GetPosition() const
 {
 	return FInputStreamChain::GetPosition() - m_BufferLeft;
 }
@@ -184,7 +184,7 @@ FBlockWriter::~FBlockWriter()
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBlockWriter::Write(const void* pSrc, int nBytes)
+fint FBlockWriter::Write(const void* pSrc, fint nBytes)
 {
 	if (nBytes > m_BufferSize)
 	{
@@ -196,8 +196,8 @@ int FBlockWriter::Write(const void* pSrc, int nBytes)
 		if (m_BufferPos + nBytes > m_BufferSize)
 			InternalFlush();
 
-		FMemCopy(m_pBuffer + m_BufferPos, pSrc, nBytes);
-		m_BufferPos += nBytes;
+		FMemCopy(m_pBuffer + m_BufferPos, pSrc, (int)nBytes);
+		m_BufferPos += (int)nBytes;
 	}
 
 	return nBytes;
@@ -230,7 +230,7 @@ void FBlockWriter::Flush()
 // Function:	GetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBlockWriter::GetPosition() const
+fint FBlockWriter::GetPosition() const
 {
 	return FOutputStreamChain::GetPosition() + m_BufferPos;
 }
@@ -252,10 +252,10 @@ FBitReader::FBitReader(FInputStream& rStream, uint8 nTrailBits) : FInputStreamCh
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBitReader::Read(void* pDest, int nBytes)
+fint FBitReader::Read(void* pDest, fint nBytes)
 {
 	uint8* pBytes = (uint8*)pDest;
-	int nRead;
+	fint nRead;
 
 	for (nRead = 0; nRead < nBytes && !IsEOF(); nRead++)
 		pBytes[nRead] = ReadByte();
@@ -319,7 +319,7 @@ FBitWriter::FBitWriter()
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBitWriter::Write(const void* pSrc, int nBytes)
+fint FBitWriter::Write(const void* pSrc, fint nBytes)
 {
 	uint8* pBytes = (uint8*)pSrc;
 	for (int i = 0; i < nBytes; i++)
@@ -420,15 +420,15 @@ FMemoryReader::~FMemoryReader()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FMemoryReader::Read(void* pDest, int nBytes)
+fint FMemoryReader::Read(void* pDest, fint nBytes)
 {
-	int Left = m_Size - m_Position;
+	fint Left = m_Size - m_Position;
 	F_ASSERT(Left > 0);
 
 	if (nBytes > Left)
 		nBytes = Left;
 
-	FMemCopy(pDest, m_pData + m_Position, nBytes);
+	FMemCopy(pDest, m_pData + m_Position, (int)nBytes);
 	m_Position += nBytes;
 
 	return nBytes;
@@ -438,7 +438,7 @@ int FMemoryReader::Read(void* pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMemoryReader::Seek(FSeekOrigin Origin, int Offset)
+void FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	switch (Origin)
 	{
@@ -461,8 +461,8 @@ void FMemoryReader::Seek(FSeekOrigin Origin, int Offset)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FMemoryWriter::Write(const void* pSrc, int nBytes)
+fint FMemoryWriter::Write(const void* pSrc, fint nBytes)
 {
-	m_Bytes.Append((uint8*)pSrc, nBytes);
+	m_Bytes.Append((uint8*)pSrc, (int)nBytes);
 	return nBytes;
 }

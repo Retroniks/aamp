@@ -8,7 +8,7 @@
 
 // Assume int and uint is atlest 32 bits
 //
-// fsint	- Filesystem integer
+// fint		- Filesystem integer
 // pint		- Pointer-sized integer
 // bint		- Boolean integer
 // fp32		- 32-bit floating point
@@ -43,7 +43,7 @@
 #endif
 
 typedef int										bint;
-typedef int64									fsint;
+typedef int64									fint;
 typedef float									fp32;
 typedef double									fp64;
 

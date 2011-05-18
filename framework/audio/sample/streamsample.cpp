@@ -108,7 +108,7 @@ void CStreamSample::FillFirstHalf()
 {
 	if (m_pData[1]) // If Stereo
 	{
-		int BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
+		fint BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
 
 		if (BytesRead < m_BufferFillBytes)
 		{
@@ -127,7 +127,7 @@ void CStreamSample::FillFirstHalf()
 	{
 		int8* pBuffer = (int8*)m_pData[0];
 
-		int BytesRead = m_pStream->Read(pBuffer, m_BufferFillBytes);
+		int BytesRead = (int)m_pStream->Read(pBuffer, m_BufferFillBytes);
 
 		if (BytesRead < m_BufferFillBytes)
 		{
@@ -146,7 +146,7 @@ void CStreamSample::FillSecondHalf()
 {
 	if (m_pData[1]) // If Stereo
 	{
-		int BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
+		fint BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
 
 		if (BytesRead < m_BufferFillBytes)
 		{
@@ -167,7 +167,7 @@ void CStreamSample::FillSecondHalf()
 	{
 		int8* pBuffer = (int8*)(m_pData[0] + EBufferSize / 2);
 
-		int BytesRead = m_pStream->Read(pBuffer, m_BufferFillBytes);
+		int BytesRead = (int)m_pStream->Read(pBuffer, m_BufferFillBytes);
 
 		if (BytesRead < m_BufferFillBytes)
 		{

@@ -106,24 +106,24 @@ void FFileReader::Close()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileReader::Read(void* pDest, int nBytes)
+fint FFileReader::Read(void* pDest, fint nBytes)
 {
 	F_ASSERT(IsReady());
-	return fread(pDest, 1, nBytes, (FILE*)m_pHandle);
+	return fread(pDest, 1, (size_t)nBytes, (FILE*)m_pHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFileReader::Seek(FSeekOrigin Origin, int Offset)
+void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	F_ASSERT(IsReady());
 
 	if (Origin == F_SEEK_SET)
-		fseek((FILE*)m_pHandle, Offset, SEEK_SET);
+		fseek((FILE*)m_pHandle, (size_t)Offset, SEEK_SET);
 	else /*if (Origin == S_CURRENT)*/
-		fseek((FILE*)m_pHandle, Offset, SEEK_CUR);
+		fseek((FILE*)m_pHandle, (size_t)Offset, SEEK_CUR);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -139,7 +139,7 @@ bool FFileReader::IsReady() const
 // Function:	GetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileReader::GetSize() const
+fint FFileReader::GetSize() const
 {
 	return m_Size;
 }
@@ -148,7 +148,7 @@ int FFileReader::GetSize() const
 // Function:	GetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileReader::GetPosition() const
+fint FFileReader::GetPosition() const
 {
 	F_ASSERT(IsReady());
 	return ftell((FILE*)m_pHandle);
@@ -254,10 +254,10 @@ bool FFileWriter::Open(const FString& Filename)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileWriter::Write(const void* pSrc, int nBytes)
+fint FFileWriter::Write(const void* pSrc, fint nBytes)
 {
 	F_ASSERT(IsReady());
-	return fwrite(pSrc, 1, nBytes, (FILE*)m_pHandle);
+	return fwrite(pSrc, 1, (size_t)nBytes, (FILE*)m_pHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -283,7 +283,7 @@ bool FFileWriter::IsReady() const
 // Function:	GetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileWriter::GetPosition() const
+fint FFileWriter::GetPosition() const
 {
 	F_ASSERT(IsReady());
 	return ftell((FILE*)m_pHandle);

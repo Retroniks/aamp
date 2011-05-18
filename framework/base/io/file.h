@@ -24,20 +24,20 @@ public:
 	~FFileReader();
 
 	bool			Open(const FString& Filename);
-	int				Read(void* pDest, int nBytes);
-	void			Seek(FSeekOrigin, int Offset);
+	fint			Read(void* pDest, fint nBytes);
+	void			Seek(FSeekOrigin, fint Offset);
 	void			Close();
 
 	bool			IsReady()			const;
-	int				GetSize()			const;
-	int				GetPosition()		const;
+	fint			GetSize()			const;
+	fint			GetPosition()		const;
 	uint32			GetSourceHash()		const	{ return m_SourceHash; }
 	uint32			GetFormatHash()		const	{ return m_FormatHash; }
 	FStaticString	GetDebugName()		const;
 
 private:
 	void*			m_pHandle;
-	int32			m_Size;
+	fint			m_Size;
 	uint32			m_SourceHash;
 	uint32			m_FormatHash;
 
@@ -76,11 +76,11 @@ public:
 	bool			Open(const FString& Filename);
 	void			Close();
 
-	int				Write(const void* pSrc, int nBytes);
+	fint			Write(const void* pSrc, fint nBytes);
 	void			Flush();
 
 	bool			IsReady()		const;
-	int				GetPosition()	const;
+	fint			GetPosition()	const;
 
 private:
 	void*			m_pHandle;
