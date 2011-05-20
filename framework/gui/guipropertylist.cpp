@@ -6,7 +6,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/adt/string.h>
-#include <framework/system/system.h>
+#include <framework/base/sys/sys.h>
 #include <framework/render/canvas.h>
 #include "guipropertylist.h"
 #include "guiscrollbar.h"

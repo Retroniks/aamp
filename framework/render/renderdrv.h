@@ -7,12 +7,12 @@
 #pragma once
 
 #include <framework/base/signal.h>
-#include <framework/base/devicedriver.h>
+#include <framework/base/sys/atomic.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
 #include <framework/math/mat4.h>
-#include <framework/system/atomic.h>
+#include <framework/driver/drv.h>
 
 class FString;
 class FTexture;

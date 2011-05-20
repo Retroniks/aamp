@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/smartptr.h>
-#include <framework/base/devicedriver.h>
+#include <framework/driver/drv.h>
 
 class FString;
 

@@ -160,10 +160,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\devicedriver.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\fix.h"
 				>
 			</File>
@@ -322,6 +318,54 @@
 			<Filter
 				Name="sys"
 				>
+				<File
+					RelativePath="..\base\sys\atomic.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\sys\sys.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\sys\sys.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\sys\thread.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\sys\thread.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\sys\threadpool.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\sys\threadpool.h"
+					>
+				</File>
+				<Filter
+					Name="win"
+					>
+					<File
+						RelativePath="..\base\sys\win\sys_win.cpp"
+						>
+					</File>
+					<File
+						RelativePath="..\base\sys\win\vsscanf.cpp"
+						>
+					</File>
+				</Filter>
+				<Filter
+					Name="posix"
+					>
+					<File
+						RelativePath="..\base\sys\posix\sys_posix.cpp"
+						>
+					</File>
+				</Filter>
 			</Filter>
 			<Filter
 				Name="io"
@@ -929,60 +973,12 @@
 			</File>
 		</Filter>
 		<Filter
-			Name="system"
-			>
-			<File
-				RelativePath="..\system\atomic.h"
-				>
-			</File>
-			<File
-				RelativePath="..\system\system.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\system\system.h"
-				>
-			</File>
-			<File
-				RelativePath="..\system\thread.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\system\thread.h"
-				>
-			</File>
-			<File
-				RelativePath="..\system\threadpool.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\system\threadpool.h"
-				>
-			</File>
-			<Filter
-				Name="windows"
-				>
-				<File
-					RelativePath="..\system\windows\system_win.cpp"
-					>
-				</File>
-				<File
-					RelativePath="..\system\windows\vsscanf.cpp"
-					>
-				</File>
-			</Filter>
-			<Filter
-				Name="posix"
-				>
-				<File
-					RelativePath="..\system\posix\system_posix.cpp"
-					>
-				</File>
-			</Filter>
-		</Filter>
-		<Filter
 			Name="driver"
 			>
+			<File
+				RelativePath="..\driver\drv.h"
+				>
+			</File>
 			<Filter
 				Name="render_opengl"
 				>

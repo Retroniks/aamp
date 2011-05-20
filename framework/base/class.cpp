@@ -6,7 +6,7 @@
 
 #include <framework/base/hash.h>
 #include <framework/base/adt/string.h>
-#include <framework/system/system.h>
+#include <framework/base/sys/sys.h>
 #include "class.h"
 
 int FClassFactory::ms_nClasses = 0;

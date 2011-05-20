@@ -5,8 +5,9 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <cstdlib>
-#include <framework/system/system.h>
-#include <framework/system/thread.h>
+#include <framework/base/sys/sys.h>
+#include <framework/base/sys/atomic.h>
+#include <framework/base/sys/thread.h>
 #include <sdk/tlsf/tlsf.h>
 #include "libc.h"
 #include "base.h"
@@ -87,7 +88,7 @@ FMemHeapIncremental::~FMemHeapIncremental()
 	if (m_bSystemStorage)
 		free(m_pStorage);
 }
-#include <framework/system/atomic.h>
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Alloc
 // Description: N/A

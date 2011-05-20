@@ -6,7 +6,7 @@
 
 #ifdef F_ENABLE_ASSERT
 
-#include <framework/system/system.h>
+#include <framework/base/sys/sys.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FAssertMessage

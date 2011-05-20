@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/devicedriver.h>
+#include <framework/driver/drv.h>
 
 class FVoice;
 class FVoicePool;

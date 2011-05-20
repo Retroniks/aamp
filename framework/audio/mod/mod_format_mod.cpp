@@ -10,7 +10,7 @@
 #include <framework/base/io/stream.h>
 #include <framework/base/adt/string.h>
 #include <framework/audio/audiodrv.h>
-#include <framework/system/system.h>
+#include <framework/base/sys/sys.h>
 #include "mod_fasttracker2.h"
 #include "mod_protracker.h"
 #include "mod_tables.h"

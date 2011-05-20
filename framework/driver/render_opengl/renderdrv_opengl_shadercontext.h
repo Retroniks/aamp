@@ -4,11 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/adt/map.h>
 #include <framework/base/io/file.h>
-#include <framework/base/adt/filepath.h>
 #include <framework/base/io/streamutil.h>
-#include <framework/system/system.h>
+#include <framework/base/adt/map.h>
+#include <framework/base/adt/filepath.h>
+#include <framework/base/sys/sys.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FShaderContext_OpenGL

@@ -9,7 +9,7 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
-#include <framework/system/system.h>
+#include <framework/base/sys/sys.h>
 #include <framework/net/netdrv.h>
 
 #ifdef F_PLATFORM_WINDOWS

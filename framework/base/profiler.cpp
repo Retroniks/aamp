@@ -8,7 +8,7 @@
 
 #include <framework/base/adt/map.h>
 #include <framework/base/adt/array.h>
-#include <framework/system/system.h>
+#include <framework/base/sys/sys.h>
 #include <framework/system/thread.h>
 
 bool					FProfiler::ms_bTrace = false;

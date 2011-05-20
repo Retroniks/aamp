@@ -6,14 +6,14 @@
 
 #pragma once
 
-#include <framework/base/adt/filepath.h>
-#include <framework/base/adt/array.h>
-#include <framework/base/adt/string.h>
+#include <framework/base/io/file.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/streamutil.h>
+#include <framework/base/adt/array.h>
+#include <framework/base/adt/string.h>
 #include <framework/base/adt/registry.h>
-#include <framework/base/io/file.h>
-#include <framework/system/system.h>
+#include <framework/base/adt/filepath.h>
+#include <framework/base/sys/sys.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRegistryUtil
