@@ -8,11 +8,11 @@
 
 #include <framework/base/signal.h>
 #include <framework/base/sys/atomic.h>
-#include <framework/math/vec2.h>
-#include <framework/math/vec3.h>
-#include <framework/math/vec4.h>
-#include <framework/math/mat4.h>
-#include <framework/driver/drv.h>
+#include <framework/base/math/vec2.h>
+#include <framework/base/math/vec3.h>
+#include <framework/base/math/vec4.h>
+#include <framework/base/math/mat4.h>
+#include <framework/drv/drv.h>
 
 class FString;
 class FTexture;

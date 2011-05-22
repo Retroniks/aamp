@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/array.h>
-#include <framework/base/smartptr.h>
+#include <framework/base/adt/smartptr.h>
 #include <framework/render/renderdrv.h>
 
 class FImage;

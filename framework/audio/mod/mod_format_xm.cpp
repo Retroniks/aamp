@@ -7,8 +7,7 @@
 #ifdef MODULE_XM
 
 #include <framework/base/io/stream.h>
-#include <framework/base/sys/sys.h>
-#include <framework/math/mathutil.h>
+#include <framework/base/math/mathutil.h>
 #include <framework/audio/audiodrv.h>
 #include "mod_fasttracker2.h"
 #include "mod_tables.h"
@@ -171,7 +170,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, 
 
 			if (Instrument >= 0x80)
 			{
-				FSystem::Trace("DEBUG: bad instrument number\n");
+				FTraceMessage("DEBUG: bad instrument number\n");
 				Instrument = -1;
 			}
 
@@ -259,7 +258,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 
 		if (rInstrument.m_VibType > 3)
 		{
-			FSystem::Trace("DEBUG: invalid instrument vibrato type\n");
+			FTraceMessage("DEBUG: invalid instrument vibrato type\n");
 			rInstrument.m_VibType = 0;
 		}
 
@@ -268,7 +267,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 		{
 			if (NumVolEnvelopePoints > 12)
 			{
-				FSystem::Trace("Invalid .xm-file: Too many envelope points\n");
+				FTraceMessage("Invalid .xm-file: Too many envelope points\n");
 				//return false;
 			}
 
@@ -286,7 +285,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 		{
 			if (NumPanEnvelopePoints > 12)
 			{
-				FSystem::Trace("Invalid .xm-file: Too many envelope points\n");
+				FTraceMessage("Invalid .xm-file: Too many envelope points\n");
 				//return false;
 			}
 
@@ -426,7 +425,7 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 	if (Version != 0x0104)
 	{
-		FSystem::Trace("DEBUG: old unsupported xm format (0x%X)\n", Version);
+		FTraceMessage("DEBUG: old unsupported xm format (0x%X)\n", Version);
 		return false;
 	}
 

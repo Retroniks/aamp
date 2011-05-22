@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/smartptr.h>
+#include <framework/base/adt/smartptr.h>
 #include "renderdrv.h"
 #include "texture.h"
 

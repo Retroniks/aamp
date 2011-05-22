@@ -10,7 +10,6 @@
 #include <framework/base/io/stream.h>
 #include <framework/base/adt/string.h>
 #include <framework/audio/audiodrv.h>
-#include <framework/base/sys/sys.h>
 #include "mod_fasttracker2.h"
 #include "mod_protracker.h"
 #include "mod_tables.h"
@@ -209,7 +208,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 				if (NoteNumber == -1)
 				{
 					// FIXME: no note found
-					FSystem::Trace("DEBUG: no matching note found for period '%d'\n", Period);
+					FTraceMessage("DEBUG: no matching note found for period '%d'\n", Period);
 					return false;
 				}
 				else

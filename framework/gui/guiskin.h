@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/registry.h>
-#include <framework/math/vec2.h>
+#include <framework/base/math/vec2.h>
 #include <framework/render/font.h>
 #include <framework/render/color.h>
 #include <framework/render/texture.h>

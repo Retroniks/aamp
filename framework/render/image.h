@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/math/vec2.h>
+#include <framework/base/math/vec2.h>
 
 class FColor;
 class FInputStream;

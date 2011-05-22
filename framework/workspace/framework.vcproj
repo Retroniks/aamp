@@ -132,6 +132,10 @@
 			Name="base"
 			>
 			<File
+				RelativePath="..\base\base.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\base\base.h"
 				>
 			</File>
@@ -149,18 +153,6 @@
 			</File>
 			<File
 				RelativePath="..\base\codec.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\debugutil.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\debugutil.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\fix.h"
 				>
 			</File>
 			<File
@@ -192,14 +184,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\profiler.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\profiler.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\random.cpp"
 				>
 			</File>
@@ -209,10 +193,6 @@
 			</File>
 			<File
 				RelativePath="..\base\signal.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\smartptr.h"
 				>
 			</File>
 			<File
@@ -251,7 +231,7 @@
 					>
 				</File>
 				<File
-					RelativePath="..\base\cpu\types.h"
+					RelativePath="..\base\cpu\datatypes.h"
 					>
 				</File>
 				<File
@@ -271,11 +251,7 @@
 					>
 				</File>
 				<File
-					RelativePath="..\base\adt\filepath.cpp"
-					>
-				</File>
-				<File
-					RelativePath="..\base\adt\filepath.h"
+					RelativePath="..\base\adt\fix.h"
 					>
 				</File>
 				<File
@@ -284,6 +260,14 @@
 				</File>
 				<File
 					RelativePath="..\base\adt\map.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\adt\path.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\adt\path.h"
 					>
 				</File>
 				<File
@@ -304,6 +288,10 @@
 				</File>
 				<File
 					RelativePath="..\base\adt\set.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\adt\smartptr.h"
 					>
 				</File>
 				<File
@@ -407,6 +395,142 @@
 					>
 				</File>
 			</Filter>
+			<Filter
+				Name="debug"
+				>
+				<File
+					RelativePath="..\base\debug\debug.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\debug\debug.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\debug\profiler.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\debug\profiler.h"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="math"
+				>
+				<File
+					RelativePath="..\base\math\boundbox.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\boundbox.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\clipvolume.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\clipvolume.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\geometryutil.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\geometryutil.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\intersect.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\intersect.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\linesegment.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\linesegment.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\mat4.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\mat4.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\mathutil.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\mathutil.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\noise.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\noise.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\plane.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\plane.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\quaternion.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\rect.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\sphere.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\spline.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\spline.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\triangle.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\triangle.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\vec2.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\vec3.h"
+					>
+				</File>
+				<File
+					RelativePath="..\base\math\vec4.h"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="render"
@@ -501,122 +625,6 @@
 			</File>
 			<File
 				RelativePath="..\input\inputdrv_glfw.cpp"
-				>
-			</File>
-		</Filter>
-		<Filter
-			Name="math"
-			>
-			<File
-				RelativePath="..\math\boundbox.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\boundbox.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\clipvolume.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\clipvolume.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\geometryutil.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\geometryutil.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\intersect.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\intersect.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\linesegment.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\linesegment.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\mat4.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\mat4.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\mathutil.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\mathutil.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\noise.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\noise.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\plane.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\plane.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\quaternion.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\rect.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\sphere.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\spline.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\spline.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\triangle.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\triangle.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\vec2.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\vec3.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\vec4.h"
 				>
 			</File>
 		</Filter>
@@ -973,21 +981,21 @@
 			</File>
 		</Filter>
 		<Filter
-			Name="driver"
+			Name="drv"
 			>
 			<File
-				RelativePath="..\driver\drv.h"
+				RelativePath="..\drv\drv.h"
 				>
 			</File>
 			<Filter
 				Name="render_opengl"
 				>
 				<File
-					RelativePath="..\driver\render_opengl\renderdrv_opengl.cpp"
+					RelativePath="..\drv\render_opengl\renderdrv_opengl.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\driver\render_opengl\renderdrv_opengl_shadercontext.h"
+					RelativePath="..\drv\render_opengl\renderdrv_opengl_shadercontext.h"
 					>
 				</File>
 			</Filter>
@@ -995,7 +1003,7 @@
 				Name="audio_portaudio"
 				>
 				<File
-					RelativePath="..\driver\audio_portaudio\audiodrv_portaudio.cpp"
+					RelativePath="..\drv\audio_portaudio\audiodrv_portaudio.cpp"
 					>
 				</File>
 			</Filter>
@@ -1003,7 +1011,7 @@
 				Name="render_null"
 				>
 				<File
-					RelativePath="..\driver\render_null\renderdrv_null.cpp"
+					RelativePath="..\drv\render_null\renderdrv_null.cpp"
 					>
 				</File>
 			</Filter>
@@ -1011,7 +1019,7 @@
 				Name="net_posix"
 				>
 				<File
-					RelativePath="..\driver\net_posix\netdrv_posix.cpp"
+					RelativePath="..\drv\net_posix\netdrv_posix.cpp"
 					>
 				</File>
 			</Filter>

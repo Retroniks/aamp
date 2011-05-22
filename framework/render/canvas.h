@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/math/rect.h>
+#include <framework/base/math/rect.h>
 #include <framework/render/color.h>
 #include <framework/render/texture.h>
 

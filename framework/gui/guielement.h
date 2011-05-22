@@ -8,11 +8,11 @@
 
 #include <framework/base/hash.h>
 #include <framework/base/class.h>
-#include <framework/math/vec2.h>
-#include <framework/math/vec3.h>
+#include <framework/base/math/vec2.h>
+#include <framework/base/math/vec3.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/signal.h>
-#include <framework/base/smartptr.h>
+#include <framework/base/adt/smartptr.h>
 #include <framework/base/adt/registry.h>
 #include <framework/input/inputdrv.h>
 #include "guievent.h"

@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/math/vec4.h>
+#include <framework/base/math/vec4.h>
 
 const fp32 COLOR_I2F = 1.0f / 255.0f;
 

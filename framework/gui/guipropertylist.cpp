@@ -6,7 +6,6 @@
 
 #include <framework/base/class.h>
 #include <framework/base/adt/string.h>
-#include <framework/base/sys/sys.h>
 #include <framework/render/canvas.h>
 #include "guipropertylist.h"
 #include "guiscrollbar.h"
@@ -341,7 +340,7 @@ void FGTKPropertyList::SetContainer(const LContainer& Template, const LContainer
 
 				if (!pProperty->SetValue(FProperty::GetTypeFromString(Type), Value))
 				{
-					FSystem::Trace("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
+					FTraceMessage("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
 				}
 
 				// Create list item

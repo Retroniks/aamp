@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/math/vec2.h>
-#include <framework/math/vec3.h>
-#include <framework/math/mat4.h>
+#include <framework/base/math/vec2.h>
+#include <framework/base/math/vec3.h>
+#include <framework/base/math/mat4.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		UCamera

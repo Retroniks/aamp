@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/adt/array.h>
-#include <framework/base/smartptr.h>
-#include <framework/math/vec2.h>
+#include <framework/base/adt/smartptr.h>
+#include <framework/base/math/vec2.h>
 
 class FString;
 class FStepInfo;
