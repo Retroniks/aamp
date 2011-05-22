@@ -8,7 +8,7 @@
 #include <framework/base/hash.h>
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
-#include <framework/base/adt/filepath.h>
+#include <framework/base/adt/path.h>
 #include "file.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

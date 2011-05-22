@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include <cfloat>
-
 // ----------------------------------------------------------------
 // Macros and defines
 #define pure									= 0
@@ -39,58 +37,14 @@
 #endif
 
 #if defined F_COMPILER_CL
-#	pragma warning(disable : 4018)
-#	pragma warning(disable : 4221)
+#	pragma warning(disable : 4018)				// signed/unsigned mismatch
 #endif
-
 
 // ----------------------------------------------------------------
-// Types
-
-// Assume int and uint is atlest 32-bit
-//
-// fsint	- Filesystem integer
-// pint		- Pointer-sized integer
-// bint		- Boolean integer
-// fp32		- 32-bit floating point
-// fp64		- 64-bit floating point
-
-#if defined F_COMPILER_CL
-	typedef signed __int8             			int8;
-	typedef signed __int16			  			int16;
-	typedef signed __int32             			int32;
-	typedef signed __int64		    			int64;
-	typedef unsigned int            			uint;
-	typedef unsigned __int8           			uint8;
-	typedef unsigned __int16	      			uint16;
-	typedef unsigned __int32           			uint32;
-	typedef unsigned __int64		  			uint64;
-	typedef unsigned long 						puint;
-	typedef signed long							pint;
-#elif defined F_COMPILER_GCC
-	typedef signed int8_t             			int8;
-	typedef signed int16_t			  			int16;
-	typedef signed int32_t             			int32;
-	typedef signed int64_t		    			int64;
-	typedef unsigned int            			uint;
-	typedef unsigned int8_t           			uint8;
-	typedef unsigned int16_t      				uint16;
-	typedef unsigned int32_t           			uint32;
-	typedef unsigned int64_t	  				uint64;
-	typedef unsigned long 						puint;
-	typedef signed long	 						pint;
-#endif
-
-typedef int										bint;
-typedef float									fp32;
-typedef double									fp64;
-
-#if defined F_PLATFORM_LINUX
-	typedef unsigned int						size_t;		// STD C++ type
-#elif defined F_PLATFORM_OSX
-	typedef unsigned long						size_t;		// STD C++ type
-#endif
-
+// Includes
+#include <cfloat>
+#include "cpu/cpu.h"
+#include "debug/debug.h"
 
 // ----------------------------------------------------------------
 // Global constants
@@ -124,7 +78,6 @@ const uint16	F_UINT16_MAX					= 0xFFFF;
 const uint32	F_UINT32_MAX					= 0xFFFFFFFF;
 const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
 
-
 // ----------------------------------------------------------------
 // Common functions
 template <typename T0, typename T1> F_FORCEINLINE T0 FMin(const T0& x, const T1& y) { return (x <= y ? x : y); }
@@ -133,13 +86,9 @@ template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 FClamp(T0 Valu
 template <typename T> F_FORCEINLINE T FSaturate(T Value) { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
 template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b = c; }
 
-// ----------------------------------------------------------------
-// Standard includes
-#include "cpu/cpu.h"
+void FTraceMessage(const char* pFormat, ...);
 
-#define FRAMEWORK_BASEINCLUDE
-#include "debugutil.h"
+// ----------------------------------------------------------------
+// Common includes
+#include "debug/profiler.h"
 #include "memorymanager.h"
-#include "profiler.h"
-#undef FRAMEWORK_BASEINCLUDE
-#define FRAMEWORK_INCLUDED

@@ -12,8 +12,7 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/signal.h>
-#include <framework/base/tracelog.h>
-#include <framework/base/adt/filepath.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/sys/atomic.h>
 #include <framework/base/sys/sys.h>
 
@@ -61,7 +60,7 @@ static void SignalCallback_Break(int)
 // Function:	DirectoryTraverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem::DirectoryTraverse(const FFilePath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
+bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
 {
 	FString Path = PathPattern.GetPath();
 	FString Pattern = PathPattern.GetFile();
@@ -103,7 +102,7 @@ bool FSystem::DirectoryTraverse(const FFilePath& PathPattern, bool bRecursive, F
 			SubDirectory += File.cFileName;
 			SubDirectory += "/";
 
-			FFilePath NewPathPattern = Path;
+			FPath NewPathPattern = Path;
 			NewPathPattern.Concat(SubDirectory);
 			NewPathPattern.SetFile(Pattern);
 
@@ -150,20 +149,10 @@ void FSystem::DirectoryChange(const FString& Path)
 // Function:	Trace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Trace(const char* pFormat, ...)
+void FSystem::Trace(const char* pMsg)
 {
-	const int BufferSize = 4096;
-	static char pBuffer[BufferSize];
-
-	va_list ArgList;
-	va_start(ArgList, pFormat);
-	FCStringFormatArgList(pBuffer, BufferSize, pFormat, ArgList);
-	va_end(ArgList);
-
-	printf(pBuffer);
-	OutputDebugStringA(pBuffer);
-
-	FTraceLog::OnTrace(pBuffer);
+	printf(pMsg);
+	OutputDebugStringA(pMsg);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -344,7 +333,7 @@ int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance
 		ArgsPtr.PushBack(Args[i].GetPtr());
 
 	// Retrieve system info
-	g_SystemInfo.m_ExePath = FFilePath(Args[0]).GetPath();
+	g_SystemInfo.m_ExePath = FPath(Args[0]).GetPath();
 
 	return main(Args.GetSize(), ArgsPtr.GetPtr());
 }

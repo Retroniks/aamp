@@ -6,7 +6,7 @@
 
 #include <ctime>
 #include <framework/base/io/file.h>
-#include <framework/base/adt/filepath.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/tracelog.h>
 #include "sys.h"
 
@@ -161,11 +161,11 @@ bool FSystem::FileExist(const FString& Filename)
 // Function:	OnFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFileCollector::OnFile(const FFilePath& ParentDirectory, const char* pName)
+void FFileCollector::OnFile(const FPath& ParentDirectory, const char* pName)
 {
 	if (m_bAbsolute)
 	{
-		FFilePath Path = ParentDirectory;
+		FPath Path = ParentDirectory;
 		Path.Concat(pName);
 		m_Files.PushBack(Path);
 	}

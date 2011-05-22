@@ -1,0 +1,123 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: vec4.h
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#pragma once
+
+#include <framework/base/libc.h>
+#include <framework/base/io/stream.h>
+#include "vec3.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FVector4
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+class F_ALIGN(16) FVector4
+{
+public:
+	F_FORCEINLINE FVector4()												{ x = y = z = w = 0;  }
+	F_FORCEINLINE FVector4(T a)												{ x = a; y = a; z = a; w = a; }
+	F_FORCEINLINE FVector4(const FVector4& a)				 				{ x = a.x; y = a.y; z = a.z; w = a.w; }
+	F_FORCEINLINE FVector4(T a, T b, T c)									{ x = a; y = b; z = c; w = 1; }
+	F_FORCEINLINE FVector4(T a, T b, T c, T d)								{ x = a; y = b; z = c; w = d; }
+	F_FORCEINLINE explicit FVector4(T* p)									{ x = *p++; y = *p++; z = *p++; w = *p; }
+	F_FORCEINLINE explicit FVector4(const FVector3<T>& xyz, T w = 1)		{ x = xyz.x; y = xyz.y; z = xyz.z; this->w = w; }
+
+	F_FORCEINLINE bool operator == (const FVector4& a)				const	{ return (x == a.x && y == a.y && z == a.z && w == a.w); }
+	F_FORCEINLINE bool operator != (const FVector4& a)				const	{ return (x != a.x || y != a.y || z != a.z || w != a.w); }
+	F_FORCEINLINE void operator += (const FVector4& a)						{ x += a.x; y += a.y; z += a.z; w += a.w; }
+	F_FORCEINLINE void operator -= (const FVector4& a)						{ x -= a.x; y -= a.y; z -= a.z; w -= a.w; }
+	F_FORCEINLINE void operator *= (T a)									{ x *= a; y *= a; z *= a; w *= a; }
+	F_FORCEINLINE void operator /= (T a)									{ T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; w *= Rcp; }
+	F_FORCEINLINE const FVector4& operator = (const FVector4& a)			{ x = a.x; y = a.y; z = a.z; w = a.w; return *this; }
+
+	F_FORCEINLINE T& operator [] (int i)									{ F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+	F_FORCEINLINE const T& operator [] (int i)						const	{ F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+
+	FVector4 operator - ()											const	{ return FVector4(-x, -y, -z, -w); }
+	FVector4 operator + (const FVector4& a)							const	{ return FVector4(x + a.x, y + a.y, z + a.z, w + a.w); }
+	FVector4 operator - (const FVector4& a)							const	{ return FVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
+	FVector4 operator * (const FVector4& a)							const	{ return FVector4(x * a.x, y - a.y, z * a.z, w * a.w); }
+	FVector4 operator / (const FVector4& a)							const	{ return FVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
+
+	friend FVector4 operator * (const FVector4& a, const T& b)				{ return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+	friend FVector4 operator * (const T& b, const FVector4& a)				{ return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+	friend FVector4 operator / (const FVector4& a, const T& b)				{ return FVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
+	friend FInputStream& operator >> (FInputStream& s, FVector4& v)			{ return s >> v.x >> v.y >> v.z >> v.w; }
+	friend FOutputStream& operator << (FOutputStream& s, const FVector4& v)	{ return s << v.x << v.y << v.z << v.w; }
+
+	FVector3<T> GetVec3()											const	{ return FVector3<T>(x, y, z); }
+	T GetLength()													const	{ return (T)FSqrt(x * x + y * y + z * z + w * w); }
+	T GetLengthSqr()												const	{ return x * x + y * y + z * z + w * w; }
+	void Normalize();
+	void HomogenousNormalize();
+
+	bool IsNormalized()												const	{ return FAbs(GetLengthSqr() - 1) < 0.001f; }
+
+public:
+	T x,y,z,w;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Normalize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FVector4<T>::Normalize()
+{
+	T Length = (T)FSqrt(x * x + y * y + z * z);
+	F_ASSERT(Length > 0);
+
+	T LengthRcp = 1 / Length;
+	x *= LengthRcp;
+	y *= LengthRcp;
+	z *= LengthRcp;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	HomogenousNormalize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FVector4<T>::HomogenousNormalize()
+{
+	F_ASSERT(w != 0);
+
+	T WRcp = 1 / w;
+	x *= WRcp;
+	y *= WRcp;
+	z *= WRcp;
+	w = 1;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Normalize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+F_FORCEINLINE FVector4<T> Normalize(const FVector4<T> &v)
+{
+	FVector4<T> Copy(v);
+	Copy.Normalize();
+	return Copy;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Dot
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+F_FORCEINLINE T Dot(const FVector4<T> &a, const FVector4<T> &b)
+{
+	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+}
+
+// Type definitions
+typedef FVector4<fp32>	vec4;
+typedef FVector4<fp64>	dvec4;
+typedef FVector4<int32>	ivec4;
+typedef FVector4<int8>	bvec4;
+typedef FVector4<uint8>	ubvec4;

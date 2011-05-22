@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/smartptr.h>
+#include <framework/base/adt/smartptr.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FFunction0

@@ -16,7 +16,7 @@
 
 #include <framework/base/signal.h>
 #include <framework/base/system.h>
-#include <framework/base/adt/filepath.h>
+#include <framework/base/adt/path.h>
 
 FSignal0 g_AbortSignal;
 
@@ -57,7 +57,7 @@ void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return __syn
 // Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTraverseDirectory(const FFilePath& Directory, bool bRecursive, FTraverseCallback* pCallback)
+bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallback* pCallback)
 {
 	DIR* pDir;
 	struct stat Info;
@@ -97,7 +97,7 @@ bool FTraverseDirectory(const FFilePath& Directory, bool bRecursive, FTraverseCa
 				SubDirectory += pEntry->d_name;
 				SubDirectory += "/";
 
-				FFilePath NewDirectory = Directory;
+				FPath NewDirectory = Directory;
 				NewDirectory.Concat(SubDirectory);
 
 				FTraverseDirectory(NewDirectory, true, pCallback);
@@ -156,17 +156,12 @@ void FSetCurrentDirectory(const FString& Directory)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSystem::Trace
+// Function:	Trace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Trace(const char* pFmt, ...)
+void FSystem::Trace(const char* pMsg)
 {
-	const int BufferSize = 4096;
-	static char pBuffer[BufferSize];
-
-	FCStringFormatPtr(pBuffer, BufferSize, &pFmt);
-
-	printf("%s", pBuffer);
+	printf("%s", pMsg);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

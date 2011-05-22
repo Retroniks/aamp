@@ -1,12 +1,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: debugutil.h
+// File: debug.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_BASEINCLUDE
-#	error "Included from base.h only"
-#endif
+#pragma once
 
 //
 // Breakpoint
@@ -44,5 +42,5 @@
 //
 // Run-time errors
 //
-#define F_ERROR_OUTOFMEMORY			{ FSystem::Trace("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }
-#define F_ERROR_NOTIMPLEMENTED		{ FSystem::Trace("HALT: '%s' not implemented\n", __FUNCTION__); F_BREAKPOINT; }
+#define F_ERROR_OUTOFMEMORY			{ FTraceMessage("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }
+#define F_ERROR_NOTIMPLEMENTED		{ FTraceMessage("HALT: '%s' not implemented\n", __FUNCTION__); F_BREAKPOINT; }

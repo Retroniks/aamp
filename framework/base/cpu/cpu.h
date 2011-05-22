@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "types.h"
+#include "datatypes.h"
 
 #if defined F_COMPILER_CL
 #	include "cpu_cl.h"

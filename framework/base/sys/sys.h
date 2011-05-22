@@ -37,7 +37,7 @@ public:
 	static const FSystemInfo* GetInfo();
 
 	// Trace message (stdout and loggers)
-	static void Trace(const char* pFormat, ...);
+	static void Trace(const char* pMsg);
 
 	// Suspend execution of the current thread for the specified time
 	static void Sleep(fp32 Seconds);
@@ -64,7 +64,7 @@ public:
 	// Set current working directory
 	static void DirectoryChange(const FString& Path);
 	// Traverse all files in a directory and subdirectories
-	static bool DirectoryTraverse(const class FFilePath&, bool bRecursive, class FTraverseCallback*);
+	static bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
 
 public:
 	// Signals on ^C and ^Break. All listeners must be thread-safe
@@ -79,8 +79,8 @@ class FTraverseCallback
 {
 public:
 	virtual ~FTraverseCallback() { }
-	virtual void OnFile(const FFilePath& ParentDirectory, const char* pName) { }
-	virtual void OnDirectory(const FFilePath& ParentDirectory, const char* pName) { }
+	virtual void OnFile(const FPath& ParentDirectory, const char* pName) { }
+	virtual void OnDirectory(const FPath& ParentDirectory, const char* pName) { }
 	virtual void OnLeaveDirectory() { }
 };
 
@@ -93,7 +93,7 @@ class FFileCollector : public FTraverseCallback
 public:
 	FFileCollector(bool bAbsolute) : m_bAbsolute(bAbsolute) { }
 
-	void OnFile(const FFilePath& ParentDirectory, const char* pName);
+	void OnFile(const FPath& ParentDirectory, const char* pName);
 
 	FArray<FString> m_Files;
 

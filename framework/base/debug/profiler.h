@@ -4,9 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_BASEINCLUDE
-#	error "Included from base.h only"
-#endif
+#pragma once
 
 #ifdef F_ENABLE_PROFILER
 

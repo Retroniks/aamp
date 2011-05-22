@@ -8,7 +8,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/hash.h>
-#include <framework/base/smartptr.h>
+#include <framework/base/adt/smartptr.h>
 
 class FClass;
 class FString;

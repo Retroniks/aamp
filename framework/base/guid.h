@@ -18,6 +18,7 @@ class FGuid64
 public:
 	FGuid64() { Generate(); }
 	FGuid64(uint64 Guid) : m_Guid64(Guid) { }
+	FGuid64(const FGuid64& Guid) : m_Guid64(Guid.m_Guid64) { }
 
 	void Generate();
 

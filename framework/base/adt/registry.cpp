@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include <framework/math/mat4.h>
+#include <framework/base/math/mat4.h>
 #include "registry.h"
 
 // Names of all types in EValueType. Must match!

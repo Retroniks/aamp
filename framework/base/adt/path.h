@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: filepath.h
+// File: path.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,18 +11,18 @@
 class FString;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FFilePath
+// Class:		FPath
 // Description: Path and filename utility class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FFilePath
+class FPath
 {
 public:
-	FFilePath() { }
-	FFilePath(const FString&, bool bForcePath = false);
-	FFilePath(const char*, bool bForcePath = false);
-	~FFilePath();
+	FPath() { }
+	FPath(const FString&, bool bForcePath = false);
+	FPath(const char*, bool bForcePath = false);
+	~FPath();
 
-	void			Concat(const FFilePath&);
+	void			Concat(const FPath&);
 
 	void			StripPath();
 	void			StripFilename();

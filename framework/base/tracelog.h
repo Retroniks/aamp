@@ -6,8 +6,7 @@
 
 #pragma once
 
-#include "base.h"
-#include "smartptr.h"
+#include <framework/base/adt/smartptr.h>
 
 class FString;
 

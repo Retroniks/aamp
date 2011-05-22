@@ -12,7 +12,7 @@
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/adt/registry.h>
-#include <framework/base/adt/filepath.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/sys/sys.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -159,7 +159,7 @@ bool FRegistryUtil::LoadText(const FString& Filename, FRegistry<T>& rReg, LLoadC
 		pContext = &Context;
 
 	FBlockFileReader File(Filename);
-	pContext->m_Path = FFilePath(Filename).GetPath();
+	pContext->m_Path = FPath(Filename).GetPath();
 
 	return LoadText(File, rReg, pContext);
 }

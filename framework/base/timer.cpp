@@ -89,5 +89,5 @@ FScopeTimer::FScopeTimer(const char* pName) : m_pName(pName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FScopeTimer::~FScopeTimer()
 {
-	FSystem::Trace("%s: %.04f ms\n", m_pName, FTimer::Stop() * 1000.0f);
+	FTraceMessage("%s: %.04f ms\n", m_pName, FTimer::Stop() * 1000.0f);
 }

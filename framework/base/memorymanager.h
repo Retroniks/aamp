@@ -4,9 +4,7 @@
 // Copyright (C) Markus Buretorp, Per Jonsson
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_BASEINCLUDE
-#	error "Included from base.h only"
-#endif
+#pragma once
 
 #include <new>
 
