@@ -69,6 +69,52 @@ FSystemInitialize g_SystemInit __attribute__ ((init_priority (101)));
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FSystemMessage
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSystemMessage::FSystemMessage(int32 Msg, int32 Param0 /*= 0*/, int32 Param1 /*= 0*/, int32 Param2 /*= 0*/)
+{
+	m_Msg = Msg;
+	m_Param[0] = Param0;
+	m_Param[1] = Param1;
+	m_Param[2] = Param2;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AddSubsystem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSystem2::AddSubsystem(FSubsystem* pSubsystem)
+{
+	F_ASSERT(m_Subsystems.Find(pSubsystem) == -1);
+	m_Subsystems.PushBack(pSubsystem);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RemoveSubsystem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSystem2::RemoveSubsystem(FSubsystem* pSubsystem)
+{
+	m_Subsystems.RemoveSwap(pSubsystem);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	BroadcastMessage
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSystem2::BroadcastMessage(const FSystemMessage& Msg)
+{
+	for (int i = 0; i < m_Subsystems.GetSize(); i++)
+		m_Subsystems[i]->OnMessage(Msg);
+}
+
+
+
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Sleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

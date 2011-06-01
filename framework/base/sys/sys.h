@@ -6,9 +6,19 @@
 
 #pragma once
 
-#include <framework/base/base.h>
+#include <framework/base/class.h>
 #include <framework/base/signal.h>
 #include <framework/base/adt/string.h>
+
+enum
+{
+	F_SYSTEM_MSG_DISPLAYCHANGE,	// A change to the display mode
+	F_SYSTEM_MSG_DEVICECHANGE,	// A change to the hardware configuration
+	F_SYSTEM_MSG_TERMINATE,		// Request to terminate the application
+};
+
+class FSystem;
+class FSubsystem;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSystemInfo
@@ -20,6 +30,51 @@ struct FSystemInfo
 	FString m_ExePath;
 	// Number of hardware threads
 	int32 m_nHardwareThreads;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FSystemMessage
+// Description:	N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FSystemMessage
+{
+public:
+	FSystemMessage(int32 Msg, int32 Param0 = 0, int32 Param1 = 0, int32 Param2 = 0);
+
+	// Message type
+	int32 m_Msg;
+	// Message parameters
+	int32 m_Param[3];
+};
+
+class FSystem2
+{
+public:
+	// Add subsystem instance
+	void AddSubsystem(FSubsystem*);
+	// Remove subsystem instance
+	void RemoveSubsystem(FSubsystem*);
+
+	// Post a message to all subsystems
+	void BroadcastMessage(const FSystemMessage&);
+
+private:
+	FArray<FSubsystem*> m_Subsystems;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FSubsystem
+// Description:	Subsystem base class
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FSubsystem : public FClass
+{
+	F_CLASS_DECLARE(FSubsystem, FClass);
+
+public:
+	//FSubsystem() { FGetSystem()->AddSubsystem(this); }
+	//~FSubsystem() { FGetSystem()->RemoveSubsystem(this); }
+
+	virtual void OnMessage(const FSystemMessage& Msg) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -39,8 +39,10 @@ public:
 	void RemoveAt(int32 iIndex);
 	// Removes the element at the specified index by swapping with the last element and decrementing size. This is fast but does not preserve order
 	void RemoveAtSwap(int32 iIndex);
-	// Remove the specified element by doing a linear search
+	// Find the specified element using linear search and call RemoveAt
 	bool Remove(const T& Elem);
+	// Find the specified element using linear search and call RemoveAtSwap
+	bool RemoveSwap(const T& Elem);
 	// Removes the last element
 	void PopBack();
 
@@ -274,6 +276,23 @@ bool FArray<T, TMemCopy>::Remove(const T& Elem)
 		if (m_pData[i] == Elem)
 		{
 			RemoveAt(i);
+			return true;
+		}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RemoveSwap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T, bool TMemCopy>
+bool FArray<T, TMemCopy>::RemoveSwap(const T& Elem)
+{
+	for (int i = 0; i < m_Size; i++)
+		if (m_pData[i] == Elem)
+		{
+			RemoveAtSwap(i);
 			return true;
 		}
 
