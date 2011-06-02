@@ -48,7 +48,7 @@ public:
 
 	// Lock mutex
 	void Lock();
-	// Unloc mutex
+	// Unlock mutex
 	void Unlock();
 
 private:

@@ -9,6 +9,7 @@
 #include <framework/base/class.h>
 #include <framework/base/signal.h>
 #include <framework/base/adt/string.h>
+#include <framework/base/sys/thread.h>
 
 enum
 {
@@ -47,21 +48,6 @@ public:
 	int32 m_Param[3];
 };
 
-class FSystem2
-{
-public:
-	// Add subsystem instance
-	void AddSubsystem(FSubsystem*);
-	// Remove subsystem instance
-	void RemoveSubsystem(FSubsystem*);
-
-	// Post a message to all subsystems
-	void BroadcastMessage(const FSystemMessage&);
-
-private:
-	FArray<FSubsystem*> m_Subsystems;
-};
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSubsystem
 // Description:	Subsystem base class
@@ -74,7 +60,38 @@ public:
 	//FSubsystem() { FGetSystem()->AddSubsystem(this); }
 	//~FSubsystem() { FGetSystem()->RemoveSubsystem(this); }
 
-	virtual void OnMessage(const FSystemMessage& Msg) pure;
+	// System message
+	virtual void OnSystemMessage(const FSystemMessage&) pure;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FSystem
+// Description:	N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FSystem2
+{
+public:
+	FSystem2();
+	~FSystem2();
+
+	// Add subsystem instance
+	void AddSubsystem(FSubsystem*);
+	// Remove subsystem instance
+	void RemoveSubsystem(FSubsystem*);
+	
+	// Post a message to all subsystems
+	void BroadcastMessage(const FSystemMessage&);
+
+private:
+	// Initializes target platform
+	void InitializePlatform();
+	// Finalizes target platform
+	void FinalizePlatform();
+
+private:
+	FMutex m_MessageMutex;
+	FSystemInfo m_SystemInfo;
+	FArrayPOD<FSubsystem*> m_Subsystems;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,10 +101,6 @@ public:
 class FSystem
 {
 public:
-	// Initializes the target system
-	static void Initilize();
-	// Finalizes the target system
-	static void Finalize();
 	// Retrieve system info
 	static const FSystemInfo* GetInfo();
 

@@ -31,17 +31,7 @@ static FSystemInfo g_SystemInfo;
 
 int main(int nArgs, char** ppArgs);
 
-static void SignalCallback_Break(int);
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetupSignalCallbacks
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void SetupSignalCallbacks()
-{
-	signal(SIGINT, SignalCallback_Break);
-	signal(SIGBREAK, SignalCallback_Break);
-}
+static void SetupSignalCallbacks();
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SignalCallback_Break
@@ -51,9 +41,19 @@ static void SignalCallback_Break(int)
 {
 	// Reset
 	SetupSignalCallbacks();
-	
+
 	// Signal
 	FSystem::ms_Signal_Break();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetupSignalCallbacks
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+static void SetupSignalCallbacks()
+{
+	signal(SIGINT, SignalCallback_Break);
+	signal(SIGBREAK, SignalCallback_Break);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,16 +157,17 @@ void FSystem::Trace(const char* pMsg)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSystemInitilize
+// Function:	InitializePlatform
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Initilize()
+void FSystem2::InitializePlatform()
 {
 	SetupSignalCallbacks();
 
 //	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
-	
+
 	// 	int CPUInfo[4];
 	// 	__cpuid(CPUInfo, 1);
 	// 	return (CPUInfo[1] >> 16) & 0x7F;
@@ -176,10 +177,10 @@ void FSystem::Initilize()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSystemFinalize
+// Function:	FinalizePlatform
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Finalize()
+void FSystem2::FinalizePlatform()
 {
 }
 

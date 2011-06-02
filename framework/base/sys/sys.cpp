@@ -26,45 +26,15 @@ F_STATICASSERT(sizeof(uint64) == 8);
 F_STATICASSERT(sizeof(pint) == sizeof(void*));
 F_STATICASSERT(sizeof(puint) == sizeof(void*));
 
-FSignal0 FSystem::ms_Signal_Break;
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		SSystemInit
-// Description: Initializes the framework core
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FSystemInitialize
-{
-	FSystemInitialize()
-	{
-		// Initialize glfw
-		glfwInit();
-
-		// Initialize target system
-		FSystem::Initilize();
-
-		// Initialize memory manager
-		NMemoryManager::Initialize();
-	}
-
-	~FSystemInitialize()
-	{
-		FSystem::Finalize();
-
-		NMemoryManager::DumpAllocations();
-		NMemoryManager::Finalize();
-
-		glfwCloseWindow();
-		glfwTerminate();
-	}
-};
-
 #ifdef F_COMPILER_CL
-#pragma warning(disable : 4073)
-#pragma init_seg(lib)
-FSystemInitialize g_SystemInit;
+#	pragma warning(disable : 4073)
+#	pragma init_seg(lib)
+	static FSystem2 g_System;
 #else
-FSystemInitialize g_SystemInit __attribute__ ((init_priority (101)));
+	static FSystem2 g_System __attribute__ ((init_priority (101)));
 #endif
+
+FSignal0 FSystem::ms_Signal_Break;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -81,6 +51,38 @@ FSystemMessage::FSystemMessage(int32 Msg, int32 Param0 /*= 0*/, int32 Param1 /*=
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FSystem2
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSystem2::FSystem2()
+{
+	// Initialize glfw
+	glfwInit();
+
+	// Initialize memory manager
+	NMemoryManager::Initialize();
+
+	// Initialize target system
+	InitializePlatform();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FSystem2
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSystem2::~FSystem2()
+{
+	FinalizePlatform();
+
+	NMemoryManager::DumpAllocations();
+	NMemoryManager::Finalize();
+
+	// Terminate glfw
+	glfwCloseWindow();
+	glfwTerminate();
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddSubsystem
@@ -107,9 +109,12 @@ void FSystem2::RemoveSubsystem(FSubsystem* pSubsystem)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSystem2::BroadcastMessage(const FSystemMessage& Msg)
 {
+	FMutexLock Lock(m_MessageMutex);
+
 	for (int i = 0; i < m_Subsystems.GetSize(); i++)
-		m_Subsystems[i]->OnMessage(Msg);
+		m_Subsystems[i]->OnSystemMessage(Msg);
 }
+
 
 
 
