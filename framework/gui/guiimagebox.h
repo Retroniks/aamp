@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/adt/registry.h>
-#include <framework/render/texture.h>
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -22,6 +22,6 @@ void FTraceMessage(const char* pFormat, ...)
 	FCStringFormatArgList(pBuffer, BufferSize, pFormat, ArgList);
 	va_end(ArgList);
 
-	FSystem::Trace(pBuffer);
+	FGetSystem()->Trace(pBuffer);
 	FTraceLog::OnTrace(pBuffer);
 }

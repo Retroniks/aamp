@@ -12,8 +12,6 @@
 #include <sdk/glfw/include/GL/glfw.h>
 
 #include <framework/render/renderdrv.h>
-#include <framework/render/rendertarget.h>
-#include <framework/render/vertexbuffer.h>
 #include <framework/render/image.h>
 
 #include "renderdrv_opengl_shadercontext.h"

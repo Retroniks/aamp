@@ -8,7 +8,7 @@
 
 #include <framework/base/math/rect.h>
 #include <framework/render/color.h>
-#include <framework/render/texture.h>
+#include <framework/render/renderdrv.h>
 
 class FFont;
 class FString;

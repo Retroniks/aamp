@@ -8,7 +8,6 @@
 #include <framework/base/adt/registryutil.h>
 #include <framework/base/adt/registry.h>
 #include <framework/render/color.h>
-#include <framework/render/texture.h>
 #include "atlaspacker.h"
 #include "font.h"
 

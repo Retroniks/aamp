@@ -584,18 +584,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\render\renderdevice_rendertarget.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdevice_texture.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdevice_vertexbuffer.cpp"
-				>
-			</File>
-			<File
 				RelativePath="..\render\renderdrv.cpp"
 				>
 			</File>
@@ -604,15 +592,15 @@
 				>
 			</File>
 			<File
-				RelativePath="..\render\rendertarget.h"
+				RelativePath="..\render\renderdrv_geometry.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\render\texture.h"
+				RelativePath="..\render\renderdrv_rendertarget.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\render\vertexbuffer.h"
+				RelativePath="..\render\renderdrv_texture.cpp"
 				>
 			</File>
 		</Filter>

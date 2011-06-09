@@ -9,7 +9,7 @@
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/io/stream.h>
-#include "texture.h"
+#include "renderdrv.h"
 #include "image.h"
 
 class FAtlasPacker;

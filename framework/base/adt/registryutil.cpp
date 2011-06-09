@@ -163,7 +163,7 @@ void FRegistryUtil::LoadText_ReportError(FInputStream& rStream, const FString& M
 	FString ErrorString;
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
 
-	FSystem::Trace(ErrorString.GetPtr());
+	FTraceMessage(ErrorString.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

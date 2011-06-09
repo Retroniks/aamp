@@ -12,8 +12,10 @@
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
 #include <framework/base/math/mat4.h>
+#include <framework/base/adt/smartptr.h>
 #include <framework/drv/drv.h>
 
+class FImage;
 class FString;
 class FTexture;
 class FRenderBuffer;
@@ -302,6 +304,194 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FTexture : public FClass
+{
+	F_CLASS_DECLARE(FTexture, FClass);
+
+public:
+	FTexture();
+	virtual ~FTexture();
+
+	// Creates a color texture
+	bool Create(const FImage&, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp);
+	// Creates a color texture from file
+	bool Create(const FString& Filename, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp);
+	// Creates a texture
+	void Create(int Width, int Height, const void* pData, ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int Flags = 0);
+	// Destroys texture
+	void Destroy();
+
+	// Returns texture width
+	int GetWidth() const { return m_Width; }
+	// Returns texture height
+	int GetHeight() const { return m_Height; }
+	// Returns texture dimensions
+	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
+	// Returns true if this is a depth texture
+	bool IsDepthTexture() const { return (m_Format & RD_ZFMT_BIT) != 0; }
+	// Returns true if texture has mipmap filtering enabled
+	inline bool HasMipmapFilter() const { return (m_Filter & RD_TEXTURE_FILTER_MIPBIT) != 0; }
+	// Returns true if texture has bilinear filtering enabled
+	inline bool HasBilinearFilter() const { return m_Filter == RD_TEXTURE_FILTER_BILINEAR || m_Filter == RD_TEXTURE_FILTER_BILINEAR_MIPMAP; }
+
+public:
+	FRenderResource F_ALIGN(4)* m_pHandle;
+	void* m_pData;
+
+	int16 m_Width;
+	int16 m_Height;
+	int16 m_Flags;
+
+	ERenderDriverTexFormat m_Format : 16;
+	ERenderDriverTexFilter m_Filter : 8;
+	ERenderDriverTexClamp m_Clamp : 8;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderBuffer
+{
+	F_CLASS_COPYPROTECT(FRenderBuffer);
+
+	struct LBufferData
+	{
+		void* m_pSysMem;
+		int32 m_ByteOffset;
+		int32 m_ByteWidth;
+	};
+
+public:
+	FRenderBuffer();
+	~FRenderBuffer();
+
+	// Create buffer
+	void Create(FRD_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
+	// Create a subset buffer
+	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
+	// Destroy buffer
+	void Destroy();
+	// Update buffer with some system memory data
+	void Update(void* pData, int ByteOffset = 0, int ByteWidth = -1);
+
+public:
+	FRenderResource F_ALIGN(4)* m_pResource;
+	FRenderBuffer* m_pSuperSet;	// If non-zero this buffer is a subset of a larger buffer
+	LBufferData m_BufferData;	// Used to update buffer content
+
+	ERenderDriverUsage m_Usage;
+	FRD_BufferType m_Type;
+
+	int32 m_ByteOffset;
+	int32 m_ByteWidth;
+	int16 m_Flags;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderGeometry
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderGeometry
+{
+public:
+	FRenderGeometry();
+	~FRenderGeometry();
+
+	// Set geometry and primitive topology
+	void Create(ERenderDriverPrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
+	// Set geometry and primitive topology
+	void Create(ERenderDriverPrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
+	// Set vertex attribute
+	void SetVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType = RD_DATATYPE_FLOAT32);
+
+	// Returns pointer to index buffer
+	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
+	// Returns pointer to vertex buffer
+	FRenderBuffer* GetVertexBuffer() { return m_pVB; }
+	// Returns pointer to index buffer
+	const FRenderBuffer* GetIndexBuffer() const { return m_pIB; }
+	// Returns pointer to vertex buffer
+	const FRenderBuffer* GetVertexBuffer() const { return m_pVB; }
+
+public:
+	ERenderDriverPrimitive m_Primitive;
+
+	FRenderBuffer* m_pIB; // Index buffer
+	FRenderBuffer* m_pVB; // Vertex buffer
+
+	uint32 m_VertexAttribs[RD_MAX_VATTRIB];
+	uint32 m_iFirst;
+	uint32 m_nCount;
+	uint16 m_Stride;
+	uint16 m_Flags;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderTargetInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FRenderTargetInfo
+{
+	// Sets the mipmap level to render to
+	int16 m_ColorAttachmentMipLevel[RD_MAX_COLORATTACHMENTS];
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderTarget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderTarget
+{
+	F_CLASS_COPYPROTECT(FRenderTarget);
+
+	struct LDepthAttachment
+	{
+		FRenderTarget* m_RenderTarget;
+		FSharedPtr<FTexture> m_Texture;
+	};
+
+public:
+	FRenderTarget();
+	virtual ~FRenderTarget();
+
+	// Create render target
+	void Create(int Width, int Height);
+	// Destroy render target
+	void Destroy();
+	// Attach a texture (color/depth/stencil)
+	void AttachTexture(const FSharedPtr<FTexture>&);
+	// Attach a texture (color/depth/stencil)
+	void AttachTexture(ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int TextureFlags = 0);
+
+	// Returns render target width
+	int GetWidth() const { return m_Width; }
+	// Returns render target height
+	int GetHeight() const { return m_Height; }
+	// Returns the number of color attachments
+	int GetNumColorAttachments() const { return m_nColorAttachments; }
+	// Returns render target dimensions
+	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
+	// Returns the color texture with specified index
+	FTexture* GetColorAttachment(int iIndex);
+	// Returns the depth texture if available
+	FTexture* GetDepthAttachment();
+
+public:
+	FRenderResource F_ALIGN(4)* m_pHandle;
+
+	FSharedPtr<FTexture> m_ColorAttachments[RD_MAX_COLORATTACHMENTS];
+	FSharedPtr<FTexture> m_DepthAttachment;
+
+	int32 m_Width;
+	int32 m_Height;
+	int32 m_nColorAttachments;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderAttrib
 // Description: Render attribute state. Need shrinkage
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -458,6 +648,11 @@ public:
 	// Resize signal
 	FSignal1<FRenderDriver*> Signal_OnResize;
 };
+
+typedef FWeakPtr<FTexture> FTextureWP;
+typedef FSharedPtr<FTexture> FTextureSP;
+typedef FWeakPtr<FRenderTarget> FRenderTargetWP;
+typedef FSharedPtr<FRenderTarget> FRenderTargetSP;
 
 // ----------------------------------------------------------------
 // Debugging

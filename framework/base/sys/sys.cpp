@@ -34,8 +34,6 @@ F_STATICASSERT(sizeof(puint) == sizeof(void*));
 	static FSystem2 g_System __attribute__ ((init_priority (101)));
 #endif
 
-FSignal0 FSystem::ms_Signal_Break;
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -65,7 +63,7 @@ FSystem2::FSystem2()
 	NMemoryManager::Initialize();
 
 	// Initialize target system
-	InitializePlatform();
+	PlatformInitialize();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -74,7 +72,7 @@ FSystem2::FSystem2()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSystem2::~FSystem2()
 {
-	FinalizePlatform();
+	PlatformFinalize();
 
 	NMemoryManager::DumpAllocations();
 	NMemoryManager::Finalize();
@@ -123,7 +121,7 @@ void FSystem2::BroadcastMessage(const FSystemMessage& Msg)
 // Function:	Sleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Sleep(fp32 Seconds)
+void FSystem2::Sleep(fp32 Seconds)
 {
 	glfwSleep(Seconds);
 }
@@ -132,7 +130,7 @@ void FSystem::Sleep(fp32 Seconds)
 // Function:	Yield
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Yield()
+void FSystem2::Yield()
 {
 	glfwSleep(0); // FIXME: Not a proper solution
 }
@@ -141,7 +139,7 @@ void FSystem::Yield()
 // Function:	GetThreadID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FSystem::GetThreadID()
+int FSystem2::GetThreadID()
 {
 	return glfwGetThreadID();
 }
@@ -150,7 +148,7 @@ int FSystem::GetThreadID()
 // Function:	GetTime32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FSystem::GetTime32()
+fp32 FSystem2::GetTime32()
 {
 	return (fp32)glfwGetTime();
 }
@@ -159,7 +157,7 @@ fp32 FSystem::GetTime32()
 // Function:	GetTime64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FSystem::GetTime64()
+fp64 FSystem2::GetTime64()
 {
 	return (fp64)glfwGetTime();
 }
@@ -168,7 +166,7 @@ fp64 FSystem::GetTime64()
 // Function:	GetLocalTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
+void FSystem2::GetLocalTime(int& rHour, int& rMin, int& rSec)
 {
 	time_t t;
 	tm* tinfo;
@@ -185,7 +183,7 @@ void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
 // Function:	GetLocalDate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
+void FSystem2::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 {
 	time_t t;
 	tm* tinfo;
@@ -202,7 +200,7 @@ void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 // Function:	FileExist
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem::FileExist(const FString& Filename)
+bool FSystem2::FileExist(const FString& Filename)
 {
 	FFileReader FileReader;
 	return FileReader.Open(Filename);
@@ -222,4 +220,13 @@ void FFileCollector::OnFile(const FPath& ParentDirectory, const char* pName)
 	}
 	else
 		m_Files.PushBack(pName);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FGetSystem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSystem2* FGetSystem()
+{
+	return &g_System;
 }

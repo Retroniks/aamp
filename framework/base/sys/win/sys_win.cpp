@@ -27,8 +27,6 @@
 #include <sdk/glfw/include/GL/glfw.h>
 
 //	int64 g_TimeStart;
-static FSystemInfo g_SystemInfo;
-
 int main(int nArgs, char** ppArgs);
 
 static void SetupSignalCallbacks();
@@ -43,7 +41,7 @@ static void SignalCallback_Break(int)
 	SetupSignalCallbacks();
 
 	// Signal
-	FSystem::ms_Signal_Break();
+	FGetSystem()->m_Signal_Break();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -60,7 +58,7 @@ static void SetupSignalCallbacks()
 // Function:	DirectoryTraverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
+bool FSystem2::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
 {
 	FString Path = PathPattern.GetPath();
 	FString Pattern = PathPattern.GetFile();
@@ -106,7 +104,7 @@ bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTrav
 			NewPathPattern.Concat(SubDirectory);
 			NewPathPattern.SetFile(Pattern);
 
-			FSystem::DirectoryTraverse(NewPathPattern, true, pCallback);
+			FGetSystem()->DirectoryTraverse(NewPathPattern, true, pCallback);
 
 			pCallback->OnLeaveDirectory();
 		}
@@ -122,7 +120,7 @@ bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTrav
 // Function:	FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
+bool FSystem2::FileCopy(const FString& SourceFile, const FString& DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
@@ -131,7 +129,7 @@ bool FSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
 // Function:	DirectoryCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem::DirectoryCreate(const FString& Directory)
+bool FSystem2::DirectoryCreate(const FString& Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
@@ -140,7 +138,7 @@ bool FSystem::DirectoryCreate(const FString& Directory)
 // Function:	DirectoryChange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::DirectoryChange(const FString& Path)
+void FSystem2::DirectoryChange(const FString& Path)
 {
 	SetCurrentDirectoryA(Path.GetPtr());
 }
@@ -149,7 +147,7 @@ void FSystem::DirectoryChange(const FString& Path)
 // Function:	Trace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Trace(const char* pMsg)
+void FSystem2::Trace(const char* pMsg)
 {
 	printf(pMsg);
 	OutputDebugStringA(pMsg);
@@ -159,10 +157,10 @@ void FSystem::Trace(const char* pMsg)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	InitializePlatform
+// Function:	PlatformInitialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::InitializePlatform()
+void FSystem2::PlatformInitialize()
 {
 	SetupSignalCallbacks();
 
@@ -173,24 +171,15 @@ void FSystem2::InitializePlatform()
 	// 	return (CPUInfo[1] >> 16) & 0x7F;
 
 	// Retrieve system info
-	g_SystemInfo.m_nHardwareThreads = glfwGetNumberOfProcessors();
+	m_SystemInfo.m_nHardwareThreads = glfwGetNumberOfProcessors();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FinalizePlatform
+// Function:	PlatformFinalize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::FinalizePlatform()
+void FSystem2::PlatformFinalize()
 {
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSystemGetInfo
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FSystemInfo* FSystem::GetInfo()
-{
-	return &g_SystemInfo;
 }
 
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -323,8 +312,8 @@ void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return Inter
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd)
 {
-	FArray<FString> Args;
-	FArrayInplace<char*, 16, true> ArgsPtr;
+	FArrayInplace<FString, 8> Args(true);
+	FArrayInplace<char*, 8, true> ArgsPtr(true);
 	{
 		FString ArgString = GetCommandLine();
 		ArgString.Split(Args);
@@ -334,7 +323,8 @@ int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance
 		ArgsPtr.PushBack(Args[i].GetPtr());
 
 	// Retrieve system info
-	g_SystemInfo.m_ExePath = FPath(Args[0]).GetPath();
+	FSystemInfo* pSysInfo = const_cast<FSystemInfo*>(FGetSystem()->GetInfo());
+	pSysInfo->m_ExePath = FPath(Args[0]).GetPath();
 
 	return main(Args.GetSize(), ArgsPtr.GetPtr());
 }

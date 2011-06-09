@@ -133,7 +133,7 @@ bool FRegistryUtil::DoJoin(FRegistry<T>& rReg, const FString& Parameter, LLoadCo
 		// Join container from other registry file
 		FString JoinFilename = pContext->m_Path + Parameter;
 
-		if (FSystem::FileExist(JoinFilename))
+		if (FGetSystem()->FileExist(JoinFilename))
 		{
 			FRegistry<T> Super;
 			if (LoadText(JoinFilename, Super, pContext))

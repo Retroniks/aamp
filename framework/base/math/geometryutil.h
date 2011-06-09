@@ -10,7 +10,6 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
-#include <framework/base/sys/sys.h>
 
 void TangentSpace_Compute(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 
@@ -65,7 +64,7 @@ vec3 TGeometryUtil<T>::Polygon_ComputeNormal(const TVec3& v0, const TVec3& v1, c
 
 	if (c.x == 0 && c.y == 0 && c.z == 0)
 	{
-		FSystem::Trace("Error: Zero-length face normal detected\n");
+		FTraceMessage("Error: Zero-length face normal detected\n");
 		return c;
 	}
 

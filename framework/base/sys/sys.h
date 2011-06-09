@@ -11,15 +11,15 @@
 #include <framework/base/adt/string.h>
 #include <framework/base/sys/thread.h>
 
+class FSystem;
+class FSubsystem;
+
 enum
 {
 	F_SYSTEM_MSG_DISPLAYCHANGE,	// A change to the display mode
 	F_SYSTEM_MSG_DEVICECHANGE,	// A change to the hardware configuration
 	F_SYSTEM_MSG_TERMINATE,		// Request to terminate the application
 };
-
-class FSystem;
-class FSubsystem;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSystemInfo
@@ -66,7 +66,7 @@ public:
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSystem
-// Description:	N/A
+// Description:	Completely thread-safe
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FSystem2
 {
@@ -78,65 +78,55 @@ public:
 	void AddSubsystem(FSubsystem*);
 	// Remove subsystem instance
 	void RemoveSubsystem(FSubsystem*);
-	
+
 	// Post a message to all subsystems
 	void BroadcastMessage(const FSystemMessage&);
+	// Retrieve system info
+	const FSystemInfo* GetInfo() const { return &m_SystemInfo; }
+
+	// Trace message (stdout and loggers)
+	void Trace(const char* pMsg);
+
+	// Suspend execution of the current thread for the specified time
+	void Sleep(fp32 Seconds);
+	// Yield execution of the current thread in favor for other threads
+	void Yield();
+	// Returns the current thread ID
+	int GetThreadID();
+
+	// Returns the elapsed time since program start in 32-bit precision
+	fp32 GetTime32();
+	// Returns the elapsed time since program start in 64-bit precision
+	fp64 GetTime64();
+	// Returns the local time
+	void GetLocalTime(int& rHour, int& rMin, int& rSec);
+	// Returns the local date
+	void GetLocalDate(int& rYear, int& rMonth, int& rDay);
+
+	// Copy a file
+	bool FileCopy(const FString& SourceFile, const FString& DestFile);
+	// Checks if a file exists
+	bool FileExist(const FString& Filename);
+	// Creates a new directory
+	bool DirectoryCreate(const FString& Directory);
+	// Set current working directory
+	void DirectoryChange(const FString& Path);
+	// Traverse all files in a directory and subdirectories
+	bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
+
+	// Signals on ^C and ^Break. All listeners must be thread-safe
+	FSignal0 m_Signal_Break;
 
 private:
 	// Initializes target platform
-	void InitializePlatform();
+	void PlatformInitialize();
 	// Finalizes target platform
-	void FinalizePlatform();
+	void PlatformFinalize();
 
 private:
 	FMutex m_MessageMutex;
 	FSystemInfo m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FSystem
-// Description: Target system abstraction layer
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FSystem
-{
-public:
-	// Retrieve system info
-	static const FSystemInfo* GetInfo();
-
-	// Trace message (stdout and loggers)
-	static void Trace(const char* pMsg);
-
-	// Suspend execution of the current thread for the specified time
-	static void Sleep(fp32 Seconds);
-	// Yield execution of the current thread in favor for other threads
-	static void Yield();
-	// Returns the current thread ID
-	static int GetThreadID();
-
-	// Returns the elapsed time since program start in 32-bit precision
-	static fp32 GetTime32();
-	// Returns the elapsed time since program start in 64-bit precision
-	static fp64 GetTime64();
-	// Returns the local time
-	static void GetLocalTime(int& rHour, int& rMin, int& rSec);
-	// Returns the local date
-	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);
-
-	// Copy a file
-	static bool FileCopy(const FString& SourceFile, const FString& DestFile);
-	// Checks if a file exists
-	static bool FileExist(const FString& Filename);
-	// Creates a new directory
-	static bool DirectoryCreate(const FString& Directory);
-	// Set current working directory
-	static void DirectoryChange(const FString& Path);
-	// Traverse all files in a directory and subdirectories
-	static bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
-
-public:
-	// Signals on ^C and ^Break. All listeners must be thread-safe
-	static FSignal0 ms_Signal_Break;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -168,3 +158,6 @@ public:
 private:
 	bool m_bAbsolute;
 };
+
+// Return the global system instance
+FSystem2* FGetSystem();

@@ -73,7 +73,7 @@ bool FThreadPool::Compare(const FThreadPool::LJobDef& Job0, const FThreadPool::L
 FThreadPool::FThreadPool(int nWorkerThreads)
 {
 	if (nWorkerThreads == FTHREADPOOL_THREADS_AUTODETECT)
-		nWorkerThreads = FSystem::GetInfo()->m_nHardwareThreads;
+		nWorkerThreads = FGetSystem()->GetInfo()->m_nHardwareThreads;
 
 	m_bNeedSort = false;
 	m_hNextHandle = 0;
