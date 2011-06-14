@@ -7,7 +7,7 @@
 #define __TINYPTC_WINDOWS_H
 
 // integer types
-#ifndef FRAMEWORK_INCLUDED
+#ifndef F_FRAMEWORK_INCLUDED
 typedef unsigned __int32 int32;
 #endif
 

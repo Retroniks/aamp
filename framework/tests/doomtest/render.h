@@ -1,9 +1,9 @@
 #ifndef ENGINE_RENDER_H
 #define ENGINE_RENDER_H
 
-#include <framework/base/array.h>
-#include <framework/math/vec2.h>
-#include <framework/math/vec3.h>
+#include <framework/base/adt/array.h>
+#include <framework/base/math/vec2.h>
+#include <framework/base/math/vec3.h>
 #include <framework/render/image.h>
 #include <framework/render/color.h>
 

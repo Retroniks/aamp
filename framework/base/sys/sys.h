@@ -68,11 +68,11 @@ public:
 // Class:		FSystem
 // Description:	Completely thread-safe
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FSystem2
+class FSystem
 {
 public:
-	FSystem2();
-	~FSystem2();
+	FSystem();
+	~FSystem();
 
 	// Add subsystem instance
 	void AddSubsystem(FSubsystem*);
@@ -160,4 +160,4 @@ private:
 };
 
 // Return the global system instance
-FSystem2* FGetSystem();
+FSystem* FGetSystem();

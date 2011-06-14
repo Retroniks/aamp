@@ -7,6 +7,7 @@
 #include "base.h"
 #include "libc.h"
 #include "tracelog.h"
+#include "sys/sys.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FTraceMessage

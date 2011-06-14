@@ -1,8 +1,8 @@
 #ifndef ENGINE_WORLD_H
 #define ENGINE_WORLD_H
 
-#include <framework/base/array.h>
-#include <framework/math/vec2.h>
+#include <framework/base/adt/array.h>
+#include <framework/base/math/vec2.h>
 #include "render.h"
 
 typedef vec2 DVertex;

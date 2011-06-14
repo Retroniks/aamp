@@ -58,7 +58,7 @@ static void SetupSignalCallbacks()
 // Function:	DirectoryTraverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem2::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
+bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
 {
 	FString Path = PathPattern.GetPath();
 	FString Pattern = PathPattern.GetFile();
@@ -120,7 +120,7 @@ bool FSystem2::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTra
 // Function:	FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem2::FileCopy(const FString& SourceFile, const FString& DestFile)
+bool FSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
@@ -129,7 +129,7 @@ bool FSystem2::FileCopy(const FString& SourceFile, const FString& DestFile)
 // Function:	DirectoryCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem2::DirectoryCreate(const FString& Directory)
+bool FSystem::DirectoryCreate(const FString& Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
@@ -138,7 +138,7 @@ bool FSystem2::DirectoryCreate(const FString& Directory)
 // Function:	DirectoryChange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::DirectoryChange(const FString& Path)
+void FSystem::DirectoryChange(const FString& Path)
 {
 	SetCurrentDirectoryA(Path.GetPtr());
 }
@@ -147,7 +147,7 @@ void FSystem2::DirectoryChange(const FString& Path)
 // Function:	Trace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::Trace(const char* pMsg)
+void FSystem::Trace(const char* pMsg)
 {
 	printf(pMsg);
 	OutputDebugStringA(pMsg);
@@ -160,7 +160,7 @@ void FSystem2::Trace(const char* pMsg)
 // Function:	PlatformInitialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::PlatformInitialize()
+void FSystem::PlatformInitialize()
 {
 	SetupSignalCallbacks();
 
@@ -178,7 +178,7 @@ void FSystem2::PlatformInitialize()
 // Function:	PlatformFinalize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::PlatformFinalize()
+void FSystem::PlatformFinalize()
 {
 }
 

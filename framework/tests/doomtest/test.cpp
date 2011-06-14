@@ -1,20 +1,19 @@
 #include <framework/base/libc.h>
-#include <framework/base/string.h>
 #include <framework/base/random.h>
 #include <framework/base/timer.h>
 #include <framework/base/stepinfo.h>
-#include <framework/math/mathutil.h>
-#include <framework/math/vec2.h>
-#include <framework/math/vec3.h>
-#include <framework/math/vec4.h>
-#include <framework/math/plane.h>
-#include <framework/math/linesegment.h>
-#include <framework/math/intersect.h>
+#include <framework/base/adt/string.h>
+#include <framework/base/math/mathutil.h>
+#include <framework/base/math/vec2.h>
+#include <framework/base/math/vec3.h>
+#include <framework/base/math/vec4.h>
+#include <framework/base/math/plane.h>
+#include <framework/base/math/linesegment.h>
+#include <framework/base/math/intersect.h>
+#include <framework/base/sys/sys.h>
 #include <framework/input/inputdrv.h>
 #include <framework/render/image.h>
 #include <framework/render/color.h>
-#include <framework/system/system.h>
-#include <framework/system/thread.h>
 #include "display.h"
 #include "render.h"
 #include "world.h"
@@ -58,9 +57,9 @@ bool IsKeyDown(int Key)
 int main()
 {
 	DWad Wad;
-	Wad.Open("c:/jdoom/jdoom/doom2.wad");
+	Wad.Open("doom1.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP04");
+	FSharedPtr<DWorld> World = Wad.LoadMap("E1M1");
 	if (!World)
 		return 1;
 
@@ -86,7 +85,7 @@ int main()
 	const fp32 LookSpeed(20.0f);
 	const fp32 LookDamping(10.0f);
 
-	FSystem::Trace("\n\n");
+	FTraceMessage("\n\n");
 
 	do
 	{
@@ -185,7 +184,7 @@ int main()
 
 		{
 			fp32 t = TimerFPS.Reset();
-			FSystem::Trace("FPS: %.0f (%.1f ms), Nodes: %i, Leafs: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_LeafsRendered);
+			FTraceMessage("FPS: %.0f (%.1f ms), Nodes: %i, Leafs: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_LeafsRendered);
 		}
 	}
 	while (!IsKeyDown('P'));

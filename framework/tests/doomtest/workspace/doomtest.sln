@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 10.00
 # Visual Studio 2008
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "doomtest", "doomtest.vcproj", "{74C1B4C4-8997-4129-B998-F1627C3BAC24}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "framework", "..\..\..\workspace\framework.vcproj", "{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libframework", "..\..\..\workspace\framework.vcproj", "{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

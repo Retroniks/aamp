@@ -29,9 +29,9 @@ F_STATICASSERT(sizeof(puint) == sizeof(void*));
 #ifdef F_COMPILER_CL
 #	pragma warning(disable : 4073)
 #	pragma init_seg(lib)
-	static FSystem2 g_System;
+	static FSystem g_System;
 #else
-	static FSystem2 g_System __attribute__ ((init_priority (101)));
+	static FSystem g_System __attribute__ ((init_priority (101)));
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -51,10 +51,10 @@ FSystemMessage::FSystemMessage(int32 Msg, int32 Param0 /*= 0*/, int32 Param1 /*=
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSystem2
+// Function:	FSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSystem2::FSystem2()
+FSystem::FSystem()
 {
 	// Initialize glfw
 	glfwInit();
@@ -67,10 +67,10 @@ FSystem2::FSystem2()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FSystem2
+// Function:	~FSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSystem2::~FSystem2()
+FSystem::~FSystem()
 {
 	PlatformFinalize();
 
@@ -86,7 +86,7 @@ FSystem2::~FSystem2()
 // Function:	AddSubsystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::AddSubsystem(FSubsystem* pSubsystem)
+void FSystem::AddSubsystem(FSubsystem* pSubsystem)
 {
 	F_ASSERT(m_Subsystems.Find(pSubsystem) == -1);
 	m_Subsystems.PushBack(pSubsystem);
@@ -96,7 +96,7 @@ void FSystem2::AddSubsystem(FSubsystem* pSubsystem)
 // Function:	RemoveSubsystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::RemoveSubsystem(FSubsystem* pSubsystem)
+void FSystem::RemoveSubsystem(FSubsystem* pSubsystem)
 {
 	m_Subsystems.RemoveSwap(pSubsystem);
 }
@@ -105,7 +105,7 @@ void FSystem2::RemoveSubsystem(FSubsystem* pSubsystem)
 // Function:	BroadcastMessage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::BroadcastMessage(const FSystemMessage& Msg)
+void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
 	FMutexLock Lock(m_MessageMutex);
 
@@ -121,7 +121,7 @@ void FSystem2::BroadcastMessage(const FSystemMessage& Msg)
 // Function:	Sleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::Sleep(fp32 Seconds)
+void FSystem::Sleep(fp32 Seconds)
 {
 	glfwSleep(Seconds);
 }
@@ -130,7 +130,7 @@ void FSystem2::Sleep(fp32 Seconds)
 // Function:	Yield
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::Yield()
+void FSystem::Yield()
 {
 	glfwSleep(0); // FIXME: Not a proper solution
 }
@@ -139,7 +139,7 @@ void FSystem2::Yield()
 // Function:	GetThreadID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FSystem2::GetThreadID()
+int FSystem::GetThreadID()
 {
 	return glfwGetThreadID();
 }
@@ -148,7 +148,7 @@ int FSystem2::GetThreadID()
 // Function:	GetTime32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FSystem2::GetTime32()
+fp32 FSystem::GetTime32()
 {
 	return (fp32)glfwGetTime();
 }
@@ -157,7 +157,7 @@ fp32 FSystem2::GetTime32()
 // Function:	GetTime64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FSystem2::GetTime64()
+fp64 FSystem::GetTime64()
 {
 	return (fp64)glfwGetTime();
 }
@@ -166,7 +166,7 @@ fp64 FSystem2::GetTime64()
 // Function:	GetLocalTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::GetLocalTime(int& rHour, int& rMin, int& rSec)
+void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
 {
 	time_t t;
 	tm* tinfo;
@@ -183,7 +183,7 @@ void FSystem2::GetLocalTime(int& rHour, int& rMin, int& rSec)
 // Function:	GetLocalDate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem2::GetLocalDate(int& rYear, int& rMonth, int& rDay)
+void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 {
 	time_t t;
 	tm* tinfo;
@@ -200,7 +200,7 @@ void FSystem2::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 // Function:	FileExist
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSystem2::FileExist(const FString& Filename)
+bool FSystem::FileExist(const FString& Filename)
 {
 	FFileReader FileReader;
 	return FileReader.Open(Filename);
@@ -226,7 +226,7 @@ void FFileCollector::OnFile(const FPath& ParentDirectory, const char* pName)
 // Function:	FGetSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSystem2* FGetSystem()
+FSystem* FGetSystem()
 {
 	return &g_System;
 }

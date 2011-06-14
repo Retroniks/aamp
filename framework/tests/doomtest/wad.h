@@ -1,9 +1,9 @@
 #ifndef ENGINE_WAD_H
 #define ENGINE_WAD_H
 
-#include <framework/base/map.h>
-#include <framework/base/file.h>
-#include <framework/base/string.h>
+#include <framework/base/io/file.h>
+#include <framework/base/adt/map.h>
+#include <framework/base/adt/string.h>
 #include "world.h"
 
 class DTexture;
