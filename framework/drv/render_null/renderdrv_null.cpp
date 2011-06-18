@@ -33,7 +33,7 @@ public:
 	virtual void GenerateMips(FTexture*) { }
 
 	virtual bool IsResponding() const { return true; }
-	virtual int GetCapability(ERenderDriverCaps) { return 0; }
+	virtual int GetCapability(ERenderDriverCapability) { return 0; }
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(800, 600); }
 	virtual ERenderDriverVendor GetVendor() const { return RD_VENDOR_UNKNOWN; };
 	virtual const FRenderDriverInfo& GetInfo() const { static FRenderDriverInfo Stat; return Stat; }

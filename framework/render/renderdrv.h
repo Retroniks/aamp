@@ -33,13 +33,13 @@ enum ERenderDriverFlag
 };
 
 // Render driver capabilities
-enum ERenderDriverCaps
+enum ERenderDriverCapability
 {
-	RD_CAPS_PROGRAM_GEOMETRY,												// Geometry program support
-	RD_CAPS_PROGRAM_TESSELLATION,											// Tessellation program support 
-	RD_CAPS_ALIGNMENT_INDEXBUFFER,											// All index buffers must be aligned to this value
-	RD_CAPS_ALIGNMENT_VERTEXBUFFER,											// All vertex buffers must be aligned to this value
-	RD_CAPS_ALIGNMENT_CONSTANTBUFFER,										// All constant buffers must be aligned to this value
+	RD_CAPABILITY_PROGRAM_GEOMETRY,											// Geometry program support
+	RD_CAPABILITY_PROGRAM_TESSELLATION,										// Tessellation program support 
+	RD_CAPABILITY_ALIGNMENT_INDEXBUFFER,									// All index buffers must be aligned to this value
+	RD_CAPABILITY_ALIGNMENT_VERTEXBUFFER,									// All vertex buffers must be aligned to this value
+	RD_CAPABILITY_ALIGNMENT_CONSTANTBUFFER,									// All constant buffers must be aligned to this value
 };
 
 // Device vendor
@@ -634,7 +634,7 @@ public:
 	// Returns true if the device is responding correctly
 	virtual bool IsResponding() const pure;
 	// Returns the value of the specified capability
-	virtual int GetCapability(ERenderDriverCaps) pure;
+	virtual int GetCapability(ERenderDriverCapability) pure;
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferDimensions() const pure;
 	// Returns the backend vendor

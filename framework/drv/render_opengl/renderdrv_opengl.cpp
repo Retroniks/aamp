@@ -45,7 +45,7 @@ public:
 	virtual void GenerateMips(FTexture*);
 
 	virtual bool IsResponding() const { return m_bAlive; }
-	virtual int GetCapability(ERenderDriverCaps);
+	virtual int GetCapability(ERenderDriverCapability);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual ERenderDriverVendor GetVendor() const { return m_Vendor; };
 	virtual const FRenderDriverInfo& GetInfo() const { return m_Stat; }
@@ -1462,25 +1462,25 @@ void FRenderDriver_OpenGL::ProcessDeleteQueue()
 // Function:	GetCapability
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::GetCapability(ERenderDriverCaps Cap)
+int FRenderDriver_OpenGL::GetCapability(ERenderDriverCapability Cap)
 {
 	switch (Cap)
 	{
 #if defined RS_OPENGL_ES2
-		case RD_CAPS_PROGRAM_GEOMETRY:
-		case RD_CAPS_PROGRAM_TESSELLATION:
+		case RD_CAPABILITY_PROGRAM_GEOMETRY:
+		case RD_CAPABILITY_PROGRAM_TESSELLATION:
 			return 0;
 #else
-		case RD_CAPS_PROGRAM_GEOMETRY:
+		case RD_CAPABILITY_PROGRAM_GEOMETRY:
 			return GLEW_ARB_geometry_shader4;
-		case RD_CAPS_PROGRAM_TESSELLATION:
+		case RD_CAPABILITY_PROGRAM_TESSELLATION:
 			return GLEW_ARB_tessellation_shader;
 #endif
-		case RD_CAPS_ALIGNMENT_INDEXBUFFER:
+		case RD_CAPABILITY_ALIGNMENT_INDEXBUFFER:
 			return 32;
-		case RD_CAPS_ALIGNMENT_VERTEXBUFFER:
+		case RD_CAPABILITY_ALIGNMENT_VERTEXBUFFER:
 			return 32;
-		case RD_CAPS_ALIGNMENT_CONSTANTBUFFER:
+		case RD_CAPABILITY_ALIGNMENT_CONSTANTBUFFER:
 			return m_UniformBufferAlignment;
 		default:
 			F_BREAKPOINT;
