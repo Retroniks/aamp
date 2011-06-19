@@ -316,7 +316,7 @@ public:
 		for (int i = 0; i < nColorAttachments; i++)
 		{
 			FTexture* pTexture = pRenderTarget->GetColorAttachment(i);
-			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
+			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 		}
@@ -325,7 +325,7 @@ public:
 		if (pRenderTarget->GetDepthAttachment())
 		{
 			FTexture* pTexture = pRenderTarget->GetDepthAttachment();
-			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
+			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 			if (pTexture->m_Format == RD_ZFMT_Z24_S8)
@@ -365,7 +365,7 @@ public:
 		for (int i = 0; i < nColorAttachments; i++)
 		{
 			FTexture* pTexture = m_pRenderTarget->GetColorAttachment(i);
-			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
+			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, pInfo ? pInfo->m_ColorAttachmentMipLevel[i] : 0);
 		}
@@ -1040,8 +1040,8 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			{
 				RefreshTexture(pTexture);
 
-				if (pTexture->m_pHandle)
-					glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pHandle)->m_hTextureGL);
+				if (pTexture->m_pResource)
+					glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pResource)->m_hTextureGL);
 				else
 					glBindTexture(GL_TEXTURE_2D, 0);
 			}
@@ -1081,7 +1081,7 @@ void FRenderDriver_OpenGL::SetRenderTarget(FRenderTarget* pRenderTarget, FRender
 	{
 		RefreshRenderTarget(pRenderTarget);
 
-		FRenderGL_FBO* pFBO = static_cast<FRenderGL_FBO*>(pRenderTarget->m_pHandle);
+		FRenderGL_FBO* pFBO = static_cast<FRenderGL_FBO*>(pRenderTarget->m_pResource);
 		pFBO->Bind(pInfo);
 
 		const uint DrawBuffersConstants[] =
@@ -1407,10 +1407,10 @@ void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 {
 	void* pData = FAtomicExchange(pTexture->m_pData, 0x0);
 
-	if ((pData || !pTexture->m_pHandle) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
+	if ((pData || !pTexture->m_pResource) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{
-		FDelete pTexture->m_pHandle;
-		pTexture->m_pHandle = FNew FRenderGL_Texture(pTexture, pData);
+		FDelete pTexture->m_pResource;
+		pTexture->m_pResource = FNew FRenderGL_Texture(pTexture, pData);
 		FDelete [] pData;
 	}
 }
@@ -1421,7 +1421,7 @@ void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 {
-	if (!pRenderTarget->m_pHandle)
+	if (!pRenderTarget->m_pResource)
 	{
 		if (pRenderTarget->m_DepthAttachment)
 			RefreshTexture(pRenderTarget->m_DepthAttachment);
@@ -1429,7 +1429,7 @@ void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 		for (int i = pRenderTarget->GetNumColorAttachments(); i--;)
 			RefreshTexture(pRenderTarget->m_ColorAttachments[i]);
 
-		pRenderTarget->m_pHandle = FNew FRenderGL_FBO(pRenderTarget);
+		pRenderTarget->m_pResource = FNew FRenderGL_FBO(pRenderTarget);
 	}
 }
 
@@ -1499,7 +1499,7 @@ void FRenderDriver_OpenGL::GenerateMips(FTexture* pTexture)
 
 	RefreshTexture(pTexture);
 
-	FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
+	FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 	// Let OpenGL generate mips
 	glActiveTexture(GL_TEXTURE0);

@@ -38,7 +38,7 @@ FTexture::FTexture()
 	m_Width = 0;
 	m_Height = 0;
 	m_pData = 0x0;
-	m_pHandle = 0x0;
+	m_pResource = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -111,9 +111,9 @@ void FTexture::Destroy()
 {
 	FDelete [] FAtomicExchange(m_pData, 0x0);
 
-	if (m_pHandle)
+	if (m_pResource)
 	{
-		m_pHandle->OnDestroy();
-		m_pHandle = 0x0;
+		m_pResource->OnDestroy();
+		m_pResource = 0x0;
 	}
 }

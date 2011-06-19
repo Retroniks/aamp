@@ -12,7 +12,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderTarget::FRenderTarget()
 {
-	m_pHandle = 0x0;
+	m_pResource = 0x0;
 	m_Width = m_Height = 0;
 	m_nColorAttachments = 0;
 }
@@ -45,10 +45,10 @@ void FRenderTarget::Create(int Width, int Height)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderTarget::Destroy()
 {
-	if (m_pHandle)
+	if (m_pResource)
 	{
-		m_pHandle->OnDestroy();
-		m_pHandle = 0x0;
+		m_pResource->OnDestroy();
+		m_pResource = 0x0;
 	}
 
 	for (int i = RD_MAX_COLORATTACHMENTS; i--;)

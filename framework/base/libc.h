@@ -135,6 +135,8 @@ char* FCStringFormatArgList(char* pDest, int BufferSize, const char* pFormat, va
 
 // Fill memory range with zeros
 void FMemZero(void* pDest, int Size);
+// Fill memory range with zeros
+template <typename T> void FMemZero(T* pDest) { FMemZero(pDest, sizeof(T)); }
 // Fill memory range with the specified byte value
 void FMemFill(void* pDest, int Size, uint8 Pattern);
 // Copy memory range from pSrc to pDest

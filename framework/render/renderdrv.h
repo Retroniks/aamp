@@ -14,10 +14,12 @@
 #include <framework/base/math/mat4.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/drv/drv.h>
+#include <framework/render/color.h>
 
 class FImage;
 class FString;
 class FTexture;
+class FRenderAttrib;
 class FRenderBuffer;
 class FRenderTarget;
 class FRenderGeometry;
@@ -259,10 +261,10 @@ enum FRD_BufferType
 
 enum FRenderDriverCommand
 {
-	RD_CMD_CLEAR,															// Clear buffers
-	RD_CMD_RENDER,															//
-	RD_CMD_VIEWPORT,														// Set viewport
-	RD_CMD_RENDERTARGET,													// Set rendertarget
+	RD_COMMAND_CHAIN,														// Chain of commands
+	RD_COMMAND_CLEAR,														// Clear buffers
+	RD_COMMAND_TARGET,														// Set render target
+	RD_COMMAND_GEOMETRY,													// Render geometry
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -272,21 +274,98 @@ enum FRenderDriverCommand
 class FRenderCommand
 {
 public:
-	union
-	{
-		struct
-		{
-			uint32 m_Color;
-		} m_Clear;
-
-		struct
-		{
-			FRenderGeometry const* m_pGeometry;
-		} m_Render;
-	};
-
+	// <x,y,w,h> 16-bit each
+	uint64 m_Viewport;
+	// Attributes, can be null
+	FRenderAttrib const* m_pAttrib;
+	// Command id
 	FRenderDriverCommand m_Command : 16;
+	// Priority
 	uint16 m_Priority;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderCommand_Chain
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderCommand_Chain : public FRenderCommand
+{
+public:
+	FRenderCommand_Chain() { m_Command = RD_COMMAND_CHAIN; }
+
+	void Add(FRenderCommand* pCmd)
+	{
+		F_ASSERT2(m_nCommands < m_nMaxCommands, "Command chain overrun");
+		m_ppCommands[m_nCommands++] = pCmd;
+	}
+
+	FRenderCommand** m_ppCommands;
+	uint16 m_nMaxCommands;
+	uint16 m_nCommands;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderCommand_Clear
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderCommand_Clear : public FRenderCommand
+{
+public:
+	FRenderCommand_Clear() : m_Color(0U), m_Depth(1.0f), m_Stencil(0), m_ClearFlags(0) { m_Command = RD_COMMAND_CLEAR; }
+
+	void SetColorClear(const FColor& ClearTo)
+	{
+		m_Color = ClearTo;
+		m_ClearFlags |= RD_CLEARFLAG_COLOR;
+	}
+
+	void SetDepthClear(fp32 ClearTo)
+	{
+		m_Depth = ClearTo;
+		m_ClearFlags |= RD_CLEARFLAG_DEPTH;
+	}
+
+	void SetStencilClear(uint8 ClearTo)
+	{
+		m_Stencil = ClearTo;
+		m_ClearFlags |= RD_CLEARFLAG_STENCIL;
+	}
+
+	FColor m_Color;
+	fp32 m_Depth;
+	uint8 m_Stencil;
+	uint8 m_ClearFlags;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderCommand_Target
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderCommand_Target : public FRenderCommand
+{
+public:
+	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Command = RD_COMMAND_TARGET; }
+
+	void SetTarget(const FRenderTarget* pTarget) { m_pTarget = pTarget; }
+
+	FRenderTarget const* m_pTarget;
+	// What mipmap level to render to
+	uint16 m_ColorAttachmentMipLevel[RD_MAX_COLORATTACHMENTS];
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderCommand_Geometry
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderCommand_Geometry : public FRenderCommand
+{
+public:
+	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Command = RD_COMMAND_GEOMETRY; }
+
+	void SetGeometry(const FRenderGeometry* pGeometry) { m_pGeometry = pGeometry; }
+	void SetGeometry(const FRenderGeometry& rGeometry) { m_pGeometry = &rGeometry; }
+
+	FRenderGeometry const* m_pGeometry;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -338,7 +417,7 @@ public:
 	inline bool HasBilinearFilter() const { return m_Filter == RD_TEXTURE_FILTER_BILINEAR || m_Filter == RD_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
 public:
-	FRenderResource F_ALIGN(4)* m_pHandle;
+	FRenderResource* m_pResource;
 	void* m_pData;
 
 	int16 m_Width;
@@ -379,7 +458,7 @@ public:
 	void Update(void* pData, int ByteOffset = 0, int ByteWidth = -1);
 
 public:
-	FRenderResource F_ALIGN(4)* m_pResource;
+	FRenderResource* m_pResource;
 	FRenderBuffer* m_pSuperSet;	// If non-zero this buffer is a subset of a larger buffer
 	LBufferData m_BufferData;	// Used to update buffer content
 
@@ -481,7 +560,7 @@ public:
 	FTexture* GetDepthAttachment();
 
 public:
-	FRenderResource F_ALIGN(4)* m_pHandle;
+	FRenderResource* m_pResource;
 
 	FSharedPtr<FTexture> m_ColorAttachments[RD_MAX_COLORATTACHMENTS];
 	FSharedPtr<FTexture> m_DepthAttachment;
