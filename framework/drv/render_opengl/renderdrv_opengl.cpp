@@ -43,7 +43,7 @@ public:
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*);
 	virtual void GenerateMips(FTexture*);
 
-	virtual void Submit(FRenderCommand* pCommands, int nCommands);
+	virtual void Submit(FRenderCommand** ppCommands, int nCommands, int Flags);
 	virtual void PageFlip();
 
 	virtual bool IsResponding() const { return m_bAlive; }
@@ -85,7 +85,7 @@ private:
 
 	ERenderDriverVendor m_Vendor;
 	FRenderDriverInfo m_Stat;
-	FRenderAttrib m_MirrorState;
+	FRenderAttrib m_CachedState;
 	FRenderTarget* m_pRenderTarget;
 
 	GLint m_UniformBufferAlignment;
@@ -643,7 +643,7 @@ bool FRenderDriver_OpenGL::Open(int Width, int Height, int Flags, const char* pN
 	glHint(GL_GENERATE_MIPMAP_HINT, GL_NICEST);
 
 	// Set default states
-	ReplicateAttrib(0x0, &m_MirrorState, true);
+	ReplicateAttrib(0x0, &m_CachedState, true);
 	SetViewport(ivec2(0, 0), ivec2(Width, Height));
 
 	// Get capabilities
@@ -745,9 +745,9 @@ void FRenderDriver_OpenGL::Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
-	bool bScissorSet = m_MirrorState.m_ClipRect != 0;
-	bool bSetDepthMask = (ClearFlags & RD_CLEARFLAG_DEPTH) && !m_MirrorState.m_bWriteZ;
-	bool bSetColorMask = (ClearFlags & RD_CLEARFLAG_COLOR) && !m_MirrorState.m_bWriteColor;
+	bool bScissorSet = m_CachedState.m_ClipRect != 0;
+	bool bSetDepthMask = (ClearFlags & RD_CLEARFLAG_DEPTH) && !m_CachedState.m_bWriteZ;
+	bool bSetColorMask = (ClearFlags & RD_CLEARFLAG_COLOR) && !m_CachedState.m_bWriteColor;
 
 	if (bScissorSet)
 		glDisable(GL_SCISSOR_TEST);
@@ -770,9 +770,46 @@ void FRenderDriver_OpenGL::Clear(int ClearFlags)
 // Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::Submit(FRenderCommand* pCommands, int nCommands)
+void FRenderDriver_OpenGL::Submit(FRenderCommand** ppCommands, int nCommands, int Flags)
 {
-	
+	for (int i = 0; i < nCommands; i++)
+	{
+		FRenderCommand* pCommand = *ppCommands++;
+
+		switch (pCommand->m_Type)
+		{
+		case RD_COMMAND_CHAIN:
+			{
+				FRenderCommand_Chain* pCommandData = (FRenderCommand_Chain*)pCommand;
+				break;
+			}
+		case RD_COMMAND_CLEAR:
+			{
+				FRenderCommand_Clear* pCommandData = (FRenderCommand_Clear*)pCommand;
+				uint8 ClearFlags = pCommandData->m_ClearFlags;
+				if (ClearFlags & RD_CLEARFLAG_COLOR)
+					glClearColor(pCommandData->m_Color.GetRf(), pCommandData->m_Color.GetGf(), pCommandData->m_Color.GetBf(), pCommandData->m_Color.GetAf());
+				if (ClearFlags & RD_CLEARFLAG_DEPTH)
+					glClearDepth(pCommandData->m_Depth);
+				if (ClearFlags & RD_CLEARFLAG_STENCIL)
+					glClearStencil(pCommandData->m_Stencil);
+				Clear(ClearFlags);
+				break;
+			}
+		case RD_COMMAND_TARGET:
+			{
+				FRenderCommand_Target* pCommandData = (FRenderCommand_Target*)pCommand;
+				SetRenderTarget(pCommandData->m_pTarget, 0x0);
+				break;
+			}
+		case RD_COMMAND_GEOMETRY:
+			{
+				FRenderCommand_Geometry* pCommandData = (FRenderCommand_Geometry*)pCommand;
+				Render(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
+				break;
+			}
+		}
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -832,10 +869,10 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	bool bNewShader = false;
 
 	// Shader
-	if (pShader == 0x0 || m_MirrorState.m_Program != pAttrib->m_Program || m_MirrorState.m_ProgramVariation != pAttrib->m_ProgramVariation)
+	if (pShader == 0x0 || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramVariation != pAttrib->m_ProgramVariation)
 	{
-		m_MirrorState.m_Program = pAttrib->m_Program;
-		m_MirrorState.m_ProgramVariation = pAttrib->m_ProgramVariation;
+		m_CachedState.m_Program = pAttrib->m_Program;
+		m_CachedState.m_ProgramVariation = pAttrib->m_ProgramVariation;
 
 		pShader = m_ShaderContext.GetShader(pAttrib->m_Program, pAttrib->m_ProgramVariation);
 		m_pLastShader = pShader;
@@ -851,69 +888,69 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	}
 
 	// Z-Test
-	if (m_MirrorState.m_ZTest != pAttrib->m_ZTest || bForce)
+	if (m_CachedState.m_ZTest != pAttrib->m_ZTest || bForce)
 	{
-		m_MirrorState.m_ZTest = pAttrib->m_ZTest;
-		ReplicateZTest(m_MirrorState.m_ZTest);
+		m_CachedState.m_ZTest = pAttrib->m_ZTest;
+		ReplicateZTest(m_CachedState.m_ZTest);
 	}
 	// Cull mode
-	if (m_MirrorState.m_FaceCull != pAttrib->m_FaceCull || bForce)
+	if (m_CachedState.m_FaceCull != pAttrib->m_FaceCull || bForce)
 	{
-		m_MirrorState.m_FaceCull = pAttrib->m_FaceCull;
-		ReplicateCullMode(m_MirrorState.m_FaceCull);
+		m_CachedState.m_FaceCull = pAttrib->m_FaceCull;
+		ReplicateCullMode(m_CachedState.m_FaceCull);
 	}
 	// Blend mode
-	if (m_MirrorState.m_BlendMode != pAttrib->m_BlendMode || bForce)
+	if (m_CachedState.m_BlendMode != pAttrib->m_BlendMode || bForce)
 	{
-		m_MirrorState.m_BlendMode = pAttrib->m_BlendMode;
-		ReplicateBlendMode(m_MirrorState.m_BlendMode);
+		m_CachedState.m_BlendMode = pAttrib->m_BlendMode;
+		ReplicateBlendMode(m_CachedState.m_BlendMode);
 	}
 	// Raster mode
-	if (m_MirrorState.m_RasterMode != pAttrib->m_RasterMode || bForce)
+	if (m_CachedState.m_RasterMode != pAttrib->m_RasterMode || bForce)
 	{
-		m_MirrorState.m_RasterMode = pAttrib->m_RasterMode;
-		ReplicateRasterMode(m_MirrorState.m_RasterMode);
+		m_CachedState.m_RasterMode = pAttrib->m_RasterMode;
+		ReplicateRasterMode(m_CachedState.m_RasterMode);
 	}
 	// Depth offset
-	if (m_MirrorState.m_DepthOffset != pAttrib->m_DepthOffset || bForce)
+	if (m_CachedState.m_DepthOffset != pAttrib->m_DepthOffset || bForce)
 	{
-		m_MirrorState.m_DepthOffset = pAttrib->m_DepthOffset;
-		if (m_MirrorState.m_DepthOffset)
+		m_CachedState.m_DepthOffset = pAttrib->m_DepthOffset;
+		if (m_CachedState.m_DepthOffset)
 		{
 			glEnable(GL_POLYGON_OFFSET_FILL);
-			glPolygonOffset(fp32(m_MirrorState.m_DepthOffset >> 4), fp32(m_MirrorState.m_DepthOffset & 0xF));
+			glPolygonOffset(fp32(m_CachedState.m_DepthOffset >> 4), fp32(m_CachedState.m_DepthOffset & 0xF));
 		}
 		else
 			glDisable(GL_POLYGON_OFFSET_FILL);
 	}
 	// Z-Write
-	if (m_MirrorState.m_bWriteZ != pAttrib->m_bWriteZ || bForce)
+	if (m_CachedState.m_bWriteZ != pAttrib->m_bWriteZ || bForce)
 	{
-		m_MirrorState.m_bWriteZ = pAttrib->m_bWriteZ;
-		if (m_MirrorState.m_bWriteZ)
+		m_CachedState.m_bWriteZ = pAttrib->m_bWriteZ;
+		if (m_CachedState.m_bWriteZ)
 			glDepthMask(1);
 		else
 			glDepthMask(0);
 	}
 	// Color write
-	if (m_MirrorState.m_bWriteColor != pAttrib->m_bWriteColor || bForce)
+	if (m_CachedState.m_bWriteColor != pAttrib->m_bWriteColor || bForce)
 	{
-		m_MirrorState.m_bWriteColor = pAttrib->m_bWriteColor;
-		if (m_MirrorState.m_bWriteColor)
+		m_CachedState.m_bWriteColor = pAttrib->m_bWriteColor;
+		if (m_CachedState.m_bWriteColor)
 			glColorMask(1, 1, 1, 1);
 		else
 			glColorMask(0, 0, 0, 0);
 	}
 	// Scissor
-	if (m_MirrorState.m_ClipRect != pAttrib->m_ClipRect || bForce)
+	if (m_CachedState.m_ClipRect != pAttrib->m_ClipRect || bForce)
 	{
-		m_MirrorState.m_ClipRect = pAttrib->m_ClipRect;
-		if (m_MirrorState.m_ClipRect)
+		m_CachedState.m_ClipRect = pAttrib->m_ClipRect;
+		if (m_CachedState.m_ClipRect)
 		{
-			int MinX = (m_MirrorState.m_ClipRect      ) & 0xFFF;
-			int MinY = (m_MirrorState.m_ClipRect >> 12) & 0xFFF;
-			int MaxX = (m_MirrorState.m_ClipRect >> 24) & 0xFFF;
-			int MaxY = (m_MirrorState.m_ClipRect >> 36) & 0xFFF;
+			int MinX = (m_CachedState.m_ClipRect      ) & 0xFFF;
+			int MinY = (m_CachedState.m_ClipRect >> 12) & 0xFFF;
+			int MaxX = (m_CachedState.m_ClipRect >> 24) & 0xFFF;
+			int MaxY = (m_CachedState.m_ClipRect >> 36) & 0xFFF;
 
 			glEnable(GL_SCISSOR_TEST);
 			glScissor(MinX, m_BackbufferHeight-MaxY, MaxX-MinX, MaxY-MinY);
@@ -922,56 +959,56 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			glDisable(GL_SCISSOR_TEST);
 	}
 	// Stencil
-	if (m_MirrorState.m_bStencil != pAttrib->m_bStencil || bForce)
+	if (m_CachedState.m_bStencil != pAttrib->m_bStencil || bForce)
 	{
-		m_MirrorState.m_bStencil = pAttrib->m_bStencil;
-		if (m_MirrorState.m_bStencil)
+		m_CachedState.m_bStencil = pAttrib->m_bStencil;
+		if (m_CachedState.m_bStencil)
 			glEnable(GL_STENCIL_TEST);
 		else
 			glDisable(GL_STENCIL_TEST);
 	}
-	if (m_MirrorState.m_bStencil)
+	if (m_CachedState.m_bStencil)
 	{
 		// Stencil mask
-		if (m_MirrorState.m_StencilMask != pAttrib->m_StencilMask || bForce)
+		if (m_CachedState.m_StencilMask != pAttrib->m_StencilMask || bForce)
 		{
-			m_MirrorState.m_StencilMask = pAttrib->m_StencilMask;
-			glStencilMask(m_MirrorState.m_StencilMask);
+			m_CachedState.m_StencilMask = pAttrib->m_StencilMask;
+			glStencilMask(m_CachedState.m_StencilMask);
 		}
 		// Stencil test back
-		if (m_MirrorState.m_StencilTestBack != pAttrib->m_StencilTestBack || bForce)
+		if (m_CachedState.m_StencilTestBack != pAttrib->m_StencilTestBack || bForce)
 		{
-			m_MirrorState.m_StencilTestBack = pAttrib->m_StencilTestBack;
+			m_CachedState.m_StencilTestBack = pAttrib->m_StencilTestBack;
 
-			int Test = (m_MirrorState.m_StencilTestBack) & 0x0F;
-			int Ref = (m_MirrorState.m_StencilTestBack >> 4) & 0xFF;
-			int Mask = (m_MirrorState.m_StencilTestBack >> 12) & 0xFF;
+			int Test = (m_CachedState.m_StencilTestBack) & 0x0F;
+			int Ref = (m_CachedState.m_StencilTestBack >> 4) & 0xFF;
+			int Mask = (m_CachedState.m_StencilTestBack >> 12) & 0xFF;
 
 			Test = TranslateStencilTest(ERenderDriverTest(Test));
 
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
 		// Stencil test front
-		if (m_MirrorState.m_StencilTestFront != pAttrib->m_StencilTestFront || bForce)
+		if (m_CachedState.m_StencilTestFront != pAttrib->m_StencilTestFront || bForce)
 		{
-			m_MirrorState.m_StencilTestFront = pAttrib->m_StencilTestFront;
+			m_CachedState.m_StencilTestFront = pAttrib->m_StencilTestFront;
 
-			int Test = (m_MirrorState.m_StencilTestFront) & 0x0F;
-			int Ref = (m_MirrorState.m_StencilTestFront >> 4) & 0xFF;
-			int Mask = (m_MirrorState.m_StencilTestFront >> 12) & 0xFF;
+			int Test = (m_CachedState.m_StencilTestFront) & 0x0F;
+			int Ref = (m_CachedState.m_StencilTestFront >> 4) & 0xFF;
+			int Mask = (m_CachedState.m_StencilTestFront >> 12) & 0xFF;
 
 			Test = TranslateStencilTest(ERenderDriverTest(Test));
 
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
 		// Stencil operation back
-		if (m_MirrorState.m_StencilOpBack != pAttrib->m_StencilOpBack || bForce)
+		if (m_CachedState.m_StencilOpBack != pAttrib->m_StencilOpBack || bForce)
 		{
-			m_MirrorState.m_StencilOpBack = pAttrib->m_StencilOpBack;
+			m_CachedState.m_StencilOpBack = pAttrib->m_StencilOpBack;
 
-			int StencilFail	= (m_MirrorState.m_StencilOpBack) & 0xF;
-			int ZFail = (m_MirrorState.m_StencilOpBack >> 4)  & 0xF;
-			int ZPass = (m_MirrorState.m_StencilOpBack >> 8)  & 0xF;
+			int StencilFail	= (m_CachedState.m_StencilOpBack) & 0xF;
+			int ZFail = (m_CachedState.m_StencilOpBack >> 4)  & 0xF;
+			int ZPass = (m_CachedState.m_StencilOpBack >> 8)  & 0xF;
 
 			StencilFail = TranslateStencilOp(ERenderDriverStencilOp(StencilFail));
 			ZFail = TranslateStencilOp(ERenderDriverStencilOp(ZFail));
@@ -980,13 +1017,13 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
 		// Stencil operation front
-		if (m_MirrorState.m_StencilOpFront != pAttrib->m_StencilOpFront || bForce)
+		if (m_CachedState.m_StencilOpFront != pAttrib->m_StencilOpFront || bForce)
 		{
-			m_MirrorState.m_StencilOpFront = pAttrib->m_StencilOpFront;
+			m_CachedState.m_StencilOpFront = pAttrib->m_StencilOpFront;
 
-			int StencilFail	= (m_MirrorState.m_StencilOpFront) & 0xF;
-			int ZFail = (m_MirrorState.m_StencilOpFront >> 4)  & 0xF;
-			int ZPass = (m_MirrorState.m_StencilOpFront >> 8)  & 0xF;
+			int StencilFail	= (m_CachedState.m_StencilOpFront) & 0xF;
+			int ZFail = (m_CachedState.m_StencilOpFront >> 4)  & 0xF;
+			int ZPass = (m_CachedState.m_StencilOpFront >> 8)  & 0xF;
 
 			StencilFail = TranslateStencilOp(ERenderDriverStencilOp(StencilFail));
 			ZFail = TranslateStencilOp(ERenderDriverStencilOp(ZFail));
@@ -1041,9 +1078,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	// Textures
 	for (int i = 0; i < RD_MAX_TEXTUREBINDINGS; i++)
 	{
-		if (m_MirrorState.m_pTextures[i] != pAttrib->m_pTextures[i] || bForce)
+		if (m_CachedState.m_pTextures[i] != pAttrib->m_pTextures[i] || bForce)
 		{
-			FTexture* pTexture = m_MirrorState.m_pTextures[i] = pAttrib->m_pTextures[i];
+			FTexture* pTexture = m_CachedState.m_pTextures[i] = pAttrib->m_pTextures[i];
 
 			glActiveTexture(GL_TEXTURE0 + i);
 
@@ -1128,7 +1165,7 @@ void FRenderDriver_OpenGL::SetRenderTarget(FRenderTarget* pRenderTarget, FRender
 	SetViewport(m_ViewportPos, m_ViewportDim);
 
 	// ATI workaround (legacy?)
-	glStencilMask(m_MirrorState.m_StencilMask);
+	glStencilMask(m_CachedState.m_StencilMask);
 
 	RD_CHECKERRORS;
 }
@@ -1518,5 +1555,5 @@ void FRenderDriver_OpenGL::GenerateMips(FTexture* pTexture)
 	glGenerateMipmap(GL_TEXTURE_2D);
 
 	// Clear cached texture since it is invalid
-	m_MirrorState.m_pTextures[0] = 0x0;
+	m_CachedState.m_pTextures[0] = 0x0;
 }

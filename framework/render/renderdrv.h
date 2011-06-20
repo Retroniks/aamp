@@ -284,7 +284,7 @@ public:
 	// Attributes, can be null
 	FRenderAttrib const* m_pAttrib;
 	// Command id
-	FRenderDriverCommand m_Command : 16;
+	FRenderDriverCommand m_Type : 16;
 	// Priority
 	uint16 m_Priority;
 };
@@ -296,7 +296,7 @@ public:
 class FRenderCommand_Chain : public FRenderCommand
 {
 public:
-	FRenderCommand_Chain() { m_Command = RD_COMMAND_CHAIN; }
+	FRenderCommand_Chain() { m_Type = RD_COMMAND_CHAIN; }
 
 	void Add(FRenderCommand* pCmd)
 	{
@@ -320,7 +320,7 @@ public:
 class FRenderCommand_Clear : public FRenderCommand
 {
 public:
-	FRenderCommand_Clear() : m_Color(0U), m_Depth(1.0f), m_Stencil(0), m_ClearFlags(0) { m_Command = RD_COMMAND_CLEAR; }
+	FRenderCommand_Clear() : m_Color(0U), m_Depth(1.0f), m_Stencil(0), m_ClearFlags(0) { m_Type = RD_COMMAND_CLEAR; }
 
 	// Enable color-buffer clear
 	void SetColorClear(const FColor& ClearTo)
@@ -361,14 +361,14 @@ public:
 class FRenderCommand_Target : public FRenderCommand
 {
 public:
-	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Command = RD_COMMAND_TARGET; }
+	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Type = RD_COMMAND_TARGET; }
 
 	// Set target to switch to
-	void SetTarget(const FRenderTarget* pTarget) { m_pTarget = pTarget; }
+	void SetTarget(FRenderTarget* pTarget) { m_pTarget = pTarget; }
 
 public:
 	// What render target to switch to
-	FRenderTarget const* m_pTarget;
+	FRenderTarget* m_pTarget;
 	// What mipmap level to render to (default 0)
 	uint16 m_ColorAttachmentMipLevel[RD_MAX_COLORATTACHMENTS];
 };
@@ -380,7 +380,7 @@ public:
 class FRenderCommand_Geometry : public FRenderCommand
 {
 public:
-	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Command = RD_COMMAND_GEOMETRY; }
+	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Type = RD_COMMAND_GEOMETRY; }
 
 	// Set geometry
 	void SetGeometry(const FRenderGeometry* pGeometry) { m_pGeometry = pGeometry; }
@@ -734,7 +734,7 @@ public:
 	virtual void GenerateMips(FTexture*) pure; // REMOVE
 
 	// Submit command buffer
-	virtual void Submit(FRenderCommand* pCommands, int nCommands, int Flags) pure;
+	virtual void Submit(FRenderCommand** ppCommands, int nCommands, int Flags) pure;
 	// Page flip at end of frame
 	virtual void PageFlip() pure;
 
