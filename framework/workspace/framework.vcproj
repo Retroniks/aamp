@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9,00"
+	Version="9.00"
 	Name="libframework"
 	ProjectGUID="{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 	RootNamespace="uncreation"
@@ -533,90 +533,6 @@
 			</Filter>
 		</Filter>
 		<Filter
-			Name="render"
-			>
-			<File
-				RelativePath="..\render\atlaspacker.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\atlaspacker.h"
-				>
-			</File>
-			<File
-				RelativePath="..\render\camera.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\camera.h"
-				>
-			</File>
-			<File
-				RelativePath="..\render\canvas.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\canvas.h"
-				>
-			</File>
-			<File
-				RelativePath="..\render\color.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\color.h"
-				>
-			</File>
-			<File
-				RelativePath="..\render\font.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\font.h"
-				>
-			</File>
-			<File
-				RelativePath="..\render\image.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\image.h"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdrv.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdrv.h"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdrv_geometry.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdrv_rendertarget.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\renderdrv_texture.cpp"
-				>
-			</File>
-		</Filter>
-		<Filter
-			Name="input"
-			>
-			<File
-				RelativePath="..\input\inputdrv.h"
-				>
-			</File>
-			<File
-				RelativePath="..\input\inputdrv_glfw.cpp"
-				>
-			</File>
-		</Filter>
-		<Filter
 			Name="gui"
 			>
 			<File
@@ -1011,14 +927,98 @@
 					>
 				</File>
 			</Filter>
-		</Filter>
-		<Filter
-			Name="net"
-			>
-			<File
-				RelativePath="..\net\netdrv.h"
+			<Filter
+				Name="net"
 				>
-			</File>
+				<File
+					RelativePath="..\net\netdrv.h"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="render"
+				>
+				<File
+					RelativePath="..\render\atlaspacker.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\atlaspacker.h"
+					>
+				</File>
+				<File
+					RelativePath="..\render\camera.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\camera.h"
+					>
+				</File>
+				<File
+					RelativePath="..\render\canvas.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\canvas.h"
+					>
+				</File>
+				<File
+					RelativePath="..\render\color.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\color.h"
+					>
+				</File>
+				<File
+					RelativePath="..\render\font.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\font.h"
+					>
+				</File>
+				<File
+					RelativePath="..\render\image.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\image.h"
+					>
+				</File>
+				<File
+					RelativePath="..\render\renderdrv.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\renderdrv.h"
+					>
+				</File>
+				<File
+					RelativePath="..\render\renderdrv_geometry.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\renderdrv_rendertarget.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\render\renderdrv_texture.cpp"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="input"
+				>
+				<File
+					RelativePath="..\input\inputdrv.h"
+					>
+				</File>
+				<File
+					RelativePath="..\input\inputdrv_glfw.cpp"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<File
 			RelativePath="..\build_framework.lua"

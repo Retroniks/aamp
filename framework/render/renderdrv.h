@@ -267,6 +267,11 @@ enum FRenderDriverCommand
 	RD_COMMAND_GEOMETRY,													// Render geometry
 };
 
+enum
+{
+	RD_SUBMIT_FLAG_SORT					= F_BIT(0),							// Sort commands on priority and attributes
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderCommand
 // Description: N/A
@@ -299,8 +304,12 @@ public:
 		m_ppCommands[m_nCommands++] = pCmd;
 	}
 
+public:
+	// Pointer to command list
 	FRenderCommand** m_ppCommands;
+	// Maximum number of commands that can be hold
 	uint16 m_nMaxCommands;
+	// Current number of commands
 	uint16 m_nCommands;
 };
 
@@ -313,27 +322,35 @@ class FRenderCommand_Clear : public FRenderCommand
 public:
 	FRenderCommand_Clear() : m_Color(0U), m_Depth(1.0f), m_Stencil(0), m_ClearFlags(0) { m_Command = RD_COMMAND_CLEAR; }
 
+	// Enable color-buffer clear
 	void SetColorClear(const FColor& ClearTo)
 	{
 		m_Color = ClearTo;
 		m_ClearFlags |= RD_CLEARFLAG_COLOR;
 	}
 
+	// Enable depth-buffer clear
 	void SetDepthClear(fp32 ClearTo)
 	{
 		m_Depth = ClearTo;
 		m_ClearFlags |= RD_CLEARFLAG_DEPTH;
 	}
 
+	// Enable stencil-buffer clear
 	void SetStencilClear(uint8 ClearTo)
 	{
 		m_Stencil = ClearTo;
 		m_ClearFlags |= RD_CLEARFLAG_STENCIL;
 	}
 
+public:
+	// Clear color to clear to
 	FColor m_Color;
+	// Depth value to clear to
 	fp32 m_Depth;
+	// Stencil value to clear to
 	uint8 m_Stencil;
+	// What buffers to clear
 	uint8 m_ClearFlags;
 };
 
@@ -346,10 +363,13 @@ class FRenderCommand_Target : public FRenderCommand
 public:
 	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Command = RD_COMMAND_TARGET; }
 
+	// Set target to switch to
 	void SetTarget(const FRenderTarget* pTarget) { m_pTarget = pTarget; }
 
+public:
+	// What render target to switch to
 	FRenderTarget const* m_pTarget;
-	// What mipmap level to render to
+	// What mipmap level to render to (default 0)
 	uint16 m_ColorAttachmentMipLevel[RD_MAX_COLORATTACHMENTS];
 };
 
@@ -362,9 +382,12 @@ class FRenderCommand_Geometry : public FRenderCommand
 public:
 	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Command = RD_COMMAND_GEOMETRY; }
 
+	// Set geometry
 	void SetGeometry(const FRenderGeometry* pGeometry) { m_pGeometry = pGeometry; }
+	// Set geometry
 	void SetGeometry(const FRenderGeometry& rGeometry) { m_pGeometry = &rGeometry; }
 
+	// Pointer to geometry
 	FRenderGeometry const* m_pGeometry;
 };
 
@@ -631,25 +654,25 @@ public:
 	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
 
 public:
-	FRenderBuffer*	m_pProgramConstants[RD_MAX_CONSTANTBINDINGS];
-	FTexture*		m_pTextures[RD_MAX_TEXTUREBINDINGS];
-	uint64			m_ClipRect				: 48;
-	uint32			m_Program				: 32;
-	uint32			m_ProgramVariation		: 32;
-	uint32 			m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
-	uint32 			m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
-	uint32 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-	uint32 			m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-	uint32			m_StencilMask			: 8;
-	uint32			m_DepthOffset			: 8;
-	uint32			m_VertexAttribBitMask	: 8;
-	uint32 			m_BlendMode				: 4;
-	uint32 			m_ZTest					: 3;
-	uint32 			m_FaceCull				: 2;
-	uint32 			m_RasterMode			: 2;
-	uint32 			m_bWriteZ				: 1;
-	uint32 			m_bWriteColor			: 1;
-	uint32 			m_bStencil				: 1;
+	FRenderBuffer* m_pProgramConstants[RD_MAX_CONSTANTBINDINGS];
+	FTexture* m_pTextures[RD_MAX_TEXTUREBINDINGS];
+	uint64 m_ClipRect				: 48;
+	uint32 m_Program				: 32;
+	uint32 m_ProgramVariation		: 32;
+	uint32 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint32 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint32 m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32 m_StencilOpFront			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32 m_StencilMask			: 8;
+	uint32 m_DepthOffset			: 8;
+	uint32 m_VertexAttribBitMask	: 8;
+	uint32 m_BlendMode				: 4;
+	uint32 m_ZTest					: 3;
+	uint32 m_FaceCull				: 2;
+	uint32 m_RasterMode				: 2;
+	uint32 m_bWriteZ				: 1;
+	uint32 m_bWriteColor			: 1;
+	uint32 m_bStencil				: 1;
 
 #ifdef F_CONF_DEBUG
 	const char* m_pShaderName;
@@ -669,8 +692,10 @@ public:
 		m_nTriangles = 0;
 	}
 
-	int32 m_nBatches;		// Number of draw calls
-	int32 m_nTriangles;		// Number of triangles
+	// Number of draw calls
+	int32 m_nBatches;
+	// Number of triangles
+	int32 m_nTriangles;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -686,8 +711,6 @@ public:
 	virtual bool Open(int Width, int Height, int Flags, const char* pName) pure;
 	// Finalize
 	virtual void Close() pure;
-	// Page flip double buffers
-	virtual void PageFlip() pure;
 
 	// Loads all programs from the specified path
 	virtual void LoadPrograms(const FString& Path) pure;
@@ -695,20 +718,25 @@ public:
 	virtual void ReloadPrograms() pure;
 
 	// Set viewport
-	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure;
+	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure; // REMOVE
 	// Set active render target, pass null pointer to set backbuffer
-	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo* = 0x0) pure;
+	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo* = 0x0) pure; // REMOVE
 	// Set color clear value
-	virtual void SetColorClear(const vec4& ClearColor) pure;
+	virtual void SetColorClear(const vec4& ClearColor) pure; // REMOVE
 	// Set stencil clear value
-	virtual void SetStencilClear(int Value) pure;
+	virtual void SetStencilClear(int Value) pure; // REMOVE
 
 	// Clear buffers
-	virtual void Clear(int ClearFlags) pure;
+	virtual void Clear(int ClearFlags) pure; // REMOVE
 	// Render vertex buffer
-	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure;
+	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure; // REMOVE
 	// Generate mipmaps for the specified texture
-	virtual void GenerateMips(FTexture*) pure;
+	virtual void GenerateMips(FTexture*) pure; // REMOVE
+
+	// Submit command buffer
+	virtual void Submit(FRenderCommand* pCommands, int nCommands, int Flags) pure;
+	// Page flip at end of frame
+	virtual void PageFlip() pure;
 
 	// Returns true if the device is responding correctly
 	virtual bool IsResponding() const pure;

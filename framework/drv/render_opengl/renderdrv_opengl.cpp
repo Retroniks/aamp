@@ -30,7 +30,6 @@ public:
 
 	virtual bool Open(int Width, int Height, int Flags, const char* pName);
 	virtual void Close();
-	virtual void PageFlip();
 
 	virtual void LoadPrograms(const FString& Path);
 	virtual void ReloadPrograms();
@@ -43,6 +42,9 @@ public:
 	virtual void Clear(int ClearFlags);
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*);
 	virtual void GenerateMips(FTexture*);
+
+	virtual void Submit(FRenderCommand* pCommands, int nCommands);
+	virtual void PageFlip();
 
 	virtual bool IsResponding() const { return m_bAlive; }
 	virtual int GetCapability(ERenderDriverCapability);
@@ -762,6 +764,15 @@ void FRenderDriver_OpenGL::Clear(int ClearFlags)
 		glDepthMask(0);
 	if (bSetColorMask)
 		glColorMask(0,0,0,0);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Render
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FRenderDriver_OpenGL::Submit(FRenderCommand* pCommands, int nCommands)
+{
+	
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

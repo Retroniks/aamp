@@ -17,7 +17,6 @@ class FRenderDriver_Null : public FRenderDriver
 public:
 	virtual bool Open(int Flags, int Width, int Height, const char* pName) { return true; }
 	virtual void Close() { }
-	virtual void PageFlip() { }
 
 	virtual void LoadPrograms(const FString&) { }
 	virtual void ReloadPrograms() { }
@@ -32,9 +31,12 @@ public:
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) { }
 	virtual void GenerateMips(FTexture*) { }
 
+	virtual void Submit(FRenderCommand* pCommands, int nCommands) { }
+	virtual void PageFlip() { }
+
 	virtual bool IsResponding() const { return true; }
 	virtual int GetCapability(ERenderDriverCapability) { return 0; }
-	virtual ivec2 GetBackbufferDimensions() const { return ivec2(800, 600); }
+	virtual ivec2 GetBackbufferDimensions() const { return ivec2(1280, 720); }
 	virtual ERenderDriverVendor GetVendor() const { return RD_VENDOR_UNKNOWN; };
 	virtual const FRenderDriverInfo& GetInfo() const { static FRenderDriverInfo Stat; return Stat; }
 };
