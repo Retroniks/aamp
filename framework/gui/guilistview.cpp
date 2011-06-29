@@ -140,7 +140,7 @@ bool FGTKListViewItem::IsSelected() const
 // Function:	GetSelectionColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FColor& FGTKListViewItem::GetSelectionColor() const
+const FColor128f& FGTKListViewItem::GetSelectionColor() const
 {
 	if (HasFocus())
 		return m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT);

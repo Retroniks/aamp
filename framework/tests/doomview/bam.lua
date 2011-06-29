@@ -15,7 +15,7 @@ function Build(conf)
 
 	srcfiles = Collect(PathJoin(path, "*.cpp"), PathJoin(path, "tinyptc/*.c"))
 	objfiles = Compile(conf, srcfiles)
-	exefile  = Link(conf, "test", objfiles)
+	exefile  = Link(conf, "doomview", objfiles)
 
 	PseudoTarget(conf.config_name, exefile)
 

@@ -4,14 +4,17 @@
 #include <framework/base/adt/array.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
+#include <framework/base/math/mathutil.h>
 #include <framework/render/image.h>
 #include <framework/render/color.h>
 
-const int VP_WIDTH		= 800;
-const int VP_HEIGHT		= 450;
-const fp32 VP_VFOV		= F_FP32_PI/3;
-const fp32 PROJ_FH		= FCot(VP_VFOV/2) * VP_HEIGHT / VP_WIDTH;
-const fp32 PROJ_FV		= FCot(VP_VFOV/2);
+const int VP_WIDTH			= 640;
+const int VP_HEIGHT			= 480;
+const fp32 VP_VFOV			= FMathUtil::DegToRad(90.0f);
+const fp32 VP_ASPECTRATIO	= (fp32)VP_WIDTH / (fp32)VP_HEIGHT;
+const fp32 VP_VIEWPLANEDIST	= FCot(VP_VFOV/2);
+const fp32 VP_PROJCOEFF_X	= VP_VIEWPLANEDIST;
+const fp32 VP_PROJCOEFF_Y	= VP_VIEWPLANEDIST*VP_ASPECTRATIO;
 
 class DDisplay;
 
@@ -111,8 +114,6 @@ public:
 
 	void Create(const FImage& Image, bool bSky)
 	{
-		F_ASSERT(Image.IsValid() && Image.GetFormat() == FImage::FMT_GREY8);
-
 		m_bSky = bSky;
 		m_Width = Image.GetWidth();
 		m_Height = Image.GetHeight();
@@ -221,7 +222,7 @@ private:
 	void RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture);
 
 public:
-	uint16 m_Stat_LeafsRendered;
+	uint16 m_Stat_SubSectorsRendered;
 	uint16 m_Stat_NodesTraversed;
 
 private:

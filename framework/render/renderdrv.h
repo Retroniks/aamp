@@ -323,7 +323,7 @@ public:
 	FRenderCommand_Clear() : m_Color(0U), m_Depth(1.0f), m_Stencil(0), m_ClearFlags(0) { m_Type = RD_COMMAND_CLEAR; }
 
 	// Enable color-buffer clear
-	void SetColorClear(const FColor& ClearTo)
+	void SetColorClear(const FColor128f& ClearTo)
 	{
 		m_Color = ClearTo;
 		m_ClearFlags |= RD_CLEARFLAG_COLOR;
@@ -345,7 +345,7 @@ public:
 
 public:
 	// Clear color to clear to
-	FColor m_Color;
+	FColor128f m_Color;
 	// Depth value to clear to
 	fp32 m_Depth;
 	// Stencil value to clear to

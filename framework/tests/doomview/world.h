@@ -12,6 +12,7 @@ struct DLine
 	uint16 m_iVertex0;
 	uint16 m_iVertex1;
 	int16 m_iSides[2];
+	fp32 m_Length;
 };
 
 struct DSide
@@ -21,8 +22,8 @@ struct DSide
 	DTexture* m_pTextureMiddle;
 
 	uint16 m_iSector;
-	int16 m_OffsetX;
-	int16 m_OffsetY;
+	fp32 m_OffsetX;
+	fp32 m_OffsetY;
 };
 
 struct DSector
@@ -53,7 +54,7 @@ struct DNode
 	uint16 m_iLeftChild;
 };
 
-struct DLeaf
+struct DSubSector
 {
 	DSector* m_pSector;
 	
@@ -75,9 +76,11 @@ public:
 
 	void OnLoad();
 
+	const DSector* GetSector(const vec2& p);
+
 private:
 	void RenderNode(DRenderContext*, uint16 iNode);
-	void RenderLeaf(DRenderContext*, uint16 iLeaf);
+	void RenderSubSector(DRenderContext*, uint16 iSubSector);
 	void RenderSegment(DRenderContext*, DLineSeg*);
 
 private:
@@ -88,7 +91,7 @@ private:
 
 	// BSP
 	FArray<DNode> m_Nodes;
-	FArray<DLeaf> m_Leafs;
+	FArray<DSubSector> m_SubSectors;
 	FArray<DLineSeg> m_Segs;
 };
 

@@ -31,7 +31,7 @@ public:
 
 	FSharedPtr<DWorld> LoadMap(const FString& Name);
 
-	const FPalette* GetPlayPal() const { return &m_PlayPal; }
+	const FPaletteSP& GetPlayPal() const { return m_PlayPal; }
 	const DColorMap* GetColorMap() const { return &m_ColorMap; }
 	const DTexture* GetLoadedTexture(const FString& Name) const;
 
@@ -64,7 +64,7 @@ private:
 	FMap<uint32, DTexture*> m_LoadedTextures;
 	FMap<uint32, DWad_TextureDef*> m_TextureDefs;
 
-	FPalette m_PlayPal;
+	FPaletteSP m_PlayPal;
 	DColorMap m_ColorMap;
 
 	bool m_bHexen;

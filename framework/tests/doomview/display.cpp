@@ -27,7 +27,7 @@ void DDisplay::Close()
 
 void DDisplay::Clear()
 {
-	FMemZero(m_pPixels, m_Width*m_Height*4);
+	FMemFill(m_pPixels, m_Width*m_Height*4, 0xff);
 }
 
 void DDisplay::PageFlip()

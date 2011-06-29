@@ -4,7 +4,7 @@
 
 //#define DEBUG_PLANE_RENDERING
 
-const fp32 NEARCLIP = 0.1f;
+const fp32 NEARCLIP = 1.0f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DRenderContext
@@ -30,7 +30,7 @@ void DRenderContext::BeginFrame(const DRenderView* pView)
 {
 	m_pView = pView;
 	m_ColumnsDone = 0;
-	m_Stat_LeafsRendered = 0;
+	m_Stat_SubSectorsRendered = 0;
 	m_Stat_NodesTraversed = 0;
 
 	for (int i = 0; i < VP_WIDTH; i++)
@@ -108,7 +108,7 @@ void DRenderContext::RenderPlanes()
 	fp32 SinAngle = m_pView->GetAngleSin();
 	fp32 CosAngle = m_pView->GetAngleCos();
 
-	uint32 const* F_RESTRICT pPalette = m_pPalette->m_Data;
+	uint32 const* F_RESTRICT pPalette = (const uint32*)m_pPalette->m_Data;
 
 #ifdef DEBUG_PLANE_RENDERING
 	FRandom Rnd;
@@ -173,10 +173,10 @@ void DRenderContext::RenderPlanes()
 		}
 
 		// Render floor/ceiling
-		fp32 ProjXMin = fp32(SxMin - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
-		fp32 ProjXMax = fp32(SxMax - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
+		fp32 ProjXMin = fp32(SxMin - VP_WIDTH/2) * (2.0f / (VP_WIDTH*VP_PROJCOEFF_X));
+		fp32 ProjXMax = fp32(SxMax - VP_WIDTH/2) * (2.0f / (VP_WIDTH*VP_PROJCOEFF_X));
 		fp32 WidthRcp = 1.0f / (SxMax - SxMin);
-		fp32 Numenator = pPlane->m_Height * (VP_HEIGHT*PROJ_FV / 2);
+		fp32 Numenator = pPlane->m_Height * (VP_HEIGHT*VP_PROJCOEFF_Y / 2);
 
 		int TvShift = 16 - TexHeightBit;
 		int TvMask = (TexHeight-1) << TexHeightBit;
@@ -200,13 +200,12 @@ void DRenderContext::RenderPlanes()
 			fp32 WxGrad = -VzGrad*SinAngle;
 			fp32 WzGrad = VzGrad*CosAngle;
 
-#define FLATSCALE (0x10000 / 64)
-
 			// Compute initial texture coordinates and gradients in fixed point
-			int Tu = int(FLATSCALE * TexWidth * Wx);
-			int Tv = int(FLATSCALE * TexHeight * Wz);
-			int TuGrad = int(FLATSCALE * TexWidth * WxGrad);
-			int TvGrad = int(FLATSCALE * TexHeight * WzGrad);
+			const fp32 TcScale = 0x10000 / 64;
+			int Tu = int(TcScale * TexWidth * Wx);
+			int Tv = int(TcScale * TexHeight * Wz);
+			int TuGrad = int(TcScale * TexWidth * WxGrad);
+			int TvGrad = int(TcScale * TexHeight * WzGrad);
 
 			// Render a horizontal floor/ceiling span
 			for (int Sx = SxMin; Sx < SxMax; Sx++)
@@ -283,8 +282,8 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	fp32 Vz1Rcp = 1 / Vp1.y;
 
 	// Project left and right sides
-	fp32 PxLeft = PROJ_FH * Vp0.x * Vz0Rcp + 1;
-	fp32 PxRight = PROJ_FH * Vp1.x * Vz1Rcp + 1;
+	fp32 PxLeft = VP_PROJCOEFF_X * Vp0.x * Vz0Rcp + 1;
+	fp32 PxRight = VP_PROJCOEFF_X * Vp1.x * Vz1Rcp + 1;
 
 	// Ignore if completely outside screen
 	if (PxRight <= PxLeft || PxRight <= 0 || PxLeft >= 2)
@@ -294,6 +293,9 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	PxLeft *= VP_WIDTH/2;
 	PxRight *= VP_WIDTH/2;
 
+	PxLeft = floor(PxLeft);
+	PxRight = floor(PxRight);
+
 	// Must cover at least one slice of pixels
 	if (PxRight - PxLeft < 1)
 		return;
@@ -302,10 +304,10 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	WyTop -= m_pView->GetPosition().z;
 	WyBottom -= m_pView->GetPosition().z;
 
-	fp32 PyTopLeft = 1 - PROJ_FV * WyTop * Vz0Rcp;
-	fp32 PyTopRight = 1 - PROJ_FV * WyTop * Vz1Rcp;
-	fp32 PyBottomLeft = 1 - PROJ_FV * WyBottom * Vz0Rcp;
-	fp32 PyBottomRight = 1 - PROJ_FV * WyBottom * Vz1Rcp;
+	fp32 PyTopLeft = 1 - VP_PROJCOEFF_Y * WyTop * Vz0Rcp;
+	fp32 PyTopRight = 1 - VP_PROJCOEFF_Y * WyTop * Vz1Rcp;
+	fp32 PyBottomLeft = 1 - VP_PROJCOEFF_Y * WyBottom * Vz0Rcp;
+	fp32 PyBottomRight = 1 - VP_PROJCOEFF_Y * WyBottom * Vz1Rcp;
 
 	// Ignore if outside screen
 	if (PyTopLeft >= PyBottomLeft || PyTopLeft >= 2 && PyTopRight >= 2 || PyBottomLeft <= 0 && PyBottomRight <= 0)
@@ -328,7 +330,7 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	Tu1 *= Vz1Rcp;
 
 	fp32 WidthRcp = 1 / fp32(PxRight - PxLeft);
-	fp32 TexVBottom = (WyTop - WyBottom) * (1.0f / 128.0f);
+	fp32 TexVBottom = WyTop - WyBottom;
 
 	fp32 YTop = PyTopLeft;
 	fp32 YBottom = PyBottomLeft;
@@ -424,9 +426,9 @@ void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 
 	int WidthRepeatBitmask = TexWidth-1;
 	int HeightRepeatBitmask = TexHeight-1;
 
-	int TexU = int(TexWidth * u) & WidthRepeatBitmask;
-	int TexV = int(FixOne * v0 * TexHeight);
-	int TexVGrad = int(FixOne * TexHeight * (v1 - v0) / (y1 - y0));
+	int TexU = int(u) & WidthRepeatBitmask;
+	int TexV = int(FixOne * v0);
+	int TexVGrad = int(FixOne * (v1 - v0) / (y1 - y0));
 
 	if (y0 < ClipUpper)
 	{
@@ -436,9 +438,9 @@ void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 
 	if (y1 > ClipLower)
 		y1 = ClipLower;
 
-	uint8 const* F_RESTRICT pTexel = pTexture->m_pData;// + TexHeight*TexU;
+	uint8 const* F_RESTRICT pTexel = pTexture->m_pData;// + TexWidth*TexU;
 	uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[LightLevel];
-	uint32 const* F_RESTRICT pPalette = m_pPalette->m_Data;
+	uint32 const* F_RESTRICT pPalette = (const uint32*)m_pPalette->m_Data;
 	uint32* F_RESTRICT pScreen = (uint32*)(m_pDisplay->GetBuffer() + y0*VP_WIDTH + x);
 
 	for (int i = y1 - y0; i--;)
@@ -464,11 +466,11 @@ void DRenderContext::DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 	if (Vp0.z < NEARCLIP || Vp1.z < NEARCLIP)
 		return;
 
-	fp32 Px0 = 1 + PROJ_FH * Vp0.x / Vp0.z;
-	fp32 Py0 = 1 - PROJ_FV * Vp0.y / Vp0.z;
+	fp32 Px0 = 1 + VP_PROJCOEFF_X * Vp0.x / Vp0.z;
+	fp32 Py0 = 1 - VP_PROJCOEFF_Y * Vp0.y / Vp0.z;
 
-	fp32 Px1 = 1 + PROJ_FH * Vp1.x / Vp1.z;
-	fp32 Py1 = 1 - PROJ_FV * Vp1.y / Vp1.z;
+	fp32 Px1 = 1 + VP_PROJCOEFF_X * Vp1.x / Vp1.z;
+	fp32 Py1 = 1 - VP_PROJCOEFF_Y * Vp1.y / Vp1.z;
 
 	int Sx0 = int(Px0 * (VP_WIDTH/2));
 	int Sy0 = int(Py0 * (VP_HEIGHT/2));

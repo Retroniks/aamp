@@ -13,7 +13,7 @@
 #include <framework/render/color.h>
 #include "image.h"
 
-static int8 g_pFormatToBPP[FImage::MAX_FORMATS] = { 0, 1, 3, 4 };
+static int8 g_pFormatToBPP[FImage::MAX_FORMATS] = { 0, 1, 1, 3, 4 };
 
 static uint32 g_Hash_BMP = FHash32("bmp");
 static uint32 g_Hash_TGA = FHash32("tga");
@@ -153,6 +153,20 @@ bool FImage::Save(const FString& Filename) const
 {
 	if (Filename.GetLowerCase().Find(".tga") != -1)
 	{
+		if (m_Format == FMT_PALETTE8)
+		{
+			FImage Final;
+			Final.Create(FMT_RGBA8, m_Width, m_Height);
+
+			for (int y = 0; y < m_Height; y++)
+			{
+				for (int x = 0; x < m_Width; x++)
+					Final.SetPixel(x, y, GetPixel(x, y));
+			}
+
+			return Final.Save(Filename);
+		}
+
 		int StbiFmt;
 		switch (m_Format)
 		{
@@ -177,6 +191,7 @@ void FImage::Destroy()
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
 	m_Format = FMT_UNASSIGNED;
+	m_Palette.Reset();
 	F_SAFEARRAYDELETE(m_pData);
 }
 
@@ -193,7 +208,7 @@ void FImage::ClearToBlack()
 // Function:	ClearToColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::ClearToColor(const FColor& Color)
+void FImage::ClearToColor(const FColor32& Color)
 {
 	for (int y = 0; y < m_Height; y++)
 		for (int x = 0; x < m_Width; x++)
@@ -204,45 +219,42 @@ void FImage::ClearToColor(const FColor& Color)
 // Function:	Blit
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::Blit(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size)
+void FImage::Blit(FImage& rDstImage, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 {
 	F_ASSERT(m_Format == rDstImage.m_Format);
-	F_ASSERT(SrcPos.x >= 0 && SrcPos.x+Size.x <= m_Width && SrcPos.y >= 0 && SrcPos.y+Size.y <= m_Height);
-	F_ASSERT(DstPos.x >= 0 && DstPos.x+Size.x <= rDstImage.m_Width && DstPos.y >= 0 && DstPos.y+Size.y <= rDstImage.m_Height);
 	F_ASSERT(Size.x > 0 && Size.y > 0);
 
-	int ScanlineSize = Size.x * m_BytesPerPixel;
-	int SrcWidth = m_Width;
-	int DstWidth = rDstImage.m_Width;
-	int SrcY = SrcPos.y;
-	int DstY = DstPos.y;
+	// Adjust source rectangle
+	ivec2 SrcAdjust(SrcPos.x < 0 ? -SrcPos.x : 0,
+					SrcPos.y < 0 ? -SrcPos.y : 0);
 
-	for (int y = Size.y; --y; SrcY++, DstY++)
+	SrcPos += SrcAdjust;
+	DstPos += SrcAdjust;
+	Size -= SrcAdjust;
+
+	// Adjust destination rectangle
+	ivec2 DstAdjust(DstPos.x < 0 ? -DstPos.x : 0,
+					DstPos.y < 0 ? -DstPos.y : 0);
+
+	SrcPos += DstAdjust;
+	DstPos += DstAdjust;
+	Size -= DstAdjust;
+
+	// Clamp size
+	Size.x = FMin(Size.x, m_Width - SrcPos.x, rDstImage.m_Width - DstPos.x);
+	Size.y = FMin(Size.y, m_Height - SrcPos.y, rDstImage.m_Height - DstPos.y);
+
+	int ByteWidth = Size.x * m_BytesPerPixel;
+	int SrcByteWidth = m_Width * m_BytesPerPixel;
+	int DstByteWidth = rDstImage.m_Width * m_BytesPerPixel;
+	uint8* pSrc = m_pData + SrcPos.y*SrcByteWidth + SrcPos.x*m_BytesPerPixel;
+	uint8* pDst = rDstImage.m_pData + DstPos.y*DstByteWidth + DstPos.x*m_BytesPerPixel;
+
+	for (int i = Size.y; i--;)
 	{
-		void* pSrc = m_pData + SrcY*SrcWidth + SrcPos.x;
-		void* pDst = rDstImage.m_pData + DstY*DstWidth + DstPos.x;
-		FMemCopy(pDst, pSrc, ScanlineSize);
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	BlitSafe
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::BlitSafe(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size)
-{
-	if (Size.x <= 0 || Size.y <= 0)
-		return;
-
-	FColor Color;
-
-	for (int y = 0; y < Size.y; y++)
-	{
-		for (int x = 0; x < Size.x; x++)
-		{
-			Color = GetPixelSafe(SrcPos.x+x, SrcPos.y+y);
-			rDstImage.SetPixelSafe(DstPos.x+x, DstPos.y+y, Color);
-		}
+		FMemCopy(pDst, pSrc, ByteWidth);
+		pSrc += SrcByteWidth;
+		pDst += DstByteWidth;
 	}
 }
 
@@ -250,28 +262,28 @@ void FImage::BlitSafe(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPo
 // Function:	SetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::SetPixel(int x, int y, const FColor& Color)
+void FImage::SetPixel(int x, int y, const FColor32& Color)
 {
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	uint8* pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
 
-	if (m_Format == FMT_GREY8)
+	if (m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8)
 	{
-		*pDest = Color.GetRi();
+		*pDest = Color.GetR();
 	}
 	else if (m_Format == FMT_RGB8)
 	{
-		*pDest++ = Color.GetRi();
-		*pDest++ = Color.GetGi();
-		*pDest = Color.GetBi();
+		*pDest++ = Color.GetR();
+		*pDest++ = Color.GetG();
+		*pDest = Color.GetB();
 	}
 	else if (m_Format == FMT_RGBA8)
 	{
-		*pDest++ = Color.GetRi();
-		*pDest++ = Color.GetGi();
-		*pDest++ = Color.GetBi();
-		*pDest = Color.GetAi();
+		*pDest++ = Color.GetR();
+		*pDest++ = Color.GetG();
+		*pDest++ = Color.GetB();
+		*pDest = Color.GetA();
 	}
 }
 
@@ -279,15 +291,10 @@ void FImage::SetPixel(int x, int y, const FColor& Color)
 // Function:	SetPixelSafe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::SetPixelSafe(int x, int y, const FColor& Color)
+void FImage::SetPixelSafe(int x, int y, const FColor32& Color)
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
-	{
-		FColor ColorSat = Color;
-		ColorSat.Saturate();
-
-		SetPixel(x, y, ColorSat);
-	}
+		SetPixel(x, y, Color);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -301,7 +308,6 @@ void FImage::SetPixel8(int x, int y, uint8 Color)
 	uint8* pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
 	*pDest = Color;
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetPixel8Safe
@@ -317,33 +323,37 @@ void FImage::SetPixel8Safe(int x, int y, uint8 Color)
 // Function:	GetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FColor FImage::GetPixel(int x, int y) const
+FColor32 FImage::GetPixel(int x, int y) const
 {
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
-	FColor Color;
+	FColor32 Color;
 	uint8* pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
 
 	if (m_Format == FMT_GREY8)
 	{
-		Color.SetRi(*pSrc);
-		Color.SetGi(*pSrc);
-		Color.SetBi(*pSrc);
-		Color.SetAi(255);
+		Color.SetR(*pSrc);
+		Color.SetG(*pSrc);
+		Color.SetB(*pSrc);
+		Color.SetA(255);
+	}
+	else if (m_Format == FMT_PALETTE8)
+	{
+		Color = m_Palette->m_Data[*pSrc];
 	}
 	else if (m_Format == FMT_RGB8)
 	{
-		Color.SetRi(*pSrc++);
-		Color.SetGi(*pSrc++);
-		Color.SetBi(*pSrc);
-		Color.SetAi(255);
+		Color.SetR(*pSrc++);
+		Color.SetG(*pSrc++);
+		Color.SetB(*pSrc);
+		Color.SetA(255);
 	}
 	else if (m_Format == FMT_RGBA8)
 	{
-		Color.SetRi(*pSrc++);
-		Color.SetGi(*pSrc++);
-		Color.SetBi(*pSrc++);
-		Color.SetAi(*pSrc);
+		Color.SetR(*pSrc++);
+		Color.SetG(*pSrc++);
+		Color.SetB(*pSrc++);
+		Color.SetA(*pSrc);
 	}
 
 	return Color;
@@ -356,7 +366,7 @@ FColor FImage::GetPixel(int x, int y) const
 uint8 FImage::GetPixel8(int x, int y) const
 {
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
-	F_ASSERT(m_Format == FMT_GREY8);
+	F_ASSERT(m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8);
 
 	uint8* pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
 	return *pSrc;
@@ -366,7 +376,7 @@ uint8 FImage::GetPixel8(int x, int y) const
 // Function:	GetPixelSafe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FColor FImage::GetPixelSafe(int x, int y) const
+FColor32 FImage::GetPixelSafe(int x, int y) const
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 		return GetPixel(x, y);
@@ -394,6 +404,15 @@ void FImage::SetRawData(uint8* pData)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetPalette
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FImage::SetPalette(const FSharedPtr<FPalette>& Palette)
+{
+	m_Palette = Palette;	
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GenerateMipMap
 // Description: Simple box filter in linear color space
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -415,8 +434,8 @@ void FImage::GenerateMipMap(FImage& rDest, int MipLevel)
 
 	rDest.Create(m_Format, MipWidth, MipHeight);
 
-	FColor Color;
-	FColor Color2;
+	FColor128f Color;
+	FColor128f Color2;
 
 	for (int y = 0; y < MipHeight; y++)
 	{
@@ -448,6 +467,7 @@ void FImage::operator = (const FImage& Image)
 {
 	Destroy();
 	Create(Image.GetFormat(), Image.GetWidth(), Image.GetHeight());
+	SetPalette(Image.GetPalette());
 
 	FMemCopy(m_pData, Image.GetDataPtr(), Image.GetDataSize());
 }
@@ -484,8 +504,8 @@ void FImage::GenerateNormalMap(FImage& rDest, fp32 Slope)
 
 					RepeatPosition(nx, ny);
 
-					v.x += (fp32)GetPixel(nx, ny).GetRi() * dx[j][i];
-					v.y += (fp32)GetPixel(nx, ny).GetRi() * dy[j][i];
+					v.x += (fp32)GetPixel(nx, ny).GetR() * dx[j][i];
+					v.y += (fp32)GetPixel(nx, ny).GetR() * dy[j][i];
 				}
 
 			v.z = Slope;
@@ -494,7 +514,7 @@ void FImage::GenerateNormalMap(FImage& rDest, fp32 Slope)
 			v += vec3(1.0f);
 			v *= 0.5f;
 
-			rDest.SetPixel(x, y, FColor(v[0], v[1], v[2], 0.0f));
+			rDest.SetPixel(x, y, FColor32(v[0], v[1], v[2], 0.0f));
 		}
 	}
 }

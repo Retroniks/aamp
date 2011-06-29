@@ -431,8 +431,8 @@ void DWad::LoadLump_SideDefs(DWorld* pWorld, int LumpSize)
 		m_File >> SideDef;
 
 		pWorld->m_Sides[i].m_iSector = SideDef.m_iSector;
-		pWorld->m_Sides[i].m_OffsetX = SideDef.m_OffsetX;
-		pWorld->m_Sides[i].m_OffsetY = SideDef.m_OffsetY;
+		pWorld->m_Sides[i].m_OffsetX = (fp32)SideDef.m_OffsetX;
+		pWorld->m_Sides[i].m_OffsetY = (fp32)SideDef.m_OffsetY;
 		pWorld->m_Sides[i].m_pTextureUpper = LoadWall(SideDef.m_TextureUpper);
 		pWorld->m_Sides[i].m_pTextureLower = LoadWall(SideDef.m_TextureLower);
 		pWorld->m_Sides[i].m_pTextureMiddle = LoadWall(SideDef.m_TextureMiddle);
@@ -475,14 +475,14 @@ void DWad::LoadLump_Subsectors(DWorld* pWorld, int LumpSize)
 	DWad_Subsector Subsector;
 	int n = LumpSize / sizeof(Subsector);
 
-	pWorld->m_Leafs.SetSize(n);
+	pWorld->m_SubSectors.SetSize(n);
 
 	for (int i = 0; i < n; i++)
 	{
 		m_File >> Subsector;
 
-		pWorld->m_Leafs[i].m_nSegs = Subsector.m_nSegs;
-		pWorld->m_Leafs[i].m_iFirstSeg = Subsector.m_iFirstSeg;
+		pWorld->m_SubSectors[i].m_nSegs = Subsector.m_nSegs;
+		pWorld->m_SubSectors[i].m_iFirstSeg = Subsector.m_iFirstSeg;
 	}
 
 	FTraceMessage(" * SSECTORS : %i\n", n);
@@ -587,10 +587,12 @@ void DWad::LoadPlayPal()
 	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
 	m_File.Read(PlayPal, 768);
 
+	m_PlayPal.Reset(FNew FPalette);
+
 	for (int i = 0; i < 256; i++)
 	{
 		int j = i*3;
-		m_PlayPal[i] = (PlayPal[j]<<16) | (PlayPal[j+1]<<8) | (PlayPal[j+2]);
+		m_PlayPal->m_Data[i] = FColor32(PlayPal[j], PlayPal[j+1], PlayPal[j+2]);
 	}
 }
 
@@ -690,7 +692,8 @@ DTexture* DWad::LoadFlat(const FString& Name)
 
 	// Flats are always 64x64
 	FImage Image;
-	Image.Create(FImage::FMT_GREY8, 64, 64);
+	Image.Create(FImage::FMT_PALETTE8, 64, 64);
+	Image.SetPalette(m_PlayPal);
 
 	m_File.Read(Image.GetDataPtr(), 64*64);
 
@@ -734,8 +737,8 @@ DTexture* DWad::LoadWall(const FString& Name)
 
 	FImage Image;
 	FImage PatchImage;
-	Image.Create(FImage::FMT_GREY8, pDef->m_Width, pDef->m_Height);
-	Image.ClearToBlack();
+	Image.Create(FImage::FMT_PALETTE8, pDef->m_Width, pDef->m_Height);
+	Image.SetPalette(m_PlayPal);
 
 	for (int i = 0; i < pDef->m_nPatches; i++)
 	{
@@ -748,10 +751,10 @@ DTexture* DWad::LoadWall(const FString& Name)
 		m_File >> PatchName;
 									   
 		LoadPicture(PatchName, PatchImage);
-		PatchImage.BlitSafe(Image, ivec2(0, 0), ivec2(pPatch->m_OffsetX, pPatch->m_OffsetY), PatchImage.GetDimensions());
+		PatchImage.Blit(Image, ivec2(0, 0), ivec2(pPatch->m_OffsetX, pPatch->m_OffsetY), PatchImage.GetDimensions());
 	}
 
-	//Image.Save("c:/foo.tga");
+	//Image.Save(FStringFormat("c:/%s.tga", Name.GetPtr()));
 
 	// Restore file pointer
 	m_File.Seek(F_SEEK_SET, SavedPos);
@@ -760,24 +763,26 @@ DTexture* DWad::LoadWall(const FString& Name)
 	bool bSky = Name.Find("SKY") != -1;
 
 	// Flip image x and y axis
-	if (!bSky)
-	{
-		int Width = Image.GetWidth();
-		int Height = Image.GetHeight();
+	//if (!bSky)
+	//{
+	//	int Width = Image.GetWidth();
+	//	int Height = Image.GetHeight();
 
-		FImage ImageFlip;
-		ImageFlip.Create(FImage::FMT_GREY8, Height, Width);
+	//	FImage ImageFlip;
+	//	ImageFlip.Create(FImage::FMT_PALETTE8, Height, Width);
+	//	ImageFlip.SetPalette(m_PlayPal);
 
-		for (int y = 0; y < Height; y++)
-		{
-			for (int x = 0; x < Width; x++)
-			{
-				ImageFlip.SetPixel8(y, x, Image.GetPixel8(x, y));
-			}
-		}
+	//	for (int y = 0; y < Height; y++)
+	//	{
+	//		for (int x = 0; x < Width; x++)
+	//		{
+	//			ImageFlip.SetPixel8(y, x, Image.GetPixel8(x, y));
+	//		}
+	//	}
 
-		//Image = ImageFlip;
-	}
+	//	Image = ImageFlip;
+	//	Image.Save(FStringFormat("c:/%s_flip.tga", Name.GetPtr()));
+	//}
 
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
@@ -813,8 +818,8 @@ void DWad::LoadPicture(const FString& Name, FImage& rImage)
 		m_File >> ColumnOffsets[i];
 
 	// Build pixel data
-	rImage.Create(FImage::FMT_GREY8, PatchWidth, PatchHeight);
-	rImage.ClearToBlack();
+	rImage.Create(FImage::FMT_PALETTE8, PatchWidth, PatchHeight);
+	rImage.SetPalette(m_PlayPal);
 
 	for (int i = 0; i < PatchWidth; i++)
 	{
@@ -836,7 +841,7 @@ void DWad::LoadPicture(const FString& Name, FImage& rImage)
 			for (int j = 0; j < PixelCount; j++)
 			{
 				m_File >> Dummy;		
-				rImage.SetPixel8Safe(i, PatchHeight - (RowStart + j), Dummy);
+				rImage.SetPixel8(i, RowStart + j, Dummy);
 			}
 
 			m_File >> Dummy;

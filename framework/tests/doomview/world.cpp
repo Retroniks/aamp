@@ -26,7 +26,7 @@ void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 
 	if (iNode & 0x8000)
 	{
-		RenderLeaf(pRC, iNode & 0x7fff);
+		RenderSubSector(pRC, iNode & 0x7fff);
 		return;
 	}
 
@@ -49,17 +49,17 @@ void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RenderLeaf
+// Function:	RenderSubSector
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void DWorld::RenderLeaf(DRenderContext* pRC, uint16 iLeaf)
+void DWorld::RenderSubSector(DRenderContext* pRC, uint16 iSubSector)
 {
-	const DLeaf& Leaf = m_Leafs[iLeaf];
+	const DSubSector& SubSector = m_SubSectors[iSubSector];
 
-	int nSegs = Leaf.m_nSegs;
-	int iFirstSeg = Leaf.m_iFirstSeg;
+	int nSegs = SubSector.m_nSegs;
+	int iFirstSeg = SubSector.m_iFirstSeg;
 	
-	DSector* pSector = Leaf.m_pSector;
+	DSector* pSector = SubSector.m_pSector;
 	DLineSeg* pSeg = &m_Segs[iFirstSeg];
 	
 	while (nSegs--)
@@ -68,7 +68,7 @@ void DWorld::RenderLeaf(DRenderContext* pRC, uint16 iLeaf)
 		pSeg++;
 	}
 
-	pRC->m_Stat_LeafsRendered++;
+	pRC->m_Stat_SubSectorsRendered++;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -94,10 +94,13 @@ void DWorld::RenderSegment(DRenderContext* pRC, DLineSeg* pSeg)
 
 	bool bOneSided = Line.m_iSides[1] < 0;
 
+	fp32 TexU0 = FrontSide.m_OffsetX;
+	fp32 TexU1 = FrontSide.m_OffsetX + Line.m_Length;
+
 	if (bOneSided)
 	{
 		if (FrontSector.m_CeilingHeight > FrontSector.m_FloorHeight)
-			pRC->RenderWall(WALLTYPE_MIDDLE, v0, v1, FrontSector.m_CeilingHeight, FrontSector.m_FloorHeight, 0, 1, pTextureMiddle, pTextureFloor, pTextureCeiling, LightLevel);
+			pRC->RenderWall(WALLTYPE_MIDDLE, v0, v1, FrontSector.m_CeilingHeight, FrontSector.m_FloorHeight, TexU0, TexU1, pTextureMiddle, pTextureFloor, pTextureCeiling, LightLevel);
 	}
 	else
 	{
@@ -105,19 +108,14 @@ void DWorld::RenderSegment(DRenderContext* pRC, DLineSeg* pSeg)
 		const DSector& BackSector = m_Sectors[BackSide.m_iSector];
 
 		if (BackSector.m_FloorHeight > FrontSector.m_FloorHeight)
-			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, BackSector.m_FloorHeight, FrontSector.m_FloorHeight, 0, 1, pTextureLower, pTextureFloor, pTextureCeiling, LightLevel);
+			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, BackSector.m_FloorHeight, FrontSector.m_FloorHeight, TexU0, TexU1, pTextureLower, pTextureFloor, pTextureCeiling, LightLevel);
 		else
-			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, FrontSector.m_FloorHeight+0.01f, FrontSector.m_FloorHeight, 0, 1, pTextureLower, pTextureFloor, pTextureCeiling, LightLevel);
+			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, FrontSector.m_FloorHeight+0.01f, FrontSector.m_FloorHeight, TexU0, TexU1, pTextureLower, pTextureFloor, pTextureCeiling, LightLevel);
 
 		if (BackSector.m_CeilingHeight < FrontSector.m_CeilingHeight)
-			pRC->RenderWall(WALLTYPE_UPPER, v0, v1, FrontSector.m_CeilingHeight, BackSector.m_CeilingHeight, 0, 1, pTextureUpper, pTextureFloor, pTextureCeiling, LightLevel);
+			pRC->RenderWall(WALLTYPE_UPPER, v0, v1, FrontSector.m_CeilingHeight, BackSector.m_CeilingHeight, TexU0, TexU1, pTextureUpper, pTextureFloor, pTextureCeiling, LightLevel);
 		else
-			pRC->RenderWall(WALLTYPE_UPPER, v0, v1, FrontSector.m_CeilingHeight, FrontSector.m_CeilingHeight-0.01f, 0, 1, pTextureUpper, pTextureFloor, pTextureCeiling, LightLevel);
-
-		//pRC->DebugVector(
-		//	vec3(v0.x, FrontSector.m_FloorHeight, v0.y), 
-		//	vec3(v1.x, FrontSector.m_FloorHeight, v1.y),		
-		//	0xffffffff);
+			pRC->RenderWall(WALLTYPE_UPPER, v0, v1, FrontSector.m_CeilingHeight, FrontSector.m_CeilingHeight-0.01f, TexU0, TexU1, pTextureUpper, pTextureFloor, pTextureCeiling, LightLevel);
 	}
 }
 
@@ -164,15 +162,42 @@ void DWorld::RenderBlueprint(DRenderContext* pRC)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void DWorld::OnLoad()
 {
-	// Retrive sector pointer for each leaf/subsector
-	for (int i = 0; i < m_Leafs.GetSize(); i++)
+	// Retrive sector pointer for each SubSector/subsector
+	for (int i = 0; i < m_SubSectors.GetSize(); i++)
 	{
-		DLeaf* pLeaf = &m_Leafs[i];
-		DLineSeg* pSeg = &m_Segs[pLeaf->m_iFirstSeg];
+		DSubSector* pSubSector = &m_SubSectors[i];
+		DLineSeg* pSeg = &m_Segs[pSubSector->m_iFirstSeg];
 		DLine* pLine = &m_Lines[pSeg->m_iLine];
 		DSide* pSide = &m_Sides[pLine->m_iSides[pSeg->m_Side]];
 
-		pLeaf->m_pSector = &m_Sectors[pSide->m_iSector];
-		pLeaf++;
+		pSubSector->m_pSector = &m_Sectors[pSide->m_iSector];
+		pSubSector++;
 	}
+
+	// Compute length for all line segments
+	for (int i = 0; i < m_Lines.GetSize(); i++)
+	{
+		DLine* pLine = &m_Lines[i];
+		pLine->m_Length = m_Vertices[pLine->m_iVertex0].GetDistance(m_Vertices[pLine->m_iVertex1]);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetSector
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const DSector* DWorld::GetSector(const vec2& p)
+{
+	int iNode = m_Nodes.GetSize()-1;
+
+	while (!(iNode & 0x8000))
+	{
+		const DNode& Node = m_Nodes[iNode];
+		if (Dot(Node.m_LineNormal, p - Node.m_LinePos) > 0)
+			iNode = Node.m_iRightChild;
+		else
+			iNode = Node.m_iLeftChild;
+	}
+
+	return m_SubSectors[iNode & 0x7fff].m_pSector;
 }

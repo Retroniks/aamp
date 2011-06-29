@@ -57,9 +57,9 @@ bool IsKeyDown(int Key)
 int main()
 {
 	DWad Wad;
-	Wad.Open("doom1.wad");
+	Wad.Open("doom2.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("E1M1");
+	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
 	if (!World)
 		return 1;
 
@@ -74,7 +74,7 @@ int main()
 	FTimer TimerRFPS;
 	fp32 dT = 0;
 
-	vec3 PlayerPos = vec3(-96, 784, 64.0f);
+	vec3 PlayerPos = vec3(-96, 784, 96.0f);
 	vec3 PlayerVel;
 	fp32 PlayerAngle = 0;
 	fp32 PlayerAngleVel = 0;
@@ -128,34 +128,22 @@ int main()
 			if (PlayerVel.x != 0 || PlayerVel.y != 0 || PlayerVel.z != 0)
 			{
 				vec3 NewPos = PlayerPos + dT * PlayerVel;
-				//int iBlock = g_pMapData[int(NewPos.Sy)*16 + FTrunc(NewPos.Sx)];
-				//if (iBlock >= 0)
-				//{
-				//	fp32 HeightDiff = g_pBlocks[iBlock].m_FloorHeight - (PlayerPos.z - fp32(0.5f));
-				//	if (HeightDiff < fp32(0.4f))
-				//		PlayerPos = NewPos;
-				//}
-				//else
-					PlayerPos = NewPos;
+				PlayerPos = NewPos;
 			}
 
 			if (PlayerAngleVel != 0)
 				PlayerAngle += dT * PlayerAngleVel;
-		}
 
-		{
-			//int iBlock = g_pMapData[FTrunc(PlayerPos.Sy)*16 + FTrunc(PlayerPos.Sx)];
-			//fp32 NewZ = fp32(0.5f);
-
-			//if (iBlock >= 0 && g_pBlocks[iBlock].m_FloorHeight < g_pBlocks[iBlock].m_CeilingHeight)
-			//	NewZ = g_pBlocks[iBlock].m_FloorHeight + fp32(0.5f);
-
-			//PlayerPos.z = FLerp(PlayerPos.z, NewZ, 10*dT);
-			//PlayerPos.z += 0.1f*FSin(2*FGetTime32());
+			const DSector* pSector = World->GetSector(vec2(PlayerPos.x, PlayerPos.y));
+			fp32 NewZ = pSector->m_FloorHeight + 42;
+			PlayerPos.z = FLerp(PlayerPos.z, NewZ, 10*dT);
 		}
 
 		// Render view
 		{
+			// Debug clears
+			Display.Clear();
+
 			TimerFPS.Start();
 
 			DRenderView View;
@@ -184,7 +172,7 @@ int main()
 
 		{
 			fp32 t = TimerFPS.Reset();
-			FTraceMessage("FPS: %.0f (%.1f ms), Nodes: %i, Leafs: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_LeafsRendered);
+			FTraceMessage("FPS: %.0f (%.1f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubSectorsRendered);
 		}
 	}
 	while (!IsKeyDown('P'));

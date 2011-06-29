@@ -97,7 +97,7 @@ public:
 
 	FFont*						GetFont(EGTK_Font Font);
 	int							GetFontSize()								const	{ return m_FontSize; }
-	const FColor&				GetColor(EGTK_Color Color)					const	{ return m_ColorPalette[Color]; }
+	const FColor128f&				GetColor(EGTK_Color Color)					const	{ return m_ColorPalette[Color]; }
 	const FRegistry<>&			GetElementProperties(const char* pName)		const	{ return m_Properties.GetContainer(pName); }
 	
 	bool						IsLoaded()									const	{ return m_Textures[0] != 0x0; }
@@ -105,7 +105,7 @@ public:
 private:
 	int32						m_FontSize;
 
-	FColor						m_ColorPalette[MAX_COLORS];
+	FColor128f						m_ColorPalette[MAX_COLORS];
 	FString						m_TextureNames[TEXTUREID_MAX];
 	FTextureSP					m_Textures[TEXTUREID_MAX];
 

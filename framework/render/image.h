@@ -8,8 +8,8 @@
 
 #include <framework/base/base.h>
 #include <framework/base/math/vec2.h>
+#include "color.h"
 
-class FColor;
 class FInputStream;
 class FOutputStream;
 
@@ -19,11 +19,10 @@ class FOutputStream;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FPalette
 {
-	F_FORCEINLINE uint32 operator [] (int i) const { return m_Data[i]; }
-	F_FORCEINLINE uint32& operator [] (int i) { return m_Data[i]; }
-
-	uint32 m_Data[256];
+	FColor32 m_Data[256];
 };
+
+typedef FSharedPtr<FPalette> FPaletteSP;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FImage
@@ -60,6 +59,7 @@ public:
 	{
 		FMT_UNASSIGNED,
 		FMT_GREY8,			// 8-bit
+		FMT_PALETTE8,		// 8-bit
 		FMT_RGB8,			// 24-bit
 		FMT_RGBA8,			// 32-bit
 		MAX_FORMATS
@@ -78,20 +78,20 @@ public:
 	bool			Save(const FString& Filename) const;
 
 	void			ClearToBlack();
-	void			ClearToColor(const FColor& Color);
+	void			ClearToColor(const FColor32& Color);
 
-	void			Blit(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size);
-	void			BlitSafe(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size);
+	void			Blit(FImage& rDstImage, ivec2 SrcPos, ivec2 DstPos, ivec2 Size);
 
 	void			SetRawData(uint8* pData);
-	void			SetPixel(int x, int y, const FColor& Color);
-	void			SetPixelSafe(int x, int y, const FColor& Color);
+	void			SetPalette(const FPaletteSP&);
+	void			SetPixel(int x, int y, const FColor32& Color);
+	void			SetPixelSafe(int x, int y, const FColor32& Color);
 	void			SetPixel8(int x, int y, uint8 Color);
 	void			SetPixel8Safe(int x, int y, uint8 Color);
-	FColor			GetPixel(int x, int y) const;
+	FColor32		GetPixel(int x, int y) const;
 	uint8			GetPixel8(int x, int y) const;
-	FColor			GetPixelSafe(int x, int y) const;
-	FColor			MakeColor(int r, int g, int b, int a = 255);
+	FColor32		GetPixelSafe(int x, int y) const;
+	FColor32		MakeColor(int r, int g, int b, int a = 255);
 
 	void			ApplyFilter(const LFilter& Filter);
 	void			ApplyFilter(const LFilter& Filter, FImage& rOutput);
@@ -109,6 +109,7 @@ public:
 	EFormat			GetFormat()			const	{ return m_Format; }
 	const uint8*	GetDataPtr()		const	{ return m_pData; }
 	uint8*			GetDataPtr()				{ return m_pData; }
+	FPaletteSP		GetPalette()		const	{ return m_Palette; }
 
 	void operator = (const FImage&);
 
@@ -120,4 +121,5 @@ private:
 	int16			m_Width;
 	int16			m_Height;
 	uint8*			m_pData;
+	FPaletteSP		m_Palette;
 };

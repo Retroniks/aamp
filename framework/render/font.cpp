@@ -433,7 +433,7 @@ void FTrueTypeFont::PrepareRender()
 			{
 				int Alpha = m_CacheImage.GetDataPtr()[y * Width + x];
 
-				ImageRGBA.SetPixel(x, y, FColor(255, 255, 255, Alpha));
+				ImageRGBA.SetPixel(x, y, FColor32(255, 255, 255, Alpha));
 			}
 		}
 
@@ -527,7 +527,7 @@ bool FTrueTypeFont::RasterString(FImage& rDest, const FString& Str, int Size)
 		GetGlyphCoords(*pStr, Size, MinUV, MaxUV, Offset);
 		GetGlyphMetrics(*pStr, Size, Advance);
 
-		m_CacheImage.BlitSafe(rDest, MinUV, GlyphPos+Offset, MaxUV-MinUV);
+		m_CacheImage.Blit(rDest, MinUV, GlyphPos+Offset, MaxUV-MinUV);
 
 		GlyphPos.x += Advance;
 	}

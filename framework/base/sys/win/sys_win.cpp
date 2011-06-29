@@ -24,6 +24,7 @@
 #include <windows.h>
 #undef Yield
 
+#include <sdk/glew/glew.h> // batch compile fix
 #include <sdk/glfw/include/GL/glfw.h>
 
 //	int64 g_TimeStart;
