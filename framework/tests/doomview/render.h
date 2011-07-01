@@ -112,7 +112,7 @@ public:
 		FDeleteArray m_pData;
 	}
 
-	void Create(const FImage& Image, bool bSky)
+	void Create(const FImage& Image, bool bSky, bool bFlip)
 	{
 		m_bSky = bSky;
 		m_Width = Image.GetWidth();
@@ -121,11 +121,20 @@ public:
 		m_HeightBit = FLog2((uint32)m_Height);
 		m_pData = FNew uint8 [m_Width * m_Height];
 
-		for (int y = 0; y < m_Height; y++)
+		if (bFlip)
 		{
-			for (int x = 0; x < m_Width; x++)
+			for (int y = 0; y < m_Height; y++)
 			{
-				m_pData[y*m_Width+x] = Image.GetPixel8(x, y);
+				for (int x = 0; x < m_Width; x++)
+					m_pData[x*m_Height+y] = Image.GetPixel8(x, y);
+			}
+		}
+		else
+		{
+			for (int y = 0; y < m_Height; y++)
+			{
+				for (int x = 0; x < m_Width; x++)
+					m_pData[y*m_Width+x] = Image.GetPixel8(x, y);
 			}
 		}
 	}

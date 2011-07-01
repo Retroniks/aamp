@@ -319,6 +319,11 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	PyBottomLeft *= VP_HEIGHT/2;
 	PyBottomRight *= VP_HEIGHT/2;
 
+	PyTopLeft = floor(PyTopLeft);
+	PyTopRight = floor(PyTopRight);
+	PyBottomLeft = floor(PyBottomLeft);
+	PyBottomRight = floor(PyBottomRight);
+
 	// Apply fake look up/down
 	fp32 Shearing = m_pView->GetShearing();
 	PyTopLeft -= Shearing;
@@ -368,8 +373,8 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 
 		if (rClipUpper < rClipLower)
 		{
-			int SyTop = int(FCeil(YTop));
-			int SyBottom = int(FCeil(YBottom));
+			int SyTop = int(floor(YTop));
+			int SyBottom = int(floor(YBottom));
 
 			if (pTexture)
 				RenderColumn(WallLightLevel, Sx, SyTop, SyBottom, TexU / ZRcp, 0, TexVBottom, pTexture);
@@ -438,15 +443,14 @@ void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 
 	if (y1 > ClipLower)
 		y1 = ClipLower;
 
-	uint8 const* F_RESTRICT pTexel = pTexture->m_pData;// + TexWidth*TexU;
+	uint8 const* F_RESTRICT pTexel = pTexture->m_pData + TexHeight*TexU;
 	uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[LightLevel];
 	uint32 const* F_RESTRICT pPalette = (const uint32*)m_pPalette->m_Data;
 	uint32* F_RESTRICT pScreen = (uint32*)(m_pDisplay->GetBuffer() + y0*VP_WIDTH + x);
 
 	for (int i = y1 - y0; i--;)
 	{
-		//register uint8 Texel = pTexel[(TexV>>FixBits)&HeightRepeatBitmask];
-		register uint8 Texel = pTexel[((TexV>>FixBits)&HeightRepeatBitmask)*TexWidth+TexU];
+		register uint8 Texel = pTexel[(TexV>>FixBits)&HeightRepeatBitmask];
 		*pScreen = pPalette[pColorMap[Texel]];
 
 		pScreen += VP_WIDTH;

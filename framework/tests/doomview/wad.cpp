@@ -702,7 +702,7 @@ DTexture* DWad::LoadFlat(const FString& Name)
 
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
-	pTexture->Create(Image, false);
+	pTexture->Create(Image, false, false);
 
 	m_LoadedTextures[Key] = pTexture;
 
@@ -762,31 +762,9 @@ DTexture* DWad::LoadWall(const FString& Name)
 	// Is this a sky?
 	bool bSky = Name.Find("SKY") != -1;
 
-	// Flip image x and y axis
-	//if (!bSky)
-	//{
-	//	int Width = Image.GetWidth();
-	//	int Height = Image.GetHeight();
-
-	//	FImage ImageFlip;
-	//	ImageFlip.Create(FImage::FMT_PALETTE8, Height, Width);
-	//	ImageFlip.SetPalette(m_PlayPal);
-
-	//	for (int y = 0; y < Height; y++)
-	//	{
-	//		for (int x = 0; x < Width; x++)
-	//		{
-	//			ImageFlip.SetPixel8(y, x, Image.GetPixel8(x, y));
-	//		}
-	//	}
-
-	//	Image = ImageFlip;
-	//	Image.Save(FStringFormat("c:/%s_flip.tga", Name.GetPtr()));
-	//}
-
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
-	pTexture->Create(Image, bSky);
+	pTexture->Create(Image, bSky, !bSky);
 
 	m_LoadedTextures[Key] = pTexture;
 
