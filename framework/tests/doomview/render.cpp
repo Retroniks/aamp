@@ -293,13 +293,6 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	PxLeft *= VP_WIDTH/2;
 	PxRight *= VP_WIDTH/2;
 
-	PxLeft = floor(PxLeft);
-	PxRight = floor(PxRight);
-
-	// Must cover at least one slice of pixels
-	if (PxRight - PxLeft < 1)
-		return;
-
 	// Project top and bottom sides
 	WyTop -= m_pView->GetPosition().z;
 	WyBottom -= m_pView->GetPosition().z;
@@ -319,11 +312,6 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	PyBottomLeft *= VP_HEIGHT/2;
 	PyBottomRight *= VP_HEIGHT/2;
 
-	PyTopLeft = floor(PyTopLeft);
-	PyTopRight = floor(PyTopRight);
-	PyBottomLeft = floor(PyBottomLeft);
-	PyBottomRight = floor(PyBottomRight);
-
 	// Apply fake look up/down
 	fp32 Shearing = m_pView->GetShearing();
 	PyTopLeft -= Shearing;
@@ -331,11 +319,12 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	PyBottomLeft -= Shearing;
 	PyBottomRight -= Shearing;
 
+	// Divide u-coordinates by Z for perspective-correct interpolating
 	Tu0 *= Vz0Rcp;
 	Tu1 *= Vz1Rcp;
 
-	fp32 WidthRcp = 1 / fp32(PxRight - PxLeft);
-	fp32 TexVBottom = WyTop - WyBottom;
+	// Compute interpolators
+	fp32 WidthRcp = 1 / (PxRight - PxLeft);
 
 	fp32 YTop = PyTopLeft;
 	fp32 YBottom = PyBottomLeft;
@@ -347,6 +336,8 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 
 	fp32 TexU = Tu0;
 	fp32 TexUGrad = (Tu1 - Tu0) * WidthRcp;
+	fp32 TexVTop = 0.0f;
+	fp32 TexVBottom = WyTop - WyBottom;
 
 	// Clip to left and right side of screen
 	if (PxLeft < 0)
@@ -360,24 +351,35 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	if (PxRight > VP_WIDTH)
 		PxRight = VP_WIDTH;
 
+	// Snap to integer corrdinates and prestep interpolators
+	fp32 XPrestep = -PxLeft;
+	PxLeft = ceil(PxLeft);
+	PxRight = ceil(PxRight)-1;
+	XPrestep += PxLeft;
+
+	ZRcp += XPrestep * ZRcpGrad;
+	TexU += XPrestep * TexUGrad;
+	YTop += XPrestep * YTopGrad;
+	YBottom += XPrestep * YBottomGrad;
+
 	int SxLeft = int(PxLeft);
 	int SxRight = int(PxRight);
 
 	// Do some fake lighting
 	int WallLightLevel = Wp1.x-Wp0.x < Wp1.y-Wp0.y ? FMin(31, LightLevel+4) : LightLevel;
 
-	for (int Sx = SxLeft; Sx < SxRight; Sx++)
+	for (int Sx = SxLeft; Sx <= SxRight; Sx++)
 	{
 		int& rClipUpper = m_Clip[Sx].m_Upper;
 		int& rClipLower = m_Clip[Sx].m_Lower;
 
 		if (rClipUpper < rClipLower)
 		{
-			int SyTop = int(floor(YTop));
-			int SyBottom = int(floor(YBottom));
+			int SyTop = int(ceil(YTop));
+			int SyBottom = int(ceil(YBottom)-1);
 
 			if (pTexture)
-				RenderColumn(WallLightLevel, Sx, SyTop, SyBottom, TexU / ZRcp, 0, TexVBottom, pTexture);
+				RenderColumn(WallLightLevel, Sx, SyTop, SyBottom, TexU / ZRcp, TexVTop, TexVBottom, pTexture);
 
 			if (WallType == WALLTYPE_UPPER || WallType == WALLTYPE_MIDDLE)
 			{
