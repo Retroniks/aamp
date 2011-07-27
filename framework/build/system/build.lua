@@ -1,0 +1,154 @@
+function ModulePath()
+	if ModuleFilename() then
+		return PathDir(ModuleFilename())
+	end
+	return ""
+end
+
+system = {}
+system.path = ModulePath()
+system.targets = {}
+system.configs = {}
+system.units = {}
+
+Import(PathJoin(system.path, "unit.lua"))
+Import(PathJoin(system.path, "config.lua"))
+Import(PathJoin(system.path, "target.lua"))
+
+function AddUnit(path)
+	local name = PathFilename(path)
+	local unit = NewUnit(name, path)
+	Unit = unit
+	Import(PathJoin(unit.path, "build.lua"))
+	Unit = nil
+	system.units[name] = unit
+end
+
+function AddUnitsInDir(path)
+	for _,path in pairs(CollectDirs(path .. "/")) do
+		if Exist(PathJoin(path, "build.lua")) then
+			AddUnit(path)
+		end
+	end
+end
+
+function IntermediateOutput_Obj(settings, input)
+	local full_file = PathFilename(input)
+	local name = PathBase(full_file)
+	local path = string.gsub(input, full_file, "")
+	if system.path ~= "" then
+		--path = string.gsub(path, system.path, "")
+	end	
+	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
+end
+
+function IntermediateOutput(settings, input)
+	return PathJoin(config.outdir, PathBase(PathFilename(input)) .. settings.config_ext)
+end
+
+function Init()
+	AddUnitsInDir(PathJoin(system.path, "units"))
+	AddUnitsInDir(PathJoin(system.path, "externals"))
+end
+
+function table.contains(table, element)
+	for _, value in pairs(table) do
+		if value == element then
+			return true
+		end
+	end
+	return false
+end
+
+function BuildPatchList(unit, units)
+	local list = {}
+	for _,inc in pairs(unit.using_table) do
+		local other_unit = units[inc]
+		local sublist = BuildPatchList(other_unit, units)
+		table.insert(sublist, inc)
+		for _,dep in pairs(sublist) do
+			if not table.contains(list, dep) then
+				table.insert(list, dep)
+			end
+		end
+	end
+	return list
+end
+
+function Build()
+	local target_names = {}
+	if ScriptArgs["target"] then
+		table.insert(target_names, ScriptArgs["target"])
+	else
+		for _,t in pairs(system.targets) do
+			table.insert(target_names, t.name)
+		end
+	end
+
+	local config_names = {}
+	if ScriptArgs["config"] then
+		table.insert(config_names, ScriptArgs["config"])
+	else
+		for _,c in pairs(system.configs) do
+			table.insert(config_names, c.name)
+		end
+	end
+
+	local settings = NewSettings()
+	settings.optimize = 0
+	settings.debug = 0
+	settings.cc.Output = IntermediateOutput_Obj
+	settings.lib.Output = IntermediateOutput
+	settings.link.Output = IntermediateOutput
+	settings.dll.Output = IntermediateOutput
+
+	for _,t in pairs(target_names) do
+		target = system.targets[t]
+		target.settings = settings:Copy()
+		for _,hook in pairs(target.hooks) do
+			hook:Execute()
+		end
+
+		for _,c in pairs(config_names) do
+			config = system.configs[c]
+			config.outdir = ".bam/" .. config.name .. "/" .. target.name
+			config.settings = target.settings:Copy()
+			config.settings.link.libpath:Add(config.outdir)
+
+			for _,hook in pairs(config.hooks) do
+				hook:Execute()
+			end
+
+			for name,unit in pairs(system.units) do
+				unit:Init()
+			end
+
+			for name,unit in pairs(system.units) do
+				unit.settings = config.settings:Copy()
+				local patch_list = BuildPatchList(unit, system.units)
+				--print("Unit " .. name)
+				--print("\tuses")
+				--for _,u in pairs(unit.using_table) do
+				--	print("\t\t" .. u)
+				--end
+				--print("\twill link")
+				--for _,u in pairs(patch_list) do
+				--	print("\t\t" .. u)
+				--end
+				for _,inc in pairs(patch_list) do
+					local other_unit = system.units[inc]
+					other_unit:Patch(unit.settings)
+				end
+				unit:Patch(unit.settings)
+				for _,inc in pairs(unit.usingheaders_table) do
+					local other_unit = system.units[inc]
+					other_unit:PatchHeaders(unit.settings)
+				end
+			end
+
+			for name,unit in pairs(system.units) do
+				unit:Build()
+			end
+		end
+	end
+end

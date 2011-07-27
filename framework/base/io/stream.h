@@ -122,22 +122,22 @@ public:
 class FInputStreamChain : public FInputStream
 {
 public:
-	FInputStreamChain(FInputStream& rStream) : m_rStream(rStream) { }
-	FInputStreamChain(FInputStream* pStream) : m_rStream(*pStream) { }
+	FInputStreamChain(FInputStream& rSource) : m_rSource(rSource) { }
+	FInputStreamChain(FInputStream* pSource) : m_rSource(*pSource) { }
 
-	fint			Read(void* pDest, fint nBytes)						{ return m_rStream.Read(pDest, nBytes); }
-	void			Seek(FSeekOrigin S, fint Offset)					{ return m_rStream.Seek(S, Offset); }
+	fint			Read(void* pDest, fint nBytes)						{ return m_rSource.Read(pDest, nBytes); }
+	void			Seek(FSeekOrigin Origin, fint Offset)				{ return m_rSource.Seek(Origin, Offset); }
 
-	bool			IsReady()									const	{ return m_rStream.IsReady(); }
-	bool			IsEOF()										const	{ return m_rStream.IsEOF(); }
-	fint			GetSize()									const	{ return m_rStream.GetSize(); }
-	fint			GetPosition()								const	{ return m_rStream.GetPosition(); }
-	uint32			GetSourceHash()								const	{ return m_rStream.GetSourceHash(); }
-	uint32			GetFormatHash()								const	{ return m_rStream.GetFormatHash(); }
-	FStaticString	GetDebugName()								const	{ return m_rStream.GetDebugName(); }
+	bool			IsReady()									const	{ return m_rSource.IsReady(); }
+	bool			IsEOF()										const	{ return m_rSource.IsEOF(); }
+	fint			GetSize()									const	{ return m_rSource.GetSize(); }
+	fint			GetPosition()								const	{ return m_rSource.GetPosition(); }
+	uint32			GetSourceHash()								const	{ return m_rSource.GetSourceHash(); }
+	uint32			GetFormatHash()								const	{ return m_rSource.GetFormatHash(); }
+	FStaticString	GetDebugName()								const	{ return m_rSource.GetDebugName(); }
 
 private:
-	FInputStream&	m_rStream;
+	FInputStream&	m_rSource;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -147,17 +147,42 @@ private:
 class FOutputStreamChain : public FOutputStream
 {
 public:
-	FOutputStreamChain(FOutputStream& rStream) : m_rStream(rStream) { }
-	FOutputStreamChain(FOutputStream* pStream) : m_rStream(*pStream) { }
+	FOutputStreamChain(FOutputStream& rDest) : m_rDest(rDest) { }
+	FOutputStreamChain(FOutputStream* pDest) : m_rDest(*pDest) { }
 
-	fint			Write(const void* pSrc, fint nBytes)				{ return m_rStream.Write(pSrc, nBytes); }
-	void			Flush()												{ return m_rStream.Flush(); }
+	fint			Write(const void* pSrc, fint nBytes)				{ return m_rDest.Write(pSrc, nBytes); }
+	void			Flush()												{ return m_rDest.Flush(); }
 
-	bool			IsReady()									const	{ return m_rStream.IsReady(); }
-	fint			GetPosition()								const	{ return m_rStream.GetPosition(); }
+	bool			IsReady()									const	{ return m_rDest.IsReady(); }
+	fint			GetPosition()								const	{ return m_rDest.GetPosition(); }
 
 private:
-	FOutputStream&	m_rStream;
+	FOutputStream&	m_rDest;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInputSubstream
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FInputSubstream : public FInputStreamChain
+{
+public:
+	FInputSubstream(FInputStream& rSource, fint Offset, fint Length) : FInputStreamChain(rSource), m_Offset(Offset), m_Length(Length) { }
+
+	void Seek(FSeekOrigin Origin, fint Offset)
+	{
+		if (Origin == F_SEEK_SET)
+			return FInputStreamChain::Seek(Origin, m_Offset + Offset);
+		else
+			return FInputStreamChain::Seek(Origin, Offset);
+	}
+
+	fint GetSize() const { return m_Length; }
+	fint GetPosition() const { return FInputStreamChain::GetPosition() - m_Offset; }
+
+private:
+	fint m_Offset;
+	fint m_Length;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

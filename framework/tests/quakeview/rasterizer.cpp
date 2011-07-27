@@ -56,67 +56,85 @@ void QRasterizer::RasterEnd()
 {
 }
 
+int Winding(vec4* pV0, vec4* pV1, vec4* pV2)
+{
+	fp32 EdgeX0 = pV0->x - pV1->x;
+	fp32 EdgeY0 = pV0->y - pV1->y;
+	fp32 EdgeX1 = pV0->x - pV2->x;
+	fp32 EdgeY1 = pV0->y - pV2->y;
+
+	return FRoundInt(FSign(EdgeX0 * EdgeY1 - EdgeY0 * EdgeX1));
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RasterFace
+// Function:	RasterTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void QRasterizer::RasterFace(vec3* pV, vec2* pUV, int nV)
+void QRasterizer::RasterTriangle(vec3* pV, vec2* pUV)
 {
-	const fp32 NearPlane = -10.0f;
+	const fp32 NearPlane = -1.0f;
 
-	static vec4 V4[RASTER_FACE_MAXVERTICES];
-
-	bint bNeedClip = false;
-	bint bInvisible = true;
+	static vec4 pV4[RASTER_FACE_MAXVERTICES];
+	int nV4 = 3;
 
 	// Transform
-	for (int i = 0; i < nV; i++)
-	{
-		V4[i] = m_ModelViewMat * vec4(pV[i]);
-
-		bint bBehindNearPlane = V4[i].z > NearPlane;
-		bNeedClip |= bBehindNearPlane;
-		bInvisible &= bBehindNearPlane;
-	}
+	pV4[0] = m_ModelViewMat * vec4(pV[0]);
+	pV4[1] = m_ModelViewMat * vec4(pV[1]);
+	pV4[2] = m_ModelViewMat * vec4(pV[2]);
 
 	// Reject
-	if (bInvisible)
+	if (pV4[0].z > NearPlane && pV4[1].z > NearPlane && pV4[2].z > NearPlane)
 		return;
 
 	// Clip
-	if (bNeedClip)
+	if (pV4[0].z > NearPlane || pV4[1].z > NearPlane || pV4[2].z > NearPlane)
 	{
+		return;
 		static vec4 V4Clip[RASTER_FACE_MAXVERTICES];
-		int nVClip;
+		int nV4Clip;
 
-		ClipFace(NearPlane, V4, nV, V4Clip, nVClip);
+		ClipTriangle(NearPlane, pV4, V4Clip, nV4Clip);
 
-		FMemCopy(V4, V4Clip, sizeof(vec4)*nVClip);
-		nV = nVClip;
+		FMemCopy(pV4, V4Clip, sizeof(vec4)*nV4Clip);
+		nV4 = nV4Clip;
 	}
 
 	// Project
-	for (int i = 0; i < nV; i++)
+	for (int i = 0; i < nV4; i++)
 	{
-		V4[i] = m_ProjMat * V4[i];
-		V4[i].v = v128_NormalizeW(V4[i].v);
+		pV4[i] = m_ProjMat * pV4[i];
+		pV4[i].v = v128_NormalizeW(pV4[i].v);
 	}
 
 	// Backface cull
-	fp32 EdgeX0 = V4[0].x - V4[1].x;
-	fp32 EdgeY0 = V4[0].y - V4[1].y;
-	fp32 EdgeX1 = V4[0].x - V4[nV-1].x;
-	fp32 EdgeY1 = V4[0].y - V4[nV-1].y;
+	fp32 EdgeX0 = pV4[0].x - pV4[1].x;
+	fp32 EdgeY0 = pV4[0].y - pV4[1].y;
+	fp32 EdgeX1 = pV4[0].x - pV4[2].x;
+	fp32 EdgeY1 = pV4[0].y - pV4[2].y;
+	fp32 CrossZ = EdgeX0 * EdgeY1 - EdgeY0 * EdgeX1;
 
-	if (EdgeX0 * EdgeY1 - EdgeY0 * EdgeX1 > -1e-4f)
+	if (CrossZ >= 0 || FAbs(CrossZ) < 1e-2f)
+	{	 
 		return;
+	}
+	F_ASSERT(Winding(pV4, pV4+1, pV4+2) == -1);
+
+	for (int i = 1; i < nV4 - 1; i++)
+	{
+		F_ASSERT(Winding(pV4, pV4+i, pV4+i+1) == -1);
+	}
 
 	// Viewport transform
 	v128 ViewportMul = m_ViewportMul;
 	v128 ViewportAdd = m_ViewportAdd;
 
-	for (int i = 0; i < nV; i++)
-		V4[i].v = v128_MAdd(V4[i].v, ViewportMul, ViewportAdd);
+	for (int i = 0; i < nV4; i++)
+		pV4[i].v = v128_MAdd(pV4[i].v, ViewportMul, ViewportAdd);
+
+	for (int i = 1; i < nV4 - 1; i++)
+	{
+		F_ASSERT(Winding(pV4, pV4+i, pV4+i+1) == -1);
+	}
 
 	// Rasterize
 	vec3 n = NormalizeSafe(Cross(pV[1]-pV[0], pV[2]-pV[0]));
@@ -125,8 +143,8 @@ void QRasterizer::RasterFace(vec3* pV, vec2* pUV, int nV)
 	Color |= FClamp(int((n.y*0.5f+0.5f)*255), 0, 255)<<8;
 	Color |= FClamp(int((n.z*0.5f+0.5f)*255), 0, 255)<<16;
 
-	for (int i = 1; i < nV - 1; i++)
-		ScanTriangle2(V4, V4+i, V4+i+1);
+	for (int i = 1; i < nV4 - 1; i++)
+		ScanTriangle(pV4, pV4+i, pV4+i+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -223,8 +241,8 @@ void QRasterizer::ScanTriangle(const vec4* pV0, const vec4* pV1, const vec4* pV2
 			int MinX = (int)ceil(ScanlineStart);
 			int MaxX = (int)ceil(ScanlineEnd);
 
-			if (MinX > MaxX)
-				F_BREAKPOINT;
+			//if (MinX > MaxX)
+			//	F_BREAKPOINT;
 
 			if (MinX < 0)
 				MinX = 0;
@@ -242,7 +260,7 @@ void QRasterizer::ScanTriangle(const vec4* pV0, const vec4* pV1, const vec4* pV2
 	}
 
 	// Lower sub-triangle
-	if (0 && InvDeltaY21 > Epsilon)
+	if (InvDeltaY21 > Epsilon)
 	{
 		InvDeltaY21 = 1.0f / InvDeltaY21;
 
@@ -307,12 +325,12 @@ void QRasterizer::ScanTriangle2(const vec4* pV0, const vec4* pV1, const vec4* pV
 {
 	// 28.4 fixed-point coordinates
 	const int Y1 = FRoundInt(16.0f * pV0->y);
-	const int Y2 = FRoundInt(16.0f * pV2->y);
-	const int Y3 = FRoundInt(16.0f * pV1->y);
+	const int Y2 = FRoundInt(16.0f * pV1->y);
+	const int Y3 = FRoundInt(16.0f * pV2->y);
 
 	const int X1 = FRoundInt(16.0f * pV0->x);
-	const int X2 = FRoundInt(16.0f * pV2->x);
-	const int X3 = FRoundInt(16.0f * pV1->x);
+	const int X2 = FRoundInt(16.0f * pV1->x);
+	const int X3 = FRoundInt(16.0f * pV2->x);
 
 	// Deltas
 	const int DX12 = X1 - X2;
@@ -450,26 +468,26 @@ void QRasterizer::ScanTriangle2(const vec4* pV0, const vec4* pV1, const vec4* pV
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ClipFace
+// Function:	ClipTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void QRasterizer::ClipFace(fp32 NearClip, vec4* pVIn, int nVIn, vec4* pVOut, int& nVOut)
+void QRasterizer::ClipTriangle(fp32 NearClip, vec4* pVIn, vec4* pVOut, int& nVOut)
 {
 	const int iEdgeVertices[] = { 0, 1, 2, 0 };
 
-	bool bVInfront[RASTER_FACE_MAXVERTICES];
-
-	for (int i = 0; i < nVIn; i++)
-		bVInfront[i] = pVIn[i].z < NearClip;
+	bool bVInfront[3];
+	bVInfront[0] = pVIn[0].z < NearClip;
+	bVInfront[1] = pVIn[1].z < NearClip;
+	bVInfront[2] = pVIn[2].z < NearClip;
 
 	nVOut = 0;
 
-	for (int i = 0; i < nVIn; i++)
+	for (int i = 0; i < 3; i++)
 	{
 		F_ASSERT(nVOut < RASTER_FACE_MAXVERTICES);
 
-		int iV0 = i;
-		int iV1 = (i+1)%nVIn;
+		int iV0 = iEdgeVertices[i];
+		int iV1 = iEdgeVertices[i+1];
 		
 		bool bV0Infront = bVInfront[iV0];
 		bool bV1Infront = bVInfront[iV1];
@@ -504,53 +522,9 @@ void QRasterizer::ClipFace(fp32 NearClip, vec4* pVIn, int nVIn, vec4* pVOut, int
 			p.w = 1.0f;
 
 			pVOut[nVOut++] = p;			
+			//pVOut[nVOut++] = v1;			
 		}
 	}
-}
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ScanTriangle3
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void QRasterizer::ScanTriangle3(const vec4* pV0, const vec4* pV1, const vec4* pV2)
-{
-	float y1 = pV0->y;
-	float y2 = pV2->y;
-	float y3 = pV1->y;
-
-	float x1 = pV0->x;
-	float x2 = pV2->x;
-	float x3 = pV1->x;
-
-	// Bounding rectangle
-	int minx = (int)FMin(x1, x2, x3);
-	int maxx = (int)FMax(x1, x2, x3);
-	int miny = (int)FMin(y1, y2, y3);
-	int maxy = (int)FMax(y1, y2, y3);
-
-	minx = FClamp(minx, 0, m_Framebuffer.m_Width-1);
-	maxx = FClamp(maxx, 0, m_Framebuffer.m_Width-1);
-	miny = FClamp(miny, 0, m_Framebuffer.m_Height-1);
-	maxy = FClamp(maxy, 0, m_Framebuffer.m_Height-1);
-
-	int stride = m_Framebuffer.m_Width*4;
-	uint32* colorBuffer = m_Framebuffer.m_pBuf;
-	(char*&)colorBuffer += miny * stride;
-
-	// Scan through bounding rectangle
-	for(int y = miny; y < maxy; y++)
-	{
-		for(int x = minx; x < maxx; x++)
-		{
-			// When all half-space functions positive, pixel is in triangle
-			if((x1 - x2) * (y - y1) - (y1 - y2) * (x - x1) > 0 &&
-				(x2 - x3) * (y - y2) - (y2 - y3) * (x - x2) > 0 &&
-				(x3 - x1) * (y - y3) - (y3 - y1) * (x - x3) > 0)
-			{
-				colorBuffer[x] = 0x00FFFFFF; // White
-			}
-		}
-
-		(char*&)colorBuffer += stride;
-	}
+	F_ASSERT(nVOut >= 3);
 }

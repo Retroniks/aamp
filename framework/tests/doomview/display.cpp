@@ -9,7 +9,6 @@ DDisplay::DDisplay()
 
 DDisplay::~DDisplay()
 {
-	FDelete [] m_pPixels;
 }
 
 void DDisplay::Open(int Width, int Height)
@@ -23,11 +22,12 @@ void DDisplay::Open(int Width, int Height)
 void DDisplay::Close()
 {
 	ptc_close();
+	F_SAFEARRAYDELETE(m_pPixels);
 }
 
 void DDisplay::Clear()
 {
-	FMemFill(m_pPixels, m_Width*m_Height*4, 0xff);
+	FMemFill(m_pPixels, m_Width*m_Height*4, 0);
 }
 
 void DDisplay::PageFlip()

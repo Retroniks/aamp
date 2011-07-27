@@ -29,14 +29,13 @@ public:
 	void SetProjectionMatrix(const mat4&);
 
 	void RasterBegin();
-	void RasterFace(vec3* pV, vec2* pUV, int nV);
+	void RasterTriangle(vec3* pV, vec2* pUV);
 	void RasterEnd();
 
 private:
 	void ScanTriangle(const vec4* pV0, const vec4* pV1, const vec4* pV2);
 	void ScanTriangle2(const vec4* pV0, const vec4* pV1, const vec4* pV2);
-	void ScanTriangle3(const vec4* pV0, const vec4* pV1, const vec4* pV2);
-	void ClipFace(fp32 NearClip, vec4* pVIn, int nVIn, vec4* pVOut, int& nVOut);
+	void ClipTriangle(fp32 NearClip, vec4* pVIn, vec4* pVOut, int& nVOut);
 
 private:
 	QFramebuffer m_Framebuffer;

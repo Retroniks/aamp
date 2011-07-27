@@ -43,7 +43,7 @@ void main()
 
 	QFramebuffer Framebuffer(Display.GetWidth(), Display.GetHeight(), Display.GetBuffer());
 	QRasterizer Raster(Framebuffer);
-	Raster.SetProjectionMatrix(FMathUtil::ProjectionPerspective(FMathUtil::DegToRad(90.0f), 1.333f, 0.01f, 1000.0f));
+	Raster.SetProjectionMatrix(FMathUtil::ProjectionPerspective(FMathUtil::DegToRad(90.0f), 1.333f, 1.0f, 1000.0f));
 
 	World.Load(*Stream);
 

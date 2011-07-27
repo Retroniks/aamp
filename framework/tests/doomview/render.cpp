@@ -30,7 +30,7 @@ void DRenderContext::BeginFrame(const DRenderView* pView)
 {
 	m_pView = pView;
 	m_ColumnsDone = 0;
-	m_Stat_SubSectorsRendered = 0;
+	m_Stat_SubsectorsRendered = 0;
 	m_Stat_NodesTraversed = 0;
 
 	for (int i = 0; i < VP_WIDTH; i++)
@@ -339,6 +339,17 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	fp32 TexVTop = 0.0f;
 	fp32 TexVBottom = WyTop - WyBottom;
 
+	// Snap to integer corrdinates and prestep interpolators
+	fp32 XPrestep = -PxLeft;
+	PxLeft = ceil(PxLeft);
+	PxRight = ceil(PxRight)-1;
+	XPrestep += PxLeft;
+
+	ZRcp += XPrestep * ZRcpGrad;
+	TexU += XPrestep * TexUGrad;
+	YTop += XPrestep * YTopGrad;
+	YBottom += XPrestep * YBottomGrad;
+
 	// Clip to left and right side of screen
 	if (PxLeft < 0)
 	{
@@ -350,17 +361,6 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	}
 	if (PxRight > VP_WIDTH)
 		PxRight = VP_WIDTH;
-
-	// Snap to integer corrdinates and prestep interpolators
-	fp32 XPrestep = -PxLeft;
-	PxLeft = ceil(PxLeft);
-	PxRight = ceil(PxRight)-1;
-	XPrestep += PxLeft;
-
-	ZRcp += XPrestep * ZRcpGrad;
-	TexU += XPrestep * TexUGrad;
-	YTop += XPrestep * YTopGrad;
-	YBottom += XPrestep * YBottomGrad;
 
 	int SxLeft = int(PxLeft);
 	int SxRight = int(PxRight);
@@ -376,11 +376,51 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 		if (rClipUpper < rClipLower)
 		{
 			int SyTop = int(ceil(YTop));
-			int SyBottom = int(ceil(YBottom)-1);
+			int SyBottom = int(ceil(YBottom)) - 1;
 
+			// Render wall column
+#if 0
 			if (pTexture)
 				RenderColumn(WallLightLevel, Sx, SyTop, SyBottom, TexU / ZRcp, TexVTop, TexVBottom, pTexture);
+#else
+			if (pTexture && SyTop < SyBottom && SyTop < rClipLower && SyBottom > rClipUpper)
+			{
+				int TexWidth = pTexture->m_Width;
+				int TexHeight = pTexture->m_Height;
+				int WidthRepeatBitmask = TexWidth-1;
+				int HeightRepeatBitmask = TexHeight-1;
 
+				int TexU2 = int(TexU / ZRcp) & WidthRepeatBitmask;
+				fp32 TexV = TexVTop;
+				fp32 TexVGrad = (TexVBottom - TexVTop) / (YBottom - YTop);
+
+				fp32 YPrestep = fp32(SyTop) - YTop;
+				TexV += TexVGrad*YPrestep;
+
+				if (SyTop < rClipUpper)
+				{
+					TexV += (rClipUpper - SyTop) * TexVGrad; 
+					SyTop = rClipUpper;
+				}
+				if (SyBottom > rClipLower)
+					SyBottom = rClipLower;
+
+				uint8 const* F_RESTRICT pTexel = pTexture->m_pData + TexHeight*TexU2;
+				uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[LightLevel];
+				uint32 const* F_RESTRICT pPalette = (const uint32*)m_pPalette->m_Data;
+				uint32* F_RESTRICT pScreen = (uint32*)(m_pDisplay->GetBuffer() + SyTop*VP_WIDTH + Sx);
+
+				for (int i = SyBottom - SyTop; i--;)
+				{
+					register uint8 Texel = pTexel[int(TexV)&HeightRepeatBitmask];
+					*pScreen = pPalette[pColorMap[Texel]];
+
+					pScreen += VP_WIDTH;
+					TexV += TexVGrad;
+				}
+			}
+#endif
+			// Ceiling
 			if (WallType == WALLTYPE_UPPER || WallType == WALLTYPE_MIDDLE)
 			{
 				int CeilingTopPixel = rClipUpper;
@@ -391,6 +431,8 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 
 				rClipUpper = FClamp(SyBottom, rClipUpper, VP_HEIGHT);
 			}
+
+			// Floor
 			if (WallType == WALLTYPE_LOWER || WallType == WALLTYPE_MIDDLE)
 			{
 				int FloorTopPixel = FClamp(SyBottom, rClipUpper, VP_HEIGHT);

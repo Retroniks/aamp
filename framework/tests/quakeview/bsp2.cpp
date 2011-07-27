@@ -91,14 +91,18 @@ void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void BSP2World::RenderFace(QRasterizer& Raster, uint16* piV, int nV)
 {
-	F_ASSERT(nV < RASTER_FACE_MAXVERTICES);
+	vec3 v[3];
 
-	static vec3 v[RASTER_FACE_MAXVERTICES];
+	uint16 iV0 = piV[0];
 
-	for (int i = 0; i < nV; i++)
-		v[i] = m_Vertices[piV[i]];
-
-	Raster.RasterFace(v, 0x0, nV);
+	for (int i = 1; i < nV-1; i++)
+	{
+		v[0] = m_Vertices[iV0];
+		v[1] = m_Vertices[piV[i]];
+		v[2] = m_Vertices[piV[i+1]];
+		
+		Raster.RasterTriangle(v, 0x0);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

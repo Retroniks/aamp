@@ -54,7 +54,7 @@ struct DNode
 	uint16 m_iLeftChild;
 };
 
-struct DSubSector
+struct DSubsector
 {
 	DSector* m_pSector;
 	
@@ -80,7 +80,7 @@ public:
 
 private:
 	void RenderNode(DRenderContext*, uint16 iNode);
-	void RenderSubSector(DRenderContext*, uint16 iSubSector);
+	void RenderSubsector(DRenderContext*, uint16 iSubsector);
 	void RenderSegment(DRenderContext*, DLineSeg*);
 
 private:
@@ -91,7 +91,7 @@ private:
 
 	// BSP
 	FArray<DNode> m_Nodes;
-	FArray<DSubSector> m_SubSectors;
+	FArray<DSubsector> m_Subsectors;
 	FArray<DLineSeg> m_Segs;
 };
 

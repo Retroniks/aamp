@@ -9,20 +9,20 @@
 #include "camera.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UCamera
+// Function:	FCamera
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-UCamera::UCamera() : m_bViewMatDirty(true)
+FCamera::FCamera() : m_bViewMatDirty(true)
 {
 	SetUp(vec3(0, 1, 0));
 	SetForward(vec3(0, 0, -1));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~UCamera
+// Function:	~FCamera
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-UCamera::~UCamera()
+FCamera::~FCamera()
 {
 }
 
@@ -30,7 +30,7 @@ UCamera::~UCamera()
 // Function:	SetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetPosition(const vec3& Position)
+void FCamera::SetPosition(const vec3& Position)
 {
 	m_Position = Position;
 	m_bViewMatDirty = true;
@@ -40,7 +40,7 @@ void UCamera::SetPosition(const vec3& Position)
 // Function:	SetUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetUp(const vec3& Up)
+void FCamera::SetUp(const vec3& Up)
 {
 	m_Up = Up;
 	m_Up.Normalize();
@@ -51,7 +51,7 @@ void UCamera::SetUp(const vec3& Up)
 // Function:	LookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::LookAt(const vec3& Point)
+void FCamera::LookAt(const vec3& Point)
 {
 	m_Forward = Point - m_Position;
 	m_Forward.Normalize();
@@ -76,7 +76,7 @@ void UCamera::LookAt(const vec3& Point)
 // Function:	SetForward
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetForward(const vec3& View)
+void FCamera::SetForward(const vec3& View)
 {
 	m_Forward = View;
 	m_Forward.Normalize();
@@ -101,7 +101,7 @@ void UCamera::SetForward(const vec3& View)
 // Function:	Move
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::Move(const vec3& Velocity)
+void FCamera::Move(const vec3& Velocity)
 {
 	m_Position += Velocity;
 	m_bViewMatDirty = true;
@@ -111,7 +111,7 @@ void UCamera::Move(const vec3& Velocity)
 // Function:	Look
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::Look(const vec2& Delta)
+void FCamera::Look(const vec2& Delta)
 {
 	if (Delta.x == 0.0f && Delta.y == 0.0f)
 		return;
@@ -136,12 +136,11 @@ void UCamera::Look(const vec2& Delta)
 	m_bViewMatDirty = true;
 }
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetMat(const FMatrix4& Mat)
+void FCamera::SetMat(const FMatrix4& Mat)
 {
 	SetUp(Mat.GetYAxis());
 	SetForward(Mat.GetZAxis());
@@ -153,11 +152,11 @@ void UCamera::SetMat(const FMatrix4& Mat)
 // Function:	UpdateMatrices
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::UpdateMatrices()
+void FCamera::UpdateMatrices()
 {
 	if (m_bViewMatDirty)
 	{
-		m_ViewMat.LoadLookAt(m_Position, m_Forward, m_Up);
+		m_ViewMat = FMathUtil::LookAt(m_Position, m_Forward, m_Up);
 		m_Mat = m_ViewMat.InverseOrthogonal();
 
 		m_bViewMatDirty = false;
@@ -168,7 +167,7 @@ void UCamera::UpdateMatrices()
 // Function:	GetMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FMatrix4& UCamera::GetMat()
+const FMatrix4& FCamera::GetMat()
 {
 	UpdateMatrices();
 	return m_Mat;
@@ -178,7 +177,7 @@ const FMatrix4& UCamera::GetMat()
 // Function:	GetViewMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FMatrix4& UCamera::GetViewMat()
+const FMatrix4& FCamera::GetViewMat()
 {
 	UpdateMatrices();
 	return m_ViewMat;
@@ -188,7 +187,7 @@ const FMatrix4& UCamera::GetViewMat()
 // Function:	GetRight
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 UCamera::GetRight()
+vec3 FCamera::GetRight()
 {
 	return GetViewMat().GetRow(0);
 }

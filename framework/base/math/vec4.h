@@ -8,6 +8,8 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/io/stream.h>
+#include <framework/base/cpu/v128.h>
+#include <framework/base/cpu/v128util.h>
 #include "vec3.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -20,6 +22,7 @@ class F_ALIGN(16) FVector4
 public:
 	F_FORCEINLINE FVector4()												{ x = y = z = w = 0;  }
 	F_FORCEINLINE FVector4(T a)												{ x = a; y = a; z = a; w = a; }
+	F_FORCEINLINE FVector4(v128 a)											{ v = a; }
 	F_FORCEINLINE FVector4(const FVector4& a)				 				{ x = a.x; y = a.y; z = a.z; w = a.w; }
 	F_FORCEINLINE FVector4(T a, T b, T c)									{ x = a; y = b; z = c; w = 1; }
 	F_FORCEINLINE FVector4(T a, T b, T c, T d)								{ x = a; y = b; z = c; w = d; }
@@ -53,12 +56,19 @@ public:
 	T GetLength()													const	{ return (T)FSqrt(x * x + y * y + z * z + w * w); }
 	T GetLengthSqr()												const	{ return x * x + y * y + z * z + w * w; }
 	void Normalize();
-	void HomogenousNormalize();
+	inline void NormalizeW();
 
 	bool IsNormalized()												const	{ return FAbs(GetLengthSqr() - 1) < 0.001f; }
 
 public:
-	T x,y,z,w;
+	union
+	{
+		struct 
+		{
+			T x,y,z,w;
+		};
+		v128 v;
+	};
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -78,11 +88,11 @@ void FVector4<T>::Normalize()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	HomogenousNormalize
+// Function:	NormalizeW
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FVector4<T>::HomogenousNormalize()
+void FVector4<T>::NormalizeW()
 {
 	F_ASSERT(w != 0);
 
@@ -91,6 +101,16 @@ void FVector4<T>::HomogenousNormalize()
 	y *= WRcp;
 	z *= WRcp;
 	w = 1;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	NormalizeW
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <>
+void FVector4<fp32>::NormalizeW()
+{
+	v = v128_NormalizeW(v);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -8,7 +8,7 @@
 #include <framework/render/image.h>
 #include <framework/render/color.h>
 
-const int VP_WIDTH			= 640;
+const int VP_WIDTH			= 800;
 const int VP_HEIGHT			= 480;
 const fp32 VP_VFOV			= FMathUtil::DegToRad(90.0f);
 const fp32 VP_ASPECTRATIO	= (fp32)VP_WIDTH / (fp32)VP_HEIGHT;
@@ -231,7 +231,7 @@ private:
 	void RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture);
 
 public:
-	uint16 m_Stat_SubSectorsRendered;
+	uint16 m_Stat_SubsectorsRendered;
 	uint16 m_Stat_NodesTraversed;
 
 private:

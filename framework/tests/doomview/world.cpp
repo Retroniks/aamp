@@ -26,7 +26,7 @@ void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 
 	if (iNode & 0x8000)
 	{
-		RenderSubSector(pRC, iNode & 0x7fff);
+		RenderSubsector(pRC, iNode & 0x7fff);
 		return;
 	}
 
@@ -49,17 +49,17 @@ void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RenderSubSector
+// Function:	RenderSubsector
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void DWorld::RenderSubSector(DRenderContext* pRC, uint16 iSubSector)
+void DWorld::RenderSubsector(DRenderContext* pRC, uint16 iSubsector)
 {
-	const DSubSector& SubSector = m_SubSectors[iSubSector];
+	const DSubsector& Subsector = m_Subsectors[iSubsector];
 
-	int nSegs = SubSector.m_nSegs;
-	int iFirstSeg = SubSector.m_iFirstSeg;
+	int nSegs = Subsector.m_nSegs;
+	int iFirstSeg = Subsector.m_iFirstSeg;
 	
-	DSector* pSector = SubSector.m_pSector;
+	DSector* pSector = Subsector.m_pSector;
 	DLineSeg* pSeg = &m_Segs[iFirstSeg];
 	
 	while (nSegs--)
@@ -68,7 +68,7 @@ void DWorld::RenderSubSector(DRenderContext* pRC, uint16 iSubSector)
 		pSeg++;
 	}
 
-	pRC->m_Stat_SubSectorsRendered++;
+	pRC->m_Stat_SubsectorsRendered++;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -162,16 +162,16 @@ void DWorld::RenderBlueprint(DRenderContext* pRC)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void DWorld::OnLoad()
 {
-	// Retrive sector pointer for each SubSector/subsector
-	for (int i = 0; i < m_SubSectors.GetSize(); i++)
+	// Retrive sector pointer for each Subsector/subsector
+	for (int i = 0; i < m_Subsectors.GetSize(); i++)
 	{
-		DSubSector* pSubSector = &m_SubSectors[i];
-		DLineSeg* pSeg = &m_Segs[pSubSector->m_iFirstSeg];
+		DSubsector* pSubsector = &m_Subsectors[i];
+		DLineSeg* pSeg = &m_Segs[pSubsector->m_iFirstSeg];
 		DLine* pLine = &m_Lines[pSeg->m_iLine];
 		DSide* pSide = &m_Sides[pLine->m_iSides[pSeg->m_Side]];
 
-		pSubSector->m_pSector = &m_Sectors[pSide->m_iSector];
-		pSubSector++;
+		pSubsector->m_pSector = &m_Sectors[pSide->m_iSector];
+		pSubsector++;
 	}
 
 	// Compute length for all line segments
@@ -199,5 +199,5 @@ const DSector* DWorld::GetSector(const vec2& p)
 			iNode = Node.m_iLeftChild;
 	}
 
-	return m_SubSectors[iNode & 0x7fff].m_pSector;
+	return m_Subsectors[iNode & 0x7fff].m_pSector;
 }

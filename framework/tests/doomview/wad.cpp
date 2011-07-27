@@ -475,14 +475,14 @@ void DWad::LoadLump_Subsectors(DWorld* pWorld, int LumpSize)
 	DWad_Subsector Subsector;
 	int n = LumpSize / sizeof(Subsector);
 
-	pWorld->m_SubSectors.SetSize(n);
+	pWorld->m_Subsectors.SetSize(n);
 
 	for (int i = 0; i < n; i++)
 	{
 		m_File >> Subsector;
 
-		pWorld->m_SubSectors[i].m_nSegs = Subsector.m_nSegs;
-		pWorld->m_SubSectors[i].m_iFirstSeg = Subsector.m_iFirstSeg;
+		pWorld->m_Subsectors[i].m_nSegs = Subsector.m_nSegs;
+		pWorld->m_Subsectors[i].m_iFirstSeg = Subsector.m_iFirstSeg;
 	}
 
 	FTraceMessage(" * SSECTORS : %i\n", n);

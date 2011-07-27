@@ -236,6 +236,9 @@ function CreateProfileConf()
 		conf.cc.flags:Add("/Z7")			-- enable debug info
 		conf.cc.flags:Add("/Ot")			-- favor code speed
 		conf.cc.flags:Add("/GS-")			-- disable security checks
+		conf.cc.flags:Add("/GL")			-- global optimizations
+		conf.lib.flags:Add("/LTCG")
+		conf.link.flags:Add("/LTCG")
 		conf.link.flags:Add("/DEBUG")
 	end
 
@@ -253,6 +256,9 @@ function CreateReleaseConf()
 	if family == "windows" then
 		conf.cc.flags:Add("/Ot")			-- favor code speed
 		conf.cc.flags:Add("/GS-")			-- disable security checks
+		conf.cc.flags:Add("/GL")			-- global optimizations
+		conf.lib.flags:Add("/LTCG")
+		conf.link.flags:Add("/LTCG")
 	end
 
 	return conf

@@ -19,6 +19,15 @@
 class FMathUtil
 {
 public:
+	// Look-at matrix
+	static mat4 LookAt(const vec3& View, const vec3& Up);
+	// Look-at matrix
+	static mat4 LookAt(const vec3& Position, const vec3& View, const vec3& Up);
+	// Orthographic proejction matrix
+	static mat4 ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax);
+	// Perspective projection matrix
+	static mat4 ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
+
 	// Degrees to radians
 	F_FORCEINLINE static fp32 DegToRad(fp32 Deg);
 	// Radians to degrees

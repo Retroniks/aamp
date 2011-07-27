@@ -76,10 +76,10 @@ F_FORCEINLINE v128 v128_MAdd			(v128 v1, v128 v2, v128 v3);
 F_FORCEINLINE v128 v128_Dot3			(v128 v1, v128 v2);
 F_FORCEINLINE v128 v128_Dot4			(v128 v1, v128 v2);
 F_FORCEINLINE v128 v128_Sqrt			(v128 v);
-F_FORCEINLINE v128 v128_Rce				(v128 v);
-F_FORCEINLINE v128 v128_Rc				(v128 v);
-F_FORCEINLINE v128 v128_Rsqe			(v128 v);
-F_FORCEINLINE v128 v128_Rsq				(v128 v);
+F_FORCEINLINE v128 v128_RcpEst			(v128 v);
+F_FORCEINLINE v128 v128_Rcp				(v128 v);
+F_FORCEINLINE v128 v128_RSqrtEst		(v128 v);
+F_FORCEINLINE v128 v128_RSqrt			(v128 v);
 F_FORCEINLINE v128 v128_Min				(v128 v1, v128 v2);
 F_FORCEINLINE v128 v128_Max				(v128 v1, v128 v2);
 
@@ -308,9 +308,9 @@ F_FORCEINLINE v128 v128_Mul_i32(v128 v1, v128 v2)
 F_FORCEINLINE v128 v128_Div(v128 v1, v128 v2)
 {
 #if defined SIMD_ALTIVEC
-	return vec_madd(v1, v128_Rc(v2), v128_Zero());
+	return vec_madd(v1, v128_Rcp(v2), v128_Zero());
 #elif defined SIMD_SPU
-	return spu_mul(v1, v128_Rc(v2));
+	return spu_mul(v1, v128_Rcp(v2));
 #elif defined SIMD_SSE
 	return _mm_div_ps(v1, v2);
 #else
@@ -436,9 +436,9 @@ F_FORCEINLINE v128 v128_Dot4(v128 v1, v128 v2)
 F_FORCEINLINE v128 v128_Sqrt(v128 v)
 {
 #if defined SIMD_ALTIVEC
-	return vec_madd(v, v128_Rsq(v), v128_Zero());
+	return vec_madd(v, v128_RSqrt(v), v128_Zero());
 #elif defined SIMD_SPU
-	return spu_madd(v, v128_Rsq(v), v128_Zero());
+	return spu_madd(v, v128_RSqrt(v), v128_Zero());
 #elif defined SIMD_SSE
 	return _mm_sqrt_ps(v);
 #else
@@ -447,10 +447,10 @@ F_FORCEINLINE v128 v128_Sqrt(v128 v)
 }
 
 /*
-	Function: v128_Rce
+	Function: v128_RcpEst
 		Element wise reciprocal (1/x) estimate.
 */
-F_FORCEINLINE v128 v128_Rce(v128 v)
+F_FORCEINLINE v128 v128_RcpEst(v128 v)
 {
 #if defined SIMD_ALTIVEC
 	return vec_re(v);
@@ -464,11 +464,11 @@ F_FORCEINLINE v128 v128_Rce(v128 v)
 }
 
 /*
-	Function: v128_Rc
+	Function: v128_Rcp
 		Element wise reciprocal (1/x).
 		Calulated using the reciprocal estimate and performing a one step Newton-Raphson refinement.
 */
-F_FORCEINLINE v128 v128_Rc(v128 v)
+F_FORCEINLINE v128 v128_Rcp(v128 v)
 {
 #if defined SIMD_ALTIVEC
 	v128 e = vec_re(v); // initial estimate
@@ -489,10 +489,10 @@ F_FORCEINLINE v128 v128_Rc(v128 v)
 }
 
 /*
-	Function: v128_Rsqe
+	Function: v128_RSqrtEst
 		Element wise reciprocal square root (1/sqrt(x)) estimate.
 */
-F_FORCEINLINE v128 v128_Rsqe(v128 v)
+F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
 {
 #if defined SIMD_ALTIVEC
 	return vec_rsqrte(v);
@@ -506,11 +506,11 @@ F_FORCEINLINE v128 v128_Rsqe(v128 v)
 }
 
 /*
-	Function: v128_Rsq
+	Function: v128_RSqrt
 		Element wise reciprocal square root (1/sqrt(x)).
 		Calulated using the reciprocal square root estimate and performing a one step Newton-Raphson refinement.
 */
-F_FORCEINLINE v128 v128_Rsq(v128 v)
+F_FORCEINLINE v128 v128_RSqrt(v128 v)
 {
 #if defined SIMD_ALTIVEC
 	v128 zero = v128_Zero();

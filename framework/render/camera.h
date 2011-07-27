@@ -11,14 +11,14 @@
 #include <framework/base/math/mat4.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		UCamera
+// Class:		FCamera
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class UCamera
+class FCamera
 {
 public:
-	UCamera();
-	virtual ~UCamera();
+	FCamera();
+	virtual ~FCamera();
 
 	void			Move(const vec3& Delta);
 	void			Look(const vec2& Delta);
@@ -31,6 +31,7 @@ public:
 
 	const FMatrix4&	GetMat();
 	const FMatrix4&	GetViewMat();
+	vec3			GetUp()							const	{ return m_Up; }
 	vec3			GetRight();
 	const vec3&		GetForward()					const	{ return m_Forward; }
 	const vec3&		GetPosition()					const	{ return m_Position; }

@@ -11,6 +11,80 @@ const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	LookAt
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mat4 FMathUtil::LookAt(const vec3& View, const vec3& Up)
+{
+	vec3 z = View;
+	vec3 x = Cross(z, Up); x.Normalize();
+	vec3 y = Cross(x, z);
+
+	mat4 M;
+	M.LoadIdentity();
+	M.SetRow(0, x);
+	M.SetRow(1, y);
+	M.SetRow(2, -z);
+	return M;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	LookAt
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mat4 FMathUtil::LookAt(const vec3& Position, const vec3& View, const vec3& Up)
+{
+	mat4 M = LookAt(View, Up);
+	M.Translate(-Position);
+	return M;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ProjectionOrtho
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mat4 FMathUtil::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
+{
+	fp32 invxdelta = 1.0f / (xmax - xmin);
+	fp32 invydelta = 1.0f / (ymax - ymin);
+	fp32 invzdelta = 1.0f / (zmax - zmin);
+
+	mat4 M;
+	FMemZero(&M, sizeof(M));
+
+	M[0][0] = 2*invxdelta;
+	M[1][1] = 2*invydelta;
+	M[2][2] = -2*invzdelta;
+	M[3][3] = 1.0f;
+	M[3][0] = -(xmax + xmin) * invxdelta;
+	M[3][1] = -(ymax + ymin) * invydelta;
+	M[3][2] = -(zmax + zmin) * invzdelta;
+
+	return M;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ProjectionPerspective
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mat4 FMathUtil::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
+{
+	fp32 f = 1.0f / FTan(Fov * 0.5f);
+	fp32 d = 1.0f / (Near - Far);
+
+	mat4 M;
+	FMemZero(&M, sizeof(M));
+
+	M[0][0] = f / Aspect;
+	M[1][1] = f;
+	M[2][2] = (Far + Near) * d;
+	M[3][2] = (2.0f * Far * Near) * d;
+	M[2][3] = -1;
+
+	return M;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetCameraVectors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
