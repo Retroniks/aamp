@@ -13,7 +13,7 @@ AddConfig("debug", "build/configs/release.lua")
 AddTarget("win32", "build/targets/win32.lua")
 
 -- units
-AddUnit("audio")
+--AddUnit("audio")
 
 if not ModuleFilename() then
 	Init()

@@ -5,23 +5,28 @@ function ModulePath()
 	return ""
 end
 
-system = {}
-system.path = ModulePath()
-system.targets = {}
-system.configs = {}
-system.units = {}
+engine = {}
+engine.path = ModulePath()
+engine.targets = {}
+engine.configs = {}
+engine.units = {}
+engine.unitstack = {}
 
-Import(PathJoin(system.path, "unit.lua"))
-Import(PathJoin(system.path, "config.lua"))
-Import(PathJoin(system.path, "target.lua"))
+Import(PathJoin(engine.path, "unit.lua"))
+Import(PathJoin(engine.path, "config.lua"))
+Import(PathJoin(engine.path, "target.lua"))
 
 function AddUnit(path)
 	local name = PathFilename(path)
 	local unit = NewUnit(name, path)
+	
 	Unit = unit
+	table.insert(engine.unitstack, unit)
 	Import(PathJoin(unit.path, "build.lua"))
-	Unit = nil
-	system.units[name] = unit
+	table.remove(engine.unitstack, #engine.unitstack)
+	Unit = engine.unitstack[#engine.unitstack]
+
+	engine.units[name] = unit
 end
 
 function AddUnitsInDir(path)
@@ -36,8 +41,8 @@ function IntermediateOutput_Obj(settings, input)
 	local full_file = PathFilename(input)
 	local name = PathBase(full_file)
 	local path = string.gsub(input, full_file, "")
-	if system.path ~= "" then
-		--path = string.gsub(path, system.path, "")
+	if engine.path ~= "" then
+		--path = string.gsub(path, engine.path, "")
 	end	
 	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
 end
@@ -47,8 +52,8 @@ function IntermediateOutput(settings, input)
 end
 
 function Init()
-	AddUnitsInDir(PathJoin(system.path, "units"))
-	AddUnitsInDir(PathJoin(system.path, "externals"))
+	AddUnitsInDir(PathJoin(engine.path, "units"))
+	AddUnitsInDir(PathJoin(engine.path, "externals"))
 end
 
 function table.contains(table, element)
@@ -80,7 +85,7 @@ function Build()
 	if ScriptArgs["target"] then
 		table.insert(target_names, ScriptArgs["target"])
 	else
-		for _,t in pairs(system.targets) do
+		for _,t in pairs(engine.targets) do
 			table.insert(target_names, t.name)
 		end
 	end
@@ -89,7 +94,7 @@ function Build()
 	if ScriptArgs["config"] then
 		table.insert(config_names, ScriptArgs["config"])
 	else
-		for _,c in pairs(system.configs) do
+		for _,c in pairs(engine.configs) do
 			table.insert(config_names, c.name)
 		end
 	end
@@ -103,14 +108,14 @@ function Build()
 	settings.dll.Output = IntermediateOutput
 
 	for _,t in pairs(target_names) do
-		target = system.targets[t]
+		target = engine.targets[t]
 		target.settings = settings:Copy()
 		for _,hook in pairs(target.hooks) do
 			hook:Execute()
 		end
 
 		for _,c in pairs(config_names) do
-			config = system.configs[c]
+			config = engine.configs[c]
 			config.outdir = ".bam/" .. config.name .. "/" .. target.name
 			config.settings = target.settings:Copy()
 			config.settings.link.libpath:Add(config.outdir)
@@ -119,13 +124,13 @@ function Build()
 				hook:Execute()
 			end
 
-			for name,unit in pairs(system.units) do
+			for name,unit in pairs(engine.units) do
 				unit:Init()
 			end
 
-			for name,unit in pairs(system.units) do
+			for name,unit in pairs(engine.units) do
 				unit.settings = config.settings:Copy()
-				local patch_list = BuildPatchList(unit, system.units)
+				local patch_list = BuildPatchList(unit, engine.units)
 				--print("Unit " .. name)
 				--print("\tuses")
 				--for _,u in pairs(unit.using_table) do
@@ -136,17 +141,17 @@ function Build()
 				--	print("\t\t" .. u)
 				--end
 				for _,inc in pairs(patch_list) do
-					local other_unit = system.units[inc]
+					local other_unit = engine.units[inc]
 					other_unit:Patch(unit.settings)
 				end
 				unit:Patch(unit.settings)
 				for _,inc in pairs(unit.usingheaders_table) do
-					local other_unit = system.units[inc]
+					local other_unit = engine.units[inc]
 					other_unit:PatchHeaders(unit.settings)
 				end
 			end
 
-			for name,unit in pairs(system.units) do
+			for name,unit in pairs(engine.units) do
 				unit:Build()
 			end
 		end

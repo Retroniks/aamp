@@ -8,12 +8,16 @@ function UsingHeaders(self, other_unit)
 	table.insert(self.usingheaders_table, other_unit)
 end
 
+function DependsOn(self, other_unit)
+	AddUnit(PathJoin(self.path, other_unit))
+end
+
 function DefaultInit(self)
 	self.static_library = true
 end
 
 function DefaultPatchHeaders(self, settings)
-	settings.cc.includes:Add(PathJoin(self.path, "../.."))
+	settings.cc.includes:Add(PathJoin(self.path, "../../."))
 	settings.cc.includes:Add(PathJoin(self.path, "../."))
 end
 
@@ -55,6 +59,7 @@ function NewUnit(name, path)
 	unit.Using = Using
 	unit.usingheaders_table = {}
 	unit.UsingHeaders = UsingHeaders
+	unit.DependsOn = DependsOn
 	unit.settings = {}
 
 	unit.Init = DefaultInit

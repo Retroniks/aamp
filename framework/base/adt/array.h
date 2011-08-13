@@ -493,9 +493,9 @@ void FArray<T, TMemCopy>::Swap(int i0, int i1)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext)
+void FArray<T, TMemCopy>::Sort(bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
 {
-	QuickSort(0, m_Size-1, pfnCompare, pContext);
+	QuickSort(0, m_Size-1, pfnLessThan, pContext);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -503,7 +503,7 @@ void FArray<T, TMemCopy>::Sort(bool (*pfnCompare)(const T&, const T&, void*), vo
 // Description: Not optimized
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::QuickSort(int i0, int i1, bool (*pfnCompare)(const T&, const T&, void*), void* pContext)
+void FArray<T, TMemCopy>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
 {
 	while (i1 > i0)
 	{
@@ -514,20 +514,20 @@ void FArray<T, TMemCopy>::QuickSort(int i0, int i1, bool (*pfnCompare)(const T&,
 		const T& Mid = m_pData[iMid];
 		const T& High = m_pData[i1];
 
-		if (pfnCompare(Low, Mid, pContext))
+		if (pfnLessThan(Low, Mid, pContext))
 		{
-			if (pfnCompare(High, Low, pContext))
+			if (pfnLessThan(High, Low, pContext))
 				iPivot = i0;
-			else if (pfnCompare(High, Mid, pContext))
+			else if (pfnLessThan(High, Mid, pContext))
 				iPivot = i1;
 			else
 				iPivot = iMid;
 		}
 		else
 		{
-			if (pfnCompare(High, Mid, pContext))
+			if (pfnLessThan(High, Mid, pContext))
 				iPivot = iMid;
-			else if (pfnCompare(High, Low, pContext))
+			else if (pfnLessThan(High, Low, pContext))
 				iPivot = i1;
 			else
 				iPivot = i0;
@@ -542,14 +542,14 @@ void FArray<T, TMemCopy>::QuickSort(int i0, int i1, bool (*pfnCompare)(const T&,
 
 		for (int i = i0; i < i1; i++)
 		{
-			if (pfnCompare(m_pData[i], Pivot, pContext))
+			if (pfnLessThan(m_pData[i], Pivot, pContext))
 				Swap(i, iSplit++);
 		}
 
 		Swap(iSplit, i1);
 
 		// Sort
-		QuickSort(i0, iSplit-1, pfnCompare, pContext);
+		QuickSort(i0, iSplit-1, pfnLessThan, pContext);
 		//QuickSort(iSplit+1, i1);
 		i0 = iSplit+1;
 	}

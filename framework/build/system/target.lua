@@ -13,9 +13,9 @@ function AddTarget(name, filename)
 	Target = {}
 	TargetHooks = {}
 	ImportTarget(filename)
-	system.targets[name] = {}
-	system.targets[name].hooks = TargetHooks
-	system.targets[name].name = name
+	engine.targets[name] = {}
+	engine.targets[name].hooks = TargetHooks
+	engine.targets[name].name = name
 	Target = {}
 	TargetHooks = {}
 end
