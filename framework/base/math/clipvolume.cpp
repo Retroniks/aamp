@@ -63,18 +63,18 @@ bool FClipVolume::OverlapsPointCloud(const vec3* pPoints, int nPoints) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
-		bool bOutside = true;
+		bool bPointCloudBehindPlane = true;
 
 		for (int j = 0; j < nPoints; j++)
 		{
 			if (m_Planes[i].GetDistance(pPoints[j]) >= 0)
 			{
-				bOutside = false;
+				bPointCloudBehindPlane = false;
 				break;
 			}
 		}
 
-		if (bOutside)
+		if (bPointCloudBehindPlane)
 			return false;
 	}
 

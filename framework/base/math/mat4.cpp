@@ -9,7 +9,7 @@
 #include "quaternion.h"
 #include "mat4.h"
 
-#define MAT4_USE_V128
+//#define MAT4_USE_V128
 
 const fp64 MAT4_INVERSE_EPSILON = 1e-14;
 
