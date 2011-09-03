@@ -6,7 +6,7 @@ else
 end
 
 -- configurations 
-AddConfig("debug", "build/configs/release.lua")
+AddConfig("debug", "build/configs/debug.lua")
 --AddConfig("release", "build/configs/release.lua")
 
 -- targets

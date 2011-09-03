@@ -1,4 +1,4 @@
-ImportConfig("configs/common.lua")
+ImportConfig("common.lua")
 
 function Config:Execute()	
 	config.settings.cc.defines:Add("F_CONF_DEBUG")

@@ -1,7 +1,7 @@
 Import(PathJoin(ModulePath(), "batch.lua"))
 
 function Using(self, other_unit)
-	table.insert(self.using_table, other_unit)
+	table.insert(self.using_table, PathFilename(other_unit))
 end
 
 function UsingHeaders(self, other_unit)
@@ -9,6 +9,7 @@ function UsingHeaders(self, other_unit)
 end
 
 function DependsOn(self, other_unit)
+	Using(self, other_unit)
 	AddUnit(PathJoin(self.path, other_unit))
 end
 
@@ -17,8 +18,6 @@ function DefaultInit(self)
 end
 
 function DefaultPatchHeaders(self, settings)
-	settings.cc.includes:Add(PathJoin(self.path, "../../."))
-	settings.cc.includes:Add(PathJoin(self.path, "../."))
 end
 
 function DefaultPatch(self, settings)
