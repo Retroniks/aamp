@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef AUDIO_USE_PORTAUDIO
-
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/sys/sys.h>
@@ -349,5 +347,3 @@ FAudioDriverInfo FAudioDriver_PortAudio::GetInfo() const
 	Info.m_nPlayingVoices = GetNumPlayingVoices();
 	return Info;
 }
-
-#endif

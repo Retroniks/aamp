@@ -41,19 +41,15 @@ function IntermediateOutput_Obj(settings, input)
 	local full_file = PathFilename(input)
 	local name = PathBase(full_file)
 	local path = string.gsub(input, full_file, "")
-	if engine.path ~= "" then
-		--path = string.gsub(path, engine.path, "")
-	end	
+
+	-- remove leading ../
+	path = string.gsub(Path(path), "%../", "")
+	
 	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
 end
 
 function IntermediateOutput(settings, input)
 	return PathJoin(config.outdir, PathBase(PathFilename(input)) .. settings.config_ext)
-end
-
-function Init()
-	AddUnitsInDir(PathJoin(engine.path, "units"))
-	AddUnitsInDir(PathJoin(engine.path, "externals"))
 end
 
 function table.contains(table, element)
