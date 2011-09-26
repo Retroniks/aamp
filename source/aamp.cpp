@@ -1,10 +1,10 @@
 #include <cstdio>
 #include <framework/base/libc.h>
 #include <framework/base/io/file.h>
-#include <framework/base/adt/filepath.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/adt/string.h>
-#include <framework/system/system.h>
-#include <framework/system/thread.h>
+#include <framework/base/sys/sys.h>
+#include <framework/base/sys/thread.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod.h>
@@ -62,7 +62,7 @@ public:
 		FMemZero(m_KeyState, sizeof m_KeyState);
 
 		// Register Ctrl-C callback
-		FSystem::ms_Signal_Break.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::OnAbort));
+		FGetSystem()->m_Signal_Break.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::OnAbort));
 	}
 
 	~AAMP()
@@ -104,7 +104,7 @@ public:
 
 		for (int iModule = iFirst; iModule < iLast; iModule++)
 		{
-			FFilePath File = m_Playlist[iModule];
+			FPath File = m_Playlist[iModule];
 
 			FTerminalUtil::SetCursorPosition(45, Row++);
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
@@ -201,7 +201,7 @@ public:
 			PrintHeading();
 
 			printf("Usage: aamp <options> <file selection>\n\n");
-			printf("File formats:\n");
+			printf("File Formats:\n");
 			printf("  *.XM          - FastTracker 2 module\n");
 			printf("  *.S3M         - Scream Tracker 3 module\n");
 			printf("  *.MTM         - Multi Track module\n");
@@ -356,7 +356,7 @@ public:
 					m_Replayer->SetMasterVolume(64);
 			}
 
-			FSystem::Sleep(1.0f / 10.0f);
+			FGetSystem()->Sleep(1.0f / 10.0f);
 		}
 
 		// Play next song in list
@@ -366,7 +366,7 @@ public:
 	void BuildPlaylist(const char* pArg, bool bRecursive)
 	{
 		FFileCollector FileCollector(true);
-		FSystem::DirectoryTraverse(pArg, bRecursive, &FileCollector);
+		FGetSystem()->DirectoryTraverse(pArg, bRecursive, &FileCollector);
 
 		m_iModule = 0;
 		m_Playlist.Reserve(FileCollector.m_Files.GetSize());
