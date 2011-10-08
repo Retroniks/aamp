@@ -66,6 +66,8 @@ public:
 	int32 AddJob(FThreadPoolJob*, FThreadPoolPriority Priority = FTHREADPOOL_PRIORITY_MED);
 	// Wait for job to complete
 	void WaitJob(int32 hJob);
+	// Wait for jobs to complete
+	void WaitJobs(int32* phJobs, int nJobs);
 	// Returns true if job is consumed and false if not
 	bool TryWaitJob(int32 hJob);
 	// Wait for all jobs to complete

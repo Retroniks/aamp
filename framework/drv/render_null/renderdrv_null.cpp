@@ -31,7 +31,7 @@ public:
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) { }
 	virtual void GenerateMips(FTexture*) { }
 
-	virtual void Submit(FRenderCommand** ppCommands, int nCommands, int Flags) { }
+	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags) { }
 	virtual void PageFlip() { }
 
 	virtual bool IsResponding() const { return true; }

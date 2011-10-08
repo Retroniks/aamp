@@ -269,33 +269,36 @@ enum FRenderDriverCommand
 
 enum
 {
-	RD_SUBMIT_FLAG_SORT					= F_BIT(0),							// Sort commands on priority and attributes
+	RD_SUBMIT_FLAG_NOSORT				= F_BIT(0),							// Sort commands on priority and attributes
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderCommand
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderCommand
+struct FRenderCommand
 {
-public:
+	FRenderCommand() : m_Viewport(0), m_Priority(0) { }
+
+	void SetPriority(int32 Priority) { m_Priority = Priority; }
+	void SetAttrib(FRenderAttrib* pAttrib) { m_pAttrib = pAttrib; }
+
 	// <x,y,w,h> 16-bit each
 	uint64 m_Viewport;
+	// Priority
+	int32 m_Priority;
 	// Attributes, can be null
 	FRenderAttrib const* m_pAttrib;
 	// Command id
-	FRenderDriverCommand m_Type : 16;
-	// Priority
-	uint16 m_Priority;
+	FRenderDriverCommand m_Type : 4;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderCommand_Chain
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderCommand_Chain : public FRenderCommand
+struct FRenderCommand_Chain : public FRenderCommand
 {
-public:
 	FRenderCommand_Chain() { m_Type = RD_COMMAND_CHAIN; }
 
 	void Add(FRenderCommand* pCmd)
@@ -304,7 +307,6 @@ public:
 		m_ppCommands[m_nCommands++] = pCmd;
 	}
 
-public:
 	// Pointer to command list
 	FRenderCommand** m_ppCommands;
 	// Maximum number of commands that can be hold
@@ -317,9 +319,8 @@ public:
 // Class:		FRenderCommand_Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderCommand_Clear : public FRenderCommand
+struct FRenderCommand_Clear : public FRenderCommand
 {
-public:
 	FRenderCommand_Clear() : m_Color(0U), m_Depth(1.0f), m_Stencil(0), m_ClearFlags(0) { m_Type = RD_COMMAND_CLEAR; }
 
 	// Enable color-buffer clear
@@ -343,7 +344,6 @@ public:
 		m_ClearFlags |= RD_CLEARFLAG_STENCIL;
 	}
 
-public:
 	// Clear color to clear to
 	FColor128f m_Color;
 	// Depth value to clear to
@@ -358,15 +358,13 @@ public:
 // Class:		FRenderCommand_Target
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderCommand_Target : public FRenderCommand
+struct FRenderCommand_Target : public FRenderCommand
 {
-public:
 	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Type = RD_COMMAND_TARGET; }
 
 	// Set target to switch to
 	void SetTarget(FRenderTarget* pTarget) { m_pTarget = pTarget; }
 
-public:
 	// What render target to switch to
 	FRenderTarget* m_pTarget;
 	// What mipmap level to render to (default 0)
@@ -377,9 +375,8 @@ public:
 // Class:		FRenderCommand_Geometry
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderCommand_Geometry : public FRenderCommand
+struct FRenderCommand_Geometry : public FRenderCommand
 {
-public:
 	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Type = RD_COMMAND_GEOMETRY; }
 
 	// Set geometry
@@ -717,8 +714,6 @@ public:
 	// Reloads all loaded programs
 	virtual void ReloadPrograms() pure;
 
-	// Set viewport
-	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure; // REMOVE
 	// Set active render target, pass null pointer to set backbuffer
 	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo* = 0x0) pure; // REMOVE
 	// Set color clear value
@@ -730,11 +725,9 @@ public:
 	virtual void Clear(int ClearFlags) pure; // REMOVE
 	// Render vertex buffer
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure; // REMOVE
-	// Generate mipmaps for the specified texture
-	virtual void GenerateMips(FTexture*) pure; // REMOVE
 
 	// Submit command buffer
-	virtual void Submit(FRenderCommand** ppCommands, int nCommands, int Flags) pure;
+	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags) pure;
 	// Page flip at end of frame
 	virtual void PageFlip() pure;
 

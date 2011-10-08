@@ -5,8 +5,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #if defined F_PLATFORM_IPHONE
-	#define RD_OPENGL_ES2 // OpenGL ES 2.0
+#	define RD_OPENGL_ES2 // OpenGL ES 2.0
 #endif
+
+#include <cstdlib>
 
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
@@ -41,9 +43,8 @@ public:
 
 	virtual void Clear(int ClearFlags);
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*);
-	virtual void GenerateMips(FTexture*);
 
-	virtual void Submit(FRenderCommand** ppCommands, int nCommands, int Flags);
+	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags);
 	virtual void PageFlip();
 
 	virtual bool IsResponding() const { return m_bAlive; }
@@ -766,21 +767,44 @@ void FRenderDriver_OpenGL::Clear(int ClearFlags)
 		glColorMask(0,0,0,0);
 }
 
+int Compare(const void* pA, const void* pB)
+{
+	FRenderCommand* pCmdA = *(FRenderCommand**)pA;
+	FRenderCommand* pCmdB = *(FRenderCommand**)pB;
+
+	return pCmdA->m_Priority - pCmdB->m_Priority;
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::Submit(FRenderCommand** ppCommands, int nCommands, int Flags)
+void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags)
 {
+	uint64 Viewport = 0;	
+
+	if (!(Flags & RD_SUBMIT_FLAG_NOSORT))
+		qsort((void*)ppCommands, nCommands, sizeof(FRenderCommand*), Compare);
+
 	for (int i = 0; i < nCommands; i++)
 	{
-		FRenderCommand* pCommand = *ppCommands++;
+		const FRenderCommand* pCommand = *ppCommands++;
+
+		// Update viewport if necessary
+		if (pCommand->m_Viewport && pCommand->m_Viewport != Viewport)
+		{
+			Viewport = pCommand->m_Viewport;
+			ivec2 ViewportPos(Viewport >> 48, (Viewport >> 32) & 0xffff);
+			ivec2 ViewportDim((Viewport >> 16) & 0xffff, Viewport & 0xffff);
+			SetViewport(ViewportPos, ViewportDim);
+		}
 
 		switch (pCommand->m_Type)
 		{
 		case RD_COMMAND_CHAIN:
 			{
 				FRenderCommand_Chain* pCommandData = (FRenderCommand_Chain*)pCommand;
+				Submit(pCommandData->m_ppCommands, pCommandData->m_nCommands, 0);
 				break;
 			}
 		case RD_COMMAND_CLEAR:
@@ -1535,25 +1559,4 @@ int FRenderDriver_OpenGL::GetCapability(ERenderDriverCapability Cap)
 	}
 
 	return 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GenerateMips
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::GenerateMips(FTexture* pTexture)
-{
-	F_ASSERT2(pTexture->HasMipmapFilter(), "Texture needs to have mipmapping enabled in order for GenerateMips to work");
-
-	RefreshTexture(pTexture);
-
-	FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
-
-	// Let OpenGL generate mips
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, pTextureGL->m_hTextureGL);
-	glGenerateMipmap(GL_TEXTURE_2D);
-
-	// Clear cached texture since it is invalid
-	m_CachedState.m_pTextures[0] = 0x0;
 }
