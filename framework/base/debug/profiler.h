@@ -95,4 +95,3 @@ private:
 #define F_SCOPE(Scope)
 
 #endif
-//static FScope __Scope(#ScopeSym, FHash32(#ScopeSym));			\

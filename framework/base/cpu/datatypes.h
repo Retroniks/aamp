@@ -27,6 +27,8 @@
 	typedef unsigned long 						puint;
 	typedef signed long							pint;
 #elif defined F_COMPILER_GCC
+#	include <cstdint>
+
 	typedef signed int8_t             			int8;
 	typedef signed int16_t			  			int16;
 	typedef signed int32_t             			int32;
