@@ -53,4 +53,4 @@ private:
 	int		m_Left;							// number of values left before reload needed
 };
 
-F_FORCEINLINE fp32 FRandomFP32() { return FRandom::ms_Global.RandomFP32(); }
+static inline fp32 FRandomFP32() { return FRandom::ms_Global.RandomFP32(); }

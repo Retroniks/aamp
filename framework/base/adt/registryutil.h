@@ -254,7 +254,7 @@ bool FRegistryUtil::LoadText(FInputStream& rStream, FRegistry<T>& rReg, LLoadCon
 					if (!DoJoin(rReg, ValueData, pContext))
 					{
 						// Report error
-						FString Error = FStringFormat("join: '%s' not found", ValueData);
+						FString Error = FStringFormat("join: '%s' not found", ValueData.GetPtr());
 						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 					}
 

@@ -267,7 +267,10 @@ fint FFileWriter::Write(const void* pSrc, fint nBytes)
 void FFileWriter::Close()
 {
 	if (m_pHandle)
+	{
 		fclose((FILE*)m_pHandle);
+		m_pHandle = 0x0;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -324,8 +327,8 @@ FBlockFileWriter::FBlockFileWriter(const FString& Filename) : FBlockWriter(m_Fil
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FBlockFileWriter::~FBlockFileWriter()
 {
-	// FIXME?: m_File is destroyed before ~FBlockWriter is called so we must flush explicitly.
-	FBlockWriter::Flush();
+	Flush();
+	Close();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

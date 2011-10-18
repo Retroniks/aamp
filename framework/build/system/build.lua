@@ -18,7 +18,7 @@ Import(PathJoin(engine.path, "target.lua"))
 
 function AddUnit(path)
 	local name = PathFilename(path)
-	local unit = NewUnit(name, path)
+	local unit = NewUnit(name, PathJoin(_bam_path, path)) -- abs path hack
 	
 	Unit = unit
 	table.insert(engine.unitstack, unit)

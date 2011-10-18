@@ -29,32 +29,13 @@ public:
 	static mat4 ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
 	// Degrees to radians
-	F_FORCEINLINE static fp32 DegToRad(fp32 Deg);
+	F_FORCEINLINE static fp32 DegToRad(fp32 Deg) { return Deg * 0.01745329251f; }
 	// Radians to degrees
-	F_FORCEINLINE static fp32 RadToDeg(fp32 Rad);
+	F_FORCEINLINE static fp32 RadToDeg(fp32 Rad) { return Rad * 57.29577951f; }
 
 	// Returns the world-space forward, right, and up vectors from a view matrix
 	static void GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 };
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DegToRad
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FMathUtil::DegToRad(fp32 Deg)
-{
-	return Deg * 0.01745329251f;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RadToDeg
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FMathUtil::RadToDeg(fp32 Rad)
-{
-	return Rad * 57.29577951f;
-}
-
 
 bool	ComputeBarycentricCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps = 0);
 vec3	ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta);

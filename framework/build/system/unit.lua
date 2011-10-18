@@ -45,10 +45,10 @@ function DefaultBuild(self)
 	-- post copy
 	if self.postcopy ~= nil then
 		if type(self.postcopy) == "string" then
-			CopyFile(PathJoin(self.postcopy, PathFilename(output)), output)
+			CopyFile(PathJoin(PathJoin(_bam_path, self.postcopy), PathFilename(output)), output)
 		else
 			for _,dst in pairs(self.postcopy) do
-				CopyFile(PathJoin(dst, PathFilename(output)), output)
+				CopyFile(PathJoin(PathJoin(_bam_path, dst), PathFilename(output)), output)
 			end
 		end
 	end

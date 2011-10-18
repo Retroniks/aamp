@@ -14,7 +14,7 @@
 bool					FProfiler::ms_bTrace = false;
 FScope					FProfiler::ms_RootScope("ROOT");
 int32					FProfiler::ms_iActiveScope = 0;
-FMemHeapIncremental		FProfiler::ms_Heap(128*1024);
+FMemoryAllocatorLinear		FProfiler::ms_Heap(128*1024);
 FArrayPOD<FScope>		FProfiler::ms_TopScopes;
 FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
 

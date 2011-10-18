@@ -13,10 +13,10 @@
 #include "base.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMemHeap
+// Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemHeap::FMemHeap(int Size, void* pStorage, int DefaultAlignment)
+void FMemoryAllocatorTLSF::Create(int Size, void* pStorage, int DefaultAlignment)
 {
 	if (!pStorage)
 		pStorage = m_pSystemStorage = malloc(Size);
@@ -26,10 +26,10 @@ FMemHeap::FMemHeap(int Size, void* pStorage, int DefaultAlignment)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FMemHeap
+// Function:	~FMemoryAllocatorTLSF
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemHeap::~FMemHeap()
+FMemoryAllocatorTLSF::~FMemoryAllocatorTLSF()
 {
 	if (m_pSystemStorage)
 		free(m_pSystemStorage);
@@ -39,7 +39,7 @@ FMemHeap::~FMemHeap()
 // Function:	Alloc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void* FMemHeap::Alloc(int Size, int Alignment)
+void* FMemoryAllocatorTLSF::Alloc(int Size, int Alignment)
 {
 	void* pBlock;
 
@@ -59,41 +59,68 @@ void* FMemHeap::Alloc(int Size, int Alignment)
 // Function:	Free
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMemHeap::Free(void* pMem)
+void FMemoryAllocatorTLSF::Free(void* pMem)
 {
 	tlsf_free(m_hPool, pMem);
 }
 
 
 
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMemHeapIncremental
+// Function:	FMemoryAllocatorLinear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemHeapIncremental::FMemHeapIncremental(int Size, void* pStorage, int DefaultAlignment)
+FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 {
-	m_Size = Size;
+	m_Size = 0;
 	m_Cursor = 0;
-	m_pStorage = pStorage ? (uint8*)pStorage : (uint8*)malloc(Size);
-	m_bSystemStorage = pStorage == 0x0;
-	m_DefaultAlignment = FMax(1, DefaultAlignment);
+	m_pStorage = 0x0;
+	m_bUserStorage = false;
+	m_DefaultAlignment = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FMemHeapIncremental
+// Function:	~FMemoryAllocatorLinear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemHeapIncremental::~FMemHeapIncremental()
+FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 {
-	if (m_bSystemStorage)
-		free(m_pStorage);
+	if (!m_bUserStorage)
+		F_SAFEARRAYDELETE(m_pStorage);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMemoryAllocatorLinear::Create(int Size, int DefaultAlignment)
+{
+	Create(Size, FNew uint8 [Size], DefaultAlignment);
+
+	m_bUserStorage = false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMemoryAllocatorLinear::Create(int Size, void* pStorage, int DefaultAlignment)
+{
+	F_ASSERT(m_pStorage == 0x0);
+
+	m_Size = Size;
+	m_Cursor = 0;
+	m_pStorage = (uint8*)pStorage;
+	m_bUserStorage = true;
+	m_DefaultAlignment = FMax(1, DefaultAlignment);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Alloc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void* FMemHeapIncremental::Alloc(int Size, int Alignment)
+void* FMemoryAllocatorLinear::Alloc(int Size, int Alignment)
 {
 	uint32 RealAlign = FMax(Alignment, m_DefaultAlignment) - 1;
 	uint32 RealSize = Size + RealAlign;

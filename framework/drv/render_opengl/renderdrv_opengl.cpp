@@ -804,7 +804,7 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 		case RD_COMMAND_CHAIN:
 			{
 				FRenderCommand_Chain* pCommandData = (FRenderCommand_Chain*)pCommand;
-				Submit(pCommandData->m_ppCommands, pCommandData->m_nCommands, 0);
+				Submit(pCommandData->m_ppCommands, pCommandData->m_nCommands, RD_SUBMIT_FLAG_NOSORT);
 				break;
 			}
 		case RD_COMMAND_CLEAR:

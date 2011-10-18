@@ -19,31 +19,30 @@
 	typedef signed __int16			  			int16;
 	typedef signed __int32             			int32;
 	typedef signed __int64		    			int64;
-	typedef unsigned int            			uint;
 	typedef unsigned __int8           			uint8;
 	typedef unsigned __int16	      			uint16;
 	typedef unsigned __int32           			uint32;
 	typedef unsigned __int64		  			uint64;
-	typedef unsigned long 						puint;
-	typedef signed long							pint;
+	typedef unsigned int 						puint;
+	typedef signed int							pint;
 #elif defined F_COMPILER_GCC
 #	include <cstdint>
 
-	typedef signed int8_t             			int8;
-	typedef signed int16_t			  			int16;
-	typedef signed int32_t             			int32;
-	typedef signed int64_t		    			int64;
-	typedef unsigned int            			uint;
-	typedef unsigned int8_t           			uint8;
-	typedef unsigned int16_t      				uint16;
-	typedef unsigned int32_t           			uint32;
-	typedef unsigned int64_t	  				uint64;
-	typedef unsigned long 						puint;
-	typedef signed long	 						pint;
+	typedef int8_t             					int8;
+	typedef int16_t			  					int16;
+	typedef int32_t             				int32;
+	typedef int64_t		    					int64;
+	typedef uint8_t           					uint8;
+	typedef uint16_t      						uint16;
+	typedef uint32_t           					uint32;
+	typedef uint64_t	  						uint64;
+	typedef unsigned int 						puint;
+	typedef signed int	 						pint;
 #else
 #	error "Unsupported compiler"
 #endif
 
+typedef unsigned int            				uint;
 typedef int										bint;
 typedef int64									fint;
 typedef float									fp32;

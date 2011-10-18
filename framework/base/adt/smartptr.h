@@ -98,7 +98,7 @@ public:
 	{
 		if (p.m_pPtr && p.m_pRefCount)
 		{
-			F_ASSERT2(T::RTC_IsClass<T>(p.m_pPtr), "Illegal pointer cast");
+			F_ASSERT2(FClass::RTC_IsClass<T>(p.m_pPtr), "Illegal pointer cast");
 			m_pPtr = static_cast<T*>(p.m_pPtr);
 			m_pRefCount = p.m_pRefCount;
 			m_pRefCount->m_UseCount++;

@@ -6,11 +6,12 @@
 
 #pragma once
 
-#include <cmath>
 #include <framework/base/base.h>
+#include <framework/base/libc.h>
 
-//#define SIMD_ALTIVEC
-#define SIMD_SSE 2
+#ifdef F_CPU_X86
+#	define SIMD_SSE 2
+#endif
 
 // ----------------------------------------------------------------
 // Apple, IBM AltiVec/VMX
@@ -52,10 +53,10 @@
 		int32	i32[4];
 	} v128;
 
-	F_FORCEINLINE v128 v128_Construct(fp32 f)								{ v128 v; v.f32[0]=f; v.f32[1]=f; v.f32[2]=f; v.f32[3]=f; return v; }
-	F_FORCEINLINE v128 v128_Construct(fp32 x, fp32 y, fp32 z, fp32 w)		{ v128 v; v.f32[0]=x; v.f32[1]=y; v.f32[2]=z; v.f32[3]=w; return v; }
-	F_FORCEINLINE v128 v128_Construct(int32 i)								{ v128 v; v.i32[0]=i; v.i32[1]=i; v.i32[2]=i; v.i32[3]=i; return v; }
-	F_FORCEINLINE v128 v128_Construct(int32 x, int32 y, int32 z, int32 w)	{ v128 v; v.i32[0]=x; v.i32[1]=y; v.i32[2]=z; v.i32[3]=w; return v; }
+	v128 v128_Construct(fp32 f)								{ v128 v; v.f32[0]=f; v.f32[1]=f; v.f32[2]=f; v.f32[3]=f; return v; }
+	v128 v128_Construct(fp32 x, fp32 y, fp32 z, fp32 w)		{ v128 v; v.f32[0]=x; v.f32[1]=y; v.f32[2]=z; v.f32[3]=w; return v; }
+	v128 v128_Construct(int32 i)							{ v128 v; v.i32[0]=i; v.i32[1]=i; v.i32[2]=i; v.i32[3]=i; return v; }
+	v128 v128_Construct(int32 x, int32 y, int32 z, int32 w)	{ v128 v; v.i32[0]=x; v.i32[1]=y; v.i32[2]=z; v.i32[3]=w; return v; }
 #endif
 
 /*-----------------------------------------------------------------*\
@@ -442,7 +443,7 @@ F_FORCEINLINE v128 v128_Sqrt(v128 v)
 #elif defined SIMD_SSE
 	return _mm_sqrt_ps(v);
 #else
-	return v128_Construct(sqrt(v.f32[0]), sqrt(v.f32[1]), sqrt(v.f32[2]), sqrt(v.f32[3]));
+	return v128_Construct(FSqrt(v.f32[0]), FSqrt(v.f32[1]), FSqrt(v.f32[2]), FSqrt(v.f32[3]));
 #endif
 }
 
@@ -490,7 +491,7 @@ F_FORCEINLINE v128 v128_Rcp(v128 v)
 
 /*
 	Function: v128_RSqrtEst
-		Element wise reciprocal square root (1/sqrt(x)) estimate.
+		Element wise reciprocal square root (1/FSqrt(x)) estimate.
 */
 F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
 {
@@ -501,13 +502,13 @@ F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
 #elif defined SIMD_SSE
 	return _mm_rsqrt_ps(v);
 #else
-	return v128_Construct(1.0f/sqrt(v.f32[0]), 1.0f/sqrt(v.f32[1]), 1.0f/sqrt(v.f32[2]), 1.0f/sqrt(v.f32[3]));
+	return v128_Construct(1.0f/FSqrt(v.f32[0]), 1.0f/FSqrt(v.f32[1]), 1.0f/FSqrt(v.f32[2]), 1.0f/FSqrt(v.f32[3]));
 #endif
 }
 
 /*
 	Function: v128_RSqrt
-		Element wise reciprocal square root (1/sqrt(x)).
+		Element wise reciprocal square root (1/FSqrt(x)).
 		Calulated using the reciprocal square root estimate and performing a one step Newton-Raphson refinement.
 */
 F_FORCEINLINE v128 v128_RSqrt(v128 v)
@@ -532,7 +533,7 @@ F_FORCEINLINE v128 v128_RSqrt(v128 v)
 //	TODO: Truly horrible
 	return v128_Div(v128_Scalar(1.0f), _mm_sqrt_ps(v));
 #else
-	return v128_Construct(1.0f/sqrt(v.f32[0]), 1.0f/sqrt(v.f32[1]), 1.0f/sqrt(v.f32[2]), 1.0f/sqrt(v.f32[3]));
+	return v128_Construct(1.0f/FSqrt(v.f32[0]), 1.0f/FSqrt(v.f32[1]), 1.0f/FSqrt(v.f32[2]), 1.0f/FSqrt(v.f32[3]));
 #endif
 }
 

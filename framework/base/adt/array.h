@@ -821,7 +821,7 @@ public:
 	void operator = (const FArrayInplace<T, TCapacity, TMemCopy>& v) { FArray<T, TMemCopy>::operator = (v); }
 
 private:
-	uint8 m_StaticData[TCapacity * sizeof T];
+	uint8 m_StaticData[TCapacity * sizeof(T)];
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

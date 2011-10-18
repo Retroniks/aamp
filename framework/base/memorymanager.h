@@ -41,16 +41,19 @@ enum
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMemHeap
+// Class:		FMemoryAllocatorTLSF
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMemHeap
+class FMemoryAllocatorTLSF
 {
-	F_CLASS_COPYPROTECT(FMemHeap);
+	F_CLASS_COPYPROTECT(FMemoryAllocatorTLSF);
 
 public:
-	FMemHeap(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
-	~FMemHeap();
+	FMemoryAllocatorTLSF();
+	~FMemoryAllocatorTLSF();
+
+	// Create allocator
+	void Create(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
 
 	// Allocates n bytes of memory
 	void* Alloc(int Size, int Alignment = 0);
@@ -72,7 +75,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-T* FMemHeap::New(int Alignment)
+T* FMemoryAllocatorTLSF::New(int Alignment)
 {
 	void* pMem = Alloc(sizeof(T), Alignment);
 	return FPlacementNew (pMem) T;
@@ -83,23 +86,28 @@ T* FMemHeap::New(int Alignment)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FMemHeap::Delete(T* pObj)
+void FMemoryAllocatorTLSF::Delete(T* pObj)
 {
 	pObj->~T();
 	Free(pObj);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMemHeapIncremental
+// Class:		FMemoryAllocatorLinear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMemHeapIncremental
+class FMemoryAllocatorLinear
 {
-	F_CLASS_COPYPROTECT(FMemHeapIncremental);
+	F_CLASS_COPYPROTECT(FMemoryAllocatorLinear);
 
 public:
-	FMemHeapIncremental(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
-	~FMemHeapIncremental();
+	FMemoryAllocatorLinear();
+	~FMemoryAllocatorLinear();
+
+	// Create allocator
+	void Create(int Size, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
+	// Create allocato
+	void Create(int Size, void* pStorage, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
 
 	// Allocates n bytes of memory (THREAD SAFE)
 	void* Alloc(int Size, int Alignment = 0);
@@ -124,7 +132,7 @@ private:
 	uint32 m_Size;
 	uint32 m_Cursor;
 	uint16 m_DefaultAlignment;
-	uint16 m_bSystemStorage;
+	uint16 m_bUserStorage;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -132,7 +140,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-T* FMemHeapIncremental::New(int Alignment)
+T* FMemoryAllocatorLinear::New(int Alignment)
 {
 	void* pMem = Alloc(sizeof(T), Alignment);
 	return FPlacementNew (pMem) T;
@@ -143,7 +151,7 @@ T* FMemHeapIncremental::New(int Alignment)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FMemHeapIncremental::Delete(T* pObj)
+void FMemoryAllocatorLinear::Delete(T* pObj)
 {
 	pObj->~T();
 }
