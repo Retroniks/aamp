@@ -78,7 +78,7 @@ fp32 FTimer::GetTime() const
 // Function:	FScopeTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FScopeTimer::FScopeTimer(const char* pName) : m_pName(pName)
+FScopeTimer::FScopeTimer(const char* pName, fp32 Threshold) : m_pName(pName), m_Threshold(Threshold)
 {
 	FTimer::Start();
 }
@@ -89,5 +89,8 @@ FScopeTimer::FScopeTimer(const char* pName) : m_pName(pName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FScopeTimer::~FScopeTimer()
 {
-	FTraceMessage("%s: %.04f ms\n", m_pName, FTimer::Stop() * 1000.0f);
+	fp32 ElapsedTime = FTimer::Stop();
+
+	if (ElapsedTime > m_Threshold)
+		FTraceMessage("%s: %.04f ms\n", m_pName, ElapsedTime*1000.0f);
 }

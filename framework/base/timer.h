@@ -40,9 +40,10 @@ private:
 class FScopeTimer : public FTimer
 {
 public:
-	FScopeTimer(const char* pName);
+	FScopeTimer(const char* pName, fp32 Threshold);
 	~FScopeTimer();
 
 private:
 	const char* m_pName;
+	fp32 m_Threshold;
 };

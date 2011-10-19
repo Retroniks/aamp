@@ -220,7 +220,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pBlock->m_HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		FSystem::Trace("HALT: Memory overrun detected\n");
+		FTraceMessage("HALT: Memory overrun detected\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -231,7 +231,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		FSystem::Trace("HALT: Memory overrun detected\n");
+		FTraceMessage("HALT: Memory overrun detected\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -407,7 +407,7 @@ int NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		FCStringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
-		FSystem::Trace(Buffer);
+		FTraceMessage(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->m_Size;
 		pCurrentBlock = pCurrentBlock->m_pNext;
@@ -416,7 +416,7 @@ int NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		FCStringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		FSystem::Trace(Buffer);
+		FTraceMessage(Buffer);
 	}
 
 	return TotalLeakedBytes;
