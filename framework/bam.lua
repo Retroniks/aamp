@@ -1,9 +1,4 @@
-if ModuleFilename() then
-	local ep = PathDir(ModuleFilename())
-	Import(PathJoin(ep, "build/system/build.lua"))
-else
-	Import("build/system/build.lua")
-end
+Import(PathJoin(PathDir(ModuleFilename()), "build/system/buildsystem.lua"))
 
 AddConfig("debug", "build/configs/debug.lua")
 AddConfig("release", "build/configs/release.lua")

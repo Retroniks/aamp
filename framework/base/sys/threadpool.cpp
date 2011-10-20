@@ -7,6 +7,8 @@
 #include <framework/base/sys/sys.h>
 #include "threadpool.h"
 
+#define THREADPOOL_DISABLE 
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WorkerThread
 // Description: N/A
@@ -72,6 +74,10 @@ bool FThreadPool::Compare(const FThreadPool::LJobDef& Job0, const FThreadPool::L
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FThreadPool::FThreadPool(int nWorkerThreads)
 {
+#ifdef THREADPOOL_DISABLE
+	nWorkerThreads = 0;
+#endif
+
 	if (nWorkerThreads == FTHREADPOOL_THREADS_AUTODETECT)
 		nWorkerThreads = FGetSystem()->GetInfo()->m_nHardwareThreads;
 

@@ -1020,6 +1020,70 @@
 				</File>
 			</Filter>
 		</Filter>
+		<Filter
+			Name="build"
+			>
+			<Filter
+				Name="targets"
+				>
+				<File
+					RelativePath="..\build\targets\android.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\targets\win32.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\targets\windows.lua"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="configs"
+				>
+				<File
+					RelativePath="..\build\configs\common.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\configs\debug.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\configs\release.lua"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="system"
+				>
+				<File
+					RelativePath="..\build\system\batch.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\system\buildsystem.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\system\config.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\system\target.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\system\unit.lua"
+					>
+				</File>
+			</Filter>
+		</Filter>
+		<File
+			RelativePath="..\bam.lua"
+			>
+		</File>
 	</Files>
 	<Globals>
 	</Globals>

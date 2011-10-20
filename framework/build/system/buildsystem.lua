@@ -38,13 +38,13 @@ function AddUnitsInDir(path)
 end
 
 function IntermediateOutput_Obj(settings, input)
-	local full_file = PathFilename(input)
-	local name = PathBase(full_file)
-	local path = string.gsub(input, full_file, "")
+	local file = PathFilename(input)
+	local name = PathBase(file)
+	local path = PathDir(input)
 
-	-- remove leading ../
-	path = string.gsub(Path(path), "%../", "")
-	
+	path = string.gsub(path, _bam_path, "")
+	path = string.gsub(Path(path), "%../", "") -- remove leading ../
+
 	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
 end
 

@@ -115,7 +115,11 @@ void FShaderContext_OpenGL::DeleteShaderPrograms()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
+	FTraceMessage("[FShaderContext_OpenGL] Loading shaders... ");
+
 	FGetSystem()->DirectoryTraverse(Path, false, this);
+
+	FTraceMessage("OK\n");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

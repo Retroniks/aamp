@@ -783,6 +783,12 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 {
 	uint64 Viewport = 0;	
 
+	for (int i = 0; i < nCommands; i++)
+	{
+		F_ASSERT(ppCommands[i]);
+	}
+
+
 	if (!(Flags & RD_SUBMIT_FLAG_NOSORT))
 		qsort((void*)ppCommands, nCommands, sizeof(FRenderCommand*), Compare);
 
