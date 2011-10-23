@@ -35,9 +35,9 @@ public:
 	virtual void PageFlip() { }
 
 	virtual bool IsResponding() const { return true; }
-	virtual int GetCapability(ERenderDriverCapability) { return 0; }
+	virtual int GetCapability(FRenderFeature) { return 0; }
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(1280, 720); }
-	virtual ERenderDriverVendor GetVendor() const { return RD_VENDOR_UNKNOWN; };
+	virtual FRenderDeviceVendor GetVendor() const { return F_RENDER_VENDOR_UNKNOWN; };
 	virtual const FRenderDriverInfo& GetInfo() const { static FRenderDriverInfo Stat; return Stat; }
 };
 

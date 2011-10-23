@@ -12,20 +12,20 @@
 // Function:	TranslateImageFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static ERenderDriverTexFormat RD_TranslateImageFormat(const FImage& Image)
+static FRenderTextureFormat F_RENDER_TranslateImageFormat(const FImage& Image)
 {
 	switch (Image.GetFormat())
 	{
 		case FImage::FMT_GREY8:
-			return RD_FMT_R8;
+			return F_RENDER_FMT_R8;
 		case FImage::FMT_RGB8:
-			return RD_FMT_RGB8;
+			return F_RENDER_FMT_RGB8;
 		case FImage::FMT_RGBA8:
-			return RD_FMT_RGBA8;
+			return F_RENDER_FMT_RGBA8;
 	}
 
 	F_BREAKPOINT;
-	return RD_FMT_RGBA8;
+	return F_RENDER_FMT_RGBA8;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,10 +54,10 @@ FTexture::~FTexture()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTexture::Create(const FImage& Image, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp)
+bool FTexture::Create(const FImage& Image, FRenderTextureFilter Filter, FRenderTextureClamp Clamp)
 {
 	F_ASSERT(Image.IsValid());
-	Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), RD_TranslateImageFormat(Image), Filter, Clamp);
+	Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), F_RENDER_TranslateImageFormat(Image), Filter, Clamp);
 	return true;
 }
 
@@ -65,7 +65,7 @@ bool FTexture::Create(const FImage& Image, ERenderDriverTexFilter Filter, ERende
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTexture::Create(const FString& Filename, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp)
+bool FTexture::Create(const FString& Filename, FRenderTextureFilter Filter, FRenderTextureClamp Clamp)
 {
 	FImage Image;
 	FBlockFileReader Reader(Filename);
@@ -80,7 +80,7 @@ bool FTexture::Create(const FString& Filename, ERenderDriverTexFilter Filter, ER
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTexture::Create(int Width, int Height, const void* pData, ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int Flags)
+void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int Flags)
 {
 	Destroy();
 

@@ -1,3 +1,4 @@
+#include <cmath>
 #include <framework/base/random.h>
 #include "display.h"
 #include "render.h"
@@ -10,8 +11,9 @@ const fp32 NEARCLIP = 1.0f;
 // Function:	DRenderContext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay), m_Heap(F_KILOBYTES(256))
+DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay)
 {
+	m_Heap.Create(F_KILOBYTES(256));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

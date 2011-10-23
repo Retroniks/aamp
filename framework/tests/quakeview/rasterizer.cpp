@@ -1,3 +1,4 @@
+#include <cmath>
 #include <framework/base/cpu/v128util.h>
 #include <framework/base/random.h>
 #include "rasterizer.h"
@@ -89,7 +90,6 @@ void QRasterizer::RasterTriangle(vec3* pV, vec2* pUV)
 	// Clip
 	if (pV4[0].z > NearPlane || pV4[1].z > NearPlane || pV4[2].z > NearPlane)
 	{
-		return;
 		static vec4 V4Clip[RASTER_FACE_MAXVERTICES];
 		int nV4Clip;
 

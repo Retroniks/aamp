@@ -36,7 +36,7 @@ void FGTKImageBox::OnProperties(const FRegistry<>& Reg)
 
 	if (Image.Load(Filename))
 	{
-		m_Texture.Create(Image, RD_TEXTURE_FILTER_NEAREST, RD_TEXTURE_CLAMP_EDGE);
+		m_Texture.Create(Image, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
 		m_Size = m_Texture.GetDimensions();
 	}
 }

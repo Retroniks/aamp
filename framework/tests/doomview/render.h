@@ -244,7 +244,7 @@ private:
 	DDisplay* m_pDisplay;
 	DRenderView const* m_pView;
 
-	FMemHeapIncremental m_Heap;
+	FMemoryAllocatorLinear m_Heap;
 	FArrayPOD<DRasterPlane*> m_Planes;
 };
 

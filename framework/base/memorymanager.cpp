@@ -163,8 +163,8 @@ namespace
 	};
 
 	const int 		BLOCK_SIZE			= sizeof SMemoryBlock;
-	const int 		GUARD_PATTERN		= 0xBABE;
-	const int 		GUARD_SIZE			= 2;
+	const int 		GUAF_RENDER_PATTERN		= 0xBABE;
+	const int 		GUAF_RENDER_SIZE			= 2;
 
 	SMemoryBlock*	g_pFirst			= 0x0;
 	SMemoryStats	g_MemoryStats;
@@ -217,7 +217,7 @@ static bool RemoveBlock(SMemoryBlock* pBlock)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool ValidateBlock(SMemoryBlock* pBlock)
 {
-	if (pBlock->m_HeadGuard != GUARD_PATTERN)
+	if (pBlock->m_HeadGuard != GUAF_RENDER_PATTERN)
 	{
 		// Head guard destroyed
 		FTraceMessage("HALT: Memory overrun detected\n");
@@ -228,7 +228,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	// Read tail guard as bytes as we can't read unaligned words/halfwords
 	uint8* pTailGuard = (uint8*)pBlock + BLOCK_SIZE + pBlock->m_Size;
 
-	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
+	if (pTailGuard[0] != (GUAF_RENDER_PATTERN >> 8) || pTailGuard[1] != (GUAF_RENDER_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
 		FTraceMessage("HALT: Memory overrun detected\n");
@@ -249,7 +249,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 
 	FMutexLock Lock(g_pMemMutex);
 
-	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
+	int TotalSize = BLOCK_SIZE + Size + GUAF_RENDER_SIZE;
 
 	uint8* pPtr = (uint8*)malloc(TotalSize);
 	//uint8 *pPtr = (uint8*)tlsf_malloc(g_hPool, TotalSize);
@@ -271,12 +271,12 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 	FMemFill(pPtr + BLOCK_SIZE, Size, 0xCC);
 
 	// Initialize guards
-	pBlock->m_HeadGuard = GUARD_PATTERN;
+	pBlock->m_HeadGuard = GUAF_RENDER_PATTERN;
 
 	// Write tail guard as bytes as we can't write unaligned words/halfwords
 	uint8* pTailGuard = pPtr + BLOCK_SIZE + Size;
-	pTailGuard[0] = GUARD_PATTERN >> 8;
-	pTailGuard[1] = GUARD_PATTERN & 0xFF;
+	pTailGuard[0] = GUAF_RENDER_PATTERN >> 8;
+	pTailGuard[1] = GUAF_RENDER_PATTERN & 0xFF;
 
 	// Add this block to the list
 	AddBlock(pBlock);

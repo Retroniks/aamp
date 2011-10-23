@@ -33,7 +33,7 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData)
+void FRenderBuffer::Create(FF_RENDER_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData)
 {
 	Destroy();
 
@@ -71,7 +71,7 @@ void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int Byt
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderBuffer::Destroy()
 {
-	if (m_Flags & RD_BUFFER_FLAG_FREESYSMEM)
+	if (m_Flags & F_RENDER_BUFFER_FLAG_FREESYSMEM)
 		FDelete [] FAtomicExchange(m_BufferData.m_pSysMem, 0x0);
 
 	if (m_pResource)
@@ -121,7 +121,7 @@ FRenderGeometry::FRenderGeometry()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderGeometry::~FRenderGeometry()
 {
-	if (m_Flags & RD_GEOMETRY_FLAG_FREEBUFFERS)
+	if (m_Flags & F_RENDER_GEOMETRY_FLAG_FREEBUFFERS)
 	{
 		FDelete m_pIB;
 		FDelete m_pVB;
@@ -132,9 +132,9 @@ FRenderGeometry::~FRenderGeometry()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::Create(ERenderDriverPrimitive Primitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount)
+void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount)
 {
-	F_ASSERT(pVB->m_Type == RD_BUFFER_VERTEX);
+	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
 
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
@@ -151,10 +151,10 @@ void FRenderGeometry::Create(ERenderDriverPrimitive Primitive, int Flags, FRende
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::Create(ERenderDriverPrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount)
+void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount)
 {
-	F_ASSERT(pIB->m_Type == RD_BUFFER_INDEX);
-	F_ASSERT(pVB->m_Type == RD_BUFFER_VERTEX);
+	F_ASSERT(pIB->m_Type == F_RENDER_BUFFER_INDEX);
+	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
 
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;

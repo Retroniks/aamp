@@ -7,10 +7,8 @@
 #pragma once
 
 #include <framework/base/signal.h>
-#include <framework/base/sys/atomic.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
-#include <framework/base/math/vec4.h>
 #include <framework/base/math/mat4.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/drv/drv.h>
@@ -26,250 +24,250 @@ class FRenderGeometry;
 struct FRenderTargetInfo;
 
 // Flags
-enum ERenderDriverFlag
+enum FRenderFlag
 {
-	RD_FLAG_FULLSCREEN					= F_BIT(0),
-	RD_FLAG_MSAA_X1						= F_BIT(1),
-	RD_FLAG_MSAA_X2						= F_BIT(2),
-	RD_FLAG_MSAA_X4						= F_BIT(3),
+	F_RENDER_FLAG_FULLSCREEN			= F_BIT(0),
+	F_RENDER_FLAG_MSAA_X1				= F_BIT(1),
+	F_RENDER_FLAG_MSAA_X2				= F_BIT(2),
+	F_RENDER_FLAG_MSAA_X4				= F_BIT(3),
 };
 
-// Render driver capabilities
-enum ERenderDriverCapability
+// Driver features
+enum FRenderFeature
 {
-	RD_CAPABILITY_PROGRAM_GEOMETRY,											// Geometry program support
-	RD_CAPABILITY_PROGRAM_TESSELLATION,										// Tessellation program support 
-	RD_CAPABILITY_ALIGNMENT_INDEXBUFFER,									// All index buffers must be aligned to this value
-	RD_CAPABILITY_ALIGNMENT_VERTEXBUFFER,									// All vertex buffers must be aligned to this value
-	RD_CAPABILITY_ALIGNMENT_CONSTANTBUFFER,									// All constant buffers must be aligned to this value
+	F_RENDER_FEATURE_PROGRAM_GEOMETRY,										// Geometry program support
+	F_RENDER_FEATURE_PROGRAM_TESSELLATION,									// Tessellation program support 
+	F_RENDER_FEATURE_ALIGNMENT_INDEXBUFFER,									// All index buffers must be aligned to this value
+	F_RENDER_FEATURE_ALIGNMENT_VERTEXBUFFER,								// All vertex buffers must be aligned to this value
+	F_RENDER_FEATURE_ALIGNMENT_CONSTANTBUFFER,								// All constant buffers must be aligned to this value
 };
 
 // Device vendor
-enum ERenderDriverVendor
+enum FRenderDeviceVendor
 {
-	RD_VENDOR_ATI,
-	RD_VENDOR_INTEL,
-	RD_VENDOR_NVIDIA,
-	RD_VENDOR_UNKNOWN,
+	F_RENDER_VENDOR_ATI,
+	F_RENDER_VENDOR_INTEL,
+	F_RENDER_VENDOR_NVIDIA,
+	F_RENDER_VENDOR_UNKNOWN,
 };
 
 // Clear flags
-enum ERenderDriverClearFlag
+enum FRenderClearFlag
 {
-	RD_CLEARFLAG_COLOR					= F_BIT(0),
-	RD_CLEARFLAG_DEPTH					= F_BIT(1),
-	RD_CLEARFLAG_STENCIL				= F_BIT(2),
+	F_RENDER_CLEARFLAG_COLOR			= F_BIT(0),
+	F_RENDER_CLEARFLAG_DEPTH			= F_BIT(1),
+	F_RENDER_CLEARFLAG_STENCIL			= F_BIT(2),
 };
 
 // Cull mode
-enum ERenderDriverCull
+enum FRenderFaceCull
 {
-	RD_CULL_NEVER,
-	RD_CULL_BACKFACE,
-	RD_CULL_FRONTFACE,
+	F_RENDER_FACECULL_NEVER,
+	F_RENDER_FACECULL_BACKFACE,
+	F_RENDER_FACECULL_FRONTFACE,
 };
 
 // Random constants
 enum
 {
-	RD_MAX_COLORATTACHMENTS				= 8,								// Maximum number of color attachments in a render target
-	RD_MAX_TEXTUREBINDINGS				= 8,								// Maximum number of textures in a attrib struct
-	RD_MAX_CONSTANTBINDINGS				= 2,								// Maximum number of constant buffers in a attrib struct
-	RD_ZFMT_BIT							= 0x40								// Bit to indicate depth format
+	F_RENDER_MAX_COLORATTACHMENTS		= 8,								// Maximum number of color attachments in a render target
+	F_RENDER_MAX_TEXTUREBINDINGS		= 8,								// Maximum number of textures in a attrib struct
+	F_RENDER_MAX_CONSTANTBINDINGS		= 2,								// Maximum number of constant buffers in a attrib struct
+	R_RENDER_ZFMT_BIT					= 0x40,								// Bit to indicate depth format
+	F_RENDER_MIPMAP_BIT					= 0x10, 							// Bit set if filter has mipmapping
 };
 
-// Color formats
-enum ERenderDriverTexFormat
+// Texture formats
+enum FRenderTextureFormat
 {
-	RD_FMT_R8,																// Integer format
-	RD_FMT_RGB8,															// Integer format
-	RD_FMT_RGBA8,															// Integer format
-	RD_FMT_RGB10_A2,														// Integer format
-	RD_FMT_SRGB8,															// Integer format
-	RD_FMT_SRGB8_A8,														// Integer format
-	RD_FMT_R16F,															// Float format
-	RD_FMT_R32F,															// Float format
-	RD_FMT_RGBA16F,															// Float format
-	RD_FMT_RGBA32F,															// Float format
+	F_RENDER_FMT_R8,														// Integer format
+	F_RENDER_FMT_RGB8,														// Integer format
+	F_RENDER_FMT_RGBA8,														// Integer format
+	F_RENDER_FMT_RGB10_A2,													// Integer format
+	F_RENDER_FMT_SRGB8,														// Integer format
+	F_RENDER_FMT_SRGB8_A8,													// Integer format
+	F_RENDER_FMT_R16F,														// Float format
+	F_RENDER_FMT_R32F,														// Float format
+	F_RENDER_FMT_RGBA16F,													// Float format
+	F_RENDER_FMT_RGBA32F,													// Float format
 
-	RD_ZFMT_Z16 = RD_ZFMT_BIT,												// 16-bit
-	RD_ZFMT_Z24,															// 24-bit
-	RD_ZFMT_Z32,															// 32-bit
-	RD_ZFMT_Z24_S8,															// Interleaved depth (24-bit) and stencil (8-bit)
+	F_RENDER_FMT_Z16 = R_RENDER_ZFMT_BIT,									// 16-bit depth
+	F_RENDER_FMT_Z24,														// 24-bit depth
+	F_RENDER_FMT_Z32,														// 32-bit depth
+	F_RENDER_FMT_Z24_S8,													// 24-bit depth + 8-bit stencil
 };
 
 // Texture types
-enum ERenderDriverTexType
+enum FRenderTextureType
 {
-	RD_TEXTURE_2D,															// 2D texture
-	RD_TEXTURE_3D,															// 3D texture
-	RD_TEXTURE_CUBEMAP,														// Cube texture
+	F_RENDER_TEXTURE_2D,													// 2D texture
+	F_RENDER_TEXTURE_3D,													// 3D texture
+	F_RENDER_TEXTURE_CUBEMAP,												// Cube texture
 };
 
 // Texture clamp
-enum ERenderDriverTexClamp
+enum FRenderTextureClamp
 {
-	RD_TEXTURE_CLAMP_NONE,													// No clamping so texture will repeat
-	RD_TEXTURE_CLAMP_EDGE,													// Clamp texcoords to edges
+	F_RENDER_TEXTURE_CLAMP_NONE,											// No clamping so texture will repeat
+	F_RENDER_TEXTURE_CLAMP_EDGE,											// Clamp texcoords to edges
 };
 
 // Texture filters
-enum ERenderDriverTexFilter
+enum FRenderTextureFilter
 {
-	RD_TEXTURE_FILTER_MIPBIT			= 0x10, 							// Bit set if filter has mipmapping
-	RD_TEXTURE_FILTER_NEAREST			= 0x01,								// Simple point sampling
-	RD_TEXTURE_FILTER_NEAREST_MIPMAP	= 0x02 | RD_TEXTURE_FILTER_MIPBIT,	// Simple point sampling with interpolation
-	RD_TEXTURE_FILTER_BILINEAR			= 0x04,								// Bilinear sampling
-	RD_TEXTURE_FILTER_BILINEAR_MIPMAP	= 0x08 | RD_TEXTURE_FILTER_MIPBIT,	// Bilinear sampling with mipmap interpolation
+	F_RENDER_TEXTURE_FILTER_NEAREST			= 0x01,							// Simple point sampling
+	F_RENDER_TEXTURE_FILTER_NEAREST_MIPMAP	= 0x02 | F_RENDER_MIPMAP_BIT,	// Simple point sampling with interpolation
+	F_RENDER_TEXTURE_FILTER_BILINEAR		= 0x04,							// Bilinear sampling
+	F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP	= 0x08 | F_RENDER_MIPMAP_BIT,	// Bilinear sampling with mipmap interpolation
 };
 
 // Primitives
-enum ERenderDriverPrimitive
+enum FRenderPrimitive
 {
-	RD_PRIMITIVE_LINE_LIST,
-	RD_PRIMITIVE_POINT_LIST,
-	RD_PRIMITIVE_TRIANGLE_LIST,
-	RD_PRIMITIVE_TRIANGLE_STRIP,
+	F_RENDER_PRIMITIVE_LINE_LIST,
+	F_RENDER_PRIMITIVE_POINT_LIST,
+	F_RENDER_PRIMITIVE_TRIANGLE_LIST,
+	F_RENDER_PRIMITIVE_TRIANGLE_STRIP,
 };
 
 // Raster modes
-enum ERenderDriverRasterMode
+enum FRenderRasterMode
 {
-	RD_RASTERMODE_WIRE,
-	RD_RASTERMODE_FILL,
+	F_RENDER_RASTERMODE_WIRE,
+	F_RENDER_RASTERMODE_FILL,
 };
 
 // Tests
-enum ERenderDriverTest
+enum FRenderTest
 {
-	RD_TEST_LESS,
-	RD_TEST_LESS_EQUAL,
-	RD_TEST_EQUAL,
-	RD_TEST_NOT_EQUAL,
-	RD_TEST_GREATER,
-	RD_TEST_GREATER_EQUAL,
-	RD_TEST_ALWAYS,
+	F_RENDER_TEST_LESS,
+	F_RENDER_TEST_LESS_EQUAL,
+	F_RENDER_TEST_EQUAL,
+	F_RENDER_TEST_NOT_EQUAL,
+	F_RENDER_TEST_GREATER,
+	F_RENDER_TEST_GREATER_EQUAL,
+	F_RENDER_TEST_ALWAYS,
 };
 
 // Stencil operations
 enum ERenderDriverStencilOp
 {
-	RD_STENCILOP_ZERO,
-	RD_STENCILOP_KEEP,
-	RD_STENCILOP_REPLACE,
-	RD_STENCILOP_INCR,
-	RD_STENCILOP_DECR,
-	RD_STENCILOP_INCR_WRAP,
-	RD_STENCILOP_DECR_WRAP,
-	RD_STENCILOP_INVERT,
+	F_RENDER_STENCILOP_ZERO,
+	F_RENDER_STENCILOP_KEEP,
+	F_RENDER_STENCILOP_REPLACE,
+	F_RENDER_STENCILOP_INCR,
+	F_RENDER_STENCILOP_DECR,
+	F_RENDER_STENCILOP_INCR_WRAP,
+	F_RENDER_STENCILOP_DECR_WRAP,
+	F_RENDER_STENCILOP_INVERT,
 };
 
 // Blend operations
 enum ERenderDriverBlend
 {
-	RD_BLEND_ZERO,
-	RD_BLEND_ONE,
-	RD_BLEND_SRCCOLOR,
-	RD_BLEND_INVSRCCOLOR,
-	RD_BLEND_SRCALPHA,
-	RD_BLEND_INVSRCALPHA,
-	RD_BLEND_DESTCOLOR,
-	RD_BLEND_INVDESTCOLOR,
-	RD_BLEND_DESTALPHA,
-	RD_BLEND_INVDESTALPHA,
+	F_RENDER_BLEND_ZERO,
+	F_RENDER_BLEND_ONE,
+	F_RENDER_BLEND_SRCCOLOR,
+	F_RENDER_BLEND_INVSRCCOLOR,
+	F_RENDER_BLEND_SRCALPHA,
+	F_RENDER_BLEND_INVSRCALPHA,
+	F_RENDER_BLEND_DESTCOLOR,
+	F_RENDER_BLEND_INVDESTCOLOR,
+	F_RENDER_BLEND_DESTALPHA,
+	F_RENDER_BLEND_INVDESTALPHA,
 };
 
 // Blend modes
 enum ERenderDriverBlendMode
 {
-	RD_BLENDMODE_REPLACE,													// sc
-	RD_BLENDMODE_ADD,														// sc + dc
-	RD_BLENDMODE_SCREEN,													// sc + dc*(1-sc)
-	RD_BLENDMODE_MODULATE,													// sc * dc
-	RD_BLENDMODE_ALPHAADD,													// sc*sa + dc)
-	RD_BLENDMODE_ALPHABLEND,												// sc*sa + dc*(1-sa)
-	RD_BLENDMODE_ALPHABLEND_PREMULT,										// sc + dc*(1-sa)
+	F_RENDER_BLENDMODE_REPLACE,												// sc
+	F_RENDER_BLENDMODE_ADD,													// sc + dc
+	F_RENDER_BLENDMODE_SCREEN,												// sc + dc*(1-sc)
+	F_RENDER_BLENDMODE_MODULATE,											// sc * dc
+	F_RENDER_BLENDMODE_ALPHAADD,											// sc*sa + dc)
+	F_RENDER_BLENDMODE_ALPHABLEND,											// sc*sa + dc*(1-sa)
+	F_RENDER_BLENDMODE_ALPHABLEND_PREMULT,									// sc + dc*(1-sa)
 };
 
 // Data types
 enum ERenderDriverDataType
 {
-	RD_DATATYPE_INT8,
-	RD_DATATYPE_INT16,
-	RD_DATATYPE_INT32,
-	RD_DATATYPE_UINT8,
-	RD_DATATYPE_UINT16,
-	RD_DATATYPE_UINT32,
-	RD_DATATYPE_FLOAT32,
+	F_RENDER_DATATYPE_INT8,
+	F_RENDER_DATATYPE_INT16,
+	F_RENDER_DATATYPE_INT32,
+	F_RENDER_DATATYPE_UINT8,
+	F_RENDER_DATATYPE_UINT16,
+	F_RENDER_DATATYPE_UINT32,
+	F_RENDER_DATATYPE_FLOAT32,
 };
 
 // Buffer usage
 enum ERenderDriverUsage
 {
-	RD_USAGE_STATIC,														// Static usage. Fill once render many
-	RD_USAGE_DYNAMIC														// Dynamic usage. Fill many render many
+	F_RENDER_USAGE_STATIC,													// Static usage. Fill once render many
+	F_RENDER_USAGE_DYNAMIC													// Dynamic usage. Fill many render many
 };
 
 // Vertex attributes
 enum ERenderDriverVertexAttrib
 {
-	RD_VATTRIB_POSITION,													// "VPosition"
-	RD_VATTRIB_NORMAL,														// "VNormal"
-	RD_VATTRIB_TANGENT,														// "VTangent"
-	RD_VATTRIB_TEXCOORD0,													// "VTexCoord0"
-	RD_VATTRIB_TEXCOORD1,													// "VTexCoord1"
-	RD_VATTRIB_COLOR,														// "VColor"
-	RD_MAX_VATTRIB,
+	F_RENDER_VATTRIB_POSITION,												// "VPosition"
+	F_RENDER_VATTRIB_NORMAL,												// "VNormal"
+	F_RENDER_VATTRIB_TANGENT,												// "VTangent"
+	F_RENDER_VATTRIB_TEXCOORD0,												// "VTexCoord0"
+	F_RENDER_VATTRIB_TEXCOORD1,												// "VTexCoord1"
+	F_RENDER_VATTRIB_COLOR,													// "VColor"
+	F_RENDER_MAX_VATTRIB,
 };
 
 // Vertex attributes bits
 enum ERenderDriverVertexAttribBit
 {
-	RD_VATTRIB_BIT_POSITION				= F_BIT(0),
-	RD_VATTRIB_BIT_NORMAL				= F_BIT(1),
-	RD_VATTRIB_BIT_TANGENT				= F_BIT(2),
-	RD_VATTRIB_BIT_TEXCOORD0			= F_BIT(3),
-	RD_VATTRIB_BIT_TEXCOORD1			= F_BIT(4),
-	RD_VATTRIB_BIT_COLOR				= F_BIT(5)
+	F_RENDER_VATTRIB_BIT_POSITION			= F_BIT(0),
+	F_RENDER_VATTRIB_BIT_NORMAL				= F_BIT(1),
+	F_RENDER_VATTRIB_BIT_TANGENT			= F_BIT(2),
+	F_RENDER_VATTRIB_BIT_TEXCOORD0			= F_BIT(3),
+	F_RENDER_VATTRIB_BIT_TEXCOORD1			= F_BIT(4),
+	F_RENDER_VATTRIB_BIT_COLOR				= F_BIT(5)
 };
 
 // Texture flags
-enum FRD_TextureFlag
+enum FF_RENDER_TextureFlag
 {
-	RD_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),							// Texture is shadow map
+	F_RENDER_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),						// Texture is shadow map
 };
 
 // Geometry flags
-enum FRD_GeomeryFlag
+enum FF_RENDER_GeomeryFlag
 {
-	RD_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),							// Will free render buffers when destructed
+	F_RENDER_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),						// Will free render buffers when destructed
 };
 
 // Buffer flags
-enum FRD_BufferFlag
+enum FF_RENDER_BufferFlag
 {
-	RD_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),							// Will free system side memory after uploaded to device
+	F_RENDER_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),						// Will free system side memory after uploaded to device
 };
 
 // Buffer types
-enum FRD_BufferType
+enum FF_RENDER_BufferType
 {
-	RD_BUFFER_INDEX,														// Index buffer
-	RD_BUFFER_VERTEX,														// Vertex buffer
-	RD_BUFFER_CONSTANT														// Program constant buffer
+	F_RENDER_BUFFER_INDEX,													// Index buffer
+	F_RENDER_BUFFER_VERTEX,													// Vertex buffer
+	F_RENDER_BUFFER_CONSTANT												// Program constant buffer
 };
 
 enum FRenderDriverCommand
 {
-	RD_COMMAND_CHAIN,														// Chain of commands
-	RD_COMMAND_CLEAR,														// Clear buffers
-	RD_COMMAND_TARGET,														// Set render target
-	RD_COMMAND_GEOMETRY,													// Render geometry
+	F_RENDER_COMMAND_CHAIN,													// Chain of commands
+	F_RENDER_COMMAND_CLEAR,													// Clear buffers
+	F_RENDER_COMMAND_TARGET,												// Set render target
+	F_RENDER_COMMAND_GEOMETRY,												// Render geometry
 };
 
 enum
 {
-	RD_SUBMIT_FLAG_NOSORT				= F_BIT(0),							// Sort commands on priority and attributes
+	F_RENDER_SUBMIT_FLAG_NOSORT				= F_BIT(0),						// Sort commands on priority and attributes
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -299,7 +297,7 @@ struct FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Chain : public FRenderCommand
 {
-	FRenderCommand_Chain() { m_Type = RD_COMMAND_CHAIN; }
+	FRenderCommand_Chain() { m_Type = F_RENDER_COMMAND_CHAIN; }
 
 	void Add(FRenderCommand* pCmd)
 	{
@@ -321,27 +319,27 @@ struct FRenderCommand_Chain : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Clear : public FRenderCommand
 {
-	FRenderCommand_Clear() : m_ClearFlags(0) { m_Type = RD_COMMAND_CLEAR; }
+	FRenderCommand_Clear() : m_ClearFlags(0) { m_Type = F_RENDER_COMMAND_CLEAR; }
 
 	// Enable color-buffer clear
 	void EnableColorClear(const FColor128f& ClearTo)
 	{
 		m_Color = ClearTo;
-		m_ClearFlags |= RD_CLEARFLAG_COLOR;
+		m_ClearFlags |= F_RENDER_CLEARFLAG_COLOR;
 	}
 
 	// Enable depth-buffer clear
 	void EnableDepthClear(fp32 ClearTo)
 	{
 		m_Depth = ClearTo;
-		m_ClearFlags |= RD_CLEARFLAG_DEPTH;
+		m_ClearFlags |= F_RENDER_CLEARFLAG_DEPTH;
 	}
 
 	// Enable stencil-buffer clear
 	void EnableStencilClear(uint8 ClearTo)
 	{
 		m_Stencil = ClearTo;
-		m_ClearFlags |= RD_CLEARFLAG_STENCIL;
+		m_ClearFlags |= F_RENDER_CLEARFLAG_STENCIL;
 	}
 
 	// Clear color to clear to
@@ -360,7 +358,7 @@ struct FRenderCommand_Clear : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Target : public FRenderCommand
 {
-	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Type = RD_COMMAND_TARGET; }
+	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Type = F_RENDER_COMMAND_TARGET; }
 
 	// Set target to switch to
 	void SetTarget(FRenderTarget* pTarget) { m_pTarget = pTarget; }
@@ -368,7 +366,7 @@ struct FRenderCommand_Target : public FRenderCommand
 	// What render target to switch to
 	FRenderTarget* m_pTarget;
 	// What mipmap level to render to (default 0)
-	uint16 m_ColorAttachmentMipLevel[RD_MAX_COLORATTACHMENTS];
+	uint16 m_ColorAttachmentMipLevel[F_RENDER_MAX_COLORATTACHMENTS];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -377,7 +375,7 @@ struct FRenderCommand_Target : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Geometry : public FRenderCommand
 {
-	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Type = RD_COMMAND_GEOMETRY; }
+	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Type = F_RENDER_COMMAND_GEOMETRY; }
 
 	// Set geometry
 	void SetGeometry(const FRenderGeometry* pGeometry) { m_pGeometry = pGeometry; }
@@ -415,11 +413,11 @@ public:
 	virtual ~FTexture();
 
 	// Creates a color texture
-	bool Create(const FImage&, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp);
+	bool Create(const FImage&, FRenderTextureFilter Filter, FRenderTextureClamp Clamp);
 	// Creates a color texture from file
-	bool Create(const FString& Filename, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp);
+	bool Create(const FString& Filename, FRenderTextureFilter Filter, FRenderTextureClamp Clamp);
 	// Creates a texture
-	void Create(int Width, int Height, const void* pData, ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int Flags = 0);
+	void Create(int Width, int Height, const void* pData, FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int Flags = 0);
 	// Destroys texture
 	void Destroy();
 
@@ -430,11 +428,11 @@ public:
 	// Returns texture dimensions
 	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
 	// Returns true if this is a depth texture
-	bool IsDepthTexture() const { return (m_Format & RD_ZFMT_BIT) != 0; }
+	bool IsDepthTexture() const { return (m_Format & R_RENDER_ZFMT_BIT) != 0; }
 	// Returns true if texture has mipmap filtering enabled
-	inline bool HasMipmapFilter() const { return (m_Filter & RD_TEXTURE_FILTER_MIPBIT) != 0; }
+	inline bool HasMipmapFilter() const { return (m_Filter & F_RENDER_MIPMAP_BIT) != 0; }
 	// Returns true if texture has bilinear filtering enabled
-	inline bool HasBilinearFilter() const { return m_Filter == RD_TEXTURE_FILTER_BILINEAR || m_Filter == RD_TEXTURE_FILTER_BILINEAR_MIPMAP; }
+	inline bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
 public:
 	FRenderResource* m_pResource;
@@ -444,9 +442,9 @@ public:
 	int16 m_Height;
 	int16 m_Flags;
 
-	ERenderDriverTexFormat m_Format : 16;
-	ERenderDriverTexFilter m_Filter : 8;
-	ERenderDriverTexClamp m_Clamp : 8;
+	FRenderTextureFormat m_Format : 16;
+	FRenderTextureFilter m_Filter : 8;
+	FRenderTextureClamp m_Clamp : 8;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -469,7 +467,7 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRD_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
+	void Create(FF_RENDER_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
 	// Create a subset buffer
 	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer
@@ -483,7 +481,7 @@ public:
 	LBufferData m_BufferData;	// Used to update buffer content
 
 	ERenderDriverUsage m_Usage;
-	FRD_BufferType m_Type;
+	FF_RENDER_BufferType m_Type;
 
 	int32 m_ByteOffset;
 	int32 m_ByteWidth;
@@ -496,16 +494,18 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FRenderGeometry
 {
+	F_CLASS_COPYPROTECT(FRenderGeometry);
+
 public:
 	FRenderGeometry();
 	~FRenderGeometry();
 
 	// Set geometry and primitive topology
-	void Create(ERenderDriverPrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
+	void Create(FRenderPrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
-	void Create(ERenderDriverPrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
+	void Create(FRenderPrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
 	// Set vertex attribute
-	void SetVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType = RD_DATATYPE_FLOAT32);
+	void SetVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
 	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
@@ -517,12 +517,12 @@ public:
 	const FRenderBuffer* GetVertexBuffer() const { return m_pVB; }
 
 public:
-	ERenderDriverPrimitive m_Primitive;
+	FRenderPrimitive m_Primitive;
 
 	FRenderBuffer* m_pIB; // Index buffer
 	FRenderBuffer* m_pVB; // Vertex buffer
 
-	uint32 m_VertexAttribs[RD_MAX_VATTRIB];
+	uint32 m_VertexAttribs[F_RENDER_MAX_VATTRIB];
 	uint32 m_iFirst;
 	uint32 m_nCount;
 	uint16 m_Stride;
@@ -536,7 +536,7 @@ public:
 struct FRenderTargetInfo
 {
 	// Sets the mipmap level to render to
-	int16 m_ColorAttachmentMipLevel[RD_MAX_COLORATTACHMENTS];
+	int16 m_ColorAttachmentMipLevel[F_RENDER_MAX_COLORATTACHMENTS];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -564,7 +564,7 @@ public:
 	// Attach a texture (color/depth/stencil)
 	void AttachTexture(const FSharedPtr<FTexture>&);
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(ERenderDriverTexFormat Format, ERenderDriverTexFilter Filter, ERenderDriverTexClamp Clamp, int TextureFlags = 0);
+	void AttachTexture(FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int TextureFlags = 0);
 
 	// Returns render target width
 	int GetWidth() const { return m_Width; }
@@ -582,7 +582,7 @@ public:
 public:
 	FRenderResource* m_pResource;
 
-	FSharedPtr<FTexture> m_ColorAttachments[RD_MAX_COLORATTACHMENTS];
+	FSharedPtr<FTexture> m_ColorAttachments[F_RENDER_MAX_COLORATTACHMENTS];
 	FSharedPtr<FTexture> m_DepthAttachment;
 
 	int32 m_Width;
@@ -616,13 +616,13 @@ public:
 	// Set texture
 	void SetTexture(int iBinding, FTexture*);
 	// Sets depth-test mode
-	void SetZTest(ERenderDriverTest ZTest)						{ m_ZTest = ZTest; }
+	void SetZTest(FRenderTest ZTest)						{ m_ZTest = ZTest; }
 	// Sets face culling mode
-	void SetFaceCull(ERenderDriverCull FaceCull)				{ m_FaceCull = FaceCull; }
+	void SetFaceCull(FRenderFaceCull FaceCull)				{ m_FaceCull = FaceCull; }
 	// Sets blend mode
 	void SetBlendMode(ERenderDriverBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
 	// Sets raster mode
-	void SetRasterMode(ERenderDriverRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
+	void SetRasterMode(FRenderRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
 	// Sets depth offset values (0 - 15)
 	void SetDepthOffset(int Factor, int Units)					{ m_DepthOffset = (Factor<<4) | Units; }
 	// Enables or disables writes to the depth buffer
@@ -634,11 +634,11 @@ public:
 	// Sets stencil mask to	enable and disable writing of individual bits
 	void SetStencilMask(uint8 Mask)								{ m_StencilMask = Mask; }
 	// Sets stencil test mode for both back and front faces
-	void SetStencilTest(ERenderDriverTest Test, int Ref, int Mask);
+	void SetStencilTest(FRenderTest Test, int Ref, int Mask);
 	// Sets stencil test mode for back faces
-	void SetStencilTestBack(ERenderDriverTest Test, int Ref, int Mask);
+	void SetStencilTestBack(FRenderTest Test, int Ref, int Mask);
 	// Sets stencil test mode for front faces
-	void SetStencilTestFront(ERenderDriverTest Test, int Ref, int Mask);
+	void SetStencilTestFront(FRenderTest Test, int Ref, int Mask);
 	// Sets stencil operation for both back and front faces
 	void SetStencilOp(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
 	// Sets stencil operator for back faces
@@ -651,8 +651,8 @@ public:
 	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
 
 public:
-	FRenderBuffer* m_pProgramConstants[RD_MAX_CONSTANTBINDINGS];
-	FTexture* m_pTextures[RD_MAX_TEXTUREBINDINGS];
+	FRenderBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
+	FTexture* m_pTextures[F_RENDER_MAX_TEXTUREBINDINGS];
 	uint64 m_ClipRect				: 48;
 	uint32 m_Program				: 32;
 	uint32 m_ProgramVariation		: 32;
@@ -722,16 +722,16 @@ public:
 	// Returns true if the device is responding correctly
 	virtual bool IsResponding() const pure;
 	// Returns the value of the specified capability
-	virtual int GetCapability(ERenderDriverCapability) pure;
+	virtual int GetCapability(FRenderFeature) pure;
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferDimensions() const pure;
 	// Returns the backend vendor
-	virtual ERenderDriverVendor GetVendor() const pure;
+	virtual FRenderDeviceVendor GetVendor() const pure;
 	// Returns the number of draw calls since the last page flip
 	virtual const FRenderDriverInfo& GetInfo() const pure;
 
 	// Returns the number of bytes per texel of specific color format
-	static int GetFormatTexelSize(ERenderDriverTexFormat);
+	static int GetFormatTexelSize(FRenderTextureFormat);
 
 	// Resize signal
 	FSignal1<FRenderDriver*> Signal_OnResize;
@@ -745,8 +745,8 @@ typedef FSharedPtr<FRenderTarget> FRenderTargetSP;
 // ----------------------------------------------------------------
 // Debugging
 #ifdef F_CONF_RELEASE
-#define RD_CHECKERRORS
+#define F_RENDER_CHECKERRORS
 #else
-void RD_CheckErrors(const char* pFile, int Line);
-#define RD_CHECKERRORS RD_CheckErrors(__FILE__, __LINE__)
+void F_RENDER_CheckErrors(const char* pFile, int Line);
+#define F_RENDER_CHECKERRORS F_RENDER_CheckErrors(__FILE__, __LINE__)
 #endif

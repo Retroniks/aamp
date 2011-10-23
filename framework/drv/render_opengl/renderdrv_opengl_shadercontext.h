@@ -222,11 +222,11 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 	ParseShader(File, Path, ShaderContent);
 	ParseVariationFlags(ShaderContent, VariationFlags);
 
-	//if (Vendor == RD_VENDOR_ATI)
+	//if (Vendor == F_RENDER_VENDOR_ATI)
 	//	CShaderFactory::AddGlobalDefine("D_ATI");
-	//else if (Vendor == RD_VENDOR_INTEL)
+	//else if (Vendor == F_RENDER_VENDOR_INTEL)
 	//	CShaderFactory::AddGlobalDefine("D_INTEL");
-	//else if (Vendor == RD_VENDOR_NVIDIA)
+	//else if (Vendor == F_RENDER_VENDOR_NVIDIA)
 	//	CShaderFactory::AddGlobalDefine("D_NVIDIA");
 
 	// Compile base
@@ -264,7 +264,7 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 		m_Shaders[Key] = Shader;
 	}
 
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 
 	return true;
 }
@@ -411,12 +411,12 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 		glDeleteShader(hFragmentProgram);
 
 		// Bind attrib indices
-		glBindAttribLocation(hProgram, RD_VATTRIB_POSITION,		"VPosition");
-		glBindAttribLocation(hProgram, RD_VATTRIB_NORMAL,		"VNormal");
-		glBindAttribLocation(hProgram, RD_VATTRIB_TANGENT,		"VTangent");
-		glBindAttribLocation(hProgram, RD_VATTRIB_TEXCOORD0,	"VTexCoord0");
-		glBindAttribLocation(hProgram, RD_VATTRIB_TEXCOORD1,	"VTexCoord1");
-		glBindAttribLocation(hProgram, RD_VATTRIB_COLOR,		"VColor");
+		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_POSITION,		"VPosition");
+		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_NORMAL,		"VNormal");
+		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_TANGENT,		"VTangent");
+		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_TEXCOORD0,	"VTexCoord0");
+		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_TEXCOORD1,	"VTexCoord1");
+		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_COLOR,		"VColor");
 
 		// Link
 		glLinkProgram(hProgram);
@@ -552,7 +552,7 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 	glGetShaderiv(hProgram, GL_COMPILE_STATUS, &Status);
 	glGetShaderiv(hProgram, GL_INFO_LOG_LENGTH, &LogLength);
 
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 
 	if (!Status && LogLength > 0)
 	{
@@ -564,7 +564,7 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 		F_SAFEARRAYDELETE(pLog);
 	}
 
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 
 	return Status != 0;
 }

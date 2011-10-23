@@ -29,10 +29,10 @@ FRenderAttrib::~FRenderAttrib()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderAttrib::SetDefault()
 {
-	m_ZTest = RD_TEST_LESS;
-	m_FaceCull = RD_CULL_BACKFACE;
-	m_BlendMode = RD_BLENDMODE_REPLACE;
-	m_RasterMode = RD_RASTERMODE_FILL;
+	m_ZTest = F_RENDER_TEST_LESS;
+	m_FaceCull = F_RENDER_FACECULL_BACKFACE;
+	m_BlendMode = F_RENDER_BLENDMODE_REPLACE;
+	m_RasterMode = F_RENDER_RASTERMODE_FILL;
 	m_DepthOffset = 0;
 	m_Program = 0;
 	m_ClipRect = 0;
@@ -58,7 +58,7 @@ void FRenderAttrib::SetDefault()
 // Function:	SetStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilTest(ERenderDriverTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTest(FRenderTest Test, int Ref, int Mask)
 {
 	SetStencilTestBack(Test, Ref, Mask);
 	SetStencilTestFront(Test, Ref, Mask);
@@ -68,7 +68,7 @@ void FRenderAttrib::SetStencilTest(ERenderDriverTest Test, int Ref, int Mask)
 // Function:	SetStencilTestBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilTestBack(ERenderDriverTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTestBack(FRenderTest Test, int Ref, int Mask)
 {
 	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -77,7 +77,7 @@ void FRenderAttrib::SetStencilTestBack(ERenderDriverTest Test, int Ref, int Mask
 // Function:	SetStencilTestFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilTestFront(ERenderDriverTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTestFront(FRenderTest Test, int Ref, int Mask)
 {
 	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -139,8 +139,8 @@ void FRenderAttrib::SetProgram(const char* pName, uint32 Variation)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderAttrib::SetProgramConstants(int iBinding, FRenderBuffer* pBuffer)
 {
-	F_ASSERT(pBuffer->m_Type == RD_BUFFER_CONSTANT);
-	F_ASSERT2(iBinding >= 0 && iBinding < RD_MAX_CONSTANTBINDINGS, "Index out of range");
+	F_ASSERT(pBuffer->m_Type == F_RENDER_BUFFER_CONSTANT);
+	F_ASSERT2(iBinding >= 0 && iBinding < F_RENDER_MAX_CONSTANTBINDINGS, "Index out of range");
 	m_pProgramConstants[iBinding] = pBuffer;
 }
 
@@ -150,7 +150,7 @@ void FRenderAttrib::SetProgramConstants(int iBinding, FRenderBuffer* pBuffer)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderAttrib::SetTexture(int iBinding, FTexture* pTexture)
 {
-	F_ASSERT(iBinding >= 0 && iBinding < RD_MAX_TEXTUREBINDINGS);
+	F_ASSERT(iBinding >= 0 && iBinding < F_RENDER_MAX_TEXTUREBINDINGS);
 	m_pTextures[iBinding] = pTexture;
 }
 
@@ -186,7 +186,7 @@ void FRenderAttrib::ClearClipRect()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderAttrib::ClearTextures()
 {
-	for (int i = RD_MAX_TEXTUREBINDINGS; i--;)
+	for (int i = F_RENDER_MAX_TEXTUREBINDINGS; i--;)
 		m_pTextures[i] = 0;
 }
 
@@ -196,20 +196,20 @@ void FRenderAttrib::ClearTextures()
 // Function:	GetFormatTexelSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver::GetFormatTexelSize(ERenderDriverTexFormat Fmt)
+int FRenderDriver::GetFormatTexelSize(FRenderTextureFormat Fmt)
 {
 	switch (Fmt)
 	{
-		case RD_FMT_R8:			return 1;
-		case RD_FMT_RGB8:		return 3;
-		case RD_FMT_RGBA8:		return 4;
-		case RD_FMT_RGB10_A2:	return 4;
-		case RD_FMT_SRGB8:		return 3;
-		case RD_FMT_SRGB8_A8:	return 4;
-		case RD_FMT_R16F:		return 2;
-		case RD_FMT_R32F:		return 4;
-		case RD_FMT_RGBA16F:	return 4*2;
-		case RD_FMT_RGBA32F:	return 4*4;
+		case F_RENDER_FMT_R8:			return 1;
+		case F_RENDER_FMT_RGB8:		return 3;
+		case F_RENDER_FMT_RGBA8:		return 4;
+		case F_RENDER_FMT_RGB10_A2:	return 4;
+		case F_RENDER_FMT_SRGB8:		return 3;
+		case F_RENDER_FMT_SRGB8_A8:	return 4;
+		case F_RENDER_FMT_R16F:		return 2;
+		case F_RENDER_FMT_R32F:		return 4;
+		case F_RENDER_FMT_RGBA16F:	return 4*2;
+		case F_RENDER_FMT_RGBA32F:	return 4*4;
 	}
 
 	F_BREAKPOINT;

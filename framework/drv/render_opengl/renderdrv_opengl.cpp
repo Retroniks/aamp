@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #if defined F_PLATFORM_IPHONE
-#	define RD_OPENGL_ES2 // OpenGL ES 2.0
+#	define F_RENDER_OPENGL_ES2 // OpenGL ES 2.0
 #endif
 
 #include <cstdlib>
@@ -40,9 +40,9 @@ public:
 	virtual void PageFlip();
 
 	virtual bool IsResponding() const { return m_bAlive; }
-	virtual int GetCapability(ERenderDriverCapability);
+	virtual int GetCapability(FRenderFeature);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual ERenderDriverVendor GetVendor() const { return m_Vendor; };
+	virtual FRenderDeviceVendor GetVendor() const { return m_Vendor; };
 	virtual const FRenderDriverInfo& GetInfo() const { return m_Stat; }
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
@@ -62,12 +62,12 @@ public:
 	static int TranslateDataType(ERenderDriverDataType);
 	static int TranslateClearFlags(int);
 	static int TranslateStencilOp(ERenderDriverStencilOp);
-	static int TranslateStencilTest(ERenderDriverTest);
-	static int TranslateTexFormat(ERenderDriverTexFormat);
-	static int TranslateTexClamp(ERenderDriverTexClamp);
-	static int TranslateTexture(ERenderDriverTexType);
-	static int TranslatePrimitive(ERenderDriverPrimitive);
-	static int TranslateBufferType(FRD_BufferType);
+	static int TranslateStencilTest(FRenderTest);
+	static int TranslateTexFormat(FRenderTextureFormat);
+	static int TranslateTexClamp(FRenderTextureClamp);
+	static int TranslateTexture(FRenderTextureType);
+	static int TranslatePrimitive(FRenderPrimitive);
+	static int TranslateBufferType(FF_RENDER_BufferType);
 
 private:
 	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, bool bForce = false);
@@ -82,7 +82,7 @@ private:
 	FShaderContext_OpenGL m_ShaderContext;
 	FShaderContext_OpenGL::LShader* m_pLastShader;
 
-	ERenderDriverVendor m_Vendor;
+	FRenderDeviceVendor m_Vendor;
 	FRenderDriverInfo m_Stat;
 	FRenderAttrib m_CachedState;
 	FRenderTarget* m_pRenderTarget;
@@ -175,7 +175,7 @@ public:
 		F_ASSERT(pTexture != 0x0);
 
 		int TexFlags = pTexture->m_Flags;
-		int bShadowMap = TexFlags & RD_TEXTURE_FLAG_SHADOWMAP;
+		int bShadowMap = TexFlags & F_RENDER_TEXTURE_FLAG_SHADOWMAP;
 
 		glActiveTexture(GL_TEXTURE0);
 		glGenTextures(1, &m_hTextureGL);
@@ -190,9 +190,9 @@ public:
 
 		glTexImage2D(GL_TEXTURE_2D, 0, InternalFormatGL, pTexture->m_Width, pTexture->m_Height, 0, FormatGL, TypeGL, pTextureData);
 
-		if (TexFlags & RD_TEXTURE_FLAG_SHADOWMAP)
+		if (TexFlags & F_RENDER_TEXTURE_FLAG_SHADOWMAP)
 		{
-			F_ASSERT2(pTexture->m_Format & RD_ZFMT_BIT, "Shadow texture must have depth format");
+			F_ASSERT2(pTexture->m_Format & R_RENDER_ZFMT_BIT, "Shadow texture must have depth format");
 			//glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
@@ -207,16 +207,16 @@ public:
 		glDeleteTextures(1, &m_hTextureGL);
 	}
 
-	void SetGLClamp(ERenderDriverTexClamp Clamp)
+	void SetGLClamp(FRenderTextureClamp Clamp)
 	{
 		switch (Clamp)
 		{
-			case RD_TEXTURE_CLAMP_NONE:
+			case F_RENDER_TEXTURE_CLAMP_NONE:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_REPEAT);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 				break;
-			case RD_TEXTURE_CLAMP_EDGE:
+			case F_RENDER_TEXTURE_CLAMP_EDGE:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -226,19 +226,19 @@ public:
 		}
 	}
 
-	void SetGLFilter(ERenderDriverTexFilter Filter)
+	void SetGLFilter(FRenderTextureFilter Filter)
 	{
 		switch (Filter)
 		{
-			case RD_TEXTURE_FILTER_NEAREST:
+			case F_RENDER_TEXTURE_FILTER_NEAREST:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 				break;
-			case RD_TEXTURE_FILTER_BILINEAR:
+			case F_RENDER_TEXTURE_FILTER_BILINEAR:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
-			case RD_TEXTURE_FILTER_BILINEAR_MIPMAP:
+			case F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
@@ -247,15 +247,15 @@ public:
 		}
 	}
 
-	int GetGLType(ERenderDriverTexFormat Fmt)
+	int GetGLType(FRenderTextureFormat Fmt)
 	{
 		switch (Fmt)
 		{
-			case RD_FMT_R16F:
-			case RD_FMT_R32F:
+			case F_RENDER_FMT_R16F:
+			case F_RENDER_FMT_R32F:
 				return GL_FLOAT;
 
-			case RD_ZFMT_Z24_S8:
+			case F_RENDER_FMT_Z24_S8:
 				return GL_UNSIGNED_INT_24_8;
 
 			default:
@@ -263,32 +263,32 @@ public:
 		}
 	}
 
-	int GetGLFormat(ERenderDriverTexFormat Fmt)
+	int GetGLFormat(FRenderTextureFormat Fmt)
 	{
 		switch (Fmt)
 		{
-			case RD_FMT_R8:
-			case RD_FMT_R16F:
-			case RD_FMT_R32F:
+			case F_RENDER_FMT_R8:
+			case F_RENDER_FMT_R16F:
+			case F_RENDER_FMT_R32F:
 				return GL_RED;
 
-			case RD_FMT_RGB8:
-			case RD_FMT_SRGB8:
+			case F_RENDER_FMT_RGB8:
+			case F_RENDER_FMT_SRGB8:
 				return GL_RGB;
 
-			case RD_FMT_RGBA8:
-			case RD_FMT_RGB10_A2:
-			case RD_FMT_RGBA16F:
-			case RD_FMT_RGBA32F:
-			case RD_FMT_SRGB8_A8:
+			case F_RENDER_FMT_RGBA8:
+			case F_RENDER_FMT_RGB10_A2:
+			case F_RENDER_FMT_RGBA16F:
+			case F_RENDER_FMT_RGBA32F:
+			case F_RENDER_FMT_SRGB8_A8:
 				return GL_RGBA;
 
-			case RD_ZFMT_Z16:
-			case RD_ZFMT_Z24:
-			case RD_ZFMT_Z32:
+			case F_RENDER_FMT_Z16:
+			case F_RENDER_FMT_Z24:
+			case F_RENDER_FMT_Z32:
 				return GL_DEPTH_COMPONENT;
 
-			case RD_ZFMT_Z24_S8:
+			case F_RENDER_FMT_Z24_S8:
 				return GL_DEPTH_STENCIL;
 		}
 
@@ -329,7 +329,7 @@ public:
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
-			if (pTexture->m_Format == RD_ZFMT_Z24_S8)
+			if (pTexture->m_Format == F_RENDER_FMT_Z24_S8)
 				glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 		}
 
@@ -374,7 +374,7 @@ public:
 
 	void CheckStatus()
 	{
-		RD_CHECKERRORS;
+		F_RENDER_CHECKERRORS;
 		int Status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 		F_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE);
 	}
@@ -413,25 +413,25 @@ F_FORCEINLINE static void ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
 	{
-		case RD_TEST_LESS:
+		case F_RENDER_TEST_LESS:
 			glDepthFunc(GL_LESS);
 			break;
-		case RD_TEST_LESS_EQUAL:
+		case F_RENDER_TEST_LESS_EQUAL:
 			glDepthFunc(GL_LEQUAL);
 			break;
-		case RD_TEST_EQUAL:
+		case F_RENDER_TEST_EQUAL:
 			glDepthFunc(GL_EQUAL);
 			break;
-		case RD_TEST_NOT_EQUAL:
+		case F_RENDER_TEST_NOT_EQUAL:
 			glDepthFunc(GL_NOTEQUAL);
 			break;
-		case RD_TEST_GREATER:
+		case F_RENDER_TEST_GREATER:
 			glDepthFunc(GL_GREATER);
 			break;
-		case RD_TEST_GREATER_EQUAL:
+		case F_RENDER_TEST_GREATER_EQUAL:
 			glDepthFunc(GL_GEQUAL);
 			break;
-		case RD_TEST_ALWAYS:
+		case F_RENDER_TEST_ALWAYS:
 			glDepthFunc(GL_ALWAYS);
 			break;
 	}
@@ -445,14 +445,14 @@ F_FORCEINLINE static void ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
 	{
-		case RD_CULL_NEVER:
+		case F_RENDER_FACECULL_NEVER:
 			glDisable(GL_CULL_FACE);
 			break;
-		case RD_CULL_BACKFACE:
+		case F_RENDER_FACECULL_BACKFACE:
 			glEnable(GL_CULL_FACE);
 			glCullFace(GL_BACK);
 			break;
-		case RD_CULL_FRONTFACE:
+		case F_RENDER_FACECULL_FRONTFACE:
 			glEnable(GL_CULL_FACE);
 			glCullFace(GL_FRONT);
 			break;
@@ -467,30 +467,30 @@ F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
 {
 	switch (BlendMode)
 	{
-		case RD_BLENDMODE_REPLACE:
+		case F_RENDER_BLENDMODE_REPLACE:
 			glDisable(GL_BLEND);
 			break;
-		case RD_BLENDMODE_ADD:
+		case F_RENDER_BLENDMODE_ADD:
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_ONE, GL_ONE);
 			break;
-		case RD_BLENDMODE_SCREEN:
+		case F_RENDER_BLENDMODE_SCREEN:
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
 			break;
-		case RD_BLENDMODE_MODULATE:
+		case F_RENDER_BLENDMODE_MODULATE:
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_ZERO, GL_SRC_COLOR);
 			break;
-		case RD_BLENDMODE_ALPHAADD:
+		case F_RENDER_BLENDMODE_ALPHAADD:
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 			break;
-		case RD_BLENDMODE_ALPHABLEND:
+		case F_RENDER_BLENDMODE_ALPHABLEND:
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 			break;
-		case RD_BLENDMODE_ALPHABLEND_PREMULT:
+		case F_RENDER_BLENDMODE_ALPHABLEND_PREMULT:
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 			break;
@@ -505,10 +505,10 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 {
 	switch (RasterMode)
 	{
-		case RD_RASTERMODE_WIRE:
+		case F_RENDER_RASTERMODE_WIRE:
 			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 			break;
-		case RD_RASTERMODE_FILL:
+		case F_RENDER_RASTERMODE_FILL:
 			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 			break;
 	}
@@ -569,21 +569,21 @@ bool FRenderDriver_OpenGL::Open(int Width, int Height, int Flags, const char* pN
 
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
-	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
+	glfwOpenWindowHint(GLFW_OPENGL_FORWAF_RENDER_COMPAT, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
 	if (bDebugContext)
 		glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
 
-	if (Flags & RD_FLAG_MSAA_X1)
+	if (Flags & F_RENDER_FLAG_MSAA_X1)
 		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 1);
-	else if (Flags & RD_FLAG_MSAA_X2)
+	else if (Flags & F_RENDER_FLAG_MSAA_X2)
 		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 2);
-	else if (Flags & RD_FLAG_MSAA_X4)
+	else if (Flags & F_RENDER_FLAG_MSAA_X4)
 		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 4);
 	else
 		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 
-	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
+	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & F_RENDER_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
 		FTraceMessage("[OpenGLDrv] Context creation failed\n");
 		return false;
@@ -604,19 +604,19 @@ bool FRenderDriver_OpenGL::Open(int Width, int Height, int Flags, const char* pN
 		return false;
 	}
 
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 
 	// Check vendor
 	const char* pVendorString = (const char*)glGetString(GL_VENDOR);
 
 	if (FCStringFind(pVendorString, "NVIDIA") != -1)
-		m_Vendor = RD_VENDOR_NVIDIA;
+		m_Vendor = F_RENDER_VENDOR_NVIDIA;
 	else if (FCStringFind(pVendorString, "Intel") != -1)
-		m_Vendor = RD_VENDOR_INTEL;
+		m_Vendor = F_RENDER_VENDOR_INTEL;
 	else if (FCStringFind(pVendorString, "ATI") != -1)
-		m_Vendor = RD_VENDOR_ATI;
+		m_Vendor = F_RENDER_VENDOR_ATI;
 	else
-		m_Vendor = RD_VENDOR_UNKNOWN;
+		m_Vendor = F_RENDER_VENDOR_UNKNOWN;
 
 	FTraceMessage("[OpenGLDrv] GL_VENDOR: %s\n", pVendorString);
 	FTraceMessage("[OpenGLDrv] GL_VERSION: %s\n", glGetString(GL_VERSION));
@@ -656,7 +656,7 @@ bool FRenderDriver_OpenGL::Open(int Width, int Height, int Flags, const char* pN
 	}
 
 	// Check errros
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 
 	return true;
 }
@@ -682,7 +682,7 @@ void FRenderDriver_OpenGL::PageFlip()
 {
 	F_SCOPE(FRenderDriver_OpenGL::PageFlip);
 
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 
 	glfwSwapBuffers();
 
@@ -727,8 +727,8 @@ void FRenderDriver_OpenGL::Command_Clear(int ClearFlags)
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
 	bool bScissorSet = m_CachedState.m_ClipRect != 0;
-	bool bSetDepthMask = (ClearFlags & RD_CLEARFLAG_DEPTH) && !m_CachedState.m_bWriteZ;
-	bool bSetColorMask = (ClearFlags & RD_CLEARFLAG_COLOR) && !m_CachedState.m_bWriteColor;
+	bool bSetDepthMask = (ClearFlags & F_RENDER_CLEARFLAG_DEPTH) && !m_CachedState.m_bWriteZ;
+	bool bSetColorMask = (ClearFlags & F_RENDER_CLEARFLAG_COLOR) && !m_CachedState.m_bWriteColor;
 
 	if (bScissorSet)
 		glDisable(GL_SCISSOR_TEST);
@@ -763,7 +763,7 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 {
 	uint64 Viewport = 0;	
 
-	if (!(Flags & RD_SUBMIT_FLAG_NOSORT))
+	if (!(Flags & F_RENDER_SUBMIT_FLAG_NOSORT))
 		qsort((void*)ppCommands, nCommands, sizeof(FRenderCommand*), Compare);
 
 	for (int i = 0; i < nCommands; i++)
@@ -781,32 +781,32 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 
 		switch (pCommand->m_Type)
 		{
-		case RD_COMMAND_CHAIN:
+		case F_RENDER_COMMAND_CHAIN:
 			{
 				FRenderCommand_Chain* pCommandData = (FRenderCommand_Chain*)pCommand;
-				Submit(pCommandData->m_ppCommands, pCommandData->m_nCommands, RD_SUBMIT_FLAG_NOSORT);
+				Submit(pCommandData->m_ppCommands, pCommandData->m_nCommands, F_RENDER_SUBMIT_FLAG_NOSORT);
 				break;
 			}
-		case RD_COMMAND_CLEAR:
+		case F_RENDER_COMMAND_CLEAR:
 			{
 				FRenderCommand_Clear* pCommandData = (FRenderCommand_Clear*)pCommand;
 				uint8 ClearFlags = pCommandData->m_ClearFlags;
-				if (ClearFlags & RD_CLEARFLAG_COLOR)
+				if (ClearFlags & F_RENDER_CLEARFLAG_COLOR)
 					glClearColor(pCommandData->m_Color.GetRf(), pCommandData->m_Color.GetGf(), pCommandData->m_Color.GetBf(), pCommandData->m_Color.GetAf());
-				if (ClearFlags & RD_CLEARFLAG_DEPTH)
+				if (ClearFlags & F_RENDER_CLEARFLAG_DEPTH)
 					glClearDepth(pCommandData->m_Depth);
-				if (ClearFlags & RD_CLEARFLAG_STENCIL)
+				if (ClearFlags & F_RENDER_CLEARFLAG_STENCIL)
 					glClearStencil(pCommandData->m_Stencil);
 				Command_Clear(ClearFlags);
 				break;
 			}
-		case RD_COMMAND_TARGET:
+		case F_RENDER_COMMAND_TARGET:
 			{
 				FRenderCommand_Target* pCommandData = (FRenderCommand_Target*)pCommand;
 				Command_SetRenderTarget(pCommandData->m_pTarget, 0x0);
 				break;
 			}
-		case RD_COMMAND_GEOMETRY:
+		case F_RENDER_COMMAND_GEOMETRY:
 			{
 				FRenderCommand_Geometry* pCommandData = (FRenderCommand_Geometry*)pCommand;
 				Command_RenderGeometry(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
@@ -855,9 +855,9 @@ void FRenderDriver_OpenGL::Command_RenderGeometry(const FRenderGeometry* pGeomet
 	// Update stats
 	{
 		m_Stat.m_nGeometryCommands++;
-		if (pGeometry->m_Primitive == RD_PRIMITIVE_TRIANGLE_LIST)
+		if (pGeometry->m_Primitive == F_RENDER_PRIMITIVE_TRIANGLE_LIST)
 			m_Stat.m_nTriangles += pGeometry->m_nCount / 3;
-		else if (pGeometry->m_Primitive == RD_PRIMITIVE_TRIANGLE_STRIP)
+		else if (pGeometry->m_Primitive == F_RENDER_PRIMITIVE_TRIANGLE_STRIP)
 			m_Stat.m_nTriangles += pGeometry->m_nCount - 2;
 	}
 }
@@ -988,7 +988,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			int Ref = (m_CachedState.m_StencilTestBack >> 4) & 0xFF;
 			int Mask = (m_CachedState.m_StencilTestBack >> 12) & 0xFF;
 
-			Test = TranslateStencilTest(ERenderDriverTest(Test));
+			Test = TranslateStencilTest(FRenderTest(Test));
 
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
@@ -1001,7 +1001,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			int Ref = (m_CachedState.m_StencilTestFront >> 4) & 0xFF;
 			int Mask = (m_CachedState.m_StencilTestFront >> 12) & 0xFF;
 
-			Test = TranslateStencilTest(ERenderDriverTest(Test));
+			Test = TranslateStencilTest(FRenderTest(Test));
 
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
@@ -1042,7 +1042,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 		if (bNewShader)
 			glUseProgram(pShader->m_hProgram);
 
-		for (int i = 0; i < RD_MAX_CONSTANTBINDINGS; i++)
+		for (int i = 0; i < F_RENDER_MAX_CONSTANTBINDINGS; i++)
 		{
 			FRenderBuffer* pBuffer = pAttrib->m_pProgramConstants[i];
 			if (pBuffer)
@@ -1059,7 +1059,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	{
 		uint32 VertexAttribBitMask = pAttrib->m_VertexAttribBitMask;
 
-		for (int i = 0; i < RD_MAX_VATTRIB; i++)
+		for (int i = 0; i < F_RENDER_MAX_VATTRIB; i++)
 		{
 			uint32 VertexAttrib = pGeometry->m_VertexAttribs[i];
 
@@ -1080,7 +1080,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 		}
 	}
 	// Textures
-	for (int i = 0; i < RD_MAX_TEXTUREBINDINGS; i++)
+	for (int i = 0; i < F_RENDER_MAX_TEXTUREBINDINGS; i++)
 	{
 		if (m_CachedState.m_pTextures[i] != pAttrib->m_pTextures[i] || bForce)
 		{
@@ -1102,7 +1102,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 		}
 	}
 
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1171,15 +1171,15 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderTarget* pRenderTarget,
 	// ATI workaround (legacy?)
 	glStencilMask(m_CachedState.m_StencilMask);
 
-	RD_CHECKERRORS;
+	F_RENDER_CHECKERRORS;
 }
 
 #ifndef F_CONF_RELEASE
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RD_CheckErrors
+// Function:	F_RENDER_CheckErrors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void RD_CheckErrors(const char* pFile, int Line)
+void F_RENDER_CheckErrors(const char* pFile, int Line)
 {
 #ifndef F_CONF_RELEASE
 	int Error;
@@ -1213,8 +1213,8 @@ int FRenderDriver_OpenGL::TranslateUsage(ERenderDriverUsage VBType)
 {
 	switch (VBType)
 	{
-		case RD_USAGE_STATIC: return GL_STATIC_DRAW;
-		case RD_USAGE_DYNAMIC: return GL_DYNAMIC_DRAW;
+		case F_RENDER_USAGE_STATIC: return GL_STATIC_DRAW;
+		case F_RENDER_USAGE_DYNAMIC: return GL_DYNAMIC_DRAW;
 	}
 
 	F_BREAKPOINT;
@@ -1229,13 +1229,13 @@ int FRenderDriver_OpenGL::TranslateDataType(ERenderDriverDataType DataType)
 {
 	switch (DataType)
 	{
-		case RD_DATATYPE_INT8:		return GL_BYTE;
-		case RD_DATATYPE_INT16:		return GL_SHORT;
-		case RD_DATATYPE_INT32:		return GL_INT;
-		case RD_DATATYPE_UINT8:		return GL_UNSIGNED_BYTE;
-		case RD_DATATYPE_UINT16:	return GL_UNSIGNED_SHORT;
-		case RD_DATATYPE_UINT32:	return GL_UNSIGNED_INT;
-		case RD_DATATYPE_FLOAT32:	return GL_FLOAT;
+		case F_RENDER_DATATYPE_INT8:		return GL_BYTE;
+		case F_RENDER_DATATYPE_INT16:		return GL_SHORT;
+		case F_RENDER_DATATYPE_INT32:		return GL_INT;
+		case F_RENDER_DATATYPE_UINT8:		return GL_UNSIGNED_BYTE;
+		case F_RENDER_DATATYPE_UINT16:	return GL_UNSIGNED_SHORT;
+		case F_RENDER_DATATYPE_UINT32:	return GL_UNSIGNED_INT;
+		case F_RENDER_DATATYPE_FLOAT32:	return GL_FLOAT;
 	}
 
 	F_BREAKPOINT;
@@ -1250,11 +1250,11 @@ int FRenderDriver_OpenGL::TranslateClearFlags(int ClearFlags)
 {
 	int glClearFlags = 0;
 
-	if (ClearFlags & RD_CLEARFLAG_COLOR)
+	if (ClearFlags & F_RENDER_CLEARFLAG_COLOR)
 		glClearFlags |= GL_COLOR_BUFFER_BIT;
-	if (ClearFlags & RD_CLEARFLAG_DEPTH)
+	if (ClearFlags & F_RENDER_CLEARFLAG_DEPTH)
 		glClearFlags |= GL_DEPTH_BUFFER_BIT;
-	if (ClearFlags & RD_CLEARFLAG_STENCIL)
+	if (ClearFlags & F_RENDER_CLEARFLAG_STENCIL)
 		glClearFlags |= GL_STENCIL_BUFFER_BIT;
 
 	return glClearFlags;
@@ -1268,14 +1268,14 @@ int FRenderDriver_OpenGL::TranslateStencilOp(ERenderDriverStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{
-		case RD_STENCILOP_ZERO:			return GL_ZERO;
-		case RD_STENCILOP_KEEP:			return GL_KEEP;
-		case RD_STENCILOP_REPLACE:		return GL_REPLACE;
-		case RD_STENCILOP_INCR:			return GL_INCR;
-		case RD_STENCILOP_DECR:			return GL_DECR;
-		case RD_STENCILOP_INCR_WRAP:	return GL_INCR_WRAP;
-		case RD_STENCILOP_DECR_WRAP:	return GL_DECR_WRAP;
-		case RD_STENCILOP_INVERT:		return GL_INVERT;
+		case F_RENDER_STENCILOP_ZERO:			return GL_ZERO;
+		case F_RENDER_STENCILOP_KEEP:			return GL_KEEP;
+		case F_RENDER_STENCILOP_REPLACE:		return GL_REPLACE;
+		case F_RENDER_STENCILOP_INCR:			return GL_INCR;
+		case F_RENDER_STENCILOP_DECR:			return GL_DECR;
+		case F_RENDER_STENCILOP_INCR_WRAP:	return GL_INCR_WRAP;
+		case F_RENDER_STENCILOP_DECR_WRAP:	return GL_DECR_WRAP;
+		case F_RENDER_STENCILOP_INVERT:		return GL_INVERT;
 	}
 
 	F_BREAKPOINT;
@@ -1286,17 +1286,17 @@ int FRenderDriver_OpenGL::TranslateStencilOp(ERenderDriverStencilOp StencilOp)
 // Function:	TranslateStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateStencilTest(ERenderDriverTest StencilTest)
+int FRenderDriver_OpenGL::TranslateStencilTest(FRenderTest StencilTest)
 {
 	switch (StencilTest)
 	{
-		case RD_TEST_LESS:			return GL_LESS;
-		case RD_TEST_LESS_EQUAL:	return GL_LEQUAL;
-		case RD_TEST_EQUAL:			return GL_EQUAL;
-		case RD_TEST_NOT_EQUAL:		return GL_NOTEQUAL;
-		case RD_TEST_GREATER:		return GL_GREATER;
-		case RD_TEST_GREATER_EQUAL:	return GL_GEQUAL;
-		case RD_TEST_ALWAYS:		return GL_ALWAYS;
+		case F_RENDER_TEST_LESS:			return GL_LESS;
+		case F_RENDER_TEST_LESS_EQUAL:	return GL_LEQUAL;
+		case F_RENDER_TEST_EQUAL:			return GL_EQUAL;
+		case F_RENDER_TEST_NOT_EQUAL:		return GL_NOTEQUAL;
+		case F_RENDER_TEST_GREATER:		return GL_GREATER;
+		case F_RENDER_TEST_GREATER_EQUAL:	return GL_GEQUAL;
+		case F_RENDER_TEST_ALWAYS:		return GL_ALWAYS;
 	}
 
 	F_BREAKPOINT;
@@ -1307,25 +1307,25 @@ int FRenderDriver_OpenGL::TranslateStencilTest(ERenderDriverTest StencilTest)
 // Function:	TranslateTexFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateTexFormat(ERenderDriverTexFormat FmtColor)
+int FRenderDriver_OpenGL::TranslateTexFormat(FRenderTextureFormat FmtColor)
 {
 	switch (FmtColor)
 	{
-		case RD_FMT_R8:				return GL_R8;
-		case RD_FMT_RGB8:			return GL_RGB8;
-		case RD_FMT_RGBA8:			return GL_RGBA8;
-		case RD_FMT_RGB10_A2:		return GL_RGB10_A2;
-		case RD_FMT_SRGB8:			return GL_SRGB8;
-		case RD_FMT_SRGB8_A8:		return GL_SRGB8_ALPHA8;
-		case RD_FMT_R16F:			return GL_R16F;
-		case RD_FMT_R32F:			return GL_R32F;
-		case RD_FMT_RGBA16F:		return GL_RGBA16F;
-		case RD_FMT_RGBA32F:		return GL_RGBA32F;
+		case F_RENDER_FMT_R8:				return GL_R8;
+		case F_RENDER_FMT_RGB8:			return GL_RGB8;
+		case F_RENDER_FMT_RGBA8:			return GL_RGBA8;
+		case F_RENDER_FMT_RGB10_A2:		return GL_RGB10_A2;
+		case F_RENDER_FMT_SRGB8:			return GL_SRGB8;
+		case F_RENDER_FMT_SRGB8_A8:		return GL_SRGB8_ALPHA8;
+		case F_RENDER_FMT_R16F:			return GL_R16F;
+		case F_RENDER_FMT_R32F:			return GL_R32F;
+		case F_RENDER_FMT_RGBA16F:		return GL_RGBA16F;
+		case F_RENDER_FMT_RGBA32F:		return GL_RGBA32F;
 
-		case RD_ZFMT_Z16:			return GL_DEPTH_COMPONENT16;
-		case RD_ZFMT_Z24:			return GL_DEPTH_COMPONENT24;
-		case RD_ZFMT_Z32:			return GL_DEPTH_COMPONENT32;
-		case RD_ZFMT_Z24_S8:		return GL_DEPTH24_STENCIL8;
+		case F_RENDER_FMT_Z16:			return GL_DEPTH_COMPONENT16;
+		case F_RENDER_FMT_Z24:			return GL_DEPTH_COMPONENT24;
+		case F_RENDER_FMT_Z32:			return GL_DEPTH_COMPONENT32;
+		case F_RENDER_FMT_Z24_S8:		return GL_DEPTH24_STENCIL8;
 	}
 
 	F_BREAKPOINT;
@@ -1336,12 +1336,12 @@ int FRenderDriver_OpenGL::TranslateTexFormat(ERenderDriverTexFormat FmtColor)
 // Function:	TranslateTexClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateTexClamp(ERenderDriverTexClamp TexClamp)
+int FRenderDriver_OpenGL::TranslateTexClamp(FRenderTextureClamp TexClamp)
 {
 	switch (TexClamp)
 	{
-		case RD_TEXTURE_CLAMP_NONE:			return GL_REPEAT;
-		case RD_TEXTURE_CLAMP_EDGE:			return GL_CLAMP_TO_EDGE;
+		case F_RENDER_TEXTURE_CLAMP_NONE:			return GL_REPEAT;
+		case F_RENDER_TEXTURE_CLAMP_EDGE:			return GL_CLAMP_TO_EDGE;
 	}
 
 	F_BREAKPOINT;
@@ -1352,13 +1352,13 @@ int FRenderDriver_OpenGL::TranslateTexClamp(ERenderDriverTexClamp TexClamp)
 // Function:	TranslateTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateTexture(ERenderDriverTexType Tex)
+int FRenderDriver_OpenGL::TranslateTexture(FRenderTextureType Tex)
 {
 	switch (Tex)
 	{
-		case RD_TEXTURE_2D:			return GL_TEXTURE_2D;
-		case RD_TEXTURE_3D:			return GL_TEXTURE_3D;
-		case RD_TEXTURE_CUBEMAP:	return GL_TEXTURE_CUBE_MAP;
+		case F_RENDER_TEXTURE_2D:			return GL_TEXTURE_2D;
+		case F_RENDER_TEXTURE_3D:			return GL_TEXTURE_3D;
+		case F_RENDER_TEXTURE_CUBEMAP:	return GL_TEXTURE_CUBE_MAP;
 	}
 
 	F_BREAKPOINT;
@@ -1369,14 +1369,14 @@ int FRenderDriver_OpenGL::TranslateTexture(ERenderDriverTexType Tex)
 // Function:	TranslatePrimitive
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslatePrimitive(ERenderDriverPrimitive Prim)
+int FRenderDriver_OpenGL::TranslatePrimitive(FRenderPrimitive Prim)
 {
 	switch (Prim)
 	{
-		case RD_PRIMITIVE_LINE_LIST:		return GL_LINES;
-		case RD_PRIMITIVE_POINT_LIST:		return GL_POINTS;
-		case RD_PRIMITIVE_TRIANGLE_LIST:	return GL_TRIANGLES;
-		case RD_PRIMITIVE_TRIANGLE_STRIP:	return GL_TRIANGLE_STRIP;
+		case F_RENDER_PRIMITIVE_LINE_LIST:		return GL_LINES;
+		case F_RENDER_PRIMITIVE_POINT_LIST:		return GL_POINTS;
+		case F_RENDER_PRIMITIVE_TRIANGLE_LIST:	return GL_TRIANGLES;
+		case F_RENDER_PRIMITIVE_TRIANGLE_STRIP:	return GL_TRIANGLE_STRIP;
 	}
 
 	F_BREAKPOINT;
@@ -1387,13 +1387,13 @@ int FRenderDriver_OpenGL::TranslatePrimitive(ERenderDriverPrimitive Prim)
 // Function:	TranslateBufferType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateBufferType(FRD_BufferType Type)
+int FRenderDriver_OpenGL::TranslateBufferType(FF_RENDER_BufferType Type)
 {
 	switch (Type)
 	{
-		case RD_BUFFER_INDEX:		return GL_ELEMENT_ARRAY_BUFFER;
-		case RD_BUFFER_VERTEX:		return GL_ARRAY_BUFFER;
-		case RD_BUFFER_CONSTANT:	return GL_UNIFORM_BUFFER;
+		case F_RENDER_BUFFER_INDEX:		return GL_ELEMENT_ARRAY_BUFFER;
+		case F_RENDER_BUFFER_VERTEX:		return GL_ARRAY_BUFFER;
+		case F_RENDER_BUFFER_CONSTANT:	return GL_UNIFORM_BUFFER;
 	}
 
 	F_BREAKPOINT;
@@ -1447,7 +1447,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 		pBufferGL->Update(pData, RealByteOffset + pBuffer->m_BufferData.m_ByteOffset, pBuffer->m_BufferData.m_ByteWidth);
 	}
 
-	if (pData && (pBuffer->m_Flags & RD_BUFFER_FLAG_FREESYSMEM))
+	if (pData && (pBuffer->m_Flags & F_RENDER_BUFFER_FLAG_FREESYSMEM))
 		FDelete [] pData;
 }
 
@@ -1514,25 +1514,25 @@ void FRenderDriver_OpenGL::ProcessDeleteQueue()
 // Function:	GetCapability
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::GetCapability(ERenderDriverCapability Cap)
+int FRenderDriver_OpenGL::GetCapability(FRenderFeature Cap)
 {
 	switch (Cap)
 	{
 #if defined RS_OPENGL_ES2
-		case RD_CAPABILITY_PROGRAM_GEOMETRY:
-		case RD_CAPABILITY_PROGRAM_TESSELLATION:
+		case F_RENDER_FEATURE_PROGRAM_GEOMETRY:
+		case F_RENDER_FEATURE_PROGRAM_TESSELLATION:
 			return 0;
 #else
-		case RD_CAPABILITY_PROGRAM_GEOMETRY:
+		case F_RENDER_FEATURE_PROGRAM_GEOMETRY:
 			return GLEW_ARB_geometry_shader4;
-		case RD_CAPABILITY_PROGRAM_TESSELLATION:
+		case F_RENDER_FEATURE_PROGRAM_TESSELLATION:
 			return GLEW_ARB_tessellation_shader;
 #endif
-		case RD_CAPABILITY_ALIGNMENT_INDEXBUFFER:
+		case F_RENDER_FEATURE_ALIGNMENT_INDEXBUFFER:
 			return 32;
-		case RD_CAPABILITY_ALIGNMENT_VERTEXBUFFER:
+		case F_RENDER_FEATURE_ALIGNMENT_VERTEXBUFFER:
 			return 32;
-		case RD_CAPABILITY_ALIGNMENT_CONSTANTBUFFER:
+		case F_RENDER_FEATURE_ALIGNMENT_CONSTANTBUFFER:
 			return m_UniformBufferAlignment;
 		default:
 			F_BREAKPOINT;
