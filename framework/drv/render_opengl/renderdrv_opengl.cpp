@@ -36,14 +36,6 @@ public:
 	virtual void LoadPrograms(const FString& Path);
 	virtual void ReloadPrograms();
 
-	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions);
-	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo*);
-	virtual void SetColorClear(const vec4& ClearColor);
-	virtual void SetStencilClear(int Value);
-
-	virtual void Clear(int ClearFlags);
-	virtual void Render(const FRenderGeometry*, const FRenderAttrib*);
-
 	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags);
 	virtual void PageFlip();
 
@@ -52,6 +44,12 @@ public:
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual ERenderDriverVendor GetVendor() const { return m_Vendor; };
 	virtual const FRenderDriverInfo& GetInfo() const { return m_Stat; }
+
+	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
+
+	void Command_Clear(int ClearFlags);
+	void Command_SetRenderTarget(FRenderTarget*, FRenderTargetInfo*);
+	void Command_RenderGeometry(const FRenderGeometry*, const FRenderAttrib*);
 
 	void OnContextResize(const ivec2& Size);
 	void OnContextDestroy();
@@ -721,28 +719,10 @@ FRenderDriver_OpenGL* FRenderDriver_OpenGL::GetInstance()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetColorClear
+// Function:	Command_Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::SetColorClear(const vec4& ClearColor)
-{
-	glClearColor(ClearColor[0], ClearColor[1], ClearColor[2], ClearColor[3]);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStencilClear
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::SetStencilClear(int Value)
-{
-	glClearStencil(Value);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Clear
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::Clear(int ClearFlags)
+void FRenderDriver_OpenGL::Command_Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
@@ -776,18 +756,12 @@ int Compare(const void* pA, const void* pB)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Render
+// Function:	Command_RenderGeometry
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags)
 {
 	uint64 Viewport = 0;	
-
-	for (int i = 0; i < nCommands; i++)
-	{
-		F_ASSERT(ppCommands[i]);
-	}
-
 
 	if (!(Flags & RD_SUBMIT_FLAG_NOSORT))
 		qsort((void*)ppCommands, nCommands, sizeof(FRenderCommand*), Compare);
@@ -823,19 +797,19 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 					glClearDepth(pCommandData->m_Depth);
 				if (ClearFlags & RD_CLEARFLAG_STENCIL)
 					glClearStencil(pCommandData->m_Stencil);
-				Clear(ClearFlags);
+				Command_Clear(ClearFlags);
 				break;
 			}
 		case RD_COMMAND_TARGET:
 			{
 				FRenderCommand_Target* pCommandData = (FRenderCommand_Target*)pCommand;
-				SetRenderTarget(pCommandData->m_pTarget, 0x0);
+				Command_SetRenderTarget(pCommandData->m_pTarget, 0x0);
 				break;
 			}
 		case RD_COMMAND_GEOMETRY:
 			{
 				FRenderCommand_Geometry* pCommandData = (FRenderCommand_Geometry*)pCommand;
-				Render(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
+				Command_RenderGeometry(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
 				break;
 			}
 		}
@@ -843,10 +817,10 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Render
+// Function:	Command_RenderGeometry
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::Render(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib)
+void FRenderDriver_OpenGL::Command_RenderGeometry(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib)
 {
 	GLenum PrimitiveGL = FRenderDriver_OpenGL::TranslatePrimitive(pGeometry->m_Primitive);
 
@@ -880,7 +854,7 @@ void FRenderDriver_OpenGL::Render(const FRenderGeometry* pGeometry, const FRende
 
 	// Update stats
 	{
-		m_Stat.m_nBatches++;
+		m_Stat.m_nGeometryCommands++;
 		if (pGeometry->m_Primitive == RD_PRIMITIVE_TRIANGLE_LIST)
 			m_Stat.m_nTriangles += pGeometry->m_nCount / 3;
 		else if (pGeometry->m_Primitive == RD_PRIMITIVE_TRIANGLE_STRIP)
@@ -1146,12 +1120,12 @@ void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimen
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetRenderTarget
+// Function:	Command_SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::SetRenderTarget(FRenderTarget* pRenderTarget, FRenderTargetInfo* pInfo)
+void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderTarget* pRenderTarget, FRenderTargetInfo* pInfo)
 {
-	F_SCOPE(FRenderDriver_OpenGL::SetRenderTarget);
+	F_SCOPE(FRenderDriver_OpenGL::Command_SetRenderTarget);
 
 	m_pRenderTarget = pRenderTarget;
 

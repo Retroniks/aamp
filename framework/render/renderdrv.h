@@ -321,24 +321,24 @@ struct FRenderCommand_Chain : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Clear : public FRenderCommand
 {
-	FRenderCommand_Clear() : m_Color(0U), m_Depth(1.0f), m_Stencil(0), m_ClearFlags(0) { m_Type = RD_COMMAND_CLEAR; }
+	FRenderCommand_Clear() : m_ClearFlags(0) { m_Type = RD_COMMAND_CLEAR; }
 
 	// Enable color-buffer clear
-	void SetColorClear(const FColor128f& ClearTo)
+	void EnableColorClear(const FColor128f& ClearTo)
 	{
 		m_Color = ClearTo;
 		m_ClearFlags |= RD_CLEARFLAG_COLOR;
 	}
 
 	// Enable depth-buffer clear
-	void SetDepthClear(fp32 ClearTo)
+	void EnableDepthClear(fp32 ClearTo)
 	{
 		m_Depth = ClearTo;
 		m_ClearFlags |= RD_CLEARFLAG_DEPTH;
 	}
 
 	// Enable stencil-buffer clear
-	void SetStencilClear(uint8 ClearTo)
+	void EnableStencilClear(uint8 ClearTo)
 	{
 		m_Stencil = ClearTo;
 		m_ClearFlags |= RD_CLEARFLAG_STENCIL;
@@ -685,12 +685,12 @@ class FRenderDriverInfo
 public:
 	void Reset()
 	{
-		m_nBatches = 0;
+		m_nGeometryCommands = 0;
 		m_nTriangles = 0;
 	}
 
 	// Number of draw calls
-	int32 m_nBatches;
+	int32 m_nGeometryCommands;
 	// Number of triangles
 	int32 m_nTriangles;
 };
@@ -713,18 +713,6 @@ public:
 	virtual void LoadPrograms(const FString& Path) pure;
 	// Reloads all loaded programs
 	virtual void ReloadPrograms() pure;
-
-	// Set active render target, pass null pointer to set backbuffer
-	virtual void SetRenderTarget(FRenderTarget*, FRenderTargetInfo* = 0x0) pure; // REMOVE
-	// Set color clear value
-	virtual void SetColorClear(const vec4& ClearColor) pure; // REMOVE
-	// Set stencil clear value
-	virtual void SetStencilClear(int Value) pure; // REMOVE
-
-	// Clear buffers
-	virtual void Clear(int ClearFlags) pure; // REMOVE
-	// Render vertex buffer
-	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure; // REMOVE
 
 	// Submit command buffer
 	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags) pure;
