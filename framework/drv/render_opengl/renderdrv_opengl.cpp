@@ -13,6 +13,7 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
+#include <framework/base/sys/atomic.h>
 #include <framework/render/renderdrv.h>
 #include <framework/render/image.h>
 
@@ -251,11 +252,11 @@ public:
 	{
 		switch (Fmt)
 		{
-			case F_RENDER_FMT_R16F:
-			case F_RENDER_FMT_R32F:
+			case F_RENDER_TEXTURE_FMT_R16F:
+			case F_RENDER_TEXTURE_FMT_R32F:
 				return GL_FLOAT;
 
-			case F_RENDER_FMT_Z24_S8:
+			case F_RENDER_TEXTURE_FMT_Z24_S8:
 				return GL_UNSIGNED_INT_24_8;
 
 			default:
@@ -267,28 +268,28 @@ public:
 	{
 		switch (Fmt)
 		{
-			case F_RENDER_FMT_R8:
-			case F_RENDER_FMT_R16F:
-			case F_RENDER_FMT_R32F:
+			case F_RENDER_TEXTURE_FMT_R8:
+			case F_RENDER_TEXTURE_FMT_R16F:
+			case F_RENDER_TEXTURE_FMT_R32F:
 				return GL_RED;
 
-			case F_RENDER_FMT_RGB8:
-			case F_RENDER_FMT_SRGB8:
+			case F_RENDER_TEXTURE_FMT_RGB8:
+			case F_RENDER_TEXTURE_FMT_SRGB8:
 				return GL_RGB;
 
-			case F_RENDER_FMT_RGBA8:
-			case F_RENDER_FMT_RGB10_A2:
-			case F_RENDER_FMT_RGBA16F:
-			case F_RENDER_FMT_RGBA32F:
-			case F_RENDER_FMT_SRGB8_A8:
+			case F_RENDER_TEXTURE_FMT_RGBA8:
+			case F_RENDER_TEXTURE_FMT_RGB10_A2:
+			case F_RENDER_TEXTURE_FMT_RGBA16F:
+			case F_RENDER_TEXTURE_FMT_RGBA32F:
+			case F_RENDER_TEXTURE_FMT_SRGB8_A8:
 				return GL_RGBA;
 
-			case F_RENDER_FMT_Z16:
-			case F_RENDER_FMT_Z24:
-			case F_RENDER_FMT_Z32:
+			case F_RENDER_TEXTURE_FMT_Z16:
+			case F_RENDER_TEXTURE_FMT_Z24:
+			case F_RENDER_TEXTURE_FMT_Z32:
 				return GL_DEPTH_COMPONENT;
 
-			case F_RENDER_FMT_Z24_S8:
+			case F_RENDER_TEXTURE_FMT_Z24_S8:
 				return GL_DEPTH_STENCIL;
 		}
 
@@ -329,7 +330,7 @@ public:
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
-			if (pTexture->m_Format == F_RENDER_FMT_Z24_S8)
+			if (pTexture->m_Format == F_RENDER_TEXTURE_FMT_Z24_S8)
 				glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 		}
 
@@ -569,7 +570,7 @@ bool FRenderDriver_OpenGL::Open(int Width, int Height, int Flags, const char* pN
 
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
-	glfwOpenWindowHint(GLFW_OPENGL_FORWAF_RENDER_COMPAT, 0);
+	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
 	if (bDebugContext)
 		glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
@@ -1311,21 +1312,21 @@ int FRenderDriver_OpenGL::TranslateTexFormat(FRenderTextureFormat FmtColor)
 {
 	switch (FmtColor)
 	{
-		case F_RENDER_FMT_R8:				return GL_R8;
-		case F_RENDER_FMT_RGB8:			return GL_RGB8;
-		case F_RENDER_FMT_RGBA8:			return GL_RGBA8;
-		case F_RENDER_FMT_RGB10_A2:		return GL_RGB10_A2;
-		case F_RENDER_FMT_SRGB8:			return GL_SRGB8;
-		case F_RENDER_FMT_SRGB8_A8:		return GL_SRGB8_ALPHA8;
-		case F_RENDER_FMT_R16F:			return GL_R16F;
-		case F_RENDER_FMT_R32F:			return GL_R32F;
-		case F_RENDER_FMT_RGBA16F:		return GL_RGBA16F;
-		case F_RENDER_FMT_RGBA32F:		return GL_RGBA32F;
+		case F_RENDER_TEXTURE_FMT_R8:				return GL_R8;
+		case F_RENDER_TEXTURE_FMT_RGB8:			return GL_RGB8;
+		case F_RENDER_TEXTURE_FMT_RGBA8:			return GL_RGBA8;
+		case F_RENDER_TEXTURE_FMT_RGB10_A2:		return GL_RGB10_A2;
+		case F_RENDER_TEXTURE_FMT_SRGB8:			return GL_SRGB8;
+		case F_RENDER_TEXTURE_FMT_SRGB8_A8:		return GL_SRGB8_ALPHA8;
+		case F_RENDER_TEXTURE_FMT_R16F:			return GL_R16F;
+		case F_RENDER_TEXTURE_FMT_R32F:			return GL_R32F;
+		case F_RENDER_TEXTURE_FMT_RGBA16F:		return GL_RGBA16F;
+		case F_RENDER_TEXTURE_FMT_RGBA32F:		return GL_RGBA32F;
 
-		case F_RENDER_FMT_Z16:			return GL_DEPTH_COMPONENT16;
-		case F_RENDER_FMT_Z24:			return GL_DEPTH_COMPONENT24;
-		case F_RENDER_FMT_Z32:			return GL_DEPTH_COMPONENT32;
-		case F_RENDER_FMT_Z24_S8:		return GL_DEPTH24_STENCIL8;
+		case F_RENDER_TEXTURE_FMT_Z16:			return GL_DEPTH_COMPONENT16;
+		case F_RENDER_TEXTURE_FMT_Z24:			return GL_DEPTH_COMPONENT24;
+		case F_RENDER_TEXTURE_FMT_Z32:			return GL_DEPTH_COMPONENT32;
+		case F_RENDER_TEXTURE_FMT_Z24_S8:		return GL_DEPTH24_STENCIL8;
 	}
 
 	F_BREAKPOINT;

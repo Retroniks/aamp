@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/io/file.h>
+#include <framework/base/sys/atomic.h>
 #include <framework/render/image.h>
 #include "renderdrv.h"
 
@@ -17,15 +18,15 @@ static FRenderTextureFormat F_RENDER_TranslateImageFormat(const FImage& Image)
 	switch (Image.GetFormat())
 	{
 		case FImage::FMT_GREY8:
-			return F_RENDER_FMT_R8;
+			return F_RENDER_TEXTURE_FMT_R8;
 		case FImage::FMT_RGB8:
-			return F_RENDER_FMT_RGB8;
+			return F_RENDER_TEXTURE_FMT_RGB8;
 		case FImage::FMT_RGBA8:
-			return F_RENDER_FMT_RGBA8;
+			return F_RENDER_TEXTURE_FMT_RGBA8;
 	}
 
 	F_BREAKPOINT;
-	return F_RENDER_FMT_RGBA8;
+	return F_RENDER_TEXTURE_FMT_RGBA8;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

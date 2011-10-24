@@ -200,16 +200,16 @@ int FRenderDriver::GetFormatTexelSize(FRenderTextureFormat Fmt)
 {
 	switch (Fmt)
 	{
-		case F_RENDER_FMT_R8:			return 1;
-		case F_RENDER_FMT_RGB8:		return 3;
-		case F_RENDER_FMT_RGBA8:		return 4;
-		case F_RENDER_FMT_RGB10_A2:	return 4;
-		case F_RENDER_FMT_SRGB8:		return 3;
-		case F_RENDER_FMT_SRGB8_A8:	return 4;
-		case F_RENDER_FMT_R16F:		return 2;
-		case F_RENDER_FMT_R32F:		return 4;
-		case F_RENDER_FMT_RGBA16F:	return 4*2;
-		case F_RENDER_FMT_RGBA32F:	return 4*4;
+		case F_RENDER_TEXTURE_FMT_R8:			return 1;
+		case F_RENDER_TEXTURE_FMT_RGB8:		return 3;
+		case F_RENDER_TEXTURE_FMT_RGBA8:		return 4;
+		case F_RENDER_TEXTURE_FMT_RGB10_A2:	return 4;
+		case F_RENDER_TEXTURE_FMT_SRGB8:		return 3;
+		case F_RENDER_TEXTURE_FMT_SRGB8_A8:	return 4;
+		case F_RENDER_TEXTURE_FMT_R16F:		return 2;
+		case F_RENDER_TEXTURE_FMT_R32F:		return 4;
+		case F_RENDER_TEXTURE_FMT_RGBA16F:	return 4*2;
+		case F_RENDER_TEXTURE_FMT_RGBA32F:	return 4*4;
 	}
 
 	F_BREAKPOINT;

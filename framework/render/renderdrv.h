@@ -80,21 +80,21 @@ enum
 // Texture formats
 enum FRenderTextureFormat
 {
-	F_RENDER_FMT_R8,														// Integer format
-	F_RENDER_FMT_RGB8,														// Integer format
-	F_RENDER_FMT_RGBA8,														// Integer format
-	F_RENDER_FMT_RGB10_A2,													// Integer format
-	F_RENDER_FMT_SRGB8,														// Integer format
-	F_RENDER_FMT_SRGB8_A8,													// Integer format
-	F_RENDER_FMT_R16F,														// Float format
-	F_RENDER_FMT_R32F,														// Float format
-	F_RENDER_FMT_RGBA16F,													// Float format
-	F_RENDER_FMT_RGBA32F,													// Float format
+	F_RENDER_TEXTURE_FMT_R8,												// Integer format
+	F_RENDER_TEXTURE_FMT_RGB8,												// Integer format
+	F_RENDER_TEXTURE_FMT_RGBA8,												// Integer format
+	F_RENDER_TEXTURE_FMT_RGB10_A2,											// Integer format
+	F_RENDER_TEXTURE_FMT_SRGB8,												// Integer format
+	F_RENDER_TEXTURE_FMT_SRGB8_A8,											// Integer format
+	F_RENDER_TEXTURE_FMT_R16F,												// Float format
+	F_RENDER_TEXTURE_FMT_R32F,												// Float format
+	F_RENDER_TEXTURE_FMT_RGBA16F,											// Float format
+	F_RENDER_TEXTURE_FMT_RGBA32F,											// Float format
 
-	F_RENDER_FMT_Z16 = R_RENDER_ZFMT_BIT,									// 16-bit depth
-	F_RENDER_FMT_Z24,														// 24-bit depth
-	F_RENDER_FMT_Z32,														// 32-bit depth
-	F_RENDER_FMT_Z24_S8,													// 24-bit depth + 8-bit stencil
+	F_RENDER_TEXTURE_FMT_Z16 = R_RENDER_ZFMT_BIT,							// 16-bit depth
+	F_RENDER_TEXTURE_FMT_Z24,												// 24-bit depth
+	F_RENDER_TEXTURE_FMT_Z32,												// 32-bit depth
+	F_RENDER_TEXTURE_FMT_Z24_S8,											// 24-bit depth + 8-bit stencil
 };
 
 // Texture types
