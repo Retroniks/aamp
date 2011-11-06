@@ -546,11 +546,11 @@ bool FRegistry<TKey>::GetValueAsString(KeyCRef Key, FString& rValue) const
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
-void FRegistry<TKey>::Join(const FRegistry<TKey> &Super)
+void FRegistry<TKey>::Join(const FRegistry<TKey>& Other)
 {
 	// Copy properties
 	{
-		LConstPropertyIterator It = Super.GetPropertyIterator();
+		LConstPropertyIterator It = Other.GetPropertyIterator();
 
 		while (It)
 		{
@@ -561,7 +561,7 @@ void FRegistry<TKey>::Join(const FRegistry<TKey> &Super)
 
 	// Copy containers
 	{
-		LConstContainerIterator It = Super.GetContainerIterator();
+		LConstContainerIterator It = Other.GetContainerIterator();
 
 		while (It)
 		{

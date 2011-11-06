@@ -155,7 +155,7 @@ void FGTKTreeViewItem::RebuildItemList()
 {
 	FSharedPtr<FGTKTreeView> Owner = m_Owner.Lock();
 
-	if (Owner.IsValidPtr())
+	if (Owner)
 		Owner->RebuildItemList();
 }
 
@@ -244,7 +244,7 @@ void FGTKTreeView::AddItem(const FGTKTreeViewItemSP& Item, FGTKTreeViewItemSP Pa
 {
 	Item->SetOwner(m_This.Lock());
 
-	if (Parent.IsValidPtr())
+	if (Parent)
 		Parent->m_Items.PushBack(Item);
 	else
 		m_RootItems.PushBack(Item);
@@ -288,7 +288,7 @@ void FGTKTreeView::RebuildItemList()
 	// Remove expired items
 	for (int i = m_AllItems.GetSize(); i--;)
 	{
-		if (m_AllItems[i].Expired())
+		if (m_AllItems[i].IsExpired())
 			m_AllItems.RemoveAt(i);
 	}
 }

@@ -120,9 +120,9 @@ void FGTKListViewItem::OnLostFocus()
 FGTKListViewSP FGTKListViewItem::GetListView() const
 {
 	FGTKElementSP Layer = m_Parent.Lock();
-	F_ASSERT(Layer.IsValidPtr());
+	F_ASSERT(Layer != 0x0);
 	FGTKListViewSP ListView = Layer->GetParent().Lock();
-	F_ASSERT(ListView.IsValidPtr());
+	F_ASSERT(ListView != 0x0);
 
 	return ListView;
 }
@@ -133,7 +133,7 @@ FGTKListViewSP FGTKListViewItem::GetListView() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKListViewItem::IsSelected() const
 {
-	return HasFocus() || GetListView()->GetSelectedItem().Lock().GetPtr() == this;
+	return HasFocus() || GetListView()->GetSelectedItem().Lock() == this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -296,7 +296,7 @@ void FGTKListView::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKListView::Clear()
 {
-	if (m_SelectedItem.IsValidPtr())
+	if (!m_SelectedItem.IsExpired())
 	{
 		m_SelectedItem.Reset();
 		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
@@ -304,10 +304,10 @@ void FGTKListView::Clear()
 
 	m_Items.Clear();
 
-	if (m_ItemLayer.IsValidPtr())
+	if (m_ItemLayer)
 		m_ItemLayer->RemoveChildren();
 
-	if (m_ScrollElement.IsValidPtr())
+	if (m_ScrollElement)
 	{
 		m_ScrollElement->SetValue(0);
 		m_ScrollElement->SetMaxValue(0);
@@ -520,7 +520,7 @@ void FGTKListView::Select(const FGTKListViewItemSP& Item)
 	FGTKListViewItemSP PrevSelected = m_SelectedItem.Lock();
 	m_SelectedItem = Item;
 
-	if (Item.IsValidPtr())
+	if (Item)
 		Signal_OnSelect(FGTKSelectEvent(m_This.Lock(), Item));
 	else
 		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), PrevSelected));

@@ -220,7 +220,7 @@ FSharedPtr<T> FGTKElement::FindChild(uint32 Identifier) const
 
 		FSharedPtr<T> Element = m_Children[i]->FindChild<T>(Identifier);
 
-		if (Element.IsValidPtr())
+		if (Element)
 			return Element;
 	}
 

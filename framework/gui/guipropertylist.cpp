@@ -281,15 +281,15 @@ void FGTKPropertyList::OnProperties(const FRegistry<>& Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetContainer
+// Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::SetContainer(const LContainer& Template, const LContainer& Properties)
+void FGTKPropertyList::SetProperties(const FRegistryStr& Template, const FRegistryStr& Properties)
 {
 	m_ListView->Clear();
 	m_Properties.Clear();
 
-	LContainer::LConstContainerIterator It = Template.GetContainerIterator();
+	FRegistryStr::LConstContainerIterator It = Template.GetContainerIterator();
 
 	FString Key;
 	FString Value;
@@ -455,7 +455,7 @@ bool FGTKPropertyItem::OnMouseDblClick(const CMouse& Mouse, int Button)
 void FGTKPropertyItem::OnPropertyChanged()
 {
 	FGTKElementSP Owner = m_pOwner->m_This.Lock();
-	const FRegistryStr& Container = m_pOwner->GetContainer();
+	const FRegistryStr& Container = m_pOwner->GetProperties();
 
 	FGTKPropertyListChangeEvent Event(Owner, &Container, "");
 	m_pOwner->Signal_OnChange(Event);

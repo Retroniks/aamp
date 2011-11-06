@@ -63,7 +63,7 @@ public:
 	template <typename TClass0, typename TClass1>
 	static bool RTC_IsClass(const FSharedPtr<TClass1>& Class)
 	{
-		return Class.IsValidPtr() && Class->IsClass(TClass0::GetClassNameHashStatic());
+		return Class && Class->IsClass(TClass0::GetClassNameHashStatic());
 	}
 
 	template <typename TClass>
@@ -87,7 +87,7 @@ public:
 	template <typename TClass0, typename TClass1>
 	static FSharedPtr<TClass0> RTC_Cast(const FSharedPtr<TClass1>& Class)
 	{
-		if (Class.IsValidPtr() && RTC_IsClass<TClass0>(Class))
+		if (Class && RTC_IsClass<TClass0>(Class))
 			return Class.template StaticCast<TClass0>();
 
 		return FSharedPtr<TClass0>();

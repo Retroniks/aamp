@@ -40,10 +40,6 @@ public:
 	virtual void PaintTexture(const FCanvasRect& Rect, FTexture*, const FColor32& = F_COLOR_WHITE, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, FTexture*, const FColor32& = F_COLOR_WHITE, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 
-	// Overloaded with smart pointers
-	void PaintTexture(const FCanvasRect& Rect, const FTextureSP&, const FColor32& = F_COLOR_WHITE, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND);
-	void PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FTextureSP&, const FColor32& = F_COLOR_WHITE, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND);
-
 	int MeasureText(FFont*, int FontSize, const FString&);
 	int MeasureText(FFont*, int FontSize, const FString&, int iBegin, int iEnd);
 };

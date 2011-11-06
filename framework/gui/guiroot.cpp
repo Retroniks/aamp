@@ -39,7 +39,7 @@ FGTKRoot::~FGTKRoot()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKRoot::Initialize(FRenderDriver* pRenderDriver, const ivec2& GuiSize)
 {
-	F_ASSERT(!m_This.Expired());
+	F_ASSERT(!m_This.IsExpired());
 
 	m_pRoot = this;
 	m_MousePosition = m_MouseController.GetCursorPosition();
@@ -120,7 +120,7 @@ bool FGTKRoot::BringOnTop(const FGTKElementSP& Element, FGTKElement* pRootElemen
 
 	for (int i = 0; i < Size; i++)
 	{
-		if (rChildElements[i] == Element || BringOnTop(Element, rChildElements[i].GetPtr()))
+		if (rChildElements[i] == Element || BringOnTop(Element, rChildElements[i]))
 		{
 			if (rChildElements[i]->HasStyle(FGTKElement::STYLE_ALWAYS_ON_BOTTOM))
 				return false;
@@ -169,24 +169,24 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 	m_DblClickTimer += StepInfo.m_dT;
 
 	// Refresh hot element
-	FGTKElementSP Root = m_LockedElement.IsValidPtr() ? m_LockedElement.Lock() : m_This.Lock();
+	FGTKElementSP Root = !m_LockedElement.IsExpired() ? m_LockedElement.Lock() : m_This.Lock();
 	FGTKElementSP CurHotElement = Root->GetFocusedElement(m_MousePosition);
 	FGTKElementSP PrevHotElement = m_HotElement.Lock();
 
-	if (m_LockedElement.IsValidPtr() && !CurHotElement)
+	if (!m_LockedElement.IsExpired() && !CurHotElement)
 		CurHotElement = m_LockedElement.Lock();
 
 	if (CurHotElement != PrevHotElement)
 	{
 		m_HotElement = CurHotElement;
 
-		if (PrevHotElement.IsValidPtr())
+		if (PrevHotElement)
 			PrevHotElement->OnMouseLeave(m_MouseController);
-		if (CurHotElement.IsValidPtr())
+		if (CurHotElement)
 			CurHotElement->OnMouseEnter(m_MouseController);
 	}
 
-	if (CurHotElement.IsValidPtr())
+	if (CurHotElement)
 	{
 		// Handle Mouse Input
 		{
@@ -215,7 +215,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 		}
 
 		// Handle keyboard input
-		if (m_FocusElement.IsValidPtr())
+		if (!m_FocusElement.IsExpired())
 		{
 			CKeyboard::LEvent Event;
 
@@ -225,11 +225,11 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 	}
 
 	// Drag and drop
-	if (m_DragAndDrop.IsValidPtr())
+	if (m_DragAndDrop)
 	{
 		if (m_MouseController.IsButtonReleased(FMOUSEBUTTON_LEFT))
 		{
-			if (m_HotElement.IsValidPtr())
+			if (!m_HotElement.IsExpired())
 				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);
 
 			m_DragAndDrop.Reset();
@@ -248,7 +248,7 @@ void FGTKRoot::HandleMouseMove(const FGTKElementSP& Element)
 	if (Element->OnMouseMove(m_MouseController) == false)
 	{
 		FGTKElementSP Parent = Element->m_Parent.Lock();
-		if (Parent.IsValidPtr())
+		if (Parent)
 			HandleMouseMove(Parent);
 	}
 }
@@ -270,7 +270,7 @@ void FGTKRoot::HandleMouseDown(const FGTKElementSP& Element, int Button)
 	if (!bHandled)
 	{
 		FGTKElementSP Parent = Element->m_Parent.Lock();
-		if (Parent.IsValidPtr())
+		if (Parent)
 			HandleMouseDown(Parent, Button);
 	}
 
@@ -290,7 +290,7 @@ void FGTKRoot::HandleMouseUp(const FGTKElementSP& Element, int Button)
 	if (Element->OnMouseRelease(m_MouseController, Button) == false)
 	{
 		FGTKElementSP Parent = Element->m_Parent.Lock();
-		if (Parent.IsValidPtr())
+		if (Parent)
 			HandleMouseUp(Parent, Button);
 	}
 }
@@ -304,7 +304,7 @@ void FGTKRoot::HandleMouseWheel(const FGTKElementSP& Element, int Value)
 	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
 	{
 		FGTKElementSP Parent = Element->m_Parent.Lock();
-		if (Parent.IsValidPtr())
+		if (Parent)
 			HandleMouseWheel(Parent, Value);
 	}
 }
@@ -315,12 +315,12 @@ void FGTKRoot::HandleMouseWheel(const FGTKElementSP& Element, int Value)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKRoot::SetFocusElement(const FGTKElementSP& Element)
 {
-	if (m_FocusElement.IsValidPtr())
+	if (!m_FocusElement.IsExpired())
 		m_FocusElement.Lock()->OnLostFocus();
 
 	m_FocusElement = Element;
 
-	if (m_FocusElement.IsValidPtr())
+	if (!m_FocusElement.IsExpired())
 		m_FocusElement.Lock()->OnGotFocus();
 }
 
@@ -340,7 +340,7 @@ void FGTKRoot::Paint(FCanvas* pCanvas)
 		m_pSkin->Paint(pCanvas, m_SkinPart_MouseCursor, m_MousePosition);
 
 	// Drag and drop
-	if (m_DragAndDrop.IsValidPtr())
+	if (m_DragAndDrop)
 	{
 		pCanvas->SetTranslation(ivec2(0, 0));
 		m_DragAndDrop->OnPaint(pCanvas, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);

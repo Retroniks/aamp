@@ -269,9 +269,11 @@ void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 	{
 		int Index = -1;
 
+		FGTKElement* pEventSource = Event.GetSource();
+
 		for (int i = 0 ; i < m_Buttons.GetSize(); i++)
 		{
-			if (m_Buttons[i].GetPtr() == Event.GetSource().GetPtr())
+			if (m_Buttons[i] == pEventSource)
 			{
 				Index = i;
 				break;

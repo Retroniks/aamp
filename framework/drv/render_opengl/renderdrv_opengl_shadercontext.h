@@ -115,7 +115,7 @@ void FShaderContext_OpenGL::DeleteShaderPrograms()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
-	FTraceMessage("[FShaderContext_OpenGL] Loading shaders... ");
+	FTraceMessage("[OpenGLDrv] Loading shaders from directory... ");
 
 	FGetSystem()->DirectoryTraverse(Path, false, this);
 
@@ -182,7 +182,7 @@ void FShaderContext_OpenGL::OnFile(const FPath& ParentDirectory, const char* pNa
 	}
 	else
 	{
-		FTraceMessage("Failed to load shader '%s'\n", pName);
+		FTraceMessage("[OpenGLDrv] Failed to load shader '%s'\n", pName);
 		F_BREAKPOINT;
 	}
 }
@@ -198,7 +198,7 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 
 	if (!File.Open(Filename))
 	{
-		FTraceMessage("FShaderContext_OpenGL: '%s' not found\n", Filename.GetString().GetPtr());
+		FTraceMessage("[OpenGLDrv] '%s' not found\n", Filename.GetString().GetPtr());
 		return false;
 	}
 
@@ -432,7 +432,7 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 			glGetProgramInfoLog(hProgram, LogLength, 0x0, pLog);
 			glDeleteProgram(hProgram);
 
-			FTraceMessage("Shader link error: %s\n", pLog);
+			FTraceMessage("[OpenGLDrv] Shader link error: %s\n", pLog);
 
 			F_SAFEARRAYDELETE(pLog);
 
@@ -560,7 +560,7 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 
 		glGetShaderInfoLog(hProgram, LogLength, 0x0, pLog);
 
-		FTraceMessage("Shader compilation error: %s\n", pLog);
+		FTraceMessage("[OpenGLDrv] Shader compilation error: %s\n", pLog);
 		F_SAFEARRAYDELETE(pLog);
 	}
 

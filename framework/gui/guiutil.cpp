@@ -38,7 +38,7 @@ void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FRegistry<>& Prop
 
 			while (ContainerIt)
 			{
-				CreateElements(Element.GetPtr(), **ContainerIt);
+				CreateElements(Element, **ContainerIt);
 				++ContainerIt;
 			}
 		}

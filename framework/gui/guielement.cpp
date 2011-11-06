@@ -125,7 +125,7 @@ void FGTKElement::RemoveChildren()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FGTKElement::GetAbsolutePosition() const
 {
-	if (m_Parent.IsValidPtr())
+	if (!m_Parent.IsExpired())
 		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
 	else
 		return m_Position + m_Margin;
@@ -160,10 +160,10 @@ void FGTKElement::SetSize(const ivec2& Size)
 
 	m_Size = Size;
 
-	while (Parent.IsValidPtr() && FClass::RTC_IsClass<FGTKElementContainer>(Parent))
+	while (Parent && FClass::RTC_IsClass<FGTKElementContainer>(Parent))
 		Parent = Parent->GetParent().Lock();
 
-	if (Parent.IsValidPtr())
+	if (Parent)
 	{
 		if (m_PercentualSize.x >= 0)
 			m_Size.x = (Parent->GetInnerSize().x * m_PercentualSize.x + 50) / 100;
@@ -189,7 +189,7 @@ void FGTKElement::SetSize(const ivec2& Size)
 	// Resize anchored children
 	for (int i = Elements.GetSize(); i--;)
 	{
-		FGTKElement* pElement = Elements[i].GetPtr();
+		FGTKElement* pElement = Elements[i];
 
 		ivec2 ChildSize = pElement->GetSize();
 		ivec2 ChildPosition = pElement->GetRelativePosition();
@@ -233,10 +233,10 @@ void FGTKElement::SetSize(const ivec2& Size)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKElement::IsTopElement() const
 {
-	if (m_Parent.IsValidPtr())
+	if (!m_Parent.IsExpired())
 	{
 		FGTKElementSP Parent = m_Parent.Lock();
-		return Parent->m_Children.GetLast().GetPtr() == this && Parent->IsTopElement();
+		return Parent->m_Children.GetLast() == this && Parent->IsTopElement();
 	}
 
 	return true;
@@ -275,7 +275,7 @@ FGTKElementSP FGTKElement::GetFocusedElement(const ivec2& MousePosition, ivec2 A
 	{
 		FGTKElementSP Element = m_Children[i]->GetFocusedElement(MousePosition, ChildPosition);
 
-		if (Element.IsValidPtr())
+		if (Element)
 			return Element;
 	}
 
@@ -437,7 +437,7 @@ bool FGTKElement::IsVisible() const
 {
 	if (HasStyle(STYLE_VISIBLE))
 	{
-		if (m_Parent.IsValidPtr())
+		if (!m_Parent.IsExpired())
 			return m_Parent.Lock()->IsVisible();
 
 		return true;

@@ -60,7 +60,7 @@ public:
 	const FGTKElementWP&		GetFocusElement()										const	{ return m_FocusElement; }
 	FGTKSkin*					GetSkin()														{ return m_pSkin; }
 	bool						IsEnabled()												const	{ return m_bEnabled; }
-	bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
+	bool						IsDragAndDropping()										const	{ return m_DragAndDrop != 0x0; }
 
 private:
 	void						HandleMouseMove(const FGTKElementSP&);

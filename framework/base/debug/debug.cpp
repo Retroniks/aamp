@@ -9,10 +9,10 @@
 #include <framework/base/base.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FAssertMessage
+// Function:	FAssertHandler
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FAssertMessage(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line)
+void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line)
 {
 	if (pMessage == 0x0)
 		pMessage = "No message";

@@ -77,7 +77,8 @@ private:
 	void RefreshTexture(FTexture*);
 	void RefreshRenderTarget(FRenderTarget*);
 
-private:
+public:
+//private:
 	FArray<FRenderResource*> m_DeleteQueue;
 
 	FShaderContext_OpenGL m_ShaderContext;
@@ -178,7 +179,6 @@ public:
 		int TexFlags = pTexture->m_Flags;
 		int bShadowMap = TexFlags & F_RENDER_TEXTURE_FLAG_SHADOWMAP;
 
-		glActiveTexture(GL_TEXTURE0);
 		glGenTextures(1, &m_hTextureGL);
 		glBindTexture(GL_TEXTURE_2D, m_hTextureGL);
 

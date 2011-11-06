@@ -41,7 +41,6 @@ class FGTKPropertyList : public FGTKElement
 {
 	F_CLASS_DECLARE(FGTKPropertyList, FGTKElement);
 
-	typedef FRegistryStr LContainer;
 	typedef FSharedPtr<FGTKListView> LGTKListViewSP;
 	typedef FSignal1<FGTKPropertyListChangeEvent> LSignalChange;
 
@@ -49,12 +48,12 @@ public:
 	void OnCreate(FGTKRoot* pRoot);
 	void OnProperties(const FRegistry<>& );
 
-	void SetContainer(const LContainer& Template, const LContainer& Properties);
 	void SetSize(const ivec2& Size);
+	void SetProperties(const FRegistryStr& Template, const FRegistryStr& Properties);
 
-	FGTKSkinPart& GetCellPart()					{ return m_SkinPart_Cell; }
-	LGTKListViewSP& GetListView()				{ return m_ListView; }
-	const LContainer& GetContainer() const		{ return m_Properties; }
+	FGTKSkinPart& GetCellPart() { return m_SkinPart_Cell; }
+	LGTKListViewSP& GetListView() { return m_ListView; }
+	const FRegistryStr& GetProperties() const { return m_Properties; }
 
 	LSignalChange Signal_OnChange;
 
@@ -64,7 +63,7 @@ protected:
 private:
 	LGTKListViewSP m_ListView;
 	FGTKSkinPart m_SkinPart_Cell;
-	LContainer m_Properties;
+	FRegistryStr m_Properties;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

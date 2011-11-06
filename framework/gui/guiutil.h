@@ -26,7 +26,7 @@ private:
 // Macros
 #define F_GTK_CONNECT_SIGNAL(RefereceObject, SourceClass, SourceId, Signal, Function)		\
 {																							\
-	FSharedPtr<SourceClass> Element = RefereceObject->FindChild<SourceClass>(SourceId);	\
-	if (Element.IsValidPtr())																\
-		Element->Signal.AddListener(Function);													\
+	FSharedPtr<SourceClass> Element = RefereceObject->FindChild<SourceClass>(SourceId);		\
+	if (Element)																			\
+		Element->Signal.AddListener(Function);												\
 }

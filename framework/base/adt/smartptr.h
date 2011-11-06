@@ -81,7 +81,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	F_FORCEINLINE FSharedPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
-		if (p.IsValidPtr())
+		if (p)
 		{
 			m_pPtr = p.m_pPtr;
 			m_pRefCount = p.m_pRefCount;
@@ -188,9 +188,6 @@ public:
 			return FSharedPtr<T2>();
 	}
 
-	F_FORCEINLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || GetUseCount() == 0; }
-	F_FORCEINLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && GetUseCount() > 0; }
-	F_FORCEINLINE T*	GetPtr()								const 	{ return m_pPtr; }
 	F_FORCEINLINE T&	operator * ()							const	{ return *m_pPtr; }
 	F_FORCEINLINE T* 	operator -> ()							const 	{ return m_pPtr; }
 	F_FORCEINLINE bool 	operator <  (const FWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
@@ -199,8 +196,8 @@ public:
 	F_FORCEINLINE bool 	operator <  (const FSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
 	F_FORCEINLINE bool 	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
 	F_FORCEINLINE bool 	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
-	F_FORCEINLINE operator T* ()										{ return m_pPtr; }
-	F_FORCEINLINE operator T* ()								const	{ return m_pPtr; }
+	F_FORCEINLINE operator T* ()										{ if(m_pPtr) F_ASSERT(m_pRefCount && GetUseCount() > 0); return m_pPtr; }
+	F_FORCEINLINE operator T* ()								const	{ if(m_pPtr) F_ASSERT(m_pRefCount && GetUseCount() > 0); return m_pPtr; }
 
 private:
 	T* m_pPtr;
@@ -231,7 +228,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	F_FORCEINLINE FWeakPtr(const FWeakPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
-		if (p.IsValidPtr())
+		if (!p.IsExpired())
 		{
 			m_pPtr = p.m_pPtr;
 			m_pRefCount = p.m_pRefCount;
@@ -248,7 +245,7 @@ public:
 	{
 		FSharedPtr<T> p2 = p.Lock();
 
-		if (p2.IsValidPtr())
+		if (p2)
 		{
 			m_pPtr = p2.m_pPtr;
 			m_pRefCount = p2.m_pRefCount;
@@ -262,7 +259,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	F_FORCEINLINE FWeakPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
-		if (p.IsValidPtr())
+		if (p)
 		{
 			m_pPtr = p.m_pPtr;
 			m_pRefCount = p.m_pRefCount;
@@ -279,7 +276,7 @@ public:
 	{
 		FSharedPtr<T> p2 = p;
 
-		if (p2.IsValidPtr())
+		if (p2)
 		{
 			m_pPtr = p2.m_pPtr;
 			m_pRefCount = p2.m_pRefCount;
@@ -320,17 +317,17 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	F_FORCEINLINE FSharedPtr<T> Lock() const
 	{
-		if (Expired())
+		if (IsExpired())
 			return FSharedPtr<T>();
 		else
 			return FSharedPtr<T>(*this);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Expired
+	// Function:	IsExpired
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	bool Expired() const
+	bool IsExpired() const
 	{
 		if (m_pPtr == 0x0 || m_pRefCount == 0x0)
 			return true;
@@ -356,7 +353,7 @@ public:
 	{
 		Reset();
 
-		if (!w.Expired())
+		if (!w.IsExpired())
 		{
 			m_pPtr = w.m_pPtr;
 			m_pRefCount = w.m_pRefCount;
@@ -368,12 +365,10 @@ public:
 		return *this;
 	}
 
-	F_FORCEINLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || Expired(); }
-	F_FORCEINLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && !Expired(); }
-	F_FORCEINLINE bool	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-	F_FORCEINLINE bool	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
-	F_FORCEINLINE bool	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+	F_FORCEINLINE bool	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !IsExpired(); }
+	F_FORCEINLINE bool	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  IsExpired(); }
+	F_FORCEINLINE bool	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !IsExpired(); }
+	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  IsExpired(); }
 
 private:
 	T* m_pPtr;
