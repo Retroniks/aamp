@@ -11,17 +11,17 @@
 class FVoice;
 class FVoicePool;
 
-// Audio driver alignment
-enum FAudioDriverAlign
+// Audio formats
+enum FAudioFormat
 {
-	AD_ALIGNMENT_WAVEFORM_PTR			= 16,	// All waveform data pointers must be aligned to this value
-	AD_ALIGNMENT_WAVEFORM_LEN			= 4,	// All waveforms must have a byte-length aligned to this value 
+	F_AUDIO_FMT_STEREO						= 2,	// 2 channel stereophonic output
 };
 
-// Audio driver format
-enum FAudioDriverFmt
+// Misc constants
+enum
 {
-	AD_FMT_STEREO						= 2,	// 2 channel stereophonic output
+	F_AUDIO_ALIGNMENT_WAVEFORM				= 16,	// All waveform data pointers must be aligned to this value
+	F_AUDIO_ALIGNMENT_WAVEFORM_LEN			= 4,	// All waveforms must have a byte-length aligned to this value 
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,7 +48,7 @@ public:
 	int m_SampleRate;
 	int m_nPlayingVoices;
 
-	FAudioDriverFmt m_Format;
+	FAudioFormat m_Format;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -61,7 +61,7 @@ class FAudioDriver : public FDeviceDriver
 
 public:
 	// Initialize
-	virtual bool Open(FAudioDriverFmt Format, int SampleRate) pure;
+	virtual bool Open(FAudioFormat Format, int SampleRate) pure;
 	// Finalize
 	virtual bool Close() pure;
 

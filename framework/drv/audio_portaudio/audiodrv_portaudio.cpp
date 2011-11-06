@@ -24,7 +24,7 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Open(FAudioDriverFmt Format, int SampleRate);
+	virtual bool Open(FAudioFormat Format, int SampleRate);
 	virtual bool Close();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
@@ -49,7 +49,7 @@ private:
 	FMutex m_Mutex;
 
 	int32 m_SampleRate;
-	FAudioDriverFmt m_Format;
+	FAudioFormat m_Format;
 
 	PaStream* m_pStream;
 };
@@ -95,9 +95,9 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDriver_PortAudio::Open(FAudioDriverFmt Format, int SampleRate)
+bool FAudioDriver_PortAudio::Open(FAudioFormat Format, int SampleRate)
 {
-	F_ASSERT2(Format == AD_FMT_STEREO, "Only stereo format are supported.");
+	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
 
 	m_pMusic = 0x0;
 	m_Format = Format;

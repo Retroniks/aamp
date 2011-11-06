@@ -12,17 +12,17 @@
 
 enum
 {
-	FTHREADPOOL_INVALID_JOB					= -1,		// Invalid job handle
-	FTHREADPOOL_THREADS_AUTODETECT			= 0x8000,	// Pass to constructor for autodetection of number of supported hardware threads
+	F_THREADPOOL_INVALID_JOB				= -1,		// Invalid job handle
+	F_THREADPOOL_THREADS_AUTODETECT			= 0x8000,	// Pass to constructor for autodetection of number of supported hardware threads
 };
 
 enum FThreadPoolPriority
 {
-	FTHREADPOOL_PRIORITY_LOWEST,
-	FTHREADPOOL_PRIORITY_LOW,
-	FTHREADPOOL_PRIORITY_MED,
-	FTHREADPOOL_PRIORITY_HIGH,
-	FTHREADPOOL_PRIORITY_HIGHEST,
+	F_THREADPOOL_PRIORITY_LOWEST,
+	F_THREADPOOL_PRIORITY_LOW,
+	F_THREADPOOL_PRIORITY_MED,
+	F_THREADPOOL_PRIORITY_HIGH,
+	F_THREADPOOL_PRIORITY_HIGHEST,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,19 +43,19 @@ class FThreadPool
 
 	struct LJobDef
 	{
-		int32 			m_Priority;
-		int32			m_hJob;
-		FThreadPoolJob*	m_pfnJob;
+		int32 m_Priority;
+		int32 m_hJob;
+		FThreadPoolJob* m_pfnJob;
 	};
 
 	struct LThreadContext
 	{
-		LThreadContext() : m_hRunningJob(FTHREADPOOL_INVALID_JOB) { }
+		LThreadContext() : m_hRunningJob(F_THREADPOOL_INVALID_JOB) { }
 
-		int32			m_hRunningJob;
-		int16			m_iThread;
-		FThread			m_Thread;
-		FThreadPool*	m_pThreadPool;
+		int32 m_iThread;
+		int32 m_hRunningJob;
+		FThread m_Thread;
+		FThreadPool* m_pThreadPool;
 	};
 
 public:
@@ -63,7 +63,7 @@ public:
 	~FThreadPool();
 
 	// Adds a new job and returns a handle to it
-	int32 AddJob(FThreadPoolJob*, FThreadPoolPriority Priority = FTHREADPOOL_PRIORITY_MED);
+	int32 AddJob(FThreadPoolJob*, FThreadPoolPriority Priority = F_THREADPOOL_PRIORITY_MED);
 	// Wait for job to complete
 	void WaitJob(int32 hJob);
 	// Wait for jobs to complete

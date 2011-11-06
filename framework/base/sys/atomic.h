@@ -27,3 +27,27 @@ uint32 FAtomicCompareExchange(uint32& rDst, uint32 Cmp, uint32 Val);
 // void*
 void* FAtomicExchange(void*& rDst, void* Val);
 void* FAtomicCompareExchange(void*& rDst, void* Cmp, void* Val);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FAtomic
+// Description: Atomic object
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+class FAtomic
+{
+public:
+	FAtomic()									{ FAtomicExchange(m_Value, 0); }
+	FAtomic(T v)								{ FAtomicExchange(m_Value, v); }
+
+	FAtomic<T> Add(T v)							{ return FAtomicAdd(m_Value, v); }
+	FAtomic<T> Sub(T v)							{ return FAtomicSub(m_Value, v); }
+	FAtomic<T> Increment()						{ return FAtomicIncrement(m_Value); }
+	FAtomic<T> Decrement()						{ return FAtomicDecrement(m_Value); }
+	FAtomic<T> Exchange(T v)					{ return FAtomicExchange(m_Value, v); }
+	FAtomic<T> CompareExchange(T Cmp, T Val)	{ return FAtomicCompareExchange(m_Value, Cmp, Val); }
+
+	operator T () const { return m_Value; }
+
+private:
+	T m_Value;
+};

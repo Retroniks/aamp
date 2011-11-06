@@ -40,7 +40,6 @@ void FThreadPool::WorkerThread(void* pData)
 
 		FThreadPoolJob* pfnJob = pJobDef->m_pfnJob;
 		pThreadContext->m_hRunningJob = pJobDef->m_hJob;
-		pThreadPool->m_JobQueue.PopBack();
 		pThreadPool->m_JobQueueMutex.Unlock();
 
 		if (pfnJob)
@@ -52,7 +51,7 @@ void FThreadPool::WorkerThread(void* pData)
 			FDelete pfnJob;
 
 			pThreadPool->m_JobQueueMutex.Lock();
-			pThreadContext->m_hRunningJob = FTHREADPOOL_INVALID_JOB;
+			pThreadContext->m_hRunningJob = F_THREADPOOL_INVALID_JOB;
 			pThreadPool->m_JobQueueMutex.Unlock();
 			pThreadPool->m_JobConsumed.Signal();
 		}
@@ -78,7 +77,7 @@ FThreadPool::FThreadPool(int nWorkerThreads)
 	nWorkerThreads = 0;
 #endif
 
-	if (nWorkerThreads == FTHREADPOOL_THREADS_AUTODETECT)
+	if (nWorkerThreads == F_THREADPOOL_THREADS_AUTODETECT)
 		nWorkerThreads = FGetSystem()->GetInfo()->m_nHardwareThreads;
 
 	m_bNeedSort = false;
@@ -142,7 +141,7 @@ int32 FThreadPool::AddJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
 	{
 		(*pFunc)();
 		FDelete pFunc;
-		return FTHREADPOOL_INVALID_JOB;
+		return F_THREADPOOL_INVALID_JOB;
 	}
 
 	LJobDef JobDef;
@@ -175,7 +174,7 @@ int32 FThreadPool::AddJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThreadPool::WaitJob(int32 hJob)
 {
-	if (m_bSingleThread || hJob == FTHREADPOOL_INVALID_JOB)
+	if (m_bSingleThread || hJob == F_THREADPOOL_INVALID_JOB)
 		return;
 
 	m_JobQueueMutex.Lock();
@@ -205,7 +204,7 @@ void FThreadPool::WaitJobs(int32* phJobs, int nJobs)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FThreadPool::TryWaitJob(int32 hJob)
 {
-	if (m_bSingleThread || hJob == FTHREADPOOL_INVALID_JOB)
+	if (m_bSingleThread || hJob == F_THREADPOOL_INVALID_JOB)
 		return true;
 
 	FMutexLock Lock(m_JobQueueMutex);
@@ -229,7 +228,7 @@ void FThreadPool::WaitAllJobs()
 		bool bAllDone = m_JobQueue.IsEmpty();
 		for (int i = m_Threads.GetSize(); i--;)
 		{
-			if (m_Threads[i].m_hRunningJob != FTHREADPOOL_INVALID_JOB)
+			if (m_Threads[i].m_hRunningJob != F_THREADPOOL_INVALID_JOB)
 			{
 				bAllDone = false;
 				break;
@@ -283,5 +282,7 @@ const FThreadPool::LJobDef* FThreadPool::FetchNext()
 		m_bNeedSort = false;
 	}
 
-	return &m_JobQueue.GetLast();
+	const FThreadPool::LJobDef* pJob = &m_JobQueue.GetLast();
+	m_JobQueue.PopBack();
+	return pJob;
 }
