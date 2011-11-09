@@ -478,7 +478,7 @@ void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& 
 	FRegistryStr::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
 	while (PropertyIt)
 	{
-		rOut.SetProperty(PropertyIt.GetKey(), FNew FProperty(**PropertyIt));
+		rOut.SetProperty(PropertyIt.GetKey(), **PropertyIt);
 		++PropertyIt;
 	}
 
@@ -509,7 +509,7 @@ void FRegistryUtil::ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& 
 	{
 		Key.Format("%x", (int)PropertyIt.GetKey());
 
-		rOut.SetProperty(Key, FNew FProperty(**PropertyIt));
+		rOut.SetProperty(Key, **PropertyIt);
 		++PropertyIt;
 	}
 

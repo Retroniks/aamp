@@ -97,12 +97,12 @@ public:
 
 		AcquireSelection();
 		ConfirmSelection();
-		OnPropertyChanged();
+		OnPropertyChanged(false);
 	}
 
-	void OnPropertyChanged()
+	void OnPropertyChanged(bool bDefaultValue)
 	{
-		FGTKPropertyItem::OnPropertyChanged();
+		FGTKPropertyItem::OnPropertyChanged(bDefaultValue);
 
 		bool bChecked;
 		m_pProperty->GetValue(bChecked);
@@ -161,7 +161,7 @@ public:
 		{
 			m_pProperty->SetValue(m_pProperty->GetType(), m_TextBox->GetText());
 			m_TextBox->SetText(GetValueAsString());
-			OnPropertyChanged();
+			OnPropertyChanged(false);
 		}
 	}
 
@@ -177,12 +177,12 @@ public:
 
 		m_pProperty->SetValue(m_pProperty->GetType(), m_TextBox->GetText());
 
-		OnPropertyChanged();
+		OnPropertyChanged(false);
 	}
 
-	void OnPropertyChanged()
+	void OnPropertyChanged(bool bDefaultValue)
 	{
-		FGTKPropertyItem::OnPropertyChanged();
+		FGTKPropertyItem::OnPropertyChanged(bDefaultValue);
 		m_TextBox->SetText(GetValueAsString());
 	}
 
@@ -231,7 +231,7 @@ public:
 		m_pProperty->SetValue(Value - 0.01f * FSign(Delta)*Delta*Delta);
 		m_TextBox->SetText(GetValueAsString());
 
-		OnPropertyChanged();
+		OnPropertyChanged(false);
 
 		return true;
 	}
@@ -331,6 +331,9 @@ void FGTKPropertyList::SetProperties(const FRegistryStr& Template, const FRegist
 				bool bHidden = false;
 				bool bReadOnly = false;
 
+				if (bHidden)
+					continue;
+
 				(*It)->GetValue("bHidden", bHidden);
 				(*It)->GetValue("bReadOnly", bReadOnly);
 
@@ -346,7 +349,7 @@ void FGTKPropertyList::SetProperties(const FRegistryStr& Template, const FRegist
 				// Create list item
 				if (!bHidden)
 				{
-					// Try to override the key with a display name
+					// Attempt to override the key with a display name
 					(*It)->GetValue("Name", Key);
 
 					FGTKListViewItemSP Item = CreatePropertyItem(pProperty, Key, EditType, TemplateValue, bReadOnly);
@@ -441,7 +444,7 @@ bool FGTKPropertyItem::OnMouseDblClick(const CMouse& Mouse, int Button)
 		if (RelPosition.x >= SepPosition - 16 && RelPosition.x < SepPosition)
 		{
 			m_pProperty->SetValue(m_pProperty->GetType(), m_TemplateValue);
-			OnPropertyChanged();
+			OnPropertyChanged(true);
 		}
 	}
 
@@ -452,13 +455,16 @@ bool FGTKPropertyItem::OnMouseDblClick(const CMouse& Mouse, int Button)
 // Function:	OnPropertyChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::OnPropertyChanged()
+void FGTKPropertyItem::OnPropertyChanged(bool bDefaultValue)
 {
-	FGTKElementSP Owner = m_pOwner->m_This.Lock();
-	const FRegistryStr& Container = m_pOwner->GetProperties();
+	if (m_)
 
-	FGTKPropertyListChangeEvent Event(Owner, &Container, "");
-	m_pOwner->Signal_OnChange(Event);
+	FGTKElementSP Owner = m_pOwner->m_This.Lock();
+
+	if (bDefaultValue)
+		m_pOwner->Signal_OnChange(FGTKPropertyListChangeEvent(Owner, 0x0, m_Key));
+	else
+		m_pOwner->Signal_OnChange(FGTKPropertyListChangeEvent(Owner, m_pProperty, m_Key));
 
 	UpdateChangedFlag();
 }
@@ -496,4 +502,13 @@ void FGTKPropertyItem::UpdateChangedFlag()
 	FProperty TemplateProperty;
 	TemplateProperty.SetValue(m_pProperty->GetType(), m_TemplateValue);
 	m_bChanged = *m_pProperty != TemplateProperty;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKPropertyItem::IsChanged() const
+{
+	return m_
 }

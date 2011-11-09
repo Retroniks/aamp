@@ -141,7 +141,9 @@ public:
 
 	void 							Clear();
 	void 							SetProperty(KeyCRef Key, FProperty*);
+	void 							SetProperty(KeyCRef Key, const FProperty&);
 	void 							SetContainer(KeyCRef Key, FRegistry*);
+	void 							SetContainer(KeyCRef Key, const FRegistry&);
 	void 							RemoveProperty(KeyCRef Key);
 	void 							RemoveContainer(KeyCRef Key);
 	void 							RemoveAllContainers();
@@ -243,6 +245,17 @@ void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty* pProperty)
 		m_Properties[Key] = pProperty;
 }
 
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetProperty
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::SetProperty(KeyCRef Key, const FProperty& Property)
+{
+	SetProperty(Key, FNew FProperty(Property));
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetContainer
 // Description: N/A
@@ -259,6 +272,16 @@ void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry* pContainer)
 	}
 	else
 		m_Containers[Key] = pContainer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetContainer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::SetContainer(KeyCRef Key, const FRegistry& Container)
+{
+	SetContainer(Key, FNew FRegistry<TKey>(Container))
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -554,7 +577,7 @@ void FRegistry<TKey>::Join(const FRegistry<TKey>& Other)
 
 		while (It)
 		{
-			SetProperty(It.GetKey(), FNew FProperty(**It));
+			SetProperty(It.GetKey(), **It);
 			++It;
 		}
 	}

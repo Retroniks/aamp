@@ -22,15 +22,15 @@ class FGTKListView;
 class FGTKPropertyListChangeEvent : public FGTKEvent
 {
 public:
-	FGTKPropertyListChangeEvent(FGTKElementSP Source, const FRegistryStr* pContainer, const FString& Key)
-		: FGTKEvent(Source), m_pContainer(pContainer), m_Key(Key) { }
+	FGTKPropertyListChangeEvent(FGTKElementSP Source, const FProperty* pProperty, const FString& Key)
+		: FGTKEvent(Source), m_pProperty(pProperty), m_Key(Key) { }
 
-	const FString& GetKey() const				{ return m_Key; }
-	const FRegistryStr& GetContainer() const	{ return *m_pContainer; }
+	const FString& GetKey() const { return m_Key; }
+	const FProperty* GetProperty() const { return m_pProperty; }
 
 private:
+	const FProperty* m_pProperty;
 	FString m_Key;
-	const FRegistryStr* m_pContainer;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -81,9 +81,10 @@ public:
 	bool OnMouseDblClick(const CMouse& Mouse, int Button);
 
 protected:
-	virtual void OnPropertyChanged();
+	virtual void OnPropertyChanged(bool bDefaultValue);
 	virtual void OnChildFocusChanged(FGTKFocusEvent Event);
 
+	void IsChanged() const;
 	void UpdateChangedFlag();
 
 	FString GetValueAsString() const;
