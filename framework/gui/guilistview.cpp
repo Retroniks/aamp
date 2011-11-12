@@ -96,19 +96,19 @@ bool FGTKListViewItem::OnMouseRelease(const CMouse&, int Button)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnGotFocus
+// Function:	OnFocusSet
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListViewItem::OnGotFocus()
+void FGTKListViewItem::OnFocusSet()
 {
 	AcquireSelection();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnLostFocus
+// Function:	OnFocusLost
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListViewItem::OnLostFocus()
+void FGTKListViewItem::OnFocusLost()
 {
 	ReleaseSelection();
 }

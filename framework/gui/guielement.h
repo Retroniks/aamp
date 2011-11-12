@@ -122,8 +122,8 @@ public:
 	virtual bool 			OnMouseWheel(const ivec2& MousePosition, int Delta)					{ return false; }
 	virtual bool			OnDragAndDrop(const CDragAndDropSP&)								{ return false; }
 	virtual void			OnStyleChanged(int Style, bool bOn);
-	virtual void			OnGotFocus();
-	virtual void			OnLostFocus();
+	virtual void			OnFocusSet();
+	virtual void			OnFocusLost();
 	virtual void			OnHide();
 	virtual void			OnShow();
 

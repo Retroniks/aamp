@@ -199,9 +199,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 			{
 				if (Event.m_Flags & FINPUTFLAG_PRESSED)
 				{
-					if (CurHotElement != m_FocusElement)
-						SetFocusElement(CurHotElement);
-
+					SetFocusElement(CurHotElement);
 					HandleMouseDown(CurHotElement, Event.m_Key);
 				}
 				if (Event.m_Flags & FINPUTFLAG_RELEASED)
@@ -315,13 +313,16 @@ void FGTKRoot::HandleMouseWheel(const FGTKElementSP& Element, int Value)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKRoot::SetFocusElement(const FGTKElementSP& Element)
 {
-	if (!m_FocusElement.IsExpired())
-		m_FocusElement.Lock()->OnLostFocus();
+	if (m_FocusElement != Element)
+	{
+		if (!m_FocusElement.IsExpired())
+			m_FocusElement.Lock()->OnFocusLost();
 
-	m_FocusElement = Element;
+		m_FocusElement = Element;
 
-	if (!m_FocusElement.IsExpired())
-		m_FocusElement.Lock()->OnGotFocus();
+		if (!m_FocusElement.IsExpired())
+			m_FocusElement.Lock()->OnFocusSet();
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

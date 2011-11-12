@@ -39,8 +39,8 @@ public:
 	bool				OnMouseMove(const CMouse&);
 	bool				OnMouseClick(const CMouse&, int Button);
 	bool				OnMouseRelease(const CMouse&, int Button);
-	void				OnGotFocus();
-	void				OnLostFocus();
+	void				OnFocusSet();
+	void				OnFocusLost();
 
 	bool				IsSelected() const;
 	const FColor128f&		GetSelectionColor() const;

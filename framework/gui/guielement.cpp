@@ -243,19 +243,19 @@ bool FGTKElement::IsTopElement() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnGotFocus
+// Function:	OnFocusSet
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnGotFocus()
+void FGTKElement::OnFocusSet()
 {
 	Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnLostFocus
+// Function:	OnFocusLost
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnLostFocus()
+void FGTKElement::OnFocusLost()
 {
 	Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), false));
 }
