@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/drv/drv.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/base/math/vec2.h>
@@ -16,63 +17,63 @@ class FStepInfo;
 // Keyboard buttons
 enum FKey
 {
-	FKEY_SPACE		= 0x20,
-	FKEY_ESC		= 0x100 + 1,
-	FKEY_F1,
-	FKEY_F2,
-	FKEY_F3,
-	FKEY_F4,
-	FKEY_F5,
-	FKEY_F6,
-	FKEY_F7,
-	FKEY_F8,
-	FKEY_F9,
-	FKEY_F10,
-	FKEY_F11,
-	FKEY_F12,
-	FKEY_UP			= 0x100 + 27,
-	FKEY_DOWN,
-	FKEY_LEFT,
-	FKEY_RIGHT,
-	FKEY_LSHIFT,
-	FKEY_RSHIFT,
-	FKEY_LCTRL,
-	FKEY_RCTRL,
-	FKEY_LALT,
-	FKEY_RALT,
-	FKEY_TAB,
-	FKEY_ENTER,
-	FKEY_BACKSPACE,
-	FKEY_INSERT,
-	FKEY_DELETE,
-	FKEY_PAGEUP,
-	FKEY_PAGEDOWN,
-	FKEY_HOME,
-	FKEY_END,
+	F_INPUT_KEY_SPACE		= 0x20,
+	F_INPUT_KEY_ESC			= 0x100 + 1,
+	F_INPUT_KEY_F1,
+	F_INPUT_KEY_F2,
+	F_INPUT_KEY_F3,
+	F_INPUT_KEY_F4,
+	F_INPUT_KEY_F5,
+	F_INPUT_KEY_F6,
+	F_INPUT_KEY_F7,
+	F_INPUT_KEY_F8,
+	F_INPUT_KEY_F9,
+	F_INPUT_KEY_F10,
+	F_INPUT_KEY_F11,
+	F_INPUT_KEY_F12,
+	F_INPUT_KEY_UP			= 0x100 + 27,
+	F_INPUT_KEY_DOWN,
+	F_INPUT_KEY_LEFT,
+	F_INPUT_KEY_RIGHT,
+	F_INPUT_KEY_LSHIFT,
+	F_INPUT_KEY_RSHIFT,
+	F_INPUT_KEY_LCTRL,
+	F_INPUT_KEY_RCTRL,
+	F_INPUT_KEY_LALT,
+	F_INPUT_KEY_RALT,
+	F_INPUT_KEY_TAB,
+	F_INPUT_KEY_ENTER,
+	F_INPUT_KEY_BACKSPACE,
+	F_INPUT_KEY_INSERT,
+	F_INPUT_KEY_DELETE,
+	F_INPUT_KEY_PAGEUP,
+	F_INPUT_KEY_PAGEDOWN,
+	F_INPUT_KEY_HOME,
+	F_INPUT_KEY_END,
 };
 
 // Mouse buttons
 enum FMouseButton
 {
-	FMOUSEBUTTON_LEFT,
-	FMOUSEBUTTON_RIGHT,
-	FMOUSEBUTTON_MIDDLE,
-	FMOUSEBUTTON_EXT_BUTTON_1,
-	FMOUSEBUTTON_EXT_BUTTON_2,
-	FMOUSEBUTTON_EXT_BUTTON_3,
-	FMOUSEBUTTON_EXT_BUTTON_4,
-	FMOUSEBUTTON_EXT_BUTTON_5,
-	FMOUSEBUTTON_WHEEL,
-	FMOUSEBUTTON_MAX
+	F_INPUT_MB_LEFT,
+	F_INPUT_MB_RIGHT,
+	F_INPUT_MB_MIDDLE,
+	F_INPUT_MB_EXT_BUTTON_1,
+	F_INPUT_MB_EXT_BUTTON_2,
+	F_INPUT_MB_EXT_BUTTON_3,
+	F_INPUT_MB_EXT_BUTTON_4,
+	F_INPUT_MB_EXT_BUTTON_5,
+	F_INPUT_MB_WHEEL,
+	F_INPUT_MB_MAX
 };
 
 // Flags
 enum FInputFlag
 {
-	FINPUTFLAG_DOWN		= 0x01,
-	FINPUTFLAG_PRESSED	= 0x02,
-	FINPUTFLAG_RELEASED	= 0x04,
-	FINPUTFLAG_REPEATED	= 0x08,
+	F_INPUT_FLAG_DOWN		= F_BIT(0),
+	F_INPUT_FLAG_PRESSED	= F_BIT(1),
+	F_INPUT_FLAG_RELEASED	= F_BIT(2),
+	F_INPUT_FLAG_REPEATED	= F_BIT(3),
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -168,7 +169,7 @@ public:
 
 private:
 	bool			m_bButtonEvents;
-	uint8			m_ButtonFlags[FMOUSEBUTTON_MAX];
+	uint8			m_ButtonFlags[F_INPUT_MB_MAX];
 	int16			m_OldX;
 	int16			m_OldY;
 	int16			m_MovementX;
@@ -213,15 +214,18 @@ private:
 // Class:		FInputDriver
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FInputDriver// : public FDeviceDriver
+class FInputDriver : public FDeviceDriver
 {
 public:
-	void AddDevice(const FSharedPtr<FInputDevice> &);
-	void RemoveDevice(const FSharedPtr<FInputDevice> &);
+	virtual void AddDevice(const FSharedPtr<FInputDevice> &);
+	virtual void RemoveDevice(const FSharedPtr<FInputDevice> &);
 
 private:
 	FArray< FWeakPtr<FInputDevice> > m_Devices;
 };
+
+
+
 
 namespace NInputKit
 {

@@ -169,7 +169,7 @@ bool FGTKWindow::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 
-	if (Button == FMOUSEBUTTON_LEFT)
+	if (Button == F_INPUT_MB_LEFT)
 	{
 		ivec2 ResizeBorder = m_Position + m_Size - ivec2(16, 16);
 
@@ -183,7 +183,7 @@ bool FGTKWindow::OnMouseClick(const CMouse& Mouse, int Button)
 			m_State = STATE_MOVING;
 		}
 	}
-	else if (Button == FMOUSEBUTTON_MIDDLE)
+	else if (Button == F_INPUT_MB_MIDDLE)
 	{
 		if (MousePosition.y < m_Position.y + m_Margin.y)
 			Close();

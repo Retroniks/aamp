@@ -155,7 +155,7 @@ public:
 		AcquireSelection();
 		ConfirmSelection();
 
-		if (Event.GetKey() == FKEY_ENTER)
+		if (Event.GetKey() == F_INPUT_KEY_ENTER)
 		{
 			if (m_bAnythingTyped)
 				UpdateProperty();
@@ -471,7 +471,7 @@ void FGTKPropertyItem::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKPropertyItem::OnMouseDblClick(const CMouse& Mouse, int Button)
 {
-	if (Button == FMOUSEBUTTON_LEFT && IsPropertyChanged())
+	if (Button == F_INPUT_MB_LEFT && IsPropertyChanged())
 	{
 		ivec2 AbsPosition = Mouse.GetCursorPosition();
 		ivec2 RelPosition = GetRelativePosition(AbsPosition);

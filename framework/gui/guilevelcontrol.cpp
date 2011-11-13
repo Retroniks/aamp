@@ -76,7 +76,7 @@ void FGTKLevelControl::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	if (Button == FMOUSEBUTTON_LEFT)
+	if (Button == F_INPUT_MB_LEFT)
 	{
 		m_pRoot->LockChild(m_This.Lock());
 		m_ButtonStatus = 1;
@@ -93,7 +93,7 @@ bool FGTKLevelControl::OnMouseRelease(const CMouse&, int Button)
 {
 	m_pRoot->UnlockChild();
 
-	if (Button == FMOUSEBUTTON_LEFT)
+	if (Button == F_INPUT_MB_LEFT)
 		m_ButtonStatus = 0;
 
 	return true;

@@ -76,7 +76,7 @@ void FGTKCheckBox::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKCheckBox::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	if (Button == FMOUSEBUTTON_LEFT)
+	if (Button == F_INPUT_MB_LEFT)
 	{
 		m_bChecked = !m_bChecked;
 
