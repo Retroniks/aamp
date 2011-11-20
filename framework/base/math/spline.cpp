@@ -31,10 +31,10 @@ vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Begin
+// Function:	AddBegin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSplineRN::Begin()
+void FSplineRN::AddBegin()
 {
 	m_MaxDistance = 0.0f;
 	m_Nodes.Clear();
@@ -59,24 +59,24 @@ void FSplineRN::AddNode(const vec3& Position)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	End
+// Function:	AddEnd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSplineRN::End()
+void FSplineRN::AddEnd()
 {
-	F_ASSERT(m_Nodes.IsNotEmpty());
-
 	int nNodes = m_Nodes.GetSize();
-
-	for (int i = 1; i< nNodes - 1; i++)
+	if (nNodes >= 2)
 	{
-		m_Nodes[i].m_Velocity = Normalize(m_Nodes[i+1].m_Position - m_Nodes[i].m_Position) - Normalize(m_Nodes[i-1].m_Position - m_Nodes[i].m_Position);
-		m_Nodes[i].m_Velocity.Normalize();
-	}
+		for (int i = 1; i< nNodes - 1; i++)
+		{
+			m_Nodes[i].m_Velocity = NormalizeSafe(m_Nodes[i+1].m_Position - m_Nodes[i].m_Position) - NormalizeSafe(m_Nodes[i-1].m_Position - m_Nodes[i].m_Position);
+			m_Nodes[i].m_Velocity.NormalizeSafe();
+		}
 
-	// Calculate start and end velocities
-	m_Nodes[0].m_Velocity = GetStartVelocity(0);
-	m_Nodes[nNodes-1].m_Velocity = GetEndVelocity(nNodes-1);
+		// Calculate start and end velocities
+		m_Nodes[0].m_Velocity = GetStartVelocity(0);
+		m_Nodes[nNodes-1].m_Velocity = GetEndVelocity(nNodes-1);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,7 +96,7 @@ vec3 FSplineRN::Evaluate(fp32 Time)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 {
-	F_ASSERT(m_Nodes.IsNotEmpty());
+	F_ASSERT(m_Nodes.GetSize() >= 2);
 
 	fp32 Distance = Time * m_MaxDistance;
 	fp32 CurrentDistance = 0.f;

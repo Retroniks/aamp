@@ -22,33 +22,34 @@ public:
 	FPath(const char*, bool bForcePath = false);
 	~FPath();
 
-	void			Concat(const FPath&);
+	void Concat(const FPath&);
 
-	void			StripPath();
-	void			StripFilename();
-	void			StripFileExt();
-	void			StripLastDirectory();
+	void PopDirectory();
 
-	void			SetFile(const FString&);
-	void			SetFileExt(const FString&);
+	void StripPath();
+	void StripFilename();
+	void StripFileExt();
 
-	FString 		GetPath() 			const;
-	FString 		GetFile()			const;
-	FString 		GetFileNoExt()		const;
-	FString 		GetExtension()		const;
-	const FString&	GetString()			const	{ return m_Path; }
-	const char*		GetPtr()			const	{ return m_Path.GetPtr(); }
+	void SetFile(const FString&);
+	void SetFileExt(const FString&);
 
-	bool			IsEmpty()			const	{ return m_Path.IsEmpty(); }
-	bool			IsFile()			const;
-	bool			IsDirectory()		const;
+	FString GetPath() const;
+	FString GetFile() const;
+	FString GetFileExt() const;
+	FString GetFileNoExt() const;
+	const char* GetPtr() const { return m_Path.GetPtr(); }
+	const FString& GetString() const { return m_Path; }
 
-	operator const	FString& ()			const	{ return GetString(); }
+	bool IsFile() const;
+	bool IsEmpty() const { return m_Path.IsEmpty(); }
+	bool IsDirectory() const;
 
-private:
-	bool			BeginsWithSlash()	const;
-	bool			EndsWithSlash()		const;
+	operator const	FString& () const { return GetString(); }
 
 private:
-	FString			m_Path;
+	bool BeginsWithSlash() const;
+	bool EndsWithSlash() const;
+
+private:
+	FString m_Path;
 };

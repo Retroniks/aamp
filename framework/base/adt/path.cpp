@@ -118,10 +118,10 @@ void FPath::StripFileExt()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StripLastDirectory
+// Function:	PopDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPath::StripLastDirectory()
+void FPath::PopDirectory()
 {
 	int Last = m_Path.FindReverse('/');
 	int First = m_Path.FindReverse('/', Last - 1);
@@ -199,10 +199,10 @@ FString FPath::GetFileNoExt() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetExtension
+// Function:	GetFileExt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FPath::GetExtension() const
+FString FPath::GetFileExt() const
 {
 	if (IsDirectory())
 		return "";

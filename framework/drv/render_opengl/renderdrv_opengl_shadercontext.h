@@ -171,7 +171,7 @@ void FShaderContext_OpenGL::OnFile(const FPath& ParentDirectory, const char* pNa
 	FPath CompletePath = ParentDirectory;
 	CompletePath.SetFile(pName);
 
-	if (CompletePath.GetExtension() != "glsl")
+	if (CompletePath.GetFileExt() != "glsl")
 		return;
 
 	if (LoadShader(CompletePath))
