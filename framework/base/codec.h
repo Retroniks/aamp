@@ -47,21 +47,42 @@ class FCodec_Huffman : public FCodec
 {
 	F_CLASS_DECLARE(FCodec_Huffman, FCodec);
 
-	struct FHuffmanNode
+	struct LNodeAllocator;
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		FCodec_Huffman
+	// Description: Huffman node
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	struct LHuffmanNode
 	{
-		FHuffmanNode() : m_Byte(0), m_Count(0) { m_pChilds[0] = m_pChilds[1] = 0x0; }
-		FHuffmanNode(uint8 Byte, uint32 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = 0x0; }
-		~FHuffmanNode() { delete m_pChilds[0]; delete m_pChilds[1]; }
+		LHuffmanNode() : m_Byte(0), m_Count(0) { m_pChilds[0] = m_pChilds[1] = 0x0; }
+		LHuffmanNode(uint8 Byte, uint32 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = 0x0; }
 
-		void ReadTable(FBitReader&);
+		void ReadTable(FBitReader&, LNodeAllocator&);
 		void WriteTable(FBitWriter&) const;
-		void BuildBitCodes(FString pBitCodes[256], FString& rCurrent) const;
+		void BuildTableBitCodes(FString pBitCodes[256], FString& rCurrent) const;
 
-		static bool Compare(FHuffmanNode* const& pA, FHuffmanNode* const& pB, void*) { return pA->m_Count > pB->m_Count; }
+		static bool Compare(LHuffmanNode* const& pA, LHuffmanNode* const& pB, void*) { return pA->m_Count > pB->m_Count; }
 
-		FHuffmanNode* m_pChilds[2];
+		LHuffmanNode* m_pChilds[2];
 		uint32 m_Count;
 		uint8 m_Byte;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		LNodeAllocator
+	// Description: For fast allocation during compression/decompression
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	struct LNodeAllocator
+	{
+		LNodeAllocator() { m_pNodes = FNew LHuffmanNode [256+255]; m_iNextNode = 0; }
+		~LNodeAllocator() { FDelete [] m_pNodes; }
+
+		F_FORCEINLINE LHuffmanNode* Alloc() { return FNew (m_pNodes+m_iNextNode++) LHuffmanNode; }
+		F_FORCEINLINE LHuffmanNode* Alloc(uint8 Byte, uint32 Count) { return FNew (m_pNodes+m_iNextNode++) LHuffmanNode(Byte, Count); }
+
+		LHuffmanNode* m_pNodes;
+		int32 m_iNextNode;
 	};
 
 public:

@@ -121,12 +121,13 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 	rIn.Seek(F_SEEK_SET, SavedPos);
 
 	// Create nodes
-	FArrayInplace<FHuffmanNode*, 256, true> Nodes;
+	LNodeAllocator NodeAllocator;
+	FArrayInplace<LHuffmanNode*, 256, true> Nodes;
 
 	for (int i = 0; i < 256; i++)
 	{
 		if (ByteCounts[i] > 0)
-			Nodes.PushBack(FNew FHuffmanNode(i, ByteCounts[i]));
+			Nodes.PushBack(NodeAllocator.Alloc(i, ByteCounts[i]));
 	}
 
 	if (Nodes.IsEmpty())
@@ -135,9 +136,9 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 	// Build compression table
 	while (Nodes.GetSize() > 1)
 	{
-		Nodes.Sort(FHuffmanNode::Compare);
+		Nodes.Sort(LHuffmanNode::Compare);
 
-		FHuffmanNode* pNode = FNew FHuffmanNode;
+		LHuffmanNode* pNode = NodeAllocator.Alloc();
 
 		pNode->m_Count = Nodes.GetLast()->m_Count;
 		pNode->m_pChilds[0] = Nodes.GetLast();
@@ -150,13 +151,12 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 		Nodes.PushBack(pNode);
 	}
 
-	FHuffmanNode* pRoot = Nodes[0];
-
-	// Build bitcodes
+	// Build table bitcodes
 	FString EmptyStr;
-	FString pBitCodes[256];
+	FString BitCodes[256];
 
-	pRoot->BuildBitCodes(pBitCodes, EmptyStr);
+	LHuffmanNode* pRoot = Nodes[0];
+	pRoot->BuildTableBitCodes(BitCodes, EmptyStr);
 
 	// Write table
 	FBitWriter BitWriter;
@@ -166,7 +166,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 	while (!rIn.IsEOF())
 	{
 		uint8 Byte = rIn.Read<uint8>();
-		const FString& BitCode = pBitCodes[Byte];
+		const FString& BitCode = BitCodes[Byte];
 		int BitCodeLength = BitCode.GetLength();
 
 		for (int i = 0; i < BitCodeLength; i++)
@@ -174,10 +174,6 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 	}
 
 	BitWriter.Flush(rOut, true);
-
-	// Clean up
-	for (int i = Nodes.GetSize(); i--;)
-		delete Nodes[i];
 
 	return true;
 }
@@ -188,14 +184,15 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut)
 {
-	FHuffmanNode Root;
-	FHuffmanNode* pNode;
-
 	FBitReader BitReader(rIn, rIn.Read<uint8>());
 	if (BitReader.IsEOF())
 		return true;
 
-	Root.ReadTable(BitReader);
+	LHuffmanNode* pNode;
+	LNodeAllocator NodeAllocator;
+
+	LHuffmanNode Root;
+	Root.ReadTable(BitReader, NodeAllocator);
 
 	do
 	{
@@ -211,16 +208,16 @@ bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut)
 // Function:	ReadTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodec_Huffman::FHuffmanNode::ReadTable(FBitReader& rBitReader)
+void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAllocator& rNodeAllocator)
 {
 	int bLeaf = rBitReader.ReadBit();
 
 	if (!bLeaf)
 	{
-		m_pChilds[0] = FNew FHuffmanNode;
-		m_pChilds[1] = FNew FHuffmanNode;
-		m_pChilds[0]->ReadTable(rBitReader);
-		m_pChilds[1]->ReadTable(rBitReader);
+		m_pChilds[0] = rNodeAllocator.Alloc();
+		m_pChilds[1] = rNodeAllocator.Alloc();
+		m_pChilds[0]->ReadTable(rBitReader, rNodeAllocator);
+		m_pChilds[1]->ReadTable(rBitReader, rNodeAllocator);
 	}
 	else
 		m_Byte = rBitReader.ReadByte();
@@ -230,7 +227,7 @@ void FCodec_Huffman::FHuffmanNode::ReadTable(FBitReader& rBitReader)
 // Function:	WriteTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodec_Huffman::FHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
+void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 {
 	int bLeaf = m_pChilds[0] == 0x0;
 	rBitWriter.WriteBit(bLeaf);
@@ -245,23 +242,23 @@ void FCodec_Huffman::FHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	BuildBitCodes
+// Function:	BuildTableBitCodes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodec_Huffman::FHuffmanNode::BuildBitCodes(FString pBitCodes[256], FString& rCurrent) const
+void FCodec_Huffman::LHuffmanNode::BuildTableBitCodes(FString BitCodes[256], FString& rCurrent) const
 {
 	if (m_pChilds[0] == 0x0)
 	{
-		pBitCodes[m_Byte] = rCurrent;
+		BitCodes[m_Byte] = rCurrent;
 		return;
 	}
 
 	// Left Node
 	rCurrent += 0;
-	m_pChilds[0]->BuildBitCodes(pBitCodes, rCurrent);
+	m_pChilds[0]->BuildTableBitCodes(BitCodes, rCurrent);
 
 	// Right Node
 	rCurrent.GetLast() = 1; // Replace 0 with 1
-	m_pChilds[1]->BuildBitCodes(pBitCodes, rCurrent);
+	m_pChilds[1]->BuildTableBitCodes(BitCodes, rCurrent);
 	rCurrent.PopBack();
 }
