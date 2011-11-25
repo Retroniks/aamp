@@ -169,15 +169,15 @@ FSharedPtr<T> FClassFactory::Create()
 	public:																			\
 		typedef Class ThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
-		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }				\
-		static uint32 GetClassNameHashStatic()												\
+		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
+		static uint32 GetClassNameHashStatic()										\
 		{																			\
 			static uint32 Hash = FHash32(#Class);									\
 			return Hash;															\
 		}																			\
 		virtual bool IsClass(uint32 OtherClassHash) const							\
 		{																			\
-			if (OtherClassHash == ThisClass::GetClassNameHashStatic())						\
+			if (OtherClassHash == ThisClass::GetClassNameHashStatic())				\
 				return true;														\
 			return SuperClass::IsClass(OtherClassHash);								\
 		}																			\
@@ -188,15 +188,15 @@ FSharedPtr<T> FClassFactory::Create()
 	public:																			\
 		typedef Class ThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
-		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }				\
-		static uint32 GetClassNameHashStatic()												\
+		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
+		static uint32 GetClassNameHashStatic()										\
 		{																			\
 			static uint32 Hash = FHash32(#Class);									\
 			return Hash;															\
 		}																			\
 		virtual bool IsClass(uint32 OtherClassHash) const							\
 		{																			\
-			if (OtherClassHash == ThisClass::GetClassNameHashStatic())						\
+			if (OtherClassHash == ThisClass::GetClassNameHashStatic())				\
 				return true;														\
 			return	SuperClass1::IsClass(OtherClassHash) ||							\
 					SuperClass2::IsClass(OtherClassHash);							\

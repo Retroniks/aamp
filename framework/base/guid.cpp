@@ -9,6 +9,23 @@
 #include "guid.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FGuid64
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FGuid64::FGuid64(const FString& Str)
+{
+	F_ASSERT(Str.GetLength() == 16);
+
+	uint32 High;
+	uint32 Low;
+
+	Str.GetSubString(0, 8).Parse("%x", &High);
+	Str.GetSubString(8, 16).Parse("%x", &Low);
+
+	m_Value64 = ((uint64)High << 32) | (uint64)Low;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Generate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -16,14 +33,14 @@ void FGuid64::Generate()
 {
 	uint32 a = FRandom::ms_Global.RandomInt32();
 	uint32 b = (uint32)FTimeGetLocalTime();
-	m_Guid64 = ((uint64)a << (uint64)32) | (uint64)b;
+	m_Value64 = ((uint64)a << (uint64)32) | (uint64)b;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetString
+// Function:	GetStringValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FGuid64::GetString() const
+FString FGuid64::GetStringValue() const
 {
-	return FStringFormat("%.8x%.8x", uint32(m_Guid64 >> 32), uint32(m_Guid64 & 0xFFFFFFFF));;
+	return FStringFormat("%.16llx", m_Value64);
 }

@@ -69,7 +69,7 @@ public:
 	// Format string using printf syntax
 	const FString& Format(const char* pFormat, ...);
 	// Parse string using scanf syntax
-	void Parse(const char* pFormat, ...);
+	void Parse(const char* pFormat, ...) const;
 
 	// Find the specified char, returns -1 if not found
 	int Find(char Char, int Start = 0) const;

@@ -16,18 +16,27 @@
 class FGuid64
 {
 public:
-	FGuid64() { Generate(); }
-	FGuid64(uint64 Guid) : m_Guid64(Guid) { }
-	FGuid64(const FGuid64& Guid) : m_Guid64(Guid.m_Guid64) { }
+	FGuid64() : m_Value64(0) { }
+	// Create from string (GetStringValue)
+	FGuid64(const FString&);
+	// Create from uint64
+	FGuid64(uint64 Guid) : m_Value64(Guid) { }
+	// Create from other GUID
+	FGuid64(const FGuid64& Guid) : m_Value64(Guid.m_Value64) { }
 
+	// Generates a new unique id
 	void Generate();
+	// Returns value as a uint64
+	uint64 GetValue() const { return m_Value64; }
+	// Returns string formated value
+	FString GetStringValue() const; 
 
-	uint64 GetUInt64() const { return m_Guid64; }
-	FString GetString() const; 
+	void operator = (const FGuid64& Guid) { m_Value64 = Guid.m_Value64; }
+	bool operator == (const FGuid64& Guid) { return m_Value64 == Guid.m_Value64; }
 
-	friend FInputStream& operator >> (FInputStream& s, FGuid64& o)			{ return s >> o.m_Guid64; }
-	friend FOutputStream& operator << (FOutputStream& s, const FGuid64& o)	{ return s << o.m_Guid64; }
+	friend FInputStream& operator >> (FInputStream& s, FGuid64& o)			{ return s >> o.m_Value64; }
+	friend FOutputStream& operator << (FOutputStream& s, const FGuid64& o)	{ return s << o.m_Value64; }
 
 private:
-	uint64 m_Guid64;
+	uint64 m_Value64;
 };

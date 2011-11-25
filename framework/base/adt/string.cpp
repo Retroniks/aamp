@@ -386,7 +386,7 @@ const FString& FString::Format(const char* pFormat,...)
 // Function:	Parse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::Parse(const char* pFormat, ...)
+void FString::Parse(const char* pFormat, ...) const
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);

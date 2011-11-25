@@ -80,26 +80,26 @@ public:
 	// Returns a const reference to the i'th element
 	F_FORCEINLINE const T& operator [] (int i) const;
 
-	F_FORCEINLINE T&		GetFirst();
-	F_FORCEINLINE T&		GetLast();
-	F_FORCEINLINE const T&	GetFirst() const;
-	F_FORCEINLINE const T&	GetLast() const;
-	F_FORCEINLINE const T*	GetPtr() const					{ return m_pData; }
-	F_FORCEINLINE T*		GetPtr()						{ return m_pData; }
-	F_FORCEINLINE int		GetSize() const					{ return m_Size; }
-	F_FORCEINLINE int		GetCapacity() const				{ return m_Capacity; }
-	F_FORCEINLINE bool		IsEmpty() const					{ return m_Size == 0; }
-	F_FORCEINLINE bool		IsNotEmpty() const				{ return m_Size > 0; }
-	F_FORCEINLINE bool		IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
+	F_FORCEINLINE T& GetFirst();
+	F_FORCEINLINE T& GetLast();
+	F_FORCEINLINE const T& GetFirst() const;
+	F_FORCEINLINE const T& GetLast() const;
+	F_FORCEINLINE const T* GetPtr() const					{ return m_pData; }
+	F_FORCEINLINE T* GetPtr()								{ return m_pData; }
+	F_FORCEINLINE int GetSize() const						{ return m_Size; }
+	F_FORCEINLINE int GetCapacity() const					{ return m_Capacity; }
+	F_FORCEINLINE bool IsEmpty() const						{ return m_Size == 0; }
+	F_FORCEINLINE bool IsNotEmpty() const					{ return m_Size > 0; }
+	F_FORCEINLINE bool IsValidIndex(int iIndex) const		{ return iIndex >= 0 && iIndex < m_Size; }
 
 private:
-	F_FORCEINLINE int		GetCapacityFromSize(int Size);
-	F_FORCEINLINE void 		Construct(T* pPtr, int iIndex, const T& Value);
-	F_FORCEINLINE void 		ConstructRange(T* pPtr, int iStart, int iEnd, const T& Value);
-	F_FORCEINLINE void 		ConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues);
-	F_FORCEINLINE void 		Destruct(T* pPtr, int iIndex);
-	F_FORCEINLINE void 		DestructRange(T* pPtr, int iStart, int iEnd);
-	F_FORCEINLINE void		Copy(T& rDst, const T& rSrc);
+	F_FORCEINLINE int GetCapacityFromSize(int Size);
+	F_FORCEINLINE void Construct(T* pPtr, int iIndex, const T& Value);
+	F_FORCEINLINE void ConstructRange(T* pPtr, int iStart, int iEnd, const T& Value);
+	F_FORCEINLINE void ConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues);
+	F_FORCEINLINE void Destruct(T* pPtr, int iIndex);
+	F_FORCEINLINE void DestructRange(T* pPtr, int iStart, int iEnd);
+	F_FORCEINLINE void Copy(T& rDst, const T& rSrc);
 
 	void QuickSort(int i0, int i1, bool (*pfnCompare)(const T&, const T&, void*), void* pContext);
 
