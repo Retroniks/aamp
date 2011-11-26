@@ -141,6 +141,7 @@ public:
 	void					SetPercentualSize(const ivec2& s)									{ m_PercentualSize = s; }
 	void					SetPercentualPosition(const ivec2& p)								{ m_PercentualPosition = p; }
 	void					SetUserData(int64 UserData)											{ m_UserData = UserData; }
+	void					SetUserData2(FClassWP UserData2)									{ m_UserData2 = UserData2; }
 
 	void					AddStyle(int Style);
 	void					RemoveStyle(int Style);
@@ -153,6 +154,7 @@ public:
 	LElementArray&			GetChildren()														{ return m_Children; }
 	int64					GetUserData()														{ return m_UserData; }
 	const int64				GetUserData()												const	{ return m_UserData; }
+	const FClassWP			GetUserData2()												const	{ return m_UserData2; }
 	class FFont*			GetDefaultFont();
 	int						GetDefaultFontSize()										const;
 
@@ -176,7 +178,9 @@ private:
 
 protected:
 	uint32					m_Styles;
+
 	int64					m_UserData;
+	FClassWP				m_UserData2;
 
 	ivec2					m_Size;
 	ivec2					m_Margin;

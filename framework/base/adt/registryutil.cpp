@@ -8,6 +8,8 @@
 #include <framework/base/io/file.h>
 #include "registryutil.h"
 
+uint32 FRegistryUtil::ms_SequentialKey = 0;
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ParseNext
 // Description: N/A
@@ -525,4 +527,13 @@ void FRegistryUtil::ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& 
 
 		++ContainerIt;
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GenerateSequentialKey
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FRegistryUtil::GenerateSequentialKey(FString& rResult)
+{
+	rResult.Format("%.8i", ms_SequentialKey++);
 }
