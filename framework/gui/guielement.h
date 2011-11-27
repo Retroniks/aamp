@@ -13,7 +13,7 @@
 #include <framework/base/adt/array.h>
 #include <framework/base/signal.h>
 #include <framework/base/adt/smartptr.h>
-#include <framework/base/adt/registry.h>
+#include <framework/base/adt/property.h>
 #include <framework/input/inputdrv.h>
 #include "guievent.h"
 

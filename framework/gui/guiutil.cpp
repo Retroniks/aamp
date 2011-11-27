@@ -6,7 +6,7 @@
 
 #include <framework/base/io/file.h>
 #include <framework/base/class.h>
-#include <framework/base/adt/registryutil.h>
+#include <framework/base/adt/propertyutil.h>
 #include "guiutil.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

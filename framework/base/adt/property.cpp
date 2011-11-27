@@ -1,15 +1,15 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: registry.cpp
+// File: property.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
 #include <framework/base/math/mat4.h>
-#include "registry.h"
+#include "property.h"
 
 // Names of all types in EValueType. Must match!
-static const char* pTypeNames[FProperty::T_MAX_TYPES] = {
+static const char* g_pTypeNames[FProperty::T_MAX_TYPES] = {
 	"unassigned",
 	"bool",
 	"int",
@@ -589,7 +589,7 @@ bool FProperty::GetValueAsString(FString& rValue) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const char* FProperty::GetTypeAsString() const
 {
-	return pTypeNames[m_Type];
+	return g_pTypeNames[m_Type];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -599,7 +599,7 @@ const char* FProperty::GetTypeAsString() const
 FProperty::LType FProperty::GetTypeFromString(const FString& TypeName)
 {
 	for (int i = 0; i < T_MAX_TYPES; i++)
-		if (TypeName == pTypeNames[i])
+		if (TypeName == g_pTypeNames[i])
 			return (LType)i;
 
 	return T_UNASSIGNED;

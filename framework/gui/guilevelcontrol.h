@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/registry.h>
+#include <framework/base/adt/property.h>
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

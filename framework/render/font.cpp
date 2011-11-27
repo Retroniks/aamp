@@ -5,8 +5,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/io/file.h>
-#include <framework/base/adt/registryutil.h>
-#include <framework/base/adt/registry.h>
+#include <framework/base/adt/propertyutil.h>
+#include <framework/base/adt/property.h>
 #include <framework/render/color.h>
 #include "atlaspacker.h"
 #include "font.h"

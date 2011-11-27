@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: registryutil.h
+// File: propertyutil.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,7 +11,7 @@
 #include <framework/base/io/streamutil.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/string.h>
-#include <framework/base/adt/registry.h>
+#include <framework/base/adt/property.h>
 #include <framework/base/adt/path.h>
 #include <framework/base/sys/sys.h>
 
@@ -68,16 +68,16 @@ public:
 	~FRegistryUtil();
 
 	// .ini file
-	static bool 	LoadINI(FInputStream&, FRegistryStr&);
-	static bool 	SaveINI(FOutputStream&, const FRegistryStr&);
+	static bool LoadINI(FInputStream&, FRegistryStr&);
+	static bool SaveINI(FOutputStream&, const FRegistryStr&);
 
-	static bool		LoadBinary(FInputStream&, FRegistry<>&);
-	static bool		SaveBinary(FOutputStream&, const FRegistry<>&);
+	static bool LoadBinary(FInputStream&, FRegistry<>&);
+	static bool SaveBinary(FOutputStream&, const FRegistry<>&);
 
-	static void		ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& rOut);
-	static void		ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& rOut);
+	static void ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& rOut);
+	static void ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& rOut);
 
-	static void		GenerateSequentialKey(FString&);
+	static void GenerateSequentialKey(FString&);
 
 	template <typename T> static FString ReadWriteValue(FRegistry<T>&, const T& Key, const FString& DefaultValue);
 
@@ -88,13 +88,13 @@ public:
 private:
 	template <typename T> static bool DoJoin(FRegistry<T>&, const FString& Parameter, LLoadContext* pContext);
 
-	static void		LoadText_ReportError(FInputStream&, const FString&, int LineNumber);
-	static void		SaveText_NewLine(FOutputStream&, int Indentation = 0);
+	static void LoadText_ReportError(FInputStream&, const FString&, int LineNumber);
+	static void SaveText_NewLine(FOutputStream&, int Indentation = 0);
 
-	static void		LoadBinaryProperty(FInputStream&, FProperty*);
-	static void		SaveBinaryProperty(FOutputStream&, const FProperty*);
+	static void LoadBinaryProperty(FInputStream&, FProperty*);
+	static void SaveBinaryProperty(FOutputStream&, const FProperty*);
 
-	static uint32	ms_SequentialKey;
+	static uint32 ms_SequentialKey;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

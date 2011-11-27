@@ -1,12 +1,12 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: registryutil.cpp
+// File: propertyutil.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/base.h>
 #include <framework/base/io/file.h>
-#include "registryutil.h"
+#include "propertyutil.h"
 
 uint32 FRegistryUtil::ms_SequentialKey = 0;
 

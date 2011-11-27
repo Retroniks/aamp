@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: registry.h
+// File: property.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -62,63 +62,73 @@ public:
 	FProperty(const FProperty&);
 	~FProperty();
 
-	void				Clear();
+	// Deallocates any memory and set type to T_UNASSIGNED
+	void Clear();
 
-	void				SetValue(bool bValue);
-	void				SetValue(int32 Value);
-	void				SetValue(fp32 Value);
-	void				SetValue(const vec2& Value);
-	void				SetValue(const vec3& Value);
-	void				SetValue(const vec4& Value);
-	void				SetValue(const FMatrix4& Value);
-	void				SetValue(const ivec2& Value);
-	void				SetValue(const ivec3& Value);
-	void				SetValue(const ivec4& Value);
-	void				SetValue(const char* pValue);
-	void				SetValue(const FString& Value);
-	bool				SetValue(LType, const FString&);
+	// Set value
+	void SetValue(bool bValue);
+	void SetValue(int32 Value);
+	void SetValue(fp32 Value);
+	void SetValue(const vec2& Value);
+	void SetValue(const vec3& Value);
+	void SetValue(const vec4& Value);
+	void SetValue(const FMatrix4& Value);
+	void SetValue(const ivec2& Value);
+	void SetValue(const ivec3& Value);
+	void SetValue(const ivec4& Value);
+	void SetValue(const char* pValue);
+	void SetValue(const FString& Value);
+	bool SetValue(LType, const FString&);
 
-	bool				GetValue(bool& rValue) const;
-	bool 				GetValue(int8& rValue) const;
-	bool 				GetValue(int16& rValue) const;
-	bool 				GetValue(int32& rValue) const;
-	bool 				GetValue(fp32& rValue) const;
-	bool				GetValue(vec2& rValue) const;
-	bool				GetValue(vec3& rValue) const;
-	bool				GetValue(vec4& rValue) const;
-	bool				GetValue(FMatrix4& rValue) const;
-	bool				GetValue(ivec2& rValue) const;
-	bool				GetValue(ivec3& rValue) const;
-	bool				GetValue(ivec4& rValue) const;
-	bool 				GetValue(const char *&rValue) const;
-	bool				GetValue(FString& rValue) const;
+	// Get value
+	bool GetValue(bool& rValue) const;
+	bool GetValue(int8& rValue) const;
+	bool GetValue(int16& rValue) const;
+	bool GetValue(int32& rValue) const;
+	bool GetValue(fp32& rValue) const;
+	bool GetValue(vec2& rValue) const;
+	bool GetValue(vec3& rValue) const;
+	bool GetValue(vec4& rValue) const;
+	bool GetValue(FMatrix4& rValue) const;
+	bool GetValue(ivec2& rValue) const;
+	bool GetValue(ivec3& rValue) const;
+	bool GetValue(ivec4& rValue) const;
+	bool GetValue(const char *&rValue) const;
+	bool GetValue(FString& rValue) const;
 
-	const char*			GetTypeAsString() const;
-	bool				GetValueAsString(FString& rValue) const;
-	static LType		GetTypeFromString(const FString&);
+	// Return type as a string
+	const char* GetTypeAsString() const;
+	// Return value as a string ("int", "float" etc)
+	bool GetValueAsString(FString& rValue) const;
+	// Returns the current type
+	LType GetType() const { return LType(m_Type); }
+	// Returns true if the current type is the specified type
+	bool IsType(LType Type)	const { return m_Type == Type; }
+	// Convert a string type to type enum
+	static LType GetTypeFromString(const FString&);
 
-	bool				IsType(LType Type)	const	{ return m_Type == Type; }
-	LType				GetType()			const	{ return LType(m_Type); }
-
-	void				operator = (const FProperty&);
-	bool				operator == (const FProperty&) const;
-	bool				operator != (const FProperty&) const;
+	// Operators
+	void operator = (const FProperty&);
+	bool operator == (const FProperty&) const;
+	bool operator != (const FProperty&) const;
 
 public:
 	union
 	{
-		bool			m_Value_Bool;
-		int32			m_Value_Int;
-		fp32			m_Value_Float;
-		fp32			m_Value_Vec2[2];
-		fp32			m_Value_Vec3[3];
-		fp32			m_Value_Vec4[4];
-		fp32			m_Value_Mat4[16];
-		char*			m_Value_pString;
+		bool	m_Value_Bool;
+		int32	m_Value_Int;
+		fp32	m_Value_Float;
+		fp32	m_Value_Vec2[2];
+		fp32	m_Value_Vec3[3];
+		fp32	m_Value_Vec4[4];
+		fp32	m_Value_Mat4[16];
+		char*	m_Value_pString;
 	};
 
-	LType				m_Type : 8;
+	LType m_Type : 8;
 };
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRegistry
@@ -139,38 +149,53 @@ public:
 	FRegistry(const FRegistry<TKey> &);
 	~FRegistry();
 
-	void 							Clear();
-	void 							SetProperty(KeyCRef Key, FProperty*);
-	void 							SetProperty(KeyCRef Key, const FProperty&);
-	void 							SetContainer(KeyCRef Key, FRegistry*);
-	void 							SetContainer(KeyCRef Key, const FRegistry&);
-	void 							RemoveProperty(KeyCRef Key);
-	void 							RemoveContainer(KeyCRef Key);
-	void 							RemoveAllContainers();
-	void 							Join(const FRegistry<TKey> &);
+	// Clear
+	void Clear();
+	// Replace property at the specified key
+	void SetProperty(KeyCRef Key, FProperty*);
+	// Replace property at the specified key
+	void SetProperty(KeyCRef Key, const FProperty&);
+	// Replace node at the specified key
+	void SetContainer(KeyCRef Key, FRegistry*);
+	// Replace node at the specified key
+	void SetContainer(KeyCRef Key, const FRegistry&);
+	// Remove property
+	void RemoveProperty(KeyCRef Key);
+	// Remove container
+	void RemoveContainer(KeyCRef Key);
+	// Removes all container
+	void RemoveAllContainers();
+	// Merge with other
+	void Join(const FRegistry<TKey> &);
 
-	bool 							IsPropertyKeyUsed(KeyCRef Key)					const;
-	bool 							IsContainerKeyUsed(KeyCRef Key) 				const;
+	// Returns true if the specified property is used
+	bool IsPropertyKeyUsed(KeyCRef Key) const;
+	// Returns true if the specified container is used
+	bool IsContainerKeyUsed(KeyCRef Key) const;
 
-	FProperty&						GetProperty(KeyCRef Key);
-	const FProperty&				GetProperty(KeyCRef Key)						const;
-	FRegistry&						GetContainer(KeyCRef Key);
-	const FRegistry&				GetContainer(KeyCRef Key)						const;
+	// Returns a reference to the specified property. If not existing a new property will be created
+	FProperty& GetProperty(KeyCRef Key);
+	// Returns a const reference to the specified property
+	const FProperty& GetProperty(KeyCRef Key) const;
+	// Returns a reference to the specified container. If not existing a new container will be created
+	FRegistry& GetContainer(KeyCRef Key);
+	// Returns a const reference to the specified container
+	const FRegistry& GetContainer(KeyCRef Key) const;
 
-	LPropertyIterator				GetPropertyIterator()									{ return m_Properties.GetIterator(); }
-	LConstPropertyIterator			GetPropertyIterator()							const	{ return m_Properties.GetIterator(); }
-	LContainerIterator				GetContainerIterator()									{ return m_Containers.GetIterator(); }
-	LConstContainerIterator 		GetContainerIterator()							const	{ return m_Containers.GetIterator(); }
+	LPropertyIterator GetPropertyIterator() { return m_Properties.GetIterator(); }
+	LConstPropertyIterator GetPropertyIterator() const { return m_Properties.GetIterator(); }
+	LContainerIterator GetContainerIterator() { return m_Containers.GetIterator(); }
+	LConstContainerIterator GetContainerIterator() const { return m_Containers.GetIterator(); }
 
-	int								GetNumProperties()								const	{ return m_Properties.GetSize(); }
-	int								GetNumContainers()								const	{ return m_Containers.GetSize(); }
-	bool							IsEmpty()										const	{ return m_Properties.IsEmpty() && m_Containers.IsEmpty(); }
+	int GetNumProperties() const { return m_Properties.GetSize(); }
+	int GetNumContainers() const { return m_Containers.GetSize(); }
+	bool IsEmpty() const { return m_Properties.IsEmpty() && m_Containers.IsEmpty(); }
 
 	template <typename TValue> void SetValue(KeyCRef Key, const TValue& rValue);
 	template <typename TValue> bool GetValue(KeyCRef Key, TValue& rValue) const;
 	template <typename TValue> bool GetValue(KeyCRef Key, TValue& rValue, const TValue& DefaultValue) const;
 	template <typename TValue> bool ParseFlags(KeyCRef Key, TValue& rValue, const char** ppTbl, int BaseBit = 0) const;
-	bool							GetValueAsString(KeyCRef Key, FString& rValue)	const;
+	bool GetValueAsString(KeyCRef Key, FString& rValue)	const;
 
 	void operator = (const FRegistry<TKey> &);
 
@@ -599,3 +624,15 @@ void FRegistry<TKey>::Join(const FRegistry<TKey>& Other)
 		}
 	}
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FPropertyBlock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FPropertyBlock
+{
+public:
+private:
+};

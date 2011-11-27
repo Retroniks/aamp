@@ -385,7 +385,7 @@ class FScopePtr
 public:
 	FScopePtr() : m_pPtr(0x0)						{ }
 	FScopePtr(T* p) : m_pPtr(p)						{ }
-	~FScopePtr() 									{ delete m_pPtr; }
+	~FScopePtr() 		{ delete m_pPtr; }
 
 	void Reset(T* p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
 

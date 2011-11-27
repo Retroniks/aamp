@@ -74,7 +74,7 @@ enum
 	F_RENDER_MAX_TEXTUREBINDINGS		= 8,								// Maximum number of textures in a attrib struct
 	F_RENDER_MAX_CONSTANTBINDINGS		= 2,								// Maximum number of constant buffers in a attrib struct
 	R_RENDER_ZFMT_BIT					= 0x40,								// Bit to indicate depth format
-	F_RENDER_MIPMAP_BIT					= 0x10, 							// Bit set if filter has mipmapping
+	F_RENDER_MIPMAP_BIT					= 0x10, // Bit set if filter has mipmapping
 };
 
 // Texture formats

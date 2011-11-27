@@ -271,19 +271,19 @@
 					>
 				</File>
 				<File
-					RelativePath="..\base\adt\registry.cpp"
+					RelativePath="..\base\adt\property.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\base\adt\registry.h"
+					RelativePath="..\base\adt\property.h"
 					>
 				</File>
 				<File
-					RelativePath="..\base\adt\registryutil.cpp"
+					RelativePath="..\base\adt\propertyutil.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\base\adt\registryutil.h"
+					RelativePath="..\base\adt\propertyutil.h"
 					>
 				</File>
 				<File

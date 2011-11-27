@@ -53,12 +53,12 @@ public:
 
 	// Read function templates
 	template <typename T> T 	Read()									{ T v; Read(v); return v; }
-	template <typename T> T 	ReadLE() 								{ T v; ReadLE(v); return v; }
-	template <typename T> T 	ReadBE() 								{ T v; ReadBE(v); return v; }
+	template <typename T> T 	ReadLE() 	{ T v; ReadLE(v); return v; }
+	template <typename T> T 	ReadBE() 	{ T v; ReadBE(v); return v; }
 
 	template <typename T> void 	Read(T& v)								{ Read(&v, sizeof(T)); }
-	template <typename T> void 	ReadLE(T& v) 							{ Read(v); FByteSwapLEtoCPU(v); }
-	template <typename T> void 	ReadBE(T& v) 							{ Read(v); FByteSwapBEtoCPU(v); }
+	template <typename T> void 	ReadLE(T& v) { Read(v); FByteSwapLEtoCPU(v); }
+	template <typename T> void 	ReadBE(T& v) { Read(v); FByteSwapBEtoCPU(v); }
 
 	// Support for C++ serialize syntax
 	friend FInputStream& operator >> (FInputStream& s, bool& v)			{ s.ReadLE(v); return s; }
