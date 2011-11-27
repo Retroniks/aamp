@@ -57,18 +57,15 @@ template <typename T, typename TArray>
 bool FSet<T, TArray>::Insert(const T& Elem)
 {
 	// FIXME: Use binary search as TMap do
-	if (m_Array.IsNotEmpty())
+	for (int i = 0; i < m_Array.GetSize(); i++)
 	{
-		for (int i = 0; i < m_Array.GetSize(); i++)
+		/*if (m_Array[i] > Elem)
 		{
-			if (m_Array[i] > Elem)
-			{
-				m_Array.InsertAt(i, Elem);
-				return true;
-			}
-			else if (m_Array[i] == Elem)
-				return false;
+			m_Array.InsertAt(i, Elem);
+			return true;
 		}
+		else*/ if (m_Array[i] == Elem)
+			return false;
 	}
 
 	m_Array.PushBack(Elem);
