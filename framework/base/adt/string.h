@@ -160,8 +160,6 @@ public:
 	FStringLower(const FString& String) : FString(String) { this->ToLowerCase(); }
 	// Creates a copy of another string
 	FStringLower(const FStaticString& String) : FString(String) { this->ToLowerCase(); }
-	// Destruct string
-	~FStringLower() { FString::~FString(); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -179,8 +177,6 @@ public:
 	FStringUpper(const FString& String) : FString(String) { this->ToUpperCase(); }
 	// Creates a copy of another string
 	FStringUpper(const FStaticString& String) : FString(String) { this->ToUpperCase(); }
-	// Destruct string
-	~FStringUpper() { FString::~FString(); }
 };
 
 // Easy printf style string construction

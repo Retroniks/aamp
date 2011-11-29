@@ -306,7 +306,7 @@ void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry* pContainer)
 template <typename TKey>
 void FRegistry<TKey>::SetContainer(KeyCRef Key, const FRegistry& Container)
 {
-	SetContainer(Key, FNew FRegistry<TKey>(Container))
+	SetContainer(Key, FNew FRegistry<TKey>(Container));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
