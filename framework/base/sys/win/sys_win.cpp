@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: system_win.cpp
+// File: sys_win.cpp
 // Note: All windows specific code goes here
 //
 // Copyright (C) Markus Buretorp
