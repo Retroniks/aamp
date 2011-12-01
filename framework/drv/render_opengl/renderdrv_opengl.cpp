@@ -41,7 +41,7 @@ public:
 	virtual void PageFlip();
 
 	virtual bool IsResponding() const { return m_bAlive; }
-	virtual int GetCapability(FRenderFeature);
+	virtual int GetFeature(FRenderFeature);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual FRenderDeviceVendor GetVendor() const { return m_Vendor; };
 	virtual const FRenderDriverInfo& GetInfo() const { return m_Stat; }
@@ -1512,10 +1512,10 @@ void FRenderDriver_OpenGL::ProcessDeleteQueue()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetCapability
+// Function:	GetFeature
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::GetCapability(FRenderFeature Cap)
+int FRenderDriver_OpenGL::GetFeature(FRenderFeature Cap)
 {
 	switch (Cap)
 	{

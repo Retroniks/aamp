@@ -721,8 +721,8 @@ public:
 
 	// Returns true if the device is responding correctly
 	virtual bool IsResponding() const pure;
-	// Returns the value of the specified capability
-	virtual int GetCapability(FRenderFeature) pure;
+	// Returns the value of the specified feature
+	virtual int GetFeature(FRenderFeature) pure;
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferDimensions() const pure;
 	// Returns the backend vendor
