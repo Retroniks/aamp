@@ -165,7 +165,7 @@ void FGTKSkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 {
 	const FTextureSP& Texture = m_Textures[TEXTUREID_ICON16];
 
-	int w = Texture->GetWidth() / 16;
+	int w = FMax(Texture->GetWidth() / 16, 1);
 	int u = 16 * (iIcon % w);
 	int v = 16 * (iIcon / w);
 
@@ -180,7 +180,7 @@ void FGTKSkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 {
 	const FTextureSP& Texture = m_Textures[TEXTUREID_ICON32];
 
-	int w = Texture->GetWidth() / 32;
+	int w = FMax(Texture->GetWidth() / 32, 1);
 	int u = 32 * (iIcon % w);
 	int v = 32 * (iIcon / w);
 

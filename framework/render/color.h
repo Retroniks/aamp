@@ -223,5 +223,5 @@ const FColor32 F_COLOR_BLACK(0, 0, 0, 255);
 const FColor32 F_COLOR_GREY(128, 128, 128, 255);
 const FColor32 F_COLOR_WHITE(255, 255, 255, 255);
 
-F_STATICASSERT(sizeof(FColor32) == 4);
-F_STATICASSERT(sizeof(FColor128f) == 16);
+F_ASSERT_STATIC(sizeof(FColor32) == 4);
+F_ASSERT_STATIC(sizeof(FColor128f) == 16);

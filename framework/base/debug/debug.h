@@ -34,9 +34,9 @@
 // Static Assert
 //
 #ifdef F_ENABLE_ASSERT
-#	define F_STATICASSERT(p)		typedef int _staticassert_test[p?1:-1]
+#	define F_ASSERT_STATIC(p)		typedef int _staticassert_test[p?1:-1]
 #else
-#	define F_STATICASSERT(p)		;
+#	define F_ASSERT_STATIC(p)		;
 #endif
 
 //

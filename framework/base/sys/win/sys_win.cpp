@@ -287,8 +287,8 @@ void Mutex_Unlock(MutexT hMutex)
 }
 */
 
-F_STATICASSERT(sizeof(int32) == sizeof(volatile long));
-F_STATICASSERT(sizeof(uint32) == sizeof(volatile long));
+F_ASSERT_STATIC(sizeof(int32) == sizeof(volatile long));
+F_ASSERT_STATIC(sizeof(uint32) == sizeof(volatile long));
 
 int32 FAtomicIncrement     		(int32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
 int32 FAtomicDecrement     		(int32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }

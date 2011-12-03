@@ -13,18 +13,18 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
-F_STATICASSERT(sizeof(fp32) == 4);
-F_STATICASSERT(sizeof(fp64) == 8);
-F_STATICASSERT(sizeof(int8) == 1);
-F_STATICASSERT(sizeof(int16) == 2);
-F_STATICASSERT(sizeof(int32) == 4);
-F_STATICASSERT(sizeof(int64) == 8);
-F_STATICASSERT(sizeof(uint8) == 1);
-F_STATICASSERT(sizeof(uint16) == 2);
-F_STATICASSERT(sizeof(uint32) == 4);
-F_STATICASSERT(sizeof(uint64) == 8);
-F_STATICASSERT(sizeof(pint) == sizeof(void*));
-F_STATICASSERT(sizeof(puint) == sizeof(void*));
+F_ASSERT_STATIC(sizeof(fp32) == 4);
+F_ASSERT_STATIC(sizeof(fp64) == 8);
+F_ASSERT_STATIC(sizeof(int8) == 1);
+F_ASSERT_STATIC(sizeof(int16) == 2);
+F_ASSERT_STATIC(sizeof(int32) == 4);
+F_ASSERT_STATIC(sizeof(int64) == 8);
+F_ASSERT_STATIC(sizeof(uint8) == 1);
+F_ASSERT_STATIC(sizeof(uint16) == 2);
+F_ASSERT_STATIC(sizeof(uint32) == 4);
+F_ASSERT_STATIC(sizeof(uint64) == 8);
+F_ASSERT_STATIC(sizeof(pint) == sizeof(void*));
+F_ASSERT_STATIC(sizeof(puint) == sizeof(void*));
 
 #ifdef F_COMPILER_CL
 #	pragma warning(disable : 4073)

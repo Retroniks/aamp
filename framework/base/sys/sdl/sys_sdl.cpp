@@ -42,9 +42,7 @@ int FSystem::GetThreadID()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 FSystem::GetTime32()
 {
-	fp32 Counter = (fp32)SDL_GetPerformanceCounter();
-	fp32 Frequency = (fp32)SDL_GetPerformanceFrequency();
-	return Counter / Frequency;
+	return (fp32)GetTime64();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
