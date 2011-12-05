@@ -9,7 +9,7 @@
 #ifdef F_ENABLE_PROFILER
 
 // We cannot include other headers here so we have to declare all needed symbols
-fp64 FGetTime64();
+//fp64 FGetTime64();
 uint32 FHash32(const char*);
 
 template <typename T> class FArrayPOD;
@@ -72,12 +72,12 @@ public:
 	F_FORCEINLINE FProfilerMeasureScope(FScope* pScope)
 	{
 		FProfiler::PushScope(pScope);
-		m_StartTime = FGetTime64();
+		m_StartTime = FGetSystem()->GetTime64();
 	}
 
 	F_FORCEINLINE ~FProfilerMeasureScope()
 	{
-		FProfiler::PopScope(FGetTime64() - m_StartTime);
+		FProfiler::PopScope(FGetSystem()->GetTime64() - m_StartTime);
 	}
 
 private:

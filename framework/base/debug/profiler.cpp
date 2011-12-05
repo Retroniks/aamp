@@ -9,12 +9,12 @@
 #include <framework/base/adt/map.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/sys/sys.h>
-#include <framework/system/thread.h>
+#include <framework/base/sys/thread.h>
 
 bool					FProfiler::ms_bTrace = false;
 FScope					FProfiler::ms_RootScope("ROOT");
 int32					FProfiler::ms_iActiveScope = 0;
-FMemoryAllocatorLinear		FProfiler::ms_Heap(128*1024);
+FMemoryAllocatorLinear	FProfiler::ms_Heap;
 FArrayPOD<FScope>		FProfiler::ms_TopScopes;
 FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
 
@@ -56,6 +56,9 @@ void FProfiler::Reset()
 	ms_AllScopes.Clear();
 	ms_AllScopes.PushBack(&ms_RootScope);
 	ms_Heap.Rewind();
+
+	if (ms_Heap.GetBytesFree() == 0)
+		ms_Heap.Alloc(128*1024);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -112,11 +115,11 @@ void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
 	for (int i = 0; i < CurrentIndent; i++)
-		FSystem::Trace(" ");
+		FTraceMessage(" ");
 
 	FScope* pScope = ms_AllScopes[iScope];
 
-	FSystem::Trace("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
+	FTraceMessage("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
 	NewIndent += 2;
 
 	int nSubScopes = rGraph[iScope].m_iSubScopes.GetSize();
