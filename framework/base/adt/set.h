@@ -21,7 +21,7 @@ public:
 	// Insert element if not found
 	bool Insert(const T& Elem);
 	// Remove element
-	bool Remove(const T& Elem) { m_Array.Remove(Elem); }
+	bool Remove(const T& Elem) { return m_Array.Remove(Elem); }
 	// Removes the last element
 	void PopBack() { m_Array.PopBack(); }
 
