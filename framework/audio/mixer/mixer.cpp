@@ -471,16 +471,16 @@ FVoiceMixer::FVoiceMixer()
 FVoiceMixer::~FVoiceMixer()
 {
 }
-#include <framework/base/timer.h>
-fp32 g_DebugMixTime;
+//#include <framework/base/timer.h>
+//fp32 g_DebugMixTime;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MixStereo
 // Description: Stereo mixing
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FVoiceMixer::MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVoices)
 {
-	FTimer T;
-	T.Start();
+//	FTimer T;
+//	T.Start();
 
 	int32 LData, RData;
 	int32* pOut;
@@ -515,7 +515,7 @@ void FVoiceMixer::MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVo
 		}
 	}
 
-	g_DebugMixTime = T.Stop();
+//	g_DebugMixTime = T.Stop();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

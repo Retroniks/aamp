@@ -196,8 +196,8 @@ public:
 	F_FORCEINLINE bool 	operator <  (const FSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
 	F_FORCEINLINE bool 	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
 	F_FORCEINLINE bool 	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
-	F_FORCEINLINE operator T* ()										{ if(m_pPtr) F_ASSERT(m_pRefCount && GetUseCount() > 0); return m_pPtr; }
-	F_FORCEINLINE operator T* ()								const	{ if(m_pPtr) F_ASSERT(m_pRefCount && GetUseCount() > 0); return m_pPtr; }
+	F_FORCEINLINE operator T* ()										{ if(m_pPtr) { F_ASSERT(m_pRefCount && GetUseCount() > 0); } return m_pPtr; }
+	F_FORCEINLINE operator T* ()								const	{ if(m_pPtr) { F_ASSERT(m_pRefCount && GetUseCount() > 0); } return m_pPtr; }
 
 private:
 	T* m_pPtr;
