@@ -8,5 +8,5 @@ Unit:Using("../../sdk/portaudio")
 function Unit:Init()
 	self.static_library = false
 	self.executable = true
-	self.postcopy = "" 
+	self.postcopy = ""
 end

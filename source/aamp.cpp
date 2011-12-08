@@ -75,13 +75,13 @@ public:
 
 	void OnAbort()
 	{
-		m_bExit = true;		
+		m_bExit = true;
 	}
 
 	void PrintHeading()
 	{
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		
+
 		printf("aamp - An Accurate Module Player, version %s, built %s\n", g_pVersion, __DATE__ " " __TIME__);
 		printf("       by Markus Buretorp (markus.buretorp@gmail.com). Exit with ^C or ^Break\n\n");
 	}
@@ -181,10 +181,10 @@ public:
 		{
 			// Module fail to load
 			m_Song.Reset();
-			
+
 			// Remove from playlist
 			m_Playlist.RemoveAt(m_iModule--);
-			
+
 			// Try the next song in list
 			NextSong();
 			return;
@@ -247,7 +247,7 @@ public:
 
 		// Create audio device
 		m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-		if (!m_AudioDriver->Open(AD_FMT_STEREO, SampleRate))
+		if (!m_AudioDriver->Open(F_AUDIO_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio device\n");
 			return;
@@ -295,8 +295,8 @@ public:
 				pFlow->GetSpeed(),
 				pFlow->GetBPM());
 
-			extern fp32 g_DebugMixTime;
-			printf(", MixTime: %.02f ms", g_DebugMixTime*1000);
+//			extern fp32 g_DebugMixTime;
+//			printf(", MixTime: %.02f ms", g_DebugMixTime*1000);
 
 			int nMaxVoices = m_Song->GetNumTracks();
 			for (int i = 0; i < nMaxVoices; i++)
@@ -376,7 +376,7 @@ public:
 		for (int i = 0; i < FileCollector.m_Files.GetSize(); i++)
 		{
 			File = FileCollector.m_Files[i].GetLowerCase();
-			
+
 			if (File.Find(".xm")  != -1 ||
 				File.Find(".s3m") != -1 ||
 				File.Find(".mtm") != -1 ||
