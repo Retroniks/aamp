@@ -16,7 +16,7 @@
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODFlow::Reset(FMODSong* pSong)
+void FMODFlow::Reset(FMODSong* pSong, int Flags)
 {
 	m_Row = 0;
 	m_Tick = 0;
@@ -30,10 +30,11 @@ void FMODFlow::Reset(FMODSong* pSong)
 	m_PatternRepeatPos = -1;
 	m_PendingMixerChanges = 0;
 	m_FT2_LastPatternRepeatPos = 0;
+	m_Flags = Flags;
 
 	m_BPM = pSong->GetInitialBPM();
 	m_Speed = pSong->GetInitialSpeed();
-	m_Emulation = pSong->GetEmulation();
+	m_pSong = pSong;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,13 +74,19 @@ void FMODFlow::SetGlobalVolume(int Volume)
 // Function:	SetPatternJump
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODFlow::SetPatternJump(int Pos)
+void FMODFlow::SetPatternJump(int iOrder)
 {
+	if (iOrder >= m_pSong->GetNumOrders())
+		iOrder = 0; // TODO: Verify this
+
+	if (iOrder <= m_iOrder && m_Flags & MOD_FLOWFLAG_NOJUMPBACK)
+		return;
+
 	m_bPatternBreak = true;
-	m_PatternBreakOrder = Pos;
+	m_PatternBreakOrder = iOrder;
 
 	// ST3: No row reset
-	if (m_Emulation != MOD_EMULATION_ST3)
+	if (m_pSong->GetEmulation() != MOD_EMULATION_ST3)
 		m_PatternBreakRow = 0;
 }
 
@@ -87,10 +94,10 @@ void FMODFlow::SetPatternJump(int Pos)
 // Function:	SetPatternBreak
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODFlow::SetPatternBreak(int Pos)
+void FMODFlow::SetPatternBreak(int Row)
 {
 	m_bPatternBreak = true;
-	m_PatternBreakRow = Pos;
+	m_PatternBreakRow = Row;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -190,23 +197,22 @@ void FMODReplayer::ReleaseInternalChannels()
 // Function:	PlaybackStart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODReplayer::PlaybackStart(FMODSong* pSong, bool bLoop)
+void FMODReplayer::PlaybackStart(FMODSong* pSong, int FlowFlags)
 {
 	PlaybackStop();
 	ReleaseTracks();
 	ReleaseInternalChannels();
 
 	m_pSong = pSong;
-	m_bLoop = bLoop;
 
 	if (IsReady())
 	{
-		m_Flow.Reset(m_pSong);
-		
+		m_Flow.Reset(m_pSong, FlowFlags);
+
 		m_nTracks = m_pSong->GetNumTracks();
 		m_MasterVolume = 64;
 
-		// Play from begining
+		// Play from beginning
 		OrderJump(0, 0);
 
 		AllocateTracks();
@@ -256,15 +262,11 @@ void FMODReplayer::PlaybackPause()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::OrderJump(int iOrder, int Row)
 {
-	int LastPosition = m_pSong->m_nOrders;
-
-	m_Flow.SetOrder(iOrder);
-
-	if (iOrder >= LastPosition)
+	if (iOrder >= m_pSong->m_nOrders)
 	{
 		iOrder = m_pSong->m_iRestartPosition;
 
-		if (!m_bLoop)
+		if (!(m_Flow.GetFlags() & MOD_FLOWFLAG_LOOP))
 			PlaybackStop();
 	}
 
@@ -371,9 +373,6 @@ void FMODReplayer::ProcessRow()
 		if (bPatternBreak)
 		{
 			int iOrder = (m_Flow.m_PatternBreakOrder >= 0) ? m_Flow.m_PatternBreakOrder : (m_Flow.m_iOrder + 1);
-			if (iOrder >= m_pSong->GetNumOrders())
-				iOrder = 0;
-
 			OrderJump(iOrder, m_Flow.m_PatternBreakRow);
 		}
 	}

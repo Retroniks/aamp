@@ -46,6 +46,10 @@ enum
 	MOD_MIXERCHANGE_VOLUME		= 0x2,
 	MOD_MIXERCHANGE_PAN			= 0x4,
 	MOD_MIXERCHANGE_RETRIG		= 0x8,
+
+	// Player flags
+	MOD_FLOWFLAG_LOOP			= F_BIT(0),	// Rewind the song to the restart position when reached the end
+	MOD_FLOWFLAG_NOJUMPBACK		= F_BIT(1), // Don't allow song to jump back in the pattern orders table
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

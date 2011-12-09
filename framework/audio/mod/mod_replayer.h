@@ -20,7 +20,7 @@ class FMODFlow
 	friend class FMODReplayer;
 
 public:
-	void		Reset(FMODSong*);
+	void		Reset(FMODSong*, int Flags);
 	void		TickPre();
 	void		TickPost();
 
@@ -32,8 +32,8 @@ public:
 	void		SetSpeed(int Speed)						{ m_Speed = Speed; }
 	void		SetGlobalVolume(int Volume);
 
-	void		SetPatternJump(int Pos);
-	void		SetPatternBreak(int Pos);
+	void		SetPatternJump(int iOrder);
+	void		SetPatternBreak(int Row);
 	void		SetPatternDelay(int Delay)				{ m_PatternDelay = Delay; }
 	void		SetPatternRepeatPos(int Pos)			{ m_PatternRepeatPos = Pos; }
 
@@ -46,10 +46,14 @@ public:
 	int			GetSpeed() const						{ return m_Speed; }
 	int			GetGlobalVolume() const					{ return m_GlobalVolume; }
 
+	int			GetFlags() const						{ return m_Flags; }
+
 	bool		IsPatternDelay() const					{ return m_PatternDelay > 0; }
 
 private:
-	int			m_Emulation;
+	FMODSong*	m_pSong;
+
+	int			m_Flags;
 
 	bool		m_bPatternBreak;			// Used both for break and jump
 	int			m_PatternDelay;				// Current Pattern Delay
@@ -84,9 +88,9 @@ public:
 
 	void			OnTick();
 
-	void			PlaybackStart(FMODSong*, bool bLoop);	// Start playing
-	void			PlaybackStop();							// Stop playing
-	void			PlaybackPause();						// Toggle pause on/off
+	void			PlaybackStart(FMODSong*, int FlowFlags = 0);
+	void			PlaybackStop();
+	void			PlaybackPause();
 
 	void			OrderJump(int iOrder, int Row);
 	void			OrderJumpNext();
@@ -114,17 +118,16 @@ private:
 	bool			IsLastPattern() const;
 
 private:
-	bool			m_bLoop : 1;				// Playback is looped
-	bool			m_bPlaying : 1;				// True if playing, false otherwise
-
-	uint8			m_MasterVolume;				// 0 - 64
-
 	FMODFlow		m_Flow;
 
 	FMODSong*		m_pSong;					// Current module
 	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
-	uint8			m_nTracks;					// Number of tracks allocated
 
 	FVoicePool*		m_pMixer;
 	FAudioDriver* 	m_pAudioDriver;
+
+	uint8			m_MasterVolume;				// 0 - 64
+	uint8			m_nTracks;					// Number of tracks allocated
+
+	bool			m_bPlaying : 1;				// True if playing, false otherwise
 };
