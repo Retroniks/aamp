@@ -191,7 +191,7 @@ public:
 		}
 
 		m_Replayer.Reset(FNew FMODReplayer(m_AudioDriver));
-		m_Replayer->PlaybackStart(m_Song, false);
+		m_Replayer->PlaybackStart(m_Song, MOD_FLOWFLAG_NOJUMPBACK);
 	}
 
 	void Main(int nArgs, char** pArgs)
