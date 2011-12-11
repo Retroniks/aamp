@@ -851,15 +851,28 @@ template <typename T>
 class FFixedArray
 {
 public:
+	FFixedArray()
+	{
+		m_Size = 0;
+		m_pData = 0x0;
+	}
+
 	FFixedArray(int Size)
 	{
-		m_Size = Size;
-		m_pData = FNew T [Size];
+		SetSize(Size);
 	}
 
 	~FFixedArray()
 	{
 		F_SAFEARRAYDELETE(m_pData);
+	}
+
+	void SetSize(int Size)
+	{
+		F_SAFEARRAYDELETE(m_pData);
+
+		m_Size = Size;
+		m_pData = FNew T [Size];
 	}
 
 	F_FORCEINLINE T* GetPtr()							{ return m_pData; }
