@@ -49,6 +49,43 @@ struct STranslateKey { const char* m_pName; int16 m_Key; } g_pTranslateKey[] = {
 	0x0,			0
 };
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInputDriver_GLFW
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FInputDriver_GLFW : public FInputDriver
+{
+	F_CLASS_DECLARE(FInputDriver_GLFW, FInputDriver);
+
+public:
+	virtual void ShowSystemCursor();
+	virtual void HideSystemCursor();
+
+	virtual bool IsResponding() const { return true; }
+};
+
+F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ShowSystemCursor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_GLFW::ShowSystemCursor()
+{
+	glfwEnable(GLFW_MOUSE_CURSOR);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	HideSystemCursor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_GLFW::HideSystemCursor()
+{
+	glfwDisable(GLFW_MOUSE_CURSOR);
+}
+
+
+
 namespace
 {
 uint8 g_KeyFlags[GLFW_KEY_LAST];
@@ -376,7 +413,7 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 
 		if (Flags & F_INPUT_FLAG_DOWN)
 		{
-			m_TimeLeft -= StepInfo.m_dT;
+			m_TimeLeft -= StepInfo.GetDeltaTime();
 
 			if (m_TimeLeft <= 0.0f)
 			{

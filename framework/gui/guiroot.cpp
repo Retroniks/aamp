@@ -166,7 +166,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 		return;
 
 	m_MouseDelta = m_MouseController.GetMovement();
-	m_DblClickTimer += StepInfo.m_dT;
+	m_DblClickTimer += StepInfo.GetDeltaTime();
 
 	// Refresh hot element
 	FGTKElementSP Root = !m_LockedElement.IsExpired() ? m_LockedElement.Lock() : m_This.Lock();

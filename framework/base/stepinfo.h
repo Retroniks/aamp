@@ -16,30 +16,34 @@
 class FStepInfo
 {
 public:
-	FStepInfo() : m_dT(0.0f), m_dTRcp(0.0f), m_Time(0.0f) { }
+	FStepInfo() : m_dT(0.0f), m_dTRcp(0.0f) { }
 
-	inline void Reset()
+	void Reset()
 	{
 		m_dT = 0.0f;
 		m_dTRcp = 0.0f;
-		m_Time = 0.0f;
+
+		m_Timer.Reset();
+		m_FrameTimer.Reset();
 	}
 
-	inline void Step()
+	void Step()
 	{
-		fp32 dt = m_Timer.Reset();
-		m_Timer.Start();
+		fp32 dt = m_FrameTimer.Reset();
+		m_FrameTimer.Start();
 
 		m_dT = dt;
-		m_dTRcp = 1.0f / dt;
-		m_Time += dt;
+		m_dTRcp = 1.0f / FMax(dt, 1e-6f);
 	}
 
-public:
-	fp32 m_dT;
-	fp32 m_dTRcp;
-	fp32 m_Time;
+	fp32 GetTime() const { return m_Timer.GetTime(); }
+	fp32 GetDeltaTime() const { return m_dT; }
+	fp32 GetDeltaTimeRcp() const { return m_dTRcp; }
 
 private:
 	FTimer m_Timer;
+	FTimer m_FrameTimer;
+
+	fp32 m_dT;
+	fp32 m_dTRcp;
 };

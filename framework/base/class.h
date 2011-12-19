@@ -167,7 +167,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Declare class with single inheritance
 #define F_CLASS_DECLARE(Class, SuperClass)											\
 	public:																			\
-		typedef Class ThisClass;													\
+		typedef Class LThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
 		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
 		static uint32 GetClassNameHashStatic()										\
@@ -177,7 +177,7 @@ FSharedPtr<T> FClassFactory::Create()
 		}																			\
 		virtual bool IsClass(uint32 OtherClassHash) const							\
 		{																			\
-			if (OtherClassHash == ThisClass::GetClassNameHashStatic())				\
+			if (OtherClassHash == Class::GetClassNameHashStatic())					\
 				return true;														\
 			return SuperClass::IsClass(OtherClassHash);								\
 		}																			\
@@ -186,7 +186,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Declare class with double inheritance
 #define F_CLASS_DECLARE2(Class, SuperClass1, SuperClass2)							\
 	public:																			\
-		typedef Class ThisClass;													\
+		typedef Class LThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
 		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
 		static uint32 GetClassNameHashStatic()										\
@@ -196,7 +196,7 @@ FSharedPtr<T> FClassFactory::Create()
 		}																			\
 		virtual bool IsClass(uint32 OtherClassHash) const							\
 		{																			\
-			if (OtherClassHash == ThisClass::GetClassNameHashStatic())				\
+			if (OtherClassHash == Class::GetClassNameHashStatic())					\
 				return true;														\
 			return	SuperClass1::IsClass(OtherClassHash) ||							\
 					SuperClass2::IsClass(OtherClassHash);							\
@@ -205,7 +205,7 @@ FSharedPtr<T> FClassFactory::Create()
 
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)														\
-	FClass* FClassCreate_##Class() { return FNew Class::ThisClass; }				\
+	FClass* FClassCreate_##Class() { return FNew Class; }							\
 	void FClassReference_##Class() { Class* pInstance = 0x0; }						\
 	struct FClassRegister_##Class													\
 	{																				\
@@ -217,7 +217,7 @@ FSharedPtr<T> FClassFactory::Create()
 
 // Register a class in the factory, extended version
 #define F_CLASS_REGISTER_EX(Class, Tag)												\
-	FClass* FClassCreate_##Class() { return FNew Class::ThisClass; }				\
+	FClass* FClassCreate_##Class() { return FNew Class; }							\
 	void FClassReference_##Class() { Class* pInstance = 0x0; }						\
 	struct FClassRegister_##Class													\
 	{																				\

@@ -22,7 +22,7 @@ class FRenderDriver;
 class FGTKRoot : public FGTKElement
 {
 	friend class FGTKElement;
-	typedef FGTKRoot ThisClass;
+	typedef FGTKRoot LThisClass;
 
 public:
 	enum EFlag

@@ -57,11 +57,14 @@ class FSubsystem : public FClass
 	F_CLASS_DECLARE(FSubsystem, FClass);
 
 public:
-	//FSubsystem() { FGetSystem()->AddSubsystem(this); }
-	//~FSubsystem() { FGetSystem()->RemoveSubsystem(this); }
+	FSubsystem();
+	~FSubsystem();
 
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&) pure;
+
+protected:
+	FSystem* m_pSystem;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

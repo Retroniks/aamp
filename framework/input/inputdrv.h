@@ -85,26 +85,26 @@ class FInputDevice
 public:
 	struct LEvent
 	{
-		int16		m_Key;			// Key code
-		int16		m_Char;			// ASCII character (can be -1)
-		int16		m_Value;		// Analog value (mouse wheel)
-		int16		m_Flags;		// Flags
+		int16 m_Key;		// Key code
+		int16 m_Char;		// ASCII character (can be -1)
+		int16 m_Value;		// Analog value (mouse wheel)
+		int16 m_Flags;		// Flags
 	};
 
 public:
 	virtual ~FInputDevice();
-	virtual void 	OnAdd()						{ }
-	virtual void 	OnRemove()					{ }
-	virtual void 	Update(const FStepInfo&)	{ }
+	virtual void OnAdd() { }
+	virtual void OnRemove() { }
+	virtual void Update(const FStepInfo&) { }
 
-	void			ClearEvents()				{ m_Events.Clear(); }
-	bool			GetEvent(LEvent& rEvent);
-
-protected:
-	void			AddEvent(int Key, int Char, int Flags, int Value = 0);
+	void ClearEvents() { m_Events.Clear(); }
+	bool GetEvent(LEvent& rEvent);
 
 protected:
-	FArray<LEvent>	m_Events;
+	void AddEvent(int Key, int Char, int Flags, int Value = 0);
+
+protected:
+	FArray<LEvent> m_Events;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -123,26 +123,26 @@ public:
 	CGamePad(int iGamePad);
 	~CGamePad();
 
-	void			OnAdd();
-	void			OnRemove();
-	void 			Update(const FStepInfo&);
+	void OnAdd();
+	void OnRemove();
+	void Update(const FStepInfo&);
 
-	fp32			GetAxis(int iAxis) const;
-	int				GetButton(int iButton) const;
+	fp32 GetAxis(int iAxis) const;
+	int GetButton(int iButton) const;
 
-	bool			IsConnected()	const { return m_bConnected;}
-	int				GetNumAxes()	const { return m_nAxes; }
-	int				GetNumButtons() const { return m_nButtons; }
+	bool IsConnected() const { return m_bConnected;}
+	int GetNumAxes() const { return m_nAxes; }
+	int GetNumButtons() const { return m_nButtons; }
 
 private:
-	bool			m_bConnected;
+	bool m_bConnected;
 
-	int 			m_nAxes;
-	int 			m_nButtons;
-	int 			m_iGamePad;
+	int m_nAxes;
+	int m_nButtons;
+	int m_iGamePad;
 
-	fp32			m_Axes[MAX_AXES];
-	uint8			m_Buttons[MAX_BUTTONS];
+	fp32 m_Axes[MAX_AXES];
+	uint8 m_Buttons[MAX_BUTTONS];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -154,26 +154,26 @@ class CMouse : public FInputDevice
 public:
 	CMouse();
 
-	void			OnAdd();
-	void			Update(const FStepInfo&);
+	void OnAdd();
+	void Update(const FStepInfo&);
 
-	bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
-	ivec2			GetMovement()							const	{ return ivec2(m_MovementX, m_MovementY); }
-	vec2			GetMovementf()							const	{ return vec2((fp32)m_MovementX, (fp32)m_MovementY); }
-	bool			IsButtonDown(FMouseButton Button)		const;
-	bool			IsButtonPressed(FMouseButton Button)	const;
-	bool			IsButtonReleased(FMouseButton Button)	const;
-	bool			IsAnyButtonPressed()					const;
-	ivec2			GetCursorPosition()						const;
-	void			SetButtonEvents(bool b);
+	bool HasMoved() const							{ return m_MovementX != 0 || m_MovementY != 0; }
+	ivec2 GetMovement() const						{ return ivec2(m_MovementX, m_MovementY); }
+	vec2 GetMovementf() const						{ return vec2((fp32)m_MovementX, (fp32)m_MovementY); }
+	bool IsButtonDown(FMouseButton Button) const;
+	bool IsButtonPressed(FMouseButton Button) const;
+	bool IsButtonReleased(FMouseButton Button) const;
+	bool IsAnyButtonPressed() const;
+	ivec2 GetCursorPosition() const;
+	void SetButtonEvents(bool b);
 
 private:
-	bool			m_bButtonEvents;
-	uint8			m_ButtonFlags[F_INPUT_MB_MAX];
-	int16			m_OldX;
-	int16			m_OldY;
-	int16			m_MovementX;
-	int16			m_MovementY;
+	bool m_bButtonEvents;
+	uint8 m_ButtonFlags[F_INPUT_MB_MAX];
+	int16 m_OldX;
+	int16 m_OldY;
+	int16 m_MovementX;
+	int16 m_MovementY;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -185,29 +185,29 @@ class CKeyboard : public FInputDevice
 public:
 	CKeyboard();
 
-	void			Update(const FStepInfo&);
+	void Update(const FStepInfo&);
 
-	bool			IsKeyDown(int Key)				const;
-	bool			IsKeyPressed(int Key)			const;
-	bool			IsKeyReleased(int Key)			const;
+	bool IsKeyDown(int Key) const;
+	bool IsKeyPressed(int Key) const;
+	bool IsKeyReleased(int Key) const;
 
-	void			SetKeyRepeat(bool b);
-	void			SetKeyEvents(bool b);
-	void			SetCharEvents(bool b);
-	void			SetKeyRepeatRate(fp32 t);
-	void			SetKeyRepeatDelay(fp32 t);
+	void SetKeyRepeat(bool b);
+	void SetKeyEvents(bool b);
+	void SetCharEvents(bool b);
+	void SetKeyRepeatRate(fp32 t);
+	void SetKeyRepeatDelay(fp32 t);
 
 private:
-	bool			m_bKeyReapat;
-	bool			m_bKeyEvents;
-	bool			m_bCharEvents;
+	bool m_bKeyReapat;
+	bool m_bKeyEvents;
+	bool m_bCharEvents;
 
 	// Key repeat
-	fp32			m_TimeLeft;
-	fp32			m_KeyRepeatRate;
-	fp32			m_KeyRepeatDelay;
-	int				m_LastPressedKey;
-	int				m_LastPressedChar;
+	fp32 m_TimeLeft;
+	fp32 m_KeyRepeatRate;
+	fp32 m_KeyRepeatDelay;
+	int m_LastPressedKey;
+	int m_LastPressedChar;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -216,9 +216,14 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FInputDriver : public FDeviceDriver
 {
+	F_CLASS_DECLARE(FInputDriver, FDeviceDriver);
+
 public:
-	virtual void AddDevice(const FSharedPtr<FInputDevice> &);
-	virtual void RemoveDevice(const FSharedPtr<FInputDevice> &);
+//	virtual void AddDevice(const FSharedPtr<FInputDevice>&);
+//	virtual void RemoveDevice(const FSharedPtr<FInputDevice>&);
+
+	virtual void ShowSystemCursor() { }
+	virtual void HideSystemCursor() { }
 
 private:
 	FArray< FWeakPtr<FInputDevice> > m_Devices;

@@ -64,6 +64,7 @@ void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 	for (int i = 0; i < nLeafFace; i++, piLeafFace++)
 	{
 		const BSP2Face& Face = m_Faces[*piLeafFace];
+		const BSP2Plane& Plane = m_Planes[Face.m_iPlane];
 
 		int nFaceEdge = Face.m_nFaceEdge;
 		int32* piFaceEdge = &m_iFaceEdges[Face.m_iFaceEdge];
@@ -81,7 +82,7 @@ void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 				iFaceVertices[nFaceVertices++] = m_Edges[-iEdge].m_iVertex1;
 		}
 
-		RenderFace(Raster, iFaceVertices, nFaceVertices);
+		RenderFace(Raster, Plane.m_Normal, iFaceVertices, nFaceVertices);
 	}
 }
 
@@ -89,7 +90,7 @@ void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 // Function:	RenderFace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void BSP2World::RenderFace(QRasterizer& Raster, uint16* piV, int nV)
+void BSP2World::RenderFace(QRasterizer& Raster, const vec3& Normal, uint16* piV, int nV)
 {
 	vec3 v[3];
 
@@ -101,7 +102,7 @@ void BSP2World::RenderFace(QRasterizer& Raster, uint16* piV, int nV)
 		v[1] = m_Vertices[piV[i]];
 		v[2] = m_Vertices[piV[i+1]];
 		
-		Raster.RasterTriangle(v, 0x0);
+		Raster.RasterTriangle(Normal, v, 0x0);
 	}
 }
 

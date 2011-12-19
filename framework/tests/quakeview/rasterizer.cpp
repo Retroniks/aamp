@@ -71,7 +71,7 @@ int Winding(vec4* pV0, vec4* pV1, vec4* pV2)
 // Function:	RasterTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void QRasterizer::RasterTriangle(vec3* pV, vec2* pUV)
+void QRasterizer::RasterTriangle(const vec3& N, vec3* pV, vec2* pUV)
 {
 	const fp32 NearPlane = -1.0f;
 
@@ -106,14 +106,14 @@ void QRasterizer::RasterTriangle(vec3* pV, vec2* pUV)
 		pV4[i].v = v128_NormalizeW(pV4[i].v);
 	}
 
-	// Backface cull
-	fp32 EdgeX0 = pV4[0].x - pV4[1].x;
-	fp32 EdgeY0 = pV4[0].y - pV4[1].y;
-	fp32 EdgeX1 = pV4[0].x - pV4[2].x;
-	fp32 EdgeY1 = pV4[0].y - pV4[2].y;
-	fp32 CrossZ = EdgeX0 * EdgeY1 - EdgeY0 * EdgeX1;
+	 backface cull
+	fp32 edgex0 = pv4[0].x - pv4[1].x;
+	fp32 edgey0 = pv4[0].y - pv4[1].y;
+	fp32 edgex1 = pv4[0].x - pv4[2].x;
+	fp32 edgey1 = pv4[0].y - pv4[2].y;
+	fp32 crossz = edgex0 * edgey1 - edgey0 * edgex1;
 
-	if (CrossZ >= 0 || FAbs(CrossZ) < 1e-2f)
+	if (crossz >= 0 || fabs(crossz) < 1e-2f)
 	{	 
 		return;
 	}
@@ -137,11 +137,10 @@ void QRasterizer::RasterTriangle(vec3* pV, vec2* pUV)
 	}
 
 	// Rasterize
-	vec3 n = NormalizeSafe(Cross(pV[1]-pV[0], pV[2]-pV[0]));
 	Color = 0xff000000;
-	Color |= FClamp(int((n.x*0.5f+0.5f)*255), 0, 255);
-	Color |= FClamp(int((n.y*0.5f+0.5f)*255), 0, 255)<<8;
-	Color |= FClamp(int((n.z*0.5f+0.5f)*255), 0, 255)<<16;
+	Color |= FClamp(int((N.x*0.5f+0.5f)*255), 0, 255);
+	Color |= FClamp(int((N.y*0.5f+0.5f)*255), 0, 255)<<8;
+	Color |= FClamp(int((N.z*0.5f+0.5f)*255), 0, 255)<<16;
 
 	for (int i = 1; i < nV4 - 1; i++)
 		ScanTriangle(pV4, pV4+i, pV4+i+1);

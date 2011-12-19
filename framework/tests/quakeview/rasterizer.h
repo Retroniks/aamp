@@ -29,7 +29,7 @@ public:
 	void SetProjectionMatrix(const mat4&);
 
 	void RasterBegin();
-	void RasterTriangle(vec3* pV, vec2* pUV);
+	void RasterTriangle(const vec3& N, vec3* pV, vec2* pUV);
 	void RasterEnd();
 
 private:

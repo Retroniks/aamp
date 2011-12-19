@@ -719,8 +719,6 @@ public:
 	// Page flip at end of frame
 	virtual void PageFlip() pure;
 
-	// Returns true if the device is responding correctly
-	virtual bool IsResponding() const pure;
 	// Returns the value of the specified feature
 	virtual int GetFeature(FRenderFeature) pure;
 	// Returns the dimensions of the backbuffer

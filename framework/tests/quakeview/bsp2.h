@@ -124,7 +124,7 @@ public:
 
 private:
 	void RenderLeaf(class QRasterizer&, const BSP2Leaf*);
-	void RenderFace(class QRasterizer&, uint16* piV, int nV);
+	void RenderFace(class QRasterizer&, const vec3& Normal, uint16* piV, int nV);
 	void RenderBackToFront(class QRasterizer&, const BSP2Cluster&, const vec3& ViewPos, int iNode);
 
 	void LoadLump_Nodes(FInputStream&, const BSP2Header&);
