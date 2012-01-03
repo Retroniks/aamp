@@ -105,7 +105,7 @@ bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTrav
 			NewPathPattern.Concat(SubDirectory);
 			NewPathPattern.SetFile(Pattern);
 
-			FGetSystem()->DirectoryTraverse(NewPathPattern, true, pCallback);
+			FSystem::DirectoryTraverse(NewPathPattern, true, pCallback);
 
 			pCallback->OnLeaveDirectory();
 		}

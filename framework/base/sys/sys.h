@@ -81,6 +81,8 @@ public:
 	void AddSubsystem(FSubsystem*);
 	// Remove subsystem instance
 	void RemoveSubsystem(FSubsystem*);
+	// Returns a pointer to the subsystem of the specified type
+	template <typename T> T* GetSubsystem();
 
 	// Post a message to all subsystems
 	void BroadcastMessage(const FSystemMessage&);
@@ -88,34 +90,34 @@ public:
 	const FSystemInfo* GetInfo() const { return &m_SystemInfo; }
 
 	// Trace message (stdout and loggers)
-	void Trace(const char* pMsg);
+	static void Trace(const char* pMsg);
 
 	// Suspend execution of the current thread for the specified time
-	void Sleep(fp32 Seconds);
-	// Yield execution of the current thread in favor for other threads
-	void Yield();
+	static void ThreadSleep(fp32 Seconds);
+	// ThreadYield execution of the current thread in favor for other threads
+	static void ThreadYield();
 	// Returns the current thread ID
-	int GetThreadID();
+	static int ThreadGetID();
 
 	// Returns the elapsed time since program start in 32-bit precision
-	fp32 GetTime32();
+	static fp32 GetTime32();
 	// Returns the elapsed time since program start in 64-bit precision
-	fp64 GetTime64();
+	static fp64 GetTime64();
 	// Returns the local time
-	void GetLocalTime(int& rHour, int& rMin, int& rSec);
+	static void GetLocalTime(int& rHour, int& rMin, int& rSec);
 	// Returns the local date
-	void GetLocalDate(int& rYear, int& rMonth, int& rDay);
+	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);
 
 	// Copy a file
-	bool FileCopy(const FString& SourceFile, const FString& DestFile);
+	static bool FileCopy(const FString& SourceFile, const FString& DestFile);
 	// Checks if a file exists
-	bool FileExist(const FString& Filename);
+	static bool FileExist(const FString& Filename);
 	// Creates a new directory
-	bool DirectoryCreate(const FString& Directory);
+	static bool DirectoryCreate(const FString& Directory);
 	// Set current working directory
-	void DirectoryChange(const FString& Path);
+	static void DirectoryChange(const FString& Path);
 	// Traverse all files in a directory and subdirectories
-	bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
+	static bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
 
 	// Signals on ^C and ^Break. All listeners must be thread-safe
 	FSignal0 m_Signal_Break;
@@ -131,6 +133,22 @@ private:
 	FSystemInfo m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
 };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetSubsystem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+T* FSystem::GetSubsystem()
+{
+	for (int i = m_Subsystems.GetSize(); i--;)
+	{
+		if (m_Subsystems[i]->IsClass2<T>())
+			return static_cast<T*>(m_Subsystems[i]);
+	}
+
+	return 0x0;
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FTraverseCallback

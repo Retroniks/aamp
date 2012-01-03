@@ -60,10 +60,10 @@ class FAudioDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FAudioDriver, FDeviceDriver);
 
 public:
-	// Initialize
-	virtual bool Open(FAudioFormat Format, int SampleRate) pure;
-	// Finalize
-	virtual bool Close() pure;
+	// Install driver
+	virtual bool Install(FAudioFormat Format, int SampleRate) pure;
+	// Uninstall driver
+	virtual bool Uninstall() pure;
 
 	// Allocates a new voice poll
 	virtual FVoicePool* CreateVoicePool(int nChannels) pure;

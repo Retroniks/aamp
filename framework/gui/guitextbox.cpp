@@ -110,17 +110,17 @@ void FGTKTextBox::OnPaint(FCanvas* pCanvas)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnKeyEvent
+// Function:	OnKeyboardEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
+void FGTKTextBox::OnKeyboardEvent(const FInputEvent& Event)
 {
 	if (m_bReadOnly)
 		return;
 
 	F_ASSERT(m_CursorPos >= 0 && m_CursorPos <= m_Text.GetLength());
 
-	if (Event.m_Flags & F_INPUT_FLAG_PRESSED)
+	if (Event.m_Flags & F_INPUT_FLAG_PRESS)
 	{
 		switch (Event.m_Key)
 		{
@@ -167,17 +167,17 @@ void FGTKTextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 				break;
 		}
 
-		if (Event.m_Char != -1)
+		if (Event.m_Type == F_INPUT_EVENTTYPE_TEXTINPUT)
 		{
 			m_bDoSelect = false;
-			m_Text.InsertAt(m_CursorPos, Event.m_Char);
+			m_Text.InsertAt(m_CursorPos, Event.m_TextInput);
 			SetCursorPos(m_CursorPos + 1);
 		}
 
-		Signal_OnType(FGTKTypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
+		Signal_OnType(FGTKTypeEvent(m_This.Lock(), Event.m_Key, Event.m_TextInput));
 	}
 
-	if (Event.m_Flags & F_INPUT_FLAG_RELEASED)
+	if (Event.m_Flags & F_INPUT_FLAG_RELEASE)
 	{
 		switch (Event.m_Key)
 		{
@@ -193,12 +193,12 @@ void FGTKTextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTextBox::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKTextBox::OnMouseClick(const FInputState& InputState, int Button)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	int TextX = 0;
-	int MouseX = GetRelativePosition(Mouse.GetCursorPosition()).x;
+	int MouseX = GetRelativePosition(InputState.GetMousePosition()).x;
 	int Advance;
 
 	for (int i = 0; i < m_Text.GetLength(); i++)
@@ -226,7 +226,7 @@ bool FGTKTextBox::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTextBox::OnMouseRelease(const CMouse&, int Button)
+bool FGTKTextBox::OnMouseRelease(const FInputState&, int Button)
 {
 	return false;
 }
@@ -235,7 +235,7 @@ bool FGTKTextBox::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTextBox::OnMouseMove(const CMouse&)
+bool FGTKTextBox::OnMouseMove(const FInputState&)
 {
 	return false;
 }
@@ -263,4 +263,22 @@ void FGTKTextBox::SetCursorPos(int Pos)
 
 	if (!m_bDoSelect)
 		m_SelectionPos = Pos;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnFocusGained
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKTextBox::OnFocusGained()
+{
+	m_pRoot->StartTextInput();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnFocusLost
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKTextBox::OnFocusLost()
+{
+	m_pRoot->StopTextInput();
 }

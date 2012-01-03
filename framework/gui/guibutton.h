@@ -104,10 +104,10 @@ public:
 protected:
 	void			CreateLook();
 
-	bool			OnMouseClick(const CMouse&, int);
-	bool			OnMouseRelease(const CMouse&, int);
-	void			OnMouseEnter(const CMouse&);
-	void			OnMouseLeave(const CMouse&);
+	bool			OnMouseClick(const FInputState&, int);
+	bool			OnMouseRelease(const FInputState&, int);
+	void			OnMouseEnter(const FInputState&);
+	void			OnMouseLeave(const FInputState&);
 
 protected:
 	bool			m_bDown;

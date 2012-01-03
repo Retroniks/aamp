@@ -704,10 +704,10 @@ class FRenderDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FRenderDriver, FDeviceDriver);
 
 public:
-	// Initialize
-	virtual bool Open(int Width, int Height, int Flags, const char* pName) pure;
-	// Finalize
-	virtual void Close() pure;
+	// Install driver
+	virtual bool Install(int Width, int Height, int Flags, const char* pName) pure;
+	// Uninstall driver
+	virtual void Uninstall() pure;
 
 	// Loads all programs from the specified path
 	virtual void LoadPrograms(const FString& Path) pure;
@@ -732,7 +732,7 @@ public:
 	static int GetFormatTexelSize(FRenderTextureFormat);
 
 	// Resize signal
-	FSignal1<FRenderDriver*> Signal_OnResize;
+	FSignal1<FRenderDriver*> Signal_OnDisplayResize;
 };
 
 typedef FWeakPtr<FTexture> FTextureWP;

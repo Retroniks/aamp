@@ -42,20 +42,13 @@ bool FGTKRoot::Initialize(FRenderDriver* pRenderDriver, const ivec2& GuiSize)
 	F_ASSERT(!m_This.IsExpired());
 
 	m_pRoot = this;
-	m_MousePosition = m_MouseController.GetCursorPosition();
 									
 	SetSize(GuiSize);
 
-	// Create controllers
-	m_MouseController.SetButtonEvents(true);
-	m_KeyboardController.SetKeyRepeat(true);
-	m_KeyboardController.SetKeyEvents(true);
-	m_KeyboardController.SetCharEvents(true);
+	// Resize signal
+	pRenderDriver->Signal_OnDisplayResize.AddListener(F_MEMBERFUNCTOR1(OnDisplayResize, FRenderDriver*));
 
 	Enable();
-
-	// Resize signal
-	pRenderDriver->Signal_OnResize.AddListener(F_MEMBERFUNCTOR1(OnResize, FRenderDriver*));
 
 	return true;
 }
@@ -66,12 +59,7 @@ bool FGTKRoot::Initialize(FRenderDriver* pRenderDriver, const ivec2& GuiSize)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKRoot::Enable()
 {
-	if (!m_bEnabled)
-	{
-		m_bEnabled = true;
-		NInputKit::AddController(&m_MouseController);
-		NInputKit::AddController(&m_KeyboardController);
-	}
+	m_bEnabled = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,12 +68,7 @@ void FGTKRoot::Enable()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKRoot::Disable()
 {
-	if (m_bEnabled)
-	{
-		m_bEnabled = false;
-		NInputKit::RemoveController(&m_MouseController);
-		NInputKit::RemoveController(&m_KeyboardController);
-	}
+	m_bEnabled = false;
 }
 
 
@@ -165,12 +148,12 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
-	m_MouseDelta = m_MouseController.GetMovement();
+	ivec2 MouseMovement = m_InputState->GetMousePosition();
 	m_DblClickTimer += StepInfo.GetDeltaTime();
 
 	// Refresh hot element
 	FGTKElementSP Root = !m_LockedElement.IsExpired() ? m_LockedElement.Lock() : m_This.Lock();
-	FGTKElementSP CurHotElement = Root->GetFocusedElement(m_MousePosition);
+	FGTKElementSP CurHotElement = Root->GetFocusedElement(m_InputState->GetMousePosition());
 	FGTKElementSP PrevHotElement = m_HotElement.Lock();
 
 	if (!m_LockedElement.IsExpired() && !CurHotElement)
@@ -181,51 +164,53 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 		m_HotElement = CurHotElement;
 
 		if (PrevHotElement)
-			PrevHotElement->OnMouseLeave(m_MouseController);
+			PrevHotElement->OnMouseLeave(*m_InputState);
 		if (CurHotElement)
-			CurHotElement->OnMouseEnter(m_MouseController);
+			CurHotElement->OnMouseEnter(*m_InputState);
 	}
 
+	// Handle input
 	if (CurHotElement)
 	{
-		// Handle Mouse Input
+		FInputEvent Event;
+
+		// Bring on top
+		if (m_InputState->IsKeyPressed(F_INPUT_MOUSE_0) ||
+			m_InputState->IsKeyPressed(F_INPUT_MOUSE_1) ||
+			m_InputState->IsKeyPressed(F_INPUT_MOUSE_2))
+			BringOnTop(CurHotElement);
+
+		while (m_InputState->PollEvent(Event))
 		{
-			if (m_MouseController.IsAnyButtonPressed())
-				BringOnTop(CurHotElement);
-
-			CMouse::LEvent Event;
-
-			while (m_MouseController.GetEvent(Event))
+			// Mouse event
+			if (Event.m_Type & F_INPUT_EVENTTYPE_MOUSE)
 			{
-				if (Event.m_Flags & F_INPUT_FLAG_PRESSED)
+				if (Event.m_Flags & F_INPUT_FLAG_PRESS)
 				{
 					SetFocusElement(CurHotElement);
 					HandleMouseDown(CurHotElement, Event.m_Key);
 				}
-				if (Event.m_Flags & F_INPUT_FLAG_RELEASED)
+				if (Event.m_Flags & F_INPUT_FLAG_RELEASE)
 					HandleMouseUp(CurHotElement, Event.m_Key);
-				if (Event.m_Key == F_INPUT_MB_WHEEL)
+				if (Event.m_Key == F_INPUT_MOUSE_WHEEL_POS)
 					HandleMouseWheel(CurHotElement, Event.m_Value);
 			}
 
-			if (m_MouseDelta.x != 0 || m_MouseDelta.y != 0)
-				HandleMouseMove(CurHotElement);
+			// Keyboard event
+			if (Event.m_Type & (F_INPUT_EVENTTYPE_KEYBOARD | F_INPUT_EVENTTYPE_TEXTINPUT))
+				m_FocusElement.Lock()->OnKeyboardEvent(Event);
 		}
 
-		// Handle keyboard input
-		if (!m_FocusElement.IsExpired())
-		{
-			CKeyboard::LEvent Event;
-
-			while (m_KeyboardController.GetEvent(Event))
-				m_FocusElement.Lock()->OnKeyEvent(Event);
-		}
+		// Mouse move
+		ivec2 MouseMovement = m_InputState->GetMouseMovement();
+		if (MouseMovement.x != 0 || MouseMovement.y != 0)
+			HandleMouseMove(CurHotElement);
 	}
 
 	// Drag and drop
 	if (m_DragAndDrop)
 	{
-		if (m_MouseController.IsButtonReleased(F_INPUT_MB_LEFT))
+		if (m_InputState->IsKeyReleased(F_INPUT_MOUSE_0))
 		{
 			if (!m_HotElement.IsExpired())
 				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);
@@ -233,8 +218,6 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 			m_DragAndDrop.Reset();
 		}
 	}
-
-	m_MousePosition += m_MouseDelta;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -243,7 +226,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKRoot::HandleMouseMove(const FGTKElementSP& Element)
 {
-	if (Element->OnMouseMove(m_MouseController) == false)
+	if (Element->OnMouseMove(*m_InputState) == false)
 	{
 		FGTKElementSP Parent = Element->m_Parent.Lock();
 		if (Parent)
@@ -261,9 +244,9 @@ void FGTKRoot::HandleMouseDown(const FGTKElementSP& Element, int Button)
 	bool bDoubleClick = m_DblClickTimer >= 0.0f && m_DblClickTimer < m_DblClickSpeed;
 
 	if (bDoubleClick)
-		bHandled = Element->OnMouseDblClick(m_MouseController, Button);
+		bHandled = Element->OnMouseDblClick(*m_InputState, Button);
 	else
-		bHandled = Element->OnMouseClick(m_MouseController, Button);
+		bHandled = Element->OnMouseClick(*m_InputState, Button);
 
 	if (!bHandled)
 	{
@@ -285,7 +268,7 @@ void FGTKRoot::HandleMouseDown(const FGTKElementSP& Element, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKRoot::HandleMouseUp(const FGTKElementSP& Element, int Button)
 {
-	if (Element->OnMouseRelease(m_MouseController, Button) == false)
+	if (Element->OnMouseRelease(*m_InputState, Button) == false)
 	{
 		FGTKElementSP Parent = Element->m_Parent.Lock();
 		if (Parent)
@@ -299,7 +282,7 @@ void FGTKRoot::HandleMouseUp(const FGTKElementSP& Element, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKRoot::HandleMouseWheel(const FGTKElementSP& Element, int Value)
 {
-	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
+	if (Element->OnMouseWheel(*m_InputState, Value) == false)
 	{
 		FGTKElementSP Parent = Element->m_Parent.Lock();
 		if (Parent)
@@ -321,7 +304,7 @@ void FGTKRoot::SetFocusElement(const FGTKElementSP& Element)
 		m_FocusElement = Element;
 
 		if (!m_FocusElement.IsExpired())
-			m_FocusElement.Lock()->OnFocusSet();
+			m_FocusElement.Lock()->OnFocusGained();
 	}
 }
 
@@ -334,17 +317,19 @@ void FGTKRoot::Paint(FCanvas* pCanvas)
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
+	ivec2 MousePosition = m_InputState->GetMousePosition();
+
 	OnPaintHierarchy(pCanvas);
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
-		m_pSkin->Paint(pCanvas, m_SkinPart_MouseCursor, m_MousePosition);
+		m_pSkin->Paint(pCanvas, m_SkinPart_MouseCursor, MousePosition);
 
 	// Drag and drop
 	if (m_DragAndDrop)
 	{
 		pCanvas->SetTranslation(ivec2(0, 0));
-		m_DragAndDrop->OnPaint(pCanvas, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
+		m_DragAndDrop->OnPaint(pCanvas, m_pSkin, MousePosition - m_DragAndDropDrawOffset);
 	}
 
 	pCanvas->SetTranslation(ivec2(0, 0));
@@ -361,10 +346,10 @@ bool FGTKElement::IsPointInside(const ivec2& p) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnResize
+// Function:	OnDisplayResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::OnResize(FRenderDriver* pRenderDriver)
+void FGTKRoot::OnDisplayResize(FRenderDriver* pRenderDriver)
 {
 	SetSize(pRenderDriver->GetBackbufferDimensions());
 }

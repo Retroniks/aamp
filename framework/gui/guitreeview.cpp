@@ -115,13 +115,13 @@ bool FGTKTreeViewItem::TryDragAndDrop(CDragAndDropSP& rDragAndDrop)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTreeViewItem::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKTreeViewItem::OnMouseClick(const FInputState& InputState, int Button)
 {
-	FGTKListViewItem::OnMouseClick(Mouse, Button);
+	FGTKListViewItem::OnMouseClick(InputState, Button);
 
 	int x = m_Indentation;
 
-	ivec2 MousePosition = Mouse.GetCursorPosition();
+	ivec2 MousePosition = InputState.GetMousePosition();
 	ivec2 p = GetRelativePosition(MousePosition);
 
 	if (p.x >= x && p.x < x + m_SkinPart_Expand.GetWidth())
@@ -137,9 +137,9 @@ bool FGTKTreeViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseDblClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTreeViewItem::OnMouseDblClick(const CMouse& Mouse, int Button)
+bool FGTKTreeViewItem::OnMouseDblClick(const FInputState& InputState, int Button)
 {
-	FGTKListViewItem::OnMouseDblClick(Mouse, Button);
+	FGTKListViewItem::OnMouseDblClick(InputState, Button);
 
 	m_bUnfolded = !m_bUnfolded;
 	RebuildItemList();

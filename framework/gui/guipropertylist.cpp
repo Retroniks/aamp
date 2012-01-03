@@ -210,14 +210,14 @@ public:
 	{
 	}
 
-	bool OnMouseClick(const CMouse&, int Button)
+	bool OnMouseClick(const FInputState&, int Button)
 	{
 		m_bLocked = true;
 		m_pRoot->LockChild(m_This.Lock());
 		return true;
 	}
 
-	bool OnMouseRelease(const CMouse&, int Button)
+	bool OnMouseRelease(const FInputState&, int Button)
 	{
 		m_bLocked = false;
 		m_pRoot->UnlockChild();
@@ -225,12 +225,12 @@ public:
 		return true;
 	}
 
-	bool OnMouseMove(const CMouse& Mouse)
+	bool OnMouseMove(const FInputState& InputState)
 	{
 		if (!m_bLocked)
 			return true;
 
-		fp32 Delta = (fp32)Mouse.GetMovement().y;
+		fp32 Delta = (fp32)InputState.GetMouseMovement().y;
 		fp32 Value = 0.0f;
 
 		GetPropertyValue(Value);
@@ -469,11 +469,11 @@ void FGTKPropertyItem::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseDblClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKPropertyItem::OnMouseDblClick(const CMouse& Mouse, int Button)
+bool FGTKPropertyItem::OnMouseDblClick(const FInputState& InputState, int Button)
 {
-	if (Button == F_INPUT_MB_LEFT && IsPropertyChanged())
+	if (Button == F_INPUT_MOUSE_0 && IsPropertyChanged())
 	{
-		ivec2 AbsPosition = Mouse.GetCursorPosition();
+		ivec2 AbsPosition = InputState.GetMousePosition();
 		ivec2 RelPosition = GetRelativePosition(AbsPosition);
 		int SepPosition = GetSeparatorPosition();
 

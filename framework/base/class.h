@@ -47,6 +47,12 @@ public:
 		return OtherClassHash == FClass::GetClassNameHashStatic();
 	}
 
+	template <typename TClass>
+	bool IsClass2() const
+	{
+		return IsClass(TClass::GetClassNameHashStatic());
+	}
+
 	// Returns the hash value of the class name
 	static uint32 GetClassNameHashStatic()
 	{

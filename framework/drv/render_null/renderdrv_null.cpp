@@ -15,8 +15,8 @@ class FRenderDriver_Null : public FRenderDriver
 	F_CLASS_DECLARE(FRenderDriver_Null, FRenderDriver);
 
 public:
-	virtual bool Open(int Flags, int Width, int Height, const char* pName) { return true; }
-	virtual void Close() { }
+	virtual bool Install(int Flags, int Width, int Height, const char* pName) { return true; }
+	virtual void Uninstall() { }
 
 	virtual void LoadPrograms(const FString&) { }
 	virtual void ReloadPrograms() { }

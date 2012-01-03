@@ -14,11 +14,12 @@
 class FString;
 class FStepInfo;
 
-// Keyboard buttons
-enum FKey
+// Key codes
+enum FInputKey
 {
-	F_INPUT_KEY_SPACE		= 0x20,
-	F_INPUT_KEY_ESC			= 0x100 + 1,
+	// Keyboard
+	F_INPUT_KEY_SPACE					= 0x20,
+	F_INPUT_KEY_ESC						= 0x100 + 1,
 	F_INPUT_KEY_F1,
 	F_INPUT_KEY_F2,
 	F_INPUT_KEY_F3,
@@ -31,7 +32,7 @@ enum FKey
 	F_INPUT_KEY_F10,
 	F_INPUT_KEY_F11,
 	F_INPUT_KEY_F12,
-	F_INPUT_KEY_UP			= 0x100 + 27,
+	F_INPUT_KEY_UP						= 0x100 + 27,
 	F_INPUT_KEY_DOWN,
 	F_INPUT_KEY_LEFT,
 	F_INPUT_KEY_RIGHT,
@@ -50,164 +51,120 @@ enum FKey
 	F_INPUT_KEY_PAGEDOWN,
 	F_INPUT_KEY_HOME,
 	F_INPUT_KEY_END,
+
+	// Mouse
+	F_INPUT_MOUSE_0						= 0x200,
+	F_INPUT_MOUSE_1,
+	F_INPUT_MOUSE_2,
+	F_INPUT_MOUSE_3,
+	F_INPUT_MOUSE_4,
+	F_INPUT_MOUSE_5,
+	F_INPUT_MOUSE_6,
+	F_INPUT_MOUSE_7,
+	F_INPUT_MOUSE_WHEEL_POS,
+	F_INPUT_MOUSE_WHEEL_NEG,
+
+	// Joystick / Gamepad
+	F_INPUT_JOY_0,
+	F_INPUT_JOY_1,
+	F_INPUT_JOY_2,
+	F_INPUT_JOY_3,
+	F_INPUT_JOY_4,
+	F_INPUT_JOY_5,
+	F_INPUT_JOY_6,
+	F_INPUT_JOY_7,
+	F_INPUT_JOY_8,
+	F_INPUT_JOY_9,
+	F_INPUT_JOY_10,
+	F_INPUT_JOY_11,
+	F_INPUT_JOY_12,
+	F_INPUT_JOY_13,
+	F_INPUT_JOY_14,
+	F_INPUT_JOY_15,
+	F_INPUT_JOY_16,
+	F_INPUT_JOY_17,
+	F_INPUT_JOY_18,
+	F_INPUT_JOY_19,
+	F_INPUT_JOY_20,
+	F_INPUT_JOY_21,
+	F_INPUT_JOY_22,
+	F_INPUT_JOY_23,
+	F_INPUT_JOY_24,
+	F_INPUT_JOY_25,
+	F_INPUT_JOY_26,
+	F_INPUT_JOY_27,
+	F_INPUT_JOY_28,
+	F_INPUT_JOY_29,
+	F_INPUT_JOY_30,
+	F_INPUT_JOY_31,
+
+	F_INPUT_MAX_KEYS
 };
 
-// Mouse buttons
-enum FMouseButton
+// Event types
+enum FInputEventType
 {
-	F_INPUT_MB_LEFT,
-	F_INPUT_MB_RIGHT,
-	F_INPUT_MB_MIDDLE,
-	F_INPUT_MB_EXT_BUTTON_1,
-	F_INPUT_MB_EXT_BUTTON_2,
-	F_INPUT_MB_EXT_BUTTON_3,
-	F_INPUT_MB_EXT_BUTTON_4,
-	F_INPUT_MB_EXT_BUTTON_5,
-	F_INPUT_MB_WHEEL,
-	F_INPUT_MB_MAX
+	F_INPUT_EVENTTYPE_MOUSE,			// Mouse event
+	F_INPUT_EVENTTYPE_KEYBOARD,			// Keyboard event
+	F_INPUT_EVENTTYPE_JOYSTICK,			// Joystick event
+	F_INPUT_EVENTTYPE_TEXTINPUT,		// Text input event
 };
 
 // Flags
 enum FInputFlag
 {
-	F_INPUT_FLAG_DOWN		= F_BIT(0),
-	F_INPUT_FLAG_PRESSED	= F_BIT(1),
-	F_INPUT_FLAG_RELEASED	= F_BIT(2),
-	F_INPUT_FLAG_REPEATED	= F_BIT(3),
+	F_INPUT_FLAG_DOWN					= F_BIT(0),
+	F_INPUT_FLAG_PRESS					= F_BIT(1),
+	F_INPUT_FLAG_RELEASE				= F_BIT(2),
+	F_INPUT_FLAG_REPEAT					= F_BIT(3),
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FInputDevice
+// Class:		FInputEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FInputDevice
+struct FInputEvent
 {
-public:
-	struct LEvent
-	{
-		int16 m_Key;		// Key code
-		int16 m_Char;		// ASCII character (can be -1)
-		int16 m_Value;		// Analog value (mouse wheel)
-		int16 m_Flags;		// Flags
-	};
-
-public:
-	virtual ~FInputDevice();
-	virtual void OnAdd() { }
-	virtual void OnRemove() { }
-	virtual void Update(const FStepInfo&) { }
-
-	void ClearEvents() { m_Events.Clear(); }
-	bool GetEvent(LEvent& rEvent);
-
-protected:
-	void AddEvent(int Key, int Char, int Flags, int Value = 0);
-
-protected:
-	FArray<LEvent> m_Events;
+	FInputEventType m_Type:4;
+	uint8 m_iDevice:4;
+	uint8 m_Flags;
+	int16 m_Key;
+	int16 m_Value;
+	uint8 m_TextInput;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CGamePad
+// Class:		FInputState
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGamePad : public FInputDevice
-{
-	enum
-	{
-		MAX_AXES	= 16,
-		MAX_BUTTONS	= 32,
-	};
-
-public:
-	CGamePad(int iGamePad);
-	~CGamePad();
-
-	void OnAdd();
-	void OnRemove();
-	void Update(const FStepInfo&);
-
-	fp32 GetAxis(int iAxis) const;
-	int GetButton(int iButton) const;
-
-	bool IsConnected() const { return m_bConnected;}
-	int GetNumAxes() const { return m_nAxes; }
-	int GetNumButtons() const { return m_nButtons; }
-
-private:
-	bool m_bConnected;
-
-	int m_nAxes;
-	int m_nButtons;
-	int m_iGamePad;
-
-	fp32 m_Axes[MAX_AXES];
-	uint8 m_Buttons[MAX_BUTTONS];
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CMouse
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CMouse : public FInputDevice
+class FInputState
 {
 public:
-	CMouse();
-
-	void OnAdd();
-	void Update(const FStepInfo&);
-
-	bool HasMoved() const							{ return m_MovementX != 0 || m_MovementY != 0; }
-	ivec2 GetMovement() const						{ return ivec2(m_MovementX, m_MovementY); }
-	vec2 GetMovementf() const						{ return vec2((fp32)m_MovementX, (fp32)m_MovementY); }
-	bool IsButtonDown(FMouseButton Button) const;
-	bool IsButtonPressed(FMouseButton Button) const;
-	bool IsButtonReleased(FMouseButton Button) const;
-	bool IsAnyButtonPressed() const;
-	ivec2 GetCursorPosition() const;
-	void SetButtonEvents(bool b);
-
-private:
-	bool m_bButtonEvents;
-	uint8 m_ButtonFlags[F_INPUT_MB_MAX];
-	int16 m_OldX;
-	int16 m_OldY;
-	int16 m_MovementX;
-	int16 m_MovementY;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CKeyboard
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CKeyboard : public FInputDevice
-{
-public:
-	CKeyboard();
-
-	void Update(const FStepInfo&);
-
+	// Returns true if the specified key is down
 	bool IsKeyDown(int Key) const;
+	// Returns true if the specified key was pressed
 	bool IsKeyPressed(int Key) const;
+	// Returns true if the specified key was released
 	bool IsKeyReleased(int Key) const;
+	// Returns the value of the specified key
+	int16 GetKeyValue(int Key) const;
+	// Returns the mouse cursor position
+	ivec2 GetMousePosition() const;
+	// Returns the mouse cursor movement
+	ivec2 GetMouseMovement() const;
+	// Returns the mouse cursor movement in floating point
+	vec2 GetMouseMovementf() const;
 
-	void SetKeyRepeat(bool b);
-	void SetKeyEvents(bool b);
-	void SetCharEvents(bool b);
-	void SetKeyRepeatRate(fp32 t);
-	void SetKeyRepeatDelay(fp32 t);
+	// Add an event to the queue
+	void AddEvent(const FInputEvent&);
+	// Get an event from the queue. Returns false if queue was empty
+	bool PollEvent(FInputEvent& rEvent);
+	// Clear event queue
+	void ClearEvents();
 
 private:
-	bool m_bKeyReapat;
-	bool m_bKeyEvents;
-	bool m_bCharEvents;
-
-	// Key repeat
-	fp32 m_TimeLeft;
-	fp32 m_KeyRepeatRate;
-	fp32 m_KeyRepeatDelay;
-	int m_LastPressedKey;
-	int m_LastPressedChar;
+	FArray<FInputEvent> m_Events;
+	uint32 m_KeyState[F_INPUT_MAX_KEYS];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -219,30 +176,16 @@ class FInputDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FInputDriver, FDeviceDriver);
 
 public:
-//	virtual void AddDevice(const FSharedPtr<FInputDevice>&);
-//	virtual void RemoveDevice(const FSharedPtr<FInputDevice>&);
+	// Creates a new input state
+	virtual FSharedPtr<FInputState> CreateState();
 
-	virtual void ShowSystemCursor() { }
-	virtual void HideSystemCursor() { }
+	// Start emitting text input events
+	virtual void StartTextInput() pure;
+	// Stop emitting text input event
+	virtual void StopTextInput() pure;
 
-private:
-	FArray< FWeakPtr<FInputDevice> > m_Devices;
-};
-
-
-
-
-namespace NInputKit
-{
-// Functions
-bool Initialize();
-bool Finalize();
-void Update(const FStepInfo&);
-void AddController(FInputDevice*);
-void RemoveController(FInputDevice*);
-
-int TranslateKey(const FString& Name);
-
-void ShowSystemCursor();
-void HideSystemCursor();
+	// Shows the operating system mouse cursor
+	virtual void ShowSystemMouseCursor() { }
+	// Hides the operating system mouse cursor
+	virtual void HideSystemMouseCursor() { }
 };

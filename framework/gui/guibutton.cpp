@@ -217,9 +217,9 @@ void FGTKButton::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKButton::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKButton::OnMouseClick(const FInputState& InputState, int Button)
 {
-	if (Button == F_INPUT_MB_LEFT)
+	if (Button == F_INPUT_MOUSE_0)
 	{
 		if (m_Type == TYPE_STANDARD && !m_bDown)
 		{
@@ -244,9 +244,9 @@ bool FGTKButton::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKButton::OnMouseRelease(const CMouse&, int Button)
+bool FGTKButton::OnMouseRelease(const FInputState&, int Button)
 {
-	if (Button == F_INPUT_MB_LEFT && m_bDown)
+	if (Button == F_INPUT_MOUSE_0 && m_bDown)
 	{
 		if (m_Type == TYPE_STANDARD)
 		{
@@ -262,7 +262,7 @@ bool FGTKButton::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButton::OnMouseEnter(const CMouse&)
+void FGTKButton::OnMouseEnter(const FInputState&)
 {
 }
 
@@ -270,7 +270,7 @@ void FGTKButton::OnMouseEnter(const CMouse&)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButton::OnMouseLeave(const CMouse&)
+void FGTKButton::OnMouseLeave(const FInputState&)
 {
 	if (m_bDown && m_Type == TYPE_STANDARD)
 		m_bDown = false;

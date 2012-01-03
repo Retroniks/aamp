@@ -22,17 +22,17 @@ public:
 	FStaticString(const char* pString);
 	FStaticString(const FStaticString& String);
 
-	void		operator = (const char* pString);
-	void		operator = (const FStaticString& String);
-	bool		operator == (const FStaticString&) const;
-	bool		operator != (const FStaticString&) const;
-	char		operator [] (int) const;
+	void operator = (const char* pString);
+	void operator = (const FStaticString& String);
+	bool operator == (const FStaticString&) const;
+	bool operator != (const FStaticString&) const;
+	char operator [] (int) const;
 
-	const char*	GetPtr() const { return m_pString; }
-	int			GetLength() const;
-	int			GetInt() const;
-	bool		GetBool() const;
-	fp32		GetFloat() const;
+	const char* GetPtr() const { return m_pString; }
+	int GetLength() const;
+	int GetInt() const;
+	bool GetBool() const;
+	fp32 GetFloat() const;
 
 private:
 	const char*	m_pString;

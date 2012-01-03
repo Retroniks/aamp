@@ -109,20 +109,19 @@ public:
 	virtual ivec2			GetSize()													const	{ return m_Size; }
 	virtual ivec2			GetMargin()													const	{ return m_Margin; }
 	virtual ivec2			GetInnerSize()												const	{ return m_Size - 2*m_Margin; }
-	virtual int				GetDrawBuffer()												const	{ return -1; }
 	virtual bool			IsPointInside(const ivec2& p)								const;
 
-	virtual void			OnKeyEvent(const FInputDevice::LEvent&)								{ }
-	virtual void 			OnMouseEnter(const CMouse&)											{ }
-	virtual void 			OnMouseLeave(const CMouse&)											{ }
-	virtual bool			OnMouseClick(const CMouse&, int Button)								{ return false; }
-	virtual bool			OnMouseDblClick(const CMouse& Mouse, int Button)					{ return OnMouseClick(Mouse, Button); }
-	virtual bool			OnMouseRelease(const CMouse&, int Button)							{ return false; }
-	virtual bool 			OnMouseMove(const CMouse&)											{ return false; }
-	virtual bool 			OnMouseWheel(const ivec2& MousePosition, int Delta)					{ return false; }
+	virtual void			OnKeyboardEvent(const FInputEvent&)									{ }
+	virtual void 			OnMouseEnter(const FInputState&)									{ }
+	virtual void 			OnMouseLeave(const FInputState&)									{ }
+	virtual bool			OnMouseClick(const FInputState&, int Button)						{ return false; }
+	virtual bool			OnMouseDblClick(const FInputState& InputState, int Button)			{ return OnMouseClick(InputState, Button); }
+	virtual bool			OnMouseRelease(const FInputState&, int Button)						{ return false; }
+	virtual bool 			OnMouseMove(const FInputState&)										{ return false; }
+	virtual bool 			OnMouseWheel(const FInputState&, int Delta)							{ return false; }
 	virtual bool			OnDragAndDrop(const CDragAndDropSP&)								{ return false; }
 	virtual void			OnStyleChanged(int Style, bool bOn);
-	virtual void			OnFocusSet();
+	virtual void			OnFocusGained();
 	virtual void			OnFocusLost();
 	virtual void			OnHide();
 	virtual void			OnShow();

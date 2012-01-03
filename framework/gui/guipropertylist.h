@@ -81,7 +81,7 @@ public:
 	FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key, bool bReadOnly = false);
 
 	void OnPaint(FCanvas* pCanvas);
-	bool OnMouseDblClick(const CMouse& Mouse, int Button);
+	bool OnMouseDblClick(const FInputState& InputState, int Button);
 
 protected:
 	virtual void OnPropertyValueChanged() { }

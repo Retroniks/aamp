@@ -243,10 +243,10 @@ bool FGTKElement::IsTopElement() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnFocusSet
+// Function:	OnFocusGained
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnFocusSet()
+void FGTKElement::OnFocusGained()
 {
 	Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), true));
 }
@@ -301,22 +301,6 @@ void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 	if (!HasStyle(STYLE_VISIBLE))
 		return;
 
-	int DrawBuffer = GetDrawBuffer();
-
-	if (DrawBuffer != -1)
-	{
-		//ivec2 ChildPosition = m_Margin;
-
-		//pCanvas->SetDrawBuffer(DrawBuffer);
-
-		//OnPaint(FCanvas* pCanvas);
-
-		//for (int i = 0; i < m_Children.GetSize(); i++)
-		//	m_Children[i]->OnPaintHierarchy(ChildPosition);
-
-		//pCanvas->SetMainDrawBuffer();
-	}
-	else
 	{
 		pCanvas->SetTranslation(AbsolutePosition + m_Position);
 

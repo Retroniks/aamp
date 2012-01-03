@@ -117,7 +117,7 @@ void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
 	FTraceMessage("[OpenGLDrv] Loading shaders from directory... ");
 
-	FGetSystem()->DirectoryTraverse(Path, false, this);
+	FSystem::DirectoryTraverse(Path, false, this);
 
 	FTraceMessage("OK\n");
 }

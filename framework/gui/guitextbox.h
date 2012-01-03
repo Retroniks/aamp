@@ -44,10 +44,13 @@ public:
 	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
-	void			OnKeyEvent(const FInputDevice::LEvent&);
-	bool			OnMouseClick(const CMouse&, int Button);
-	bool			OnMouseRelease(const CMouse&, int Button);
-	bool			OnMouseMove(const CMouse&);
+	void			OnFocusGained();
+	void			OnFocusLost();
+
+	void			OnKeyboardEvent(const FInputEvent&);
+	bool			OnMouseClick(const FInputState&, int Button);
+	bool			OnMouseRelease(const FInputState&, int Button);
+	bool			OnMouseMove(const FInputState&);
 
 	void			SetText(const FString& Text);
 	void			SetTextSize(int TextSize)		{ m_TextSize = TextSize; }

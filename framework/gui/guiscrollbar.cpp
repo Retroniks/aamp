@@ -188,9 +188,9 @@ void FGTKScrollBarHorizontal::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKScrollBarHorizontal::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKScrollBarHorizontal::OnMouseClick(const FInputState& InputState, int Button)
 {
-	if (Button != F_INPUT_MB_LEFT)
+	if (Button != F_INPUT_MOUSE_0)
 		return true;
 
 	const int LeftButtonWidth = m_SkinPart_LeftButtonUp.GetWidth();
@@ -198,7 +198,7 @@ bool FGTKScrollBarHorizontal::OnMouseClick(const CMouse& Mouse, int Button)
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
-	ivec2 MousePosition = Mouse.GetCursorPosition();
+	ivec2 MousePosition = InputState.GetMousePosition();
 	int x = MousePosition.x - AbsolutePosition.x;
 
 	if (x < LeftButtonWidth)
@@ -245,14 +245,14 @@ bool FGTKScrollBarHorizontal::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKScrollBarHorizontal::OnMouseMove(const CMouse& Mouse)
+bool FGTKScrollBarHorizontal::OnMouseMove(const FInputState& InputState)
 {
 	if (m_PressedButton != BUTTON_SLIDER)
 		return true;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
 
-	m_Value = GetValueFromPoint(Mouse.GetCursorPosition().x - AbsolutePosition.x);
+	m_Value = GetValueFromPoint(InputState.GetMousePosition().x - AbsolutePosition.x);
 
 	return true;
 }
@@ -261,9 +261,9 @@ bool FGTKScrollBarHorizontal::OnMouseMove(const CMouse& Mouse)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKScrollBarHorizontal::OnMouseRelease(const CMouse&, int Button)
+bool FGTKScrollBarHorizontal::OnMouseRelease(const FInputState&, int Button)
 {
-	if (Button != F_INPUT_MB_LEFT)
+	if (Button != F_INPUT_MOUSE_0)
 		return true;
 
 	m_PressedButton = BUTTON_NONE;
@@ -278,7 +278,7 @@ bool FGTKScrollBarHorizontal::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::OnMouseEnter(const CMouse&)
+void FGTKScrollBarHorizontal::OnMouseEnter(const FInputState&)
 {
 }
 
@@ -286,7 +286,7 @@ void FGTKScrollBarHorizontal::OnMouseEnter(const CMouse&)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::OnMouseLeave(const CMouse&)
+void FGTKScrollBarHorizontal::OnMouseLeave(const FInputState&)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, false);
@@ -427,7 +427,7 @@ void FGTKScrollBarVertical::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKScrollBarVertical::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKScrollBarVertical::OnMouseClick(const FInputState& InputState, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -437,7 +437,7 @@ bool FGTKScrollBarVertical::OnMouseClick(const CMouse& Mouse, int Button)
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
-	ivec2 MousePosition = Mouse.GetCursorPosition();
+	ivec2 MousePosition = InputState.GetMousePosition();
 	int y = MousePosition.y - AbsolutePosition.y;
 
 	if (y < UpButtonHeight)
@@ -486,7 +486,7 @@ bool FGTKScrollBarVertical::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKScrollBarVertical::OnMouseRelease(const CMouse&, int Button)
+bool FGTKScrollBarVertical::OnMouseRelease(const FInputState&, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -503,14 +503,14 @@ bool FGTKScrollBarVertical::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKScrollBarVertical::OnMouseMove(const CMouse& Mouse)
+bool FGTKScrollBarVertical::OnMouseMove(const FInputState& InputState)
 {
 	if (m_PressedButton != 5)
 		return true;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
 
-	m_Value = GetValueFromPoint(Mouse.GetCursorPosition().y - AbsolutePosition.y);
+	m_Value = GetValueFromPoint(InputState.GetMousePosition().y - AbsolutePosition.y);
 	//PostEvent(CSystem::EVENT_CHANGE, m_CurValue);
 
 	return true;
@@ -520,7 +520,7 @@ bool FGTKScrollBarVertical::OnMouseMove(const CMouse& Mouse)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::OnMouseEnter(const CMouse&)
+void FGTKScrollBarVertical::OnMouseEnter(const FInputState&)
 {
 }
 
@@ -528,7 +528,7 @@ void FGTKScrollBarVertical::OnMouseEnter(const CMouse&)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::OnMouseLeave(const CMouse&)
+void FGTKScrollBarVertical::OnMouseLeave(const FInputState&)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, false);

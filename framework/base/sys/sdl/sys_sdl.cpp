@@ -10,10 +10,10 @@
 #include <sdk/sdl/include/SDL.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sleep
+// Function:	ThreadSleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Sleep(fp32 Seconds)
+void FSystem::ThreadSleep(fp32 Seconds)
 {
 	SDL_Delay(Uint32(Seconds * 1000.0f));
 }
@@ -28,10 +28,10 @@ void FSystem::Yield()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetThreadID
+// Function:	ThreadGetID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FSystem::GetThreadID()
+int FSystem::ThreadGetID()
 {
 	return SDL_ThreadID();
 }

@@ -24,8 +24,8 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Open(FAudioFormat Format, int SampleRate);
-	virtual bool Close();
+	virtual bool Install(FAudioFormat Format, int SampleRate);
+	virtual bool Uninstall();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
 	virtual bool DestroyVoicePool(FVoicePool*);
@@ -82,7 +82,7 @@ FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 {
-	Close();
+	Uninstall();
 
 	FMutexLock Lock(m_Mutex);
 	FDeleteFunction<FVoicePool> Function;
@@ -92,10 +92,10 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Open
+// Function:	Install
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDriver_PortAudio::Open(FAudioFormat Format, int SampleRate)
+bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 {
 	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
 
@@ -118,7 +118,7 @@ bool FAudioDriver_PortAudio::Open(FAudioFormat Format, int SampleRate)
 		return false;
 	}
 
-	// Open Stream
+	// Install Stream
 	PaStreamParameters StreamParams;
 
 	const int32 nFrames = 128;
@@ -154,10 +154,10 @@ bool FAudioDriver_PortAudio::Open(FAudioFormat Format, int SampleRate)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Close
+// Function:	Uninstall
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDriver_PortAudio::Close()
+bool FAudioDriver_PortAudio::Uninstall()
 {
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);

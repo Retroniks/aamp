@@ -32,7 +32,7 @@ void FTimer::Start()
 {
 	F_ASSERT(!m_bStarted);
 	m_bStarted = true;
-	m_StartTime = FGetSystem()->GetTime32();
+	m_StartTime = FSystem::GetTime32();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,7 +43,7 @@ fp32 FTimer::Stop()
 {
 	if (m_bStarted)
 	{
-		m_StopTime = FGetSystem()->GetTime32();
+		m_StopTime = FSystem::GetTime32();
 		m_bStarted = false;
 	}
 	return m_StopTime - m_StartTime;
@@ -67,7 +67,7 @@ fp32 FTimer::Reset()
 fp32 FTimer::GetTime() const
 {
 	if (m_bStarted)
-		return FGetSystem()->GetTime32() - m_StartTime;
+		return FSystem::GetTime32() - m_StartTime;
 	else
 		return m_StopTime - m_StartTime;
 }

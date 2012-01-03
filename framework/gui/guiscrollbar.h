@@ -70,11 +70,11 @@ public:
 	void			OnPaint(FCanvas* pCanvas);
 
 private:
-	bool			OnMouseClick(const CMouse&, int);
-	bool			OnMouseRelease(const CMouse&, int);
-	bool			OnMouseMove(const CMouse&);
-	void			OnMouseEnter(const CMouse&);
-	void			OnMouseLeave(const CMouse&);
+	bool			OnMouseClick(const FInputState&, int);
+	bool			OnMouseRelease(const FInputState&, int);
+	bool			OnMouseMove(const FInputState&);
+	void			OnMouseEnter(const FInputState&);
+	void			OnMouseLeave(const FInputState&);
 
 	int				GetValueFromPoint(int p);
 
@@ -116,11 +116,11 @@ public:
 	void			OnPaint(FCanvas* pCanvas);
 
 private:
-	bool			OnMouseClick(const CMouse&, int);
-	bool			OnMouseRelease(const CMouse&, int);
-	bool			OnMouseMove(const CMouse&);
-	void			OnMouseEnter(const CMouse&);
-	void			OnMouseLeave(const CMouse&);
+	bool			OnMouseClick(const FInputState&, int);
+	bool			OnMouseRelease(const FInputState&, int);
+	bool			OnMouseMove(const FInputState&);
+	void			OnMouseEnter(const FInputState&);
+	void			OnMouseLeave(const FInputState&);
 
 	int				GetValueFromPoint(int p);
 

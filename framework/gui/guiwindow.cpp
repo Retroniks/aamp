@@ -156,7 +156,7 @@ void FGTKWindow::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKWindow::OnMouseLeave(const CMouse&)
+void FGTKWindow::OnMouseLeave(const FInputState&)
 {
 	m_State = STATE_DEFAULT;
 }
@@ -165,11 +165,11 @@ void FGTKWindow::OnMouseLeave(const CMouse&)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKWindow::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKWindow::OnMouseClick(const FInputState& InputState, int Button)
 {
-	ivec2 MousePosition = Mouse.GetCursorPosition();
+	ivec2 MousePosition = InputState.GetMousePosition();
 
-	if (Button == F_INPUT_MB_LEFT)
+	if (Button == F_INPUT_MOUSE_0)
 	{
 		ivec2 ResizeBorder = m_Position + m_Size - ivec2(16, 16);
 
@@ -183,7 +183,7 @@ bool FGTKWindow::OnMouseClick(const CMouse& Mouse, int Button)
 			m_State = STATE_MOVING;
 		}
 	}
-	else if (Button == F_INPUT_MB_MIDDLE)
+	else if (Button == F_INPUT_MOUSE_2)
 	{
 		if (MousePosition.y < m_Position.y + m_Margin.y)
 			Close();
@@ -196,7 +196,7 @@ bool FGTKWindow::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKWindow::OnMouseRelease(const CMouse&, int Button)
+bool FGTKWindow::OnMouseRelease(const FInputState&, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();
@@ -210,9 +210,9 @@ bool FGTKWindow::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKWindow::OnMouseMove(const CMouse& Mouse)
+bool FGTKWindow::OnMouseMove(const FInputState& InputState)
 {
-	ivec2 MouseMovement = Mouse.GetMovement();
+	ivec2 MouseMovement = InputState.GetMouseMovement();
 
 	switch (m_State)
 	{

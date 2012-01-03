@@ -36,9 +36,9 @@ public:
 	virtual void 		ConfirmSelection();
 	virtual bool 		TryDragAndDrop(CDragAndDropSP&) { return false; }
 
-	bool				OnMouseMove(const CMouse&);
-	bool				OnMouseClick(const CMouse&, int Button);
-	bool				OnMouseRelease(const CMouse&, int Button);
+	bool				OnMouseMove(const FInputState&);
+	bool				OnMouseClick(const FInputState&, int Button);
+	bool				OnMouseRelease(const FInputState&, int Button);
 	void				OnFocusSet();
 	void				OnFocusLost();
 
@@ -131,10 +131,10 @@ public:
 	CSignalSelect					Signal_OnDeselect;
 
 private:
-	bool							OnMouseClick(const CMouse&, int);
-	bool							OnMouseRelease(const CMouse&, int);
-	bool							OnMouseWheel(const ivec2&, int Delta);
-	void							OnMouseLeave(const CMouse&);
+	bool							OnMouseClick(const FInputState&, int);
+	bool							OnMouseRelease(const FInputState&, int);
+	bool							OnMouseWheel(const FInputState&, int Delta);
+	void							OnMouseLeave(const FInputState&);
 	void							OnChanged();
 
 	ivec2							GetItemPosition(int Index);

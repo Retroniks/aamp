@@ -54,7 +54,7 @@ void FGTKListViewItem::ConfirmSelection()
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKListViewItem::OnMouseMove(const CMouse& Mouse)
+bool FGTKListViewItem::OnMouseMove(const FInputState& InputState)
 {
 	// Handle drag and drop
 	if (m_bTryDragAndDrop && !m_pRoot->IsDragAndDropping())
@@ -63,7 +63,7 @@ bool FGTKListViewItem::OnMouseMove(const CMouse& Mouse)
 
 		if (TryDragAndDrop(DragAndDrop))
 		{
-			ivec2 Offset = Mouse.GetCursorPosition() - GetAbsolutePosition();
+			ivec2 Offset = InputState.GetMousePosition() - GetAbsolutePosition();
 			m_pRoot->SetDragAndDrop(DragAndDrop, Offset);
 		}
 
@@ -77,9 +77,9 @@ bool FGTKListViewItem::OnMouseMove(const CMouse& Mouse)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKListViewItem::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKListViewItem::OnMouseClick(const FInputState& InputState, int Button)
 {
-	m_bTryDragAndDrop = Button == F_INPUT_MB_LEFT;
+	m_bTryDragAndDrop = Button == F_INPUT_MOUSE_0;
 	ConfirmSelection();
 	return true;
 }
@@ -88,7 +88,7 @@ bool FGTKListViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKListViewItem::OnMouseRelease(const CMouse&, int Button)
+bool FGTKListViewItem::OnMouseRelease(const FInputState&, int Button)
 {
 	m_bTryDragAndDrop = false;
 
@@ -384,9 +384,9 @@ void FGTKListView::SetTileSize(const ivec2& TileSize)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKListView::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKListView::OnMouseClick(const FInputState& InputState, int Button)
 {
-	if (Button == F_INPUT_MB_LEFT)
+	if (Button == F_INPUT_MOUSE_0)
 		m_bButtonPressed = true;
 
 	return true;
@@ -396,9 +396,9 @@ bool FGTKListView::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKListView::OnMouseRelease(const CMouse&, int Button)
+bool FGTKListView::OnMouseRelease(const FInputState&, int Button)
 {
-	if (Button == F_INPUT_MB_LEFT)
+	if (Button == F_INPUT_MOUSE_0)
 		m_bButtonPressed = false;
 
 	return true;
@@ -408,7 +408,7 @@ bool FGTKListView::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKListView::OnMouseWheel(const ivec2&, int Delta)
+bool FGTKListView::OnMouseWheel(const FInputState&, int Delta)
 {
 	m_ScrollElement->Scroll(-Delta);
 	return m_ScrollElement->GetMaxValue() > 0;
@@ -418,7 +418,7 @@ bool FGTKListView::OnMouseWheel(const ivec2&, int Delta)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListView::OnMouseLeave(const CMouse&)
+void FGTKListView::OnMouseLeave(const FInputState&)
 {
 	m_bButtonPressed = false;
 }

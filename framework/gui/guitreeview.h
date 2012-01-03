@@ -42,8 +42,8 @@ public:
 
 	bool						TryDragAndDrop(CDragAndDropSP&);
 
-	bool						OnMouseClick(const CMouse&, int Button);
-	bool						OnMouseDblClick(const CMouse&, int Button);
+	bool						OnMouseClick(const FInputState&, int Button);
+	bool						OnMouseDblClick(const FInputState&, int Button);
 
 	void						SetText(const FString& Text)				{ m_Text = Text; }
 	void						SetOwner(const FGTKTreeViewWP& Owner)		{ m_Owner = Owner; }

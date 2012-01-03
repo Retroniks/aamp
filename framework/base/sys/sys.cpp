@@ -139,28 +139,28 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sleep
+// Function:	ThreadSleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Sleep(fp32 Seconds)
+void FSystem::ThreadSleep(fp32 Seconds)
 {
 	glfwSleep(Seconds);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Yield
+// Function:	ThreadYield
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::Yield()
+void FSystem::ThreadYield()
 {
 	glfwSleep(0); // FIXME: Not a proper solution
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetThreadID
+// Function:	ThreadGetID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FSystem::GetThreadID()
+int FSystem::ThreadGetID()
 {
 	return glfwGetThreadID();
 }

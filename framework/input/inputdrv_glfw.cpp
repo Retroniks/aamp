@@ -58,33 +58,50 @@ class FInputDriver_GLFW : public FInputDriver
 	F_CLASS_DECLARE(FInputDriver_GLFW, FInputDriver);
 
 public:
-	virtual void ShowSystemCursor();
-	virtual void HideSystemCursor();
+	virtual FSharedPtr<FInputState> CreateState();
+
+	virtual void StartTextInput() { }
+	virtual void StopTextInput() { }
+
+	virtual void ShowSystemMouseCursor();
+	virtual void HideSystemMouseCursor();
 
 	virtual bool IsResponding() const { return true; }
+
+private:
+	FArray< FWeakPtr<FInputState> > m_States;
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ShowSystemCursor
+// Function:	CreateState
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDriver_GLFW::ShowSystemCursor()
+FSharedPtr<FInputState> FInputDriver_GLFW::CreateState()
+{
+	FSharedPtr<FInputState> State(FNew FInputState);
+	m_States.PushBack(State);
+	return State;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ShowSystemMouseCursor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_GLFW::ShowSystemMouseCursor()
 {
 	glfwEnable(GLFW_MOUSE_CURSOR);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	HideSystemCursor
+// Function:	HideSystemMouseCursor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDriver_GLFW::HideSystemCursor()
+void FInputDriver_GLFW::HideSystemMouseCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
 }
-
-
 
 namespace
 {
@@ -96,12 +113,12 @@ FSet<FInputDevice*> g_Controllers;
 void KeyCallback(int Key, int Action)
 {
 	if (Action == GLFW_PRESS)
-		g_KeyFlags[Key] = F_INPUT_FLAG_PRESSED | F_INPUT_FLAG_DOWN;
+		g_KeyFlags[Key] = F_INPUT_FLAG_PRESS | F_INPUT_FLAG_DOWN;
 	else
-		g_KeyFlags[Key] = F_INPUT_FLAG_RELEASED;
+		g_KeyFlags[Key] = F_INPUT_FLAG_RELEASE;
 
 	if (Action == GLFW_RELEASE && FIsGraph(Key))
-		g_CharFlags[Key] = F_INPUT_FLAG_RELEASED;
+		g_CharFlags[Key] = F_INPUT_FLAG_RELEASE;
 }
 
 void CharCallback(int Char, int Action)
@@ -109,21 +126,21 @@ void CharCallback(int Char, int Action)
 	char Upper = FToUpper(Char);
 	char Lower = FToLower(Char);
 
-	g_CharFlags[Upper] = F_INPUT_FLAG_RELEASED;
-	g_CharFlags[Lower] = F_INPUT_FLAG_RELEASED;
+	g_CharFlags[Upper] = F_INPUT_FLAG_RELEASE;
+	g_CharFlags[Lower] = F_INPUT_FLAG_RELEASE;
 
 	if (Action == GLFW_PRESS)
-		g_CharFlags[Char] = F_INPUT_FLAG_PRESSED | F_INPUT_FLAG_DOWN;
+		g_CharFlags[Char] = F_INPUT_FLAG_PRESS | F_INPUT_FLAG_DOWN;
 }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGamePad
+// Function:	FInputDeviceGamePad
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGamePad::CGamePad(int iGamePad)
+FInputDeviceGamePad::FInputDeviceGamePad(int iGamePad)
 {
 	m_iGamePad = GLFW_JOYSTICK_1 + iGamePad;
 	m_bConnected = false;
@@ -132,10 +149,10 @@ CGamePad::CGamePad(int iGamePad)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CGamePad
+// Function:	~FInputDeviceGamePad
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGamePad::~CGamePad()
+FInputDeviceGamePad::~FInputDeviceGamePad()
 {
 }
 
@@ -143,9 +160,9 @@ CGamePad::~CGamePad()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGamePad::Update(const FStepInfo&)
+void FInputDeviceGamePad::Update(const FStepInfo&)
 {
-	F_SCOPE(CGamePad::Update);
+	F_SCOPE(FInputDeviceGamePad::Update);
 
 	if (m_bConnected)
 	{
@@ -165,7 +182,7 @@ void CGamePad::Update(const FStepInfo&)
 // Function:	OnAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGamePad::OnAdd()
+void FInputDeviceGamePad::OnAdd()
 {
 	m_bConnected = glfwGetJoystickParam(m_iGamePad, GLFW_PRESENT) != 0;
 	m_nAxes = glfwGetJoystickParam(m_iGamePad, GLFW_AXES);
@@ -179,7 +196,7 @@ void CGamePad::OnAdd()
 // Function:	OnRemove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGamePad::OnRemove()
+void FInputDeviceGamePad::OnRemove()
 {
 }
 
@@ -187,7 +204,7 @@ void CGamePad::OnRemove()
 // Function:	GetAxis
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 CGamePad::GetAxis(int iAxis) const
+fp32 FInputDeviceGamePad::GetAxis(int iAxis) const
 {
 	F_ASSERT(iAxis >= 0 && iAxis < m_nAxes);
 	return m_Axes[iAxis];
@@ -197,15 +214,15 @@ fp32 CGamePad::GetAxis(int iAxis) const
 // Function:	GetButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGamePad::GetButton(int iButton) const
+int FInputDeviceGamePad::GetButton(int iButton) const
 {
 	F_ASSERT(iButton >= 0 && iButton < m_nButtons);
 	return m_Buttons[iButton];
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-CMouse::CMouse()
+#if 0
+FInputDeviceMouse::FInputDeviceMouse()
 {
 	m_OldX = 0;
 	m_OldY = 0;
@@ -216,7 +233,7 @@ CMouse::CMouse()
 	FMemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
 }
 
-void CMouse::OnAdd()
+void FInputDeviceMouse::OnAdd()
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -225,10 +242,11 @@ void CMouse::OnAdd()
 	m_OldY = y;
 }
 
-void CMouse::Update(const FStepInfo&)
+void FInputDeviceMouse::Update(const FStepInfo&)
 {
-	F_SCOPE(CMouse::Update);
+	F_SCOPE(FInputDeviceMouse::Update);
 
+	/*
 	ClearEvents();
 
 	int x, y;
@@ -243,7 +261,7 @@ void CMouse::Update(const FStepInfo&)
 	int WheelValue = glfwGetMouseWheel();
 
 	if (WheelValue)
-		AddEvent(F_INPUT_MB_WHEEL, -1, 0, WheelValue);
+		AddEvent(F_INPUT_MOUSE_WHEEL_POS, -1, 0, WheelValue);
 
 	// Button status
 	for (int i = 0; i < F_INPUT_MB_MAX; i++)
@@ -254,14 +272,14 @@ void CMouse::Update(const FStepInfo&)
 		{
 			if (m_ButtonFlags[i] & F_INPUT_FLAG_DOWN)
 			{
-				m_ButtonFlags[i] &= ~F_INPUT_FLAG_PRESSED;
+				m_ButtonFlags[i] &= ~F_INPUT_FLAG_PRESS;
 			}
 			else
 			{
-				m_ButtonFlags[i] |= F_INPUT_FLAG_PRESSED;
+				m_ButtonFlags[i] |= F_INPUT_FLAG_PRESS;
 
 				if (m_bButtonEvents)
-					AddEvent(i, -1, F_INPUT_FLAG_PRESSED);
+					AddEvent(i, -1, F_INPUT_FLAG_PRESS);
 			}
 
 			m_ButtonFlags[i] |= F_INPUT_FLAG_DOWN;
@@ -270,59 +288,60 @@ void CMouse::Update(const FStepInfo&)
 		{
 			if (m_ButtonFlags[i] & F_INPUT_FLAG_DOWN)
 			{
-				m_ButtonFlags[i] |= F_INPUT_FLAG_RELEASED;
+				m_ButtonFlags[i] |= F_INPUT_FLAG_RELEASE;
 
 				if (m_bButtonEvents)
-					AddEvent(i, -1, F_INPUT_FLAG_RELEASED);
+					AddEvent(i, -1, F_INPUT_FLAG_RELEASE);
 			}
 			else
-				m_ButtonFlags[i] &= ~F_INPUT_FLAG_RELEASED;
+				m_ButtonFlags[i] &= ~F_INPUT_FLAG_RELEASE;
 
 			m_ButtonFlags[i] &= ~F_INPUT_FLAG_DOWN;
 		}
 	}
+	*/
 }
 
-bool CMouse::IsButtonDown(FMouseButton Button) const
+bool FInputDeviceMouse::IsButtonDown(FMouseButton Button) const
 {
 	return (m_ButtonFlags[Button] & F_INPUT_FLAG_DOWN) != 0;
 }
 
-bool CMouse::IsButtonPressed(FMouseButton Button) const
+bool FInputDeviceMouse::IsButtonPressed(FMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & F_INPUT_FLAG_PRESSED) != 0;
+	return (m_ButtonFlags[Button] & F_INPUT_FLAG_PRESS) != 0;
 }
 
-bool CMouse::IsButtonReleased(FMouseButton Button) const
+bool FInputDeviceMouse::IsButtonReleased(FMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & F_INPUT_FLAG_RELEASED) != 0;
+	return (m_ButtonFlags[Button] & F_INPUT_FLAG_RELEASE) != 0;
 }
 
-bool CMouse::IsAnyButtonPressed() const
+bool FInputDeviceMouse::IsAnyButtonPressed() const
 {
 	for (int i = 0; i < F_INPUT_MB_MAX; i++)
-		if (m_ButtonFlags[i] & F_INPUT_FLAG_PRESSED)
+		if (m_ButtonFlags[i] & F_INPUT_FLAG_PRESS)
 			return true;
 
 	return false;
 }
 
-void CMouse::SetButtonEvents(bool b)
+void FInputDeviceMouse::SetButtonEvents(bool b)
 {
 	m_Events.Clear();
 	m_bButtonEvents = b;
 }
 
-ivec2 CMouse::GetCursorPosition() const
+ivec2 FInputDeviceMouse::GetCursorPosition() const
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
 	return ivec2(x, y);
 }
-
+#endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-CKeyboard::CKeyboard()
+FInputDeviceKeyboard::FInputDeviceKeyboard()
 {
 	m_TimeLeft = 0.0f;
 	m_bKeyReapat = false;
@@ -337,9 +356,9 @@ CKeyboard::CKeyboard()
 	FMemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
-void CKeyboard::Update(const FStepInfo& StepInfo)
+void FInputDeviceKeyboard::Update(const FStepInfo& StepInfo)
 {
-	F_SCOPE(CKeyboard::Update);
+	F_SCOPE(FInputDeviceKeyboard::Update);
 
 	ClearEvents();
 
@@ -348,10 +367,10 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 	{
 		for (int i = 0; i < GLFW_KEY_LAST; i++)
 		{
-			if (g_KeyFlags[i] & F_INPUT_FLAG_PRESSED)
-				AddEvent(i, -1, F_INPUT_FLAG_PRESSED);
-			else if (g_KeyFlags[i] & F_INPUT_FLAG_RELEASED)
-				AddEvent(i, -1, F_INPUT_FLAG_RELEASED);
+			if (g_KeyFlags[i] & F_INPUT_FLAG_PRESS)
+				AddEvent(i, -1, F_INPUT_FLAG_PRESS);
+			else if (g_KeyFlags[i] & F_INPUT_FLAG_RELEASE)
+				AddEvent(i, -1, F_INPUT_FLAG_RELEASE);
 		}
 	}
 
@@ -359,10 +378,10 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 	{
 		for (int i = 0; i < 128; i++)
 		{
-			if (g_CharFlags[i] & F_INPUT_FLAG_PRESSED)
-				AddEvent(-1, i, F_INPUT_FLAG_PRESSED);
-			else if (g_CharFlags[i] & F_INPUT_FLAG_RELEASED)
-				AddEvent(-1, i, F_INPUT_FLAG_RELEASED);
+			if (g_CharFlags[i] & F_INPUT_FLAG_PRESS)
+				AddEvent(-1, i, F_INPUT_FLAG_PRESS);
+			else if (g_CharFlags[i] & F_INPUT_FLAG_RELEASE)
+				AddEvent(-1, i, F_INPUT_FLAG_RELEASE);
 		}
 	}
 
@@ -374,7 +393,7 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 		{
 			for (int i = 0; i < GLFW_KEY_LAST; i++)
 			{
-				if (g_KeyFlags[i] & F_INPUT_FLAG_PRESSED)
+				if (g_KeyFlags[i] & F_INPUT_FLAG_PRESS)
 				{
 					m_TimeLeft = m_KeyRepeatDelay;
 					m_LastPressedKey = i;
@@ -389,14 +408,14 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 		{
 			for (int i = 0; i < 128; i++)
 			{
-				if (g_CharFlags[i] & F_INPUT_FLAG_PRESSED)
+				if (g_CharFlags[i] & F_INPUT_FLAG_PRESS)
 				{
 					m_TimeLeft = m_KeyRepeatDelay;
 					m_LastPressedKey = -1;
 					m_LastPressedChar = i;
 					break;
 				}
-				else if (g_CharFlags[i] & F_INPUT_FLAG_RELEASED)
+				else if (g_CharFlags[i] & F_INPUT_FLAG_RELEASE)
 				{
 					m_LastPressedKey = -1;
 					m_LastPressedChar = -1;
@@ -418,7 +437,7 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 			if (m_TimeLeft <= 0.0f)
 			{
 				m_TimeLeft = m_KeyRepeatRate;
-				AddEvent(m_LastPressedKey, m_LastPressedChar, F_INPUT_FLAG_PRESSED | F_INPUT_FLAG_REPEATED);
+				AddEvent(m_LastPressedKey, m_LastPressedChar, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
 			}
 		}
 		else
@@ -429,47 +448,47 @@ void CKeyboard::Update(const FStepInfo& StepInfo)
 	}
 }
 
-bool CKeyboard::IsKeyDown(int Key) const
+bool FInputDeviceKeyboard::IsKeyDown(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & F_INPUT_FLAG_DOWN) != 0;
 }
 
-bool CKeyboard::IsKeyPressed(int Key) const
+bool FInputDeviceKeyboard::IsKeyPressed(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & F_INPUT_FLAG_PRESSED) != 0;
+	return (g_KeyFlags[Key] & F_INPUT_FLAG_PRESS) != 0;
 }
 
-bool CKeyboard::IsKeyReleased(int Key) const
+bool FInputDeviceKeyboard::IsKeyReleased(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & F_INPUT_FLAG_RELEASED) != 0;
+	return (g_KeyFlags[Key] & F_INPUT_FLAG_RELEASE) != 0;
 }
 
-void CKeyboard::SetKeyRepeat(bool b)
+void FInputDeviceKeyboard::SetKeyRepeat(bool b)
 {
 	m_bKeyReapat = b;
 }
 
-void CKeyboard::SetKeyEvents(bool b)
+void FInputDeviceKeyboard::SetKeyEvents(bool b)
 {
 	m_Events.Clear();
 	m_bKeyEvents = b;
 }
 
-void CKeyboard::SetCharEvents(bool b)
+void FInputDeviceKeyboard::SetCharEvents(bool b)
 {
 	m_Events.Clear();
 	m_bCharEvents = b;
 }
 
-void CKeyboard::SetKeyRepeatRate(fp32 t)
+void FInputDeviceKeyboard::SetKeyRepeatRate(fp32 t)
 {
 	m_KeyRepeatRate = t;
 }
 
-void CKeyboard::SetKeyRepeatDelay(fp32 t)
+void FInputDeviceKeyboard::SetKeyRepeatDelay(fp32 t)
 {
 	m_KeyRepeatDelay = t;
 }
@@ -502,10 +521,10 @@ void FInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetEvent
+// Function:	PeekEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FInputDevice::GetEvent(LEvent& rEvent)
+bool FInputDevice::PeekEvent(LEvent& rEvent)
 {
 	if (m_Events.IsEmpty())
 		return false;
@@ -554,19 +573,19 @@ void NInputKit::Update(const FStepInfo& StepInfo)
 
 	for (int i = 0; i < GLFW_KEY_LAST; i++)
 	{
-		if (g_KeyFlags[i] & F_INPUT_FLAG_PRESSED)
-			g_KeyFlags[i] &= ~F_INPUT_FLAG_PRESSED;
+		if (g_KeyFlags[i] & F_INPUT_FLAG_PRESS)
+			g_KeyFlags[i] &= ~F_INPUT_FLAG_PRESS;
 
-		if (g_KeyFlags[i] & F_INPUT_FLAG_RELEASED)
+		if (g_KeyFlags[i] & F_INPUT_FLAG_RELEASE)
 			g_KeyFlags[i] = 0;
 	}
 
 	for (int i = 0; i < 128; i++)
 	{
-		if (g_CharFlags[i] & F_INPUT_FLAG_PRESSED)
-			g_CharFlags[i] &= ~F_INPUT_FLAG_PRESSED;
+		if (g_CharFlags[i] & F_INPUT_FLAG_PRESS)
+			g_CharFlags[i] &= ~F_INPUT_FLAG_PRESS;
 
-		if (g_CharFlags[i] & F_INPUT_FLAG_RELEASED)
+		if (g_CharFlags[i] & F_INPUT_FLAG_RELEASE)
 			g_CharFlags[i] = 0;
 	}
 

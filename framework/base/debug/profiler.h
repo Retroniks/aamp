@@ -72,12 +72,12 @@ public:
 	F_FORCEINLINE FProfilerMeasureScope(FScope* pScope)
 	{
 		FProfiler::PushScope(pScope);
-		m_StartTime = FGetSystem()->GetTime64();
+		m_StartTime = FSystem::GetTime64();
 	}
 
 	F_FORCEINLINE ~FProfilerMeasureScope()
 	{
-		FProfiler::PopScope(FGetSystem()->GetTime64() - m_StartTime);
+		FProfiler::PopScope(FSystem::GetTime64() - m_StartTime);
 	}
 
 private:

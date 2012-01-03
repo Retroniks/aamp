@@ -31,8 +31,8 @@ public:
 	FRenderDriver_OpenGL();
 	~FRenderDriver_OpenGL();
 
-	virtual bool Open(int Width, int Height, int Flags, const char* pName);
-	virtual void Close();
+	virtual bool Install(int Width, int Height, int Flags, const char* pName);
+	virtual void Uninstall();
 
 	virtual void LoadPrograms(const FString& Path);
 	virtual void ReloadPrograms();
@@ -551,16 +551,16 @@ FRenderDriver_OpenGL::FRenderDriver_OpenGL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderDriver_OpenGL::~FRenderDriver_OpenGL()
 {
-	Close();
+	Uninstall();
 
 	ms_pInstance = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Open
+// Function:	Install
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRenderDriver_OpenGL::Open(int Width, int Height, int Flags, const char* pName)
+bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char* pName)
 {
 #ifdef F_CONF_RELEASE
 	bool bDebugContext = false;
@@ -663,10 +663,10 @@ bool FRenderDriver_OpenGL::Open(int Width, int Height, int Flags, const char* pN
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Close
+// Function:	Uninstall
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::Close()
+void FRenderDriver_OpenGL::Uninstall()
 {
 	ProcessDeleteQueue();
 
@@ -1410,7 +1410,7 @@ void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 	m_BackbufferWidth = Size.x;
 	m_BackbufferHeight = Size.y;
 
-	Signal_OnResize(this);
+	Signal_OnDisplayResize(this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

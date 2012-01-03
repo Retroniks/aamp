@@ -78,9 +78,9 @@ void FGTKToolBar::AddButton(int iIcon, int Spacing)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKToolBar::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKToolBar::OnMouseClick(const FInputState& InputState, int Button)
 {
-	int iHotButton = GetHotButton(Mouse.GetCursorPosition());
+	int iHotButton = GetHotButton(InputState.GetMousePosition());
 
 	m_iPushedButton = iHotButton;
 
@@ -91,7 +91,7 @@ bool FGTKToolBar::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKToolBar::OnMouseRelease(const CMouse&, int Button)
+bool FGTKToolBar::OnMouseRelease(const FInputState&, int Button)
 {
 	if (m_iPushedButton >= 0)
 		Signal_OnClick(FGTKToolBarEvent(m_This.Lock(), m_iPushedButton));
@@ -105,7 +105,7 @@ bool FGTKToolBar::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::OnMouseLeave(const CMouse&)
+void FGTKToolBar::OnMouseLeave(const FInputState&)
 {
 	m_iPushedButton = -1;
 }

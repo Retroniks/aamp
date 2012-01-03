@@ -74,9 +74,9 @@ void FGTKLevelControl::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
+bool FGTKLevelControl::OnMouseClick(const FInputState& InputState, int Button)
 {
-	if (Button == F_INPUT_MB_LEFT)
+	if (Button == F_INPUT_MOUSE_0)
 	{
 		m_pRoot->LockChild(m_This.Lock());
 		m_ButtonStatus = 1;
@@ -89,11 +89,11 @@ bool FGTKLevelControl::OnMouseClick(const CMouse& Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKLevelControl::OnMouseRelease(const CMouse&, int Button)
+bool FGTKLevelControl::OnMouseRelease(const FInputState&, int Button)
 {
 	m_pRoot->UnlockChild();
 
-	if (Button == F_INPUT_MB_LEFT)
+	if (Button == F_INPUT_MOUSE_0)
 		m_ButtonStatus = 0;
 
 	return true;
@@ -103,10 +103,10 @@ bool FGTKLevelControl::OnMouseRelease(const CMouse&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKLevelControl::OnMouseMove(const CMouse& Mouse)
+bool FGTKLevelControl::OnMouseMove(const FInputState& InputState)
 {
 	if (m_ButtonStatus)
-		m_CurValue = FClamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);
+		m_CurValue = FClamp(m_CurValue - InputState.GetMouseMovement().y, 0, m_MaxValue);
 
 	return true;
 }

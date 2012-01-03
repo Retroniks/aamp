@@ -72,10 +72,10 @@ public:
 	CSignalClick	Signal_OnClose;
 
 protected:
-	void			OnMouseLeave(const CMouse&);
-	bool			OnMouseClick(const CMouse& Mouse, int);
-	bool			OnMouseRelease(const CMouse&, int);
-	bool			OnMouseMove(const CMouse&);
+	void			OnMouseLeave(const FInputState&);
+	bool			OnMouseClick(const FInputState&, int);
+	bool			OnMouseRelease(const FInputState&, int);
+	bool			OnMouseMove(const FInputState&);
 
 	void			CreateDrawBuffer();
 
