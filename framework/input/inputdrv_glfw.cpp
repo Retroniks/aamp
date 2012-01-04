@@ -103,6 +103,8 @@ void FInputDriver_GLFW::HideSystemMouseCursor()
 	glfwDisable(GLFW_MOUSE_CURSOR);
 }
 
+#if 0
+
 namespace
 {
 uint8 g_KeyFlags[GLFW_KEY_LAST];
@@ -221,7 +223,6 @@ int FInputDeviceGamePad::GetButton(int iButton) const
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#if 0
 FInputDeviceMouse::FInputDeviceMouse()
 {
 	m_OldX = 0;
@@ -338,7 +339,6 @@ ivec2 FInputDeviceMouse::GetCursorPosition() const
 	glfwGetMousePos(&x, &y);
 	return ivec2(x, y);
 }
-#endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 FInputDeviceKeyboard::FInputDeviceKeyboard()
@@ -661,3 +661,4 @@ int NInputKit::TranslateKey(const FString& Name)
 	else
 		return FToUpper(Name[0]);
 }
+#endif

@@ -181,7 +181,7 @@ public:
 
 	// Start emitting text input events
 	virtual void StartTextInput() pure;
-	// Stop emitting text input event
+	// Stop emitting text input events
 	virtual void StopTextInput() pure;
 
 	// Shows the operating system mouse cursor

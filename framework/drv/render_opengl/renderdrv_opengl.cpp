@@ -1191,12 +1191,12 @@ void F_RENDER_CheckErrors(const char* pFile, int Line)
 
 		switch (Error)
 		{
-			case GL_INVALID_ENUM:							FTraceMessage("'GL_INVALID_ENUM'"); break;
-			case GL_INVALID_VALUE:							FTraceMessage("'GL_INVALID_VALUE'"); break;
-			case GL_INVALID_OPERATION:						FTraceMessage("'GL_INVALID_OPERATION'"); break;
-			case GL_OUT_OF_MEMORY:							FTraceMessage("'GL_OUT_OF_MEMORY'"); break;
-			case GL_INVALID_FRAMEBUFFER_OPERATION:			FTraceMessage("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
-			default:										FTraceMessage("UNKNOWN ERROR (FIXME)"); break;
+			case GL_INVALID_ENUM:					FTraceMessage("'GL_INVALID_ENUM'"); break;
+			case GL_INVALID_VALUE:					FTraceMessage("'GL_INVALID_VALUE'"); break;
+			case GL_INVALID_OPERATION:				FTraceMessage("'GL_INVALID_OPERATION'"); break;
+			case GL_OUT_OF_MEMORY:					FTraceMessage("'GL_OUT_OF_MEMORY'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION:	FTraceMessage("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
+			default:								FTraceMessage("UNKNOWN ERROR (FIXME)"); break;
 		};
 
 		FTraceMessage(" catched\n");
@@ -1214,8 +1214,8 @@ int FRenderDriver_OpenGL::TranslateUsage(ERenderDriverUsage VBType)
 {
 	switch (VBType)
 	{
-		case F_RENDER_USAGE_STATIC: return GL_STATIC_DRAW;
-		case F_RENDER_USAGE_DYNAMIC: return GL_DYNAMIC_DRAW;
+		case F_RENDER_USAGE_STATIC:		return GL_STATIC_DRAW;
+		case F_RENDER_USAGE_DYNAMIC:	return GL_DYNAMIC_DRAW;
 	}
 
 	F_BREAKPOINT;
@@ -1230,10 +1230,10 @@ int FRenderDriver_OpenGL::TranslateDataType(ERenderDriverDataType DataType)
 {
 	switch (DataType)
 	{
-		case F_RENDER_DATATYPE_INT8:		return GL_BYTE;
-		case F_RENDER_DATATYPE_INT16:		return GL_SHORT;
-		case F_RENDER_DATATYPE_INT32:		return GL_INT;
-		case F_RENDER_DATATYPE_UINT8:		return GL_UNSIGNED_BYTE;
+		case F_RENDER_DATATYPE_INT8:	return GL_BYTE;
+		case F_RENDER_DATATYPE_INT16:	return GL_SHORT;
+		case F_RENDER_DATATYPE_INT32:	return GL_INT;
+		case F_RENDER_DATATYPE_UINT8:	return GL_UNSIGNED_BYTE;
 		case F_RENDER_DATATYPE_UINT16:	return GL_UNSIGNED_SHORT;
 		case F_RENDER_DATATYPE_UINT32:	return GL_UNSIGNED_INT;
 		case F_RENDER_DATATYPE_FLOAT32:	return GL_FLOAT;
@@ -1269,11 +1269,11 @@ int FRenderDriver_OpenGL::TranslateStencilOp(ERenderDriverStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{
-		case F_RENDER_STENCILOP_ZERO:			return GL_ZERO;
-		case F_RENDER_STENCILOP_KEEP:			return GL_KEEP;
-		case F_RENDER_STENCILOP_REPLACE:		return GL_REPLACE;
-		case F_RENDER_STENCILOP_INCR:			return GL_INCR;
-		case F_RENDER_STENCILOP_DECR:			return GL_DECR;
+		case F_RENDER_STENCILOP_ZERO:		return GL_ZERO;
+		case F_RENDER_STENCILOP_KEEP:		return GL_KEEP;
+		case F_RENDER_STENCILOP_REPLACE:	return GL_REPLACE;
+		case F_RENDER_STENCILOP_INCR:		return GL_INCR;
+		case F_RENDER_STENCILOP_DECR:		return GL_DECR;
 		case F_RENDER_STENCILOP_INCR_WRAP:	return GL_INCR_WRAP;
 		case F_RENDER_STENCILOP_DECR_WRAP:	return GL_DECR_WRAP;
 		case F_RENDER_STENCILOP_INVERT:		return GL_INVERT;
@@ -1292,12 +1292,12 @@ int FRenderDriver_OpenGL::TranslateStencilTest(FRenderTest StencilTest)
 	switch (StencilTest)
 	{
 		case F_RENDER_TEST_LESS:			return GL_LESS;
-		case F_RENDER_TEST_LESS_EQUAL:	return GL_LEQUAL;
+		case F_RENDER_TEST_LESS_EQUAL:		return GL_LEQUAL;
 		case F_RENDER_TEST_EQUAL:			return GL_EQUAL;
 		case F_RENDER_TEST_NOT_EQUAL:		return GL_NOTEQUAL;
-		case F_RENDER_TEST_GREATER:		return GL_GREATER;
+		case F_RENDER_TEST_GREATER:			return GL_GREATER;
 		case F_RENDER_TEST_GREATER_EQUAL:	return GL_GEQUAL;
-		case F_RENDER_TEST_ALWAYS:		return GL_ALWAYS;
+		case F_RENDER_TEST_ALWAYS:			return GL_ALWAYS;
 	}
 
 	F_BREAKPOINT;
@@ -1312,21 +1312,21 @@ int FRenderDriver_OpenGL::TranslateTexFormat(FRenderTextureFormat FmtColor)
 {
 	switch (FmtColor)
 	{
-		case F_RENDER_TEXTURE_FMT_R8:				return GL_R8;
-		case F_RENDER_TEXTURE_FMT_RGB8:			return GL_RGB8;
-		case F_RENDER_TEXTURE_FMT_RGBA8:			return GL_RGBA8;
-		case F_RENDER_TEXTURE_FMT_RGB10_A2:		return GL_RGB10_A2;
-		case F_RENDER_TEXTURE_FMT_SRGB8:			return GL_SRGB8;
-		case F_RENDER_TEXTURE_FMT_SRGB8_A8:		return GL_SRGB8_ALPHA8;
-		case F_RENDER_TEXTURE_FMT_R16F:			return GL_R16F;
-		case F_RENDER_TEXTURE_FMT_R32F:			return GL_R32F;
-		case F_RENDER_TEXTURE_FMT_RGBA16F:		return GL_RGBA16F;
-		case F_RENDER_TEXTURE_FMT_RGBA32F:		return GL_RGBA32F;
+		case F_RENDER_TEXTURE_FMT_R8:		return GL_R8;
+		case F_RENDER_TEXTURE_FMT_RGB8:		return GL_RGB8;
+		case F_RENDER_TEXTURE_FMT_RGBA8:	return GL_RGBA8;
+		case F_RENDER_TEXTURE_FMT_RGB10_A2:	return GL_RGB10_A2;
+		case F_RENDER_TEXTURE_FMT_SRGB8:	return GL_SRGB8;
+		case F_RENDER_TEXTURE_FMT_SRGB8_A8:	return GL_SRGB8_ALPHA8;
+		case F_RENDER_TEXTURE_FMT_R16F:		return GL_R16F;
+		case F_RENDER_TEXTURE_FMT_R32F:		return GL_R32F;
+		case F_RENDER_TEXTURE_FMT_RGBA16F:	return GL_RGBA16F;
+		case F_RENDER_TEXTURE_FMT_RGBA32F:	return GL_RGBA32F;
 
-		case F_RENDER_TEXTURE_FMT_Z16:			return GL_DEPTH_COMPONENT16;
-		case F_RENDER_TEXTURE_FMT_Z24:			return GL_DEPTH_COMPONENT24;
-		case F_RENDER_TEXTURE_FMT_Z32:			return GL_DEPTH_COMPONENT32;
-		case F_RENDER_TEXTURE_FMT_Z24_S8:		return GL_DEPTH24_STENCIL8;
+		case F_RENDER_TEXTURE_FMT_Z16:		return GL_DEPTH_COMPONENT16;
+		case F_RENDER_TEXTURE_FMT_Z24:		return GL_DEPTH_COMPONENT24;
+		case F_RENDER_TEXTURE_FMT_Z32:		return GL_DEPTH_COMPONENT32;
+		case F_RENDER_TEXTURE_FMT_Z24_S8:	return GL_DEPTH24_STENCIL8;
 	}
 
 	F_BREAKPOINT;
@@ -1341,8 +1341,8 @@ int FRenderDriver_OpenGL::TranslateTexClamp(FRenderTextureClamp TexClamp)
 {
 	switch (TexClamp)
 	{
-		case F_RENDER_TEXTURE_CLAMP_NONE:			return GL_REPEAT;
-		case F_RENDER_TEXTURE_CLAMP_EDGE:			return GL_CLAMP_TO_EDGE;
+		case F_RENDER_TEXTURE_CLAMP_NONE:	return GL_REPEAT;
+		case F_RENDER_TEXTURE_CLAMP_EDGE:	return GL_CLAMP_TO_EDGE;
 	}
 
 	F_BREAKPOINT;
@@ -1357,8 +1357,8 @@ int FRenderDriver_OpenGL::TranslateTexture(FRenderTextureType Tex)
 {
 	switch (Tex)
 	{
-		case F_RENDER_TEXTURE_2D:			return GL_TEXTURE_2D;
-		case F_RENDER_TEXTURE_3D:			return GL_TEXTURE_3D;
+		case F_RENDER_TEXTURE_2D:		return GL_TEXTURE_2D;
+		case F_RENDER_TEXTURE_3D:		return GL_TEXTURE_3D;
 		case F_RENDER_TEXTURE_CUBEMAP:	return GL_TEXTURE_CUBE_MAP;
 	}
 
@@ -1393,7 +1393,7 @@ int FRenderDriver_OpenGL::TranslateBufferType(FF_RENDER_BufferType Type)
 	switch (Type)
 	{
 		case F_RENDER_BUFFER_INDEX:		return GL_ELEMENT_ARRAY_BUFFER;
-		case F_RENDER_BUFFER_VERTEX:		return GL_ARRAY_BUFFER;
+		case F_RENDER_BUFFER_VERTEX:	return GL_ARRAY_BUFFER;
 		case F_RENDER_BUFFER_CONSTANT:	return GL_UNIFORM_BUFFER;
 	}
 
