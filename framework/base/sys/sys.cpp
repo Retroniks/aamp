@@ -56,7 +56,7 @@ FSystemMessage::FSystemMessage(int32 Msg, int32 Param0 /*= 0*/, int32 Param1 /*=
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSubsystem::FSubsystem()
 {
-	m_pSystem = FGetSystem();
+	m_pSystem = &FSystem::GetInstance();
 	m_pSystem->AddSubsystem(this);
 }
 
@@ -134,8 +134,25 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 		m_Subsystems[i]->OnSystemMessage(Msg);
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Update
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSystem::Update(const FStepInfo& StepInfo)
+{
+	for (int i = 0; i < m_Subsystems.GetSize(); i++)
+		m_Subsystems[i]->OnUpdate(StepInfo);
+}
 
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetInstance
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSystem& FSystem::GetInstance()
+{
+	return g_System;
+}
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

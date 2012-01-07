@@ -44,9 +44,6 @@ public:
 	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
-	void			OnFocusGained();
-	void			OnFocusLost();
-
 	void			OnKeyboardEvent(const FInputEvent&);
 	bool			OnMouseClick(const FInputState&, int Button);
 	bool			OnMouseRelease(const FInputState&, int Button);

@@ -1,53 +1,15 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: inputdrv.cpp
+// File: inputdrv_glfw.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
-#include <framework/base/adt/set.h>
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/stepinfo.h>
-#include "inputdrv.h"
-
-struct STranslateKey { const char* m_pName; int16 m_Key; } g_pTranslateKey[] = {
-	"space", 		F_INPUT_KEY_SPACE,
-	"esc", 			F_INPUT_KEY_ESC,
-	"f1",			F_INPUT_KEY_F1,
-	"f2",			F_INPUT_KEY_F2,
-	"f3",			F_INPUT_KEY_F3,
-	"f4",			F_INPUT_KEY_F4,
-	"f5",			F_INPUT_KEY_F5,
-	"f6",			F_INPUT_KEY_F6,
-	"f7",			F_INPUT_KEY_F7,
-	"f8",			F_INPUT_KEY_F8,
-	"f9",			F_INPUT_KEY_F9,
-	"f10",			F_INPUT_KEY_F10,
-	"f11",			F_INPUT_KEY_F11,
-	"f12",			F_INPUT_KEY_F12,
-	"up",			F_INPUT_KEY_UP,
-	"down",			F_INPUT_KEY_DOWN,
-	"left",			F_INPUT_KEY_LEFT,
-	"right",		F_INPUT_KEY_RIGHT,
-	"lshift",		F_INPUT_KEY_LSHIFT,
-	"rshift",		F_INPUT_KEY_RSHIFT,
-	"lctrl",		F_INPUT_KEY_LCTRL,
-	"rctrl",		F_INPUT_KEY_RCTRL,
-	"lalt",			F_INPUT_KEY_LALT,
-	"ralt",			F_INPUT_KEY_RALT,
-	"tab",			F_INPUT_KEY_TAB,
-	"enter",		F_INPUT_KEY_ENTER,
-	"backspace",	F_INPUT_KEY_BACKSPACE,
-	"insert",		F_INPUT_KEY_INSERT,
-	"delete",		F_INPUT_KEY_DELETE,
-	"pageup",		F_INPUT_KEY_PAGEUP,
-	"pagedown",		F_INPUT_KEY_PAGEDOWN,
-	"home",			F_INPUT_KEY_HOME,
-	"end",			F_INPUT_KEY_END,
-	0x0,			0
-};
+#include <framework/input/inputdrv.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FInputDriver_GLFW
@@ -58,6 +20,8 @@ class FInputDriver_GLFW : public FInputDriver
 	F_CLASS_DECLARE(FInputDriver_GLFW, FInputDriver);
 
 public:
+	virtual void OnUpdate(const FStepInfo&);
+
 	virtual FSharedPtr<FInputState> CreateState();
 
 	virtual void StartTextInput() { }
@@ -69,10 +33,27 @@ public:
 	virtual bool IsResponding() const { return true; }
 
 private:
+	ivec2 m_LastMousePos;
 	FArray< FWeakPtr<FInputState> > m_States;
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnUpdate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_GLFW::OnUpdate(const FStepInfo&)
+{
+	// Get mouse position
+	ivec2 MousePos;
+	glfwGetMousePos(&MousePos.x, &MousePos.y);
+
+	// And mouse movement
+	ivec2 MouseMovement = m_LastMousePos - MousePos;
+
+
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateState

@@ -175,9 +175,9 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 		FInputEvent Event;
 
 		// Bring on top
-		if (m_InputState->IsKeyPressed(F_INPUT_MOUSE_0) ||
-			m_InputState->IsKeyPressed(F_INPUT_MOUSE_1) ||
-			m_InputState->IsKeyPressed(F_INPUT_MOUSE_2))
+		if (m_InputState->IsPressed(F_INPUT_MOUSE_0) ||
+			m_InputState->IsPressed(F_INPUT_MOUSE_1) ||
+			m_InputState->IsPressed(F_INPUT_MOUSE_2))
 			BringOnTop(CurHotElement);
 
 		while (m_InputState->PollEvent(Event))
@@ -197,7 +197,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 			}
 
 			// Keyboard event
-			if (Event.m_Type & (F_INPUT_EVENTTYPE_KEYBOARD | F_INPUT_EVENTTYPE_TEXTINPUT))
+			if (Event.m_Type & (F_INPUT_EVENTTYPE_KEYBOARD | F_INPUT_EVENTTYPE_TEXT))
 				m_FocusElement.Lock()->OnKeyboardEvent(Event);
 		}
 
@@ -210,7 +210,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 	// Drag and drop
 	if (m_DragAndDrop)
 	{
-		if (m_InputState->IsKeyReleased(F_INPUT_MOUSE_0))
+		if (m_InputState->IsReleased(F_INPUT_MOUSE_0))
 		{
 			if (!m_HotElement.IsExpired())
 				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);

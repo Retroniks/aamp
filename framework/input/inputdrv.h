@@ -14,12 +14,48 @@
 class FString;
 class FStepInfo;
 
-// Key codes
-enum FInputKey
+// Input code
+enum FInputCode
 {
 	// Keyboard
-	F_INPUT_KEY_SPACE					= 0x20,
-	F_INPUT_KEY_ESC						= 0x100 + 1,
+	F_INPUT_KEY_0,
+	F_INPUT_KEY_1,
+	F_INPUT_KEY_2,
+	F_INPUT_KEY_3,
+	F_INPUT_KEY_4,
+	F_INPUT_KEY_5,
+	F_INPUT_KEY_6,
+	F_INPUT_KEY_7,
+	F_INPUT_KEY_8,
+	F_INPUT_KEY_9,
+	F_INPUT_KEY_A,
+	F_INPUT_KEY_B,
+	F_INPUT_KEY_C,
+	F_INPUT_KEY_D,
+	F_INPUT_KEY_E,
+	F_INPUT_KEY_F,
+	F_INPUT_KEY_G,
+	F_INPUT_KEY_H,
+	F_INPUT_KEY_I,
+	F_INPUT_KEY_J,
+	F_INPUT_KEY_K,
+	F_INPUT_KEY_L,
+	F_INPUT_KEY_M,
+	F_INPUT_KEY_N,
+	F_INPUT_KEY_O,
+	F_INPUT_KEY_P,
+	F_INPUT_KEY_Q,
+	F_INPUT_KEY_R,
+	F_INPUT_KEY_S,
+	F_INPUT_KEY_T,
+	F_INPUT_KEY_U,
+	F_INPUT_KEY_V,
+	F_INPUT_KEY_W,
+	F_INPUT_KEY_X,
+	F_INPUT_KEY_Y,
+	F_INPUT_KEY_Z,
+	F_INPUT_KEY_SPACE,
+	F_INPUT_KEY_ESC,
 	F_INPUT_KEY_F1,
 	F_INPUT_KEY_F2,
 	F_INPUT_KEY_F3,
@@ -32,7 +68,7 @@ enum FInputKey
 	F_INPUT_KEY_F10,
 	F_INPUT_KEY_F11,
 	F_INPUT_KEY_F12,
-	F_INPUT_KEY_UP						= 0x100 + 27,
+	F_INPUT_KEY_UP,
 	F_INPUT_KEY_DOWN,
 	F_INPUT_KEY_LEFT,
 	F_INPUT_KEY_RIGHT,
@@ -53,7 +89,7 @@ enum FInputKey
 	F_INPUT_KEY_END,
 
 	// Mouse
-	F_INPUT_MOUSE_0						= 0x200,
+	F_INPUT_MOUSE_0						= 0x100,
 	F_INPUT_MOUSE_1,
 	F_INPUT_MOUSE_2,
 	F_INPUT_MOUSE_3,
@@ -65,7 +101,7 @@ enum FInputKey
 	F_INPUT_MOUSE_WHEEL_NEG,
 
 	// Joystick / Gamepad
-	F_INPUT_JOY_0,
+	F_INPUT_JOY_0						= 0x110,
 	F_INPUT_JOY_1,
 	F_INPUT_JOY_2,
 	F_INPUT_JOY_3,
@@ -98,7 +134,7 @@ enum FInputKey
 	F_INPUT_JOY_30,
 	F_INPUT_JOY_31,
 
-	F_INPUT_MAX_KEYS
+	F_INPUT_MAX_CODES
 };
 
 // Event types
@@ -107,7 +143,8 @@ enum FInputEventType
 	F_INPUT_EVENTTYPE_MOUSE,			// Mouse event
 	F_INPUT_EVENTTYPE_KEYBOARD,			// Keyboard event
 	F_INPUT_EVENTTYPE_JOYSTICK,			// Joystick event
-	F_INPUT_EVENTTYPE_TEXTINPUT,		// Text input event
+	F_INPUT_EVENTTYPE_CHAR,				// Single character
+	F_INPUT_EVENTTYPE_TEXT,				// Text input event
 };
 
 // Flags
@@ -117,6 +154,13 @@ enum FInputFlag
 	F_INPUT_FLAG_PRESS					= F_BIT(1),
 	F_INPUT_FLAG_RELEASE				= F_BIT(2),
 	F_INPUT_FLAG_REPEAT					= F_BIT(3),
+};
+
+// Misc constants
+enum
+{
+	F_INPUT_MAX_DEVICES					= 4,
+	F_INPUT_MAX_TEXT					= 32,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -129,8 +173,13 @@ struct FInputEvent
 	uint8 m_iDevice:4;
 	uint8 m_Flags;
 	int16 m_Key;
-	int16 m_Value;
-	uint8 m_TextInput;
+
+	union
+	{
+		int16 m_Value;
+		uint8 m_Char;
+		uint8 m_Text[F_INPUT_MAX_TEXT];
+	};
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -141,13 +190,13 @@ class FInputState
 {
 public:
 	// Returns true if the specified key is down
-	bool IsKeyDown(int Key) const;
+	bool IsDown(FInputCode Code, int iDevice = 0) const;
 	// Returns true if the specified key was pressed
-	bool IsKeyPressed(int Key) const;
+	bool IsPressed(FInputCode Code, int iDevice = 0) const;
 	// Returns true if the specified key was released
-	bool IsKeyReleased(int Key) const;
+	bool IsReleased(FInputCode Code, int iDevice = 0) const;
 	// Returns the value of the specified key
-	int16 GetKeyValue(int Key) const;
+	int16 GetValue(FInputCode Code, int iDevice = 0) const;
 	// Returns the mouse cursor position
 	ivec2 GetMousePosition() const;
 	// Returns the mouse cursor movement
@@ -163,8 +212,13 @@ public:
 	void ClearEvents();
 
 private:
+	ivec2 m_MousePosition;
+	ivec2 m_MouseMovement;
+
 	FArray<FInputEvent> m_Events;
-	uint32 m_KeyState[F_INPUT_MAX_KEYS];
+	
+	int16 m_KeyValue[F_INPUT_MAX_CODES][F_INPUT_MAX_DEVICES];
+	uint32 m_KeyState[F_INPUT_MAX_CODES][F_INPUT_MAX_DEVICES];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -177,11 +231,11 @@ class FInputDriver : public FDeviceDriver
 
 public:
 	// Creates a new input state
-	virtual FSharedPtr<FInputState> CreateState();
+	virtual FSharedPtr<FInputState> CreateState() pure;
 
-	// Start emitting text input events
+	// Start emitting text events
 	virtual void StartTextInput() pure;
-	// Stop emitting text input events
+	// Stop emitting text events
 	virtual void StopTextInput() pure;
 
 	// Shows the operating system mouse cursor

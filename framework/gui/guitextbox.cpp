@@ -167,14 +167,14 @@ void FGTKTextBox::OnKeyboardEvent(const FInputEvent& Event)
 				break;
 		}
 
-		if (Event.m_Type == F_INPUT_EVENTTYPE_TEXTINPUT)
+		if (Event.m_Type == F_INPUT_EVENTTYPE_CHAR)
 		{
 			m_bDoSelect = false;
-			m_Text.InsertAt(m_CursorPos, Event.m_TextInput);
+			m_Text.InsertAt(m_CursorPos, Event.m_Char);
 			SetCursorPos(m_CursorPos + 1);
 		}
 
-		Signal_OnType(FGTKTypeEvent(m_This.Lock(), Event.m_Key, Event.m_TextInput));
+		Signal_OnType(FGTKTypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
 	}
 
 	if (Event.m_Flags & F_INPUT_FLAG_RELEASE)
@@ -263,22 +263,4 @@ void FGTKTextBox::SetCursorPos(int Pos)
 
 	if (!m_bDoSelect)
 		m_SelectionPos = Pos;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnFocusGained
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnFocusGained()
-{
-	m_pRoot->StartTextInput();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnFocusLost
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnFocusLost()
-{
-	m_pRoot->StopTextInput();
 }

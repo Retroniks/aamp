@@ -42,7 +42,7 @@ static void SignalCallback_Break(int)
 	SetupSignalCallbacks();
 
 	// Signal
-	FGetSystem()->m_Signal_Break();
+	FSystem::GetInstance().m_Signal_Break();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -324,7 +324,7 @@ int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance
 		ArgsPtr.PushBack(Args[i].GetPtr());
 
 	// Retrieve system info
-	FSystemInfo* pSysInfo = const_cast<FSystemInfo*>(FGetSystem()->GetInfo());
+	FSystemInfo* pSysInfo = const_cast<FSystemInfo*>(FSystem::GetInstance().GetInfo());
 	pSysInfo->m_ExePath = FPath(Args[0]).GetPath();
 
 	return main(Args.GetSize(), ArgsPtr.GetPtr());

@@ -12,6 +12,7 @@
 #include <framework/base/sys/thread.h>
 
 class FSystem;
+class FStepInfo;
 class FSubsystem;
 
 enum
@@ -62,6 +63,8 @@ public:
 
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&) pure;
+	// Update frame
+	virtual void OnUpdate(const FStepInfo&) { }
 
 protected:
 	FSystem* m_pSystem;
@@ -83,11 +86,16 @@ public:
 	void RemoveSubsystem(FSubsystem*);
 	// Returns a pointer to the subsystem of the specified type
 	template <typename T> T* GetSubsystem();
+	// Update all subsystems
+	void Update(const FStepInfo&);
 
 	// Post a message to all subsystems
 	void BroadcastMessage(const FSystemMessage&);
 	// Retrieve system info
 	const FSystemInfo* GetInfo() const { return &m_SystemInfo; }
+
+	// Returns the global system instance
+	static FSystem& GetInstance();
 
 	// Trace message (stdout and loggers)
 	static void Trace(const char* pMsg);
@@ -179,6 +187,3 @@ public:
 private:
 	bool m_bAbsolute;
 };
-
-// Return the global system instance
-FSystem* FGetSystem();
