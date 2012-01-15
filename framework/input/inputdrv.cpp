@@ -7,10 +7,28 @@
 #include "inputdrv.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FInputState
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FInputState::FInputState()
+{
+	FMemZero(m_KeyState, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_KeyState[0][0]));
+	FMemZero(m_KeyValue, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_KeyValue[0][0]));
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FInputState
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FInputState::~FInputState()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsDown
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FInputState::IsDown(FInputCode Code, int iDevice) const
+bool FInputState::IsDown(FInputScanCode Code, int iDevice) const
 {
 	return (m_KeyState[Code][iDevice] & F_INPUT_FLAG_DOWN) != 0;
 }
@@ -19,7 +37,7 @@ bool FInputState::IsDown(FInputCode Code, int iDevice) const
 // Function:	IsPressed
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FInputState::IsPressed(FInputCode Code, int iDevice) const
+bool FInputState::IsPressed(FInputScanCode Code, int iDevice) const
 {
 	return (m_KeyState[Code][iDevice] & F_INPUT_FLAG_PRESS) != 0;
 }
@@ -28,7 +46,7 @@ bool FInputState::IsPressed(FInputCode Code, int iDevice) const
 // Function:	IsReleased
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FInputState::IsReleased(FInputCode Code, int iDevice) const
+bool FInputState::IsReleased(FInputScanCode Code, int iDevice) const
 {
 	return (m_KeyState[Code][iDevice] & F_INPUT_FLAG_RELEASE) != 0;
 }
@@ -37,7 +55,7 @@ bool FInputState::IsReleased(FInputCode Code, int iDevice) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int16 FInputState::GetValue(FInputCode Code, int iDevice) const
+int16 FInputState::GetValue(FInputScanCode Code, int iDevice) const
 {
 	return m_KeyValue[Code][iDevice];
 }
@@ -100,4 +118,129 @@ bool FInputState::PollEvent(FInputEvent& rEvent)
 void FInputState::ClearEvents()
 {
 	m_Events.Clear();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Press
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputState::Press(FInputScanCode Code, int iDevice)
+{
+	uint32& rKeyState = m_KeyState[Code][iDevice];
+
+	if (rKeyState & F_INPUT_FLAG_DOWN)
+	{
+		rKeyState &= ~F_INPUT_FLAG_PRESS;
+	}
+	else
+	{
+		rKeyState |= F_INPUT_FLAG_PRESS;
+
+		//if (m_bButtonEvents)
+		//	AddEvent(i, -1, F_INPUT_FLAG_PRESS);
+		
+		//FInputEvent Event;
+		//Event.m_iDevice = iDevice;
+		//Event.m
+		//State->AddEvent();
+	}
+
+	rKeyState |= F_INPUT_FLAG_DOWN;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Release
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputState::Release(FInputScanCode Code, int iDevice)
+{
+	uint32& rKeyState = m_KeyState[Code][iDevice];
+
+	if (rKeyState & F_INPUT_FLAG_DOWN)
+	{
+		rKeyState |= F_INPUT_FLAG_RELEASE;
+
+		//if (m_bButtonEvents)
+		//	AddEvent(i, -1, F_INPUT_FLAG_RELEASE);
+	}
+	else
+		rKeyState &= ~F_INPUT_FLAG_RELEASE;
+
+	rKeyState &= ~F_INPUT_FLAG_DOWN;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsMouseScanCode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FInputEventScanCode::IsMouseScanCode() const
+{
+	return	m_ScanCode >= F_INPUT_SCANCODE_MOUSE_START &&
+			m_ScanCode < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsJoystickScanCode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FInputEventScanCode::IsJoystickScanCode() const
+{
+	return	m_ScanCode >= F_INPUT_SCANCODE_JOYSTICK_START &&
+			m_ScanCode < F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsKeyboardScanCode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FInputEventScanCode::IsKeyboardScanCode() const
+{
+	return	m_ScanCode >= F_INPUT_SCANCODE_KEYBOARD_START &&
+			m_ScanCode < F_INPUT_SCANCODE_KEYBOARD_START + F_INPUT_SCANCODE_KEYBOARD_NUM;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetCharAsString
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FString FInputEventChar::GetCharAsString() const
+{
+	char pString[2] = { m_Char, 0 };
+	return pString;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetScanCodeEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FInputEventScanCode& FInputEvent::GetScanCodeEvent() const
+{
+	F_ASSERT(m_Type == F_INPUT_EVENTTYPE_SCANCODE);
+	return m_ScanCodeEvent;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetCharEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FInputEventChar& FInputEvent::GetCharEvent() const
+{
+	F_ASSERT(m_Type == F_INPUT_EVENTTYPE_CHAR);
+	return m_CharEvent;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetTextEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FInputEventText& FInputEvent::GetTextEvent() const
+{
+	F_ASSERT(m_Type == F_INPUT_EVENTTYPE_TEXT);
+	return m_TextEvent;
 }

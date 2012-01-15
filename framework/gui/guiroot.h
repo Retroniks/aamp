@@ -13,7 +13,6 @@
 
 class FCanvas;
 class FStepInfo;
-class FRenderDriver;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKRoot
@@ -33,7 +32,7 @@ public:
 	FGTKRoot();
 	~FGTKRoot();
 
-	bool Initialize(FRenderDriver*, const ivec2& GuiSize);
+	bool Initialize(const ivec2& GuiSize);
 	void InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties = FRegistry<>());
 
 	void Update(const FStepInfo&);

@@ -59,7 +59,7 @@ void FGTKWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKEle
 	ivec2 Size = pWnd->GetSize();
 	const FString& Caption = pWnd->GetCaption();
 
-	// OnPaint title bar
+	// Paint title bar
 	{
 		int FontSize = pElement->GetDefaultFontSize();
 		FFont* pFont = pSkin->GetFont(GTK_FONT_DEFAULT);
@@ -71,12 +71,12 @@ void FGTKWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKEle
 		else
 			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBar, ivec2(0, 0), TitleBarWidth);
 
-		// OnPaint text
+		// Paint text
 		ivec2 TextPosition = m_CaptionOffset;
 		pCanvas->PaintText(pFont, TextPosition, F_COLOR_BLACK, Caption, FontSize);
 	}
 
-	// OnPaint form
+	// Paint form
 	{
 		ivec2 FormOffset(0, m_SkinPart_TitleBar.GetHeight());
 		pSkin->PaintTile(pCanvas, m_SkinPart_Form, FormOffset, Size - FormOffset);

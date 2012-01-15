@@ -11,20 +11,18 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKTypeEvent
+// Class:		FGTKInputEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKTypeEvent : public FGTKEvent
+class FGTKInputEvent : public FGTKEvent
 {
 public:
-	FGTKTypeEvent(FGTKElementSP Source, int Key, int Char) : FGTKEvent(Source), m_Key(Key), m_Char(Char) { }
+	FGTKInputEvent(FGTKElementSP Source, const FInputEvent& InputEvent) : FGTKEvent(Source), m_InputEvent(InputEvent) { }
 
-	int GetKey() const { return m_Key; }
-	int GetChar() const { return m_Char; }
+	const FInputEvent& GetInputEvent() const { return m_InputEvent; }
 
 private:
-	int m_Key;
-	int m_Char;
+	FInputEvent m_InputEvent;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,7 +33,7 @@ class FGTKTextBox : public FGTKElement
 {
 	F_CLASS_DECLARE(FGTKTextBox, FGTKElement);
 
-	typedef FSignal1<FGTKTypeEvent> CSignalType;
+	typedef FSignal1<FGTKInputEvent> CSignalType;
 
 public:
 	FGTKTextBox();
@@ -44,7 +42,8 @@ public:
 	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
-	void			OnKeyboardEvent(const FInputEvent&);
+	void			OnKeyboardType(const FInputEvent& );
+	void			OnKeyboardScanCode(const FInputEvent&);
 	bool			OnMouseClick(const FInputState&, int Button);
 	bool			OnMouseRelease(const FInputState&, int Button);
 	bool			OnMouseMove(const FInputState&);
@@ -56,7 +55,7 @@ public:
 	void			SetEmbeddedMode(bool b)			{ m_bEmbeddedMode = b; }
 	const FString&	GetText()				const	{ return m_Text; }
 
-	CSignalType		Signal_OnType;
+	CSignalType		Signal_OnKeyboardEvent;
 
 private:
 	void			SetCursorPos(int Pos);

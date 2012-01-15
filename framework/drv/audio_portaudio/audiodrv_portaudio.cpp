@@ -25,7 +25,7 @@ public:
 	virtual ~FAudioDriver_PortAudio();
 
 	virtual bool Install(FAudioFormat Format, int SampleRate);
-	virtual bool Uninstall();
+	virtual void Uninstall();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
 	virtual bool DestroyVoicePool(FVoicePool*);
@@ -157,15 +157,13 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 // Function:	Uninstall
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDriver_PortAudio::Uninstall()
+void FAudioDriver_PortAudio::Uninstall()
 {
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();
 
 	m_pMusic = 0x0;
-
-	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

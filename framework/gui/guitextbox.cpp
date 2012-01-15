@@ -110,19 +110,40 @@ void FGTKTextBox::OnPaint(FCanvas* pCanvas)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnKeyboardEvent
+// Function:	OnKeyboardType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyboardEvent(const FInputEvent& Event)
+void FGTKTextBox::OnKeyboardType(const FInputEvent& Event)
 {
 	if (m_bReadOnly)
 		return;
 
 	F_ASSERT(m_CursorPos >= 0 && m_CursorPos <= m_Text.GetLength());
 
-	if (Event.m_Flags & F_INPUT_FLAG_PRESS)
+	FString Text = Event.GetText();
+
+	m_bDoSelect = false;
+	m_Text.InsertAt(m_CursorPos, Text);
+	SetCursorPos(m_CursorPos + Text.GetLength());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnKeyboardEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKTextBox::OnKeyboardScanCode(const FInputEvent& Event)
+{
+	if (m_bReadOnly)
+		return;
+
+	F_ASSERT(m_CursorPos >= 0 && m_CursorPos <= m_Text.GetLength());
+
+	uint8 Flags = Event.m_ScanCodeEvent.m_Flags;
+	uint16 ScanCode = Event.m_ScanCodeEvent.m_ScanCode;
+
+	if (Flags & F_INPUT_FLAG_PRESS)
 	{
-		switch (Event.m_Key)
+		switch (ScanCode)
 		{
 			case F_INPUT_KEY_RSHIFT:
 			case F_INPUT_KEY_LSHIFT:
@@ -136,7 +157,7 @@ void FGTKTextBox::OnKeyboardEvent(const FInputEvent& Event)
 
 				if (i0 == i1)
 				{
-					if (Event.m_Key == F_INPUT_KEY_DELETE)
+					if (ScanCode == F_INPUT_KEY_DELETE)
 						i1++;
 					else
 						i0--;
@@ -167,19 +188,11 @@ void FGTKTextBox::OnKeyboardEvent(const FInputEvent& Event)
 				break;
 		}
 
-		if (Event.m_Type == F_INPUT_EVENTTYPE_CHAR)
-		{
-			m_bDoSelect = false;
-			m_Text.InsertAt(m_CursorPos, Event.m_Char);
-			SetCursorPos(m_CursorPos + 1);
-		}
-
-		Signal_OnType(FGTKTypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
+		Signal_OnKeyboardEvent(FGTKInputEvent(m_This.Lock(), Event));
 	}
-
-	if (Event.m_Flags & F_INPUT_FLAG_RELEASE)
+	else if (Flags & F_INPUT_FLAG_RELEASE)
 	{
-		switch (Event.m_Key)
+		switch (ScanCode)
 		{
 			case F_INPUT_KEY_RSHIFT:
 			case F_INPUT_KEY_LSHIFT:

@@ -63,7 +63,7 @@ public:
 	// Install driver
 	virtual bool Install(FAudioFormat Format, int SampleRate) pure;
 	// Uninstall driver
-	virtual bool Uninstall() pure;
+	virtual void Uninstall() pure;
 
 	// Allocates a new voice poll
 	virtual FVoicePool* CreateVoicePool(int nChannels) pure;

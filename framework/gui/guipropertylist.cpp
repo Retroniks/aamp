@@ -133,7 +133,7 @@ public:
 		m_TextBox->SetText(GetPropertyValueString());
 		m_TextBox->SetReadOnly(IsReadOnly());
 		m_TextBox->SetEmbeddedMode(true);
-		m_TextBox->Signal_OnType.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKTypeEvent));
+		m_TextBox->Signal_OnKeyboardEvent.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKInputEvent));
 		m_TextBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
 
 		AddChild(m_TextBox);
@@ -150,12 +150,14 @@ public:
 		FGTKPropertyItem::OnPaint(pCanvas);
 	}
 
-	void OnType(FGTKTypeEvent Event)
+	void OnType(FGTKInputEvent Event)
 	{
+		const FInputEvent& InputEvent = Event.GetInputEvent();
+
 		AcquireSelection();
 		ConfirmSelection();
 
-		if (Event.GetKey() == F_INPUT_KEY_ENTER)
+		if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCode() == F_INPUT_KEY_ENTER)
 		{
 			if (m_bAnythingTyped)
 				UpdateProperty();

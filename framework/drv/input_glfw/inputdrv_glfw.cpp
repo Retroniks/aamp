@@ -20,6 +20,11 @@ class FInputDriver_GLFW : public FInputDriver
 	F_CLASS_DECLARE(FInputDriver_GLFW, FInputDriver);
 
 public:
+	~FInputDriver_GLFW() { Uninstall(); }
+
+	virtual bool Install();
+	virtual void Uninstall();
+
 	virtual void OnUpdate(const FStepInfo&);
 
 	virtual FSharedPtr<FInputState> CreateState();
@@ -32,12 +37,151 @@ public:
 
 	virtual bool IsResponding() const { return true; }
 
+	void Press(FInputScanCode Code, int iDevice);
+	void Release(FInputScanCode Code, int iDevice);
+
+	static FInputDriver_GLFW* ms_pThis;
+
 private:
-	ivec2 m_LastMousePos;
+	FInputState m_InternalState;
 	FArray< FWeakPtr<FInputState> > m_States;
+	ivec2 m_LastMousePos;
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
+
+FInputDriver_GLFW* FInputDriver_GLFW::ms_pThis = 0x0;
+
+static int TranslateKey(int Key)
+{
+	switch (Key)
+	{
+	case '0':
+	case '1':
+	case '2':
+	case '3':
+	case '4':
+	case '5':
+	case '6':
+	case '7':
+	case '8':
+	case '9':
+		return F_INPUT_KEY_0 + Key - '0';
+	case 'A':
+	case 'B':
+	case 'C':
+	case 'D':
+	case 'E':
+	case 'F':
+	case 'G':
+	case 'H':
+	case 'I':
+	case 'J':
+	case 'K':
+	case 'L':
+	case 'M':
+	case 'N':
+	case 'O':
+	case 'P':
+	case 'Q':
+	case 'R':
+	case 'S':
+	case 'T':
+	case 'U':
+	case 'V':
+	case 'W':
+	case 'X':
+	case 'Y':
+	case 'Z':
+		return F_INPUT_KEY_A + Key - 'A';
+
+	case GLFW_KEY_SPACE:		return F_INPUT_KEY_SPACE;
+	case GLFW_KEY_ESC:			return F_INPUT_KEY_ESC;
+	case GLFW_KEY_F1:			return F_INPUT_KEY_F1;
+	case GLFW_KEY_F2:			return F_INPUT_KEY_F2;
+	case GLFW_KEY_F3:			return F_INPUT_KEY_F3;
+	case GLFW_KEY_F4:			return F_INPUT_KEY_F4;
+	case GLFW_KEY_F5:			return F_INPUT_KEY_F5;
+	case GLFW_KEY_F6:			return F_INPUT_KEY_F6;
+	case GLFW_KEY_F7:			return F_INPUT_KEY_F7;
+	case GLFW_KEY_F8:			return F_INPUT_KEY_F8;
+	case GLFW_KEY_F9:			return F_INPUT_KEY_F9;
+	case GLFW_KEY_F10:			return F_INPUT_KEY_F10;
+	case GLFW_KEY_F11:			return F_INPUT_KEY_F11;
+	case GLFW_KEY_F12:			return F_INPUT_KEY_F12;
+	case GLFW_KEY_UP:			return F_INPUT_KEY_UP;
+	case GLFW_KEY_DOWN:			return F_INPUT_KEY_DOWN;
+	case GLFW_KEY_LEFT:			return F_INPUT_KEY_LEFT;
+	case GLFW_KEY_RIGHT:		return F_INPUT_KEY_RIGHT;
+	case GLFW_KEY_LSHIFT:		return F_INPUT_KEY_LSHIFT;
+	case GLFW_KEY_RSHIFT:		return F_INPUT_KEY_RSHIFT;
+	case GLFW_KEY_LCTRL:		return F_INPUT_KEY_LCTRL;
+	case GLFW_KEY_RCTRL:		return F_INPUT_KEY_RCTRL;
+	case GLFW_KEY_LALT:			return F_INPUT_KEY_LALT;
+	case GLFW_KEY_RALT:			return F_INPUT_KEY_RALT;
+	case GLFW_KEY_TAB:			return F_INPUT_KEY_TAB;
+	case GLFW_KEY_ENTER:		return F_INPUT_KEY_ENTER;
+	case GLFW_KEY_BACKSPACE:	return F_INPUT_KEY_BACKSPACE;
+	case GLFW_KEY_INSERT:		return F_INPUT_KEY_INSERT;
+	case GLFW_KEY_DEL:			return F_INPUT_KEY_DELETE;
+	case GLFW_KEY_PAGEUP:		return F_INPUT_KEY_PAGEUP;
+	case GLFW_KEY_PAGEDOWN:		return F_INPUT_KEY_PAGEDOWN;
+	case GLFW_KEY_HOME:			return F_INPUT_KEY_HOME;
+	case GLFW_KEY_END:			return F_INPUT_KEY_END;
+
+	default:					return -1;
+	}
+}
+
+static void MouseButtonCallback(int Button, int Action)
+{
+	if (Action == GLFW_PRESS)
+		FInputDriver_GLFW::ms_pThis->Press(FInputScanCode(F_INPUT_MOUSE_0 + Button), 0);
+	else if (Action == GLFW_RELEASE)
+		FInputDriver_GLFW::ms_pThis->Release(FInputScanCode(F_INPUT_MOUSE_0 + Button), 0);
+}
+
+static void KeyCallback(int Key, int Action)
+{
+	Key = TranslateKey(Key);
+	if (Key < 0)
+		return;
+
+	if (Action == GLFW_PRESS)
+		FInputDriver_GLFW::ms_pThis->Press(FInputScanCode(Key), 0);
+	else if (Action == GLFW_RELEASE)
+		FInputDriver_GLFW::ms_pThis->Release(FInputScanCode(Key), 0);
+
+	//if (Action == GLFW_PRESS)
+	//	g_KeyFlags[Key] = F_INPUT_FLAG_PRESS | F_INPUT_FLAG_DOWN;
+	//else
+	//	g_KeyFlags[Key] = F_INPUT_FLAG_RELEASE;
+
+	//if (Action == GLFW_RELEASE && FIsGraph(Key))
+	//	g_CharFlags[Key] = F_INPUT_FLAG_RELEASE;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Install
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FInputDriver_GLFW::Install()
+{
+	ms_pThis = this;
+
+	glfwSetMouseButtonCallback(MouseButtonCallback);
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Uninstall
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_GLFW::Uninstall()
+{
+	ms_pThis = 0x0;
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnUpdate
@@ -46,13 +190,28 @@ F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
 void FInputDriver_GLFW::OnUpdate(const FStepInfo&)
 {
 	// Get mouse position
-	ivec2 MousePos;
-	glfwGetMousePos(&MousePos.x, &MousePos.y);
+	ivec2 MousePosition;
+	glfwGetMousePos(&MousePosition.x, &MousePosition.y);
 
 	// And mouse movement
-	ivec2 MouseMovement = m_LastMousePos - MousePos;
+	ivec2 MouseMovement = m_LastMousePos - MousePosition;
 
+	m_InternalState.m_MousePosition = MousePosition;
+	m_InternalState.m_MouseMovement = MouseMovement;
 
+	for (int i = m_States.GetSize(); i--;)
+	{
+		FSharedPtr<FInputState> State = m_States[i].Lock();
+
+		if (State)
+			*State = m_InternalState;
+		else
+			m_States.RemoveAt(i);
+	}
+
+	m_InternalState.ClearEvents();
+
+	m_LastMousePos = MousePosition;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -82,6 +241,24 @@ void FInputDriver_GLFW::ShowSystemMouseCursor()
 void FInputDriver_GLFW::HideSystemMouseCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Press
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_GLFW::Press(FInputScanCode Code, int iDevice)
+{
+	m_InternalState.Press(Code, iDevice);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Release
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_GLFW::Release(FInputScanCode Code, int iDevice)
+{
+	m_InternalState.Release(Code, iDevice);
 }
 
 #if 0
@@ -642,4 +819,5 @@ int NInputKit::TranslateKey(const FString& Name)
 	else
 		return FToUpper(Name[0]);
 }
+
 #endif

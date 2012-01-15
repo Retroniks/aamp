@@ -62,6 +62,8 @@ public:
 	void Clear();
 	// Inserts a char at the specified index
 	void InsertAt(int Index, int Char);
+	// Inserts a string at the specified index
+	void InsertAt(int Index, const FString& Text);
 	// Removes the char at the specified index
 	void RemoveAt(int Index);
 	// Removes the last char

@@ -14,11 +14,75 @@
 class FString;
 class FStepInfo;
 
-// Input code
-enum FInputCode
+// Misc constants
+enum
 {
+	F_INPUT_MAX_DEVICES				= 4,
+	F_INPUT_MAX_TEXT				= 32,
+
+	F_INPUT_SCANCODE_MOUSE_START	= 0,
+	F_INPUT_SCANCODE_MOUSE_NUM		= 16,
+	F_INPUT_SCANCODE_JOYSTICK_START	= F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM,
+	F_INPUT_SCANCODE_JOYSTICK_NUM	= 32,
+	F_INPUT_SCANCODE_KEYBOARD_START	= F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM,
+	F_INPUT_SCANCODE_KEYBOARD_NUM	= 128,
+};
+
+// Scan codes
+enum FInputScanCode
+{
+	// Mouse
+	F_INPUT_MOUSE_0					= F_INPUT_SCANCODE_MOUSE_START,
+	F_INPUT_MOUSE_1,
+	F_INPUT_MOUSE_2,
+	F_INPUT_MOUSE_3,
+	F_INPUT_MOUSE_4,
+	F_INPUT_MOUSE_5,
+	F_INPUT_MOUSE_6,
+	F_INPUT_MOUSE_7,
+	F_INPUT_MOUSE_X_POS,
+	F_INPUT_MOUSE_X_NEG,
+	F_INPUT_MOUSE_Y_POS,
+	F_INPUT_MOUSE_Y_NEG,
+	F_INPUT_MOUSE_WHEEL_POS,
+	F_INPUT_MOUSE_WHEEL_NEG,
+
+	// Joystick / Gamepad
+	F_INPUT_JOY_0					= F_INPUT_SCANCODE_JOYSTICK_START,
+	F_INPUT_JOY_1,
+	F_INPUT_JOY_2,
+	F_INPUT_JOY_3,
+	F_INPUT_JOY_4,
+	F_INPUT_JOY_5,
+	F_INPUT_JOY_6,
+	F_INPUT_JOY_7,
+	F_INPUT_JOY_8,
+	F_INPUT_JOY_9,
+	F_INPUT_JOY_10,
+	F_INPUT_JOY_11,
+	F_INPUT_JOY_12,
+	F_INPUT_JOY_13,
+	F_INPUT_JOY_14,
+	F_INPUT_JOY_15,
+	F_INPUT_JOY_16,
+	F_INPUT_JOY_17,
+	F_INPUT_JOY_18,
+	F_INPUT_JOY_19,
+	F_INPUT_JOY_20,
+	F_INPUT_JOY_21,
+	F_INPUT_JOY_22,
+	F_INPUT_JOY_23,
+	F_INPUT_JOY_24,
+	F_INPUT_JOY_25,
+	F_INPUT_JOY_26,
+	F_INPUT_JOY_27,
+	F_INPUT_JOY_28,
+	F_INPUT_JOY_29,
+	F_INPUT_JOY_30,
+	F_INPUT_JOY_31,
+
 	// Keyboard
-	F_INPUT_KEY_0,
+	F_INPUT_KEY_0					= F_INPUT_SCANCODE_KEYBOARD_START,
 	F_INPUT_KEY_1,
 	F_INPUT_KEY_2,
 	F_INPUT_KEY_3,
@@ -88,97 +152,145 @@ enum FInputCode
 	F_INPUT_KEY_HOME,
 	F_INPUT_KEY_END,
 
-	// Mouse
-	F_INPUT_MOUSE_0						= 0x100,
-	F_INPUT_MOUSE_1,
-	F_INPUT_MOUSE_2,
-	F_INPUT_MOUSE_3,
-	F_INPUT_MOUSE_4,
-	F_INPUT_MOUSE_5,
-	F_INPUT_MOUSE_6,
-	F_INPUT_MOUSE_7,
-	F_INPUT_MOUSE_WHEEL_POS,
-	F_INPUT_MOUSE_WHEEL_NEG,
-
-	// Joystick / Gamepad
-	F_INPUT_JOY_0						= 0x110,
-	F_INPUT_JOY_1,
-	F_INPUT_JOY_2,
-	F_INPUT_JOY_3,
-	F_INPUT_JOY_4,
-	F_INPUT_JOY_5,
-	F_INPUT_JOY_6,
-	F_INPUT_JOY_7,
-	F_INPUT_JOY_8,
-	F_INPUT_JOY_9,
-	F_INPUT_JOY_10,
-	F_INPUT_JOY_11,
-	F_INPUT_JOY_12,
-	F_INPUT_JOY_13,
-	F_INPUT_JOY_14,
-	F_INPUT_JOY_15,
-	F_INPUT_JOY_16,
-	F_INPUT_JOY_17,
-	F_INPUT_JOY_18,
-	F_INPUT_JOY_19,
-	F_INPUT_JOY_20,
-	F_INPUT_JOY_21,
-	F_INPUT_JOY_22,
-	F_INPUT_JOY_23,
-	F_INPUT_JOY_24,
-	F_INPUT_JOY_25,
-	F_INPUT_JOY_26,
-	F_INPUT_JOY_27,
-	F_INPUT_JOY_28,
-	F_INPUT_JOY_29,
-	F_INPUT_JOY_30,
-	F_INPUT_JOY_31,
-
-	F_INPUT_MAX_CODES
-};
-
-// Event types
-enum FInputEventType
-{
-	F_INPUT_EVENTTYPE_MOUSE,			// Mouse event
-	F_INPUT_EVENTTYPE_KEYBOARD,			// Keyboard event
-	F_INPUT_EVENTTYPE_JOYSTICK,			// Joystick event
-	F_INPUT_EVENTTYPE_CHAR,				// Single character
-	F_INPUT_EVENTTYPE_TEXT,				// Text input event
+	F_INPUT_MAX_SCANCODES
 };
 
 // Flags
 enum FInputFlag
 {
-	F_INPUT_FLAG_DOWN					= F_BIT(0),
-	F_INPUT_FLAG_PRESS					= F_BIT(1),
-	F_INPUT_FLAG_RELEASE				= F_BIT(2),
-	F_INPUT_FLAG_REPEAT					= F_BIT(3),
+	F_INPUT_FLAG_DOWN				= F_BIT(0),
+	F_INPUT_FLAG_PRESS				= F_BIT(1),
+	F_INPUT_FLAG_RELEASE			= F_BIT(2),
+	F_INPUT_FLAG_REPEAT				= F_BIT(3),
 };
 
-// Misc constants
-enum
+// Event types
+enum FInputEventType
 {
-	F_INPUT_MAX_DEVICES					= 4,
-	F_INPUT_MAX_TEXT					= 32,
+	F_INPUT_EVENTTYPE_SCANCODE,			// Scancode event
+	F_INPUT_EVENTTYPE_CHAR,				// Single character
+	F_INPUT_EVENTTYPE_TEXT,				// Multiple characters. Emiited between StartTextInput and EndTextInput calls
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInputEventScanCode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FInputEventScanCode
+{
+public:
+	// Construct event
+	void Construct(FInputScanCode ScanCode, int16 Value, uint8 Flags);
+
+	// Returns true if the scan code was pressed
+	int IsPress() const { return m_Flags & F_INPUT_FLAG_PRESS; }
+	// Returns true if the scan code was a repeat
+	int IsRepeat() const { return m_Flags & F_INPUT_FLAG_REPEAT; }
+	// Returns true if the scan code was released
+	int IsRelease() const { return m_Flags & F_INPUT_FLAG_RELEASE; }
+
+	// Returns true if this is a mouse scan code
+	bool IsMouseScanCode() const;
+	// Returns true if this is a joystick scan code
+	bool IsJoystickScanCode() const;
+	// Returns true if this is a keyboard scan code
+	bool IsKeyboardScanCode() const;
+
+	// Returns the actual scan code
+	FInputScanCode GetScanCode() const;
+	// Returns the analog value of the scan code
+	int16 GetValue() const { return m_Value; }
+
+private:
+	FInputScanCode m_ScanCode : 16;
+	int16 m_Value;
+	uint8 m_Flags;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInputEventChar
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FInputEventChar
+{
+public:
+	// Construct event
+	void Construct(char Char, uint8 Flags) { m_Char = Char; m_Flags = Flags; }
+
+	// Returns true if the scan code was pressed
+	int IsPress() const { return m_Flags & F_INPUT_FLAG_PRESS; }
+	// Returns true if the scan code was a repeat
+	int IsRepeat() const { return m_Flags & F_INPUT_FLAG_REPEAT; }
+	// Returns true if the scan code was released
+	int IsRelease() const { return m_Flags & F_INPUT_FLAG_RELEASE; }
+
+	// Returns the actual character
+	char GetChar() const { return m_Char; }
+	// Returns the actual character as a string
+	FString GetCharAsString() const;
+
+private:
+	uint8 m_Flags;
+	char m_Char;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInputEventText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FInputEventText
+{
+public:
+	// Construct event
+	void Construct(const char* pText);
+
+	// Returns text
+	FString GetText() const { return m_Text; }
+
+private:
+	char m_Text[F_INPUT_MAX_TEXT];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FInputEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FInputEvent
+class FInputEvent
 {
-	FInputEventType m_Type:4;
-	uint8 m_iDevice:4;
-	uint8 m_Flags;
-	int16 m_Key;
+public:
+	// Construct scan code event
+	void ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, int16 Value, uint8 Flags);
+	// Construct char event
+	void ConstructCharEvent(int iDevice, char Char, uint8 Flags);
+	// Constrcut text event
+	void ConstructTextEvent(int iDevice, const char* pText);
+
+	// Returns the device index that emitted this event
+	int GetDeviceIndex() const { return m_iDevice; }
+
+	// Returns true if this is a scan code event
+	bool IsScanCodeEvent() const { return m_Type == F_INPUT_EVENTTYPE_SCANCODE; }
+	// Returns true if this is a single character event
+	bool IsCharEvent() const { return m_Type == F_INPUT_EVENTTYPE_CHAR; }
+	// Returns true if this is a text event
+	bool IsTextEvent() const { return m_Type == F_INPUT_EVENTTYPE_TEXT; }
+
+	// Return the scan code event
+	const FInputEventScanCode& GetScanCodeEvent() const;
+	// Return the character event
+	const FInputEventChar& GetCharEvent() const;
+	// Return the text event
+	const FInputEventText& GetTextEvent() const;
+
+private:
+	FInputEventType m_Type : 4;
+	uint8 m_iDevice : 4;
 
 	union
 	{
-		int16 m_Value;
-		uint8 m_Char;
-		uint8 m_Text[F_INPUT_MAX_TEXT];
+		FInputEventScanCode m_ScanCodeEvent;
+		FInputEventChar m_CharEvent;
+		FInputEventText m_TextEvent;
 	};
 };
 
@@ -189,14 +301,17 @@ struct FInputEvent
 class FInputState
 {
 public:
+	FInputState();
+	~FInputState();
+
 	// Returns true if the specified key is down
-	bool IsDown(FInputCode Code, int iDevice = 0) const;
+	bool IsDown(FInputScanCode Code, int iDevice = 0) const;
 	// Returns true if the specified key was pressed
-	bool IsPressed(FInputCode Code, int iDevice = 0) const;
+	bool IsPressed(FInputScanCode Code, int iDevice = 0) const;
 	// Returns true if the specified key was released
-	bool IsReleased(FInputCode Code, int iDevice = 0) const;
+	bool IsReleased(FInputScanCode Code, int iDevice = 0) const;
 	// Returns the value of the specified key
-	int16 GetValue(FInputCode Code, int iDevice = 0) const;
+	int16 GetValue(FInputScanCode Code, int iDevice = 0) const;
 	// Returns the mouse cursor position
 	ivec2 GetMousePosition() const;
 	// Returns the mouse cursor movement
@@ -211,14 +326,17 @@ public:
 	// Clear event queue
 	void ClearEvents();
 
-private:
+	void Press(FInputScanCode Code, int iDevice);
+	void Release(FInputScanCode Code, int iDevice);
+
+//private:
 	ivec2 m_MousePosition;
 	ivec2 m_MouseMovement;
 
 	FArray<FInputEvent> m_Events;
 	
-	int16 m_KeyValue[F_INPUT_MAX_CODES][F_INPUT_MAX_DEVICES];
-	uint32 m_KeyState[F_INPUT_MAX_CODES][F_INPUT_MAX_DEVICES];
+	int16 m_KeyValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	uint32 m_KeyState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -230,6 +348,11 @@ class FInputDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FInputDriver, FDeviceDriver);
 
 public:
+	// Install driver
+	virtual bool Install() pure;
+	// Uninstall driver
+	virtual void Uninstall() pure;
+
 	// Creates a new input state
 	virtual FSharedPtr<FInputState> CreateState() pure;
 

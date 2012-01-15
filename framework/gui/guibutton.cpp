@@ -51,7 +51,7 @@ void FGTKButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKEle
 	else
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
-	// OnPaint text
+	// Paint text
 	int FontSize = pElement->GetDefaultFontSize();
 	FFont* pFont = pElement->GetDefaultFont();
 	const ivec2& Size = pButton->GetSize();
@@ -108,7 +108,7 @@ void FGTKButtonLook_Toggle::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKEleme
 	else
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
-	// OnPaint text
+	// Paint text
 	int FontSize = pElement->GetDefaultFontSize();
 	FFont* pFont = pElement->GetDefaultFont();
 	const ivec2& Size = pButton->GetSize();

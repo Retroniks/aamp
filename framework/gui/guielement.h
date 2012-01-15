@@ -111,7 +111,8 @@ public:
 	virtual ivec2			GetInnerSize()												const	{ return m_Size - 2*m_Margin; }
 	virtual bool			IsPointInside(const ivec2& p)								const;
 
-	virtual void			OnKeyboardEvent(const FInputEvent&)									{ }
+	virtual void			OnKeyboardType(const FInputEvent&)									{ }
+	virtual void			OnKeyboardScanCode(const FInputEvent&)								{ }
 	virtual void 			OnMouseEnter(const FInputState&)									{ }
 	virtual void 			OnMouseLeave(const FInputState&)									{ }
 	virtual bool			OnMouseClick(const FInputState&, int Button)						{ return false; }
