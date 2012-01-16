@@ -132,7 +132,7 @@ void FGTKFrame::OnProperties(const FRegistry<>& Reg)
 		Button->SetText(Title);
 		Button->SetSizeY(m_FoldUpHeight);
 		Button->SetPercentualSize(ivec2(100, -1));
-		Button->Signal_OnClick.AddListener(pClickFunction);
+		Button->m_Signal_OnClick.AddListener(pClickFunction);
 		m_Buttons.PushBack(Button);
 
 		SetSizeY(m_FoldUpHeight);
@@ -197,7 +197,7 @@ int FGTKFrame::AddTab(const FString& Text)
 
 	Button->SetText(Text);
 	Button->SetSizeY(Button->GetLook()->GetSize().y);
-	Button->Signal_OnClick.AddListener(pClickFunction);
+	Button->m_Signal_OnClick.AddListener(pClickFunction);
 
 	m_TabFrames.PushBack(Frame);
 	m_Buttons.PushBack(Button);
@@ -241,7 +241,7 @@ void FGTKFrame::SetActiveTab(int iTab)
 	m_Buttons[iTab]->SetDown(true);
 	m_iActiveTab = iTab;
 
-	Signal_OnChangeTab(FGTKFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
+	m_Signal_OnChangeTab(FGTKFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

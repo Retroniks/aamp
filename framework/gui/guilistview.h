@@ -127,8 +127,8 @@ public:
 	FGTKListViewItemWP				GetSelectedItem()								{ return m_SelectedItem; }
 	FSharedPtr<FGTKScrollBar>		GetScrollBar();
 
-	CSignalSelect					Signal_OnSelect;
-	CSignalSelect					Signal_OnDeselect;
+	CSignalSelect					m_Signal_OnSelect;
+	CSignalSelect					m_Signal_OnDeselect;
 
 private:
 	bool							OnMouseClick(const FInputState&, int);

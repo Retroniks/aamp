@@ -94,7 +94,7 @@ bool FGTKToolBar::OnMouseClick(const FInputState& InputState, int Button)
 bool FGTKToolBar::OnMouseRelease(const FInputState&, int Button)
 {
 	if (m_iPushedButton >= 0)
-		Signal_OnClick(FGTKToolBarEvent(m_This.Lock(), m_iPushedButton));
+		m_Signal_OnClick(FGTKToolBarEvent(m_This.Lock(), m_iPushedButton));
 
 	m_iPushedButton = -1;
 

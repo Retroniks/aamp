@@ -248,7 +248,7 @@ bool FGTKElement::IsTopElement() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKElement::OnFocusGained()
 {
-	Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), true));
+	m_Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -257,7 +257,7 @@ void FGTKElement::OnFocusGained()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKElement::OnFocusLost()
 {
-	Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), false));
+	m_Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), false));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

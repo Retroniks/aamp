@@ -101,8 +101,8 @@ public:
 	FGTKTreeViewItemWP			GetSelectedItem();
 	CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
-	CSignalSelect				Signal_OnSelect;
-	CSignalSelect				Signal_OnDeselect;
+	CSignalSelect				m_Signal_OnSelect;
+	CSignalSelect				m_Signal_OnDeselect;
 
 private:
 	void						RebuildItemList(const FGTKTreeViewItemSP&, int Indentation);

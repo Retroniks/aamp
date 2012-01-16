@@ -99,7 +99,7 @@ public:
 	EType			GetType()				const	{ return m_Type; }
 	const FString&	GetText()				const	{ return m_Text; }
 
-	CSignalClick	Signal_OnClick;
+	CSignalClick	m_Signal_OnClick;
 
 protected:
 	void			CreateLook();

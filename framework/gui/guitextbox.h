@@ -42,8 +42,8 @@ public:
 	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
-	void			OnKeyboardType(const FInputEvent& );
-	void			OnKeyboardScanCode(const FInputEvent&);
+	void			OnKeyboardType(const FInputEvent&, const FString& Text);
+	void			OnKeyboardScanCode(const FInputEvent&, const FInputEventScanCode&);
 	bool			OnMouseClick(const FInputState&, int Button);
 	bool			OnMouseRelease(const FInputState&, int Button);
 	bool			OnMouseMove(const FInputState&);
@@ -55,7 +55,7 @@ public:
 	void			SetEmbeddedMode(bool b)			{ m_bEmbeddedMode = b; }
 	const FString&	GetText()				const	{ return m_Text; }
 
-	CSignalType		Signal_OnKeyboardEvent;
+	CSignalType		m_Signal_OnKeyboardEvent;
 
 private:
 	void			SetCursorPos(int Pos);

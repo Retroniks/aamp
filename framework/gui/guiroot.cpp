@@ -53,7 +53,7 @@ bool FGTKRoot::Initialize(const ivec2& GuiSize)
 	m_InputState = pInputDrv->CreateState();
 
 	// Resize signal
-	pRenderDrv->Signal_OnDisplayResize.AddListener(F_MEMBERFUNCTOR1(OnDisplayResize, FRenderDriver*));
+	pRenderDrv->m_Signal_OnDisplayResize.AddListener(F_MEMBERFUNCTOR1(OnDisplayResize, FRenderDriver*));
 
 	Enable();
 
@@ -203,20 +203,21 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 					}
 					if (ScanCodeEvent.IsRelease())
 						HandleMouseUp(CurHotElement, ScanCodeEvent.GetScanCode());
-					if (Event.m_ScanCodeEvent.m_ScanCode == F_INPUT_MOUSE_WHEEL_POS)
-						HandleMouseWheel(CurHotElement, ScanCodeEvent.GetValue());
+
+					if (ScanCodeEvent.GetScanCode() == F_INPUT_MOUSE_WHEEL_POS)
+						HandleMouseWheel(CurHotElement, (int)ScanCodeEvent.GetValue());
+					else if (ScanCodeEvent.GetScanCode() == F_INPUT_MOUSE_WHEEL_NEG)
+						HandleMouseWheel(CurHotElement, -(int)ScanCodeEvent.GetValue());
 				}
 
 				// Keyboard event
 				if (ScanCodeEvent.IsKeyboardScanCode())
-					m_FocusElement.Lock()->OnKeyboardScanCode(Event);
-				//else if (Event.m_Type == F_INPUT_EVENTTYPE_CHAR || Event.m_Type == F_INPUT_EVENTTYPE_TEXT)
-				//	m_FocusElement.Lock()->OnKeyboardType(Event);
+					m_FocusElement.Lock()->OnKeyboardScanCode(Event, ScanCodeEvent);
 			}
-			else
-			{
-
-			}
+			else if (Event.IsCharEvent())
+				m_FocusElement.Lock()->OnKeyboardType(Event, Event.GetCharEvent().GetCharAsString());
+			else if (Event.IsTextEvent())
+				m_FocusElement.Lock()->OnKeyboardType(Event, Event.GetTextEvent().GetText());
 		}
 
 		// Mouse move

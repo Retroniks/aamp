@@ -113,35 +113,34 @@ void FGTKTextBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnKeyboardType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyboardType(const FInputEvent& Event)
+void FGTKTextBox::OnKeyboardType(const FInputEvent& Event, const FString& Text)
 {
 	if (m_bReadOnly)
 		return;
 
 	F_ASSERT(m_CursorPos >= 0 && m_CursorPos <= m_Text.GetLength());
 
-	FString Text = Event.GetText();
-
 	m_bDoSelect = false;
 	m_Text.InsertAt(m_CursorPos, Text);
 	SetCursorPos(m_CursorPos + Text.GetLength());
+
+	m_Signal_OnKeyboardEvent(FGTKInputEvent(m_This.Lock(), Event));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyboardScanCode(const FInputEvent& Event)
+void FGTKTextBox::OnKeyboardScanCode(const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (m_bReadOnly)
 		return;
 
 	F_ASSERT(m_CursorPos >= 0 && m_CursorPos <= m_Text.GetLength());
 
-	uint8 Flags = Event.m_ScanCodeEvent.m_Flags;
-	uint16 ScanCode = Event.m_ScanCodeEvent.m_ScanCode;
+	FInputScanCode ScanCode = ScanCodeEvent.GetScanCode();
 
-	if (Flags & F_INPUT_FLAG_PRESS)
+	if (ScanCodeEvent.IsPress())
 	{
 		switch (ScanCode)
 		{
@@ -188,9 +187,9 @@ void FGTKTextBox::OnKeyboardScanCode(const FInputEvent& Event)
 				break;
 		}
 
-		Signal_OnKeyboardEvent(FGTKInputEvent(m_This.Lock(), Event));
+		m_Signal_OnKeyboardEvent(FGTKInputEvent(m_This.Lock(), Event));
 	}
-	else if (Flags & F_INPUT_FLAG_RELEASE)
+	else if (ScanCodeEvent.IsRelease())
 	{
 		switch (ScanCode)
 		{

@@ -1410,7 +1410,7 @@ void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 	m_BackbufferWidth = Size.x;
 	m_BackbufferHeight = Size.y;
 
-	Signal_OnDisplayResize(this);
+	m_Signal_OnDisplayResize(this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

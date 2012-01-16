@@ -228,12 +228,12 @@ bool FGTKButton::OnMouseClick(const FInputState& InputState, int Button)
 		else if (m_Type == TYPE_TOGGLE)
 		{
 			m_bDown = !m_bDown;
-			Signal_OnClick( FGTKButtonEvent_Click(m_This.Lock(), m_bDown) );
+			m_Signal_OnClick( FGTKButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 		else if (m_Type == TYPE_TAB && !m_bDown)
 		{
 			m_bDown = true;
-			Signal_OnClick( FGTKButtonEvent_Click(m_This.Lock(), m_bDown) );
+			m_Signal_OnClick( FGTKButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 	}
 
@@ -251,7 +251,7 @@ bool FGTKButton::OnMouseRelease(const FInputState&, int Button)
 		if (m_Type == TYPE_STANDARD)
 		{
 			m_bDown = false;
-			Signal_OnClick( FGTKButtonEvent_Click(m_This.Lock(), m_bDown) );
+			m_Signal_OnClick( FGTKButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 	}
 

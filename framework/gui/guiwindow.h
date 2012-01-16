@@ -69,7 +69,7 @@ public:
 	int				GetDrawBuffer() const { return m_DrawBuffer; }
 	const FString&	GetCaption() const { return m_Caption; }
 
-	CSignalClick	Signal_OnClose;
+	CSignalClick	m_Signal_OnClose;
 
 protected:
 	void			OnMouseLeave(const FInputState&);

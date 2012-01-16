@@ -299,7 +299,7 @@ void FGTKListView::Clear()
 	if (!m_SelectedItem.IsExpired())
 	{
 		m_SelectedItem.Reset();
-		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
+		m_Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
 	}
 
 	m_Items.Clear();
@@ -342,7 +342,7 @@ void FGTKListView::RemoveItem(const FGTKListViewItemSP& Item)
 
 	if (Item == m_SelectedItem)
 	{
-		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
+		m_Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
 		m_SelectedItem.Reset();
 	}
 
@@ -521,9 +521,9 @@ void FGTKListView::Select(const FGTKListViewItemSP& Item)
 	m_SelectedItem = Item;
 
 	if (Item)
-		Signal_OnSelect(FGTKSelectEvent(m_This.Lock(), Item));
+		m_Signal_OnSelect(FGTKSelectEvent(m_This.Lock(), Item));
 	else
-		Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), PrevSelected));
+		m_Signal_OnDeselect(FGTKSelectEvent(m_This.Lock(), PrevSelected));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

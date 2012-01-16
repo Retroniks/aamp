@@ -221,8 +221,8 @@ void FGTKTreeView::OnProperties(const FRegistry<>& Reg)
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->Signal_OnSelect.AddListener(FNew FSignalFunction1<FGTKSelectEvent>(Signal_OnSelect));
-	m_ListView->Signal_OnDeselect.AddListener(FNew FSignalFunction1<FGTKSelectEvent>(Signal_OnDeselect));
+	m_ListView->m_Signal_OnSelect.AddListener(FNew FSignalFunction1<FGTKSelectEvent>(m_Signal_OnSelect));
+	m_ListView->m_Signal_OnDeselect.AddListener(FNew FSignalFunction1<FGTKSelectEvent>(m_Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

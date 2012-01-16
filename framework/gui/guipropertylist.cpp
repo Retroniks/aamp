@@ -74,8 +74,8 @@ public:
 		GetPropertyValue(bChecked);
 
 		m_CheckBox = FSharedPtr<FGTKCheckBox>(FNew FGTKCheckBox);
-		m_CheckBox->Signal_OnChange.AddListener(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
-		m_CheckBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
+		m_CheckBox->m_Signal_OnChange.AddListener(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
+		m_CheckBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
 		m_CheckBox->SetChecked(bChecked);
 
 		AddChild(m_CheckBox);
@@ -133,8 +133,8 @@ public:
 		m_TextBox->SetText(GetPropertyValueString());
 		m_TextBox->SetReadOnly(IsReadOnly());
 		m_TextBox->SetEmbeddedMode(true);
-		m_TextBox->Signal_OnKeyboardEvent.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKInputEvent));
-		m_TextBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
+		m_TextBox->m_Signal_OnKeyboardEvent.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKInputEvent));
+		m_TextBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
 
 		AddChild(m_TextBox);
 	}
@@ -401,7 +401,7 @@ void FGTKPropertyList::SetProperty(const FString& Key, const FProperty& Property
 {
 	m_Properties.SetProperty(Key, Property);
 
-	Signal_OnChange(FGTKPropertyListChangeEvent(m_This.Lock(), m_Properties));
+	m_Signal_OnChange(FGTKPropertyListChangeEvent(m_This.Lock(), m_Properties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -412,7 +412,7 @@ void FGTKPropertyList::ResetProperty(const FString& Key)
 {
 	m_Properties.RemoveProperty(Key);
 
-	Signal_OnChange(FGTKPropertyListChangeEvent(m_This.Lock(), m_Properties));
+	m_Signal_OnChange(FGTKPropertyListChangeEvent(m_This.Lock(), m_Properties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

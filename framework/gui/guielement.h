@@ -111,8 +111,8 @@ public:
 	virtual ivec2			GetInnerSize()												const	{ return m_Size - 2*m_Margin; }
 	virtual bool			IsPointInside(const ivec2& p)								const;
 
-	virtual void			OnKeyboardType(const FInputEvent&)									{ }
-	virtual void			OnKeyboardScanCode(const FInputEvent&)								{ }
+	virtual void			OnKeyboardType(const FInputEvent&, const FString&)					{ }
+	virtual void			OnKeyboardScanCode(const FInputEvent&, const FInputEventScanCode&)	{ }
 	virtual void 			OnMouseEnter(const FInputState&)									{ }
 	virtual void 			OnMouseLeave(const FInputState&)									{ }
 	virtual bool			OnMouseClick(const FInputState&, int Button)						{ return false; }
@@ -170,8 +170,8 @@ public:
 	template <typename T> FSharedPtr<T> FindChild(uint32 Identifier) const;
 	template <typename T> FSharedPtr<T> FindChild(const FString& Identifier) const { return FindChild<T>(FHash32(Identifier)); }
 
-	LSignalFocus			Signal_OnFocusChanged;
-	LSignalDragAndDrop		Signal_OnDragAndDrop;
+	LSignalFocus			m_Signal_OnFocusChanged;
+	LSignalDragAndDrop		m_Signal_OnDragAndDrop;
 
 private:
 	FGTKElementSP			GetFocusedElement(const ivec2&, ivec2 = ivec2(0,0));

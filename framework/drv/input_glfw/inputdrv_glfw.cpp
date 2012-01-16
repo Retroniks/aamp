@@ -152,11 +152,6 @@ static void KeyCallback(int Key, int Action)
 	else if (Action == GLFW_RELEASE)
 		FInputDriver_GLFW::ms_pThis->Release(FInputScanCode(Key), 0);
 
-	//if (Action == GLFW_PRESS)
-	//	g_KeyFlags[Key] = F_INPUT_FLAG_PRESS | F_INPUT_FLAG_DOWN;
-	//else
-	//	g_KeyFlags[Key] = F_INPUT_FLAG_RELEASE;
-
 	//if (Action == GLFW_RELEASE && FIsGraph(Key))
 	//	g_CharFlags[Key] = F_INPUT_FLAG_RELEASE;
 }
@@ -169,6 +164,7 @@ bool FInputDriver_GLFW::Install()
 {
 	ms_pThis = this;
 
+	glfwSetKeyCallback(KeyCallback);
 	glfwSetMouseButtonCallback(MouseButtonCallback);
 
 	return true;
@@ -209,6 +205,7 @@ void FInputDriver_GLFW::OnUpdate(const FStepInfo&)
 			m_States.RemoveAt(i);
 	}
 
+	m_InternalState.Tick();
 	m_InternalState.ClearEvents();
 
 	m_LastMousePos = MousePosition;

@@ -80,7 +80,7 @@ bool FGTKCheckBox::OnMouseClick(const FInputState& InputState, int Button)
 	{
 		m_bChecked = !m_bChecked;
 
-		Signal_OnChange(m_bChecked);
+		m_Signal_OnChange(m_bChecked);
 	}
 
 	return true;

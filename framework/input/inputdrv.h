@@ -18,7 +18,7 @@ class FStepInfo;
 enum
 {
 	F_INPUT_MAX_DEVICES				= 4,
-	F_INPUT_MAX_TEXT				= 32,
+	F_INPUT_MAX_TEXT_LENGTH				= 32,
 
 	F_INPUT_SCANCODE_MOUSE_START	= 0,
 	F_INPUT_SCANCODE_MOUSE_NUM		= 16,
@@ -197,7 +197,7 @@ public:
 	bool IsKeyboardScanCode() const;
 
 	// Returns the actual scan code
-	FInputScanCode GetScanCode() const;
+	FInputScanCode GetScanCode() const { return m_ScanCode; }
 	// Returns the analog value of the scan code
 	uint16 GetValue() const { return m_Value; }
 
@@ -248,7 +248,7 @@ public:
 	FString GetText() const { return m_Text; }
 
 private:
-	char m_Text[F_INPUT_MAX_TEXT];
+	char m_Text[F_INPUT_MAX_TEXT_LENGTH];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -304,6 +304,9 @@ public:
 	FInputState();
 	~FInputState();
 
+	// Tick input frame
+	void Tick();
+
 	// Returns true if the specified key is down
 	bool IsDown(FInputScanCode Code, int iDevice = 0) const;
 	// Returns true if the specified key was pressed
@@ -333,10 +336,13 @@ public:
 	ivec2 m_MousePosition;
 	ivec2 m_MouseMovement;
 
+	uint32 m_FrameIndex;
+
 	FArray<FInputEvent> m_Events;
-	
+
+	uint32 m_KeyFrameIndex[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	uint16 m_KeyValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
-	uint32 m_KeyState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	uint8 m_KeyState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

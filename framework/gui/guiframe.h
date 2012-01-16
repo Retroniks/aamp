@@ -91,7 +91,7 @@ public:
 	ivec2				GetInnerSize() const;
 	LButtonSP			GetTabButton(int i) const			{ return m_Buttons[i]; }
 
-	LSignalOnChangeTab	Signal_OnChangeTab;
+	LSignalOnChangeTab	m_Signal_OnChangeTab;
 
 private:
 	void				CreateLook();

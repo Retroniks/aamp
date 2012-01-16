@@ -57,7 +57,7 @@ public:
 	LGTKListViewSP& GetListView() { return m_ListView; }
 	const FRegistryStr& GetProperties() const { return m_Properties; }
 
-	LSignalChange Signal_OnChange;
+	LSignalChange m_Signal_OnChange;
 
 protected:
 	virtual FGTKListViewItemSP CreatePropertyItem(const FString& Key, const FProperty& Property, const FString& EditType, bool bReadOnly);

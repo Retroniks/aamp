@@ -241,7 +241,7 @@ bool FGTKWindow::OnMouseMove(const FInputState& InputState)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKWindow::Close()
 {
-	Signal_OnClose(FGTKButtonEvent_Click(m_This.Lock(), true));
+	m_Signal_OnClose(FGTKButtonEvent_Click(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

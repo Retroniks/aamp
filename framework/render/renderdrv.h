@@ -732,7 +732,7 @@ public:
 	static int GetFormatTexelSize(FRenderTextureFormat);
 
 	// Resize signal
-	FSignal1<FRenderDriver*> Signal_OnDisplayResize;
+	FSignal1<FRenderDriver*> m_Signal_OnDisplayResize;
 };
 
 typedef FWeakPtr<FTexture> FTextureWP;

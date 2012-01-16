@@ -46,7 +46,7 @@ public:
 
 	void AddButton(int iIcon, int Width = 32);
 
-	CSignalClick Signal_OnClick;
+	CSignalClick m_Signal_OnClick;
 
 private:
 	int GetHotButton(const ivec2& Position);
