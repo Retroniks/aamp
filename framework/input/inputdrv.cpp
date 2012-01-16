@@ -216,6 +216,39 @@ FString FInputEventChar::GetCharAsString() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ConstructScanCodeEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputEvent::ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, uint16 Value, uint8 Flags)
+{
+	m_Type = F_INPUT_EVENTTYPE_SCANCODE;
+	m_iDevice = iDevice;
+	m_ScanCodeEvent.Construct(ScanCode, Value, Flags);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ConstructCharEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputEvent::ConstructCharEvent(int iDevice, char Char, uint8 Flags)
+{
+	m_Type = F_INPUT_EVENTTYPE_CHAR;
+	m_iDevice = iDevice;
+	m_ScanCodeEvent.Construct(Char, Flags);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ConstructTextEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputEvent::ConstructTextEvent(int iDevice, const char* pText)
+{
+	m_Type = F_INPUT_EVENTTYPE_TEXT;
+	m_iDevice = iDevice;
+	m_TextEvent.Construct(pText);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetScanCodeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

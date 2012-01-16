@@ -157,7 +157,7 @@ public:
 		AcquireSelection();
 		ConfirmSelection();
 
-		if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCode() == F_INPUT_KEY_ENTER)
+		if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_ENTER)
 		{
 			if (m_bAnythingTyped)
 				UpdateProperty();

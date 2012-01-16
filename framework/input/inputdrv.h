@@ -180,7 +180,7 @@ class FInputEventScanCode
 {
 public:
 	// Construct event
-	void Construct(FInputScanCode ScanCode, int16 Value, uint8 Flags);
+	void Construct(FInputScanCode ScanCode, uint16 Value, uint8 Flags);
 
 	// Returns true if the scan code was pressed
 	int IsPress() const { return m_Flags & F_INPUT_FLAG_PRESS; }
@@ -199,11 +199,11 @@ public:
 	// Returns the actual scan code
 	FInputScanCode GetScanCode() const;
 	// Returns the analog value of the scan code
-	int16 GetValue() const { return m_Value; }
+	uint16 GetValue() const { return m_Value; }
 
 private:
 	FInputScanCode m_ScanCode : 16;
-	int16 m_Value;
+	uint16 m_Value;
 	uint8 m_Flags;
 };
 
@@ -259,7 +259,7 @@ class FInputEvent
 {
 public:
 	// Construct scan code event
-	void ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, int16 Value, uint8 Flags);
+	void ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, uint16 Value, uint8 Flags);
 	// Construct char event
 	void ConstructCharEvent(int iDevice, char Char, uint8 Flags);
 	// Constrcut text event
@@ -311,7 +311,7 @@ public:
 	// Returns true if the specified key was released
 	bool IsReleased(FInputScanCode Code, int iDevice = 0) const;
 	// Returns the value of the specified key
-	int16 GetValue(FInputScanCode Code, int iDevice = 0) const;
+	uint16 GetValue(FInputScanCode Code, int iDevice = 0) const;
 	// Returns the mouse cursor position
 	ivec2 GetMousePosition() const;
 	// Returns the mouse cursor movement
@@ -335,7 +335,7 @@ public:
 
 	FArray<FInputEvent> m_Events;
 	
-	int16 m_KeyValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	uint16 m_KeyValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	uint32 m_KeyState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 };
 

@@ -189,25 +189,34 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 
 		while (m_InputState->PollEvent(Event))
 		{
-			// Mouse event
-			if (Event.IsMouseScanCodeEvent())
+			if (Event.IsScanCodeEvent())
 			{
-				if (Event.m_ScanCodeEvent.m_Flags & F_INPUT_FLAG_PRESS)
-				{
-					SetFocusElement(CurHotElement);
-					HandleMouseDown(CurHotElement, Event.m_ScanCodeEvent.m_ScanCode);
-				}
-				if (Event.m_ScanCodeEvent.m_Flags & F_INPUT_FLAG_RELEASE)
-					HandleMouseUp(CurHotElement, Event.m_ScanCodeEvent.m_ScanCode);
-				if (Event.m_ScanCodeEvent.m_ScanCode == F_INPUT_MOUSE_WHEEL_POS)
-					HandleMouseWheel(CurHotElement, Event.m_ScanCodeEvent.m_Value);
-			}
+				const FInputEventScanCode& ScanCodeEvent = Event.GetScanCodeEvent();
 
-			// Keyboard event
-			if (Event.IsKeyboardScanCodeEvent())
-				m_FocusElement.Lock()->OnKeyboardScanCode(Event);
-			else if (Event.m_Type == F_INPUT_EVENTTYPE_CHAR || Event.m_Type == F_INPUT_EVENTTYPE_TEXT)
-				m_FocusElement.Lock()->OnKeyboardType(Event);
+				// Mouse event
+				if (ScanCodeEvent.IsMouseScanCode())
+				{
+					if (ScanCodeEvent.IsPress())
+					{
+						SetFocusElement(CurHotElement);
+						HandleMouseDown(CurHotElement, ScanCodeEvent.GetScanCode());
+					}
+					if (ScanCodeEvent.IsRelease())
+						HandleMouseUp(CurHotElement, ScanCodeEvent.GetScanCode());
+					if (Event.m_ScanCodeEvent.m_ScanCode == F_INPUT_MOUSE_WHEEL_POS)
+						HandleMouseWheel(CurHotElement, ScanCodeEvent.GetValue());
+				}
+
+				// Keyboard event
+				if (ScanCodeEvent.IsKeyboardScanCode())
+					m_FocusElement.Lock()->OnKeyboardScanCode(Event);
+				//else if (Event.m_Type == F_INPUT_EVENTTYPE_CHAR || Event.m_Type == F_INPUT_EVENTTYPE_TEXT)
+				//	m_FocusElement.Lock()->OnKeyboardType(Event);
+			}
+			else
+			{
+
+			}
 		}
 
 		// Mouse move
