@@ -173,8 +173,9 @@ public:
 
 	virtual TReturnType operator() ()
 	{
-		if (m_Object.IsValidPtr())
-			return (*m_Object.Lock().*m_pfnFn)();
+		FSharedPtr<TClass> Object = m_Object.Lock();
+		if (Object)
+			return (*Object.*m_pfnFn)();
 		else
 			return TReturnType();
 	}
@@ -203,8 +204,9 @@ public:
 
 	virtual TReturnType operator() (TArg0 Arg0)
 	{
-		if (m_Object.IsValidPtr())
-			return (*m_Object.Lock().*m_pfnFn)(Arg0);
+		FSharedPtr<TClass> Object = m_Object.Lock();
+		if (Object)
+			return (*Object.*m_pfnFn)(Arg0);
 		else
 			return TReturnType();
 	}
