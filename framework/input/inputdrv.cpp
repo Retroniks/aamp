@@ -150,7 +150,7 @@ void FInputState::Press(FInputScanCode ScanCode, int iDevice)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FInputState::Release(FInputScanCode ScanCode, int iDevice)
 {
-	m_KeyState[ScanCode][iDevice] &= F_INPUT_FLAG_DOWN;
+	m_KeyState[ScanCode][iDevice] &= ~F_INPUT_FLAG_DOWN;
 	m_KeyFrameIndex[ScanCode][iDevice] = m_FrameIndex;
 }
 
