@@ -339,6 +339,15 @@ public:
 	// Update scan code state
 	void UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease = 0);
 
+	// Start emitting char repeat events if enabled
+	void RepeatStart(char Char);
+	// Stop emitting char repeat events if enabled
+	void RepeatStop(char Char);
+	// Start emitting scancode repeat events if enabled
+	void RepeatStart(FInputScanCode ScanCode);
+	// Stop emitting scancode repeat events if enabled
+	void RepeatStop(FInputScanCode ScanCode);
+
 private:
 	FArray<FInputEvent> m_Events;
 

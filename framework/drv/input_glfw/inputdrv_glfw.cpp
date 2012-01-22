@@ -37,7 +37,7 @@ public:
 
 	virtual bool IsResponding() const { return true; }
 
-	FInputState& GetInternalState() { return m_State; }
+	FInputState& GetLocalState() { return m_State; }
 
 	static FInputDriver_GLFW* ms_pThis;
 
@@ -133,12 +133,12 @@ static int TranslateKey(int Key)
 
 static void MouseButtonCallback(int Button, int Action)
 {
-	FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
+	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
 
 	if (Action == GLFW_PRESS)
-		rInternalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ONE);
+		rLocalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ONE);
 	else if (Action == GLFW_RELEASE)
-		rInternalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ZERO);
+		rLocalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ZERO);
 }
 
 static void MouseWheelCallback(int Pos)
@@ -147,17 +147,17 @@ static void MouseWheelCallback(int Pos)
 	int Delta = Pos - LastPos;
 	LastPos = Pos;
 
-	FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
+	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
 
 	if (Delta > 0)
 	{
-		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_PRESS);
-		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_RELEASE);
+		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_PRESS);
+		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_RELEASE);
 	}
 	else if (Delta < 0)
 	{
-		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_PRESS);
-		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_RELEASE);
+		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_PRESS);
+		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_RELEASE);
 	}
 }
 
@@ -167,24 +167,36 @@ static void KeyCallback(int Key, int Action)
 	if (Key < 0)
 		return;
 
-	FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
+	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
+	FInputScanCode ScanCode = FInputScanCode(Key);
 
 	if (Action == GLFW_PRESS)
-		rInternalState.UpdateScanCode(0, FInputScanCode(Key), F_INPUT_VALUE_ONE);
+	{
+		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ONE);
+		rLocalState.RepeatStart(ScanCode);
+	}
 	else if (Action == GLFW_RELEASE)
-		rInternalState.UpdateScanCode(0, FInputScanCode(Key), F_INPUT_VALUE_ZERO);
+	{
+		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ZERO);
+		rLocalState.RepeatStop(ScanCode);
+	}
 }
 
 void CharCallback(int Char, int Action)
 {
+	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
+
 	if (Action == GLFW_PRESS)
 	{
-		FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
-
 		FInputEvent Event;
 		Event.ConstructCharEvent(0, Char);
 
-		rInternalState.AddEvent(Event);
+		rLocalState.AddEvent(Event);
+		rLocalState.RepeatStart(Char);
+	}
+	else if (Action == GLFW_RELEASE)
+	{
+		rLocalState.RepeatStop(Char);
 	}
 }
 
