@@ -218,7 +218,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 				}
 
 				// Keyboard event
-				if (ScanCodeEvent.IsKeyboardScanCode())
+				if (ScanCodeEvent.IsKeyboardScanCode() && !m_FocusElement.IsExpired())
 					m_FocusElement.Lock()->OnKeyboardScanCode(Event, ScanCodeEvent);
 			}
 			else if (Event.IsCharEvent())
