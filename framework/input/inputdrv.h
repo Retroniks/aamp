@@ -18,7 +18,7 @@ class FStepInfo;
 enum
 {
 	F_INPUT_MAX_DEVICES				= 4,
-	F_INPUT_MAX_TEXT_LENGTH				= 32,
+	F_INPUT_MAX_TEXT_LENGTH			= 32,
 
 	F_INPUT_SCANCODE_MOUSE_START	= 0,
 	F_INPUT_SCANCODE_MOUSE_NUM		= 16,
@@ -26,6 +26,10 @@ enum
 	F_INPUT_SCANCODE_JOYSTICK_NUM	= 32,
 	F_INPUT_SCANCODE_KEYBOARD_START	= F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM,
 	F_INPUT_SCANCODE_KEYBOARD_NUM	= 128,
+
+	F_INPUT_VALUE_ZERO				= 0x0000,
+	F_INPUT_VALUE_HALF				= 0x7FFF,
+	F_INPUT_VALUE_ONE				= 0xFFFF,
 };
 
 // Scan codes
@@ -40,10 +44,12 @@ enum FInputScanCode
 	F_INPUT_MOUSE_5,
 	F_INPUT_MOUSE_6,
 	F_INPUT_MOUSE_7,
-	F_INPUT_MOUSE_X_POS,
-	F_INPUT_MOUSE_X_NEG,
-	F_INPUT_MOUSE_Y_POS,
-	F_INPUT_MOUSE_Y_NEG,
+	F_INPUT_MOUSE_ABS_X,
+	F_INPUT_MOUSE_ABS_Y,
+	F_INPUT_MOUSE_REL_X_POS,
+	F_INPUT_MOUSE_REL_X_NEG,
+	F_INPUT_MOUSE_REL_Y_POS,
+	F_INPUT_MOUSE_REL_Y_NEG,
 	F_INPUT_MOUSE_WHEEL_POS,
 	F_INPUT_MOUSE_WHEEL_NEG,
 
@@ -158,18 +164,18 @@ enum FInputScanCode
 // Flags
 enum FInputFlag
 {
-	F_INPUT_FLAG_DOWN				= F_BIT(0),
-	F_INPUT_FLAG_PRESS				= F_BIT(1),
-	F_INPUT_FLAG_RELEASE			= F_BIT(2),
-	F_INPUT_FLAG_REPEAT				= F_BIT(3),
+	F_INPUT_FLAG_PRESS				= F_BIT(0),		// Pressed flag
+	F_INPUT_FLAG_RELEASE			= F_BIT(1),		// Released flag
+	F_INPUT_FLAG_REPEAT				= F_BIT(2),		// Repeat flag
+	F_INPUT_FLAG_VALUECHANGED		= F_BIT(3),		// Value changed flag
 };
 
 // Event types
 enum FInputEventType
 {
-	F_INPUT_EVENTTYPE_SCANCODE,			// Scancode event
-	F_INPUT_EVENTTYPE_CHAR,				// Single character
-	F_INPUT_EVENTTYPE_TEXT,				// Multiple characters. Emiited between StartTextInput and EndTextInput calls
+	F_INPUT_EVENTTYPE_SCANCODE,						// Scancode event
+	F_INPUT_EVENTTYPE_CHAR,							// Single character
+	F_INPUT_EVENTTYPE_TEXT,							// Multiple characters. Emiited between StartTextInput and EndTextInput calls
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -188,6 +194,8 @@ public:
 	int IsRepeat() const { return m_Flags & F_INPUT_FLAG_REPEAT; }
 	// Returns true if the scan code was released
 	int IsRelease() const { return m_Flags & F_INPUT_FLAG_RELEASE; }
+	// Returns true if the value of the scan code was changed on this input frame
+	int IsValueChanged() const { return m_Flags & F_INPUT_FLAG_VALUECHANGED; }
 
 	// Returns true if this is a mouse scan code
 	bool IsMouseScanCode() const;
@@ -215,14 +223,7 @@ class FInputEventChar
 {
 public:
 	// Construct event
-	void Construct(char Char, uint8 Flags) { m_Char = Char; m_Flags = Flags; }
-
-	// Returns true if the scan code was pressed
-	int IsPress() const { return m_Flags & F_INPUT_FLAG_PRESS; }
-	// Returns true if the scan code was a repeat
-	int IsRepeat() const { return m_Flags & F_INPUT_FLAG_REPEAT; }
-	// Returns true if the scan code was released
-	int IsRelease() const { return m_Flags & F_INPUT_FLAG_RELEASE; }
+	void Construct(char Char) { m_Char = Char; }
 
 	// Returns the actual character
 	char GetChar() const { return m_Char; }
@@ -230,7 +231,6 @@ public:
 	FString GetCharAsString() const;
 
 private:
-	uint8 m_Flags;
 	char m_Char;
 };
 
@@ -261,7 +261,7 @@ public:
 	// Construct scan code event
 	void ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, uint16 Value, uint8 Flags);
 	// Construct char event
-	void ConstructCharEvent(int iDevice, char Char, uint8 Flags);
+	void ConstructCharEvent(int iDevice, char Char);
 	// Constrcut text event
 	void ConstructTextEvent(int iDevice, const char* pText);
 
@@ -300,6 +300,11 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FInputState
 {
+	enum
+	{
+		KEYSTATE_DOWN = F_BIT(0),
+	};
+
 public:
 	FInputState();
 	~FInputState();
@@ -316,11 +321,11 @@ public:
 	// Returns the value of the specified key
 	uint16 GetValue(FInputScanCode Code, int iDevice = 0) const;
 	// Returns the mouse cursor position
-	ivec2 GetMousePosition() const;
+	ivec2 GetMousePosition(int iDevice = 0) const;
 	// Returns the mouse cursor movement
-	ivec2 GetMouseMovement() const;
+	ivec2 GetMouseMovement(int iDevice = 0) const;
 	// Returns the mouse cursor movement in floating point
-	vec2 GetMouseMovementf() const;
+	vec2 GetMouseMovementf(int iDevice = 0) const;
 
 	// Add an event to the queue
 	void AddEvent(const FInputEvent&);
@@ -329,20 +334,19 @@ public:
 	// Clear event queue
 	void ClearEvents();
 
-	void Press(FInputScanCode Code, int iDevice);
-	void Release(FInputScanCode Code, int iDevice);
+	// Update mouse movement
+	void UpdateMouse(int iDevice, const ivec2& Position, const ivec2& Movement);
+	// Update scan code state
+	void UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease = 0);
 
-//private:
-	ivec2 m_MousePosition;
-	ivec2 m_MouseMovement;
+private:
+	FArray<FInputEvent> m_Events;
 
 	uint32 m_FrameIndex;
 
-	FArray<FInputEvent> m_Events;
-
-	uint32 m_KeyFrameIndex[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
-	uint16 m_KeyValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
-	uint8 m_KeyState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	uint32 m_ScanCodeFrameIndex[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	uint16 m_ScanCodeValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	uint8 m_ScanCodeState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

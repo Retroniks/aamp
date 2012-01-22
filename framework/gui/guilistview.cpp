@@ -96,10 +96,10 @@ bool FGTKListViewItem::OnMouseRelease(const FInputState&, int Button)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnFocusSet
+// Function:	OnFocusGained
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListViewItem::OnFocusSet()
+void FGTKListViewItem::OnFocusGained()
 {
 	AcquireSelection();
 }

@@ -166,7 +166,7 @@ public:
 			m_bAnythingTyped = true;
 	}
 
-	void OnFocusSet()
+	void OnFocusGained()
 	{
 		AcquireSelection();
 		ConfirmSelection();
@@ -507,7 +507,7 @@ FString FGTKPropertyItem::GetPropertyValueString() const
 void FGTKPropertyItem::OnChildFocusChanged(FGTKFocusEvent Event)
 {
 	if (Event.InFocus())
-		OnFocusSet();
+		OnFocusGained();
 	else
 		OnFocusLost();
 }

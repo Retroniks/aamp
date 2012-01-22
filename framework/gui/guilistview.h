@@ -39,7 +39,7 @@ public:
 	bool				OnMouseMove(const FInputState&);
 	bool				OnMouseClick(const FInputState&, int Button);
 	bool				OnMouseRelease(const FInputState&, int Button);
-	void				OnFocusSet();
+	void				OnFocusGained();
 	void				OnFocusLost();
 
 	bool				IsSelected() const;

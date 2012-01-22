@@ -12,9 +12,9 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FInputState::FInputState()
 {
-	FMemZero(m_KeyFrameIndex, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_KeyFrameIndex[0][0]));
-	FMemZero(m_KeyState, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_KeyState[0][0]));
-	FMemZero(m_KeyValue, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_KeyValue[0][0]));
+	FMemZero(m_ScanCodeFrameIndex, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeFrameIndex[0][0]));
+	FMemZero(m_ScanCodeState, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeState[0][0]));
+	FMemZero(m_ScanCodeValue, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeValue[0][0]));
 
 	m_FrameIndex = 0;
 }
@@ -42,7 +42,7 @@ void FInputState::Tick()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FInputState::IsDown(FInputScanCode ScanCode, int iDevice) const
 {
-	return (m_KeyState[ScanCode][iDevice] & F_INPUT_FLAG_DOWN) != 0;
+	return (m_ScanCodeState[ScanCode][iDevice] & KEYSTATE_DOWN) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -51,8 +51,8 @@ bool FInputState::IsDown(FInputScanCode ScanCode, int iDevice) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FInputState::IsPressed(FInputScanCode ScanCode, int iDevice) const
 {
-	return (m_KeyState[ScanCode][iDevice] & F_INPUT_FLAG_DOWN) && 
-		m_KeyFrameIndex[ScanCode][iDevice] == m_FrameIndex;
+	return (m_ScanCodeState[ScanCode][iDevice] & KEYSTATE_DOWN) && 
+		m_ScanCodeFrameIndex[ScanCode][iDevice] == m_FrameIndex;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -61,8 +61,8 @@ bool FInputState::IsPressed(FInputScanCode ScanCode, int iDevice) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FInputState::IsReleased(FInputScanCode ScanCode, int iDevice) const
 {
-	return !(m_KeyState[ScanCode][iDevice] & F_INPUT_FLAG_DOWN) &&
-		m_KeyFrameIndex[ScanCode][iDevice] == m_FrameIndex;
+	return !(m_ScanCodeState[ScanCode][iDevice] & KEYSTATE_DOWN) &&
+		m_ScanCodeFrameIndex[ScanCode][iDevice] == m_FrameIndex;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,34 +71,41 @@ bool FInputState::IsReleased(FInputScanCode ScanCode, int iDevice) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint16 FInputState::GetValue(FInputScanCode ScanCode, int iDevice) const
 {
-	return m_KeyValue[ScanCode][iDevice];
+	return m_ScanCodeValue[ScanCode][iDevice];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetMousePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FInputState::GetMousePosition() const
+ivec2 FInputState::GetMousePosition(int iDevice) const
 {
-	return m_MousePosition;
+	int x = m_ScanCodeValue[F_INPUT_MOUSE_ABS_X][iDevice];
+	int y = m_ScanCodeValue[F_INPUT_MOUSE_ABS_Y][iDevice];
+
+	return ivec2(x, y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetMouseMovement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FInputState::GetMouseMovement() const
+ivec2 FInputState::GetMouseMovement(int iDevice) const
 {
-	return m_MouseMovement;
+	int x = m_ScanCodeValue[F_INPUT_MOUSE_REL_X_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_X_NEG][iDevice];
+	int y = m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_NEG][iDevice];
+
+	return ivec2(x, y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetMouseMovementf
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec2 FInputState::GetMouseMovementf() const
+vec2 FInputState::GetMouseMovementf(int iDevice) const
 {
-	return vec2((fp32)m_MouseMovement.x, (fp32)m_MouseMovement.y);
+	ivec2 Movement = GetMouseMovement(iDevice);
+	return vec2((fp32)Movement.x, (fp32)Movement.y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -135,23 +142,82 @@ void FInputState::ClearEvents()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Press
+// Function:	UpdateScanCode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputState::Press(FInputScanCode ScanCode, int iDevice)
+void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease)
 {
-	m_KeyState[ScanCode][iDevice] |= F_INPUT_FLAG_DOWN;
-	m_KeyFrameIndex[ScanCode][iDevice] = m_FrameIndex;
+	int ValueOld = m_ScanCodeValue[ScanCode][iDevice];
+
+	if (Value == ValueOld)
+		return;
+
+	int bLessThanHalf = Value < F_INPUT_VALUE_HALF;
+	int bLessThanHalfOld = ValueOld < F_INPUT_VALUE_HALF;
+
+	if (bLessThanHalfOld && !bLessThanHalf || ForcePressOrRelease & F_INPUT_FLAG_PRESS)
+	{
+		// Press
+		m_ScanCodeState[ScanCode][iDevice] |= KEYSTATE_DOWN;
+		m_ScanCodeFrameIndex[ScanCode][iDevice] = m_FrameIndex;
+
+		FInputEvent Event;
+		Event.ConstructScanCodeEvent(iDevice, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_VALUECHANGED);
+		AddEvent(Event);
+	}
+	else if (!bLessThanHalfOld && bLessThanHalf || ForcePressOrRelease & F_INPUT_FLAG_RELEASE)
+	{
+		// Release
+		m_ScanCodeState[ScanCode][iDevice] &= ~KEYSTATE_DOWN;
+		m_ScanCodeFrameIndex[ScanCode][iDevice] = m_FrameIndex;
+
+		FInputEvent Event;
+		Event.ConstructScanCodeEvent(iDevice, ScanCode, Value, F_INPUT_FLAG_RELEASE | F_INPUT_FLAG_VALUECHANGED);
+		AddEvent(Event);
+	}
+	else
+	{
+		// No press or release just a change in the analog value
+		FInputEvent Event;
+		Event.ConstructScanCodeEvent(iDevice, ScanCode, Value, F_INPUT_FLAG_VALUECHANGED);
+		AddEvent(Event);
+	}
+
+	m_ScanCodeValue[ScanCode][iDevice] = Value;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Release
+// Function:	UpdateMouse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputState::Release(FInputScanCode ScanCode, int iDevice)
+void FInputState::UpdateMouse(int iDevice, const ivec2& Position, const ivec2& Movement)
 {
-	m_KeyState[ScanCode][iDevice] &= ~F_INPUT_FLAG_DOWN;
-	m_KeyFrameIndex[ScanCode][iDevice] = m_FrameIndex;
+	UpdateScanCode(iDevice, F_INPUT_MOUSE_ABS_X, Position.x);
+	UpdateScanCode(iDevice, F_INPUT_MOUSE_ABS_Y, Position.y);
+
+	// X
+	if (Movement.x > 0)
+	{
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_POS, Movement.x);
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_NEG, 0);
+	}
+	else
+	{
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_POS, 0);
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_NEG, -Movement.x);
+	}
+
+	// X
+	if (Movement.y > 0)
+	{
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_POS, Movement.y);
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_NEG, 0);
+	}
+	else
+	{
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_POS, 0);
+		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_NEG, -Movement.y);
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -239,11 +305,11 @@ void FInputEvent::ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, u
 // Function:	ConstructCharEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputEvent::ConstructCharEvent(int iDevice, char Char, uint8 Flags)
+void FInputEvent::ConstructCharEvent(int iDevice, char Char)
 {
 	m_Type = F_INPUT_EVENTTYPE_CHAR;
 	m_iDevice = iDevice;
-	m_CharEvent.Construct(Char, Flags);
+	m_CharEvent.Construct(Char);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

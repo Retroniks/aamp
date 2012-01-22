@@ -196,18 +196,25 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 				// Mouse event
 				if (ScanCodeEvent.IsMouseScanCode())
 				{
-					if (ScanCodeEvent.IsPress())
-					{
-						SetFocusElement(CurHotElement);
-						HandleMouseDown(CurHotElement, ScanCodeEvent.GetScanCode());
-					}
-					if (ScanCodeEvent.IsRelease())
-						HandleMouseUp(CurHotElement, ScanCodeEvent.GetScanCode());
+					FInputScanCode ScanCode = ScanCodeEvent.GetScanCode();
 
-					if (ScanCodeEvent.GetScanCode() == F_INPUT_MOUSE_WHEEL_POS)
+					// Mouse wheel
+					if (ScanCode == F_INPUT_MOUSE_WHEEL_POS)
 						HandleMouseWheel(CurHotElement, (int)ScanCodeEvent.GetValue());
-					else if (ScanCodeEvent.GetScanCode() == F_INPUT_MOUSE_WHEEL_NEG)
+					else if (ScanCode == F_INPUT_MOUSE_WHEEL_NEG)
 						HandleMouseWheel(CurHotElement, -(int)ScanCodeEvent.GetValue());
+
+					// Mouse button
+					if (ScanCode >= F_INPUT_MOUSE_0 && ScanCode <= F_INPUT_MOUSE_7)
+					{
+						if (ScanCodeEvent.IsPress())
+						{
+							SetFocusElement(CurHotElement);
+							HandleMouseDown(CurHotElement, ScanCode);
+						}
+						else if (ScanCodeEvent.IsRelease())
+							HandleMouseUp(CurHotElement, ScanCode);
+					}
 				}
 
 				// Keyboard event

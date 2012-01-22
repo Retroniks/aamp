@@ -37,15 +37,13 @@ public:
 
 	virtual bool IsResponding() const { return true; }
 
-	void Press(FInputScanCode Code, int iDevice);
-	void Release(FInputScanCode Code, int iDevice);
+	FInputState& GetInternalState() { return m_State; }
 
 	static FInputDriver_GLFW* ms_pThis;
 
 private:
-	FInputState m_InternalState;
+	FInputState m_State;
 	FArray< FWeakPtr<FInputState> > m_States;
-	ivec2 m_LastMousePos;
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
@@ -135,10 +133,32 @@ static int TranslateKey(int Key)
 
 static void MouseButtonCallback(int Button, int Action)
 {
+	FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
+
 	if (Action == GLFW_PRESS)
-		FInputDriver_GLFW::ms_pThis->Press(FInputScanCode(F_INPUT_MOUSE_0 + Button), 0);
+		rInternalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ONE);
 	else if (Action == GLFW_RELEASE)
-		FInputDriver_GLFW::ms_pThis->Release(FInputScanCode(F_INPUT_MOUSE_0 + Button), 0);
+		rInternalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ZERO);
+}
+
+static void MouseWheelCallback(int Pos)
+{
+	static int LastPos = Pos;
+	int Delta = Pos - LastPos;
+	LastPos = Pos;
+
+	FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
+
+	if (Delta > 0)
+	{
+		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_PRESS);
+		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_RELEASE);
+	}
+	else if (Delta < 0)
+	{
+		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_PRESS);
+		rInternalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_RELEASE);
+	}
 }
 
 static void KeyCallback(int Key, int Action)
@@ -147,13 +167,25 @@ static void KeyCallback(int Key, int Action)
 	if (Key < 0)
 		return;
 
-	if (Action == GLFW_PRESS)
-		FInputDriver_GLFW::ms_pThis->Press(FInputScanCode(Key), 0);
-	else if (Action == GLFW_RELEASE)
-		FInputDriver_GLFW::ms_pThis->Release(FInputScanCode(Key), 0);
+	FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
 
-	//if (Action == GLFW_RELEASE && FIsGraph(Key))
-	//	g_CharFlags[Key] = F_INPUT_FLAG_RELEASE;
+	if (Action == GLFW_PRESS)
+		rInternalState.UpdateScanCode(0, FInputScanCode(Key), F_INPUT_VALUE_ONE);
+	else if (Action == GLFW_RELEASE)
+		rInternalState.UpdateScanCode(0, FInputScanCode(Key), F_INPUT_VALUE_ZERO);
+}
+
+void CharCallback(int Char, int Action)
+{
+	if (Action == GLFW_PRESS)
+	{
+		FInputState& rInternalState = FInputDriver_GLFW::ms_pThis->GetInternalState();
+
+		FInputEvent Event;
+		Event.ConstructCharEvent(0, Char);
+
+		rInternalState.AddEvent(Event);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,6 +197,8 @@ bool FInputDriver_GLFW::Install()
 	ms_pThis = this;
 
 	glfwSetKeyCallback(KeyCallback);
+	glfwSetCharCallback(CharCallback);
+	glfwSetMouseWheelCallback(MouseWheelCallback);
 	glfwSetMouseButtonCallback(MouseButtonCallback);
 
 	return true;
@@ -176,6 +210,11 @@ bool FInputDriver_GLFW::Install()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FInputDriver_GLFW::Uninstall()
 {
+	glfwSetKeyCallback(0x0);
+	glfwSetCharCallback(0x0);
+	glfwSetMouseWheelCallback(0x0);
+	glfwSetMouseButtonCallback(0x0);
+
 	ms_pThis = 0x0;
 }
 
@@ -189,26 +228,25 @@ void FInputDriver_GLFW::OnUpdate(const FStepInfo&)
 	ivec2 MousePosition;
 	glfwGetMousePos(&MousePosition.x, &MousePosition.y);
 
-	// And mouse movement
-	ivec2 MouseMovement = m_LastMousePos - MousePosition;
+	static ivec2 LastMousePosition = MousePosition;
+	ivec2 MouseMovement = MousePosition - LastMousePosition;
 
-	m_InternalState.m_MousePosition = MousePosition;
-	m_InternalState.m_MouseMovement = MouseMovement;
+	m_State.UpdateMouse(0, MousePosition, MouseMovement);
 
 	for (int i = m_States.GetSize(); i--;)
 	{
 		FSharedPtr<FInputState> State = m_States[i].Lock();
 
 		if (State)
-			*State = m_InternalState;
+			*State = m_State;
 		else
 			m_States.RemoveAt(i);
 	}
 
-	m_InternalState.Tick();
-	m_InternalState.ClearEvents();
+	m_State.Tick();
+	m_State.ClearEvents();
 
-	m_LastMousePos = MousePosition;
+	LastMousePosition = MousePosition;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -238,24 +276,6 @@ void FInputDriver_GLFW::ShowSystemMouseCursor()
 void FInputDriver_GLFW::HideSystemMouseCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Press
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDriver_GLFW::Press(FInputScanCode Code, int iDevice)
-{
-	m_InternalState.Press(Code, iDevice);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Release
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDriver_GLFW::Release(FInputScanCode Code, int iDevice)
-{
-	m_InternalState.Release(Code, iDevice);
 }
 
 #if 0
@@ -375,124 +395,6 @@ int FInputDeviceGamePad::GetButton(int iButton) const
 {
 	F_ASSERT(iButton >= 0 && iButton < m_nButtons);
 	return m_Buttons[iButton];
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-FInputDeviceMouse::FInputDeviceMouse()
-{
-	m_OldX = 0;
-	m_OldY = 0;
-	m_MovementX = 0;
-	m_MovementY = 0;
-	m_bButtonEvents = false;
-
-	FMemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
-}
-
-void FInputDeviceMouse::OnAdd()
-{
-	int x, y;
-	glfwGetMousePos(&x, &y);
-
-	m_OldX = x;
-	m_OldY = y;
-}
-
-void FInputDeviceMouse::Update(const FStepInfo&)
-{
-	F_SCOPE(FInputDeviceMouse::Update);
-
-	/*
-	ClearEvents();
-
-	int x, y;
-	glfwGetMousePos(&x, &y);
-
-	m_MovementX = x - m_OldX;
-	m_MovementY = y - m_OldY;
-	m_OldX = x;
-	m_OldY = y;
-
-	// Mouse wheel
-	int WheelValue = glfwGetMouseWheel();
-
-	if (WheelValue)
-		AddEvent(F_INPUT_MOUSE_WHEEL_POS, -1, 0, WheelValue);
-
-	// Button status
-	for (int i = 0; i < F_INPUT_MB_MAX; i++)
-	{
-		int status = glfwGetMouseButton(i);
-
-		if (status == GLFW_PRESS)
-		{
-			if (m_ButtonFlags[i] & F_INPUT_FLAG_DOWN)
-			{
-				m_ButtonFlags[i] &= ~F_INPUT_FLAG_PRESS;
-			}
-			else
-			{
-				m_ButtonFlags[i] |= F_INPUT_FLAG_PRESS;
-
-				if (m_bButtonEvents)
-					AddEvent(i, -1, F_INPUT_FLAG_PRESS);
-			}
-
-			m_ButtonFlags[i] |= F_INPUT_FLAG_DOWN;
-		}
-		else
-		{
-			if (m_ButtonFlags[i] & F_INPUT_FLAG_DOWN)
-			{
-				m_ButtonFlags[i] |= F_INPUT_FLAG_RELEASE;
-
-				if (m_bButtonEvents)
-					AddEvent(i, -1, F_INPUT_FLAG_RELEASE);
-			}
-			else
-				m_ButtonFlags[i] &= ~F_INPUT_FLAG_RELEASE;
-
-			m_ButtonFlags[i] &= ~F_INPUT_FLAG_DOWN;
-		}
-	}
-	*/
-}
-
-bool FInputDeviceMouse::IsButtonDown(FMouseButton Button) const
-{
-	return (m_ButtonFlags[Button] & F_INPUT_FLAG_DOWN) != 0;
-}
-
-bool FInputDeviceMouse::IsButtonPressed(FMouseButton Button) const
-{
-	return (m_ButtonFlags[Button] & F_INPUT_FLAG_PRESS) != 0;
-}
-
-bool FInputDeviceMouse::IsButtonReleased(FMouseButton Button) const
-{
-	return (m_ButtonFlags[Button] & F_INPUT_FLAG_RELEASE) != 0;
-}
-
-bool FInputDeviceMouse::IsAnyButtonPressed() const
-{
-	for (int i = 0; i < F_INPUT_MB_MAX; i++)
-		if (m_ButtonFlags[i] & F_INPUT_FLAG_PRESS)
-			return true;
-
-	return false;
-}
-
-void FInputDeviceMouse::SetButtonEvents(bool b)
-{
-	m_Events.Clear();
-	m_bButtonEvents = b;
-}
-
-ivec2 FInputDeviceMouse::GetCursorPosition() const
-{
-	int x, y;
-	glfwGetMousePos(&x, &y);
-	return ivec2(x, y);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
