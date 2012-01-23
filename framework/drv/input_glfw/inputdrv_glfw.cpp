@@ -173,12 +173,15 @@ static void KeyCallback(int Key, int Action)
 	if (Action == GLFW_PRESS)
 	{
 		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ONE);
-		rLocalState.RepeatStart(ScanCode);
+		rLocalState.RepeatStart(0, ScanCode);
 	}
 	else if (Action == GLFW_RELEASE)
 	{
 		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ZERO);
-		rLocalState.RepeatStop(ScanCode);
+		rLocalState.RepeatStop(0, ScanCode);
+
+		if (FIsGraph(Key))
+			rLocalState.RepeatStop(0, (char)Key);
 	}
 }
 
@@ -192,11 +195,11 @@ void CharCallback(int Char, int Action)
 		Event.ConstructCharEvent(0, Char);
 
 		rLocalState.AddEvent(Event);
-		rLocalState.RepeatStart(Char);
+		rLocalState.RepeatStart(0, Char);
 	}
 	else if (Action == GLFW_RELEASE)
 	{
-		rLocalState.RepeatStop(Char);
+		rLocalState.RepeatStop(0, Char);
 	}
 }
 
@@ -234,7 +237,7 @@ void FInputDriver_GLFW::Uninstall()
 // Function:	OnUpdate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDriver_GLFW::OnUpdate(const FStepInfo&)
+void FInputDriver_GLFW::OnUpdate(const FStepInfo& StepInfo)
 {
 	// Get mouse position
 	ivec2 MousePosition;
@@ -255,8 +258,8 @@ void FInputDriver_GLFW::OnUpdate(const FStepInfo&)
 			m_States.RemoveAt(i);
 	}
 
-	m_State.Tick();
 	m_State.ClearEvents();
+	m_State.Tick(StepInfo);
 
 	LastMousePosition = MousePosition;
 }
@@ -289,421 +292,7 @@ void FInputDriver_GLFW::HideSystemMouseCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
 }
-
-#if 0
-
-namespace
-{
-uint8 g_KeyFlags[GLFW_KEY_LAST];
-uint8 g_CharFlags[128];
-
-FSet<FInputDevice*> g_Controllers;
-
-void KeyCallback(int Key, int Action)
-{
-	if (Action == GLFW_PRESS)
-		g_KeyFlags[Key] = F_INPUT_FLAG_PRESS | F_INPUT_FLAG_DOWN;
-	else
-		g_KeyFlags[Key] = F_INPUT_FLAG_RELEASE;
-
-	if (Action == GLFW_RELEASE && FIsGraph(Key))
-		g_CharFlags[Key] = F_INPUT_FLAG_RELEASE;
-}
-
-void CharCallback(int Char, int Action)
-{
-	char Upper = FToUpper(Char);
-	char Lower = FToLower(Char);
-
-	g_CharFlags[Upper] = F_INPUT_FLAG_RELEASE;
-	g_CharFlags[Lower] = F_INPUT_FLAG_RELEASE;
-
-	if (Action == GLFW_PRESS)
-		g_CharFlags[Char] = F_INPUT_FLAG_PRESS | F_INPUT_FLAG_DOWN;
-}
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FInputDeviceGamePad
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FInputDeviceGamePad::FInputDeviceGamePad(int iGamePad)
-{
-	m_iGamePad = GLFW_JOYSTICK_1 + iGamePad;
-	m_bConnected = false;
-	m_nAxes = 0;
-	m_nButtons = 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FInputDeviceGamePad
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FInputDeviceGamePad::~FInputDeviceGamePad()
-{
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Update
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDeviceGamePad::Update(const FStepInfo&)
-{
-	F_SCOPE(FInputDeviceGamePad::Update);
-
-	if (m_bConnected)
-	{
-		glfwGetJoystickPos(m_iGamePad, m_Axes, m_nAxes);
-		glfwGetJoystickButtons(m_iGamePad, m_Buttons, m_nButtons);
-
-		// Safezones
-		for (int i = 0; i < m_nAxes; i++)
-		{
-			if (FAbs(m_Axes[i]) < 0.05f)
-				m_Axes[i] = 0.0f;
-		}
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnAdd
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDeviceGamePad::OnAdd()
-{
-	m_bConnected = glfwGetJoystickParam(m_iGamePad, GLFW_PRESENT) != 0;
-	m_nAxes = glfwGetJoystickParam(m_iGamePad, GLFW_AXES);
-	m_nButtons = glfwGetJoystickParam(m_iGamePad, GLFW_BUTTONS);
-
-	m_nAxes = FMin(m_nAxes, MAX_AXES);
-	m_nButtons = FMin(m_nButtons, MAX_BUTTONS);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnRemove
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDeviceGamePad::OnRemove()
-{
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetAxis
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FInputDeviceGamePad::GetAxis(int iAxis) const
-{
-	F_ASSERT(iAxis >= 0 && iAxis < m_nAxes);
-	return m_Axes[iAxis];
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetButton
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FInputDeviceGamePad::GetButton(int iButton) const
-{
-	F_ASSERT(iButton >= 0 && iButton < m_nButtons);
-	return m_Buttons[iButton];
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-FInputDeviceKeyboard::FInputDeviceKeyboard()
-{
-	m_TimeLeft = 0.0f;
-	m_bKeyReapat = false;
-	m_bKeyEvents = false;
-	m_bCharEvents = false;
-	m_LastPressedKey = -1;
-	m_LastPressedChar = -1;
-
-	SetKeyRepeatRate(0.025f);
-	SetKeyRepeatDelay(0.3f);
-
-	FMemZero(g_KeyFlags, sizeof(g_KeyFlags));
-}
-
-void FInputDeviceKeyboard::Update(const FStepInfo& StepInfo)
-{
-	F_SCOPE(FInputDeviceKeyboard::Update);
-
-	ClearEvents();
-
-	// Handle events
-	if (m_bKeyEvents)
-	{
-		for (int i = 0; i < GLFW_KEY_LAST; i++)
-		{
-			if (g_KeyFlags[i] & F_INPUT_FLAG_PRESS)
-				AddEvent(i, -1, F_INPUT_FLAG_PRESS);
-			else if (g_KeyFlags[i] & F_INPUT_FLAG_RELEASE)
-				AddEvent(i, -1, F_INPUT_FLAG_RELEASE);
-		}
-	}
-
-	if (m_bCharEvents)
-	{
-		for (int i = 0; i < 128; i++)
-		{
-			if (g_CharFlags[i] & F_INPUT_FLAG_PRESS)
-				AddEvent(-1, i, F_INPUT_FLAG_PRESS);
-			else if (g_CharFlags[i] & F_INPUT_FLAG_RELEASE)
-				AddEvent(-1, i, F_INPUT_FLAG_RELEASE);
-		}
-	}
-
-	// Handle key repeat
-	if (m_bKeyReapat && (m_bKeyEvents || m_bCharEvents))
-	{
-		// Check if a key is pressed
-		if (m_bKeyEvents)
-		{
-			for (int i = 0; i < GLFW_KEY_LAST; i++)
-			{
-				if (g_KeyFlags[i] & F_INPUT_FLAG_PRESS)
-				{
-					m_TimeLeft = m_KeyRepeatDelay;
-					m_LastPressedKey = i;
-					m_LastPressedChar = -1;
-					break;
-				}
-			}
-		}
-
-		// Check if a char is pressed
-		if (m_bCharEvents)
-		{
-			for (int i = 0; i < 128; i++)
-			{
-				if (g_CharFlags[i] & F_INPUT_FLAG_PRESS)
-				{
-					m_TimeLeft = m_KeyRepeatDelay;
-					m_LastPressedKey = -1;
-					m_LastPressedChar = i;
-					break;
-				}
-				else if (g_CharFlags[i] & F_INPUT_FLAG_RELEASE)
-				{
-					m_LastPressedKey = -1;
-					m_LastPressedChar = -1;
-				}
-			}
-		}
-
-		int Flags = 0;
-
-		if (m_LastPressedKey != -1)
-			Flags = g_KeyFlags[m_LastPressedKey];
-		else if (m_LastPressedChar != -1)
-			Flags = g_CharFlags[m_LastPressedChar];
-
-		if (Flags & F_INPUT_FLAG_DOWN)
-		{
-			m_TimeLeft -= StepInfo.GetDeltaTime();
-
-			if (m_TimeLeft <= 0.0f)
-			{
-				m_TimeLeft = m_KeyRepeatRate;
-				AddEvent(m_LastPressedKey, m_LastPressedChar, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
-			}
-		}
-		else
-		{
-			m_LastPressedKey = -1;
-			m_LastPressedChar = -1;
-		}
-	}
-}
-
-bool FInputDeviceKeyboard::IsKeyDown(int Key) const
-{
-	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & F_INPUT_FLAG_DOWN) != 0;
-}
-
-bool FInputDeviceKeyboard::IsKeyPressed(int Key) const
-{
-	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & F_INPUT_FLAG_PRESS) != 0;
-}
-
-bool FInputDeviceKeyboard::IsKeyReleased(int Key) const
-{
-	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & F_INPUT_FLAG_RELEASE) != 0;
-}
-
-void FInputDeviceKeyboard::SetKeyRepeat(bool b)
-{
-	m_bKeyReapat = b;
-}
-
-void FInputDeviceKeyboard::SetKeyEvents(bool b)
-{
-	m_Events.Clear();
-	m_bKeyEvents = b;
-}
-
-void FInputDeviceKeyboard::SetCharEvents(bool b)
-{
-	m_Events.Clear();
-	m_bCharEvents = b;
-}
-
-void FInputDeviceKeyboard::SetKeyRepeatRate(fp32 t)
-{
-	m_KeyRepeatRate = t;
-}
-
-void FInputDeviceKeyboard::SetKeyRepeatDelay(fp32 t)
-{
-	m_KeyRepeatDelay = t;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FInputDevice
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FInputDevice::~FInputDevice()
-{
-	NInputKit::RemoveController(this);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddEvent
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
-{
-	LEvent Event;
-
-	Event.m_Key = Key;
-	Event.m_Char = Char;
-	Event.m_Value = Value;
-	Event.m_Flags = Flags;
-
-	m_Events.PushBack(Event);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PeekEvent
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FInputDevice::PeekEvent(LEvent& rEvent)
-{
-	if (m_Events.IsEmpty())
-		return false;
-
-	rEvent = m_Events.GetLast();
-	m_Events.PopBack();
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NInputKit::Initialize()
-{
-	glfwDisable(GLFW_MOUSE_CURSOR);
-	glfwDisable(GLFW_AUTO_POLL_EVENTS);
-	glfwSetKeyCallback(KeyCallback);
-	glfwSetCharCallback(CharCallback);
-	glfwSetMouseWheel(0);
-
-	return true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Finalize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NInputKit::Finalize()
-{
-	g_Controllers.Clear();
-
-	return true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Update
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::Update(const FStepInfo& StepInfo)
-{
-	F_SCOPE(NInputKit::Update);
-
-	for (int i = 0; i < GLFW_KEY_LAST; i++)
-	{
-		if (g_KeyFlags[i] & F_INPUT_FLAG_PRESS)
-			g_KeyFlags[i] &= ~F_INPUT_FLAG_PRESS;
-
-		if (g_KeyFlags[i] & F_INPUT_FLAG_RELEASE)
-			g_KeyFlags[i] = 0;
-	}
-
-	for (int i = 0; i < 128; i++)
-	{
-		if (g_CharFlags[i] & F_INPUT_FLAG_PRESS)
-			g_CharFlags[i] &= ~F_INPUT_FLAG_PRESS;
-
-		if (g_CharFlags[i] & F_INPUT_FLAG_RELEASE)
-			g_CharFlags[i] = 0;
-	}
-
-	glfwPollEvents();
-
-	for (int i = 0;  i < g_Controllers.GetSize(); i++)
-		g_Controllers[i]->Update(StepInfo);
-
-	glfwSetMouseWheel(0);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddController
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::AddController(FInputDevice* pController)
-{
-	if (g_Controllers.Insert(pController))
-		pController->OnAdd();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RemoveController
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::RemoveController(FInputDevice* pController)
-{
-	if (g_Controllers.Remove(pController))
-		pController->OnRemove();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ShowMouseCursor
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::ShowSystemCursor()
-{
-	glfwEnable(GLFW_MOUSE_CURSOR);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	HideMouseCursor
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::HideSystemCursor()
-{
-	glfwDisable(GLFW_MOUSE_CURSOR);
-}
-
+/*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	TranslateKey
 // Description: N/A
@@ -730,5 +319,4 @@ int NInputKit::TranslateKey(const FString& Name)
 	else
 		return FToUpper(Name[0]);
 }
-
-#endif
+*/

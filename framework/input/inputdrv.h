@@ -305,12 +305,21 @@ class FInputState
 		KEYSTATE_DOWN = F_BIT(0),
 	};
 
+	struct LRepeatState
+	{
+		LRepeatState() : m_Key(-1), m_iDevice(0), m_TimeLeft(0.0f) { }
+
+		int16 m_Key;
+		int16 m_iDevice;
+		fp32 m_TimeLeft;
+	};
+
 public:
 	FInputState();
 	~FInputState();
 
 	// Tick input frame
-	void Tick();
+	void Tick(const FStepInfo&);
 
 	// Returns true if the specified key is down
 	bool IsDown(FInputScanCode Code, int iDevice = 0) const;
@@ -340,16 +349,23 @@ public:
 	void UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease = 0);
 
 	// Start emitting char repeat events if enabled
-	void RepeatStart(char Char);
+	void RepeatStart(int iDevice, char Char);
 	// Stop emitting char repeat events if enabled
-	void RepeatStop(char Char);
-	// Start emitting scancode repeat events if enabled
-	void RepeatStart(FInputScanCode ScanCode);
-	// Stop emitting scancode repeat events if enabled
-	void RepeatStop(FInputScanCode ScanCode);
+	void RepeatStop(int iDevice, char Char);
+	// Start emitting scan code repeat events if enabled
+	void RepeatStart(int iDevice, FInputScanCode ScanCode);
+	// Stop emitting scan code repeat events if enabled
+	void RepeatStop(int iDevice, FInputScanCode ScanCode);
+
+private:
+	// Sent repeat event
+	void RepeatUpdate(const FStepInfo&);
 
 private:
 	FArray<FInputEvent> m_Events;
+
+	LRepeatState m_RepeatChar;
+	LRepeatState m_RepeatScanCode;
 
 	uint32 m_FrameIndex;
 
@@ -384,4 +400,9 @@ public:
 	virtual void ShowSystemMouseCursor() { }
 	// Hides the operating system mouse cursor
 	virtual void HideSystemMouseCursor() { }
+
+	// Translate scan code to string
+	FString TranslateScanCodeToString(FInputScanCode) const;
+	// Translate string to scan code
+	FInputScanCode TranslateStringToScanCode(FString) const;
 };

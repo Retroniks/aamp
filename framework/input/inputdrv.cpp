@@ -4,7 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/stepinfo.h>
 #include "inputdrv.h"
+
+#define F_INPUT_REPEAT_RATE		0.025f
+#define F_INPUT_REPEAT_DELAY	0.3f
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FInputState
@@ -31,9 +35,11 @@ FInputState::~FInputState()
 // Function:	Tick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputState::Tick()
+void FInputState::Tick(const FStepInfo& StepInfo)
 {
 	m_FrameIndex++;
+
+	RepeatUpdate(StepInfo);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -149,7 +155,7 @@ void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Va
 {
 	int ValueOld = m_ScanCodeValue[ScanCode][iDevice];
 
-	if (Value == ValueOld)
+	if (Value == ValueOld && !ForcePressOrRelease)
 		return;
 
 	int bLessThanHalf = Value < F_INPUT_VALUE_HALF;
@@ -224,31 +230,84 @@ void FInputState::UpdateMouse(int iDevice, const ivec2& Position, const ivec2& M
 // Function:	RepeatStart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputState::RepeatStart(char Char)
+void FInputState::RepeatStart(int iDevice, char Char)
 {
+	m_RepeatChar.m_Key = (int32)Char;
+	m_RepeatChar.m_iDevice = iDevice;
+	m_RepeatChar.m_TimeLeft = F_INPUT_REPEAT_DELAY;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RepeatStop
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputState::RepeatStop(int iDevice, char Char)
+{
+	if ((int32)Char == m_RepeatChar.m_Key)
+		m_RepeatChar.m_Key = -1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RepeatStart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputState::RepeatStart(FInputScanCode ScanCode)
+void FInputState::RepeatStart(int iDevice, FInputScanCode ScanCode)
 {
-}
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RepeatStop
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputState::RepeatStop(char Char)
-{
+	m_RepeatScanCode.m_Key = (int32)ScanCode;
+	m_RepeatScanCode.m_iDevice = iDevice;
+	m_RepeatScanCode.m_TimeLeft = F_INPUT_REPEAT_DELAY;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RepeatStop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputState::RepeatStop(FInputScanCode ScanCode)
+void FInputState::RepeatStop(int iDevice, FInputScanCode ScanCode)
 {
+	if ((int32)ScanCode == m_RepeatScanCode.m_Key)
+		m_RepeatScanCode.m_Key = -1;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RepeatUpdate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
+{
+	// Char
+	if (m_RepeatChar.m_Key >= 0)
+	{
+		m_RepeatChar.m_TimeLeft -= StepInfo.GetDeltaTime();
+
+		if (m_RepeatChar.m_TimeLeft <= 0.0f)
+		{
+			FInputEvent Event;
+			Event.ConstructCharEvent(m_RepeatChar.m_iDevice, (char)m_RepeatChar.m_Key);
+
+			AddEvent(Event);
+
+			m_RepeatChar.m_TimeLeft = F_INPUT_REPEAT_RATE;
+		}
+	}
+
+	// Scancode
+	if (m_RepeatScanCode.m_Key >= 0)
+	{
+		m_RepeatScanCode.m_TimeLeft -= StepInfo.GetDeltaTime();
+
+		if (m_RepeatScanCode.m_TimeLeft <= 0.0f)
+		{
+			FInputScanCode ScanCode = (FInputScanCode)m_RepeatScanCode.m_Key;
+			uint16 Value = m_ScanCodeValue[ScanCode][m_RepeatScanCode.m_iDevice];
+
+			FInputEvent Event;
+			Event.ConstructScanCodeEvent(m_RepeatScanCode.m_iDevice, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
+
+			AddEvent(Event);
+
+			m_RepeatScanCode.m_TimeLeft = F_INPUT_REPEAT_RATE;
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -382,4 +441,24 @@ const FInputEventText& FInputEvent::GetTextEvent() const
 {
 	F_ASSERT(m_Type == F_INPUT_EVENTTYPE_TEXT);
 	return m_TextEvent;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TranslateScanCodeToString
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FString FInputDriver::TranslateScanCodeToString(FInputScanCode ScanCode) const
+{
+	return "";
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TranslateStringToScanCode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FInputScanCode FInputDriver::TranslateStringToScanCode(FString String) const
+{
+	return F_INPUT_MAX_SCANCODES; // Dummy
 }
