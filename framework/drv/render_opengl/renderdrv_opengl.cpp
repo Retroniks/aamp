@@ -44,7 +44,7 @@ public:
 	virtual int GetFeature(FRenderFeature);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual FRenderDeviceVendor GetVendor() const { return m_Vendor; };
-	virtual const FRenderDriverInfo& GetInfo() const { return m_Stat; }
+	virtual const FRenderDriverStats& GetInfo() const { return m_Stat; }
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
 
@@ -85,7 +85,7 @@ public:
 	FShaderContext_OpenGL::LShader* m_pLastShader;
 
 	FRenderDeviceVendor m_Vendor;
-	FRenderDriverInfo m_Stat;
+	FRenderDriverStats m_Stat;
 	FRenderAttrib m_CachedState;
 	FRenderTarget* m_pRenderTarget;
 

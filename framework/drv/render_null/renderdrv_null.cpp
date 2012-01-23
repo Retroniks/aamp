@@ -38,7 +38,7 @@ public:
 	virtual int GetFeature(FRenderFeature) { return 0; }
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(1280, 720); }
 	virtual FRenderDeviceVendor GetVendor() const { return F_RENDER_VENDOR_UNKNOWN; };
-	virtual const FRenderDriverInfo& GetInfo() const { static FRenderDriverInfo Stat; return Stat; }
+	virtual const FRenderDriverStats& GetInfo() const { static FRenderDriverStats Stat; return Stat; }
 };
 
 F_CLASS_REGISTER_EX(FRenderDriver_Null, "NullRenderDrv");

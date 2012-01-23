@@ -677,10 +677,10 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderDriverInfo
+// Class:		FRenderDriverStats
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDriverInfo
+class FRenderDriverStats
 {
 public:
 	void Reset()
@@ -726,7 +726,7 @@ public:
 	// Returns the backend vendor
 	virtual FRenderDeviceVendor GetVendor() const pure;
 	// Returns the number of draw calls since the last page flip
-	virtual const FRenderDriverInfo& GetInfo() const pure;
+	virtual const FRenderDriverStats& GetInfo() const pure;
 
 	// Returns the number of bytes per texel of specific color format
 	static int GetFormatTexelSize(FRenderTextureFormat);
@@ -743,8 +743,8 @@ typedef FSharedPtr<FRenderTarget> FRenderTargetSP;
 // ----------------------------------------------------------------
 // Debugging
 #ifdef F_CONF_RELEASE
-#define F_RENDER_CHECKERRORS
+#	define F_RENDER_CHECKERRORS
 #else
-void F_RENDER_CheckErrors(const char* pFile, int Line);
-#define F_RENDER_CHECKERRORS F_RENDER_CheckErrors(__FILE__, __LINE__)
+	void F_RENDER_CheckErrors(const char* pFile, int Line);
+#	define F_RENDER_CHECKERRORS F_RENDER_CheckErrors(__FILE__, __LINE__)
 #endif
