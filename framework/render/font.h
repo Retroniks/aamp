@@ -46,9 +46,10 @@ public:
 	FFontContainer();
 	~FFontContainer();
 
-	void					Add(const FString& Filename);
-	void					Add(FInputStream& rStream);
-	FFont*					Get(int iFont) { return m_Fonts[iFont]; }
+	void Clear();
+	void Add(const FString& Filename);
+	void Add(FInputStream& rStream);
+	FFont* Get(int iFont) { return m_Fonts[iFont]; }
 
 private:
 	FArray<FFont*>			m_Fonts;
