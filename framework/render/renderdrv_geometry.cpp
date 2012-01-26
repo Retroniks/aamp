@@ -34,7 +34,7 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::Create(FF_RENDER_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData)
+void FRenderBuffer::Create(FRenderBufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData)
 {
 	Destroy();
 

@@ -40,6 +40,7 @@ enum FRenderFeature
 	F_RENDER_FEATURE_ALIGNMENT_INDEXBUFFER,									// All index buffers must be aligned to this value
 	F_RENDER_FEATURE_ALIGNMENT_VERTEXBUFFER,								// All vertex buffers must be aligned to this value
 	F_RENDER_FEATURE_ALIGNMENT_CONSTANTBUFFER,								// All constant buffers must be aligned to this value
+	F_RENDER_FEATURE_HARDWARE_PCF,											// Suppors hardware shadow map PCF
 };
 
 // Device vendor
@@ -74,7 +75,7 @@ enum
 	F_RENDER_MAX_TEXTUREBINDINGS		= 8,								// Maximum number of textures in a attrib struct
 	F_RENDER_MAX_CONSTANTBINDINGS		= 2,								// Maximum number of constant buffers in a attrib struct
 	R_RENDER_ZFMT_BIT					= 0x40,								// Bit to indicate depth format
-	F_RENDER_MIPMAP_BIT					= 0x10, // Bit set if filter has mipmapping
+	F_RENDER_MIPMAP_BIT					= 0x20,								// Bit set if filter has mipmapping
 };
 
 // Texture formats
@@ -119,6 +120,7 @@ enum FRenderTextureFilter
 	F_RENDER_TEXTURE_FILTER_NEAREST_MIPMAP	= 0x02 | F_RENDER_MIPMAP_BIT,	// Simple point sampling with interpolation
 	F_RENDER_TEXTURE_FILTER_BILINEAR		= 0x04,							// Bilinear sampling
 	F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP	= 0x08 | F_RENDER_MIPMAP_BIT,	// Bilinear sampling with mipmap interpolation
+	F_RENDER_TEXTURE_FILTER_SHADOW			= 0x10,							// Hardware PCF if available
 };
 
 // Primitives
@@ -232,25 +234,25 @@ enum ERenderDriverVertexAttribBit
 };
 
 // Texture flags
-enum FF_RENDER_TextureFlag
+enum FRenderTextureFlag
 {
 	F_RENDER_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),						// Texture is shadow map
 };
 
 // Geometry flags
-enum FF_RENDER_GeomeryFlag
+enum FRenderGeomeryFlag
 {
 	F_RENDER_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),						// Will free render buffers when destructed
 };
 
 // Buffer flags
-enum FF_RENDER_BufferFlag
+enum FRenderBufferFlag
 {
 	F_RENDER_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),						// Will free system side memory after uploaded to device
 };
 
 // Buffer types
-enum FF_RENDER_BufferType
+enum FRenderBufferType
 {
 	F_RENDER_BUFFER_INDEX,													// Index buffer
 	F_RENDER_BUFFER_VERTEX,													// Vertex buffer
@@ -467,7 +469,7 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FF_RENDER_BufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
+	void Create(FRenderBufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
 	// Create a subset buffer
 	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer
@@ -481,7 +483,7 @@ public:
 	LBufferData m_BufferData;	// Used to update buffer content
 
 	ERenderDriverUsage m_Usage;
-	FF_RENDER_BufferType m_Type;
+	FRenderBufferType m_Type;
 
 	int32 m_ByteOffset;
 	int32 m_ByteWidth;

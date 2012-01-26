@@ -68,7 +68,7 @@ public:
 	static int TranslateTexClamp(FRenderTextureClamp);
 	static int TranslateTexture(FRenderTextureType);
 	static int TranslatePrimitive(FRenderPrimitive);
-	static int TranslateBufferType(FF_RENDER_BufferType);
+	static int TranslateBufferType(FRenderBufferType);
 
 private:
 	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, bool bForce = false);
@@ -177,7 +177,6 @@ public:
 		F_ASSERT(pTexture != 0x0);
 
 		int TexFlags = pTexture->m_Flags;
-		int bShadowMap = TexFlags & F_RENDER_TEXTURE_FLAG_SHADOWMAP;
 
 		glGenTextures(1, &m_hTextureGL);
 		glBindTexture(GL_TEXTURE_2D, m_hTextureGL);
@@ -197,6 +196,10 @@ public:
 			//glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+		}
+		else
+		{
+			F_ASSERT(!(TexFlags & F_RENDER_TEXTURE_FLAG_SHADOWMAP));
 		}
 
 		if (pTexture->HasMipmapFilter())
@@ -235,6 +238,10 @@ public:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 				break;
+			case F_RENDER_TEXTURE_FILTER_NEAREST_MIPMAP:
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+				break;
 			case F_RENDER_TEXTURE_FILTER_BILINEAR:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -243,6 +250,11 @@ public:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
+			case F_RENDER_TEXTURE_FILTER_SHADOW:
+				if (FRenderDriver_OpenGL::GetInstance()->m_Vendor == F_RENDER_VENDOR_NVIDIA)
+					SetGLFilter(F_RENDER_TEXTURE_FILTER_BILINEAR); // Supports PCF
+				else
+					SetGLFilter(F_RENDER_TEXTURE_FILTER_NEAREST);
 			default:
 				F_BREAKPOINT;
 		}
@@ -1388,7 +1400,7 @@ int FRenderDriver_OpenGL::TranslatePrimitive(FRenderPrimitive Prim)
 // Function:	TranslateBufferType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateBufferType(FF_RENDER_BufferType Type)
+int FRenderDriver_OpenGL::TranslateBufferType(FRenderBufferType Type)
 {
 	switch (Type)
 	{
