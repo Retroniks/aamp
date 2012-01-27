@@ -240,7 +240,7 @@ enum FRenderTextureFlag
 };
 
 // Geometry flags
-enum FRenderGeomeryFlag
+enum FRenderGeometryFlag
 {
 	F_RENDER_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),						// Will free render buffers when destructed
 };
@@ -259,6 +259,7 @@ enum FRenderBufferType
 	F_RENDER_BUFFER_CONSTANT												// Program constant buffer
 };
 
+// Commands
 enum FRenderDriverCommand
 {
 	F_RENDER_COMMAND_CHAIN,													// Chain of commands
@@ -267,6 +268,7 @@ enum FRenderDriverCommand
 	F_RENDER_COMMAND_GEOMETRY,												// Render geometry
 };
 
+// Flags passed to Submit function
 enum
 {
 	F_RENDER_SUBMIT_FLAG_NOSORT				= F_BIT(0),						// Sort commands on priority and attributes
