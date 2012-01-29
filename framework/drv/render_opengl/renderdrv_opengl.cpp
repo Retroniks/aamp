@@ -49,7 +49,7 @@ public:
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
 
 	void Command_Clear(int ClearFlags);
-	void Command_SetRenderTarget(FRenderTarget*, FRenderTargetInfo*);
+	void Command_SetRenderTarget(FRenderCommand_Target*);
 	void Command_RenderGeometry(const FRenderGeometry*, const FRenderAttrib*);
 
 	void OnContextResize(const ivec2& Size);
@@ -255,6 +255,7 @@ public:
 					SetGLFilter(F_RENDER_TEXTURE_FILTER_BILINEAR); // Supports PCF
 				else
 					SetGLFilter(F_RENDER_TEXTURE_FILTER_NEAREST);
+				break;
 			default:
 				F_BREAKPOINT;
 		}
@@ -369,7 +370,7 @@ public:
 		glDeleteFramebuffers(1, &m_hFramebufferGL);
 	}
 
-	void Bind(FRenderTargetInfo* pInfo)
+	void Bind(uint16* pColorAttachmentMipLevel)
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
 
@@ -381,7 +382,7 @@ public:
 			FTexture* pTexture = m_pRenderTarget->GetColorAttachment(i);
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, pInfo ? pInfo->m_ColorAttachmentMipLevel[i] : 0);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, pColorAttachmentMipLevel[i]);
 		}
 	}
 
@@ -781,7 +782,7 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 
 	for (int i = 0; i < nCommands; i++)
 	{
-		const FRenderCommand* pCommand = *ppCommands++;
+		const FRenderCommand* pCommand = ppCommands[i];
 
 		// Update viewport if necessary
 		if (pCommand->m_Viewport && pCommand->m_Viewport != Viewport)
@@ -816,7 +817,7 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 		case F_RENDER_COMMAND_TARGET:
 			{
 				FRenderCommand_Target* pCommandData = (FRenderCommand_Target*)pCommand;
-				Command_SetRenderTarget(pCommandData->m_pTarget, 0x0);
+				Command_SetRenderTarget(pCommandData);
 				break;
 			}
 		case F_RENDER_COMMAND_GEOMETRY:
@@ -898,8 +899,8 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 #ifdef F_CONF_DEBUG
 		if (!bForce && !pShader)
 		{
-			FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_pShaderName);
-			F_BREAKPOINT;
+			//FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_pShaderName);
+			return;
 		}
 #endif
 	}
@@ -1136,9 +1137,11 @@ void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimen
 // Function:	Command_SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderTarget* pRenderTarget, FRenderTargetInfo* pInfo)
+void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 {
 	F_SCOPE(FRenderDriver_OpenGL::Command_SetRenderTarget);
+
+	FRenderTarget* pRenderTarget = pCmd->m_pTarget;
 
 	m_pRenderTarget = pRenderTarget;
 
@@ -1147,7 +1150,7 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderTarget* pRenderTarget,
 		RefreshRenderTarget(pRenderTarget);
 
 		FRenderGL_FBO* pFBO = static_cast<FRenderGL_FBO*>(pRenderTarget->m_pResource);
-		pFBO->Bind(pInfo);
+		pFBO->Bind(pCmd->m_ColorAttachmentMipLevel);
 
 		const uint DrawBuffersConstants[] =
 		{

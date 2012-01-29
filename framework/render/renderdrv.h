@@ -362,7 +362,7 @@ struct FRenderCommand_Clear : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Target : public FRenderCommand
 {
-	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel); m_Type = F_RENDER_COMMAND_TARGET; }
+	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel, sizeof(m_ColorAttachmentMipLevel)); m_Type = F_RENDER_COMMAND_TARGET; }
 
 	// Set target to switch to
 	void SetTarget(FRenderTarget* pTarget) { m_pTarget = pTarget; }
@@ -531,16 +531,6 @@ public:
 	uint32 m_nCount;
 	uint16 m_Stride;
 	uint16 m_Flags;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderTargetInfo
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FRenderTargetInfo
-{
-	// Sets the mipmap level to render to
-	int16 m_ColorAttachmentMipLevel[F_RENDER_MAX_COLORATTACHMENTS];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
