@@ -46,6 +46,8 @@ public:
 	FShaderContext_OpenGL();
 	~FShaderContext_OpenGL();
 
+	void Initialize(FRenderDriver* pDrv);
+
 	void LoadShaders(const FString& Path);
 	void ReloadShaders();
 	void UnloadShaders();
@@ -72,6 +74,8 @@ private:
 private:
 	FMap<uint64, LShader> m_Shaders;
 	FArray<FString> m_ShaderFilenames;
+
+	bint m_bFeatureHardwarePCF;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,7 +84,6 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FShaderContext_OpenGL::FShaderContext_OpenGL()
 {
-	m_Shaders.Reserve(512);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,6 +93,17 @@ FShaderContext_OpenGL::FShaderContext_OpenGL()
 FShaderContext_OpenGL::~FShaderContext_OpenGL()
 {
 	DeleteShaderPrograms();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FShaderContext_OpenGL
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FShaderContext_OpenGL::Initialize(FRenderDriver* pDrv)
+{
+	m_Shaders.Reserve(512);
+
+	m_bFeatureHardwarePCF = pDrv->GetFeature(F_RENDER_FEATURE_HARDWARE_PCF);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -304,6 +318,9 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
 		FragmentProgramSource += "layout(std140) uniform;\n";
 		FragmentProgramSource += "precision highp float;\n";
+
+		if (m_bFeatureHardwarePCF)
+			FragmentProgramSource += "#define FEATURE_HARDWARE_PCF\n";
 	}
 
 	if (pFlagCombination)

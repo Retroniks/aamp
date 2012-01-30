@@ -195,6 +195,10 @@ public:
 	template <typename TValue> bool GetValue(KeyCRef Key, TValue& rValue) const;
 	template <typename TValue> bool GetValue(KeyCRef Key, TValue& rValue, const TValue& DefaultValue) const;
 	template <typename TValue> bool ParseFlags(KeyCRef Key, TValue& rValue, const char** ppTbl, int BaseBit = 0) const;
+
+	template <typename TValue> TValue GetValue(KeyCRef Key) const;
+	template <typename TValue> TValue GetValue(KeyCRef Key, const TValue& DefaultValue) const;
+
 	bool GetValueAsString(KeyCRef Key, FString& rValue)	const;
 
 	void operator = (const FRegistry<TKey> &);
@@ -507,6 +511,42 @@ bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue& rValue, const TValue& Defaul
 
 	rValue = DefaultValue;
 	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+template <typename TValue>
+TValue FRegistry<TKey>::GetValue(KeyCRef Key) const
+{
+	TValue Value;
+
+	LConstPropertyIterator It = m_Properties.Find(Key);
+	if (It && (*It)->GetValue(Value))
+		return Value;
+
+	F_ASSERT2(false, "FRegistry::GetValue failed. The specified key was not found.");
+	return Value;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+template <typename TValue>
+TValue FRegistry<TKey>::GetValue(KeyCRef Key, const TValue& DefaultValue) const
+{
+	TValue Value;
+
+	LConstPropertyIterator It = m_Properties.Find(Key);
+	if (It && (*It)->GetValue(Value))
+		return Value;
+
+	Value = DefaultValue;
+	return Value;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

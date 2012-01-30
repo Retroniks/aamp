@@ -58,7 +58,6 @@ public:
 	void AddToDeleteQueue(FRenderResource*);
 	void ProcessDeleteQueue();
 
-	static FRenderDriver_OpenGL* GetInstance();
 	static int TranslateUsage(ERenderDriverUsage);
 	static int TranslateDataType(ERenderDriverDataType);
 	static int TranslateClearFlags(int);
@@ -69,6 +68,8 @@ public:
 	static int TranslateTexture(FRenderTextureType);
 	static int TranslatePrimitive(FRenderPrimitive);
 	static int TranslateBufferType(FRenderBufferType);
+
+	static FRenderDriver_OpenGL* ms_pInstance;
 
 private:
 	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, bool bForce = false);
@@ -98,8 +99,6 @@ public:
 	int32 m_BackbufferHeight;
 
 	bool m_bAlive;
-
-	static FRenderDriver_OpenGL* ms_pInstance;
 };
 
 F_CLASS_REGISTER_EX(FRenderDriver_OpenGL, "OpenGLDrv");
@@ -113,7 +112,7 @@ class FRenderGL_Resource : public FRenderResource
 public:
 	void OnDestroy()
 	{
-		FRenderDriver_OpenGL* pRenderGL = FRenderDriver_OpenGL::GetInstance();
+		FRenderDriver_OpenGL* pRenderGL = FRenderDriver_OpenGL::ms_pInstance;
 		pRenderGL->AddToDeleteQueue(this);
 	}
 };
@@ -251,8 +250,8 @@ public:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
 			case F_RENDER_TEXTURE_FILTER_SHADOW:
-				if (FRenderDriver_OpenGL::GetInstance()->m_Vendor == F_RENDER_VENDOR_NVIDIA)
-					SetGLFilter(F_RENDER_TEXTURE_FILTER_BILINEAR); // Supports PCF
+				if (FRenderDriver_OpenGL::ms_pInstance->GetFeature(F_RENDER_FEATURE_HARDWARE_PCF))
+					SetGLFilter(F_RENDER_TEXTURE_FILTER_BILINEAR); // Supports hardware PCF
 				else
 					SetGLFilter(F_RENDER_TEXTURE_FILTER_NEAREST);
 				break;
@@ -403,7 +402,7 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void OnContextResize(int w, int h)
 {
-	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::GetInstance();
+	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
 	pDrv->OnContextResize(ivec2(w, h));
 }
 
@@ -413,7 +412,7 @@ static void OnContextResize(int w, int h)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int OnContextDestroy()
 {
-	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::GetInstance();
+	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
 	pDrv->OnContextDestroy();
 
 	return 0;
@@ -721,15 +720,6 @@ void FRenderDriver_OpenGL::LoadPrograms(const FString& Path)
 void FRenderDriver_OpenGL::ReloadPrograms()
 {
 	m_ShaderContext.ReloadShaders();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetInstance
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRenderDriver_OpenGL* FRenderDriver_OpenGL::GetInstance()
-{
-	return ms_pInstance;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1550,6 +1540,8 @@ int FRenderDriver_OpenGL::GetFeature(FRenderFeature Cap)
 			return 32;
 		case F_RENDER_FEATURE_ALIGNMENT_CONSTANTBUFFER:
 			return m_UniformBufferAlignment;
+		case F_RENDER_FEATURE_HARDWARE_PCF:
+			return m_Vendor == F_RENDER_VENDOR_NVIDIA;
 		default:
 			F_BREAKPOINT;
 	}
