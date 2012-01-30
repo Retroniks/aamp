@@ -60,7 +60,7 @@ public:
 	LSignalChange m_Signal_OnChange;
 
 protected:
-	virtual FGTKListViewItemSP CreatePropertyItem(const FString& Key, const FProperty& Property, const FString& EditType, bool bReadOnly);
+	virtual FGTKListViewItemSP CreatePropertyItem(const FRegistryStr&);
 
 private:
 	LGTKListViewSP m_ListView;
@@ -78,27 +78,29 @@ class FGTKPropertyItem : public FGTKListViewItem
 	F_CLASS_DECLARE(FGTKPropertyItem, FGTKListViewItem);
 
 public:
-	FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key, bool bReadOnly = false);
+	virtual void CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FRegistryStr& Template, bool bReadOnly);
 
-	void OnPaint(FCanvas* pCanvas);
-	bool OnMouseDblClick(const FInputState& InputState, int Button);
+	virtual void OnPaint(FCanvas* pCanvas);
+	virtual bool OnMouseDblClick(const FInputState& InputState, int Button);
 
 protected:
-	virtual void OnPropertyValueChanged() { }
+	virtual void OnPropertyChanged() { }
 	virtual void OnChildFocusChanged(FGTKFocusEvent Event);
 
+	void ResetProperty();
 	bool IsPropertyChanged() const;
-	FString GetPropertyValueString() const;
-	void ResetPropertyValue();
+	void SetPropertyValueFromString(const FString& Value);
+	FString GetPropertyValueAsString() const;
+
 	template <typename T> void GetPropertyValue(T& rValue);
 	template <typename T> void SetPropertyValue(const T& Value);
 
-	int GetSeparatorPosition() const { return m_Size.x / 2; }
-
 	bool IsReadOnly() const { return m_bReadOnly; }
+	int GetSeparatorX() const { return m_Size.x / 2; }
 
 private:
 	FString m_Key;
+	FProperty::LType m_Type;
 	FGTKPropertyList* m_pList;
 	bool m_bReadOnly;
 };
@@ -125,5 +127,5 @@ void FGTKPropertyItem::SetPropertyValue(const T& Value)
 
 	m_pList->SetProperty(m_Key, Property);
 
-	OnPropertyValueChanged();
+	OnPropertyChanged();
 }

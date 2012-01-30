@@ -43,7 +43,7 @@ public:
 	void				OnFocusLost();
 
 	bool				IsSelected() const;
-	const FColor128f&		GetSelectionColor() const;
+	const FColor128f&	GetSelectionColor() const;
 
 protected:
 	FGTKListViewSP		GetListView() const;

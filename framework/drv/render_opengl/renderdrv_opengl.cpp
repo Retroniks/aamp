@@ -581,7 +581,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 #endif
 
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
-	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
+	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
 	if (bDebugContext)
@@ -670,6 +670,8 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 
 	// Check errros
 	F_RENDER_CHECKERRORS;
+
+	m_ShaderContext.Initialize(this);
 
 	return true;
 }

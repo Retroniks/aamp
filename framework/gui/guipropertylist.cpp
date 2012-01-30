@@ -14,6 +14,12 @@
 #include "guitextbox.h"
 #include "guiskin.h"
 
+#define F_TEMPLATEKEY_KEY		"Key"
+#define F_TEMPLATEKEY_TYPE		"Type"
+#define F_TEMPLATEKEY_VALUE		"Value"
+#define F_TEMPLATEKEY_HIDDEN	"bHidden"
+#define F_TEMPLATEKEY_READONLY	"bReadOnly"
+
 F_CLASS_REGISTER(FGTKPropertyList);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -60,11 +66,6 @@ class FGTKPropertyItem_CheckBox : public FGTKPropertyItem
 	F_CLASS_DECLARE(FGTKPropertyItem_CheckBox, FGTKPropertyItem);
 
 public:
-	FGTKPropertyItem_CheckBox(FGTKPropertyList* pOwner, const FString& Key)
-		: FGTKPropertyItem(pOwner, Key)
-	{
-	}
-
 	void OnCreate(FGTKRoot* pRoot)
 	{
 		FGTKPropertyItem::OnCreate(pRoot);
@@ -86,7 +87,7 @@ public:
 		FGTKPropertyItem::OnPaint(pCanvas);
 
 		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
-		const int SeparatorX = GetSeparatorPosition();
+		const int SeparatorX = GetSeparatorX();
 
 		m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));
 	}
@@ -99,7 +100,7 @@ public:
 		ConfirmSelection();
 	}
 
-	void OnPropertyValueChanged()
+	void OnPropertyChanged()
 	{
 		bool bChecked;
 		GetPropertyValue(bChecked);
@@ -109,6 +110,7 @@ public:
 private:
 	FSharedPtr<FGTKCheckBox> m_CheckBox;
 };
+F_CLASS_REGISTER(FGTKPropertyItem_CheckBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKPropertyItem_TextBox
@@ -119,8 +121,7 @@ class FGTKPropertyItem_TextBox : public FGTKPropertyItem
 	F_CLASS_DECLARE(FGTKPropertyItem_TextBox, FGTKPropertyItem);
 
 public:
-	FGTKPropertyItem_TextBox(FGTKPropertyList* pOwner, const FString& Key, bool bReadOnly)
-		: FGTKPropertyItem(pOwner, Key, bReadOnly)
+	FGTKPropertyItem_TextBox()
 	{
 		m_bAnythingTyped = false;
 	}
@@ -130,7 +131,7 @@ public:
 		FGTKPropertyItem::OnCreate(pRoot);
 
 		m_TextBox = FSharedPtr<FGTKTextBox>(FNew FGTKTextBox);
-		m_TextBox->SetText(GetPropertyValueString());
+		m_TextBox->SetText(GetPropertyValueAsString());
 		m_TextBox->SetReadOnly(IsReadOnly());
 		m_TextBox->SetEmbeddedMode(true);
 		m_TextBox->m_Signal_OnKeyboardEvent.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKInputEvent));
@@ -142,7 +143,7 @@ public:
 	void OnPaint(FCanvas* pCanvas)
 	{
 		const ivec2 Offset(1, 1);
-		const int SeparatorX = GetSeparatorPosition();
+		const int SeparatorX = GetSeparatorX();
 
 		m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
 		m_TextBox->SetSize(ivec2(m_Size.x - SeparatorX, m_Size.y) - Offset);
@@ -184,19 +185,20 @@ public:
 
 	void UpdateProperty()
 	{
-		SetPropertyValue(m_TextBox->GetText());
-		m_TextBox->SetText(GetPropertyValueString());
+		SetPropertyValueFromString(m_TextBox->GetText());
+		m_TextBox->SetText(GetPropertyValueAsString());
 	}
 
-	void OnPropertyValueChanged()
+	void OnPropertyChanged()
 	{
-		m_TextBox->SetText(GetPropertyValueString());
+		m_TextBox->SetText(GetPropertyValueAsString());
 	}
 
 protected:
 	FSharedPtr<FGTKTextBox> m_TextBox;
 	bool m_bAnythingTyped;
 };
+F_CLASS_REGISTER(FGTKPropertyItem_TextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKPropertyItem_Slider
@@ -207,8 +209,7 @@ class FGTKPropertyItem_Slider : public FGTKPropertyItem_TextBox
 	F_CLASS_DECLARE(FGTKPropertyItem_Slider, FGTKPropertyItem);
 
 public:
-	FGTKPropertyItem_Slider(FGTKPropertyList* pOwner, const FString& Key)
-		: FGTKPropertyItem_TextBox(pOwner, Key, false), m_bLocked(false)
+	FGTKPropertyItem_Slider() : m_bLocked(false)
 	{
 	}
 
@@ -232,8 +233,8 @@ public:
 		if (!m_bLocked)
 			return true;
 
-		fp32 Delta = (fp32)InputState.GetMouseMovement().y;
 		fp32 Value = 0.0f;
+		fp32 Delta = (fp32)InputState.GetMouseMovement().y;
 
 		GetPropertyValue(Value);
 		SetPropertyValue(Value - 0.01f * FSign(Delta)*Delta*Delta);
@@ -244,6 +245,51 @@ public:
 private:
 	bool m_bLocked;
 };
+F_CLASS_REGISTER(FGTKPropertyItem_Slider);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FGTKPropertyItem_SliderLimited
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FGTKPropertyItem_SliderLimited : public FGTKPropertyItem_TextBox
+{
+	F_CLASS_DECLARE(FGTKPropertyItem_SliderLimited, FGTKPropertyItem);
+
+public:
+	bool OnMouseMove(const FInputState& InputState)
+	{
+		if (InputState.IsDown(F_INPUT_MOUSE_0))
+		{
+			int x = GetRelativePosition(InputState.GetMousePosition()).x;
+			int SeparatorX = GetSeparatorX();
+
+			fp32 Delta = (fp32)InputState.GetMouseMovement().y;
+			fp32 Value = 100.0f * (x - SeparatorX) / (m_Size.x - SeparatorX);
+
+			SetPropertyValue(Value);
+		}
+
+		return true;
+	}
+
+	void OnPaint(FCanvas* pCanvas)
+	{
+		fp32 Value = 0.0f;
+		GetPropertyValue(Value);
+
+		Value = FSaturate(Value / 100.0f);
+
+		int x0 = GetSeparatorX();
+		int x1 = x0 + int(Value * (m_Size.x - x0));
+
+		FCanvasRect Rect(x0, 0, x1, m_Size.y-1);
+
+		pCanvas->PaintRect(Rect, FColor32(192, 192, 192, 255));
+
+		FGTKPropertyItem_TextBox::OnPaint(pCanvas);
+	}
+};
+F_CLASS_REGISTER(FGTKPropertyItem_SliderLimited);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -297,68 +343,11 @@ void FGTKPropertyList::SetProperties(const FRegistryStr& Template, const FRegist
 
 	FRegistryStr::LConstContainerIterator It = Template.GetContainerIterator();
 
-	FString Key;
-	FString Value;
-	FString Type;
-	FString EditType;
-
 	while (It)
 	{
-		bool bValid = false;
-
-		bValid |= (*It)->GetValue("Key", Key);
-		bValid |= (*It)->GetValue("Type", Type);
-		bValid |= (*It)->GetValue("Value", Value);
-
-		(*It)->GetValue("EditType", EditType, FString(""));
-
-		if (!bValid)
-			continue;
-
-		if (Type == "category")
-		{
-			FGTKListViewItemSP Item(FNew FGTKCategoryItem(this, Key));
+		FGTKListViewItemSP Item = CreatePropertyItem(**It);
+		if (Item)
 			m_ListView->AddItem(Item);
-		}
-		else
-		{
-			FProperty::LType PropertyType = FProperty::GetTypeFromString(Type);
-
-			if (PropertyType != FProperty::T_UNASSIGNED)
-			{
-				F_ASSERT(!m_TemplateProperties.IsPropertyKeyUsed(Key));
-
-				// Read properties
-				bool bHidden = false;
-				bool bReadOnly = false;
-
-				if (bHidden)
-					continue;
-
-				(*It)->GetValue("bHidden", bHidden);
-				(*It)->GetValue("bReadOnly", bReadOnly);
-
-				// Create property
-				FProperty Property;
-
-				if (!Property.SetValue(FProperty::GetTypeFromString(Type), Value))
-				{
-					FTraceMessage("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
-				}
-
-				m_TemplateProperties.SetProperty(Key, Property);
-
-				// Create list item
-				if (!bHidden)
-				{
-					// Attempt to override the key with a display name
-					//(*It)->GetValue("Name", Key);
-
-					FGTKListViewItemSP Item = CreatePropertyItem(Key, Property, EditType, bReadOnly);
-					m_ListView->AddItem(Item);
-				}
-			}
-		}
 
 		++It;
 	}
@@ -378,19 +367,72 @@ void FGTKPropertyList::SetSize(const ivec2& Size)
 // Function:	CreatePropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FString& Key, const FProperty& Property, const FString& EditType, bool bReadOnly)
+FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FRegistryStr& Template)
 {
-	FProperty::LType Type = Property.GetType();
+	bool bValid = false;
 
-	switch (Type)
+	FString Key;
+	FString Type;
+	FString Value;
+
+	bValid |= Template.GetValue(F_TEMPLATEKEY_KEY, Key);
+	bValid |= Template.GetValue(F_TEMPLATEKEY_TYPE, Type);
+	bValid |= Template.GetValue(F_TEMPLATEKEY_VALUE, Value);
+
+	FGTKListViewItemSP ListItem;
+
+	if (!bValid)
+		return ListItem;
+
+ 	if (Type == "category")
 	{
-		case FProperty::T_BOOL:
-			return FGTKListViewItemSP(FNew FGTKPropertyItem_CheckBox(this, Key));
-		case FProperty::T_FLOAT32:
-			return FGTKListViewItemSP(FNew FGTKPropertyItem_Slider(this, Key));
-		default:
-			return FGTKListViewItemSP(FNew FGTKPropertyItem_TextBox(this, Key, bReadOnly));
+		ListItem.Reset(FNew FGTKCategoryItem(this, Key));
 	}
+	else
+	{
+		FProperty::LType PropertyType = FProperty::GetTypeFromString(Type);
+
+		if (PropertyType != FProperty::T_UNASSIGNED)
+		{
+			F_ASSERT(!m_TemplateProperties.IsPropertyKeyUsed(Key));
+
+			// Read properties
+			bool bHidden = Template.GetValue(F_TEMPLATEKEY_HIDDEN, false);
+			bool bReadOnly = Template.GetValue(F_TEMPLATEKEY_READONLY, false);
+
+			// Create property
+			FProperty Property;
+
+			if (!Property.SetValue(PropertyType, Value))
+				FTraceMessage("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", Key.GetPtr(), Type.GetPtr(), Value.GetPtr());
+
+			m_TemplateProperties.SetProperty(Key, Property);
+
+			// Create list item
+			if (!bHidden)
+			{
+				FSharedPtr<FGTKPropertyItem> PropertyItem;
+
+				switch (PropertyType)
+				{
+				case FProperty::T_BOOL:
+					PropertyItem.Reset(FNew FGTKPropertyItem_CheckBox);
+					break;
+				case FProperty::T_FLOAT32:
+					PropertyItem.Reset(FNew FGTKPropertyItem_Slider);
+					break;
+				default:
+					PropertyItem.Reset(FNew FGTKPropertyItem_TextBox);
+					break;
+				}
+
+				PropertyItem->CreateProperty(this, Key, PropertyType, Template, bReadOnly);
+				ListItem = PropertyItem;
+			}
+		}
+	}
+
+	return ListItem;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -399,6 +441,8 @@ FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FString& Key, cons
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKPropertyList::SetProperty(const FString& Key, const FProperty& Property)
 {
+	F_ASSERT2(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
+
 	m_Properties.SetProperty(Key, Property);
 
 	m_Signal_OnChange(FGTKPropertyListChangeEvent(m_This.Lock(), m_Properties));
@@ -432,9 +476,12 @@ const FProperty& FGTKPropertyList::GetProperty(const FString& Key)
 // Function:	FGTKPropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKPropertyItem::FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key, bool bReadOnly)
-: m_pList(pOwner), m_Key(Key), m_bReadOnly(bReadOnly)
+void FGTKPropertyItem::CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FRegistryStr& Template, bool bReadOnly)
 {
+	m_Key = Key;
+	m_Type = Type;
+	m_pList = pOwner;
+	m_bReadOnly = bReadOnly;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -444,7 +491,7 @@ FGTKPropertyItem::FGTKPropertyItem(FGTKPropertyList* pOwner, const FString& Key,
 void FGTKPropertyItem::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
-	const int SeparatorX = GetSeparatorPosition();
+	const int SeparatorX = GetSeparatorX();
 	const int Width = m_Size.x;
 
 	bool bChanged = IsPropertyChanged();
@@ -477,11 +524,11 @@ bool FGTKPropertyItem::OnMouseDblClick(const FInputState& InputState, int Button
 	{
 		ivec2 AbsPosition = InputState.GetMousePosition();
 		ivec2 RelPosition = GetRelativePosition(AbsPosition);
-		int SepPosition = GetSeparatorPosition();
+		int SepPosition = GetSeparatorX();
 
 		if (RelPosition.x >= SepPosition - 16 && RelPosition.x < SepPosition)
 		{
-			ResetPropertyValue();
+			ResetProperty();
 		}
 	}
 
@@ -489,10 +536,10 @@ bool FGTKPropertyItem::OnMouseDblClick(const FInputState& InputState, int Button
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetPropertyValueString
+// Function:	GetPropertyValueAsString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FGTKPropertyItem::GetPropertyValueString() const
+FString FGTKPropertyItem::GetPropertyValueAsString() const
 {
 	FString Value;
 	bool bValueOK = m_pList->GetProperty(m_Key).GetValueAsString(Value);
@@ -522,12 +569,24 @@ bool FGTKPropertyItem::IsPropertyChanged() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ResetPropertyValue
+// Function:	ResetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::ResetPropertyValue()
+void FGTKPropertyItem::ResetProperty()
 {
 	m_pList->ResetProperty(m_Key);
 
-	OnPropertyValueChanged();
+	OnPropertyChanged();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetPropertyValueFromString
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGTKPropertyItem::SetPropertyValueFromString(const FString& Value)
+{
+	FProperty Property;
+	Property.SetValue(m_Type, Value);
+
+	m_pList->SetProperty(m_Key, Property);
 }
