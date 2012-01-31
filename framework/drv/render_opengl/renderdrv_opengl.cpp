@@ -1414,10 +1414,13 @@ int FRenderDriver_OpenGL::TranslateBufferType(FRenderBufferType Type)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 {
-	m_BackbufferWidth = Size.x;
-	m_BackbufferHeight = Size.y;
+	if (Size.x > 0 && Size.y > 0)
+	{
+		m_BackbufferWidth = Size.x;
+		m_BackbufferHeight = Size.y;
 
-	m_Signal_OnDisplayResize(this);
+		m_Signal_OnDisplayResize(this);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

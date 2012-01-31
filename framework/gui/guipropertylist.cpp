@@ -14,13 +14,83 @@
 #include "guitextbox.h"
 #include "guiskin.h"
 
-#define F_TEMPLATEKEY_KEY		"Key"
-#define F_TEMPLATEKEY_TYPE		"Type"
-#define F_TEMPLATEKEY_VALUE		"Value"
-#define F_TEMPLATEKEY_HIDDEN	"bHidden"
-#define F_TEMPLATEKEY_READONLY	"bReadOnly"
+#define F_TEMPLATEKEY_KEY			"Key"
+#define F_TEMPLATEKEY_VALUE			"Value"
+#define F_TEMPLATEKEY_CONSTRAINT	"Constraint"
+#define F_TEMPLATEKEY_HIDDEN		"bHidden"
+#define F_TEMPLATEKEY_READONLY		"bReadOnly"
 
 F_CLASS_REGISTER(FGTKPropertyList);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FGTKPropertyConstraint_Clamp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FGTKPropertyConstraint_Clamp : public FGTKPropertyConstraint
+{
+	F_CLASS_DECLARE(FGTKPropertyConstraint_Clamp, FGTKPropertyConstraint);
+
+public:
+	virtual bool OnCreate(const FRegistryStr& Template, FProperty::LType PropertyType)
+	{
+		if (!Template.IsPropertyKeyUsed("ConstraintMin"))
+		{
+			FTraceMessage("FGTKPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
+			return false;
+		}
+		if (!Template.IsPropertyKeyUsed("ConstraintMax"))
+		{
+			FTraceMessage("FGTKPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
+			return false;
+		}
+
+		m_Min = Template.GetProperty("ConstraintMin");
+		m_Max = Template.GetProperty("ConstraintMax");
+
+		if (PropertyType != m_Min.GetType() || PropertyType != m_Max.GetType())
+		{
+			FTraceMessage("FGTKPropertyConstraint_Clamp: 'ConstraintMin' and 'ConstraintMax' must match the value type\n");
+			return false;
+		}
+
+		return true;
+	}
+
+	virtual void OnConstrain(FProperty& rProperty)
+	{
+		if (rProperty.GetType() == FProperty::T_FLOAT32)
+		{
+			rProperty.m_Value_Int = FClamp(rProperty.m_Value_Int, m_Min.m_Value_Int, m_Max.m_Value_Int);
+		}
+		else if (rProperty.GetType() == FProperty::T_INT32)
+		{
+			rProperty.m_Value_Float = FClamp(rProperty.m_Value_Float, m_Min.m_Value_Float, m_Max.m_Value_Float);
+		}
+		else if (rProperty.GetType() == FProperty::T_VEC2)
+		{
+			rProperty.m_Value_Vec2[0] = FClamp(rProperty.m_Value_Vec2[0], m_Min.m_Value_Vec2[0], m_Max.m_Value_Vec2[0]);
+			rProperty.m_Value_Vec2[1] = FClamp(rProperty.m_Value_Vec2[1], m_Min.m_Value_Vec2[1], m_Max.m_Value_Vec2[1]);
+		}
+		else if (rProperty.GetType() == FProperty::T_VEC3)
+		{
+			rProperty.m_Value_Vec3[0] = FClamp(rProperty.m_Value_Vec3[0], m_Min.m_Value_Vec3[0], m_Max.m_Value_Vec3[0]);
+			rProperty.m_Value_Vec3[1] = FClamp(rProperty.m_Value_Vec3[1], m_Min.m_Value_Vec3[1], m_Max.m_Value_Vec3[1]);
+			rProperty.m_Value_Vec3[2] = FClamp(rProperty.m_Value_Vec3[2], m_Min.m_Value_Vec3[2], m_Max.m_Value_Vec3[2]);
+		}
+		else if (rProperty.GetType() == FProperty::T_VEC4)
+		{
+			rProperty.m_Value_Vec4[0] = FClamp(rProperty.m_Value_Vec4[0], m_Min.m_Value_Vec4[0], m_Max.m_Value_Vec4[0]);
+			rProperty.m_Value_Vec4[1] = FClamp(rProperty.m_Value_Vec4[1], m_Min.m_Value_Vec4[1], m_Max.m_Value_Vec4[1]);
+			rProperty.m_Value_Vec4[2] = FClamp(rProperty.m_Value_Vec4[2], m_Min.m_Value_Vec4[2], m_Max.m_Value_Vec4[2]);
+			rProperty.m_Value_Vec4[3] = FClamp(rProperty.m_Value_Vec4[3], m_Min.m_Value_Vec4[3], m_Max.m_Value_Vec4[3]);
+		}
+	}
+
+private:
+	FProperty m_Min;
+	FProperty m_Max;
+};
+F_CLASS_REGISTER(FGTKPropertyConstraint_Clamp);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKCategoryItem
@@ -369,66 +439,59 @@ void FGTKPropertyList::SetSize(const ivec2& Size)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FRegistryStr& Template)
 {
-	bool bValid = false;
-
 	FString Key;
-	FString Type;
-	FString Value;
 
-	bValid |= Template.GetValue(F_TEMPLATEKEY_KEY, Key);
-	bValid |= Template.GetValue(F_TEMPLATEKEY_TYPE, Type);
-	bValid |= Template.GetValue(F_TEMPLATEKEY_VALUE, Value);
+	bool bValid = Template.GetValue(F_TEMPLATEKEY_KEY, Key);
 
 	FGTKListViewItemSP ListItem;
 
 	if (!bValid)
 		return ListItem;
 
- 	if (Type == "category")
+ 	if (!Template.IsPropertyKeyUsed(F_TEMPLATEKEY_VALUE))
 	{
 		ListItem.Reset(FNew FGTKCategoryItem(this, Key));
 	}
 	else
 	{
-		FProperty::LType PropertyType = FProperty::GetTypeFromString(Type);
+		F_ASSERT(!m_TemplateProperties.IsPropertyKeyUsed(Key));
 
-		if (PropertyType != FProperty::T_UNASSIGNED)
+		const FProperty& ValueProperty = Template.GetProperty(F_TEMPLATEKEY_VALUE);
+
+		bool bHidden = Template.GetValue(F_TEMPLATEKEY_HIDDEN, false);
+		bool bReadOnly = Template.GetValue(F_TEMPLATEKEY_READONLY, false);
+
+		m_TemplateProperties.SetProperty(Key, ValueProperty);
+
+		if (!bHidden)
 		{
-			F_ASSERT(!m_TemplateProperties.IsPropertyKeyUsed(Key));
+			FSharedPtr<FGTKPropertyItem> PropertyItem;
 
-			// Read properties
-			bool bHidden = Template.GetValue(F_TEMPLATEKEY_HIDDEN, false);
-			bool bReadOnly = Template.GetValue(F_TEMPLATEKEY_READONLY, false);
-
-			// Create property
-			FProperty Property;
-
-			if (!Property.SetValue(PropertyType, Value))
-				FTraceMessage("FGTKPropertyList: An error occured when creating property '%s' with type '%s' and value '%s'\n", Key.GetPtr(), Type.GetPtr(), Value.GetPtr());
-
-			m_TemplateProperties.SetProperty(Key, Property);
-
-			// Create list item
-			if (!bHidden)
+			switch (ValueProperty.GetType())
 			{
-				FSharedPtr<FGTKPropertyItem> PropertyItem;
-
-				switch (PropertyType)
-				{
-				case FProperty::T_BOOL:
-					PropertyItem.Reset(FNew FGTKPropertyItem_CheckBox);
-					break;
-				case FProperty::T_FLOAT32:
-					PropertyItem.Reset(FNew FGTKPropertyItem_Slider);
-					break;
-				default:
-					PropertyItem.Reset(FNew FGTKPropertyItem_TextBox);
-					break;
-				}
-
-				PropertyItem->CreateProperty(this, Key, PropertyType, Template, bReadOnly);
-				ListItem = PropertyItem;
+			case FProperty::T_BOOL:
+				PropertyItem.Reset(FNew FGTKPropertyItem_CheckBox);
+				break;
+			case FProperty::T_FLOAT32:
+				PropertyItem.Reset(FNew FGTKPropertyItem_Slider);
+				break;
+			default:
+				PropertyItem.Reset(FNew FGTKPropertyItem_TextBox);
+				break;
 			}
+
+			// Constraint
+			if (Template.IsPropertyKeyUsed(F_TEMPLATEKEY_CONSTRAINT))
+			{
+				FString ClassName = "FGTKPropertyConstraint_" + Template.GetValue<FString>(F_TEMPLATEKEY_CONSTRAINT);
+				FSharedPtr<FGTKPropertyConstraint> Constraint = FClassFactory::Create(ClassName);
+
+				if (Constraint && Constraint->OnCreate(Template, ValueProperty.GetType()))
+					PropertyItem->SetConstraint(Constraint);										
+			}
+
+			PropertyItem->CreateProperty(this, Key, ValueProperty.GetType(), Template, bReadOnly);
+			ListItem = PropertyItem;
 		}
 	}
 
@@ -587,6 +650,9 @@ void FGTKPropertyItem::SetPropertyValueFromString(const FString& Value)
 {
 	FProperty Property;
 	Property.SetValue(m_Type, Value);
+
+	if (m_Constraint)
+		m_Constraint->OnConstrain(Property);
 
 	m_pList->SetProperty(m_Key, Property);
 }

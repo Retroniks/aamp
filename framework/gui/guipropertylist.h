@@ -70,6 +70,19 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FGTKPropertyConstraint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FGTKPropertyConstraint : public FClass
+{
+	F_CLASS_DECLARE(FGTKPropertyConstraint, FClass);
+
+public:
+	virtual bool OnCreate(const FRegistryStr& Template, FProperty::LType PropertyType) pure;
+	virtual void OnConstrain(FProperty& rProperty) pure;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGTKPropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -82,6 +95,8 @@ public:
 
 	virtual void OnPaint(FCanvas* pCanvas);
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button);
+
+	void SetConstraint(const FSharedPtr<FGTKPropertyConstraint>& Constraint) { m_Constraint = Constraint; }
 
 protected:
 	virtual void OnPropertyChanged() { }
@@ -101,7 +116,11 @@ protected:
 private:
 	FString m_Key;
 	FProperty::LType m_Type;
+	
 	FGTKPropertyList* m_pList;
+	
+	FSharedPtr<FGTKPropertyConstraint> m_Constraint;
+
 	bool m_bReadOnly;
 };
 
@@ -124,6 +143,9 @@ void FGTKPropertyItem::SetPropertyValue(const T& Value)
 {
 	FProperty Property;
 	Property.SetValue(Value);
+
+	if (m_Constraint)
+		m_Constraint->OnConstrain(Property);
 
 	m_pList->SetProperty(m_Key, Property);
 
