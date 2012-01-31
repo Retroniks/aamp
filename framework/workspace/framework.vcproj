@@ -140,6 +140,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\base\build.lua"
+				>
+			</File>
+			<File
 				RelativePath="..\base\class.cpp"
 				>
 			</File>
@@ -544,6 +548,10 @@
 			Name="gui"
 			>
 			<File
+				RelativePath="..\gui\build.lua"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\gtkgridattach.cpp"
 				>
 			</File>
@@ -693,6 +701,10 @@
 			>
 			<File
 				RelativePath="..\audio\audiodrv.h"
+				>
+			</File>
+			<File
+				RelativePath="..\audio\build.lua"
 				>
 			</File>
 			<Filter
@@ -880,6 +892,10 @@
 			Name="terminal"
 			>
 			<File
+				RelativePath="..\terminal\build.lua"
+				>
+			</File>
+			<File
 				RelativePath="..\terminal\terminalutil.h"
 				>
 			</File>
@@ -903,6 +919,10 @@
 				Name="render_opengl"
 				>
 				<File
+					RelativePath="..\drv\render_opengl\build.lua"
+					>
+				</File>
+				<File
 					RelativePath="..\drv\render_opengl\renderdrv_opengl.cpp"
 					>
 				</File>
@@ -918,10 +938,18 @@
 					RelativePath="..\drv\audio_portaudio\audiodrv_portaudio.cpp"
 					>
 				</File>
+				<File
+					RelativePath="..\drv\audio_portaudio\build.lua"
+					>
+				</File>
 			</Filter>
 			<Filter
 				Name="render_null"
 				>
+				<File
+					RelativePath="..\drv\render_null\build.lua"
+					>
+				</File>
 				<File
 					RelativePath="..\drv\render_null\renderdrv_null.cpp"
 					>
@@ -931,6 +959,10 @@
 				Name="net_posix"
 				>
 				<File
+					RelativePath="..\drv\net_posix\build.lua"
+					>
+				</File>
+				<File
 					RelativePath="..\drv\net_posix\netdrv_posix.cpp"
 					>
 				</File>
@@ -938,6 +970,10 @@
 			<Filter
 				Name="input_glfw"
 				>
+				<File
+					RelativePath="..\drv\input_glfw\build.lua"
+					>
+				</File>
 				<File
 					RelativePath="..\drv\input_glfw\inputdrv_glfw.cpp"
 					>
@@ -1028,6 +1064,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\render\build.lua"
+				>
+			</File>
+			<File
 				RelativePath="..\render\camera.cpp"
 				>
 			</File>
@@ -1093,6 +1133,18 @@
 			>
 			<File
 				RelativePath="..\net\netdrv.h"
+				>
+			</File>
+		</Filter>
+		<Filter
+			Name="app"
+			>
+			<File
+				RelativePath="..\app\application.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\app\application.h"
 				>
 			</File>
 		</Filter>

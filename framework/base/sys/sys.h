@@ -44,7 +44,7 @@ public:
 	FSystemMessage(int32 Msg, int32 Param0 = 0, int32 Param1 = 0, int32 Param2 = 0);
 
 	// Message type
-	int32 m_Msg;
+	int32 m_Type;
 	// Message parameters
 	int32 m_Param[3];
 };

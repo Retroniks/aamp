@@ -162,6 +162,7 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 	FGTKElementSP Root = !m_LockedElement.IsExpired() ? m_LockedElement.Lock() : m_This.Lock();
 	FGTKElementSP CurHotElement = Root->GetFocusedElement(m_InputState->GetMousePosition());
 	FGTKElementSP PrevHotElement = m_HotElement.Lock();
+	FGTKElementSP FocusElement = m_FocusElement.Lock();
 
 	if (!m_LockedElement.IsExpired() && !CurHotElement)
 		CurHotElement = m_LockedElement.Lock();
@@ -218,13 +219,13 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 				}
 
 				// Keyboard event
-				if (ScanCodeEvent.IsKeyboardScanCode() && !m_FocusElement.IsExpired())
-					m_FocusElement.Lock()->OnKeyboardScanCode(Event, ScanCodeEvent);
+				if (ScanCodeEvent.IsKeyboardScanCode() && FocusElement)
+					FocusElement->OnKeyboardScanCode(Event, ScanCodeEvent);
 			}
-			else if (Event.IsCharEvent())
-				m_FocusElement.Lock()->OnKeyboardType(Event, Event.GetCharEvent().GetCharAsString());
-			else if (Event.IsTextEvent())
-				m_FocusElement.Lock()->OnKeyboardType(Event, Event.GetTextEvent().GetText());
+			else if (Event.IsCharEvent() && FocusElement)
+				FocusElement->OnKeyboardType(Event, Event.GetCharEvent().GetCharAsString());
+			else if (Event.IsTextEvent() && FocusElement)
+				FocusElement->OnKeyboardType(Event, Event.GetTextEvent().GetText());
 		}
 
 		// Mouse move
