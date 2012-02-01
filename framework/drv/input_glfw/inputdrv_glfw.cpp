@@ -25,7 +25,7 @@ public:
 	virtual bool Install();
 	virtual void Uninstall();
 
-	virtual void OnUpdate(const FStepInfo&);
+	virtual void OnSystemUpdate(const FStepInfo&);
 
 	virtual FSharedPtr<FInputState> CreateState();
 
@@ -234,10 +234,10 @@ void FInputDriver_GLFW::Uninstall()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnUpdate
+// Function:	OnSystemUpdate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDriver_GLFW::OnUpdate(const FStepInfo& StepInfo)
+void FInputDriver_GLFW::OnSystemUpdate(const FStepInfo& StepInfo)
 {
 	// Get mouse position
 	ivec2 MousePosition;

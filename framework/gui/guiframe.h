@@ -8,6 +8,7 @@
 
 #include <framework/base/adt/array.h>
 #include "guielement.h"
+#include "guibutton.h"
 #include "guiskin.h"
 
 class FString;

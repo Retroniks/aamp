@@ -1420,6 +1420,9 @@ void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 		m_BackbufferHeight = Size.y;
 
 		m_Signal_OnDisplayResize(this);
+
+		FSystemMessage Msg(F_SYSTEM_MSG_DISPLAYCHANGE, m_BackbufferWidth, m_BackbufferHeight);
+		m_pSystem->BroadcastMessage(Msg);
 	}
 }
 
@@ -1429,6 +1432,8 @@ void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::OnContextDestroy()
 {
+	m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+
 	m_bAlive = false;
 }
 

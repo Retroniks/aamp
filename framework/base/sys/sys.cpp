@@ -141,7 +141,7 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 void FSystem::Update(const FStepInfo& StepInfo)
 {
 	for (int i = 0; i < m_Subsystems.GetSize(); i++)
-		m_Subsystems[i]->OnUpdate(StepInfo);
+		m_Subsystems[i]->OnSystemUpdate(StepInfo);
 }
 
 

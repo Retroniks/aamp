@@ -4,7 +4,24 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/io/file.h>
+#include <framework/base/stepinfo.h>
+#include <framework/base/tracelog.h>
 #include "application.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FTraceLogFile
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FTraceLogFile : public FTraceLog::FTraceCallback
+{
+public:
+	FTraceLogFile() { m_File.Open("tracelog.txt"); }
+	void OnTrace(const char* pStr) { m_File.Write(pStr, FCStringLength(pStr)); m_File.Flush(); }
+
+private:
+	FFileWriter m_File;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FApplication
@@ -13,6 +30,8 @@
 FApplication::FApplication()
 {
 	m_bTerminate = false;
+
+	FTraceLog::Attach(FSharedPtr<FTraceLog::FTraceCallback>(FNew FTraceLogFile));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,9 +48,11 @@ FApplication::~FApplication()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FApplication::MainLoop()
 {
-	FInputEvent Event;
 	FSystem* pSystem = &FSystem::GetInstance();
-	
+
+	FInputEvent Event;
+	FStepInfo m_StepInfo;
+
 	m_StepInfo.Reset();
 
 	while (!m_bTerminate)
@@ -42,11 +63,10 @@ void FApplication::MainLoop()
 		// Process input
 		while (m_InputState->PollEvent(Event))
 		{
+			ProcessInput(Event);
 		}
 
-		// Update
-
-		// Render
+		Tick(m_StepInfo);
 
 		// Step time
 		m_StepInfo.Step();

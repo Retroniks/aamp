@@ -7,11 +7,12 @@
 #pragma once
 
 #include <framework/base/sys/sys.h>
-#include <framework/base/stepinfo.h>
 #include <framework/input/inputdrv.h>
 
+class FStepInfo;
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CApplication
+// Class:		FApplication
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FApplication : public FSubsystem
@@ -20,14 +21,22 @@ public:
 	FApplication();
 	~FApplication();
 
-	// Main loop of the application
-	void MainLoop();
+	// Initialize app
+	virtual bool Initialize() pure;
+	// Finalize app
+	virtual void Finalize() pure;
+	//
+	virtual void ProcessInput(const FInputEvent&);
+	// 
+	virtual void Tick(const FStepInfo&);
+
 	// System message
-	void OnSystemMessage(const FSystemMessage&);
+	virtual void OnSystemMessage(const FSystemMessage&);
+
+	// Main loop entry
+	void MainLoop();
 
 private:
 	FSharedPtr<FInputState> m_InputState;
-	FStepInfo m_StepInfo;
-
 	bool m_bTerminate;
 };
