@@ -85,6 +85,9 @@ FSystem::FSystem()
 
 	// Initialize target system
 	PlatformInitialize();
+
+	// Manually create mutex after system initialization
+	FPlacementNew (&m_MessageMutex) FMutex;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
