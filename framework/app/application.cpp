@@ -41,17 +41,20 @@ FApplication::FApplication()
 FApplication::~FApplication()
 {
 }
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MainLoop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FApplication::MainLoop()
+int FApplication::MainLoop(int nArgs, char** ppArgs)
 {
 	FSystem* pSystem = &FSystem::GetInstance();
 
 	FInputEvent Event;
 	FStepInfo m_StepInfo;
+
+	// Initialize
+	if (!Initialize())
+		return 1;
 
 	m_StepInfo.Reset();
 
@@ -71,6 +74,10 @@ void FApplication::MainLoop()
 		// Step time
 		m_StepInfo.Step();
 	}
+
+	Finalize();
+
+	return 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

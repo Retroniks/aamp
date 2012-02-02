@@ -22,6 +22,9 @@ public:
 	FApplication();
 	~FApplication();
 
+	// Main loop
+	int MainLoop(int nArgs, char** ppArgs);
+
 	// Initialize app
 	virtual bool Initialize() pure;
 	// Finalize app
@@ -33,9 +36,6 @@ public:
 
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&);
-
-	// Main loop entry
-	void MainLoop();
 
 private:
 	FSharedPtr<FInputState> m_InputState;
