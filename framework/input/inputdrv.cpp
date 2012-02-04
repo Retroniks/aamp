@@ -81,6 +81,15 @@ uint16 FInputState::GetValue(FInputScanCode ScanCode, int iDevice) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValuef
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fp32 FInputState::GetValuef(FInputScanCode ScanCode, int iDevice) const
+{
+	return m_ScanCodeValue[ScanCode][iDevice] * (1.0f / 65535.0f);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetMousePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

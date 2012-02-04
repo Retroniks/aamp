@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/stepinfo.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/input/inputdrv.h>
@@ -22,22 +23,27 @@ public:
 	FApplication();
 	~FApplication();
 
-	// Main loop
-	int MainLoop(int nArgs, char** ppArgs);
+	// Main entry
+	int Main(int nArgs, char** ppArgs);
 
 	// Initialize app
-	virtual bool Initialize() pure;
+	virtual bool Initialize() { return true; }
 	// Finalize app
-	virtual void Finalize() pure;
-	//
-	virtual void ProcessInput(const FInputEvent&);
-	// 
-	virtual void Tick(const FStepInfo&);
-
+	virtual void Finalize() { }
+	// Tick application
+	virtual void Tick(const FStepInfo&) { }
+	// Called when a input event is received
+	virtual void OnInputEvent(const FInputEvent&) { }
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&);
 
+	// Returns the step info structure
+	const FStepInfo& GetStepInfo() const { return m_StepInfo; }
+	// Returns the input state
+	const FInputState& GetInputState() const { return *m_InputState; }
+
 private:
 	FSharedPtr<FInputState> m_InputState;
+	FStepInfo m_StepInfo;
 	bool m_bTerminate;
 };

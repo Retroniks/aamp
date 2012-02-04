@@ -113,7 +113,7 @@ void FGTKTextBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnKeyboardType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyboardType(const FInputEvent& Event, const FString& Text)
+void FGTKTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text)
 {
 	if (m_bReadOnly)
 		return;
@@ -131,7 +131,7 @@ void FGTKTextBox::OnKeyboardType(const FInputEvent& Event, const FString& Text)
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyboardScanCode(const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
+void FGTKTextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (m_bReadOnly)
 		return;

@@ -42,8 +42,8 @@ public:
 	void			OnProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
-	void			OnKeyboardType(const FInputEvent&, const FString& Text);
-	void			OnKeyboardScanCode(const FInputEvent&, const FInputEventScanCode&);
+	void			OnKeyboardType(const FInputState&, const FInputEvent&, const FString& Text);
+	void			OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	bool			OnMouseClick(const FInputState&, int Button);
 	bool			OnMouseRelease(const FInputState&, int Button);
 	bool			OnMouseMove(const FInputState&);

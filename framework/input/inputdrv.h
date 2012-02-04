@@ -208,6 +208,8 @@ public:
 	FInputScanCode GetScanCode() const { return m_ScanCode; }
 	// Returns the analog value of the scan code
 	uint16 GetValue() const { return m_Value; }
+	// Returns the analog value of the scan code
+	fp32 GetValuef() const { return m_Value / 65535.0f; }
 
 private:
 	FInputScanCode m_ScanCode : 16;
@@ -322,13 +324,15 @@ public:
 	void Tick(const FStepInfo&);
 
 	// Returns true if the specified key is down
-	bool IsDown(FInputScanCode Code, int iDevice = 0) const;
+	bool IsDown(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns true if the specified key was pressed
-	bool IsPressed(FInputScanCode Code, int iDevice = 0) const;
+	bool IsPressed(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns true if the specified key was released
-	bool IsReleased(FInputScanCode Code, int iDevice = 0) const;
-	// Returns the value of the specified key
-	uint16 GetValue(FInputScanCode Code, int iDevice = 0) const;
+	bool IsReleased(FInputScanCode ScanCode, int iDevice = 0) const;
+	// Returns the value of the specified key in [0, 65535]
+	uint16 GetValue(FInputScanCode ScanCode, int iDevice = 0) const;
+	// Returns the value of the specified key in [0, 1]
+	fp32 GetValuef(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns the mouse cursor position
 	ivec2 GetMousePosition(int iDevice = 0) const;
 	// Returns the mouse cursor movement

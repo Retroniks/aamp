@@ -102,6 +102,7 @@ public:
 	virtual void			OnProperties(const FRegistry<>&);
 	virtual void			OnPaint(FCanvas* pCanvas);
 	virtual void			OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
+	virtual void			OnUpdate(const FStepInfo&) { }
 
 	virtual void			SetSize(const ivec2& Size);
 	virtual void			SetMargin(const ivec2& Margin)										{ m_Margin = Margin; }
@@ -111,8 +112,8 @@ public:
 	virtual ivec2			GetInnerSize()												const	{ return m_Size - 2*m_Margin; }
 	virtual bool			IsPointInside(const ivec2& p)								const;
 
-	virtual void			OnKeyboardType(const FInputEvent&, const FString&)					{ }
-	virtual void			OnKeyboardScanCode(const FInputEvent&, const FInputEventScanCode&)	{ }
+	virtual void			OnKeyboardType(const FInputState&, const FInputEvent&, const FString&)					{ }
+	virtual void			OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
 	virtual void 			OnMouseEnter(const FInputState&)									{ }
 	virtual void 			OnMouseLeave(const FInputState&)									{ }
 	virtual bool			OnMouseClick(const FInputState&, int Button)						{ return false; }

@@ -67,7 +67,7 @@ public:
 	virtual void OnSystemUpdate(const FStepInfo&) { }
 
 protected:
-	FSystem* m_pSystem;
+	FSystem* const m_pSystem;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

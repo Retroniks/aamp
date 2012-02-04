@@ -298,9 +298,7 @@ void FGTKElement::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
-	if (!HasStyle(STYLE_VISIBLE))
-		return;
-
+	if (HasStyle(STYLE_VISIBLE))
 	{
 		pCanvas->SetTranslation(AbsolutePosition + m_Position);
 

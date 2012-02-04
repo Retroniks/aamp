@@ -41,23 +41,26 @@ FApplication::FApplication()
 FApplication::~FApplication()
 {
 }
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	MainLoop
+// Function:	Main
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FApplication::MainLoop(int nArgs, char** ppArgs)
+int FApplication::Main(int nArgs, char** ppArgs)
 {
 	FSystem* pSystem = &FSystem::GetInstance();
-
-	FInputEvent Event;
-	FStepInfo m_StepInfo;
 
 	// Initialize
 	if (!Initialize())
 		return 1;
 
+	FInputEvent Event;
+	FInputDriver* pInputDrv = pSystem->GetSubsystem<FInputDriver>();
+
+	m_InputState = pInputDrv->CreateState();
 	m_StepInfo.Reset();
 
+	// Main loop
 	while (!m_bTerminate)
 	{
 		// Update system and all it's subsystems
@@ -65,9 +68,7 @@ int FApplication::MainLoop(int nArgs, char** ppArgs)
 
 		// Process input
 		while (m_InputState->PollEvent(Event))
-		{
-			ProcessInput(Event);
-		}
+			OnInputEvent(Event);
 
 		Tick(m_StepInfo);
 

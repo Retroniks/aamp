@@ -54,9 +54,8 @@ FSystemMessage::FSystemMessage(int32 Msg, int32 Param0 /*= 0*/, int32 Param1 /*=
 // Function:	FSubsystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSubsystem::FSubsystem()
+FSubsystem::FSubsystem() : m_pSystem(&FSystem::GetInstance())
 {
-	m_pSystem = &FSystem::GetInstance();
 	m_pSystem->AddSubsystem(this);
 }
 

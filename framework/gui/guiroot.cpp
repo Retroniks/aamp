@@ -220,12 +220,12 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 
 				// Keyboard event
 				if (ScanCodeEvent.IsKeyboardScanCode() && FocusElement)
-					FocusElement->OnKeyboardScanCode(Event, ScanCodeEvent);
+					FocusElement->OnKeyboardScanCode(*m_InputState, Event, ScanCodeEvent);
 			}
 			else if (Event.IsCharEvent() && FocusElement)
-				FocusElement->OnKeyboardType(Event, Event.GetCharEvent().GetCharAsString());
+				FocusElement->OnKeyboardType(*m_InputState, Event, Event.GetCharEvent().GetCharAsString());
 			else if (Event.IsTextEvent() && FocusElement)
-				FocusElement->OnKeyboardType(Event, Event.GetTextEvent().GetText());
+				FocusElement->OnKeyboardType(*m_InputState, Event, Event.GetTextEvent().GetText());
 		}
 
 		// Mouse move
@@ -245,6 +245,10 @@ void FGTKRoot::Update(const FStepInfo& StepInfo)
 			m_DragAndDrop.Reset();
 		}
 	}
+
+	// Update element in focus
+	if (FocusElement)
+		FocusElement->OnUpdate(StepInfo);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
