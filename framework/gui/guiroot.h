@@ -35,8 +35,9 @@ public:
 	bool Initialize(const ivec2& GuiSize);
 	void InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties = FRegistry<>());
 
-	void Update(const FStepInfo&);
 	void Paint(FCanvas* pCanvas);
+	void Update(const FStepInfo&, const FInputState&);
+	void HandleInputEvent(const FInputState&, const FInputEvent&);
 
 	void Enable();
 	void Disable();
@@ -57,18 +58,17 @@ public:
 	void SetMouseCursor(const FGTKSkinPart& Image)						{ m_SkinPart_MouseCursor = Image; }
 	void SetFocusElement(const FGTKElementSP& Element);
 
-	ivec2 GetMousePosition()												{ return m_InputState->GetMousePosition(); }
-	const FGTKElementWP& GetHotElement()											const	{ return m_HotElement; }
-	const FGTKElementWP& GetFocusElement()										const	{ return m_FocusElement; }
+	const FGTKElementWP& GetHotElement()							const	{ return m_HotElement; }
+	const FGTKElementWP& GetFocusElement()							const	{ return m_FocusElement; }
 	FGTKSkin* GetSkin()														{ return m_pSkin; }
 	bool IsEnabled()												const	{ return m_bEnabled; }
 	bool IsDragAndDropping()										const	{ return m_DragAndDrop != 0x0; }
 
 private:
-	void HandleMouseMove(const FGTKElementSP&);
-	void HandleMouseDown(const FGTKElementSP&, int Button);
-	void HandleMouseUp(const FGTKElementSP&, int Button);
-	void HandleMouseWheel(const FGTKElementSP&, int Value);
+	void HandleMouseMove(const FInputState&, const FGTKElementSP&);
+	void HandleMouseDown(const FInputState&, const FGTKElementSP&, int Button);
+	void HandleMouseUp(const FInputState&, const FGTKElementSP&, int Button);
+	void HandleMouseWheel(const FInputState&, const FGTKElementSP&, int Value);
 	
 	void OnDisplayResize(FRenderDriver*);
 
@@ -79,6 +79,8 @@ private:
 	fp32 m_DblClickSpeed;
 
 	FGTKSkin* m_pSkin;
+
+	ivec2 m_MousePosition;
 
 	// Elements
 	FGTKElementWP m_HotElement;
@@ -91,5 +93,5 @@ private:
 
 	// Mouse handling
 	FGTKSkinPart m_SkinPart_MouseCursor;
-	FSharedPtr<FInputState> m_InputState;
+	//FSharedPtr<FInputState> m_InputState;
 };

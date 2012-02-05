@@ -175,7 +175,7 @@ public:
 	LSignalDragAndDrop		m_Signal_OnDragAndDrop;
 
 private:
-	FGTKElementSP			GetFocusedElement(const ivec2&, ivec2 = ivec2(0,0));
+	FGTKElementSP			GetElementFromPosition(const ivec2&, ivec2 = ivec2(0,0));
 
 protected:
 	uint32					m_Styles;

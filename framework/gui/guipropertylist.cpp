@@ -303,11 +303,18 @@ public:
 		if (!m_bLocked)
 			return true;
 
+		const ivec2& MouseMovement = InputState.GetMouseMovement();
+
+		fp32 Delta;
 		fp32 Value = 0.0f;
-		fp32 Delta = (fp32)InputState.GetMouseMovement().y;
+
+		if (FAbs(MouseMovement[0]) > FAbs(MouseMovement[1]))
+			Delta = (fp32)MouseMovement[0];
+		else
+			Delta = (fp32)MouseMovement[1];
 
 		GetPropertyValue(Value);
-		SetPropertyValue(Value - 0.01f * FSign(Delta)*Delta*Delta);
+		SetPropertyValue(Value + 0.01f * FSign(Delta)*Delta*Delta);
 
 		return true;
 	}
@@ -354,7 +361,7 @@ public:
 
 		FCanvasRect Rect(x0, 0, x1, m_Size.y-1);
 
-		pCanvas->PaintRect(Rect, FColor32(192, 192, 192, 255));
+		pCanvas->PaintRect(Rect, FColor32(0, 0, 0, 16));
 
 		FGTKPropertyItem_TextBox::OnPaint(pCanvas);
 	}

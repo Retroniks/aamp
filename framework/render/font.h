@@ -23,17 +23,17 @@ class FFont
 public:
 	virtual ~FFont() { }
 
-	virtual bool 			Load(FInputStream&) pure;
-	virtual void			PrepareRender() { }
+	virtual bool Load(FInputStream&) pure;
+	virtual void PrepareRender() { }
 
-	virtual bool 			CacheString(const FString&, int Size) { return true; }
-	virtual bool			RasterString(FImage& rDest, const FString&, int Size) { return false; }
+	virtual bool CacheString(const FString&, int Size) { return true; }
+	virtual bool RasterString(FImage& rDest, const FString&, int Size) { return false; }
 
-	virtual ivec2			GetOffset() const { return ivec2(0, 0); }
-	virtual int				GetHeight(int Size) const pure;
-	virtual FTextureSP		GetTexture() const pure;
-	virtual bool			GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset) pure;
-	virtual bool			GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance) pure;
+	virtual ivec2 GetOffset() const { return ivec2(0, 0); }
+	virtual int GetHeight(int Size) const pure;
+	virtual FTextureSP GetTexture() const pure;
+	virtual bool GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset) pure;
+	virtual bool GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,7 +52,7 @@ public:
 	FFont* Get(int iFont) { return m_Fonts[iFont]; }
 
 private:
-	FArray<FFont*>			m_Fonts;
+	FArray<FFont*> m_Fonts;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -65,27 +65,27 @@ public:
 	FBitmapFont();
 	~FBitmapFont();
 
-	void					Clear();
-	bool					Load(FInputStream&);
+	void Clear();
+	bool Load(FInputStream&);
 
-	ivec2					GetOffset() const { return m_Offset; }
-	FTextureSP				GetTexture() const { return m_Texture; }
-	int						GetHeight(int Size) const { return m_CharHeight; }
+	ivec2 GetOffset() const { return m_Offset; }
+	FTextureSP GetTexture() const { return m_Texture; }
+	int GetHeight(int Size) const { return m_CharHeight; }
 
-	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
-	bool					GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
+	bool GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
+	bool GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
 
 private:
-	bool					m_bReady;
+	bool m_bReady;
 
-	int						m_CharWidth;
-	int						m_CharHeight;
-	int						m_CharCountX;
-	int						m_CharCountY;
-	int						m_Spacing;
-	ivec2					m_Offset;
+	int m_CharWidth;
+	int m_CharHeight;
+	int m_CharCountX;
+	int m_CharCountY;
+	int m_Spacing;
+	ivec2 m_Offset;
 
-	FTextureSP				m_Texture;
+	FTextureSP m_Texture;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -140,30 +140,30 @@ public:
 	FTrueTypeFont();
 	~FTrueTypeFont();
 
-	bool					Load(FInputStream&);
-	void					PrepareRender();
+	bool Load(FInputStream&);
+	void PrepareRender();
 
-	bool					CacheString(const FString&, int Size);
-	bool					RasterString(FImage& rDest, const FString&, int Size);
+	bool CacheString(const FString&, int Size);
+	bool RasterString(FImage& rDest, const FString&, int Size);
 
-	int						GetHeight(int Size) const { return Size; }
-	const FImage&			GetImage() const { return m_CacheImage; }
-	FTextureSP				GetTexture() const { return m_CacheTexture; }
-	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
-	bool					GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
-
-private:
-	bool 					CacheGlyph(uint8 Glyph, int Size);
-	bool 					RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size);
+	int GetHeight(int Size) const { return Size; }
+	const FImage& GetImage() const { return m_CacheImage; }
+	FTextureSP GetTexture() const { return m_CacheTexture; }
+	bool GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
+	bool GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
 
 private:
-	bool					m_bDirty;
-	void*					m_pFont;
-	int						m_iCacheSize;
+	bool CacheGlyph(uint8 Glyph, int Size);
+	bool RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size);
 
-	FImage					m_CacheImage;
-	FTextureSP				m_CacheTexture;
-	FMemoryWriter			m_FontData;
+private:
+	bool m_bDirty;
+	void* m_pFont;
+	int m_iCacheSize;
+
+	FImage m_CacheImage;
+	FTextureSP m_CacheTexture;
+	FMemoryWriter m_FontData;
 	FScopePtr<FAtlasPacker> m_Packer;
-	LGlyph*					m_Glyphs[TTF_MAX_SIZE];
+	LGlyph* m_Glyphs[TTF_MAX_SIZE];
 };

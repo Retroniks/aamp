@@ -261,10 +261,10 @@ void FGTKElement::OnFocusLost()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFocusedElement
+// Function:	GetElementFromPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKElementSP FGTKElement::GetFocusedElement(const ivec2& MousePosition, ivec2 AbsolutePosition)
+FGTKElementSP FGTKElement::GetElementFromPosition(const ivec2& MousePosition, ivec2 AbsolutePosition)
 {
 	if (!HasStyle(STYLE_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
 		return FGTKElementSP();
@@ -273,7 +273,7 @@ FGTKElementSP FGTKElement::GetFocusedElement(const ivec2& MousePosition, ivec2 A
 
 	for (int i = m_Children.GetSize(); i--;)
 	{
-		FGTKElementSP Element = m_Children[i]->GetFocusedElement(MousePosition, ChildPosition);
+		FGTKElementSP Element = m_Children[i]->GetElementFromPosition(MousePosition, ChildPosition);
 
 		if (Element)
 			return Element;
