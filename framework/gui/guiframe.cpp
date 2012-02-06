@@ -21,13 +21,13 @@ FGTKElementLook* FGTKFrameLook_Default::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FPropertyTree<>& Container = pSkin->GetElementProperties("Frame");
+		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Frame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
 
-		Container.GetValue("Frame", FrameRect);
-		Container.GetValue("BorderSize", BorderSize);
+		Properties.GetValue("Frame", FrameRect);
+		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGTKFrameLook_Default);
 		Look->m_SkinPart = FGTKSkinPart(FrameRect, BorderSize);
@@ -57,13 +57,13 @@ FGTKElementLook* FGTKFrameLook_Fold::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FPropertyTree<>& Container = pSkin->GetElementProperties("ExpandFrame");
+		const FPropertyTree<>& Properties = pSkin->GetElementProperties("ExpandFrame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
 
-		Container.GetValue("Frame", FrameRect);
-		Container.GetValue("BorderSize", BorderSize);
+		Properties.GetValue("Frame", FrameRect);
+		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGTKFrameLook_Fold);
 		Look->m_SkinPart = FGTKSkinPart(FrameRect, BorderSize);
@@ -107,13 +107,13 @@ void FGTKFrame::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnProperties(const FPropertyTree<>& Reg)
+void FGTKFrame::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
 	// Parse flags
 	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "foldable", "unfolded", 0x0 };
-	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
+	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
 	CreateLook();
 
@@ -123,8 +123,8 @@ void FGTKFrame::OnProperties(const FPropertyTree<>& Reg)
 		FSharedPtr<FGTKButton> Button(FNew FGTKButton(FGTKButton::TYPE_TOGGLE));
 		FFunction1<FGTKButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<FGTKFrame, FGTKButtonEvent_Click>(this, &FGTKFrame::OnClickTabButton);
 
-		Reg.GetValue("Title", Title);
-		Reg.GetValue("FoldDownHeight", m_FoldDownHeight);
+		Properties.GetValue("Title", Title);
+		Properties.GetValue("FoldDownHeight", m_FoldDownHeight);
 
 		AddChild(Button);
 		m_FoldUpHeight = Button->GetLook()->GetSize().y;
@@ -154,13 +154,13 @@ void FGTKFrame::OnProperties(const FPropertyTree<>& Reg)
 		{
 			TabKey.Format("Tab%i", iTab);
 
-			if (Reg.GetValue(TabKey, TabName))
+			if (Properties.GetValue(TabKey, TabName))
 				AddTab(TabName);
 			else
 				break;
 		}
 
-		if (Reg.GetValue("ActiveTabIndex", iActiveTab))
+		if (Properties.GetValue("ActiveTabIndex", iActiveTab))
 		{
 			SetActiveTab(iActiveTab);
 		}

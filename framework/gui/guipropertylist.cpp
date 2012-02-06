@@ -378,13 +378,13 @@ void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
-	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("PropertyFile");
+	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("PropertyFile");
 
 	ivec4 CellRect;
 	ivec2 CellBorderSize;
 
-	Container.GetValue("Cell", CellRect);
-	Container.GetValue("CellBorderSize", CellBorderSize);
+	Properties.GetValue("Cell", CellRect);
+	Properties.GetValue("CellBorderSize", CellBorderSize);
 
 	m_SkinPart_Cell = FGTKSkinPart(CellRect, CellBorderSize);
 
@@ -397,11 +397,11 @@ void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::OnProperties(const FPropertyTree<>& Reg)
+void FGTKPropertyList::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
-	m_ListView->OnProperties(Reg.GetContainer("ListView"));
+	m_ListView->OnProperties(Properties.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, m_SkinPart_Cell.GetHeight()));
 	m_ListView->SetHorizontalTiling(false);

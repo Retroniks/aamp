@@ -21,15 +21,15 @@ public:
 	// Start timer
 	void Start();
 	// Stop and return current time
-	fp32 Stop();
+	fp64 Stop();
 	// Stop, return current time and reset to zero
-	fp32 Reset();
+	fp64 Reset();
 	// Return current time
-	fp32 GetTime() const;
+	fp64 GetTime() const;
 
 private:
-	fp32 m_StartTime;
-	fp32 m_StopTime;
+	fp64 m_StartTime;
+	fp64 m_StopTime;
 	bool m_bStarted;
 };
 
@@ -40,10 +40,10 @@ private:
 class FScopeTimer : public FTimer
 {
 public:
-	FScopeTimer(const char* pName, fp32 Threshold);
+	FScopeTimer(const char* pName, fp64 Threshold);
 	~FScopeTimer();
 
 private:
 	const char* m_pName;
-	fp32 m_Threshold;
+	fp64 m_Threshold;
 };

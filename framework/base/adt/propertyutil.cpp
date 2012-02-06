@@ -8,13 +8,13 @@
 #include <framework/base/io/file.h>
 #include "propertyutil.h"
 
-uint32 FRegistryUtil::ms_SequentialKey = 0;
+uint32 FPropertyUtil::ms_SequentialKey = 0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ParseNext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LScanner::ParseNext(FInputStream& rStream)
+bool FPropertyUtil::LScanner::ParseNext(FInputStream& rStream)
 {
 	bool bQuotation = false;
 	bool bIgnoreTokens = false;
@@ -99,7 +99,7 @@ bool FRegistryUtil::LScanner::ParseNext(FInputStream& rStream)
 // Function:	ParseNextLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LScanner::ParseNextLine(FInputStream& rStream)
+bool FPropertyUtil::LScanner::ParseNextLine(FInputStream& rStream)
 {
 	m_OutputPrev = m_Output;
 	m_Output = m_Line.GetSubString(m_iChar);
@@ -111,7 +111,7 @@ bool FRegistryUtil::LScanner::ParseNextLine(FInputStream& rStream)
 // Function:	IdentifyToken
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRegistryUtil::LToken FRegistryUtil::LScanner::IdentifyToken(bool bIniFile) const
+FPropertyUtil::LToken FPropertyUtil::LScanner::IdentifyToken(bool bIniFile) const
 {
 	if (bIniFile)
 	{
@@ -141,18 +141,18 @@ FRegistryUtil::LToken FRegistryUtil::LScanner::IdentifyToken(bool bIniFile) cons
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FRegistryUtil
+// Function:	FPropertyUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRegistryUtil::FRegistryUtil()
+FPropertyUtil::FPropertyUtil()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FRegistryUtil
+// Function:	~FPropertyUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRegistryUtil::~FRegistryUtil()
+FPropertyUtil::~FPropertyUtil()
 {
 }
 
@@ -160,7 +160,7 @@ FRegistryUtil::~FRegistryUtil()
 // Function:	LoadText_ReportError
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::LoadText_ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
+void FPropertyUtil::LoadText_ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
 {
 	FString ErrorString;
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
@@ -172,7 +172,7 @@ void FRegistryUtil::LoadText_ReportError(FInputStream& rStream, const FString& M
 // Function:	SaveText_NewLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
+void FPropertyUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
 {
 	FStreamUtil::WriteNewLine(rStream);
 
@@ -184,7 +184,7 @@ void FRegistryUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
 // Name:		LoadINI
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rReg)
+bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rReg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -241,13 +241,13 @@ bool FRegistryUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rReg)
 // Name:		SaveINI
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey& Reg)
+bool FPropertyUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey& Properties)
 {
 	if (!rStream.IsReady())
 		return false;
 
 	FString Value;
-	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = Reg.GetContainerIterator();
+	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
 
 	while (ContainerIt.IsValid())
 	{
@@ -279,7 +279,7 @@ bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rReg)
+bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rReg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -312,7 +312,7 @@ bool FRegistryUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rReg)
 // Name:		SaveBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FPropertyTree<>& Reg)
+bool FPropertyUtil::SaveBinary(FOutputStream& rStream, const FPropertyTree<>& Properties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -320,16 +320,16 @@ bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FPropertyTree<>& Re
 	FPropertyTree<>::LConstPropertyIterator PropertyIt;
 	FPropertyTree<>::LConstContainerIterator ContainerIt;
 
-	rStream.Write<int32>(Reg.GetNumProperties());
-	rStream.Write<int32>(Reg.GetNumContainers());
+	rStream.Write<int32>(Properties.GetNumProperties());
+	rStream.Write<int32>(Properties.GetNumContainers());
 
-	for (PropertyIt = Reg.GetPropertyIterator(); PropertyIt; ++PropertyIt)
+	for (PropertyIt = Properties.GetPropertyIterator(); PropertyIt; ++PropertyIt)
 	{
 		rStream.WriteLE<int32>(PropertyIt.GetKey());
 		SaveBinaryProperty(rStream, *PropertyIt);
 	}
 
-	for (ContainerIt = Reg.GetContainerIterator(); ContainerIt; ++ContainerIt)
+	for (ContainerIt = Properties.GetContainerIterator(); ContainerIt; ++ContainerIt)
 	{
 		rStream.WriteLE<int32>(ContainerIt.GetKey());
 		SaveBinary(rStream, **ContainerIt);
@@ -342,7 +342,7 @@ bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FPropertyTree<>& Re
 // Name:		LoadBinaryProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::LoadBinaryProperty(FInputStream& rStream, FProperty* pProperty)
+void FPropertyUtil::LoadBinaryProperty(FInputStream& rStream, FProperty* pProperty)
 {
 	pProperty->m_Type = (FProperty::LType)rStream.ReadLE<int32>();
 
@@ -407,7 +407,7 @@ void FRegistryUtil::LoadBinaryProperty(FInputStream& rStream, FProperty* pProper
 // Name:		SaveBinaryProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* pProperty)
+void FPropertyUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* pProperty)
 {
 	FProperty::LType Type = pProperty->GetType();
 
@@ -473,7 +473,7 @@ void FRegistryUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* 
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTree<>& rOut)
+void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTree<>& rOut)
 {
 	rOut.Clear();
 
@@ -500,7 +500,7 @@ void FRegistryUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPr
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyTreeStringKey& rOut)
+void FPropertyUtil::ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyTreeStringKey& rOut)
 {
 	rOut.Clear();
 
@@ -533,7 +533,7 @@ void FRegistryUtil::ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyT
 // Function:	GenerateSequentialKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::GenerateSequentialKey(FString& rResult)
+void FPropertyUtil::GenerateSequentialKey(FString& rResult)
 {
 	rResult.Format("%.8i", ms_SequentialKey++);
 }

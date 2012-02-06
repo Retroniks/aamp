@@ -14,11 +14,11 @@ F_CLASS_REGISTER(FGTKLabel);
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKLabel::OnProperties(const FPropertyTree<>& Reg)
+void FGTKLabel::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
-	Reg.GetValue("Text", m_Text);
+	Properties.GetValue("Text", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

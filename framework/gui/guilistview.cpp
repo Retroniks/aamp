@@ -201,13 +201,13 @@ void FGTKListView::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
-	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("TextBox");
+	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
 
-	Container.GetValue("Coords", Coords);
-	Container.GetValue("BorderSize", BorderSize);
+	Properties.GetValue("Coords", Coords);
+	Properties.GetValue("BorderSize", BorderSize);
 
 	m_SkinPart = FGTKSkinPart(Coords, BorderSize);
 
@@ -223,14 +223,14 @@ void FGTKListView::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListView::OnProperties(const FPropertyTree<>& Reg)
+void FGTKListView::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
-	m_ScrollElement->OnProperties(Reg.GetContainer("ScrollBar"));
+	m_ScrollElement->OnProperties(Properties.GetContainer("ScrollBar"));
 
-	Reg.GetValue("bTiled", m_bHorizontalTiling);
-	Reg.GetValue("TileSize", m_TileSize);
+	Properties.GetValue("bTiled", m_bHorizontalTiling);
+	Properties.GetValue("TileSize", m_TileSize);
 
 	F_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
 

@@ -32,18 +32,18 @@ void FTimer::Start()
 {
 	F_ASSERT(!m_bStarted);
 	m_bStarted = true;
-	m_StartTime = FSystem::GetTime32();
+	m_StartTime = FSystem::GetTime();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Stop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FTimer::Stop()
+fp64 FTimer::Stop()
 {
 	if (m_bStarted)
 	{
-		m_StopTime = FSystem::GetTime32();
+		m_StopTime = FSystem::GetTime();
 		m_bStarted = false;
 	}
 	return m_StopTime - m_StartTime;
@@ -53,10 +53,10 @@ fp32 FTimer::Stop()
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FTimer::Reset()
+fp64 FTimer::Reset()
 {
-	fp32 Time = Stop();
-	m_StartTime = m_StopTime = 0.0f;
+	fp64 Time = Stop();
+	m_StartTime = m_StopTime = 0.0;
 	return Time;
 }
 
@@ -64,10 +64,10 @@ fp32 FTimer::Reset()
 // Function:	GetTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FTimer::GetTime() const
+fp64 FTimer::GetTime() const
 {
 	if (m_bStarted)
-		return FSystem::GetTime32() - m_StartTime;
+		return FSystem::GetTime() - m_StartTime;
 	else
 		return m_StopTime - m_StartTime;
 }
@@ -78,7 +78,7 @@ fp32 FTimer::GetTime() const
 // Function:	FScopeTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FScopeTimer::FScopeTimer(const char* pName, fp32 Threshold) : m_pName(pName), m_Threshold(Threshold)
+FScopeTimer::FScopeTimer(const char* pName, fp64 Threshold) : m_pName(pName), m_Threshold(Threshold)
 {
 	FTimer::Start();
 }
@@ -89,8 +89,8 @@ FScopeTimer::FScopeTimer(const char* pName, fp32 Threshold) : m_pName(pName), m_
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FScopeTimer::~FScopeTimer()
 {
-	fp32 ElapsedTime = FTimer::Stop();
+	fp64 ElapsedTime = FTimer::Stop();
 
 	if (ElapsedTime > m_Threshold)
-		FTraceMessage("%s: %.04f ms\n", m_pName, ElapsedTime*1000.0f);
+		FTraceMessage("%s: %.04f ms\n", m_pName, fp32(ElapsedTime*1000.0));
 }

@@ -20,15 +20,15 @@ FGTKElementLook* FGTKButtonLook_Standard::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FPropertyTree<>& Container = pSkin->GetElementProperties("Button");
+		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Button");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
 		ivec2 BorderSize;
 
-		Container.GetValue("ButtonUp", ButtonUpRect);
-		Container.GetValue("ButtonDown", ButtonDownRect);
-		Container.GetValue("BorderSize", BorderSize);
+		Properties.GetValue("ButtonUp", ButtonUpRect);
+		Properties.GetValue("ButtonDown", ButtonDownRect);
+		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGTKButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = FGTKSkinPart(ButtonUpRect, BorderSize);
@@ -77,15 +77,15 @@ FGTKElementLook* FGTKButtonLook_Toggle::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FPropertyTree<>& Container = pSkin->GetElementProperties("ToggleButton");
+		const FPropertyTree<>& Properties = pSkin->GetElementProperties("ToggleButton");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
 		ivec2 BorderSize;
 
-		Container.GetValue("ButtonUp", ButtonUpRect);
-		Container.GetValue("ButtonDown", ButtonDownRect);
-		Container.GetValue("BorderSize", BorderSize);
+		Properties.GetValue("ButtonUp", ButtonUpRect);
+		Properties.GetValue("ButtonDown", ButtonDownRect);
+		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGTKButtonLook_Toggle);
 		Look->m_SkinPart_ButtonUp = FGTKSkinPart(ButtonUpRect, BorderSize);
@@ -131,15 +131,15 @@ FGTKElementLook* FGTKButtonLook_Tab::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FPropertyTree<>& Container = pSkin->GetElementProperties("TabButton");
+		const FPropertyTree<>& Properties = pSkin->GetElementProperties("TabButton");
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
 		ivec2 BorderSize;
 
-		Container.GetValue("Active", ActiveRect);
-		Container.GetValue("Inactive", InactiveRect);
-		Container.GetValue("BorderSize", BorderSize);
+		Properties.GetValue("Active", ActiveRect);
+		Properties.GetValue("Inactive", InactiveRect);
+		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGTKButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = FGTKSkinPart(InactiveRect, BorderSize);
@@ -188,14 +188,14 @@ void FGTKButton::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKButton::OnProperties(const FPropertyTree<>& Reg)
+void FGTKButton::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
 	int Type = -1;
 
-	Reg.GetValue("Text", m_Text);
-	Reg.GetValue("Type", Type);
+	Properties.GetValue("Text", m_Text);
+	Properties.GetValue("Type", Type);
 
 	if (Type >= 0 && Type < MAX_TYPES)
 	{

@@ -50,31 +50,57 @@ int FRoundInt(fp64);
 // Round to the smallest power-of-two that is greater than the specified value
 uint32 FRoundNextPow2(uint32);
 
-
 // ----------------------------------------------------------------
 // Trigonometry
 
-// Sinus of radians
+// Returns the sine of an angle of x radians
 fp32 FSin(fp32);
-// Cosinus of radians
+// Returns the sine of an angle of x radians
+fp64 FSin(fp64);
+
+// Returns the cosine of an angle of x radians
 fp32 FCos(fp32);
-// Tangent of radians
+// Returns the cosine of an angle of x radians
+fp64 FCos(fp64);
+
+// Returns the tangent of an angle of x radians
 fp32 FTan(fp32);
-// Cotangent of radians
+// Returns the tangent of an angle of x radians
+fp64 FTan(fp64);
+
+// Returns the cotangent of an angle of x radians
 fp32 FCot(fp32);
-// Arc sinus
+// Returns the cotangent of an angle of x radians
+fp64 FCot(fp64);
+
+// Returns the principal value of the arc sine of x, expressed in radians
 fp32 FArcSin(fp32);
-// Arc cosinus
+// Returns the principal value of the arc sine of x, expressed in radians
+fp64 FArcSin(fp64);
+
+// Returns the principal value of the arc cosine of x, expressed in radians
 fp32 FArcCos(fp32);
-// Arc tangens
+// Returns the principal value of the arc cosine of x, expressed in radians
+fp64 FArcCos(fp64);
+
+// Returns the principal value of the arc tangent of x, expressed in radians
 fp32 FArcTan(fp32);
-// Arc tangens
+// Returns the principal value of the arc tangent of x, expressed in radians
+fp64 FArcTan(fp64);
+
+// Returns the principal value of the arc tangent of y/x, expressed in radians
 fp32 FArcTan2(fp32, fp32);
+// Returns the principal value of the arc tangent of y/x, expressed in radians
+fp64 FArcTan2(fp64, fp64);
 
 // e^x
 fp32 FExp(fp32);
+// e^x
+fp64 FExp(fp64);
 // Power of
 fp32 FPow(fp32, fp32);
+// Power of
+fp64 FPow(fp64, fp64);
 // Square root
 fp32 FSqrt(fp32);
 // Square root
@@ -86,9 +112,13 @@ fp64 FSqrtRcp(fp64);
 // Log 2
 fp32 FLog2(fp32);
 // Log 2
+fp64 FLog2(fp64);
+// Log 2
 uint32 FLog2(uint32);
 // Log 10
 fp32 FLog10(fp32);
+// Log 10
+fp64 FLog10(fp64);
 // Returns true if the specified integer is a power of two
 bool FIsPow2(int);
 

@@ -70,7 +70,7 @@ bool FGTKSkin::Load(FInputStream& Stream)
 {
 	FPropertyTree<> SkinReg;
 
-	if (!FRegistryUtil::LoadText(Stream, SkinReg))
+	if (!FPropertyUtil::LoadText(Stream, SkinReg))
 		return false;
 
 	FString Icons16Filename;

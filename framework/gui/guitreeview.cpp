@@ -54,13 +54,13 @@ void FGTKTreeViewItem::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKListViewItem::OnCreate(pRoot);
 
-	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("TreeView");
+	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("TreeView");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
 
-	Container.GetValue("Expand", ExpandRect);
-	Container.GetValue("Contract", ContractRect);
+	Properties.GetValue("Expand", ExpandRect);
+	Properties.GetValue("Contract", ContractRect);
 
 	m_SkinPart_Expand = FGTKSkinPart(ExpandRect);
 	m_SkinPart_Contract = FGTKSkinPart(ContractRect);
@@ -212,11 +212,11 @@ void FGTKTreeView::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeView::OnProperties(const FPropertyTree<>& Reg)
+void FGTKTreeView::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
-	m_ListView->OnProperties(Reg.GetContainer("ListView"));
+	m_ListView->OnProperties(Properties.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);

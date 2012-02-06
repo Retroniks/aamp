@@ -113,17 +113,17 @@ bool FBitmapFont::Load(FInputStream& rStream)
 {
 	Clear();
 
-	FPropertyTree<> Reg;
+	FPropertyTree<> Properties;
 
-	if (!FRegistryUtil::LoadText(rStream, Reg))
+	if (!FPropertyUtil::LoadText(rStream, Properties))
 		return false;
 
 	FString TextureFilename;
 
 	// Read properties
-	Reg.GetValue("Texture", TextureFilename);
-	Reg.GetValue("Spacing", m_Spacing);
-	Reg.GetValue("Offset", m_Offset);
+	Properties.GetValue("Texture", TextureFilename);
+	Properties.GetValue("Spacing", m_Spacing);
+	Properties.GetValue("Offset", m_Offset);
 
 	// Read texture
 	m_Texture.Reset(FNew FTexture);

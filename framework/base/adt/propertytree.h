@@ -111,13 +111,10 @@ private:
 	FMap<TKey, FPropertyTree*> m_Containers;
 };
 
-// ----------------------------------------------------------------
 // Type definitions
 typedef FStringUpper FStringKey;
+typedef FPropertyTree<FHashKey> FPropertyTreeHashKey;
 typedef FPropertyTree<FStringKey> FPropertyTreeStringKey;
-
-// ----------------------------------------------------------------
-// Function definitions
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FPropertyTree

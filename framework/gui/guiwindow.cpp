@@ -25,7 +25,7 @@ FGTKElementLook* FGTKWindowLook_Standard::Create(const FGTKSkin* pSkin)
 	{
 		Look.Reset(FNew FGTKWindowLook_Standard);
 
-		const FPropertyTree<>& Container = pSkin->GetElementProperties("Window");
+		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Window");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -33,12 +33,12 @@ FGTKElementLook* FGTKWindowLook_Standard::Create(const FGTKSkin* pSkin)
 		ivec2 TitleBarBorder;
 		ivec2 FormBorderSize;
 
-		Container.GetValue("Form", Form);
-		Container.GetValue("TitleBar", TitleBar);
-		Container.GetValue("TitleBarActive", TitleBarActive);
-		Container.GetValue("TitleBarBorder", TitleBarBorder);
-		Container.GetValue("FormBorderSize", FormBorderSize);
-		Container.GetValue("CaptionOffset", Look->m_CaptionOffset);
+		Properties.GetValue("Form", Form);
+		Properties.GetValue("TitleBar", TitleBar);
+		Properties.GetValue("TitleBarActive", TitleBarActive);
+		Properties.GetValue("TitleBarBorder", TitleBarBorder);
+		Properties.GetValue("FormBorderSize", FormBorderSize);
+		Properties.GetValue("CaptionOffset", Look->m_CaptionOffset);
 
 		Look->m_SkinPart_Form = FGTKSkinPart(Form, FormBorderSize);
 		Look->m_SkinPart_TitleBar = FGTKSkinPart(TitleBar, TitleBarBorder);
@@ -122,16 +122,16 @@ void FGTKWindow::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKWindow::OnProperties(const FPropertyTree<>& Reg)
+void FGTKWindow::OnProperties(const FPropertyTree<>& Properties)
 {
 	const char* ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
-	Reg.GetValue("Caption", m_Caption);
-	Reg.GetValue("Margin", m_Margin);
-	Reg.GetValue("MinSize", m_MinSize);
-	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
+	Properties.GetValue("Caption", m_Caption);
+	Properties.GetValue("Margin", m_Margin);
+	Properties.GetValue("MinSize", m_MinSize);
+	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
 	if (HasStyle(STYLE_CENTERED))
 	{

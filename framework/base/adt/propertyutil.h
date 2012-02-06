@@ -16,10 +16,10 @@
 #include <framework/base/sys/sys.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRegistryUtil
+// Class:		FPropertyUtil
 // Description:	Registry I/O, utility functions
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRegistryUtil
+class FPropertyUtil
 {
 	enum LToken
 	{
@@ -64,8 +64,8 @@ class FRegistryUtil
 	};
 
 public:
-	FRegistryUtil();
-	~FRegistryUtil();
+	FPropertyUtil();
+	~FPropertyUtil();
 
 	// .ini file
 	static bool LoadINI(FInputStream&, FPropertyTreeStringKey&);
@@ -102,7 +102,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FString FRegistryUtil::ReadWriteValue(FPropertyTree<T>& rReg, const T& Key, const FString& DefaultValue)
+FString FPropertyUtil::ReadWriteValue(FPropertyTree<T>& rReg, const T& Key, const FString& DefaultValue)
 {
 	FString Value;
 
@@ -118,7 +118,7 @@ FString FRegistryUtil::ReadWriteValue(FPropertyTree<T>& rReg, const T& Key, cons
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::DoJoin(FPropertyTree<T>& rReg, const FString& Parameter, LLoadContext* pContext)
+bool FPropertyUtil::DoJoin(FPropertyTree<T>& rReg, const FString& Parameter, LLoadContext* pContext)
 {
 	if (rReg.IsContainerKeyUsed(Parameter))
 	{
@@ -151,7 +151,7 @@ bool FRegistryUtil::DoJoin(FPropertyTree<T>& rReg, const FString& Parameter, LLo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::LoadText(const FString& Filename, FPropertyTree<T>& rReg, LLoadContext* pContext)
+bool FPropertyUtil::LoadText(const FString& Filename, FPropertyTree<T>& rReg, LLoadContext* pContext)
 {
 	LLoadContext Context;
 
@@ -169,7 +169,7 @@ bool FRegistryUtil::LoadText(const FString& Filename, FPropertyTree<T>& rReg, LL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rReg, LLoadContext* pContext)
+bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rReg, LLoadContext* pContext)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -324,7 +324,7 @@ bool FRegistryUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rReg, LLoa
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::SaveText(FOutputStream& rStream, const FPropertyTree<T>& Container, int Indentation)
+bool FPropertyUtil::SaveText(FOutputStream& rStream, const FPropertyTree<T>& Container, int Indentation)
 {
 	if (!rStream.IsReady())
 		return false;

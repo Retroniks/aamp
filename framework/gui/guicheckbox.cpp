@@ -27,13 +27,13 @@ void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
-	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("CheckBox");
+	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("CheckBox");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;
 
-	Container.GetValue("Checked", CheckedRect);
-	Container.GetValue("Unchecked", UncheckedRect);
+	Properties.GetValue("Checked", CheckedRect);
+	Properties.GetValue("Unchecked", UncheckedRect);
 
 	m_SkinPart_Checked = FGTKSkinPart(CheckedRect);
 	m_SkinPart_Unchecked = FGTKSkinPart(UncheckedRect);
@@ -45,11 +45,11 @@ void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::OnProperties(const FPropertyTree<>& Reg)
+void FGTKCheckBox::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
-	Reg.GetValue("Text", m_Text);
+	Properties.GetValue("Text", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

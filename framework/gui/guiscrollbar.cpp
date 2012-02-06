@@ -26,16 +26,16 @@ FGTKScrollBar::FGTKScrollBar()
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBar::OnProperties(const FPropertyTree<>& Reg)
+void FGTKScrollBar::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
 	bool bUsePercent = false;
 
-	Reg.GetValue("CurValue", m_Value);
-	Reg.GetValue("MaxValue", m_MaxValue);
-	Reg.GetValue("ScrollChange", m_ScrollChange);
-	Reg.GetValue("UsePercentScrollUnit", bUsePercent);
+	Properties.GetValue("CurValue", m_Value);
+	Properties.GetValue("MaxValue", m_MaxValue);
+	Properties.GetValue("ScrollChange", m_ScrollChange);
+	Properties.GetValue("UsePercentScrollUnit", bUsePercent);
 
 	if (bUsePercent)
 		m_ScrollUnit = UNIT_PERCENT;
@@ -74,7 +74,7 @@ void FGTKScrollBarHorizontal::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKScrollBar::OnCreate(pRoot);
 
-	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("HorizontalScrollBar");
+	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -84,13 +84,13 @@ void FGTKScrollBarHorizontal::OnCreate(FGTKRoot* pRoot)
 	ivec4 SliderDown;
 	ivec4 Fill;
 
-	Container.GetValue("LeftButtonUp", LeftButtonUp);
-	Container.GetValue("LeftButtonDown", LeftButtonDown);
-	Container.GetValue("RightButtonUp", RightButtonUp);
-	Container.GetValue("RightButtonDown", RightButtonDown);
-	Container.GetValue("SliderUp", SliderUp);
-	Container.GetValue("SliderDown", SliderDown);
-	Container.GetValue("Fill", Fill);
+	Properties.GetValue("LeftButtonUp", LeftButtonUp);
+	Properties.GetValue("LeftButtonDown", LeftButtonDown);
+	Properties.GetValue("RightButtonUp", RightButtonUp);
+	Properties.GetValue("RightButtonDown", RightButtonDown);
+	Properties.GetValue("SliderUp", SliderUp);
+	Properties.GetValue("SliderDown", SliderDown);
+	Properties.GetValue("Fill", Fill);
 
 	m_SkinPart_LeftButtonUp = FGTKSkinPart(LeftButtonUp);
 	m_SkinPart_LeftButtonDown = FGTKSkinPart(LeftButtonDown);
@@ -105,9 +105,9 @@ void FGTKScrollBarHorizontal::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::OnProperties(const FPropertyTree<>& Reg)
+void FGTKScrollBarHorizontal::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKScrollBar::OnProperties(Reg);
+	FGTKScrollBar::OnProperties(Properties);
 
 	m_Size.y = m_SkinPart_Fill.GetHeight();
 }
@@ -311,7 +311,7 @@ void FGTKScrollBarVertical::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKScrollBar::OnCreate(pRoot);
 
-	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("VerticalScrollBar");
+	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -321,13 +321,13 @@ void FGTKScrollBarVertical::OnCreate(FGTKRoot* pRoot)
 	ivec4 SliderDown;
 	ivec4 Fill;
 
-	Container.GetValue("UpButtonUp", UpButtonUp);
-	Container.GetValue("UpButtonDown", UpButtonDown);
-	Container.GetValue("DownButtonUp", DownButtonUp);
-	Container.GetValue("DownButtonDown", DownButtonDown);
-	Container.GetValue("SliderUp", SliderUp);
-	Container.GetValue("SliderDown", SliderDown);
-	Container.GetValue("Fill", Fill);
+	Properties.GetValue("UpButtonUp", UpButtonUp);
+	Properties.GetValue("UpButtonDown", UpButtonDown);
+	Properties.GetValue("DownButtonUp", DownButtonUp);
+	Properties.GetValue("DownButtonDown", DownButtonDown);
+	Properties.GetValue("SliderUp", SliderUp);
+	Properties.GetValue("SliderDown", SliderDown);
+	Properties.GetValue("Fill", Fill);
 
 	m_SkinPart_UpButtonUp = FGTKSkinPart(UpButtonUp);
 	m_SkinPart_UpButtonDown = FGTKSkinPart(UpButtonDown);
@@ -344,9 +344,9 @@ void FGTKScrollBarVertical::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::OnProperties(const FPropertyTree<>& Reg)
+void FGTKScrollBarVertical::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKScrollBar::OnProperties(Reg);
+	FGTKScrollBar::OnProperties(Properties);
 
 	m_Size.x = m_SkinPart_Fill.GetWidth();
 }

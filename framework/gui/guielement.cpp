@@ -47,7 +47,7 @@ void FGTKElement::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnProperties(const FPropertyTree<>& Reg)
+void FGTKElement::OnProperties(const FPropertyTree<>& Properties)
 {
 	const char* ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",
@@ -60,15 +60,15 @@ void FGTKElement::OnProperties(const FPropertyTree<>& Reg)
 	ivec2 Position, Size;
 	FString Identifier;
 
-	Reg.GetValue("Id", Identifier);
-	Reg.GetValue("Margin", m_Margin);
-	Reg.GetValue("PercentualSize", m_PercentualSize);
-	Reg.GetValue("PercentualPosition", m_PercentualPosition);
-	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl);
+	Properties.GetValue("Id", Identifier);
+	Properties.GetValue("Margin", m_Margin);
+	Properties.GetValue("PercentualSize", m_PercentualSize);
+	Properties.GetValue("PercentualPosition", m_PercentualPosition);
+	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl);
 
-	if (Reg.GetValue("Position", Position))
+	if (Properties.GetValue("Position", Position))
 		SetPosition(Position);
-	if (Reg.GetValue("Size", Size))
+	if (Properties.GetValue("Size", Size))
 		SetSize(Size);
 
 	m_Identifier = FHash32(Identifier);

@@ -51,12 +51,12 @@ void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FPropertyTree<>& 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKUtil::CreateElementsFromFile(FGTKElement* pRoot, const FString& Filename)
 {
-	FPropertyTree<> Reg;
+	FPropertyTree<> Properties;
 	FBlockFileReader Stream(Filename);
 
-	if (FRegistryUtil::LoadText(Stream, Reg))
+	if (FPropertyUtil::LoadText(Stream, Properties))
 	{
-		CreateElements(pRoot, Reg);
+		CreateElements(pRoot, Properties);
 		//SetSize(Root->GetRoot()->GetRootElement()->GetSize());
 
 		return true;

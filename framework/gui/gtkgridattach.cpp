@@ -58,18 +58,18 @@ FGTKGridAttach::~FGTKGridAttach()
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKGridAttach::OnProperties(const FPropertyTree<>& Reg)
+void FGTKGridAttach::OnProperties(const FPropertyTree<>& Properties)
 {
 	m_GridMapping.Clear();
 
-	Reg.GetValue("GridCountH", m_GridCountH, 2);
-	Reg.GetValue("GridCountV", m_GridCountV, 2);
-	Reg.GetValue("GridSpacingH", m_GridSpacingH, 4);
-	Reg.GetValue("GridSpacingV", m_GridSpacingV, 4);
+	Properties.GetValue("GridCountH", m_GridCountH, 2);
+	Properties.GetValue("GridCountV", m_GridCountV, 2);
+	Properties.GetValue("GridSpacingH", m_GridSpacingH, 4);
+	Properties.GetValue("GridSpacingV", m_GridSpacingV, 4);
 
 	F_ASSERT2(m_GridCountH > 0 && m_GridCountV > 0, "Grid count must be larger than zero");
 
-	FPropertyTree<>::LConstContainerIterator It = Reg.GetContainerIterator();
+	FPropertyTree<>::LConstContainerIterator It = Properties.GetContainerIterator();
 	while (It)
 	{
 		int GridIndex = 0;
@@ -83,7 +83,7 @@ void FGTKGridAttach::OnProperties(const FPropertyTree<>& Reg)
 		++It;
 	}
 
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

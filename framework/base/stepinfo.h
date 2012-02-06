@@ -9,6 +9,7 @@
 #include <framework/base/base.h>
 #include <framework/base/timer.h>
 
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FStepInfo
 // Description: N/A
@@ -29,14 +30,14 @@ public:
 
 	void Step()
 	{
-		fp32 dt = m_FrameTimer.Reset();
+		fp32 dt = (fp32)m_FrameTimer.Reset();
 		m_FrameTimer.Start();
 
 		m_dT = dt;
 		m_dTRcp = 1.0f / FMax(dt, 1e-6f);
 	}
 
-	fp32 GetTime() const { return m_Timer.GetTime(); }
+	fp64 GetTime() const { return m_Timer.GetTime(); }
 	fp32 GetDeltaTime() const { return m_dT; }
 	fp32 GetDeltaTimeRcp() const { return m_dTRcp; }
 

@@ -32,13 +32,13 @@ void FGTKTextBox::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
-	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("TextBox");
+	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
 
-	Container.GetValue("Coords", Coords);
-	Container.GetValue("BorderSize", BorderSize);
+	Properties.GetValue("Coords", Coords);
+	Properties.GetValue("BorderSize", BorderSize);
 
 	m_SkinPart = FGTKSkinPart(Coords, BorderSize);
 	m_TextSize = GetDefaultFontSize();
@@ -48,11 +48,11 @@ void FGTKTextBox::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnProperties(const FPropertyTree<>& Reg)
+void FGTKTextBox::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
-	Reg.GetValue("Text", m_Text);
+	Properties.GetValue("Text", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

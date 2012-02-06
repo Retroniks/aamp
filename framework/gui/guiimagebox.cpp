@@ -24,15 +24,15 @@ void FGTKImageBox::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKImageBox::OnProperties(const FPropertyTree<>& Reg)
+void FGTKImageBox::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Reg);
+	FGTKElement::OnProperties(Properties);
 
 	FImage Image;
 	FString Filename;
 
-	Reg.GetValue("Filename", Filename);
-	Reg.GetValue("Position", m_Position);
+	Properties.GetValue("Filename", Filename);
+	Properties.GetValue("Position", m_Position);
 
 	if (Image.Load(Filename))
 	{
