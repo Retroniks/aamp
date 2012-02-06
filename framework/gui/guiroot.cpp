@@ -80,7 +80,7 @@ void FGTKRoot::Disable()
 // Function:	InitializeElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties)
+void FGTKRoot::InitializeElement(const FGTKElementSP& Element, const FPropertyTree<>& Properties)
 {
 	if (!Element->m_pRoot)
 	{

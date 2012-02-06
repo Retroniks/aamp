@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
 #include <framework/render/font.h>
 #include <framework/render/color.h>
@@ -98,7 +98,7 @@ public:
 	FFont*						GetFont(EGTK_Font Font);
 	int							GetFontSize()								const	{ return m_FontSize; }
 	const FColor128f&			GetColor(EGTK_Color Color)					const	{ return m_ColorPalette[Color]; }
-	const FRegistry<>&			GetElementProperties(const char* pName)		const	{ return m_Properties.GetContainer(pName); }
+	const FPropertyTree<>&			GetElementProperties(const char* pName)		const	{ return m_Properties.GetContainer(pName); }
 	
 	bool						IsLoaded()									const	{ return m_Textures[0] != 0x0; }
 
@@ -109,6 +109,6 @@ private:
 	FString						m_TextureNames[TEXTUREID_MAX];
 	FTextureSP					m_Textures[TEXTUREID_MAX];
 
-	FRegistry<>					m_Properties;
+	FPropertyTree<>					m_Properties;
 	FFontContainer				m_FontContainer;
 };

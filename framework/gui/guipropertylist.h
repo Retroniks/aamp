@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include "guilistview.h"
 #include "guiroot.h"
 
@@ -22,13 +22,13 @@ class FGTKListView;
 class FGTKPropertyListChangeEvent : public FGTKEvent
 {
 public:
-	FGTKPropertyListChangeEvent(FGTKElementSP Source, const FRegistryStr& Properties)
+	FGTKPropertyListChangeEvent(FGTKElementSP Source, const FPropertyTreeStringKey& Properties)
 		: FGTKEvent(Source), m_pProperties(&Properties) { }
 
-	const FRegistryStr& GetProperties() const { return *m_pProperties; }
+	const FPropertyTreeStringKey& GetProperties() const { return *m_pProperties; }
 
 private:
-	const FRegistryStr* m_pProperties;
+	const FPropertyTreeStringKey* m_pProperties;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,10 +44,10 @@ class FGTKPropertyList : public FGTKElement
 
 public:
 	void OnCreate(FGTKRoot* pRoot);
-	void OnProperties(const FRegistry<>& );
+	void OnProperties(const FPropertyTree<>& );
 
 	void SetSize(const ivec2& Size);
-	void SetProperties(const FRegistryStr& Template, const FRegistryStr& Properties);
+	void SetProperties(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& Properties);
 
 	void SetProperty(const FString& Key, const FProperty& Property);
 	void ResetProperty(const FString& Key);
@@ -55,18 +55,18 @@ public:
 
 	FGTKSkinPart& GetCellPart() { return m_SkinPart_Cell; }
 	LGTKListViewSP& GetListView() { return m_ListView; }
-	const FRegistryStr& GetProperties() const { return m_Properties; }
+	const FPropertyTreeStringKey& GetProperties() const { return m_Properties; }
 
 	LSignalChange m_Signal_OnChange;
 
 protected:
-	virtual FGTKListViewItemSP CreatePropertyItem(const FRegistryStr&);
+	virtual FGTKListViewItemSP CreatePropertyItem(const FPropertyTreeStringKey&);
 
 private:
 	LGTKListViewSP m_ListView;
 	FGTKSkinPart m_SkinPart_Cell;
-	FRegistryStr m_Properties;
-	FRegistryStr m_TemplateProperties;
+	FPropertyTreeStringKey m_Properties;
+	FPropertyTreeStringKey m_TemplateProperties;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -78,7 +78,7 @@ class FGTKPropertyConstraint : public FClass
 	F_CLASS_DECLARE(FGTKPropertyConstraint, FClass);
 
 public:
-	virtual bool OnCreate(const FRegistryStr& Template, FProperty::LType PropertyType) pure;
+	virtual bool OnCreate(const FPropertyTreeStringKey& Template, FProperty::LType PropertyType) pure;
 	virtual void OnConstrain(FProperty& rProperty) pure;
 };
 
@@ -91,7 +91,7 @@ class FGTKPropertyItem : public FGTKListViewItem
 	F_CLASS_DECLARE(FGTKPropertyItem, FGTKListViewItem);
 
 public:
-	virtual void CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FRegistryStr& Template, bool bReadOnly);
+	virtual void CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FPropertyTreeStringKey& Template, bool bReadOnly);
 
 	virtual void OnPaint(FCanvas* pCanvas);
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button);

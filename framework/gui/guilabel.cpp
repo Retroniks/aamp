@@ -14,7 +14,7 @@ F_CLASS_REGISTER(FGTKLabel);
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKLabel::OnProperties(const FRegistry<>& Reg)
+void FGTKLabel::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKElement::OnProperties(Reg);
 

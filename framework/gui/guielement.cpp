@@ -47,7 +47,7 @@ void FGTKElement::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnProperties(const FRegistry<>& Reg)
+void FGTKElement::OnProperties(const FPropertyTree<>& Reg)
 {
 	const char* ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",

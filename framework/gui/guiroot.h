@@ -33,7 +33,7 @@ public:
 	~FGTKRoot();
 
 	bool Initialize(const ivec2& GuiSize);
-	void InitializeElement(const FGTKElementSP& Element, const FRegistry<>& Properties = FRegistry<>());
+	void InitializeElement(const FGTKElementSP& Element, const FPropertyTree<>& Properties = FPropertyTree<>());
 
 	void Paint(FCanvas* pCanvas);
 	void Update(const FStepInfo&, const FInputState&);

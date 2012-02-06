@@ -287,6 +287,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\base\adt\propertytree.h"
+					>
+				</File>
+				<File
 					RelativePath="..\base\adt\propertyutil.cpp"
 					>
 				</File>

@@ -184,14 +184,14 @@ void FRegistryUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
 // Name:		LoadINI
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LoadINI(FInputStream& rStream, FRegistryStr& rReg)
+bool FRegistryUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rReg)
 {
 	if (!rStream.IsReady())
 		return false;
 
 	rReg.Clear();
 
-	FRegistryStr* pSection = 0x0;
+	FPropertyTreeStringKey* pSection = 0x0;
 
 	LScanner Scanner;
 	LToken Token = T_UNASSIGNED;
@@ -241,19 +241,19 @@ bool FRegistryUtil::LoadINI(FInputStream& rStream, FRegistryStr& rReg)
 // Name:		SaveINI
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FRegistryStr& Reg)
+bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey& Reg)
 {
 	if (!rStream.IsReady())
 		return false;
 
 	FString Value;
-	FRegistryStr::LConstContainerIterator ContainerIt = Reg.GetContainerIterator();
+	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = Reg.GetContainerIterator();
 
 	while (ContainerIt.IsValid())
 	{
 		FStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");
 
-		FRegistryStr::LPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
+		FPropertyTreeStringKey::LPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
 		while (PropertyIt.IsValid())
 		{
 			bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
@@ -279,7 +279,7 @@ bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FRegistryStr& Reg)
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LoadBinary(FInputStream& rStream, FRegistry<>& rReg)
+bool FRegistryUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rReg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -301,7 +301,7 @@ bool FRegistryUtil::LoadBinary(FInputStream& rStream, FRegistry<>& rReg)
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		FRegistry<> *pProp = &rReg.GetContainer(Key);
+		FPropertyTree<> *pProp = &rReg.GetContainer(Key);
 		LoadBinary(rStream, *pProp);
 	}
 
@@ -312,13 +312,13 @@ bool FRegistryUtil::LoadBinary(FInputStream& rStream, FRegistry<>& rReg)
 // Name:		SaveBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FRegistry<>& Reg)
+bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FPropertyTree<>& Reg)
 {
 	if (!rStream.IsReady())
 		return false;
 
-	FRegistry<>::LConstPropertyIterator PropertyIt;
-	FRegistry<>::LConstContainerIterator ContainerIt;
+	FPropertyTree<>::LConstPropertyIterator PropertyIt;
+	FPropertyTree<>::LConstContainerIterator ContainerIt;
 
 	rStream.Write<int32>(Reg.GetNumProperties());
 	rStream.Write<int32>(Reg.GetNumContainers());
@@ -473,21 +473,21 @@ void FRegistryUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* 
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& rOut)
+void FRegistryUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTree<>& rOut)
 {
 	rOut.Clear();
 
-	FRegistryStr::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
+	FPropertyTreeStringKey::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
 	while (PropertyIt)
 	{
 		rOut.SetProperty(PropertyIt.GetKey(), **PropertyIt);
 		++PropertyIt;
 	}
 
-	FRegistryStr::LConstContainerIterator ContainerIt = In.GetContainerIterator();
+	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
-		FRegistry<> *pPC = FNew FRegistry<>;
+		FPropertyTree<> *pPC = FNew FPropertyTree<>;
 		rOut.SetContainer(ContainerIt.GetKey(), pPC);
 
 		ConvertStringToHashKey(**ContainerIt, *pPC);
@@ -500,13 +500,13 @@ void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& 
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& rOut)
+void FRegistryUtil::ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyTreeStringKey& rOut)
 {
 	rOut.Clear();
 
 	FString Key;
 
-	FRegistry<>::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
+	FPropertyTree<>::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
 	while (PropertyIt)
 	{
 		Key.Format("%x", (int)PropertyIt.GetKey());
@@ -515,12 +515,12 @@ void FRegistryUtil::ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& 
 		++PropertyIt;
 	}
 
-	FRegistry<>::LConstContainerIterator ContainerIt = In.GetContainerIterator();
+	FPropertyTree<>::LConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());
 
-		FRegistryStr* pPC = FNew FRegistryStr;
+		FPropertyTreeStringKey* pPC = FNew FPropertyTreeStringKey;
 		rOut.SetContainer(Key, pPC);
 
 		ConvertHashToStringKey(**ContainerIt, *pPC);

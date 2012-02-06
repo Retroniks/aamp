@@ -21,7 +21,7 @@ FGTKElementLook* FGTKFrameLook_Default::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<>& Container = pSkin->GetElementProperties("Frame");
+		const FPropertyTree<>& Container = pSkin->GetElementProperties("Frame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -57,7 +57,7 @@ FGTKElementLook* FGTKFrameLook_Fold::Create(const FGTKSkin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<>& Container = pSkin->GetElementProperties("ExpandFrame");
+		const FPropertyTree<>& Container = pSkin->GetElementProperties("ExpandFrame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -107,7 +107,7 @@ void FGTKFrame::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnProperties(const FRegistry<>& Reg)
+void FGTKFrame::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKElement::OnProperties(Reg);
 

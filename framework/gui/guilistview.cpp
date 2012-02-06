@@ -201,7 +201,7 @@ void FGTKListView::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
-	const FRegistry<>& Container = m_pSkin->GetElementProperties("TextBox");
+	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -223,7 +223,7 @@ void FGTKListView::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKListView::OnProperties(const FRegistry<>& Reg)
+void FGTKListView::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKElement::OnProperties(Reg);
 

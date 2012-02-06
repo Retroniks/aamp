@@ -81,7 +81,7 @@ public:
 	~FGTKFrame() { }
 
 	void				OnCreate(FGTKRoot* pRoot);
-	void				OnProperties(const FRegistry<>& );
+	void				OnProperties(const FPropertyTree<>& );
 	void				OnPaint(FCanvas* pCanvas);
 
 	int 				AddTab(const FString&);

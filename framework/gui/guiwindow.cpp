@@ -25,7 +25,7 @@ FGTKElementLook* FGTKWindowLook_Standard::Create(const FGTKSkin* pSkin)
 	{
 		Look.Reset(FNew FGTKWindowLook_Standard);
 
-		const FRegistry<>& Container = pSkin->GetElementProperties("Window");
+		const FPropertyTree<>& Container = pSkin->GetElementProperties("Window");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -122,7 +122,7 @@ void FGTKWindow::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKWindow::OnProperties(const FRegistry<>& Reg)
+void FGTKWindow::OnProperties(const FPropertyTree<>& Reg)
 {
 	const char* ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 

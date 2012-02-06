@@ -27,7 +27,7 @@ void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
-	const FRegistry<>& Container = m_pSkin->GetElementProperties("CheckBox");
+	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("CheckBox");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;
@@ -45,7 +45,7 @@ void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::OnProperties(const FRegistry<>& Reg)
+void FGTKCheckBox::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKElement::OnProperties(Reg);
 

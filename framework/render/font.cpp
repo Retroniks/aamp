@@ -6,7 +6,7 @@
 
 #include <framework/base/io/file.h>
 #include <framework/base/adt/propertyutil.h>
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include <framework/render/color.h>
 #include "atlaspacker.h"
 #include "font.h"
@@ -113,7 +113,7 @@ bool FBitmapFont::Load(FInputStream& rStream)
 {
 	Clear();
 
-	FRegistry<> Reg;
+	FPropertyTree<> Reg;
 
 	if (!FRegistryUtil::LoadText(rStream, Reg))
 		return false;

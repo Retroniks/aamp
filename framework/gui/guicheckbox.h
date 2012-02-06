@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/base/adt/array.h>
 #include <framework/base/signal.h>
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/array.h>
+#include <framework/base/adt/propertytree.h>
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -23,7 +23,7 @@ public:
 	FGTKCheckBox();
 
 	void			OnCreate(FGTKRoot* pRoot);
-	void			OnProperties(const FRegistry<>& );
+	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetChecked(bool b)			{ m_bChecked = b;}

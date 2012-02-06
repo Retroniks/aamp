@@ -13,7 +13,7 @@
 // Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FRegistry<>& Properties)
+void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FPropertyTree<>& Properties)
 {
 	FString ClassName;
 
@@ -34,7 +34,7 @@ void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FRegistry<>& Prop
 			pRootElement->AddChild(Element, iTab);
 
 			// Recursively
-			FRegistry<>::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
+			FPropertyTree<>::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
 
 			while (ContainerIt)
 			{
@@ -51,7 +51,7 @@ void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FRegistry<>& Prop
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKUtil::CreateElementsFromFile(FGTKElement* pRoot, const FString& Filename)
 {
-	FRegistry<> Reg;
+	FPropertyTree<> Reg;
 	FBlockFileReader Stream(Filename);
 
 	if (FRegistryUtil::LoadText(Stream, Reg))

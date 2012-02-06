@@ -26,7 +26,7 @@ FGTKScrollBar::FGTKScrollBar()
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBar::OnProperties(const FRegistry<>& Reg)
+void FGTKScrollBar::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKElement::OnProperties(Reg);
 
@@ -74,7 +74,7 @@ void FGTKScrollBarHorizontal::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKScrollBar::OnCreate(pRoot);
 
-	const FRegistry<>& Container = m_pSkin->GetElementProperties("HorizontalScrollBar");
+	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -105,7 +105,7 @@ void FGTKScrollBarHorizontal::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarHorizontal::OnProperties(const FRegistry<>& Reg)
+void FGTKScrollBarHorizontal::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKScrollBar::OnProperties(Reg);
 
@@ -311,7 +311,7 @@ void FGTKScrollBarVertical::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKScrollBar::OnCreate(pRoot);
 
-	const FRegistry<>& Container = m_pSkin->GetElementProperties("VerticalScrollBar");
+	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -344,7 +344,7 @@ void FGTKScrollBarVertical::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKScrollBarVertical::OnProperties(const FRegistry<>& Reg)
+void FGTKScrollBarVertical::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKScrollBar::OnProperties(Reg);
 

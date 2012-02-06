@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include "guiroot.h"
 #include "guibutton.h"
 
@@ -59,7 +59,7 @@ public:
 	virtual ~FGTKWindow() { }
 
 	void			OnCreate(FGTKRoot* pRoot);
-	void			OnProperties(const FRegistry<>& );
+	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			Close();

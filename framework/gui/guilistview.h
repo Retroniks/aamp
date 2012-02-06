@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include "guiroot.h"
 #include "guievent.h"
 
@@ -103,7 +103,7 @@ public:
 	~FGTKListView();
 
 	void							OnCreate(FGTKRoot* pRoot);
-	void							OnProperties(const FRegistry<>& );
+	void							OnProperties(const FPropertyTree<>& );
 
 	void							OnPaint(FCanvas* pCanvas);
 	void							OnPaintHierarchy(FCanvas* pCanvas, ivec2);

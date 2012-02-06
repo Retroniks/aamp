@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,7 +27,7 @@ public:
 	FGTKScrollBar();
 	virtual ~FGTKScrollBar() { }
 
-	void			OnProperties(const FRegistry<>& );
+	void			OnProperties(const FPropertyTree<>& );
 
 	void			Scroll(int Steps);
 
@@ -66,7 +66,7 @@ public:
 	FGTKScrollBarHorizontal();
 
 	void			OnCreate(FGTKRoot* pRoot);
-	void			OnProperties(const FRegistry<>& );
+	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 private:
@@ -112,7 +112,7 @@ public:
 	FGTKScrollBarVertical();
 
 	void			OnCreate(FGTKRoot* pRoot);
-	void			OnProperties(const FRegistry<>& );
+	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 private:

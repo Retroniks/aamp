@@ -37,7 +37,7 @@ public:
 	~FGTKToolBar();
 
 	void OnCreate(FGTKRoot* pRoot);
-	void OnProperties(const FRegistry<>& );
+	void OnProperties(const FPropertyTree<>& );
 	void OnPaint(FCanvas* pCanvas);
 
 	bool OnMouseClick(const FInputState&, int Button);

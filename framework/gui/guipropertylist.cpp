@@ -31,7 +31,7 @@ class FGTKPropertyConstraint_Clamp : public FGTKPropertyConstraint
 	F_CLASS_DECLARE(FGTKPropertyConstraint_Clamp, FGTKPropertyConstraint);
 
 public:
-	virtual bool OnCreate(const FRegistryStr& Template, FProperty::LType PropertyType)
+	virtual bool OnCreate(const FPropertyTreeStringKey& Template, FProperty::LType PropertyType)
 	{
 		if (!Template.IsPropertyKeyUsed("ConstraintMin"))
 		{
@@ -378,7 +378,7 @@ void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKElement::OnCreate(pRoot);
 
-	const FRegistry<>& Container = m_pSkin->GetElementProperties("PropertyFile");
+	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("PropertyFile");
 
 	ivec4 CellRect;
 	ivec2 CellBorderSize;
@@ -397,7 +397,7 @@ void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::OnProperties(const FRegistry<>& Reg)
+void FGTKPropertyList::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKElement::OnProperties(Reg);
 
@@ -412,13 +412,13 @@ void FGTKPropertyList::OnProperties(const FRegistry<>& Reg)
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::SetProperties(const FRegistryStr& Template, const FRegistryStr& Properties)
+void FGTKPropertyList::SetProperties(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& Properties)
 {
 	m_ListView->Clear();
 	m_Properties = Properties;
 	m_TemplateProperties.Clear();
 
-	FRegistryStr::LConstContainerIterator It = Template.GetContainerIterator();
+	FPropertyTreeStringKey::LConstContainerIterator It = Template.GetContainerIterator();
 
 	while (It)
 	{
@@ -444,7 +444,7 @@ void FGTKPropertyList::SetSize(const ivec2& Size)
 // Function:	CreatePropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FRegistryStr& Template)
+FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FPropertyTreeStringKey& Template)
 {
 	FString Key;
 
@@ -546,7 +546,7 @@ const FProperty& FGTKPropertyList::GetProperty(const FString& Key)
 // Function:	FGTKPropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FRegistryStr& Template, bool bReadOnly)
+void FGTKPropertyItem::CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FPropertyTreeStringKey& Template, bool bReadOnly)
 {
 	m_Key = Key;
 	m_Type = Type;

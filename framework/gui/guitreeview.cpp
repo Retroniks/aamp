@@ -54,7 +54,7 @@ void FGTKTreeViewItem::OnCreate(FGTKRoot* pRoot)
 {
 	FGTKListViewItem::OnCreate(pRoot);
 
-	const FRegistry<>& Container = m_pSkin->GetElementProperties("TreeView");
+	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("TreeView");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
@@ -212,7 +212,7 @@ void FGTKTreeView::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTreeView::OnProperties(const FRegistry<>& Reg)
+void FGTKTreeView::OnProperties(const FPropertyTree<>& Reg)
 {
 	FGTKElement::OnProperties(Reg);
 

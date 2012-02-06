@@ -42,7 +42,7 @@ void FGTKToolBar::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::OnProperties(const FRegistry<>& )
+void FGTKToolBar::OnProperties(const FPropertyTree<>& )
 {
 }
 

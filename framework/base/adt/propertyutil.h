@@ -9,10 +9,10 @@
 #include <framework/base/io/file.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/streamutil.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/string.h>
-#include <framework/base/adt/property.h>
-#include <framework/base/adt/path.h>
+#include <framework/base/adt/propertytree.h>
 #include <framework/base/sys/sys.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,25 +68,25 @@ public:
 	~FRegistryUtil();
 
 	// .ini file
-	static bool LoadINI(FInputStream&, FRegistryStr&);
-	static bool SaveINI(FOutputStream&, const FRegistryStr&);
+	static bool LoadINI(FInputStream&, FPropertyTreeStringKey&);
+	static bool SaveINI(FOutputStream&, const FPropertyTreeStringKey&);
 
-	static bool LoadBinary(FInputStream&, FRegistry<>&);
-	static bool SaveBinary(FOutputStream&, const FRegistry<>&);
+	static bool LoadBinary(FInputStream&, FPropertyTree<>&);
+	static bool SaveBinary(FOutputStream&, const FPropertyTree<>&);
 
-	static void ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& rOut);
-	static void ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& rOut);
+	static void ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTree<>& rOut);
+	static void ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyTreeStringKey& rOut);
 
 	static void GenerateSequentialKey(FString&);
 
-	template <typename T> static FString ReadWriteValue(FRegistry<T>&, const T& Key, const FString& DefaultValue);
+	template <typename T> static FString ReadWriteValue(FPropertyTree<T>&, const T& Key, const FString& DefaultValue);
 
-	template <typename T> static bool LoadText(const FString& Filename, FRegistry<T>&, LLoadContext* pContext = 0x0);
-	template <typename T> static bool LoadText(FInputStream&, FRegistry<T>&, LLoadContext* pContext = 0x0);
-	template <typename T> static bool SaveText(FOutputStream&, const FRegistry<T>&, int Indentation = 0);
+	template <typename T> static bool LoadText(const FString& Filename, FPropertyTree<T>&, LLoadContext* pContext = 0x0);
+	template <typename T> static bool LoadText(FInputStream&, FPropertyTree<T>&, LLoadContext* pContext = 0x0);
+	template <typename T> static bool SaveText(FOutputStream&, const FPropertyTree<T>&, int Indentation = 0);
 
 private:
-	template <typename T> static bool DoJoin(FRegistry<T>&, const FString& Parameter, LLoadContext* pContext);
+	template <typename T> static bool DoJoin(FPropertyTree<T>&, const FString& Parameter, LLoadContext* pContext);
 
 	static void LoadText_ReportError(FInputStream&, const FString&, int LineNumber);
 	static void SaveText_NewLine(FOutputStream&, int Indentation = 0);
@@ -102,7 +102,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FString FRegistryUtil::ReadWriteValue(FRegistry<T>& rReg, const T& Key, const FString& DefaultValue)
+FString FRegistryUtil::ReadWriteValue(FPropertyTree<T>& rReg, const T& Key, const FString& DefaultValue)
 {
 	FString Value;
 
@@ -118,12 +118,12 @@ FString FRegistryUtil::ReadWriteValue(FRegistry<T>& rReg, const T& Key, const FS
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::DoJoin(FRegistry<T>& rReg, const FString& Parameter, LLoadContext* pContext)
+bool FRegistryUtil::DoJoin(FPropertyTree<T>& rReg, const FString& Parameter, LLoadContext* pContext)
 {
 	if (rReg.IsContainerKeyUsed(Parameter))
 	{
 		// Join container from same registry
-		const FRegistry<T>& Super = rReg.GetContainer(Parameter);
+		const FPropertyTree<T>& Super = rReg.GetContainer(Parameter);
 		rReg.Join(Super);
 
 		return true;
@@ -135,7 +135,7 @@ bool FRegistryUtil::DoJoin(FRegistry<T>& rReg, const FString& Parameter, LLoadCo
 
 		if (FSystem::FileExist(JoinFilename))
 		{
-			FRegistry<T> Super;
+			FPropertyTree<T> Super;
 			if (LoadText(JoinFilename, Super, pContext))
 				rReg.Join(Super);
 
@@ -151,7 +151,7 @@ bool FRegistryUtil::DoJoin(FRegistry<T>& rReg, const FString& Parameter, LLoadCo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::LoadText(const FString& Filename, FRegistry<T>& rReg, LLoadContext* pContext)
+bool FRegistryUtil::LoadText(const FString& Filename, FPropertyTree<T>& rReg, LLoadContext* pContext)
 {
 	LLoadContext Context;
 
@@ -169,7 +169,7 @@ bool FRegistryUtil::LoadText(const FString& Filename, FRegistry<T>& rReg, LLoadC
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::LoadText(FInputStream& rStream, FRegistry<T>& rReg, LLoadContext* pContext)
+bool FRegistryUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rReg, LLoadContext* pContext)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -178,7 +178,7 @@ bool FRegistryUtil::LoadText(FInputStream& rStream, FRegistry<T>& rReg, LLoadCon
 
 	FString LastIdentifier;
 	FProperty::LType LastType;
-	FArray<FRegistry<T>*> RegStack;
+	FArray<FPropertyTree<T>*> RegStack;
 
 	LToken Token = T_UNASSIGNED;
 	LToken LastToken = T_UNASSIGNED;
@@ -270,7 +270,7 @@ bool FRegistryUtil::LoadText(FInputStream& rStream, FRegistry<T>& rReg, LLoadCon
 					GenerateSequentialKey(LastIdentifier);
 				}
 
-				FRegistry<T> *pSubContainer = FNew FRegistry<T>;
+				FPropertyTree<T> *pSubContainer = FNew FPropertyTree<T>;
 				RegStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
 				RegStack.PushBack(pSubContainer);
 
@@ -324,7 +324,7 @@ bool FRegistryUtil::LoadText(FInputStream& rStream, FRegistry<T>& rReg, LLoadCon
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::SaveText(FOutputStream& rStream, const FRegistry<T>& Container, int Indentation)
+bool FRegistryUtil::SaveText(FOutputStream& rStream, const FPropertyTree<T>& Container, int Indentation)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -332,7 +332,7 @@ bool FRegistryUtil::SaveText(FOutputStream& rStream, const FRegistry<T>& Contain
 	bool bExtraNewline = false;
 
 	// Write properties
-	typename FRegistry<T>::LConstPropertyIterator PropertyIt = Container.GetPropertyIterator();
+	typename FPropertyTree<T>::LConstPropertyIterator PropertyIt = Container.GetPropertyIterator();
 
 	while (PropertyIt)
 	{
@@ -356,7 +356,7 @@ bool FRegistryUtil::SaveText(FOutputStream& rStream, const FRegistry<T>& Contain
 	}
 
 	// Write containers
-	typename FRegistry<T>::LConstContainerIterator ContainerIt = Container.GetContainerIterator();
+	typename FPropertyTree<T>::LConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 	if (bExtraNewline && Container.GetNumContainers() > 0)
 		FStreamUtil::WriteNewLine(rStream);

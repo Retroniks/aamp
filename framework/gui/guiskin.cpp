@@ -68,7 +68,7 @@ FGTKSkin::~FGTKSkin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGTKSkin::Load(FInputStream& Stream)
 {
-	FRegistry<> SkinReg;
+	FPropertyTree<> SkinReg;
 
 	if (!FRegistryUtil::LoadText(Stream, SkinReg))
 		return false;
@@ -87,7 +87,7 @@ bool FGTKSkin::Load(FInputStream& Stream)
 
 	// Read color palette
 	{
-		const FRegistry<>& Palette = SkinReg.GetContainer("ColorPalette");
+		const FPropertyTree<>& Palette = SkinReg.GetContainer("ColorPalette");
 
 		ivec3 Color;
 
@@ -103,7 +103,7 @@ bool FGTKSkin::Load(FInputStream& Stream)
 
 	// Create fonts
 	{
-		const FRegistry<>& FontReg = SkinReg.GetContainer("Fonts");
+		const FPropertyTree<>& FontReg = SkinReg.GetContainer("Fonts");
 
 		FString Filename;
 

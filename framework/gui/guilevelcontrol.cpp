@@ -26,7 +26,7 @@ void FGTKLevelControl::OnCreate(FGTKRoot* pRoot)
 	FGTKElement::OnCreate(pRoot);
 
 	ivec4 Coords;
-	const FRegistry<>& Container = m_pSkin->GetElementProperties("LevelControl");
+	const FPropertyTree<>& Container = m_pSkin->GetElementProperties("LevelControl");
 	Container.GetValue("Coords", Coords);
 
 	m_SkinPart = FGTKSkinPart(Coords);

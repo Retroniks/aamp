@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include "guilistview.h"
 #include "guiroot.h"
 #include "guievent.h"
@@ -86,7 +86,7 @@ public:
 	~FGTKTreeView();
 
 	void						OnCreate(FGTKRoot* pRoot);
-	void						OnProperties(const FRegistry<>& );
+	void						OnProperties(const FPropertyTree<>& );
 
 	void						Clear();
 	void						Select(const FGTKTreeViewItemSP&);

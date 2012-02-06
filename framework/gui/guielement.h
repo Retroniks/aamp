@@ -8,12 +8,12 @@
 
 #include <framework/base/hash.h>
 #include <framework/base/class.h>
+#include <framework/base/signal.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/adt/array.h>
-#include <framework/base/signal.h>
 #include <framework/base/adt/smartptr.h>
-#include <framework/base/adt/property.h>
+#include <framework/base/adt/propertytree.h>
 #include <framework/input/inputdrv.h>
 #include "guievent.h"
 
@@ -99,7 +99,7 @@ public:
 	virtual ~FGTKElement();
 
 	virtual void			OnCreate(FGTKRoot* pRoot);
-	virtual void			OnProperties(const FRegistry<>&);
+	virtual void			OnProperties(const FPropertyTree<>&);
 	virtual void			OnPaint(FCanvas* pCanvas);
 	virtual void			OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
 	virtual void			OnUpdate(const FStepInfo&) { }
