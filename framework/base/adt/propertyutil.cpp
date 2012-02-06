@@ -184,12 +184,12 @@ void FPropertyUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
 // Name:		LoadINI
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rReg)
+bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rProperties)
 {
 	if (!rStream.IsReady())
 		return false;
 
-	rReg.Clear();
+	rProperties.Clear();
 
 	FPropertyTreeStringKey* pSection = 0x0;
 
@@ -215,7 +215,7 @@ bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rReg)
 					SectionName.RemoveAll('[');
 					SectionName.RemoveAll(']');
 
-					pSection = &rReg.GetContainer(SectionName);
+					pSection = &rProperties.GetContainer(SectionName);
 					ExpectedTokens = T_IDENTIFIER;
 				}
 				break;
@@ -279,12 +279,12 @@ bool FPropertyUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rReg)
+bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rProperties)
 {
 	if (!rStream.IsReady())
 		return false;
 
-	rReg.Clear();
+	rProperties.Clear();
 
 	int32 nProperties = rStream.ReadLE<int32>();
 	int32 nContainers = rStream.ReadLE<int32>();
@@ -293,7 +293,7 @@ bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rReg)
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		FProperty* pProperty = &rReg.GetProperty(Key);
+		FProperty* pProperty = &rProperties.GetProperty(Key);
 		LoadBinaryProperty(rStream, pProperty);
 	}
 
@@ -301,7 +301,7 @@ bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rReg)
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		FPropertyTree<> *pProp = &rReg.GetContainer(Key);
+		FPropertyTree<> *pProp = &rProperties.GetContainer(Key);
 		LoadBinary(rStream, *pProp);
 	}
 

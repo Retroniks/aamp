@@ -33,7 +33,7 @@ public:
 	// Tick application
 	virtual void Tick(const FStepInfo&) { }
 	// Called when a input event is received
-	virtual void OnInputEvent(const FInputEvent&) { }
+	virtual void HandleInputEvent(const FInputState&, const FInputEvent&) { }
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&);
 

@@ -124,5 +124,3 @@ inline fix32 FSqrt(const fix32& f)
 	r.n = (int32)FSqrt((fp64)(uint64(f.n) << FIX32_FRACBITS)); // bad float-int conversions
 	return r;
 }
-
-#endif

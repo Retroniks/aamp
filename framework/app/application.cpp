@@ -68,7 +68,7 @@ int FApplication::Main(int nArgs, char** ppArgs)
 
 		// Process input
 		while (m_InputState->PollEvent(Event))
-			OnInputEvent(Event);
+			HandleInputEvent(*m_InputState, Event);
 
 		Tick(m_StepInfo);
 

@@ -102,14 +102,14 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FString FPropertyUtil::ReadWriteValue(FPropertyTree<T>& rReg, const T& Key, const FString& DefaultValue)
+FString FPropertyUtil::ReadWriteValue(FPropertyTree<T>& rProperties, const T& Key, const FString& DefaultValue)
 {
 	FString Value;
 
-	if (rReg.GetValue(Key, Value))
+	if (rProperties.GetValue(Key, Value))
 		return Value;
 
-	rReg.SetValue(Key, DefaultValue);
+	rProperties.SetValue(Key, DefaultValue);
 	return DefaultValue;
 }
 
@@ -118,13 +118,13 @@ FString FPropertyUtil::ReadWriteValue(FPropertyTree<T>& rReg, const T& Key, cons
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FPropertyUtil::DoJoin(FPropertyTree<T>& rReg, const FString& Parameter, LLoadContext* pContext)
+bool FPropertyUtil::DoJoin(FPropertyTree<T>& rProperties, const FString& Parameter, LLoadContext* pContext)
 {
-	if (rReg.IsContainerKeyUsed(Parameter))
+	if (rProperties.IsContainerKeyUsed(Parameter))
 	{
 		// Join container from same registry
-		const FPropertyTree<T>& Super = rReg.GetContainer(Parameter);
-		rReg.Join(Super);
+		const FPropertyTree<T>& Super = rProperties.GetContainer(Parameter);
+		rProperties.Join(Super);
 
 		return true;
 	}
@@ -137,7 +137,7 @@ bool FPropertyUtil::DoJoin(FPropertyTree<T>& rReg, const FString& Parameter, LLo
 		{
 			FPropertyTree<T> Super;
 			if (LoadText(JoinFilename, Super, pContext))
-				rReg.Join(Super);
+				rProperties.Join(Super);
 
 			return true;
 		}
@@ -151,7 +151,7 @@ bool FPropertyUtil::DoJoin(FPropertyTree<T>& rReg, const FString& Parameter, LLo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FPropertyUtil::LoadText(const FString& Filename, FPropertyTree<T>& rReg, LLoadContext* pContext)
+bool FPropertyUtil::LoadText(const FString& Filename, FPropertyTree<T>& rProperties, LLoadContext* pContext)
 {
 	LLoadContext Context;
 
@@ -161,7 +161,7 @@ bool FPropertyUtil::LoadText(const FString& Filename, FPropertyTree<T>& rReg, LL
 	FBlockFileReader File(Filename);
 	pContext->m_Path = FPath(Filename).GetPath();
 
-	return LoadText(File, rReg, pContext);
+	return LoadText(File, rProperties, pContext);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -169,7 +169,7 @@ bool FPropertyUtil::LoadText(const FString& Filename, FPropertyTree<T>& rReg, LL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rReg, LLoadContext* pContext)
+bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rProperties, LLoadContext* pContext)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -185,8 +185,8 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rReg, LLoa
 
 	int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN;
 
-	rReg.Clear();
-	RegStack.PushBack(&rReg);
+	rProperties.Clear();
+	RegStack.PushBack(&rProperties);
 
 	while (Scanner.ParseNext(rStream))
 	{
@@ -249,7 +249,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rReg, LLoa
 				}
 				else if (LastToken == T_JOIN)
 				{
-					if (!DoJoin(rReg, ValueData, pContext))
+					if (!DoJoin(rProperties, ValueData, pContext))
 					{
 						// Report error
 						FString Error = FStringFormat("join: '%s' not found", ValueData.GetPtr());
