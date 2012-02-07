@@ -392,9 +392,6 @@ public:
 	// Uninstall driver
 	virtual void Uninstall() pure;
 
-	// Creates a new input state
-	virtual FSharedPtr<FInputState> CreateState() pure;
-
 	// Start emitting text events
 	virtual void StartTextInput() pure;
 	// Stop emitting text events
@@ -405,8 +402,14 @@ public:
 	// Hides the operating system mouse cursor
 	virtual void HideSystemMouseCursor() { }
 
+	// Creates a new input state
+	FSharedPtr<FInputState> CreateState();
+
 	// Translate scan code to string
 	FString TranslateScanCodeToString(FInputScanCode) const;
 	// Translate string to scan code
 	FInputScanCode TranslateStringToScanCode(FString) const;
+
+protected:
+	FArray< FWeakPtr<FInputState> > m_States;
 };

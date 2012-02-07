@@ -25,10 +25,6 @@ public:
 	virtual bool Install();
 	virtual void Uninstall();
 
-	virtual void OnSystemUpdate(const FStepInfo&);
-
-	virtual FSharedPtr<FInputState> CreateState();
-
 	virtual void StartTextInput() { }
 	virtual void StopTextInput() { }
 
@@ -37,13 +33,14 @@ public:
 
 	virtual bool IsResponding() const { return true; }
 
-	FInputState& GetLocalState() { return m_State; }
+	virtual void OnSystemUpdate(const FStepInfo&);
+
+	FInputState& GetLocalState() { return m_LocalState; }
 
 	static FInputDriver_GLFW* ms_pThis;
 
 private:
-	FInputState m_State;
-	FArray< FWeakPtr<FInputState> > m_States;
+	FInputState m_LocalState;
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
@@ -246,33 +243,22 @@ void FInputDriver_GLFW::OnSystemUpdate(const FStepInfo& StepInfo)
 	static ivec2 LastMousePosition = MousePosition;
 	ivec2 MouseMovement = MousePosition - LastMousePosition;
 
-	m_State.UpdateMouse(0, MousePosition, MouseMovement);
+	m_LocalState.UpdateMouse(0, MousePosition, MouseMovement);
 
 	for (int i = m_States.GetSize(); i--;)
 	{
 		FSharedPtr<FInputState> State = m_States[i].Lock();
 
 		if (State)
-			*State = m_State;
+			*State = m_LocalState;
 		else
 			m_States.RemoveAt(i);
 	}
 
-	m_State.ClearEvents();
-	m_State.Tick(StepInfo);
+	m_LocalState.ClearEvents();
+	m_LocalState.Tick(StepInfo);
 
 	LastMousePosition = MousePosition;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CreateState
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FInputState> FInputDriver_GLFW::CreateState()
-{
-	FSharedPtr<FInputState> State(FNew FInputState);
-	m_States.PushBack(State);
-	return State;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

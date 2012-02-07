@@ -1,0 +1,38 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: consoleapplication.h
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#pragma once
+
+#include <framework/base/sys/sys.h>
+#include <framework/base/adt/smartptr.h>
+#include <framework/input/inputdrv.h>
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FConsoleApplication
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FConsoleApplication : public FSubsystem
+{
+public:
+	FConsoleApplication();
+	~FConsoleApplication();
+
+	// Main entry
+	int Main(int nArgs, char** ppArgs);
+
+	// Initialize app
+	virtual bool Initialize(int nArgs, char** ppArgs) { return true; }
+	// Finalize app
+	virtual void Finalize() { }
+	// Called when a input event is received
+	virtual void HandleInputEvent(const FInputState&, const FInputEvent&) { }
+	// System message
+	virtual void OnSystemMessage(const FSystemMessage&);
+
+private:
+	FSharedPtr<FInputState> m_InputState;
+	bool m_bTerminate;
+};

@@ -50,7 +50,6 @@ int FApplication::Main(int nArgs, char** ppArgs)
 {
 	FSystem* pSystem = &FSystem::GetInstance();
 
-	// Initialize
 	if (!Initialize())
 		return 1;
 

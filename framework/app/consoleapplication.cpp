@@ -1,0 +1,75 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: consoleapplication.cpp
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#include <framework/base/stepinfo.h>
+#include "consoleapplication.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FConsoleApplication
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FConsoleApplication::FConsoleApplication()
+{
+	m_bTerminate = false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FConsoleApplication
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FConsoleApplication::~FConsoleApplication()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Main
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FConsoleApplication::Main(int nArgs, char** ppArgs)
+{
+	FSystem* pSystem = &FSystem::GetInstance();
+
+	if (!Initialize(nArgs, ppArgs))
+		return 1;
+		 
+	FStepInfo StepInfo;
+
+	FInputEvent Event;
+	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("WinConsoleInputDrv");
+
+	m_InputState = InputDrv->CreateState();
+
+	// Main loop
+	while (!m_bTerminate)
+	{
+		// Update system and all it's subsystems
+		pSystem->Update(StepInfo);
+
+		// Process input
+		while (m_InputState->PollEvent(Event))
+			HandleInputEvent(*m_InputState, Event);
+
+		StepInfo.Step();
+	}
+
+	Finalize();
+
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnSystemMessage
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
+{
+	switch (Msg.m_Type)
+	{				
+	case F_SYSTEM_MSG_TERMINATE:
+		m_bTerminate = true;
+		break;
+	}
+}

@@ -471,3 +471,14 @@ FInputScanCode FInputDriver::TranslateStringToScanCode(FString String) const
 {
 	return F_INPUT_MAX_SCANCODES; // Dummy
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CreateState
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSharedPtr<FInputState> FInputDriver::CreateState()
+{
+	FSharedPtr<FInputState> State(FNew FInputState);
+	m_States.PushBack(State);
+	return State;
+}
