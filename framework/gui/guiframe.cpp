@@ -9,15 +9,15 @@
 #include "guibutton.h"
 #include "guiframe.h"
 
-F_CLASS_REGISTER(FGTKFrame);
+F_CLASS_REGISTER(FGUIFrame);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKElementLook* FGTKFrameLook_Default::Create(const FGTKSkin* pSkin)
+FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 {
-	static FScopePtr<FGTKFrameLook_Default> Look;
+	static FScopePtr<FGUIFrameLook_Default> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -29,8 +29,8 @@ FGTKElementLook* FGTKFrameLook_Default::Create(const FGTKSkin* pSkin)
 		Properties.GetValue("Frame", FrameRect);
 		Properties.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(FNew FGTKFrameLook_Default);
-		Look->m_SkinPart = FGTKSkinPart(FrameRect, BorderSize);
+		Look.Reset(FNew FGUIFrameLook_Default);
+		Look->m_SkinPart = FGUISkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -40,7 +40,7 @@ FGTKElementLook* FGTKFrameLook_Default::Create(const FGTKSkin* pSkin)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrameLook_Default::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
+void FGUIFrameLook_Default::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIElement* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -51,9 +51,9 @@ void FGTKFrameLook_Default::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKEleme
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKElementLook* FGTKFrameLook_Fold::Create(const FGTKSkin* pSkin)
+FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 {
-	static FScopePtr<FGTKFrameLook_Fold> Look;
+	static FScopePtr<FGUIFrameLook_Fold> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -65,8 +65,8 @@ FGTKElementLook* FGTKFrameLook_Fold::Create(const FGTKSkin* pSkin)
 		Properties.GetValue("Frame", FrameRect);
 		Properties.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(FNew FGTKFrameLook_Fold);
-		Look->m_SkinPart = FGTKSkinPart(FrameRect, BorderSize);
+		Look.Reset(FNew FGUIFrameLook_Fold);
+		Look->m_SkinPart = FGUISkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -76,7 +76,7 @@ FGTKElementLook* FGTKFrameLook_Fold::Create(const FGTKSkin* pSkin)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrameLook_Fold::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement* pElement, uint32 Data)
+void FGUIFrameLook_Fold::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIElement* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -84,10 +84,10 @@ void FGTKFrameLook_Fold::OnPaint(FCanvas* pCanvas, FGTKSkin* pSkin, FGTKElement*
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKFrame
+// Function:	FGUIFrame
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKFrame::FGTKFrame()
+FGUIFrame::FGUIFrame()
 {
 	m_iActiveTab = 0;
 }
@@ -96,9 +96,9 @@ FGTKFrame::FGTKFrame()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnCreate(FGTKRoot* pRoot)
+void FGUIFrame::OnCreate(FGUIRoot* pRoot)
 {
-	FGTKElement::OnCreate(pRoot);
+	FGUIElement::OnCreate(pRoot);
 
 	CreateLook();
 }
@@ -107,9 +107,9 @@ void FGTKFrame::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnProperties(const FPropertyTree<>& Properties)
+void FGUIFrame::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Properties);
+	FGUIElement::OnProperties(Properties);
 
 	// Parse flags
 	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "foldable", "unfolded", 0x0 };
@@ -120,8 +120,8 @@ void FGTKFrame::OnProperties(const FPropertyTree<>& Properties)
 	if (HasStyle(STYLE_FOLDABLE))
 	{
 		FString Title;
-		FSharedPtr<FGTKButton> Button(FNew FGTKButton(FGTKButton::TYPE_TOGGLE));
-		FFunction1<FGTKButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<FGTKFrame, FGTKButtonEvent_Click>(this, &FGTKFrame::OnClickTabButton);
+		FSharedPtr<FGUIButton> Button(FNew FGUIButton(FGUIButton::TYPE_TOGGLE));
+		FFunction1<FGUIButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<FGUIFrame, FGUIButtonEvent_Click>(this, &FGUIFrame::OnClickTabButton);
 
 		Properties.GetValue("Title", Title);
 		Properties.GetValue("FoldDownHeight", m_FoldDownHeight);
@@ -171,13 +171,13 @@ void FGTKFrame::OnProperties(const FPropertyTree<>& Properties)
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FGTKFrame::AddTab(const FString& Text)
+int FGUIFrame::AddTab(const FString& Text)
 {
 	F_ASSERT(!HasStyle(STYLE_FOLDABLE));
 
-	FSharedPtr<FGTKButton> Button(FNew FGTKButton(FGTKButton::TYPE_TAB));
-	FSharedPtr<FGTKElement> Frame(FNew FGTKElementContainer);
-	FFunction1<FGTKButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, FGTKButtonEvent_Click);
+	FSharedPtr<FGUIButton> Button(FNew FGUIButton(FGUIButton::TYPE_TAB));
+	FSharedPtr<FGUIElement> Frame(FNew FGUIElementContainer);
+	FFunction1<FGUIButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, FGUIButtonEvent_Click);
 
 	if (HasStyle(STYLE_TAB_OUTSIDE))
 	{
@@ -212,19 +212,19 @@ int FGTKFrame::AddTab(const FString& Text)
 // Function:	AddChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::AddChild(const FGTKElementSP& Element, int iTab)
+void FGUIFrame::AddChild(const FGUIElementSP& Element, int iTab)
 {
 	if (!HasStyle(STYLE_FOLDABLE) && m_TabFrames.IsValidIndex(iTab))
 		m_TabFrames[iTab]->AddChild(Element);
 	else
-		FGTKElement::AddChild(Element);
+		FGUIElement::AddChild(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetActiveTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::SetActiveTab(int iTab)
+void FGUIFrame::SetActiveTab(int iTab)
 {
 	F_ASSERT(!HasStyle(STYLE_FOLDABLE));
 
@@ -241,14 +241,14 @@ void FGTKFrame::SetActiveTab(int iTab)
 	m_Buttons[iTab]->SetDown(true);
 	m_iActiveTab = iTab;
 
-	m_Signal_OnChangeTab(FGTKFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
+	m_Signal_OnChangeTab(FGUIFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnClickTabButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
+void FGUIFrame::OnClickTabButton(FGUIButtonEvent_Click Event)
 {
 	if (HasStyle(STYLE_FOLDABLE))
 	{
@@ -269,7 +269,7 @@ void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 	{
 		int Index = -1;
 
-		FGTKElement* pEventSource = Event.GetSource();
+		FGUIElement* pEventSource = Event.GetSource();
 
 		for (int i = 0 ; i < m_Buttons.GetSize(); i++)
 		{
@@ -289,33 +289,33 @@ void FGTKFrame::OnClickTabButton(FGTKButtonEvent_Click Event)
 // Function:	GetInnerSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGTKFrame::GetInnerSize() const
+ivec2 FGUIFrame::GetInnerSize() const
 {
 	if (!HasStyle(STYLE_FOLDABLE) && !HasStyle(STYLE_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
-	return FGTKElement::GetInnerSize();
+	return FGUIElement::GetInnerSize();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateLook
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::CreateLook()
+void FGUIFrame::CreateLook()
 {
 	if (HasStyle(STYLE_FOLDABLE))
-		m_pLook = FGTKFrameLook_Fold::Create(m_pSkin);
+		m_pLook = FGUIFrameLook_Fold::Create(m_pSkin);
 	else
-		m_pLook = FGTKFrameLook_Default::Create(m_pSkin);
+		m_pLook = FGUIFrameLook_Default::Create(m_pSkin);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKFrame::OnPaint(FCanvas* pCanvas)
+void FGUIFrame::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GUI_FONT_DEFAULT);
 
 	if (!HasStyle(STYLE_FOLDABLE))
 	{
@@ -349,5 +349,5 @@ void FGTKFrame::OnPaint(FCanvas* pCanvas)
 		}
 	}
 
-	FGTKElement::OnPaint(pCanvas);
+	FGUIElement::OnPaint(pCanvas);
 }

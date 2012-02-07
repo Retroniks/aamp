@@ -10,12 +10,12 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKScrollBar
+// Class:		FGUIScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKScrollBar : public FGTKElement
+class FGUIScrollBar : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKScrollBar, FGTKElement);
+	F_CLASS_DECLARE(FGUIScrollBar, FGUIElement);
 
 	enum EScrollUnit
 	{
@@ -24,8 +24,8 @@ class FGTKScrollBar : public FGTKElement
 	};
 
 public:
-	FGTKScrollBar();
-	virtual ~FGTKScrollBar() { }
+	FGUIScrollBar();
+	virtual ~FGUIScrollBar() { }
 
 	void			OnProperties(const FPropertyTree<>& );
 
@@ -45,10 +45,10 @@ protected:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKScrollBarHorizontal
+// Class:		FGUIScrollBarHorizontal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKScrollBarHorizontal : public FGTKScrollBar
+class FGUIScrollBarHorizontal : public FGUIScrollBar
 {
 	enum EButton
 	{
@@ -60,12 +60,12 @@ class FGTKScrollBarHorizontal : public FGTKScrollBar
 		BUTTON_SLIDER
 	};
 
-	F_CLASS_DECLARE(FGTKScrollBarHorizontal, FGTKScrollBar);
+	F_CLASS_DECLARE(FGUIScrollBarHorizontal, FGUIScrollBar);
 
 public:
-	FGTKScrollBarHorizontal();
+	FGUIScrollBarHorizontal();
 
-	void			OnCreate(FGTKRoot* pRoot);
+	void			OnCreate(FGUIRoot* pRoot);
 	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
@@ -81,20 +81,20 @@ private:
 private:
 	EButton			m_PressedButton;
 
-	FGTKSkinPart 	m_SkinPart_LeftButtonUp;
-	FGTKSkinPart 	m_SkinPart_LeftButtonDown;
-	FGTKSkinPart 	m_SkinPart_RightButtonUp;
-	FGTKSkinPart 	m_SkinPart_RightButtonDown;
-	FGTKSkinPart 	m_SkinPart_SliderUp;
-	FGTKSkinPart 	m_SkinPart_SliderDown;
-	FGTKSkinPart 	m_SkinPart_Fill;
+	FGUISkinPart 	m_SkinPart_LeftButtonUp;
+	FGUISkinPart 	m_SkinPart_LeftButtonDown;
+	FGUISkinPart 	m_SkinPart_RightButtonUp;
+	FGUISkinPart 	m_SkinPart_RightButtonDown;
+	FGUISkinPart 	m_SkinPart_SliderUp;
+	FGUISkinPart 	m_SkinPart_SliderDown;
+	FGUISkinPart 	m_SkinPart_Fill;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKScrollBarVertical
+// Class:		FGUIScrollBarVertical
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKScrollBarVertical : public FGTKScrollBar
+class FGUIScrollBarVertical : public FGUIScrollBar
 {
 	enum EButton
 	{
@@ -106,12 +106,12 @@ class FGTKScrollBarVertical : public FGTKScrollBar
 		BUTTON_SLIDER
 	};
 
-	F_CLASS_DECLARE(FGTKScrollBarVertical, FGTKScrollBar);
+	F_CLASS_DECLARE(FGUIScrollBarVertical, FGUIScrollBar);
 
 public:
-	FGTKScrollBarVertical();
+	FGUIScrollBarVertical();
 
-	void			OnCreate(FGTKRoot* pRoot);
+	void			OnCreate(FGUIRoot* pRoot);
 	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
@@ -127,11 +127,11 @@ private:
 private:
 	EButton			m_PressedButton;
 
-	FGTKSkinPart 	m_SkinPart_UpButtonUp;
-	FGTKSkinPart 	m_SkinPart_UpButtonDown;
-	FGTKSkinPart 	m_SkinPart_DownButtonUp;
-	FGTKSkinPart 	m_SkinPart_DownButtonDown;
-	FGTKSkinPart 	m_SkinPart_SliderUp;
-	FGTKSkinPart 	m_SkinPart_SliderDown;
-	FGTKSkinPart 	m_SkinPart_Fill;
+	FGUISkinPart 	m_SkinPart_UpButtonUp;
+	FGUISkinPart 	m_SkinPart_UpButtonDown;
+	FGUISkinPart 	m_SkinPart_DownButtonUp;
+	FGUISkinPart 	m_SkinPart_DownButtonDown;
+	FGUISkinPart 	m_SkinPart_SliderUp;
+	FGUISkinPart 	m_SkinPart_SliderDown;
+	FGUISkinPart 	m_SkinPart_Fill;
 };

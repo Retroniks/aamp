@@ -12,17 +12,17 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKCheckBox
+// Class:		FGUICheckBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKCheckBox : public FGTKElement
+class FGUICheckBox : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKCheckBox, FGTKElement);
+	F_CLASS_DECLARE(FGUICheckBox, FGUIElement);
 
 public:
-	FGTKCheckBox();
+	FGUICheckBox();
 
-	void			OnCreate(FGTKRoot* pRoot);
+	void			OnCreate(FGUIRoot* pRoot);
 	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
@@ -38,6 +38,6 @@ private:
 	bool			m_bChecked;
 	FString			m_Text;
 
-	FGTKSkinPart	m_SkinPart_Checked;
-	FGTKSkinPart	m_SkinPart_Unchecked;
+	FGUISkinPart	m_SkinPart_Checked;
+	FGUISkinPart	m_SkinPart_Unchecked;
 };

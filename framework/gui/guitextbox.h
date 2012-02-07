@@ -11,13 +11,13 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKInputEvent
+// Class:		FGUIInputEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKInputEvent : public FGTKEvent
+class FGUIInputEvent : public FGUIEvent
 {
 public:
-	FGTKInputEvent(FGTKElementSP Source, const FInputEvent& InputEvent) : FGTKEvent(Source), m_InputEvent(InputEvent) { }
+	FGUIInputEvent(FGUIElementSP Source, const FInputEvent& InputEvent) : FGUIEvent(Source), m_InputEvent(InputEvent) { }
 
 	const FInputEvent& GetInputEvent() const { return m_InputEvent; }
 
@@ -26,19 +26,19 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKTextBox
+// Class:		FGUITextBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKTextBox : public FGTKElement
+class FGUITextBox : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKTextBox, FGTKElement);
+	F_CLASS_DECLARE(FGUITextBox, FGUIElement);
 
-	typedef FSignal1<FGTKInputEvent> CSignalType;
+	typedef FSignal1<FGUIInputEvent> CSignalType;
 
 public:
-	FGTKTextBox();
+	FGUITextBox();
 
-	void			OnCreate(FGTKRoot* pRoot);
+	void			OnCreate(FGUIRoot* pRoot);
 	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
@@ -71,5 +71,5 @@ private:
 	int				m_SelectionPos;
 
 	FString			m_Text;
-	FGTKSkinPart	m_SkinPart;
+	FGUISkinPart	m_SkinPart;
 };

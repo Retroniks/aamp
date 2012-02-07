@@ -15,38 +15,38 @@ class FCanvas;
 class FInputStream;
 
 // Fonts
-enum EGTK_Font
+enum EGUI_Font
 {
-	GTK_FONT_DEFAULT,
-	GTK_FONT_DEFAULT_BOLD,
-	GTK_FONT_CUSTOM0,
-	GTK_FONT_CUSTOM1,
-	GTK_FONT_CUSTOM2,
-	GTK_FONT_CUSTOM3,
-	GTK_MAX_FONTS
+	GUI_FONT_DEFAULT,
+	GUI_FONT_DEFAULT_BOLD,
+	GUI_FONT_CUSTOM0,
+	GUI_FONT_CUSTOM1,
+	GUI_FONT_CUSTOM2,
+	GUI_FONT_CUSTOM3,
+	GUI_MAX_FONTS
 };
 
 // Color palette
-enum EGTK_Color
+enum EGUI_Color
 {
-	GTK_COLOR_TEXT,
-	GTK_COLOR_HIGHLIGHT,
-	GTK_COLOR_HIGHLIGHT_INACTIVE,
+	GUI_COLOR_TEXT,
+	GUI_COLOR_HIGHLIGHT,
+	GUI_COLOR_HIGHLIGHT_INACTIVE,
 	MAX_COLORS,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKSkinPart
+// Class:		FGUISkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKSkinPart
+class FGUISkinPart
 {
-	friend class FGTKSkin;
+	friend class FGUISkin;
 
 public:
-	FGTKSkinPart();
-	FGTKSkinPart(const ivec4& Rect, int iPaletteColor = 0);
-	FGTKSkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor = 0);
+	FGUISkinPart();
+	FGUISkinPart(const ivec4& Rect, int iPaletteColor = 0);
+	FGUISkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor = 0);
 
 	int						GetWidth()		const	{ return u1-u0; }
 	int						GetHeight()		const	{ return v1-v0; }
@@ -61,10 +61,10 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKSkin
+// Class:		FGUISkin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKSkin
+class FGUISkin
 {
 	enum
 	{
@@ -81,8 +81,8 @@ public:
 		FTextureSP* m_pTexture;
 	};
 
-	FGTKSkin();
-	~FGTKSkin();
+	FGUISkin();
+	~FGUISkin();
 
 	bool						Load(FInputStream&);
 	FArray<LTextureLoadInfo>	GetTextureLoadInfo();
@@ -90,14 +90,14 @@ public:
 	void						PaintIcon16(FCanvas*, const ivec2& Position, int iIcon) const;
 	void						PaintIcon32(FCanvas*, const ivec2& Position, int iIcon) const;
 
-	void						Paint(FCanvas*, const FGTKSkinPart&, const ivec2& Position, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void						PaintTile(FCanvas*, const FGTKSkinPart&, const ivec2& Position, const ivec2& Size, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileH(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Width, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileV(FCanvas*, const FGTKSkinPart&, const ivec2& Position, int Height, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void						Paint(FCanvas*, const FGUISkinPart&, const ivec2& Position, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void						PaintTile(FCanvas*, const FGUISkinPart&, const ivec2& Position, const ivec2& Size, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileH(FCanvas*, const FGUISkinPart&, const ivec2& Position, int Width, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileV(FCanvas*, const FGUISkinPart&, const ivec2& Position, int Height, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
 
-	FFont*						GetFont(EGTK_Font Font);
+	FFont*						GetFont(EGUI_Font Font);
 	int							GetFontSize()								const	{ return m_FontSize; }
-	const FColor128f&			GetColor(EGTK_Color Color)					const	{ return m_ColorPalette[Color]; }
+	const FColor128f&			GetColor(EGUI_Color Color)					const	{ return m_ColorPalette[Color]; }
 	const FPropertyTree<>&			GetElementProperties(const char* pName)		const	{ return m_Properties.GetContainer(pName); }
 	
 	bool						IsLoaded()									const	{ return m_Textures[0] != 0x0; }

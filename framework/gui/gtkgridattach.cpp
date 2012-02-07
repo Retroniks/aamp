@@ -9,16 +9,16 @@
 #include "guielement.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKImageBox
+// Class:		FGUIImageBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKGridAttach : public FGTKElement
+class FGUIGridAttach : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKGridAttach, FGTKElement);
+	F_CLASS_DECLARE(FGUIGridAttach, FGUIElement);
 
 public:
-	FGTKGridAttach();
-	~FGTKGridAttach();
+	FGUIGridAttach();
+	~FGUIGridAttach();
 
 	void OnProperties(const FPropertyTree<>&);
 	void SetSize(const ivec2& Size);
@@ -32,13 +32,13 @@ private:
 	int m_GridSpacingV;
 };
 
-F_CLASS_REGISTER(FGTKGridAttach);
+F_CLASS_REGISTER(FGUIGridAttach);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKGridAttach
+// Function:	FGUIGridAttach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKGridAttach::FGTKGridAttach()
+FGUIGridAttach::FGUIGridAttach()
 {
 	m_GridCountH = 0;
 	m_GridCountV = 0;
@@ -47,10 +47,10 @@ FGTKGridAttach::FGTKGridAttach()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FGTKGridAttach
+// Function:	~FGUIGridAttach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKGridAttach::~FGTKGridAttach()
+FGUIGridAttach::~FGUIGridAttach()
 {
 }
 
@@ -58,7 +58,7 @@ FGTKGridAttach::~FGTKGridAttach()
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKGridAttach::OnProperties(const FPropertyTree<>& Properties)
+void FGUIGridAttach::OnProperties(const FPropertyTree<>& Properties)
 {
 	m_GridMapping.Clear();
 
@@ -83,16 +83,16 @@ void FGTKGridAttach::OnProperties(const FPropertyTree<>& Properties)
 		++It;
 	}
 
-	FGTKElement::OnProperties(Properties);
+	FGUIElement::OnProperties(Properties);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKGridAttach::SetSize(const ivec2& Size)
+void FGUIGridAttach::SetSize(const ivec2& Size)
 {
-	FGTKElement::SetSize(Size);
+	FGUIElement::SetSize(Size);
 
 	F_ASSERT(m_GridCountH > 0 && m_GridCountV > 0);
 

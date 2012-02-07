@@ -10,17 +10,17 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKLevelControl
+// Class:		FGUILevelControl
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKLevelControl : public FGTKElement
+class FGUILevelControl : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKLevelControl, FGTKElement);
+	F_CLASS_DECLARE(FGUILevelControl, FGUIElement);
 
 public:
-	FGTKLevelControl();
+	FGUILevelControl();
 
-	void			OnCreate(FGTKRoot* pRoot);
+	void			OnCreate(FGUIRoot* pRoot);
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = FMax(MaxValue, 1); }
@@ -41,5 +41,5 @@ private:
 	uint8			m_ButtonStatus;
 	FString			m_Text;
 
-	FGTKSkinPart	m_SkinPart;
+	FGUISkinPart	m_SkinPart;
 };

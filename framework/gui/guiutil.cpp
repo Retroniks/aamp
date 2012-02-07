@@ -13,13 +13,13 @@
 // Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FPropertyTree<>& Properties)
+void FGUIUtil::CreateElements(FGUIElement* pRootElement, const FPropertyTree<>& Properties)
 {
 	FString ClassName;
 
 	if (Properties.GetValue("ClassName", ClassName))
 	{
-		FGTKElementSP Element = FClassFactory::Create(ClassName);
+		FGUIElementSP Element = FClassFactory::Create(ClassName);
 
 		if (Element)
 		{
@@ -49,7 +49,7 @@ void FGTKUtil::CreateElements(FGTKElement* pRootElement, const FPropertyTree<>& 
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKUtil::CreateElementsFromFile(FGTKElement* pRoot, const FString& Filename)
+bool FGUIUtil::CreateElementsFromFile(FGUIElement* pRoot, const FString& Filename)
 {
 	FPropertyTree<> Properties;
 	FBlockFileReader Stream(Filename);

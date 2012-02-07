@@ -8,13 +8,13 @@
 #include <framework/render/canvas.h>
 #include "guitextbox.h"
 
-F_CLASS_REGISTER(FGTKTextBox);
+F_CLASS_REGISTER(FGUITextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKTextBox
+// Function:	FGUITextBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKTextBox::FGTKTextBox()
+FGUITextBox::FGUITextBox()
 {
 	m_bReadOnly = false;
 	m_bMultiLine = false;
@@ -28,9 +28,9 @@ FGTKTextBox::FGTKTextBox()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnCreate(FGTKRoot* pRoot)
+void FGUITextBox::OnCreate(FGUIRoot* pRoot)
 {
-	FGTKElement::OnCreate(pRoot);
+	FGUIElement::OnCreate(pRoot);
 
 	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("TextBox");
 
@@ -40,7 +40,7 @@ void FGTKTextBox::OnCreate(FGTKRoot* pRoot)
 	Properties.GetValue("Coords", Coords);
 	Properties.GetValue("BorderSize", BorderSize);
 
-	m_SkinPart = FGTKSkinPart(Coords, BorderSize);
+	m_SkinPart = FGUISkinPart(Coords, BorderSize);
 	m_TextSize = GetDefaultFontSize();
 }
 
@@ -48,9 +48,9 @@ void FGTKTextBox::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnProperties(const FPropertyTree<>& Properties)
+void FGUITextBox::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Properties);
+	FGUIElement::OnProperties(Properties);
 
 	Properties.GetValue("Text", m_Text);
 }
@@ -59,9 +59,9 @@ void FGTKTextBox::OnProperties(const FPropertyTree<>& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnPaint(FCanvas* pCanvas)
+void FGUITextBox::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GUI_FONT_DEFAULT);
 
 	pCanvas->PushClipRect(ivec2(0, 0), m_Size);
 
@@ -83,7 +83,7 @@ void FGTKTextBox::OnPaint(FCanvas* pCanvas)
 			int x0 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos);
 			int x1 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_SelectionPos);
 
-			pCanvas->PaintRect(FCanvasRect(x0, 0, x1, pFont->GetHeight(GetDefaultFontSize()) - 2), m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT));
+			pCanvas->PaintRect(FCanvasRect(x0, 0, x1, pFont->GetHeight(GetDefaultFontSize()) - 2), m_pSkin->GetColor(GUI_COLOR_HIGHLIGHT));
 		}
 
 		pCanvas->PaintText(pFont, ivec2(OffsetX, 0), F_COLOR_BLACK, m_Text, m_TextSize);
@@ -113,7 +113,7 @@ void FGTKTextBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnKeyboardType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text)
+void FGUITextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text)
 {
 	if (m_bReadOnly)
 		return;
@@ -124,14 +124,14 @@ void FGTKTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, c
 	m_Text.InsertAt(m_CursorPos, Text);
 	SetCursorPos(m_CursorPos + Text.GetLength());
 
-	m_Signal_OnKeyboardEvent(FGTKInputEvent(m_This.Lock(), Event));
+	m_Signal_OnKeyboardEvent(FGUIInputEvent(m_This.Lock(), Event));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
+void FGUITextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (m_bReadOnly)
 		return;
@@ -187,7 +187,7 @@ void FGTKTextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Even
 				break;
 		}
 
-		m_Signal_OnKeyboardEvent(FGTKInputEvent(m_This.Lock(), Event));
+		m_Signal_OnKeyboardEvent(FGUIInputEvent(m_This.Lock(), Event));
 	}
 	else if (ScanCodeEvent.IsRelease())
 	{
@@ -205,9 +205,9 @@ void FGTKTextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Even
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTextBox::OnMouseClick(const FInputState& InputState, int Button)
+bool FGUITextBox::OnMouseClick(const FInputState& InputState, int Button)
 {
-	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GUI_FONT_DEFAULT);
 
 	int TextX = 0;
 	int MouseX = GetRelativePosition(InputState.GetMousePosition()).x;
@@ -238,7 +238,7 @@ bool FGTKTextBox::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTextBox::OnMouseRelease(const FInputState&, int Button)
+bool FGUITextBox::OnMouseRelease(const FInputState&, int Button)
 {
 	return false;
 }
@@ -247,7 +247,7 @@ bool FGTKTextBox::OnMouseRelease(const FInputState&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKTextBox::OnMouseMove(const FInputState&)
+bool FGUITextBox::OnMouseMove(const FInputState&)
 {
 	return false;
 }
@@ -256,7 +256,7 @@ bool FGTKTextBox::OnMouseMove(const FInputState&)
 // Function:	SetText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::SetText(const FString& Text)
+void FGUITextBox::SetText(const FString& Text)
 {
 	m_Text = Text;
 	m_bDoSelect = false;
@@ -268,7 +268,7 @@ void FGTKTextBox::SetText(const FString& Text)
 // Function:	SetCursorPos
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKTextBox::SetCursorPos(int Pos)
+void FGUITextBox::SetCursorPos(int Pos)
 {
 	Pos = FClamp(Pos, 0, m_Text.GetLength());
 	m_CursorPos = Pos;

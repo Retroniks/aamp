@@ -10,15 +10,15 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKImageBox
+// Class:		FGUIImageBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKImageBox : public FGTKElement
+class FGUIImageBox : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKImageBox, FGTKElement);
+	F_CLASS_DECLARE(FGUIImageBox, FGUIElement);
 
 public:
-	void			OnCreate(FGTKRoot* pRoot);
+	void			OnCreate(FGUIRoot* pRoot);
 	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 

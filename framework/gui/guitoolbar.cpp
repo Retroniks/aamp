@@ -7,23 +7,23 @@
 #include <framework/base/class.h>
 #include "guitoolbar.h"
 
-F_CLASS_REGISTER(FGTKToolBar);
+F_CLASS_REGISTER(FGUIToolBar);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKToolBar
+// Function:	FGUIToolBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKToolBar::FGTKToolBar()
+FGUIToolBar::FGUIToolBar()
 {
 	m_Spacing = 2;
 	m_iPushedButton = -1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FGTKToolBar
+// Function:	~FGUIToolBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKToolBar::~FGTKToolBar()
+FGUIToolBar::~FGUIToolBar()
 {
 }
 
@@ -31,9 +31,9 @@ FGTKToolBar::~FGTKToolBar()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::OnCreate(FGTKRoot* pRoot)
+void FGUIToolBar::OnCreate(FGUIRoot* pRoot)
 {
-	FGTKElement::OnCreate(pRoot);
+	FGUIElement::OnCreate(pRoot);
 
 	m_Size.y = 32;
 }
@@ -42,7 +42,7 @@ void FGTKToolBar::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::OnProperties(const FPropertyTree<>& )
+void FGUIToolBar::OnProperties(const FPropertyTree<>& )
 {
 }
 
@@ -50,7 +50,7 @@ void FGTKToolBar::OnProperties(const FPropertyTree<>& )
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::OnPaint(FCanvas* pCanvas)
+void FGUIToolBar::OnPaint(FCanvas* pCanvas)
 {
 	int x = m_Margin.x;
 
@@ -69,7 +69,7 @@ void FGTKToolBar::OnPaint(FCanvas* pCanvas)
 // Function:	AddButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::AddButton(int iIcon, int Spacing)
+void FGUIToolBar::AddButton(int iIcon, int Spacing)
 {
 	m_Buttons.PushBack(SButton(iIcon, Spacing));
 }
@@ -78,7 +78,7 @@ void FGTKToolBar::AddButton(int iIcon, int Spacing)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKToolBar::OnMouseClick(const FInputState& InputState, int Button)
+bool FGUIToolBar::OnMouseClick(const FInputState& InputState, int Button)
 {
 	int iHotButton = GetHotButton(InputState.GetMousePosition());
 
@@ -91,10 +91,10 @@ bool FGTKToolBar::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKToolBar::OnMouseRelease(const FInputState&, int Button)
+bool FGUIToolBar::OnMouseRelease(const FInputState&, int Button)
 {
 	if (m_iPushedButton >= 0)
-		m_Signal_OnClick(FGTKToolBarEvent(m_This.Lock(), m_iPushedButton));
+		m_Signal_OnClick(FGUIToolBarEvent(m_This.Lock(), m_iPushedButton));
 
 	m_iPushedButton = -1;
 
@@ -105,7 +105,7 @@ bool FGTKToolBar::OnMouseRelease(const FInputState&, int Button)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKToolBar::OnMouseLeave(const FInputState&)
+void FGUIToolBar::OnMouseLeave(const FInputState&)
 {
 	m_iPushedButton = -1;
 }
@@ -114,7 +114,7 @@ void FGTKToolBar::OnMouseLeave(const FInputState&)
 // Function:	GetHotButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FGTKToolBar::GetHotButton(const ivec2& Position)
+int FGUIToolBar::GetHotButton(const ivec2& Position)
 {
 	if (Position.x < m_Margin.x)
 		return -1;

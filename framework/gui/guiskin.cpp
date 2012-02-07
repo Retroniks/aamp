@@ -11,18 +11,18 @@
 #include "guiskin.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKSkinPart
+// Function:	FGUISkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKSkinPart::FGTKSkinPart() : m_iPaletteColor(0), m_bValid(false)
+FGUISkinPart::FGUISkinPart() : m_iPaletteColor(0), m_bValid(false)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKSkinPart
+// Function:	FGUISkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKSkinPart::FGTKSkinPart(const ivec4& Rect, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
+FGUISkinPart::FGUISkinPart(const ivec4& Rect, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -31,10 +31,10 @@ FGTKSkinPart::FGTKSkinPart(const ivec4& Rect, int iPaletteColor) : m_iPaletteCol
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKSkinPart
+// Function:	FGUISkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKSkinPart::FGTKSkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
+FGUISkinPart::FGUISkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -46,19 +46,19 @@ FGTKSkinPart::FGTKSkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPale
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKSkin
+// Function:	FGUISkin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKSkin::FGTKSkin()
+FGUISkin::FGUISkin()
 {
 	m_FontSize = 16;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FGTKSkin
+// Function:	~FGUISkin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKSkin::~FGTKSkin()
+FGUISkin::~FGUISkin()
 {
 }
 
@@ -66,7 +66,7 @@ FGTKSkin::~FGTKSkin()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKSkin::Load(FInputStream& Stream)
+bool FGUISkin::Load(FInputStream& Stream)
 {
 	FPropertyTree<> SkinReg;
 
@@ -92,13 +92,13 @@ bool FGTKSkin::Load(FInputStream& Stream)
 		ivec3 Color;
 
 		Palette.GetValue("Text", Color);
-		m_ColorPalette[GTK_COLOR_TEXT] = Color;
+		m_ColorPalette[GUI_COLOR_TEXT] = Color;
 
 		Palette.GetValue("Highlight", Color);
-		m_ColorPalette[GTK_COLOR_HIGHLIGHT] = Color;
+		m_ColorPalette[GUI_COLOR_HIGHLIGHT] = Color;
 
 		Palette.GetValue("HighlightInactive", Color);
-		m_ColorPalette[GTK_COLOR_HIGHLIGHT_INACTIVE] = Color;
+		m_ColorPalette[GUI_COLOR_HIGHLIGHT_INACTIVE] = Color;
 	}
 
 	// Create fonts
@@ -134,7 +134,7 @@ bool FGTKSkin::Load(FInputStream& Stream)
 // Function:	GetTextureLoadInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FArray<FGTKSkin::LTextureLoadInfo> FGTKSkin::GetTextureLoadInfo()
+FArray<FGUISkin::LTextureLoadInfo> FGUISkin::GetTextureLoadInfo()
 {
 	FArrayInplace<LTextureLoadInfo, TEXTUREID_MAX> LoadInfoList;
 	LoadInfoList.SetSize(TEXTUREID_MAX);
@@ -152,7 +152,7 @@ FArray<FGTKSkin::LTextureLoadInfo> FGTKSkin::GetTextureLoadInfo()
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFont* FGTKSkin::GetFont(EGTK_Font Font)
+FFont* FGUISkin::GetFont(EGUI_Font Font)
 {
 	return m_FontContainer.Get(Font);
 }
@@ -161,7 +161,7 @@ FFont* FGTKSkin::GetFont(EGTK_Font Font)
 // Function:	PaintIcon16
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) const
+void FGUISkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) const
 {
 	const FTextureSP& Texture = m_Textures[TEXTUREID_ICON16];
 
@@ -176,7 +176,7 @@ void FGTKSkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 // Function:	PaintIcon32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) const
+void FGUISkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) const
 {
 	const FTextureSP& Texture = m_Textures[TEXTUREID_ICON32];
 
@@ -191,7 +191,7 @@ void FGTKSkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::Paint(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, ERenderDriverBlendMode BlendMode) const
+void FGUISkin::Paint(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -205,7 +205,7 @@ void FGTKSkin::Paint(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Po
 // Function:	PaintTileH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, int w, ERenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, int w, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -248,7 +248,7 @@ void FGTKSkin::PaintTileH(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 // Function:	PaintTileV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, int h, ERenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, int h, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -291,7 +291,7 @@ void FGTKSkin::PaintTileV(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec
 // Function:	PaintTile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKSkin::PaintTile(FCanvas* pCanvas, const FGTKSkinPart& Part, const ivec2& Position, const ivec2& Size, ERenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, const ivec2& Size, ERenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;

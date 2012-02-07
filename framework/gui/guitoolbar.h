@@ -10,17 +10,17 @@
 #include "guielement.h"
 #include "guiskin.h"
 
-class FGTKToolBarEvent : public FGTKEvent
+class FGUIToolBarEvent : public FGUIEvent
 {
 public:
-	FGTKToolBarEvent(FGTKElementSP Source, int iButton) : FGTKEvent(Source), m_iButton(iButton) { }
+	FGUIToolBarEvent(FGUIElementSP Source, int iButton) : FGUIEvent(Source), m_iButton(iButton) { }
 
 	int m_iButton;
 };
 
-class FGTKToolBar : public FGTKElement
+class FGUIToolBar : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKToolBar, FGTKElement);
+	F_CLASS_DECLARE(FGUIToolBar, FGUIElement);
 
 	struct SButton
 	{
@@ -30,13 +30,13 @@ class FGTKToolBar : public FGTKElement
 		int m_Width;
 	};
 
-	typedef FSignal1<FGTKToolBarEvent> CSignalClick;
+	typedef FSignal1<FGUIToolBarEvent> CSignalClick;
 
 public:
-	FGTKToolBar();
-	~FGTKToolBar();
+	FGUIToolBar();
+	~FGUIToolBar();
 
-	void OnCreate(FGTKRoot* pRoot);
+	void OnCreate(FGUIRoot* pRoot);
 	void OnProperties(const FPropertyTree<>& );
 	void OnPaint(FCanvas* pCanvas);
 
@@ -55,6 +55,6 @@ private:
 	int m_Spacing;
 	int m_iPushedButton;
 
-	FGTKSkinPart m_SkinPart;
+	FGUISkinPart m_SkinPart;
 	FArray<SButton> m_Buttons;
 };

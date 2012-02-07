@@ -8,13 +8,13 @@
 #include <framework/render/canvas.h>
 #include "guicheckbox.h"
 
-F_CLASS_REGISTER(FGTKCheckBox);
+F_CLASS_REGISTER(FGUICheckBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKCheckBox
+// Function:	FGUICheckBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKCheckBox::FGTKCheckBox()
+FGUICheckBox::FGUICheckBox()
 {
 	m_bChecked = false;
 }
@@ -23,9 +23,9 @@ FGTKCheckBox::FGTKCheckBox()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
+void FGUICheckBox::OnCreate(FGUIRoot* pRoot)
 {
-	FGTKElement::OnCreate(pRoot);
+	FGUIElement::OnCreate(pRoot);
 
 	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("CheckBox");
 
@@ -35,8 +35,8 @@ void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
 	Properties.GetValue("Checked", CheckedRect);
 	Properties.GetValue("Unchecked", UncheckedRect);
 
-	m_SkinPart_Checked = FGTKSkinPart(CheckedRect);
-	m_SkinPart_Unchecked = FGTKSkinPart(UncheckedRect);
+	m_SkinPart_Checked = FGUISkinPart(CheckedRect);
+	m_SkinPart_Unchecked = FGUISkinPart(UncheckedRect);
 
 	m_Size = m_SkinPart_Checked.GetSize();
 }
@@ -45,9 +45,9 @@ void FGTKCheckBox::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::OnProperties(const FPropertyTree<>& Properties)
+void FGUICheckBox::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Properties);
+	FGUIElement::OnProperties(Properties);
 
 	Properties.GetValue("Text", m_Text);
 }
@@ -56,7 +56,7 @@ void FGTKCheckBox::OnProperties(const FPropertyTree<>& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKCheckBox::OnPaint(FCanvas* pCanvas)
+void FGUICheckBox::OnPaint(FCanvas* pCanvas)
 {
 	if (m_bChecked)
 		m_pSkin->Paint(pCanvas, m_SkinPart_Checked, ivec2(0, 0));
@@ -66,7 +66,7 @@ void FGTKCheckBox::OnPaint(FCanvas* pCanvas)
 	if (!m_Text.IsEmpty())
 	{
 		ivec2 TextOffset(2 + m_Size.x, 2);
-		pCanvas->PaintText(m_pSkin->GetFont(GTK_FONT_DEFAULT), TextOffset, F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		pCanvas->PaintText(m_pSkin->GetFont(GUI_FONT_DEFAULT), TextOffset, F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 	}
 }
 
@@ -74,7 +74,7 @@ void FGTKCheckBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKCheckBox::OnMouseClick(const FInputState& InputState, int Button)
+bool FGUICheckBox::OnMouseClick(const FInputState& InputState, int Button)
 {
 	if (Button == F_INPUT_MOUSE_0)
 	{

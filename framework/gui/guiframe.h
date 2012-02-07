@@ -13,59 +13,59 @@
 
 class FString;
 
-class FGTKButton;
-class FGTKButtonEvent_Click;
+class FGUIButton;
+class FGUIButtonEvent_Click;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKFrameLook_Default
+// Class:		FGUIFrameLook_Default
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKFrameEvent_ChangeTab : public FGTKEvent
+class FGUIFrameEvent_ChangeTab : public FGUIEvent
 {
 public:
-	FGTKFrameEvent_ChangeTab(FGTKElementSP Source, int iTab) : FGTKEvent(Source), m_iTab(iTab) { }
+	FGUIFrameEvent_ChangeTab(FGUIElementSP Source, int iTab) : FGUIEvent(Source), m_iTab(iTab) { }
 
 	int m_iTab;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKFrameLook_Default
+// Class:		FGUIFrameLook_Default
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKFrameLook_Default : public FGTKElementLook
+class FGUIFrameLook_Default : public FGUIElementLook
 {
 public:
-	static FGTKElementLook* Create(const FGTKSkin*);
-	virtual void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	static FGUIElementLook* Create(const FGUISkin*);
+	virtual void OnPaint(FCanvas*, FGUISkin*, FGUIElement*, uint32 Data);
 
 private:
-	FGTKSkinPart m_SkinPart;
+	FGUISkinPart m_SkinPart;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKFrameLook_Fold
+// Class:		FGUIFrameLook_Fold
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKFrameLook_Fold : public FGTKElementLook
+class FGUIFrameLook_Fold : public FGUIElementLook
 {
 public:
-	static FGTKElementLook* Create(const FGTKSkin*);
-	virtual void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	static FGUIElementLook* Create(const FGUISkin*);
+	virtual void OnPaint(FCanvas*, FGUISkin*, FGUIElement*, uint32 Data);
 
 private:
-	FGTKSkinPart m_SkinPart;
+	FGUISkinPart m_SkinPart;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKFrame
+// Class:		FGUIFrame
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKFrame : public FGTKElement
+class FGUIFrame : public FGUIElement
 {
-	typedef FSharedPtr<FGTKButton> LButtonSP;
-	typedef FSignal1<FGTKFrameEvent_ChangeTab> LSignalOnChangeTab;
+	typedef FSharedPtr<FGUIButton> LButtonSP;
+	typedef FSignal1<FGUIFrameEvent_ChangeTab> LSignalOnChangeTab;
 
-	F_CLASS_DECLARE(FGTKFrame, FGTKElement);
+	F_CLASS_DECLARE(FGUIFrame, FGUIElement);
 
 public:
 	enum LStyle
@@ -77,15 +77,15 @@ public:
 	};
 
 public:
-	FGTKFrame();
-	~FGTKFrame() { }
+	FGUIFrame();
+	~FGUIFrame() { }
 
-	void				OnCreate(FGTKRoot* pRoot);
+	void				OnCreate(FGUIRoot* pRoot);
 	void				OnProperties(const FPropertyTree<>& );
 	void				OnPaint(FCanvas* pCanvas);
 
 	int 				AddTab(const FString&);
-	void 				AddChild(const FGTKElementSP&, int iTab = -1);
+	void 				AddChild(const FGUIElementSP&, int iTab = -1);
 
 	void 				SetActiveTab(int TabIndex);
 	void 				SetTabOffset(const ivec2& p)		{ m_TabOffset = p; }
@@ -96,7 +96,7 @@ public:
 
 private:
 	void				CreateLook();
-	void 				OnClickTabButton(FGTKButtonEvent_Click);
+	void 				OnClickTabButton(FGUIButtonEvent_Click);
 
 private:
 	bool				m_bFolded;
@@ -107,5 +107,5 @@ private:
 	ivec2				m_TabOffset;
 
 	FArray<LButtonSP>	m_Buttons;
-	FArray<FGTKElementSP> m_TabFrames;
+	FArray<FGUIElementSP> m_TabFrames;
 };

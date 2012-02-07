@@ -7,13 +7,13 @@
 #include <framework/base/class.h>
 #include "guilevelcontrol.h"
 
-F_CLASS_REGISTER(FGTKLevelControl);
+F_CLASS_REGISTER(FGUILevelControl);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKLevelControl
+// Function:	FGUILevelControl
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKLevelControl::FGTKLevelControl()
+FGUILevelControl::FGUILevelControl()
 {
 }
 
@@ -21,15 +21,15 @@ FGTKLevelControl::FGTKLevelControl()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKLevelControl::OnCreate(FGTKRoot* pRoot)
+void FGUILevelControl::OnCreate(FGUIRoot* pRoot)
 {
-	FGTKElement::OnCreate(pRoot);
+	FGUIElement::OnCreate(pRoot);
 
 	ivec4 Coords;
 	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("LevelControl");
 	Properties.GetValue("Coords", Coords);
 
-	m_SkinPart = FGTKSkinPart(Coords);
+	m_SkinPart = FGUISkinPart(Coords);
 	m_Size.x = m_SkinPart.GetWidth();
 	m_Size.y = m_SkinPart.GetHeight();
 
@@ -42,7 +42,7 @@ void FGTKLevelControl::OnCreate(FGTKRoot* pRoot)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKLevelControl::OnPaint(FCanvas* pCanvas)
+void FGUILevelControl::OnPaint(FCanvas* pCanvas)
 {
 	m_pSkin->Paint(pCanvas, m_SkinPart, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
@@ -64,17 +64,17 @@ void FGTKLevelControl::OnPaint(FCanvas* pCanvas)
 //	NGraphics::PopTransform();
 
 	// Paint text
-//	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(GTK_FNT_DEFAULT)->MeasureString(m_Text) / 2;
+//	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(GUI_FNT_DEFAULT)->MeasureString(m_Text) / 2;
 //	int ty = m_Position.y + m_Size.y;
 
-	//m_pSkin->GetFont(GTK_FNT_DEFAULT).Print(tx, ty, m_pText);
+	//m_pSkin->GetFont(GUI_FNT_DEFAULT).Print(tx, ty, m_pText);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKLevelControl::OnMouseClick(const FInputState& InputState, int Button)
+bool FGUILevelControl::OnMouseClick(const FInputState& InputState, int Button)
 {
 	if (Button == F_INPUT_MOUSE_0)
 	{
@@ -89,7 +89,7 @@ bool FGTKLevelControl::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKLevelControl::OnMouseRelease(const FInputState&, int Button)
+bool FGUILevelControl::OnMouseRelease(const FInputState&, int Button)
 {
 	m_pRoot->UnlockChild();
 
@@ -103,7 +103,7 @@ bool FGTKLevelControl::OnMouseRelease(const FInputState&, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKLevelControl::OnMouseMove(const FInputState& InputState)
+bool FGUILevelControl::OnMouseMove(const FInputState& InputState)
 {
 	if (m_ButtonStatus)
 		m_CurValue = FClamp(m_CurValue - InputState.GetMouseMovement().y, 0, m_MaxValue);

@@ -13,31 +13,31 @@
 
 class FCanvas;
 
-class FGTKSkin;
-class FGTKScrollBar;
-class FGTKTreeView;
-class FGTKTreeViewItem;
-class FGTKScrollBarVertical;
+class FGUISkin;
+class FGUIScrollBar;
+class FGUITreeView;
+class FGUITreeViewItem;
+class FGUIScrollBarVertical;
 
-typedef FWeakPtr<FGTKTreeView> FGTKTreeViewWP;
-typedef FSharedPtr<FGTKTreeView> FGTKTreeViewSP;
-typedef FWeakPtr<FGTKTreeViewItem> FGTKTreeViewItemWP;
-typedef FSharedPtr<FGTKTreeViewItem> FGTKTreeViewItemSP;
+typedef FWeakPtr<FGUITreeView> FGUITreeViewWP;
+typedef FSharedPtr<FGUITreeView> FGUITreeViewSP;
+typedef FWeakPtr<FGUITreeViewItem> FGUITreeViewItemWP;
+typedef FSharedPtr<FGUITreeViewItem> FGUITreeViewItemSP;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKTreeViewItem
+// Class:		FGUITreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKTreeViewItem : public FGTKListViewItem
+class FGUITreeViewItem : public FGUIListViewItem
 {
-	F_CLASS_DECLARE(FGTKTreeViewItem, FGTKListViewItem);
+	F_CLASS_DECLARE(FGUITreeViewItem, FGUIListViewItem);
 
-	friend class FGTKTreeView;
+	friend class FGUITreeView;
 
 public:
-	FGTKTreeViewItem(const FString& Text, int IconIndex);
+	FGUITreeViewItem(const FString& Text, int IconIndex);
 
-	void						OnCreate(FGTKRoot* pRoot);
+	void						OnCreate(FGUIRoot* pRoot);
 	void						OnPaint(FCanvas* pCanvas);
 
 	bool						TryDragAndDrop(CDragAndDropSP&);
@@ -46,7 +46,7 @@ public:
 	bool						OnMouseDblClick(const FInputState&, int Button);
 
 	void						SetText(const FString& Text)				{ m_Text = Text; }
-	void						SetOwner(const FGTKTreeViewWP& Owner)		{ m_Owner = Owner; }
+	void						SetOwner(const FGUITreeViewWP& Owner)		{ m_Owner = Owner; }
 	void						SetUnfolded(bool bUnfolded)					{ m_bUnfolded = bUnfolded; }
 
 	const FString&				GetText() const								{ return m_Text; }
@@ -63,52 +63,52 @@ private:
 	int							m_Indentation;
 
 	FString						m_Text;
-	FGTKSkinPart				m_SkinPart_Expand;
-	FGTKSkinPart				m_SkinPart_Contract;
-	FWeakPtr<FGTKTreeView> 		m_Owner;
-	FArray<FGTKTreeViewItemSP>	m_Items;
+	FGUISkinPart				m_SkinPart_Expand;
+	FGUISkinPart				m_SkinPart_Contract;
+	FWeakPtr<FGUITreeView> 		m_Owner;
+	FArray<FGUITreeViewItemSP>	m_Items;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKTreeView
+// Class:		FGUITreeView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKTreeView : public FGTKElement
+class FGUITreeView : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKTreeView, FGTKElement);
+	F_CLASS_DECLARE(FGUITreeView, FGUIElement);
 
-	typedef FSharedPtr<FGTKListView> CListViewSP;
-	typedef FSignal1<FGTKSelectEvent> CSignalSelect;
-	typedef const FArray<FGTKTreeViewItemWP> CTreeViewItemConstArray;
+	typedef FSharedPtr<FGUIListView> CListViewSP;
+	typedef FSignal1<FGUISelectEvent> CSignalSelect;
+	typedef const FArray<FGUITreeViewItemWP> CTreeViewItemConstArray;
 
 public:
-	FGTKTreeView();
-	~FGTKTreeView();
+	FGUITreeView();
+	~FGUITreeView();
 
-	void						OnCreate(FGTKRoot* pRoot);
+	void						OnCreate(FGUIRoot* pRoot);
 	void						OnProperties(const FPropertyTree<>& );
 
 	void						Clear();
-	void						Select(const FGTKTreeViewItemSP&);
+	void						Select(const FGUITreeViewItemSP&);
 	void						RebuildItemList();
 
-	void						AddItem(const FGTKTreeViewItemSP& Item, FGTKTreeViewItemSP Parent = FGTKTreeViewItemSP());
+	void						AddItem(const FGUITreeViewItemSP& Item, FGUITreeViewItemSP Parent = FGUITreeViewItemSP());
 	void						RemoveItem(int Index);
-	void						RemoveItem(const FGTKTreeViewItemSP& Parent, int Index);
+	void						RemoveItem(const FGUITreeViewItemSP& Parent, int Index);
 
 	void						SetSize(const ivec2& Size);
 
-	FGTKTreeViewItemWP			GetSelectedItem();
+	FGUITreeViewItemWP			GetSelectedItem();
 	CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
 	CSignalSelect				m_Signal_OnSelect;
 	CSignalSelect				m_Signal_OnDeselect;
 
 private:
-	void						RebuildItemList(const FGTKTreeViewItemSP&, int Indentation);
+	void						RebuildItemList(const FGUITreeViewItemSP&, int Indentation);
 
 private:
 	CListViewSP					m_ListView;
-	FArray<FGTKTreeViewItemSP>	m_RootItems;
-	FArray<FGTKTreeViewItemWP>	m_AllItems;
+	FArray<FGUITreeViewItemSP>	m_RootItems;
+	FArray<FGUITreeViewItemWP>	m_AllItems;
 };

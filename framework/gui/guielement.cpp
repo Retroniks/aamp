@@ -10,10 +10,10 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKElement
+// Function:	FGUIElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKElement::FGTKElement()
+FGUIElement::FGUIElement()
 {
 	m_Styles = STYLE_VISIBLE;
 	m_pSkin = 0x0;
@@ -25,10 +25,10 @@ FGTKElement::FGTKElement()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FGTKElement
+// Function:	~FGUIElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKElement::~FGTKElement()
+FGUIElement::~FGUIElement()
 {
 }
 
@@ -37,7 +37,7 @@ FGTKElement::~FGTKElement()
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnCreate(FGTKRoot* pRoot)
+void FGUIElement::OnCreate(FGUIRoot* pRoot)
 {
 	m_pRoot = pRoot;
 	m_pSkin = pRoot->GetSkin();
@@ -47,7 +47,7 @@ void FGTKElement::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnProperties(const FPropertyTree<>& Properties)
+void FGUIElement::OnProperties(const FPropertyTree<>& Properties)
 {
 	const char* ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",
@@ -78,7 +78,7 @@ void FGTKElement::OnProperties(const FPropertyTree<>& Properties)
 // Function:	AddChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::AddChild(const FGTKElementSP& Element, int iTab)
+void FGUIElement::AddChild(const FGUIElementSP& Element, int iTab)
 {
 	F_ASSERT2(m_pRoot != 0x0, "Element not initialized properly");
 
@@ -105,7 +105,7 @@ void FGTKElement::AddChild(const FGTKElementSP& Element, int iTab)
 // Function:	RemoveChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::RemoveChild(const FGTKElementSP& Element)
+void FGUIElement::RemoveChild(const FGUIElementSP& Element)
 {
 	m_Children.Remove(Element);
 }
@@ -114,7 +114,7 @@ void FGTKElement::RemoveChild(const FGTKElementSP& Element)
 // Function:	RemoveChildren
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::RemoveChildren()
+void FGUIElement::RemoveChildren()
 {
 	m_Children.Clear();
 }
@@ -123,7 +123,7 @@ void FGTKElement::RemoveChildren()
 // Function:	GetAbsolutePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGTKElement::GetAbsolutePosition() const
+ivec2 FGUIElement::GetAbsolutePosition() const
 {
 	if (!m_Parent.IsExpired())
 		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
@@ -135,7 +135,7 @@ ivec2 FGTKElement::GetAbsolutePosition() const
 // Function:	GetAbsolutePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGTKElement::GetAbsolutePosition(const ivec2& RelativePosition) const
+ivec2 FGUIElement::GetAbsolutePosition(const ivec2& RelativePosition) const
 {
 	return GetAbsolutePosition() + RelativePosition;
 }
@@ -144,7 +144,7 @@ ivec2 FGTKElement::GetAbsolutePosition(const ivec2& RelativePosition) const
 // Function:	GetRelativePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGTKElement::GetRelativePosition(const ivec2& AbsolutePosition) const
+ivec2 FGUIElement::GetRelativePosition(const ivec2& AbsolutePosition) const
 {
 	return AbsolutePosition - GetAbsolutePosition();
 }
@@ -153,14 +153,14 @@ ivec2 FGTKElement::GetRelativePosition(const ivec2& AbsolutePosition) const
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::SetSize(const ivec2& Size)
+void FGUIElement::SetSize(const ivec2& Size)
 {
-	FGTKElementSP Parent = m_Parent.Lock();
+	FGUIElementSP Parent = m_Parent.Lock();
 	ivec2 Delta = Size - m_Size;
 
 	m_Size = Size;
 
-	while (Parent && FClass::RTC_IsClass<FGTKElementContainer>(Parent))
+	while (Parent && FClass::RTC_IsClass<FGUIElementContainer>(Parent))
 		Parent = Parent->GetParent().Lock();
 
 	if (Parent)
@@ -179,7 +179,7 @@ void FGTKElement::SetSize(const ivec2& Size)
 
 	for (int i = 0; i < Elements.GetSize(); i++)
 	{
-		if (FClass::RTC_IsClass<FGTKElementContainer>(Elements[i]))
+		if (FClass::RTC_IsClass<FGUIElementContainer>(Elements[i]))
 		{
 			Elements.Append(Elements[i]->m_Children);
 			Elements.RemoveAt(i--);
@@ -189,7 +189,7 @@ void FGTKElement::SetSize(const ivec2& Size)
 	// Resize anchored children
 	for (int i = Elements.GetSize(); i--;)
 	{
-		FGTKElement* pElement = Elements[i];
+		FGUIElement* pElement = Elements[i];
 
 		ivec2 ChildSize = pElement->GetSize();
 		ivec2 ChildPosition = pElement->GetRelativePosition();
@@ -197,19 +197,19 @@ void FGTKElement::SetSize(const ivec2& Size)
 		ivec2 PercentualPos = pElement->m_PercentualPosition;
 
 		// Handle anchors
-		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_LEFT))
+		if (pElement->HasStyle(FGUIElement::STYLE_ANCHOR_LEFT))
 		{
 			ChildSize.x -= Delta.x;
 			ChildPosition.x += Delta.x;
 		}
-		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_TOP))
+		if (pElement->HasStyle(FGUIElement::STYLE_ANCHOR_TOP))
 		{
 			ChildSize.y -= Delta.y;
 			ChildPosition.y += Delta.y;
 		}
-		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_RIGHT))
+		if (pElement->HasStyle(FGUIElement::STYLE_ANCHOR_RIGHT))
 			ChildSize.x += Delta.x;
-		if (pElement->HasStyle(FGTKElement::STYLE_ANCHOR_BOTTOM))
+		if (pElement->HasStyle(FGUIElement::STYLE_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
 		// Handle percentual size
@@ -231,11 +231,11 @@ void FGTKElement::SetSize(const ivec2& Size)
 // Function:	IsTopElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKElement::IsTopElement() const
+bool FGUIElement::IsTopElement() const
 {
 	if (!m_Parent.IsExpired())
 	{
-		FGTKElementSP Parent = m_Parent.Lock();
+		FGUIElementSP Parent = m_Parent.Lock();
 		return Parent->m_Children.GetLast() == this && Parent->IsTopElement();
 	}
 
@@ -246,34 +246,34 @@ bool FGTKElement::IsTopElement() const
 // Function:	OnFocusGained
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnFocusGained()
+void FGUIElement::OnFocusGained()
 {
-	m_Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), true));
+	m_Signal_OnFocusChanged(FGUIFocusEvent(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnFocusLost
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnFocusLost()
+void FGUIElement::OnFocusLost()
 {
-	m_Signal_OnFocusChanged(FGTKFocusEvent(m_This.Lock(), false));
+	m_Signal_OnFocusChanged(FGUIFocusEvent(m_This.Lock(), false));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetElementFromPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKElementSP FGTKElement::GetElementFromPosition(const ivec2& MousePosition, ivec2 AbsolutePosition)
+FGUIElementSP FGUIElement::GetElementFromPosition(const ivec2& MousePosition, ivec2 AbsolutePosition)
 {
 	if (!HasStyle(STYLE_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
-		return FGTKElementSP();
+		return FGUIElementSP();
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
 	for (int i = m_Children.GetSize(); i--;)
 	{
-		FGTKElementSP Element = m_Children[i]->GetElementFromPosition(MousePosition, ChildPosition);
+		FGUIElementSP Element = m_Children[i]->GetElementFromPosition(MousePosition, ChildPosition);
 
 		if (Element)
 			return Element;
@@ -286,7 +286,7 @@ FGTKElementSP FGTKElement::GetElementFromPosition(const ivec2& MousePosition, iv
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnPaint(FCanvas* pCanvas)
+void FGUIElement::OnPaint(FCanvas* pCanvas)
 {
 	if (m_pLook && !HasStyle(STYLE_NO_DRAW))
 		m_pLook->OnPaint(pCanvas, m_pSkin, this);
@@ -296,7 +296,7 @@ void FGTKElement::OnPaint(FCanvas* pCanvas)
 // Function:	OnPaintHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
+void FGUIElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	if (HasStyle(STYLE_VISIBLE))
 	{
@@ -330,7 +330,7 @@ void FGTKElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 // Function:	IsHot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKElement::IsHot() const
+bool FGUIElement::IsHot() const
 {
 	return m_pRoot->GetHotElement() == m_This;
 }
@@ -339,7 +339,7 @@ bool FGTKElement::IsHot() const
 // Function:	HasFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKElement::HasFocus() const
+bool FGUIElement::HasFocus() const
 {
 	return m_pRoot->GetFocusElement() == m_This;
 }
@@ -348,7 +348,7 @@ bool FGTKElement::HasFocus() const
 // Function:	AddStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::AddStyle(int Style)
+void FGUIElement::AddStyle(int Style)
 {
 	if (!(m_Styles & Style))
 	{
@@ -361,7 +361,7 @@ void FGTKElement::AddStyle(int Style)
 // Function:	RemoveStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::RemoveStyle(int Style)
+void FGUIElement::RemoveStyle(int Style)
 {
 	if (m_Styles & Style)
 	{
@@ -374,7 +374,7 @@ void FGTKElement::RemoveStyle(int Style)
 // Function:	OnStyleChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnStyleChanged(int Style, bool bOn)
+void FGUIElement::OnStyleChanged(int Style, bool bOn)
 {
 	if (Style == STYLE_VISIBLE)
 	{
@@ -389,7 +389,7 @@ void FGTKElement::OnStyleChanged(int Style, bool bOn)
 // Function:	OnHide
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnHide()
+void FGUIElement::OnHide()
 {
 	for (int i = m_Children.GetSize(); i--;)
 	{
@@ -402,7 +402,7 @@ void FGTKElement::OnHide()
 // Function:	OnShow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKElement::OnShow()
+void FGUIElement::OnShow()
 {
 	for (int i = m_Children.GetSize(); i--;)
 	{
@@ -415,7 +415,7 @@ void FGTKElement::OnShow()
 // Function:	IsVisible
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKElement::IsVisible() const
+bool FGUIElement::IsVisible() const
 {
 	if (HasStyle(STYLE_VISIBLE))
 	{
@@ -432,32 +432,32 @@ bool FGTKElement::IsVisible() const
 // Function:	GetDefaultFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFont* FGTKElement::GetDefaultFont()
+FFont* FGUIElement::GetDefaultFont()
 {
 	if (m_Styles & STYLE_TEXT_BOLD)
-		return m_pSkin->GetFont(GTK_FONT_DEFAULT_BOLD);
+		return m_pSkin->GetFont(GUI_FONT_DEFAULT_BOLD);
 	else
-		return m_pSkin->GetFont(GTK_FONT_DEFAULT);
+		return m_pSkin->GetFont(GUI_FONT_DEFAULT);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetDefaultFontSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FGTKElement::GetDefaultFontSize() const
+int FGUIElement::GetDefaultFontSize() const
 {
 	return m_pSkin->GetFontSize();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-F_CLASS_REGISTER(FGTKElementContainer);
+F_CLASS_REGISTER(FGUIElementContainer);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsPointInside
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKElementContainer::IsPointInside(const ivec2& p) const
+bool FGUIElementContainer::IsPointInside(const ivec2& p) const
 {
 	ivec2 p2 = p - (m_Position + m_Margin);
 

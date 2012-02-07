@@ -10,34 +10,34 @@
 #include "guiroot.h"
 #include "guibutton.h"
 
-class FGTKEvent;
+class FGUIEvent;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKWindowLook_Standard
+// Class:		FGUIWindowLook_Standard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKWindowLook_Standard : public FGTKElementLook
+class FGUIWindowLook_Standard : public FGUIElementLook
 {
 public:
-	static FGTKElementLook* Create(const FGTKSkin*);
-	void OnPaint(FCanvas*, FGTKSkin*, FGTKElement*, uint32 Data);
+	static FGUIElementLook* Create(const FGUISkin*);
+	void OnPaint(FCanvas*, FGUISkin*, FGUIElement*, uint32 Data);
 
 	ivec2 m_CaptionOffset;
 
-	FGTKSkinPart m_SkinPart_Form;
-	FGTKSkinPart m_SkinPart_TitleBar;
-	FGTKSkinPart m_SkinPart_TitleBarActive;
+	FGUISkinPart m_SkinPart_Form;
+	FGUISkinPart m_SkinPart_TitleBar;
+	FGUISkinPart m_SkinPart_TitleBarActive;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKWindow
+// Class:		FGUIWindow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKWindow : public FGTKElement
+class FGUIWindow : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKWindow, FGTKElement);
+	F_CLASS_DECLARE(FGUIWindow, FGUIElement);
 
-	typedef FSignal1<FGTKButtonEvent_Click> CSignalClick;
+	typedef FSignal1<FGUIButtonEvent_Click> CSignalClick;
 
 public:
 	enum EState
@@ -55,10 +55,10 @@ public:
 	};
 
 public:
-	FGTKWindow();
-	virtual ~FGTKWindow() { }
+	FGUIWindow();
+	virtual ~FGUIWindow() { }
 
-	void			OnCreate(FGTKRoot* pRoot);
+	void			OnCreate(FGUIRoot* pRoot);
 	void			OnProperties(const FPropertyTree<>& );
 	void			OnPaint(FCanvas* pCanvas);
 

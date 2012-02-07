@@ -9,12 +9,12 @@
 #include "guiroot.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKLabel
+// Class:		FGUILabel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKLabel : public FGTKElement
+class FGUILabel : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKLabel, FGTKElement);
+	F_CLASS_DECLARE(FGUILabel, FGUIElement);
 
 public:
 	void OnProperties(const FPropertyTree<>& );

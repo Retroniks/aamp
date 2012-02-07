@@ -20,27 +20,27 @@
 #define F_TEMPLATEKEY_HIDDEN		"bHidden"
 #define F_TEMPLATEKEY_READONLY		"bReadOnly"
 
-F_CLASS_REGISTER(FGTKPropertyList);
+F_CLASS_REGISTER(FGUIPropertyList);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyConstraint_Clamp
+// Class:		FGUIPropertyConstraint_Clamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyConstraint_Clamp : public FGTKPropertyConstraint
+class FGUIPropertyConstraint_Clamp : public FGUIPropertyConstraint
 {
-	F_CLASS_DECLARE(FGTKPropertyConstraint_Clamp, FGTKPropertyConstraint);
+	F_CLASS_DECLARE(FGUIPropertyConstraint_Clamp, FGUIPropertyConstraint);
 
 public:
 	virtual bool OnCreate(const FPropertyTreeStringKey& Template, FProperty::LType PropertyType)
 	{
 		if (!Template.IsPropertyKeyUsed("ConstraintMin"))
 		{
-			FTraceMessage("FGTKPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
+			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
 			return false;
 		}
 		if (!Template.IsPropertyKeyUsed("ConstraintMax"))
 		{
-			FTraceMessage("FGTKPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
+			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
 			return false;
 		}
 
@@ -49,7 +49,7 @@ public:
 
 		if (PropertyType != m_Min.GetType() || PropertyType != m_Max.GetType())
 		{
-			FTraceMessage("FGTKPropertyConstraint_Clamp: 'ConstraintMin' and 'ConstraintMax' must match the value type\n");
+			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMin' and 'ConstraintMax' must match the value type\n");
 			return false;
 		}
 
@@ -90,63 +90,63 @@ private:
 	FProperty m_Min;
 	FProperty m_Max;
 };
-F_CLASS_REGISTER(FGTKPropertyConstraint_Clamp);
+F_CLASS_REGISTER(FGUIPropertyConstraint_Clamp);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKCategoryItem
+// Class:		FGUICategoryItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKCategoryItem : public FGTKListViewItem
+class FGUICategoryItem : public FGUIListViewItem
 {
-	F_CLASS_DECLARE(FGTKCategoryItem, FGTKListViewItem);
+	F_CLASS_DECLARE(FGUICategoryItem, FGUIListViewItem);
 
 public:
-	FGTKCategoryItem(FGTKPropertyList* pOwner, const FString& Text) : m_Text(Text), m_pOwner(pOwner)
+	FGUICategoryItem(FGUIPropertyList* pOwner, const FString& Text) : m_Text(Text), m_pOwner(pOwner)
 	{
 	}
 
 	void OnPaint(FCanvas* pCanvas)
 	{
-		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+		FFont* pFont = m_pSkin->GetFont(GUI_FONT_DEFAULT);
 
 		int TextWidth = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Text);
 		int TextPos = m_Size.x/2 - TextWidth/2;
 
-		pCanvas->PaintRect(FCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT_INACTIVE));
+		pCanvas->PaintRect(FCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetColor(GUI_COLOR_HIGHLIGHT_INACTIVE));
 		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
 		pCanvas->PaintText(pFont, ivec2(TextPos, 1), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 	}
 
 	void SetSize(const ivec2& Size)
 	{
-		FGTKElement::SetSize(Size);
+		FGUIElement::SetSize(Size);
 	}
 
 private:
 	FString m_Text;
-	FGTKPropertyList* m_pOwner;
+	FGUIPropertyList* m_pOwner;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyItem_CheckBox
+// Class:		FGUIPropertyItem_CheckBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyItem_CheckBox : public FGTKPropertyItem
+class FGUIPropertyItem_CheckBox : public FGUIPropertyItem
 {
-	F_CLASS_DECLARE(FGTKPropertyItem_CheckBox, FGTKPropertyItem);
+	F_CLASS_DECLARE(FGUIPropertyItem_CheckBox, FGUIPropertyItem);
 
 public:
-	void OnCreate(FGTKRoot* pRoot)
+	void OnCreate(FGUIRoot* pRoot)
 	{
-		FGTKPropertyItem::OnCreate(pRoot);
+		FGUIPropertyItem::OnCreate(pRoot);
 
 		bool bChecked = false;
 
 		GetPropertyValue(bChecked);
 
-		m_CheckBox = FSharedPtr<FGTKCheckBox>(FNew FGTKCheckBox);
+		m_CheckBox = FSharedPtr<FGUICheckBox>(FNew FGUICheckBox);
 		m_CheckBox->m_Signal_OnChange.AddListener(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
-		m_CheckBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
+		m_CheckBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGUIFocusEvent));
 		m_CheckBox->SetChecked(bChecked);
 
 		AddChild(m_CheckBox);
@@ -154,9 +154,9 @@ public:
 
 	void OnPaint(FCanvas* pCanvas)
 	{
-		FGTKPropertyItem::OnPaint(pCanvas);
+		FGUIPropertyItem::OnPaint(pCanvas);
 
-		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+		FFont* pFont = m_pSkin->GetFont(GUI_FONT_DEFAULT);
 		const int SeparatorX = GetSeparatorX();
 
 		m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));
@@ -178,34 +178,34 @@ public:
 	}
 
 private:
-	FSharedPtr<FGTKCheckBox> m_CheckBox;
+	FSharedPtr<FGUICheckBox> m_CheckBox;
 };
-F_CLASS_REGISTER(FGTKPropertyItem_CheckBox);
+F_CLASS_REGISTER(FGUIPropertyItem_CheckBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyItem_TextBox
+// Class:		FGUIPropertyItem_TextBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyItem_TextBox : public FGTKPropertyItem
+class FGUIPropertyItem_TextBox : public FGUIPropertyItem
 {
-	F_CLASS_DECLARE(FGTKPropertyItem_TextBox, FGTKPropertyItem);
+	F_CLASS_DECLARE(FGUIPropertyItem_TextBox, FGUIPropertyItem);
 
 public:
-	FGTKPropertyItem_TextBox()
+	FGUIPropertyItem_TextBox()
 	{
 		m_bAnythingTyped = false;
 	}
 
-	void OnCreate(FGTKRoot* pRoot)
+	void OnCreate(FGUIRoot* pRoot)
 	{
-		FGTKPropertyItem::OnCreate(pRoot);
+		FGUIPropertyItem::OnCreate(pRoot);
 
-		m_TextBox = FSharedPtr<FGTKTextBox>(FNew FGTKTextBox);
+		m_TextBox = FSharedPtr<FGUITextBox>(FNew FGUITextBox);
 		m_TextBox->SetText(GetPropertyValueAsString());
 		m_TextBox->SetReadOnly(IsReadOnly());
 		m_TextBox->SetEmbeddedMode(true);
-		m_TextBox->m_Signal_OnKeyboardEvent.AddListener(F_MEMBERFUNCTOR1(OnType, FGTKInputEvent));
-		m_TextBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGTKFocusEvent));
+		m_TextBox->m_Signal_OnKeyboardEvent.AddListener(F_MEMBERFUNCTOR1(OnType, FGUIInputEvent));
+		m_TextBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGUIFocusEvent));
 
 		AddChild(m_TextBox);
 	}
@@ -218,10 +218,10 @@ public:
 		m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
 		m_TextBox->SetSize(ivec2(m_Size.x - SeparatorX, m_Size.y) - Offset);
 
-		FGTKPropertyItem::OnPaint(pCanvas);
+		FGUIPropertyItem::OnPaint(pCanvas);
 	}
 
-	void OnType(FGTKInputEvent Event)
+	void OnType(FGUIInputEvent Event)
 	{
 		const FInputEvent& InputEvent = Event.GetInputEvent();
 
@@ -247,7 +247,7 @@ public:
 
 	void OnFocusLost()
 	{
-		FGTKPropertyItem::OnFocusLost();
+		FGUIPropertyItem::OnFocusLost();
 
 		if (m_bAnythingTyped)
 			UpdateProperty();
@@ -265,21 +265,21 @@ public:
 	}
 
 protected:
-	FSharedPtr<FGTKTextBox> m_TextBox;
+	FSharedPtr<FGUITextBox> m_TextBox;
 	bool m_bAnythingTyped;
 };
-F_CLASS_REGISTER(FGTKPropertyItem_TextBox);
+F_CLASS_REGISTER(FGUIPropertyItem_TextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyItem_Slider
+// Class:		FGUIPropertyItem_Slider
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyItem_Slider : public FGTKPropertyItem_TextBox
+class FGUIPropertyItem_Slider : public FGUIPropertyItem_TextBox
 {
-	F_CLASS_DECLARE(FGTKPropertyItem_Slider, FGTKPropertyItem);
+	F_CLASS_DECLARE(FGUIPropertyItem_Slider, FGUIPropertyItem);
 
 public:
-	FGTKPropertyItem_Slider() : m_bLocked(false)
+	FGUIPropertyItem_Slider() : m_bLocked(false)
 	{
 	}
 
@@ -322,15 +322,15 @@ public:
 private:
 	bool m_bLocked;
 };
-F_CLASS_REGISTER(FGTKPropertyItem_Slider);
+F_CLASS_REGISTER(FGUIPropertyItem_Slider);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyItem_SliderLimited
+// Class:		FGUIPropertyItem_SliderLimited
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyItem_SliderLimited : public FGTKPropertyItem_TextBox
+class FGUIPropertyItem_SliderLimited : public FGUIPropertyItem_TextBox
 {
-	F_CLASS_DECLARE(FGTKPropertyItem_SliderLimited, FGTKPropertyItem);
+	F_CLASS_DECLARE(FGUIPropertyItem_SliderLimited, FGUIPropertyItem);
 
 public:
 	bool OnMouseMove(const FInputState& InputState)
@@ -363,10 +363,10 @@ public:
 
 		pCanvas->PaintRect(Rect, FColor32(0, 0, 0, 16));
 
-		FGTKPropertyItem_TextBox::OnPaint(pCanvas);
+		FGUIPropertyItem_TextBox::OnPaint(pCanvas);
 	}
 };
-F_CLASS_REGISTER(FGTKPropertyItem_SliderLimited);
+F_CLASS_REGISTER(FGUIPropertyItem_SliderLimited);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -374,9 +374,9 @@ F_CLASS_REGISTER(FGTKPropertyItem_SliderLimited);
 // Function:	OnCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
+void FGUIPropertyList::OnCreate(FGUIRoot* pRoot)
 {
-	FGTKElement::OnCreate(pRoot);
+	FGUIElement::OnCreate(pRoot);
 
 	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("PropertyFile");
 
@@ -386,10 +386,10 @@ void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
 	Properties.GetValue("Cell", CellRect);
 	Properties.GetValue("CellBorderSize", CellBorderSize);
 
-	m_SkinPart_Cell = FGTKSkinPart(CellRect, CellBorderSize);
+	m_SkinPart_Cell = FGUISkinPart(CellRect, CellBorderSize);
 
 	// Create listview
-	m_ListView.Reset(FNew FGTKListView);
+	m_ListView.Reset(FNew FGUIListView);
 	AddChild(m_ListView);
 }
 
@@ -397,9 +397,9 @@ void FGTKPropertyList::OnCreate(FGTKRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::OnProperties(const FPropertyTree<>& Properties)
+void FGUIPropertyList::OnProperties(const FPropertyTree<>& Properties)
 {
-	FGTKElement::OnProperties(Properties);
+	FGUIElement::OnProperties(Properties);
 
 	m_ListView->OnProperties(Properties.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
@@ -412,7 +412,7 @@ void FGTKPropertyList::OnProperties(const FPropertyTree<>& Properties)
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::SetProperties(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& Properties)
+void FGUIPropertyList::SetProperties(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& Properties)
 {
 	m_ListView->Clear();
 	m_Properties = Properties;
@@ -422,7 +422,7 @@ void FGTKPropertyList::SetProperties(const FPropertyTreeStringKey& Template, con
 
 	while (It)
 	{
-		FGTKListViewItemSP Item = CreatePropertyItem(**It);
+		FGUIListViewItemSP Item = CreatePropertyItem(**It);
 		if (Item)
 			m_ListView->AddItem(Item);
 
@@ -434,9 +434,9 @@ void FGTKPropertyList::SetProperties(const FPropertyTreeStringKey& Template, con
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::SetSize(const ivec2& Size)
+void FGUIPropertyList::SetSize(const ivec2& Size)
 {
-	FGTKElement::SetSize(Size);
+	FGUIElement::SetSize(Size);
 	m_ListView->SetSize(m_Size);
 }
 
@@ -444,20 +444,20 @@ void FGTKPropertyList::SetSize(const ivec2& Size)
 // Function:	CreatePropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FPropertyTreeStringKey& Template)
+FGUIListViewItemSP FGUIPropertyList::CreatePropertyItem(const FPropertyTreeStringKey& Template)
 {
 	FString Key;
 
 	bool bValid = Template.GetValue(F_TEMPLATEKEY_KEY, Key);
 
-	FGTKListViewItemSP ListItem;
+	FGUIListViewItemSP ListItem;
 
 	if (!bValid)
 		return ListItem;
 
  	if (!Template.IsPropertyKeyUsed(F_TEMPLATEKEY_VALUE))
 	{
-		ListItem.Reset(FNew FGTKCategoryItem(this, Key));
+		ListItem.Reset(FNew FGUICategoryItem(this, Key));
 	}
 	else
 	{
@@ -472,26 +472,26 @@ FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FPropertyTreeStrin
 
 		if (!bHidden)
 		{
-			FSharedPtr<FGTKPropertyItem> PropertyItem;
+			FSharedPtr<FGUIPropertyItem> PropertyItem;
 
 			switch (ValueProperty.GetType())
 			{
 			case FProperty::T_BOOL:
-				PropertyItem.Reset(FNew FGTKPropertyItem_CheckBox);
+				PropertyItem.Reset(FNew FGUIPropertyItem_CheckBox);
 				break;
 			case FProperty::T_FLOAT32:
-				PropertyItem.Reset(FNew FGTKPropertyItem_Slider);
+				PropertyItem.Reset(FNew FGUIPropertyItem_Slider);
 				break;
 			default:
-				PropertyItem.Reset(FNew FGTKPropertyItem_TextBox);
+				PropertyItem.Reset(FNew FGUIPropertyItem_TextBox);
 				break;
 			}
 
 			// Constraint
 			if (Template.IsPropertyKeyUsed(F_TEMPLATEKEY_CONSTRAINT))
 			{
-				FString ClassName = "FGTKPropertyConstraint_" + Template.GetValue<FString>(F_TEMPLATEKEY_CONSTRAINT);
-				FSharedPtr<FGTKPropertyConstraint> Constraint = FClassFactory::Create(ClassName);
+				FString ClassName = "FGUIPropertyConstraint_" + Template.GetValue<FString>(F_TEMPLATEKEY_CONSTRAINT);
+				FSharedPtr<FGUIPropertyConstraint> Constraint = FClassFactory::Create(ClassName);
 
 				if (Constraint && Constraint->OnCreate(Template, ValueProperty.GetType()))
 					PropertyItem->SetConstraint(Constraint);										
@@ -509,31 +509,31 @@ FGTKListViewItemSP FGTKPropertyList::CreatePropertyItem(const FPropertyTreeStrin
 // Function:	SetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::SetProperty(const FString& Key, const FProperty& Property)
+void FGUIPropertyList::SetProperty(const FString& Key, const FProperty& Property)
 {
 	F_ASSERT2(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
 
 	m_Properties.SetProperty(Key, Property);
 
-	m_Signal_OnChange(FGTKPropertyListChangeEvent(m_This.Lock(), m_Properties));
+	m_Signal_OnChange(FGUIPropertyListChangeEvent(m_This.Lock(), m_Properties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ResetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyList::ResetProperty(const FString& Key)
+void FGUIPropertyList::ResetProperty(const FString& Key)
 {
 	m_Properties.RemoveProperty(Key);
 
-	m_Signal_OnChange(FGTKPropertyListChangeEvent(m_This.Lock(), m_Properties));
+	m_Signal_OnChange(FGUIPropertyListChangeEvent(m_This.Lock(), m_Properties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FProperty& FGTKPropertyList::GetProperty(const FString& Key)
+const FProperty& FGUIPropertyList::GetProperty(const FString& Key)
 {
 	if (m_Properties.IsPropertyKeyUsed(Key))
 		return m_Properties.GetProperty(Key);
@@ -543,10 +543,10 @@ const FProperty& FGTKPropertyList::GetProperty(const FString& Key)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKPropertyItem
+// Function:	FGUIPropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FPropertyTreeStringKey& Template, bool bReadOnly)
+void FGUIPropertyItem::CreateProperty(FGUIPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FPropertyTreeStringKey& Template, bool bReadOnly)
 {
 	m_Key = Key;
 	m_Type = Type;
@@ -558,9 +558,9 @@ void FGTKPropertyItem::CreateProperty(FGTKPropertyList* pOwner, const FString& K
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::OnPaint(FCanvas* pCanvas)
+void FGUIPropertyItem::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GUI_FONT_DEFAULT);
 	const int SeparatorX = GetSeparatorX();
 	const int Width = m_Size.x;
 
@@ -588,7 +588,7 @@ void FGTKPropertyItem::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseDblClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKPropertyItem::OnMouseDblClick(const FInputState& InputState, int Button)
+bool FGUIPropertyItem::OnMouseDblClick(const FInputState& InputState, int Button)
 {
 	if (Button == F_INPUT_MOUSE_0 && IsPropertyChanged())
 	{
@@ -609,7 +609,7 @@ bool FGTKPropertyItem::OnMouseDblClick(const FInputState& InputState, int Button
 // Function:	GetPropertyValueAsString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FGTKPropertyItem::GetPropertyValueAsString() const
+FString FGUIPropertyItem::GetPropertyValueAsString() const
 {
 	FString Value;
 	bool bValueOK = m_pList->GetProperty(m_Key).GetValueAsString(Value);
@@ -621,7 +621,7 @@ FString FGTKPropertyItem::GetPropertyValueAsString() const
 // Function:	OnChildFocusChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::OnChildFocusChanged(FGTKFocusEvent Event)
+void FGUIPropertyItem::OnChildFocusChanged(FGUIFocusEvent Event)
 {
 	if (Event.InFocus())
 		OnFocusGained();
@@ -633,7 +633,7 @@ void FGTKPropertyItem::OnChildFocusChanged(FGTKFocusEvent Event)
 // Function:	IsPropertyChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKPropertyItem::IsPropertyChanged() const
+bool FGUIPropertyItem::IsPropertyChanged() const
 {
 	return m_pList->GetProperties().IsPropertyKeyUsed(m_Key);
 }
@@ -642,7 +642,7 @@ bool FGTKPropertyItem::IsPropertyChanged() const
 // Function:	ResetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::ResetProperty()
+void FGUIPropertyItem::ResetProperty()
 {
 	m_pList->ResetProperty(m_Key);
 
@@ -653,7 +653,7 @@ void FGTKPropertyItem::ResetProperty()
 // Function:	SetPropertyValueFromString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKPropertyItem::SetPropertyValueFromString(const FString& Value)
+void FGUIPropertyItem::SetPropertyValueFromString(const FString& Value)
 {
 	FProperty Property;
 	Property.SetValue(m_Type, Value);

@@ -12,18 +12,18 @@
 
 class FCanvas;
 class FProperty;
-class FGTKSkin;
-class FGTKListView;
+class FGUISkin;
+class FGUIListView;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyListChangeEvent
+// Class:		FGUIPropertyListChangeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyListChangeEvent : public FGTKEvent
+class FGUIPropertyListChangeEvent : public FGUIEvent
 {
 public:
-	FGTKPropertyListChangeEvent(FGTKElementSP Source, const FPropertyTreeStringKey& Properties)
-		: FGTKEvent(Source), m_pProperties(&Properties) { }
+	FGUIPropertyListChangeEvent(FGUIElementSP Source, const FPropertyTreeStringKey& Properties)
+		: FGUIEvent(Source), m_pProperties(&Properties) { }
 
 	const FPropertyTreeStringKey& GetProperties() const { return *m_pProperties; }
 
@@ -32,18 +32,18 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyList
+// Class:		FGUIPropertyList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyList : public FGTKElement
+class FGUIPropertyList : public FGUIElement
 {
-	F_CLASS_DECLARE(FGTKPropertyList, FGTKElement);
+	F_CLASS_DECLARE(FGUIPropertyList, FGUIElement);
 
-	typedef FSharedPtr<FGTKListView> LGTKListViewSP;
-	typedef FSignal1<FGTKPropertyListChangeEvent> LSignalChange;
+	typedef FSharedPtr<FGUIListView> LGUIListViewSP;
+	typedef FSignal1<FGUIPropertyListChangeEvent> LSignalChange;
 
 public:
-	void OnCreate(FGTKRoot* pRoot);
+	void OnCreate(FGUIRoot* pRoot);
 	void OnProperties(const FPropertyTree<>& );
 
 	void SetSize(const ivec2& Size);
@@ -53,29 +53,29 @@ public:
 	void ResetProperty(const FString& Key);
 	const FProperty& GetProperty(const FString& Key);
 
-	FGTKSkinPart& GetCellPart() { return m_SkinPart_Cell; }
-	LGTKListViewSP& GetListView() { return m_ListView; }
+	FGUISkinPart& GetCellPart() { return m_SkinPart_Cell; }
+	LGUIListViewSP& GetListView() { return m_ListView; }
 	const FPropertyTreeStringKey& GetProperties() const { return m_Properties; }
 
 	LSignalChange m_Signal_OnChange;
 
 protected:
-	virtual FGTKListViewItemSP CreatePropertyItem(const FPropertyTreeStringKey&);
+	virtual FGUIListViewItemSP CreatePropertyItem(const FPropertyTreeStringKey&);
 
 private:
-	LGTKListViewSP m_ListView;
-	FGTKSkinPart m_SkinPart_Cell;
+	LGUIListViewSP m_ListView;
+	FGUISkinPart m_SkinPart_Cell;
 	FPropertyTreeStringKey m_Properties;
 	FPropertyTreeStringKey m_TemplateProperties;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyConstraint
+// Class:		FGUIPropertyConstraint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyConstraint : public FClass
+class FGUIPropertyConstraint : public FClass
 {
-	F_CLASS_DECLARE(FGTKPropertyConstraint, FClass);
+	F_CLASS_DECLARE(FGUIPropertyConstraint, FClass);
 
 public:
 	virtual bool OnCreate(const FPropertyTreeStringKey& Template, FProperty::LType PropertyType) pure;
@@ -83,24 +83,24 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGTKPropertyItem
+// Class:		FGUIPropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGTKPropertyItem : public FGTKListViewItem
+class FGUIPropertyItem : public FGUIListViewItem
 {
-	F_CLASS_DECLARE(FGTKPropertyItem, FGTKListViewItem);
+	F_CLASS_DECLARE(FGUIPropertyItem, FGUIListViewItem);
 
 public:
-	virtual void CreateProperty(FGTKPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FPropertyTreeStringKey& Template, bool bReadOnly);
+	virtual void CreateProperty(FGUIPropertyList* pOwner, const FString& Key, FProperty::LType Type, const FPropertyTreeStringKey& Template, bool bReadOnly);
 
 	virtual void OnPaint(FCanvas* pCanvas);
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button);
 
-	void SetConstraint(const FSharedPtr<FGTKPropertyConstraint>& Constraint) { m_Constraint = Constraint; }
+	void SetConstraint(const FSharedPtr<FGUIPropertyConstraint>& Constraint) { m_Constraint = Constraint; }
 
 protected:
 	virtual void OnPropertyChanged() { }
-	virtual void OnChildFocusChanged(FGTKFocusEvent Event);
+	virtual void OnChildFocusChanged(FGUIFocusEvent Event);
 
 	void ResetProperty();
 	bool IsPropertyChanged() const;
@@ -117,9 +117,9 @@ private:
 	FString m_Key;
 	FProperty::LType m_Type;
 	
-	FGTKPropertyList* m_pList;
+	FGUIPropertyList* m_pList;
 	
-	FSharedPtr<FGTKPropertyConstraint> m_Constraint;
+	FSharedPtr<FGUIPropertyConstraint> m_Constraint;
 
 	bool m_bReadOnly;
 };
@@ -129,7 +129,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FGTKPropertyItem::GetPropertyValue(T& rValue)
+void FGUIPropertyItem::GetPropertyValue(T& rValue)
 {
 	m_pList->GetProperty(m_Key).GetValue(rValue);
 }
@@ -139,7 +139,7 @@ void FGTKPropertyItem::GetPropertyValue(T& rValue)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FGTKPropertyItem::SetPropertyValue(const T& Value)
+void FGUIPropertyItem::SetPropertyValue(const T& Value)
 {
 	FProperty Property;
 	Property.SetValue(Value);

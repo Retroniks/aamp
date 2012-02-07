@@ -12,10 +12,10 @@
 #include "guiskin.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGTKRoot
+// Function:	FGUIRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKRoot::FGTKRoot()
+FGUIRoot::FGUIRoot()
 {
 	m_Flags = 0;
 	m_bEnabled = false;
@@ -25,10 +25,10 @@ FGTKRoot::FGTKRoot()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FGTKRoot
+// Function:	~FGUIRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGTKRoot::~FGTKRoot()
+FGUIRoot::~FGUIRoot()
 {
 	Disable();
 }
@@ -37,7 +37,7 @@ FGTKRoot::~FGTKRoot()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKRoot::Initialize(const ivec2& GuiSize)
+bool FGUIRoot::Initialize(const ivec2& GuiSize)
 {
 	F_ASSERT(!m_This.IsExpired());
 
@@ -61,7 +61,7 @@ bool FGTKRoot::Initialize(const ivec2& GuiSize)
 // Function:	Enable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::Enable()
+void FGUIRoot::Enable()
 {
 	m_bEnabled = true;
 }
@@ -70,7 +70,7 @@ void FGTKRoot::Enable()
 // Function:	Disable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::Disable()
+void FGUIRoot::Disable()
 {
 	m_bEnabled = false;
 }
@@ -80,7 +80,7 @@ void FGTKRoot::Disable()
 // Function:	InitializeElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::InitializeElement(const FGTKElementSP& Element, const FPropertyTree<>& Properties)
+void FGUIRoot::InitializeElement(const FGUIElementSP& Element, const FPropertyTree<>& Properties)
 {
 	if (!Element->m_pRoot)
 	{
@@ -94,25 +94,25 @@ void FGTKRoot::InitializeElement(const FGTKElementSP& Element, const FPropertyTr
 // Function:	BringOnTop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKRoot::BringOnTop(const FGTKElementSP& Element, FGTKElement* pRootElement)
+bool FGUIRoot::BringOnTop(const FGUIElementSP& Element, FGUIElement* pRootElement)
 {
-	if (Element->HasStyle(FGTKElement::STYLE_ALWAYS_ON_BOTTOM))
+	if (Element->HasStyle(FGUIElement::STYLE_ALWAYS_ON_BOTTOM))
 		return false;
 
 	if (pRootElement == 0x0)
 		pRootElement = this;
 
-	FArray<FGTKElementSP>& rChildElements = pRootElement->GetChildren();
+	FArray<FGUIElementSP>& rChildElements = pRootElement->GetChildren();
 	int Size = rChildElements.GetSize();
 
 	for (int i = 0; i < Size; i++)
 	{
 		if (rChildElements[i] == Element || BringOnTop(Element, rChildElements[i]))
 		{
-			if (rChildElements[i]->HasStyle(FGTKElement::STYLE_ALWAYS_ON_BOTTOM))
+			if (rChildElements[i]->HasStyle(FGUIElement::STYLE_ALWAYS_ON_BOTTOM))
 				return false;
 
-			FGTKElementSP Temp = rChildElements[i];
+			FGUIElementSP Temp = rChildElements[i];
 			rChildElements.PushBack(Temp);
 			rChildElements.RemoveAt(i);
 
@@ -127,7 +127,7 @@ bool FGTKRoot::BringOnTop(const FGTKElementSP& Element, FGTKElement* pRootElemen
 // Function:	LockChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::LockChild(const FGTKElementSP& Element)
+void FGUIRoot::LockChild(const FGUIElementSP& Element)
 {
 	m_LockedElement = Element;
 }
@@ -136,7 +136,7 @@ void FGTKRoot::LockChild(const FGTKElementSP& Element)
 // Function:	UnlockChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::UnlockChild()
+void FGUIRoot::UnlockChild()
 {
 	m_LockedElement.Reset();
 }
@@ -145,9 +145,9 @@ void FGTKRoot::UnlockChild()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::Update(const FStepInfo& StepInfo, const FInputState& InputState)
+void FGUIRoot::Update(const FStepInfo& StepInfo, const FInputState& InputState)
 {
-	F_SCOPE(FGTKRoot::Update);
+	F_SCOPE(FGUIRoot::Update);
 
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
@@ -155,8 +155,8 @@ void FGTKRoot::Update(const FStepInfo& StepInfo, const FInputState& InputState)
 	m_DblClickTimer += StepInfo.GetDeltaTime();
 	m_MousePosition = InputState.GetMousePosition();
 
-	FGTKElementSP Root = !m_LockedElement.IsExpired() ? m_LockedElement.Lock() : m_This.Lock();
-	FGTKElementSP HotElement = m_HotElement.Lock();
+	FGUIElementSP Root = !m_LockedElement.IsExpired() ? m_LockedElement.Lock() : m_This.Lock();
+	FGUIElementSP HotElement = m_HotElement.Lock();
 
 	// Mouse move
 	if (HotElement)
@@ -167,8 +167,8 @@ void FGTKRoot::Update(const FStepInfo& StepInfo, const FInputState& InputState)
 	}
 
 	// Refresh hot element
-	FGTKElementSP NewHotElement = Root->GetElementFromPosition(m_MousePosition);
-	FGTKElementSP FocusElement = m_FocusElement.Lock();
+	FGUIElementSP NewHotElement = Root->GetElementFromPosition(m_MousePosition);
+	FGUIElementSP FocusElement = m_FocusElement.Lock();
 
 	if (!m_LockedElement.IsExpired() && !NewHotElement)
 		NewHotElement = m_LockedElement.Lock();
@@ -204,10 +204,10 @@ void FGTKRoot::Update(const FStepInfo& StepInfo, const FInputState& InputState)
 // Function:	HandleInputEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
+void FGUIRoot::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
-	FGTKElementSP HotElement = m_HotElement.Lock();
-	FGTKElementSP FocusElement = m_FocusElement.Lock();
+	FGUIElementSP HotElement = m_HotElement.Lock();
+	FGUIElementSP FocusElement = m_FocusElement.Lock();
 
 	if (InputEvent.IsScanCodeEvent())
 	{
@@ -253,11 +253,11 @@ void FGTKRoot::HandleInputEvent(const FInputState& InputState, const FInputEvent
 // Function:	HandleMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::HandleMouseMove(const FInputState& InputState, const FGTKElementSP& Element)
+void FGUIRoot::HandleMouseMove(const FInputState& InputState, const FGUIElementSP& Element)
 {
 	if (Element->OnMouseMove(InputState) == false)
 	{
-		FGTKElementSP Parent = Element->m_Parent.Lock();
+		FGUIElementSP Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseMove(InputState, Parent);
 	}
@@ -267,7 +267,7 @@ void FGTKRoot::HandleMouseMove(const FInputState& InputState, const FGTKElementS
 // Function:	HandleMouseDown
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::HandleMouseDown(const FInputState& InputState, const FGTKElementSP& Element, int Button)
+void FGUIRoot::HandleMouseDown(const FInputState& InputState, const FGUIElementSP& Element, int Button)
 {
 	bool bHandled = false;
 	bool bDoubleClick = m_DblClickTimer >= 0.0f && m_DblClickTimer < m_DblClickSpeed;
@@ -279,7 +279,7 @@ void FGTKRoot::HandleMouseDown(const FInputState& InputState, const FGTKElementS
 
 	if (!bHandled)
 	{
-		FGTKElementSP Parent = Element->m_Parent.Lock();
+		FGUIElementSP Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseDown(InputState, Parent, Button);
 	}
@@ -295,11 +295,11 @@ void FGTKRoot::HandleMouseDown(const FInputState& InputState, const FGTKElementS
 // Function:	HandleMouseUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::HandleMouseUp(const FInputState& InputState, const FGTKElementSP& Element, int Button)
+void FGUIRoot::HandleMouseUp(const FInputState& InputState, const FGUIElementSP& Element, int Button)
 {
 	if (Element->OnMouseRelease(InputState, Button) == false)
 	{
-		FGTKElementSP Parent = Element->m_Parent.Lock();
+		FGUIElementSP Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseUp(InputState, Parent, Button);
 	}
@@ -309,11 +309,11 @@ void FGTKRoot::HandleMouseUp(const FInputState& InputState, const FGTKElementSP&
 // Function:	HandleMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::HandleMouseWheel(const FInputState& InputState, const FGTKElementSP& Element, int Value)
+void FGUIRoot::HandleMouseWheel(const FInputState& InputState, const FGUIElementSP& Element, int Value)
 {
 	if (Element->OnMouseWheel(InputState, Value) == false)
 	{
-		FGTKElementSP Parent = Element->m_Parent.Lock();
+		FGUIElementSP Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseWheel(InputState, Parent, Value);
 	}
@@ -323,7 +323,7 @@ void FGTKRoot::HandleMouseWheel(const FInputState& InputState, const FGTKElement
 // Function:	SetFocusElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::SetFocusElement(const FGTKElementSP& Element)
+void FGUIRoot::SetFocusElement(const FGUIElementSP& Element)
 {
 	if (m_FocusElement != Element)
 	{
@@ -341,7 +341,7 @@ void FGTKRoot::SetFocusElement(const FGTKElementSP& Element)
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::Paint(FCanvas* pCanvas)
+void FGUIRoot::Paint(FCanvas* pCanvas)
 {
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
@@ -366,7 +366,7 @@ void FGTKRoot::Paint(FCanvas* pCanvas)
 // Function:	IsPointInside
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGTKElement::IsPointInside(const ivec2& p) const
+bool FGUIElement::IsPointInside(const ivec2& p) const
 {
 	return	p.x >= m_Position.x && p.x < m_Position.x + m_Size.x &&
 	        p.y >= m_Position.y && p.y < m_Position.y + m_Size.y;
@@ -376,7 +376,7 @@ bool FGTKElement::IsPointInside(const ivec2& p) const
 // Function:	OnDisplayResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGTKRoot::OnDisplayResize(FRenderDriver* pRenderDriver)
+void FGUIRoot::OnDisplayResize(FRenderDriver* pRenderDriver)
 {
 	SetSize(pRenderDriver->GetBackbufferDimensions());
 }
