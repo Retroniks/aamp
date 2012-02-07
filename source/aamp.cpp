@@ -10,10 +10,11 @@
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/mod_replayer.h>
 #include <framework/terminal/terminalutil.h>
+#include <framework/app/consoleapplication.h>
+#include <windows.h>
 
 F_CLASS_LINK(FAudioDriver_PortAudio);
-
-#include <windows.h>
+F_CLASS_LINK(FInputDriver_WinConsole);
 
 enum
 {
@@ -62,13 +63,13 @@ public:
 		FMemZero(m_KeyState, sizeof m_KeyState);
 
 		// Register Ctrl-C callback
-		FGetSystem()->m_Signal_Break.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::OnAbort));
+		FSystem::GetInstance().m_Signal_Break.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::OnAbort));
 	}
 
 	~AAMP()
 	{
 		if (m_AudioDriver)
-			m_AudioDriver->Close();
+			m_AudioDriver->Uninstall();
 
 		FTerminalUtil::Reset();
 	}
@@ -247,7 +248,7 @@ public:
 
 		// Create audio device
 		m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-		if (!m_AudioDriver->Open(F_AUDIO_FMT_STEREO, SampleRate))
+		if (!m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio device\n");
 			return;
@@ -356,7 +357,7 @@ public:
 					m_Replayer->SetMasterVolume(64);
 			}
 
-			FGetSystem()->Sleep(1.0f / 10.0f);
+			FSystem::ThreadSleep(1.0f / 10.0f);
 		}
 
 		// Play next song in list
@@ -366,7 +367,7 @@ public:
 	void BuildPlaylist(const char* pArg, bool bRecursive)
 	{
 		FFileCollector FileCollector(true);
-		FGetSystem()->DirectoryTraverse(pArg, bRecursive, &FileCollector);
+		FSystem::DirectoryTraverse(pArg, bRecursive, &FileCollector);
 
 		m_iModule = 0;
 		m_Playlist.Reserve(FileCollector.m_Files.GetSize());
@@ -410,10 +411,58 @@ public:
 	}
 };
 
-int main(int nArgs, char** pArgs)
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		XMoudlePlayer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class XMoudlePlayer : public FConsoleApplication
 {
-	AAMP App;
-	App.Main(nArgs, pArgs);
+public:
+	bool Initialize(int nArgs, char** ppArgs);
+	void Finalize();
+	void HandleInputEvent(const FInputState&, const FInputEvent&);
+
+private:
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Initialize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
+{
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Finalize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XMoudlePlayer::Finalize()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	HandleInputEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent& Event)
+{
+	char Char = Event.GetCharEvent().GetChar();
+
+	if (Char == 'Q')
+	{
+		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+	}
+}
+
+int main(int nArgs, char** ppArgs)
+{
+	XMoudlePlayer ModulePlayer;
+	return ModulePlayer.Main(nArgs, ppArgs);
+
+//	AAMP App;
+//	App.Main(nArgs, pArgs);
 
 	return 0;
 }

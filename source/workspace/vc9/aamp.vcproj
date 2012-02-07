@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9.00"
+	Version="9,00"
 	Name="aamp"
 	ProjectGUID="{74C1B4C4-8997-4129-B998-F1627C3BAC24}"
 	RootNamespace="aamp"
@@ -68,6 +68,10 @@
 		</File>
 		<File
 			RelativePath="..\..\bam.lua"
+			>
+		</File>
+		<File
+			RelativePath="..\..\build.lua"
 			>
 		</File>
 	</Files>
