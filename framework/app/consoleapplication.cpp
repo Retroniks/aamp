@@ -34,11 +34,11 @@ int FConsoleApplication::Main(int nArgs, char** ppArgs)
 
 	if (!Initialize(nArgs, ppArgs))
 		return 1;
-		 
+
 	FStepInfo StepInfo;
 
 	FInputEvent Event;
-	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("WinConsoleInputDrv");
+	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
 
 	m_InputState = InputDrv->CreateState();
 
@@ -68,6 +68,7 @@ void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 {
 	switch (Msg.m_Type)
 	{				
+	case F_SYSTEM_MSG_BREAK:
 	case F_SYSTEM_MSG_TERMINATE:
 		m_bTerminate = true;
 		break;

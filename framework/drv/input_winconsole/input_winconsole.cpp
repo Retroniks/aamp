@@ -33,6 +33,7 @@ public:
 	virtual bool IsResponding() const { return true; }
 
 	virtual void OnSystemUpdate(const FStepInfo&);
+	virtual void OnSystemMessage(const FSystemMessage&);
 
 	int BlockingReadKey();
 
@@ -78,25 +79,46 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 // Function:	BlockingReadKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FInputDriver_WinConsole::OnSystemMessage(const FSystemMessage& Msg)
+{
+	switch (Msg.m_Type)
+	{
+	case F_SYSTEM_MSG_BREAK:
+	case F_SYSTEM_MSG_TERMINATE:
+		{
+			// Just the stupidest thing ever. Write to console buffer to wake BlockingReadKey
+			INPUT_RECORD Record;
+			Record.EventType = KEY_EVENT;
+			Record.Event.KeyEvent.bKeyDown = TRUE;
+			Record.Event.KeyEvent.dwControlKeyState = 0;
+			Record.Event.KeyEvent.uChar.UnicodeChar = 0;
+			Record.Event.KeyEvent.wRepeatCount = 1;
+			Record.Event.KeyEvent.wVirtualKeyCode = 0;
+			Record.Event.KeyEvent.wVirtualScanCode = 0;
+			WriteConsoleInput(GetStdHandle(STD_INPUT_HANDLE), &Record, 1, 0x0);
+		}
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	BlockingReadKey
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int FInputDriver_WinConsole::BlockingReadKey()
 {
 	DWORD events = 0;
 	INPUT_RECORD record;
 
-	while (true)
+	if (ReadConsoleInput(GetStdHandle(STD_INPUT_HANDLE), &record, 1, &events))
 	{
-		if (!ReadConsoleInput(GetStdHandle(STD_INPUT_HANDLE), &record, 1, &events))
-		{
-			return 0;
-		}
-
 		if (record.EventType == KEY_EVENT && record.Event.KeyEvent.bKeyDown)
-		{
 			return record.Event.KeyEvent.wVirtualKeyCode;
-		}
 	}
+
+	return 0;
 }
 
-F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "WinConsoleInputDrv");
+F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
 
 #endif

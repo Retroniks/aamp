@@ -41,6 +41,8 @@ public:
 	const FStepInfo& GetStepInfo() const { return m_StepInfo; }
 	// Returns the input state
 	const FInputState& GetInputState() const { return *m_InputState; }
+	// Returns true if we are terminating
+	bool IsTerminating() const { return m_bTerminate; }
 
 private:
 	FSharedPtr<FInputState> m_InputState;

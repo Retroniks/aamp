@@ -42,7 +42,7 @@ static void SignalCallback_Break(int)
 	SetupSignalCallbacks();
 
 	// Signal
-	FSystem::GetInstance().m_Signal_Break();
+	FSystem::GetInstance().BroadcastMessage(F_SYSTEM_MSG_BREAK);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

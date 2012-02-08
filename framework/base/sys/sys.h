@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/signal.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/sys/thread.h>
 
@@ -17,9 +16,10 @@ class FSubsystem;
 
 enum
 {
+	F_SYSTEM_MSG_BREAK,			// ^C or ^Break was pressed
+	F_SYSTEM_MSG_TERMINATE,		// Request to terminate application
 	F_SYSTEM_MSG_DISPLAYCHANGE,	// A change to the display mode
 	F_SYSTEM_MSG_DEVICECHANGE,	// A change to the hardware configuration
-	F_SYSTEM_MSG_TERMINATE,		// Request to terminate the application
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -124,9 +124,6 @@ public:
 	static void DirectoryChange(const FString& Path);
 	// Traverse all files in a directory and subdirectories
 	static bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
-
-	// Signals on ^C and ^Break. All listeners must be thread-safe
-	FSignal0 m_Signal_Break;
 
 private:
 	// Initializes target platform

@@ -31,6 +31,8 @@ public:
 	virtual void HandleInputEvent(const FInputState&, const FInputEvent&) { }
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&);
+	// Returns true if we are terminating
+	bool IsTerminating() const { return m_bTerminate; }
 
 private:
 	FSharedPtr<FInputState> m_InputState;
