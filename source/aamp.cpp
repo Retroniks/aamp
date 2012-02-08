@@ -61,9 +61,6 @@ public:
 		m_bShuffle = false;
 
 		FMemZero(m_KeyState, sizeof m_KeyState);
-
-		// Register Ctrl-C callback
-		FSystem::GetInstance().m_Signal_Break.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::OnAbort));
 	}
 
 	~AAMP()
@@ -412,6 +409,38 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		XModulePlaylist
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class XModulePlaylist
+{
+public:
+	// Load from disk
+	void Load(const char* pFilter, bool bRecursive);
+	// Returns true and file to play if any files left
+	bool GetNextFile(FString& rFile) const { rFile = m_Files[0]; return true; }
+
+	void MarkBroken() { }
+
+private:
+	FArray<FString> m_Files;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Load
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XModulePlaylist::Load(const char* pFilter, bool bRecursive)
+{
+	FFileCollector FileCollector(true);
+	FSystem::DirectoryTraverse(pFilter, bRecursive, &FileCollector);
+
+	m_Files = FileCollector.m_Files;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		XMoudlePlayer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -422,7 +451,21 @@ public:
 	void Finalize();
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
 
+	void PlayNextSong();
+	void Pause();
+	void Shuffle();
+
 private:
+	static void RenderingThreadMain(void*);
+
+	FThread m_RenderingThread;
+
+	XModulePlaylist m_Playlist;
+
+	FSharedPtr<FAudioDriver> m_AudioDriver;
+	FScopePtr<FMODReplayer> m_Replayer;
+	FMODSong m_Song;
+	FMODInfo m_Info;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -431,6 +474,27 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 {
+	int SampleRate = 44100;
+
+	// Load playlist
+	m_Playlist.Load(ppArgs[nArgs - 1], false);
+
+	// Create audio device
+	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
+	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SampleRate))
+	{
+		printf("Failed to initialize audio device\n");
+		return false;
+	}
+
+	m_Replayer.Reset(FNew FMODReplayer(m_AudioDriver));
+
+	// Create rendering thread
+	m_RenderingThread.Create(RenderingThreadMain, this);
+
+	// Play
+	PlayNextSong();
+
 	return true;
 }
 
@@ -440,6 +504,13 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void XMoudlePlayer::Finalize()
 {
+	// Wait for rendering thread to exit
+	m_RenderingThread.Wait();
+
+	// Destroy player
+	m_Replayer.Reset();
+	// Destroy audio driver
+	m_AudioDriver.Reset();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -450,19 +521,90 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 {
 	char Char = Event.GetCharEvent().GetChar();
 
-	if (Char == 'Q')
+	if (Char == 'N')
+	{
+		PlayNextSong();
+	}
+	else if (Char == 'P')
+	{
+	}
+	else if (Char == 'Q')
 	{
 		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 	}
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RenderingThreadMain
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XMoudlePlayer::RenderingThreadMain(void* pData)
+{
+	XMoudlePlayer* pModulePlayer = (XMoudlePlayer*)pData;
+
+	while (!pModulePlayer->IsTerminating())
+	{
+		// Sleep some
+		FSystem::ThreadSleep(34.0f / 1000.0f);
+
+//		if (!pModulePlayer->m_Replayer->IsPlaying())
+//			pModulePlayer->PlayNextSong();
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PlayNextSong
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XMoudlePlayer::PlayNextSong()
+{
+	FString File;
+
+	//m_Replayer->PlaybackStop();
+
+	FSystem::ThreadSleep(1);
+
+	// While there still are files to load
+	while (m_Playlist.GetNextFile(File))
+	{
+		FBlockFileReader Reader(File);
+
+		// Try load
+		if (m_Song.Load(Reader, &m_Info))
+		{
+			// And play
+			m_Replayer->PlaybackStart(&m_Song);
+			return;
+		}
+		else
+		{
+			// Broken
+			m_Playlist.MarkBroken();
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Pause
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XMoudlePlayer::Pause()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Shuffle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XMoudlePlayer::Shuffle()
+{
+}
+
+
+
+// Main entry
 int main(int nArgs, char** ppArgs)
 {
 	XMoudlePlayer ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
-
-//	AAMP App;
-//	App.Main(nArgs, pArgs);
-
-	return 0;
 }
