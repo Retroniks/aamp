@@ -278,7 +278,7 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 		if (Counter >= m_SampleRate * 5)
 		{
 			Counter -= m_SampleRate * 5;
-			m_pMusic->OnTick();
+			m_pMusic->Tick();
 		}
 	}
 

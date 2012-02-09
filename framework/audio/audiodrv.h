@@ -35,7 +35,7 @@ public:
 	// Returns the number of Beats Per Minute. 125 BPM equals 50 hz
 	virtual int	GetBPM() const pure;
 	// Called for each tick
-	virtual void OnTick() pure;
+	virtual void Tick() pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

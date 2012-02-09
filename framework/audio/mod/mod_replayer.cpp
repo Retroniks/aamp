@@ -199,6 +199,8 @@ void FMODReplayer::ReleaseInternalChannels()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::PlaybackStart(FMODSong* pSong, int FlowFlags)
 {
+	FMutexLock Lock(m_Mutex);
+
 	PlaybackStop();
 	ReleaseTracks();
 	ReleaseInternalChannels();
@@ -232,6 +234,9 @@ void FMODReplayer::PlaybackStart(FMODSong* pSong, int FlowFlags)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::PlaybackStop()
 {
+	FMutexLock Lock(m_Mutex);
+
+	m_pSong = 0x0;
 	m_bPlaying = false;
 
 	if (m_pMixer)
@@ -242,7 +247,7 @@ void FMODReplayer::PlaybackStop()
 			m_Tracks[i]->StopVoice();
 
 		ReleaseTracks();
-//		ReleaseInternalChannels();
+		ReleaseInternalChannels();
 	}
 }
 
@@ -301,13 +306,15 @@ void FMODReplayer::OrderJumpNext()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnTick
+// Function:	Tick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMODReplayer::OnTick()
+void FMODReplayer::Tick()
 {
 	if (m_bPlaying)
 	{
+		FMutexLock Lock(m_Mutex);
+
 		// Pre-tick
 		m_Flow.TickPre();
 

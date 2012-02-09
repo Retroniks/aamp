@@ -86,7 +86,7 @@ public:
 	FMODReplayer(FAudioDriver*);
 	~FMODReplayer();
 
-	void			OnTick();
+	void			Tick();
 
 	void			PlaybackStart(FMODSong*, int FlowFlags = 0);
 	void			PlaybackStop();
@@ -119,9 +119,10 @@ private:
 
 private:
 	FMODFlow		m_Flow;
-
 	FMODSong*		m_pSong;					// Current module
 	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
+
+	FMutex			m_Mutex;					// Noo!
 
 	FVoicePool*		m_pMixer;
 	FAudioDriver* 	m_pAudioDriver;
