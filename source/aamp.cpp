@@ -415,27 +415,73 @@ public:
 class XModulePlaylist
 {
 public:
-	// Load from disk
-	void Load(const char* pFilter, bool bRecursive);
+	XModulePlaylist() : m_iCurrent(0) { }
+
+	// Load from disk. Returns true if anything was loaded
+	bool Load(const char* pFilter, bool bRecursive);
 	// Returns true and file to play if any files left
-	bool GetNextFile(FString& rFile) const { rFile = m_Files[0]; return true; }
+	bool GetNextFile(FString& rFile);
+	// Returns true and file to play if any files left
+	bool GetPreviousFile(FString& rFile);
+	// Returns the specified file
+	const FString& GetFile(int iFile) const { return m_Files[iFile]; }
+	// Returns true if the specified file is marked as broken
+	bool IsBroken(int iFile) const { return !(iFile & 3); }
+	// Returns the current song index
+	int GetCurrent() const { return m_iCurrent; }
 
 	void MarkBroken() { }
 
+	// Returns true if the playlist is empty
+	bool IsEmpty() const { return m_Files.IsEmpty(); }
+	// Returns the number of files
+	int GetNumFiles() const { return m_Files.GetSize(); }
+
 private:
 	FArray<FString> m_Files;
+	int m_iCurrent;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void XModulePlaylist::Load(const char* pFilter, bool bRecursive)
+bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 {
 	FFileCollector FileCollector(true);
 	FSystem::DirectoryTraverse(pFilter, bRecursive, &FileCollector);
 
 	m_Files = FileCollector.m_Files;
+
+	return m_Files.GetSize() > 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetNextFile
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool XModulePlaylist::GetNextFile(FString& rFile)
+{
+	if (m_iCurrent >= m_Files.GetSize() - 1)
+		return false;
+
+	rFile = m_Files[++m_iCurrent];
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetPreviousFile
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool XModulePlaylist::GetPreviousFile(FString& rFile)
+{
+	if (m_iCurrent >= m_Files.GetSize())
+		return false;
+
+	rFile = m_Files[m_iCurrent--];
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -453,7 +499,9 @@ public:
 
 	void PlayNextSong();
 	void Pause();
-	void Shuffle();
+
+	void PrintLayout();
+	void PrintPlaylist();
 
 private:
 	static void RenderingThreadMain(void*);
@@ -477,7 +525,11 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	int SampleRate = 44100;
 
 	// Load playlist
-	m_Playlist.Load(ppArgs[nArgs - 1], false);
+	if (!m_Playlist.Load(ppArgs[nArgs - 1], false))
+	{
+		printf("No files selected, exiting\n");
+		return false;
+	}
 
 	// Create audio device
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
@@ -489,11 +541,14 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 
 	m_Replayer.Reset(FNew FMODReplayer(m_AudioDriver));
 
-	// Create rendering thread
-	m_RenderingThread.Create(RenderingThreadMain, this);
-
 	// Play
 	PlayNextSong();
+
+	// Print basic layout
+	PrintLayout();
+
+	// Create rendering thread
+	m_RenderingThread.Create(RenderingThreadMain, this);
 
 	return true;
 }
@@ -528,6 +583,10 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 	else if (Char == 'P')
 	{
 	}
+	else if (Char == 'S')
+	{
+		//m_Playlist.Shuffle();
+	}
 	else if (Char == 'Q')
 	{
 		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
@@ -560,9 +619,7 @@ void XMoudlePlayer::PlayNextSong()
 {
 	FString File;
 
-	//m_Replayer->PlaybackStop();
-
-	FSystem::ThreadSleep(1);
+	m_Replayer->PlaybackStop();
 
 	// While there still are files to load
 	while (m_Playlist.GetNextFile(File))
@@ -573,8 +630,8 @@ void XMoudlePlayer::PlayNextSong()
 		if (m_Song.Load(Reader, &m_Info))
 		{
 			// And play
-			m_Replayer->PlaybackStart(&m_Song);
-			return;
+			//m_Replayer->PlaybackStart(&m_Song);
+			break;
 		}
 		else
 		{
@@ -582,6 +639,8 @@ void XMoudlePlayer::PlayNextSong()
 			m_Playlist.MarkBroken();
 		}
 	}
+
+	PrintPlaylist();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -590,17 +649,95 @@ void XMoudlePlayer::PlayNextSong()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void XMoudlePlayer::Pause()
 {
+	m_Replayer->PlaybackPause();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Shuffle
+// Function:	PrintLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void XMoudlePlayer::Shuffle()
+void XMoudlePlayer::PrintLayout()
 {
+	FTerminalUtil::Clear();
+	FTerminalUtil::HideCursor();
+
+	FTerminalUtil::SetCursorPosition(0, 0);
+	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+
+	printf("aamp - An Accurate Module Player, version %s, built %s\n", g_pVersion, __DATE__ " " __TIME__);
+	printf("       by Markus Buretorp (markus.buretorp@gmail.com)\n\n");
+	printf(" [n] Next song, [p] Previous song, [s] Shuffle, [q] Quit\n");
+
+	PrintPlaylist();
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PrintPlaylist
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void XMoudlePlayer::PrintPlaylist()
+{
+	int nModules = m_Playlist.GetNumFiles();
+	int nVisible = 19;
+	int iFirst = 0;
+	int iLast = iFirst + nVisible;
 
+	int iCurrent = m_Playlist.GetCurrent();
+
+	if (iCurrent > nVisible/2)
+	{
+		int Diff = iCurrent - nVisible/2;
+		iLast = FMin(iLast + Diff, nModules);
+		iFirst = FMin(iFirst + Diff, iLast);
+	}
+
+	int Row = ROW_PLAYER;
+
+	for (int iModule = iFirst; iModule < iLast; iModule++, Row++)
+	{
+		FPath File = m_Playlist.GetFile(iModule);
+
+		FTerminalUtil::SetCursorPosition(60, Row);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		printf("%.02i", iModule + 1);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+		printf(": ");
+
+		if (iModule == iCurrent)
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+		else if (m_Playlist.IsBroken(iModule))
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
+		else
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
+
+		// Clear
+		printf("               ");
+		FTerminalUtil::SetCursorPosition(64, Row);
+
+		if (iModule == iFirst && iFirst > 0 || iModule == iLast-1 && iLast < nModules)
+		{
+			printf("...");
+		}
+		else
+		{
+			FString Filename = File.GetFile();
+
+			if (Filename.GetLength() > 15)
+			{
+				Filename = Filename.GetSubString(0, 13);
+				Filename += "..";
+			}
+
+			printf(Filename.GetPtr());
+		}
+	}
+
+	while (Row < nVisible + ROW_PLAYER)
+	{
+		FTerminalUtil::SetCursorPosition(60, Row++);
+		printf("                   ");
+	}
+}
 
 // Main entry
 int main(int nArgs, char** ppArgs)
