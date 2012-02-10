@@ -101,7 +101,6 @@ FSystem::~FSystem()
 	NMemoryManager::Finalize();
 
 	// Terminate glfw
-	glfwCloseWindow();
 	glfwTerminate();
 }
 
