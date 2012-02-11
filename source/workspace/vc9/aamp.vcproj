@@ -46,10 +46,10 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -s ../../bam.lua"
+				BuildCommandLine="bam -s ../../bam.lua config=release target=win32"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -c -s ../../bam.lua"
-				Output="aamp.exe"
+				CleanCommandLine="bam -s ../../bam.lua config=release target=win32 -c"
+				Output="../../aamp.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
 				ForcedIncludes=""
