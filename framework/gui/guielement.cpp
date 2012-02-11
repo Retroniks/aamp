@@ -177,7 +177,7 @@ void FGUIElement::SetSize(const ivec2& Size)
 
 	LElementArray Elements = m_Children;
 
-	for (int i = 0; i < Elements.GetSize(); i++)
+	for (int i = 0; i < Elements.GetLength(); i++)
 	{
 		if (FClass::RTC_IsClass<FGUIElementContainer>(Elements[i]))
 		{
@@ -187,7 +187,7 @@ void FGUIElement::SetSize(const ivec2& Size)
 	}
 
 	// Resize anchored children
-	for (int i = Elements.GetSize(); i--;)
+	for (int i = Elements.GetLength(); i--;)
 	{
 		FGUIElement* pElement = Elements[i];
 
@@ -271,7 +271,7 @@ FGUIElementSP FGUIElement::GetElementFromPosition(const ivec2& MousePosition, iv
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
-	for (int i = m_Children.GetSize(); i--;)
+	for (int i = m_Children.GetLength(); i--;)
 	{
 		FGUIElementSP Element = m_Children[i]->GetElementFromPosition(MousePosition, ChildPosition);
 
@@ -317,7 +317,7 @@ void FGUIElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 
 		if (!HasStyle(STYLE_NO_DRAW_CHILDREN))
 		{
-			for (int i = 0; i < m_Children.GetSize(); i++)
+			for (int i = 0; i < m_Children.GetLength(); i++)
 				m_Children[i]->OnPaintHierarchy(pCanvas, ChildPosition);
 		}
 
@@ -391,7 +391,7 @@ void FGUIElement::OnStyleChanged(int Style, bool bOn)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElement::OnHide()
 {
-	for (int i = m_Children.GetSize(); i--;)
+	for (int i = m_Children.GetLength(); i--;)
 	{
 		if (m_Children[i]->HasStyle(STYLE_VISIBLE))
 			m_Children[i]->OnHide();
@@ -404,7 +404,7 @@ void FGUIElement::OnHide()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElement::OnShow()
 {
-	for (int i = m_Children.GetSize(); i--;)
+	for (int i = m_Children.GetLength(); i--;)
 	{
 		if (m_Children[i]->HasStyle(STYLE_VISIBLE))
 			m_Children[i]->OnShow();
@@ -461,7 +461,7 @@ bool FGUIElementContainer::IsPointInside(const ivec2& p) const
 {
 	ivec2 p2 = p - (m_Position + m_Margin);
 
-	for (int i = 0; i < m_Children.GetSize(); i++)
+	for (int i = 0; i < m_Children.GetLength(); i++)
 		if (m_Children[i]->IsPointInside(p2))
 			return true;
 

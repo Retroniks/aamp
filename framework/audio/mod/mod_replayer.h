@@ -101,6 +101,7 @@ public:
 	int				GetBPM() const							{ return m_Flow.GetBPM(); }
 	const FMODFlow*	GetFlow() const							{ return &m_Flow; }
 	FVoicePool*		GetVoicePool()							{ return m_pMixer; }
+	const FMODTrack* GetTrack(int iTrack) const				{ return m_Tracks[iTrack]; }
 
 	bool			IsReady() const							{ return m_pSong && m_pSong->IsReady(); }
 	bool			IsPlaying() const						{ return m_bPlaying; }

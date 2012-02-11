@@ -134,7 +134,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 		return true;
 
 	// Build compression table
-	while (Nodes.GetSize() > 1)
+	while (Nodes.GetLength() > 1)
 	{
 		Nodes.Sort(LHuffmanNode::Compare);
 

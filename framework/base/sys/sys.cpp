@@ -10,9 +10,6 @@
 #include <framework/base/tracelog.h>
 #include "sys.h"
 
-#include <sdk/glew/glew.h>
-#include <sdk/glfw/include/GL/glfw.h>
-
 F_ASSERT_STATIC(sizeof(fp32) == 4);
 F_ASSERT_STATIC(sizeof(fp64) == 8);
 F_ASSERT_STATIC(sizeof(int8) == 1);
@@ -76,14 +73,12 @@ FSubsystem::~FSubsystem()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSystem::FSystem()
 {
-	// Initialize glfw
-	glfwInit();
+	// Initialize target system
+	PlatformInitialize();
+	PlatformInitialize2();
 
 	// Initialize memory manager
 	NMemoryManager::Initialize();
-
-	// Initialize target system
-	PlatformInitialize();
 
 	// Manually create mutex after system initialization
 	FPlacementNew (&m_MessageMutex) FMutex;
@@ -95,13 +90,11 @@ FSystem::FSystem()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSystem::~FSystem()
 {
-	PlatformFinalize();
-
 	NMemoryManager::DumpAllocations();
 	NMemoryManager::Finalize();
 
-	// Terminate glfw
-	glfwTerminate();
+	PlatformFinalize();
+	PlatformFinalize2();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -131,7 +124,7 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
 	FMutexLock Lock(m_MessageMutex);
 
-	for (int i = 0; i < m_Subsystems.GetSize(); i++)
+	for (int i = 0; i < m_Subsystems.GetLength(); i++)
 		m_Subsystems[i]->OnSystemMessage(Msg);
 }
 
@@ -141,7 +134,7 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSystem::Update(const FStepInfo& StepInfo)
 {
-	for (int i = 0; i < m_Subsystems.GetSize(); i++)
+	for (int i = 0; i < m_Subsystems.GetLength(); i++)
 		m_Subsystems[i]->OnSystemUpdate(StepInfo);
 }
 
@@ -153,43 +146,6 @@ void FSystem::Update(const FStepInfo& StepInfo)
 FSystem& FSystem::GetInstance()
 {
 	return g_System;
-}
-
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ThreadSleep
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::ThreadSleep(fp32 Seconds)
-{
-	glfwSleep(Seconds);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ThreadYield
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::ThreadYield()
-{
-	glfwSleep(0); // FIXME: Not a proper solution
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ThreadGetID
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FSystem::ThreadGetID()
-{
-	return glfwGetThreadID();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetTime
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FSystem::GetTime()
-{
-	return (fp64)glfwGetTime();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -250,13 +206,4 @@ void FFileCollector::OnFile(const FPath& ParentDirectory, const char* pName)
 	}
 	else
 		m_Files.PushBack(pName);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGetSystem
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSystem* FGetSystem()
-{
-	return &g_System;
 }

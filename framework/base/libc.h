@@ -169,6 +169,8 @@ void FMemZero(void* pDest, int Size);
 template <typename T> void FMemZero(T* pDest) { FMemZero(pDest, sizeof(T)); }
 // Fill memory range with the specified byte value
 void FMemFill(void* pDest, int Size, uint8 Pattern);
+// Fill memory range with the specified byte value
+template <typename T> void FMemFill(T* pDest, uint8 Pattern) { FMemFill(pDest, sizeof(T), Pattern); }
 // Copy memory range from pSrc to pDest
 void FMemCopy(void* pDest, const void* pSrc, int Size);
 // Compares two memory ranges

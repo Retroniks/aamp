@@ -1520,7 +1520,7 @@ void FRenderDriver_OpenGL::AddToDeleteQueue(FRenderResource* pResource)
 void FRenderDriver_OpenGL::ProcessDeleteQueue()
 {
 	// FIXME: Needs lock
-	for (int i = m_DeleteQueue.GetSize(); i--;)
+	for (int i = m_DeleteQueue.GetLength(); i--;)
 		FDelete m_DeleteQueue[i];
 
 	m_DeleteQueue.Clear();

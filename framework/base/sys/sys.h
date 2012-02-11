@@ -128,8 +128,12 @@ public:
 private:
 	// Initializes target platform
 	void PlatformInitialize();
+	// Initializes target platform, called after PlatformInitialize
+	void PlatformInitialize2();
 	// Finalizes target platform
 	void PlatformFinalize();
+	// Finalizes target platform, called after PlatformFinalize
+	void PlatformFinalize2();
 
 private:
 	FMutex m_MessageMutex;
@@ -144,7 +148,7 @@ private:
 template <typename T>
 T* FSystem::GetSubsystem()
 {
-	for (int i = m_Subsystems.GetSize(); i--;)
+	for (int i = m_Subsystems.GetLength(); i--;)
 	{
 		if (m_Subsystems[i]->IsClass2<T>())
 			return static_cast<T*>(m_Subsystems[i]);

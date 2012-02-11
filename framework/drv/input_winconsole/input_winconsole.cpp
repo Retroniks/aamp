@@ -61,7 +61,7 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 		}
 	}
 
-	for (int i = m_States.GetSize(); i--;)
+	for (int i = m_States.GetLength(); i--;)
 	{
 		FSharedPtr<FInputState> State = m_States[i].Lock();
 
@@ -91,10 +91,10 @@ void FInputDriver_WinConsole::OnSystemMessage(const FSystemMessage& Msg)
 			Record.EventType = KEY_EVENT;
 			Record.Event.KeyEvent.bKeyDown = TRUE;
 			Record.Event.KeyEvent.dwControlKeyState = 0;
-			Record.Event.KeyEvent.uChar.UnicodeChar = 0;
+			Record.Event.KeyEvent.uChar.UnicodeChar = 'a';
 			Record.Event.KeyEvent.wRepeatCount = 1;
-			Record.Event.KeyEvent.wVirtualKeyCode = 0;
-			Record.Event.KeyEvent.wVirtualScanCode = 0;
+			Record.Event.KeyEvent.wVirtualKeyCode = 'A';
+			Record.Event.KeyEvent.wVirtualScanCode = MapVirtualKey('A', MAPVK_VK_TO_VSC);
 			WriteConsoleInput(GetStdHandle(STD_INPUT_HANDLE), &Record, 1, 0x0);
 		}
 		break;

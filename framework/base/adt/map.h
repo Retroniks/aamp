@@ -126,7 +126,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	void DeleteClear()
 	{
-		for (int i = 0; i < m_Array.GetSize(); i++)
+		for (int i = 0; i < m_Array.GetLength(); i++)
 			F_SAFEDELETE(m_Array[i].m_Value);
 
 		m_Array.Clear();
@@ -253,7 +253,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int GetSize() const
 	{
-		return m_Array.GetSize();
+		return m_Array.GetLength();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -282,7 +282,7 @@ private:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	bool BinarySearch(const TKey& Key, int& rIndex) const
 	{
-		int nSize = m_Array.GetSize();
+		int nSize = m_Array.GetLength();
 		int iHigh = nSize;
 		int iLow = 0;
 		int iMid;

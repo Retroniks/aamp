@@ -39,7 +39,7 @@ public:
 	void Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent);
 
 	// Returns the number of nodes
-	int GetNumNodes() const { return m_Nodes.GetSize(); }
+	int GetNumNodes() const { return m_Nodes.GetLength(); }
 	// Returns an approximation of the spline length
 	fp32 GetApproxLength() const { return m_MaxDistance; }
 

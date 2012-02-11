@@ -88,9 +88,9 @@ FThreadPool::FThreadPool(int nWorkerThreads)
 	if (!m_bSingleThread)
 	{
 		m_JobQueue.Reserve(256);
-		m_Threads.SetSize(nWorkerThreads);
+		m_Threads.SetLength(nWorkerThreads);
 
-		for (int i = 0; i < m_Threads.GetSize(); i++)
+		for (int i = 0; i < m_Threads.GetLength(); i++)
 		{
 			m_Threads[i].m_iThread = i;
 			m_Threads[i].m_pThreadPool = this;
@@ -111,7 +111,7 @@ FThreadPool::~FThreadPool()
 	m_bTerminating = true;
 
 	// Delete any remaning jobs
-	for (int i = m_JobQueue.GetSize(); i--;)
+	for (int i = m_JobQueue.GetLength(); i--;)
 		FDelete m_JobQueue[i].m_pfnJob;
 
 	m_JobQueue.Clear();
@@ -122,7 +122,7 @@ FThreadPool::~FThreadPool()
 		// Wake all worker threads and wait for termination
 		m_JobQueueNotEmpty.Broadcast();
 
-		for (int i = 0; i < m_Threads.GetSize(); i++)
+		for (int i = 0; i < m_Threads.GetLength(); i++)
 			m_Threads[i].m_Thread.Wait();
 	}
 
@@ -155,7 +155,7 @@ int32 FThreadPool::AddJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
 	JobDef.m_hJob = m_hNextHandle++;
 
 	// Only flag for sorting if really needed
-	if (!m_bNeedSort && m_JobQueue.GetSize() > 0 && m_JobQueue.GetLast().m_Priority > Priority)
+	if (!m_bNeedSort && m_JobQueue.GetLength() > 0 && m_JobQueue.GetLast().m_Priority > Priority)
 		m_bNeedSort = true;
 
 	// Add job definition
@@ -226,7 +226,7 @@ void FThreadPool::WaitAllJobs()
 	while (1)
 	{
 		bool bAllDone = m_JobQueue.IsEmpty();
-		for (int i = m_Threads.GetSize(); i--;)
+		for (int i = m_Threads.GetLength(); i--;)
 		{
 			if (m_Threads[i].m_hRunningJob != F_THREADPOOL_INVALID_JOB)
 			{
@@ -252,14 +252,14 @@ void FThreadPool::WaitAllJobs()
 bool FThreadPool::IsConsumed(int32 hJob)
 {
 	// Check job queue
-	for (int i = m_JobQueue.GetSize(); i--;)
+	for (int i = m_JobQueue.GetLength(); i--;)
 	{
 		if (m_JobQueue[i].m_hJob == hJob)
 			return false;
 	}
 
 	// Check worker threads
-	for (int i = m_Threads.GetSize(); i--;)
+	for (int i = m_Threads.GetLength(); i--;)
 	{
 		if (m_Threads[i].m_hRunningJob == hJob)
 			return false;
@@ -274,7 +274,7 @@ bool FThreadPool::IsConsumed(int32 hJob)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const FThreadPool::LJobDef* FThreadPool::FetchNext()
 {
-	F_ASSERT(m_JobQueue.IsNotEmpty());
+	F_ASSERT(m_JobQueue.IsNonEmpty());
 
 	if (m_bNeedSort)
 	{

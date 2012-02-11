@@ -203,9 +203,9 @@ int FGUIFrame::AddTab(const FString& Text)
 	m_Buttons.PushBack(Button);
 
 	Frame->RemoveStyle(STYLE_VISIBLE);
-	SetActiveTab(m_Buttons.GetSize() - 1);
+	SetActiveTab(m_Buttons.GetLength() - 1);
 
-	return m_TabFrames.GetSize() - 1;
+	return m_TabFrames.GetLength() - 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -231,7 +231,7 @@ void FGUIFrame::SetActiveTab(int iTab)
 	if (!m_TabFrames.IsValidIndex(iTab))
 		return;
 
-	for (int i = 0; i < m_Buttons.GetSize(); i++)
+	for (int i = 0; i < m_Buttons.GetLength(); i++)
 	{
 		m_TabFrames[i]->RemoveStyle(STYLE_VISIBLE);
 		m_Buttons[i]->SetDown(false);
@@ -271,7 +271,7 @@ void FGUIFrame::OnClickTabButton(FGUIButtonEvent_Click Event)
 
 		FGUIElement* pEventSource = Event.GetSource();
 
-		for (int i = 0 ; i < m_Buttons.GetSize(); i++)
+		for (int i = 0 ; i < m_Buttons.GetLength(); i++)
 		{
 			if (m_Buttons[i] == pEventSource)
 			{
@@ -291,7 +291,7 @@ void FGUIFrame::OnClickTabButton(FGUIButtonEvent_Click Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FGUIFrame::GetInnerSize() const
 {
-	if (!HasStyle(STYLE_FOLDABLE) && !HasStyle(STYLE_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
+	if (!HasStyle(STYLE_FOLDABLE) && !HasStyle(STYLE_TAB_OUTSIDE) && m_Buttons.IsNonEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
 	return FGUIElement::GetInnerSize();
@@ -320,7 +320,7 @@ void FGUIFrame::OnPaint(FCanvas* pCanvas)
 	if (!HasStyle(STYLE_FOLDABLE))
 	{
 		// Update tab size
-		for (int i = 0; i < m_Buttons.GetSize(); i++)
+		for (int i = 0; i < m_Buttons.GetLength(); i++)
 		{
 			int SizeX = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Buttons[i]->GetText()) + 36;
 			m_Buttons[i]->SetSizeX(SizeX);
@@ -331,7 +331,7 @@ void FGUIFrame::OnPaint(FCanvas* pCanvas)
 		{
 			int PosX = m_TabOffset.x + m_Size.x - 2;
 
-			for (int i = 0; i < m_Buttons.GetSize(); i++)
+			for (int i = 0; i < m_Buttons.GetLength(); i++)
 			{
 				PosX -= m_Buttons[i]->GetSize().x;
 				m_Buttons[i]->SetPositionX(PosX);
@@ -341,7 +341,7 @@ void FGUIFrame::OnPaint(FCanvas* pCanvas)
 		{
 			int PosX = m_TabOffset.x + 2;
 
-			for (int i = 0; i < m_Buttons.GetSize(); i++)
+			for (int i = 0; i < m_Buttons.GetLength(); i++)
 			{
 				m_Buttons[i]->SetPositionX(PosX);
 				PosX += m_Buttons[i]->GetSize().x;

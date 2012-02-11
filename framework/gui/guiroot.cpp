@@ -103,7 +103,7 @@ bool FGUIRoot::BringOnTop(const FGUIElementSP& Element, FGUIElement* pRootElemen
 		pRootElement = this;
 
 	FArray<FGUIElementSP>& rChildElements = pRootElement->GetChildren();
-	int Size = rChildElements.GetSize();
+	int Size = rChildElements.GetLength();
 
 	for (int i = 0; i < Size; i++)
 	{

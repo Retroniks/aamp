@@ -24,10 +24,6 @@
 #include <windows.h>
 #undef Yield
 
-#include <sdk/glew/glew.h> // batch compile fix
-#include <sdk/glfw/include/GL/glfw.h>
-
-//	int64 g_TimeStart;
 int main(int nArgs, char** ppArgs);
 
 static void SetupSignalCallbacks();
@@ -156,30 +152,20 @@ void FSystem::Trace(const char* pMsg)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PlatformInitialize
+// Function:	PlatformInitialize2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::PlatformInitialize()
+void FSystem::PlatformInitialize2()
 {
 	SetupSignalCallbacks();
-
-//	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
-
-	// 	int CPUInfo[4];
-	// 	__cpuid(CPUInfo, 1);
-	// 	return (CPUInfo[1] >> 16) & 0x7F;
-
-	// Retrieve system info
-	m_SystemInfo.m_nHardwareThreads = glfwGetNumberOfProcessors();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PlatformFinalize
+// Function:	PlatformFinalize2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSystem::PlatformFinalize()
+void FSystem::PlatformFinalize2()
 {
 }
 
@@ -320,14 +306,14 @@ int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance
 		ArgString.Split(Args);
 	}
 
-	for (int i = 0; i < Args.GetSize(); i++)
+	for (int i = 0; i < Args.GetLength(); i++)
 		ArgsPtr.PushBack(Args[i].GetPtr());
 
 	// Retrieve system info
 	FSystemInfo* pSysInfo = const_cast<FSystemInfo*>(FSystem::GetInstance().GetInfo());
 	pSysInfo->m_ExePath = FPath(Args[0]).GetPath();
 
-	return main(Args.GetSize(), ArgsPtr.GetPtr());
+	return main(Args.GetLength(), ArgsPtr.GetPtr());
 }
 
 #endif

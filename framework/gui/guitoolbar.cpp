@@ -54,7 +54,7 @@ void FGUIToolBar::OnPaint(FCanvas* pCanvas)
 {
 	int x = m_Margin.x;
 
-	for (int i = 0; i < m_Buttons.GetSize(); i++)
+	for (int i = 0; i < m_Buttons.GetLength(); i++)
 	{
 		if (i == m_iPushedButton)
 			m_pSkin->PaintIcon32(pCanvas, ivec2(x+1, 1), m_Buttons[i].m_iIcon);
@@ -121,7 +121,7 @@ int FGUIToolBar::GetHotButton(const ivec2& Position)
 
 	int x = m_Margin.x;
 
-	for (int i = 0; i < m_Buttons.GetSize(); i++)
+	for (int i = 0; i < m_Buttons.GetLength(); i++)
 	{
 		if (Position.x >= x && Position.x < x + m_Buttons[i].m_Width)
 			return i;

@@ -126,18 +126,18 @@ void TGeometryUtil<T>::Polygon_Clip(const TVec4& ClipPlane, const TVec3* pPos, i
 		}
 	}
 
-	//if (rPolygonPos.GetSize() < 3)
+	//if (rPolygonPos.GetLength() < 3)
 	//	rPolygonPos.Clear();
-	//if (rPolygonNeg.GetSize() < 3)
+	//if (rPolygonNeg.GetLength() < 3)
 	//	rPolygonNeg.Clear();
 
 #ifndef F_CONF_RELEASE
-//		F_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
-//		F_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
+//		F_ASSERT(rPolygonPos.GetLength() == 0 || rPolygonPos.GetLength() > 2);
+//		F_ASSERT(rPolygonNeg.GetLength() == 0 || rPolygonNeg.GetLength() > 2);
 
-	for (int i = rPolygonPos.GetSize(); i--;)
+	for (int i = rPolygonPos.GetLength(); i--;)
 		F_ASSERT(Dot(ClipPlane, TVec4(rPolygonPos[i])) >= 0);
-	for (int i = rPolygonNeg.GetSize(); i--;)
+	for (int i = rPolygonNeg.GetLength(); i--;)
 		F_ASSERT(Dot(ClipPlane, TVec4(rPolygonNeg[i])) < 0);
 #endif
 }
@@ -149,7 +149,7 @@ void TGeometryUtil<T>::Polygon_Clip(const TVec4& ClipPlane, const TVec3* pPos, i
 template <typename T>
 void TGeometryUtil<T>::Polygon_AddVertex(TVec3Array& rPolygon, const TVec3& Vertex)
 {
-	for (int i = rPolygon.GetSize(); i--;)
+	for (int i = rPolygon.GetLength(); i--;)
 	{
 		if (rPolygon[i] == Vertex)
 			return;

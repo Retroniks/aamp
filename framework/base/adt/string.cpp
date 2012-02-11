@@ -292,7 +292,7 @@ void FString::PopBack()
 {
 	if (GetLength() > 0)
 	{
-		int ArrayLen = m_Array.GetSize();
+		int ArrayLen = m_Array.GetLength();
 		m_Array[ArrayLen-2] = m_Array[ArrayLen-1];
 		m_Array.PopBack();
 	}
@@ -312,10 +312,10 @@ void FString::Clear()
 // Function:	SetLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::SetLength(int Size)
+void FString::SetLength(int Length)
 {
 	m_Array.PopBack();
-	m_Array.SetSize(Size);
+	m_Array.SetLength(Length);
 	m_Array.PushBack(0);
 }
 
@@ -350,9 +350,9 @@ bool FString::IsValidIndex(int Index) const
 // Function:	Reserve
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::Reserve(int Size)
+void FString::Reserve(int Length)
 {
-	m_Array.Reserve(Size);
+	m_Array.Reserve(Length);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -361,7 +361,7 @@ void FString::Reserve(int Size)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FString::ToLowerCase()
 {
-	for (int i = m_Array.GetSize(); i--;)
+	for (int i = m_Array.GetLength(); i--;)
 		m_Array[i] = FToLower(m_Array[i]);
 }
 
@@ -371,7 +371,7 @@ void FString::ToLowerCase()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FString::ToUpperCase()
 {
-	for (int i = m_Array.GetSize(); i--;)
+	for (int i = m_Array.GetLength(); i--;)
 		m_Array[i] = FToUpper(m_Array[i]);
 }
 

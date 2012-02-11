@@ -105,7 +105,7 @@ void FGUIGridAttach::SetSize(const ivec2& Size)
 	int RectW = m_Size.x;
 	int RectH = m_Size.y;
 
-	int nChildren = m_Children.GetSize();
+	int nChildren = m_Children.GetLength();
 
 	for (int iChild = 0; iChild < nChildren; iChild++)
 	{

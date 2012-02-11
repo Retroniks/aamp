@@ -10,11 +10,10 @@
 #include <framework/base/adt/array.h>
 #include <framework/audio/audiodrv.h>
 
-//#define MIXER_INTERPOLATION
-//#define MIXER_VOLUME_RAMPING
+#define MIXER_INTERPOLATION
+#define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
 //#define MIXER_DSP
-#define MIXER_STATISTICS
 
 class FMixerDSP;
 
@@ -58,7 +57,6 @@ public:
 	uint8					GetVolume()													const	{ return m_Volume; }
 	int8					GetPan()													const	{ return m_Pan; }
 	int32					GetPosition()												const;
-	int32					GetOutputLevel();
 
 private:
 	void					GetMonoData(int32&);
@@ -84,11 +82,6 @@ private:
 	int64					m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
 	int64					m_ScaledLoopStart;
 	int64					m_ScaledLoopEnd;
-
-#ifdef MIXER_STATISTICS
-	volatile uint32			m_StatsOutputLevel;
-	volatile uint16			m_StatsOutputSamples;
-#endif
 
 #ifdef MIXER_VOLUME_RAMPING
 	void					EnableRamping();

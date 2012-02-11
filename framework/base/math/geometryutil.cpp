@@ -29,11 +29,11 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndic
 	FArray<vec3> DirsV;
 	FArray<int8> Handedness;
 
-	DirsU.SetSize(nTriangles);
-	DirsV.SetSize(nTriangles);
-	Handedness.SetSize(nTriangles);
-	TangentsU.SetSize(nVertices);
-	TangentsV.SetSize(nVertices);
+	DirsU.SetLength(nTriangles);
+	DirsV.SetLength(nTriangles);
+	Handedness.SetLength(nTriangles);
+	TangentsU.SetLength(nVertices);
+	TangentsV.SetLength(nVertices);
 
 	if (Stride == 0)
 		Stride = sizeof(vec3);

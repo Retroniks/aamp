@@ -187,9 +187,9 @@ static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, 
 		}
 
 		// Copy notes to pattern
-		rPattern.Allocate(Notes.GetSize());
+		rPattern.Allocate(Notes.GetLength());
 
-		for (int i = 0; i < Notes.GetSize(); i++)
+		for (int i = 0; i < Notes.GetLength(); i++)
 			rPattern.m_pNotes[i] = Notes[i];
 	}
 

@@ -20,7 +20,7 @@ public:
 	FSignalBase() { }
 	virtual ~FSignalBase()
 	{
-		for (int i = 0; i < m_Connections.GetSize(); i++)
+		for (int i = 0; i < m_Connections.GetLength(); i++)
 			delete m_Connections[i];
 	}
 
@@ -44,7 +44,7 @@ class FSignal0 : public FSignalBase< FFunction0<> >, public FFunction0<>
 public:
 	void operator() ()
 	{
-		for (int i = 0; i < FSignalBase< FFunction0<> >::m_Connections.GetSize(); i++)
+		for (int i = 0; i < FSignalBase< FFunction0<> >::m_Connections.GetLength(); i++)
 			(*FSignalBase< FFunction0<> >::m_Connections[i])();
 	}
 };
@@ -59,7 +59,7 @@ class FSignal1 : public FSignalBase< FFunction1<TArg0> >, public FFunction1<TArg
 public:
 	void operator() (TArg0 Arg0)
 	{
-		for (int i = 0; i < FSignalBase< FFunction1<TArg0> >::m_Connections.GetSize(); i++)
+		for (int i = 0; i < FSignalBase< FFunction1<TArg0> >::m_Connections.GetLength(); i++)
 			(*FSignalBase< FFunction1<TArg0> >::m_Connections[i])(Arg0);
 	}
 };
@@ -74,7 +74,7 @@ class FSignal2 : public FSignalBase< FFunction2<TArg0, TArg1> >, public FFunctio
 public:
 	void operator() (TArg0 Arg0, TArg1 Arg1)
 	{
-		for (int i = 0; i < FSignalBase< FFunction2<TArg0, TArg1> >::m_Connections.GetSize(); i++)
+		for (int i = 0; i < FSignalBase< FFunction2<TArg0, TArg1> >::m_Connections.GetLength(); i++)
 			(*FSignalBase< FFunction2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
 	}
 };

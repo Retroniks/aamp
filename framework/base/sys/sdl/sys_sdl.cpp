@@ -6,8 +6,8 @@
 
 #ifdef SDL
 
-#include <framework/base/sys/sys.h>
 #include <sdk/sdl/include/SDL.h>
+#include <framework/base/sys/sys.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ThreadSleep

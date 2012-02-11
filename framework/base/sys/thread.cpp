@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <sdk/glew/glew.h> // batch compile fix
+//#include <sdk/glew/glew.h> // batch compile fix
 #include <sdk/glfw/include/GL/glfw.h>
 #include "thread.h"
 
@@ -66,27 +66,6 @@ bool FThread::TryWait()
 {
 	F_ASSERT(m_hHandle >= 0);
 	return !glfwWaitThread(m_hHandle, GLFW_NOWAIT);
-}
-
-
-
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThread_Sleep
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread_Sleep(fp32 Seconds)
-{
-	glfwSleep(Seconds);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThread_Yield
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread_Yield()
-{
-	glfwSleep(0); // FIXME: Not a proper solution
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

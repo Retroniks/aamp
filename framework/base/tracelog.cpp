@@ -50,6 +50,6 @@ void FTraceLog::OnTrace(const char* pMsg)
 {
 	FMutexLock Lock(g_LogMutex);
 
-	for (int i = g_TraceCallbacks.GetSize(); i--;)
+	for (int i = g_TraceCallbacks.GetLength(); i--;)
 		g_TraceCallbacks[i]->OnTrace(pMsg);
 }

@@ -119,7 +119,7 @@ public:
 	void							SetTileSize(const ivec2&);
 	void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
-	int								GetNumItems()							const	{ return m_Items.GetSize(); }
+	int								GetNumItems()							const	{ return m_Items.GetLength(); }
 	FGUIListViewItemSP&				GetItem(int i)									{ return m_Items[i]; }
 	const FGUIListViewItemSP&		GetItem(int i)							const	{ return m_Items[i]; }
 	const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }

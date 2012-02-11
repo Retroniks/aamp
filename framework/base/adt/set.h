@@ -26,7 +26,7 @@ public:
 	void PopBack() { m_Array.PopBack(); }
 
 	bool IsEmpty() const { return m_Array.IsEmpty(); }
-	int GetSize() const	{ return m_Array.GetSize(); }
+	int GetLength() const	{ return m_Array.GetLength(); }
 	T& GetFirst() { return m_Array.GetFist(); }
 	T& GetLast() { return m_Array.GetLast(); }
 	const T& GetFirst() const	{ return m_Array.GetFirst(); }
@@ -50,7 +50,7 @@ private:
 template <typename T, typename TArray>
 bool FSet<T, TArray>::Insert(const T& Elem)
 {
-	for (int i = 0; i < m_Array.GetSize(); i++)
+	for (int i = 0; i < m_Array.GetLength(); i++)
 	{
 		if (m_Array[i] == Elem)
 			return false;

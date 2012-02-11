@@ -139,9 +139,9 @@ static bool MTM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 	}
 
 	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetSize());
+	rPattern.Allocate(Notes.GetLength());
 
-	for (int i = 0; i < Notes.GetSize(); i++)
+	for (int i = 0; i < Notes.GetLength(); i++)
 		rPattern.m_pNotes[i] = Notes[i];
 
 	return true;
@@ -205,7 +205,7 @@ bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 	FFixedArray<MTM_Track> Tracks(h.m_NumTracks + 1);
 	FMemZero(&Tracks[0], sizeof(MTM_Track)); // Track 0 is the empty track
 
-	for (int i = 1; i < Tracks.GetSize(); i++)
+	for (int i = 1; i < Tracks.GetLength(); i++)
 		for (int j = 0; j < 64; j++)
 			rStream.Read(Tracks[i].m_Data[j], 3);
 

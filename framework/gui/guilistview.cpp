@@ -281,7 +281,7 @@ void FGUIListView::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 		int FirstItem = m_nHorizontalItems * (-ItemLayerPosition.y / m_TileSize.y);
 		int LastItem = FirstItem + m_nHorizontalItems * (1 + m_DisplayArea.w / m_TileSize.y);
 
-		LastItem = FMin(LastItem, m_Items.GetSize());
+		LastItem = FMin(LastItem, m_Items.GetLength());
 
 		for (int i = FirstItem; i < LastItem; i++)
 			m_Items[i]->OnPaintHierarchy(pCanvas, Translation);
@@ -429,7 +429,7 @@ void FGUIListView::OnMouseLeave(const FInputState&)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIListView::OnChanged()
 {
-	int nItems = m_Items.GetSize();
+	int nItems = m_Items.GetLength();
 
 	m_DisplayArea.x = 2+2;
 	m_DisplayArea.y = 2+2;
@@ -466,12 +466,12 @@ void FGUIListView::OnChanged()
 	m_ItemLayer->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y * m_nVerticalItems));
 
 	// Update item positions
-	if (m_Items.IsNotEmpty())
+	if (m_Items.IsNonEmpty())
 	{
 		ivec2 ItemPos = GetItemPosition(0) - ivec2(m_DisplayArea.x, m_DisplayArea.y);
 		int MostLeftX = ItemPos.x;
 
-		for (int i = 0; i < m_Items.GetSize(); i++)
+		for (int i = 0; i < m_Items.GetLength(); i++)
 		{
 			m_Items[i]->SetPosition(ivec2(m_DisplayArea.x + ItemPos.x, m_DisplayArea.y + ItemPos.y));
 
@@ -502,7 +502,7 @@ ivec2 FGUIListView::GetItemPosition(int Index)
 	int x = 0;
 	int y = 0;
 
-	if (m_bHorizontalTiling && m_Items.GetSize() > m_nHorizontalItems)
+	if (m_bHorizontalTiling && m_Items.GetLength() > m_nHorizontalItems)
 		x = m_DisplayArea.z % m_TileSize.x / 2;
 
 	x += m_TileSize.x * (Index % m_nHorizontalItems);

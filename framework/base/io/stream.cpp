@@ -365,7 +365,7 @@ void FBitWriter::Flush(FOutputStream& rStream, bool bWriteTrailBits)
 	if (bWriteTrailBits)
 		rStream.Write<uint8>(8 - m_iBit);
 
-	rStream.Write(m_Bytes.GetPtr(), m_Bytes.GetSize());
+	rStream.Write(m_Bytes.GetPtr(), m_Bytes.GetLength());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -77,7 +77,7 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 	ivec2 Position = ivec2(m_Indentation, 4);
 
 	// Paint +/-
-	if (m_Items.IsNotEmpty())
+	if (m_Items.IsNonEmpty())
 	{
 		if (m_bUnfolded)
 			m_pSkin->Paint(pCanvas, m_SkinPart_Contract, Position);
@@ -282,11 +282,11 @@ void FGUITreeView::RebuildItemList()
 {
 	m_ListView->Clear();
 
-	for (int i = 0; i < m_RootItems.GetSize(); i++)
+	for (int i = 0; i < m_RootItems.GetLength(); i++)
 		RebuildItemList(m_RootItems[i], 0);
 
 	// Remove expired items
-	for (int i = m_AllItems.GetSize(); i--;)
+	for (int i = m_AllItems.GetLength(); i--;)
 	{
 		if (m_AllItems[i].IsExpired())
 			m_AllItems.RemoveAt(i);
@@ -304,7 +304,7 @@ void FGUITreeView::RebuildItemList(const FGUITreeViewItemSP& Item, int Indentati
 
 	if (Item->m_bUnfolded)
 	{
-		for (int i = 0; i < Item->m_Items.GetSize(); i++)
+		for (int i = 0; i < Item->m_Items.GetLength(); i++)
 			RebuildItemList(Item->m_Items[i], Indentation + 1);
 	}
 }

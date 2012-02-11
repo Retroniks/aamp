@@ -132,7 +132,7 @@ public:
 	F_FORCEINLINE char			operator [] (int i) const							{ return m_Array[i]; }
 	F_FORCEINLINE char&			operator [] (int i)									{ return m_Array[i]; }
 
-	F_FORCEINLINE int			GetLength() const									{ return m_Array.GetSize()-1; }
+	F_FORCEINLINE int			GetLength() const									{ return m_Array.GetLength()-1; }
 	F_FORCEINLINE char&			GetFirst()											{ return m_Array.GetFirst(); }
 	F_FORCEINLINE char&			GetLast()											{ return m_Array[GetLength()-1]; }
 	F_FORCEINLINE const char&	GetFirst() const									{ return m_Array.GetFirst(); }

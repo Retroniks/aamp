@@ -281,7 +281,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 			{
 				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
-				if (RegStack.GetSize() <= 1)
+				if (RegStack.GetLength() <= 1)
 				{
 					LoadText_ReportError(rStream, "too many '}'?", Scanner.GetLineNumber());
 					return false;
@@ -310,7 +310,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 		LastToken = Token;
 	}
 
-	if (RegStack.GetSize() > 1)
+	if (RegStack.GetLength() > 1)
 	{
 		LoadText_ReportError(rStream, "unexpected end of file. missing '}'?", Scanner.GetLineNumber());
 		return false;

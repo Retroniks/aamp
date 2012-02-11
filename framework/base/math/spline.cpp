@@ -46,7 +46,7 @@ void FSplineRN::AddBegin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSplineRN::AddNode(const vec3& Position)
 {
-	if (m_Nodes.IsNotEmpty())
+	if (m_Nodes.IsNonEmpty())
 	{
 		LNode& rLast = m_Nodes.GetLast();
 		rLast.m_Distance = rLast.m_Position.GetDistance(Position);
@@ -64,7 +64,7 @@ void FSplineRN::AddNode(const vec3& Position)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSplineRN::AddEnd()
 {
-	int nNodes = m_Nodes.GetSize();
+	int nNodes = m_Nodes.GetLength();
 	if (nNodes >= 2)
 	{
 		for (int i = 1; i< nNodes - 1; i++)
@@ -96,13 +96,13 @@ vec3 FSplineRN::Evaluate(fp32 Time)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 {
-	F_ASSERT(m_Nodes.GetSize() >= 2);
+	F_ASSERT(m_Nodes.GetLength() >= 2);
 
 	fp32 Distance = Time * m_MaxDistance;
 	fp32 CurrentDistance = 0.f;
 
 	int iNode = 0;
-	int nNodes = m_Nodes.GetSize();
+	int nNodes = m_Nodes.GetLength();
 
 	// FIXME: Binary search
 	while (CurrentDistance + m_Nodes[iNode].m_Distance < Distance && iNode < nNodes)

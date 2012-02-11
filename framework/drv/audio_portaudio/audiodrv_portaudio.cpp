@@ -248,7 +248,7 @@ int32 FAudioDriver_PortAudio::GetNumPlayingVoices() const
 {
 	int n = 0;
 
-	for (int i = 0; i < m_VoicePools.GetSize(); i++)
+	for (int i = 0; i < m_VoicePools.GetLength(); i++)
 	{
 		for (int j = 0; j < m_VoicePools[i]->GetNumVoices(); j++)
 			if (m_VoicePools[i]->GetVoice(j)->IsEnabled())
@@ -284,7 +284,7 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 
 	// Number of samples
 	int nSamples = nFrames * GetNumChannels();
-	F_ASSERT(nSamples <= m_Mixer.m_MixBuffer.GetSize());
+	F_ASSERT(nSamples <= m_Mixer.m_MixBuffer.GetLength());
 
 	int32* pMixBuffer = m_Mixer.m_MixBuffer.GetPtr();
 	FVoicePool** ppVoicePools = m_VoicePools.GetPtr();
@@ -294,7 +294,7 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 
 	// Mix voice pools
 	m_Mutex.Lock();
-	for (int i = m_VoicePools.GetSize(); i--;)
+	for (int i = m_VoicePools.GetLength(); i--;)
 		m_Mixer.MixStereo(pMixBuffer, nSamples, ppVoicePools[i]->GetVoiceArray(), ppVoicePools[i]->GetNumVoices());
 	m_Mutex.Unlock();
 

@@ -258,7 +258,9 @@ void FMODReplayer::PlaybackStop()
 void FMODReplayer::PlaybackPause()
 {
 	if (IsReady())
+	{
 		m_bPlaying = !m_bPlaying;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -272,7 +274,10 @@ void FMODReplayer::OrderJump(int iOrder, int Row)
 		iOrder = m_pSong->m_iRestartPosition;
 
 		if (!(m_Flow.GetFlags() & MOD_FLOWFLAG_LOOP))
+		{
 			PlaybackStop();
+			return;
+		}
 	}
 
 	F_ASSERT(iOrder < m_pSong->m_nOrders);

@@ -218,7 +218,7 @@ public:
 template <typename T>
 FSharedPtr<T> FGUIElement::FindChild(uint32 Identifier) const
 {
-	for (int i = 0; i < m_Children.GetSize(); i++)
+	for (int i = 0; i < m_Children.GetLength(); i++)
 	{
 		if (m_Children[i]->GetIdentifier() == Identifier && FClass::RTC_IsClass<T>(m_Children[i]))
 			return m_Children[i];

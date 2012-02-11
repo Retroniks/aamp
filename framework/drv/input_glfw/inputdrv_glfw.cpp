@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
@@ -245,7 +244,7 @@ void FInputDriver_GLFW::OnSystemUpdate(const FStepInfo& StepInfo)
 
 	m_LocalState.UpdateMouse(0, MousePosition, MouseMovement);
 
-	for (int i = m_States.GetSize(); i--;)
+	for (int i = m_States.GetLength(); i--;)
 	{
 		FSharedPtr<FInputState> State = m_States[i].Lock();
 

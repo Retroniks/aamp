@@ -137,7 +137,7 @@ bool FGUISkin::Load(FInputStream& Stream)
 FArray<FGUISkin::LTextureLoadInfo> FGUISkin::GetTextureLoadInfo()
 {
 	FArrayInplace<LTextureLoadInfo, TEXTUREID_MAX> LoadInfoList;
-	LoadInfoList.SetSize(TEXTUREID_MAX);
+	LoadInfoList.SetLength(TEXTUREID_MAX);
 
 	for (int i = 0; i < TEXTUREID_MAX; i++)
 	{

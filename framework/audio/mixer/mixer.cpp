@@ -99,11 +99,6 @@ FVoice::FVoice()
 	m_PlayMode	= PLAYMODE_NORMAL;
 	m_pData		= 0x0;
 
-#ifdef MIXER_STATISTICS
-	m_StatsOutputLevel = 0;
-	m_StatsOutputSamples = 0;
-#endif
-
 #ifdef MIXER_DSP
 	m_pDSP	= 0x0;
 #endif
@@ -194,28 +189,6 @@ void FVoice::ForceDisable()
 int32 FVoice::GetPosition() const
 {
 	return int32(m_Position >> FracBits);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetOutputLevel
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FVoice::GetOutputLevel()
-{
-#ifdef MIXER_STATISTICS
-	if (m_StatsOutputSamples == 0)
-		return 0;
-
-	uint32 Output = m_StatsOutputLevel;
-	uint16 Samples = m_StatsOutputSamples;
-
-	m_StatsOutputLevel = 0;
-	m_StatsOutputSamples = 0;
-
-	return FClamp(Output / Samples, 0, ClipMax);
-#else
-	return 0;
-#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -335,11 +308,6 @@ void FVoice::GetStereoData(int32& LOutput, int32& ROutput)
 
 	LOutput = Data * m_VolumeL; // Apply Volume and Pan
 	ROutput = Data * m_VolumeR; // Apply Volume and Pan
-
-#ifdef MIXER_STATISTICS
-	m_StatsOutputLevel += FAbs(LOutput + ROutput);
-	m_StatsOutputSamples++;
-#endif
 
 #ifdef MIXER_VOLUME_RAMPING
 	if (m_bRamping)
@@ -524,7 +492,7 @@ void FVoiceMixer::MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVo
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FVoiceMixer::Init(int nSamples, int SampleRate)
 {
-	m_MixBuffer.SetSize(nSamples);
+	m_MixBuffer.SetLength(nSamples);
 	m_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / SampleRate;
 
 	FVoice::ms_pMixer = this; // HACK

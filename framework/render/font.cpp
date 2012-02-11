@@ -48,7 +48,7 @@ FFontContainer::~FFontContainer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FFontContainer::Clear()
 {
-	for (int i = m_Fonts.GetSize(); i--;)
+	for (int i = m_Fonts.GetLength(); i--;)
 		delete m_Fonts[i];
 
 	m_Fonts.Clear();
@@ -387,7 +387,7 @@ bool FTrueTypeFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 	LGlyph GlyphCopies[256];
 	FMemCopy(GlyphCopies, m_Glyphs[Size], sizeof(LGlyph)*256);
 
-	for (int i = iGlyphs.GetSize(); i--;)
+	for (int i = iGlyphs.GetLength(); i--;)
 	{
 		int iGlyph = iGlyphs[i];
 
