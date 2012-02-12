@@ -86,16 +86,22 @@ void FInputDriver_WinConsole::OnSystemMessage(const FSystemMessage& Msg)
 	case F_SYSTEM_MSG_BREAK:
 	case F_SYSTEM_MSG_TERMINATE:
 		{
-			// Just the stupidest thing ever. Write to console buffer to wake BlockingReadKey
-			INPUT_RECORD Record;
-			Record.EventType = KEY_EVENT;
-			Record.Event.KeyEvent.bKeyDown = TRUE;
-			Record.Event.KeyEvent.dwControlKeyState = 0;
-			Record.Event.KeyEvent.uChar.UnicodeChar = 'a';
-			Record.Event.KeyEvent.wRepeatCount = 1;
-			Record.Event.KeyEvent.wVirtualKeyCode = 'A';
-			Record.Event.KeyEvent.wVirtualScanCode = MapVirtualKey('A', MAPVK_VK_TO_VSC);
-			WriteConsoleInput(GetStdHandle(STD_INPUT_HANDLE), &Record, 1, 0x0);
+			HANDLE hInput = GetStdHandle(STD_INPUT_HANDLE);
+			if (hInput != INVALID_HANDLE_VALUE)
+			{
+				// Just the stupidest thing ever. Write to console buffer to wake BlockingReadKey
+				INPUT_RECORD Record;
+				Record.EventType = KEY_EVENT;
+				Record.Event.KeyEvent.bKeyDown = TRUE;
+				Record.Event.KeyEvent.dwControlKeyState = 0;
+				Record.Event.KeyEvent.uChar.UnicodeChar = 'a';
+				Record.Event.KeyEvent.wRepeatCount = 1;
+				Record.Event.KeyEvent.wVirtualKeyCode = 'A';
+				Record.Event.KeyEvent.wVirtualScanCode = MapVirtualKey('A', MAPVK_VK_TO_VSC);
+				
+				DWORD nWritten;
+				WriteConsoleInput(hInput, &Record, 1, &nWritten);
+			}
 		}
 		break;
 	}
