@@ -18,6 +18,9 @@
 F_CLASS_LINK(FAudioDriver_PortAudio);
 F_CLASS_LINK(FInputDriver_WinConsole);
 
+#define AAMP_VERSION "v1.0 beta"
+#define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
+
 #if 0
 enum
 {
@@ -165,9 +168,21 @@ bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 	FFileCollector FileCollector(true);
 	FSystem::DirectoryTraverse(pFilter, bRecursive, &FileCollector);
 
-	int nSongs = FileCollector.m_Files.GetLength();
+	m_Songs.Reserve(FileCollector.m_Files.GetLength());
 
-	m_Songs = FileCollector.m_Files;
+	for (int i = FileCollector.m_Files.GetLength(); i--;)
+	{
+		const FString& File = FileCollector.m_Files[i].GetLowerCase();
+		FString FileLowerCase = File.GetLowerCase();
+
+		if (FileLowerCase.Find(".xm")  != -1 ||
+			FileLowerCase.Find(".s3m") != -1 ||
+			FileLowerCase.Find(".mtm") != -1 ||
+			FileLowerCase.Find(".mod") != -1)
+			m_Songs.PushBack(File);
+	}
+
+	int nSongs = m_Songs.GetLength();
 
 	m_OrderTable.SetLength(nSongs);
 	m_LoadStatus.SetLength(nSongs);
@@ -177,7 +192,7 @@ bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 	for (int i = 0; i < nSongs; i++)
 		m_OrderTable[i] = i;
 
-	return m_Songs.GetLength() > 0;
+	return nSongs > 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -215,12 +230,13 @@ void XModulePlaylist::Shuffle()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XModulePlaylist::GetFirstSong(FString& rFile)
 {
+	m_iCurrentOrder = 0;
+
 	while (m_iCurrentOrder < m_Songs.GetLength() - 1)
 	{
-		int iSong = m_OrderTable[m_iCurrentOrder];
-
-		if (!IsMarkedAsBroken(iSong))
+		if (!IsMarkedAsBroken(m_iCurrentOrder))
 		{
+			int iSong = m_OrderTable[m_iCurrentOrder];
 			rFile = m_Songs[iSong];
 			return true;
 		}
@@ -239,10 +255,9 @@ bool XModulePlaylist::GetNextSong(FString& rFile)
 {
 	while (m_iCurrentOrder < m_Songs.GetLength() - 1)
 	{
-		int iSong = m_OrderTable[++m_iCurrentOrder];
-
-		if (!IsMarkedAsBroken(iSong))
+		if (!IsMarkedAsBroken(++m_iCurrentOrder))
 		{
+			int iSong = m_OrderTable[m_iCurrentOrder];
 			rFile = m_Songs[iSong];
 			return true;
 		}
@@ -259,10 +274,9 @@ bool XModulePlaylist::GetPreviousSong(FString& rFile)
 {
 	while (m_iCurrentOrder > 0)
 	{
-		int iSong = m_OrderTable[--m_iCurrentOrder];
-
-		if (!IsMarkedAsBroken(iSong))
+		if (!IsMarkedAsBroken(--m_iCurrentOrder))
 		{
+			int iSong = m_OrderTable[m_iCurrentOrder];
 			rFile = m_Songs[iSong];
 			return true;
 		}
@@ -289,7 +303,7 @@ public:
 	void PlayNextSong();
 	void PlayPreviousSong();
 
-	void PrintLayout();
+	void PrintLayout(bool bEndScreen);
 	void PrintPlaylist();
 	void PrintPlayback();
 
@@ -308,6 +322,7 @@ private:
 
 	int8 m_LastPrintedPan[32];
 	int8 m_LastPrintedVolume[32];
+	bool m_bRenderPlaybackFrame;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -319,7 +334,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	int SampleRate = 44100;
 
 	// Load playlist
-	if (!m_Playlist.Load(ppArgs[nArgs - 1], false))
+	if (!m_Playlist.Load(ppArgs[nArgs - 1], true))
 	{
 		printf("No files selected, exiting\n");
 		return false;
@@ -360,6 +375,8 @@ void XMoudlePlayer::Finalize()
 
 	FTerminalUtil::Reset();
 	FTerminalUtil::Clear();
+
+	PrintLayout(true);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -408,8 +425,12 @@ void XMoudlePlayer::RenderingThreadMain(void* pData)
 
 		pModulePlayer->PrintPlayback();
 
-//		if (!pModulePlayer->m_Replayer->IsPlaying())
-//			pModulePlayer->PlayNextSong();
+		// Auto play next song
+		{
+			FMutexLock Lock(pModulePlayer->m_RenderingMutex);
+			if (!pModulePlayer->m_Replayer->IsPlaying())
+				pModulePlayer->PlayNextSong();
+		}
 	}
 }
 
@@ -432,10 +453,11 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 		// Clear cached volumes
 		FMemFill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
 		FMemFill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
-
+		
 		// Clear screen
-		PrintLayout();
+		PrintLayout(false);
 		PrintPlaylist();
+		m_bRenderPlaybackFrame = true;
 
 		// And play
 		m_Playlist.MarkAsOK();
@@ -473,6 +495,10 @@ void XMoudlePlayer::PlayNextSong()
 
 	// Get next file until a song is loaded correctly
 	while (m_Playlist.GetNextSong(File) && !PlaySong(File));
+
+	// TEST
+	if (!IsTerminating() && !m_Replayer->IsPlaying())
+		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -491,7 +517,7 @@ void XMoudlePlayer::PlayPreviousSong()
 // Function:	PrintLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void XMoudlePlayer::PrintLayout()
+void XMoudlePlayer::PrintLayout(bool bEndScreen)
 {
 	FMutexLock Lock(m_RenderingMutex);
 
@@ -501,11 +527,16 @@ void XMoudlePlayer::PrintLayout()
 	FTerminalUtil::SetCursorPosition(0, 0);
 	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
-	printf("aamp - An Accurate Module Player, version %s, built %s\n", "1.0 beta", __DATE__ " " __TIME__);
-	printf("       by Markus Buretorp (markus.buretorp@gmail.com)\n\n");
-	printf(" [n] Next song, [p] Previous song, [s] Shuffle, [q] Quit\n");
-
-	PrintPlaylist();
+	if (bEndScreen)
+	{
+		printf("aamp (An Accurate Module Player), %s, built %s\n", AAMP_VERSION, __DATE__ " " __TIME__);
+		printf("by %s\n\n", AAMP_AUTHOR);
+	}
+	else
+	{
+		printf("aamp, %s, by %s\n\n", AAMP_VERSION, AAMP_AUTHOR);
+		printf(" [n] Next song, [p] Previous song, [s] Shuffle, [q] Quit\n");
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -517,7 +548,7 @@ void XMoudlePlayer::PrintPlaylist()
 	FMutexLock Lock(m_RenderingMutex);
 
 	int nSongs = m_Playlist.GetNumSongs();
-	int nVisible = FMin(nSongs, 19);
+	int nVisible = FMin(nSongs, 18);
 	int iCurrent = m_Playlist.GetCurrent();
 
 	int Offset = FClamp(iCurrent - nVisible/2, 0, FMax(0, nSongs - nVisible));
@@ -525,6 +556,10 @@ void XMoudlePlayer::PrintPlaylist()
 	int iFirst = FMin(Offset, iLast);
 
 	int Row = 5;
+
+	FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+	FTerminalUtil::SetCursorPosition(64, Row++);
+	fputs("Playlist", stdout);
 
 	for (int iSong = iFirst; iSong < iLast; iSong++, Row++)
 	{
@@ -537,9 +572,8 @@ void XMoudlePlayer::PrintPlaylist()
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
 
-		printf("%.03i", iSong + 1);
+		printf("%.03i ", iSong + 1);
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
-		fputs(" ", stdout);
 
 		if (iSong == iCurrent)
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
@@ -581,59 +615,152 @@ void XMoudlePlayer::PrintPlayback()
 {
 	FMutexLock Lock(m_RenderingMutex);
 
+	if (!m_Replayer->IsPlaying())
+		return;
+
+	const int nVolumeScales = 11;
+	const int nPanScales = 12;
+	const int nFracValues = 3;
+
+	const FTerminalUtil::LColor FractionToColor[nFracValues] = { FTerminalUtil::COLOR_WHITE, FTerminalUtil::COLOR_DWHITE, FTerminalUtil::COLOR_GRAY };
+	const uint8 FractionToChar[nFracValues] = { 0xB1, 0xB1, 0xB1 }; // Extended ASCII
+
 	int nTracks = m_Song.GetNumTracks();
 	int nTracksMin16 = FMin(16, nTracks);
 
-	int StartingRow = 8;
+	if (m_bRenderPlaybackFrame)
+	{
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		FTerminalUtil::SetCursorPosition(7, 4);
+		fputs(m_Info.m_Name.GetPtr(), stdout);
+
+		FTerminalUtil::SetCursorPosition(39, 4);
+		fputs(m_Info.m_TrackerName.GetPtr(), stdout);
+
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+		FTerminalUtil::SetCursorPosition(1, 4);
+		fputs("Name: ", stdout);
+
+		FTerminalUtil::SetCursorPosition(30, 4);
+		fputs("Tracker: ", stdout);
+
+		FTerminalUtil::SetCursorPosition(1, 5);
+		fputs("Row    Pos       Pattern    Speed    Tempo    ", stdout);
+
+		for (int i = (nTracks+15)/16; i--;)
+		{
+			FTerminalUtil::SetCursorPosition(i*30, 7);
+			fputs("Ch    Volume       Panning", stdout);
+		}
+
+		m_bRenderPlaybackFrame = false;
+	}
+
+	// Flow statistics
+	{
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+
+		const FMODFlow* pFlow = m_Replayer->GetFlow();
+		int Row = pFlow->GetRow();
+		int Pos = pFlow->GetOrder();
+		int Speed = pFlow->GetSpeed();
+		int Tempo = pFlow->GetBPM();
+		int Pattern = pFlow->GetPattern();
+
+		FTerminalUtil::SetCursorPosition(5, 5);
+		printf("%.2X", Row);
+
+		FTerminalUtil::SetCursorPosition(12, 5);
+		printf("%.2X/%.2X", Pos, m_Song.GetNumOrders());
+
+		FTerminalUtil::SetCursorPosition(26, 5);
+		printf("%.2X", Pattern);
+
+		FTerminalUtil::SetCursorPosition(35, 5);
+		printf("%.2X", Speed);
+
+		FTerminalUtil::SetCursorPosition(44, 5);
+		printf("%.3d", Tempo);
+	}
+
+	const int StartingRow = 8;
 
 	for (int iTrack = 0; iTrack < nTracks; iTrack++)
 	{
 		const FVoice* pVoice = m_Replayer->GetTrack(iTrack)->GetMixerVoice();
 
-		int VoiceEnabled = pVoice->IsEnabled();
-		int VoicePan = pVoice->GetPan() + 64;
-		int VoiceVolume = VoiceEnabled ? pVoice->GetVolume() : 0;																		
+		bool bVoiceEnabled = pVoice->IsEnabled();
 
-		VoicePan = (VoicePan + 6) * 12 / 128;
-		VoiceVolume = (VoiceVolume + 6) * 11 / 128;
+		// Voice pan and volume from 0 to 128
+		int VoicePan128 = pVoice->GetPan() + 64;
+		int VoiceVolume128 = bVoiceEnabled ? pVoice->GetVolume() : 0;																		
 
-		int Column = iTrack < 16 ? 0 : 30;
+		// Fraction from 0 to 2
+		int VoicePanFrac = (VoicePan128 * nPanScales & 127) * nFracValues >> 7;
+		int VoiceVolumeFrac = (VoiceVolume128 * nVolumeScales & 127) * nFracValues >> 7;
+
+		// Rescale volume and pan from 0 to 128 to the desired scale
+		int VoicePan = VoicePan128 * nPanScales >> 7;
+		int VoiceVolume = VoiceVolume128 * nVolumeScales >> 7;
+
+		// Compute the "printed" value so we can see if it's changed from the last frame
+		int PrintedVoicePan = VoicePan*nFracValues + VoicePanFrac;
+		int PrintedVoiceVolume = VoiceVolume*nFracValues + VoiceVolumeFrac;
+
+		int StartingColumn = iTrack < 16 ? 0 : 30;
 		int Row = StartingRow + (iTrack & 0xF);
 
-		if (m_LastPrintedVolume[iTrack] != VoiceVolume)
+		// Channel and volume
+		if (m_LastPrintedVolume[iTrack] != PrintedVoiceVolume)
 		{
+			int Column = StartingColumn;
+
 			FTerminalUtil::SetCursorPosition(Column, Row);
 
-			if (VoiceVolume > 0)
+			if (VoiceVolume128 > 0)
 				FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
 			else
 				FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
 			printf("%.02i ", iTrack + 1);
 
+			Column += 3;
+
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 			fputs("------------", stdout);
 
-			int VolumeOffset = VoiceVolume + 3;
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
-			FTerminalUtil::SetCursorPosition(Column + VolumeOffset, Row);
-			fputs(":", stdout);
+			FTerminalUtil::SetCursorPosition(Column + VoiceVolume, Row);
+			FTerminalUtil::SetColor(FractionToColor[VoiceVolumeFrac]);
+			fputc(FractionToChar[VoiceVolumeFrac], stdout);
 
-			m_LastPrintedVolume[iTrack] = VoiceVolume;
+			if (VoiceVolumeFrac > 0)
+			{
+				FTerminalUtil::SetColor(FractionToColor[nFracValues - VoiceVolumeFrac]);
+				fputc(FractionToChar[nFracValues - VoiceVolumeFrac], stdout);
+			}
+
+			m_LastPrintedVolume[iTrack] = PrintedVoiceVolume;
 		}
 
-		if (m_LastPrintedPan[iTrack] != VoicePan)
+		// Panning
+		if (m_LastPrintedPan[iTrack] != PrintedVoicePan)
 		{
-			FTerminalUtil::SetCursorPosition(Column + 13 + 3, Row);
+			int Column = StartingColumn + 13 + 3;
 
+			FTerminalUtil::SetCursorPosition(Column, Row);
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 			fputs("-------------", stdout);
 
-			int PanOffset = VoicePan + 3 + 13;
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-			FTerminalUtil::SetCursorPosition(Column + PanOffset, Row);
-			fputs(":", stdout);
+			FTerminalUtil::SetCursorPosition(Column + VoicePan, Row);
+			FTerminalUtil::SetColor(FractionToColor[VoicePanFrac]);
 
-			m_LastPrintedPan[iTrack] = VoicePan;
+			fputc(FractionToChar[VoicePanFrac], stdout);
+			if (VoicePanFrac > 0)
+			{
+				FTerminalUtil::SetColor(FractionToColor[nFracValues - VoicePanFrac]);
+				fputc(FractionToChar[nFracValues - VoicePanFrac], stdout);
+			}
+
+			m_LastPrintedPan[iTrack] = PrintedVoicePan;
 		}
 	}
 
