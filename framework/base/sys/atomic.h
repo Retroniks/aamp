@@ -46,7 +46,7 @@ public:
 	FAtomic<T> Exchange(T v)					{ return FAtomicExchange(m_Value, v); }
 	FAtomic<T> CompareExchange(T Cmp, T Val)	{ return FAtomicCompareExchange(m_Value, Cmp, Val); }
 
-	operator T () const { return m_Value; }
+	operator T () const							{ return m_Value; }
 
 private:
 	T m_Value;
