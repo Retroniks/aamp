@@ -25,7 +25,7 @@ public:
 	}
 
 	void AddListener(T* pFunc)		{ m_Connections.PushBack(pFunc); }
-	void RemoveListener(T* pFunc)	{ m_Connections.Remove(pFunc); }
+	void RemoveListener(T* pFunc)	{ m_Connections.RemoveSwap(pFunc); }
 
 protected:
 	FSignalBase(const FSignalBase&) { }

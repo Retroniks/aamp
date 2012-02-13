@@ -29,7 +29,7 @@ void FTraceLog::Attach(const FSharedPtr<FTraceCallback>& Logger)
 void FTraceLog::Detach(const FSharedPtr<FTraceCallback>& Logger)
 {
 	FMutexLock Lock(g_LogMutex);
-	g_TraceCallbacks.Remove(Logger);
+	g_TraceCallbacks.RemoveSwap(Logger);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

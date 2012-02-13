@@ -193,7 +193,7 @@ bool FAudioDriver_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 		FMutexLock Lock(m_Mutex);
 
 		FDelete pVoicePool;
-		m_VoicePools.RemoveAt(i);
+		m_VoicePools.RemoveAtSwap(i);
 
 		return true;
 	}
