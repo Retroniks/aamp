@@ -461,7 +461,7 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 
 		// And play
 		m_Playlist.MarkAsOK();
-		m_Replayer->PlaybackStart(&m_Song);
+		m_Replayer->PlaybackStart(&m_Song, MOD_FLOWFLAG_NOJUMPBACK);
 
 		return true;
 	}
@@ -634,14 +634,14 @@ void XMoudlePlayer::PrintPlayback()
 		FTerminalUtil::SetCursorPosition(7, 4);
 		fputs(m_Info.m_Name.GetPtr(), stdout);
 
-		FTerminalUtil::SetCursorPosition(39, 4);
+		FTerminalUtil::SetCursorPosition(47, 4);
 		fputs(m_Info.m_TrackerName.GetPtr(), stdout);
 
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 		FTerminalUtil::SetCursorPosition(1, 4);
 		fputs("Name: ", stdout);
 
-		FTerminalUtil::SetCursorPosition(30, 4);
+		FTerminalUtil::SetCursorPosition(38, 4);
 		fputs("Tracker: ", stdout);
 
 		FTerminalUtil::SetCursorPosition(1, 5);
