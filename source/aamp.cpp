@@ -400,10 +400,10 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 		m_Playlist.Shuffle();
 		PrintPlaylist();
 	}
-	else if (Char == 'T')
-	{
-		m_Replayer->PlaybackPause();
-	}
+	//else if (Char == 'T')
+	//{
+	//	m_Replayer->PlaybackPause();
+	//}
 	else if (Char == 'Q')
 	{
 		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
@@ -535,7 +535,7 @@ void XMoudlePlayer::PrintLayout(bool bEndScreen)
 	else
 	{
 		printf("aamp, %s, by %s\n\n", AAMP_VERSION, AAMP_AUTHOR);
-		printf(" [n] Next song, [p] Previous song, [s] Shuffle, [q] Quit\n");
+		printf("[n] Next song, [p] Previous song, [s] Shuffle playlist, [q] Quit\n");
 	}
 }
 
@@ -585,21 +585,21 @@ void XMoudlePlayer::PrintPlaylist()
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 
 		// Clear
-		fputs("               ", stdout);
+		fputs("                 ", stdout);
 		FTerminalUtil::SetCursorPosition(64, Row);
 
 		if (iSong == iFirst && iFirst > 0 || iSong == iLast-1 && iLast < nSongs)
 		{
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 			fputs("<more>", stdout);
 		}
 		else
 		{
 			FString Filename = FPath(Song).GetFile();
 
-			if (Filename.GetLength() > 15)
+			if (Filename.GetLength() > 16)
 			{
-				Filename = Filename.GetSubString(0, 13);
-				Filename += "..";
+				Filename = Filename.GetSubString(0, 16);
 			}
 
 			fputs(Filename.GetPtr(), stdout);
@@ -631,20 +631,20 @@ void XMoudlePlayer::PrintPlayback()
 	if (m_bRenderPlaybackFrame)
 	{
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		FTerminalUtil::SetCursorPosition(7, 4);
+		FTerminalUtil::SetCursorPosition(6, 4);
 		fputs(m_Info.m_Name.GetPtr(), stdout);
 
-		FTerminalUtil::SetCursorPosition(47, 4);
+		FTerminalUtil::SetCursorPosition(46, 4);
 		fputs(m_Info.m_TrackerName.GetPtr(), stdout);
 
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-		FTerminalUtil::SetCursorPosition(1, 4);
-		fputs("Name: ", stdout);
+		FTerminalUtil::SetCursorPosition(0, 4);
+		fputs("Name:", stdout);
 
-		FTerminalUtil::SetCursorPosition(38, 4);
-		fputs("Tracker: ", stdout);
+		FTerminalUtil::SetCursorPosition(37, 4);
+		fputs("Tracker:", stdout);
 
-		FTerminalUtil::SetCursorPosition(1, 5);
+		FTerminalUtil::SetCursorPosition(0, 5);
 		fputs("Row    Pos       Pattern    Speed    Tempo    ", stdout);
 
 		for (int i = (nTracks+15)/16; i--;)
@@ -667,19 +667,19 @@ void XMoudlePlayer::PrintPlayback()
 		int Tempo = pFlow->GetBPM();
 		int Pattern = pFlow->GetPattern();
 
-		FTerminalUtil::SetCursorPosition(5, 5);
+		FTerminalUtil::SetCursorPosition(4, 5);
 		printf("%.2X", Row);
 
-		FTerminalUtil::SetCursorPosition(12, 5);
+		FTerminalUtil::SetCursorPosition(11, 5);
 		printf("%.2X/%.2X", Pos, m_Song.GetNumOrders());
 
-		FTerminalUtil::SetCursorPosition(26, 5);
+		FTerminalUtil::SetCursorPosition(25, 5);
 		printf("%.2X", Pattern);
 
-		FTerminalUtil::SetCursorPosition(35, 5);
+		FTerminalUtil::SetCursorPosition(34, 5);
 		printf("%.2X", Speed);
 
-		FTerminalUtil::SetCursorPosition(44, 5);
+		FTerminalUtil::SetCursorPosition(43, 5);
 		printf("%.3d", Tempo);
 	}
 
