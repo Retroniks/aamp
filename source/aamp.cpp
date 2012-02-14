@@ -21,7 +21,6 @@ F_CLASS_LINK(FInputDriver_WinConsole);
 #define AAMP_VERSION "v1.0 beta"
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 
-#if 0
 enum
 {
 	OPTION_RECURSIVE,
@@ -43,81 +42,8 @@ const char* g_pOptions[] =
 	0x0
 };
 
-	bool TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const
-	{
-		const char** pOption = g_pOptions;
-		int iOption = 0;
-
-		while (*pOption)
-		{
-			if (FCStringFind(pArg, *pOption) != -1)
-			{
-				*piOption = iOption;
-				*ppRetValue = pArg + FCStringLength(*pOption);
-				if (**ppRetValue == '=')
-					(*ppRetValue)++;
-				return true;
-			}
-
-			iOption++;
-			pOption += 2;
-		}
-
-		return false;
-	}
-
-	void Main(int nArgs, char** pArgs)
-	{
-		if (nArgs < 2)
-		{
-			PrintHeading();
-
-			fputs("Usage: aamp <options> <file selection>\n\n");
-			fputs("File Formats:\n");
-			fputs("  *.XM          - FastTracker 2 module\n");
-			fputs("  *.S3M         - Scream Tracker 3 module\n");
-			fputs("  *.MTM         - Multi Track module\n");
-			fputs("  *.MOD         - Protracker module\n\n");
-
-			fputs("Options:\n");
-
-			const char** pOptions = g_pOptions;
-
-			while (*pOptions)
-			{
-				FTerminalUtil::SetCursorColumn(2);
-				printf("%s", *pOptions++);
-				FTerminalUtil::SetCursorColumn(16);
-				printf("- %s\n", *pOptions++);
-			}
-
-			return;
-		}
-
-		// Parse command line
-		int SampleRate = 44100;
-		bool bRecursive = false;
-
-		for (int i = 1; i < nArgs - 1; i++)
-		{
-			const char* pValue = 0x0;
-			int iOption;
-
-			if (!TranslateOption(pArgs[i], &pValue, &iOption))
-				continue;
-
-			switch (iOption)
-			{
-				case OPTION_RECURSIVE:
-					bRecursive = true;
-					break;
-				case OPTION_SAMPLERATE:
-					SampleRate = FMax(8000, FCStringToInt(pValue));
-					break;
-			}
-		}
-#endif
-
+inline void print(const char Char) { fputc(Char, stdout); }
+inline void print(const char* pString) { fputs(pString, stdout); }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		XModulePlaylist
@@ -303,11 +229,12 @@ public:
 	void PlayNextSong();
 	void PlayPreviousSong();
 
-	void PrintLayout(bool bEndScreen);
+	void PrintLayout(bool bEndScreen, bool bNoClear = false);
 	void PrintPlaylist();
 	void PrintPlayback();
 
 private:
+	bool TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const;
 	static void RenderingThreadMain(void*);
 
 	FMutex m_RenderingMutex;
@@ -331,12 +258,59 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 {
+	PrintLayout(true, true);
+
+	if (nArgs < 2)
+	{
+		print("Usage: aamp <options> <file selection>\n\n");
+		print("File Formats:\n");
+		print("  *.XM          - FastTracker 2 module\n");
+		print("  *.S3M         - Scream Tracker 3 module\n");
+		print("  *.MTM         - Multi Track module\n");
+		print("  *.MOD         - Protracker module\n\n");
+
+		print("Options:\n");
+
+		const char** pOptions = g_pOptions;
+
+		while (*pOptions)
+		{
+			FTerminalUtil::SetCursorColumn(2);
+			printf("%s", *pOptions++);
+			FTerminalUtil::SetCursorColumn(16);
+			printf("- %s\n", *pOptions++);
+		}
+
+		return false;
+	}
+
+	// Parse command line
 	int SampleRate = 44100;
+	bool bRecursive = false;
+
+	for (int i = 1; i < nArgs - 1; i++)
+	{
+		const char* pValue = 0x0;
+		int iOption;
+
+		if (!TranslateOption(ppArgs[i], &pValue, &iOption))
+			continue;
+
+		switch (iOption)
+		{
+		case OPTION_RECURSIVE:
+			bRecursive = true;
+			break;
+		case OPTION_SAMPLERATE:
+			SampleRate = FMax(8000, FCStringToInt(pValue));
+			break;
+		}
+	}
 
 	// Load playlist
-	if (!m_Playlist.Load(ppArgs[nArgs - 1], true))
+	if (!m_Playlist.Load(ppArgs[nArgs - 1], bRecursive))
 	{
-		printf("No files selected, exiting\n");
+		print("No files selected, exiting\n");
 		return false;
 	}
 
@@ -344,7 +318,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
 	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SampleRate))
 	{
-		printf("Failed to initialize audio device\n");
+		print("Failed to initialize audio device\n");
 		return false;
 	}
 
@@ -377,6 +351,33 @@ void XMoudlePlayer::Finalize()
 	FTerminalUtil::Clear();
 
 	PrintLayout(true);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	HandleInputEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool XMoudlePlayer::TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const
+{
+	const char** pOption = g_pOptions;
+	int iOption = 0;
+
+	while (*pOption)
+	{
+		if (FCStringFind(pArg, *pOption) != -1)
+		{
+			*piOption = iOption;
+			*ppRetValue = pArg + FCStringLength(*pOption);
+			if (**ppRetValue == '=')
+				(*ppRetValue)++;
+			return true;
+		}
+
+		iOption++;
+		pOption += 2;
+	}
+
+	return false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -517,15 +518,18 @@ void XMoudlePlayer::PlayPreviousSong()
 // Function:	PrintLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void XMoudlePlayer::PrintLayout(bool bEndScreen)
+void XMoudlePlayer::PrintLayout(bool bEndScreen, bool bNoClear)
 {
 	FMutexLock Lock(m_RenderingMutex);
 
-	FTerminalUtil::Clear();
-	FTerminalUtil::HideCursor();
+	if (!bNoClear)
+	{
+		FTerminalUtil::Clear();
+		FTerminalUtil::HideCursor();
 
-	FTerminalUtil::SetCursorPosition(0, 0);
-	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		FTerminalUtil::SetCursorPosition(0, 0);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+	}
 
 	if (bEndScreen)
 	{
@@ -535,7 +539,7 @@ void XMoudlePlayer::PrintLayout(bool bEndScreen)
 	else
 	{
 		printf("aamp, %s, by %s\n\n", AAMP_VERSION, AAMP_AUTHOR);
-		printf("[n] Next song, [p] Previous song, [s] Shuffle playlist, [q] Quit\n");
+		print("[n] Next song, [p] Previous song, [s] Shuffle playlist, [q] Quit\n");
 	}
 }
 
@@ -559,7 +563,7 @@ void XMoudlePlayer::PrintPlaylist()
 
 	FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 	FTerminalUtil::SetCursorPosition(64, Row++);
-	fputs("Playlist", stdout);
+	print("Playlist");
 
 	for (int iSong = iFirst; iSong < iLast; iSong++, Row++)
 	{
@@ -585,13 +589,13 @@ void XMoudlePlayer::PrintPlaylist()
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 
 		// Clear
-		fputs("                 ", stdout);
+		print("                 ");
 		FTerminalUtil::SetCursorPosition(64, Row);
 
 		if (iSong == iFirst && iFirst > 0 || iSong == iLast-1 && iLast < nSongs)
 		{
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-			fputs("<more>", stdout);
+			print("<more>");
 		}
 		else
 		{
@@ -602,7 +606,7 @@ void XMoudlePlayer::PrintPlaylist()
 				Filename = Filename.GetSubString(0, 16);
 			}
 
-			fputs(Filename.GetPtr(), stdout);
+			print(Filename.GetPtr());
 		}
 	}
 }
@@ -632,25 +636,25 @@ void XMoudlePlayer::PrintPlayback()
 	{
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 		FTerminalUtil::SetCursorPosition(6, 4);
-		fputs(m_Info.m_Name.GetPtr(), stdout);
+		print(m_Info.m_Name.GetPtr());
 
 		FTerminalUtil::SetCursorPosition(46, 4);
-		fputs(m_Info.m_TrackerName.GetPtr(), stdout);
+		print(m_Info.m_TrackerName.GetPtr());
 
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 		FTerminalUtil::SetCursorPosition(0, 4);
-		fputs("Name:", stdout);
+		print("Name:");
 
 		FTerminalUtil::SetCursorPosition(37, 4);
-		fputs("Tracker:", stdout);
+		print("Tracker:");
 
 		FTerminalUtil::SetCursorPosition(0, 5);
-		fputs("Row    Pos       Pattern    Speed    Tempo    ", stdout);
+		print("Row    Pos       Pattern    Speed    Tempo    ");
 
 		for (int i = (nTracks+15)/16; i--;)
 		{
 			FTerminalUtil::SetCursorPosition(i*30, 7);
-			fputs("Ch    Volume       Panning", stdout);
+			print("Ch    Volume       Panning");
 		}
 
 		m_bRenderPlaybackFrame = false;
@@ -680,7 +684,7 @@ void XMoudlePlayer::PrintPlayback()
 		printf("%.2X", Speed);
 
 		FTerminalUtil::SetCursorPosition(43, 5);
-		printf("%.3d", Tempo);
+		printf("%d ", Tempo);
 	}
 
 	const int StartingRow = 8;
@@ -726,16 +730,16 @@ void XMoudlePlayer::PrintPlayback()
 			Column += 3;
 
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-			fputs("------------", stdout);
+			print("------------");
 
 			FTerminalUtil::SetCursorPosition(Column + VoiceVolume, Row);
 			FTerminalUtil::SetColor(FractionToColor[VoiceVolumeFrac]);
-			fputc(FractionToChar[VoiceVolumeFrac], stdout);
+			print(FractionToChar[VoiceVolumeFrac]);
 
 			if (VoiceVolumeFrac > 0)
 			{
 				FTerminalUtil::SetColor(FractionToColor[nFracValues - VoiceVolumeFrac]);
-				fputc(FractionToChar[nFracValues - VoiceVolumeFrac], stdout);
+				print(FractionToChar[nFracValues - VoiceVolumeFrac]);
 			}
 
 			m_LastPrintedVolume[iTrack] = PrintedVoiceVolume;
@@ -748,16 +752,16 @@ void XMoudlePlayer::PrintPlayback()
 
 			FTerminalUtil::SetCursorPosition(Column, Row);
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-			fputs("-------------", stdout);
+			print("-------------");
 
 			FTerminalUtil::SetCursorPosition(Column + VoicePan, Row);
 			FTerminalUtil::SetColor(FractionToColor[VoicePanFrac]);
 
-			fputc(FractionToChar[VoicePanFrac], stdout);
+			print(FractionToChar[VoicePanFrac]);
 			if (VoicePanFrac > 0)
 			{
 				FTerminalUtil::SetColor(FractionToColor[nFracValues - VoicePanFrac]);
-				fputc(FractionToChar[nFracValues - VoicePanFrac], stdout);
+				print(FractionToChar[nFracValues - VoicePanFrac]);
 			}
 
 			m_LastPrintedPan[iTrack] = PrintedVoicePan;
