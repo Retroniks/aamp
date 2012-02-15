@@ -98,6 +98,8 @@ public:
 	int32 m_BackbufferWidth;
 	int32 m_BackbufferHeight;
 
+	int32 m_RenderTargetHeight;
+
 	bool m_bAlive;
 };
 
@@ -369,7 +371,7 @@ public:
 		glDeleteFramebuffers(1, &m_hFramebufferGL);
 	}
 
-	void Bind(uint16* pColorAttachmentMipLevel)
+	void Bind(int ColorAttachmentMipLevel)
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
 
@@ -381,7 +383,7 @@ public:
 			FTexture* pTexture = m_pRenderTarget->GetColorAttachment(i);
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, pColorAttachmentMipLevel[i]);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, ColorAttachmentMipLevel);
 		}
 	}
 
@@ -810,6 +812,7 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 			{
 				FRenderCommand_Target* pCommandData = (FRenderCommand_Target*)pCommand;
 				Command_SetRenderTarget(pCommandData);
+				Viewport = 0; // Reset viewport
 				break;
 			}
 		case F_RENDER_COMMAND_GEOMETRY:
@@ -1117,8 +1120,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
-	int RenderTargetHeight = m_pRenderTarget ? m_pRenderTarget->GetHeight() : m_BackbufferHeight;
+	int RenderTargetHeight = m_pRenderTarget ? m_RenderTargetHeight : m_BackbufferHeight;
 
+	//glViewport(Position.x, Position.y, Dimensions.x, Dimensions.y);
 	glViewport(Position.x, RenderTargetHeight-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
 
 	m_ViewportPos = Position;
@@ -1163,6 +1167,8 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 			glDrawBuffer(GL_NONE);
 			glReadBuffer(GL_NONE);
 		}
+
+		m_RenderTargetHeight = pRenderTarget->GetHeight() >> pCmd->m_ColorAttachmentMipLevel;
 	}
 	else
 	{
@@ -1173,13 +1179,7 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 		glReadBuffer(GL_BACK);
 	}
 
-	// Update viewport
-	SetViewport(m_ViewportPos, m_ViewportDim);
-
-	// ATI workaround (legacy?)
-	glStencilMask(m_CachedState.m_StencilMask);
-
-	F_RENDER_CHECKERRORS;
+  	F_RENDER_CHECKERRORS;
 }
 
 #ifndef F_CONF_RELEASE

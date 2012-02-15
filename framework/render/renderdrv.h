@@ -117,9 +117,9 @@ enum FRenderTextureClamp
 enum FRenderTextureFilter
 {
 	F_RENDER_TEXTURE_FILTER_NEAREST			= 0x01,							// Simple point sampling
-	F_RENDER_TEXTURE_FILTER_NEAREST_MIPMAP	= 0x02 | F_RENDER_MIPMAP_BIT,	// Simple point sampling with interpolation
+	F_RENDER_TEXTURE_FILTER_NEAREST_MIPMAP	= 0x02 | F_RENDER_MIPMAP_BIT,	// Simple point sampling with linear mipmap sampling
 	F_RENDER_TEXTURE_FILTER_BILINEAR		= 0x04,							// Bilinear sampling
-	F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP	= 0x08 | F_RENDER_MIPMAP_BIT,	// Bilinear sampling with mipmap interpolation
+	F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP	= 0x08 | F_RENDER_MIPMAP_BIT,	// Bilinear sampling with linear mipmap sampling
 	F_RENDER_TEXTURE_FILTER_SHADOW			= 0x10,							// Hardware PCF if available
 };
 
@@ -362,7 +362,7 @@ struct FRenderCommand_Clear : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Target : public FRenderCommand
 {
-	FRenderCommand_Target() : m_pTarget(0x0) { FMemZero(m_ColorAttachmentMipLevel, sizeof(m_ColorAttachmentMipLevel)); m_Type = F_RENDER_COMMAND_TARGET; }
+	FRenderCommand_Target() : m_pTarget(0x0), m_ColorAttachmentMipLevel(0) { m_Type = F_RENDER_COMMAND_TARGET; }
 
 	// Set target to switch to
 	void SetTarget(FRenderTarget* pTarget) { m_pTarget = pTarget; }
@@ -370,7 +370,7 @@ struct FRenderCommand_Target : public FRenderCommand
 	// What render target to switch to
 	FRenderTarget* m_pTarget;
 	// What mipmap level to render to (default 0)
-	uint16 m_ColorAttachmentMipLevel[F_RENDER_MAX_COLORATTACHMENTS];
+	uint16 m_ColorAttachmentMipLevel;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
