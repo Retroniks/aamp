@@ -156,9 +156,7 @@ void XModulePlaylist::Shuffle()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XModulePlaylist::GetFirstSong(FString& rFile)
 {
-	m_iCurrentOrder = 0;
-
-	while (m_iCurrentOrder < m_Songs.GetLength() - 1)
+	for (m_iCurrentOrder = 0; m_iCurrentOrder < m_Songs.GetLength(); m_iCurrentOrder++)
 	{
 		if (!IsMarkedAsBroken(m_iCurrentOrder))
 		{
@@ -166,8 +164,6 @@ bool XModulePlaylist::GetFirstSong(FString& rFile)
 			rFile = m_Songs[iSong];
 			return true;
 		}
-
-		m_iCurrentOrder++;
 	}
 
 	return false;
@@ -258,10 +254,10 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 {
-	PrintLayout(true, true);
-
 	if (nArgs < 2)
 	{
+		PrintLayout(true, true);
+
 		print("Usage: aamp <options> <file selection>\n\n");
 		print("File Formats:\n");
 		print("  *.XM          - FastTracker 2 module\n");
@@ -310,6 +306,8 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	// Load playlist
 	if (!m_Playlist.Load(ppArgs[nArgs - 1], bRecursive))
 	{
+		PrintLayout(true, true);
+
 		print("No files selected, exiting\n");
 		return false;
 	}
@@ -347,10 +345,9 @@ void XMoudlePlayer::Finalize()
 	// Destroy audio driver
 	m_AudioDriver.Reset();
 
-	FTerminalUtil::Reset();
-	FTerminalUtil::Clear();
-
 	PrintLayout(true);
+
+	FTerminalUtil::Reset();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
