@@ -33,9 +33,8 @@ public:
 	virtual bool IsResponding() const { return true; }
 
 	virtual void OnSystemUpdate(const FStepInfo&);
-	virtual void OnSystemMessage(const FSystemMessage&);
 
-	int BlockingReadKey();
+	int ReadKey();
 
 private:
 	FInputState m_LocalState;
@@ -47,18 +46,13 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 {
-	int Key;
-	while(1)
-	{
-		Key = BlockingReadKey();
+	int Key = ReadKey();
 
-		if (FIsGraph(Key))
-		{
-			FInputEvent Event;
-			Event.ConstructCharEvent(0, (char)Key);
-			m_LocalState.AddEvent(Event);
-			break;
-		}
+	if (FIsGraph(Key))
+	{
+		FInputEvent Event;
+		Event.ConstructCharEvent(0, (char)Key);
+		m_LocalState.AddEvent(Event);
 	}
 
 	for (int i = m_States.GetLength(); i--;)
@@ -76,52 +70,29 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	BlockingReadKey
+// Function:	ReadKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputDriver_WinConsole::OnSystemMessage(const FSystemMessage& Msg)
+int FInputDriver_WinConsole::ReadKey()
 {
-	switch (Msg.m_Type)
-	{
-	case F_SYSTEM_MSG_BREAK:
-	case F_SYSTEM_MSG_TERMINATE:
-		{
-			HANDLE hInput = GetStdHandle(STD_INPUT_HANDLE);
-			if (hInput != INVALID_HANDLE_VALUE)
-			{
-				// Just the stupidest thing ever. Write to console buffer to wake BlockingReadKey
-				INPUT_RECORD Record;
-				Record.EventType = KEY_EVENT;
-				Record.Event.KeyEvent.bKeyDown = TRUE;
-				Record.Event.KeyEvent.dwControlKeyState = 0;
-				Record.Event.KeyEvent.uChar.UnicodeChar = 'a';
-				Record.Event.KeyEvent.wRepeatCount = 1;
-				Record.Event.KeyEvent.wVirtualKeyCode = 'A';
-				Record.Event.KeyEvent.wVirtualScanCode = MapVirtualKey('A', MAPVK_VK_TO_VSC);
-				
-				DWORD nWritten;
-				WriteConsoleInput(hInput, &Record, 1, &nWritten);
-			}
-		}
-		break;
-	}
-}
+	const int TimeoutMsec = 250;
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	BlockingReadKey
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FInputDriver_WinConsole::BlockingReadKey()
-{
-	DWORD events = 0;
-	INPUT_RECORD record;
+	DWORD nEvents = 0;
+	INPUT_RECORD Record;
 
-	if (ReadConsoleInput(GetStdHandle(STD_INPUT_HANDLE), &record, 1, &events))
+	// Wait for input with timeout
+	HANDLE hStdin = GetStdHandle(STD_INPUT_HANDLE);
+	WaitForSingleObject(hStdin, TimeoutMsec);
+
+	// If a key was pressed return the key code
+	GetNumberOfConsoleInputEvents(hStdin, &nEvents);
+	if (nEvents > 0 && ReadConsoleInput(hStdin, &Record, 1, &nEvents))
 	{
-		if (record.EventType == KEY_EVENT && record.Event.KeyEvent.bKeyDown)
-			return record.Event.KeyEvent.wVirtualKeyCode;
+		if (Record.EventType == KEY_EVENT && Record.Event.KeyEvent.bKeyDown)
+			return Record.Event.KeyEvent.wVirtualKeyCode;
 	}
 
+	// No key was pressed, just return 0 and cycle the main loop
 	return 0;
 }
 
