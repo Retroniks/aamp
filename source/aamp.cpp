@@ -18,15 +18,14 @@
 F_CLASS_LINK(FAudioDriver_PortAudio);
 F_CLASS_LINK(FInputDriver_WinConsole);
 
-#define AAMP_VERSION "v1.0 beta"
+#define AAMP_VERSION "version 1.0b1"
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 
 enum
 {
 	OPTION_RECURSIVE,
 	OPTION_SAMPLERATE,
-	OPTION_PT2,
-	OPTION_PT3,
+	OPTION_SHUFFLE,
 	OPTION_FT2,
 
 	ROW_PLAYER = 5
@@ -35,9 +34,8 @@ enum
 const char* g_pOptions[] =
 {
 	"-r",				"Collect files recursively",
-	"-s",				"Set mixing sample rate (default 44100)",
-	//"--pt2",			"Use Protracker 2.x emulation for .MOD files",
-	//"--pt3",			"Use Protracker 3.x emulation for .MOD files",
+	"-m",				"Set mixing sample rate (default 44100)",
+	"-s",				"Shuffle playlist after load",
 	//"--ft2",			"Use FastTracker 2 emulation for .MOD files",
 	0x0
 };
@@ -61,7 +59,7 @@ public:
 	XModulePlaylist() : m_iCurrentOrder(0) { }
 
 	bool Load(const char* pFilter, bool bRecursive);
-	void Shuffle();
+	void Shuffle(bool bPreserveCurrent);
 
 	void MarkAsOK() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_OK; }
 	void MarkAsBroken() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_BROKEN; }
@@ -101,10 +99,10 @@ bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 		const FString& File = FileCollector.m_Files[i].GetLowerCase();
 		FString FileLowerCase = File.GetLowerCase();
 
-		if (FileLowerCase.Find(".xm")  != -1 ||
-			FileLowerCase.Find(".s3m") != -1 ||
-			FileLowerCase.Find(".mtm") != -1 ||
-			FileLowerCase.Find(".mod") != -1)
+		if (FileLowerCase.EndsWith(".xm") ||
+			FileLowerCase.EndsWith(".s3m") ||
+			FileLowerCase.EndsWith(".mtm") ||
+			FileLowerCase.EndsWith(".mod"))
 			m_Songs.PushBack(File);
 	}
 
@@ -125,7 +123,7 @@ bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 // Function:	Shuffle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void XModulePlaylist::Shuffle()
+void XModulePlaylist::Shuffle(bool bPreserveCurrent)
 {
 	FArray<int16> NewOrderTable;
 	NewOrderTable.Reserve(m_OrderTable.GetLength());
@@ -144,8 +142,11 @@ void XModulePlaylist::Shuffle()
 		m_OrderTable.RemoveAt(iRandom);
 	}
 
-	// Preserve current song in the order table
-	NewOrderTable.Swap(m_iCurrentOrder, iCurrentOrderNew);
+	if (bPreserveCurrent)
+	{
+		// Preserve current song in the order table
+		NewOrderTable.Swap(m_iCurrentOrder, iCurrentOrderNew);
+	}
 
 	m_OrderTable = NewOrderTable;
 }
@@ -283,6 +284,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	// Parse command line
 	int SampleRate = 44100;
 	bool bRecursive = false;
+	bool bShuffleAfterLoad = false;
 
 	for (int i = 1; i < nArgs - 1; i++)
 	{
@@ -300,6 +302,9 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 		case OPTION_SAMPLERATE:
 			SampleRate = FMax(8000, FCStringToInt(pValue));
 			break;
+		case OPTION_SHUFFLE:
+			bShuffleAfterLoad = true;
+			break;
 		}
 	}
 
@@ -311,6 +316,9 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 		print("No files selected, exiting\n");
 		return false;
 	}
+
+	if (bShuffleAfterLoad)
+		m_Playlist.Shuffle(false);
 
 	// Create audio device
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
@@ -395,7 +403,7 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 	}
 	else if (Char == 'S')
 	{
-		m_Playlist.Shuffle();
+		m_Playlist.Shuffle(true);
 		PrintPlaylist();
 	}
 	//else if (Char == 'T')
@@ -688,15 +696,31 @@ void XMoudlePlayer::PrintPlayback()
 
 	for (int iTrack = 0; iTrack < nTracks; iTrack++)
 	{
-		const FVoice* pVoice = m_Replayer->GetTrack(iTrack)->GetMixerVoice();
-
-		bool bVoiceEnabled = pVoice->IsEnabled();
-
 		// Voice pan and volume from 0 to 128
-		int VoicePan128 = pVoice->GetPan() + 64;
-		int VoiceVolume128 = bVoiceEnabled ? pVoice->GetVolume() : 0;																		
+		int VoicePan128;
+		int VoiceVolume128;	
 
-		// Fraction from 0 to 2
+		// Lock player to get voice info
+		m_Replayer->Lock();
+		{
+			const FMODTrack* pTrack = m_Replayer->GetTrack(iTrack);
+			if (!pTrack)
+			{
+				// Song stopped playing during this rendering loop, abort
+				m_Replayer->Unlock();
+				return;
+			}
+
+			const FVoice* pVoice = pTrack->GetMixerVoice();
+			bool bVoiceEnabled = pVoice->IsEnabled();
+
+			// Voice pan and volume from 0 to 128
+			VoicePan128 = pVoice->GetPan() + 64;
+			VoiceVolume128 = bVoiceEnabled ? pVoice->GetVolume() : 0;
+		}
+		m_Replayer->Unlock();
+
+		// Fraction from [0, nFracValues)
 		int VoicePanFrac = (VoicePan128 * nPanScales & 127) * nFracValues >> 7;
 		int VoiceVolumeFrac = (VoiceVolume128 * nVolumeScales & 127) * nFracValues >> 7;
 
