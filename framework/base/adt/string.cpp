@@ -240,13 +240,43 @@ void FString::operator += (const FString& String)
 // Function:	BeginsWith
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::BeginsWith(const FString& String) const
+bool FString::BeginsWith(const FString& Substring) const
 {
-	if (String.GetLength() > GetLength())
+	int SubLength = Substring.GetLength();
+	if (SubLength == 0)
+		return true;
+
+	int Length = GetLength();
+	if (SubLength > Length)
 		return false;
 
-	for (int i = 0; i < String.GetLength(); i++)
-		if (m_Array[i] != String[i])
+	const char* pString = m_Array.GetPtr();
+
+	for (int i = 0; i < SubLength; i++)
+		if (pString[i] != Substring[i])
+			return false;
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	BeginsWith
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FString::EndsWith(const FString& Substring) const
+{
+	int SubLength = Substring.GetLength();
+	if (SubLength == 0)
+		return true;
+
+	int Length = GetLength();
+	if (SubLength > Length)
+		return false;
+
+	const char* pString = &m_Array[Length - SubLength];
+
+	for (int i = 0; i < SubLength; i++)
+		if (pString[i] != Substring[i])
 			return false;
 
 	return true;

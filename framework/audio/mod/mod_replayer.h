@@ -88,6 +88,9 @@ public:
 
 	void			Tick();
 
+	void			Lock() { m_Mutex.Lock(); }
+	void			Unlock() { m_Mutex.Unlock(); }
+
 	void			PlaybackStart(FMODSong*, int FlowFlags = 0);
 	void			PlaybackStop();
 	void			PlaybackPause();

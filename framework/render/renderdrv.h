@@ -508,8 +508,8 @@ public:
 	void Create(FRenderPrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
 	void Create(FRenderPrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
-	// Set vertex attribute
-	void SetVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
+	// Declare vertex attribute properties
+	void DeclareVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
 	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
@@ -610,23 +610,23 @@ public:
 	// Set texture
 	void SetTexture(int iBinding, FTexture*);
 	// Sets depth-test mode
-	void SetZTest(FRenderTest ZTest)						{ m_ZTest = ZTest; }
+	void SetZTest(FRenderTest ZTest) { m_ZTest = ZTest; }
 	// Sets face culling mode
-	void SetFaceCull(FRenderFaceCull FaceCull)				{ m_FaceCull = FaceCull; }
+	void SetFaceCull(FRenderFaceCull FaceCull) { m_FaceCull = FaceCull; }
 	// Sets blend mode
-	void SetBlendMode(ERenderDriverBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
+	void SetBlendMode(ERenderDriverBlendMode BlendMode) { m_BlendMode = BlendMode;}
 	// Sets raster mode
-	void SetRasterMode(FRenderRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
+	void SetRasterMode(FRenderRasterMode RasterMode) { m_RasterMode = RasterMode;}
 	// Sets depth offset values (0 - 15)
-	void SetDepthOffset(int Factor, int Units)					{ m_DepthOffset = (Factor<<4) | Units; }
+	void SetDepthOffset(int Factor, int Units) { m_DepthOffset = (Factor<<4) | Units; }
 	// Enables or disables writes to the depth buffer
-	void SetZWrite(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }
+	void SetZWrite(bool bWriteZ) { m_bWriteZ = bWriteZ; }
 	// Enables or disables writes to the color buffer
-	void SetColorWrite(bool bWriteColor)						{ m_bWriteColor = bWriteColor; }
+	void SetColorWrite(bool bWriteColor) { m_bWriteColor = bWriteColor; }
 	// Enables or disables the stencil buffer
-	void SetStencil(bool bStencil)								{ m_bStencil = bStencil; }
+	void SetStencil(bool bStencil) { m_bStencil = bStencil; }
 	// Sets stencil mask to	enable and disable writing of individual bits
-	void SetStencilMask(uint8 Mask)								{ m_StencilMask = Mask; }
+	void SetStencilMask(uint8 Mask) { m_StencilMask = Mask; }
 	// Sets stencil test mode for both back and front faces
 	void SetStencilTest(FRenderTest Test, int Ref, int Mask);
 	// Sets stencil test mode for back faces
@@ -642,7 +642,7 @@ public:
 	// Set clip rectangle
 	void SetClipRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
-	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
+	void SetVertexAttribUsageMask(int Mask) { m_VertexAttribUsageMask = Mask; }
 
 public:
 	FRenderBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
@@ -656,7 +656,7 @@ public:
 	uint32 m_StencilOpFront			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 	uint32 m_StencilMask			: 8;
 	uint32 m_DepthOffset			: 8;
-	uint32 m_VertexAttribBitMask	: 8;
+	uint32 m_VertexAttribUsageMask	: 8;
 	uint32 m_BlendMode				: 4;
 	uint32 m_ZTest					: 3;
 	uint32 m_FaceCull				: 2;

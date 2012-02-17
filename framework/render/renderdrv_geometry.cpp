@@ -169,10 +169,10 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffe
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetVertexAttrib
+// Function:	DeclareVertexAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::SetVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType Type)
+void FRenderGeometry::DeclareVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 

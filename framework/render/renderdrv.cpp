@@ -44,7 +44,7 @@ void FRenderAttrib::SetDefault()
 	m_bWriteZ = true;
 	m_bWriteColor = true;
 	m_bStencil = false;
-	m_VertexAttribBitMask = 0xFF;
+	m_VertexAttribUsageMask = 0xFF;
 
 	FMemZero(m_pTextures, sizeof(m_pTextures));
 	FMemZero(m_pProgramConstants, sizeof(m_pProgramConstants));

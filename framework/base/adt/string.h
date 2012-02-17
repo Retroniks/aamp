@@ -109,7 +109,9 @@ public:
 	FString GetSubString(int iStart, int iEnd = -1) const;
 
 	// Returns true if this string begins with the specified substring
-	bool BeginsWith(const FString& String) const;
+	bool BeginsWith(const FString& Substring) const;
+	// Returns true if this string ends with the specified substring
+	bool EndsWith(const FString& Substring) const;
 	// Returns true if the string is empty otherwise false
 	bool IsEmpty() const;
 	// Returns false if the string is empty otherwise true

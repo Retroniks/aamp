@@ -1066,13 +1066,13 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	// Vertex attributes
 	if (pGeometry)
 	{
-		uint32 VertexAttribBitMask = pAttrib->m_VertexAttribBitMask;
+		uint32 VertexAttribUsageMask = pAttrib->m_VertexAttribUsageMask;
 
 		for (int i = 0; i < F_RENDER_MAX_VATTRIB; i++)
 		{
 			uint32 VertexAttrib = pGeometry->m_VertexAttribs[i];
 
-			if (VertexAttrib > 0 && (VertexAttribBitMask & (1<<i)))
+			if (VertexAttrib > 0 && (VertexAttribUsageMask & (1<<i)))
 			{
 				int Offset = (VertexAttrib) & 0xFFFFFF;
 				int nComp = (VertexAttrib >> 24) & 0xF;
