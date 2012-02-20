@@ -223,7 +223,8 @@ bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rProp
 
 			case T_ASSIGN_OPERATOR:
 			{
-				FProperty* pProperty = &pSection->GetProperty(Scanner.GetOutputPrev());
+				FPropertyTreeStringKey* pTree = pSection ? pSection : &rProperties;
+		 		FProperty* pProperty = &pTree->GetProperty(Scanner.GetOutputPrev());
 				Scanner.ParseNextLine(rStream);
 				pProperty->SetValue(Scanner.GetOutput());
 				ExpectedTokens = T_IDENTIFIER;

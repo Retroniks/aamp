@@ -107,6 +107,8 @@ public:
 	FString GetUpperCase() const;
 	// Returns the substring [iStart, iEnd)
 	FString GetSubString(int iStart, int iEnd = -1) const;
+	// Returns the substring from begining to the separator and advances the start position
+	bool GetSubStringBySeparator(char Separator, int& iStart, FString& rSubString) const;
 
 	// Returns true if this string begins with the specified substring
 	bool BeginsWith(const FString& Substring) const;

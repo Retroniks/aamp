@@ -10,6 +10,20 @@
 #define F_INPUT_REPEAT_RATE		0.025f
 #define F_INPUT_REPEAT_DELAY	0.3f
 
+struct FInputScanCodeName
+{
+	FInputScanCode m_ScanCode;
+	const char* m_pName;
+};
+
+FInputScanCodeName g_ScanCodeTable[] = 
+{
+	F_INPUT_KEY_RCTRL,			"rctrl",
+	F_INPUT_KEY_S,				"s",
+	F_INPUT_KEY_F11,			"f11",
+	F_INPUT_MAX_SCANCODES,		0x0
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FInputState
 // Description: N/A
@@ -455,21 +469,34 @@ const FInputEventText& FInputEvent::GetTextEvent() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TranslateScanCodeToString
+// Function:	TranslateScanCodeToName
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FInputDriver::TranslateScanCodeToString(FInputScanCode ScanCode) const
+FString FInputDriver::TranslateScanCodeToName(FInputScanCode ScanCode)
 {
+	F_BREAKPOINT;
 	return "";
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TranslateStringToScanCode
+// Function:	TranslateNameToScanCode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FInputScanCode FInputDriver::TranslateStringToScanCode(FString String) const
+FInputScanCode FInputDriver::TranslateNameToScanCode(const FString& Name)
 {
-	return F_INPUT_MAX_SCANCODES; // Dummy
+	FInputScanCodeName* pScanCodeName = g_ScanCodeTable;
+
+	FString NameLower = Name.GetLowerCase();
+
+	while (pScanCodeName->m_pName)
+	{
+		if (NameLower == pScanCodeName->m_pName)
+			return pScanCodeName->m_ScanCode;
+
+		pScanCodeName++;
+	}
+
+	return F_INPUT_UNASSIGNED;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

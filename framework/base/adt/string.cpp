@@ -631,6 +631,30 @@ FString FString::GetSubString(int iStart, int iEnd) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetSubStringBySeparator
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FString::GetSubStringBySeparator(char Separator, int& iStart, FString& rSubString) const
+{
+	int Length = GetLength();
+	if (iStart >= Length)
+		return false;
+
+	rSubString.Clear();
+
+	while (iStart < Length)
+	{
+		char Char = m_Array[iStart++];
+		if (Char == Separator)
+			break;
+
+		rSubString += Char;
+	}
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Split
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

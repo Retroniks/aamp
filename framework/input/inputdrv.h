@@ -158,6 +158,7 @@ enum FInputScanCode
 	F_INPUT_KEY_HOME,
 	F_INPUT_KEY_END,
 
+	F_INPUT_UNASSIGNED,
 	F_INPUT_MAX_SCANCODES
 };
 
@@ -406,9 +407,9 @@ public:
 	FSharedPtr<FInputState> CreateState();
 
 	// Translate scan code to string
-	FString TranslateScanCodeToString(FInputScanCode) const;
+	static FString TranslateScanCodeToName(FInputScanCode);
 	// Translate string to scan code
-	FInputScanCode TranslateStringToScanCode(FString) const;
+	static FInputScanCode TranslateNameToScanCode(const FString&);
 
 protected:
 	FArray< FWeakPtr<FInputState> > m_States;
