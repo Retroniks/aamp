@@ -16,6 +16,7 @@
 
 #define F_KILOBYTES(Bytes)						(Bytes << 10UL) // Actually kibibyte but kilobyte sounds better
 #define F_MEGABYTES(Bytes)						(Bytes << 20UL) // Actually mebibyte but megabyte sounds better
+#define F_STATICARRAYLENGTH(a)					(sizeof(a)/sizeof(*(a)))
 
 // Compiler specifics
 #if defined F_COMPILER_GCC
