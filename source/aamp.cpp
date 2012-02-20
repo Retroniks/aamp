@@ -26,6 +26,7 @@ enum
 	OPTION_RECURSIVE,
 	OPTION_SAMPLERATE,
 	OPTION_SHUFFLE,
+	OPTION_ALLOWBACKWARDJUMPS,
 	OPTION_FT2,
 
 	ROW_PLAYER = 5
@@ -36,6 +37,7 @@ const char* g_pOptions[] =
 	"-r",				"Collect files recursively",
 	"-m",				"Set mixing sample rate (default 44100)",
 	"-s",				"Shuffle playlist after load",
+	"-j",				"Allow backward jumps (possibly endless loops)",
 	//"--ft2",			"Use FastTracker 2 emulation for .MOD files",
 	0x0
 };
@@ -234,9 +236,6 @@ private:
 	bool TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const;
 	static void RenderingThreadMain(void*);
 
-	FMutex m_RenderingMutex;
-	FThread m_RenderingThread;
-
 	XModulePlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
@@ -244,9 +243,14 @@ private:
 	FMODSong m_Song;
 	FMODInfo m_Info;
 
+	FThread m_RenderingThread;
+	FMutex m_RenderingMutex;
+
 	int8 m_LastPrintedPan[32];
 	int8 m_LastPrintedVolume[32];
+
 	bool m_bRenderPlaybackFrame;
+	bool m_bAllowBackwardJumps;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -285,6 +289,8 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	int SampleRate = 44100;
 	bool bRecursive = false;
 	bool bShuffleAfterLoad = false;
+	
+	m_bAllowBackwardJumps = false;
 
 	for (int i = 1; i < nArgs - 1; i++)
 	{
@@ -304,6 +310,9 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 			break;
 		case OPTION_SHUFFLE:
 			bShuffleAfterLoad = true;
+			break;
+		case OPTION_ALLOWBACKWARDJUMPS:
+			m_bAllowBackwardJumps = true;
 			break;
 		}
 	}
@@ -467,7 +476,7 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 
 		// And play
 		m_Playlist.MarkAsOK();
-		m_Replayer->PlaybackStart(&m_Song, MOD_FLOWFLAG_NOJUMPBACK);
+		m_Replayer->PlaybackStart(&m_Song, m_bAllowBackwardJumps ? 0 : MOD_FLOWFLAG_NOJUMPBACK);
 
 		return true;
 	}
