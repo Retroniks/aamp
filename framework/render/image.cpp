@@ -413,10 +413,10 @@ void FImage::SetPalette(const FSharedPtr<FPalette>& Palette)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GenerateMipMap
+// Function:	GenerateMipmap
 // Description: Simple box filter in linear color space
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::GenerateMipMap(FImage& rDest, int MipLevel)
+void FImage::GenerateMipmap(FImage& rDest, int MipLevel)
 {
 	const fp32 Gamma = 2.2f;
 

@@ -96,7 +96,7 @@ public:
 	void			ApplyFilter(const LFilter& Filter);
 	void			ApplyFilter(const LFilter& Filter, FImage& rOutput);
 
-	void			GenerateMipMap(FImage& rDest, int MipLevel);
+	void			GenerateMipmap(FImage& rDest, int MipLevel);
 	void			GenerateNormalMap(FImage& rDest, fp32 Slope = 255.0f);
 
 	bool			IsValid()			const;

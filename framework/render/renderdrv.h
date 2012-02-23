@@ -426,11 +426,11 @@ public:
 	void Destroy();
 
 	// Returns texture width
-	int GetWidth() const { return m_Width; }
+	int GetWidth(int iMipmap = 0) const { return m_Width >> iMipmap; }
 	// Returns texture height
-	int GetHeight() const { return m_Height; }
+	int GetHeight(int iMipmap = 0) const { return m_Height >> iMipmap; }
 	// Returns texture dimensions
-	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
+	ivec2 GetDimensions(int iMipmap = 0) const { return ivec2(GetWidth(iMipmap), GetHeight(iMipmap)); }
 	// Returns true if this is a depth texture
 	bool IsDepthTexture() const { return (m_Format & R_RENDER_ZFMT_BIT) != 0; }
 	// Returns true if texture has mipmap filtering enabled
@@ -561,9 +561,9 @@ public:
 	void AttachTexture(FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int TextureFlags = 0);
 
 	// Returns render target width
-	int GetWidth() const { return m_Width; }
+	int GetWidth(int iMipmap = 0) const { return m_Width >> iMipmap; }
 	// Returns render target height
-	int GetHeight() const { return m_Height; }
+	int GetHeight(int iMipmap = 0) const { return m_Height >> iMipmap; }
 	// Returns the number of color attachments
 	int GetNumColorAttachments() const { return m_nColorAttachments; }
 	// Returns render target dimensions
