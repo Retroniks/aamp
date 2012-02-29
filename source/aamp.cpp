@@ -289,7 +289,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	int SampleRate = 44100;
 	bool bRecursive = false;
 	bool bShuffleAfterLoad = false;
-	
+
 	m_bAllowBackwardJumps = false;
 
 	for (int i = 1; i < nArgs - 1; i++)
