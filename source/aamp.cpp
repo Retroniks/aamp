@@ -13,12 +13,11 @@
 #include <framework/audio/mod/mod_replayer.h>
 #include <framework/terminal/terminalutil.h>
 #include <framework/app/consoleapplication.h>
-#include <windows.h>
 
 F_CLASS_LINK(FAudioDriver_PortAudio);
 F_CLASS_LINK(FInputDriver_WinConsole);
 
-#define AAMP_VERSION "version 1.0b1"
+#define AAMP_VERSION "version 1.0"
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 
 enum
@@ -28,17 +27,15 @@ enum
 	OPTION_SHUFFLE,
 	OPTION_ALLOWBACKWARDJUMPS,
 	OPTION_FT2,
-
-	ROW_PLAYER = 5
 };
 
 const char* g_pOptions[] =
 {
 	"-r",				"Collect files recursively",
-	"-m",				"Set mixing sample rate (default 44100)",
+	"-m",				"Set mixing sample rate (default -m=44100)",
 	"-s",				"Shuffle playlist after load",
 	"-j",				"Allow backward jumps (possibly endless loops)",
-	//"--ft2",			"Use FastTracker 2 emulation for .MOD files",
+//	"--ft2",			"Use FastTracker 2 emulation for .MOD files",
 	0x0
 };
 
@@ -285,6 +282,9 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 		return false;
 	}
 
+	PrintLayout(true, true);
+	printf("Loading..");
+
 	// Parse command line
 	int SampleRate = 44100;
 	bool bRecursive = false;
@@ -298,7 +298,10 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 		int iOption;
 
 		if (!TranslateOption(ppArgs[i], &pValue, &iOption))
-			continue;
+		{
+			print("\rSyntax error in command line, exiting\n");
+			return false;
+		}
 
 		switch (iOption)
 		{
@@ -320,9 +323,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	// Load playlist
 	if (!m_Playlist.Load(ppArgs[nArgs - 1], bRecursive))
 	{
-		PrintLayout(true, true);
-
-		print("No files selected, exiting\n");
+		print("\rNo files selected, exiting\n");
 		return false;
 	}
 
@@ -333,7 +334,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
 	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SampleRate))
 	{
-		print("Failed to initialize audio device\n");
+		print("\rFailed to initialize audio device, exiting\n");
 		return false;
 	}
 
@@ -368,7 +369,7 @@ void XMoudlePlayer::Finalize()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	HandleInputEvent
+// Function:	TranslateOption
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XMoudlePlayer::TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const
@@ -649,18 +650,18 @@ void XMoudlePlayer::PrintPlayback()
 	if (m_bRenderPlaybackFrame)
 	{
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		FTerminalUtil::SetCursorPosition(6, 4);
+		FTerminalUtil::SetCursorPosition(5, 4);
 		print(m_Info.m_Name.GetPtr());
 
-		FTerminalUtil::SetCursorPosition(46, 4);
+		FTerminalUtil::SetCursorPosition(45, 4);
 		print(m_Info.m_TrackerName.GetPtr());
 
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 		FTerminalUtil::SetCursorPosition(0, 4);
-		print("Name:");
+		print("Name");
 
 		FTerminalUtil::SetCursorPosition(37, 4);
-		print("Tracker:");
+		print("Tracker");
 
 		FTerminalUtil::SetCursorPosition(0, 5);
 		print("Row    Pos       Pattern    Speed    Tempo    ");
