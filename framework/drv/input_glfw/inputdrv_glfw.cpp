@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#ifdef F_PLATFORM_GLFW
+
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
@@ -275,31 +277,5 @@ void FInputDriver_GLFW::HideSystemMouseCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
 }
-/*
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TranslateKey
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NInputKit::TranslateKey(const FString& Name)
-{
-	int Len = Name.GetLength();
 
-	if (Len > 1)
-	{
-		FString NameLower = Name.GetLowerCase();
-		STranslateKey* pT = g_pTranslateKey;
-
-		while (pT)
-		{
-			if (NameLower == pT->m_pName)
-				return pT->m_Key;
-
-			pT++;
-		}
-
-		return -1;
-	}
-	else
-		return FToUpper(Name[0]);
-}
-*/
+#endif

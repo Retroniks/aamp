@@ -1,6 +1,5 @@
 function Config:Execute()
 	if config.settings.cc.exe_c == "cl" then
-
 		config.settings.cc.flags:Add("/Oi")				-- enable intrinsic
 		config.settings.cc.flags:Add("/W3")				-- warning level
 		config.settings.cc.flags:Add("/GF")				-- enable string pooling

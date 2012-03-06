@@ -11,7 +11,7 @@ function Config:Execute()
 
 	if config.settings.cc.exe_c == "cl" then
 		config.settings.cc.flags:Add("/Od")
---		config.settings.cc.flags:Add("/MTd")
+		config.settings.cc.flags:Add("/MTd")
 		config.settings.cc.flags:Add("/Z7")
 		config.settings.cc.flags:Add("/RTC1")			-- enable run-time checks
 
