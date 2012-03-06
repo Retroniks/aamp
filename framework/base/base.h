@@ -96,7 +96,7 @@ void FTraceMessage(const char* pFormat, ...);
 #ifdef F_CONF_DEBUG
 #	define FTraceMessageDebugOnly FTraceMessage
 #else
-#	define FTraceMessageDebugOnly(x) {;}
+	inline void FTraceMessageDebugOnly(const char*, ...) { }
 #endif
 
 // ----------------------------------------------------------------
