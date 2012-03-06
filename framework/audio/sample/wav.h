@@ -42,9 +42,9 @@ static bool ReadWavHeader(FInputStream& rStream, SWavHeader& rHeader)
 	rStream.Read(rHeader.DataID, 4);
 	rStream.ReadLE(rHeader.DataLength);
 
-	if (FCStringCompare(rHeader.RiffID, "RIFF", 4) ||
-	        FCStringCompare(rHeader.WaveID, "WAVE", 4) ||
-	        FCStringCompare(rHeader.DataID, "data", 4) ||
+	if (FStrCompare(rHeader.RiffID, "RIFF", 4) ||
+	        FStrCompare(rHeader.WaveID, "WAVE", 4) ||
+	        FStrCompare(rHeader.DataID, "data", 4) ||
 	        !rHeader.DataID || rHeader.FormatTag != 1)
 		return false;
 

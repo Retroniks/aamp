@@ -46,49 +46,49 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 
 	rPlaybackMode = MOD_MODE_PROTRACKER;
 
-	if (!FCStringCompare(Signature, "M.K.", 4) ||
-		!FCStringCompare(Signature, "M!K!", 4) ||
-		!FCStringCompare(Signature, "FLT4", 4))
+	if (!FStrCompare(Signature, "M.K.", 4) ||
+		!FStrCompare(Signature, "M!K!", 4) ||
+		!FStrCompare(Signature, "FLT4", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 4;
 	}
-	else if (!FCStringCompare(Signature, "2CHN", 4))
+	else if (!FStrCompare(Signature, "2CHN", 4))
 	{
 		// 2 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 2;
 		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
-	else if(!FCStringCompare(Signature, "4CHN", 4))
+	else if(!FStrCompare(Signature, "4CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 4;
 		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
-	else if(!FCStringCompare(Signature, "6CHN", 4))
+	else if(!FStrCompare(Signature, "6CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 6;
 		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
-	else if(!FCStringCompare(Signature, "8CHN", 4))
+	else if(!FStrCompare(Signature, "8CHN", 4))
 	{
 		// 8 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 8;
 		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
-	else if(!FCStringCompare(Signature, "CD81", 4))
+	else if(!FStrCompare(Signature, "CD81", 4))
 	{
 		// 8 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 8;
 	}
-	else if(!FCStringCompare(Signature + 2, "CH", 2))
+	else if(!FStrCompare(Signature + 2, "CH", 2))
 	{
 		// 10CH - 32CH, 31 instruments
 		Signature[2] = 0;
@@ -208,7 +208,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 				if (NoteNumber == -1)
 				{
 					// FIXME: no note found
-					FTraceMessage("DEBUG: no matching note found for period '%d'\n", Period);
+					FTraceMessageDebugOnly("DEBUG: no matching note found for period '%d'\n", Period);
 					return false;
 				}
 				else

@@ -85,7 +85,7 @@ void FStreamUtil::WriteLine(FOutputStream& rStream, const FString& String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FStreamUtil::WriteString(FOutputStream& rStream, const char* pString)
 {
-	rStream.Write(pString, FCStringLength(pString));
+	rStream.Write(pString, FStrLength(pString));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -30,8 +30,6 @@ public:
 	virtual void ShowSystemMouseCursor();
 	virtual void HideSystemMouseCursor();
 
-	virtual bool IsResponding() const { return true; }
-
 	virtual void OnSystemUpdate(const FStepInfo&);
 
 	FInputState& GetLocalState() { return m_LocalState; }

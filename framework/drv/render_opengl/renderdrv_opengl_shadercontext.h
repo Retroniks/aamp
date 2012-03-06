@@ -604,7 +604,7 @@ void FShaderContext_OpenGL::ParseVariationFlags(const LShaderContent& ShaderCont
 		{
 			*pName = 0;
 
-			FCStringParse(Line.GetPtr(), "%*s %s", pName);
+			FStrParse(Line.GetPtr(), "%*s %s", pName);
 
 			if (*pName)
 				rVariationFlags.PushBack(pName);
@@ -630,7 +630,7 @@ void FShaderContext_OpenGL::SetupShaderProgram(LShader& rShader, const LShaderCo
 		if (Line.BeginsWith("bind_sampler"))
 		{
 			int iSamplerUnit = 0;
-			FCStringParse(Line.GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
+			FStrParse(Line.GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
 
 			int hUniform = glGetUniformLocation(hProgram, pName);
 			if (hUniform != GL_INVALID_INDEX)
@@ -642,14 +642,14 @@ void FShaderContext_OpenGL::SetupShaderProgram(LShader& rShader, const LShaderCo
 		else if (Line.BeginsWith("bind_output"))
 		{
 			int iOutput = 0;
-			FCStringParse(Line.GetPtr(), "%*s %s %i", pName, &iOutput);
+			FStrParse(Line.GetPtr(), "%*s %s %i", pName, &iOutput);
 
 			glBindFragDataLocation(hProgram, iOutput, pName);
 		}
 		else if (Line.BeginsWith("bind_uniform"))
 		{
 			int iBindingPoint = 0;
-			FCStringParse(Line.GetPtr(), "%*s %s %i", pName, &iBindingPoint);
+			FStrParse(Line.GetPtr(), "%*s %s %i", pName, &iBindingPoint);
 
 			int iBlock = glGetUniformBlockIndex(hProgram, pName);
 			if (iBlock != GL_INVALID_INDEX)

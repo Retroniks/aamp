@@ -20,7 +20,7 @@
 
 // Compiler specifics
 #if defined F_COMPILER_GCC
-#	define F_FORCEINLINE						__attribute__((always_inline))
+#	define F_FORCEINLINE						inline __attribute__((always_inline))
 #	define F_NEVERINLINE						__attribute__((noinline))
 #elif defined F_COMPILER_CL
 #	define F_FORCEINLINE						__forceinline
@@ -92,6 +92,12 @@ template <typename T> F_FORCEINLINE T FSaturate(T Value) { return Value < (T)0 ?
 template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b = c; }
 
 void FTraceMessage(const char* pFormat, ...);
+
+#ifdef F_CONF_DEBUG
+#	define FTraceMessageDebugOnly FTraceMessage
+#else
+#	define FTraceMessageDebugOnly(x) {;}
+#endif
 
 // ----------------------------------------------------------------
 // Common includes

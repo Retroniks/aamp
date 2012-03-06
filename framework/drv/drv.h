@@ -18,8 +18,6 @@ class FDeviceDriver : public FSubsystem
 	F_CLASS_DECLARE(FDeviceDriver, FSubsystem);
 
 public:
-	// Returns true if the driver is responding correctly
-	virtual bool IsResponding() const pure;
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&) { }
 };

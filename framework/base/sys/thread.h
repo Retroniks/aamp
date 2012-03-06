@@ -26,8 +26,6 @@ public:
 	void Destroy();
 	// Waits for the specified thread to finish
 	void Wait();
-	// Returns true if thread is running and false if not
-	bool TryWait();
 
 private:
 	pint m_hHandle;

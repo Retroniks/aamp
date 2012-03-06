@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#if defined F_PLATFORM_WINDOWS 
+
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/sys/sys.h>
@@ -33,7 +35,6 @@ public:
 	virtual void SetMusic(FMusic*);
 
 	virtual FAudioDriverInfo GetInfo() const;
-	virtual bool IsResponding() const { return true; }
 
 	int32 GetNumChannels() const;
 	int32 GetNumPlayingVoices() const;
@@ -107,7 +108,9 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 //	g_pGlobalPostEffect = 0x0;
 #endif
 
+#ifdef F_CONF_DEBUG
 	FTraceMessage("[PortAudioDrv] Using '%s'\n", Pa_GetVersionText());
+#endif
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
@@ -142,7 +145,9 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
+#ifdef F_CONF_DEBUG
 	FTraceMessage("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
+#endif
 
 	// Initialize Mixer
 	m_Mixer.Init(nSamples, m_SampleRate);
@@ -345,3 +350,5 @@ FAudioDriverInfo FAudioDriver_PortAudio::GetInfo() const
 	Info.m_nPlayingVoices = GetNumPlayingVoices();
 	return Info;
 }
+
+#endif

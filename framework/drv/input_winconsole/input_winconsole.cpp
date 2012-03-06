@@ -30,8 +30,6 @@ public:
 	virtual void StartTextInput() { }
 	virtual void StopTextInput() { }
 
-	virtual bool IsResponding() const { return true; }
-
 	virtual void OnSystemUpdate(const FStepInfo&);
 
 	int ReadKey();

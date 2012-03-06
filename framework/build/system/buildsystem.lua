@@ -15,6 +15,7 @@ engine.unitstack = {}
 Import(PathJoin(engine.path, "unit.lua"))
 Import(PathJoin(engine.path, "config.lua"))
 Import(PathJoin(engine.path, "target.lua"))
+Import(PathJoin(engine.path, "../drivers/driver_gcc.lua"))
 
 function AddUnit(path)
 	local name = PathFilename(path)
@@ -42,10 +43,18 @@ function IntermediateOutput_Obj(settings, input)
 	local name = PathBase(file)
 	local path = PathDir(input)
 
-	path = string.gsub(path, _bam_path, "")
-	path = string.gsub(Path(path), "%../", "") -- remove leading ../
+	-- Remove path to bam file
+	-- FIXME: Optimize
+	local subpath = _bam_path
+	repeat
+		local nsub
+		path, nsub = string.gsub(path, subpath, "")
+		subpath = PathDir(subpath)
+	until nsub > 0 or string.len(subpath) == 0
 
---	return PathJoin(config.outdir, name .. settings.config_ext)
+	-- remove leading ../
+	path = string.gsub(Path(path), "%../", "")
+
 	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
 end
 

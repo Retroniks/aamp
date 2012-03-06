@@ -17,7 +17,7 @@ class FTraceLogFile : public FTraceLog::FTraceCallback
 {
 public:
 	FTraceLogFile() { m_File.Open("tracelog.txt"); }
-	void OnTrace(const char* pStr) { m_File.Write(pStr, FCStringLength(pStr)); m_File.Flush(); }
+	void OnTrace(const char* pStr) { m_File.Write(pStr, FStrLength(pStr)); m_File.Flush(); }
 
 private:
 	FFileWriter m_File;

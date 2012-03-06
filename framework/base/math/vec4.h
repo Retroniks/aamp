@@ -108,7 +108,7 @@ void FVector4<T>::NormalizeW()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <>
-void FVector4<fp32>::NormalizeW()
+F_FORCEINLINE void FVector4<fp32>::NormalizeW()
 {
 	v = v128_NormalizeW(v);
 }

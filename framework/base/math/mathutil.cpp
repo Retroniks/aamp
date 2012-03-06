@@ -7,7 +7,6 @@
 #include "mat4.h"
 #include "mathutil.h"
 
-const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,23 +95,24 @@ void FMathUtil::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRig
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ComputeBarycentricCoordinates
+// Function:	ComputeArealCoordinates
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool ComputeBarycentricCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps)
+bool FMathUtil::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps)
 {
-	vec2 b = p1 - p0;
-	vec2 c = p2 - p0;
-	vec2 h = p - p0;
+	vec2 e10 = p1 - p0;
+	vec2 e20 = p2 - p0;
 
-	fp32 i = (b.y * c.x - b.x * c.y);
-	fp32 j = (c.y * b.x - c.x * b.y);
+	fp32 i = (e10.y * e20.x - e10.x * e20.y);
+	fp32 j = (e20.y * e10.x - e20.x * e10.y);
 
 	if (i == 0 || j == 0)
 		return false;
 
-	w1 = (h.y * c.x - h.x * c.y) / i;
-	w2 = (h.y * b.x - h.x * b.y) / j;
+	vec2 v = p - p0;
+
+	w1 = (v.y * e20.x - v.x * e20.y) / i;
+	w2 = (v.y * e10.x - v.x * e10.y) / j;
 	w0 = 1.0f - w1 - w2;
 
 	if (w0 < eps || w1 < eps || w2 < eps)
@@ -125,12 +125,15 @@ bool ComputeBarycentricCoordinates(const vec2& p0, const vec2& p1, const vec2& p
 // Function:	ComputeSphericalCoordinate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
+vec3 FMathUtil::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
 	fp32 SinPhi = FSin(Phi);
 
 	return vec3(Radius * FCos(Theta) * SinPhi, Radius * FCos(Phi), Radius * FSin(Theta) * SinPhi);
 }
+
+// Old stuff saved for reference
+#ifdef FOOBAR
 
 /*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -319,13 +322,6 @@ bool LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1,
 	return false;
 }
 
-
-
-
-
-
-
-#ifdef FOOBAR
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PointInsidePolygon
 // Description: Check if a point lies inside a polygon
@@ -793,46 +789,46 @@ bool SphereSphereIntersectionTest(const vec3& _Sphere1Center, fp32 _Sphere1Radiu
 bool BoxFaceIntersectionTest(const vec3& _BoxCenter, fp32 _BoxXSize, fp32 _BoxYSize, fp32 _BoxZSize, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2)
 {
 	//======================== X-tests ========================
-#define AXISTEST_X01(a,  b,  fa,  fb)							    \
-		p0 = a*v0.y - b*v0.z;										\
-		p2 = a*v2.y - b*v2.z;										\
+#define AXISTEST_X01(a,  e10,  fa,  fb)							    \
+		p0 = a*v0.y - e10*v0.z;										\
+		p2 = a*v2.y - e10*v2.z;										\
 		if (p0 < p2) { Min_=p0; Max_=p2; } else { Min_=p2; Max_=p0; }	\
 		rad = fa * _BoxYSize + fb * _BoxZSize;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
-#define AXISTEST_X2(a,  b,  fa,  fb)								\
-		p0 = a*v0.y - b*v0.z;										\
-		p1 = a*v1.y - b*v1.z;										\
+#define AXISTEST_X2(a,  e10,  fa,  fb)								\
+		p0 = a*v0.y - e10*v0.z;										\
+		p1 = a*v1.y - e10*v1.z;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
 		rad = fa * _BoxYSize + fb * _BoxZSize;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	//======================== Y-tests ========================
-#define AXISTEST_Y02(a,  b,  fa,  fb)								\
-		p0 = -a*v0.x + b*v0.z;										\
-		p2 = -a*v2.x + b*v2.z;										\
+#define AXISTEST_Y02(a,  e10,  fa,  fb)								\
+		p0 = -a*v0.x + e10*v0.z;										\
+		p2 = -a*v2.x + e10*v2.z;										\
 		if (p0 < p2) { Min_=p0; Max_=p2; } else { Min_=p2; Max_=p0; }	\
 		rad = fa * _BoxXSize + fb * _BoxZSize;						\
 		if ( Min_ > rad || Max_ < -rad) return 0;
 
-#define AXISTEST_Y1(a,  b,  fa,  fb)								\
-		p0 = -a*v0.x + b*v0.z;										\
-		p1 = -a*v1.x + b*v1.z;										\
+#define AXISTEST_Y1(a,  e10,  fa,  fb)								\
+		p0 = -a*v0.x + e10*v0.z;										\
+		p1 = -a*v1.x + e10*v1.z;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
 		rad = fa * _BoxXSize + fb * _BoxZSize;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	//======================== Z-tests ========================
-#define AXISTEST_Z12(a,  b,  fa,  fb)								\
-		p1 = a*v1.x - b*v1.y;										\
-		p2 = a*v2.x - b*v2.y;										\
+#define AXISTEST_Z12(a,  e10,  fa,  fb)								\
+		p1 = a*v1.x - e10*v1.y;										\
+		p2 = a*v2.x - e10*v2.y;										\
 		if (p2 < p1) { Min_=p2; Max_=p1; } else { Min_=p1; Max_=p2; }	\
 		rad = fa * _BoxXSize + fb * _BoxYSize;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
-#define AXISTEST_Z0(a,  b,  fa,  fb)								\
-		p0 = a*v0.x - b*v0.y;										\
-		p1 = a*v1.x - b*v1.y;										\
+#define AXISTEST_Z0(a,  e10,  fa,  fb)								\
+		p0 = a*v0.x - e10*v0.y;										\
+		p1 = a*v1.x - e10*v1.y;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
 		rad = fa * _BoxXSize + fb * _BoxYSize;						\
 		if (Min_ > rad || Max_ < -rad) return 0;

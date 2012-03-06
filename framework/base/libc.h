@@ -137,31 +137,31 @@ char FToLower(char Char);
 // C-string functions
 
 // Copy c-string from pSrc to pDest
-void FCStringCopy(char* pDest, const char* pSrc, int BufferSize);
+void FStrCopy(char* pDest, const char* pSrc, int BufferSize);
 // Concatenate c-string pStc to pDest
-void FCStringConcat(char* pDest, const char* pSrc, int BufferSize);
-//
-int FCStringFind(const char* pStr, char ToFind);
-//
-int FCStringFind(const char* pStr, const char* pToFind);
-//
-int FCStringLength(const char* pSrc);
-//
-int FCStringCompare(const char* pStr0, const char* pStr1);
-//
-int FCStringCompare(const char* pStr0, const char* pStr1, int Max);
-//
-int FCStringToInt(const char* pStr);
-//
-fp32 FCStringToFloat(const char* pStr);
-//
-int FCStringParse(const char* pStr, const char* pFormat, ...);
-//
-int FCStringParseArgList(const char* pStr, const char* pFormat, va_list ArgList);
-//
-char* FCStringFormat(char* pDest, int BufferSize, const char* pFormat, ...);
-//
-char* FCStringFormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
+void FStrConcat(char* pDest, const char* pSrc, int BufferSize);
+// Returns the position of the specified character if found, otherwise -1
+int FStrFind(const char* pStr, char ToFind);
+// Returns the position of the specified sub-string if found, otherwise -1
+int FStrFind(const char* pStr, const char* pToFind);
+// Returns the length of the string
+int FStrLength(const char* pSrc);
+// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+int FStrCompare(const char* pStr0, const char* pStr1);
+// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+int FStrCompare(const char* pStr0, const char* pStr1, int Max);
+// Parses the string as a number, which is returned as an int value
+int FStrToInt(const char* pStr);
+// Parses the string as a number, which is returned as an int value
+fp32 FStrToFloat(const char* pStr);
+// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments
+int FStrParse(const char* pStr, const char* pFormat, ...);
+// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments
+int FStrParseArgList(const char* pStr, const char* pFormat, va_list ArgList);
+// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
+char* FStrFormat(char* pDest, int BufferSize, const char* pFormat, ...);
+// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
+char* FStrFormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
 
 // Fill memory range with zeros
 void FMemZero(void* pDest, int Size);

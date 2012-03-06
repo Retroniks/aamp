@@ -16,6 +16,7 @@
 //#define MIXER_DSP
 
 class FMixerDSP;
+class FVoiceMixer;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FVoice

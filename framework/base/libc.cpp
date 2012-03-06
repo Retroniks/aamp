@@ -73,7 +73,11 @@ fp64 FSign(fp64 v)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 FFrac(fp32 v)
 {
+#ifdef F_PLATFORM_ANDROID
+	fp64 i;
+#else
 	fp32 i;
+#endif
 	return modf(v, &i);
 }
 
@@ -450,28 +454,28 @@ bool FIsPow2(int x)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringCopy
+// Function:	FStrCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCStringCopy(char* pDest, const char* pSrc, int BufferSize)
+void FStrCopy(char* pDest, const char* pSrc, int BufferSize)
 {
 	strncpy(pDest, pSrc, BufferSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringConcat
+// Function:	FStrConcat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCStringConcat(char* pDest, const char* pSrc, int BufferSize)
+void FStrConcat(char* pDest, const char* pSrc, int BufferSize)
 {
 	strncat(pDest, pSrc, BufferSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringFind
+// Function:	FStrFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringFind(const char* pStr, char ToFind)
+int FStrFind(const char* pStr, char ToFind)
 {
 	const char* pRes = strchr(pStr, ToFind);
 
@@ -482,10 +486,10 @@ int FCStringFind(const char* pStr, char ToFind)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringFind
+// Function:	FStrFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringFind(const char* pStr, const char* pToFind)
+int FStrFind(const char* pStr, const char* pToFind)
 {
 	const char* pRes = strstr(pStr, pToFind);
 
@@ -496,55 +500,55 @@ int FCStringFind(const char* pStr, const char* pToFind)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringLength
+// Function:	FStrLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringLength(const char* pSrc)
+int FStrLength(const char* pSrc)
 {
 	return strlen(pSrc);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringCompare
+// Function:	FStrCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringCompare(const char* pStr0, const char* pStr1)
+int FStrCompare(const char* pStr0, const char* pStr1)
 {
 	return strcmp(pStr0, pStr1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringCompare
+// Function:	FStrCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringCompare(const char* pStr0, const char* pStr1, int Max)
+int FStrCompare(const char* pStr0, const char* pStr1, int Max)
 {
 	return strncmp(pStr0, pStr1, Max);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringToInt
+// Function:	FStrToInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringToInt(const char* pStr)
+int FStrToInt(const char* pStr)
 {
 	return atoi(pStr);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringToFloat
+// Function:	FStrToFloat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FCStringToFloat(const char* pStr)
+fp32 FStrToFloat(const char* pStr)
 {
 	return (fp32)atof(pStr);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringFormat
+// Function:	FStrFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* FCStringFormat(char* pDest, int BufferSize, const char* pFormat, ...)
+char* FStrFormat(char* pDest, int BufferSize, const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
@@ -554,20 +558,20 @@ char* FCStringFormat(char* pDest, int BufferSize, const char* pFormat, ...)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringFormatArgList
+// Function:	FStrFormatArgList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* FCStringFormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
+char* FStrFormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
 {
 	vsnprintf(pDest, BufferSize, pFormat, ArgList);
 	return pDest;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringParse
+// Function:	FStrParse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringParse(const char* pStr, const char* pFormat, ...)
+int FStrParse(const char* pStr, const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
@@ -577,10 +581,10 @@ int FCStringParse(const char* pStr, const char* pFormat, ...)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCStringParseArgList
+// Function:	FStrParseArgList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
+int FStrParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
 {
 	return vsscanf(pStr, pFormat, ArgList);
 }

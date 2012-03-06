@@ -40,7 +40,6 @@ public:
 	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags);
 	virtual void PageFlip();
 
-	virtual bool IsResponding() const { return m_bAlive; }
 	virtual int GetFeature(FRenderFeature);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual FRenderDeviceVendor GetVendor() const { return m_Vendor; };
@@ -99,8 +98,6 @@ public:
 	int32 m_BackbufferHeight;
 
 	int32 m_RenderTargetHeight;
-
-	bool m_bAlive;
 };
 
 F_CLASS_REGISTER_EX(FRenderDriver_OpenGL, "OpenGLDrv");
@@ -554,7 +551,6 @@ FRenderDriver_OpenGL::FRenderDriver_OpenGL()
 {
 	m_Stat.Reset();
 
-	m_bAlive = false;
 	m_pLastShader = 0x0;
 	ms_pInstance = this;
 }
@@ -606,7 +602,6 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 
 	m_BackbufferWidth = Width;
 	m_BackbufferHeight = Height;
-	m_bAlive = true;
 	m_pRenderTarget = 0x0;
 
 	glfwSetWindowTitle(pName);
@@ -624,11 +619,11 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	// Check vendor
 	const char* pVendorString = (const char*)glGetString(GL_VENDOR);
 
-	if (FCStringFind(pVendorString, "NVIDIA") != -1)
+	if (FStrFind(pVendorString, "NVIDIA") != -1)
 		m_Vendor = F_RENDER_VENDOR_NVIDIA;
-	else if (FCStringFind(pVendorString, "Intel") != -1)
+	else if (FStrFind(pVendorString, "Intel") != -1)
 		m_Vendor = F_RENDER_VENDOR_INTEL;
-	else if (FCStringFind(pVendorString, "ATI") != -1)
+	else if (FStrFind(pVendorString, "ATI") != -1)
 		m_Vendor = F_RENDER_VENDOR_ATI;
 	else
 		m_Vendor = F_RENDER_VENDOR_UNKNOWN;
@@ -1433,8 +1428,6 @@ void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 void FRenderDriver_OpenGL::OnContextDestroy()
 {
 	m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
-
-	m_bAlive = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

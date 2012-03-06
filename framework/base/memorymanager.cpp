@@ -406,7 +406,7 @@ int NMemoryManager::DumpAllocations()
 
 	while (pCurrentBlock)
 	{
-		FCStringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
+		FStrFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
 		FTraceMessage(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->m_Size;
@@ -415,7 +415,7 @@ int NMemoryManager::DumpAllocations()
 
 	if  (TotalLeakedBytes > 0)
 	{
-		FCStringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+		FStrFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
 		FTraceMessage(Buffer);
 	}
 

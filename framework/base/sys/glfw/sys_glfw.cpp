@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#ifdef F_PLATFORM_GLFW
+
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/sys/sys.h>
 
@@ -118,16 +120,6 @@ void FThread::Wait()
 	glfwWaitThread(m_hHandle, GLFW_WAIT);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TryWait
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FThread::TryWait()
-{
-	F_ASSERT(m_hHandle >= 0);
-	return !glfwWaitThread(m_hHandle, GLFW_NOWAIT);
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -226,3 +218,5 @@ void FCondition::Broadcast()
 {
 	glfwBroadcastCond(m_hHandle);
 }
+
+#endif

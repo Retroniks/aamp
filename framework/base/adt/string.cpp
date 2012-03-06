@@ -39,13 +39,13 @@ void FStaticString::operator = (const FStaticString& String)
 bool FStaticString::operator == (const FStaticString& String) const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FCStringCompare(m_pString, String.m_pString) == 0;
+	return FStrCompare(m_pString, String.m_pString) == 0;
 }
 
 bool FStaticString::operator != (const FStaticString& String) const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FCStringCompare(m_pString, String.m_pString) != 0;
+	return FStrCompare(m_pString, String.m_pString) != 0;
 }
 
 char FStaticString::operator [] (int i) const
@@ -59,13 +59,13 @@ char FStaticString::operator [] (int i) const
 int FStaticString::GetInt() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FCStringToInt(m_pString);
+	return FStrToInt(m_pString);
 }
 
 fp32 FStaticString::GetFloat() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FCStringToFloat(m_pString);
+	return FStrToFloat(m_pString);
 }
 
 bool FStaticString::GetBool() const
@@ -82,7 +82,7 @@ bool FStaticString::GetBool() const
 int FStaticString::GetLength() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FCStringLength(m_pString);
+	return FStrLength(m_pString);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -102,7 +102,7 @@ FString::FString() : m_Array(true)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FString::FString(const char* pString) : m_Array(true)
 {
-	m_Array.Append(pString, FCStringLength(pString)+1);
+	m_Array.Append(pString, FStrLength(pString)+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -145,7 +145,7 @@ void FString::operator = (const FString& String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FString::operator == (const char* s) const
 {
-	return FCStringCompare(GetPtr(), s) == 0;
+	return FStrCompare(GetPtr(), s) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,7 +157,7 @@ bool FString::operator == (const FString& s) const
 	if (GetLength() != s.GetLength())
 		return false;
 
-	return FCStringCompare(GetPtr(), s.GetPtr()) == 0;
+	return FStrCompare(GetPtr(), s.GetPtr()) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -175,7 +175,7 @@ bool FString::operator != (const FString& String) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FString::operator < (const FString& s) const
 {
-	return FCStringCompare(GetPtr(), s.GetPtr()) < 0;
+	return FStrCompare(GetPtr(), s.GetPtr()) < 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -184,7 +184,7 @@ bool FString::operator < (const FString& s) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FString::operator > (const FString& s) const
 {
-	return FCStringCompare(GetPtr(), s.GetPtr()) > 0;
+	return FStrCompare(GetPtr(), s.GetPtr()) > 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -415,11 +415,11 @@ const FString& FString::Format(const char* pFormat,...)
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	FCStringFormatArgList(pBuffer, 1024, pFormat, ArgList);
+	FStrFormatArgList(pBuffer, 1024, pFormat, ArgList);
 	va_end(ArgList);
 
 	m_Array.Clear();
-	m_Array.Append(pBuffer, FCStringLength(pBuffer)+1);
+	m_Array.Append(pBuffer, FStrLength(pBuffer)+1);
 
 	return *this;
 }
@@ -432,7 +432,7 @@ void FString::Parse(const char* pFormat, ...) const
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	FCStringParseArgList(GetPtr(), pFormat, ArgList);
+	FStrParseArgList(GetPtr(), pFormat, ArgList);
 	va_end(ArgList);
 }
 
@@ -559,7 +559,7 @@ int FString::GetInt() const
 	if (m_Array.IsEmpty())
 		return 0; // Hmm
 
-	return FCStringToInt(GetPtr());
+	return FStrToInt(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -571,7 +571,7 @@ fp32 FString::GetFloat() const
 	if (m_Array.IsEmpty())
 		return 0.0f; // Hmm
 
-	return FCStringToFloat(GetPtr());
+	return FStrToFloat(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

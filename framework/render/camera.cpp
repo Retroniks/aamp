@@ -61,15 +61,15 @@ void FCamera::LookAt(const vec3& Point)
 
 	// Horizontal angle
 	if (Vector.z < 0)
-		m_HAngle = -GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = -FMathUtil::GetAngle(Vector, vec3(1,0,0));
 	else
-		m_HAngle = GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = FMathUtil::GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
 	if (m_Forward.y < 0)
-		m_VAngle = -GetAngle(Vector, m_Forward);
+		m_VAngle = -FMathUtil::GetAngle(Vector, m_Forward);
 	else
-		m_VAngle = GetAngle(Vector, m_Forward);
+		m_VAngle = FMathUtil::GetAngle(Vector, m_Forward);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,15 +86,15 @@ void FCamera::SetForward(const vec3& View)
 
 	// Horizontal angle
 	if (Vector.z < 0)
-		m_HAngle = -GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = -FMathUtil::GetAngle(Vector, vec3(1,0,0));
 	else
-		m_HAngle = GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = FMathUtil::GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
 	if (m_Forward.y < 0)
-		m_VAngle = -GetAngle(Vector, m_Forward);
+		m_VAngle = -FMathUtil::GetAngle(Vector, m_Forward);
 	else
-		m_VAngle = GetAngle(Vector, m_Forward);
+		m_VAngle = FMathUtil::GetAngle(Vector, m_Forward);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,5 +1,5 @@
 function Target.Execute()
-	SetDriversGCC(target.settings)
+	SetDriversGCCMod(target.settings)
 
 	local ndk = os.getenv("ANDROID_NDK")
 	local sysroot = PathJoin(ndk, "platforms/android-9/arch-arm")
@@ -16,8 +16,9 @@ function Target.Execute()
 	target.settings.cc.flags_cxx:Add("-std=c++0x")
 	target.settings.cc.flags_cxx:Add("-fno-rtti")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
-	--target.settings.cc.flags:Add("-Wfatal-errors")
-	
+	target.settings.cc.flags:Add("-Wno-psabi")
+--	target.settings.cc.flags:Add("-Wfatal-errors")
+
 	target.settings.cc.defines:Add("__STDC_INT64__")
 	target.settings.cc.defines:Add("ANDROID")
 	target.settings.cc.defines:Add("F_PLATFORM_ANDROID")

@@ -30,7 +30,7 @@ bool FInputStream::IsEOF() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FOutputStream& operator << (FOutputStream& s, const char* v)
 {
-	uint16 Length = FCStringLength(v);
+	uint16 Length = FStrLength(v);
 
 	s << Length;
 	s.Write(v, Length);
@@ -383,7 +383,7 @@ FMemoryReader::FMemoryReader(const FMemoryWriter& Writer, const char* pFilename)
 	m_Position = 0;
 	m_SourceHash = FHash32(pFilename);
 
-	int Pos = FCStringFind(pFilename, '.');
+	int Pos = FStrFind(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = FHash32(pFilename+Pos);
 	else
@@ -401,7 +401,7 @@ FMemoryReader::FMemoryReader(const void* pData, int Size, const char* pFilename)
 	m_Position = 0;
 	m_SourceHash = FHash32(pFilename);
 
-	int Pos = FCStringFind(pFilename, '.');
+	int Pos = FStrFind(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = FHash32(pFilename+Pos);
 	else

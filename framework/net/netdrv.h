@@ -99,7 +99,4 @@ class FNetDriver : public FDeviceDriver
 public:
 	FNetDriver();
 	~FNetDriver();
-
-	// Always responding
-	bool IsResponding() const { return true; }
 };

@@ -705,7 +705,7 @@ uint32 hashbig( const void* key, size_t length, uint32 initval)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint32 FHash32(const char* pString)
 {
-	return hashlittle(pString, FCStringLength(pString), 0);
+	return hashlittle(pString, FStrLength(pString), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -735,7 +735,7 @@ uint64 FHash64(const char* pString)
 	uint32 Hash0;
 	uint32 Hash1;
 
-	hashlittle2(pString, FCStringLength(pString), &Hash0, &Hash1);
+	hashlittle2(pString, FStrLength(pString), &Hash0, &Hash1);
 
 	return (uint64(Hash0)<<32) | uint64(Hash1);
 }

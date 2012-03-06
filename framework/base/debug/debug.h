@@ -26,8 +26,8 @@
 #	define F_ASSERT(p)				if(p) {} else { FAssertHandler(#p, 0x0, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #	define F_ASSERT2(p, m)			if(p) {} else { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #else
-#	define F_ASSERT(p)				;
-#	define F_ASSERT2(p, m)			;
+#	define F_ASSERT(p)				{;}
+#	define F_ASSERT2(p, m)			{;}
 #endif
 
 //

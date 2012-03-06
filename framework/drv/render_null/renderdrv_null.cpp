@@ -34,7 +34,6 @@ public:
 	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags) { }
 	virtual void PageFlip() { }
 
-	virtual bool IsResponding() const { return true; }
 	virtual int GetFeature(FRenderFeature) { return 0; }
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(1280, 720); }
 	virtual FRenderDeviceVendor GetVendor() const { return F_RENDER_VENDOR_UNKNOWN; };

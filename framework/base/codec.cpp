@@ -12,7 +12,7 @@
 //
 F_CLASS_REGISTER(FCodec_RLE);
 
-enum { RLE_LEAD = 5 };
+const uint8 RLE_LEAD = 5;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	EncodeWriteRun
