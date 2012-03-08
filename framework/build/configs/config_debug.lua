@@ -1,4 +1,4 @@
-ImportConfig("common.lua")
+ImportConfig("config_common.lua")
 
 function Config:Execute()
 	config.settings.config_ext = "_d"

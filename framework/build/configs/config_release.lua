@@ -1,4 +1,4 @@
-ImportConfig("common.lua")
+ImportConfig("config_common.lua")
 
 function Config:Execute()
 	config.settings.cc.defines:Add("F_CONF_RELEASE")

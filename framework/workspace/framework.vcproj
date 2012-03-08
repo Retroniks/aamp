@@ -1011,15 +1011,15 @@
 				Name="targets"
 				>
 				<File
-					RelativePath="..\build\targets\android.lua"
+					RelativePath="..\build\targets\target_android.lua"
 					>
 				</File>
 				<File
-					RelativePath="..\build\targets\win32.lua"
+					RelativePath="..\build\targets\target_win32.lua"
 					>
 				</File>
 				<File
-					RelativePath="..\build\targets\windows.lua"
+					RelativePath="..\build\targets\target_windows.lua"
 					>
 				</File>
 			</Filter>
@@ -1027,15 +1027,15 @@
 				Name="configs"
 				>
 				<File
-					RelativePath="..\build\configs\common.lua"
+					RelativePath="..\build\configs\config_common.lua"
 					>
 				</File>
 				<File
-					RelativePath="..\build\configs\debug.lua"
+					RelativePath="..\build\configs\config_debug.lua"
 					>
 				</File>
 				<File
-					RelativePath="..\build\configs\release.lua"
+					RelativePath="..\build\configs\config_release.lua"
 					>
 				</File>
 			</Filter>
