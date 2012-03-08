@@ -14,9 +14,9 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FThread
 {
+public:
 	typedef void (*LThreadFunc)(void*);
 
-public:
 	FThread();
 	~FThread();
 

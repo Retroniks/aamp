@@ -84,6 +84,7 @@ FThread::FThread() : m_hHandle(-1)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FThread::~FThread()
 {
+	//Wait();
 	Destroy();
 }
 

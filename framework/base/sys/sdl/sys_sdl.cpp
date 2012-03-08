@@ -9,6 +9,18 @@
 #include <sdk/sdl/include/SDL.h>
 #include <framework/base/sys/sys.h>
 
+struct FSDLThread
+{
+	FThread::LThreadFunc m_pfnFunc;
+	void* m_pData;
+};
+
+static int SDLThreadWrapper(void* pData)
+{
+	FSDLThread* pThreadData = (FSDLThread*)pData;
+	pThreadData->m_pfnFunc(pThreadData->m_pData);
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PlatformInitialize
 // Description: N/A
@@ -86,7 +98,7 @@ FThread::FThread() : m_hHandle(-1)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FThread::~FThread()
 {
-	Destroy();
+	Wait();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,8 +108,7 @@ FThread::~FThread()
 void FThread::Create(LThreadFunc pfnFunc, void* pData)
 {
 	F_ASSERT(m_hHandle == -1);
-	F_BREAKPOINT;
-	//m_hHandle = SDL_CreateThread(pfnFunc, "", pData);
+	m_hHandle = (pint)SDL_CreateThread((SDL_ThreadFunction)pfnFunc, "", pData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

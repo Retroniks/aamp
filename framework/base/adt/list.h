@@ -20,10 +20,10 @@ class TList
 	{
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	CNode
+		// Function:	TNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CNode(CNode* pPrevNode, CNode* pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
+		TNode(CNode* pPrevNode, CNode* pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = this;
@@ -33,10 +33,10 @@ class TList
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	CNode
+		// Function:	TNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CNode(const T& Item, CNode* pPrevNode, CNode* pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
+		TNode(const T& Item, CNode* pPrevNode, CNode* pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = this;
@@ -46,10 +46,10 @@ class TList
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	~CNode
+		// Function:	~TNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		~CNode()
+		~TNode()
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = m_pNextNode;
