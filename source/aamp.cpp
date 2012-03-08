@@ -309,7 +309,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 			bRecursive = true;
 			break;
 		case OPTION_SAMPLERATE:
-			SampleRate = FMax(8000, FCStringToInt(pValue));
+			SampleRate = FMax(8000, FStrToInt(pValue));
 			break;
 		case OPTION_SHUFFLE:
 			bShuffleAfterLoad = true;
@@ -379,10 +379,10 @@ bool XMoudlePlayer::TranslateOption(const char* pArg, const char** ppRetValue, i
 
 	while (*pOption)
 	{
-		if (FCStringFind(pArg, *pOption) != -1)
+		if (FStrFind(pArg, *pOption) != -1)
 		{
 			*piOption = iOption;
-			*ppRetValue = pArg + FCStringLength(*pOption);
+			*ppRetValue = pArg + FStrLength(*pOption);
 			if (**ppRetValue == '=')
 				(*ppRetValue)++;
 			return true;
