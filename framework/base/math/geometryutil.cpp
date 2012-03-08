@@ -79,7 +79,7 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndic
 		{
 			fp64 r = 1.0 / n;
 
-			vec3 TriNormal = TGeometryUtil<fp32>::Polygon_ComputeNormal(v0, v1, v2);
+			vec3 TriNormal = FGeometryUtil<fp32>::Polygon_ComputeNormal(v0, v1, v2);
 
 			DirsU[i] = vec3(fp32((t1 * x0 - t0 * x1) * r), fp32((t1 * y0 - t0 * y1) * r), fp32((t1 * z0 - t0 * z1) * r));
 			DirsV[i] = vec3(fp32((s0 * x1 - s1 * x0) * r), fp32((s0 * y1 - s1 * y0) * r), fp32((s0 * z1 - s1 * z0) * r));

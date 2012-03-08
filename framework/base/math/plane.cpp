@@ -38,7 +38,7 @@ FPlane::FPlane(const vec3& Origin, const vec3& Normal)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FPlane::FPlane(const vec3& v0, const vec3& v1, const vec3& v2)
 {
-	vec3 n = TGeometryUtil<fp32>::Polygon_ComputeNormal(v0, v1, v2);
+	vec3 n = FGeometryUtil<fp32>::Polygon_ComputeNormal(v0, v1, v2);
 
 	m_PlaneCoeff.x = n.x;
 	m_PlaneCoeff.y = n.y;
