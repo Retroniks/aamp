@@ -231,7 +231,7 @@ public:
 
 private:
 	bool TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const;
-	static void RenderingThreadMain(void*);
+	static void RenderingThreadMain(FThread*, void*);
 
 	XModulePlaylist m_Playlist;
 
@@ -344,7 +344,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 	PlayFirstSong();
 
 	// Create rendering thread
-	m_RenderingThread.Create(RenderingThreadMain, this);
+	m_RenderingThread.Create("RenderingThread", RenderingThreadMain, this);
 
 	return true;
 }
@@ -430,7 +430,7 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 // Function:	RenderingThreadMain
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void XMoudlePlayer::RenderingThreadMain(void* pData)
+void XMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 {
 	XMoudlePlayer* pModulePlayer = (XMoudlePlayer*)pData;
 
