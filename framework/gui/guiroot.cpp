@@ -50,7 +50,7 @@ bool FGUIRoot::Initialize(const ivec2& GuiSize)
 	SetSize(GuiSize);
 
 	// Resize signal
-	pRenderDrv->m_Signal_OnDisplayResize.AddListener(F_MEMBERFUNCTOR1(OnDisplayResize, FRenderDriver*));
+	pRenderDrv->m_Signal_OnDisplayResize.AddListener(F_NEW_MEMBER_FUNCTION_1(OnDisplayResize, FRenderDriver*));
 
 	Enable();
 

@@ -14,21 +14,27 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FThread
 {
+	F_CLASS_COPYPROTECT(FThread);
+
 public:
-	typedef void (*LThreadFunc)(void*);
+	typedef void (*LThreadFunc)(FThread*, void*);
 
 	FThread();
 	~FThread();
 
 	// Creates a new thread
-	void Create(LThreadFunc pfnFunc, void* pData = 0x0);
-	// Destroys the specified thread
-	void Destroy();
-	// Waits for the specified thread to finish
+	void Create(const char* pName, LThreadFunc pfnFunc, void* pUserData = 0x0);
+	// Waits for thread to exit
 	void Wait();
+	// Sets the terminate flag and calls Wait
+	void Terminate() { m_bTerminate = true; Wait(); }
+	// Returns true if we are terminating
+	bool IsTerminating() const { return m_bTerminate; }
 
 private:
-	pint m_hHandle;
+	volatile bool m_bTerminate;
+	struct FThreadLocalData* m_pLocalData;
+	uint8 m_LocalStorage[32 - 8];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

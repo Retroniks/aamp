@@ -52,9 +52,8 @@ class FThreadPool
 	{
 		LThreadContext() : m_hRunningJob(F_THREADPOOL_INVALID_JOB) { }
 
-		int32 m_iThread;
 		int32 m_hRunningJob;
-		FThread m_Thread;
+		FSharedPtr<FThread> m_Thread;
 		FThreadPool* m_pThreadPool;
 	};
 
@@ -82,7 +81,7 @@ private:
 	// Returns next job to process
 	const LJobDef* FetchNext();
 	// Worker thread function
-	static void WorkerThread(void*);
+	static void WorkerThread(FThread*, void*);
 	// Sort function
 	static bool Compare(const LJobDef&, const LJobDef&, void*);
 

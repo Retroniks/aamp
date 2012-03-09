@@ -13,7 +13,7 @@
 // Function:	WorkerThread
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThreadPool::WorkerThread(void* pData)
+void FThreadPool::WorkerThread(FThread*, void* pData)
 {
 	LThreadContext* pThreadContext = (LThreadContext*)pData;
 	FThreadPool* pThreadPool = pThreadContext->m_pThreadPool;
@@ -92,9 +92,9 @@ FThreadPool::FThreadPool(int nWorkerThreads)
 
 		for (int i = 0; i < m_Threads.GetLength(); i++)
 		{
-			m_Threads[i].m_iThread = i;
 			m_Threads[i].m_pThreadPool = this;
-			m_Threads[i].m_Thread.Create(WorkerThread, &m_Threads[i]);
+			m_Threads[i].m_Thread.Reset(FNew FThread);
+			m_Threads[i].m_Thread->Create("ThreadPoolWorker", WorkerThread, &m_Threads[i]);
 		}
 	}
 }
@@ -123,7 +123,7 @@ FThreadPool::~FThreadPool()
 		m_JobQueueNotEmpty.Broadcast();
 
 		for (int i = 0; i < m_Threads.GetLength(); i++)
-			m_Threads[i].m_Thread.Wait();
+			m_Threads[i].m_Thread->Wait();
 	}
 
 	m_Threads.Clear();

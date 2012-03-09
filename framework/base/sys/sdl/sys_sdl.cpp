@@ -9,18 +9,6 @@
 #include <sdk/sdl/include/SDL.h>
 #include <framework/base/sys/sys.h>
 
-struct FSDLThread
-{
-	FThread::LThreadFunc m_pfnFunc;
-	void* m_pData;
-};
-
-static int SDLThreadWrapper(void* pData)
-{
-	FSDLThread* pThreadData = (FSDLThread*)pData;
-	pThreadData->m_pfnFunc(pThreadData->m_pData);
-}
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PlatformInitialize
 // Description: N/A
@@ -85,11 +73,40 @@ fp64 FSystem::GetTime()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FThreadLocalData
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FThreadLocalData
+{
+	FThreadLocalData() : m_hThread(0x0) { }
+	~FThreadLocalData() { }
+
+	SDL_Thread* m_hThread;
+	FThread::LThreadFunc m_pfnFunc;
+	FThread* m_pThread;
+	void* m_pUserData;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SDLThreadMain
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+static int SDLThreadMain(void* pData)
+{
+	FThreadLocalData* pThreadData = (FThreadLocalData*)pData;
+	pThreadData->m_pfnFunc(pThreadData->m_pThread, pThreadData->m_pUserData);
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FThread
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FThread::FThread() : m_hHandle(-1)
+FThread::FThread() : m_bTerminate(false)
 {
+	F_ASSERT(sizeof(FThreadLocalData) < sizeof(FThread::m_LocalStorage));
+	m_pLocalData = FNew (m_LocalStorage) FThreadLocalData;
+	m_pLocalData->m_pThread = this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,26 +115,19 @@ FThread::FThread() : m_hHandle(-1)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FThread::~FThread()
 {
-	Wait();
+	Terminate();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread::Create(LThreadFunc pfnFunc, void* pData)
+void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 {
-	F_ASSERT(m_hHandle == -1);
-	m_hHandle = (pint)SDL_CreateThread((SDL_ThreadFunction)pfnFunc, "", pData);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Destroy
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread::Destroy()
-{
-	F_BREAKPOINT;
+	F_ASSERT(m_pLocalData->m_hThread != 0x0);
+	m_pLocalData->m_pfnFunc = pfnFunc;
+	m_pLocalData->m_pUserData = pUserData;
+	m_pLocalData->m_hThread = SDL_CreateThread(SDLThreadMain, pName, m_pLocalData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,8 +136,8 @@ void FThread::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread::Wait()
 {
-	F_ASSERT(m_hHandle >= 0);
-	SDL_WaitThread((SDL_Thread*)m_hHandle, 0x0);
+	F_ASSERT(m_pLocalData->m_hThread != 0x0);
+	SDL_WaitThread(m_pLocalData->m_hThread, 0x0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

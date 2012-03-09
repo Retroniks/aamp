@@ -71,11 +71,39 @@ fp64 FSystem::GetTime()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FThreadLocalData
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FThreadLocalData
+{
+	FThreadLocalData() : m_hThread(-1) { }
+	~FThreadLocalData() { }
+
+	GLFWthread m_hThread;
+	FThread::LThreadFunc m_pfnFunc;
+	FThread* m_pThread;
+	void* m_pUserData;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GLFWThreadMain
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+static void GLFWThreadMain(void* pData)
+{
+	FThreadLocalData* pThreadData = (FThreadLocalData*)pData;
+	pThreadData->m_pfnFunc(pThreadData->m_pThread, pThreadData->m_pUserData);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FThread
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FThread::FThread() : m_hHandle(-1)
+FThread::FThread() : m_bTerminate(false)
 {
+	F_ASSERT(sizeof(FThreadLocalData) < sizeof(FThread::m_LocalStorage));
+	m_pLocalData = FNew (m_LocalStorage) FThreadLocalData;
+	m_pLocalData->m_pThread = this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,31 +112,19 @@ FThread::FThread() : m_hHandle(-1)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FThread::~FThread()
 {
-	//Wait();
-	Destroy();
+	Terminate();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread::Create(LThreadFunc pfnFunc, void* pData)
+void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 {
-	F_ASSERT(m_hHandle == -1);
-	m_hHandle = glfwCreateThread(pfnFunc, pData);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Destroy
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThread::Destroy()
-{
-	if (m_hHandle >= 0)
-	{
-		glfwDestroyThread(m_hHandle);
-		m_hHandle = -1;
-	}
+	F_ASSERT(m_pLocalData->m_hThread == -1);
+	m_pLocalData->m_pfnFunc = pfnFunc;
+	m_pLocalData->m_pUserData = pUserData;
+	m_pLocalData->m_hThread = glfwCreateThread(GLFWThreadMain, m_pLocalData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -117,8 +133,8 @@ void FThread::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread::Wait()
 {
-	F_ASSERT(m_hHandle >= 0);
-	glfwWaitThread(m_hHandle, GLFW_WAIT);
+	F_ASSERT(m_pLocalData->m_hThread >= 0);
+	glfwWaitThread(m_pLocalData->m_hThread, GLFW_WAIT);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

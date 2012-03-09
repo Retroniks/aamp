@@ -166,7 +166,7 @@ char* FStrFormatArgList(char* pDest, int BufferSize, const char* pFormat, va_lis
 // Fill memory range with zeros
 void FMemZero(void* pDest, int Size);
 // Fill memory range with zeros
-template <typename T> void FMemZero(T* pDest) { FMemZero(pDest, sizeof(T)); }
+template <typename T> void FMemZero(T& rDest) { FMemZero(&rDest, sizeof(T)); }
 // Fill memory range with the specified byte value
 void FMemFill(void* pDest, int Size, uint8 Pattern);
 // Fill memory range with the specified byte value

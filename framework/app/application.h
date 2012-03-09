@@ -47,5 +47,5 @@ public:
 private:
 	FSharedPtr<FInputState> m_InputState;
 	FStepInfo m_StepInfo;
-	bool m_bTerminate;
+	volatile bool m_bTerminate;
 };

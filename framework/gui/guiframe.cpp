@@ -177,7 +177,7 @@ int FGUIFrame::AddTab(const FString& Text)
 
 	FSharedPtr<FGUIButton> Button(FNew FGUIButton(FGUIButton::TYPE_TAB));
 	FSharedPtr<FGUIElement> Frame(FNew FGUIElementContainer);
-	FFunction1<FGUIButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, FGUIButtonEvent_Click);
+	FFunction1<FGUIButtonEvent_Click> *pClickFunction = F_NEW_MEMBER_FUNCTION_1(OnClickTabButton, FGUIButtonEvent_Click);
 
 	if (HasStyle(STYLE_TAB_OUTSIDE))
 	{

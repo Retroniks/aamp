@@ -145,8 +145,8 @@ public:
 		GetPropertyValue(bChecked);
 
 		m_CheckBox = FSharedPtr<FGUICheckBox>(FNew FGUICheckBox);
-		m_CheckBox->m_Signal_OnChange.AddListener(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
-		m_CheckBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGUIFocusEvent));
+		m_CheckBox->m_Signal_OnChange.AddListener(F_NEW_MEMBER_FUNCTION_1(OnCheckBoxChange, bool));
+		m_CheckBox->m_Signal_OnFocusChanged.AddListener(F_NEW_MEMBER_FUNCTION_1(OnChildFocusChanged, FGUIFocusEvent));
 		m_CheckBox->SetChecked(bChecked);
 
 		AddChild(m_CheckBox);
@@ -204,8 +204,8 @@ public:
 		m_TextBox->SetText(GetPropertyValueAsString());
 		m_TextBox->SetReadOnly(IsReadOnly());
 		m_TextBox->SetEmbeddedMode(true);
-		m_TextBox->m_Signal_OnKeyboardEvent.AddListener(F_MEMBERFUNCTOR1(OnType, FGUIInputEvent));
-		m_TextBox->m_Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, FGUIFocusEvent));
+		m_TextBox->m_Signal_OnKeyboardEvent.AddListener(F_NEW_MEMBER_FUNCTION_1(OnType, FGUIInputEvent));
+		m_TextBox->m_Signal_OnFocusChanged.AddListener(F_NEW_MEMBER_FUNCTION_1(OnChildFocusChanged, FGUIFocusEvent));
 
 		AddChild(m_TextBox);
 	}

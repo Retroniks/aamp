@@ -237,9 +237,9 @@ public:
 
 // ----------------------------------------------------------------
 // Macros
-#define F_MEMBERFUNCTOR0(MemberFn)						FNew FMemberFunction0< LThisClass >(this, &LThisClass::MemberFn)
-#define F_MEMBERFUNCTOR1(MemberFn, Arg0)				FNew FMemberFunction1< LThisClass, Arg0 >(this, &LThisClass::MemberFn)
-#define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			FNew FMemberFunction2< LThisClass, Arg0, Arg1 >(this, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_0(MemberFn)					FNew FMemberFunction0< LThisClass >(this, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_1(MemberFn, Arg0)				FNew FMemberFunction1< LThisClass, Arg0 >(this, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_2(MemberFn, Arg0, Arg1)		FNew FMemberFunction2< LThisClass, Arg0, Arg1 >(this, &LThisClass::MemberFn)
 
-#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					FNew FMemberFunction0_Safe< LThisClass >(m_This, &LThisClass::MemberFn)
-#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			FNew FMemberFunction1_Safe< LThisClass, Arg0 >(m_This, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_0_SAFE(MemberFn)				FNew FMemberFunction0_Safe< LThisClass >(m_This, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_1_SAFE(MemberFn, Arg0)		FNew FMemberFunction1_Safe< LThisClass, Arg0 >(m_This, &LThisClass::MemberFn)
