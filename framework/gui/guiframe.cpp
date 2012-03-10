@@ -19,7 +19,7 @@ FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 {
 	static FScopePtr<FGUIFrameLook_Default> Look;
 
-	if (Look.IsNullPtr())
+	if (!Look)
 	{
 		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Frame");
 
@@ -55,7 +55,7 @@ FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 {
 	static FScopePtr<FGUIFrameLook_Fold> Look;
 
-	if (Look.IsNullPtr())
+	if (!Look)
 	{
 		const FPropertyTree<>& Properties = pSkin->GetElementProperties("ExpandFrame");
 

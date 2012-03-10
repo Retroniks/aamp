@@ -196,7 +196,6 @@ public:
 	F_FORCEINLINE bool 	operator <  (const FSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
 	F_FORCEINLINE bool 	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
 	F_FORCEINLINE bool 	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
-	F_FORCEINLINE operator T* ()										{ if(m_pPtr) { F_ASSERT(m_pRefCount && GetUseCount() > 0); } return m_pPtr; }
 	F_FORCEINLINE operator T* ()								const	{ if(m_pPtr) { F_ASSERT(m_pRefCount && GetUseCount() > 0); } return m_pPtr; }
 
 private:
@@ -388,9 +387,6 @@ public:
 	~FScopePtr() 		{ delete m_pPtr; }
 
 	void Reset(T* p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
-
-	F_FORCEINLINE bool IsNullPtr()			const	{ return m_pPtr == 0x0; }
-	F_FORCEINLINE bool IsValidPtr()			const	{ return m_pPtr != 0x0; }
 
 	F_FORCEINLINE T* GetPtr()		 				{ return m_pPtr; }
 	F_FORCEINLINE T& operator * ()					{ return *m_pPtr; }

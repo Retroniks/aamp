@@ -21,7 +21,7 @@ FGUIElementLook* FGUIWindowLook_Standard::Create(const FGUISkin* pSkin)
 {
 	static FScopePtr<FGUIWindowLook_Standard> Look;
 
-	if (Look.IsNullPtr())
+	if (!Look)
 	{
 		Look.Reset(FNew FGUIWindowLook_Standard);
 

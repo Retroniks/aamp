@@ -18,7 +18,7 @@ FGUIElementLook* FGUIButtonLook_Standard::Create(const FGUISkin* pSkin)
 {
 	static FScopePtr<FGUIButtonLook_Standard> Look;
 
-	if (Look.IsNullPtr())
+	if (!Look)
 	{
 		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Button");
 
@@ -63,6 +63,8 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 		pCanvas->PaintText(pFont, TextPosition + ivec2(1, 1), pSkin->GetColor(GUI_COLOR_TEXT), Text, FontSize);
 	else
 		pCanvas->PaintText(pFont, TextPosition, pSkin->GetColor(GUI_COLOR_TEXT), Text, FontSize);
+
+	pCanvas->PaintLine(TextPosition, TextPosition + ivec2(40, 0), F_COLOR_BLACK);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -75,7 +77,7 @@ FGUIElementLook* FGUIButtonLook_Toggle::Create(const FGUISkin* pSkin)
 {
 	static FScopePtr<FGUIButtonLook_Toggle> Look;
 
-	if (Look.IsNullPtr())
+	if (!Look)
 	{
 		const FPropertyTree<>& Properties = pSkin->GetElementProperties("ToggleButton");
 
@@ -129,7 +131,7 @@ FGUIElementLook* FGUIButtonLook_Tab::Create(const FGUISkin* pSkin)
 {
 	static FScopePtr<FGUIButtonLook_Standard> Look;
 
-	if (Look.IsNullPtr())
+	if (!Look)
 	{
 		const FPropertyTree<>& Properties = pSkin->GetElementProperties("TabButton");
 

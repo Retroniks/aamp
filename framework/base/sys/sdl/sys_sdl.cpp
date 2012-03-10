@@ -73,13 +73,13 @@ fp64 FSystem::GetTime()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FThreadLocalData
+// Class:		FThreadPrivateData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FThreadLocalData
+struct FThreadPrivateData
 {
-	FThreadLocalData() : m_hThread(0x0) { }
-	~FThreadLocalData() { }
+	FThreadPrivateData() : m_hThread(0x0) { }
+	~FThreadPrivateData() { }
 
 	SDL_Thread* m_hThread;
 	FThread::LThreadFunc m_pfnFunc;
@@ -93,7 +93,7 @@ struct FThreadLocalData
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int SDLThreadMain(void* pData)
 {
-	FThreadLocalData* pThreadData = (FThreadLocalData*)pData;
+	FThreadPrivateData* pThreadData = (FThreadPrivateData*)pData;
 	pThreadData->m_pfnFunc(pThreadData->m_pThread, pThreadData->m_pUserData);
 	return 0;
 }
@@ -104,9 +104,9 @@ static int SDLThreadMain(void* pData)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FThread::FThread() : m_bTerminate(false)
 {
-	F_ASSERT(sizeof(FThreadLocalData) < sizeof(FThread::m_LocalStorage));
-	m_pLocalData = FNew (m_LocalStorage) FThreadLocalData;
-	m_pLocalData->m_pThread = this;
+	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
+	m_pPrivateData = FNew (m_PrivateStorage) FThreadPrivateData;
+	m_pPrivateData->m_pThread = this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -124,10 +124,10 @@ FThread::~FThread()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 {
-	F_ASSERT(m_pLocalData->m_hThread != 0x0);
-	m_pLocalData->m_pfnFunc = pfnFunc;
-	m_pLocalData->m_pUserData = pUserData;
-	m_pLocalData->m_hThread = SDL_CreateThread(SDLThreadMain, pName, m_pLocalData);
+	F_ASSERT(m_pPrivateData->m_hThread != 0x0);
+	m_pPrivateData->m_pfnFunc = pfnFunc;
+	m_pPrivateData->m_pUserData = pUserData;
+	m_pPrivateData->m_hThread = SDL_CreateThread(SDLThreadMain, pName, m_pPrivateData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -136,8 +136,8 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread::Wait()
 {
-	F_ASSERT(m_pLocalData->m_hThread != 0x0);
-	SDL_WaitThread(m_pLocalData->m_hThread, 0x0);
+	F_ASSERT(m_pPrivateData->m_hThread != 0x0);
+	SDL_WaitThread(m_pPrivateData->m_hThread, 0x0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

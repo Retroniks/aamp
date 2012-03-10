@@ -33,8 +33,8 @@ public:
 
 private:
 	volatile bool m_bTerminate;
-	struct FThreadLocalData* m_pLocalData;
-	uint8 m_LocalStorage[32 - 8];
+	struct FThreadPrivateData* m_pPrivateData;
+	uint8 m_PrivateStorage[32 - 8];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
