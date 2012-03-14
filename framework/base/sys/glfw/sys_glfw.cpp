@@ -133,8 +133,8 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread::Wait()
 {
-	F_ASSERT(m_pPrivateData->m_hThread >= 0);
-	glfwWaitThread(m_pPrivateData->m_hThread, GLFW_WAIT);
+	if (m_pPrivateData->m_hThread >= 0)
+		glfwWaitThread(m_pPrivateData->m_hThread, GLFW_WAIT);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

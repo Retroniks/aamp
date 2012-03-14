@@ -32,7 +32,7 @@ public:
 	bool IsAllSet(T Flags) const { return (m_Flags & Flags) == Flags; }
 
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FFlagField& v)	{ return s << m_Flags; }
+	friend FOutputStream& operator << (FOutputStream& s, const FFlagField& v) { return s << m_Flags; }
 	// Deserialize
 	friend FInputStream& operator >> (FInputStream& s, FFlagField& v) { return s >> m_Flags; }
 

@@ -132,30 +132,11 @@ vec3 FMathUtil::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, f
 	return vec3(Radius * FCos(Theta) * SinPhi, Radius * FCos(Phi), Radius * FSin(Theta) * SinPhi);
 }
 
-// Old stuff saved for reference
-#ifdef FOOBAR
-
-/*
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RandomSphereCoords
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 RandomSphereCoords(fp32 Radius)
-{
-	fp32 Phi	= PI * NFoo::Randomfp3232();
-	fp32 Theta	= 2.0f * PI * NFoo::Randomfp3232();
-	fp32 SinPhi = NFoo::sin(Phi);
-	Radius		= (Radius - 0.01f) * NFoo::Randomfp3232() + 0.01f;
-
-	return vec3(Radius * NFoo::cos(Theta) * SinPhi, Radius * NFoo::sin(Theta) * SinPhi, Radius * NFoo::cos(Phi));
-}
-*/
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ClosestPointOnLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec2 ClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec2& LineEndPoint)
+vec2 FMathUtil::ComputeClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec2& LineEndPoint)
 {
 	vec2 LineDirection = LineEndPoint - LineStartPoint;
 	vec2 Vector1 = Point - LineStartPoint;
@@ -179,7 +160,7 @@ vec2 ClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec
 // Function:	ClosestPointOnLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 ClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec3& LineEndPoint)
+vec3 FMathUtil::ComputeClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec3& LineEndPoint)
 {
 	vec3 LineDirection	= LineEndPoint - LineStartPoint;
 	vec3 Vector1		= Point - LineStartPoint;
@@ -203,12 +184,31 @@ vec3 ClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec
 // Function:	ClosestPointOnPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 ClosestPointOnPlane(const vec3& Point, const vec3& PlaneOrigin, const vec3& PlaneNormal)
+vec3 FMathUtil::ComputeClosestPointOnPlane(const vec3& Point, const vec3& PlaneOrigin, const vec3& PlaneNormal)
 {
 	vec3 v = Point - PlaneOrigin;
 
 	return PlaneOrigin + v - ProjectVector(v, PlaneNormal);
 }
+
+// Old stuff saved for reference
+#ifdef FOOBAR
+
+/*
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RandomSphereCoords
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+vec3 RandomSphereCoords(fp32 Radius)
+{
+	fp32 Phi	= PI * NFoo::Randomfp3232();
+	fp32 Theta	= 2.0f * PI * NFoo::Randomfp3232();
+	fp32 SinPhi = NFoo::sin(Phi);
+	Radius		= (Radius - 0.01f) * NFoo::Randomfp3232() + 0.01f;
+
+	return vec3(Radius * NFoo::cos(Theta) * SinPhi, Radius * NFoo::sin(Theta) * SinPhi, Radius * NFoo::cos(Phi));
+}
+*/
 /*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PointOnLine

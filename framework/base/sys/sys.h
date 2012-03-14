@@ -102,7 +102,7 @@ public:
 
 	// Suspend execution of the current thread for the specified time
 	static void ThreadSleep(fp32 Seconds);
-	// ThreadYield execution of the current thread in favor for other threads
+	// Yield execution of the current thread in favor for other threads
 	static void ThreadYield();
 	// Returns the current thread ID
 	static int ThreadGetID();
@@ -150,7 +150,7 @@ T* FSystem::GetSubsystem()
 {
 	for (int i = m_Subsystems.GetLength(); i--;)
 	{
-		if (m_Subsystems[i]->IsClass2<T>())
+		if (m_Subsystems[i]->IsClass<T>())
 			return static_cast<T*>(m_Subsystems[i]);
 	}
 

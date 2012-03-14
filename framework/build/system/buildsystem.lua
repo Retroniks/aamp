@@ -12,9 +12,9 @@ engine.configs = {}
 engine.units = {}
 engine.unitstack = {}
 
-Import(PathJoin(engine.path, "unit.lua"))
-Import(PathJoin(engine.path, "config.lua"))
-Import(PathJoin(engine.path, "target.lua"))
+Import(PathJoin(engine.path, "buildsystem_unit.lua"))
+Import(PathJoin(engine.path, "buildsystem_config.lua"))
+Import(PathJoin(engine.path, "buildsystem_target.lua"))
 Import(PathJoin(engine.path, "../drivers/driver_gcc.lua"))
 
 function AddUnit(path)

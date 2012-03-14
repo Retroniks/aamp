@@ -19,7 +19,7 @@ typedef FSharedPtr<FClass> FClassSP;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FClass
 // Description: The base class of all objects. Provides run-time
-//				type information and creation through the class factory
+//				type information and creation through the factory
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FClass
 {
@@ -48,7 +48,7 @@ public:
 	}
 
 	template <typename TClass>
-	bool IsClass2() const
+	bool IsClass() const
 	{
 		return IsClass(TClass::GetClassNameHashStatic());
 	}
@@ -61,42 +61,25 @@ public:
 	}
 
 	template <typename TClass>
-	static bool RTC_IsClass(const FClass* pClass)
+	TClass* SafeCast()
 	{
-		return pClass && pClass->IsClass(TClass::GetClassNameHashStatic());
-	}
-
-	template <typename TClass0, typename TClass1>
-	static bool RTC_IsClass(const FSharedPtr<TClass1>& Class)
-	{
-		return Class && Class->IsClass(TClass0::GetClassNameHashStatic());
+		F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
+		return static_cast<TClass*>(this);
 	}
 
 	template <typename TClass>
-	static TClass* RTC_Cast(FClass* pClass)
+	const TClass* SafeCast() const
 	{
-		if (pClass && RTC_IsClass<TClass>(pClass))
-			return static_cast<TClass*>(pClass);
-
-		return 0x0;
+		F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
+		return static_cast<const TClass*>(this);
 	}
 
 	template <typename TClass>
-	static const TClass* RTC_Cast(const FClass* pClass)
+	FSharedPtr<TClass> SafeCastSP() const
 	{
-		if (pClass && RTC_IsClass<TClass>(pClass))
-			return static_cast<const TClass*>(pClass);
-
-		return 0x0;
-	}
-
-	template <typename TClass0, typename TClass1>
-	static FSharedPtr<TClass0> RTC_Cast(const FSharedPtr<TClass1>& Class)
-	{
-		if (Class && RTC_IsClass<TClass0>(Class))
-			return Class.template StaticCast<TClass0>();
-
-		return FSharedPtr<TClass0>();
+		F_ASSERT2(m_This.Lock(), "m_This is NULL");
+		F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
+		return m_This.Lock().template StaticCast<TClass>();
 	}
 
 	// Smart pointer to 'this'
@@ -171,78 +154,88 @@ FSharedPtr<T> FClassFactory::Create()
 // Macros
 
 // Declare class with single inheritance
-#define F_CLASS_DECLARE(Class, SuperClass)											\
-	public:																			\
-		typedef Class LThisClass;													\
-		const char* GetClassName() const { return #Class; }							\
-		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
-		static uint32 GetClassNameHashStatic()										\
-		{																			\
-			static uint32 Hash = FHash32(#Class);									\
-			return Hash;															\
-		}																			\
-		virtual bool IsClass(uint32 OtherClassHash) const							\
-		{																			\
-			if (OtherClassHash == Class::GetClassNameHashStatic())					\
-				return true;														\
-			return SuperClass::IsClass(OtherClassHash);								\
-		}																			\
+#define F_CLASS_DECLARE(Class, SuperClass)													\
+	public:																					\
+		typedef Class LThisClass;															\
+		virtual const char* GetClassName() const { return #Class; }							\
+		virtual uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
+		static uint32 GetClassNameHashStatic()												\
+		{																					\
+			static uint32 Hash = FHash32(#Class);											\
+			return Hash;																	\
+		}																					\
+		virtual bool IsClass(uint32 OtherClassHash) const									\
+		{																					\
+			if (OtherClassHash == Class::GetClassNameHashStatic())							\
+				return true;																\
+			return SuperClass::IsClass(OtherClassHash);										\
+		}																					\
+		template <typename TClass>															\
+		bool IsClass() const																\
+		{																					\
+			return IsClass(TClass::GetClassNameHashStatic());								\
+		}																					\
 	private:
 
 // Declare class with double inheritance
-#define F_CLASS_DECLARE2(Class, SuperClass1, SuperClass2)							\
-	public:																			\
-		typedef Class LThisClass;													\
-		const char* GetClassName() const { return #Class; }							\
-		uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
-		static uint32 GetClassNameHashStatic()										\
-		{																			\
-			static uint32 Hash = FHash32(#Class);									\
-			return Hash;															\
-		}																			\
-		virtual bool IsClass(uint32 OtherClassHash) const							\
-		{																			\
-			if (OtherClassHash == Class::GetClassNameHashStatic())					\
-				return true;														\
-			return	SuperClass1::IsClass(OtherClassHash) ||							\
-					SuperClass2::IsClass(OtherClassHash);							\
-		}																			\
+#define F_CLASS_DECLARE2(Class, SuperClass1, SuperClass2)									\
+	public:																					\
+		typedef Class LThisClass;															\
+		virtual const char* GetClassName() const { return #Class; }							\
+		virtual uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
+		static uint32 GetClassNameHashStatic()												\
+		{																					\
+			static uint32 Hash = FHash32(#Class);											\
+			return Hash;																	\
+		}																					\
+		virtual bool IsClass(uint32 OtherClassHash) const									\
+		{																					\
+			if (OtherClassHash == Class::GetClassNameHashStatic())							\
+				return true;																\
+			return	SuperClass1::IsClass(OtherClassHash) ||									\
+					SuperClass2::IsClass(OtherClassHash);									\
+		}																					\
+		template <typename TClass>															\
+		bool IsClass() const																\
+		{																					\
+			return IsClass(TClass::GetClassNameHashStatic());								\
+		}																					\
 	private:
 
 // Register a class in the factory
-#define F_CLASS_REGISTER(Class)														\
-	FClass* FClassCreate_##Class() { return FNew Class; }							\
-	void FClassReference_##Class() { Class* pInstance = 0x0; }						\
-	struct FClassRegister_##Class													\
-	{																				\
-		FClassRegister_##Class()													\
-		{																			\
-			FClassFactory::Register(#Class, FClassCreate_##Class);					\
-		}																			\
+#define F_CLASS_REGISTER(Class)																\
+	FClass* FClassCreate_##Class() { return FNew Class; }									\
+	void FClassReference_##Class() { Class* pInstance = 0x0; }								\
+	struct FClassRegister_##Class															\
+	{																						\
+		FClassRegister_##Class()															\
+		{																					\
+			FClassFactory::Register(#Class, FClassCreate_##Class);							\
+		}																					\
 	} g_ClassRegister_##Class;
 
 // Register a class in the factory, extended version
-#define F_CLASS_REGISTER_EX(Class, Tag)												\
-	FClass* FClassCreate_##Class() { return FNew Class; }							\
-	void FClassReference_##Class() { Class* pInstance = 0x0; }						\
-	struct FClassRegister_##Class													\
-	{																				\
-		FClassRegister_##Class()													\
-		{																			\
-			FClassFactory::Register(Tag, FClassCreate_##Class);						\
-			FClassFactory::Register(#Class, FClassCreate_##Class);					\
-		}																			\
+#define F_CLASS_REGISTER_EX(Class, Tag)														\
+	FClass* FClassCreate_##Class() { return FNew Class; }									\
+	void FClassReference_##Class() { Class* pInstance = 0x0; }								\
+	struct FClassRegister_##Class															\
+	{																						\
+		FClassRegister_##Class()															\
+		{																					\
+			FClassFactory::Register(Tag, FClassCreate_##Class);								\
+			FClassFactory::Register(#Class, FClassCreate_##Class);							\
+		}																					\
 	} g_ClassRegister_##Class;
 
 // Makes sure that the class is not stripped by the optimizer
-#define F_CLASS_LINK(Class)															\
-	extern void FClassReference_##Class();											\
-	struct FClassReferencer_##Class													\
-	{																				\
-		FClassReferencer_##Class()													\
-		{																			\
-			FClassReference_##Class();												\
-		}																			\
+#define F_CLASS_LINK(Class)																	\
+	extern void FClassReference_##Class();													\
+	struct FClassReferencer_##Class															\
+	{																						\
+		FClassReferencer_##Class()															\
+		{																					\
+			FClassReference_##Class();														\
+		}																					\
 	} g_ClassReferencer_##Class;
 
 // Does not really belong here anymore

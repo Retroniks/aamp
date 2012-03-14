@@ -564,147 +564,147 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\gtkgridattach.cpp"
+				RelativePath="..\gui\gui_button.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guibutton.cpp"
+				RelativePath="..\gui\gui_button.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guibutton.h"
+				RelativePath="..\gui\gui_checkbox.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guicheckbox.cpp"
+				RelativePath="..\gui\gui_checkbox.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guicheckbox.h"
+				RelativePath="..\gui\gui_element.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guielement.cpp"
+				RelativePath="..\gui\gui_element.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guielement.h"
+				RelativePath="..\gui\gui_event.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guievent.h"
+				RelativePath="..\gui\gui_frame.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiframe.cpp"
+				RelativePath="..\gui\gui_frame.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiframe.h"
+				RelativePath="..\gui\gui_gridattach.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiimagebox.cpp"
+				RelativePath="..\gui\gui_imagebox.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiimagebox.h"
+				RelativePath="..\gui\gui_imagebox.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilabel.cpp"
+				RelativePath="..\gui\gui_label.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilabel.h"
+				RelativePath="..\gui\gui_label.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilevelcontrol.cpp"
+				RelativePath="..\gui\gui_levelcontrol.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilevelcontrol.h"
+				RelativePath="..\gui\gui_levelcontrol.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilistview.cpp"
+				RelativePath="..\gui\gui_listview.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilistview.h"
+				RelativePath="..\gui\gui_listview.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guipropertylist.cpp"
+				RelativePath="..\gui\gui_propertylist.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guipropertylist.h"
+				RelativePath="..\gui\gui_propertylist.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiroot.cpp"
+				RelativePath="..\gui\gui_root.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiroot.h"
+				RelativePath="..\gui\gui_root.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiscrollbar.cpp"
+				RelativePath="..\gui\gui_scrollbar.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiscrollbar.h"
+				RelativePath="..\gui\gui_scrollbar.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiskin.cpp"
+				RelativePath="..\gui\gui_skin.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiskin.h"
+				RelativePath="..\gui\gui_skin.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guitextbox.cpp"
+				RelativePath="..\gui\gui_textbox.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guitextbox.h"
+				RelativePath="..\gui\gui_textbox.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guitoolbar.cpp"
+				RelativePath="..\gui\gui_toolbar.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guitoolbar.h"
+				RelativePath="..\gui\gui_toolbar.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guitreeview.cpp"
+				RelativePath="..\gui\gui_treeview.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guitreeview.h"
+				RelativePath="..\gui\gui_treeview.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiutil.cpp"
+				RelativePath="..\gui\gui_util.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiutil.h"
+				RelativePath="..\gui\gui_util.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiwindow.cpp"
+				RelativePath="..\gui\gui_window.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guiwindow.h"
+				RelativePath="..\gui\gui_window.h"
 				>
 			</File>
 		</Filter>
@@ -1043,23 +1043,23 @@
 				Name="system"
 				>
 				<File
-					RelativePath="..\build\system\batch.lua"
-					>
-				</File>
-				<File
 					RelativePath="..\build\system\buildsystem.lua"
 					>
 				</File>
 				<File
-					RelativePath="..\build\system\config.lua"
+					RelativePath="..\build\system\buildsystem_batch.lua"
 					>
 				</File>
 				<File
-					RelativePath="..\build\system\target.lua"
+					RelativePath="..\build\system\buildsystem_config.lua"
 					>
 				</File>
 				<File
-					RelativePath="..\build\system\unit.lua"
+					RelativePath="..\build\system\buildsystem_target.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\build\system\buildsystem_unit.lua"
 					>
 				</File>
 			</Filter>

@@ -8,10 +8,10 @@
 #include <framework/base/sys/sys.h>
 #include <framework/base/sys/atomic.h>
 #include <framework/base/sys/thread.h>
-#include <sdk/tlsf/tlsf.h>
+//#include <sdk/tlsf/tlsf.h>
 #include "libc.h"
 #include "base.h"
-
+#if 0
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
@@ -63,7 +63,7 @@ void FMemoryAllocatorTLSF::Free(void* pMem)
 {
 	tlsf_free(m_hPool, pMem);
 }
-
+#endif
 
 
 

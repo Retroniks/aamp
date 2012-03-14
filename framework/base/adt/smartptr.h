@@ -91,15 +91,14 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	FSharedPtr
-	// Description: Copy-construct with Class checks
+	// Description: Copy-construct with type checks
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
 	F_FORCEINLINE FSharedPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p.m_pPtr && p.m_pRefCount)
 		{
-			F_ASSERT2(p.m_pPtr->IsClass(T::GetClassNameHashStatic()), "Illegal pointer cast");
-			m_pPtr = static_cast<T*>(p.m_pPtr);
+			m_pPtr = p.m_pPtr->SafeCast<T>();
 			m_pRefCount = p.m_pRefCount;
 			m_pRefCount->m_UseCount++;
 		}
@@ -227,7 +226,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	F_FORCEINLINE FWeakPtr(const FWeakPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
-		if (!p.IsExpired())
+		if (p.Lock() != 0x0)
 		{
 			m_pPtr = p.m_pPtr;
 			m_pRefCount = p.m_pRefCount;
@@ -316,22 +315,12 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	F_FORCEINLINE FSharedPtr<T> Lock() const
 	{
-		if (IsExpired())
+		bool bExpired = m_pPtr == 0x0 || m_pRefCount == 0x0 || m_pRefCount->m_UseCount == 0;
+
+		if (bExpired)
 			return FSharedPtr<T>();
 		else
 			return FSharedPtr<T>(*this);
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	IsExpired
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	bool IsExpired() const
-	{
-		if (m_pPtr == 0x0 || m_pRefCount == 0x0)
-			return true;
-
-		return m_pRefCount->m_UseCount == 0;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -352,7 +341,7 @@ public:
 	{
 		Reset();
 
-		if (!w.IsExpired())
+		if (w.Lock())
 		{
 			m_pPtr = w.m_pPtr;
 			m_pRefCount = w.m_pRefCount;
@@ -370,6 +359,18 @@ public:
 	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  IsExpired(); }
 
 private:
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	IsExpired
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	bool IsExpired() const
+	{
+		if (m_pPtr == 0x0 || m_pRefCount == 0x0)
+			return true;
+
+		return m_pRefCount->m_UseCount == 0;
+	}
+
 	T* m_pPtr;
 	FReferenceCount* m_pRefCount;
 };

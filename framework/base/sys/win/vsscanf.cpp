@@ -78,6 +78,9 @@ iii.  Distribution Restrictions.  You may not:
 #define _INTEGRAL_MAX_BITS  64
 #endif  /* _INTEGRAL_MAX_BITS */
 
+#define WIN32_LEAN_AND_MEAN
+#define WIN32_EXTRA_LEAN
+#define VC_EXTRA_LEAN
 
 #include <stdio.h>
 #include <ctype.h>
