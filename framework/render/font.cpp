@@ -113,7 +113,7 @@ bool FBitmapFont::Load(FInputStream& rStream)
 {
 	Clear();
 
-	FPropertyTree<> Properties;
+	FPropertyTreeHashKey Properties;
 
 	if (!FPropertyUtil::LoadText(rStream, Properties))
 		return false;

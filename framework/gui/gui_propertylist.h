@@ -44,7 +44,7 @@ class FGUIPropertyList : public FGUIElement
 
 public:
 	void OnCreate(FGUIRoot* pRoot);
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 
 	void SetSize(const ivec2& Size);
 	void SetProperties(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& Properties);

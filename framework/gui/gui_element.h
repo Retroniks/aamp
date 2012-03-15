@@ -99,7 +99,7 @@ public:
 	virtual ~FGUIElement();
 
 	virtual void OnCreate(FGUIRoot* pRoot);
-	virtual void OnProperties(const FPropertyTree<>&);
+	virtual void OnProperties(const FPropertyTreeHashKey&);
 	virtual void OnPaint(FCanvas* pCanvas);
 	virtual void OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
 	virtual void OnUpdate(const FStepInfo&) { }

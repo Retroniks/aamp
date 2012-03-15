@@ -19,7 +19,7 @@ class FGUIImageBox : public FGUIElement
 
 public:
 	void OnCreate(FGUIRoot* pRoot);
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 	void OnPaint(FCanvas* pCanvas);
 
 private:

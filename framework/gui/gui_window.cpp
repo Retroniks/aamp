@@ -25,7 +25,7 @@ FGUIElementLook* FGUIWindowLook_Standard::Create(const FGUISkin* pSkin)
 	{
 		Look.Reset(FNew FGUIWindowLook_Standard);
 
-		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Window");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Window");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -122,7 +122,7 @@ void FGUIWindow::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIWindow::OnProperties(const FPropertyTree<>& Properties)
+void FGUIWindow::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	const char* ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 

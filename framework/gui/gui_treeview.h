@@ -85,7 +85,7 @@ public:
 	~FGUITreeView();
 
 	void OnCreate(FGUIRoot* pRoot);
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 
 	void Clear();
 	void Select(const FGUITreeViewItemSP&);

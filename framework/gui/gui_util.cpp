@@ -13,7 +13,7 @@
 // Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIUtil::CreateElements(FGUIElement* pRootElement, const FPropertyTree<>& Properties)
+void FGUIUtil::CreateElements(FGUIElement* pRootElement, const FPropertyTreeHashKey& Properties)
 {
 	FString ClassName;
 
@@ -34,7 +34,7 @@ void FGUIUtil::CreateElements(FGUIElement* pRootElement, const FPropertyTree<>& 
 			pRootElement->AddChild(Element, iTab);
 
 			// Recursively
-			FPropertyTree<>::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
+			FPropertyTreeHashKey::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
 
 			while (ContainerIt)
 			{
@@ -51,7 +51,7 @@ void FGUIUtil::CreateElements(FGUIElement* pRootElement, const FPropertyTree<>& 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUIUtil::CreateElementsFromFile(FGUIElement* pRoot, const FString& Filename)
 {
-	FPropertyTree<> Properties;
+	FPropertyTreeHashKey Properties;
 	FBlockFileReader Stream(Filename);
 
 	if (FPropertyUtil::LoadText(Stream, Properties))

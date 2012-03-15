@@ -24,7 +24,7 @@ void FGUIImageBox::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIImageBox::OnProperties(const FPropertyTree<>& Properties)
+void FGUIImageBox::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 

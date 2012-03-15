@@ -11,19 +11,19 @@
 // This is some old shit, I wouldn't recommend using it
 //
 template <typename T>
-class TList
+class FList
 {
 	//
 	// Node
 	//
-	class CNode
+	class LNode
 	{
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	TNode
+		// Function:	LNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TNode(CNode* pPrevNode, CNode* pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
+		LNode(LNode* pPrevNode, LNode* pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = this;
@@ -33,10 +33,10 @@ class TList
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	TNode
+		// Function:	LNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TNode(const T& Item, CNode* pPrevNode, CNode* pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
+		LNode(const T& Item, LNode* pPrevNode, LNode* pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = this;
@@ -46,10 +46,10 @@ class TList
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	~TNode
+		// Function:	~LNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		~TNode()
+		~LNode()
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = m_pNextNode;
@@ -59,39 +59,39 @@ class TList
 		}
 
 		T			m_Item;
-		CNode*		m_pPrevNode;
-		CNode*		m_pNextNode;
+		LNode*		m_pPrevNode;
+		LNode*		m_pNextNode;
 	};
 
 	//
-	// CIterator
+	// LIterator
 	//
-	class CIterator
+	class LIterator
 	{
-		friend class TList;
+		friend class FList;
 
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	CIterator
+		// Function:	LIterator
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator() : m_pCurrentNode(0x0)
+		LIterator() : m_pCurrentNode(0x0)
 		{
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	CIterator
+		// Function:	LIterator
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator(CNode* pNode) : m_pCurrentNode(pNode)
+		LIterator(LNode* pNode) : m_pCurrentNode(pNode)
 		{
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Function:	~CIterator
+		// Function:	~LIterator
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		~CIterator()
+		~LIterator()
 		{
 		}
 
@@ -99,7 +99,7 @@ class TList
 		// Function:	operator =
 		// Description: Assign
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		void operator =(const CIterator& Iterator)
+		void operator =(const LIterator& Iterator)
 		{
 			m_pCurrentNode = Iterator.m_pCurrentNode;
 		}
@@ -108,7 +108,7 @@ class TList
 		// Function:	operator ==
 		// Description: Compare
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		bool operator ==(const CIterator& Iterator) const
+		bool operator ==(const LIterator& Iterator) const
 		{
 			return m_pCurrentNode == Iterator.m_pCurrentNode;
 		}
@@ -117,7 +117,7 @@ class TList
 		// Function:	operator ++
 		// Description: Prefix version
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator& operator ++()
+		LIterator& operator ++()
 		{
 			m_pCurrentNode = m_pCurrentNode->m_pNextNode;
 
@@ -128,7 +128,7 @@ class TList
 		// Function:	operator --
 		// Description: Prefix version
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator& operator --()
+		LIterator& operator --()
 		{
 			m_pCurrentNode = m_pCurrentNode->m_pPrevNode;
 
@@ -139,9 +139,9 @@ class TList
 		// Function:	operator ++
 		// Description: Postfix version
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator operator ++(int)
+		LIterator operator ++(int)
 		{
-			CIterator Temp = *this;
+			LIterator Temp = *this;
 
 			m_pCurrentNode = m_pCurrentNode->m_pNextNode;
 
@@ -152,9 +152,9 @@ class TList
 		// Function:	operator --
 		// Description: Postfix version
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator operator --(int)
+		LIterator operator --(int)
 		{
-			CIterator Temp = *this;
+			LIterator Temp = *this;
 
 			m_pCurrentNode = m_pCurrentNode->m_pPrevNode;
 
@@ -165,12 +165,12 @@ class TList
 		// Function:	operator +
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator operator +(int _N)
+		LIterator operator +(int _N)
 		{
 			if (_N < 0)
 				return operator -(_N);
 
-			CNode* pNode = m_pCurrentNode;
+			LNode* pNode = m_pCurrentNode;
 
 			while (_N-- > 0)
 			{
@@ -187,12 +187,12 @@ class TList
 		// Function:	operator -
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator operator -(int n)
+		LIterator operator -(int n)
 		{
 			if (n < 0)
 				return operator +(n);
 
-			CNode* pNode = m_pCurrentNode;
+			LNode* pNode = m_pCurrentNode;
 
 			while (n-- > 0)
 			{
@@ -229,57 +229,57 @@ class TList
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		bool operator !=(const void* pPtr)
 		{
-			return m_pCurrentNode != (CNode*)pPtr;
+			return m_pCurrentNode != (LNode*)pPtr;
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	operator !=
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		bool operator !=(const CIterator& Iterator)
+		bool operator !=(const LIterator& Iterator)
 		{
 			return m_pCurrentNode != Iterator.m_pCurrentNode;
 		}
 
 	private:
-		CNode*		m_pCurrentNode;
+		LNode*		m_pCurrentNode;
 	};
 
 public:
-	typedef CIterator Iterator;
+	typedef LIterator Iterator;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TList
+	// Function:	FList
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TList()
+	FList()
 	{
-		m_pFirstNode	= FNew CNode(0,0);
+		m_pFirstNode	= FNew LNode(0,0);
 		m_pLastNode		= m_pFirstNode;
 		m_ItemCount		= 0;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TList
+	// Function:	FList
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TList(const Iterator& Iterator)
+	FList(const Iterator& Iterator)
 	{
-		m_pFirstNode	= FNew CNode(-1,0,0);
+		m_pFirstNode	= FNew LNode(-1,0,0);
 		m_pLastNode		= m_pFirstNode;
 		m_ItemCount		= 0;
 
-		for (CIterator Iter = Iterator; Iter.m_pCurrentNode->m_pNextNode; Iter++)
+		for (LIterator Iter = Iterator; Iter.m_pCurrentNode->m_pNextNode; Iter++)
 			PushBack(*Iter);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TList
+	// Function:	FList
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TList(const TList<T> &List)
+	FList(const FList<T> &List)
 	{
-		m_pFirstNode	= FNew CNode(-1,0,0);
+		m_pFirstNode	= FNew LNode(-1,0,0);
 		m_pLastNode		= m_pFirstNode;
 		m_ItemCount		= 0;
 
@@ -288,10 +288,10 @@ public:
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	~TList
+	// Function:	~FList
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	virtual ~TList()
+	virtual ~FList()
 	{
 		Clear();
 
@@ -303,9 +303,9 @@ public:
 	// Function:	Insert
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator Insert(const Iterator& Iterator, const T& Item)
+	LIterator Insert(const Iterator& Iterator, const T& Item)
 	{
-		CNode* pNode = FNew CNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
+		LNode* pNode = FNew LNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
 
 		if (Iterator.m_pCurrentNode == m_pFirstNode)
 			m_pFirstNode = Iterator.m_pCurrentNode->m_pPrevNode;
@@ -319,7 +319,7 @@ public:
 	// Function:	InsertFirst
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator InsertFirst(const T& Item)
+	LIterator InsertFirst(const T& Item)
 	{
 		return Insert(GetBegin(), Item);
 	}
@@ -328,7 +328,7 @@ public:
 	// Function:	PushBack
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator PushBack(const T& Item)
+	LIterator PushBack(const T& Item)
 	{
 		return Insert(GetEnd(), Item);
 	}
@@ -377,7 +377,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	void Clear()
 	{
-		CNode* pNode = m_pFirstNode;
+		LNode* pNode = m_pFirstNode;
 
 		while (pNode && pNode->m_pNextNode)
 		{
@@ -413,7 +413,7 @@ public:
 	// Function:	GetBegin
 	// Description: Returns an iterator to the last element
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator GetBegin()
+	LIterator GetBegin()
 	{
 		return Iterator(m_pFirstNode);
 	}
@@ -422,7 +422,7 @@ public:
 	// Function:	GetEnd
 	// Description: Returns an iterator to the first element
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator GetEnd()
+	LIterator GetEnd()
 	{
 		return Iterator(m_pLastNode);
 	}
@@ -467,10 +467,10 @@ public:
 	}
 
 private:
-	void operator =(const TList<T> &) { }
+	void operator =(const FList<T> &) { }
 
-	CNode*		m_pFirstNode;
-	CNode*		m_pLastNode;
+	LNode*		m_pFirstNode;
+	LNode*		m_pLastNode;
 	int			m_ItemCount;
 };
 

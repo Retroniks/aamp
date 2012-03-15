@@ -25,19 +25,21 @@ public:
 	// Removes the last element
 	void PopBack() { m_Array.PopBack(); }
 
-	bool IsEmpty() const { return m_Array.IsEmpty(); }
-	int GetLength() const	{ return m_Array.GetLength(); }
-	T& GetFirst() { return m_Array.GetFist(); }
-	T& GetLast() { return m_Array.GetLast(); }
-	const T& GetFirst() const	{ return m_Array.GetFirst(); }
-	const T& GetLast() const { return m_Array.GetLast(); }
-
-	T* GetPtr() { return m_Array.GetPtr(); }
-	const T* GetPtr() const { return m_Array.GetPtr(); }
-
-	T& operator [] (int i) { return m_Array[i]; }
-	const T& operator [] (int i) const { return m_Array[i]; }
+	// Returns a reference to the i'th element
+	F_FORCEINLINE T& operator [] (int i) { return m_Array[i]; }
+	// Returns a const reference to the i'th element
+	F_FORCEINLINE const T& operator [] (int i) const { return m_Array[i]; }
+	// Copies the content of another set structure
 	void operator = (const FSet<T, TArray>& Set) { m_Array = Set.m_Array; }
+
+	F_FORCEINLINE T& GetLast()				{ return m_Array.GetLast(); }
+	F_FORCEINLINE T& GetFirst()				{ return m_Array.GetFirst(); }
+	F_FORCEINLINE const T& GetLast() const	{ return m_Array.GetLast(); }
+	F_FORCEINLINE const T& GetFirst() const	{ return m_Array.GetFirst(); }
+	F_FORCEINLINE int GetLength() const		{ return m_Array.GetLength(); }
+	F_FORCEINLINE bool IsEmpty() const		{ return m_Array.IsEmpty(); }
+	F_FORCEINLINE const T* GetPtr() const	{ return m_Array.GetPtr(); }
+	F_FORCEINLINE T* GetPtr()				{ return m_Array.GetPtr(); }
 
 private:
 	TArray m_Array;

@@ -33,7 +33,7 @@ public:
 	~FGUIRoot();
 
 	bool Initialize(const ivec2& GuiSize);
-	void InitializeElement(const FGUIElementSP& Element, const FPropertyTree<>& Properties = FPropertyTree<>());
+	void InitializeElement(const FGUIElementSP& Element, const FPropertyTreeHashKey& Properties = FPropertyTreeHashKey());
 
 	void Paint(FCanvas* pCanvas);
 	void Update(const FStepInfo&, const FInputState&);

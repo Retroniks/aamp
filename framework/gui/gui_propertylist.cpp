@@ -378,7 +378,7 @@ void FGUIPropertyList::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIElement::OnCreate(pRoot);
 
-	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("PropertyFile");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("PropertyFile");
 
 	ivec4 CellRect;
 	ivec2 CellBorderSize;
@@ -397,7 +397,7 @@ void FGUIPropertyList::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIPropertyList::OnProperties(const FPropertyTree<>& Properties)
+void FGUIPropertyList::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 

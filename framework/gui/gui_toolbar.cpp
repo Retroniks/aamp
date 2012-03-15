@@ -42,7 +42,7 @@ void FGUIToolBar::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIToolBar::OnProperties(const FPropertyTree<>& )
+void FGUIToolBar::OnProperties(const FPropertyTreeHashKey& )
 {
 }
 

@@ -68,7 +68,7 @@ FGUISkin::~FGUISkin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUISkin::Load(FInputStream& Stream)
 {
-	FPropertyTree<> SkinReg;
+	FPropertyTreeHashKey SkinReg;
 
 	if (!FPropertyUtil::LoadText(Stream, SkinReg))
 		return false;
@@ -87,7 +87,7 @@ bool FGUISkin::Load(FInputStream& Stream)
 
 	// Read color palette
 	{
-		const FPropertyTree<>& Palette = SkinReg.GetContainer("ColorPalette");
+		const FPropertyTreeHashKey& Palette = SkinReg.GetContainer("ColorPalette");
 
 		ivec3 Color;
 
@@ -103,7 +103,7 @@ bool FGUISkin::Load(FInputStream& Stream)
 
 	// Create fonts
 	{
-		const FPropertyTree<>& FontReg = SkinReg.GetContainer("Fonts");
+		const FPropertyTreeHashKey& FontReg = SkinReg.GetContainer("Fonts");
 
 		FString Filename;
 

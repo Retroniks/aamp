@@ -80,7 +80,7 @@ void FGUIRoot::Disable()
 // Function:	InitializeElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIRoot::InitializeElement(const FGUIElementSP& Element, const FPropertyTree<>& Properties)
+void FGUIRoot::InitializeElement(const FGUIElementSP& Element, const FPropertyTreeHashKey& Properties)
 {
 	if (!Element->m_pRoot)
 	{

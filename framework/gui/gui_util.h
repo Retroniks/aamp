@@ -20,7 +20,7 @@ public:
 	static bool CreateElementsFromFile(FGUIElement* pRoot, const FString& Filename);
 
 private:
-	static void CreateElements(FGUIElement* pRoot, const FPropertyTree<>& );
+	static void CreateElements(FGUIElement* pRoot, const FPropertyTreeHashKey& );
 };
 
 // Macros

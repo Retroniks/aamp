@@ -20,7 +20,7 @@ FGUIElementLook* FGUIButtonLook_Standard::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Button");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Button");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -79,7 +79,7 @@ FGUIElementLook* FGUIButtonLook_Toggle::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTree<>& Properties = pSkin->GetElementProperties("ToggleButton");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("ToggleButton");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -133,7 +133,7 @@ FGUIElementLook* FGUIButtonLook_Tab::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTree<>& Properties = pSkin->GetElementProperties("TabButton");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("TabButton");
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
@@ -190,7 +190,7 @@ void FGUIButton::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIButton::OnProperties(const FPropertyTree<>& Properties)
+void FGUIButton::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 

@@ -21,7 +21,7 @@ FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTree<>& Properties = pSkin->GetElementProperties("Frame");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Frame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -57,7 +57,7 @@ FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTree<>& Properties = pSkin->GetElementProperties("ExpandFrame");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("ExpandFrame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -107,7 +107,7 @@ void FGUIFrame::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIFrame::OnProperties(const FPropertyTree<>& Properties)
+void FGUIFrame::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 

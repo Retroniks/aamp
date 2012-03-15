@@ -280,7 +280,7 @@ bool FPropertyUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rProperties)
+bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTreeHashKey& rProperties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -302,7 +302,7 @@ bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rProperti
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		FPropertyTree<> *pProp = &rProperties.GetContainer(Key);
+		FPropertyTreeHashKey *pProp = &rProperties.GetContainer(Key);
 		LoadBinary(rStream, *pProp);
 	}
 
@@ -313,13 +313,13 @@ bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTree<>& rProperti
 // Name:		SaveBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FPropertyUtil::SaveBinary(FOutputStream& rStream, const FPropertyTree<>& Properties)
+bool FPropertyUtil::SaveBinary(FOutputStream& rStream, const FPropertyTreeHashKey& Properties)
 {
 	if (!rStream.IsReady())
 		return false;
 
-	FPropertyTree<>::LConstPropertyIterator PropertyIt;
-	FPropertyTree<>::LConstContainerIterator ContainerIt;
+	FPropertyTreeHashKey::LConstPropertyIterator PropertyIt;
+	FPropertyTreeHashKey::LConstContainerIterator ContainerIt;
 
 	rStream.Write<int32>(Properties.GetNumProperties());
 	rStream.Write<int32>(Properties.GetNumContainers());
@@ -474,7 +474,7 @@ void FPropertyUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* 
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTree<>& rOut)
+void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTreeHashKey& rOut)
 {
 	rOut.Clear();
 
@@ -488,7 +488,7 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPr
 	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
-		FPropertyTree<> *pPC = FNew FPropertyTree<>;
+		FPropertyTreeHashKey *pPC = FNew FPropertyTreeHashKey;
 		rOut.SetContainer(ContainerIt.GetKey(), pPC);
 
 		ConvertStringToHashKey(**ContainerIt, *pPC);
@@ -501,13 +501,13 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPr
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyUtil::ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyTreeStringKey& rOut)
+void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut)
 {
 	rOut.Clear();
 
 	FString Key;
 
-	FPropertyTree<>::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
+	FPropertyTreeHashKey::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
 	while (PropertyIt)
 	{
 		Key.Format("%x", (int)PropertyIt.GetKey());
@@ -516,7 +516,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyT
 		++PropertyIt;
 	}
 
-	FPropertyTree<>::LConstContainerIterator ContainerIt = In.GetContainerIterator();
+	FPropertyTreeHashKey::LConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());

@@ -71,7 +71,7 @@ public:
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Capacity);
 
-	// Make a copy of another array
+	// Copies the content of another array structure
 	void operator = (const FArray<T, TMemCopy>&);
 	// Compares this array with the other array
 	bool operator == (const FArray<T, TMemCopy>&);

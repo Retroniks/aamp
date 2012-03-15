@@ -17,7 +17,7 @@ class FGUILabel : public FGUIElement
 	F_CLASS_DECLARE(FGUILabel, FGUIElement);
 
 public:
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 	void OnPaint(FCanvas* pCanvas);
 
 	void SetText(const FString& Text) { m_Text = Text; }

@@ -47,7 +47,7 @@ void FGUIElement::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIElement::OnProperties(const FPropertyTree<>& Properties)
+void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	const char* ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",

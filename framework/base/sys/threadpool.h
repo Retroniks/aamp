@@ -87,7 +87,7 @@ private:
 
 private:
 	FArrayPOD<LJobDef> m_JobQueue;
-	FArrayPOD<LThreadContext> m_Threads;
+	FArray<LThreadContext> m_Threads;
 
 	FCondition m_JobConsumed;
 	FCondition m_JobQueueNotEmpty;

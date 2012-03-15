@@ -103,7 +103,7 @@ public:
 	~FGUIListView();
 
 	void OnCreate(FGUIRoot* pRoot);
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 
 	void OnPaint(FCanvas* pCanvas);
 	void OnPaintHierarchy(FCanvas* pCanvas, ivec2);

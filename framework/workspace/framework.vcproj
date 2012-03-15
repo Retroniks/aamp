@@ -999,7 +999,7 @@
 					>
 				</File>
 				<File
-					RelativePath="..\drv\input_winconsole\input_winconsole.cpp"
+					RelativePath="..\drv\input_winconsole\inputdrv_winconsole.cpp"
 					>
 				</File>
 			</Filter>

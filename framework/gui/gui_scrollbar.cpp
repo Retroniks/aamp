@@ -26,7 +26,7 @@ FGUIScrollBar::FGUIScrollBar()
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIScrollBar::OnProperties(const FPropertyTree<>& Properties)
+void FGUIScrollBar::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
@@ -74,7 +74,7 @@ void FGUIScrollBarHorizontal::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIScrollBar::OnCreate(pRoot);
 
-	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("HorizontalScrollBar");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -105,7 +105,7 @@ void FGUIScrollBarHorizontal::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIScrollBarHorizontal::OnProperties(const FPropertyTree<>& Properties)
+void FGUIScrollBarHorizontal::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIScrollBar::OnProperties(Properties);
 
@@ -311,7 +311,7 @@ void FGUIScrollBarVertical::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIScrollBar::OnCreate(pRoot);
 
-	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("VerticalScrollBar");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -344,7 +344,7 @@ void FGUIScrollBarVertical::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIScrollBarVertical::OnProperties(const FPropertyTree<>& Properties)
+void FGUIScrollBarVertical::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIScrollBar::OnProperties(Properties);
 

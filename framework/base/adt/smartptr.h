@@ -91,7 +91,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	FSharedPtr
-	// Description: Copy-construct with type checks
+	// Description: Copy-construct with type checks for FClass objects
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
 	F_FORCEINLINE FSharedPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)

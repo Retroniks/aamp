@@ -8,13 +8,13 @@
 
 #include <framework/base/math/vec4.h>
 
-#define COLOR_I2F(x) ((x)*(1.0f/255.0f))
-#define COLOR_F2I(x) uint8((x)*255.0f)
-#define COLOR_F2IC(x) uint8(FClamp(int((x)*255.0f), 0, 255))
+#define F_COLOR_I2F(x) ((x)*(1.0f/255.0f))
+#define F_COLOR_F2I(x) uint8((x)*255.0f)
+#define F_COLOR_F2IC(x) uint8(FClamp(int((x)*255.0f), 0, 255))
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FColor32
-// Description: Color representation
+// Description: 32-bit color representation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FColor32
 {
@@ -22,9 +22,9 @@ public:
 	// Constructs a black color
 	FColor32() : m_R(0), m_G(0), m_B(0), m_A(0) { }
 	// Construct from a single value ranging from 0 to 1
-	FColor32(fp32 X) { m_R = m_G = m_B = m_A = COLOR_F2I(X); }
+	FColor32(fp32 X) { m_R = m_G = m_B = m_A = F_COLOR_F2I(X); }
 	// Construct from four RGBA values ranging from 0 to 1
-	FColor32(fp32 R, fp32 G, fp32 B, fp32 A = 1.0f) : m_R(COLOR_F2I(R)), m_G(COLOR_F2I(G)), m_B(COLOR_F2I(B)), m_A(COLOR_F2I(A)) { }
+	FColor32(fp32 R, fp32 G, fp32 B, fp32 A = 1.0f) : m_R(F_COLOR_F2I(R)), m_G(F_COLOR_F2I(G)), m_B(F_COLOR_F2I(B)), m_A(F_COLOR_F2I(A)) { }
 	// Construct from a single value ranging from 0 to 255
 	FColor32(uint8 c) : m_R(c), m_G(c), m_B(c), m_A(c) { }
 	// Construct from a single value ranging from 0 to 255
@@ -34,15 +34,15 @@ public:
 	// Construct from four RGBA values ranging from 0 to 255
 	FColor32(int R, int G, int B, int A = 255) : m_R((uint8)R), m_G((uint8)G), m_B((uint8)B), m_A((uint8)A) { }
 	// Construct from a existing color but with a new alpha from 0 to 1
-	FColor32(const FColor32& RGB, fp32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(COLOR_F2I(A)) { }
+	FColor32(const FColor32& RGB, fp32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(F_COLOR_F2I(A)) { }
 	// Construct from a existing color but with a new alpha from 0 to 255
 	FColor32(const FColor32& RGB, uint8 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 	// Construct from a existing color but with a new alpha from 0 to 255
 	FColor32(const class FColor128f& c);
 	// Construct from a vec3 ranging from 0 to 1
-	FColor32(const vec3& v) : m_R(COLOR_F2IC(v.x)), m_G(COLOR_F2IC(v.y)), m_B(COLOR_F2IC(v.z)), m_A(255) { }
+	FColor32(const vec3& v) : m_R(F_COLOR_F2IC(v.x)), m_G(F_COLOR_F2IC(v.y)), m_B(F_COLOR_F2IC(v.z)), m_A(255) { }
 	// Construct from a vec4 ranging from 0 to 1
-	FColor32(const vec4& v) : m_R(COLOR_F2IC(v.x)), m_G(COLOR_F2IC(v.y)), m_B(COLOR_F2IC(v.z)), m_A(COLOR_F2IC(v.w)) { }
+	FColor32(const vec4& v) : m_R(F_COLOR_F2IC(v.x)), m_G(F_COLOR_F2IC(v.y)), m_B(F_COLOR_F2IC(v.z)), m_A(F_COLOR_F2IC(v.w)) { }
 	// Construct from a ivec3 ranging from 0 to 255
 	FColor32(const ivec3& v) : m_R((uint8)v.x), m_G((uint8)v.y), m_B((uint8)v.z), m_A(255) { }
 	// Construct from a ivec4 ranging from 0 to 255
@@ -57,19 +57,19 @@ public:
 	void SetG(uint8 G) { m_G = G; }
 	void SetB(uint8 B) { m_B = B; }
 	void SetA(uint8 A) { m_A = A; }
-	void SetRf(fp32 R) { m_R = COLOR_F2I(R); }
-	void SetGf(fp32 G) { m_G = COLOR_F2I(G); }
-	void SetBf(fp32 B) { m_B = COLOR_F2I(B); }
-	void SetAf(fp32 A) { m_A = COLOR_F2I(A); }
+	void SetRf(fp32 R) { m_R = F_COLOR_F2I(R); }
+	void SetGf(fp32 G) { m_G = F_COLOR_F2I(G); }
+	void SetBf(fp32 B) { m_B = F_COLOR_F2I(B); }
+	void SetAf(fp32 A) { m_A = F_COLOR_F2I(A); }
 
 	uint8 GetR() const { return m_R; }
 	uint8 GetG() const { return m_G; }
 	uint8 GetB() const { return m_B; }
 	uint8 GetA() const { return m_A; }
-	fp32 GetRf() const { return COLOR_I2F(m_R); }
-	fp32 GetGf() const { return COLOR_I2F(m_G); }
-	fp32 GetBf() const { return COLOR_I2F(m_B); }
-	fp32 GetAf() const { return COLOR_I2F(m_A); }
+	fp32 GetRf() const { return F_COLOR_I2F(m_R); }
+	fp32 GetGf() const { return F_COLOR_I2F(m_G); }
+	fp32 GetBf() const { return F_COLOR_I2F(m_B); }
+	fp32 GetAf() const { return F_COLOR_I2F(m_A); }
 
 	uint32 GetRGBA32() const { return (GetR()<<24) | (GetG()<<16) | (GetB()<<8) | GetA(); }
 	uint32 GetBGRA32() const { return (GetB()<<24) | (GetG()<<16) | (GetR()<<8) | GetA(); }
@@ -129,7 +129,7 @@ public:
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FColor128f
-// Description: Color representation
+// Description: 128-bit floating point color representation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FColor128f
 {
@@ -141,17 +141,17 @@ public:
 	// Construct from four RGBA values ranging from 0 to 1
 	FColor128f(fp32 R, fp32 G, fp32 B, fp32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
 	// Construct from a single value ranging from 0 to 255
-	FColor128f(uint8 c) { m_R = m_G = m_B = m_A = COLOR_I2F(c); }
+	FColor128f(uint8 c) { m_R = m_G = m_B = m_A = F_COLOR_I2F(c); }
 	// Construct from a single value ranging from 0 to 255
-	FColor128f(uint32 c) : m_R(COLOR_I2F(c>>24)), m_G(COLOR_I2F((c>>16)&0xFF)), m_B(COLOR_I2F((c>>8)&0xFF)), m_A(COLOR_I2F(c&0xFF)) { }
+	FColor128f(uint32 c) : m_R(F_COLOR_I2F(c>>24)), m_G(F_COLOR_I2F((c>>16)&0xFF)), m_B(F_COLOR_I2F((c>>8)&0xFF)), m_A(F_COLOR_I2F(c&0xFF)) { }
 	// Construct from four RGBA values ranging from 0 to 255
-	FColor128f(uint8 R, uint8 G, uint8 B, uint8 A = 255) : m_R(COLOR_I2F(R)), m_G(COLOR_I2F(G)), m_B(COLOR_I2F(B)), m_A(COLOR_I2F(A)) { }
+	FColor128f(uint8 R, uint8 G, uint8 B, uint8 A = 255) : m_R(F_COLOR_I2F(R)), m_G(F_COLOR_I2F(G)), m_B(F_COLOR_I2F(B)), m_A(F_COLOR_I2F(A)) { }
 	// Construct from four RGBA values ranging from 0 to 255
-	FColor128f(int R, int G, int B, int A = 255) : m_R(COLOR_I2F(R)), m_G(COLOR_I2F(G)), m_B(COLOR_I2F(B)), m_A(COLOR_I2F(A)) { }
+	FColor128f(int R, int G, int B, int A = 255) : m_R(F_COLOR_I2F(R)), m_G(F_COLOR_I2F(G)), m_B(F_COLOR_I2F(B)), m_A(F_COLOR_I2F(A)) { }
 	// Construct from a existing color but with a new alpha from 0 - 1
 	FColor128f(const FColor128f& RGB, fp32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 	// Construct from a existing color but with a new alpha from 0 - 255
-	FColor128f(const FColor128f& RGB, uint32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(COLOR_I2F(A)) { }
+	FColor128f(const FColor128f& RGB, uint32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(F_COLOR_I2F(A)) { }
 	// Construct from a existing 32-bit color
 	FColor128f(const FColor32& c) : m_R(c.GetRf()), m_G(c.GetGf()), m_B(c.GetBf()), m_A(c.GetAf()) { }
 	// Construct from a vec3 ranging from 0 to 1
@@ -159,9 +159,9 @@ public:
 	// Construct from a vec4 ranging from 0 to 1
 	FColor128f(const vec4& v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(v.w) { }
 	// Construct from a ivec3 ranging from 0 to 255
-	FColor128f(const ivec3& v) : m_R(COLOR_I2F(v.x)), m_G(COLOR_I2F(v.y)), m_B(COLOR_I2F(v.z)), m_A(1.0f) { }
+	FColor128f(const ivec3& v) : m_R(F_COLOR_I2F(v.x)), m_G(F_COLOR_I2F(v.y)), m_B(F_COLOR_I2F(v.z)), m_A(1.0f) { }
 	// Construct from a ivec4 ranging from 0 to 255
-	FColor128f(const ivec4& v) : m_R(COLOR_I2F(v.x)), m_G(COLOR_I2F(v.y)), m_B(COLOR_I2F(v.z)), m_A(COLOR_I2F(v.w)) { }
+	FColor128f(const ivec4& v) : m_R(F_COLOR_I2F(v.x)), m_G(F_COLOR_I2F(v.y)), m_B(F_COLOR_I2F(v.z)), m_A(F_COLOR_I2F(v.w)) { }
 
 	// Make this a white color
 	void SetWhite() { m_R = m_G = m_B = m_A = 1.0f; }
@@ -174,19 +174,19 @@ public:
 	// Gamma correct color
 	void GammaCorrection(fp32 Gamma);
 
-	void SetR(int R) { m_R = COLOR_I2F(R); }
-	void SetG(int G) { m_G = COLOR_I2F(G); }
-	void SetB(int B) { m_B = COLOR_I2F(B); }
-	void SetA(int A) { m_A = COLOR_I2F(A); }
+	void SetR(int R) { m_R = F_COLOR_I2F(R); }
+	void SetG(int G) { m_G = F_COLOR_I2F(G); }
+	void SetB(int B) { m_B = F_COLOR_I2F(B); }
+	void SetA(int A) { m_A = F_COLOR_I2F(A); }
 	void SetRf(fp32 R) { m_R = R; }
 	void SetGf(fp32 G) { m_G = G; }
 	void SetBf(fp32 B) { m_B = B; }
 	void SetAf(fp32 A) { m_A = A; }
 
-	int GetR() const { return COLOR_F2I(m_R); }
-	int GetG() const { return COLOR_F2I(m_G); }
-	int GetB() const { return COLOR_F2I(m_B); }
-	int GetA() const { return COLOR_F2I(m_A); }
+	int GetR() const { return F_COLOR_F2I(m_R); }
+	int GetG() const { return F_COLOR_F2I(m_G); }
+	int GetB() const { return F_COLOR_F2I(m_B); }
+	int GetA() const { return F_COLOR_F2I(m_A); }
 	fp32 GetRf() const { return m_R; }
 	fp32 GetGf() const { return m_G; }
 	fp32 GetBf() const { return m_B; }

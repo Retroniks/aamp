@@ -74,13 +74,13 @@ public:
 		return static_cast<const TClass*>(this);
 	}
 
-	template <typename TClass>
-	FSharedPtr<TClass> SafeCastSP() const
-	{
-		F_ASSERT2(m_This.Lock(), "m_This is NULL");
-		F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
-		return m_This.Lock().template StaticCast<TClass>();
-	}
+	//template <typename TClass>
+	//FSharedPtr<TClass> SafeCastSP() const
+	//{
+	//	F_ASSERT2(m_This.Lock(), "m_This is NULL");
+	//	F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
+	//	return m_This.Lock().template StaticCast<TClass>();
+	//}
 
 	// Smart pointer to 'this'
 	FClassWP m_This;

@@ -20,7 +20,7 @@ public:
 	FGUIGridAttach();
 	~FGUIGridAttach();
 
-	void OnProperties(const FPropertyTree<>&);
+	void OnProperties(const FPropertyTreeHashKey&);
 	void SetSize(const ivec2& Size);
 
 private:
@@ -58,7 +58,7 @@ FGUIGridAttach::~FGUIGridAttach()
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIGridAttach::OnProperties(const FPropertyTree<>& Properties)
+void FGUIGridAttach::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	m_GridMapping.Clear();
 
@@ -69,7 +69,7 @@ void FGUIGridAttach::OnProperties(const FPropertyTree<>& Properties)
 
 	F_ASSERT2(m_GridCountH > 0 && m_GridCountV > 0, "Grid count must be larger than zero");
 
-	FPropertyTree<>::LConstContainerIterator It = Properties.GetContainerIterator();
+	FPropertyTreeHashKey::LConstContainerIterator It = Properties.GetContainerIterator();
 	while (It)
 	{
 		int GridIndex = 0;

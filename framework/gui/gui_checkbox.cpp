@@ -27,7 +27,7 @@ void FGUICheckBox::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIElement::OnCreate(pRoot);
 
-	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("CheckBox");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("CheckBox");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;
@@ -45,7 +45,7 @@ void FGUICheckBox::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUICheckBox::OnProperties(const FPropertyTree<>& Properties)
+void FGUICheckBox::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 

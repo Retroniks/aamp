@@ -54,7 +54,7 @@ void FGUITreeViewItem::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIListViewItem::OnCreate(pRoot);
 
-	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("TreeView");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TreeView");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
@@ -212,7 +212,7 @@ void FGUITreeView::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUITreeView::OnProperties(const FPropertyTree<>& Properties)
+void FGUITreeView::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 

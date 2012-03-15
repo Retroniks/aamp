@@ -27,7 +27,7 @@ public:
 	FGUIScrollBar();
 	virtual ~FGUIScrollBar() { }
 
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 
 	void Scroll(int Steps);
 
@@ -66,7 +66,7 @@ public:
 	FGUIScrollBarHorizontal();
 
 	void OnCreate(FGUIRoot* pRoot);
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 	void OnPaint(FCanvas* pCanvas);
 
 private:
@@ -112,7 +112,7 @@ public:
 	FGUIScrollBarVertical();
 
 	void OnCreate(FGUIRoot* pRoot);
-	void OnProperties(const FPropertyTree<>& );
+	void OnProperties(const FPropertyTreeHashKey& );
 	void OnPaint(FCanvas* pCanvas);
 
 private:

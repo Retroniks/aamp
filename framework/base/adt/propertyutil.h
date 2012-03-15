@@ -71,11 +71,11 @@ public:
 	static bool LoadINI(FInputStream&, FPropertyTreeStringKey&);
 	static bool SaveINI(FOutputStream&, const FPropertyTreeStringKey&);
 
-	static bool LoadBinary(FInputStream&, FPropertyTree<>&);
-	static bool SaveBinary(FOutputStream&, const FPropertyTree<>&);
+	static bool LoadBinary(FInputStream&, FPropertyTreeHashKey&);
+	static bool SaveBinary(FOutputStream&, const FPropertyTreeHashKey&);
 
-	static void ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTree<>& rOut);
-	static void ConvertHashToStringKey(const FPropertyTree<>& In, FPropertyTreeStringKey& rOut);
+	static void ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTreeHashKey& rOut);
+	static void ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut);
 
 	static void GenerateSequentialKey(FString&);
 

@@ -201,7 +201,7 @@ void FGUIListView::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIElement::OnCreate(pRoot);
 
-	const FPropertyTree<>& Properties = m_pSkin->GetElementProperties("TextBox");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -223,7 +223,7 @@ void FGUIListView::OnCreate(FGUIRoot* pRoot)
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIListView::OnProperties(const FPropertyTree<>& Properties)
+void FGUIListView::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 

@@ -12,10 +12,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FColor32::FColor32(const class FColor128f& c)
 {
-	m_R = COLOR_F2IC(c.GetRf());
-	m_G = COLOR_F2IC(c.GetGf());
-	m_B = COLOR_F2IC(c.GetBf());
-	m_A = COLOR_F2IC(c.GetAf());
+	m_R = F_COLOR_F2IC(c.GetRf());
+	m_G = F_COLOR_F2IC(c.GetGf());
+	m_B = F_COLOR_F2IC(c.GetBf());
+	m_A = F_COLOR_F2IC(c.GetAf());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

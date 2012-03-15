@@ -14,7 +14,7 @@ F_CLASS_REGISTER(FGUILabel);
 // Function:	OnProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUILabel::OnProperties(const FPropertyTree<>& Properties)
+void FGUILabel::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
