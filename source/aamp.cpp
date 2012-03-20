@@ -443,7 +443,7 @@ void XMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 
 		// Auto play next song
 		{
-			FMutexLock Lock(pModulePlayer->m_RenderingMutex);
+			F_SCOPE_LOCK_MUTEX(pModulePlayer->m_RenderingMutex);
 			if (!pModulePlayer->m_Replayer->IsPlaying())
 				pModulePlayer->PlayNextSong();
 		}
@@ -457,7 +457,7 @@ void XMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 bool XMoudlePlayer::PlaySong(const FString& File)
 {
 	// Need to lock so we don't change m_Song during rendering
-	FMutexLock Lock(m_RenderingMutex);
+	F_SCOPE_LOCK_MUTEX(m_RenderingMutex);
 
 	m_Replayer->PlaybackStop();
 
@@ -535,7 +535,7 @@ void XMoudlePlayer::PlayPreviousSong()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void XMoudlePlayer::PrintLayout(bool bEndScreen, bool bNoClear)
 {
-	FMutexLock Lock(m_RenderingMutex);
+	F_SCOPE_LOCK_MUTEX(m_RenderingMutex);
 
 	if (!bNoClear)
 	{
@@ -564,7 +564,7 @@ void XMoudlePlayer::PrintLayout(bool bEndScreen, bool bNoClear)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void XMoudlePlayer::PrintPlaylist()
 {
-	FMutexLock Lock(m_RenderingMutex);
+	F_SCOPE_LOCK_MUTEX(m_RenderingMutex);
 
 	int nSongs = m_Playlist.GetNumSongs();
 	int nVisible = FMin(nSongs, 18);
@@ -632,7 +632,7 @@ void XMoudlePlayer::PrintPlaylist()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void XMoudlePlayer::PrintPlayback()
 {
-	FMutexLock Lock(m_RenderingMutex);
+	F_SCOPE_LOCK_MUTEX(m_RenderingMutex);
 
 	if (!m_Replayer->IsPlaying())
 		return;
