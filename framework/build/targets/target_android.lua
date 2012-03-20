@@ -1,3 +1,5 @@
+--AddUnit(PathJoin(buildsystem.framework_path, "sdk/sdl"))
+
 function Target.Execute()
 	SetDriversGCCMod(target.settings)
 

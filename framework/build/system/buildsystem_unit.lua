@@ -29,7 +29,9 @@ function DefaultBuild(self)
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
 	local output = nil
 
---	cpp_src = BatchCFiles(cpp_src, "unit_" .. self.targetname, 8)
+	if self.batchbuild then
+		cpp_src = BatchCFiles(cpp_src, "unit_" .. self.targetname, 8)
+	end
 
 	if next(c_src) ~= nil or next(cpp_src) ~= nil then
 		local obj = Compile(self.settings, c_src, cpp_src)
@@ -62,6 +64,7 @@ function NewUnit(name, path)
 	unit.shared_library = false
 	unit.executable = false
 	unit.postcopy = nil
+	unit.batchbuild = not true
 
 	unit.using_table = {}
 	unit.Using = Using

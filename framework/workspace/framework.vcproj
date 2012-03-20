@@ -1068,6 +1068,10 @@
 			Name="input"
 			>
 			<File
+				RelativePath="..\input\build.lua"
+				>
+			</File>
+			<File
 				RelativePath="..\input\inputdrv.cpp"
 				>
 			</File>

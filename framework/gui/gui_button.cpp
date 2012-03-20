@@ -35,7 +35,7 @@ FGUIElementLook* FGUIButtonLook_Standard::Create(const FGUISkin* pSkin)
 		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, BorderSize);
 	}
 
-	return Look.GetPtr();
+	return Look;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -94,7 +94,7 @@ FGUIElementLook* FGUIButtonLook_Toggle::Create(const FGUISkin* pSkin)
 		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, BorderSize);
 	}
 
-	return Look.GetPtr();
+	return Look;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -148,7 +148,7 @@ FGUIElementLook* FGUIButtonLook_Tab::Create(const FGUISkin* pSkin)
 		Look->m_SkinPart_ButtonDown = FGUISkinPart(ActiveRect, BorderSize);
 	}
 
-	return Look.GetPtr();
+	return Look;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

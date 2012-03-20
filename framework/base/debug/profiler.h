@@ -13,7 +13,7 @@
 uint32 FHash32(const char*);
 
 template <typename T> class FArrayPOD;
-template <typename T, bool TMemCopy> class FArray;
+template <typename T, bool TMEMCOPY> class FArray;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FScope

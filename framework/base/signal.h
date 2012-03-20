@@ -53,14 +53,14 @@ public:
 // Class:		FSignal1
 // Description: 1 argument signal
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TArg0>
-class FSignal1 : public FSignalBase< FFunction1<TArg0> >, public FFunction1<TArg0>
+template <typename TARG0>
+class FSignal1 : public FSignalBase< FFunction1<TARG0> >, public FFunction1<TARG0>
 {
 public:
-	void operator() (TArg0 Arg0)
+	void operator() (TARG0 Arg0)
 	{
-		for (int i = 0; i < FSignalBase< FFunction1<TArg0> >::m_Connections.GetLength(); i++)
-			(*FSignalBase< FFunction1<TArg0> >::m_Connections[i])(Arg0);
+		for (int i = 0; i < FSignalBase< FFunction1<TARG0> >::m_Connections.GetLength(); i++)
+			(*FSignalBase< FFunction1<TARG0> >::m_Connections[i])(Arg0);
 	}
 };
 
@@ -68,14 +68,14 @@ public:
 // Class:		FSignal2
 // Description: 2 argument signal
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TArg0, typename TArg1>
-class FSignal2 : public FSignalBase< FFunction2<TArg0, TArg1> >, public FFunction2<TArg0, TArg1>
+template <typename TARG0, typename TARG1>
+class FSignal2 : public FSignalBase< FFunction2<TARG0, TARG1> >, public FFunction2<TARG0, TARG1>
 {
 public:
-	void operator() (TArg0 Arg0, TArg1 Arg1)
+	void operator() (TARG0 Arg0, TARG1 Arg1)
 	{
-		for (int i = 0; i < FSignalBase< FFunction2<TArg0, TArg1> >::m_Connections.GetLength(); i++)
-			(*FSignalBase< FFunction2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
+		for (int i = 0; i < FSignalBase< FFunction2<TARG0, TARG1> >::m_Connections.GetLength(); i++)
+			(*FSignalBase< FFunction2<TARG0, TARG1> >::m_Connections[i])(Arg0, Arg1);
 	}
 };
 
@@ -83,19 +83,19 @@ public:
 // Class:		FSignalFunction1
 // Description: Used to connect a signal to another signal
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TArg0>
-class FSignalFunction1 : public FFunction1<TArg0>
+template <typename TARG0>
+class FSignalFunction1 : public FFunction1<TARG0>
 {
 public:
-	FSignalFunction1(FSignal1<TArg0>& rSignal) : m_pSignal(&rSignal)
+	FSignalFunction1(FSignal1<TARG0>& rSignal) : m_pSignal(&rSignal)
 	{
 	}
 
-	void operator() (TArg0 Arg0)
+	void operator() (TARG0 Arg0)
 	{
 		(*m_pSignal)(Arg0);
 	}
 
 private:
-	FSignal1<TArg0>* m_pSignal;
+	FSignal1<TARG0>* m_pSignal;
 };

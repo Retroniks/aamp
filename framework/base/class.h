@@ -47,10 +47,10 @@ public:
 		return OtherClassHash == FClass::GetClassNameHashStatic();
 	}
 
-	template <typename TClass>
+	template <typename TCLASS>
 	bool IsClass() const
 	{
-		return IsClass(TClass::GetClassNameHashStatic());
+		return IsClass(TCLASS::GetClassNameHashStatic());
 	}
 
 	// Returns the hash value of the class name
@@ -60,26 +60,26 @@ public:
 		return Hash;
 	}
 
-	template <typename TClass>
-	TClass* SafeCast()
+	template <typename TCLASS>
+	TCLASS* SafeCast()
 	{
-		F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
-		return static_cast<TClass*>(this);
+		F_ASSERT2(IsClass<TCLASS>(), "Illegal pointer cast");
+		return static_cast<TCLASS*>(this);
 	}
 
-	template <typename TClass>
-	const TClass* SafeCast() const
+	template <typename TCLASS>
+	const TCLASS* SafeCast() const
 	{
-		F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
-		return static_cast<const TClass*>(this);
+		F_ASSERT2(IsClass<TCLASS>(), "Illegal pointer cast");
+		return static_cast<const TCLASS*>(this);
 	}
 
-	//template <typename TClass>
-	//FSharedPtr<TClass> SafeCastSP() const
+	//template <typename TCLASS>
+	//FSharedPtr<TCLASS> SafeCastSP() const
 	//{
 	//	F_ASSERT2(m_This.Lock(), "m_This is NULL");
-	//	F_ASSERT2(IsClass<TClass>(), "Illegal pointer cast");
-	//	return m_This.Lock().template StaticCast<TClass>();
+	//	F_ASSERT2(IsClass<TCLASS>(), "Illegal pointer cast");
+	//	return m_This.Lock().template StaticCast<TCLASS>();
 	//}
 
 	// Smart pointer to 'this'
@@ -170,10 +170,10 @@ FSharedPtr<T> FClassFactory::Create()
 				return true;																\
 			return SuperClass::IsClass(OtherClassHash);										\
 		}																					\
-		template <typename TClass>															\
+		template <typename TCLASS>															\
 		bool IsClass() const																\
 		{																					\
-			return IsClass(TClass::GetClassNameHashStatic());								\
+			return IsClass(TCLASS::GetClassNameHashStatic());								\
 		}																					\
 	private:
 
@@ -195,10 +195,10 @@ FSharedPtr<T> FClassFactory::Create()
 			return	SuperClass1::IsClass(OtherClassHash) ||									\
 					SuperClass2::IsClass(OtherClassHash);									\
 		}																					\
-		template <typename TClass>															\
+		template <typename TCLASS>															\
 		bool IsClass() const																\
 		{																					\
-			return IsClass(TClass::GetClassNameHashStatic());								\
+			return IsClass(TCLASS::GetClassNameHashStatic());								\
 		}																					\
 	private:
 

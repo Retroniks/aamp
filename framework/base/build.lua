@@ -1,4 +1,3 @@
---Unit:Using("../sdk/sdl")
 Unit:Using("../sdk/glfw")
 
 function Unit:PatchHeaders(settings)

@@ -12,20 +12,20 @@
 // Class:		FMap
 // Description: Map container
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TKey, typename TValue>
+template <typename TKEY, typename TVALUE>
 class FMap
 {
 	class LKeyValue
 	{
 	public:
 		LKeyValue() { }
-		LKeyValue(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
+		LKeyValue(const TKEY& Key, const TVALUE& Value) : m_Key(Key), m_Value(Value) { }
 
 		bool operator <  (const LKeyValue& Other) const { return m_Key < Other.m_Key; }
 		bool operator == (const LKeyValue& Other) const { return m_Key == Other.m_Key; }
 
-		TKey m_Key;
-		TValue m_Value;
+		TKEY m_Key;
+		TVALUE m_Value;
 	};
 
 public:
@@ -44,19 +44,19 @@ public:
 			++m_pCurrent;
 		}
 
-		F_FORCEINLINE TValue& operator * ()
+		F_FORCEINLINE TVALUE& operator * ()
 		{
 			F_ASSERT(IsValid());
 			return m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE TValue* operator -> ()
+		F_FORCEINLINE TVALUE* operator -> ()
 		{
 			F_ASSERT(IsValid());
 			return &m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_FORCEINLINE const TKEY& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 		F_FORCEINLINE bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
@@ -80,19 +80,19 @@ public:
 			++m_pCurrent;
 		}
 
-		F_FORCEINLINE const TValue& operator * () const
+		F_FORCEINLINE const TVALUE& operator * () const
 		{
 			F_ASSERT(IsValid());
 			return m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TValue* operator -> () const
+		F_FORCEINLINE const TVALUE* operator -> () const
 		{
 			F_ASSERT(IsValid());
 			return &m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_FORCEINLINE const TKEY& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 		F_FORCEINLINE bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
@@ -169,7 +169,7 @@ public:
 	// Function:	Find
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	LIterator Find(const TKey& Key)
+	LIterator Find(const TKEY& Key)
 	{
 		int i;
 
@@ -183,7 +183,7 @@ public:
 	// Function:	Find
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	LConstIterator Find(const TKey& Key) const
+	LConstIterator Find(const TKEY& Key) const
 	{
 		int i;
 
@@ -197,7 +197,7 @@ public:
 	// Function:	IsKeyUsed
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	bool IsKeyUsed(const TKey& Key) const
+	bool IsKeyUsed(const TKEY& Key) const
 	{
 		int i;
 		return BinarySearch(Key, i);
@@ -222,28 +222,28 @@ public:
 	// Function:	operator []
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TValue& operator [] (const TKey& Key)
+	TVALUE& operator [] (const TKEY& Key)
 	{
 		int i;
 
 		if (BinarySearch(Key, i))
 			return m_Array[i].m_Value;
 
-		return InsertAt(i, LKeyValue(Key, TValue()));
+		return InsertAt(i, LKeyValue(Key, TVALUE()));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	operator []
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	const TValue& operator [] (const TKey& Key) const
+	const TVALUE& operator [] (const TKEY& Key) const
 	{
 		int i;
 
 		if (BinarySearch(Key, i))
 			return m_Array[i].m_Value;
 
-		static TValue DummyValue;
+		static TVALUE DummyValue;
 		return DummyValue;
 	}
 
@@ -270,7 +270,7 @@ private:
 	// Function:	InsertAt
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TValue& InsertAt(int Index, const LKeyValue& KeyValue)
+	TVALUE& InsertAt(int Index, const LKeyValue& KeyValue)
 	{
 		m_Array.InsertAt(Index, KeyValue);
 		return m_Array[Index].m_Value;
@@ -280,7 +280,7 @@ private:
 	// Function:	BinarySearch
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	bool BinarySearch(const TKey& Key, int& rIndex) const
+	bool BinarySearch(const TKEY& Key, int& rIndex) const
 	{
 		int nSize = m_Array.GetLength();
 		int iHigh = nSize;

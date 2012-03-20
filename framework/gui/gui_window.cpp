@@ -45,7 +45,7 @@ FGUIElementLook* FGUIWindowLook_Standard::Create(const FGUISkin* pSkin)
 		Look->m_SkinPart_TitleBarActive = FGUISkinPart(TitleBarActive, TitleBarBorder);
 	}
 
-	return Look.GetPtr();
+	return Look;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

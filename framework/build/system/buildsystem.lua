@@ -5,29 +5,30 @@ function ModulePath()
 	return ""
 end
 
-engine = {}
-engine.path = ModulePath()
-engine.targets = {}
-engine.configs = {}
-engine.units = {}
-engine.unitstack = {}
+buildsystem = {}
+buildsystem.path = ModulePath()
+buildsystem.framework_path = PathJoin(buildsystem.path, "../../");
+buildsystem.targets = {}
+buildsystem.configs = {}
+buildsystem.units = {}
+buildsystem.unitstack = {}
 
-Import(PathJoin(engine.path, "buildsystem_unit.lua"))
-Import(PathJoin(engine.path, "buildsystem_config.lua"))
-Import(PathJoin(engine.path, "buildsystem_target.lua"))
-Import(PathJoin(engine.path, "../drivers/driver_gcc.lua"))
+Import(PathJoin(buildsystem.path, "buildsystem_unit.lua"))
+Import(PathJoin(buildsystem.path, "buildsystem_config.lua"))
+Import(PathJoin(buildsystem.path, "buildsystem_target.lua"))
+Import(PathJoin(buildsystem.path, "../drivers/driver_gcc.lua"))
 
 function AddUnit(path)
 	local name = PathFilename(path)
 	local unit = NewUnit(name, PathJoin(_bam_path, path)) -- abs path hack
 	
 	Unit = unit
-	table.insert(engine.unitstack, unit)
+	table.insert(buildsystem.unitstack, unit)
 	Import(PathJoin(unit.path, "build.lua"))
-	table.remove(engine.unitstack, #engine.unitstack)
-	Unit = engine.unitstack[#engine.unitstack]
+	table.remove(buildsystem.unitstack, #buildsystem.unitstack)
+	Unit = buildsystem.unitstack[#buildsystem.unitstack]
 
-	engine.units[name] = unit
+	buildsystem.units[name] = unit
 end
 
 function AddUnitsInDir(path)
@@ -91,7 +92,7 @@ function Build()
 	if ScriptArgs["target"] then
 		table.insert(target_names, ScriptArgs["target"])
 	else
-		for _,t in pairs(engine.targets) do
+		for _,t in pairs(buildsystem.targets) do
 			table.insert(target_names, t.name)
 		end
 	end
@@ -100,7 +101,7 @@ function Build()
 	if ScriptArgs["config"] then
 		table.insert(config_names, ScriptArgs["config"])
 	else
-		for _,c in pairs(engine.configs) do
+		for _,c in pairs(buildsystem.configs) do
 			table.insert(config_names, c.name)
 		end
 	end
@@ -114,14 +115,14 @@ function Build()
 	settings.dll.Output = IntermediateOutput
 
 	for _,t in pairs(target_names) do
-		target = engine.targets[t]
+		target = buildsystem.targets[t]
 		target.settings = settings:Copy()
 		for _,hook in pairs(target.hooks) do
 			hook:Execute()
 		end
 
 		for _,c in pairs(config_names) do
-			config = engine.configs[c]
+			config = buildsystem.configs[c]
 			config.outdir = ".bam/" .. config.name .. "/" .. target.name
 			config.settings = target.settings:Copy()
 			config.settings.link.libpath:Add(config.outdir)
@@ -130,34 +131,39 @@ function Build()
 				hook:Execute()
 			end
 
-			for name,unit in pairs(engine.units) do
+			for name,unit in pairs(buildsystem.units) do
 				unit:Init()
 			end
 
-			for name,unit in pairs(engine.units) do
+			for name,unit in pairs(buildsystem.units) do
 				unit.settings = config.settings:Copy()
-				local patch_list = BuildPatchList(unit, engine.units)
-				--print("Unit " .. name)
-				--print("\tuses")
-				--for _,u in pairs(unit.using_table) do
-				--	print("\t\t" .. u)
-				--end
-				--print("\twill link")
-				--for _,u in pairs(patch_list) do
-				--	print("\t\t" .. u)
-				--end
+				local patch_list = BuildPatchList(unit, buildsystem.units)
+
+				if false then
+					print("Unit " .. name)
+					print("\tuses")
+					for _,u in pairs(unit.using_table) do
+						print("\t\t" .. u)
+					end
+					print("\twill link")
+					for _,u in pairs(patch_list) do
+						print("\t\t" .. u)
+					end
+					print(" ")
+				end
+
 				for _,inc in pairs(patch_list) do
-					local other_unit = engine.units[inc]
+					local other_unit = buildsystem.units[inc]
 					other_unit:Patch(unit.settings)
 				end
 				unit:Patch(unit.settings)
 				for _,inc in pairs(unit.usingheaders_table) do
-					local other_unit = engine.units[inc]
+					local other_unit = buildsystem.units[inc]
 					other_unit:PatchHeaders(unit.settings)
 				end
 			end
 
-			for name,unit in pairs(engine.units) do
+			for name,unit in pairs(buildsystem.units) do
 				unit:Build()
 			end
 		end

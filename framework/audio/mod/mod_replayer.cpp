@@ -199,7 +199,7 @@ void FMODReplayer::ReleaseInternalChannels()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::PlaybackStart(FMODSong* pSong, int FlowFlags)
 {
-	FMutexLock Lock(m_Mutex);
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 
 	PlaybackStop();
 	ReleaseTracks();
@@ -234,7 +234,7 @@ void FMODReplayer::PlaybackStart(FMODSong* pSong, int FlowFlags)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::PlaybackStop()
 {
-	FMutexLock Lock(m_Mutex);
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 
 	m_pSong = 0x0;
 	m_bPlaying = false;
@@ -318,7 +318,7 @@ void FMODReplayer::Tick()
 {
 	if (m_bPlaying)
 	{
-		FMutexLock Lock(m_Mutex);
+		F_SCOPE_LOCK_MUTEX(m_Mutex);
 
 		// Pre-tick
 		m_Flow.TickPre();

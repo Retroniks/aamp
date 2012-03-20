@@ -8,6 +8,7 @@
 #include <framework/base/io/file.h>
 #include <framework/base/adt/path.h>
 #include <framework/base/tracelog.h>
+#include "atomic.h"
 #include "sys.h"
 
 F_ASSERT_STATIC(sizeof(fp32) == 4);
@@ -122,7 +123,7 @@ void FSystem::RemoveSubsystem(FSubsystem* pSubsystem)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
-	FMutexLock Lock(m_MessageMutex);
+	F_SCOPE_LOCK_MUTEX(m_MessageMutex);
 
 	for (int i = 0; i < m_Subsystems.GetLength(); i++)
 		m_Subsystems[i]->OnSystemMessage(Msg);
@@ -137,7 +138,6 @@ void FSystem::Update(const FStepInfo& StepInfo)
 	for (int i = 0; i < m_Subsystems.GetLength(); i++)
 		m_Subsystems[i]->OnSystemUpdate(StepInfo);
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetInstance
@@ -191,6 +191,56 @@ bool FSystem::FileExist(const FString& Filename)
 	FFileReader FileReader;
 	return FileReader.Open(Filename);
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FSpinLock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSpinLock::FSpinLock()
+{
+	m_Lock = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FSpinLock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSpinLock::~FSpinLock()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Lock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSpinLock::Lock()
+{
+	while (!TryLock())
+		;//FSystem::ThreadYield();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TryLock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FSpinLock::TryLock()
+{
+	return FAtomicExchange(m_Lock, 1) == 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Unlock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSpinLock::Unlock()
+{
+	FReadWriteBarrier();
+	FAtomicExchange(m_Lock, 0);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnFile

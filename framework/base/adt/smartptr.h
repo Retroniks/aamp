@@ -68,18 +68,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE explicit FSharedPtr(const FWeakPtr<T>& w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
-	{
-		F_ASSERT(m_pPtr && m_pRefCount);
-		F_ASSERT(m_pRefCount->m_UseCount > 0);
-		m_pRefCount->m_UseCount++;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	FSharedPtr
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE FSharedPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FSharedPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p)
 		{
@@ -94,11 +83,11 @@ public:
 	// Description: Copy-construct with type checks for FClass objects
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	F_FORCEINLINE FSharedPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FSharedPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p.m_pPtr && p.m_pRefCount)
 		{
-			m_pPtr = p.m_pPtr->SafeCast<T>();
+			m_pPtr = p.m_pPtr->template SafeCast<T>();
 			m_pRefCount = p.m_pRefCount;
 			m_pRefCount->m_UseCount++;
 		}
@@ -123,14 +112,12 @@ public:
 		{
 			F_ASSERT(m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
 
-			if (--m_pRefCount->m_UseCount == 0)
-			{
-				m_pRefCount->m_UseCount = 1;
+			// Delete object if this is the only reference to it
+			if (m_pRefCount->m_UseCount <= 1)
 				F_SAFEDELETE(m_pPtr);
-				m_pRefCount->m_UseCount = 0;
-			}
 
-			if (m_pRefCount->m_UseCount == 0 && m_pRefCount->m_WeakCount == 0)
+			// Delete reference count object if this is the last smart pointer object
+			if (--m_pRefCount->m_UseCount == 0 && m_pRefCount->m_WeakCount == 0)
 				F_SAFEDELETE(m_pRefCount);
 		}
 
@@ -224,7 +211,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE FWeakPtr(const FWeakPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FWeakPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p.Lock() != 0x0)
 		{
@@ -239,7 +226,7 @@ public:
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	F_FORCEINLINE FWeakPtr(const FWeakPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FWeakPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		FSharedPtr<T> p2 = p.Lock();
 
@@ -255,7 +242,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE FWeakPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p)
 		{
@@ -270,7 +257,7 @@ public:
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	F_FORCEINLINE FWeakPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		FSharedPtr<T> p2 = p;
 
@@ -301,6 +288,7 @@ public:
 		{
 			F_ASSERT(m_pRefCount->m_UseCount >= 0 && m_pRefCount->m_WeakCount > 0);
 
+			// Delete reference count object if this is the last smart pointer object
 			if (--m_pRefCount->m_WeakCount == 0 && m_pRefCount->m_UseCount == 0)
 				F_SAFEDELETE(m_pRefCount);
 		}
@@ -313,14 +301,14 @@ public:
 	// Function:	Lock
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE FSharedPtr<T> Lock() const
+	FSharedPtr<T> Lock() const
 	{
 		bool bExpired = m_pPtr == 0x0 || m_pRefCount == 0x0 || m_pRefCount->m_UseCount == 0;
 
 		if (bExpired)
 			return FSharedPtr<T>();
 		else
-			return FSharedPtr<T>(*this);
+			return FSharedPtr<T>(m_pPtr, m_pRefCount);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -385,14 +373,12 @@ class FScopePtr
 public:
 	FScopePtr() : m_pPtr(0x0)						{ }
 	FScopePtr(T* p) : m_pPtr(p)						{ }
-	~FScopePtr() 		{ delete m_pPtr; }
+	~FScopePtr()							 		{ delete m_pPtr; }
 
 	void Reset(T* p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
 
-	F_FORCEINLINE T* GetPtr()		 				{ return m_pPtr; }
 	F_FORCEINLINE T& operator * ()					{ return *m_pPtr; }
 	F_FORCEINLINE T* operator -> ()					{ return m_pPtr; }
-	F_FORCEINLINE const T* GetPtr()			const 	{ return m_pPtr; }
 	F_FORCEINLINE const T* operator -> ()	const	{ return m_pPtr; }
 	F_FORCEINLINE const T& operator * ()	const 	{ return *m_pPtr; }
 

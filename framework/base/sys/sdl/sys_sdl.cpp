@@ -149,17 +149,6 @@ void FThread::Wait()
 FMutex::FMutex()
 {
 	m_hHandle = SDL_CreateMutex();
-	m_bOwner = true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMutex
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMutex::FMutex(const FMutex& Mutex)
-{
-	m_hHandle = Mutex.m_hHandle;
-	m_bOwner = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -168,10 +157,7 @@ FMutex::FMutex(const FMutex& Mutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMutex::~FMutex()
 {
-	if (m_bOwner)
-		SDL_DestroyMutex((SDL_mutex*)m_hHandle);
-
-	m_hHandle = 0;
+	SDL_DestroyMutex((SDL_mutex*)m_hHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

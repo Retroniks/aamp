@@ -18,7 +18,7 @@ static FArray< FSharedPtr<FTraceLog::FTraceCallback> > g_TraceCallbacks;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::Attach(const FSharedPtr<FTraceCallback>& Logger)
 {
-	FMutexLock Lock(g_LogMutex);
+	F_SCOPE_LOCK_MUTEX(g_LogMutex);
 	g_TraceCallbacks.PushBack(Logger);
 }
 
@@ -28,7 +28,7 @@ void FTraceLog::Attach(const FSharedPtr<FTraceCallback>& Logger)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::Detach(const FSharedPtr<FTraceCallback>& Logger)
 {
-	FMutexLock Lock(g_LogMutex);
+	F_SCOPE_LOCK_MUTEX(g_LogMutex);
 	g_TraceCallbacks.RemoveSwap(Logger);
 }
 
@@ -38,7 +38,7 @@ void FTraceLog::Detach(const FSharedPtr<FTraceCallback>& Logger)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::DetachAll()
 {
-	FMutexLock Lock(g_LogMutex);
+	F_SCOPE_LOCK_MUTEX(g_LogMutex);
 	g_TraceCallbacks.ClearAndDeallocate();
 }
 
@@ -48,7 +48,7 @@ void FTraceLog::DetachAll()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::OnTrace(const char* pMsg)
 {
-	FMutexLock Lock(g_LogMutex);
+	F_SCOPE_LOCK_MUTEX(g_LogMutex);
 
 	for (int i = g_TraceCallbacks.GetLength(); i--;)
 		g_TraceCallbacks[i]->OnTrace(pMsg);

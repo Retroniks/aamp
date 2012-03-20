@@ -13,10 +13,10 @@ function AddConfig(name, filename)
 	Config = {}
 	ConfigHooks = {}
 	ImportConfig(filename)
-	engine.configs[name] = {}
-	engine.configs[name].filename = filename
-	engine.configs[name].name = name
-	engine.configs[name].hooks = ConfigHooks
+	buildsystem.configs[name] = {}
+	buildsystem.configs[name].filename = filename
+	buildsystem.configs[name].name = name
+	buildsystem.configs[name].hooks = ConfigHooks
 	Config = {}
 	ConfigHooks = {}
 end

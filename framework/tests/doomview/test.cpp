@@ -94,7 +94,6 @@ int main()
 		// Input
 		{
 			FStepInfo StepInfo;
-			NInputKit::Update(StepInfo);
 
 			fp32 WantedShearing = 0;
 
@@ -123,7 +122,7 @@ int main()
 				WantedShearing += 250;
 
 			if (PlayerShearing != WantedShearing)
-				PlayerShearing = FLerp(PlayerShearing, WantedShearing, 5*dT);
+				PlayerShearing = FMathUtil::Lerp(PlayerShearing, WantedShearing, 5*dT);
 
 			if (PlayerVel.x != 0 || PlayerVel.y != 0 || PlayerVel.z != 0)
 			{
@@ -136,7 +135,7 @@ int main()
 
 			const DSector* pSector = World->GetSector(vec2(PlayerPos.x, PlayerPos.y));
 			fp32 NewZ = pSector->m_FloorHeight + 40;
-			PlayerPos.z = FLerp(PlayerPos.z, NewZ, 10*dT);
+			PlayerPos.z = FMathUtil::Lerp(PlayerPos.z, NewZ, 10*dT);
 		}
 
 		// Render view
@@ -168,7 +167,7 @@ int main()
 		dT = fp32(TimerRFPS.Reset());
 
 		{
-			fp32 t = TimerFPS.Reset();
+			fp32 t = (fp32)TimerFPS.Reset();
 			FTraceMessage("FPS: %.0f (%.1f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
 		}
 	}

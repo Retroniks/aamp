@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#if defined F_PLATFORM_WINDOWS 
+#ifdef F_AUDIODRIVER_PORTAUDIO
 
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/adt/array.h>
@@ -85,7 +85,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 {
 	Uninstall();
 
-	FMutexLock Lock(m_Mutex);
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	FDeleteFunction<FVoicePool> Function;
 
 	m_VoicePools.ApplyFunction(Function);
@@ -178,7 +178,7 @@ void FAudioDriver_PortAudio::Uninstall()
 FVoicePool* FAudioDriver_PortAudio::CreateVoicePool(int nChannels)
 {
 	FVoicePool* pVoicePool = FNew FVoicePool(nChannels);
-	FMutexLock Lock(m_Mutex);
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	
 	m_VoicePools.PushBack(pVoicePool);
 
@@ -195,7 +195,7 @@ bool FAudioDriver_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 
 	if (i > -1)
 	{
-		FMutexLock Lock(m_Mutex);
+		F_SCOPE_LOCK_MUTEX(m_Mutex);
 
 		FDelete pVoicePool;
 		m_VoicePools.RemoveAtSwap(i);

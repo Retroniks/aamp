@@ -13,14 +13,14 @@
 // Class:		FArray
 // Description: Generic array class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy = false>
+template <typename T, bool TMEMCOPY = false>
 class FArray
 {
 public:
 	// Creates a zero length array
 	FArray();
 	// Creates a copy of another array
-	FArray(const FArray<T, TMemCopy>& v);
+	FArray(const FArray<T, TMEMCOPY>& v);
 	// Creates a zero length array from user allocated memory
 	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);
 	// Deallocates array memory
@@ -33,7 +33,7 @@ public:
 	// Insert another array the end of this array
 	void Append(const T* pElements, int Length);
 	// Insert another array the end of this array
-	void Append(const FArray<T, TMemCopy>& v);
+	void Append(const FArray<T, TMEMCOPY>& v);
 
 	// Removes the element at the specified index
 	void RemoveAt(int32 iIndex);
@@ -72,9 +72,9 @@ public:
 	void Reserve(int Capacity);
 
 	// Copies the content of another array structure
-	void operator = (const FArray<T, TMemCopy>&);
+	void operator = (const FArray<T, TMEMCOPY>&);
 	// Compares this array with the other array
-	bool operator == (const FArray<T, TMemCopy>&);
+	bool operator == (const FArray<T, TMEMCOPY>&);
 	// Returns a reference to the i'th element
 	F_FORCEINLINE T& operator [] (int i);
 	// Returns a const reference to the i'th element
@@ -119,8 +119,8 @@ private:
 // Function:	FArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::FArray()
+template <typename T, bool TMEMCOPY>
+FArray<T, TMEMCOPY>::FArray()
 {
 	m_Length = 0;
 	m_pData = 0x0;
@@ -133,8 +133,8 @@ FArray<T, TMemCopy>::FArray()
 // Function:	FArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy>& v)
+template <typename T, bool TMEMCOPY>
+FArray<T, TMEMCOPY>::FArray(const FArray<T, TMEMCOPY>& v)
 {
 	m_Length = v.m_Length;
 	m_Capacity = v.m_Length;
@@ -154,8 +154,8 @@ FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy>& v)
 // Function:	FArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
+template <typename T, bool TMEMCOPY>
+FArray<T, TMEMCOPY>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
 {
 	m_Length = 0;
 	m_Capacity = nBytes / sizeof(T);
@@ -168,8 +168,8 @@ FArray<T, TMemCopy>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
 // Function:	~FArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::~FArray()
+template <typename T, bool TMEMCOPY>
+FArray<T, TMEMCOPY>::~FArray()
 {
 	ClearAndDeallocate();
 }
@@ -178,8 +178,8 @@ FArray<T, TMemCopy>::~FArray()
 // Function:	InsertAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::InsertAt(int iIndex, const T& Element)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::InsertAt(int iIndex, const T& Element)
 {
 	InternalExpand(1);
 	F_ASSERT(IsValidIndex(iIndex));
@@ -201,8 +201,8 @@ void FArray<T, TMemCopy>::InsertAt(int iIndex, const T& Element)
 // Function:	PushBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::PushBack(const T& Element)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::PushBack(const T& Element)
 {
 	InternalExpand(1);
 	Construct(m_pData, m_Length - 1, Element);
@@ -212,8 +212,8 @@ void FArray<T, TMemCopy>::PushBack(const T& Element)
 // Function:	Append
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Append(const T* pElements, int Length)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Append(const T* pElements, int Length)
 {
 	InternalExpand(Length);
 
@@ -224,8 +224,8 @@ void FArray<T, TMemCopy>::Append(const T* pElements, int Length)
 // Function:	Append
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Append(const FArray<T, TMemCopy>& v)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Append(const FArray<T, TMEMCOPY>& v)
 {
 	Append(v.GetPtr(), v.GetLength());
 }
@@ -234,8 +234,8 @@ void FArray<T, TMemCopy>::Append(const FArray<T, TMemCopy>& v)
 // Function:	RemoveAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::RemoveAt(int32 iIndex)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::RemoveAt(int32 iIndex)
 {
 	F_ASSERT(IsValidIndex(iIndex));
 
@@ -250,8 +250,8 @@ void FArray<T, TMemCopy>::RemoveAt(int32 iIndex)
 // Function:	RemoveAtSwap
 // Description: O(1) erase. Does not preserve order!
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::RemoveAtSwap(int32 iIndex)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::RemoveAtSwap(int32 iIndex)
 {
 	F_ASSERT(IsValidIndex(iIndex));
 	Destruct(m_pData, iIndex);
@@ -269,8 +269,8 @@ void FArray<T, TMemCopy>::RemoveAtSwap(int32 iIndex)
 // Function:	Remove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-bool FArray<T, TMemCopy>::Remove(const T& Elem)
+template <typename T, bool TMEMCOPY>
+bool FArray<T, TMEMCOPY>::Remove(const T& Elem)
 {
 	for (int i = 0; i < m_Length; i++)
 		if (m_pData[i] == Elem)
@@ -286,8 +286,8 @@ bool FArray<T, TMemCopy>::Remove(const T& Elem)
 // Function:	RemoveSwap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-bool FArray<T, TMemCopy>::RemoveSwap(const T& Elem)
+template <typename T, bool TMEMCOPY>
+bool FArray<T, TMEMCOPY>::RemoveSwap(const T& Elem)
 {
 	for (int i = 0; i < m_Length; i++)
 		if (m_pData[i] == Elem)
@@ -303,8 +303,8 @@ bool FArray<T, TMemCopy>::RemoveSwap(const T& Elem)
 // Function:	PopBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::PopBack()
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::PopBack()
 {
 	F_ASSERT(m_Length > 0);
 	Destruct(m_pData, m_Length-1);
@@ -315,8 +315,8 @@ void FArray<T, TMemCopy>::PopBack()
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Clear()
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Clear()
 {
 	DestructRange(m_pData, 0, m_Length);
 	m_Length = 0;
@@ -326,8 +326,8 @@ void FArray<T, TMemCopy>::Clear()
 // Function:	ClearAndDeallocate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::ClearAndDeallocate()
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::ClearAndDeallocate()
 {
 	Clear();
 
@@ -343,8 +343,8 @@ void FArray<T, TMemCopy>::ClearAndDeallocate()
 // Function:	ApplyFunction
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::ApplyFunction(FFunction1<T&>& Function)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::ApplyFunction(FFunction1<T&>& Function)
 {
 	for (int i = 0; i < m_Length; i++)
 		Function(m_pData[i]);
@@ -354,8 +354,8 @@ void FArray<T, TMemCopy>::ApplyFunction(FFunction1<T&>& Function)
 // Function:	OptimizeCapacity
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::OptimizeCapacity()
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::OptimizeCapacity()
 {
 	if (m_Length > 0)
 		InternalAllocate(m_Length, true);
@@ -367,8 +367,8 @@ void FArray<T, TMemCopy>::OptimizeCapacity()
 // Function:	SetLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::SetLength(int Length)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::SetLength(int Length)
 {
 	F_ASSERT(Length >= 0);
 
@@ -382,8 +382,8 @@ void FArray<T, TMemCopy>::SetLength(int Length)
 // Function:	Expand
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Expand(int n)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Expand(int n)
 {
 	F_ASSERT(n > 0);
 	InternalExpand(n);
@@ -394,8 +394,8 @@ void FArray<T, TMemCopy>::Expand(int n)
 // Function:	Shrink
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Shrink(int n)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Shrink(int n)
 {
 	F_ASSERT(n > 0);
 	DestructRange(m_pData, m_Length - n, m_Length);
@@ -406,8 +406,8 @@ void FArray<T, TMemCopy>::Shrink(int n)
 // Function:	Reserve
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Reserve(int Capacity)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Reserve(int Capacity)
 {
 	InternalAllocate(Capacity);
 }
@@ -416,8 +416,8 @@ void FArray<T, TMemCopy>::Reserve(int Capacity)
 // Function:	GetFirst
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-T& FArray<T, TMemCopy>::GetFirst()
+template <typename T, bool TMEMCOPY>
+T& FArray<T, TMEMCOPY>::GetFirst()
 {
 	F_ASSERT(m_Length > 0);
 	return m_pData[0];
@@ -427,8 +427,8 @@ T& FArray<T, TMemCopy>::GetFirst()
 // Function:	GetFirst
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-const T& FArray<T, TMemCopy>::GetFirst() const
+template <typename T, bool TMEMCOPY>
+const T& FArray<T, TMEMCOPY>::GetFirst() const
 {
 	F_ASSERT(m_Length > 0);
 	return m_pData[0];
@@ -438,8 +438,8 @@ const T& FArray<T, TMemCopy>::GetFirst() const
 // Function:	GetLast
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-T& FArray<T, TMemCopy>::GetLast()
+template <typename T, bool TMEMCOPY>
+T& FArray<T, TMEMCOPY>::GetLast()
 {
 	F_ASSERT(m_Length > 0);
 	return m_pData[m_Length - 1];
@@ -449,8 +449,8 @@ T& FArray<T, TMemCopy>::GetLast()
 // Function:	GetLast
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-const T& FArray<T, TMemCopy>::GetLast() const
+template <typename T, bool TMEMCOPY>
+const T& FArray<T, TMEMCOPY>::GetLast() const
 {
 	F_ASSERT(m_Length > 0);
 	return m_pData[m_Length - 1];
@@ -460,8 +460,8 @@ const T& FArray<T, TMemCopy>::GetLast() const
 // Function:	Find
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-int FArray<T, TMemCopy>::Find(const T& v)
+template <typename T, bool TMEMCOPY>
+int FArray<T, TMEMCOPY>::Find(const T& v)
 {
 	for (int i = 0; i < GetLength(); i++)
 		if (m_pData[i] == v)
@@ -474,8 +474,8 @@ int FArray<T, TMemCopy>::Find(const T& v)
 // Function:	Swap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Swap(int i0, int i1)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Swap(int i0, int i1)
 {
 	F_ASSERT(IsValidIndex(i0) && IsValidIndex(i1));
 
@@ -492,8 +492,8 @@ void FArray<T, TMemCopy>::Swap(int i0, int i1)
 // Function:	Sort
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Sort(bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Sort(bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
 {
 	QuickSort(0, m_Length-1, pfnLessThan, pContext);
 }
@@ -502,8 +502,8 @@ void FArray<T, TMemCopy>::Sort(bool (*pfnLessThan)(const T&, const T&, void*), v
 // Function:	QuickSort
 // Description: Not optimized
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
 {
 	while (i1 > i0)
 	{
@@ -559,8 +559,8 @@ void FArray<T, TMemCopy>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&
 // Function:	operator []
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-T& FArray<T, TMemCopy>::operator [] (int i)
+template <typename T, bool TMEMCOPY>
+T& FArray<T, TMEMCOPY>::operator [] (int i)
 {
 	F_ASSERT(IsValidIndex(i));
 	return m_pData[i];
@@ -570,8 +570,8 @@ T& FArray<T, TMemCopy>::operator [] (int i)
 // Function:	operator []
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-const T& FArray<T, TMemCopy>::operator [] (int i) const
+template <typename T, bool TMEMCOPY>
+const T& FArray<T, TMEMCOPY>::operator [] (int i) const
 {
 	F_ASSERT(IsValidIndex(i));
 	return m_pData[i];
@@ -581,8 +581,8 @@ const T& FArray<T, TMemCopy>::operator [] (int i) const
 // Function:	operator =
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::operator = (const FArray<T, TMemCopy>& v)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::operator = (const FArray<T, TMEMCOPY>& v)
 {
 	Clear();
 	Reserve(v.m_Length);
@@ -595,8 +595,8 @@ void FArray<T, TMemCopy>::operator = (const FArray<T, TMemCopy>& v)
 // Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-bool FArray<T, TMemCopy>::operator == (const FArray<T, TMemCopy>& v)
+template <typename T, bool TMEMCOPY>
+bool FArray<T, TMEMCOPY>::operator == (const FArray<T, TMEMCOPY>& v)
 {
 	if (m_Length != v.m_Length)
 		return false;
@@ -614,8 +614,8 @@ bool FArray<T, TMemCopy>::operator == (const FArray<T, TMemCopy>& v)
 // Function:	InternalExpand
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::InternalExpand(int n)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::InternalExpand(int n)
 {
 	F_ASSERT(n >= 0);
 
@@ -633,8 +633,8 @@ void FArray<T, TMemCopy>::InternalExpand(int n)
 // Function:	InternalShrink
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::InternalShrink(int n)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::InternalShrink(int n)
 {
 	F_ASSERT(n >= 0);
 
@@ -648,8 +648,8 @@ void FArray<T, TMemCopy>::InternalShrink(int n)
 // Function:	InternalAllocate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::InternalAllocate(int Capacity, bool bAllocShrink)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::InternalAllocate(int Capacity, bool bAllocShrink)
 {
 	if (Capacity <= m_Capacity)
 	{
@@ -687,8 +687,8 @@ void FArray<T, TMemCopy>::InternalAllocate(int Capacity, bool bAllocShrink)
 // Function:	GetCapacityFromLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-int FArray<T, TMemCopy>::GetCapacityFromLength(int n)
+template <typename T, bool TMEMCOPY>
+int FArray<T, TMEMCOPY>::GetCapacityFromLength(int n)
 {
 	const int MinLength = 1 << 3;
 	return FMax(MinLength, FRoundNextPow2(n));
@@ -698,10 +698,10 @@ int FArray<T, TMemCopy>::GetCapacityFromLength(int n)
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Construct(T* pPtr, int iIndex, const T& Value)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Construct(T* pPtr, int iIndex, const T& Value)
 {
-	if (TMemCopy)
+	if (TMEMCOPY)
 	{
 		pPtr[iIndex] = Value;
 	}
@@ -715,10 +715,10 @@ void FArray<T, TMemCopy>::Construct(T* pPtr, int iIndex, const T& Value)
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::ConstructRange(T* pPtr, int iStart, int iEnd, const T& Value)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::ConstructRange(T* pPtr, int iStart, int iEnd, const T& Value)
 {
-	if (TMemCopy)
+	if (TMEMCOPY)
 	{
 		pPtr += iStart;
 		for (int i = iEnd - iStart; i--;)
@@ -735,10 +735,10 @@ void FArray<T, TMemCopy>::ConstructRange(T* pPtr, int iStart, int iEnd, const T&
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::ConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::ConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues)
 {
-	if (TMemCopy)
+	if (TMEMCOPY)
 	{
 		FMemCopy(pPtr+iStart, pValues, sizeof(T)*(iEnd-iStart));
 	}
@@ -753,10 +753,10 @@ void FArray<T, TMemCopy>::ConstructRange(T* pPtr, int iStart, int iEnd, const T*
 // Function:	Destruct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Destruct(T* pPtr, int iIndex)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Destruct(T* pPtr, int iIndex)
 {
-	if (!TMemCopy)
+	if (!TMEMCOPY)
 		pPtr[iIndex].~T();
 }
 
@@ -764,10 +764,10 @@ void FArray<T, TMemCopy>::Destruct(T* pPtr, int iIndex)
 // Function:	Destruct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::DestructRange(T* pPtr, int iStart, int iEnd)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::DestructRange(T* pPtr, int iStart, int iEnd)
 {
-	if (!TMemCopy)
+	if (!TMEMCOPY)
 	{
 		for (int i = iStart; i < iEnd; i++)
 			Destruct(pPtr, i);
@@ -778,10 +778,10 @@ void FArray<T, TMemCopy>::DestructRange(T* pPtr, int iStart, int iEnd)
 // Function:	Copy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::Copy(T& rDst, const T& rSrc)
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::Copy(T& rDst, const T& rSrc)
 {
-	//if (TMemCopy)
+	//if (TMEMCOPY)
 	//	FMemCopy(&rDst, &rSrc, sizeof(T));
 	//else
 		rDst = rSrc;
@@ -810,18 +810,18 @@ public:
 // Class:		FArrayInplace
 // Description: Array using inplace memory (stack)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, int TCapacity, bool TMemCopy = false>
-class FArrayInplace : public FArray<T, TMemCopy>
+template <typename T, int TCAPACITY, bool TMEMCOPY = false>
+class FArrayInplace : public FArray<T, TMEMCOPY>
 {
 public:
-	FArrayInplace(bool bAllowHeapGrow = false) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { }
-	FArrayInplace(const FArrayInplace<T, TCapacity, TMemCopy>& v, bool bAllowHeapGrow = false) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { *this = v; }
-	~FArrayInplace() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
+	FArrayInplace(bool bAllowHeapGrow = false) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { }
+	FArrayInplace(const FArrayInplace<T, TCAPACITY, TMEMCOPY>& v, bool bAllowHeapGrow = false) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { *this = v; }
+	~FArrayInplace() { FArray<T, TMEMCOPY>::ClearAndDeallocate(); }
 
-	void operator = (const FArrayInplace<T, TCapacity, TMemCopy>& v) { FArray<T, TMemCopy>::operator = (v); }
+	void operator = (const FArrayInplace<T, TCAPACITY, TMEMCOPY>& v) { FArray<T, TMEMCOPY>::operator = (v); }
 
 private:
-	uint8 m_StaticData[TCapacity * sizeof(T)];
+	uint8 m_StaticData[TCAPACITY * sizeof(T)];
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -830,15 +830,15 @@ private:
 // Class:		FArrayInplacePOD
 // Description: POD specialization
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, int TCapacity>
-class FArrayInplacePOD : public FArrayInplace<T, TCapacity, true>
+template <typename T, int TCAPACITY>
+class FArrayInplacePOD : public FArrayInplace<T, TCAPACITY, true>
 {
 public:
-	FArrayInplacePOD(bool bAllowHeapGrow = false) : FArrayInplace<T, TCapacity, true>(bAllowHeapGrow) { }
-	FArrayInplacePOD(const FArrayInplacePOD<T, TCapacity>& v, bool bAllowHeapGrow = false) : FArrayInplace<T, TCapacity, true>(v, bAllowHeapGrow) { }
-	~FArrayInplacePOD() { FArrayInplace<T, TCapacity, true>::ClearAndDeallocate(); }
+	FArrayInplacePOD(bool bAllowHeapGrow = false) : FArrayInplace<T, TCAPACITY, true>(bAllowHeapGrow) { }
+	FArrayInplacePOD(const FArrayInplacePOD<T, TCAPACITY>& v, bool bAllowHeapGrow = false) : FArrayInplace<T, TCAPACITY, true>(v, bAllowHeapGrow) { }
+	~FArrayInplacePOD() { FArrayInplace<T, TCAPACITY, true>::ClearAndDeallocate(); }
 
-	void operator = (const FArrayInplacePOD<T, TCapacity>& v) { FArrayInplace<T, TCapacity, true>::operator = (v); }
+	void operator = (const FArrayInplacePOD<T, TCAPACITY>& v) { FArrayInplace<T, TCAPACITY, true>::operator = (v); }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

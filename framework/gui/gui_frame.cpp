@@ -33,7 +33,7 @@ FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 		Look->m_SkinPart = FGUISkinPart(FrameRect, BorderSize);
 	}
 
-	return Look.GetPtr();
+	return Look;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -69,7 +69,7 @@ FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 		Look->m_SkinPart = FGUISkinPart(FrameRect, BorderSize);
 	}
 
-	return Look.GetPtr();
+	return Look;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

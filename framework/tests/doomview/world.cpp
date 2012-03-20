@@ -8,7 +8,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void DWorld::Render(DRenderContext* pRC)
 {
-	int iRootNode = m_Nodes.GetSize()-1;
+	int iRootNode = m_Nodes.GetLength() - 1;
 
 	RenderNode(pRC, iRootNode);
 }
@@ -132,10 +132,10 @@ void DWorld::RenderBlueprint(DRenderContext* pRC)
 	int DisplayWidthHalf = pDisplay->GetWidth() / 2;
 	int DisplayHeightHalf = pDisplay->GetHeight() / 2;
 
-	int nE = m_Lines.GetSize();
-	int nV = m_Vertices.GetSize();
+	int nE = m_Lines.GetLength();
+	int nV = m_Vertices.GetLength();
 
-	fp32 Scale = 0.15f + 0.005f*FSin(F_FP32_PI * FGetSystem()->GetTime32());
+	fp32 Scale = 0.15f + 0.005f*(fp32)FSin(F_FP64_PI * FSystem::GetTime());
 
 	for (int i = 0; i < nE; i++)
 	{
@@ -163,7 +163,7 @@ void DWorld::RenderBlueprint(DRenderContext* pRC)
 void DWorld::OnLoad()
 {
 	// Retrive sector pointer for each Subsector/subsector
-	for (int i = 0; i < m_Subsectors.GetSize(); i++)
+	for (int i = 0; i < m_Subsectors.GetLength(); i++)
 	{
 		DSubsector* pSubsector = &m_Subsectors[i];
 		DLineSeg* pSeg = &m_Segs[pSubsector->m_iFirstSeg];
@@ -175,7 +175,7 @@ void DWorld::OnLoad()
 	}
 
 	// Compute length for all line segments
-	for (int i = 0; i < m_Lines.GetSize(); i++)
+	for (int i = 0; i < m_Lines.GetLength(); i++)
 	{
 		DLine* pLine = &m_Lines[i];
 		pLine->m_Length = m_Vertices[pLine->m_iVertex0].GetDistance(m_Vertices[pLine->m_iVertex1]);
@@ -188,7 +188,7 @@ void DWorld::OnLoad()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const DSector* DWorld::GetSector(const vec2& p)
 {
-	int iNode = m_Nodes.GetSize()-1;
+	int iNode = m_Nodes.GetLength()-1;
 
 	while (!(iNode & 0x8000))
 	{

@@ -43,11 +43,12 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FMutex
 {
+	F_CLASS_COPYPROTECT(FMutex);
+
 	friend class FCondition;
 
 public:
 	FMutex();
-	FMutex(const FMutex&);
 	~FMutex();
 
 	// Lock mutex
@@ -56,11 +57,30 @@ public:
 	void Unlock();
 
 private:
-	void operator = (const FMutex&) {}
+	void* m_hHandle;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FSpinLock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FSpinLock
+{
+	F_CLASS_COPYPROTECT(FSpinLock);
+
+public:
+	FSpinLock();
+	~FSpinLock();
+
+	// Lock spinlock
+	void Lock();
+	// Try to lock spinlock and returns true if succeeded
+	bool TryLock();
+	// Unlock spinlock
+	void Unlock();
 
 private:
-	void* m_hHandle;
-	bool m_bOwner : 1;
+	uint32 m_Lock;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -87,18 +107,24 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMutexLock
+// Class:		FScopeLock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMutexLock
+template <typename T>
+class FScopeLock
 {
-	F_CLASS_COPYPROTECT(FMutexLock);
+	F_CLASS_COPYPROTECT(FScopeLock);
 
 public:
-	F_FORCEINLINE FMutexLock(FMutex Mutex) : m_Mutex(Mutex) { m_Mutex.Lock(); }
-	F_FORCEINLINE FMutexLock(FMutex *Mutex) : m_Mutex(*Mutex) { m_Mutex.Lock(); }
-	F_FORCEINLINE ~FMutexLock() { m_Mutex.Unlock(); }
+	F_FORCEINLINE FScopeLock(T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE FScopeLock(T* LockType) : m_LockType(LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE ~FScopeLock() { m_LockType->Unlock(); }
 
 private:
-	FMutex m_Mutex;
+	T* m_LockType;
 };
+
+// Lock mutex macro
+#define F_SCOPE_LOCK_MUTEX(m) FScopeLock<FMutex> Lock##__LINE__(m)
+// Lock spinlock macro
+#define F_SCOPE_LOCK_SPINLOCK(m) FScopeLock<FSpinLock> Lock##__LINE__(m)

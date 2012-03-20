@@ -6,7 +6,6 @@
 
 #pragma once
 
-// ----------------------------------------------------------------
 // Macros and defines
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
@@ -41,13 +40,11 @@
 #	pragma warning(disable : 4018)				// signed/unsigned mismatch
 #endif
 
-// ----------------------------------------------------------------
 // Includes
 #include <cfloat>
 #include "cpu/cpu.h"
 #include "debug/debug.h"
 
-// ----------------------------------------------------------------
 // Global constants
 const fp32 		F_FP32_PI						= 3.1415926535897932384626433832795f;
 const fp32 		F_FP32_PI2						= 6.2831853071795864769252867665590f;
@@ -99,7 +96,6 @@ void FTraceMessage(const char* pFormat, ...);
 	inline void FTraceMessageDebugOnly(const char*, ...) { }
 #endif
 
-// ----------------------------------------------------------------
 // Common includes
 #include "memorymanager.h"
 #include "debug/profiler.h"

@@ -146,17 +146,6 @@ void FThread::Wait()
 FMutex::FMutex()
 {
 	m_hHandle = glfwCreateMutex();
-	m_bOwner = true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMutex
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMutex::FMutex(const FMutex& Mutex)
-{
-	m_hHandle = Mutex.m_hHandle;
-	m_bOwner = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,10 +154,7 @@ FMutex::FMutex(const FMutex& Mutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMutex::~FMutex()
 {
-	if (m_bOwner)
-		glfwDestroyMutex(m_hHandle);
-
-	m_hHandle = 0;
+	glfwDestroyMutex(m_hHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

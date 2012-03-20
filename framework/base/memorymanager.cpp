@@ -247,7 +247,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 {
 	F_ASSERT(Size > 0);
 
-	FMutexLock Lock(g_pMemMutex);
+	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUAF_RENDER_SIZE;
 
@@ -296,7 +296,7 @@ static void DebugFree(void* pPtr, bool bArray)
 	if (pPtr == 0x0)
 		return;
 
-	FMutexLock Lock(g_pMemMutex);
+	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
 
 	SMemoryBlock* pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -396,7 +396,7 @@ void NMemoryManager::GetMemoryStats(SMemoryStats& rStats)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NMemoryManager::DumpAllocations()
 {
-	FMutexLock Lock(g_pMemMutex);
+	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -429,7 +429,7 @@ int NMemoryManager::DumpAllocations()
 bool NMemoryManager::ValidateMemory()
 {
 	F_SCOPE(NMemoryManager::ValidateMemory);
-	FMutexLock Lock(g_pMemMutex);
+	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
 
 	SMemoryBlock* pCurrentBlock = g_pFirst;
 

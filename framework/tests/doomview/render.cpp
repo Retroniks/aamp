@@ -65,7 +65,7 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 
 	DRasterPlane* pPlane = 0x0;
 	int ColumnYMin, ColumnYMax;
-	int nPlanes = m_Planes.GetSize();
+	int nPlanes = m_Planes.GetLength();
 
 	for (int i = 0; i < nPlanes; i++)
 	{
@@ -120,7 +120,7 @@ void DRenderContext::RenderPlanes()
 	fp32 ViewPosX = m_pView->GetPosition().x;
 	fp32 ViewPosY = m_pView->GetPosition().y;
 
-	for (int i = m_Planes.GetSize(); i--;)
+	for (int i = m_Planes.GetLength(); i--;)
 	{
 		const DRasterPlane* pPlane = m_Planes[i];
 		const DTexture* pTexture = pPlane->m_pTexture;
