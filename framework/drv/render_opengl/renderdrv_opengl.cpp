@@ -77,8 +77,7 @@ private:
 	void RefreshTexture(FTexture*);
 	void RefreshRenderTarget(FRenderTarget*);
 
-public:
-//private:
+private:
 	FArray<FRenderResource*> m_DeleteQueue;
 
 	FShaderContext_OpenGL m_ShaderContext;

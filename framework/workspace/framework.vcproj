@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9,00"
+	Version="9.00"
 	Name="libframework"
 	ProjectGUID="{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 	RootNamespace="uncreation"
@@ -342,42 +342,6 @@
 					RelativePath="..\base\sys\threadpool.h"
 					>
 				</File>
-				<Filter
-					Name="win"
-					>
-					<File
-						RelativePath="..\base\sys\win\sys_win.cpp"
-						>
-					</File>
-					<File
-						RelativePath="..\base\sys\win\vsscanf.cpp"
-						>
-					</File>
-				</Filter>
-				<Filter
-					Name="posix"
-					>
-					<File
-						RelativePath="..\base\sys\posix\sys_posix.cpp"
-						>
-					</File>
-				</Filter>
-				<Filter
-					Name="sdl"
-					>
-					<File
-						RelativePath="..\base\sys\sdl\sys_sdl.cpp"
-						>
-					</File>
-				</Filter>
-				<Filter
-					Name="glfw"
-					>
-					<File
-						RelativePath="..\base\sys\glfw\sys_glfw.cpp"
-						>
-					</File>
-				</Filter>
 			</Filter>
 			<Filter
 				Name="io"
@@ -1000,6 +964,58 @@
 				</File>
 				<File
 					RelativePath="..\drv\input_winconsole\inputdrv_winconsole.cpp"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="base_win"
+				>
+				<File
+					RelativePath="..\drv\base_win\base_win.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\drv\base_win\build.lua"
+					>
+				</File>
+				<File
+					RelativePath="..\drv\base_win\vsscanf.cpp"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="base_glfw"
+				>
+				<File
+					RelativePath="..\drv\base_glfw\base_glfw.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\drv\base_glfw\build.lua"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="base_sdl"
+				>
+				<File
+					RelativePath="..\drv\base_sdl\base_sdl.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\drv\base_sdl\build.lua"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="base_posix"
+				>
+				<File
+					RelativePath="..\drv\base_posix\base_posix.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\drv\base_posix\build.lua"
 					>
 				</File>
 			</Filter>
