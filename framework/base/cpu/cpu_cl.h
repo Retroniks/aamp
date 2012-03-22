@@ -5,13 +5,16 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #pragma once
- 
+
 #include <intrin.h>
 
-// Make use of BSWAP instruction
-extern "C" _Check_return_impl_ unsigned short __cdecl _byteswap_ushort(_In_ unsigned short _Short);
-extern "C" _Check_return_impl_ unsigned long  __cdecl _byteswap_ulong (_In_ unsigned long _Long);
-extern "C" _Check_return_impl_ unsigned __int64 __cdecl _byteswap_uint64(_In_ unsigned __int64 _Int64);
+// Shouldn't be needed when compiling with /Oi, I belive...
+#pragma intrinsic(_ReadWriteBarrier)
+#pragma intrinsic(_byteswap_ushort)
+#pragma intrinsic(_byteswap_ulong)
+#pragma intrinsic(_byteswap_uint64)
+#pragma intrinsic(_BitScanForward)
+#pragma intrinsic(_BitScanReverse)
 
 // Byteswap 16-bit value
 F_FORCEINLINE uint16 FByteSwap16(uint16 Value)			{ return _byteswap_ushort(Value); }
@@ -25,6 +28,4 @@ F_FORCEINLINE uint32 FBitScanForward32(uint32 Mask)		{ unsigned long i; _BitScan
 F_FORCEINLINE uint32 FBitScanReverse32(uint32 Mask)		{ unsigned long i; _BitScanReverse(&i, Mask); return i; }
 
 // Read/write compiler barrier
-//void _ReadWriteBarrier(void);
-//#pragma intrinsic(_ReadWriteBarrier)
 #define FReadWriteBarrier _ReadWriteBarrier
