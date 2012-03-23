@@ -276,6 +276,7 @@ void Mutex_Unlock(MutexT hMutex)
 F_ASSERT_STATIC(sizeof(int32) == sizeof(volatile long));
 F_ASSERT_STATIC(sizeof(uint32) == sizeof(volatile long));
 
+/*
 int32 FAtomicIncrement     		(int32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
 int32 FAtomicDecrement     		(int32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }
 int32 FAtomicAdd           		(int32& rDst, int32 Add)				{ return InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
@@ -292,7 +293,7 @@ uint32 FAtomicCompareExchange	(uint32& rDst, uint32 Cmp, uint32 Val)	{ return In
 
 void* FAtomicExchange			(void*& rDst, void* Val)				{ return InterlockedExchangePointer((volatile PVOID*)&rDst, Val); }
 void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return InterlockedCompareExchangePointer((volatile PVOID*)&rDst, Val, Cmp); }
-
+*/
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WinMain
 // Description: N/A

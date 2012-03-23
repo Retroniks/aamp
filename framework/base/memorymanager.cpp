@@ -49,6 +49,8 @@ void* FMemoryAllocatorTLSF::Alloc(int Size, int Alignment)
 	else
 		pBlock = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
 
+	F_ASSERT(pBlock & (RealAlign - 1) == 0);
+
 	if (!pBlock)
 		F_ERROR_OUTOFMEMORY;
 

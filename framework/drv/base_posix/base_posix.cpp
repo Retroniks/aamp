@@ -36,23 +36,6 @@ struct SSignalHandler
 	}
 } g_SignalHandler;
 
-int32 FAtomicIncrement    	 	(int32& rDst)							{ return __sync_fetch_and_add(&rDst, 1); }
-int32 FAtomicDecrement    	 	(int32& rDst)							{ return __sync_fetch_and_sub(&rDst, 1); }
-int32 FAtomicAdd          	 	(int32& rDst, uint32 Add)				{ return __sync_fetch_and_add(&rDst, Add); }
-int32 FAtomicSub          	 	(int32& rDst, uint32 Sub)				{ return __sync_fetch_and_sub(&rDst, Sub); }
-int32 FAtomicExchange     	 	(int32& rDst, uint32 Val)				{ return __sync_lock_test_and_set(&rDst, 0); }
-int32 FAtomicCompareExchange	(int32& rDst, uint32 Cmp, uint32 Val)	{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
-
-uint32 FAtomicIncrement     	(uint32& rDst)							{ return __sync_fetch_and_add(&rDst, 1); }
-uint32 FAtomicDecrement     	(uint32& rDst)							{ return __sync_fetch_and_sub(&rDst, 1); }
-uint32 FAtomicAdd           	(uint32& rDst, uint32 Add)				{ return __sync_fetch_and_add(&rDst, Add); }
-uint32 FAtomicSub           	(uint32& rDst, uint32 Sub)				{ return __sync_fetch_and_sub(&rDst, Sub); }
-uint32 FAtomicExchange      	(uint32& rDst, uint32 Val)				{ return __sync_lock_test_and_set(&rDst, 0); }
-uint32 FAtomicCompareExchange	(uint32& rDst, uint32 Cmp, uint32 Val)	{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
-
-void* FAtomicExchange		 	(void*& rDst, void* Val)					{ return __sync_lock_test_and_set(&rDst, 0); }
-void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FTraverseDirectory
 // Description: N/A

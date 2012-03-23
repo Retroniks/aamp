@@ -227,6 +227,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\base\cpu\cpu_cl.cpp"
+					>
+				</File>
+				<File
 					RelativePath="..\base\cpu\cpu_cl.h"
 					>
 				</File>
