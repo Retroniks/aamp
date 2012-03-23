@@ -49,7 +49,7 @@ void FRenderAttrib::SetDefault()
 	FMemZero(m_pTextures, sizeof(m_pTextures));
 	FMemZero(m_pProgramConstants, sizeof(m_pProgramConstants));
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONFIG_DEBUG
 	m_pShaderName = "";
 #endif
 }
@@ -128,7 +128,7 @@ void FRenderAttrib::SetProgram(const char* pName, uint32 Variation)
 {
 	SetProgram(FHash32(pName), Variation);
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONFIG_DEBUG
 	m_pShaderName = pName;
 #endif
 }

@@ -665,7 +665,7 @@ public:
 	uint32 m_bWriteColor			: 1;
 	uint32 m_bStencil				: 1;
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONFIG_DEBUG
 	const char* m_pShaderName;
 #endif
 };
@@ -736,7 +736,7 @@ typedef FSharedPtr<FRenderTarget> FRenderTargetSP;
 
 // ----------------------------------------------------------------
 // Debugging
-#ifdef F_CONF_RELEASE
+#ifdef F_CONFIG_RELEASE
 #	define F_RENDER_CHECKERRORS
 #else
 	void F_RENDER_CheckErrors(const char* pFile, int Line);

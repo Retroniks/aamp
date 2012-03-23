@@ -480,7 +480,7 @@ int FStrFind(const char* pStr, char ToFind)
 	const char* pRes = strchr(pStr, ToFind);
 
 	if (pRes)
-		return pStr - pRes;
+		return int(pStr - pRes);
 
 	return -1;
 }
@@ -494,7 +494,7 @@ int FStrFind(const char* pStr, const char* pToFind)
 	const char* pRes = strstr(pStr, pToFind);
 
 	if (pRes)
-		return pStr - pRes;
+		return int(pStr - pRes);
 
 	return -1;
 }
@@ -505,7 +505,7 @@ int FStrFind(const char* pStr, const char* pToFind)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int FStrLength(const char* pSrc)
 {
-	return strlen(pSrc);
+	return (int)strlen(pSrc);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

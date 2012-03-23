@@ -17,7 +17,14 @@ typedef FRect<int> FCanvasRect;
 
 enum FCanvasTextStyle
 {
-	FCANVAS_TEXTSTYLE_OUTLINE = F_BIT(0),
+	FCANVAS_TEXTSTYLE_OUTLINE		= F_BIT(0),
+
+// 	F_CANVAS_FLAG_ALIGN_LEFT		= F_BIT(0),
+// 	F_CANVAS_FLAG_ALIGN_RIGHT		= F_BIT(1),
+// 	F_CANVAS_FLAG_ALIGN_TOP			= F_BIT(2),
+// 	F_CANVAS_FLAG_ALIGN_BOTTOM		= F_BIT(3),
+// 	F_CANVAS_FLAG_TEXT_OUTLINE		= F_BIT(4),
+// 	F_CANVAS_FLAG_TEXT_SHADOW		= F_BIT(5),
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,6 +47,6 @@ public:
 	virtual void PaintTexture(const FCanvasRect& Rect, FTexture*, const FColor32& = F_COLOR_WHITE, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, FTexture*, const FColor32& = F_COLOR_WHITE, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 
-	int MeasureText(FFont*, int FontSize, const FString&);
-	int MeasureText(FFont*, int FontSize, const FString&, int iBegin, int iEnd);
+	int MeasureText(FFont*, int FontSize, const FString&) const;
+	int MeasureText(FFont*, int FontSize, const FString&, int iBegin, int iEnd) const;
 };

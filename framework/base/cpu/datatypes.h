@@ -23,8 +23,13 @@
 	typedef unsigned __int16	      			uint16;
 	typedef unsigned __int32           			uint32;
 	typedef unsigned __int64		  			uint64;
-	typedef unsigned int 						puint;
-	typedef signed int							pint;
+#	ifdef _WIN64
+		typedef uint64	 						puint;
+		typedef int64							pint;
+#	else
+		typedef uint32	 						puint;
+		typedef int32							pint;
+#	endif
 #elif defined F_COMPILER_GCC
 #	include <cstdint>
 

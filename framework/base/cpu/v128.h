@@ -30,6 +30,7 @@
 // ----------------------------------------------------------------
 // Intel SSE
 #elif defined SIMD_SSE && defined F_COMPILER_CL
+#	define _INC_CRTDEFS
 #	include <xmmintrin.h>
 
 #	if SIMD_SSE >= 2

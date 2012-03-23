@@ -571,7 +571,7 @@ FRenderDriver_OpenGL::~FRenderDriver_OpenGL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char* pName)
 {
-#ifdef F_CONF_RELEASE
+#ifdef F_CONFIG_RELEASE
 	bool bDebugContext = false;
 #else
 	bool bDebugContext = true;
@@ -885,7 +885,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 		m_pLastShader = pShader;
 		bNewShader = true;
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONFIG_DEBUG
 		if (!bForce && !pShader)
 		{
 			//FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_pShaderName);
@@ -1176,14 +1176,14 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
   	F_RENDER_CHECKERRORS;
 }
 
-#ifndef F_CONF_RELEASE
+#ifndef F_CONFIG_RELEASE
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	F_RENDER_CheckErrors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void F_RENDER_CheckErrors(const char* pFile, int Line)
 {
-#ifndef F_CONF_RELEASE
+#ifndef F_CONFIG_RELEASE
 	int Error;
 
 	while ((Error = glGetError()) != GL_NO_ERROR)

@@ -41,8 +41,8 @@ uint32 FAtomicExchange(uint32& rDst, uint32 Val)					{ return _InterlockedExchan
 uint32 FAtomicCompareExchange(uint32& rDst, uint32 Cmp, uint32 Val)	{ return _InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
 
 #if defined(_M_IA64) || defined(_M_AMD64)
-void* FAtomicExchange(void*& rDst, void* Val)						{ return _InterlockedExchangePointer((volatile void**)&rDst, Val); }
-void* FAtomicCompareExchange(void*& rDst, void* Cmp, void* Val)		{ return _InterlockedCompareExchangePointer((volatile void*)&rDst, Val, Cmp); }
+void* FAtomicExchange(void*& rDst, void* Val)						{ return _InterlockedExchangePointer((void* volatile*)&rDst, Val); }
+void* FAtomicCompareExchange(void*& rDst, void* Cmp, void* Val)		{ return _InterlockedCompareExchangePointer((void* volatile*)&rDst, Val, Cmp); }
 #else
 void* FAtomicExchange(void*& rDst, void* Val)						{ return (void*)_InterlockedExchange((volatile long*)&rDst, (long)Val); }
 void* FAtomicCompareExchange(void*& rDst, void* Cmp, void* Val)		{ return (void*)_InterlockedCompareExchange((volatile long*)&rDst, (long)Val, (long)Cmp); }

@@ -89,10 +89,10 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FTrueTypeFont
+// Class:		FVectorFont
 // Description: Vector font
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FTrueTypeFont : public FFont
+class FVectorFont : public FFont
 {
 	enum
 	{
@@ -103,7 +103,7 @@ class FTrueTypeFont : public FFont
 	{
 		LGlyph() : m_bUsed(false), m_bCached(false) { }
 
-		fp32 m_AdvanceX;
+		int16 m_AdvanceX;
 
 		int16 m_x0;
 		int16 m_x1;
@@ -137,8 +137,8 @@ class FTrueTypeFont : public FFont
 	};
 
 public:
-	FTrueTypeFont();
-	~FTrueTypeFont();
+	FVectorFont();
+	~FVectorFont();
 
 	bool Load(FInputStream&);
 	void PrepareRender();
@@ -157,8 +157,9 @@ private:
 	bool RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size);
 
 private:
+	struct FVectorFontPrivateData* m_pPrivateData;
+
 	bool m_bDirty;
-	void* m_pFont;
 	int m_iCacheSize;
 
 	FImage m_CacheImage;

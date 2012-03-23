@@ -41,9 +41,15 @@
 #endif
 
 // Includes
-#include <cfloat>
 #include "cpu/cpu.h"
 #include "debug/debug.h"
+
+#define FLT_MIN         1.175494351e-38F        /* min positive value */
+#define FLT_MAX         3.402823466e+38F        /* max value */
+#define FLT_EPSILON     1.192092896e-07F        /* smallest such that 1.0+FLT_EPSILON != 1.0 */
+#define DBL_MIN         2.2250738585072014e-308 /* min positive value */
+#define DBL_MAX         1.7976931348623158e+308 /* max value */
+#define DBL_EPSILON     2.2204460492503131e-016 /* smallest such that 1.0+DBL_EPSILON != 1.0 */
 
 // Global constants
 const fp32 		F_FP32_PI						= 3.1415926535897932384626433832795f;
@@ -90,7 +96,7 @@ template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b =
 
 void FTraceMessage(const char* pFormat, ...);
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONFIG_DEBUG
 #	define FTraceMessageDebugOnly FTraceMessage
 #else
 	inline void FTraceMessageDebugOnly(const char*, ...) { }

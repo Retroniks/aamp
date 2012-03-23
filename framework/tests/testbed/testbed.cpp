@@ -9,5 +9,7 @@ int main(int nArgs, char** ppArgs)
 	FAtomicIncrement(a);
 	FTraceMessage("%i\n", a);
 
+	uint64 b = a + 1ULL;
+
 	return 0;
 }

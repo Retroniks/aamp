@@ -11,6 +11,29 @@
 #include "atlaspacker.h"
 #include "font.h"
 
+// FreeType 2
+#include <framework/sdk/freetype/include/ft2build.h>
+#include FT_FREETYPE_H
+
+static FT_Library g_FTLibrary;
+struct FFreeTypeInitializer
+{
+public:
+	FFreeTypeInitializer()
+	{
+		int Error = FT_Init_FreeType(&g_FTLibrary);
+		F_ASSERT2(!Error, "FreeType initialization failed");
+	}
+
+	~FFreeTypeInitializer()
+	{
+		FT_Done_FreeType(g_FTLibrary);
+	}
+} g_FTInitializer;
+
+#define FT_VERIFY(x) if (x) F_BREAKPOINT;
+
+/*
 // Include stb_truetype API
 #define STB_TRUETYPE_IMPLEMENTATION
 #define stbtt_int8		int8
@@ -20,6 +43,7 @@
 #define stbtt_int32		int32
 #define stbtt_uint32	uint32
 #include <sdk/stb_truetype/stb_truetype.h>
+*/
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FFontContainer
@@ -74,7 +98,7 @@ void FFontContainer::Add(FInputStream& rStream)
 
 	// Not nice...
 	if (rStream.GetFormatHash() == FHash32("ttf"))
-		pFont = FNew FTrueTypeFont;
+		pFont = FNew FVectorFont;
 	else
 		pFont = FNew FBitmapFont;
 
@@ -178,8 +202,13 @@ bool FBitmapFont::GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// FTrueTypeFont
+// FVectorFont
 //
+struct FVectorFontPrivateData
+{
+	FT_Face m_FTFace;
+};
+
 struct { int w, h; } g_FontCacheSizes[] =
 {
 	{ 128, 128 },
@@ -193,27 +222,33 @@ struct { int w, h; } g_FontCacheSizes[] =
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FTrueTypeFont
+// Function:	FVectorFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FTrueTypeFont::FTrueTypeFont() : m_bDirty(false), m_pFont(0x0), m_iCacheSize(0)
+FVectorFont::FVectorFont() : m_bDirty(false), m_iCacheSize(0)
 {
+	m_pPrivateData = 0x0;
+
 	m_CacheTexture.Reset(FNew FTexture);
 
 	FMemZero(m_Glyphs, sizeof(m_Glyphs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FTrueTypeFont
+// Function:	~FVectorFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FTrueTypeFont::~FTrueTypeFont()
+FVectorFont::~FVectorFont()
 {
-	delete (stbtt_fontinfo*)m_pFont;
-
 	for (int iSize = 0; iSize < TTF_MAX_SIZE; iSize++)
 	{
 		F_SAFEARRAYDELETE(m_Glyphs[iSize]);
+	}
+
+	if (m_pPrivateData)
+	{
+		FT_Done_Face(m_pPrivateData->m_FTFace);
+		FDelete m_pPrivateData;
 	}
 }
 
@@ -221,9 +256,9 @@ FTrueTypeFont::~FTrueTypeFont()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTrueTypeFont::Load(FInputStream& rStream)
+bool FVectorFont::Load(FInputStream& rStream)
 {
-	F_ASSERT2(m_pFont == 0x0, "Font already loaded");
+	F_ASSERT2(m_pPrivateData == 0x0, "Font already loaded");
 
 	if (!rStream.IsReady())
 		return false;
@@ -232,9 +267,10 @@ bool FTrueTypeFont::Load(FInputStream& rStream)
 	m_FontData << rStream;
 
 	// Init font
-	stbtt_fontinfo* pFont = FNew stbtt_fontinfo;
-	stbtt_InitFont(pFont, m_FontData.GetPtr(), 0);
-	m_pFont = pFont;
+	m_pPrivateData = FNew FVectorFontPrivateData;
+
+	if (FT_New_Memory_Face(g_FTLibrary, m_FontData.GetPtr(), (FT_Long)m_FontData.GetSize(), 0, &m_pPrivateData->m_FTFace))
+		return false;
 
 	m_CacheImage.Create(FImage::FMT_GREY8, g_FontCacheSizes[m_iCacheSize].w, g_FontCacheSizes[m_iCacheSize].h);
 	m_CacheImage.ClearToBlack();
@@ -247,43 +283,40 @@ bool FTrueTypeFont::Load(FInputStream& rStream)
 // Function:	CacheGlyph
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
+bool FVectorFont::CacheGlyph(uint8 Char, int Size)
 {
 	F_ASSERT2(Size > 0 && Size < TTF_MAX_SIZE, "Font size out of range");
 
-	if (!m_pFont)
+	if (!m_pPrivateData)
 		return false;
 
-	stbtt_fontinfo* pFont = (stbtt_fontinfo*)m_pFont;
+	FT_Face& FTFace = m_pPrivateData->m_FTFace;
 
 	if (m_Glyphs[Size] == 0x0)
 		m_Glyphs[Size] = FNew LGlyph [256];
 
-	LGlyph& rGlyph = m_Glyphs[Size][iGlyph];
+	LGlyph& rGlyph = m_Glyphs[Size][Char];
 	rGlyph.m_bUsed = true;
 	if (rGlyph.m_bCached)
 		return true;
 
-	int stbGlyph = stbtt_FindGlyphIndex(pFont, iGlyph);
+	int iGlyph = FT_Get_Char_Index(FTFace, Char);
 
-	int AdvanceX;
-	int LeftSideBearing;
-	int x0, x1, y0, y1;
+	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, Size - 5) );
+	FT_VERIFY( FT_Load_Glyph(FTFace, iGlyph, FT_LOAD_RENDER) );
 
-	fp32 Scale = stbtt_ScaleForPixelHeight(pFont, (fp32)Size);
+	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
+
 	ivec2 GlyphBitmapPos;
 
-	stbtt_GetGlyphHMetrics(pFont, stbGlyph, &AdvanceX, &LeftSideBearing);
-	stbtt_GetGlyphBitmapBox(pFont, stbGlyph, Scale, Scale, &x0, &y0, &x1, &y1);
-
-	int GlyphWidth = x1 - x0;
-	int GlyphHeight = y1 - y0;
+	int GlyphWidth = FTBitmap.width;
+	int GlyphHeight = FTBitmap.rows;
 
 	rGlyph.m_bUsed = true;
 	rGlyph.m_bCached = true;
-	rGlyph.m_AdvanceX = Scale*AdvanceX;
-	rGlyph.m_OffsetX = x0;
-	rGlyph.m_OffsetY = y0;
+	rGlyph.m_AdvanceX = int16(FTFace->glyph->advance.x >> 6);
+	rGlyph.m_OffsetX = FTFace->glyph->bitmap_left;
+	rGlyph.m_OffsetY = -FTFace->glyph->bitmap_top;
 
 	F_ASSERT(GlyphWidth >= 0 && GlyphHeight >= 0);
 
@@ -297,14 +330,19 @@ bool FTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 	}
 	else if (m_Packer->Pack(ivec2(GlyphWidth, GlyphHeight), GlyphBitmapPos))
 	{
-		// Glyph fits in cache... raster it
-		uint8* pBitmap = m_CacheImage.GetDataPtr() + GlyphBitmapPos.y*m_CacheImage.GetWidth() + GlyphBitmapPos.x;
-		stbtt_MakeGlyphBitmap(pFont, pBitmap, GlyphWidth, GlyphHeight, m_CacheImage.GetWidth(), Scale, Scale, stbGlyph);
+		// Glyph fits in cache
+		for (int y = 0; y < GlyphHeight; y++)
+		{
+			uint8* pDst = m_CacheImage.GetDataPtr() + (GlyphBitmapPos.y + y)*m_CacheImage.GetWidth() + GlyphBitmapPos.x;
+			uint8* pSrc = FTBitmap.buffer + y*FTBitmap.pitch;
+
+			FMemCopy(pDst, pSrc, GlyphWidth);
+		}
 
 		rGlyph.m_x0 = GlyphBitmapPos.x;
 		rGlyph.m_y0 = GlyphBitmapPos.y;
-		rGlyph.m_x1 = GlyphBitmapPos.x+GlyphWidth;
-		rGlyph.m_y1 = GlyphBitmapPos.y+GlyphHeight;
+		rGlyph.m_x1 = GlyphBitmapPos.x + GlyphWidth;
+		rGlyph.m_y1 = GlyphBitmapPos.y + GlyphHeight;
 	}
 	else
 	{
@@ -355,9 +393,9 @@ bool FTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 // Function:	CacheString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTrueTypeFont::CacheString(const FString& Str, int Size)
+bool FVectorFont::CacheString(const FString& Str, int Size)
 {
-	if (m_pFont == 0x0)
+	if (!m_pPrivateData)
 		return false;
 
 	for (int i = Str.GetLength(); i--;)
@@ -373,8 +411,9 @@ bool FTrueTypeFont::CacheString(const FString& Str, int Size)
 // Function:	RepackGlyphs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTrueTypeFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
+bool FVectorFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 {
+	/*
 	stbtt_fontinfo* pFont = (stbtt_fontinfo*)m_pFont;
 
 	FImage NewCacheImage;
@@ -418,6 +457,8 @@ bool FTrueTypeFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 	FMemCopy(m_Glyphs[Size], GlyphCopies, sizeof(LGlyph)*256);
 
 	m_CacheImage = NewCacheImage;
+	*/
+	F_BREAKPOINT;
 
 	return true;
 }
@@ -426,7 +467,7 @@ bool FTrueTypeFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 // Function:	PrepareRender
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTrueTypeFont::PrepareRender()
+void FVectorFont::PrepareRender()
 {
 	if (m_bDirty)
 	{
@@ -451,8 +492,8 @@ void FTrueTypeFont::PrepareRender()
 		m_CacheTexture->Destroy();
 		m_CacheTexture->Create(ImageRGBA, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_NONE);
 
-//		FString DebugFile = FString().Format("e:/fontcache_%x.tga", (int32)this);
-//		m_CacheImage.Save(DebugFile);
+		//FString DebugFile = FString().Format("d:/fontcache_%x.tga", (int32)this);
+		//m_CacheImage.Save(DebugFile);
 	}
 
 	for (int iSize = 0; iSize < TTF_MAX_SIZE; iSize++)
@@ -469,20 +510,18 @@ void FTrueTypeFont::PrepareRender()
 // Function:	GetGlyphCoords
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTrueTypeFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset)
+bool FVectorFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset)
 {
 	CacheGlyph(iGlyph, Size);
 
 	const LGlyph& Glyph = m_Glyphs[Size][iGlyph];
-
-	int BaseLine = 12;
 
 	rMinUV.x = Glyph.m_x0;
 	rMinUV.y = Glyph.m_y0;
 	rMaxUV.x = Glyph.m_x1;
 	rMaxUV.y = Glyph.m_y1;
 	rOffset.x = Glyph.m_OffsetX;
-	rOffset.y = Glyph.m_OffsetY + BaseLine;
+	rOffset.y = Glyph.m_OffsetY;
 
 	return true;
 }
@@ -491,10 +530,10 @@ bool FTrueTypeFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2& rMinUV, ivec2&
 // Function:	GetGlyphMetrics
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int Size, int& rAdvance)
+bool FVectorFont::GetGlyphMetrics(uint8 iGlyph, int Size, int& rAdvance)
 {
 	if (CacheGlyph(iGlyph, Size))
-		rAdvance = (int)(m_Glyphs[Size][iGlyph].m_AdvanceX + 0.5f);
+		rAdvance = m_Glyphs[Size][iGlyph].m_AdvanceX;
 
 	return true;
 }
@@ -503,7 +542,7 @@ bool FTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int Size, int& rAdvance)
 // Function:	RasterString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTrueTypeFont::RasterString(FImage& rDest, const FString& Str, int Size)
+bool FVectorFont::RasterString(FImage& rDest, const FString& Str, int Size)
 {
 	if (!CacheString(Str, Size))
 		return false;

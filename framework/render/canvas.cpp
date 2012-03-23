@@ -11,7 +11,7 @@
 // Function:	MeasureText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCanvas::MeasureText(FFont* pFont, int FontSize, const FString& Text)
+int FCanvas::MeasureText(FFont* pFont, int FontSize, const FString& Text) const
 {
 	return MeasureText(pFont, FontSize, Text, 0, Text.GetLength());
 }
@@ -20,7 +20,7 @@ int FCanvas::MeasureText(FFont* pFont, int FontSize, const FString& Text)
 // Function:	MeasureText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCanvas::MeasureText(FFont* pFont, int FontSize, const FString& Text, int iBegin, int iEnd)
+int FCanvas::MeasureText(FFont* pFont, int FontSize, const FString& Text, int iBegin, int iEnd) const
 {
 	pFont->CacheString(Text, FontSize);
 

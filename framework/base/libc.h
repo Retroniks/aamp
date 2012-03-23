@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <cstdarg>
+#include <stdarg.h>
 #include "base.h"
 
 // ----------------------------------------------------------------

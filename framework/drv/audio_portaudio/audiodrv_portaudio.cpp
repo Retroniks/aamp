@@ -108,7 +108,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 //	g_pGlobalPostEffect = 0x0;
 #endif
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONFIG_DEBUG
 	FTraceMessage("[PortAudioDrv] Using '%s'\n", Pa_GetVersionText());
 #endif
 
@@ -145,7 +145,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONFIG_DEBUG
 	FTraceMessage("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 #endif
 

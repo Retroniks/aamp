@@ -142,7 +142,7 @@ void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FShaderContext_OpenGL::ReloadShaders()
 {
-#ifndef F_CONF_RELEASE
+#ifndef F_CONFIG_RELEASE
 	DeleteShaderPrograms();
 
 	for (int i = 0; i < m_ShaderFilenames.GetLength(); i++)
@@ -190,7 +190,7 @@ void FShaderContext_OpenGL::OnFile(const FPath& ParentDirectory, const char* pNa
 
 	if (LoadShader(CompletePath))
 	{
-#ifndef F_CONF_RELEASE
+#ifndef F_CONFIG_RELEASE
 		m_ShaderFilenames.PushBack(CompletePath);
 #endif
 	}

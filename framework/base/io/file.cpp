@@ -4,12 +4,17 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <cstdio>
+#include <stdio.h>
 #include <framework/base/hash.h>
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/adt/path.h>
 #include "file.h"
+
+#ifdef F_COMPILER_CL
+#	define ftell _ftelli64
+#	define fseek _fseeki64
+#endif
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFormatFromFilename
@@ -133,7 +138,7 @@ void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 bool FFileReader::IsReady() const
 {
 	return m_pHandle != 0x0;
-}																			 
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetSize
