@@ -7,7 +7,7 @@ function Config:Execute()
 		config.settings.cc.flags:Add("/GR-")			-- disable rtti
 		config.settings.cc.flags:Add("/EHs-c-")			-- disable exceptions
 		config.settings.cc.flags:Add("/fp:fast")		-- fast floating point
---		config.settings.cc.flags:Add("/arch:SSE2")		-- SSE required for fast int-float conversions
+		config.settings.cc.flags:Add("/arch:SSE2")		-- SSE required for fast int-float conversions
 
 		config.settings.lib.flags:Add("/ignore:4221")	-- disable 'no public symbols found'
 
