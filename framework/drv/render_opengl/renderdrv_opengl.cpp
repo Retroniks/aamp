@@ -13,7 +13,6 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
-#include <framework/base/sys/atomic.h>
 #include <framework/render/renderdrv.h>
 #include <framework/render/image.h>
 

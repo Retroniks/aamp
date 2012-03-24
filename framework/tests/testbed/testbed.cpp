@@ -1,6 +1,5 @@
 #include <framework/base/base.h>
 #include <framework/base/random.h>
-#include <framework/base/sys/atomic.h>
 
 int main(int nArgs, char** ppArgs)
 {

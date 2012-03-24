@@ -13,7 +13,6 @@
 #include <framework/base/libc.h>
 #include <framework/base/signal.h>
 #include <framework/base/adt/path.h>
-#include <framework/base/sys/atomic.h>
 #include <framework/base/sys/sys.h>
 
 // Feel the pain of including windows.h, ARGH

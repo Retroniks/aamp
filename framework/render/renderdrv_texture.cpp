@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/io/file.h>
-#include <framework/base/sys/atomic.h>
 #include <framework/render/image.h>
 #include "renderdrv.h"
 
