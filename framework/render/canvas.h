@@ -17,14 +17,11 @@ typedef FRect<int> FCanvasRect;
 
 enum FCanvasTextStyle
 {
-	FCANVAS_TEXTSTYLE_OUTLINE		= F_BIT(0),
-
-// 	F_CANVAS_FLAG_ALIGN_LEFT		= F_BIT(0),
-// 	F_CANVAS_FLAG_ALIGN_RIGHT		= F_BIT(1),
-// 	F_CANVAS_FLAG_ALIGN_TOP			= F_BIT(2),
-// 	F_CANVAS_FLAG_ALIGN_BOTTOM		= F_BIT(3),
-// 	F_CANVAS_FLAG_TEXT_OUTLINE		= F_BIT(4),
-// 	F_CANVAS_FLAG_TEXT_SHADOW		= F_BIT(5),
+	F_CANVAS_TEXTSTYLE_ALIGN_H_RIGHT	= F_BIT(0),
+	F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER	= F_BIT(1),
+	F_CANVAS_TEXTSTYLE_ALIGN_V_BOTTOM	= F_BIT(2),
+	F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER	= F_BIT(3),
+	F_CANVAS_TEXTSTYLE_OUTLINE			= F_BIT(4),
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,6 +39,7 @@ public:
 	virtual void PopClipRect() pure;
 
 	virtual void PaintText(FFont*, const ivec2& Position, const FColor32& Color, const FString& Text, int Size, int TextStyle = 0, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintText(FFont*, const FCanvasRect& Rect, const FColor32& Color, const FString& Text, int Size, int TextStyle = 0, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintRect(const FCanvasRect& Rect, const FColor32&, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintTexture(const FCanvasRect& Rect, FTexture*, const FColor32& = F_COLOR_WHITE, ERenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;

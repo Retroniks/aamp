@@ -6,9 +6,7 @@
 
 #pragma once
 
-//
 // Breakpoint
-//
 #if defined F_COMPILER_CL
 #	define F_BREAKPOINT				__debugbreak()
 #elif defined F_COMPILER_GCC
@@ -17,9 +15,7 @@
 #	error "F_BREAKPOINT not defined for this compiler"
 #endif
 
-//
 // Assert
-//
 #ifdef F_ENABLE_ASSERT
 	void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
 
@@ -30,17 +26,9 @@
 #	define F_ASSERT2(p, m)			{;}
 #endif
 
-//
 // Static Assert
-//
-#ifdef F_ENABLE_ASSERT
-#	define F_ASSERT_STATIC(p)		typedef int _staticassert_test[p?1:-1]
-#else
-#	define F_ASSERT_STATIC(p)		;
-#endif
+#define F_ASSERT_STATIC(p)			typedef int _staticassert_test[p?1:-1]
 
-//
 // Run-time errors
-//
 #define F_ERROR_OUTOFMEMORY			{ FTraceMessage("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }
 #define F_ERROR_NOTIMPLEMENTED		{ FTraceMessage("HALT: '%s' not implemented\n", __FUNCTION__); F_BREAKPOINT; }

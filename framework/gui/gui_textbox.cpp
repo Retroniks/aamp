@@ -90,16 +90,15 @@ void FGUITextBox::OnPaint(FCanvas* pCanvas)
 
 		if (!m_bReadOnly && HasFocus())
 		{
-			int Advance = 0;
-			int CursorPixelPos;
+			FFontGlyphInfo GlyphInfo;
 
-			pFont->GetGlyphMetrics('|', m_TextSize, Advance);
-			CursorPixelPos = -Advance/ 2;
+			pFont->GetGlyphInfo('|', m_TextSize, GlyphInfo);
+			CursorPixelPos = -GlyphInfo.m_AdvanceX/ 2;
 
 			for (int i = 0; i < m_CursorPos; i++)
 			{
-				pFont->GetGlyphMetrics(m_Text[i], m_TextSize, Advance);
-				CursorPixelPos += Advance;
+				pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
+				CursorPixelPos += GlyphInfo.m_AdvanceX;
 			}
 
 			pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
@@ -208,20 +207,20 @@ void FGUITextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Even
 bool FGUITextBox::OnMouseClick(const FInputState& InputState, int Button)
 {
 	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	FFontGlyphInfo GlyphInfo;
 
 	int TextX = 0;
 	int MouseX = GetRelativePosition(InputState.GetMousePosition()).x;
-	int Advance;
 
 	for (int i = 0; i < m_Text.GetLength(); i++)
 	{
-		pFont->GetGlyphMetrics(m_Text[i], m_TextSize, Advance);
-		TextX += Advance;
+		pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
+		TextX += GlyphInfo.m_AdvanceX;
 
 		if (TextX >= MouseX)
 		{
-			if (FAbs(TextX - MouseX) < FAbs((TextX - Advance) - MouseX))
-				SetCursorPos(i+1);
+			if (FAbs(TextX - MouseX) < FAbs((TextX - GlyphInfo.m_AdvanceX) - MouseX))
+				SetCursorPos(i + 1);
 			else
 				SetCursorPos(i);
 			break;

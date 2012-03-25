@@ -15,6 +15,19 @@
 class FAtlasPacker;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FFontGlyphInfo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FFontGlyphInfo
+{
+	ivec2 m_MinUV;
+	ivec2 m_MaxUV;
+	ivec2 m_Offset;
+	int16 m_AdvanceX;
+	int16 m_Size;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FFont
 // Description: Font base class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,11 +42,9 @@ public:
 	virtual bool CacheString(const FString&, int Size) { return true; }
 	virtual bool RasterString(FImage& rDest, const FString&, int Size) { return false; }
 
-	virtual ivec2 GetOffset() const { return ivec2(0, 0); }
 	virtual int GetHeight(int Size) const pure;
 	virtual FTextureSP GetTexture() const pure;
-	virtual bool GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset) pure;
-	virtual bool GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance) pure;
+	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -66,14 +77,11 @@ public:
 	~FBitmapFont();
 
 	void Clear();
-	bool Load(FInputStream&);
+	virtual bool Load(FInputStream&);
 
-	ivec2 GetOffset() const { return m_Offset; }
-	FTextureSP GetTexture() const { return m_Texture; }
-	int GetHeight(int Size) const { return m_CharHeight; }
-
-	bool GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
-	bool GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
+	virtual int GetHeight(int Size) const { return m_CharHeight; }
+	virtual FTextureSP GetTexture() const { return m_Texture; }
+	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
 
 private:
 	bool m_bReady;
@@ -140,21 +148,21 @@ public:
 	FVectorFont();
 	~FVectorFont();
 
-	bool Load(FInputStream&);
-	void PrepareRender();
+	virtual bool Load(FInputStream&);
+	virtual void PrepareRender();
 
-	bool CacheString(const FString&, int Size);
-	bool RasterString(FImage& rDest, const FString&, int Size);
+	virtual bool CacheString(const FString&, int Size);
+	virtual bool RasterString(FImage& rDest, const FString&, int Size);
 
-	int GetHeight(int Size) const { return Size; }
-	const FImage& GetImage() const { return m_CacheImage; }
-	FTextureSP GetTexture() const { return m_CacheTexture; }
-	bool GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
-	bool GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
+	virtual int GetHeight(int Size) const { return Size; }
+	virtual FTextureSP GetTexture() const { return m_CacheTexture; }
+	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
 
 private:
 	bool CacheGlyph(uint8 Glyph, int Size);
 	bool RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size);
+
+	const FImage& GetImage() const { return m_CacheImage; }
 
 private:
 	struct FVectorFontPrivateData* m_pPrivateData;

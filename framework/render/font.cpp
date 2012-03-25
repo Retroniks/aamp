@@ -177,27 +177,19 @@ void FBitmapFont::Clear()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetGlyphCoords
+// Function:	GetGlyphInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBitmapFont::GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset)
+bool FBitmapFont::GetGlyphInfo(uint8 Glyph, int Size, FFontGlyphInfo& rInfo)
 {
-	rMinUV.x = m_CharWidth * (Glyph % m_CharCountX);
-	rMinUV.y = m_CharHeight * (Glyph / m_CharCountY);
-	rMaxUV.x = rMinUV.x + m_CharWidth;
-	rMaxUV.y = rMinUV.y + m_CharHeight;
-	rOffset = ivec2(0, 0);
+	rInfo.m_MinUV.x = m_CharWidth * (Glyph % m_CharCountX);
+	rInfo.m_MinUV.y = m_CharHeight * (Glyph / m_CharCountY);
+	rInfo.m_MaxUV.x = rInfo.m_MinUV.x + m_CharWidth;
+	rInfo.m_MaxUV.y = rInfo.m_MinUV.y + m_CharHeight;
+	rInfo.m_Offset = m_Offset;
+	rInfo.m_AdvanceX = m_Spacing;
+	rInfo.m_Size = Size;
 
-	return true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetGlyphMetrics
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBitmapFont::GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance)
-{
-	rAdvance = m_Spacing;
 	return true;
 }
 
@@ -505,37 +497,29 @@ void FVectorFont::PrepareRender()
 			m_Glyphs[iSize][iGlyph].m_bUsed = false;
 	}
 }
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetGlyphCoords
+// Function:	GetGlyphInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset)
-{
-	CacheGlyph(iGlyph, Size);
-
-	const LGlyph& Glyph = m_Glyphs[Size][iGlyph];
-
-	rMinUV.x = Glyph.m_x0;
-	rMinUV.y = Glyph.m_y0;
-	rMaxUV.x = Glyph.m_x1;
-	rMaxUV.y = Glyph.m_y1;
-	rOffset.x = Glyph.m_OffsetX;
-	rOffset.y = Glyph.m_OffsetY;
-
-	return true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetGlyphMetrics
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::GetGlyphMetrics(uint8 iGlyph, int Size, int& rAdvance)
+bool FVectorFont::GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo)
 {
 	if (CacheGlyph(iGlyph, Size))
-		rAdvance = m_Glyphs[Size][iGlyph].m_AdvanceX;
+	{
+		const LGlyph& Glyph = m_Glyphs[Size][iGlyph];
 
-	return true;
+		rInfo.m_MinUV.x = Glyph.m_x0;
+		rInfo.m_MinUV.y = Glyph.m_y0;
+		rInfo.m_MaxUV.x = Glyph.m_x1;
+		rInfo.m_MaxUV.y = Glyph.m_y1;
+		rInfo.m_Offset.x = Glyph.m_OffsetX;
+		rInfo.m_Offset.y = Glyph.m_OffsetY;
+		rInfo.m_AdvanceX = Glyph.m_AdvanceX;
+		rInfo.m_Size = Size;
+
+		return true;
+	}
+
+	return false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -547,23 +531,20 @@ bool FVectorFont::RasterString(FImage& rDest, const FString& Str, int Size)
 	if (!CacheString(Str, Size))
 		return false;
 
-	int Advance;
-	ivec2 MinUV;
-	ivec2 MaxUV;
-	ivec2 Offset;
+	FFontGlyphInfo GlyphInfo;
+
 	ivec2 ImageSize(0, 0);
 
 	// Measure
 	for (const char* pStr = Str.GetPtr(); *pStr; pStr++)
 	{
-		GetGlyphCoords(*pStr, Size, MinUV, MaxUV, Offset);
-		GetGlyphMetrics(*pStr, Size, Advance);
+		GetGlyphInfo(*pStr, Size, GlyphInfo);
 
-		int GlyphWidth = MaxUV.x - MinUV.x;
-		int GlyphHeight = MaxUV.y - MinUV.y;
+		int GlyphWidth = GlyphInfo.m_MaxUV.x - GlyphInfo.m_MinUV.x;
+		int GlyphHeight = GlyphInfo.m_MaxUV.y - GlyphInfo.m_MinUV.y;
 
-		ImageSize.x += Advance;
-		ImageSize.y = FMax(ImageSize.y, GlyphHeight+Offset.y);
+		ImageSize.x += GlyphInfo.m_AdvanceX;
+		ImageSize.y = FMax(ImageSize.y, GlyphHeight + GlyphInfo.m_Offset.y);
 	}
 
 	// Create image
@@ -574,12 +555,11 @@ bool FVectorFont::RasterString(FImage& rDest, const FString& Str, int Size)
 
 	for (const char* pStr = Str.GetPtr(); *pStr; pStr++)
 	{
-		GetGlyphCoords(*pStr, Size, MinUV, MaxUV, Offset);
-		GetGlyphMetrics(*pStr, Size, Advance);
+		GetGlyphInfo(*pStr, Size, GlyphInfo);
 
-		m_CacheImage.Blit(rDest, MinUV, GlyphPos+Offset, MaxUV-MinUV);
+		m_CacheImage.Blit(rDest, GlyphInfo.m_MinUV, GlyphPos + GlyphInfo.m_Offset, GlyphInfo.m_MaxUV - GlyphInfo.m_MinUV);
 
-		GlyphPos.x += Advance;
+		GlyphPos.x += GlyphInfo.m_AdvanceX;
 	}
 
 	return true;

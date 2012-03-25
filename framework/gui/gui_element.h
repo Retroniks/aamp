@@ -11,6 +11,7 @@
 #include <framework/base/signal.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
+#include <framework/base/math/rect.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/base/adt/propertytree.h>
@@ -168,6 +169,8 @@ public:
 	ivec2 GetAbsolutePosition() const;
 	ivec2 GetAbsolutePosition(const ivec2& RelativePosition) const;
 	ivec2 GetRelativePosition(const ivec2& AbsolutePosition) const;
+	FRect<int> GetAbsoluteRect() const;
+	FRect<int> GetRelativeRect() const;
 
 	template <typename T> FSharedPtr<T> FindChild(uint32 Identifier) const;
 	template <typename T> FSharedPtr<T> FindChild(const FString& Identifier) const { return FindChild<T>(FHash32(Identifier)); }

@@ -25,8 +25,14 @@ public:
 	T GetWidth() const { return m_Max.x - m_Min.x; }
 	T GetHeight() const { return m_Max.y - m_Min.y; }
 	LVec2 GetDimensions() const { return m_Max - m_Min; }
+	const LVec2& GetMin() const { return m_Min; }
+	const LVec2& GetMax() const { return m_Max; }
 
-	bool operator == (const FRect<T> &Rect) const { return m_Min == Rect.m_Min && m_Max == Rect.m_Max; }
+	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>(m_Min + Offset, m_Max + Offset); }
+	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>(m_Min - Offset, m_Max - Offset); }
+
+	void operator += (const LVec2& Pos) { m_Min += Pos; m_Max += Pos; }
+	bool operator == (const FRect<T>& Rect) const { return m_Min == Rect.m_Min && m_Max == Rect.m_Max; }
 
 	LVec2 m_Min;
 	LVec2 m_Max;

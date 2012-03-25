@@ -29,12 +29,12 @@ int FCanvas::MeasureText(FFont* pFont, int FontSize, const FString& Text, int iB
 	F_ASSERT(iBegin <= iEnd);
 
 	int Width = 0;
-	int Advance;
+	FFontGlyphInfo GlyphInfo;
 
 	for (int i = iBegin; i < iEnd; i++)
 	{
-		pFont->GetGlyphMetrics(Text[i], FontSize, Advance);
-		Width += Advance;
+		pFont->GetGlyphInfo(Text[i], FontSize, GlyphInfo);
+		Width += GlyphInfo.m_AdvanceX;
 	}
 
 	return Width;

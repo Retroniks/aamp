@@ -57,14 +57,12 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 	const ivec2& Size = pButton->GetSize();
 	const FString& Text = pButton->GetText();
 
-	ivec2 TextPosition(Size.x / 2 - pCanvas->MeasureText(pFont, FontSize, Text) / 2, Size.y / 2 - pFont->GetHeight(FontSize) / 2);
+	FCanvasRect Rect = pButton->GetRelativeRect();
 
 	if (Data)
-		pCanvas->PaintText(pFont, TextPosition + ivec2(1, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
+		pCanvas->PaintText(pFont, Rect + ivec2(1, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
 	else
-		pCanvas->PaintText(pFont, TextPosition, pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
-
-	pCanvas->PaintLine(TextPosition, TextPosition + ivec2(40, 0), F_COLOR_BLACK);
+		pCanvas->PaintText(pFont, Rect, pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
