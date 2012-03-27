@@ -1,10 +1,12 @@
---AddUnit(PathJoin(buildsystem.framework_path, "sdk/glfw"))
---AddUnit(PathJoin(buildsystem.framework_path, "drv/input_glfw"))
---AddUnit(PathJoin(buildsystem.framework_path, "drv/audio_portaudio"))
-
 function Target.Execute()
+	local x64 = os.getenv("PLATFORM") == "X64"
+
 	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS")
 	target.settings.cc.defines:Add("F_COMPILER_CL")
 	target.settings.cc.defines:Add("F_CPU_X86")
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE")
+
+	if not x64 then
+		target.settings.cc.flags:Add("/arch:SSE2")	-- SSE required for fast int-float conversions
+	end	
 end
