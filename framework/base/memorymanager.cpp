@@ -10,7 +10,28 @@
 #include <sdk/tlsf/tlsf.h>
 #include "libc.h"
 #include "base.h"
-#if 0
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FMemoryAllocatorTLSF
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FMemoryAllocatorTLSF::FMemoryAllocatorTLSF()
+{
+	m_hPool = 0x0;
+	m_pSystemStorage = 0x0;
+	m_DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FMemoryAllocatorTLSF
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FMemoryAllocatorTLSF::~FMemoryAllocatorTLSF()
+{
+	if (m_pSystemStorage)
+		free(m_pSystemStorage);
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
@@ -25,13 +46,12 @@ void FMemoryAllocatorTLSF::Create(int Size, void* pStorage, int DefaultAlignment
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FMemoryAllocatorTLSF
+// Function:	CheckHeap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemoryAllocatorTLSF::~FMemoryAllocatorTLSF()
+bool FMemoryAllocatorTLSF::CheckHeap()
 {
-	if (m_pSystemStorage)
-		free(m_pSystemStorage);
+	return !tlsf_check_heap(m_hPool);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,7 +68,7 @@ void* FMemoryAllocatorTLSF::Alloc(int Size, int Alignment)
 	else
 		pBlock = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
 
-	F_ASSERT(pBlock & (RealAlign - 1) == 0);
+	F_ASSERT(((puint)pBlock & (RealAlign - 1)) == 0);
 
 	if (!pBlock)
 		F_ERROR_OUTOFMEMORY;
@@ -64,7 +84,6 @@ void FMemoryAllocatorTLSF::Free(void* pMem)
 {
 	tlsf_free(m_hPool, pMem);
 }
-#endif
 
 
 
@@ -78,7 +97,7 @@ FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 	m_Cursor = 0;
 	m_pStorage = 0x0;
 	m_bUserStorage = false;
-	m_DefaultAlignment = 0;
+	m_DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

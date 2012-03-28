@@ -54,6 +54,8 @@ public:
 
 	// Create allocator
 	void Create(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
+	// Verify that the heap is not corrupted
+	bool CheckHeap();
 
 	// Allocates n bytes of memory
 	void* Alloc(int Size, int Alignment = 0);
@@ -108,6 +110,8 @@ public:
 	void Create(int Size, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
 	// Create allocato
 	void Create(int Size, void* pStorage, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
+	// Verify that the heap is not corrupted
+	bool CheckHeap() { return true; }
 
 	// Allocates n bytes of memory (THREAD SAFE)
 	void* Alloc(int Size, int Alignment = 0);

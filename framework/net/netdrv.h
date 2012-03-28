@@ -79,13 +79,13 @@ public:
 	bool Bind(const FNetAddress4&);
 	// Connect to the specified address
 	bool Connect(const FNetAddress4&);
-	// Wait for incomming connections
+	// Wait for incoming connections
 	bool Listen();
-	// Accept incomming connection
+	// Accept incoming connection
 	FSharedPtr<FNetSocketTCP> Accept();
 
 private:
-	int m_hSocket;
+	puint m_hSocket;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

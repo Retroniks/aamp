@@ -8,5 +8,7 @@ function Target.Execute()
 
 	if not x64 then
 		target.settings.cc.flags:Add("/arch:SSE2")	-- SSE required for fast int-float conversions
-	end	
+	else
+		target.settings.config_ext = "64"
+	end
 end
