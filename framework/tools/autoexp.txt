@@ -1,15 +1,15 @@
 [Visualizer]
 
 FArray<*>{
-	preview (
-		#("Size=", $c.m_Size, ", Capacity=", $c.m_Capacity)
-	)
+    preview (
+        #("Length=", $c.m_Length, ", Capacity=", $c.m_Capacity)
+    )
     children (
         #(
             [raw members]: [$c,!],
             #array (
                 expr: $c.m_pData[$i],
-                size: $c.m_Size
+                size: $c.m_Length
             )
         )
     )

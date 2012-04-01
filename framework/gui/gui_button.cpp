@@ -62,7 +62,7 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 	if (Data)
 		pCanvas->PaintText(pFont, Rect + ivec2(1, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
 	else
-		pCanvas->PaintText(pFont, Rect, pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
+		pCanvas->PaintText(pFont, Rect, pSkin->GetColor(F_GUI_COLOR_TEXT), "Foobar\nApa", FontSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -294,7 +294,7 @@ bool FVectorFont::CacheGlyph(uint8 Char, int Size)
 
 	int iGlyph = FT_Get_Char_Index(FTFace, Char);
 
-	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, Size - 5) );
+	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, Size) );
 	FT_VERIFY( FT_Load_Glyph(FTFace, iGlyph, FT_LOAD_RENDER) );
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
@@ -563,4 +563,16 @@ bool FVectorFont::RasterString(FImage& rDest, const FString& Str, int Size)
 	}
 
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetKerning
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FVectorFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph)
+{
+	FT_Vector Delta;
+	FT_Get_Kerning(m_pPrivateData->m_FTFace, iGlyphLeft, iGlyph, FT_KERNING_DEFAULT, &Delta);
+	F_ASSERT(Delta.x == 0); // Test
+	return Delta.x >> 6;
 }

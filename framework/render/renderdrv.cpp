@@ -86,7 +86,7 @@ void FRenderAttrib::SetStencilTestFront(FRenderTest Test, int Ref, int Mask)
 // Function:	SetStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilOp(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass)
+void FRenderAttrib::SetStencilOp(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass)
 {
 	SetStencilOpBack(StencilFail, ZFail, ZPass);
 	SetStencilOpFront(StencilFail, ZFail, ZPass);
@@ -96,7 +96,7 @@ void FRenderAttrib::SetStencilOp(ERenderDriverStencilOp StencilFail, ERenderDriv
 // Function:	SetStencilOpBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilOpBack(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass)
+void FRenderAttrib::SetStencilOpBack(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass)
 {
 	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -105,7 +105,7 @@ void FRenderAttrib::SetStencilOpBack(ERenderDriverStencilOp StencilFail, ERender
 // Function:	SetStencilOpFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetStencilOpFront(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass)
+void FRenderAttrib::SetStencilOpFront(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass)
 {
 	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }

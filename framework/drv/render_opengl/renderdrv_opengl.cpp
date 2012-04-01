@@ -56,10 +56,10 @@ public:
 	void AddToDeleteQueue(FRenderResource*);
 	void ProcessDeleteQueue();
 
-	static int TranslateUsage(ERenderDriverUsage);
-	static int TranslateDataType(ERenderDriverDataType);
+	static int TranslateUsage(FRenderDriverUsage);
+	static int TranslateDataType(FRenderDriverDataType);
 	static int TranslateClearFlags(int);
-	static int TranslateStencilOp(ERenderDriverStencilOp);
+	static int TranslateStencilOp(FRenderDriverStencilOp);
 	static int TranslateStencilTest(FRenderTest);
 	static int TranslateTexFormat(FRenderTextureFormat);
 	static int TranslateTexClamp(FRenderTextureClamp);
@@ -1016,9 +1016,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			int ZFail = (m_CachedState.m_StencilOpBack >> 4)  & 0xF;
 			int ZPass = (m_CachedState.m_StencilOpBack >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(ERenderDriverStencilOp(StencilFail));
-			ZFail = TranslateStencilOp(ERenderDriverStencilOp(ZFail));
-			ZPass = TranslateStencilOp(ERenderDriverStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(FRenderDriverStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(FRenderDriverStencilOp(ZFail));
+			ZPass = TranslateStencilOp(FRenderDriverStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
@@ -1031,9 +1031,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			int ZFail = (m_CachedState.m_StencilOpFront >> 4)  & 0xF;
 			int ZPass = (m_CachedState.m_StencilOpFront >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(ERenderDriverStencilOp(StencilFail));
-			ZFail = TranslateStencilOp(ERenderDriverStencilOp(ZFail));
-			ZPass = TranslateStencilOp(ERenderDriverStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(FRenderDriverStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(FRenderDriverStencilOp(ZFail));
+			ZPass = TranslateStencilOp(FRenderDriverStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
 		}
@@ -1071,7 +1071,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 				int nComp = (VertexAttrib >> 24) & 0xF;
 				int Type = (VertexAttrib >> 28) & 0xF;
 
-				Type = TranslateDataType((ERenderDriverDataType)Type);
+				Type = TranslateDataType((FRenderDriverDataType)Type);
 				Offset += pGeometry->GetVertexBuffer()->m_ByteOffset;
 
 				glEnableVertexAttribArray(i);
@@ -1210,7 +1210,7 @@ void F_RENDER_CheckErrors(const char* pFile, int Line)
 // Function:	TranslateUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateUsage(ERenderDriverUsage VBType)
+int FRenderDriver_OpenGL::TranslateUsage(FRenderDriverUsage VBType)
 {
 	switch (VBType)
 	{
@@ -1226,7 +1226,7 @@ int FRenderDriver_OpenGL::TranslateUsage(ERenderDriverUsage VBType)
 // Function:	TranslateDataType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateDataType(ERenderDriverDataType DataType)
+int FRenderDriver_OpenGL::TranslateDataType(FRenderDriverDataType DataType)
 {
 	switch (DataType)
 	{
@@ -1265,7 +1265,7 @@ int FRenderDriver_OpenGL::TranslateClearFlags(int ClearFlags)
 // Function:	TranslateStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDriver_OpenGL::TranslateStencilOp(ERenderDriverStencilOp StencilOp)
+int FRenderDriver_OpenGL::TranslateStencilOp(FRenderDriverStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{

@@ -152,7 +152,7 @@ enum FRenderTest
 };
 
 // Stencil operations
-enum ERenderDriverStencilOp
+enum FRenderDriverStencilOp
 {
 	F_RENDER_STENCILOP_ZERO,
 	F_RENDER_STENCILOP_KEEP,
@@ -165,7 +165,7 @@ enum ERenderDriverStencilOp
 };
 
 // Blend operations
-enum ERenderDriverBlend
+enum FRenderDriverBlend
 {
 	F_RENDER_BLEND_ZERO,
 	F_RENDER_BLEND_ONE,
@@ -180,7 +180,7 @@ enum ERenderDriverBlend
 };
 
 // Blend modes
-enum ERenderDriverBlendMode
+enum FRenderDriverBlendMode
 {
 	F_RENDER_BLENDMODE_REPLACE,												// sc
 	F_RENDER_BLENDMODE_ADD,													// sc + dc
@@ -192,7 +192,7 @@ enum ERenderDriverBlendMode
 };
 
 // Data types
-enum ERenderDriverDataType
+enum FRenderDriverDataType
 {
 	F_RENDER_DATATYPE_INT8,
 	F_RENDER_DATATYPE_INT16,
@@ -204,14 +204,14 @@ enum ERenderDriverDataType
 };
 
 // Buffer usage
-enum ERenderDriverUsage
+enum FRenderDriverUsage
 {
 	F_RENDER_USAGE_STATIC,													// Static usage. Fill once render many
 	F_RENDER_USAGE_DYNAMIC													// Dynamic usage. Fill many render many
 };
 
 // Vertex attributes
-enum ERenderDriverVertexAttrib
+enum FRenderDriverVertexAttrib
 {
 	F_RENDER_VATTRIB_POSITION,												// "VPosition"
 	F_RENDER_VATTRIB_NORMAL,												// "VNormal"
@@ -223,7 +223,7 @@ enum ERenderDriverVertexAttrib
 };
 
 // Vertex attributes bits
-enum ERenderDriverVertexAttribBit
+enum FRenderDriverVertexAttribBit
 {
 	F_RENDER_VATTRIB_BIT_POSITION			= F_BIT(0),
 	F_RENDER_VATTRIB_BIT_NORMAL				= F_BIT(1),
@@ -471,7 +471,7 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRenderBufferType BufferType, ERenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
+	void Create(FRenderBufferType BufferType, FRenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
 	// Create a subset buffer
 	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer
@@ -484,7 +484,7 @@ public:
 	FRenderBuffer* m_pSuperSet;	// If non-zero this buffer is a subset of a larger buffer
 	LBufferData m_BufferData;	// Used to update buffer content
 
-	ERenderDriverUsage m_Usage;
+	FRenderDriverUsage m_Usage;
 	FRenderBufferType m_Type;
 
 	int32 m_ByteOffset;
@@ -509,7 +509,7 @@ public:
 	// Set geometry and primitive topology
 	void Create(FRenderPrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
 	// Declare vertex attribute properties
-	void DeclareVertexAttrib(ERenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
+	void DeclareVertexAttrib(FRenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
 	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
@@ -614,7 +614,7 @@ public:
 	// Sets face culling mode
 	void SetFaceCull(FRenderFaceCull FaceCull) { m_FaceCull = FaceCull; }
 	// Sets blend mode
-	void SetBlendMode(ERenderDriverBlendMode BlendMode) { m_BlendMode = BlendMode;}
+	void SetBlendMode(FRenderDriverBlendMode BlendMode) { m_BlendMode = BlendMode;}
 	// Sets raster mode
 	void SetRasterMode(FRenderRasterMode RasterMode) { m_RasterMode = RasterMode;}
 	// Sets depth offset values (0 - 15)
@@ -634,11 +634,11 @@ public:
 	// Sets stencil test mode for front faces
 	void SetStencilTestFront(FRenderTest Test, int Ref, int Mask);
 	// Sets stencil operation for both back and front faces
-	void SetStencilOp(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
+	void SetStencilOp(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
 	// Sets stencil operator for back faces
-	void SetStencilOpBack(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
+	void SetStencilOpBack(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
 	// Sets stencil operator for front faces
-	void SetStencilOpFront(ERenderDriverStencilOp StencilFail, ERenderDriverStencilOp ZFail, ERenderDriverStencilOp ZPass);
+	void SetStencilOpFront(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
 	// Set clip rectangle
 	void SetClipRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set

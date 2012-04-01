@@ -167,7 +167,7 @@ FRect<int> FGUIElement::GetAbsoluteRect() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRect<int> FGUIElement::GetRelativeRect() const
 {
-	return FRect<int>(m_Position, m_Position + m_Size);
+	return FRect<int>(m_Margin, m_Size - m_Margin*2);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
