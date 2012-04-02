@@ -292,7 +292,7 @@ bool FVectorFont::Load(FInputStream& rStream)
 // Function:	CacheGlyph
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::CacheGlyph(uint8 Char, int Size)
+bool FVectorFont::CacheGlyph(uint32 Char, int Size)
 {
 	F_ASSERT2(Size > 0 && Size < TTF_MAX_SIZE, "Font size out of range");
 
@@ -473,10 +473,10 @@ bool FVectorFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PrepareRender
+// Function:	BuildTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVectorFont::PrepareRender()
+void FVectorFont::BuildTexture()
 {
 	if (m_bDirty)
 	{

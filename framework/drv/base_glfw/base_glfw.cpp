@@ -102,7 +102,7 @@ static void GLFWThreadMain(void* pData)
 FThread::FThread() : m_bTerminate(false)
 {
 	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
-	m_pPrivateData = FNew (m_PrivateStorage) FThreadPrivateData;
+	m_pPrivateData = FPlacementNew (m_PrivateStorage) FThreadPrivateData;
 	m_pPrivateData->m_pThread = this;
 }
 

@@ -90,21 +90,21 @@ void FGUITextBox::OnPaint(FCanvas* pCanvas)
 
 		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, m_TextSize, F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 
-		if (!m_bReadOnly && HasFocus())
-		{
-			FFontGlyphInfo GlyphInfo;
+		//if (!m_bReadOnly && HasFocus())
+		//{
+		//	FFontGlyphInfo GlyphInfo;
 
-			pFont->GetGlyphInfo('|', m_TextSize, GlyphInfo);
-			CursorPixelPos = -GlyphInfo.m_AdvanceX/ 2;
+		//	pFont->GetGlyphInfo('|', m_TextSize, GlyphInfo);
+		//	CursorPixelPos = -GlyphInfo.m_AdvanceX/ 2;
 
-			for (int i = 0; i < m_CursorPos; i++)
-			{
-				pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
-				CursorPixelPos += GlyphInfo.m_AdvanceX;
-			}
+		//	for (int i = 0; i < m_CursorPos; i++)
+		//	{
+		//		pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
+		//		CursorPixelPos += GlyphInfo.m_AdvanceX;
+		//	}
 
-			pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
-		}
+		//	pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
+		//}
 	}
 
 	pCanvas->PopClipRect();

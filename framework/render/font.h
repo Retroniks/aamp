@@ -48,12 +48,12 @@ public:
 	virtual ~FFont() { }
 
 	virtual bool Load(FInputStream&) pure;
-	virtual void PrepareRender() { }
+	virtual void BuildTexture() { }
 
 	virtual bool CacheString(const FString&, int Size) { return true; }
 	virtual bool RasterString(FImage& rDest, const FString&, int Size) { return false; }
 
-	virtual int GetHeight(int Size) const pure;
+	virtual int GetHeight(int Size) const pure; // REMOVE
 	virtual FTextureSP GetTexture() const pure;
 
 	virtual int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) { return 0; }
@@ -93,8 +93,8 @@ public:
 	void Clear();
 	virtual bool Load(FInputStream&);
 
-	virtual int GetHeight(int Size) const { return m_CharHeight; }
 	virtual FTextureSP GetTexture() const { return m_Texture; }
+	virtual int GetHeight(int Size) const { return m_CharHeight; }
 	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
 	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
 
@@ -164,7 +164,7 @@ public:
 	~FVectorFont();
 
 	virtual bool Load(FInputStream&);
-	virtual void PrepareRender();
+	virtual void BuildTexture();
 
 	virtual bool CacheString(const FString&, int Size);
 	virtual bool RasterString(FImage& rDest, const FString&, int Size);
@@ -177,10 +177,8 @@ public:
 	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
 
 private:
-	bool CacheGlyph(uint8 Glyph, int Size);
+	bool CacheGlyph(uint32 iGlyph, int Size);
 	bool RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size);
-
-	const FImage& GetImage() const { return m_CacheImage; }
 
 private:
 	struct FVectorFontPrivateData* m_pPrivateData;
