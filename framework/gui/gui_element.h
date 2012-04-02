@@ -169,8 +169,8 @@ public:
 	ivec2 GetAbsolutePosition() const;
 	ivec2 GetAbsolutePosition(const ivec2& RelativePosition) const;
 	ivec2 GetRelativePosition(const ivec2& AbsolutePosition) const;
-	FRect<int> GetAbsoluteRect() const;
-	FRect<int> GetRelativeRect() const;
+	FRect<int> GetRect() const;
+	FRect<int> GetRectAbsolute() const;
 
 	template <typename T> FSharedPtr<T> FindChild(uint32 Identifier) const;
 	template <typename T> FSharedPtr<T> FindChild(const FString& Identifier) const { return FindChild<T>(FHash32(Identifier)); }

@@ -22,17 +22,17 @@ FGUIElementLook* FGUIButtonLook_Standard::Create(const FGUISkin* pSkin)
 	{
 		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Button");
 
+		ivec2 Margin;
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
-		ivec2 BorderSize;
 
+		Properties.GetValue("Margin", Margin);
 		Properties.GetValue("ButtonUp", ButtonUpRect);
 		Properties.GetValue("ButtonDown", ButtonDownRect);
-		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGUIButtonLook_Standard);
-		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, BorderSize);
-		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, BorderSize);
+		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, Margin);
+		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, Margin);
 	}
 
 	return Look;
@@ -54,15 +54,12 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 	// Paint text
 	int FontSize = pElement->GetDefaultFontSize();
 	FFont* pFont = pElement->GetDefaultFont();
-	const ivec2& Size = pButton->GetSize();
 	const FString& Text = pButton->GetText();
 
-	FCanvasRect Rect = pButton->GetRelativeRect();
-
 	if (Data)
-		pCanvas->PaintText(pFont, Rect + ivec2(1, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
+		pCanvas->PaintText(pFont, pButton->GetRect() + ivec2(1, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	else
-		pCanvas->PaintText(pFont, Rect, pSkin->GetColor(F_GUI_COLOR_TEXT), "Foobar\nApa", FontSize);
+		pCanvas->PaintText(pFont, pButton->GetRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -81,15 +78,15 @@ FGUIElementLook* FGUIButtonLook_Toggle::Create(const FGUISkin* pSkin)
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
-		ivec2 BorderSize;
+		ivec2 Margin;
 
+		Properties.GetValue("Margin", Margin);
 		Properties.GetValue("ButtonUp", ButtonUpRect);
 		Properties.GetValue("ButtonDown", ButtonDownRect);
-		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGUIButtonLook_Toggle);
-		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, BorderSize);
-		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, BorderSize);
+		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, Margin);
+		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, Margin);
 	}
 
 	return Look;
@@ -111,12 +108,9 @@ void FGUIButtonLook_Toggle::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEleme
 	// Paint text
 	int FontSize = pElement->GetDefaultFontSize();
 	FFont* pFont = pElement->GetDefaultFont();
-	const ivec2& Size = pButton->GetSize();
 	const FString& Text = pButton->GetText();
 
-	ivec2 TextPosition(12, Size.y / 2 - pFont->GetHeight(FontSize) / 2);
-
-	pCanvas->PaintText(pFont, TextPosition + ivec2(0, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
+	pCanvas->PaintText(pFont, pButton->GetRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -135,15 +129,15 @@ FGUIElementLook* FGUIButtonLook_Tab::Create(const FGUISkin* pSkin)
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
-		ivec2 BorderSize;
+		ivec2 Margin;
 
+		Properties.GetValue("Margin", Margin);
 		Properties.GetValue("Active", ActiveRect);
 		Properties.GetValue("Inactive", InactiveRect);
-		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGUIButtonLook_Standard);
-		Look->m_SkinPart_ButtonUp = FGUISkinPart(InactiveRect, BorderSize);
-		Look->m_SkinPart_ButtonDown = FGUISkinPart(ActiveRect, BorderSize);
+		Look->m_SkinPart_ButtonUp = FGUISkinPart(InactiveRect, Margin);
+		Look->m_SkinPart_ButtonDown = FGUISkinPart(ActiveRect, Margin);
 	}
 
 	return Look;

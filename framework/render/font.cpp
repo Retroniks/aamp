@@ -188,7 +188,19 @@ bool FBitmapFont::GetGlyphInfo(uint8 Glyph, int Size, FFontGlyphInfo& rInfo)
 	rInfo.m_MaxUV.y = rInfo.m_MinUV.y + m_CharHeight;
 	rInfo.m_Offset = m_Offset;
 	rInfo.m_AdvanceX = m_Spacing;
-	rInfo.m_Size = Size;
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetFontMetrics
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FBitmapFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
+{
+	rMetrics.m_Height = Size;
+	rMetrics.m_Ascender = Size * 2/3;
+	rMetrics.m_Descender = Size * 1/3;
 
 	return true;
 }
@@ -514,12 +526,28 @@ bool FVectorFont::GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo)
 		rInfo.m_Offset.x = Glyph.m_OffsetX;
 		rInfo.m_Offset.y = Glyph.m_OffsetY;
 		rInfo.m_AdvanceX = Glyph.m_AdvanceX;
-		rInfo.m_Size = Size;
 
 		return true;
 	}
 
 	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetFontMetrics
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FVectorFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
+{
+	FT_Face& FTFace = m_pPrivateData->m_FTFace;
+
+	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, Size) );
+
+	rMetrics.m_Height = int16(FTFace->size->metrics.height >> 6);
+	rMetrics.m_Ascender = int16(FTFace->size->metrics.ascender >> 6);
+	rMetrics.m_Descender = int16(FTFace->size->metrics.descender >> 6);
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

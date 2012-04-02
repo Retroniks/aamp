@@ -15,6 +15,17 @@
 class FAtlasPacker;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FFontMetrics
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FFontMetrics
+{
+	int16 m_Height;
+	int16 m_Ascender;
+	int16 m_Descender;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FFontGlyphInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -24,7 +35,6 @@ struct FFontGlyphInfo
 	ivec2 m_MaxUV;
 	ivec2 m_Offset;
 	int16 m_AdvanceX;
-	int16 m_Size;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -47,6 +57,7 @@ public:
 
 	virtual int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) { return 0; }
 	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo) pure;
+	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,6 +95,7 @@ public:
 	virtual int GetHeight(int Size) const { return m_CharHeight; }
 	virtual FTextureSP GetTexture() const { return m_Texture; }
 	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
+	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
 
 private:
 	bool m_bReady;
@@ -161,6 +173,7 @@ public:
 	
 	virtual int GetKerning(uint32 iGlyphLeft, uint32 iGlyph);
 	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
+	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
 
 private:
 	bool CacheGlyph(uint8 Glyph, int Size);

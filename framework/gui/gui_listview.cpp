@@ -158,18 +158,18 @@ void FGUIListViewItem_String::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
+	FCanvasRect Rect = GetRect();
+
 	if (IsSelected())
-	{
-		pCanvas->PaintRect(FCanvasRect(ivec2(0), m_Size), GetSelectionColor());
-	}
+		pCanvas->PaintRect(Rect, GetSelectionColor());
 
 	if (m_iIcon >= 0)
 	{
 		m_pSkin->PaintIcon16(pCanvas, ivec2(0, 0), m_iIcon);
-		pCanvas->PaintText(pFont, ivec2(20, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		pCanvas->PaintText(pFont, ivec2(20, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 	else
-		pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -203,13 +203,13 @@ void FGUIListView::OnCreate(FGUIRoot* pRoot)
 
 	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TextBox");
 
+	ivec2 Margin;
 	ivec4 Coords;
-	ivec2 BorderSize;
 
+	Properties.GetValue("Margin", Margin);
 	Properties.GetValue("Coords", Coords);
-	Properties.GetValue("BorderSize", BorderSize);
 
-	m_SkinPart = FGUISkinPart(Coords, BorderSize);
+	m_SkinPart = FGUISkinPart(Coords, Margin);
 
 	// Create sub-elements
 	m_ItemLayer.Reset(FNew FGUIElement);

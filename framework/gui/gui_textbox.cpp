@@ -34,13 +34,13 @@ void FGUITextBox::OnCreate(FGUIRoot* pRoot)
 
 	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TextBox");
 
+	ivec2 Margin;
 	ivec4 Coords;
-	ivec2 BorderSize;
 
+	Properties.GetValue("Margin", Margin);
 	Properties.GetValue("Coords", Coords);
-	Properties.GetValue("BorderSize", BorderSize);
 
-	m_SkinPart = FGUISkinPart(Coords, BorderSize);
+	m_SkinPart = FGUISkinPart(Coords, Margin);
 	m_TextSize = GetDefaultFontSize();
 }
 
@@ -72,7 +72,7 @@ void FGUITextBox::OnPaint(FCanvas* pCanvas)
 	}
 
 	{
-		FCanvasRect Rect = GetRelativeRect();
+		FCanvasRect Rect = GetRect();
 
 		int OffsetX = 0;
 		int CursorPixelPos = pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos + 1);

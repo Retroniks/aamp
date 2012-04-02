@@ -109,12 +109,11 @@ public:
 	{
 		FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-		int TextWidth = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Text);
-		int TextPos = m_Size.x/2 - TextWidth/2;
+		FCanvasRect Rect = GetRect();
 
-		pCanvas->PaintRect(FCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT_INACTIVE));
+		pCanvas->PaintRect(Rect, m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT_INACTIVE));
 		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
-		pCanvas->PaintText(pFont, ivec2(TextPos, 1), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
 	void SetSize(const ivec2& Size)
@@ -581,7 +580,8 @@ void FGUIPropertyItem::OnPaint(FCanvas* pCanvas)
 	else
 		m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 
-	pCanvas->PaintText(pFont, ivec2(2, 1), F_COLOR_BLACK, m_Key, GetDefaultFontSize());
+	FCanvasRect Rect = GetRect();
+	pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Key, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

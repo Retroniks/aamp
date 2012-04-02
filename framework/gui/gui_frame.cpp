@@ -23,14 +23,14 @@ FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 	{
 		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Frame");
 
+		ivec2 Margin;
 		ivec4 FrameRect;
-		ivec2 BorderSize;
 
+		Properties.GetValue("Margin", Margin);
 		Properties.GetValue("Frame", FrameRect);
-		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGUIFrameLook_Default);
-		Look->m_SkinPart = FGUISkinPart(FrameRect, BorderSize);
+		Look->m_SkinPart = FGUISkinPart(FrameRect, Margin);
 	}
 
 	return Look;
@@ -59,14 +59,14 @@ FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 	{
 		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("ExpandFrame");
 
+		ivec2 Margin;
 		ivec4 FrameRect;
-		ivec2 BorderSize;
 
+		Properties.GetValue("Margin", Margin);
 		Properties.GetValue("Frame", FrameRect);
-		Properties.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(FNew FGUIFrameLook_Fold);
-		Look->m_SkinPart = FGUISkinPart(FrameRect, BorderSize);
+		Look->m_SkinPart = FGUISkinPart(FrameRect, Margin);
 	}
 
 	return Look;

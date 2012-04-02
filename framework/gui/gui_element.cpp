@@ -152,22 +152,21 @@ ivec2 FGUIElement::GetRelativePosition(const ivec2& AbsolutePosition) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetAbsoluteRect
+// Function:	GetRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRect<int> FGUIElement::GetAbsoluteRect() const
+FRect<int> FGUIElement::GetRect() const
 {
-	return GetRelativeRect() +
-		GetAbsolutePosition();
+	return FRect<int>(m_Margin, m_Size - m_Margin);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetRelativeRect
+// Function:	GetRectAbsolute
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRect<int> FGUIElement::GetRelativeRect() const
+FRect<int> FGUIElement::GetRectAbsolute() const
 {
-	return FRect<int>(m_Margin, m_Size - m_Margin*2);
+	return GetRect() + GetAbsolutePosition();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
