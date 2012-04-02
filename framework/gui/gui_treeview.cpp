@@ -86,7 +86,8 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 	}
 
 	// Paint icon
-	Position = GetIconOffset();
+	Position.x += m_SkinPart_Expand.GetWidth() + 2;
+	Position.y = 0;
 
 	if (IsSelected())
 	{
@@ -96,9 +97,10 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 	m_pSkin->PaintIcon16(pCanvas, Position, m_IconIndex);
 
 	// Paint text
-	Position = GetTextOffset();
+	FCanvasRect TextRect = GetRect();
+	TextRect.AdjustLeft(Position.x + 18);
 
-	pCanvas->PaintText(pFont, Position, m_pSkin->GetColor(F_GUI_COLOR_TEXT), m_Text, GetDefaultFontSize());
+	pCanvas->PaintText(pFont, TextRect, m_pSkin->GetColor(F_GUI_COLOR_TEXT), m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,24 +159,6 @@ void FGUITreeViewItem::RebuildItemList()
 
 	if (Owner)
 		Owner->RebuildItemList();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetIconOffset
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGUITreeViewItem::GetIconOffset() const
-{
-	return ivec2(m_Indentation + m_SkinPart_Expand.GetWidth() + 2, 0);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetTextOffset
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGUITreeViewItem::GetTextOffset() const
-{
-	return ivec2(GetIconOffset().x + 18, 1);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

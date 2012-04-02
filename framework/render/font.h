@@ -23,6 +23,7 @@ struct FFontMetrics
 	int16 m_Height;
 	int16 m_Ascender;
 	int16 m_Descender;
+	int16 m_VisualAscender;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -185,7 +186,7 @@ private:
 	struct FVectorFontPrivateData* m_pPrivateData;
 
 	bool m_bDirty;
-	int m_iCacheSize;
+	int16 m_iCacheSize;
 
 	FImage m_CacheImage;
 	FTextureSP m_CacheTexture;

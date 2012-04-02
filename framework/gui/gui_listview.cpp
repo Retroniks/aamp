@@ -165,8 +165,9 @@ void FGUIListViewItem_String::OnPaint(FCanvas* pCanvas)
 
 	if (m_iIcon >= 0)
 	{
+		Rect.AdjustLeft(20);
 		m_pSkin->PaintIcon16(pCanvas, ivec2(0, 0), m_iIcon);
-		pCanvas->PaintText(pFont, ivec2(20, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 	else
 		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);

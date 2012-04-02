@@ -29,5 +29,5 @@ void FGUILabel::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-	pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+	pCanvas->PaintText(pFont, GetRect(), F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }

@@ -110,7 +110,7 @@ void FGUIButtonLook_Toggle::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEleme
 	FFont* pFont = pElement->GetDefaultFont();
 	const FString& Text = pButton->GetText();
 
-	pCanvas->PaintText(pFont, pButton->GetRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize);
+	pCanvas->PaintText(pFont, pButton->GetRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

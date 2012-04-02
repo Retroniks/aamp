@@ -33,8 +33,8 @@ public:
 
 	virtual bool AcquireSelection();
 	virtual void ReleaseSelection();
-	virtual void  ConfirmSelection();
-	virtual bool  TryDragAndDrop(FDragAndDropSP&) { return false; }
+	virtual void ConfirmSelection();
+	virtual bool TryDragAndDrop(FDragAndDropSP&) { return false; }
 
 	bool OnMouseMove(const FInputState&);
 	bool OnMouseClick(const FInputState&, int Button);

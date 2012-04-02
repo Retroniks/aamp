@@ -49,8 +49,6 @@ public:
 	void SetUnfolded(bool bUnfolded) { m_bUnfolded = bUnfolded; }
 
 	const FString& GetText() const { return m_Text; }
-	ivec2 GetIconOffset() const;
-	ivec2 GetTextOffset() const;
 	bool IsUnfolded() const { return m_bUnfolded; }
 
 private:

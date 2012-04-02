@@ -113,7 +113,7 @@ public:
 
 		pCanvas->PaintRect(Rect, m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT_INACTIVE));
 		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
-		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, "· " + m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
 	void SetSize(const ivec2& Size)
@@ -380,12 +380,12 @@ void FGUIPropertyList::OnCreate(FGUIRoot* pRoot)
 	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("PropertyFile");
 
 	ivec4 CellRect;
-	ivec2 CellBorderSize;
+	ivec2 CellMargin;
 
 	Properties.GetValue("Cell", CellRect);
-	Properties.GetValue("CellBorderSize", CellBorderSize);
+	Properties.GetValue("CellMargin", CellMargin);
 
-	m_SkinPart_Cell = FGUISkinPart(CellRect, CellBorderSize);
+	m_SkinPart_Cell = FGUISkinPart(CellRect, CellMargin);
 
 	// Create listview
 	m_ListView.Reset(FNew FGUIListView);
@@ -570,15 +570,8 @@ void FGUIPropertyItem::OnPaint(FCanvas* pCanvas)
 	else if (bChanged)
 		m_pSkin->PaintIcon16(pCanvas, ivec2(SeparatorX-16, 0), 13);
 
-	if (!m_bReadOnly && IsSelected())
-		m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), ivec2(0, 0), SeparatorX);
-	else
-		m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), ivec2(0, 0), SeparatorX);
-
-	if (bChanged)
-		m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
-	else
-		m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
+	m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), ivec2(0, 0), SeparatorX);
+	m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 
 	FCanvasRect Rect = GetRect();
 	pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Key, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);

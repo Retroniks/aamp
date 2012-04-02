@@ -28,6 +28,11 @@ public:
 	const LVec2& GetMin() const { return m_Min; }
 	const LVec2& GetMax() const { return m_Max; }
 
+	void AdjustLeft(T Delta)	{ m_Min.x = FMin(m_Min.x + Delta, m_Max.x); }
+	void AdjustRight(T Delta)	{ m_Max.x = FMax(m_Max.x + Delta, m_Min.x); }
+	void AdjustTop(T Delta)		{ m_Min.y = FMin(m_Min.y + Delta, m_Max.y); }
+	void AdjustBottom(T Delta)	{ m_Max.y = FMax(m_Max.y + Delta, m_Min.y); }
+
 	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>(m_Min + Offset, m_Max + Offset); }
 	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>(m_Min - Offset, m_Max - Offset); }
 

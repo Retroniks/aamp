@@ -229,8 +229,10 @@ struct { int w, h; } g_FontCacheSizes[] =
 // Function:	FVectorFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FVectorFont::FVectorFont() : m_bDirty(false), m_iCacheSize(0)
+FVectorFont::FVectorFont()
 {
+	m_bDirty = false;
+	m_iCacheSize = 0;
 	m_pPrivateData = 0x0;
 
 	m_CacheTexture.Reset(FNew FTexture);
@@ -276,8 +278,11 @@ bool FVectorFont::Load(FInputStream& rStream)
 	if (FT_New_Memory_Face(g_FTLibrary, m_FontData.GetPtr(), (FT_Long)m_FontData.GetSize(), 0, &m_pPrivateData->m_FTFace))
 		return false;
 
+	// Create image atlas
 	m_CacheImage.Create(FImage::FMT_GREY8, g_FontCacheSizes[m_iCacheSize].w, g_FontCacheSizes[m_iCacheSize].h);
 	m_CacheImage.ClearToBlack();
+
+	// Create packer helper
 	m_Packer.Reset(FNew FAtlasPacker(m_CacheImage));
 
 	return true;
@@ -542,6 +547,14 @@ bool FVectorFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
 	FT_Face& FTFace = m_pPrivateData->m_FTFace;
 
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, Size) );
+
+	// Work out a value of the visual ascender by testing with O and X
+	FFontGlyphInfo VisualAscenderGlyph;
+
+	GetGlyphInfo('O', Size, VisualAscenderGlyph);
+	rMetrics.m_VisualAscender = VisualAscenderGlyph.m_MaxUV.y - VisualAscenderGlyph.m_MinUV.y;
+	GetGlyphInfo('X', Size, VisualAscenderGlyph);
+	rMetrics.m_VisualAscender = FMax(rMetrics.m_VisualAscender, VisualAscenderGlyph.m_MaxUV.y - VisualAscenderGlyph.m_MinUV.y);
 
 	rMetrics.m_Height = int16(FTFace->size->metrics.height >> 6);
 	rMetrics.m_Ascender = int16(FTFace->size->metrics.ascender >> 6);

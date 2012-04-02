@@ -31,16 +31,16 @@ FGUIElementLook* FGUIWindowLook_Standard::Create(const FGUISkin* pSkin)
 		ivec4 TitleBar;
 		ivec4 TitleBarActive;
 		ivec2 TitleBarBorder;
-		ivec2 FormBorderSize;
+		ivec2 FormMargin;
 
 		Properties.GetValue("Form", Form);
 		Properties.GetValue("TitleBar", TitleBar);
 		Properties.GetValue("TitleBarActive", TitleBarActive);
 		Properties.GetValue("TitleBarBorder", TitleBarBorder);
-		Properties.GetValue("FormBorderSize", FormBorderSize);
+		Properties.GetValue("FormMargin", FormMargin);
 		Properties.GetValue("CaptionOffset", Look->m_CaptionOffset);
 
-		Look->m_SkinPart_Form = FGUISkinPart(Form, FormBorderSize);
+		Look->m_SkinPart_Form = FGUISkinPart(Form, FormMargin);
 		Look->m_SkinPart_TitleBar = FGUISkinPart(TitleBar, TitleBarBorder);
 		Look->m_SkinPart_TitleBarActive = FGUISkinPart(TitleBarActive, TitleBarBorder);
 	}
@@ -59,6 +59,12 @@ void FGUIWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 	ivec2 Size = pWnd->GetSize();
 	const FString& Caption = pWnd->GetCaption();
 
+	// Paint form
+	{
+		ivec2 FormOffset(0, m_SkinPart_TitleBar.GetHeight());
+		pSkin->PaintTile(pCanvas, m_SkinPart_Form, FormOffset, Size - FormOffset);
+	}
+
 	// Paint title bar
 	{
 		int FontSize = pElement->GetDefaultFontSize();
@@ -73,13 +79,7 @@ void FGUIWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 
 		// Paint text
 		ivec2 TextPosition = m_CaptionOffset;
-		pCanvas->PaintText(pFont, TextPosition, F_COLOR_BLACK, Caption, FontSize);
-	}
-
-	// Paint form
-	{
-		ivec2 FormOffset(0, m_SkinPart_TitleBar.GetHeight());
-		pSkin->PaintTile(pCanvas, m_SkinPart_Form, FormOffset, Size - FormOffset);
+		pCanvas->PaintText(pFont, pElement->GetRect(), F_COLOR_BLACK, Caption, FontSize, 0);
 	}
 }
 

@@ -159,12 +159,12 @@ static void MouseWheelCallback(int Pos)
 
 static void KeyCallback(int Key, int Action)
 {
-	Key = TranslateKey(Key);
-	if (Key < 0)
+	int TranslatedKey = TranslateKey(Key);
+	if (TranslatedKey < 0)
 		return;
 
 	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
-	FInputScanCode ScanCode = FInputScanCode(Key);
+	FInputScanCode ScanCode = FInputScanCode(TranslatedKey);
 
 	if (Action == GLFW_PRESS)
 	{

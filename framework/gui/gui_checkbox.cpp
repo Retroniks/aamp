@@ -65,8 +65,10 @@ void FGUICheckBox::OnPaint(FCanvas* pCanvas)
 
 	if (!m_Text.IsEmpty())
 	{
-		ivec2 TextOffset(2 + m_Size.x, 2);
-		pCanvas->PaintText(m_pSkin->GetFont(F_GUI_FONT_DEFAULT), TextOffset, F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		FCanvasRect Rect = GetRect();
+		Rect += ivec2(m_Size.x, 0);
+		Rect.AdjustRight(128);
+		pCanvas->PaintText(m_pSkin->GetFont(F_GUI_FONT_DEFAULT), Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 }
 
