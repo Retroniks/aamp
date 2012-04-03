@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/io/file.h>
+#include <framework/base/adt/string.h>
 #include <framework/base/adt/propertyutil.h>
 #include <framework/base/adt/propertytree.h>
 #include <framework/render/color.h>
@@ -96,16 +97,17 @@ void FFontContainer::Add(FInputStream& rStream)
 {
 	FFont* pFont;
 
-	// Not nice...
-	if (rStream.GetFormatHash() == FHash32("ttf"))
-		pFont = FNew FVectorFont;
-	else
-		pFont = FNew FBitmapFont;
+	//// Not nice...
+	//if (rStream.GetFormatHash() == FHash32("ttf"))
+		pFont = FNew FFreeTypeFont;
+	//else
+	//	pFont = FNew FBitmapFont;
 
 	pFont->Load(rStream);
 	m_Fonts.PushBack(pFont);
 }
 
+#if 0
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FBitmapFont
 //
@@ -204,9 +206,10 @@ bool FBitmapFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
 
 	return true;
 }
+#endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// FVectorFont
+// FFreeTypeFont
 //
 struct FVectorFontPrivateData
 {
@@ -215,6 +218,7 @@ struct FVectorFontPrivateData
 
 struct { int w, h; } g_FontCacheSizes[] =
 {
+	{ 32, 32 },
 	{ 128, 128 },
 	{ 256, 128 },
 	{ 256, 256 },
@@ -226,31 +230,25 @@ struct { int w, h; } g_FontCacheSizes[] =
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FVectorFont
+// Function:	FFreeTypeFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FVectorFont::FVectorFont()
+FFreeTypeFont::FFreeTypeFont()
 {
+	m_Frame = 0;
 	m_bDirty = false;
 	m_iCacheSize = 0;
 	m_pPrivateData = 0x0;
 
 	m_CacheTexture.Reset(FNew FTexture);
-
-	FMemZero(m_Glyphs, sizeof(m_Glyphs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FVectorFont
+// Function:	~FFreeTypeFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FVectorFont::~FVectorFont()
+FFreeTypeFont::~FFreeTypeFont()
 {
-	for (int iSize = 0; iSize < TTF_MAX_SIZE; iSize++)
-	{
-		F_SAFEARRAYDELETE(m_Glyphs[iSize]);
-	}
-
 	if (m_pPrivateData)
 	{
 		FT_Done_Face(m_pPrivateData->m_FTFace);
@@ -262,7 +260,7 @@ FVectorFont::~FVectorFont()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::Load(FInputStream& rStream)
+bool FFreeTypeFont::Load(FInputStream& rStream)
 {
 	F_ASSERT2(m_pPrivateData == 0x0, "Font already loaded");
 
@@ -292,25 +290,23 @@ bool FVectorFont::Load(FInputStream& rStream)
 // Function:	CacheGlyph
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::CacheGlyph(uint32 Char, int Size)
+bool FFreeTypeFont::CacheGlyph(uint32 CharacterCode, int Size)
 {
 	F_ASSERT2(Size > 0 && Size < TTF_MAX_SIZE, "Font size out of range");
 
 	if (!m_pPrivateData)
 		return false;
 
-	FT_Face& FTFace = m_pPrivateData->m_FTFace;
+	int iGlyph = GetGlyphIndex(CharacterCode);
+	uint64 Key = GetGlyphKey(iGlyph, Size);
 
-	if (m_Glyphs[Size] == 0x0)
-		m_Glyphs[Size] = FNew LGlyph [256];
-
-	LGlyph& rGlyph = m_Glyphs[Size][Char];
-	rGlyph.m_bUsed = true;
-	if (rGlyph.m_bCached)
+	if (m_GlyphMap.Find(Key))
+	{
+		m_GlyphMap[Key].m_FrameTouched = m_Frame;
 		return true;
+	}
 
-	int iGlyph = FT_Get_Char_Index(FTFace, Char);
-
+	FT_Face& FTFace = m_pPrivateData->m_FTFace;
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, Size) );
 	FT_VERIFY( FT_Load_Glyph(FTFace, iGlyph, FT_LOAD_RENDER) );
 
@@ -321,8 +317,8 @@ bool FVectorFont::CacheGlyph(uint32 Char, int Size)
 	int GlyphWidth = FTBitmap.width;
 	int GlyphHeight = FTBitmap.rows;
 
-	rGlyph.m_bUsed = true;
-	rGlyph.m_bCached = true;
+	LGlyph& rGlyph = m_GlyphMap[Key];
+	rGlyph.m_FrameTouched = m_Frame;
 	rGlyph.m_AdvanceX = int16(FTFace->glyph->advance.x >> 6);
 	rGlyph.m_OffsetX = FTFace->glyph->bitmap_left;
 	rGlyph.m_OffsetY = -FTFace->glyph->bitmap_top;
@@ -355,6 +351,16 @@ bool FVectorFont::CacheGlyph(uint32 Char, int Size)
 	}
 	else
 	{
+		LGlyphMap::LIterator It = m_GlyphMap.GetIterator();
+		for (; It; ++It)
+		{
+			if (It->m_FrameTouched < m_Frame)
+				It = m_GlyphMap.Remove(It);
+		}
+
+		F_BREAKPOINT;
+
+		/*
 		// Glyph does not fit in cache
 		// Try removing all unused glyphs and repack from largest to smallest
 		// and if that doesn't do it we resize cache texture
@@ -391,6 +397,7 @@ bool FVectorFont::CacheGlyph(uint32 Char, int Size)
 		}
 
 		rGlyph.m_bCached = true;
+		*/
 	}
 
 	m_bDirty = true;
@@ -402,7 +409,7 @@ bool FVectorFont::CacheGlyph(uint32 Char, int Size)
 // Function:	CacheString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::CacheString(const FString& Str, int Size)
+bool FFreeTypeFont::CacheString(const FString& Str, int Size)
 {
 	if (!m_pPrivateData)
 		return false;
@@ -420,7 +427,7 @@ bool FVectorFont::CacheString(const FString& Str, int Size)
 // Function:	RepackGlyphs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
+bool FFreeTypeFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 {
 	/*
 	stbtt_fontinfo* pFont = (stbtt_fontinfo*)m_pFont;
@@ -476,7 +483,7 @@ bool FVectorFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 // Function:	BuildTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVectorFont::BuildTexture()
+void FFreeTypeFont::BuildTexture()
 {
 	if (m_bDirty)
 	{
@@ -505,24 +512,23 @@ void FVectorFont::BuildTexture()
 		//m_CacheImage.Save(DebugFile);
 	}
 
-	for (int iSize = 0; iSize < TTF_MAX_SIZE; iSize++)
-	{
-		if (m_Glyphs[iSize] == 0x0)
-			continue;
-
-		for (int iGlyph = 0; iGlyph < 256; iGlyph++)
-			m_Glyphs[iSize][iGlyph].m_bUsed = false;
-	}
+	m_Frame++;
 }
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetGlyphInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo)
+bool FFreeTypeFont::GetGlyphInfo(uint32 CharacterCode, int Size, FFontGlyphInfo& rInfo)
 {
-	if (CacheGlyph(iGlyph, Size))
+	if (CacheGlyph(CharacterCode, Size))
 	{
-		const LGlyph& Glyph = m_Glyphs[Size][iGlyph];
+		uint32 iGlyph = GetGlyphIndex(CharacterCode);
+		uint64 Key = GetGlyphKey(iGlyph, Size);
+
+		F_ASSERT(m_GlyphMap.IsKeyUsed(Key));
+
+		const LGlyph& Glyph = m_GlyphMap[Key];
 
 		rInfo.m_MinUV.x = Glyph.m_x0;
 		rInfo.m_MinUV.y = Glyph.m_y0;
@@ -542,7 +548,7 @@ bool FVectorFont::GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo)
 // Function:	GetFontMetrics
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
+bool FFreeTypeFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
 {
 	FT_Face& FTFace = m_pPrivateData->m_FTFace;
 
@@ -567,7 +573,7 @@ bool FVectorFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
 // Function:	RasterString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FVectorFont::RasterString(FImage& rDest, const FString& Str, int Size)
+bool FFreeTypeFont::RasterString(FImage& rDest, const FString& Str, int Size)
 {
 	if (!CacheString(Str, Size))
 		return false;
@@ -610,10 +616,28 @@ bool FVectorFont::RasterString(FImage& rDest, const FString& Str, int Size)
 // Function:	GetKerning
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FVectorFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph)
+int FFreeTypeFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph)
 {
 	FT_Vector Delta;
 	FT_Get_Kerning(m_pPrivateData->m_FTFace, iGlyphLeft, iGlyph, FT_KERNING_DEFAULT, &Delta);
 	F_ASSERT(Delta.x == 0); // Test
 	return Delta.x >> 6;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetGlyphKey
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uint64 FFreeTypeFont::GetGlyphKey(uint32 iGlyph, int Size)
+{
+	return uint64(iGlyph) | (uint64(Size) << 32);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetGlyphIndex
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uint32 FFreeTypeFont::GetGlyphIndex(uint32 CharacterCode)
+{
+	return (uint32)FT_Get_Char_Index(m_pPrivateData->m_FTFace, CharacterCode);
 }

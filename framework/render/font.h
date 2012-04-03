@@ -6,13 +6,14 @@
 
 #pragma once
 
+#include <framework/base/adt/map.h>
 #include <framework/base/adt/array.h>
-#include <framework/base/adt/string.h>
-#include <framework/base/io/stream.h>
 #include "renderdrv.h"
 #include "image.h"
 
+class FString;
 class FAtlasPacker;
+class FInputStream;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FFontMetrics
@@ -57,8 +58,8 @@ public:
 	virtual FTextureSP GetTexture() const pure;
 
 	virtual int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) { return 0; }
-	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo) pure;
 	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics) pure;
+	virtual bool GetGlyphInfo(uint32 CharacterCode, int Size, FFontGlyphInfo& rInfo) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -79,7 +80,7 @@ public:
 private:
 	FArray<FFont*> m_Fonts;
 };
-
+/*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FBitmapFont
 // Description: Bitmap font
@@ -94,9 +95,9 @@ public:
 	virtual bool Load(FInputStream&);
 
 	virtual FTextureSP GetTexture() const { return m_Texture; }
-	virtual int GetHeight(int Size) const { return m_CharHeight; }
-	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
+	virtual int GetHeight(int Size) const { return m_CharHeight; } // REMOVE
 	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
+	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
 
 private:
 	bool m_bReady;
@@ -110,12 +111,13 @@ private:
 
 	FTextureSP m_Texture;
 };
+*/
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FVectorFont
+// Class:		FFreeTypeFont
 // Description: Vector font
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FVectorFont : public FFont
+class FFreeTypeFont : public FFont
 {
 	enum
 	{
@@ -124,10 +126,11 @@ class FVectorFont : public FFont
 
 	struct LGlyph
 	{
-		LGlyph() : m_bUsed(false), m_bCached(false) { }
+		LGlyph() : m_FrameTouched(0) { }
+
+		uint32 m_FrameTouched;
 
 		int16 m_AdvanceX;
-
 		int16 m_x0;
 		int16 m_x1;
 		int16 m_y0;
@@ -135,9 +138,6 @@ class FVectorFont : public FFont
 
 		int8 m_OffsetX;
 		int8 m_OffsetY;
-
-		bool m_bUsed;
-		bool m_bCached;
 	};
 
 	struct LSortContext
@@ -159,9 +159,11 @@ class FVectorFont : public FFont
 		LGlyph* m_pGlyphs;
 	};
 
+	typedef FMap<uint64, LGlyph> LGlyphMap;
+
 public:
-	FVectorFont();
-	~FVectorFont();
+	FFreeTypeFont();
+	~FFreeTypeFont();
 
 	virtual bool Load(FInputStream&);
 	virtual void BuildTexture();
@@ -169,26 +171,30 @@ public:
 	virtual bool CacheString(const FString&, int Size);
 	virtual bool RasterString(FImage& rDest, const FString&, int Size);
 
-	virtual int GetHeight(int Size) const { return Size; }
+	virtual int GetHeight(int Size) const { return Size; } // REMOVE
 	virtual FTextureSP GetTexture() const { return m_CacheTexture; }
-	
+
 	virtual int GetKerning(uint32 iGlyphLeft, uint32 iGlyph);
-	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
 	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
+	virtual bool GetGlyphInfo(uint32 CharacterCode, int Size, FFontGlyphInfo& rInfo);
 
 private:
 	bool CacheGlyph(uint32 iGlyph, int Size);
 	bool RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size);
+	uint64 GetGlyphKey(uint32 iGlyph, int Size);
+	uint32 GetGlyphIndex(uint32 CharacterCode);
 
 private:
 	struct FVectorFontPrivateData* m_pPrivateData;
 
 	bool m_bDirty;
-	int16 m_iCacheSize;
+
+	uint32 m_Frame;
+	uint16 m_iCacheSize;
 
 	FImage m_CacheImage;
 	FTextureSP m_CacheTexture;
 	FMemoryWriter m_FontData;
 	FScopePtr<FAtlasPacker> m_Packer;
-	LGlyph* m_Glyphs[TTF_MAX_SIZE];
+	LGlyphMap m_GlyphMap;
 };
