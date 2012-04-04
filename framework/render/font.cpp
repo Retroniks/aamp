@@ -218,7 +218,6 @@ struct FVectorFontPrivateData
 
 struct { int w, h; } g_FontCacheSizes[] =
 {
-	{ 32, 32 },
 	{ 128, 128 },
 	{ 256, 128 },
 	{ 256, 256 },
@@ -292,8 +291,6 @@ bool FFreeTypeFont::Load(FInputStream& rStream)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FFreeTypeFont::CacheGlyph(uint32 CharacterCode, int Size)
 {
-	F_ASSERT2(Size > 0 && Size < TTF_MAX_SIZE, "Font size out of range");
-
 	if (!m_pPrivateData)
 		return false;
 
@@ -312,92 +309,88 @@ bool FFreeTypeFont::CacheGlyph(uint32 CharacterCode, int Size)
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
 
-	ivec2 GlyphBitmapPos;
-
 	int GlyphWidth = FTBitmap.width;
 	int GlyphHeight = FTBitmap.rows;
-
-	LGlyph& rGlyph = m_GlyphMap[Key];
-	rGlyph.m_FrameTouched = m_Frame;
-	rGlyph.m_AdvanceX = int16(FTFace->glyph->advance.x >> 6);
-	rGlyph.m_OffsetX = FTFace->glyph->bitmap_left;
-	rGlyph.m_OffsetY = -FTFace->glyph->bitmap_top;
+	ivec2 GlyphPosition;
 
 	F_ASSERT(GlyphWidth >= 0 && GlyphHeight >= 0);
+
+	// Add glyph entry
+	{
+		LGlyph& rGlyph = m_GlyphMap[Key];
+		rGlyph.m_FrameTouched = m_Frame;
+		rGlyph.m_AdvanceX = int16(FTFace->glyph->advance.x >> 6);
+		rGlyph.m_OffsetX = FTFace->glyph->bitmap_left;
+		rGlyph.m_OffsetY = -FTFace->glyph->bitmap_top;
+	}
 
 	if (GlyphWidth == 0 || GlyphHeight == 0)
 	{
 		// Zero-area glyph
+		LGlyph& rGlyph = m_GlyphMap[Key];
 		rGlyph.m_x0 = 0;
 		rGlyph.m_y0 = 0;
 		rGlyph.m_x1 = 0;
 		rGlyph.m_y1 = 0;
 	}
-	else if (m_Packer->Pack(ivec2(GlyphWidth, GlyphHeight), GlyphBitmapPos))
+	else if (m_Packer->Pack(ivec2(GlyphWidth, GlyphHeight), GlyphPosition))
 	{
 		// Glyph fits in cache
 		for (int y = 0; y < GlyphHeight; y++)
 		{
-			uint8* pDst = m_CacheImage.GetDataPtr() + (GlyphBitmapPos.y + y)*m_CacheImage.GetWidth() + GlyphBitmapPos.x;
+			uint8* pDst = m_CacheImage.GetDataPtr() + (GlyphPosition.y + y)*m_CacheImage.GetWidth() + GlyphPosition.x;
 			uint8* pSrc = FTBitmap.buffer + y*FTBitmap.pitch;
 
 			FMemCopy(pDst, pSrc, GlyphWidth);
 		}
 
-		rGlyph.m_x0 = GlyphBitmapPos.x;
-		rGlyph.m_y0 = GlyphBitmapPos.y;
-		rGlyph.m_x1 = GlyphBitmapPos.x + GlyphWidth;
-		rGlyph.m_y1 = GlyphBitmapPos.y + GlyphHeight;
+		LGlyph& rGlyph = m_GlyphMap[Key];
+		rGlyph.m_x0 = GlyphPosition.x;
+		rGlyph.m_y0 = GlyphPosition.y;
+		rGlyph.m_x1 = GlyphPosition.x + GlyphWidth;
+		rGlyph.m_y1 = GlyphPosition.y + GlyphHeight;
 	}
 	else
 	{
+		// Glyph does not fit in cache
+		// Try removing all unused glyphs and repack from largest to smallest
+		// and if that doesn't do it we resize cache texture
+
+		// Define the size if the input glyph
+		{
+			LGlyph& rGlyph = m_GlyphMap[Key];
+			rGlyph.m_x0 = 0;
+			rGlyph.m_y0 = 0;
+			rGlyph.m_x1 = GlyphWidth;
+			rGlyph.m_y1 = GlyphHeight;
+		}
+
+		// Build array and remove unused
+		FArrayPOD<LGlyph*> GlyphArray;
 		LGlyphMap::LIterator It = m_GlyphMap.GetIterator();
 		for (; It; ++It)
 		{
 			if (It->m_FrameTouched < m_Frame)
 				It = m_GlyphMap.Remove(It);
-		}
-
-		F_BREAKPOINT;
-
-		/*
-		// Glyph does not fit in cache
-		// Try removing all unused glyphs and repack from largest to smallest
-		// and if that doesn't do it we resize cache texture
-		FArrayInplace<uint8, 256, true> iUsedGlyphs;
-
-		for (int i = 256; i--;)
-		{
-			if (m_Glyphs[Size][i].m_bUsed)
-			{
-				iUsedGlyphs.PushBack(i);
-				m_Glyphs[Size][i].m_bCached = true;
-			}
 			else
-				m_Glyphs[Size][i].m_bCached = false;
+				GlyphArray.PushBack(&*It);
 		}
 
-		// This is the glyph that was cached
-		rGlyph.m_bCached = false;
-		rGlyph.m_x0 = 0;
-		rGlyph.m_y0 = 0;
-		rGlyph.m_x1 = GlyphWidth;
-		rGlyph.m_y1 = GlyphHeight;
+		// Sort on size
+		GlyphArray.Sort(LSortContext::Compare);
 
-		// Sort based on size
-		LSortContext SortContext(m_Glyphs[Size]);
-		iUsedGlyphs.Sort(LSortContext::Compare, &SortContext);
+		//m_CacheImage.Save(FStringFormat("c:/fontcache_pre_%x.tga", (int32)this));
 
-		// Repack all glyphs in a more optimal way
-		while (!RepackGlyphs(iUsedGlyphs, Size))
+		// Repack
+		LGlyph* pCurrentGlyph = &m_GlyphMap[Key];
+		while (!RepackGlyphs(GlyphArray, pCurrentGlyph, Size))
 		{
 			m_iCacheSize++;
 			if (g_FontCacheSizes[m_iCacheSize].w == 0)
 				F_BREAKPOINT;
 		}
 
-		rGlyph.m_bCached = true;
-		*/
+		//m_CacheImage.Save(FStringFormat("c:/fontcache_post_%x.tga", (int32)this));
 	}
 
 	m_bDirty = true;
@@ -427,54 +420,69 @@ bool FFreeTypeFont::CacheString(const FString& Str, int Size)
 // Function:	RepackGlyphs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFreeTypeFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
+bool FFreeTypeFont::RepackGlyphs(const FArrayPOD<LGlyph*>& SortedGlyphs, LGlyph* pCurrentGlyph, int Size)
 {
-	/*
-	stbtt_fontinfo* pFont = (stbtt_fontinfo*)m_pFont;
-
 	FImage NewCacheImage;
 	NewCacheImage.Create(m_CacheImage.GetFormat(), g_FontCacheSizes[m_iCacheSize].w, g_FontCacheSizes[m_iCacheSize].h);
 	NewCacheImage.ClearToBlack();
 
 	m_Packer.Reset(FNew FAtlasPacker(NewCacheImage));
 
-	ivec2 GlyphBitmapPos;
-	LGlyph GlyphCopies[256];
-	FMemCopy(GlyphCopies, m_Glyphs[Size], sizeof(LGlyph)*256);
+	ivec2 GlyphPosition;
+	FArrayPOD<ivec2> GlyphPositions;
 
-	for (int i = iGlyphs.GetLength(); i--;)
+	// Try packing all sorted glyphs, begin with the largest
+	for (int i = SortedGlyphs.GetLength(); i--;)
 	{
-		int iGlyph = iGlyphs[i];
+		LGlyph* pGlyph = SortedGlyphs[i];
+		int GlyphWidth = pGlyph->m_x1 - pGlyph->m_x0;
+		int GlyphHeight = pGlyph->m_y1 - pGlyph->m_y0;
 
-		LGlyph& rGlyph = GlyphCopies[iGlyph];
-		int GlyphWidth = rGlyph.m_x1 - rGlyph.m_x0;
-		int GlyphHeight = rGlyph.m_y1 - rGlyph.m_y0;
-
-		F_ASSERT(rGlyph.m_bUsed);
-
-		if (!m_Packer->Pack(ivec2(GlyphWidth, GlyphHeight), GlyphBitmapPos))
-			return false;
-
-		if (!rGlyph.m_bCached)
+		if (GlyphWidth > 0 && GlyphHeight > 0)
 		{
-			fp32 Scale = stbtt_ScaleForPixelHeight(pFont, (fp32)Size);
-			uint8* pBitmap = NewCacheImage.GetDataPtr() + GlyphBitmapPos.y*NewCacheImage.GetWidth() + GlyphBitmapPos.x;
-			stbtt_MakeCodepointBitmap(pFont, pBitmap, GlyphWidth, GlyphHeight, NewCacheImage.GetWidth(), Scale, Scale, iGlyph);
-		}
-		else if (GlyphWidth > 0 && GlyphHeight > 0)
-			m_CacheImage.Blit(NewCacheImage, ivec2(rGlyph.m_x0, rGlyph.m_y0), GlyphBitmapPos, ivec2(GlyphWidth, GlyphHeight));
+			if (!m_Packer->Pack(ivec2(GlyphWidth, GlyphHeight), GlyphPosition))
+				return false;
 
-		rGlyph.m_x0 = GlyphBitmapPos.x;
-		rGlyph.m_y0 = GlyphBitmapPos.y;
-		rGlyph.m_x1 = GlyphBitmapPos.x+GlyphWidth;
-		rGlyph.m_y1 = GlyphBitmapPos.y+GlyphHeight;
+			GlyphPositions.PushBack(GlyphPosition);
+		}
 	}
 
-	FMemCopy(m_Glyphs[Size], GlyphCopies, sizeof(LGlyph)*256);
+	// We successfully packed all glyphs we need to copy the bitmaps from the old cache to the new
+	for (int i = 0; i < SortedGlyphs.GetLength(); i++)
+	{
+		LGlyph* pGlyph = SortedGlyphs[i];
+		int GlyphWidth = pGlyph->m_x1 - pGlyph->m_x0;
+		int GlyphHeight = pGlyph->m_y1 - pGlyph->m_y0;
+
+		if (GlyphWidth > 0 && GlyphHeight > 0)
+		{
+			GlyphPosition = GlyphPositions.PopBack();
+
+			if (pGlyph == pCurrentGlyph)
+			{
+				// The current glyphs isn't in the old cache so ask FreeType for it
+				const FT_Face& FTFace = m_pPrivateData->m_FTFace;
+				const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
+
+				for (int y = 0; y < GlyphHeight; y++)
+				{
+					uint8* pDst = NewCacheImage.GetDataPtr() + (GlyphPosition.y + y)*NewCacheImage.GetWidth() + GlyphPosition.x;
+					uint8* pSrc = FTBitmap.buffer + y*FTBitmap.pitch;
+
+					FMemCopy(pDst, pSrc, GlyphWidth);
+				}
+			}
+			else if (GlyphWidth > 0 && GlyphHeight > 0)
+				m_CacheImage.Blit(NewCacheImage, ivec2(pGlyph->m_x0, pGlyph->m_y0), GlyphPosition, ivec2(GlyphWidth, GlyphHeight));
+
+			pGlyph->m_x0 = GlyphPosition.x;
+			pGlyph->m_y0 = GlyphPosition.y;
+			pGlyph->m_x1 = GlyphPosition.x + GlyphWidth;
+			pGlyph->m_y1 = GlyphPosition.y + GlyphHeight;
+		}
+	}
 
 	m_CacheImage = NewCacheImage;
-	*/
-	F_BREAKPOINT;
 
 	return true;
 }
@@ -508,8 +516,7 @@ void FFreeTypeFont::BuildTexture()
 		m_CacheTexture->Destroy();
 		m_CacheTexture->Create(ImageRGBA, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_NONE);
 
-		//FString DebugFile = FString().Format("d:/fontcache_%x.tga", (int32)this);
-		//m_CacheImage.Save(DebugFile);
+		m_CacheImage.Save(FStringFormat("c:/fontcache_%x.tga", (int32)this));
 	}
 
 	m_Frame++;
@@ -620,7 +627,6 @@ int FFreeTypeFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph)
 {
 	FT_Vector Delta;
 	FT_Get_Kerning(m_pPrivateData->m_FTFace, iGlyphLeft, iGlyph, FT_KERNING_DEFAULT, &Delta);
-	F_ASSERT(Delta.x == 0); // Test
 	return Delta.x >> 6;
 }
 

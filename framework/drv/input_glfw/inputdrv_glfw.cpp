@@ -176,8 +176,8 @@ static void KeyCallback(int Key, int Action)
 		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ZERO);
 		rLocalState.RepeatStop(0, ScanCode);
 
-		if (FIsGraph(Key))
-			rLocalState.RepeatStop(0, (char)Key);
+		if (Key < 128)
+			rLocalState.RepeatStop(0, 0);
 	}
 }
 
@@ -195,7 +195,7 @@ void CharCallback(int Char, int Action)
 	}
 	else if (Action == GLFW_RELEASE)
 	{
-		rLocalState.RepeatStop(0, Char);
+		rLocalState.RepeatStop(0, 0);
 	}
 }
 

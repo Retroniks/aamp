@@ -232,7 +232,7 @@ void FGUIRoot::HandleInputEvent(const FInputState& InputState, const FInputEvent
 				
 				if (ScanCodeEvent.IsPress())
 				{
-					SetFocusElement(HotElement);
+					SetFocus(HotElement);
 					HandleMouseDown(InputState, HotElement, ScanCode);
 				}
 				else if (ScanCodeEvent.IsRelease())
@@ -321,10 +321,10 @@ void FGUIRoot::HandleMouseWheel(const FInputState& InputState, const FGUIElement
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetFocusElement
+// Function:	SetFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIRoot::SetFocusElement(const FGUIElementSP& Element)
+void FGUIRoot::SetFocus(const FGUIElementSP& Element)
 {
 	if (m_FocusElement != Element)
 	{

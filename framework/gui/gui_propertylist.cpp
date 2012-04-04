@@ -113,7 +113,7 @@ public:
 
 		pCanvas->PaintRect(Rect, m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT_INACTIVE));
 		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
-		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, "· " + m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
 	void SetSize(const ivec2& Size)

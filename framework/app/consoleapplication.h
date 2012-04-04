@@ -16,6 +16,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FConsoleApplication : public FSubsystem
 {
+	F_CLASS_DECLARE(FConsoleApplication, FSubsystem);
+
 public:
 	FConsoleApplication();
 	~FConsoleApplication();

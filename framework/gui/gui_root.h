@@ -56,7 +56,7 @@ public:
 	void SetSkin(FGUISkin* pSkin)										{ m_pSkin = pSkin; }
 	void SetDragAndDrop(const FDragAndDropSP& d, const ivec2& Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
 	void SetMouseCursor(const FGUISkinPart& Image)						{ m_SkinPart_MouseCursor = Image; }
-	void SetFocusElement(const FGUIElementSP& Element);
+	void SetFocus(const FGUIElementSP& Element);
 
 	bool IsEnabled() const							{ return m_bEnabled; }
 	bool IsDragAndDropping() const					{ return m_DragAndDrop != 0x0; }

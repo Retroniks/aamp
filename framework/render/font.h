@@ -119,11 +119,6 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FFreeTypeFont : public FFont
 {
-	enum
-	{
-		TTF_MAX_SIZE = 128,
-	};
-
 	struct LGlyph
 	{
 		LGlyph() : m_FrameTouched(0) { }
@@ -142,21 +137,13 @@ class FFreeTypeFont : public FFont
 
 	struct LSortContext
 	{
-		LSortContext(LGlyph* pGlyphs) : m_pGlyphs(pGlyphs) { }
-
-		static bool Compare(const uint8& iGlyph0, const uint8& iGlyph1, void* pContext)
+		static bool Compare(LGlyph* const& pGlyph0, LGlyph* const& pGlyph1, void* pContext)
 		{
-			LSortContext* pSortContext = (LSortContext*)pContext;
-			LGlyph* pGlyph0 = pSortContext->m_pGlyphs + iGlyph0;
-			LGlyph* pGlyph1 = pSortContext->m_pGlyphs + iGlyph1;
-
 			int32 Area0 = (pGlyph0->m_x1 - pGlyph0->m_x0) * (pGlyph0->m_y1 - pGlyph0->m_y0);
 			int32 Area1 = (pGlyph1->m_x1 - pGlyph1->m_x0) * (pGlyph1->m_y1 - pGlyph1->m_y0);
 
 			return Area0 < Area1;
 		}
-
-		LGlyph* m_pGlyphs;
 	};
 
 	typedef FMap<uint64, LGlyph> LGlyphMap;
@@ -180,7 +167,7 @@ public:
 
 private:
 	bool CacheGlyph(uint32 iGlyph, int Size);
-	bool RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size);
+	bool RepackGlyphs(const FArrayPOD<LGlyph*>& Glyphs, LGlyph* pCurrentGlyph, int Size);
 	uint64 GetGlyphKey(uint32 iGlyph, int Size);
 	uint32 GetGlyphIndex(uint32 CharacterCode);
 

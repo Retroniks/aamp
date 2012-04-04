@@ -355,7 +355,7 @@ public:
 
 	// Start emitting char repeat events if enabled
 	void RepeatStart(int iDevice, char Char);
-	// Stop emitting char repeat events if enabled
+	// Stop emitting char repeat events if enabled. Pass 0 as char to force
 	void RepeatStop(int iDevice, char Char);
 	// Start emitting scan code repeat events if enabled
 	void RepeatStart(int iDevice, FInputScanCode ScanCode);

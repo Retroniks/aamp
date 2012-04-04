@@ -384,7 +384,7 @@ void FInputState::RepeatStart(int iDevice, char Char)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FInputState::RepeatStop(int iDevice, char Char)
 {
-	if ((int32)Char == m_RepeatChar.m_Key)
+	if (!Char || (int32)Char == m_RepeatChar.m_Key)
 		m_RepeatChar.m_Key = -1;
 }
 

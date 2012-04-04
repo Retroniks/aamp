@@ -19,6 +19,8 @@ class FStepInfo;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FApplication : public FSubsystem
 {
+	F_CLASS_DECLARE(FApplication, FSubsystem);
+
 public:
 	FApplication();
 	~FApplication();

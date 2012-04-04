@@ -43,8 +43,8 @@ public:
 	bool Remove(const T& Elem);
 	// Find the specified element using linear search and call RemoveAtSwap
 	bool RemoveSwap(const T& Elem);
-	// Removes the last element
-	void PopBack();
+	// Removes the last element and return a copy of it
+	T PopBack();
 
 	// Clear the array but don't deallocate memory
 	void Clear();
@@ -304,11 +304,13 @@ bool FArray<T, TMEMCOPY>::RemoveSwap(const T& Elem)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMEMCOPY>
-void FArray<T, TMEMCOPY>::PopBack()
+T FArray<T, TMEMCOPY>::PopBack()
 {
 	F_ASSERT(m_Length > 0);
+	T Last = m_pData[m_Length-1];
 	Destruct(m_pData, m_Length-1);
 	InternalShrink(1);
+	return Last;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -85,7 +85,10 @@ void FGUITextBox::OnPaint(FCanvas* pCanvas)
 			int x0 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos);
 			int x1 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_SelectionPos);
 
-			pCanvas->PaintRect(FCanvasRect(x0, 0, x1, pFont->GetHeight(GetDefaultFontSize()) - 2), m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT));
+			FFontMetrics FontMetrics;
+			pFont->GetFontMetrics(GetDefaultFontSize(), FontMetrics);
+
+			pCanvas->PaintRect(FCanvasRect(x0, 0, x1, FontMetrics.m_Height), m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT));
 		}
 
 		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, m_TextSize, F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
