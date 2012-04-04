@@ -106,11 +106,11 @@ public:
 	virtual void OnUpdate(const FStepInfo&) { }
 
 	virtual void SetSize(const ivec2& Size);
-	virtual void SetMargin(const ivec2& Margin)			{ m_Margin = Margin; }
+	virtual void SetPadding(const ivec2& Padding)		{ m_Padding = Padding; }
 	virtual void SetPosition(const ivec2& Position)		{ m_Position = Position; }
 	virtual ivec2 GetSize() const						{ return m_Size; }
-	virtual ivec2 GetMargin() const						{ return m_Margin; }
-	virtual ivec2 GetInnerSize() const					{ return m_Size - 2*m_Margin; }
+	virtual ivec2 GetMargin() const						{ return m_Padding; }
+	virtual ivec2 GetInnerSize() const					{ return m_Size - 2*m_Padding; }
 	virtual bool IsPointInside(const ivec2& p) const;
 
 	virtual void OnKeyboardType(const FInputState&, const FInputEvent&, const FString&)					{ }
@@ -186,7 +186,7 @@ protected:
 	uint32 m_Identifier;
 
 	ivec2 m_Size;
-	ivec2 m_Margin;
+	ivec2 m_Padding;
 	ivec2 m_Position;
 	ivec2 m_PercentualSize;
 	ivec2 m_PercentualPosition;

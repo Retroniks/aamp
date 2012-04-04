@@ -103,6 +103,7 @@ bool FPropertyUtil::LScanner::ParseNextLine(FInputStream& rStream)
 {
 	m_OutputPrev = m_Output;
 	m_Output = m_Line.GetSubString(m_iChar);
+	m_Output.Trim();
 	m_Line.Clear();
 	return true;
 }

@@ -109,7 +109,7 @@ void FGUIWindow::OnCreate(FGUIRoot* pRoot)
 	m_pLook = FGUIWindowLook_Standard::Create(m_pSkin);
 	FGUIWindowLook_Standard* pLook = static_cast<FGUIWindowLook_Standard*>(m_pLook);
 
-	SetMargin(pLook->m_SkinPart_Form.GetBorderSize() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
+	SetPadding(pLook->m_SkinPart_Form.GetBorderSize() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
 
 	if (HasStyle(STYLE_CENTERED))
 	{
@@ -129,7 +129,7 @@ void FGUIWindow::OnProperties(const FPropertyTreeHashKey& Properties)
 	FGUIElement::OnProperties(Properties);
 
 	Properties.GetValue("Caption", m_Caption);
-	Properties.GetValue("Margin", m_Margin);
+	Properties.GetValue("Margin", m_Padding);
 	Properties.GetValue("MinSize", m_MinSize);
 	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
@@ -185,7 +185,7 @@ bool FGUIWindow::OnMouseClick(const FInputState& InputState, int Button)
 	}
 	else if (Button == F_INPUT_MOUSE_2)
 	{
-		if (MousePosition.y < m_Position.y + m_Margin.y)
+		if (MousePosition.y < m_Position.y + m_Padding.y)
 			Close();
 	}
 

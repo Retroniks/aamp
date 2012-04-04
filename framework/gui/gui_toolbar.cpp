@@ -52,7 +52,7 @@ void FGUIToolBar::OnProperties(const FPropertyTreeHashKey& )
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIToolBar::OnPaint(FCanvas* pCanvas)
 {
-	int x = m_Margin.x;
+	int x = m_Padding.x;
 
 	for (int i = 0; i < m_Buttons.GetLength(); i++)
 	{
@@ -116,10 +116,10 @@ void FGUIToolBar::OnMouseLeave(const FInputState&)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int FGUIToolBar::GetHotButton(const ivec2& Position)
 {
-	if (Position.x < m_Margin.x)
+	if (Position.x < m_Padding.x)
 		return -1;
 
-	int x = m_Margin.x;
+	int x = m_Padding.x;
 
 	for (int i = 0; i < m_Buttons.GetLength(); i++)
 	{

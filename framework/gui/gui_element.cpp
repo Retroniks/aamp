@@ -61,7 +61,7 @@ void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 	FString Identifier;
 
 	Properties.GetValue("Id", Identifier);
-	Properties.GetValue("Margin", m_Margin);
+	Properties.GetValue("Margin", m_Padding);
 	Properties.GetValue("PercentualSize", m_PercentualSize);
 	Properties.GetValue("PercentualPosition", m_PercentualPosition);
 	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl);
@@ -128,9 +128,9 @@ ivec2 FGUIElement::GetAbsolutePosition() const
 	FGUIElementSP Parent = m_Parent.Lock();
 
 	if (Parent)
-		return Parent->GetAbsolutePosition() + m_Position + m_Margin;
+		return Parent->GetAbsolutePosition() + m_Position + m_Padding;
 	else
-		return m_Position + m_Margin;
+		return m_Position + m_Padding;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,7 +157,7 @@ ivec2 FGUIElement::GetRelativePosition(const ivec2& AbsolutePosition) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRect<int> FGUIElement::GetRect() const
 {
-	return FRect<int>(m_Margin, m_Size - m_Margin);
+	return FRect<int>(m_Padding, m_Size - m_Padding);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -287,7 +287,7 @@ FGUIElementSP FGUIElement::GetElementFromPosition(const ivec2& MousePosition, iv
 	if (!HasStyle(STYLE_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
 		return FGUIElementSP();
 
-	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
+	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Padding;
 
 	for (int i = m_Children.GetLength(); i--;)
 	{
@@ -324,14 +324,14 @@ void FGUIElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 
 		if (HasStyle(STYLE_CLIP))
 		{
-			ivec2 ClipMin = m_Margin;
-			ivec2 ClipMax = m_Size - m_Margin;
+			ivec2 ClipMin = m_Padding;
+			ivec2 ClipMax = m_Size - m_Padding;
 
 			if (ClipMax.x > ClipMin.x && ClipMax.y > ClipMin.y)
 				pCanvas->PushClipRect(ClipMin, ClipMax);
 		}
 
-		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
+		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Padding;
 
 		if (!HasStyle(STYLE_NO_DRAW_CHILDREN))
 		{
@@ -478,7 +478,7 @@ F_CLASS_REGISTER(FGUIElementContainer);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUIElementContainer::IsPointInside(const ivec2& p) const
 {
-	ivec2 p2 = p - (m_Position + m_Margin);
+	ivec2 p2 = p - (m_Position + m_Padding);
 
 	for (int i = 0; i < m_Children.GetLength(); i++)
 		if (m_Children[i]->IsPointInside(p2))
