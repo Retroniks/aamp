@@ -28,6 +28,8 @@ public:
 	const LVec2& GetMin() const { return m_Min; }
 	const LVec2& GetMax() const { return m_Max; }
 
+	void AdjustUniformly(T Delta) { m_Min -= LVec2(Delta); m_Max += LVec2(Delta); }
+
 	void AdjustLeft(T Delta)	{ m_Min.x = FMin(m_Min.x + Delta, m_Max.x); }
 	void AdjustRight(T Delta)	{ m_Max.x = FMax(m_Max.x + Delta, m_Min.x); }
 	void AdjustTop(T Delta)		{ m_Min.y = FMin(m_Min.y + Delta, m_Max.y); }

@@ -40,7 +40,7 @@ FClass* FClassFactory::CreateRaw(uint32 Hash)
 			return ms_pClasses[i].m_pfnCreate();
 	}
 
-	FTraceMessage("Failed to create class 0x%x\n", Hash);
+	FTraceMessage("[ClassFactory] Failed to create class 0x%x\n", Hash);
 
 	return 0x0;
 }

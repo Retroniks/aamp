@@ -84,10 +84,10 @@ public:
 	FPropertyTree& GetContainer(LKeyCRef Key);
 	// Returns a const reference to the specified container
 	const FPropertyTree& GetContainer(LKeyCRef Key) const;
-	//// Returns a reference to the container at the specified path (ROOT:FOO:BAR)
-	//FPropertyTree& GetContainerFromPath(const FStringKey& Path) const;
-	//// Returns a const reference to the container at the specified path (ROOT:FOO:BAR)
-	//const FPropertyTree& GetContainerFromPath(const FStringKey& Path) const;
+	// Returns a reference to the container at the specified path (ROOT:FOO:BAR)
+	FPropertyTree& GetContainerFromPath(LKeyCRef Path);
+	// Returns a const reference to the container at the specified path (ROOT:FOO:BAR)
+	const FPropertyTree& GetContainerFromPath(LKeyCRef Path) const;
 
 	// Returns a property iterator
 	LPropertyIterator GetPropertyIterator() { return m_Properties.GetIterator(); }
@@ -355,6 +355,34 @@ const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainer(LKeyCRef Key) const
 
 	static FPropertyTree<TKEY> EmptyContainer;
 	return EmptyContainer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetContainerFromPath
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKEY>
+FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Path)
+{
+	int iSeparator = Path.Find('/');
+	if (iSeparator >= 0)
+		return GetContainer(Path).GetContainerFromPath(Path.GetSubString(iSeparator + 1));
+	else
+		return GetContainer(Path);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetContainerFromPath
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKEY>
+const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Path) const
+{
+	int iSeparator = Path.Find(':');
+	if (iSeparator >= 0)
+		return GetContainer(Path).GetContainerFromPath(Path.GetSubString(iSeparator + 1));
+	else
+		return GetContainer(Path);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

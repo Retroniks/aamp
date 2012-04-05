@@ -251,6 +251,22 @@ bool FPropertyUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey
 	FString Value;
 	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
 
+	// Save root properties
+	FPropertyTreeStringKey::LConstPropertyIterator PropertyIt = Properties.GetPropertyIterator();
+	while (PropertyIt.IsValid())
+	{
+		bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
+		F_ASSERT(bValueOK);
+
+		FStreamUtil::WriteString(rStream, PropertyIt.GetKey());
+		FStreamUtil::WriteString(rStream, "=");
+		FStreamUtil::WriteString(rStream, Value);
+		FStreamUtil::WriteNewLine(rStream);
+
+		++PropertyIt;
+	}
+
+	// Save containers
 	while (ContainerIt.IsValid())
 	{
 		FStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");

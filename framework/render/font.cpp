@@ -516,7 +516,7 @@ void FFreeTypeFont::BuildTexture()
 		m_CacheTexture->Destroy();
 		m_CacheTexture->Create(ImageRGBA, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_NONE);
 
-		m_CacheImage.Save(FStringFormat("c:/fontcache_%x.tga", (int32)this));
+		//m_CacheImage.Save(FStringFormat("c:/fontcache_%x.tga", (int32)this));
 	}
 
 	m_Frame++;

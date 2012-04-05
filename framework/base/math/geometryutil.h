@@ -64,7 +64,7 @@ vec3 FGeometryUtil<T>::Polygon_ComputeNormal(const LVec3& v0, const LVec3& v1, c
 
 	if (c.x == 0 && c.y == 0 && c.z == 0)
 	{
-		FTraceMessage("Error: Zero-length face normal detected\n");
+		FTraceMessage("[GeometryUtil] Zero-length face normal detected\n");
 		return c;
 	}
 

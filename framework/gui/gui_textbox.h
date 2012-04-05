@@ -49,11 +49,11 @@ public:
 	bool OnMouseMove(const FInputState&);
 
 	void SetText(const FString& Text);
-	void SetTextSize(int TextSize)	{ m_TextSize = TextSize; }
-	void SetReadOnly(bool b)		{ m_bReadOnly = b; }
-	void SetMultiLine(bool b)		{ m_bMultiLine = b; }
-	void SetEmbeddedMode(bool b)	{ m_bEmbeddedMode = b; }
-	const FString& GetText() const	{ return m_Text; }
+	void SetTextSize(int TextSize) { m_TextSize = TextSize; }
+	void SetReadOnly(bool b) { m_bReadOnly = b; }
+	void SetMultiLine(bool b) { m_bMultiLine = b; }
+	void SetEmbeddedMode(bool b) { m_bEmbeddedMode = b; }
+	const FString& GetText() const { return m_Text; }
 
 	LSignalType m_Signal_OnKeyboardEvent;
 
