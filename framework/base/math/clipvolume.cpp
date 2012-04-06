@@ -103,7 +103,7 @@ bool FClipVolume::OverlapsSphere(const vec3& Center, fp32 Radius) const
 bool FClipVolume::OverlapsBoundBox(const FBoundBox& BoundBox) const
 {
 	vec3 v[8];
-	BoundBox.GetPoints(v);
+	BoundBox.GetCorners(v);
 
 	for (int i = 0; i < m_nPlanes; i++)
 	{

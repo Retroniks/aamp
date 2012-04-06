@@ -98,7 +98,7 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 
 	// Paint text
 	FCanvasRect TextRect = GetRect();
-	TextRect.AdjustLeft(Position.x + 18);
+	TextRect.MoveLeft(Position.x + 18);
 
 	pCanvas->PaintText(pFont, TextRect, m_pSkin->GetColor(F_GUI_COLOR_TEXT), m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }

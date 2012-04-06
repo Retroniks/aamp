@@ -45,15 +45,15 @@ public:
 	vec3 Multiply3x3(const vec3& v) const;
 	vec3 Multiply3x3Transpose(const vec3& v) const;
 
-	bool InverseSelf();
-	void InverseOrthogonalSelf();
-	void TransposeSelf();
-	void Transpose3x3Self();
+	bool Inverse();
+	void InverseOrthogonal();
+	void Transpose();
+	void Transpose3x3();
 
-	FMatrix4 Inverse() const;
-	FMatrix4 InverseOrthogonal() const;
-	FMatrix4 Transpose() const;
-	FMatrix4 Transpose3x3() const;
+	FMatrix4 GetInverse() const;
+	FMatrix4 GetInverseOrthogonal() const;
+	FMatrix4 GetTranspose() const;
+	FMatrix4 GetTranspose3x3() const;
 
 	F_FORCEINLINE void SetRow(int i, const vec3& v)						{ m_s[0][i] = v.x; m_s[1][i] = v.y; m_s[2][i] = v.z; }
 	F_FORCEINLINE void SetRow(int i, const vec4& v)						{ m_s[0][i] = v.x; m_s[1][i] = v.y; m_s[2][i] = v.z; m_s[3][i] = v.w; }

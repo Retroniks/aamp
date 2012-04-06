@@ -19,10 +19,8 @@ public:
 	FBoundBox();
 	FBoundBox(const vec3* pP, int nP);
 	FBoundBox(const vec3& Min, const vec3& Max);
-	FBoundBox(const vec3& Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
-	void			SetInifinite();
-	void			Invalidate();
+	void			Clear();
 	void			Union(const vec3& P);
 	void			Union(const vec3* pP, int nP);
 	void			Union(const FBoundBox&);
@@ -40,15 +38,13 @@ public:
 
 	FBoundBox		Transform(const mat4&) const;
 
-	void			GetPoints(vec3 pPoints[8]) const;
-	const vec3&		GetCenter() const { return m_Center; }
-	const vec3&		GetExtent() const { return m_Extent; }
-	const vec3&		GetMin()	const { return m_Min; }
-	const vec3&		GetMax()	const { return m_Max; }
+	void			GetCorners(vec3 pPoints[8]) const;
+	vec3			GetCenter() const { return (m_Min + m_Max) * 0.5f; }
+	vec3			GetExtent() const { return m_Max - GetCenter(); }
+	const vec3&		GetMin() const { return m_Min; }
+	const vec3&		GetMax() const { return m_Max; }
 
 private:
 	vec3			m_Min;
 	vec3			m_Max;
-	vec3			m_Center;	// FIXME: Remove to reduce size
-	vec3			m_Extent;	// FIXME: Remove to reduce size
 };

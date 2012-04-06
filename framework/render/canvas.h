@@ -40,6 +40,7 @@ public:
 
 	virtual void SetTranslation(const ivec2& Translation) pure;
 
+//	virtual void PushClipRect(const FCanvasRect& Rect) pure;
 	virtual void PushClipRect(const ivec2& MinClip, const ivec2& MaxClip) pure;
 	virtual void PopClipRect() pure;
 

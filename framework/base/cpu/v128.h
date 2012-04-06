@@ -7,10 +7,11 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/libc.h>
 
-#ifdef F_CPU_X86
-#	define SIMD_SSE 2
+#ifndef F_CONF_DEBUG // To minimize the compile times in debug
+#	ifdef F_CPU_X86
+#		define SIMD_SSE 2
+#	endif
 #endif
 
 // ----------------------------------------------------------------
@@ -48,6 +49,8 @@
 // ----------------------------------------------------------------
 // C emulation for non-supported architectures
 #else
+#	include <framework/base/libc.h>
+
 	typedef union
 	{
 		fp32	f32[4];

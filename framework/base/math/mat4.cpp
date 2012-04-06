@@ -382,10 +382,10 @@ void FMatrix4::Rotate(const vec3& Origin, const vec3& Axis, fp32 Angle)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	InverseSelf
+// Function:	Inverse
 // Description: Code from DOOM 3 SDK
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMatrix4::InverseSelf()
+bool FMatrix4::Inverse()
 {
 	fp32 det, invDet;
 
@@ -466,10 +466,10 @@ bool FMatrix4::InverseSelf()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	InverseOrthogonalSelf
+// Function:	InverseOrthogonal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMatrix4::InverseOrthogonalSelf()
+void FMatrix4::InverseOrthogonal()
 {
 	vec3 Translation = GetTranslation();
 	vec3 NewTranslation(
@@ -477,15 +477,15 @@ void FMatrix4::InverseOrthogonalSelf()
 	    -Dot(Translation, GetColumn(1)),
 	    -Dot(Translation, GetColumn(2)));
 
-	Transpose3x3Self();
+	Transpose3x3();
 	SetTranslation(NewTranslation);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TransposeSelf
+// Function:	Transpose
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMatrix4::TransposeSelf()
+void FMatrix4::Transpose()
 {
 //	mTranspose(v, v[0], v[1], v[2], v[3]);
 
@@ -503,10 +503,10 @@ void FMatrix4::TransposeSelf()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Transpose3x3Self
+// Function:	Transpose3x3
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMatrix4::Transpose3x3Self()
+void FMatrix4::Transpose3x3()
 {
 	fp32 Tmp;
 
@@ -522,35 +522,35 @@ void FMatrix4::Transpose3x3Self()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Inverse
+// Function:	GetInverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMatrix4 FMatrix4::Inverse() const
+FMatrix4 FMatrix4::GetInverse() const
 {
 	FMatrix4 M = *this;
 
-	bool bInverted = M.InverseSelf();
+	bool bInverted = M.Inverse();
 	F_ASSERT2(bInverted, "Matrix not invertible")
 
 	return M;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	InverseOrthogonal
+// Function:	GetInverseOrthogonal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMatrix4 FMatrix4::InverseOrthogonal() const
+FMatrix4 FMatrix4::GetInverseOrthogonal() const
 {
 	FMatrix4 M = *this;
-	M.InverseOrthogonalSelf();
+	M.InverseOrthogonal();
 	return M;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Transpose
+// Function:	GetTranspose
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMatrix4 FMatrix4::Transpose() const
+FMatrix4 FMatrix4::GetTranspose() const
 {
 	FMatrix4 M;
 
@@ -566,12 +566,12 @@ FMatrix4 FMatrix4::Transpose() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Transpose3x3
+// Function:	GetTranspose3x3
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMatrix4 FMatrix4::Transpose3x3() const
+FMatrix4 FMatrix4::GetTranspose3x3() const
 {
 	FMatrix4 M = *this;
-	M.Transpose3x3Self();
+	M.Transpose3x3();
 	return M;
 }

@@ -105,7 +105,7 @@ FPlane::EClass FPlane::Classify(const FTriangle& Triangle) const
 FPlane::EClass FPlane::Classify(const FBoundBox& BoundBox) const
 {
 	vec3 v[8];
-	BoundBox.GetPoints(v);
+	BoundBox.GetCorners(v);
 
 	int nPositive = 0;
 	int nNegative = 0;

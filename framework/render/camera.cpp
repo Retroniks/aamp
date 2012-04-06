@@ -157,7 +157,7 @@ void FCamera::UpdateMatrices()
 	if (m_bViewMatDirty)
 	{
 		m_ViewMat = FMathUtil::LookAt(m_Position, m_Forward, m_Up);
-		m_Mat = m_ViewMat.InverseOrthogonal();
+		m_Mat = m_ViewMat.GetInverseOrthogonal();
 
 		m_bViewMatDirty = false;
 	}
