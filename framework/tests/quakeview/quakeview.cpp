@@ -60,7 +60,7 @@ void main()
 	{
 		TimerFPS.Start();
 
-		fp32 Time = FGetSystem()->GetTime32();
+		fp64 Time = FSystem::GetTime();
 
 		Display.Clear();
 
@@ -87,7 +87,7 @@ void main()
 		CameraVel -= CameraVel*dt*10;
 		CameraAngle -= CameraAngle*dt*10;
 
-		Raster.SetModelViewMatrix(Camera.GetViewMat()*M);
+		Raster.SetModelViewMatrix(Camera.GetViewMatrix()*M);
 
 		TimerPFPS.Start();
 		World.Render(Raster, Camera.GetPosition()*M);
@@ -98,8 +98,8 @@ void main()
 		TimerFPS.Stop();
 
 		{
-			dt = TimerFPS.Reset();
-			fp32 pdt = TimerPFPS.Reset();
+			dt = (fp32)TimerFPS.Reset();
+			fp32 pdt = (fp32)TimerPFPS.Reset();
 			FTraceMessage("FPS: %.0f (%.1f ms), PFPS: %.0f         \r", 1.0f/dt, dt*1000, 1.0f/pdt);
 		}
 	}

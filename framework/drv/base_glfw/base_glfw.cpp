@@ -8,6 +8,8 @@
 
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/sys/sys.h>
+#include <framework/base/sys/mutex.h>
+#include <framework/base/sys/thread.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PlatformInitialize

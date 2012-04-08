@@ -8,7 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/adt/string.h>
-#include <framework/base/sys/thread.h>
+#include <framework/base/sys/mutex.h>
 
 class FSystem;
 class FStepInfo;

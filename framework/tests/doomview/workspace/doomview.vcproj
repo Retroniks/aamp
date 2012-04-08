@@ -24,10 +24,10 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -s ../bam.lua debug"
+				BuildCommandLine="bam -s ../bam.lua target=win32 config=debug"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -s ../bam.lua debug -c"
-				Output="test_d.exe"
+				CleanCommandLine="bam -s ../bam.lua target=win32 config=debug -c"
+				Output="doomview_d.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
 				ForcedIncludes=""
@@ -46,10 +46,10 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -s ../bam.lua"
+				BuildCommandLine="bam -s ../bam.lua target=win32 config=release"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -c -s ../bam.lua"
-				Output="test.exe"
+				CleanCommandLine="bam -s ../bam.lua target=win32 config=release -c"
+				Output="doomview.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
 				ForcedIncludes=""

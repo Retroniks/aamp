@@ -25,7 +25,7 @@ bool PAK::Open(const FString& Filename)
 	PAKHeader Header;
 	m_SourceFile >> Header;
 
-	if (FCStringCompare(Header.m_Magic, "PACK", 4))
+	if (FStrCompare(Header.m_Magic, "PACK", 4))
 		return false;
 
 	// Read directory

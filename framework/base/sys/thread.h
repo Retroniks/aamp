@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: thread.h
+// File: mutex.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7,35 +7,6 @@
 #pragma once
 
 #include <framework/base/base.h>
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FThread
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FThread
-{
-	F_CLASS_COPYPROTECT(FThread);
-
-public:
-	typedef void (*LThreadFunc)(FThread*, void*);
-
-	FThread();
-	~FThread();
-
-	// Creates a new thread
-	void Create(const char* pName, LThreadFunc pfnFunc, void* pUserData = 0x0);
-	// Waits for thread to exit
-	void Wait();
-	// Sets the terminate flag and calls Wait
-	void Terminate() { m_bTerminate = true; Wait(); }
-	// Returns true if we are terminating
-	bool IsTerminating() const { return m_bTerminate; }
-
-private:
-	volatile bool m_bTerminate;
-	struct FThreadPrivateData* m_pPrivateData;
-	uint8 m_PrivateStorage[64];
-};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMutex

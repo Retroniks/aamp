@@ -106,11 +106,11 @@ void QRasterizer::RasterTriangle(const vec3& N, vec3* pV, vec2* pUV)
 		pV4[i].v = v128_NormalizeW(pV4[i].v);
 	}
 
-	 backface cull
-	fp32 edgex0 = pv4[0].x - pv4[1].x;
-	fp32 edgey0 = pv4[0].y - pv4[1].y;
-	fp32 edgex1 = pv4[0].x - pv4[2].x;
-	fp32 edgey1 = pv4[0].y - pv4[2].y;
+	// Backface cull
+	fp32 edgex0 = pV4[0].x - pV4[1].x;
+	fp32 edgey0 = pV4[0].y - pV4[1].y;
+	fp32 edgex1 = pV4[0].x - pV4[2].x;
+	fp32 edgey1 = pV4[0].y - pV4[2].y;
 	fp32 crossz = edgex0 * edgey1 - edgey0 * edgex1;
 
 	if (crossz >= 0 || fabs(crossz) < 1e-2f)
