@@ -6,9 +6,6 @@
 
 #include "geometryutil.h"
 
-// Local symbols
-void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
-
 template <typename T2>
 F_FORCEINLINE static T2& Fetch(T2* pBuf, int iIndex, int Stride)
 {
@@ -16,10 +13,10 @@ F_FORCEINLINE static T2& Fetch(T2* pBuf, int iIndex, int Stride)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TangentSpace_Compute_fp32
+// Function:	ComputeTangentVectors_fp32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride)
+void ComputeTangentVectors_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pVertices, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride)
 {
 	int nTriangles = nIndices / 3;
 
@@ -45,25 +42,25 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndic
 		int i1 = pIndices[i*3+1];
 		int i2 = pIndices[i*3+2];
 
-		const vec3& v0 = Fetch(pPos, i0, Stride);
-		const vec3& v1 = Fetch(pPos, i1, Stride);
-		const vec3& v2 = Fetch(pPos, i2, Stride);
+		const vec3& v0 = Fetch(pVertices, i0, Stride);
+		const vec3& v1 = Fetch(pVertices, i1, Stride);
+		const vec3& v2 = Fetch(pVertices, i2, Stride);
 
 		const vec2& uv0 = Fetch(pTexCoords, i0, Stride);
 		const vec2& uv1 = Fetch(pTexCoords, i1, Stride);
 		const vec2& uv2 = Fetch(pTexCoords, i2, Stride);
 
-		fp64 x0 = v1.x - v0.x;
-		fp64 x1 = v2.x - v0.x;
-		fp64 y0 = v1.y - v0.y;
-		fp64 y1 = v2.y - v0.y;
-		fp64 z0 = v1.z - v0.z;
-		fp64 z1 = v2.z - v0.z;
+		fp64 x0 = (fp64)v1.x - (fp64)v0.x;
+		fp64 x1 = (fp64)v2.x - (fp64)v0.x;
+		fp64 y0 = (fp64)v1.y - (fp64)v0.y;
+		fp64 y1 = (fp64)v2.y - (fp64)v0.y;
+		fp64 z0 = (fp64)v1.z - (fp64)v0.z;
+		fp64 z1 = (fp64)v2.z - (fp64)v0.z;
 
-		fp64 s0 = uv1.x - uv0.x;
-		fp64 s1 = uv2.x - uv0.x;
-		fp64 t0 = uv1.y - uv0.y;
-		fp64 t1 = uv2.y - uv0.y;
+		fp64 s0 = (fp64)uv1.x - (fp64)uv0.x;
+		fp64 s1 = (fp64)uv2.x - (fp64)uv0.x;
+		fp64 t0 = (fp64)uv1.y - (fp64)uv0.y;
+		fp64 t1 = (fp64)uv2.y - (fp64)uv0.y;
 
 		fp64 n = s0 * t1 - s1 * t0;
 
@@ -79,7 +76,7 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndic
 		{
 			fp64 r = 1.0 / n;
 
-			vec3 TriNormal = FGeometryUtil<fp32>::Polygon_ComputeNormal(v0, v1, v2);
+			vec3 TriNormal = FGeometryUtil<fp32>::PolygonNormal(v0, v1, v2); // FIXME: Unnecessary normalize
 
 			DirsU[i] = vec3(fp32((t1 * x0 - t0 * x1) * r), fp32((t1 * y0 - t0 * y1) * r), fp32((t1 * z0 - t0 * z1) * r));
 			DirsV[i] = vec3(fp32((s0 * x1 - s1 * x0) * r), fp32((s0 * y1 - s1 * y0) * r), fp32((s0 * z1 - s1 * z0) * r));

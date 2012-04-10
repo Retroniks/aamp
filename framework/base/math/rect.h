@@ -22,35 +22,57 @@ public:
 	FRect(T x0, T y0, T x1, T y1) : m_Min(x0, y0), m_Max(x1, y1) { }
 	FRect(const LVec2& Min, const LVec2& Max) : m_Min(Min), m_Max(Max) { }
 
+	// Modifies this to be the union of itself and the specified rect
 	void Union(const FRect<T>& Rect);
+	// Modifies this to be the intersection of itself and the specified rect
 	void Intersect(const FRect<T>& Rect);
 
-	void SetTop(T s)			{ m_Min.y = s; }
-	void SetLeft(T s)			{ m_Min.x = s; }
-	void SetRight(T s)			{ m_Max.x = s; }
-	void SetBottom(T s)			{ m_Max.y = s; }
+	// Set top edge
+	void SetTop(T s) { m_Min.y = s; }
+	// Set left edge
+	void SetLeft(T s) { m_Min.x = s; }
+	// Set right edge
+	void SetRight(T s) { m_Max.x = s; }
+	// Set bottom edge
+	void SetBottom(T s) { m_Max.y = s; }
 
-	T GetTop() const			{ return m_Min.y; }
-	T GetLeft() const			{ return m_Min.x; }
-	T GetRight() const			{ return m_Max.x; }
-	T GetBottom() const			{ return m_Max.y; }
-	T GetWidth() const			{ return m_Max.x - m_Min.x; }
-	T GetHeight() const			{ return m_Max.y - m_Min.y; }
-
+	// Get top edge
+	T GetTop() const { return m_Min.y; }
+	// Get left edge
+	T GetLeft() const { return m_Min.x; }
+	// Get right edge
+	T GetRight() const { return m_Max.x; }
+	// Get bottom edge
+	T GetBottom() const { return m_Max.y; }
+	// Get width
+	T GetWidth() const { return m_Max.x - m_Min.x; }
+	// Get height
+	T GetHeight() const { return m_Max.y - m_Min.y; }
+	// Get dimensions as a 2D vector
 	LVec2 GetDimensions() const { return m_Max - m_Min; }
+	// Get min coordinates
 	const LVec2& GetMin() const { return m_Min; }
+	// Get max coordinates
 	const LVec2& GetMax() const { return m_Max; }
 
-	void Enlarge(T Delta)		{ m_Min -= LVec2(Delta); m_Max += LVec2(Delta); }
-	void MoveTop(T Delta)		{ m_Min.y = FMin(m_Min.y + Delta, m_Max.y); }
-	void MoveLeft(T Delta)		{ m_Min.x = FMin(m_Min.x + Delta, m_Max.x); }
-	void MoveRight(T Delta)		{ m_Max.x = FMax(m_Max.x + Delta, m_Min.x); }
-	void MoveBottom(T Delta)	{ m_Max.y = FMax(m_Max.y + Delta, m_Min.y); }
+	// Uniformly move all edges by the specified offset
+	void Enlarge(T Delta) { m_Min -= LVec2(Delta); m_Max += LVec2(Delta); }
+	// Move top edge by the specified offset
+	void MoveTop(T Delta) { m_Min.y = FMin(m_Min.y + Delta, m_Max.y); }
+	// Move left edge by the specified offset
+	void MoveLeft(T Delta) { m_Min.x = FMin(m_Min.x + Delta, m_Max.x); }
+	// Move right edge by the specified offset
+	void MoveRight(T Delta) { m_Max.x = FMax(m_Max.x + Delta, m_Min.x); }
+	// Move bottom edge by the specified offset
+	void MoveBottom(T Delta) { m_Max.y = FMax(m_Max.y + Delta, m_Min.y); }
 
+	// Offset position by the offset vector
 	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>(m_Min + Offset, m_Max + Offset); }
+	// Offset position by the offset vector
 	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>(m_Min - Offset, m_Max - Offset); }
-
-	void operator += (const LVec2& Pos) { m_Min += Pos; m_Max += Pos; }
+	// Offset position by the offset vector
+	void operator += (const LVec2& Offset) { m_Min += Offset; m_Max += Offset; }
+	// Returns true if the rects are equal
 	bool operator == (const FRect<T>& Rect) const { return m_Min == Rect.m_Min && m_Max == Rect.m_Max; }
 
 private:

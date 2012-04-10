@@ -11,7 +11,7 @@
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
 
-void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
+void ComputeTangentVectors_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGeometryUtil
@@ -31,34 +31,35 @@ class FGeometryUtil
 	};
 
 public:
-	// Polygon
-	static void Polygon_Clip(const LVec4& ClipPlane, const LVec3* pPos, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon = 1e-8);
-	static vec3 Polygon_ComputeNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2);
+	// Clip a convex polygon against a plane and returns the polygon in front and behind of it
+	static void PolygonClip(const LVec4& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon = 1e-8);
+	// Returns the normal of the plane defined by three points
+	static vec3 PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2);
 
-	// Tangent-Space
-	static void TangentSpace_Compute(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
+	// Compute tangent vectors for a list of vertices and texture coordinates
+	static void ComputeTangentVectors(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 
 private:
-	static void Polygon_AddVertex(LVec3Array& rPolygon, const LVec3& Vertex);
-	friend void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
+	static void AddPolygonVertex(LVec3Array& rPolygon, const LVec3& Vertex);
+	friend void ComputeTangentVectors_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TangentSpace_Compute
+// Function:	ComputeTangentVectors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FGeometryUtil<T>::TangentSpace_Compute(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride)
+void FGeometryUtil<T>::ComputeTangentVectors(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride)
 {
-	TangentSpace_Compute_fp32(nIndices, nVertices, pIndices, pPos, pTexCoords, pNormals, pTangents, Stride);
+	ComputeTangentVectors_fp32(nIndices, nVertices, pIndices, pPos, pTexCoords, pNormals, pTangents, Stride);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Polygon_ComputeNormal
+// Function:	PolygonNormal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-vec3 FGeometryUtil<T>::Polygon_ComputeNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2)
+vec3 FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2)
 {
 	LVec3 c = Cross(v1 - v0, v2 - v0);
 
@@ -72,11 +73,11 @@ vec3 FGeometryUtil<T>::Polygon_ComputeNormal(const LVec3& v0, const LVec3& v1, c
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Polygon_Clip
+// Function:	PolygonClip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FGeometryUtil<T>::Polygon_Clip(const LVec4& ClipPlane, const LVec3* pPos, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon)
+void FGeometryUtil<T>::PolygonClip(const LVec4& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon)
 {
 	F_ASSERT2(nVertices > 2 && nVertices < CLIP_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
@@ -88,7 +89,7 @@ void FGeometryUtil<T>::Polygon_Clip(const LVec4& ClipPlane, const LVec3* pPos, i
 	LVec3 EpsilonClip = ClipPlaneNormal * Epsilon;
 
 	for (int i = 0; i < nVertices; i++)
-		pVertexDist[i] = Dot(ClipPlane, LVec4(pPos[i]));
+		pVertexDist[i] = Dot(ClipPlane, LVec4(pVertices[i]));
 
 	// Clip edges
 	for (int i = 0; i < nVertices; i++)
@@ -99,30 +100,30 @@ void FGeometryUtil<T>::Polygon_Clip(const LVec4& ClipPlane, const LVec3* pPos, i
 		// Edge In Front
 		if (pVertexDist[i0] >= 0 && pVertexDist[i1] >= 0)
 		{
-			Polygon_AddVertex(rPolygonPos, pPos[i0]);
-			Polygon_AddVertex(rPolygonPos, pPos[i1]);
+			AddPolygonVertex(rPolygonPos, pVertices[i0]);
+			AddPolygonVertex(rPolygonPos, pVertices[i1]);
 		}
 		// Edge Behind
 		else if (pVertexDist[i0] < 0 && pVertexDist[i1] < 0)
 		{
-			Polygon_AddVertex(rPolygonNeg, pPos[i0]);
-			Polygon_AddVertex(rPolygonNeg, pPos[i1]);
+			AddPolygonVertex(rPolygonNeg, pVertices[i0]);
+			AddPolygonVertex(rPolygonNeg, pVertices[i1]);
 		}
 		// Edge Cuts
 		else
 		{
 			if (pVertexDist[i0] >= 0)
-				Polygon_AddVertex(rPolygonPos, pPos[i0]);
+				AddPolygonVertex(rPolygonPos, pVertices[i0]);
 			else
-				Polygon_AddVertex(rPolygonNeg, pPos[i0]);
+				AddPolygonVertex(rPolygonNeg, pVertices[i0]);
 
-			LVec3 Edge = pPos[i1] - pPos[i0];
-			T Numerator = -Dot(ClipPlane, LVec4(pPos[i0]));
+			LVec3 Edge = pVertices[i1] - pVertices[i0];
+			T Numerator = -Dot(ClipPlane, LVec4(pVertices[i0]));
 			T Denominator =  Dot(ClipPlane, LVec4(Edge, 0));
-			LVec3 p = pPos[i0] + Edge * Numerator / Denominator;
+			LVec3 p = pVertices[i0] + Edge * Numerator / Denominator;
 
-			Polygon_AddVertex(rPolygonPos, p + EpsilonClip);
-			Polygon_AddVertex(rPolygonNeg, p - EpsilonClip);
+			AddPolygonVertex(rPolygonPos, p + EpsilonClip);
+			AddPolygonVertex(rPolygonNeg, p - EpsilonClip);
 		}
 	}
 
@@ -143,11 +144,11 @@ void FGeometryUtil<T>::Polygon_Clip(const LVec4& ClipPlane, const LVec3* pPos, i
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Polygon_AddVertex
+// Function:	AddPolygonVertex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FGeometryUtil<T>::Polygon_AddVertex(LVec3Array& rPolygon, const LVec3& Vertex)
+void FGeometryUtil<T>::AddPolygonVertex(LVec3Array& rPolygon, const LVec3& Vertex)
 {
 	for (int i = rPolygon.GetLength(); i--;)
 	{
