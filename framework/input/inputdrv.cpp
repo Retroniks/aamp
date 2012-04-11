@@ -204,6 +204,21 @@ bool FInputState::IsReleased(FInputScanCode ScanCode, int iDevice) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsModifierDown
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FInputState::IsModifierDown(int iDevice) const
+{
+	return
+		IsDown(F_INPUT_KEY_LALT, iDevice) ||
+		IsDown(F_INPUT_KEY_RALT, iDevice) ||
+		IsDown(F_INPUT_KEY_LCTRL, iDevice) ||
+		IsDown(F_INPUT_KEY_RCTRL, iDevice) ||
+		IsDown(F_INPUT_KEY_LSHIFT, iDevice) ||
+		IsDown(F_INPUT_KEY_RSHIFT, iDevice);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

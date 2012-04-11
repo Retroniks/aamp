@@ -330,6 +330,8 @@ public:
 	bool IsPressed(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns true if the specified key was released
 	bool IsReleased(FInputScanCode ScanCode, int iDevice = 0) const;
+	// Returns true if any of the keyboard modifiers (ctrl, alt, shift) is down
+	bool IsModifierDown(int iDevice = 0) const;
 	// Returns the value of the specified key in [0, 65535]
 	uint16 GetValue(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns the value of the specified key in [0, 1]
