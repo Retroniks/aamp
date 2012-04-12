@@ -107,7 +107,7 @@ public:
 	// Returns the current thread ID
 	static int ThreadGetID();
 
-	// Returns the elapsed time since program start
+	// Returns the elapsed time since program start in seconds
 	static fp64 GetTime();
 	// Returns the local time
 	static void GetLocalTime(int& rHour, int& rMin, int& rSec);

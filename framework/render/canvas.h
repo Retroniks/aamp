@@ -26,7 +26,8 @@ enum FCanvasTextStyle
 	F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER	= F_BIT(1),
 	F_CANVAS_TEXTSTYLE_ALIGN_V_BOTTOM	= F_BIT(2),
 	F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER	= F_BIT(3),
-	F_CANVAS_TEXTSTYLE_OUTLINE			= F_BIT(4),
+	F_CANVAS_TEXTSTYLE_WORDWRAP			= F_BIT(4),
+	F_CANVAS_TEXTSTYLE_OUTLINE			= F_BIT(5),
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
