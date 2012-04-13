@@ -660,7 +660,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	if (bDebugContext && GLEW_ARB_debug_output)
 	{
 		glDebugMessageCallbackARB(GL_DebugMessage, 0x0);
-		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_LOW_ARB, 0, 0x0, GL_TRUE);
+		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM_ARB, 0, 0x0, GL_TRUE);
 	}
 
 	// Check errros
