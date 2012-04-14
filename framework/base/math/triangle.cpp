@@ -217,7 +217,7 @@ void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<
 
 			FLineSegment LineSegment(m_Vertices[i0], m_Vertices[i1]);
 
-			if (QueryIntersection(LineSegment, Plane, Intersection))
+			if (FQueryIntersection(LineSegment, Plane, Intersection))
 			{
 				fp32 Weight = Intersection.m_Distance / LineSegment.GetLength();
 

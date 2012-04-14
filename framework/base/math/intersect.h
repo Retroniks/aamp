@@ -10,10 +10,10 @@
 #include <framework/base/math/vec3.h>
 
 // Forward declarations
-class FBoundBox;
 class FPlane;
 class FSphere;
 class FTriangle;
+class FBoundBox;
 class FLineSegment;
 
 // Structures
@@ -25,6 +25,6 @@ struct FRayIntersection
 };
 
 // Intersection functions
-bool QueryIntersection(const FLineSegment&, const FPlane&, FRayIntersection&);
-bool QueryIntersection(const FLineSegment&, const FSphere&, FRayIntersection&);
-bool QueryIntersection(const FLineSegment&, const FTriangle&, FRayIntersection&);
+bool FQueryIntersection(const FLineSegment&, const FPlane&, FRayIntersection&);
+bool FQueryIntersection(const FLineSegment&, const FSphere&, FRayIntersection&);
+bool FQueryIntersection(const FLineSegment&, const FTriangle&, FRayIntersection&);
