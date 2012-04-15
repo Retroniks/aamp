@@ -24,23 +24,19 @@ FGUISkinPart::FGUISkinPart() : m_iPaletteColor(0), m_bValid(false)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FGUISkinPart::FGUISkinPart(const ivec4& Rect, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
-	u0 = Rect.x;
-	v0 = Rect.y;
-	u1 = Rect.z;
-	v1 = Rect.w;
+	m_UVMin = ivec2(Rect.x, Rect.y);
+	m_UVMax = ivec2(Rect.z, Rect.w);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FGUISkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FGUISkinPart::FGUISkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
+FGUISkinPart::FGUISkinPart(const ivec4& Rect, const ivec2& Padding, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
-	u0 = Rect.x;
-	v0 = Rect.y;
-	u1 = Rect.z;
-	v1 = Rect.w;
-	m_BorderSize = BorderSize;
+	m_UVMin = ivec2(Rect.x, Rect.y);
+	m_UVMax = ivec2(Rect.z, Rect.w);
+	m_Padding = Padding;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -198,7 +194,7 @@ void FGUISkin::Paint(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Po
 
 	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position+Part.GetSize()), FCanvasRect(Part.u0, Part.v0, Part.u1, Part.v1), Texture, F_COLOR_WHITE, BlendMode);
+	pCanvas->PaintTexture(FCanvasRect(Position, Position+Part.GetSize()), FCanvasRect(Part.m_UVMin, Part.m_UVMax), Texture, F_COLOR_WHITE, BlendMode);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -215,11 +211,11 @@ void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec
 	int x = Position.x;
 	int y = Position.y;
 	int h = Part.GetHeight();
-	int cw = Part.GetBorderSize().x;
-	int u0 = Part.u0;
-	int u1 = Part.u1;
-	int v0 = Part.v0;
-	int v1 = Part.v1;
+	int cw = Part.GetPadding().x;
+	int u0 = Part.m_UVMin[0];
+	int u1 = Part.m_UVMax[0];
+	int v0 = Part.m_UVMin[1];
+	int v1 = Part.m_UVMax[1];
 
 	// Start and end parts
 	if (cw)
@@ -258,11 +254,11 @@ void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec
 	int x = Position.x;
 	int y = Position.y;
 	int w = Part.GetWidth();
-	int ch = Part.GetBorderSize().y;
-	int u0 = Part.u0;
-	int u1 = Part.u1;
-	int v0 = Part.v0;
-	int v1 = Part.v1;
+	int ch = Part.GetPadding().y;
+	int u0 = Part.m_UVMin[0];
+	int u1 = Part.m_UVMax[0];
+	int v0 = Part.m_UVMin[1];
+	int v1 = Part.m_UVMax[1];
 
 	// Start and end parts
 	if (ch)
@@ -302,12 +298,12 @@ void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2
 	int y = Position.y;
 	int w = Size.x;
 	int h = Size.y;
-	int cw = Part.GetBorderSize().x;
-	int ch = Part.GetBorderSize().y;
-	int u0 = Part.u0;
-	int u1 = Part.u1;
-	int v0 = Part.v0;
-	int v1 = Part.v1;
+	int cw = Part.GetPadding().x;
+	int ch = Part.GetPadding().y;
+	int u0 = Part.m_UVMin[0];
+	int u1 = Part.m_UVMax[0];
+	int v0 = Part.m_UVMin[1];
+	int v1 = Part.m_UVMax[1];
 
 	// Start and end parts
 	if (cw && ch)

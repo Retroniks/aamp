@@ -109,7 +109,7 @@ void FGUIWindow::OnCreate(FGUIRoot* pRoot)
 	m_pLook = FGUIWindowLook_Standard::Create(m_pSkin);
 	FGUIWindowLook_Standard* pLook = static_cast<FGUIWindowLook_Standard*>(m_pLook);
 
-	SetPadding(pLook->m_SkinPart_Form.GetBorderSize() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
+	SetPadding(pLook->m_SkinPart_Form.GetPadding() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
 
 	if (HasStyle(STYLE_CENTERED))
 	{

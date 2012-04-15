@@ -46,17 +46,18 @@ class FGUISkinPart
 public:
 	FGUISkinPart();
 	FGUISkinPart(const ivec4& Rect, int iPaletteColor = 0);
-	FGUISkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor = 0);
+	FGUISkinPart(const ivec4& Rect, const ivec2& Padding, int iPaletteColor = 0);
 
-	int GetWidth() const	{ return u1-u0; }
-	int GetHeight() const	{ return v1-v0; }
-	ivec2 GetSize() const	{ return ivec2(u1-u0, v1-v0); }
-	const ivec2& GetBorderSize() const { return m_BorderSize; }
+	int GetWidth() const { return m_UVMax[0] - m_UVMin[0]; }
+	int GetHeight() const { return m_UVMax[1] - m_UVMin[1]; }
+	ivec2 GetSize() const { return ivec2(GetWidth(), GetHeight()); }
+	const ivec2& GetPadding() const { return m_Padding; }
 
 private:
-	ivec2 m_BorderSize;
+	ivec2 m_Padding;
+	ivec2 m_UVMin;
+	ivec2 m_UVMax;
 	int16 m_iPaletteColor;
-	int16 u0, v0, u1, v1;
 	bool m_bValid;
 };
 
