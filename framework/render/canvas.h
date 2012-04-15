@@ -55,6 +55,6 @@ public:
 	virtual void PaintTexture(const FCanvasRect& Rect, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 
-	int MeasureText(FFont*, int FontSize, const FString&) const;
-	int MeasureText(FFont*, int FontSize, const FString&, int iBegin, int iEnd) const;
+	int MeasureText(FFont*, int FontSize, const FString&) const; // REMOVE
+	int MeasureText(FFont*, int FontSize, const FString&, int iBegin, int iEnd) const; // REMOVE
 };

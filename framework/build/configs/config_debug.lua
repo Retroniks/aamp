@@ -3,11 +3,10 @@ ImportConfig("config_common.lua")
 function Config:Execute()
 	config.settings.config_ext = config.settings.config_ext .. "_d"
 
---	config.settings.cc.defines:Add("_DEBUG")
 	config.settings.cc.defines:Add("F_CONFIG_DEBUG")
 	config.settings.cc.defines:Add("F_ENABLE_ASSERT")
 --	config.settings.cc.defines:Add("F_ENABLE_PROFILER")
-	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG")
+--	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if config.settings.cc.exe_c == "cl" then
 		config.settings.cc.flags:Add("/MTd")
