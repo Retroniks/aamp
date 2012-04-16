@@ -150,7 +150,7 @@ void FGUIScrollBarHorizontal::OnPaint(FCanvas* pCanvas)
 	m_pSkin->Paint(pCanvas, m_SkinPart_LeftButtonUp, ivec2(m_Size.x - ButtonsWidth, 0));
 	m_pSkin->Paint(pCanvas, m_SkinPart_RightButtonUp, ivec2(m_Size.x - RightButtonWidth, 0));
 
-	m_pSkin->PaintTileH(pCanvas, m_SkinPart_Fill, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
+	m_pSkin->PaintTileH(pCanvas, m_SkinPart_Fill, FGUIRect(ButtonsWidth, 0, m_Size.x - ButtonsWidth, 0));
 
 	int x = ButtonsWidth;
 

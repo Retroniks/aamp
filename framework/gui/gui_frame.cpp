@@ -42,7 +42,7 @@ FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIFrameLook_Default::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIElement* pElement, uint32 Data)
 {
-	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
+	pSkin->PaintTile(pCanvas, m_SkinPart, pElement->GetRect());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -78,7 +78,7 @@ FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIFrameLook_Fold::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIElement* pElement, uint32 Data)
 {
-	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
+	pSkin->PaintTile(pCanvas, m_SkinPart, pElement->GetRect());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -158,7 +158,7 @@ void FGUIListViewItem_String::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-	FCanvasRect Rect = GetRect();
+	FCanvasRect Rect = GetContentRect();
 
 	if (IsSelected())
 		pCanvas->PaintRect(Rect, GetSelectionColor());
@@ -249,7 +249,7 @@ void FGUIListView::OnPaint(FCanvas* pCanvas)
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
-	m_pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
+	m_pSkin->PaintTile(pCanvas, m_SkinPart, GetRect());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -259,8 +259,7 @@ void FGUIListView::OnPaint(FCanvas* pCanvas)
 void FGUIListView::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	ivec2 Translation = AbsolutePosition + m_Position;
-
-	pCanvas->SetTranslation(Translation);
+	pCanvas->PushViewport(GetRect());
 
 	OnPaint(pCanvas);
 
@@ -269,11 +268,9 @@ void FGUIListView::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 
 	// Paint items
 	{
-		ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
-		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
+		FCanvasRect ClipRect = FCanvasRect::SizeConstruct(m_DisplayArea.x, m_DisplayArea.y, m_DisplayArea.z, m_DisplayArea.w);
 
-		pCanvas->SetTranslation(Translation);
-		pCanvas->PushClipRect(ClipMin, ClipMax);
+		pCanvas->PushViewport(ClipRect);
 
 		const ivec2& ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
@@ -287,8 +284,10 @@ void FGUIListView::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 		for (int i = FirstItem; i < LastItem; i++)
 			m_Items[i]->OnPaintHierarchy(pCanvas, Translation);
 
-		pCanvas->PopClipRect();
+		pCanvas->PopViewport();
 	}
+
+	pCanvas->PopViewport();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

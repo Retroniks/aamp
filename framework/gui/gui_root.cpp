@@ -355,12 +355,7 @@ void FGUIRoot::Paint(FCanvas* pCanvas)
 
 	// Drag and drop
 	if (m_DragAndDrop)
-	{
-		pCanvas->SetTranslation(ivec2(0, 0));
 		m_DragAndDrop->OnPaint(pCanvas, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
-	}
-
-	pCanvas->SetTranslation(ivec2(0, 0));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

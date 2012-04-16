@@ -49,7 +49,7 @@ class FGUIButtonLook_Tab : public FGUIButtonLook_Standard
 {
 public:
 	static FGUIElementLook* Create(const FGUISkin*);
-	void OnPaint(FCanvas*, FGUISkin*, const ivec2& Position, const ivec2& Size, uint32 Data);
+	void OnPaint(FCanvas*, FGUISkin*, const FGUIRect& Rect, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -20,12 +20,13 @@ class FRect
 public:
 	FRect() { }
 	FRect(T x0, T y0, T x1, T y1) : m_Min(x0, y0), m_Max(x1, y1) { }
-	FRect(const LVec2& Min, const LVec2& Max) : m_Min(Min), m_Max(Max) { }
 
 	// Modifies this to be the union of itself and the specified rect
 	void Union(const FRect<T>& Rect);
 	// Modifies this to be the intersection of itself and the specified rect
 	void Intersect(const FRect<T>& Rect);
+	// Returns true if this rect overlaps the specified rect
+	bool Overlaps(const FRect<T>& Rect) const;
 
 	// Set top edge
 	void SetTop(T s) { m_Min.y = s; }
@@ -51,9 +52,9 @@ public:
 	// Get dimensions as a 2D vector
 	LVec2 GetDimensions() const { return m_Max - m_Min; }
 	// Get min coordinates
-	const LVec2& GetMin() const { return m_Min; }
+	const LVec2& GetTopLeftPosition() const { return m_Min; }
 	// Get max coordinates
-	const LVec2& GetMax() const { return m_Max; }
+	const LVec2& GetBottomRightPosition() const { return m_Max; }
 
 	// Uniformly move all edges by the specified offset
 	void Enlarge(T Delta) { m_Min -= LVec2(Delta); m_Max += LVec2(Delta); }
@@ -67,13 +68,22 @@ public:
 	void MoveBottom(T Delta) { m_Max.y = FMax(m_Max.y + Delta, m_Min.y); }
 
 	// Offset position by the offset vector
-	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>(m_Min + Offset, m_Max + Offset); }
+	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Min + Offset, m_Max + Offset); }
 	// Offset position by the offset vector
-	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>(m_Min - Offset, m_Max - Offset); }
+	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Min - Offset, m_Max - Offset); }
 	// Offset position by the offset vector
 	void operator += (const LVec2& Offset) { m_Min += Offset; m_Max += Offset; }
 	// Returns true if the rects are equal
 	bool operator == (const FRect<T>& Rect) const { return m_Min == Rect.m_Min && m_Max == Rect.m_Max; }
+
+	// Construct rect from min and max positions
+	static FRect<T> PositionConstruct(const LVec2& Min, const LVec2& Max) { return FRect<T>(Min.x, Min.y, Max.x, Max.y); }
+	// Construct rect from min and max positions
+	static FRect<T> PositionConstruct(T MinX, T MinY, T MaxX, T MaxY) { return FRect<T>(MinX, MinY, MaxX, MaxY); }
+	// Construct rect from position and size
+	static FRect<T> SizeConstruct(const LVec2& Position, const LVec2& Size) { return FRect<T>(Position.x, Position.y, Position.x + Size.x, Position.y + Size.y); }
+	// Construct rect from position and size
+	static FRect<T> SizeConstruct(T PositionX, T PositionY, T SizeX, T SizeY) { return FRect<T>(PositionX, PositionY, PositionX + SizeX, PositionY + SizeY); }
 
 private:
 	LVec2 m_Min;
@@ -108,3 +118,19 @@ void FRect<T>::Intersect(const FRect<T>& Rect)
 	m_Max.x = FMax(m_Min.x, m_Max.x);
 	m_Max.y = FMax(m_Min.y, m_Max.y);
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Overlaps
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+bool FRect<T>::Overlaps(const FRect<T>& Rect) const
+{
+	return m_Max[0] > Rect.m_Min[0] && m_Min[0] < Rect.m_Max[0] &&
+		m_Max[1] > Rect.m_Min[1] && m_Min[1] < Rect.m_Max[1];
+}
+
+// Type definitions
+typedef FRect<fp32> FRectFP32;
+typedef FRect<int16> FRectInt16;
+typedef FRect<int32> FRectInt32;

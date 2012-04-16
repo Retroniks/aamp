@@ -35,6 +35,8 @@ enum FGUIColor
 	F_MAX_COLORS,
 };
 
+typedef FRect<int> FGUIRect;
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGUISkinPart
 // Description: N/A
@@ -54,9 +56,9 @@ public:
 	const ivec2& GetPadding() const { return m_Padding; }
 
 private:
-	ivec2 m_Padding;
 	ivec2 m_UVMin;
 	ivec2 m_UVMax;
+	ivec2 m_Padding;
 	int16 m_iPaletteColor;
 	bool m_bValid;
 };
@@ -92,8 +94,8 @@ public:
 	void PaintIcon32(FCanvas*, const ivec2& Position, int iIcon) const;
 
 	void Paint(FCanvas*, const FGUISkinPart&, const ivec2& Position, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void PaintTile(FCanvas*, const FGUISkinPart&, const ivec2& Position, const ivec2& Size, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void PaintTileH(FCanvas*, const FGUISkinPart&, const ivec2& Position, int Width, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void PaintTile(FCanvas*, const FGUISkinPart&, const FGUIRect&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void PaintTileH(FCanvas*, const FGUISkinPart&, const FGUIRect&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
 	void PaintTileV(FCanvas*, const FGUISkinPart&, const ivec2& Position, int Height, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
 
 	FFont* GetFont(FGUIFont Font);

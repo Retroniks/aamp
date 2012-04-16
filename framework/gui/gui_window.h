@@ -22,6 +22,8 @@ public:
 	static FGUIElementLook* Create(const FGUISkin*);
 	void OnPaint(FCanvas*, FGUISkin*, FGUIElement*, uint32 Data);
 
+	FGUIRect GetCaptionRect(FGUIElement*) const;
+
 	ivec2 m_CaptionOffset;
 
 	FGUISkinPart m_SkinPart_Form;

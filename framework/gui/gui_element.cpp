@@ -155,18 +155,36 @@ ivec2 FGUIElement::GetRelativePosition(const ivec2& AbsolutePosition) const
 // Function:	GetRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRect<int> FGUIElement::GetRect() const
+FGUIRect FGUIElement::GetRect() const
 {
-	return FRect<int>(m_Padding, m_Size - m_Padding);
+	return FGUIRect::SizeConstruct(ivec2(0, 0), m_Size);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetRectAbsolute
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRect<int> FGUIElement::GetRectAbsolute() const
+FGUIRect FGUIElement::GetRectAbsolute() const
 {
 	return GetRect() + GetAbsolutePosition();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetContentRect
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FGUIRect FGUIElement::GetContentRect() const
+{
+	return FGUIRect::SizeConstruct(m_Padding, m_Size - 2*m_Padding);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetContentRectAbsolute
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FGUIRect FGUIElement::GetContentRectAbsolute() const
+{
+	return GetContentRect() + GetAbsolutePosition();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -318,18 +336,9 @@ void FGUIElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	if (HasStyle(STYLE_VISIBLE))
 	{
-		pCanvas->SetTranslation(AbsolutePosition + m_Position);
+		pCanvas->PushViewport(GetRect());
 
 		OnPaint(pCanvas);
-
-		if (HasStyle(STYLE_CLIP))
-		{
-			ivec2 ClipMin = m_Padding;
-			ivec2 ClipMax = m_Size - m_Padding;
-
-			if (ClipMax.x > ClipMin.x && ClipMax.y > ClipMin.y)
-				pCanvas->PushClipRect(ClipMin, ClipMax);
-		}
 
 		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Padding;
 
@@ -339,8 +348,7 @@ void FGUIElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 				m_Children[i]->OnPaintHierarchy(pCanvas, ChildPosition);
 		}
 
-		if (HasStyle(STYLE_CLIP))
-			pCanvas->PopClipRect();
+		pCanvas->PopViewport();
 	}
 }
 

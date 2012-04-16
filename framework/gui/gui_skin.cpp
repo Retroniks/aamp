@@ -165,7 +165,7 @@ void FGUISkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 	int u = 16 * (iIcon % w);
 	int v = 16 * (iIcon / w);
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(16)), FCanvasRect(u, v, u+16, v+16), Texture, F_COLOR_WHITE);
+	pCanvas->PaintTexture(FCanvasRect::SizeConstruct(Position, ivec2(16)), FCanvasRect::SizeConstruct(u, v, 16, 16), Texture, F_COLOR_WHITE);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -180,7 +180,7 @@ void FGUISkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 	int u = 32 * (iIcon % w);
 	int v = 32 * (iIcon / w);
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(32)), FCanvasRect(u, v, u+32, v+32), Texture);
+	pCanvas->PaintTexture(FCanvasRect::SizeConstruct(Position, ivec2(32)), FCanvasRect::SizeConstruct(u, v, 32, 32), Texture);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -194,22 +194,23 @@ void FGUISkin::Paint(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Po
 
 	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position+Part.GetSize()), FCanvasRect(Part.m_UVMin, Part.m_UVMax), Texture, F_COLOR_WHITE, BlendMode);
+	pCanvas->PaintTexture(FCanvasRect::SizeConstruct(Position, Part.GetSize()), FCanvasRect::PositionConstruct(Part.m_UVMin, Part.m_UVMax), Texture, F_COLOR_WHITE, BlendMode);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PaintTileH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, int w, FRenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanvasRect& Rect, FRenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
 
 	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
 
-	int x = Position.x;
-	int y = Position.y;
+	int x = Rect.GetTopLeftPosition().x;
+	int y = Rect.GetTopLeftPosition().y;
+	int w = Rect.GetWidth();
 	int h = Part.GetHeight();
 	int cw = Part.GetPadding().x;
 	int u0 = Part.m_UVMin[0];
@@ -287,17 +288,17 @@ void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec
 // Function:	PaintTile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, const ivec2& Size, FRenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanvasRect& Rect, FRenderDriverBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
 
 	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
 
-	int x = Position.x;
-	int y = Position.y;
-	int w = Size.x;
-	int h = Size.y;
+	int x = Rect.GetTopLeftPosition().x;
+	int y = Rect.GetTopLeftPosition().y;
+	int w = Rect.GetWidth();
+	int h = Rect.GetHeight();
 	int cw = Part.GetPadding().x;
 	int ch = Part.GetPadding().y;
 	int u0 = Part.m_UVMin[0];

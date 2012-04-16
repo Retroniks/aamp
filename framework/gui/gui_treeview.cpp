@@ -26,7 +26,7 @@ public:
 
 	void OnPaint(FCanvas* pCanvas, const FGUISkin* pSkin, const ivec2& Position)
 	{
-		pCanvas->SetTranslation(Position);
+		F_BREAKPOINT;
 		m_Item.Lock()->OnPaint(pCanvas);
 	}
 
@@ -91,13 +91,13 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 
 	if (IsSelected())
 	{
-		pCanvas->PaintRect(FCanvasRect(Position, m_Size), GetSelectionColor());
+		pCanvas->PaintRect(FCanvasRect::SizeConstruct(Position, m_Size), GetSelectionColor());
 	}
 
 	m_pSkin->PaintIcon16(pCanvas, Position, m_IconIndex);
 
 	// Paint text
-	FCanvasRect TextRect = GetRect();
+	FCanvasRect TextRect = GetContentRect();
 	TextRect.MoveLeft(Position.x + 18);
 
 	pCanvas->PaintText(pFont, TextRect, m_pSkin->GetColor(F_GUI_COLOR_TEXT), m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);

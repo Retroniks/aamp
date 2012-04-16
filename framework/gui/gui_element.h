@@ -28,6 +28,7 @@ typedef FWeakPtr<FGUIElement> FGUIElementWP;
 typedef FSharedPtr<FGUIElement> FGUIElementSP;
 typedef FWeakPtr<FGUIDragAndDrop> FDragAndDropWP;
 typedef FSharedPtr<FGUIDragAndDrop> FDragAndDropSP;
+typedef FRect<int> FGUIRect;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGUIDragAndDrop
@@ -169,8 +170,11 @@ public:
 	ivec2 GetAbsolutePosition() const;
 	ivec2 GetAbsolutePosition(const ivec2& RelativePosition) const;
 	ivec2 GetRelativePosition(const ivec2& AbsolutePosition) const;
-	FRect<int> GetRect() const;
-	FRect<int> GetRectAbsolute() const;
+
+	FGUIRect GetRect() const;
+	FGUIRect GetRectAbsolute() const;
+	FGUIRect GetContentRect() const;
+	FGUIRect GetContentRectAbsolute() const;
 
 	template <typename T> FSharedPtr<T> FindChild(uint32 Identifier) const;
 	template <typename T> FSharedPtr<T> FindChild(const FString& Identifier) const { return FindChild<T>(FHash32(Identifier)); }

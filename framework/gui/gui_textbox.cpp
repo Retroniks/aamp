@@ -63,16 +63,13 @@ void FGUITextBox::OnPaint(FCanvas* pCanvas)
 {
 	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-	pCanvas->PushClipRect(ivec2(0, 0), m_Size);
-
 	if (!m_bEmbeddedMode)
 	{
-		m_pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
-		pCanvas->SetTranslation(GetAbsolutePosition() + ivec2(4, 2));
+		m_pSkin->PaintTile(pCanvas, m_SkinPart, GetRect());
 	}
 
 	{
-		FCanvasRect Rect = GetRect();
+		FCanvasRect Rect = GetContentRect();
 
 		int OffsetX = 0;
 		int CursorPixelPos = pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos + 1);
@@ -109,8 +106,6 @@ void FGUITextBox::OnPaint(FCanvas* pCanvas)
 		//	pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
 		//}
 	}
-
-	pCanvas->PopClipRect();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

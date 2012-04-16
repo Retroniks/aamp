@@ -146,7 +146,7 @@ private:
 	int32 m_nVerticalItems;
 	int32 m_nHorizontalItems;
 	ivec2 m_TileSize;
-	ivec4 m_DisplayArea;
+	ivec4 m_DisplayArea; // FIXME: Change to FRect class
 
 	FGUISkinPart m_SkinPart;
 	FSharedPtr<FGUIElement> m_ItemLayer;

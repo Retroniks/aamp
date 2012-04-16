@@ -47,9 +47,9 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 	FGUIButton* pButton = (FGUIButton*)pElement;
 
 	if (Data)
-		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, pElement->GetRect());
 	else
-		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, pElement->GetRect());
 
 	// Paint text
 	int FontSize = pElement->GetDefaultFontSize();
@@ -57,9 +57,9 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 	const FString& Text = pButton->GetText();
 
 	if (Data)
-		pCanvas->PaintText(pFont, pButton->GetRect() + ivec2(1, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(pFont, pButton->GetContentRect() + ivec2(1, 1), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	else
-		pCanvas->PaintText(pFont, pButton->GetRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(pFont, pButton->GetContentRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -101,16 +101,16 @@ void FGUIButtonLook_Toggle::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEleme
 	FGUIButton* pButton = (FGUIButton*)pElement;
 
 	if (Data)
-		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, pElement->GetRect());
 	else
-		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, pElement->GetRect());
 
 	// Paint text
 	int FontSize = pElement->GetDefaultFontSize();
 	FFont* pFont = pElement->GetDefaultFont();
 	const FString& Text = pButton->GetText();
 
-	pCanvas->PaintText(pFont, pButton->GetRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(pFont, pButton->GetContentRect(), pSkin->GetColor(F_GUI_COLOR_TEXT), Text, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -147,12 +147,12 @@ FGUIElementLook* FGUIButtonLook_Tab::Create(const FGUISkin* pSkin)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUIButtonLook_Tab::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, const ivec2& Position, const ivec2& Size, uint32 Data)
+void FGUIButtonLook_Tab::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, const FGUIRect& Rect, uint32 Data)
 {
 	if (Data)
-		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);
+		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonDown, Rect);
 	else
-		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonUp, Position, Size.x);
+		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonUp, Rect);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
