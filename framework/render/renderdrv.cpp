@@ -35,7 +35,7 @@ void FRenderAttrib::SetDefault()
 	m_RasterMode = F_RENDER_RASTERMODE_FILL;
 	m_DepthOffset = 0;
 	m_Program = 0;
-	m_ClipRect = 0;
+	m_ScissorRect = 0;
 	m_StencilMask = 0xFF;
 	m_StencilOpBack = 0;
 	m_StencilOpFront = 0;
@@ -155,20 +155,20 @@ void FRenderAttrib::SetTexture(int iBinding, FTexture* pTexture)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetClipRect
+// Function:	SetScissorRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetClipRect(const ivec2& Min, const ivec2& Max)
+void FRenderAttrib::SetScissorRect(const ivec2& Min, const ivec2& Max)
 {
 	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
 
-	m_ClipRect |= Max.y;
-	m_ClipRect <<= 12;
-	m_ClipRect |= Max.x;
-	m_ClipRect <<= 12;
-	m_ClipRect |= Min.y;
-	m_ClipRect <<= 12;
-	m_ClipRect |= Min.x;
+	m_ScissorRect |= Max.y;
+	m_ScissorRect <<= 12;
+	m_ScissorRect |= Max.x;
+	m_ScissorRect <<= 12;
+	m_ScissorRect |= Min.y;
+	m_ScissorRect <<= 12;
+	m_ScissorRect |= Min.x;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -177,7 +177,7 @@ void FRenderAttrib::SetClipRect(const ivec2& Min, const ivec2& Max)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderAttrib::ClearClipRect()
 {
-	m_ClipRect = 0;
+	m_ScissorRect = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -282,7 +282,7 @@ void FGUIListView::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 		LastItem = FMin(LastItem, m_Items.GetLength());
 
 		for (int i = FirstItem; i < LastItem; i++)
-			m_Items[i]->OnPaintHierarchy(pCanvas, Translation);
+			m_Items[i]->OnPaintHierarchy(pCanvas, Translation + m_Padding);
 
 		pCanvas->PopViewport();
 	}

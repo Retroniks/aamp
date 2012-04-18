@@ -31,6 +31,18 @@ typedef FSharedPtr<FGUIDragAndDrop> FDragAndDropSP;
 typedef FRect<int> FGUIRect;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FGUIMargin
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FGUIMargin
+{
+public:
+
+private:
+	FGUIRect m_Rect;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGUIDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -167,6 +179,7 @@ public:
 	bool HasFocus() const;
 
 	const ivec2& GetRelativePosition() const	{ return m_Position; }
+
 	ivec2 GetAbsolutePosition() const;
 	ivec2 GetAbsolutePosition(const ivec2& RelativePosition) const;
 	ivec2 GetRelativePosition(const ivec2& AbsolutePosition) const;
@@ -182,18 +195,15 @@ public:
 	LSignalFocus m_Signal_OnFocusChanged;
 	LSignalDragAndDrop m_Signal_OnDragAndDrop;
 
-private:
+protected:
 	FGUIElementSP GetElementFromPosition(const ivec2&, ivec2 = ivec2(0,0));
 
-protected:
+	FGUIRoot* m_pRoot;
+	FGUISkin* m_pSkin;
+	FGUIElementLook* m_pLook;
+
 	uint32 m_Styles;
 	uint32 m_Identifier;
-
-	ivec2 m_Size;
-	ivec2 m_Padding;
-	ivec2 m_Position;
-	ivec2 m_PercentualSize;
-	ivec2 m_PercentualPosition;
 
 	int64 m_UserData;
 	FClassWP m_UserData2;
@@ -201,9 +211,19 @@ protected:
 	FGUIElementWP m_Parent;
 	LElementArray m_Children;
 
-	FGUIRoot* m_pRoot;
-	FGUISkin* m_pSkin;
-	FGUIElementLook* m_pLook;
+//private:
+	ivec2 m_Size;
+	ivec2 m_Padding;
+	ivec2 m_Position;
+	ivec2 m_PercentualSize;
+	ivec2 m_PercentualPosition;
+
+	// The rect of this widget relative to the parent rect
+	FGUIRect m_Rect;
+	//// The space around the widget
+	FGUIMargin m_Margin;
+	//// The space around the content inside the widget
+	//FGUIMargin m_Padding;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -216,6 +236,7 @@ class FGUIElementContainer : public FGUIElement
 
 public:
 	bool IsPointInside(const ivec2& p) const;
+	void OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -19,7 +19,7 @@ class FRect
 
 public:
 	FRect() { }
-	FRect(T x0, T y0, T x1, T y1) : m_Min(x0, y0), m_Max(x1, y1) { }
+	FRect(T Left, T Top, T Right, T Bottom) : m_Top(Top), m_Left(Left), m_Right(Right), m_Bottom(Bottom) { }
 
 	// Modifies this to be the union of itself and the specified rect
 	void Union(const FRect<T>& Rect);
@@ -29,65 +29,69 @@ public:
 	bool Overlaps(const FRect<T>& Rect) const;
 
 	// Set top edge
-	void SetTop(T s) { m_Min.y = s; }
+	void SetTop(T s) { m_Top = s; }
 	// Set left edge
-	void SetLeft(T s) { m_Min.x = s; }
+	void SetLeft(T s) { m_Left = s; }
 	// Set right edge
-	void SetRight(T s) { m_Max.x = s; }
+	void SetRight(T s) { m_Right = s; }
 	// Set bottom edge
-	void SetBottom(T s) { m_Max.y = s; }
+	void SetBottom(T s) { m_Bottom = s; }
 
 	// Get top edge
-	T GetTop() const { return m_Min.y; }
+	T GetTop() const { return m_Top; }
 	// Get left edge
-	T GetLeft() const { return m_Min.x; }
+	T GetLeft() const { return m_Left; }
 	// Get right edge
-	T GetRight() const { return m_Max.x; }
+	T GetRight() const { return m_Right; }
 	// Get bottom edge
-	T GetBottom() const { return m_Max.y; }
+	T GetBottom() const { return m_Bottom; }
 	// Get width
-	T GetWidth() const { return m_Max.x - m_Min.x; }
+	T GetWidth() const { return m_Right - m_Left; }
 	// Get height
-	T GetHeight() const { return m_Max.y - m_Min.y; }
+	T GetHeight() const { return m_Bottom - m_Top; }
 	// Get dimensions as a 2D vector
-	LVec2 GetDimensions() const { return m_Max - m_Min; }
+	LVec2 GetDimensions() const { return LVec2(m_Right - m_Left, m_Bottom - m_Top); }
 	// Get min coordinates
-	const LVec2& GetTopLeftPosition() const { return m_Min; }
+	LVec2 GetTopLeftPosition() const { return LVec2(m_Left, m_Top); }
 	// Get max coordinates
-	const LVec2& GetBottomRightPosition() const { return m_Max; }
+	LVec2 GetBottomRightPosition() const { return LVec2(m_Right, m_Bottom); }
 
 	// Uniformly move all edges by the specified offset
-	void Enlarge(T Delta) { m_Min -= LVec2(Delta); m_Max += LVec2(Delta); }
+	void Enlarge(T Delta) { m_Left -= Delta; m_Top -= Delta; m_Right += Delta; m_Bottom += Delta; }
 	// Move top edge by the specified offset
-	void MoveTop(T Delta) { m_Min.y = FMin(m_Min.y + Delta, m_Max.y); }
+	void MoveTop(T Delta) { m_Top = FMin(m_Top + Delta, m_Bottom); }
 	// Move left edge by the specified offset
-	void MoveLeft(T Delta) { m_Min.x = FMin(m_Min.x + Delta, m_Max.x); }
+	void MoveLeft(T Delta) { m_Left = FMin(m_Left + Delta, m_Right); }
 	// Move right edge by the specified offset
-	void MoveRight(T Delta) { m_Max.x = FMax(m_Max.x + Delta, m_Min.x); }
+	void MoveRight(T Delta) { m_Right = FMax(m_Right + Delta, m_Left); }
 	// Move bottom edge by the specified offset
-	void MoveBottom(T Delta) { m_Max.y = FMax(m_Max.y + Delta, m_Min.y); }
+	void MoveBottom(T Delta) { m_Bottom = FMax(m_Bottom + Delta, m_Top); }
 
 	// Offset position by the offset vector
-	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Min + Offset, m_Max + Offset); }
+	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Left + Offset[0], m_Top + Offset[1], m_Right + Offset[0], m_Bottom + Offset[1]); }
 	// Offset position by the offset vector
-	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Min - Offset, m_Max - Offset); }
+	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Left - Offset[0], m_Top - Offset[1], m_Right - Offset[0], m_Bottom - Offset[1]); }
 	// Offset position by the offset vector
-	void operator += (const LVec2& Offset) { m_Min += Offset; m_Max += Offset; }
+	void operator += (const LVec2& Offset) { m_Left += Offset[0]; m_Top += Offset[1]; m_Right += Offset[0]; m_Bottom += Offset[1]; }
+	// Offset position by the offset vector
+	void operator -= (const LVec2& Offset) { m_Left -= Offset[0]; m_Top -= Offset[1]; m_Right -= Offset[0]; m_Bottom -= Offset[1]; }
 	// Returns true if the rects are equal
-	bool operator == (const FRect<T>& Rect) const { return m_Min == Rect.m_Min && m_Max == Rect.m_Max; }
+	bool operator == (const FRect<T>& Rect) const { return m_Top == Rect.m_Top && m_Left == Rect.m_Left && m_Right == Rect.m_Right && m_Bottom == Rect.m_Bottom; }
 
 	// Construct rect from min and max positions
 	static FRect<T> PositionConstruct(const LVec2& Min, const LVec2& Max) { return FRect<T>(Min.x, Min.y, Max.x, Max.y); }
 	// Construct rect from min and max positions
-	static FRect<T> PositionConstruct(T MinX, T MinY, T MaxX, T MaxY) { return FRect<T>(MinX, MinY, MaxX, MaxY); }
+	static FRect<T> PositionConstruct(T Left, T Top, T Right, T Bottom) { return FRect<T>(Left, Top, Right, Bottom); }
 	// Construct rect from position and size
 	static FRect<T> SizeConstruct(const LVec2& Position, const LVec2& Size) { return FRect<T>(Position.x, Position.y, Position.x + Size.x, Position.y + Size.y); }
 	// Construct rect from position and size
 	static FRect<T> SizeConstruct(T PositionX, T PositionY, T SizeX, T SizeY) { return FRect<T>(PositionX, PositionY, PositionX + SizeX, PositionY + SizeY); }
 
 private:
-	LVec2 m_Min;
-	LVec2 m_Max;
+	T m_Top;
+	T m_Left;
+	T m_Right;
+	T m_Bottom;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -97,10 +101,10 @@ private:
 template <typename T>
 void FRect<T>::Union(const FRect<T>& Rect)
 {
-	m_Min.x = FMin(m_Min.x, Rect.m_Min.x);
-	m_Min.y = FMin(m_Min.y, Rect.m_Min.y);
-	m_Max.x = FMax(m_Max.x, Rect.m_Max.x);
-	m_Max.y = FMax(m_Max.y, Rect.m_Max.y);
+	m_Left = FMin(m_Left, Rect.m_Left);
+	m_Top = FMin(m_Top, Rect.m_Top);
+	m_Right = FMax(m_Right, Rect.m_Right);
+	m_Bottom = FMax(m_Bottom, Rect.m_Bottom);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,13 +114,13 @@ void FRect<T>::Union(const FRect<T>& Rect)
 template <typename T>
 void FRect<T>::Intersect(const FRect<T>& Rect)
 {
-	m_Min.x = FMax(m_Min.x, Rect.m_Min.x);
-	m_Min.y = FMax(m_Min.y, Rect.m_Min.y);
-	m_Max.x = FMin(m_Max.x, Rect.m_Max.x);
-	m_Max.y = FMin(m_Max.y, Rect.m_Max.y);
+	m_Top = FMax(m_Top, Rect.m_Top);
+	m_Left = FMax(m_Left, Rect.m_Left);
+	m_Right = FMin(m_Right, Rect.m_Right);
+	m_Bottom = FMin(m_Bottom, Rect.m_Bottom);
 
-	m_Max.x = FMax(m_Min.x, m_Max.x);
-	m_Max.y = FMax(m_Min.y, m_Max.y);
+	m_Right = FMax(m_Left, m_Right);
+	m_Bottom = FMax(m_Top, m_Bottom);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,8 +130,8 @@ void FRect<T>::Intersect(const FRect<T>& Rect)
 template <typename T>
 bool FRect<T>::Overlaps(const FRect<T>& Rect) const
 {
-	return m_Max[0] > Rect.m_Min[0] && m_Min[0] < Rect.m_Max[0] &&
-		m_Max[1] > Rect.m_Min[1] && m_Min[1] < Rect.m_Max[1];
+	return m_Right > Rect.m_Left && m_Left < Rect.m_Right &&
+		m_Bottom > Rect.m_Top && m_Top < Rect.m_Bottom;
 }
 
 // Type definitions

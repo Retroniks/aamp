@@ -184,7 +184,7 @@ int FGUIFrame::AddTab(const FString& Text)
 		AddChild(Frame);
 		m_Parent.Lock()->AddChild(Button);
 
-		Button->SetPositionY(m_Position.y - Button->GetLook()->GetSize().y);
+		Button->SetPositionY(GetRelativePosition().y - Button->GetLook()->GetSize().y);
 	}
 	else
 	{

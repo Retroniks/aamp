@@ -553,8 +553,8 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, TVALUE& rValue, const char** 
 				}
 			}
 
-			//				if (!bFlagFound)
-			//					FSystem::Trace("FPropertyTree: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
+			if (!bFlagFound)
+				FTraceMessageDebugOnly("[FPropertyTree] '%s' is not a valid flag\n", FlagStr.GetPtr());
 		}
 	}
 

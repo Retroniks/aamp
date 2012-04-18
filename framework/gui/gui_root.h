@@ -32,7 +32,7 @@ public:
 	FGUIRoot();
 	~FGUIRoot();
 
-	bool Initialize(const ivec2& GuiSize);
+	bool Initialize(const ivec2& Size);
 	void InitializeElement(const FGUIElementSP& Element, const FPropertyTreeHashKey& Properties = FPropertyTreeHashKey());
 
 	void Paint(FCanvas* pCanvas);

@@ -32,7 +32,6 @@ FGUIElement::~FGUIElement()
 {
 }
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnCreate
 // Description: N/A
@@ -193,10 +192,17 @@ FGUIRect FGUIElement::GetContentRectAbsolute() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElement::SetSize(const ivec2& Size)
 {
+	//F_ASSERT(Size.x >= 0 && Size.y >= 0);
+
 	FGUIElementSP Parent = m_Parent.Lock();
 	ivec2 Delta = Size - m_Size;
 
 	m_Size = Size;
+
+	if (Size.x >= 0)
+		m_PercentualSize.x = -1;
+	if (Size.y >= 0)
+		m_PercentualSize.y = -1;
 
 	while (Parent && Parent->IsClass<FGUIElementContainer>())
 		Parent = Parent->GetParent().Lock();
@@ -259,6 +265,8 @@ void FGUIElement::SetSize(const ivec2& Size)
 			ChildPosition.x = (GetInnerSize().x * PercentualPos.x + 50) / 100;
 		if (PercentualPos.y >= 0)
 			ChildPosition.y = (GetInnerSize().y * PercentualPos.y + 50) / 100;
+
+		F_ASSERT(ChildPosition.x != 1280);
 
 		pElement->SetPosition(ChildPosition);
 		pElement->SetSize(ChildSize);
@@ -336,16 +344,16 @@ void FGUIElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	if (HasStyle(STYLE_VISIBLE))
 	{
-		pCanvas->PushViewport(GetRect());
+		ivec2 ChildPosition = AbsolutePosition + m_Position;
+
+		pCanvas->PushViewport(GetRect() + ChildPosition);
 
 		OnPaint(pCanvas);
-
-		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Padding;
 
 		if (!HasStyle(STYLE_NO_DRAW_CHILDREN))
 		{
 			for (int i = 0; i < m_Children.GetLength(); i++)
-				m_Children[i]->OnPaintHierarchy(pCanvas, ChildPosition);
+				m_Children[i]->OnPaintHierarchy(pCanvas, ChildPosition + m_Padding);
 		}
 
 		pCanvas->PopViewport();
@@ -486,11 +494,21 @@ F_CLASS_REGISTER(FGUIElementContainer);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUIElementContainer::IsPointInside(const ivec2& p) const
 {
-	ivec2 p2 = p - (m_Position + m_Padding);
+	ivec2 p2 = p - (GetRelativePosition() + GetPadding());
 
 	for (int i = 0; i < m_Children.GetLength(); i++)
 		if (m_Children[i]->IsPointInside(p2))
 			return true;
 
 	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsPointInside
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FGUIElementContainer::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
+{
+	for (int i = 0; i < m_Children.GetLength(); i++)
+		m_Children[i]->OnPaintHierarchy(pCanvas, AbsolutePosition);
 }

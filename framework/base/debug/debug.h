@@ -26,8 +26,9 @@
 #	define F_ASSERT2(p, m)			{;}
 #endif
 
-// Static Assert
 #define F_ASSERT_STATIC(p)			typedef int _staticassert_test[p?1:-1]
+#define F_ASSERT_ONCE(p)			if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT(p); } }
+#define F_ASSERT2_ONCE(p, m)		if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT2(p, Mess); } }
 
 // Run-time errors
 #define F_ERROR_OUTOFMEMORY			{ FTraceMessage("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }

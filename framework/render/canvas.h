@@ -39,6 +39,7 @@ class FCanvas
 public:
 	virtual ~FCanvas() { }
 
+	virtual void SetViewport(const FCanvasRect&) pure;
 	virtual void PushViewport(const FCanvasRect&) pure;
 	virtual void PopViewport() pure;
 

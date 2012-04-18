@@ -640,14 +640,14 @@ public:
 	// Sets stencil operator for front faces
 	void SetStencilOpFront(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
 	// Set clip rectangle
-	void SetClipRect(const ivec2& Min, const ivec2& Max);
+	void SetScissorRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
 	void SetVertexAttribUsageMask(int Mask) { m_VertexAttribUsageMask = Mask; }
 
 public:
 	FRenderBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
 	FTexture* m_pTextures[F_RENDER_MAX_TEXTUREBINDINGS];
-	uint64 m_ClipRect				: 48;
+	uint64 m_ScissorRect			: 48;
 	uint32 m_Program				: 32;
 	uint32 m_ProgramVariation		: 32;
 	uint32 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)

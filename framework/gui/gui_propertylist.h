@@ -111,7 +111,7 @@ protected:
 	template <typename T> void SetPropertyValue(const T& Value);
 
 	bool IsReadOnly() const { return m_bReadOnly; }
-	int GetSeparatorX() const { return m_Size.x / 2; }
+	int GetSeparatorX() const { return GetSize().x / 2; }
 
 private:
 	FString m_Key;

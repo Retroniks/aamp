@@ -727,7 +727,7 @@ void FRenderDriver_OpenGL::Command_Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
-	bool bScissorSet = m_CachedState.m_ClipRect != 0;
+	bool bScissorSet = m_CachedState.m_ScissorRect != 0;
 	bool bSetDepthMask = (ClearFlags & F_RENDER_CLEARFLAG_DEPTH) && !m_CachedState.m_bWriteZ;
 	bool bSetColorMask = (ClearFlags & F_RENDER_CLEARFLAG_COLOR) && !m_CachedState.m_bWriteColor;
 
@@ -948,15 +948,15 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			glColorMask(0, 0, 0, 0);
 	}
 	// Scissor
-	if (m_CachedState.m_ClipRect != pAttrib->m_ClipRect || bForce)
+	if (m_CachedState.m_ScissorRect != pAttrib->m_ScissorRect || bForce)
 	{
-		m_CachedState.m_ClipRect = pAttrib->m_ClipRect;
-		if (m_CachedState.m_ClipRect)
+		m_CachedState.m_ScissorRect = pAttrib->m_ScissorRect;
+		if (m_CachedState.m_ScissorRect)
 		{
-			int MinX = (m_CachedState.m_ClipRect      ) & 0xFFF;
-			int MinY = (m_CachedState.m_ClipRect >> 12) & 0xFFF;
-			int MaxX = (m_CachedState.m_ClipRect >> 24) & 0xFFF;
-			int MaxY = (m_CachedState.m_ClipRect >> 36) & 0xFFF;
+			int MinX = (m_CachedState.m_ScissorRect      ) & 0xFFF;
+			int MinY = (m_CachedState.m_ScissorRect >> 12) & 0xFFF;
+			int MaxX = (m_CachedState.m_ScissorRect >> 24) & 0xFFF;
+			int MaxY = (m_CachedState.m_ScissorRect >> 36) & 0xFFF;
 
 			glEnable(GL_SCISSOR_TEST);
 			glScissor(MinX, m_BackbufferHeight-MaxY, MaxX-MinX, MaxY-MinY);

@@ -37,7 +37,7 @@ FGUIRoot::~FGUIRoot()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGUIRoot::Initialize(const ivec2& GuiSize)
+bool FGUIRoot::Initialize(const ivec2& Size)
 {
 	F_ASSERT(m_This.Lock());
 
@@ -46,8 +46,8 @@ bool FGUIRoot::Initialize(const ivec2& GuiSize)
 	FRenderDriver* pRenderDrv = rSystem.GetSubsystem<FRenderDriver>();
 
 	m_pRoot = this;
-									
-	SetSize(GuiSize);
+
+	SetSize(Size);
 
 	// Resize signal
 	pRenderDrv->m_Signal_OnDisplayResize.AddListener(F_NEW_MEMBER_FUNCTION_1(OnDisplayResize, FRenderDriver*));
@@ -346,6 +346,8 @@ void FGUIRoot::Paint(FCanvas* pCanvas)
 {
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
+
+	pCanvas->SetViewport(FCanvasRect::SizeConstruct(m_Position, m_Size));
 
 	OnPaintHierarchy(pCanvas);
 

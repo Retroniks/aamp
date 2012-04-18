@@ -96,14 +96,14 @@ void FGUIGridAttach::SetSize(const ivec2& Size)
 
 	F_ASSERT(m_GridCountH > 0 && m_GridCountV > 0);
 
-	int GridW = (m_Size.x - m_GridSpacingH*(m_GridCountH-1)) / m_GridCountH;
-	int GridH = (m_Size.y - m_GridSpacingV*(m_GridCountV-1)) / m_GridCountV;
+	int GridW = (GetSize().x - m_GridSpacingH*(m_GridCountH-1)) / m_GridCountH;
+	int GridH = (GetSize().y - m_GridSpacingV*(m_GridCountV-1)) / m_GridCountV;
 	int GridCountH = m_GridCountH;
 	int GridCountV = m_GridCountV;
 	int GridSpacingHHalf = m_GridSpacingH/2;
 	int GridSpacingVHalf = m_GridSpacingV/2;
-	int RectW = m_Size.x;
-	int RectH = m_Size.y;
+	int RectW = GetSize().x;
+	int RectH = GetSize().y;
 
 	int nChildren = m_Children.GetLength();
 
