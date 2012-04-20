@@ -199,11 +199,6 @@ void FGUIElement::SetSize(const ivec2& Size)
 
 	m_Size = Size;
 
-	if (Size.x >= 0)
-		m_PercentualSize.x = -1;
-	if (Size.y >= 0)
-		m_PercentualSize.y = -1;
-
 	while (Parent && Parent->IsClass<FGUIElementContainer>())
 		Parent = Parent->GetParent().Lock();
 
@@ -504,7 +499,7 @@ bool FGUIElementContainer::IsPointInside(const ivec2& p) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsPointInside
+// Function:	OnPaintHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElementContainer::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)

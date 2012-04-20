@@ -113,6 +113,8 @@ void FGUIGridAttach::SetSize(const ivec2& Size)
 		int GridX = RectW * (iGrid % GridCountH) / GridCountH + GridSpacingHHalf;
 		int GridY = RectH * (iGrid / GridCountH) / GridCountV + GridSpacingVHalf;
 
+		FGUIRect Rect = FGUIRect::SizeConstruct(GridX, GridY, GridW, GridH);
+
 		m_Children[iChild]->SetSize(ivec2(GridW, GridH));
 		m_Children[iChild]->SetPosition(ivec2(GridX, GridY));
 	}

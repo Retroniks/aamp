@@ -639,7 +639,7 @@ public:
 	void SetStencilOpBack(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
 	// Sets stencil operator for front faces
 	void SetStencilOpFront(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
-	// Set clip rectangle
+	// Set scissor rectangle
 	void SetScissorRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
 	void SetVertexAttribUsageMask(int Mask) { m_VertexAttribUsageMask = Mask; }

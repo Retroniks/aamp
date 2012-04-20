@@ -178,6 +178,7 @@ public:
 	bool IsVisible() const;
 	bool HasFocus() const;
 
+	const ivec2& GetPadding() const	{ return m_Padding; }
 	const ivec2& GetRelativePosition() const	{ return m_Position; }
 
 	ivec2 GetAbsolutePosition() const;

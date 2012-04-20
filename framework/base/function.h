@@ -25,24 +25,24 @@ public:
 // Class:		FFunction1
 // Description: Abstract function with 1 arguments
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TARG0, typename TRETURN = void>
+template <typename TPARAM0, typename TRETURN = void>
 class FFunction1
 {
 public:
 	virtual ~FFunction1() { }
-	virtual TRETURN operator() (TARG0) pure;
+	virtual TRETURN operator() (TPARAM0) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FFunction2
 // Description: Abstract function with 2 arguments
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TARG0, typename TARG1, typename TRETURN = void>
+template <typename TPARAM0, typename TPARAM1, typename TRETURN = void>
 class FFunction2
 {
 public:
 	virtual ~FFunction2() { }
-	virtual TRETURN operator() (TARG0, TARG1) pure;
+	virtual TRETURN operator() (TPARAM0, TPARAM1) pure;
 };
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,10 +104,10 @@ private:
 // Class:		FMemberFunction1
 // Description: Member function with 1 arguments
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TCLASS, typename TARG0, typename TRETURN = void>
-class FMemberFunction1 : public FFunction1<TARG0, TRETURN>
+template <typename TCLASS, typename TPARAM0, typename TRETURN = void>
+class FMemberFunction1 : public FFunction1<TPARAM0, TRETURN>
 {
-	typedef TRETURN (TCLASS::*MemberFn)(TARG0);
+	typedef TRETURN (TCLASS::*MemberFn)(TPARAM0);
 
 public:
 	FMemberFunction1() : m_pObject(0x0), m_pfnFn(0x0) { }
@@ -116,9 +116,9 @@ public:
 	{
 	}
 
-	virtual TRETURN operator() (TARG0 Arg0)
+	virtual TRETURN operator() (TPARAM0 Param0)
 	{
-		return (m_pObject->*m_pfnFn)(Arg0);
+		return (m_pObject->*m_pfnFn)(Param0);
 	}
 
 private:
@@ -130,10 +130,10 @@ private:
 // Class:		FMemberFunction2
 // Description: Member function with 2 arguments
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TCLASS, typename TARG0, typename TARG1, typename TRETURN = void>
-class FMemberFunction2 : public FFunction2<TARG0, TARG1, TRETURN>
+template <typename TCLASS, typename TPARAM0, typename TPARAM1, typename TRETURN = void>
+class FMemberFunction2 : public FFunction2<TPARAM0, TPARAM1, TRETURN>
 {
-	typedef TRETURN (TCLASS::*MemberFn)(TARG0, TARG1);
+	typedef TRETURN (TCLASS::*MemberFn)(TPARAM0, TPARAM1);
 
 public:
 	FMemberFunction2() : m_pObject(0x0), m_pfnFn(0x0) { }
@@ -142,9 +142,9 @@ public:
 	{
 	}
 
-	virtual TRETURN operator() (TARG0 Arg0, TARG1 Arg1)
+	virtual TRETURN operator() (TPARAM0 Param0, TPARAM1 Param1)
 	{
-		return (m_pObject->*m_pfnFn)(Arg0, Arg1);
+		return (m_pObject->*m_pfnFn)(Param0, Param1);
 	}
 
 private:
@@ -190,10 +190,10 @@ private:
 // Description: Member function with 1 arguments
 //				Smart pointer to object for safe use
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TCLASS, typename TARG0, typename TRETURN = void>
-class FMemberFunction1_Safe : public FFunction1<TARG0, TRETURN>
+template <typename TCLASS, typename TPARAM0, typename TRETURN = void>
+class FMemberFunction1_Safe : public FFunction1<TPARAM0, TRETURN>
 {
-	typedef TRETURN (TCLASS::*MemberFn)(TARG0);
+	typedef TRETURN (TCLASS::*MemberFn)(TPARAM0);
 
 public:
 	FMemberFunction1_Safe() : m_pfnFn(0x0) { }
@@ -202,11 +202,11 @@ public:
 	{
 	}
 
-	virtual TRETURN operator() (TARG0 Arg0)
+	virtual TRETURN operator() (TPARAM0 Param0)
 	{
 		FSharedPtr<TCLASS> Object = m_Object.Lock();
 		if (Object)
-			return (*Object.*m_pfnFn)(Arg0);
+			return (*Object.*m_pfnFn)(Param0);
 		else
 			return TRETURN();
 	}
@@ -238,8 +238,8 @@ public:
 // ----------------------------------------------------------------
 // Macros
 #define F_NEW_MEMBER_FUNCTION_0(MemberFn)					FNew FMemberFunction0< LThisClass >(this, &LThisClass::MemberFn)
-#define F_NEW_MEMBER_FUNCTION_1(MemberFn, Arg0)				FNew FMemberFunction1< LThisClass, Arg0 >(this, &LThisClass::MemberFn)
-#define F_NEW_MEMBER_FUNCTION_2(MemberFn, Arg0, Arg1)		FNew FMemberFunction2< LThisClass, Arg0, Arg1 >(this, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_1(MemberFn, Param0)				FNew FMemberFunction1< LThisClass, Param0 >(this, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_2(MemberFn, Param0, Param1)		FNew FMemberFunction2< LThisClass, Param0, Param1 >(this, &LThisClass::MemberFn)
 
 #define F_NEW_MEMBER_FUNCTION_0_SAFE(MemberFn)				FNew FMemberFunction0_Safe< LThisClass >(m_This, &LThisClass::MemberFn)
-#define F_NEW_MEMBER_FUNCTION_1_SAFE(MemberFn, Arg0)		FNew FMemberFunction1_Safe< LThisClass, Arg0 >(m_This, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_1_SAFE(MemberFn, Param0)		FNew FMemberFunction1_Safe< LThisClass, Param0 >(m_This, &LThisClass::MemberFn)
