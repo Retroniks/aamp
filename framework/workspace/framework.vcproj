@@ -1181,6 +1181,26 @@
 				>
 			</File>
 		</Filter>
+		<Filter
+			Name="gui2"
+			>
+			<File
+				RelativePath="..\gui2\gui_display.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui2\gui_panel.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui2\gui_widget.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui2\gui_widget.h"
+				>
+			</File>
+		</Filter>
 		<File
 			RelativePath="..\bam.lua"
 			>

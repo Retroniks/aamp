@@ -17,16 +17,16 @@ typedef FRect<int> FCanvasRect;
 
 enum FCanvasSpace
 {
-	F_CANVAS_SPACE_SCREEN,				// Screen-space for pixel perfect rendering
+	F_CANVAS_SPACE_SCREEN,							// Screen-space for pixel perfect rendering
 };
 
 enum FCanvasTextStyle
 {
-	F_CANVAS_TEXTSTYLE_ALIGN_H_RIGHT	= F_BIT(0),
-	F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER	= F_BIT(1),
-	F_CANVAS_TEXTSTYLE_ALIGN_V_BOTTOM	= F_BIT(2),
-	F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER	= F_BIT(3),
-	F_CANVAS_TEXTSTYLE_WORDWRAP			= F_BIT(4),
+	F_CANVAS_TEXTSTYLE_ALIGN_H_RIGHT	= F_BIT(0),	// Text is aligned to the right inside of the layout rectangle
+	F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER	= F_BIT(1),	// Text is centered horizontally inside of the layout rectangle
+	F_CANVAS_TEXTSTYLE_ALIGN_V_BOTTOM	= F_BIT(2),	// Text is aligned to the bottom inside of the layout rectangle
+	F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER	= F_BIT(3), // Text is centered horizontally inside of the layout rectangle
+	F_CANVAS_TEXTSTYLE_WORDWRAP			= F_BIT(4), // Lines wider than the layout rectangle will continue on a new line
 	F_CANVAS_TEXTSTYLE_OUTLINE			= F_BIT(5),
 };
 
@@ -39,16 +39,24 @@ class FCanvas
 public:
 	virtual ~FCanvas() { }
 
+	// Set the root viewport
 	virtual void SetViewport(const FCanvasRect&) pure;
+	// Pushes a viewport intersected with the previous on the stack
 	virtual void PushViewport(const FCanvasRect&) pure;
+	// Pops a viewport from the stack
 	virtual void PopViewport() pure;
 
-	virtual void PaintText(FFont*, const ivec2& Position, const FColor32& Color, const FString& Text, int Size, int TextStyle = 0, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	// Paints text in the input rectangle with the specified text style
 	virtual ivec2 PaintText(FFont*, const FCanvasRect& Rect, const FColor32& Color, const FString& Text, int Size, int TextStyle, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	// Paints a line between to points
 	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	// Paints a filled rectangle
 	virtual void PaintRect(const FCanvasRect& Rect, const FColor32&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	// Paints a non-filled rectangle
 	virtual void PaintFrame(const FCanvasRect& Rect, const FColor32&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND);
+	// Paints a texture
 	virtual void PaintTexture(const FCanvasRect& Rect, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	// Paints a texture with custom texture coordinates
 	virtual void PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 
 	int MeasureText(FFont*, int FontSize, const FString&) const; // REMOVE
