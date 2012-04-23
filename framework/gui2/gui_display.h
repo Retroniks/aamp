@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/render/canvas.h>
 #include "gui_widget.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,9 +28,11 @@ public:
 	void StopTextInput();
 
 	// Sets the root widget for this display
-	void SetWidget(const FSharedPtr<FWidget>& Widget);
+	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 
 private:
 	// Root widget
-	FSharedPtr<FWidget> m_Widget;
+	FSharedPtr<FWidget> m_RootWidget;
+	// Mouse position
+	ivec2 m_MousePosition;
 };

@@ -31,18 +31,6 @@ typedef FSharedPtr<FGUIDragAndDrop> FDragAndDropSP;
 typedef FRect<int> FGUIRect;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGUIMargin
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGUIMargin
-{
-public:
-
-private:
-	FGUIRect m_Rect;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGUIDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -218,13 +206,6 @@ protected:
 	ivec2 m_Position;
 	ivec2 m_PercentualSize;
 	ivec2 m_PercentualPosition;
-
-	// The rect of this widget relative to the parent rect
-	FGUIRect m_Rect;
-	//// The space around the widget
-	FGUIMargin m_Margin;
-	//// The space around the content inside the widget
-	//FGUIMargin m_Padding;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
