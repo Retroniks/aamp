@@ -8,6 +8,15 @@
 #include "gui_widget.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Construct
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FWidget::Construct(const FPropertyTreeHashKey&)
+{
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnHitTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -22,10 +31,10 @@ bool FWidget::OnHitTest(const ivec2& LocalPosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSharedPtr<FWidget> FWidget::CreateFromFile(const FString& Filename)
 {
-	FPropertyTreeHashKey PropertyTree;
+	FPropertyTreeHashKey Properties;
 
-	if (FPropertyUtil::LoadText(Filename, PropertyTree))
-		return CreateFromPropertyTree(PropertyTree);
+	if (FPropertyUtil::LoadText(Filename, Properties))
+		return CreateFromPropertyTree(Properties);
 
 	return FSharedPtr<FWidget>();
 }
@@ -34,31 +43,32 @@ FSharedPtr<FWidget> FWidget::CreateFromFile(const FString& Filename)
 // Function:	CreateFromPropertyTree
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& PropertyTree)
+FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& Properties)
 {
 	FString ClassName;
+	FSharedPtr<FWidget> Widget;
 
-	if (PropertyTree.GetValue("ClassName", ClassName))
+	if (Properties.GetValue("ClassName", ClassName))
 	{
-		FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
+		Widget = FClassFactory::Create(ClassName);
 
 		if (Widget)
 		{
-			Widget->Construct(PropertyTree);
+			Widget->Construct(Properties);
 
 			/*
 			int iTab = -1;
-			PropertyTree.GetValue("TabIndex", iTab);
+			Properties.GetValue("TabIndex", iTab);
 
 			// Initiailize
 			Element->OnCreate(pRootElement->GetRoot());
-			Element->OnProperties(PropertyTree);
+			Element->OnProperties(Properties);
 
 			// Add as child
 			pRootElement->AddChild(Element, iTab);
 
 			// Recursively
-			FPropertyTreeHashKey::LConstContainerIterator ContainerIt = PropertyTree.GetContainerIterator();
+			FPropertyTreeHashKey::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
 
 			while (ContainerIt)
 			{
@@ -68,4 +78,6 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 			*/
 		}
 	}
+
+	return Widget;
 }

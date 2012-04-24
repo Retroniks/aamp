@@ -129,7 +129,7 @@ FPropertyUtil::LToken FPropertyUtil::LScanner::IdentifyToken(bool bIniFile) cons
 		return T_ASSIGN_OPERATOR;
 	if (m_Output[0] == '"')
 		return T_PROPERTY_VALUE;
-	if (m_Output == "container")
+	if (m_Output == "container" || m_Output == "child")
 		return T_CONTAINER;
 	if (m_Output == "join")
 		return T_JOIN;

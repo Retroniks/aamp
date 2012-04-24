@@ -1185,15 +1185,19 @@
 			Name="gui2"
 			>
 			<File
+				RelativePath="..\gui2\gui_compoundwidget.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui2\gui_compoundwidget.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui2\gui_display.cpp"
 				>
 			</File>
 			<File
 				RelativePath="..\gui2\gui_display.h"
-				>
-			</File>
-			<File
-				RelativePath="..\gui2\gui_panel.cpp"
 				>
 			</File>
 			<File
@@ -1204,6 +1208,26 @@
 				RelativePath="..\gui2\gui_widget.h"
 				>
 			</File>
+			<Filter
+				Name="widgets"
+				>
+				<File
+					RelativePath="..\gui2\widgets\gui_button.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\gui2\widgets\gui_panel.cpp"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="layouts"
+				>
+				<File
+					RelativePath="..\gui2\layouts\gui_gridlayout.cpp"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<File
 			RelativePath="..\bam.lua"

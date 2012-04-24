@@ -17,6 +17,14 @@ class FInputEvent;
 class FInputEventScanCode;
 class FWidgetDisplay;
 
+enum FWidgetAlignment
+{
+	F_WIDGET_ALIGNMENT_TOP,
+	F_WIDGET_ALIGNMENT_CENTER,
+	F_WIDGET_ALIGNMENT_BOTTOM,
+	F_WIDGET_ALIGNMENT_STRECT
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMargin
 // Description: N/A
@@ -72,7 +80,7 @@ class FWidget : public FClass
 
 public:
 	// Construct widget
-	virtual void Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&);
 
 	// Paint this widget
 	virtual void OnPaint(FCanvas* pCanvas, const ivec2& Size) { }
@@ -100,7 +108,9 @@ public:
 	// Returns the widgets desired size
 //	virtual ivec2 GetDesiredSize() pure;
 
+	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
+	// Create widgets from markup properties
 	static FSharedPtr<FWidget> CreateFromPropertyTree(const FPropertyTreeHashKey& PropertyTree);
 
 private:

@@ -7,12 +7,12 @@
 #include <framework/gui2/gui_widget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FWidgetGridLayout
+// Class:		FWidgetLayoutGrid
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FWidgetGridLayout : public FWidgetLayout
+class FWidgetLayoutGrid : public FWidgetLayout
 {
-	F_CLASS_DECLARE(FWidgetGridLayout, FWidgetLayout);
+	F_CLASS_DECLARE(FWidgetLayoutGrid, FWidgetLayout);
 
 public:
 	virtual void ArrangeChildren();
@@ -22,9 +22,9 @@ private:
 	int m_GridCountV;
 };
 
-void FWidgetGridLayout::ArrangeChildren()
+void FWidgetLayoutGrid::ArrangeChildren()
 {
 
 }
 
-F_CLASS_REGISTER(FWidgetGridLayout);
+F_CLASS_REGISTER(FWidgetLayoutGrid);
