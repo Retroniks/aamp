@@ -9,8 +9,8 @@
 #include <framework/base/class.h>
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
+#include <framework/render/canvas.h>
 
-class FCanvas;
 class FString;
 class FInputState;
 class FInputEvent;
@@ -83,7 +83,7 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 
 	// Paint this widget
-	virtual void OnPaint(FCanvas* pCanvas, const ivec2& Size) { }
+	virtual void OnPaint(FWidgetDisplay*, FCanvas*, const FCanvasRect&) { }
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const ivec2& LocalPosition);
 	// Called when text is typed

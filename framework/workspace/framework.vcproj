@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9.00"
+	Version="9,00"
 	Name="libframework"
 	ProjectGUID="{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 	RootNamespace="uncreation"
@@ -1184,6 +1184,10 @@
 		<Filter
 			Name="gui2"
 			>
+			<File
+				RelativePath="..\gui2\classlink.h"
+				>
+			</File>
 			<File
 				RelativePath="..\gui2\gui_compoundwidget.cpp"
 				>

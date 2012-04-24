@@ -19,9 +19,10 @@ public:
 	// Construct button
 	bool Construct(const FPropertyTreeHashKey&);
 	// Paint button
-	void OnPaint(FCanvas* pCanvas, const ivec2& Size);
+	void OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanvasRect& Rect);
 
 private:
+	FString m_Text;
 };
 
 F_CLASS_REGISTER(FButton);
@@ -32,14 +33,20 @@ F_CLASS_REGISTER(FButton);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 {
-	return FWidget::Construct(Properties);
+	if (!FWidget::Construct(Properties))
+		return false;
+
+	m_Text = Properties.GetValue<FString>("TEXT", "Button");
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FButton::OnPaint(FCanvas* pCanvas, const ivec2& Size)
+void FButton::OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanvasRect& Rect)
 {
-	pCanvas->PaintRect(FCanvasRect(0, 0, 1000, 1000), FColor32(0, 255, 0));
+	pCanvas->PaintRect(Rect, FColor32(0, 255, 0));
+//	pCanvas->PaintText(0x0, Rect, F_COLOR_BLACK, m_Text, 16, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }

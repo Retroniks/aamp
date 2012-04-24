@@ -33,7 +33,7 @@ void FPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHash
 {
 	int LayoutSlot;
 
-	if (Properties.GetValue("LayoutSlot", LayoutSlot))
+	if (Properties.GetValue("LAYOUTSLOT", LayoutSlot))
 		AddChild(Widget, LayoutSlot);
 }
 
