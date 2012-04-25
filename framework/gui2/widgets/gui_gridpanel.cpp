@@ -50,27 +50,22 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGridPanel::OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanvasRect& Rect)
 {
-	int MarginH = m_ChildMargin.m_Left + m_ChildMargin.m_Right;
-	int MarginV = m_ChildMargin.m_Top + m_ChildMargin.m_Bottom;
-
 	int RectWidth = Rect.GetWidth();
 	int RectHeight = Rect.GetHeight();
-	int GridWidth = (RectWidth - MarginH * m_GridCountH) / m_GridCountH;
-	int GridHeight = (RectHeight - MarginV * m_GridCountV) / m_GridCountV;
 	int GridCountH = m_GridCountH;
 	int GridCountV = m_GridCountV;
-	int GridSpacingHHalf = MarginH / 2;
-	int GridSpacingVHalf = MarginV / 2;
-
-	pCanvas->PaintRect(Rect, FColor32(32, 32, 32));
+	int GridWidth = RectWidth / GridCountH;
+	int GridHeight = RectHeight / GridCountV;
 
 	for (LChildrenMap::LIterator It = m_Children.GetIterator(); It; ++It)
 	{
 		int iGrid = It.GetKey();
-		int GridX = RectWidth * (iGrid % GridCountH) / GridCountH + GridSpacingHHalf;
-		int GridY = RectHeight * (iGrid / GridCountH) / GridCountV + GridSpacingVHalf;
+		int GridX = (iGrid % GridCountH) * GridWidth + Rect.GetLeft();
+		int GridY = (iGrid / GridCountH) * GridHeight + Rect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
+
+		ChildRect -= m_ChildMargin;
 
 		(*It)->OnPaint(pDisplay, pCanvas, ChildRect);
 	}

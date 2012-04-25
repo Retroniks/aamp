@@ -15,8 +15,8 @@ bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 	if (!FCompoundWidget::Construct(Properties))
 		return false;
 
-	m_Padding = FMargin(2);
-	m_ChildMargin = FMargin(2);
+	m_Padding = FCanvasMargin(2);
+	m_ChildMargin = FCanvasMargin(2);
 
 	//m_Padding.GetValues("PADDING", Properties);
 	//m_ChildMargin.GetValues("CHILDMARGIN", Properties);

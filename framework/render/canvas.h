@@ -14,6 +14,7 @@ class FFont;
 class FString;
 
 typedef FRect<int> FCanvasRect;
+typedef FMargin<int> FCanvasMargin;
 
 enum FCanvasSpace
 {

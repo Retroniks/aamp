@@ -29,9 +29,9 @@ protected:
 	void AddChild(const FSharedPtr<FWidget>& Widget, int LayoutSlot);
 
 	// The space around child widgets
-	FMargin m_ChildMargin;
+	FCanvasMargin m_ChildMargin;
 	// The space from the border to the first child widget
-	FMargin m_Padding;
+	FCanvasMargin m_Padding;
 	// Slot to children map
 	LChildrenMap m_Children;
 };

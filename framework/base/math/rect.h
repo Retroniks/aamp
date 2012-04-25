@@ -9,6 +9,28 @@
 #include "vec2.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FMargin
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+struct FMargin
+{
+	// Constructs a zero-size margin
+	FMargin() : m_Top(0), m_Left(0), m_Right(0), m_Bottom(0) { }
+	// Constructs a margin with uniform space on all sides
+	FMargin(int16 Uniform) : m_Top(Uniform), m_Left(Uniform), m_Right(Uniform), m_Bottom(Uniform) { }
+	// Constructs a margin with horizontal and vertical space
+	FMargin(int16 Horizontal, int16 Vertical) : m_Top(Vertical), m_Left(Horizontal), m_Right(Horizontal), m_Bottom(Vertical) { }
+	// Constructs a margin with individual spacing
+	FMargin(int16 Left, int16 Top, int16 Right, int16 Bottom) : m_Top(Top), m_Left(Left), m_Right(Right), m_Bottom(Bottom) { }
+
+	int16 m_Top;
+	int16 m_Left;
+	int16 m_Right;
+	int16 m_Bottom;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRect
 // Description: Rectangle
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,6 +99,10 @@ public:
 	void operator -= (const LVec2& Offset) { m_Left -= Offset[0]; m_Top -= Offset[1]; m_Right -= Offset[0]; m_Bottom -= Offset[1]; }
 	// Returns true if the rects are equal
 	bool operator == (const FRect<T>& Rect) const { return m_Top == Rect.m_Top && m_Left == Rect.m_Left && m_Right == Rect.m_Right && m_Bottom == Rect.m_Bottom; }
+	// Adds a margin resulting in a larger rect
+	void operator += (const FMargin<int>& Margin) { m_Left -= Margin.m_Left; m_Top -= Margin.m_Top; m_Right += Margin.m_Right; m_Bottom += Margin.m_Bottom; }
+	// Subtracts a margin resulting in a smaller rect
+	void operator -= (const FMargin<int>& Margin) { m_Left += Margin.m_Left; m_Top += Margin.m_Top; m_Right -= Margin.m_Right; m_Bottom -= Margin.m_Bottom; }
 
 	// Construct rect from min and max positions
 	static FRect<T> PositionConstruct(const LVec2& Min, const LVec2& Max) { return FRect<T>(Min.x, Min.y, Max.x, Max.y); }
