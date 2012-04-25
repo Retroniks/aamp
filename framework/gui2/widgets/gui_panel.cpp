@@ -4,26 +4,25 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/gui2/gui_compoundwidget.h>
+#include "gui_panel.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FPanel
+// Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FPanel : public FCompoundWidget
+bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 {
-	F_CLASS_DECLARE(FPanel, FCompoundWidget);
+	if (!FCompoundWidget::Construct(Properties))
+		return false;
 
-public:
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, int LayoutSlot);
+	m_Padding = FMargin(2);
+	m_ChildMargin = FMargin(2);
 
-protected:
-	// Layout implementation
-	FSharedPtr<FWidgetLayout> m_Layout;
-	// Slot to children map
-	FMap< int16, FSharedPtr<FWidget> > m_Children;
-};
+	//m_Padding.GetValues("PADDING", Properties);
+	//m_ChildMargin.GetValues("CHILDMARGIN", Properties);
+
+	return true;
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddChild
@@ -43,20 +42,6 @@ void FPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHash
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPanel::AddChild(const FSharedPtr<FWidget>& Widget, int LayoutSlot)
 {
+	Widget->SetParent(m_This);
 	m_Children[LayoutSlot] = Widget;
 }
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// Macro to implement a panel with a specific layout
-#define IMPLEMENT_PANEL(PanelClass, LayoutClass)							\
-	class PanelClass : public FPanel										\
-	{																		\
-		F_CLASS_DECLARE(##PanelClass, FPanel);								\
-	public:																	\
-		PanelClass() { m_Layout = FClassFactory::Create(#LayoutClass); }	\
-	};																		\
-	F_CLASS_REGISTER(##PanelClass);
-
-IMPLEMENT_PANEL(FGridPanel, FWidgetLayoutGrid);
-IMPLEMENT_PANEL(FDockPanel, FWidgetLayoutDock);

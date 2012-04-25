@@ -15,14 +15,14 @@
 template <typename TKEY, typename TVALUE>
 class FMap
 {
-	class LKeyValue
+	class LKeyValuePair
 	{
 	public:
-		LKeyValue() { }
-		LKeyValue(const TKEY& Key, const TVALUE& Value) : m_Key(Key), m_Value(Value) { }
+		LKeyValuePair() { }
+		LKeyValuePair(const TKEY& Key, const TVALUE& Value) : m_Key(Key), m_Value(Value) { }
 
-		bool operator <  (const LKeyValue& Other) const { return m_Key < Other.m_Key; }
-		bool operator == (const LKeyValue& Other) const { return m_Key == Other.m_Key; }
+		bool operator <  (const LKeyValuePair& Other) const { return m_Key < Other.m_Key; }
+		bool operator == (const LKeyValuePair& Other) const { return m_Key == Other.m_Key; }
 
 		TKEY m_Key;
 		TVALUE m_Value;
@@ -36,7 +36,7 @@ public:
 
 	public:
 		LIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
-		LIterator(LKeyValue* pCurrent, const LKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
+		LIterator(LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
 		F_FORCEINLINE void operator ++ ()
 		{
@@ -61,8 +61,8 @@ public:
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
 	private:
-		LKeyValue* m_pCurrent;
-		const LKeyValue* m_pLast;
+		LKeyValuePair* m_pCurrent;
+		const LKeyValuePair* m_pLast;
 	};
 
 	// Const iterator
@@ -72,7 +72,7 @@ public:
 
 	public:
 		LConstIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
-		LConstIterator(const LKeyValue* pCurrent, const LKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
+		LConstIterator(const LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
 		F_FORCEINLINE void operator ++ ()
 		{
@@ -97,8 +97,8 @@ public:
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
 	private:
-		const LKeyValue* m_pCurrent;
-		const LKeyValue* m_pLast;
+		const LKeyValuePair* m_pCurrent;
+		const LKeyValuePair* m_pLast;
 	};
 
 public:
@@ -229,7 +229,7 @@ public:
 		if (BinarySearch(Key, i))
 			return m_Array[i].m_Value;
 
-		return InsertAt(i, LKeyValue(Key, TVALUE()));
+		return InsertAt(i, LKeyValuePair(Key, TVALUE()));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -270,7 +270,7 @@ private:
 	// Function:	InsertAt
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TVALUE& InsertAt(int Index, const LKeyValue& KeyValue)
+	TVALUE& InsertAt(int Index, const LKeyValuePair& KeyValue)
 	{
 		m_Array.InsertAt(Index, KeyValue);
 		return m_Array[Index].m_Value;
@@ -303,5 +303,5 @@ private:
 	}
 
 private:
-	FArray<LKeyValue> m_Array;
+	FArray<LKeyValuePair> m_Array;
 };

@@ -28,4 +28,3 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 
 	return true;
 }
-

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9,00"
+	Version="9.00"
 	Name="libframework"
 	ProjectGUID="{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 	RootNamespace="uncreation"
@@ -1223,12 +1223,8 @@
 					RelativePath="..\gui2\widgets\gui_panel.cpp"
 					>
 				</File>
-			</Filter>
-			<Filter
-				Name="layouts"
-				>
 				<File
-					RelativePath="..\gui2\layouts\gui_gridlayout.cpp"
+					RelativePath="..\gui2\widgets\gui_panel.h"
 					>
 				</File>
 			</Filter>

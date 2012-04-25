@@ -48,29 +48,6 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FWidgetLayout
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FWidgetLayout : public FClass
-{
-	F_CLASS_DECLARE(FWidgetLayout, FClass);
-
-public:
-	// Arrange all child widgets 
-	virtual void ArrangeChildren() pure;
-	// Set the space around child widgets
-	virtual void SetMargin(const FMargin& Margin) { m_Margin = Margin; }
-	// Set the space from the border to the first child widget
-	virtual void SetPadding(const FMargin& Padding) { m_Padding = Padding; }
-
-private:
-	// The space around child widgets
-	FMargin m_Margin;
-	// The space from the border to the first child widget
-	FMargin m_Padding;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWidget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -104,6 +81,11 @@ public:
 	virtual bool OnMouseMove(FWidgetDisplay*, const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(FWidgetDisplay*, const FInputState&, int Delta) { return false; }
+
+	// Sets the parent
+	void SetParent(const FWeakPtr<FWidget>& Parent) { m_Parent = Parent; }
+	// Returns the parent
+	const FWeakPtr<FWidget>& GetParent() const { return m_Parent; }
 
 	// Returns the widgets desired size
 //	virtual ivec2 GetDesiredSize() pure;
