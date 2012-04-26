@@ -551,10 +551,10 @@ void FString::RemoveAll(char Char)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetInt
+// Function:	ParseInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FString::GetInt() const
+int FString::ParseInt() const
 {
 	if (m_Array.IsEmpty())
 		return 0; // Hmm
@@ -563,10 +563,10 @@ int FString::GetInt() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFloat
+// Function:	ParseFloat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FString::GetFloat() const
+fp32 FString::ParseFloat() const
 {
 	if (m_Array.IsEmpty())
 		return 0.0f; // Hmm
@@ -575,18 +575,19 @@ fp32 FString::GetFloat() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetBool
+// Function:	ParseBool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::GetBool() const
+bool FString::ParseBool() const
 {
 	FString Lowered = GetLowerCase();
+	Lowered.Trim();
 	if (Lowered == "true")
 		return true;
 	else if (Lowered == "false")
 		return false;
 	else
-		return GetInt() != 0;
+		return ParseInt() != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

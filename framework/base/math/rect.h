@@ -108,6 +108,8 @@ public:
 	static FRect<T> PositionConstruct(const LVec2& Min, const LVec2& Max) { return FRect<T>(Min.x, Min.y, Max.x, Max.y); }
 	// Construct rect from min and max positions
 	static FRect<T> PositionConstruct(T Left, T Top, T Right, T Bottom) { return FRect<T>(Left, Top, Right, Bottom); }
+	// Construct rect from a size
+	static FRect<T> SizeConstruct(const LVec2& Size) { return FRect<T>(0, 0, Size.x, Size.y); }
 	// Construct rect from position and size
 	static FRect<T> SizeConstruct(const LVec2& Position, const LVec2& Size) { return FRect<T>(Position.x, Position.y, Position.x + Size.x, Position.y + Size.y); }
 	// Construct rect from position and size

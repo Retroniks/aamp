@@ -28,11 +28,16 @@ public:
 	bool operator != (const FStaticString&) const;
 	char operator [] (int) const;
 
-	const char* GetPtr() const { return m_pString; }
+	// Returns the number of characters in this string
 	int GetLength() const;
+	// Interpreters the string as an integral value
 	int GetInt() const;
+	// Interpreters the string as an boolean value
 	bool GetBool() const;
+	// Interpreters the string as an floating point value
 	fp32 GetFloat() const;
+	// Returns the pointer to the content of the string
+	const char* GetPtr() const { return m_pString; }
 
 private:
 	const char*	m_pString;
@@ -95,19 +100,22 @@ public:
 	// Set string length
 	void SetLength(int Size);
 
-	// Parse string as an integer
-	int GetInt() const;
-	// Parse string as a float
-	fp32 GetFloat() const;
-	// Parse string as a boolean
-	bool GetBool() const;
+	// Interpreters the string as an integral value
+	int ParseInt() const;
+	// Interpreters the string as an boolean value
+	bool ParseBool() const;
+	// Interpreters the string as an floating point value
+	fp32 ParseFloat() const;
+	// Translate a named enum to an integral value representing that enum starting at Base and increasing
+	template <typename TENUM> TENUM ParseEnum(const char** ppTbl, TENUM Default, int Base = 0);
+
 	// Returns a lowercase copy of the string
 	FString GetLowerCase() const;
 	// Returns a uppercase copy of the string
 	FString GetUpperCase() const;
 	// Returns the substring [iStart, iEnd)
 	FString GetSubString(int iStart, int iEnd = -1) const;
-	// Returns the substring from begining to the separator and advances the start position
+	// Returns the substring from beginning to the separator and advances the start position
 	bool GetSubStringBySeparator(char Separator, int& iStart, FString& rSubString) const;
 
 	// Returns true if this string begins with the specified substring
@@ -121,35 +129,79 @@ public:
 	// Return true if the specified index is valid
 	bool IsValidIndex(int Index) const;
 
+	// Copies the content of another string to this string
 	void operator = (const FString&);
+	// Returns true if the two strings are equal, otherwise false
 	bool operator == (const char*) const;
+	// Returns true if the two strings are equal, otherwise false
 	bool operator == (const FString&) const;
+	// Returns true if the two strings are non-equal, otherwise false
 	bool operator != (const FString&) const;
+	// Returns true if the first character that does not match has a lesser value than the argument
 	bool operator < (const FString&) const;
+	// Returns true if the first character that does not match has a greater value than the argument
 	bool operator > (const FString&) const;
+	// Appends a character
 	void operator += (char);
+	// String concatenation
 	void operator += (const FString&);
+	// Appends a character
 	FString operator + (char) const;
+	// String concatenation
 	FString operator + (const FString&) const;
-	friend FString operator + (const char* pString1, const FString& String2)		{ return FString(pString1) + String2; }
+	// String concatenation
+	friend FString operator + (const char* pString1, const FString& String2) { return FString(pString1) + String2; }
 
-	F_FORCEINLINE char			operator [] (int i) const							{ return m_Array[i]; }
-	F_FORCEINLINE char&			operator [] (int i)									{ return m_Array[i]; }
+	// Accesses an individual character
+	F_FORCEINLINE char operator [] (int i) const { return m_Array[i]; }
+	// Accesses an individual character
+	F_FORCEINLINE char& operator [] (int i) { return m_Array[i]; }
 
-	F_FORCEINLINE int			GetLength() const									{ return m_Array.GetLength()-1; }
-	F_FORCEINLINE char&			GetFirst()											{ return m_Array.GetFirst(); }
-	F_FORCEINLINE char&			GetLast()											{ return m_Array[GetLength()-1]; }
-	F_FORCEINLINE const char&	GetFirst() const									{ return m_Array.GetFirst(); }
-	F_FORCEINLINE const char&	GetLast() const										{ return m_Array[GetLength()-1]; }
-	F_FORCEINLINE const char*	GetPtr() const										{ return m_Array.GetPtr(); }
-	F_FORCEINLINE char*			GetPtr()											{ return m_Array.GetPtr(); }
+	// Returns the number of characters in this string
+	F_FORCEINLINE int GetLength() const { return m_Array.GetLength()-1; }
+	// Returns the first character in the string
+	F_FORCEINLINE char& GetFirst() { return m_Array.GetFirst(); }
+	// Returns the last character in the string
+	F_FORCEINLINE char& GetLast() { return m_Array[GetLength()-1]; }
+	// Returns the first character in the string
+	F_FORCEINLINE const char& GetFirst() const { return m_Array.GetFirst(); }
+	// Returns the last character in the string
+	F_FORCEINLINE const char& GetLast() const { return m_Array[GetLength()-1]; }
+	// Returns the pointer to the content of the string
+	F_FORCEINLINE const char* GetPtr() const { return m_Array.GetPtr(); }
+	// Returns the pointer to the content of the string
+	F_FORCEINLINE char* GetPtr() { return m_Array.GetPtr(); }
 
+	// Deserialize
 	friend FInputStream& operator >> (FInputStream& s, FString& o);
+	// Serialize
 	friend FOutputStream& operator << (FOutputStream& s, const FString& o);
 
 protected:
 	FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>)> m_Array;
 };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseEnum
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TENUM>
+TENUM FString::ParseEnum(const char** ppTbl, TENUM Default, int Base)
+{
+	int Value = Base;
+	FString StrLower = GetLowerCase();
+
+	while (ppTbl)
+	{
+		if (StrLower == *ppTbl)
+			return (TENUM)Value;
+
+		++ppTbl;
+		++Value;
+	}
+
+	return Default;
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FStringLower

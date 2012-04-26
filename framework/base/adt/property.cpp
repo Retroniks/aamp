@@ -249,13 +249,13 @@ bool FProperty::SetValue(LType Type, const FString& String)
 		case T_UNASSIGNED:
 			break;
 		case T_BOOL:
-			SetValue(String.GetBool());
+			SetValue(String.ParseBool());
 			break;
 		case T_INT32:
-			SetValue(String.GetInt());
+			SetValue(String.ParseInt());
 			break;
 		case T_FLOAT32:
-			SetValue(String.GetFloat());
+			SetValue(String.ParseFloat());
 			break;
 		case T_VEC2:
 		{

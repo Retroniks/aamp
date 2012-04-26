@@ -66,6 +66,7 @@ void FGridPanel::OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanv
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 
 		ChildRect -= m_ChildMargin;
+		ChildRect = (*It)->Align(ChildRect);
 
 		(*It)->OnPaint(pDisplay, pCanvas, ChildRect);
 	}

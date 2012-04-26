@@ -22,7 +22,7 @@ enum FWidgetAlignment
 	F_WIDGET_ALIGNMENT_TOP,
 	F_WIDGET_ALIGNMENT_CENTER,
 	F_WIDGET_ALIGNMENT_BOTTOM,
-	F_WIDGET_ALIGNMENT_STRECT
+	F_WIDGET_ALIGNMENT_STRETCT
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,8 +34,13 @@ class FWidget : public FClass
 	F_CLASS_DECLARE(FWidget, FClass);
 
 public:
+	FWidget();
+	~FWidget();
+
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Align widget to the layout rectangle
+	virtual FCanvasRect Align(const FCanvasRect& LayoutRect);
 
 	// Paint this widget
 	virtual void OnPaint(FWidgetDisplay*, FCanvas*, const FCanvasRect&) { }
@@ -60,13 +65,8 @@ public:
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(FWidgetDisplay*, const FInputState&, int Delta) { return false; }
 
-	// Sets the parent
-	void SetParent(const FWeakPtr<FWidget>& Parent) { m_Parent = Parent; }
-	// Returns the parent
-	const FWeakPtr<FWidget>& GetParent() const { return m_Parent; }
-
-	// Returns the widgets desired size
-//	virtual ivec2 GetDesiredSize() pure;
+	// Returns the widgets preferred size
+	virtual ivec2 GetPreferredSize(const ivec2& LayoutSize) const;
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -74,6 +74,12 @@ public:
 	static FSharedPtr<FWidget> CreateFromPropertyTree(const FPropertyTreeHashKey& PropertyTree);
 
 private:
-	// Parent widget
-	FWeakPtr<FWidget> m_Parent;
+	// Fixed width. Only valid if > 0
+	int16 m_FixedWidth;
+	// Fixed width. Only valid if > 0
+	int16 m_FixedHeight;
+	// Vertical alignment
+	FWidgetAlignment m_VerticalAlignment;
+	// Horizontal alignment
+	FWidgetAlignment m_HorizontalAlignment;
 };

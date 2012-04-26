@@ -16,7 +16,7 @@ void FWidgetDisplay::Paint(FCanvas* pCanvas, const FCanvasRect& Viewport)
 	pCanvas->PushViewport(Viewport);
 
 	if (m_RootWidget)
-		m_RootWidget->OnPaint(this, pCanvas, FCanvasRect::SizeConstruct(ivec2(0, 0), Viewport.GetDimensions()));
+		m_RootWidget->OnPaint(this, pCanvas, FCanvasRect::SizeConstruct(Viewport.GetDimensions()));
 
 	pCanvas->PopViewport();
 }

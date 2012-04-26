@@ -117,8 +117,12 @@ public:
 	template <typename TVALUE> TVALUE GetValue(LKeyCRef Key) const;
 	// Returns a property value, if not found the supplied default value will be returned
 	template <typename TVALUE> TVALUE GetValue(LKeyCRef Key, const TVALUE& DefaultValue) const;
-	// Translate a string property of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
+	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	template <typename TVALUE> bool ParseFlags(LKeyCRef Key, TVALUE& rValue, const char** ppTbl, int BaseBit = 0) const;
+	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
+	template <typename TVALUE> TVALUE ParseFlags(LKeyCRef Key, const char** ppTbl, int BaseBit = 0) const;
+	// Translate a named enum to an integral value representing that enum starting at Base and increasing
+	template <typename TENUM> TENUM ParseEnum(LKeyCRef Key, const char** ppTbl, TENUM Default, int Base = 0) const;
 
 	// Copies the content of another property tree structure
 	void operator = (const FPropertyTree<TKEY>&);
@@ -559,6 +563,35 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, TVALUE& rValue, const char** 
 	}
 
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseFlags
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKEY>
+template <typename TVALUE>
+TVALUE FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, int BaseBit) const
+{
+	TVALUE Value = 0;
+	ParseFlags(Key, Value, ppTbl, BaseBit);
+	return Value;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseEnum
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKEY>
+template <typename TENUM>
+TENUM FPropertyTree<TKEY>::ParseEnum(LKeyCRef Key, const char** ppTbl, TENUM Default, int Base) const
+{
+	FString Str;
+
+	if (!GetValue(Key, Str))
+		return Default;
+
+	return Str.ParseEnum<TENUM>(ppTbl, Default, Base);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -92,7 +92,7 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 	{
 		// 10CH - 32CH, 31 instruments
 		Signature[2] = 0;
-		int Channels = FString(Signature).GetInt();
+		int Channels = FString(Signature).ParseInt();
 
 		if (Channels < 10 || Channels > 32)
 			return false;

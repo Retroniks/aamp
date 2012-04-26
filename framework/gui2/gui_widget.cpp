@@ -7,13 +7,54 @@
 #include <framework/base/adt/propertyutil.h>
 #include "gui_widget.h"
 
+const char* VerticalAlignmentFlags[] = { "top", "bottom", "stretch" };
+const char* HorizontalAlignmentFlags[] = { "left", "right", "stretch" };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FWidget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FWidget::FWidget()
+{
+	m_FixedWidth = 0;
+	m_FixedHeight = 0;
+	m_VerticalAlignment = F_WIDGET_ALIGNMENT_STRETCT;
+	m_HorizontalAlignment = F_WIDGET_ALIGNMENT_STRETCT;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FWidget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FWidget::~FWidget()
+{
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FWidget::Construct(const FPropertyTreeHashKey&)
+bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
+	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
+	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
+
+	m_VerticalAlignment = Properties.ParseEnum<FWidgetAlignment>("VERTICALALIGNMENT", VerticalAlignmentFlags, m_VerticalAlignment);
+	m_HorizontalAlignment = Properties.ParseEnum<FWidgetAlignment>("HORIZONTALALIGNMENT", HorizontalAlignmentFlags, m_HorizontalAlignment);
+
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnHitTest
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FCanvasRect FWidget::Align(const FCanvasRect& LayoutRect)
+{
+	ivec2 PreferredSize = GetPreferredSize(LayoutRect.GetDimensions());
+	FCanvasRect AlignedRect = FCanvasRect::SizeConstruct(PreferredSize);
+
+	return LayoutRect;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,4 +121,16 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 	}
 
 	return Widget;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetPreferredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FWidget::GetPreferredSize(const ivec2& LayoutSize) const
+{
+	return ivec2(
+		m_FixedWidth > 0 ? m_FixedWidth : LayoutSize.x,
+		m_FixedHeight > 0 ? m_FixedHeight : LayoutSize.y
+	);
 }

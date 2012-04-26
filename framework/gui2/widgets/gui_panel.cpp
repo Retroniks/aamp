@@ -42,6 +42,5 @@ void FPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHash
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPanel::AddChild(const FSharedPtr<FWidget>& Widget, int LayoutSlot)
 {
-	Widget->SetParent(m_This);
 	m_Children[LayoutSlot] = Widget;
 }
