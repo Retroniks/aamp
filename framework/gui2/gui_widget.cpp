@@ -18,8 +18,8 @@ FWidget::FWidget()
 {
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
-	m_VerticalAlignment = F_WIDGET_ALIGNMENT_STRETCT;
-	m_HorizontalAlignment = F_WIDGET_ALIGNMENT_STRETCT;
+	m_VerticalAlignment = F_RECT_VALIGN_TOP;
+	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -39,8 +39,8 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 
-	m_VerticalAlignment = Properties.ParseEnum<FWidgetAlignment>("VERTICALALIGNMENT", VerticalAlignmentFlags, m_VerticalAlignment);
-	m_HorizontalAlignment = Properties.ParseEnum<FWidgetAlignment>("HORIZONTALALIGNMENT", HorizontalAlignmentFlags, m_HorizontalAlignment);
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentFlags, m_VerticalAlignment, F_RECT_VALIGN_TOP);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentFlags, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
 
 	return true;
 }
@@ -51,8 +51,9 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FCanvasRect FWidget::Align(const FCanvasRect& LayoutRect)
 {
-	ivec2 PreferredSize = GetPreferredSize(LayoutRect.GetDimensions());
-	FCanvasRect AlignedRect = FCanvasRect::SizeConstruct(PreferredSize);
+	FCanvasRect Rect = FCanvasRect::SizeConstruct( GetPreferredSize(LayoutRect.GetDimensions()) );
+
+	Rect.Align(LayoutRect, m_HorizontalAlignment, m_VerticalAlignment);
 
 	return LayoutRect;
 }

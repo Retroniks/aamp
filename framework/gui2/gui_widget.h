@@ -17,14 +17,6 @@ class FInputEvent;
 class FInputEventScanCode;
 class FWidgetDisplay;
 
-enum FWidgetAlignment
-{
-	F_WIDGET_ALIGNMENT_TOP,
-	F_WIDGET_ALIGNMENT_CENTER,
-	F_WIDGET_ALIGNMENT_BOTTOM,
-	F_WIDGET_ALIGNMENT_STRETCT
-};
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWidget
 // Description: N/A
@@ -79,7 +71,7 @@ private:
 	// Fixed width. Only valid if > 0
 	int16 m_FixedHeight;
 	// Vertical alignment
-	FWidgetAlignment m_VerticalAlignment;
+	FRectVerticalAlign m_VerticalAlignment;
 	// Horizontal alignment
-	FWidgetAlignment m_HorizontalAlignment;
+	FRectHorizontalAlign m_HorizontalAlignment;
 };

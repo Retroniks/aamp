@@ -8,6 +8,26 @@
 
 #include "vec2.h"
 
+// Vertical alignment
+enum FRectVerticalAlign
+{
+	F_RECT_VALIGN_ABOVE,
+	F_RECT_VALIGN_TOP,
+	F_RECT_VALIGN_CENTER,
+	F_RECT_VALIGN_BOTTOM,
+	F_RECT_VALIGN_BELOW,
+};
+
+// Horizontal alignment
+enum FRectHorizontalAlign
+{
+	F_RECT_HALIGN_LEFT_OF,
+	F_RECT_HALIGN_LEFT,
+	F_RECT_HALIGN_CENTER,
+	F_RECT_HALIGN_RIGHT,
+	F_RECT_HALIGN_RIGHT_OF,
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMargin
 // Description: N/A
@@ -50,23 +70,26 @@ public:
 	// Returns true if this rect overlaps the specified rect
 	bool Overlaps(const FRect<T>& Rect) const;
 
-	// Set top edge
-	void SetTop(T s) { m_Top = s; }
-	// Set left edge
-	void SetLeft(T s) { m_Left = s; }
-	// Set right edge
-	void SetRight(T s) { m_Right = s; }
-	// Set bottom edge
-	void SetBottom(T s) { m_Bottom = s; }
+	// Positions this rectangle in relation to the layout rectangle
+	void Align(const FRect<T>& LayoutRect, FRectHorizontalAlign, FRectVerticalAlign);
 
-	// Get top edge
-	T GetTop() const { return m_Top; }
-	// Get left edge
-	T GetLeft() const { return m_Left; }
-	// Get right edge
-	T GetRight() const { return m_Right; }
-	// Get bottom edge
-	T GetBottom() const { return m_Bottom; }
+	//// Set top edge
+	//void SetTop(T s) { m_Top = s; }
+	//// Set left edge
+	//void SetLeft(T s) { m_Left = s; }
+	//// Set right edge
+	//void SetRight(T s) { m_Right = s; }
+	//// Set bottom edge
+	//void SetBottom(T s) { m_Bottom = s; }
+
+	//// Get top edge
+	//T GetTop() const { return m_Top; }
+	//// Get left edge
+	//T GetLeft() const { return m_Left; }
+	//// Get right edge
+	//T GetRight() const { return m_Right; }
+	//// Get bottom edge
+	//T GetBottom() const { return m_Bottom; }
 	// Get width
 	T GetWidth() const { return m_Right - m_Left; }
 	// Get height
@@ -160,6 +183,32 @@ bool FRect<T>::Overlaps(const FRect<T>& Rect) const
 {
 	return m_Right > Rect.m_Left && m_Left < Rect.m_Right &&
 		m_Bottom > Rect.m_Top && m_Top < Rect.m_Bottom;
+}
+
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Align
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FRectVerticalAlign VAlign)
+{
+	LVec2 Offset(-m_Left, -m_Top);
+	int HVAlign[2] = { HAlign, VAlign };
+
+	// Align horizontally and vertically in a loop
+	for (int i = 0; i < 2; i++)
+	{
+		if (HVAlign[i] == (int)F_RECT_HALIGN_LEFT_OF)
+		{
+			//Offset += 
+		}
+	}
+
+	m_Top += Offset[1];
+	m_Left += Offset[0];
+	m_Right += Offset[0];
+	m_Bottom += Offset[1];
 }
 
 // Type definitions

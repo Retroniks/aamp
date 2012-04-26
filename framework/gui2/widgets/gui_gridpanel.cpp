@@ -60,8 +60,8 @@ void FGridPanel::OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanv
 	for (LChildrenMap::LIterator It = m_Children.GetIterator(); It; ++It)
 	{
 		int iGrid = It.GetKey();
-		int GridX = (iGrid % GridCountH) * GridWidth + Rect.GetLeft();
-		int GridY = (iGrid / GridCountH) * GridHeight + Rect.GetTop();
+		int GridX = (iGrid % GridCountH) * GridWidth;
+		int GridY = (iGrid / GridCountH) * GridHeight;
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 
