@@ -73,23 +73,23 @@ public:
 	// Positions this rectangle in relation to the layout rectangle
 	void Align(const FRect<T>& LayoutRect, FRectHorizontalAlign, FRectVerticalAlign);
 
-	//// Set top edge
-	//void SetTop(T s) { m_Top = s; }
-	//// Set left edge
-	//void SetLeft(T s) { m_Left = s; }
-	//// Set right edge
-	//void SetRight(T s) { m_Right = s; }
-	//// Set bottom edge
-	//void SetBottom(T s) { m_Bottom = s; }
+	// Set top edge
+	void SetTop(T s) { m_Top = s; }
+	// Set left edge
+	void SetLeft(T s) { m_Left = s; }
+	// Set right edge
+	void SetRight(T s) { m_Right = s; }
+	// Set bottom edge
+	void SetBottom(T s) { m_Bottom = s; }
 
-	//// Get top edge
-	//T GetTop() const { return m_Top; }
-	//// Get left edge
-	//T GetLeft() const { return m_Left; }
-	//// Get right edge
-	//T GetRight() const { return m_Right; }
-	//// Get bottom edge
-	//T GetBottom() const { return m_Bottom; }
+	// Get top edge
+	T GetTop() const { return m_Top; }
+	// Get left edge
+	T GetLeft() const { return m_Left; }
+	// Get right edge
+	T GetRight() const { return m_Right; }
+	// Get bottom edge
+	T GetBottom() const { return m_Bottom; }
 	// Get width
 	T GetWidth() const { return m_Right - m_Left; }
 	// Get height
@@ -185,7 +185,6 @@ bool FRect<T>::Overlaps(const FRect<T>& Rect) const
 		m_Bottom > Rect.m_Top && m_Top < Rect.m_Bottom;
 }
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Align
 // Description: N/A
@@ -193,22 +192,31 @@ bool FRect<T>::Overlaps(const FRect<T>& Rect) const
 template <typename T>
 void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FRectVerticalAlign VAlign)
 {
-	LVec2 Offset(-m_Left, -m_Top);
-	int HVAlign[2] = { HAlign, VAlign };
+	T OffsetH = LayoutRect.m_Left - m_Left;
+	T OffsetV = LayoutRect.m_Top - m_Top;
 
-	// Align horizontally and vertically in a loop
-	for (int i = 0; i < 2; i++)
+	// Align horizontally
+	switch (HAlign)
 	{
-		if (HVAlign[i] == (int)F_RECT_HALIGN_LEFT_OF)
-		{
-			//Offset += 
-		}
+	case F_RECT_HALIGN_LEFT_OF: OffsetH -= GetWidth(); break;
+	case F_RECT_HALIGN_RIGHT_OF: OffsetH += LayoutRect.GetWidth(); break;
+	case F_RECT_HALIGN_RIGHT: OffsetH += LayoutRect.GetWidth() - GetWidth(); break;
+	case F_RECT_HALIGN_CENTER: OffsetH += (LayoutRect.GetWidth() - GetWidth()) / 2; break;
 	}
 
-	m_Top += Offset[1];
-	m_Left += Offset[0];
-	m_Right += Offset[0];
-	m_Bottom += Offset[1];
+	// Align vertically
+	switch (VAlign)
+	{
+	case F_RECT_VALIGN_ABOVE: OffsetV -= GetHeight(); break;
+	case F_RECT_VALIGN_BELOW: OffsetV += LayoutRect.GetHeight(); break;
+	case F_RECT_VALIGN_BOTTOM: OffsetV += LayoutRect.GetHeight() - GetHeight(); break;
+	case F_RECT_VALIGN_CENTER: OffsetV += (LayoutRect.GetHeight() - GetHeight()) / 2; break;
+	}
+
+	m_Top += OffsetV;
+	m_Left += OffsetH;
+	m_Right += OffsetH;
+	m_Bottom += OffsetV;
 }
 
 // Type definitions

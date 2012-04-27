@@ -58,7 +58,7 @@ public:
 	virtual bool OnMouseWheel(FWidgetDisplay*, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets preferred size
-	virtual ivec2 GetPreferredSize(const ivec2& LayoutSize) const;
+	virtual ivec2 GetDesiredSize(const ivec2& LayoutSize) const;
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);

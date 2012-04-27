@@ -512,57 +512,7 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, TVALUE& rValue, const char** 
 	if (!GetValue(Key, Str))
 		return false;
 
-	Str.ToLowerCase();
-
-	for (int iChar = 0; iChar < Str.GetLength();)
-	{
-		// Get flag sign
-		char Op = Str[iChar++];
-		if (Op != '-' && Op != '+')
-			return false;
-
-		// Get flag string
-		FlagStr.Clear();
-		while (iChar < Str.GetLength() && Str[iChar] != '-' && Str[iChar] != '+')
-		{
-			char Char = Str[iChar++];
-			F_ASSERT2(Char == FToLower(Char), "All flags should be in lower case");
-			FlagStr += Char;
-		}
-
-		// Find flag string in lookup table
-		if (FlagStr == "all")
-		{
-			if (Op == '+')
-				rValue = ~0;
-			else
-				rValue = 0;
-		}
-		else
-		{
-			bool bFlagFound = false;
-			for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
-			{
-				int BitValue = 1 << (BaseBit + iTbl);
-
-				if (FlagStr == ppTbl[iTbl])
-				{
-					if (Op == '+')
-						rValue |= BitValue;
-					else
-						rValue &= ~BitValue;
-
-					bFlagFound = true;
-					break;
-				}
-			}
-
-			if (!bFlagFound)
-				FTraceMessageDebugOnly("[FPropertyTree] '%s' is not a valid flag\n", FlagStr.GetPtr());
-		}
-	}
-
-	return true;
+	return Str.ParseFlags(rValue, ppTbl, BaseBit);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

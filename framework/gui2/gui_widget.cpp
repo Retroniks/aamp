@@ -7,8 +7,8 @@
 #include <framework/base/adt/propertyutil.h>
 #include "gui_widget.h"
 
-const char* VerticalAlignmentFlags[] = { "top", "bottom", "stretch" };
-const char* HorizontalAlignmentFlags[] = { "left", "right", "stretch" };
+const char* VerticalAlignmentFlags[] = { "top", "center", "bottom", 0x0 };
+const char* HorizontalAlignmentFlags[] = { "left", "center", "right" , 0x0 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FWidget
@@ -51,11 +51,11 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FCanvasRect FWidget::Align(const FCanvasRect& LayoutRect)
 {
-	FCanvasRect Rect = FCanvasRect::SizeConstruct( GetPreferredSize(LayoutRect.GetDimensions()) );
+	FCanvasRect Rect = FCanvasRect::SizeConstruct( GetDesiredSize(LayoutRect.GetDimensions()) );
 
 	Rect.Align(LayoutRect, m_HorizontalAlignment, m_VerticalAlignment);
 
-	return LayoutRect;
+	return Rect;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -92,43 +92,22 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 
 	if (Properties.GetValue("ClassName", ClassName))
 	{
+		// Create class
 		Widget = FClassFactory::Create(ClassName);
 
-		if (Widget)
-		{
-			Widget->Construct(Properties);
-
-			/*
-			int iTab = -1;
-			Properties.GetValue("TabIndex", iTab);
-
-			// Initiailize
-			Element->OnCreate(pRootElement->GetRoot());
-			Element->OnProperties(Properties);
-
-			// Add as child
-			pRootElement->AddChild(Element, iTab);
-
-			// Recursively
-			FPropertyTreeHashKey::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
-
-			while (ContainerIt)
-			{
-				CreateFromPropertyTree(Element, **ContainerIt);
-				++ContainerIt;
-			}
-			*/
-		}
+		// Construct widget
+		if (Widget && !Widget->Construct(Properties))
+			Widget.Reset(); // Failed
 	}
 
 	return Widget;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetPreferredSize
+// Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetPreferredSize(const ivec2& LayoutSize) const
+ivec2 FWidget::GetDesiredSize(const ivec2& LayoutSize) const
 {
 	return ivec2(
 		m_FixedWidth > 0 ? m_FixedWidth : LayoutSize.x,

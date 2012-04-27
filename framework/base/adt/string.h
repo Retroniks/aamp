@@ -108,6 +108,8 @@ public:
 	fp32 ParseFloat() const;
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
 	template <typename TENUM> TENUM ParseEnum(const char** ppTbl, TENUM Default, int Base = 0);
+	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
+	template <typename TVALUE> bool ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit = 0);
 
 	// Returns a lowercase copy of the string
 	FString GetLowerCase() const;
@@ -191,7 +193,7 @@ TENUM FString::ParseEnum(const char** ppTbl, TENUM Default, int Base)
 	int Value = Base;
 	FString StrLower = GetLowerCase();
 
-	while (ppTbl)
+	while (*ppTbl)
 	{
 		if (StrLower == *ppTbl)
 			return (TENUM)Value;
@@ -201,6 +203,67 @@ TENUM FString::ParseEnum(const char** ppTbl, TENUM Default, int Base)
 	}
 
 	return Default;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseFlags
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TVALUE>
+bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
+{
+	FString FlagStr;
+	FString StrLower = GetLowerCase();
+
+	for (int iChar = 0; iChar < StrLower.GetLength();)
+	{
+		// Get flag sign
+		char Op = StrLower[iChar++];
+		if (Op != '-' && Op != '+')
+			return false;
+
+		// Get flag string
+		FlagStr.Clear();
+		while (iChar < StrLower.GetLength() && StrLower[iChar] != '-' && StrLower[iChar] != '+')
+		{
+			char Char = StrLower[iChar++];
+			F_ASSERT2(Char == FToLower(Char), "All flags should be in lower case");
+			FlagStr += Char;
+		}
+
+		// Find flag string in lookup table
+		if (FlagStr == "all")
+		{
+			if (Op == '+')
+				rValue = ~0;
+			else
+				rValue = 0;
+		}
+		else
+		{
+			bool bFlagFound = false;
+			for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
+			{
+				int BitValue = 1 << (BaseBit + iTbl);
+
+				if (FlagStr == ppTbl[iTbl])
+				{
+					if (Op == '+')
+						rValue |= BitValue;
+					else
+						rValue &= ~BitValue;
+
+					bFlagFound = true;
+					break;
+				}
+			}
+
+			if (!bFlagFound)
+				FTraceMessageDebugOnly("[FPropertyTree] '%s' is not a valid flag\n", FlagStr.GetPtr());
+		}
+	}
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
