@@ -1,10 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: gui_panel.cpp
+// File: ui_panel.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "gui_panel.h"
+#include <framework/base/adt/propertyutil.h>
+#include "ui_panel.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
@@ -15,11 +16,8 @@ bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 	if (!FCompoundWidget::Construct(Properties))
 		return false;
 
-	m_Padding = FCanvasMargin(2);
-	m_ChildMargin = FCanvasMargin(2);
-
-	//m_Padding.GetValues("PADDING", Properties);
-	//m_ChildMargin.GetValues("CHILDMARGIN", Properties);
+	m_Padding = FPropertyUtil::GetMargin(Properties, "PADDING", FMargin(2));
+	m_ChildMargin = FPropertyUtil::GetMargin(Properties, "CHILDMARGIN");
 
 	return true;
 }

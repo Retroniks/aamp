@@ -1189,46 +1189,46 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\gui_compoundwidget.cpp"
+				RelativePath="..\gui2\ui_compoundwidget.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\gui_compoundwidget.h"
+				RelativePath="..\gui2\ui_compoundwidget.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\gui_display.cpp"
+				RelativePath="..\gui2\ui_display.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\gui_display.h"
+				RelativePath="..\gui2\ui_display.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\gui_widget.cpp"
+				RelativePath="..\gui2\ui_widget.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\gui_widget.h"
+				RelativePath="..\gui2\ui_widget.h"
 				>
 			</File>
 			<Filter
 				Name="widgets"
 				>
 				<File
-					RelativePath="..\gui2\widgets\gui_button.cpp"
+					RelativePath="..\gui2\widgets\ui_button.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\gui_gridpanel.cpp"
+					RelativePath="..\gui2\widgets\ui_gridpanel.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\gui_panel.cpp"
+					RelativePath="..\gui2\widgets\ui_panel.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\gui_panel.h"
+					RelativePath="..\gui2\widgets\ui_panel.h"
 					>
 				</File>
 			</Filter>

@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: gui_widget.cpp
+// File: ui_widget.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/adt/propertyutil.h>
-#include "gui_widget.h"
+#include "ui_widget.h"
 
 const char* VerticalAlignmentFlags[] = { "top", "center", "bottom", 0x0 };
 const char* HorizontalAlignmentFlags[] = { "left", "center", "right" , 0x0 };

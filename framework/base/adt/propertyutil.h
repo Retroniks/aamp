@@ -14,6 +14,7 @@
 #include <framework/base/adt/string.h>
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/sys/sys.h>
+#include <framework/base/math/rect.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyUtil
@@ -67,29 +68,42 @@ public:
 	FPropertyUtil();
 	~FPropertyUtil();
 
-	// .ini file
+	// Load INI text file
 	static bool LoadINI(FInputStream&, FPropertyTreeStringKey&);
+	// Save INI text file
 	static bool SaveINI(FOutputStream&, const FPropertyTreeStringKey&);
 
+	// Load binary property tree
 	static bool LoadBinary(FInputStream&, FPropertyTreeHashKey&);
+	// Save binary property tree
 	static bool SaveBinary(FOutputStream&, const FPropertyTreeHashKey&);
 
+	// Convert string keys to hash keys
 	static void ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTreeHashKey& rOut);
+	// Convert hash keys to string keys
 	static void ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut);
 
+	// Generates a string key which is sorted in the same order 
 	static void GenerateSequentialKey(FString&);
 
-	template <typename T> static FString ReadWriteValue(FPropertyTree<T>&, const T& Key, const FString& DefaultValue);
-
+	// Load text property tree
 	template <typename T> static bool LoadText(const FString& Filename, FPropertyTree<T>&, LLoadContext* pContext = 0x0);
+	// Load text property tree
 	template <typename T> static bool LoadText(FInputStream&, FPropertyTree<T>&, LLoadContext* pContext = 0x0);
+	// Save text property tree
 	template <typename T> static bool SaveText(FOutputStream&, const FPropertyTree<T>&, int Indentation = 0);
+
+	// Gets a value from the property tree if it exists, otherwise the default value is set in the property tree and returned
+	template <typename T> static FString GetAndSetValue(FPropertyTree<T>&, const T& Key, const FString& DefaultValue);
+
+	// Get a margin from the 
+	template <typename T, typename T2> void GetMargin(FPropertyTree<T>&, FMargin<T2>&);
 
 private:
 	template <typename T> static bool DoJoin(FPropertyTree<T>&, const FString& Parameter, LLoadContext* pContext);
 
-	static void LoadText_ReportError(FInputStream&, const FString&, int LineNumber);
 	static void SaveText_NewLine(FOutputStream&, int Indentation = 0);
+	static void LoadText_ReportError(FInputStream&, const FString&, int LineNumber);
 
 	static void LoadBinaryProperty(FInputStream&, FProperty*);
 	static void SaveBinaryProperty(FOutputStream&, const FProperty*);
@@ -98,11 +112,11 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReadWriteValue
+// Function:	GetAndSetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FString FPropertyUtil::ReadWriteValue(FPropertyTree<T>& rProperties, const T& Key, const FString& DefaultValue)
+FString FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, const FString& DefaultValue)
 {
 	FString Value;
 
