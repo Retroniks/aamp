@@ -1205,6 +1205,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui2\ui_style.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui2\ui_style.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui2\ui_widget.cpp"
 				>
 			</File>

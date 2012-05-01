@@ -50,8 +50,11 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGridPanel::OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanvasRect& Rect)
 {
-	int RectWidth = Rect.GetWidth();
-	int RectHeight = Rect.GetHeight();
+	FCanvasRect PaddedRect = Rect;
+	PaddedRect -= m_Padding;
+
+	int RectWidth = PaddedRect.GetWidth();
+	int RectHeight = PaddedRect.GetHeight();
 	int GridCountH = m_GridCountH;
 	int GridCountV = m_GridCountV;
 	int GridWidth = RectWidth / GridCountH;
@@ -60,8 +63,8 @@ void FGridPanel::OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanv
 	for (LChildrenMap::LIterator It = m_Children.GetIterator(); It; ++It)
 	{
 		int iGrid = It.GetKey();
-		int GridX = (iGrid % GridCountH) * GridWidth + Rect.GetLeft();
-		int GridY = (iGrid / GridCountH) * GridHeight + Rect.GetTop();
+		int GridX = (iGrid % GridCountH) * GridWidth + PaddedRect.GetLeft();
+		int GridY = (iGrid / GridCountH) * GridHeight + PaddedRect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 

@@ -94,10 +94,9 @@ public:
 	template <typename T> static bool SaveText(FOutputStream&, const FPropertyTree<T>&, int Indentation = 0);
 
 	// Gets a value from the property tree if it exists, otherwise the default value is set in the property tree and returned
-	template <typename T> static FString GetAndSetValue(FPropertyTree<T>&, const T& Key, const FString& DefaultValue);
-
-	// Get a margin from the 
-	template <typename T, typename T2> void GetMargin(FPropertyTree<T>&, FMargin<T2>&);
+	template <typename T, typename T2> static T2 GetAndSetValue(FPropertyTree<T>&, const T& Key, const T2& DefaultValue);
+	// Get a margin property
+	template <typename T, typename T2> static FMargin<T2> GetMargin(const FPropertyTree<T>&, const T& Key, const FMargin<T2>& Default);
 
 private:
 	template <typename T> static bool DoJoin(FPropertyTree<T>&, const FString& Parameter, LLoadContext* pContext);
@@ -115,16 +114,62 @@ private:
 // Function:	GetAndSetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T>
-FString FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, const FString& DefaultValue)
+template <typename T, typename T2>
+T2 FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, const T2& DefaultValue)
 {
-	FString Value;
+	T2 Value;
 
 	if (rProperties.GetValue(Key, Value))
 		return Value;
 
 	rProperties.SetValue(Key, DefaultValue);
 	return DefaultValue;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetMargin
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T, typename T2>
+FMargin<T2> FPropertyUtil::GetMargin(const FPropertyTree<T>& Properties, const T& Key, const FMargin<T2>& Default)
+{
+	if (Properties.IsPropertyKeyUsed(Key))
+	{
+		const FProperty& Property = Properties.GetProperty(Key);
+
+		if (Property.GetType() == FProperty::T_INT32)
+		{
+			// Uniform margin
+			int32 Value;
+			Property.GetValue(Value);
+			return FMargin<T2>((T2)Value);
+		}
+		else if (Property.GetType() == FProperty::T_FLOAT32)
+		{
+			// Uniform margin
+			fp32 Value;
+			Property.GetValue(Value);
+			return FMargin<T2>((T2)Value);
+		}
+		else if (Property.GetType() == FProperty::T_VEC2)
+		{
+			// Horizontal and vertical margin
+			vec2 Value;
+			Property.GetValue(Value);
+			return FMargin<T2>((T2)Value[0], (T2)Value[1]);
+		}
+		else if (Property.GetType() == FProperty::T_VEC4)
+		{
+			// Margin with individual spacing
+			vec4 Value;
+			Property.GetValue(Value);
+			return FMargin<T2>((T2)Value[0], (T2)Value[1], (T2)Value[2], (T2)Value[3]);
+		}
+		else
+			F_ASSERT2(false, "Margin properties have to use int/float/vec2/vec4 types");
+	}
+
+	return Default;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -378,7 +423,7 @@ bool FPropertyUtil::SaveText(FOutputStream& rStream, const FPropertyTree<T>& Con
 	while (ContainerIt)
 	{
 		SaveText_NewLine(rStream, Indentation);
-		FStreamUtil::WriteString(rStream, "container " + ContainerIt.GetKey());
+		FStreamUtil::WriteString(rStream, "child " + ContainerIt.GetKey());
 		SaveText_NewLine(rStream, Indentation);
 		FStreamUtil::WriteString(rStream, "{");
 

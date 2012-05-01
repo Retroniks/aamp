@@ -16,8 +16,8 @@ bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 	if (!FCompoundWidget::Construct(Properties))
 		return false;
 
-	m_Padding = FPropertyUtil::GetMargin(Properties, "PADDING", FMargin(2));
-	m_ChildMargin = FPropertyUtil::GetMargin(Properties, "CHILDMARGIN");
+	m_Padding = FPropertyUtil::GetMargin(Properties, FHashKey("PADDING"), FCanvasMargin(2));
+	m_ChildMargin = FPropertyUtil::GetMargin(Properties, FHashKey("CHILDMARGIN"), FCanvasMargin(2));
 
 	return true;
 }
@@ -32,6 +32,8 @@ void FPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHash
 
 	if (Properties.GetValue("LAYOUTSLOT", LayoutSlot))
 		AddChild(Widget, LayoutSlot);
+	else
+		F_ASSERT2(false, "LayoutSlot key is missing or is of the wrong type");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
