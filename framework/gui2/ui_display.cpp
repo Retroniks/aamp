@@ -11,7 +11,7 @@
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetDisplay::Paint(FCanvas* pCanvas, const FCanvasRect& Viewport)
+void FUIDisplay::Paint(FCanvas* pCanvas, const FCanvasRect& Viewport)
 {
 	pCanvas->PushViewport(Viewport);
 
@@ -25,7 +25,7 @@ void FWidgetDisplay::Paint(FCanvas* pCanvas, const FCanvasRect& Viewport)
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetDisplay::Update(const FStepInfo& StepInfo, const FInputState& InputState)
+void FUIDisplay::Update(const FStepInfo& StepInfo, const FInputState& InputState)
 {
 	m_MousePosition = InputState.GetMousePosition();
 }
@@ -34,7 +34,7 @@ void FWidgetDisplay::Update(const FStepInfo& StepInfo, const FInputState& InputS
 // Function:	HandleInputEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetDisplay::HandleInputEvent(const FInputState&, const FInputEvent&)
+void FUIDisplay::HandleInputEvent(const FInputState&, const FInputEvent&)
 {
 }
 
@@ -42,7 +42,7 @@ void FWidgetDisplay::HandleInputEvent(const FInputState&, const FInputEvent&)
 // Function:	StartTextInput
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetDisplay::StartTextInput()
+void FUIDisplay::StartTextInput()
 {
 }
 
@@ -50,6 +50,6 @@ void FWidgetDisplay::StartTextInput()
 // Function:	StopTextInput
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetDisplay::StopTextInput()
+void FUIDisplay::StopTextInput()
 {
 }

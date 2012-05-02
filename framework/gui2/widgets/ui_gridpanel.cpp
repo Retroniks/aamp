@@ -18,7 +18,7 @@ public:
 	// Construct grid panel
 	virtual bool Construct(const FPropertyTreeHashKey&);
 
-	virtual void OnPaint(FWidgetDisplay*, FCanvas*, const FCanvasRect&);
+	virtual void OnPaint(FUIDisplay*, FCanvas*, const FCanvasRect&);
 
 private:
 	int m_GridCountH;
@@ -48,7 +48,7 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGridPanel::OnPaint(FWidgetDisplay* pDisplay, FCanvas* pCanvas, const FCanvasRect& Rect)
+void FGridPanel::OnPaint(FUIDisplay* pDisplay, FCanvas* pCanvas, const FCanvasRect& Rect)
 {
 	FCanvasRect PaddedRect = Rect;
 	PaddedRect -= m_Padding;

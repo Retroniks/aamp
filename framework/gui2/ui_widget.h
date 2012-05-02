@@ -15,7 +15,7 @@ class FString;
 class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
-class FWidgetDisplay;
+class FUIDisplay;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWidget
@@ -35,27 +35,27 @@ public:
 	virtual FCanvasRect Align(const FCanvasRect& LayoutRect);
 
 	// Paint this widget
-	virtual void OnPaint(FWidgetDisplay*, FCanvas*, const FCanvasRect&) { }
+	virtual void OnPaint(FUIDisplay*, FCanvas*, const FCanvasRect&) { }
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const ivec2& LocalPosition);
 	// Called when text is typed
-	virtual void OnKeyboardType(FWidgetDisplay*, const FInputState&, const FInputEvent&, const FString&) { }
+	virtual void OnKeyboardType(FUIDisplay*, const FInputState&, const FInputEvent&, const FString&) { }
 	// Called when a key is pressed which is not considered as text input
-	virtual void OnKeyboardScanCode(FWidgetDisplay*, const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
+	virtual void OnKeyboardScanCode(FUIDisplay*, const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
 	// Called when the mouse position enters this widget
-	virtual void OnMouseEnter(FWidgetDisplay*, const FInputState&) { }
+	virtual void OnMouseEnter(FUIDisplay*, const FInputState&) { }
 	// Called when the mouse position leaves this widget
-	virtual void OnMouseLeave(FWidgetDisplay*, const FInputState&) { }
+	virtual void OnMouseLeave(FUIDisplay*, const FInputState&) { }
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(FWidgetDisplay*, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseClick(FUIDisplay*, const FInputState&, int Button) { return false; }
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(FWidgetDisplay* pWidgetDisplay, const FInputState& InputState, int Button)	{ return OnMouseClick(pWidgetDisplay, InputState, Button); }
+	virtual bool OnMouseDblClick(FUIDisplay* pWidgetDisplay, const FInputState& InputState, int Button)	{ return OnMouseClick(pWidgetDisplay, InputState, Button); }
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(FWidgetDisplay*, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseRelease(FUIDisplay*, const FInputState&, int Button) { return false; }
 	// Called when the mouse moves. Returns true if handled otherwise false
-	virtual bool OnMouseMove(FWidgetDisplay*, const FInputState&) { return false; }
+	virtual bool OnMouseMove(FUIDisplay*, const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(FWidgetDisplay*, const FInputState&, int Delta) { return false; }
+	virtual bool OnMouseWheel(FUIDisplay*, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets preferred size
 	virtual ivec2 GetDesiredSize(const ivec2& LayoutSize) const;

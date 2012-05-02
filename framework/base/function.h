@@ -65,6 +65,7 @@ public:
 
 	virtual TRETURN operator() ()
 	{
+		F_ASSERT(m_pfnFn);
 		return m_pfnFn();
 	}
 
@@ -92,6 +93,7 @@ public:
 
 	virtual TRETURN operator() ()
 	{
+		F_ASSERT(m_pObject && m_pfnFn);
 		return (m_pObject->*m_pfnFn)();
 	}
 
@@ -118,6 +120,7 @@ public:
 
 	virtual TRETURN operator() (TPARAM0 Param0)
 	{
+		F_ASSERT(m_pObject && m_pfnFn);
 		return (m_pObject->*m_pfnFn)(Param0);
 	}
 
@@ -144,6 +147,7 @@ public:
 
 	virtual TRETURN operator() (TPARAM0 Param0, TPARAM1 Param1)
 	{
+		F_ASSERT(m_pObject && m_pfnFn);
 		return (m_pObject->*m_pfnFn)(Param0, Param1);
 	}
 
@@ -175,7 +179,10 @@ public:
 	{
 		FSharedPtr<TCLASS> Object = m_Object.Lock();
 		if (Object)
+		{
+			F_ASSERT(m_pfnFn);
 			return (*Object.*m_pfnFn)();
+		}
 		else
 			return TRETURN();
 	}
@@ -206,7 +213,10 @@ public:
 	{
 		FSharedPtr<TCLASS> Object = m_Object.Lock();
 		if (Object)
+		{
+			F_ASSERT(m_pfnFn);
 			return (*Object.*m_pfnFn)(Param0);
+		}
 		else
 			return TRETURN();
 	}

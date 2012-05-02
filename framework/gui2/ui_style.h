@@ -9,6 +9,8 @@
 #include <framework/render/font.h>
 #include <framework/render/canvas.h>
 
+typedef FSharedPtr<FTexture> FTextureSP;
+
 // Fonts
 enum FUIFont
 {
@@ -41,6 +43,8 @@ struct FWidgetImage
 
 	// Texture coordinates
 	FCanvasRect m_TextureRect;
+	//
+	FCanvasMargin m_TextureTileMargin;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,11 +53,21 @@ struct FWidgetImage
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FUIStyle
 {
+	typedef FFunction1<const FString&, FTextureSP>& LTextureLoader;
+
 public:
+	// Load from file
+	bool Load(const FString& Filename, LTextureLoader pfnTextureLoader);
+
+	// Paint an image
 	void PaintImage(const FWidgetImage&, const FCanvasRect&);
 
+	// Returns a specific font
 	FFont* GetFont(FUIFont Font) { return m_FontContainer.Get(Font); }
 
 private:
+	FTextureSP m_Texture;
 	FFontContainer m_FontContainer;
+
+	int32 m_DefaultFontSize;
 };

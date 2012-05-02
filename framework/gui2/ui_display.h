@@ -10,10 +10,10 @@
 #include "ui_widget.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FWidgetDisplay
+// Class:		FUIDisplay
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FWidgetDisplay
+class FUIDisplay
 {
 public:
 	// Paint
