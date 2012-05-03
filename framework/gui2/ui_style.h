@@ -33,18 +33,20 @@ enum FUIImageType
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FWidgetImage
+// Class:		FUIImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FWidgetImage
+struct FUIImage
 {
 	int GetWidth() const { return m_TextureRect.GetWidth(); }
 	int GetHeight() const { return m_TextureRect.GetHeight(); }
 
 	// Texture coordinates
 	FCanvasRect m_TextureRect;
+	// 
+	FCanvasMargin m_TextureMargin;
 	//
-	FCanvasMargin m_TextureTileMargin;
+	int16 m_ContentFontSize;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -58,16 +60,21 @@ class FUIStyle
 public:
 	// Load from file
 	bool Load(const FString& Filename, LTextureLoader pfnTextureLoader);
-
 	// Paint an image
-	void PaintImage(const FWidgetImage&, const FCanvasRect&);
+	void PaintImage(const FUIImage&, const FCanvasRect&);
 
 	// Returns a specific font
 	FFont* GetFont(FUIFont Font) { return m_FontContainer.Get(Font); }
+	// Returns the default font size
+	int GetDefaultFontSize() const { return m_DefaultFontSize; }
 
 private:
+	// All image definitions
+	FMap<uint32, FUIImage> m_Images;
+	// Skin texture
 	FTextureSP m_Texture;
+	// Font container
 	FFontContainer m_FontContainer;
-
+	// The default font size
 	int32 m_DefaultFontSize;
 };

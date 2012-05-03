@@ -36,16 +36,16 @@ template <typename T>
 struct FMargin
 {
 	// Constructs a zero-size margin
-	FMargin() : m_Top(0), m_Left(0), m_Right(0), m_Bottom(0) { }
+	FMargin() : m_Left(0), m_Top(0), m_Right(0), m_Bottom(0) { }
 	// Constructs a margin with uniform space on all sides
-	FMargin(int16 Uniform) : m_Top(Uniform), m_Left(Uniform), m_Right(Uniform), m_Bottom(Uniform) { }
+	FMargin(int16 Uniform) : m_Left(Uniform), m_Top(Uniform), m_Right(Uniform), m_Bottom(Uniform) { }
 	// Constructs a margin with horizontal and vertical space
-	FMargin(int16 Horizontal, int16 Vertical) : m_Top(Vertical), m_Left(Horizontal), m_Right(Horizontal), m_Bottom(Vertical) { }
+	FMargin(int16 Horizontal, int16 Vertical) :  m_Left(Horizontal), m_Top(Vertical),m_Right(Horizontal), m_Bottom(Vertical) { }
 	// Constructs a margin with individual spacing
-	FMargin(int16 Left, int16 Top, int16 Right, int16 Bottom) : m_Top(Top), m_Left(Left), m_Right(Right), m_Bottom(Bottom) { }
+	FMargin(int16 Left, int16 Top, int16 Right, int16 Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
 
-	int16 m_Top;
 	int16 m_Left;
+	int16 m_Top;
 	int16 m_Right;
 	int16 m_Bottom;
 };
@@ -60,8 +60,8 @@ class FRect
 	typedef FVector2<T> LVec2;
 
 public:
-	FRect() { }
-	FRect(T Left, T Top, T Right, T Bottom) : m_Top(Top), m_Left(Left), m_Right(Right), m_Bottom(Bottom) { }
+	FRect() { m_Left = m_Top = m_Right = m_Bottom = 0;  }
+	FRect(T Left, T Top, T Right, T Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
 
 	// Modifies this to be the union of itself and the specified rect
 	void Union(const FRect<T>& Rect);
@@ -139,8 +139,8 @@ public:
 	static FRect<T> SizeConstruct(T PositionX, T PositionY, T SizeX, T SizeY) { return FRect<T>(PositionX, PositionY, PositionX + SizeX, PositionY + SizeY); }
 
 private:
-	T m_Top;
 	T m_Left;
+	T m_Top;
 	T m_Right;
 	T m_Bottom;
 };
@@ -165,8 +165,8 @@ void FRect<T>::Union(const FRect<T>& Rect)
 template <typename T>
 void FRect<T>::Intersect(const FRect<T>& Rect)
 {
-	m_Top = FMax(m_Top, Rect.m_Top);
 	m_Left = FMax(m_Left, Rect.m_Left);
+	m_Top = FMax(m_Top, Rect.m_Top);
 	m_Right = FMin(m_Right, Rect.m_Right);
 	m_Bottom = FMin(m_Bottom, Rect.m_Bottom);
 

@@ -9,7 +9,7 @@
 #include "ui_style.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGUISkinPart
+// Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FUIStyle::Load(const FString& Filename, LTextureLoader TextureLoader)
@@ -33,6 +33,21 @@ bool FUIStyle::Load(const FString& Filename, LTextureLoader TextureLoader)
 		m_FontContainer.Add( FontProperties.GetValue<FString>("Custom3", "") );
 
 		m_DefaultFontSize = FontProperties.GetValue<int32>("DefaultSize", 11);
+	}
+
+	// Load images
+	{
+		const FPropertyTreeHashKey& ImageProperties = Properties.GetContainer("Image");
+
+		for (FPropertyTreeHashKey::LConstContainerIterator It = ImageProperties.GetContainerIterator(); It; ++It)
+		{
+			FUIImage Image;
+
+			Image.m_TextureRect = FPropertyUtil::GetRect(**It, FHashKey("Rect"), FCanvasRect());
+			Image.m_TextureMargin = FPropertyUtil::GetMargin(**It, FHashKey("Margin"), FCanvasMargin(0));
+
+			m_Images[It.GetKey()] = Image;
+		}
 	}
 
 	return true;

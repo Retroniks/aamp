@@ -11,12 +11,12 @@
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::Paint(FCanvas* pCanvas, const FCanvasRect& Viewport)
+void FUIDisplay::Paint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Viewport)
 {
 	pCanvas->PushViewport(Viewport);
 
 	if (m_RootWidget)
-		m_RootWidget->OnPaint(this, pCanvas, FCanvasRect::SizeConstruct(Viewport.GetDimensions()));
+		m_RootWidget->OnPaint(pStyle, pCanvas, FCanvasRect::SizeConstruct(Viewport.GetDimensions()));
 
 	pCanvas->PopViewport();
 }

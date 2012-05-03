@@ -95,6 +95,9 @@ public:
 
 	// Gets a value from the property tree if it exists, otherwise the default value is set in the property tree and returned
 	template <typename T, typename T2> static T2 GetAndSetValue(FPropertyTree<T>&, const T& Key, const T2& DefaultValue);
+
+	// Get a rect property
+	template <typename T, typename T2> static FRect<T2> GetRect(const FPropertyTree<T>&, const T& Key, const FRect<T2>& Default);
 	// Get a margin property
 	template <typename T, typename T2> static FMargin<T2> GetMargin(const FPropertyTree<T>&, const T& Key, const FMargin<T2>& Default);
 
@@ -124,6 +127,30 @@ T2 FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, co
 
 	rProperties.SetValue(Key, DefaultValue);
 	return DefaultValue;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetRect
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T, typename T2>
+FRect<T2> FPropertyUtil::GetRect(const FPropertyTree<T>& Properties, const T& Key, const FRect<T2>& Default)
+{
+	if (Properties.IsPropertyKeyUsed(Key))
+	{
+		const FProperty& Property = Properties.GetProperty(Key);
+
+		if (Property.GetType() == FProperty::T_VEC4)
+		{
+			vec4 Value;
+			Property.GetValue(Value);
+			return FRect<T2>::PositionConstruct((T2)Value[0], (T2)Value[1], (T2)Value[2], (T2)Value[3]);
+		}
+		else
+			F_ASSERT2(false, "Margin properties have to use int/float/vec2/vec4 types");
+	}
+
+	return Default;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

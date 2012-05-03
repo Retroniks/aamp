@@ -15,6 +15,7 @@ class FString;
 class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
+class FUIStyle;
 class FUIDisplay;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,7 +36,7 @@ public:
 	virtual FCanvasRect Align(const FCanvasRect& LayoutRect);
 
 	// Paint this widget
-	virtual void OnPaint(FUIDisplay*, FCanvas*, const FCanvasRect&) { }
+	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&) { }
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const ivec2& LocalPosition);
 	// Called when text is typed

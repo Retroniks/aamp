@@ -9,6 +9,8 @@
 #include <framework/render/canvas.h>
 #include "ui_widget.h"
 
+class FUIStyle;
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FUIDisplay
 // Description: N/A
@@ -17,7 +19,7 @@ class FUIDisplay
 {
 public:
 	// Paint
-	void Paint(FCanvas* pCanvas, const FCanvasRect& Viewport);
+	void Paint(FUIStyle*, FCanvas*, const FCanvasRect& Viewport);
 	// Update
 	void Update(const FStepInfo&, const FInputState&);
 	// Handle and dispatch input events
