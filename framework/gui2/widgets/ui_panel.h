@@ -9,29 +9,37 @@
 #include <framework/gui2/ui_compoundwidget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FPanel
+// Class:		FMapPanel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FPanel : public FCompoundWidget
+class FMapPanel : public FCompoundWidget
 {
-	F_CLASS_DECLARE(FPanel, FCompoundWidget);
+	F_CLASS_DECLARE(FMapPanel, FCompoundWidget);
 
 	typedef FMap< int16, FSharedPtr<FWidget> > LChildrenMap;
 
 public:
-	// Construct panel
-	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Adds a child
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 
 protected:
-	// Adds a child to a specific slot
-	void AddChild(const FSharedPtr<FWidget>& Widget, int LayoutSlot);
-
-	// The space around child widgets
-	FCanvasMargin m_ChildMargin;
-	// The space from the border to the first child widget
-	FCanvasMargin m_Padding;
 	// Slot to children map
 	LChildrenMap m_Children;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FLinearPanel
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FLinearPanel : public FCompoundWidget
+{
+	F_CLASS_DECLARE(FLinearPanel, FCompoundWidget);
+
+public:
+	// Adds a child
+	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+
+protected:
+	// Array of children
+	FArray< FSharedPtr<FWidget> > m_Children;
 };

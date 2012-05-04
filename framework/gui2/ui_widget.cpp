@@ -7,6 +7,7 @@
 #include <framework/base/adt/propertyutil.h>
 #include "ui_widget.h"
 
+const char* SizeRuleFlags[] = { "auto", "fill", 0x0 };
 const char* VerticalAlignmentFlags[] = { "top", "center", "bottom", 0x0 };
 const char* HorizontalAlignmentFlags[] = { "left", "center", "right" , 0x0 };
 
@@ -18,6 +19,7 @@ FWidget::FWidget()
 {
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
+	m_SizeRule = SIZERULE_AUTO;
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
 	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
 }
@@ -39,8 +41,11 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleFlags, m_SizeRule);
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentFlags, m_VerticalAlignment, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentFlags, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
+
+	m_Margin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 
 	return true;
 }
@@ -49,10 +54,32 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnHitTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FWidget::Align(const FCanvasRect& LayoutRect)
+FCanvasRect FWidget::Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect)
 {
-	FCanvasRect Rect = FCanvasRect::SizeConstruct( GetDesiredSize(LayoutRect.GetDimensions()) );
+	FCanvasRect Rect;
 
+	switch (m_SizeRule)
+	{
+	case SIZERULE_AUTO:
+		{
+			// Calculate the desired size
+			ivec2 DesiredSize = GetDesiredSize(pStyle, LayoutRect.GetDimensions());
+			// Override size if a fixed size is set and clamp
+			ivec2 RealSize(
+				FMin(m_FixedWidth > 0 ? m_FixedWidth : DesiredSize.x, LayoutRect.GetWidth()),
+				FMin(m_FixedHeight > 0 ? m_FixedHeight : DesiredSize.y, LayoutRect.GetHeight())
+			);
+
+			Rect = FCanvasRect::SizeConstruct(RealSize);
+		}
+		break;
+	case SIZERULE_FILL:
+		// Fill the entire layout rect
+		Rect = LayoutRect;
+		break;
+	}
+
+	// Align in relation to layout rect
 	Rect.Align(LayoutRect, m_HorizontalAlignment, m_VerticalAlignment);
 
 	return Rect;
@@ -107,10 +134,7 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetDesiredSize(const ivec2& LayoutSize) const
+ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
 {
-	return ivec2(
-		m_FixedWidth > 0 ? m_FixedWidth : LayoutSize.x,
-		m_FixedHeight > 0 ? m_FixedHeight : LayoutSize.y
-	);
+	return LayoutSize;
 }

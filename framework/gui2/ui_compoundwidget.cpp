@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/adt/propertyutil.h>
 #include "ui_compoundwidget.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -15,15 +16,19 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 	if (!FWidget::Construct(Properties))
 		return false;
 
-	FPropertyTreeHashKey::LConstContainerIterator It = Properties.GetContainerIterator();
+	m_Padding = FPropertyUtil::GetMargin(Properties, FHashKey("PADDING"), FCanvasMargin(0));
 
-	while (It)
+	// Create children
 	{
-		FSharedPtr<FWidget> Widget = FWidget::CreateFromPropertyTree(**It);
+		FPropertyTreeHashKey::LConstContainerIterator It = Properties.GetContainerIterator();
+		while (It)
+		{
+			FSharedPtr<FWidget> Widget = FWidget::CreateFromPropertyTree(**It);
 
-		AddChild(Widget, **It);
+			AddChild(Widget, **It);
 
-		++It;
+			++It;
+		}
 	}
 
 	return true;

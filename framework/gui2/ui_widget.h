@@ -27,13 +27,19 @@ class FWidget : public FClass
 	F_CLASS_DECLARE(FWidget, FClass);
 
 public:
+	enum LSizeRule
+	{
+		SIZERULE_AUTO, // Use the widgets desired size
+		SIZERULE_FILL, // Fill entire space
+	};
+
 	FWidget();
 	~FWidget();
 
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Align widget to the layout rectangle
-	virtual FCanvasRect Align(const FCanvasRect& LayoutRect);
+	virtual FCanvasRect Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect);
 
 	// Paint this widget
 	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&) { }
@@ -59,7 +65,10 @@ public:
 	virtual bool OnMouseWheel(FUIDisplay*, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets preferred size
-	virtual ivec2 GetDesiredSize(const ivec2& LayoutSize) const;
+	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
+
+	// Returns the margin that defines the empty space around this widgets
+	const FCanvasMargin& GetMargin() const { return m_Margin; }
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -71,8 +80,12 @@ private:
 	int16 m_FixedWidth;
 	// Fixed width. Only valid if > 0
 	int16 m_FixedHeight;
+	// Size rule
+	LSizeRule m_SizeRule;
 	// Vertical alignment
 	FRectVerticalAlign m_VerticalAlignment;
 	// Horizontal alignment
 	FRectHorizontalAlign m_HorizontalAlignment;
+	// The space around this widgets
+	FCanvasMargin m_Margin;
 };

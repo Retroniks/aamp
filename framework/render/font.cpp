@@ -195,7 +195,7 @@ bool FBitmapFont::GetGlyphInfo(uint8 Glyph, int Size, FFontGlyphInfo& rInfo)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFontMetrics
+// Function:	GetMetrics
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FBitmapFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
@@ -552,10 +552,10 @@ bool FFreeTypeFont::GetGlyphInfo(uint32 CharacterCode, int Size, FFontGlyphInfo&
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFontMetrics
+// Function:	GetMetrics
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFreeTypeFont::GetFontMetrics(int Size, FFontMetrics& rMetrics)
+bool FFreeTypeFont::GetMetrics(int Size, FFontMetrics& rMetrics)
 {
 	FT_Face& FTFace = m_pPrivateData->m_FTFace;
 

@@ -62,10 +62,10 @@ void FGUIGridAttach::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	m_GridMapping.Clear();
 
-	Properties.GetValue("GridCountH", m_GridCountH, 2);
-	Properties.GetValue("GridCountV", m_GridCountV, 2);
-	Properties.GetValue("GridSpacingH", m_GridSpacingH, 4);
-	Properties.GetValue("GridSpacingV", m_GridSpacingV, 4);
+	Properties.GetValue("GRIDCOUNTH", m_GridCountH, 2);
+	Properties.GetValue("GRIDCOUNTV", m_GridCountV, 2);
+	Properties.GetValue("GRIDSPACINGH", m_GridSpacingH, 4);
+	Properties.GetValue("GRIDSPACINGV", m_GridSpacingV, 4);
 
 	F_ASSERT2(m_GridCountH > 0 && m_GridCountV > 0, "Grid count must be larger than zero");
 
@@ -75,8 +75,8 @@ void FGUIGridAttach::OnProperties(const FPropertyTreeHashKey& Properties)
 		int GridIndex = 0;
 		FString Identifier;
 
-		(*It)->GetValue("Id", Identifier);
-		(*It)->GetValue("GridIndex", GridIndex);
+		(*It)->GetValue("ID", Identifier);
+		(*It)->GetValue("GRIDINDEX", GridIndex);
 
 		m_GridMapping[FHash32(Identifier)] = GridIndex;
 

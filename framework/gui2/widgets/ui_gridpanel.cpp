@@ -10,9 +10,9 @@
 // Class:		FGridPanel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGridPanel : public FPanel
+class FGridPanel : public FMapPanel
 {
-	F_CLASS_DECLARE(FGridPanel, FPanel);
+	F_CLASS_DECLARE(FGridPanel, FMapPanel);
 
 public:
 	// Construct grid panel
@@ -33,13 +33,13 @@ F_CLASS_REGISTER(FGridPanel);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 {
-	if (!FPanel::Construct(Properties))
+	if (!FMapPanel::Construct(Properties))
 		return false;
 
 	bool bSuccess = true;
 
-	bSuccess &= Properties.GetValue("LayoutGridCountH", m_GridCountH);
-	bSuccess &= Properties.GetValue("LayoutGridCountV", m_GridCountV);
+	bSuccess &= Properties.GetValue("LAYOUTGRIDCOUNTH", m_GridCountH);
+	bSuccess &= Properties.GetValue("LAYOUTGRIDCOUNTV", m_GridCountV);
 
 	return bSuccess;
 }
@@ -51,7 +51,7 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 void FGridPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect)
 {
 	FCanvasRect PaddedRect = Rect;
-	PaddedRect -= m_Padding;
+	PaddedRect -= GetPadding();
 
 	int RectWidth = PaddedRect.GetWidth();
 	int RectHeight = PaddedRect.GetHeight();
@@ -62,15 +62,19 @@ void FGridPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& 
 
 	for (LChildrenMap::LIterator It = m_Children.GetIterator(); It; ++It)
 	{
+		FWidget* pChild = *It;
+
 		int iGrid = It.GetKey();
 		int GridX = (iGrid % GridCountH) * GridWidth + PaddedRect.GetLeft();
 		int GridY = (iGrid / GridCountH) * GridHeight + PaddedRect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 
-		ChildRect = (*It)->Align(ChildRect);
-		ChildRect -= m_ChildMargin;
+		pCanvas->PaintFrame(ChildRect, FColor32(255, 0, 0));
 
-		(*It)->OnPaint(pStyle, pCanvas, ChildRect);
+		ChildRect -= pChild->GetMargin();
+		ChildRect = pChild->Align(pStyle, ChildRect);
+
+		pChild->OnPaint(pStyle, pCanvas, ChildRect);
 	}
 }

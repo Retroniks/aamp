@@ -58,7 +58,7 @@ public:
 	virtual FTextureSP GetTexture() const pure;
 
 	virtual int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) { return 0; }
-	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics) pure;
+	virtual bool GetMetrics(int Size, FFontMetrics& rMetrics) pure;
 	virtual bool GetGlyphInfo(uint32 CharacterCode, int Size, FFontGlyphInfo& rInfo) pure;
 };
 
@@ -96,7 +96,7 @@ public:
 
 	virtual FTextureSP GetTexture() const { return m_Texture; }
 	virtual int GetHeight(int Size) const { return m_CharHeight; } // REMOVE
-	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
+	virtual bool GetMetrics(int Size, FFontMetrics& rMetrics);
 	virtual bool GetGlyphInfo(uint8 iGlyph, int Size, FFontGlyphInfo& rInfo);
 
 private:
@@ -162,7 +162,7 @@ public:
 	virtual FTextureSP GetTexture() const { return m_CacheTexture; }
 
 	virtual int GetKerning(uint32 iGlyphLeft, uint32 iGlyph);
-	virtual bool GetFontMetrics(int Size, FFontMetrics& rMetrics);
+	virtual bool GetMetrics(int Size, FFontMetrics& rMetrics);
 	virtual bool GetGlyphInfo(uint32 CharacterCode, int Size, FFontGlyphInfo& rInfo);
 
 private:
