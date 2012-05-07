@@ -7,7 +7,7 @@
 #include <framework/base/io/file.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/adt/propertyutil.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "gui_skin.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

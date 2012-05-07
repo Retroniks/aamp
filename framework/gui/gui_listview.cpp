@@ -6,7 +6,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/adt/string.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "gui_scrollbar.h"
 #include "gui_listview.h"
 #include "gui_skin.h"
@@ -167,10 +167,10 @@ void FGUIListViewItem_String::OnPaint(FCanvas* pCanvas)
 	{
 		Rect.MoveLeft(20);
 		m_pSkin->PaintIcon16(pCanvas, ivec2(0, 0), m_iIcon);
-		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 	else
-		pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

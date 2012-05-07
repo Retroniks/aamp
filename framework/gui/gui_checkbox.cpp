@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/class.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "gui_checkbox.h"
 
 F_CLASS_REGISTER(FGUICheckBox);
@@ -68,7 +68,7 @@ void FGUICheckBox::OnPaint(FCanvas* pCanvas)
 		FCanvasRect Rect = GetContentRect();
 		Rect += ivec2(GetSize().x, 0);
 		Rect.MoveRight(128);
-		pCanvas->PaintText(m_pSkin->GetFont(F_GUI_FONT_DEFAULT), Rect, F_COLOR_BLACK, m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(Rect, m_Text, m_pSkin->GetFont(F_GUI_FONT_DEFAULT), GetDefaultFontSize(), F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 }
 

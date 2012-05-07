@@ -7,7 +7,7 @@
 #include <framework/base/class.h>
 #include <framework/base/stepinfo.h>
 #include <framework/input/inputdrv.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "gui_root.h"
 #include "gui_skin.h"
 

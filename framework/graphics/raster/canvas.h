@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/math/rect.h>
-#include <framework/render/color.h>
-#include <framework/render/renderdrv.h>
+#include <framework/graphics/util/color.h>
+#include <framework/graphics/render/renderdrv.h>
 
 class FFont;
 class FString;
@@ -48,7 +48,7 @@ public:
 	virtual void PopViewport() pure;
 
 	// Paints text in the input rectangle with the specified text style
-	virtual ivec2 PaintText(FFont*, const FCanvasRect& Rect, const FColor32& Color, const FString& Text, int Size, int TextStyle = 0, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	virtual ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, FFont*, int FontSize, const FColor32& Color, int TextStyle = 0, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a line between to points
 	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a filled rectangle

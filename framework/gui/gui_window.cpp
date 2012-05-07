@@ -6,7 +6,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/adt/string.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "gui_button.h"
 #include "gui_window.h"
 #include "gui_skin.h"
@@ -78,7 +78,7 @@ void FGUIWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBar, FCanvasRect::SizeConstruct(0, 0, TitleBarWidth, 0));
 
 		// Paint text
-		pCanvas->PaintText(pFont, GetCaptionRect(pElement), F_COLOR_BLACK, Caption, FontSize, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(GetCaptionRect(pElement), Caption, pFont, FontSize, F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 }
 

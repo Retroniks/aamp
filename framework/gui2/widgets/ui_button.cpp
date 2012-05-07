@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/render/canvas.h>
 #include <framework/gui2/ui_widget.h>
 #include <framework/gui2/ui_style.h>
 
@@ -56,7 +55,7 @@ void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rec
 	pStyle->PaintImage(pCanvas, ImageHashButtonUp, Rect);
 
 	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
-	pCanvas->PaintText(pFont, Rect, F_COLOR_BLACK, m_Text, pStyle->GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(Rect, m_Text, pFont, pStyle->GetDefaultFontSize(), F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

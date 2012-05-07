@@ -13,8 +13,8 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
-#include <framework/render/renderdrv.h>
-#include <framework/render/image.h>
+#include <framework/graphics/render/renderdrv.h>
+#include <framework/graphics/raster/image.h>
 
 #include "renderdrv_opengl_shadercontext.h"
 

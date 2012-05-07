@@ -9,7 +9,7 @@
 #include <framework/base/class.h>
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 
 class FString;
 class FInputState;

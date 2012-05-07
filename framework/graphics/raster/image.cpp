@@ -10,7 +10,7 @@
 #include <framework/base/hash.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/io/stream.h>
-#include <framework/render/color.h>
+#include <framework/graphics/util/color.h>
 #include "image.h"
 
 static int8 g_pFormatToBPP[FImage::MAX_FORMATS] = { 0, 1, 1, 3, 4 };

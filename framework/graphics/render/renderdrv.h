@@ -11,8 +11,8 @@
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/mat4.h>
 #include <framework/base/adt/smartptr.h>
+#include <framework/graphics/util/color.h>
 #include <framework/drv/drv.h>
-#include <framework/render/color.h>
 
 class FImage;
 class FString;

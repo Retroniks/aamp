@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <framework/render/font.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/text/font.h>
+#include <framework/graphics/raster/canvas.h>
 
 typedef FSharedPtr<FTexture> FTextureSP;
 

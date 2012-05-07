@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "ui_widget.h"
 
 class FUIStyle;

@@ -8,7 +8,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/math/vec2.h>
-#include "color.h"
+#include <framework/graphics/util/color.h>
 
 class FInputStream;
 class FOutputStream;

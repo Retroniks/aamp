@@ -8,8 +8,8 @@
 #include <framework/base/adt/string.h>
 #include <framework/base/adt/propertyutil.h>
 #include <framework/base/adt/propertytree.h>
-#include <framework/render/color.h>
-#include "atlaspacker.h"
+#include <framework/graphics/util/color.h>
+#include <framework/graphics/util/atlaspacker.h>
 #include "font.h"
 
 // FreeType 2

@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/class.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "gui_treeview.h"
 
 F_CLASS_REGISTER(FGUITreeView);
@@ -100,7 +100,7 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 	FCanvasRect TextRect = GetContentRect();
 	TextRect.MoveLeft(Position.x + 18);
 
-	pCanvas->PaintText(pFont, TextRect, m_pSkin->GetColor(F_GUI_COLOR_TEXT), m_Text, GetDefaultFontSize(), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(TextRect, m_Text, pFont, GetDefaultFontSize(), m_pSkin->GetColor(F_GUI_COLOR_TEXT), F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -6,7 +6,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/io/file.h>
-#include <framework/render/canvas.h>
+#include <framework/graphics/raster/canvas.h>
 #include "gui_imagebox.h"
 
 F_CLASS_REGISTER(FGUIImageBox);

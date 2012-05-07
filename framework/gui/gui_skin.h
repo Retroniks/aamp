@@ -8,8 +8,8 @@
 
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
-#include <framework/render/font.h>
-#include <framework/render/color.h>
+#include <framework/graphics/text/font.h>
+#include <framework/graphics/util/color.h>
 
 class FCanvas;
 class FInputStream;

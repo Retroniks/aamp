@@ -8,8 +8,8 @@
 
 #include <framework/base/adt/map.h>
 #include <framework/base/adt/array.h>
-#include "renderdrv.h"
-#include "image.h"
+#include <framework/graphics/raster/image.h>
+#include <framework/graphics/render/renderdrv.h>
 
 class FString;
 class FAtlasPacker;
