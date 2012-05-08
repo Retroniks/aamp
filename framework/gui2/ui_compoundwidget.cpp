@@ -13,7 +13,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
-	if (!FWidget::Construct(Properties))
+	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	m_Padding = FPropertyUtil::GetMargin(Properties, FHashKey("PADDING"), FCanvasMargin(0));

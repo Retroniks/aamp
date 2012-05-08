@@ -39,5 +39,8 @@ public:
 	//
 	static ivec2 Build(const FRect<int>& LayoutRect, const FString& Text, FFont* pFont, int FontSize, int TextStyle, FArrayPOD<LIntermediateGlyphData>& rIntermediateGlyphData);
 	// Returns the dimensions of the specified text string printed with the specified font and font size
-	static ivec2 Measure(const FString& Text, FFont* pFont, int FontSize, int TextStyle);
+	static ivec2 Measure(const FString& Text, FFont* pFont, int FontSize);
+
+private:
+	static ivec2 InteralProcess(const FString& Text, FFont* pFont, int FontSize, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LIntermediateGlyphData>* pIntermediateGlyphData);
 };

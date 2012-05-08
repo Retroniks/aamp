@@ -1267,6 +1267,10 @@
 					RelativePath="..\gui2\widgets\ui_panel.h"
 					>
 				</File>
+				<File
+					RelativePath="..\gui2\widgets\ui_window.cpp"
+					>
+				</File>
 			</Filter>
 		</Filter>
 		<File

@@ -13,11 +13,32 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextProcessor::Build(const FRect<int>& LayoutRect, const FString& Text, FFont* pFont, int FontSize, int TextStyle, FArrayPOD<LIntermediateGlyphData>& rIntermediateGlyphData)
 {
+	return InteralProcess(Text, pFont, FontSize, TextStyle, &LayoutRect, &rIntermediateGlyphData);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Measure
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FTextProcessor::Measure(const FString& Text, FFont* pFont, int FontSize)
+{
+	return InteralProcess(Text, pFont, FontSize, 0, 0x0, 0x0);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InteralProcess
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FTextProcessor::InteralProcess(const FString& Text, FFont* pFont, int FontSize, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LIntermediateGlyphData>* pIntermediateGlyphData)
+{
 	FFontMetrics FontMetrics;
 	pFont->GetMetrics(FontSize, FontMetrics);
 
-	rIntermediateGlyphData.Clear();
-	rIntermediateGlyphData.Reserve(Text.GetLength());
+	if (pIntermediateGlyphData)
+	{
+		pIntermediateGlyphData->Clear();
+		pIntermediateGlyphData->Reserve(Text.GetLength());
+	}
 
 	FFontGlyphInfo GlyphInfo;
 
@@ -52,9 +73,6 @@ ivec2 FTextProcessor::Build(const FRect<int>& LayoutRect, const FString& Text, F
 		default:
 			if (!bIgnoreLine)
 			{
-				rIntermediateGlyphData.Expand(1);
-				LIntermediateGlyphData& rGlyphData = rIntermediateGlyphData.GetLast();
-
 				pFont->GetGlyphInfo(*pText, FontSize, GlyphInfo);
 
 				if (LeftSideGlyph)
@@ -66,16 +84,22 @@ ivec2 FTextProcessor::Build(const FRect<int>& LayoutRect, const FString& Text, F
 				ivec2 QuadMin = ivec2(PenX, PenY) + GlyphInfo.m_Offset;
 				ivec2 QuadMax = QuadMin + (GlyphInfo.m_MaxUV - GlyphInfo.m_MinUV);
 
-				rGlyphData.m_Min = QuadMin;
-				rGlyphData.m_Max = QuadMax;
-				rGlyphData.m_MinUV = GlyphInfo.m_MinUV;
-				rGlyphData.m_MaxUV = GlyphInfo.m_MaxUV;
+				if (pIntermediateGlyphData)
+				{
+					pIntermediateGlyphData->Expand(1);
+					LIntermediateGlyphData& rGlyphData = pIntermediateGlyphData->GetLast();
+
+					rGlyphData.m_Min = QuadMin;
+					rGlyphData.m_Max = QuadMax;
+					rGlyphData.m_MinUV = GlyphInfo.m_MinUV;
+					rGlyphData.m_MaxUV = GlyphInfo.m_MaxUV;
+				}
 
 				PenX += GlyphInfo.m_AdvanceX;
 				LineMinX = FMin(LineMinX, QuadMin.x);
 				LineMaxX = FMax(LineMaxX, QuadMax.x);
 
-				if (PenX >= LayoutRect.GetWidth())
+				if (pLayoutRect && PenX >= pLayoutRect->GetWidth())
 				{
 					if (TextStyle & F_TEXTSTYLE_WORDWRAP)
 						bNewLine = true;
@@ -93,23 +117,27 @@ ivec2 FTextProcessor::Build(const FRect<int>& LayoutRect, const FString& Text, F
 			TextBlockWidth = FMax(TextBlockWidth, LineWidth);
 
 			// Align line horizontally
+			if (pLayoutRect)
 			{
 				int HorizontalOffset = 0;
+				int nIntermediateGlyphData = pIntermediateGlyphData->GetLength();
 
 				if (TextStyle & F_TEXTSTYLE_ALIGN_H_CENTER)
-					HorizontalOffset = (LayoutRect.GetWidth() - LineWidth) / 2 - LineMinX;
+					HorizontalOffset = (pLayoutRect->GetWidth() - LineWidth) / 2 - LineMinX;
 				else if (TextStyle & F_TEXTSTYLE_ALIGN_H_RIGHT)
-					HorizontalOffset = LayoutRect.GetWidth() - LineWidth - LineMinX;
+					HorizontalOffset = pLayoutRect->GetWidth() - LineWidth - LineMinX;
 
 				if (HorizontalOffset)
 				{
-					int nIntermediateGlyphData = rIntermediateGlyphData.GetLength();
 					for (int i = iFirstLineGlyphData; i < nIntermediateGlyphData; i++)
 					{
-						rIntermediateGlyphData[i].m_Min.x += HorizontalOffset;
-						rIntermediateGlyphData[i].m_Max.x += HorizontalOffset;
+						LIntermediateGlyphData& rGlyphData = (*pIntermediateGlyphData)[i];
+						rGlyphData.m_Min.x += HorizontalOffset;
+						rGlyphData.m_Max.x += HorizontalOffset;
 					}
 				}
+
+				iFirstLineGlyphData = nIntermediateGlyphData;
 			}
 
 			PenX = 0;
@@ -120,37 +148,37 @@ ivec2 FTextProcessor::Build(const FRect<int>& LayoutRect, const FString& Text, F
 			bIgnoreLine = false;
 			nLines++;
 
-			iFirstLineGlyphData = rIntermediateGlyphData.GetLength();
-
 			// Abort if we have went passed the layout rect
-			if (PenY > LayoutRect.GetHeight())
+			if (pLayoutRect && PenY > pLayoutRect->GetHeight())
 				break;
 		}
 	}
 
 	int TextBlockHeight = (nLines - 1)*FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
 
-	// Add quads for all processed glyphs
-	int nIntermediateGlyphData = rIntermediateGlyphData.GetLength();
-	if (nIntermediateGlyphData > 0)
+	// Align text piece vertically
+	if (pLayoutRect)
 	{
-		ivec2 Offset = LayoutRect.GetTopLeftPosition();
-		Offset.y += FontMetrics.m_VisualAscender;
-
-		// Align text piece vertically
-		if (TextStyle & (F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_ALIGN_V_BOTTOM))
+		int nIntermediateGlyphData = pIntermediateGlyphData->GetLength();
+		if (nIntermediateGlyphData > 0)
 		{
-			if (TextStyle & F_TEXTSTYLE_ALIGN_V_CENTER)
-				Offset.y += (LayoutRect.GetHeight() - TextBlockHeight) / 2;
-			else if (TextStyle & F_TEXTSTYLE_ALIGN_V_BOTTOM)
-				Offset.y += LayoutRect.GetHeight() - TextBlockHeight;
-		}
+			ivec2 Offset = pLayoutRect->GetTopLeftPosition();
+			Offset.y += FontMetrics.m_VisualAscender;
 
-		for (int i = 0; i < nIntermediateGlyphData; i++)
-		{
-			LIntermediateGlyphData& GlyphData = rIntermediateGlyphData[i];
-			GlyphData.m_Min += Offset;
-			GlyphData.m_Max += Offset;
+			if (TextStyle & (F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_ALIGN_V_BOTTOM))
+			{
+				if (TextStyle & F_TEXTSTYLE_ALIGN_V_CENTER)
+					Offset.y += (pLayoutRect->GetHeight() - TextBlockHeight) / 2;
+				else if (TextStyle & F_TEXTSTYLE_ALIGN_V_BOTTOM)
+					Offset.y += pLayoutRect->GetHeight() - TextBlockHeight;
+			}
+
+			for (int i = 0; i < nIntermediateGlyphData; i++)
+			{
+				LIntermediateGlyphData& rGlyphData = (*pIntermediateGlyphData)[i];
+				rGlyphData.m_Min += Offset;
+				rGlyphData.m_Max += Offset;
+			}
 		}
 	}
 

@@ -35,6 +35,8 @@ public:
 private:
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
+	// Arranged widget structure
+	FArrangedWidget m_ArrangedWidget;
 	// Mouse position
 	ivec2 m_MousePosition;
 };

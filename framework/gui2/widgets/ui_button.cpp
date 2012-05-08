@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/graphics/text/textprocessor.h>
 #include <framework/gui2/ui_widget.h>
 #include <framework/gui2/ui_style.h>
 
@@ -25,6 +26,7 @@ public:
 
 private:
 	FString m_Text;
+	//FSignal1<FGUIButtonEvent_Click> m_OnClick;
 };
 
 F_CLASS_REGISTER(FButton);
@@ -38,10 +40,10 @@ const uint32 ImageHashButtonDown = FHash32("BUTTON.DOWN");
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 {
-	if (!FWidget::Construct(Properties))
+	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_Text = Properties.GetValue<FString>("TEXT", "Button");
+	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
 
 	return true;
 }
@@ -64,9 +66,8 @@ void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rec
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FButton::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
 {
-	FFontMetrics FontMetrics;
 	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
-	pFont->GetMetrics(pStyle->GetDefaultFontSize(), FontMetrics);
+	ivec2 Measure = FTextProcessor::Measure(m_Text, pFont, pStyle->GetDefaultFontSize());
 
-	return ivec2(80, FontMetrics.m_Height * 2 - 1);
+	return ivec2(FMax(70, Measure.x + 32), Measure.y * 3);
 }

@@ -17,6 +17,23 @@ class FInputEvent;
 class FInputEventScanCode;
 class FUIStyle;
 class FUIDisplay;
+class FWidget;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FArrangedWidget
+// Description: Widget associated with a position and size
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FArrangedWidget
+{
+	// Children
+	FArrayPOD<FArrangedWidget> m_Children;
+	// Parent
+	FArrangedWidget* m_pParent;
+	// This widget
+	FWidget* m_pWidget;
+	// Widget rectangle
+	FCanvasRect m_Rect;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWidget
@@ -66,6 +83,8 @@ public:
 
 	// Returns the widgets preferred size
 	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
+
+	void Paint(FUIStyle*, FCanvas*, const FCanvasRect&);
 
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin() const { return m_Margin; }

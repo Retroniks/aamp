@@ -6,6 +6,7 @@
 
 #pragma once
 
+F_CLASS_LINK(FWindow);
 F_CLASS_LINK(FButton);
 F_CLASS_LINK(FGridPanel);
 F_CLASS_LINK(FFlowPanel);

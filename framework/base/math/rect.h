@@ -119,6 +119,10 @@ public:
 	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Left + Offset[0], m_Top + Offset[1], m_Right + Offset[0], m_Bottom + Offset[1]); }
 	// Offset position by the offset vector
 	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Left - Offset[0], m_Top - Offset[1], m_Right - Offset[0], m_Bottom - Offset[1]); }
+	// Adds a margin resulting in a larger rect
+	FRect<int> operator + (const FMargin<int>& Margin) const { return FRect<T>::PositionConstruct(m_Left - Margin.m_Left, m_Top - Margin.m_Top, m_Right + Margin.m_Right, m_Bottom + Margin.m_Bottom); }
+	// Subtracts a margin resulting in a smaller rect
+	FRect<int> operator - (const FMargin<int>& Margin) const { return FRect<T>::PositionConstruct(m_Left + Margin.m_Left, m_Top + Margin.m_Top, m_Right - Margin.m_Right, m_Bottom - Margin.m_Bottom); }
 	// Offset position by the offset vector
 	void operator += (const LVec2& Offset) { m_Left += Offset[0]; m_Top += Offset[1]; m_Right += Offset[0]; m_Bottom += Offset[1]; }
 	// Offset position by the offset vector
@@ -226,3 +230,24 @@ void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FR
 typedef FRect<fp32> FRectFP32;
 typedef FRect<int16> FRectInt16;
 typedef FRect<int32> FRectInt32;
+
+// Functions
+template <typename T> FMargin<T> FMin(const FMargin<T>& x, const FMargin<T>& y)
+{
+	return FMargin<T>(
+		FMin(x.m_Left, y.m_Left),
+		FMin(x.m_Top, y.m_Top),
+		FMin(x.m_Right, y.m_Right),
+		FMin(x.m_Bottom, y.m_Bottom)
+	);
+}
+
+template <typename T> FMargin<T> FMax(const FMargin<T>& x, const FMargin<T>& y)
+{
+	return FMargin<T>(
+		FMax(x.m_Left, y.m_Left),
+		FMax(x.m_Top, y.m_Top),
+		FMax(x.m_Right, y.m_Right),
+		FMax(x.m_Bottom, y.m_Bottom)
+	);
+}

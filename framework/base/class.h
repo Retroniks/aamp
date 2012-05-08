@@ -157,6 +157,7 @@ FSharedPtr<T> FClassFactory::Create()
 #define F_CLASS_DECLARE(Class, SuperClass)													\
 	public:																					\
 		typedef Class LThisClass;															\
+		typedef SuperClass LSuperClass;														\
 		virtual const char* GetClassName() const { return #Class; }							\
 		virtual uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
 		static uint32 GetClassNameHashStatic()												\

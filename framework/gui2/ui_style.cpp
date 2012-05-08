@@ -64,8 +64,6 @@ void FUIStyle::PaintImage(FCanvas* pCanvas, uint32 ImageHash, const FCanvasRect&
 	{
 		const FUIImage& Image = *It;
 
-//		pCanvas->PaintTexture(Rect, Image.m_TextureRect, m_Texture);
-
 		const FTextureSP& Texture = m_Texture;
 		FRenderDriverBlendMode BlendMode = F_RENDER_BLENDMODE_ALPHABLEND;
 

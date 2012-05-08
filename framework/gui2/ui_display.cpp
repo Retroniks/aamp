@@ -16,7 +16,7 @@ void FUIDisplay::Paint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Vi
 	pCanvas->PushViewport(Viewport);
 
 	if (m_RootWidget)
-		m_RootWidget->OnPaint(pStyle, pCanvas, FCanvasRect::SizeConstruct(Viewport.GetDimensions()));
+		m_RootWidget->Paint(pStyle, pCanvas, FCanvasRect::SizeConstruct(Viewport.GetDimensions()));
 
 	pCanvas->PopViewport();
 }

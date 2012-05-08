@@ -33,7 +33,7 @@ F_CLASS_REGISTER(FGridPanel);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 {
-	if (!FMapPanel::Construct(Properties))
+	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	bool bSuccess = true;

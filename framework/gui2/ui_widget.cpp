@@ -138,3 +138,12 @@ ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
 {
 	return LayoutSize;
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Paint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FWidget::Paint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect)
+{
+	OnPaint(pStyle, pCanvas, Rect);
+}
