@@ -20,7 +20,7 @@ public:
 	// Construct button
 	bool Construct(const FPropertyTreeHashKey&);
 	// Paint button
-	void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect);
+	void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
 	// Calculates the buttons desired size
 	ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
 
@@ -52,12 +52,15 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect)
+void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
-	pStyle->PaintImage(pCanvas, ImageHashButtonUp, Rect);
+	if (PaintFlags & PAINTFLAG_HOVERED)
+		pStyle->PaintImage(pCanvas, ImageHashButtonDown, Rect);
+	else
+		pStyle->PaintImage(pCanvas, ImageHashButtonUp, Rect);
 
 	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
-	pCanvas->PaintText(Rect, m_Text, pFont, pStyle->GetDefaultFontSize(), F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(Rect, m_Text, pFont, pStyle->GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -16,20 +16,21 @@ class FFlowPanel : public FLinearPanel
 	F_CLASS_DECLARE(FFlowPanel, FLinearPanel);
 
 public:
-	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&);
+	// Arrange children
+	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
 };
 
 F_CLASS_REGISTER(FFlowPanel);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnPaint
+// Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect)
+void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	FCanvasRect PaddedRect = Rect;
-	PaddedRect -= GetPadding();
+	const FCanvasRect& Rect = rArrangedWidget.GetRect();
 
+	FCanvasRect PaddedRect = Rect - GetPadding();
 	FAtlasPacker Packer(Rect.GetTopLeftPosition(), Rect.GetDimensions());
 
 	int nChildren = m_Children.GetLength();
@@ -48,11 +49,9 @@ void FFlowPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& 
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(RectPos, RectSize);
 
-		pCanvas->PaintFrame(ChildRect, FColor32(255, 0, 0));
-
 		ChildRect -= pChild->GetMargin();
 		ChildRect = pChild->Align(pStyle, ChildRect);
 
-		pChild->OnPaint(pStyle, pCanvas, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
 	}
 }

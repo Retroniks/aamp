@@ -1260,6 +1260,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\gui2\widgets\ui_mainframe.h"
+					>
+				</File>
+				<File
 					RelativePath="..\gui2\widgets\ui_panel.cpp"
 					>
 				</File>

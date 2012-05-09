@@ -57,9 +57,9 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 	const FString& Text = pButton->GetText();
 
 	if (Data)
-		pCanvas->PaintText(pButton->GetContentRect() + ivec2(1, 1), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(pButton->GetContentRect() + ivec2(1, 1), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	else
-		pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -110,7 +110,7 @@ void FGUIButtonLook_Toggle::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEleme
 	FFont* pFont = pElement->GetDefaultFont();
 	const FString& Text = pButton->GetText();
 
-	pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

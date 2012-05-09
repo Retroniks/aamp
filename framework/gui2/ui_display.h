@@ -33,8 +33,19 @@ public:
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 
 private:
+	// Arrange widgets recursively
+	void ArrangeRecursively(FUIStyle*, const FCanvasRect& Viewport);
+	// Paint widgets recursively
+	void PaintRecursively(FUIStyle*, FCanvas*, const FArrangedWidget&);
+
+	void UpdateHoveredPath();
+	bool UpdateHovered(const FArrangedWidget& ArrangedWidget);
+
+private:
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
+	// A branch in the widget tree
+	FArray<const FArrangedWidget*> m_HoveredPath;
 	// Arranged widget structure
 	FArrangedWidget m_ArrangedWidget;
 	// Mouse position

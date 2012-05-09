@@ -19,8 +19,10 @@ class FWindow : public FCompoundWidget
 public:
 	// Construct button
 	bool Construct(const FPropertyTreeHashKey&);
-	// Paint button
-	void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect);
+	// Arrange child
+	void OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget);
+	// Paint window
+	void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
 
 private:
 	// Set the child
@@ -46,20 +48,29 @@ bool FWindow::Construct(const FPropertyTreeHashKey& Properties)
 		return false;
 
 	m_Caption = Properties.GetValue<FString>("CAPTION", "<Window>");
+	m_SizeRule = SIZERULE_FILL;
 
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnArrange
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FWindow::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
+{
+	FCanvasRect ChildRect = rArrangedWidget.GetRect() - GetPadding();
+
+	rArrangedWidget.ArrangeChild(pStyle, m_Child, ChildRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWindow::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect)
+void FWindow::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
 	pStyle->PaintImage(pCanvas, ImageHashWindowForm, Rect);
-
-	FCanvasRect ChildRect = Rect - GetPadding();
-	m_Child->OnPaint(pStyle, pCanvas, ChildRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

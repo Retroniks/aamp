@@ -12,6 +12,21 @@ const char* VerticalAlignmentFlags[] = { "top", "center", "bottom", 0x0 };
 const char* HorizontalAlignmentFlags[] = { "left", "center", "right" , 0x0 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ArrangeChild
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FArrangedWidget::ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCanvasRect& Rect)
+{
+	m_Children.Expand(1);
+	FArrangedWidget& rArrangedChild = m_Children.GetLast();
+
+	rArrangedChild.m_Rect = Rect;
+	rArrangedChild.m_pWidget = pChild;
+
+	pChild->OnArrange(pStyle, rArrangedChild);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FWidget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,9 +104,9 @@ FCanvasRect FWidget::Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect)
 // Function:	OnHitTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FWidget::OnHitTest(const ivec2& LocalPosition)
+bool FWidget::OnHitTest(const FCanvasRect& Rect, const ivec2& Position)
 {
-	return true;
+	return Rect.Overlaps(Position);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,13 +152,4 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
 {
 	return LayoutSize;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Paint
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidget::Paint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect)
-{
-	OnPaint(pStyle, pCanvas, Rect);
 }

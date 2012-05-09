@@ -78,7 +78,7 @@ void FGUIWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBar, FCanvasRect::SizeConstruct(0, 0, TitleBarWidth, 0));
 
 		// Paint text
-		pCanvas->PaintText(GetCaptionRect(pElement), Caption, pFont, FontSize, F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(GetCaptionRect(pElement), Caption, pFont, FontSize, F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 }
 

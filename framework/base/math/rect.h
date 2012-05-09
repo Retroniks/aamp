@@ -72,6 +72,8 @@ public:
 	void Intersect(const FRect<T>& Rect);
 	// Returns true if this rect overlaps the specified rect
 	bool Overlaps(const FRect<T>& Rect) const;
+	// Returns true if this rect overlaps the specified point
+	bool Overlaps(const LVec2& Point) const;
 
 	// Positions this rectangle in relation to the layout rectangle
 	void Align(const FRect<T>& LayoutRect, FRectHorizontalAlign, FRectVerticalAlign);
@@ -190,6 +192,17 @@ bool FRect<T>::Overlaps(const FRect<T>& Rect) const
 {
 	return m_Right > Rect.m_Left && m_Left < Rect.m_Right &&
 		m_Bottom > Rect.m_Top && m_Top < Rect.m_Bottom;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Overlaps
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+bool FRect<T>::Overlaps(const LVec2& Point) const
+{
+	return Point.x >= m_Left && Point.x < m_Right &&
+		Point.y >= m_Top && Point.y < m_Bottom;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -15,9 +15,9 @@ class FString;
 class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
+class FWidget;
 class FUIStyle;
 class FUIDisplay;
-class FWidget;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
@@ -25,10 +25,16 @@ class FWidget;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FArrangedWidget
 {
+	FArrangedWidget() : m_pWidget(0x0) { }
+
+	void ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCanvasRect& Rect);
+
+	void ClearChildren() { m_Children.Clear(); }
+
+	const FCanvasRect& GetRect() const { return m_Rect; }
+
 	// Children
-	FArrayPOD<FArrangedWidget> m_Children;
-	// Parent
-	FArrangedWidget* m_pParent;
+	FArray<FArrangedWidget> m_Children;
 	// This widget
 	FWidget* m_pWidget;
 	// Widget rectangle
@@ -50,6 +56,12 @@ public:
 		SIZERULE_FILL, // Fill entire space
 	};
 
+	enum LPaintFlags
+	{
+		PAINTFLAG_HOVERED = F_BIT(0), // Is in focus
+		PAINTFLAG_FOCUSED = F_BIT(1), // Is hovered by pointing device
+	};
+
 	FWidget();
 	~FWidget();
 
@@ -58,10 +70,12 @@ public:
 	// Align widget to the layout rectangle
 	virtual FCanvasRect Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect);
 
+	// Arrange children
+	virtual void OnArrange(FUIStyle*, FArrangedWidget&) { }
 	// Paint this widget
-	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&) { }
+	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) { }
 	// Returns true if the widget consider itself hit, otherwise false
-	virtual bool OnHitTest(const ivec2& LocalPosition);
+	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed
 	virtual void OnKeyboardType(FUIDisplay*, const FInputState&, const FInputEvent&, const FString&) { }
 	// Called when a key is pressed which is not considered as text input
@@ -84,8 +98,6 @@ public:
 	// Returns the widgets preferred size
 	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
 
-	void Paint(FUIStyle*, FCanvas*, const FCanvasRect&);
-
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
 
@@ -94,7 +106,7 @@ public:
 	// Create widgets from markup properties
 	static FSharedPtr<FWidget> CreateFromPropertyTree(const FPropertyTreeHashKey& PropertyTree);
 
-private:
+protected:
 	// Fixed width. Only valid if > 0
 	int16 m_FixedWidth;
 	// Fixed width. Only valid if > 0

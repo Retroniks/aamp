@@ -8,27 +8,19 @@
 
 #include <framework/base/math/rect.h>
 #include <framework/graphics/util/color.h>
-#include <framework/graphics/render/renderdrv.h>
+#include <framework/graphics/text/textprocessor.h>
+#include <framework/graphics/render/renderdrv.h> // TODO: Remove this dependency
 
 class FFont;
 class FString;
+class FTexture;
 
 typedef FRect<int> FCanvasRect;
 typedef FMargin<int> FCanvasMargin;
 
 enum FCanvasSpace
 {
-	F_CANVAS_SPACE_SCREEN,							// Screen-space for pixel perfect rendering
-};
-
-enum FCanvasTextStyle
-{
-	F_CANVAS_TEXTSTYLE_ALIGN_H_RIGHT	= F_BIT(0),	// Text is aligned to the right inside of the layout rectangle
-	F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER	= F_BIT(1),	// Text is centered horizontally inside of the layout rectangle
-	F_CANVAS_TEXTSTYLE_ALIGN_V_BOTTOM	= F_BIT(2),	// Text is aligned to the bottom inside of the layout rectangle
-	F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER	= F_BIT(3), // Text is centered horizontally inside of the layout rectangle
-	F_CANVAS_TEXTSTYLE_WORDWRAP			= F_BIT(4), // Lines wider than the layout rectangle will continue on a new line
-	F_CANVAS_TEXTSTYLE_OUTLINE			= F_BIT(5),
+	F_CANVAS_SPACE_SCREEN, // Screen-space for pixel perfect rendering
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

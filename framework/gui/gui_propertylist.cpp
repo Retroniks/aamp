@@ -113,7 +113,7 @@ public:
 
 		pCanvas->PaintRect(Rect, m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT_INACTIVE));
 		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), GetRect());
-		pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_H_CENTER | F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
 	void SetSize(const ivec2& Size)
@@ -574,7 +574,7 @@ void FGUIPropertyItem::OnPaint(FCanvas* pCanvas)
 	m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), FGUIRect::SizeConstruct(SeparatorX, 0, Width-SeparatorX, 0));
 
 	FCanvasRect Rect = GetContentRect();
-	pCanvas->PaintText(Rect, m_Key, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_CANVAS_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(Rect, m_Key, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

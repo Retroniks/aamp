@@ -17,8 +17,8 @@ class FGridPanel : public FMapPanel
 public:
 	// Construct grid panel
 	virtual bool Construct(const FPropertyTreeHashKey&);
-
-	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&);
+	// Arrange children
+	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
 
 private:
 	int m_GridCountH;
@@ -45,13 +45,14 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnPaint
+// Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGridPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect)
+void FGridPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	FCanvasRect PaddedRect = Rect;
-	PaddedRect -= GetPadding();
+	const FCanvasRect& Rect = rArrangedWidget.GetRect();
+
+	FCanvasRect PaddedRect = Rect - GetPadding();
 
 	int RectWidth = PaddedRect.GetWidth();
 	int RectHeight = PaddedRect.GetHeight();
@@ -70,11 +71,9 @@ void FGridPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& 
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 
-		pCanvas->PaintFrame(ChildRect, FColor32(255, 0, 0));
-
 		ChildRect -= pChild->GetMargin();
 		ChildRect = pChild->Align(pStyle, ChildRect);
 
-		pChild->OnPaint(pStyle, pCanvas, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
 	}
 }

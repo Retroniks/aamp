@@ -103,7 +103,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, FFont* pFont, int Font
 				{
 					if (TextStyle & F_TEXTSTYLE_WORDWRAP)
 						bNewLine = true;
-					else
+					else if (!(TextStyle & (F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER)))
 						bIgnoreLine = true;
 				}
 
