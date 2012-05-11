@@ -1,5 +1,6 @@
 #include <framework/base/base.h>
 #include <framework/base/random.h>
+#include <framework/base/function.h>
 
 /*
 #include "smartptr_mt.h"
@@ -43,15 +44,35 @@ int main(int nArgs, char** ppArgs)
 	F_ASSERT(A.GetUseCount() == 1);
 	F_ASSERT(B.GetUseCount() == 1);
 }
-*
+*/
+
+void Test()
+{
+	F_BREAKPOINT;
+}
+
+class XFoo : public FClass
+{
+	int x;
+
+public:
+	XFoo() : x(54) { }
+
+	void Test()
+	{
+		FTraceMessage("%i\n", x);
+		F_BREAKPOINT;
+	}
+};
+
 int main(int nArgs, char** ppArgs)
 {
-	uint32 a = FRandom::ms_Global.RandomInt32();
-	a = FByteSwap32(a);
-	FAtomicIncrement(a);
-	FTraceMessage("%i\n", a);
+	FSharedPtr<XFoo> Foo(FNew XFoo);
+	//FDelegate0<> Delegate = FDelegate0<>::StaticConstruct<&Test>();
+	//FDelegate0<> Delegate = FDelegate0<>::MemberConstruct<XFoo, &XFoo::Test>(Foo);
+	FDelegate0<> Delegate = FDelegate0<>::MemberConstruct<XFoo, &XFoo::Test>((XFoo*)Foo);
 
-	uint64 b = a + 1ULL;
+	Delegate();
 
 	return 0;
 }

@@ -7,6 +7,7 @@
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/gui2/ui_widget.h>
 #include <framework/gui2/ui_style.h>
+#include <framework/gui2/ui_event.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FButton
@@ -44,6 +45,8 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 		return false;
 
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
+
+//	m_EventHandler.Trigger("ButtonClick", FUIEventClick(m_This.Lock(), true));
 
 	return true;
 }

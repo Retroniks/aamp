@@ -1229,6 +1229,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui2\ui_event.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui2\ui_eventdispatcher.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui2\ui_style.cpp"
 				>
 			</File>

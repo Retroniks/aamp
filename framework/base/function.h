@@ -9,6 +9,88 @@
 #include <framework/base/base.h>
 #include <framework/base/adt/smartptr.h>
 
+#include <framework/base/class.h>
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FDelegate1
+// Description: Delegate with 0 arguments
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TRETURN = void>
+class FDelegate0
+{
+public:
+	// Construct empty delegate
+	FDelegate0() : m_pObject(0x0), m_pfnInvoke(0x0) { }
+
+	// Invocation
+	TRETURN operator () ()
+	{
+		F_ASSERT2(m_pfnInvoke, "Delegate not constructed");
+		return (*m_pfnInvoke)(this);
+	}
+
+	// Constructs a delegate invoking a static function
+	template <TRETURN (*TFUNCTION)()>
+	static FDelegate0<TRETURN> StaticConstruct()
+	{
+		FDelegate0 Delegate;
+		Delegate.m_pObject = 0x0;
+		Delegate.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
+		return Delegate;
+	}
+
+	// Constructs a delegate invoking a class member function
+	template <class T, void (T::*TFUNCTION)()>
+	static FDelegate0<TRETURN> MemberConstruct(T* pObject)
+	{
+		FDelegate0 Delegate;
+		Delegate.m_pObject = pObject;
+		Delegate.m_pfnInvoke = &MemberInvoke<T, TFUNCTION>;
+		return Delegate;
+	}
+
+	// Constructs a delegate invoking a class member function using a smart reference
+	template <class T, void (T::*TFUNCTION)()>
+	static FDelegate0<TRETURN> MemberConstruct(const FSharedPtr<T>& Object)
+	{
+		FDelegate0 Delegate;
+		Delegate.m_Object = Object;
+		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
+		return Delegate;
+	}
+
+private:
+	template <TRETURN (*TFUNCTION)()>
+	static TRETURN StaticInvoke(FDelegate0* pDelegate)
+	{
+		return TFUNCTION();
+	}
+
+	template <class T, TRETURN (T::*TFUNCTION)()>
+	static TRETURN MemberInvoke(FDelegate0* pDelegate)
+	{
+		T* p = static_cast<T*>(pDelegate->m_pObject);
+		return (p->*TFUNCTION)();
+	}
+
+	template <class T, TRETURN (T::*TFUNCTION)()>
+	static TRETURN MemberInvokeSP(FDelegate0* pDelegate)
+	{
+		FSharedPtr<T> Object = pDelegate->m_Object.Lock();
+		if (Object)
+			return (Object->*TFUNCTION)();
+		else
+			return TRETURN();
+	}
+
+	// Pointer to object instance
+	void* m_pObject;
+	// Smart-pointer to object instance
+	FWeakPtr<FClass> m_Object;
+	// Pointer to invoke function
+	TRETURN (*m_pfnInvoke)(FDelegate0*);
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FFunction0
 // Description: Abstract function with 0 arguments
@@ -248,8 +330,8 @@ public:
 // ----------------------------------------------------------------
 // Macros
 #define F_NEW_MEMBER_FUNCTION_0(MemberFn)					FNew FMemberFunction0< LThisClass >(this, &LThisClass::MemberFn)
-#define F_NEW_MEMBER_FUNCTION_1(MemberFn, Param0)				FNew FMemberFunction1< LThisClass, Param0 >(this, &LThisClass::MemberFn)
-#define F_NEW_MEMBER_FUNCTION_2(MemberFn, Param0, Param1)		FNew FMemberFunction2< LThisClass, Param0, Param1 >(this, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_1(MemberFn, Param0)			FNew FMemberFunction1< LThisClass, Param0 >(this, &LThisClass::MemberFn)
+#define F_NEW_MEMBER_FUNCTION_2(MemberFn, Param0, Param1)	FNew FMemberFunction2< LThisClass, Param0, Param1 >(this, &LThisClass::MemberFn)
 
 #define F_NEW_MEMBER_FUNCTION_0_SAFE(MemberFn)				FNew FMemberFunction0_Safe< LThisClass >(m_This, &LThisClass::MemberFn)
 #define F_NEW_MEMBER_FUNCTION_1_SAFE(MemberFn, Param0)		FNew FMemberFunction1_Safe< LThisClass, Param0 >(m_This, &LThisClass::MemberFn)
