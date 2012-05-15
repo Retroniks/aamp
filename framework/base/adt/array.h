@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/libc.h>
-#include <framework/base/function.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArray
@@ -53,8 +52,6 @@ public:
 
 	// Tries to reduce the capacity to avoid wasting storage
 	void OptimizeCapacity();
-	// Apply a function to each element
-	void ApplyFunction(FFunction1<T&>&);
 	// Find the specified element using linear search. Returns -1 if not found
 	int Find(const T& v);
 	// Sort array
@@ -339,17 +336,6 @@ void FArray<T, TMEMCOPY>::ClearAndDeallocate()
 		m_Capacity = 0;
 		m_pData = 0x0;
 	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ApplyFunction
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMEMCOPY>
-void FArray<T, TMEMCOPY>::ApplyFunction(FFunction1<T&>& Function)
-{
-	for (int i = 0; i < m_Length; i++)
-		Function(m_pData[i]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

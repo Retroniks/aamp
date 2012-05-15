@@ -46,7 +46,7 @@ int main(int nArgs, char** ppArgs)
 }
 */
 
-void Test()
+void Test(int a, int b)
 {
 	F_BREAKPOINT;
 }
@@ -58,7 +58,7 @@ class XFoo : public FClass
 public:
 	XFoo() : x(54) { }
 
-	void Test()
+	void Test(int a, int b)
 	{
 		FTraceMessage("%i\n", x);
 		F_BREAKPOINT;
@@ -68,11 +68,11 @@ public:
 int main(int nArgs, char** ppArgs)
 {
 	FSharedPtr<XFoo> Foo(FNew XFoo);
-	//FDelegate0<> Delegate = FDelegate0<>::StaticConstruct<&Test>();
-	//FDelegate0<> Delegate = FDelegate0<>::MemberConstruct<XFoo, &XFoo::Test>(Foo);
-	FDelegate0<> Delegate = FDelegate0<>::MemberConstruct<XFoo, &XFoo::Test>((XFoo*)Foo);
+	FDelegate2<int, int> DelegateA = FDelegate2<int, int>::StaticConstruct<&Test>();
+	FDelegate2<int, int> DelegateB = FDelegate2<int, int>::MemberConstruct<XFoo, &XFoo::Test>(Foo);
+	//FDelegate0<> DelegateB = FDelegate0<>::MemberConstruct<XFoo, &XFoo::Test>((XFoo*)Foo);
 
-	Delegate();
+	DelegateA(0, 5);
 
 	return 0;
 }

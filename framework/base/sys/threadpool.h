@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/array.h>
-#include <framework/base/function.h>
+#include <framework/base/adt/smartptr.h>
 #include <framework/base/sys/thread.h>
 #include <framework/base/sys/mutex.h>
 
@@ -30,8 +30,11 @@ enum FThreadPoolPriority
 // Class:		FThreadPoolJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FThreadPoolJob : public FFunction0<void>
+class FThreadPoolJob
 {
+public:
+	virtual ~FThreadPoolJob() { }
+	virtual void operator() () pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,8 +43,6 @@ class FThreadPoolJob : public FFunction0<void>
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FThreadPool
 {
-	typedef FFunction0<void> ThreadFuncT;
-
 	struct LJobDef
 	{
 		int32 m_Priority;

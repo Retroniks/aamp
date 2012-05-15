@@ -169,10 +169,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\signal.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\stepinfo.h"
 				>
 			</File>

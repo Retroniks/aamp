@@ -9,6 +9,8 @@
 #include <framework/gui2/ui_style.h>
 #include <framework/gui2/ui_event.h>
 
+#include <framework/gui2/ui_eventdispatcher.h>
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FButton
 // Description: N/A
@@ -27,7 +29,7 @@ public:
 
 private:
 	FString m_Text;
-	//FSignal1<FGUIButtonEvent_Click> m_OnClick;
+	FStringHash m_ClickEvent;
 };
 
 F_CLASS_REGISTER(FButton);
@@ -45,8 +47,9 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 		return false;
 
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
+	m_ClickEvent = Properties.GetValue<FString>("CLICKEVENT", "");
 
-//	m_EventHandler.Trigger("ButtonClick", FUIEventClick(m_This.Lock(), true));
+//	m_EventHandler.Trigger(m_ClickEvent, FUIEventClick(m_This.Lock(), true));
 
 	return true;
 }

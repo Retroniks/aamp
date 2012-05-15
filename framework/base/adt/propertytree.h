@@ -23,8 +23,8 @@ public:
 	F_FORCEINLINE FHashKey(const char* pKey)						{ m_Key = FHash32(FString(pKey).GetUpperCase()); }
 	F_FORCEINLINE FHashKey(const FString& Key)						{ m_Key = FHash32(Key.GetUpperCase()); }
 
-	F_FORCEINLINE operator int ()									{ return m_Key; }
-	F_FORCEINLINE operator const int () const						{ return m_Key; }
+	F_FORCEINLINE operator uint32 ()								{ return m_Key; }
+	F_FORCEINLINE operator const uint32 () const					{ return m_Key; }
 	F_FORCEINLINE void operator = (const FHashKey& Other)			{ m_Key = Other.m_Key; }
 	F_FORCEINLINE bool operator < (const FHashKey& Other) const		{ return m_Key < Other.m_Key; }
 	F_FORCEINLINE bool operator == (const FHashKey& Other) const	{ return m_Key == Other.m_Key; }
