@@ -7,9 +7,9 @@
 #include <framework/base/adt/propertyutil.h>
 #include "ui_widget.h"
 
-const char* SizeRuleFlags[] = { "auto", "fill", 0x0 };
-const char* VerticalAlignmentFlags[] = { "top", "center", "bottom", 0x0 };
-const char* HorizontalAlignmentFlags[] = { "left", "center", "right" , 0x0 };
+const char* SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
+const char* VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
+const char* HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeChild
@@ -56,9 +56,9 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 
-	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleFlags, m_SizeRule);
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentFlags, m_VerticalAlignment, F_RECT_VALIGN_TOP);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentFlags, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleEnumStr, m_SizeRule);
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
 
 	m_Margin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 

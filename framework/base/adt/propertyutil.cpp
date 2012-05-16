@@ -546,12 +546,3 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FProp
 		++ContainerIt;
 	}
 }
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GenerateSequentialKey
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyUtil::GenerateSequentialKey(FString& rResult)
-{
-	rResult.Format("%.8i", ms_SequentialKey++);
-}

@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/array.h>
-#include <framework/gui2/ui_compoundwidget.h>
+#include <framework/ui/ui_compoundwidget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMainFrame

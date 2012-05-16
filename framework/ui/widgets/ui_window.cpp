@@ -5,8 +5,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
-#include <framework/gui2/ui_compoundwidget.h>
-#include <framework/gui2/ui_style.h>
+#include <framework/ui/ui_compoundwidget.h>
+#include <framework/ui/ui_style.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWindow

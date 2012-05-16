@@ -18,7 +18,7 @@ void FMapPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeH
 	if (Properties.GetValue("LAYOUTSLOT", LayoutSlot))
 		m_Children[LayoutSlot] = Widget;
 	else
-		F_ASSERT2(false, "LayoutSlot key is missing or is of the wrong type");
+		F_ASSERT2(false, "'LAYOUTSLOT' key is missing or is of the wrong type");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

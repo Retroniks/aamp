@@ -83,9 +83,6 @@ public:
 	// Convert hash keys to string keys
 	static void ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut);
 
-	// Generates a string key which is sorted in the same order 
-	static void GenerateSequentialKey(FString&);
-
 	// Load text property tree
 	template <typename T> static bool LoadText(const FString& Filename, FPropertyTree<T>&, LLoadContext* pContext = 0x0);
 	// Load text property tree
@@ -350,14 +347,16 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 			{
 				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
+				T Key(LastIdentifier);
+
 				if (LastToken == T_CONTAINER)
 				{
 					// If a key wasn't specified generate a key that is guaranteed to be sorted
-					GenerateSequentialKey(LastIdentifier);
+					Key = T::GenerateSequential(ms_SequentialKey++);
 				}
 
-				FPropertyTree<T> *pSubContainer = FNew FPropertyTree<T>;
-				RegStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
+				FPropertyTree<T>* pSubContainer = FNew FPropertyTree<T>;
+				RegStack.GetLast()->SetContainer(Key, pSubContainer);
 				RegStack.PushBack(pSubContainer);
 
 				break;

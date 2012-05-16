@@ -260,6 +260,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\base\adt\propertykey.h"
+					>
+				</File>
+				<File
 					RelativePath="..\base\adt\propertytree.h"
 					>
 				</File>
@@ -1202,81 +1206,93 @@
 			</File>
 		</Filter>
 		<Filter
-			Name="gui2"
+			Name="ui"
 			>
 			<File
-				RelativePath="..\gui2\classlink.h"
+				RelativePath="..\ui\build.lua"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_compoundwidget.cpp"
+				RelativePath="..\ui\classlink.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_compoundwidget.h"
+				RelativePath="..\ui\ui_compoundwidget.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_display.cpp"
+				RelativePath="..\ui\ui_compoundwidget.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_display.h"
+				RelativePath="..\ui\ui_display.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_event.h"
+				RelativePath="..\ui\ui_display.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_eventdispatcher.h"
+				RelativePath="..\ui\ui_event.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_style.cpp"
+				RelativePath="..\ui\ui_eventdispatcher.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_style.h"
+				RelativePath="..\ui\ui_style.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_widget.cpp"
+				RelativePath="..\ui\ui_style.h"
 				>
 			</File>
 			<File
-				RelativePath="..\gui2\ui_widget.h"
+				RelativePath="..\ui\ui_widget.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\ui\ui_widget.h"
 				>
 			</File>
 			<Filter
 				Name="widgets"
 				>
 				<File
-					RelativePath="..\gui2\widgets\ui_button.cpp"
+					RelativePath="..\ui\widgets\ui_button.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\ui_flowpanel.cpp"
+					RelativePath="..\ui\widgets\ui_mainframe.h"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\ui_gridpanel.cpp"
+					RelativePath="..\ui\widgets\ui_window.cpp"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="panels"
+				>
+				<File
+					RelativePath="..\ui\panels\ui_dockpanel.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\ui_mainframe.h"
+					RelativePath="..\ui\panels\ui_flowpanel.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\ui_panel.cpp"
+					RelativePath="..\ui\panels\ui_gridpanel.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\ui_panel.h"
+					RelativePath="..\ui\panels\ui_panel.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\gui2\widgets\ui_window.cpp"
+					RelativePath="..\ui\panels\ui_panel.h"
 					>
 				</File>
 			</Filter>

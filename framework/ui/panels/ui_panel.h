@@ -6,15 +6,24 @@
 
 #pragma once
 
-#include <framework/gui2/ui_compoundwidget.h>
+#include <framework/ui/ui_compoundwidget.h>
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FPanel
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FPanel : public FCompoundWidget
+{
+	F_CLASS_DECLARE(FPanel, FCompoundWidget);
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMapPanel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMapPanel : public FCompoundWidget
+class FMapPanel : public FPanel
 {
-	F_CLASS_DECLARE(FMapPanel, FCompoundWidget);
+	F_CLASS_DECLARE(FMapPanel, FPanel);
 
 	typedef FMap< int16, FSharedPtr<FWidget> > LChildrenMap;
 
@@ -31,9 +40,9 @@ protected:
 // Class:		FLinearPanel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FLinearPanel : public FCompoundWidget
+class FLinearPanel : public FPanel
 {
-	F_CLASS_DECLARE(FLinearPanel, FCompoundWidget);
+	F_CLASS_DECLARE(FLinearPanel, FPanel);
 
 public:
 	// Adds a child

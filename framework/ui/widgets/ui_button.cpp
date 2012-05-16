@@ -5,11 +5,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
-#include <framework/gui2/ui_widget.h>
-#include <framework/gui2/ui_style.h>
-#include <framework/gui2/ui_event.h>
+#include <framework/ui/ui_widget.h>
+#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_event.h>
 
-#include <framework/gui2/ui_eventdispatcher.h>
+#include <framework/ui/ui_eventdispatcher.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FButton
