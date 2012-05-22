@@ -28,9 +28,7 @@ F_CLASS_REGISTER(FFlowPanel);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	const FCanvasRect& Rect = rArrangedWidget.GetRect();
-
-	FCanvasRect PaddedRect = Rect - GetPadding();
+	FCanvasRect Rect = rArrangedWidget.GetChildRect();
 	FAtlasPacker Packer(Rect.GetTopLeftPosition(), Rect.GetDimensions());
 
 	int nChildren = m_Children.GetLength();

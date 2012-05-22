@@ -26,12 +26,10 @@ class FUIDisplay;
 struct FArrangedWidget
 {
 	FArrangedWidget() : m_pWidget(0x0) { }
-
+	// Arrange child
 	void ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCanvasRect& Rect);
-
-	void ClearChildren() { m_Children.Clear(); }
-
-	const FCanvasRect& GetRect() const { return m_Rect; }
+	// Returns the rectangle to arrange children
+	FCanvasRect GetChildRect() const;
 
 	// Children
 	FArray<FArrangedWidget> m_Children;

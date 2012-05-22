@@ -21,11 +21,11 @@ class FButton : public FWidget
 
 public:
 	// Construct button
-	bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint button
-	void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
+	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
 	// Calculates the buttons desired size
-	ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
+	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
 
 private:
 	FString m_Text;
@@ -33,9 +33,6 @@ private:
 };
 
 F_CLASS_REGISTER(FButton);
-
-const uint32 ImageHashButtonUp = FHash32("BUTTON.UP");
-const uint32 ImageHashButtonDown = FHash32("BUTTON.DOWN");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
@@ -61,9 +58,9 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
 	if (PaintFlags & PAINTFLAG_HOVERED)
-		pStyle->PaintImage(pCanvas, ImageHashButtonDown, Rect);
+		pStyle->PaintImage(pCanvas, FHash32("BUTTON.DOWN"), Rect);
 	else
-		pStyle->PaintImage(pCanvas, ImageHashButtonUp, Rect);
+		pStyle->PaintImage(pCanvas, FHash32("BUTTON.UP"), Rect);
 
 	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
 	pCanvas->PaintText(Rect, m_Text, pFont, pStyle->GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);

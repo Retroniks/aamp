@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/adt/propertyutil.h>
+#include "ui_compoundwidget.h"
 #include "ui_widget.h"
 
 const char* SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
@@ -24,6 +25,15 @@ void FArrangedWidget::ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCan
 	rArrangedChild.m_pWidget = pChild;
 
 	pChild->OnArrange(pStyle, rArrangedChild);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetChildRect
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FCanvasRect FArrangedWidget::GetChildRect() const
+{
+	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -56,7 +56,7 @@ bool FDockPanel::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	FCanvasRect Rect = rArrangedWidget.GetRect();
+	FCanvasRect Rect = rArrangedWidget.GetChildRect();
 	FCanvasRect ChildRect;
 
 	int nChildren = m_Children.GetLength();

@@ -18,8 +18,27 @@ class FPanel : public FCompoundWidget
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FFillPanel
+// Description: A single child that fills the entire layout rect
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FFillPanel : public FPanel
+{
+	F_CLASS_DECLARE(FFillPanel, FPanel);
+
+public:
+	// Set the child
+	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// Arrange child
+	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
+
+private:
+	FSharedPtr<FWidget> m_Child;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMapPanel
-// Description: N/A
+// Description: Base class for all panels that maps a child to a
+//				specific slot
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FMapPanel : public FPanel
 {
@@ -38,7 +57,8 @@ protected:
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FLinearPanel
-// Description: N/A
+// Description: Base class for all panels that prefer a linear
+//				array of children
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FLinearPanel : public FPanel
 {

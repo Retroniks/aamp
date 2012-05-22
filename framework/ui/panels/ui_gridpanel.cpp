@@ -50,12 +50,10 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGridPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	const FCanvasRect& Rect = rArrangedWidget.GetRect();
+	FCanvasRect Rect = rArrangedWidget.GetChildRect();
 
-	FCanvasRect PaddedRect = Rect - GetPadding();
-
-	int RectWidth = PaddedRect.GetWidth();
-	int RectHeight = PaddedRect.GetHeight();
+	int RectWidth = Rect.GetWidth();
+	int RectHeight = Rect.GetHeight();
 	int GridCountH = m_GridCountH;
 	int GridCountV = m_GridCountV;
 	int GridWidth = RectWidth / GridCountH;
@@ -66,8 +64,8 @@ void FGridPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		FWidget* pChild = *It;
 
 		int iGrid = It.GetKey();
-		int GridX = (iGrid % GridCountH) * GridWidth + PaddedRect.GetLeft();
-		int GridY = (iGrid / GridCountH) * GridHeight + PaddedRect.GetTop();
+		int GridX = (iGrid % GridCountH) * GridWidth + Rect.GetLeft();
+		int GridY = (iGrid / GridCountH) * GridHeight + Rect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 
