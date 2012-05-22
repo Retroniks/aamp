@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/function.h>
+#include <framework/base/delegate.h>
 #include <framework/base/adt/map.h>
 #include "ui_widget.h"
 #include "ui_event.h"

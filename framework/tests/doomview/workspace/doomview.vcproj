@@ -89,6 +89,10 @@
 			>
 		</File>
 		<File
+			RelativePath="..\build.lua"
+			>
+		</File>
+		<File
 			RelativePath="..\display.cpp"
 			>
 		</File>

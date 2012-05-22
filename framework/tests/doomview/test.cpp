@@ -12,8 +12,7 @@
 #include <framework/base/math/intersect.h>
 #include <framework/base/sys/sys.h>
 #include <framework/input/inputdrv.h>
-#include <framework/render/image.h>
-#include <framework/render/color.h>
+#include <framework/graphics/raster/image.h>
 #include "display.h"
 #include "render.h"
 #include "world.h"
@@ -57,7 +56,7 @@ bool IsKeyDown(int Key)
 int main()
 {
 	DWad Wad;
-	Wad.Open("doom2.wad");
+	Wad.Open("hexen.wad");
 
 	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
 	if (!World)

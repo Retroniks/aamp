@@ -1412,8 +1412,6 @@ void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 		m_BackbufferWidth = Size.x;
 		m_BackbufferHeight = Size.y;
 
-		m_Signal_OnDisplayResize(this);
-
 		FSystemMessage Msg(F_SYSTEM_MSG_DISPLAYCHANGE, m_BackbufferWidth, m_BackbufferHeight);
 		m_pSystem->BroadcastMessage(Msg);
 	}

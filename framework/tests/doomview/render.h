@@ -5,8 +5,8 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/mathutil.h>
-#include <framework/render/image.h>
-#include <framework/render/color.h>
+#include <framework/graphics/raster/image.h>
+#include <framework/graphics/util/color.h>
 
 const int VP_WIDTH			= 800;
 const int VP_HEIGHT			= 480;

@@ -23,12 +23,10 @@ class FDockPanel : public FPanel
 		DOCK_RIGHT,
 		DOCK_BOTTOM,
 		DOCK_FILL,
-		DOCK_MAX,
+		DOCK_UNASSIGNED,
 	};
 
 public:
-	// Construct grid panel
-	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
 	// Adds a child
@@ -40,15 +38,6 @@ private:
 };
 
 F_CLASS_REGISTER(FDockPanel);
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Construct
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FDockPanel::Construct(const FPropertyTreeHashKey& Properties)
-{
-	return LSuperClass::Construct(Properties);
-}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnArrange
@@ -102,9 +91,9 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FDockPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
-	LDock Dock = Properties.ParseEnum<LDock>("LAYOUTDOCK", DockEnumStr, DOCK_MAX);
+	LDock Dock = Properties.ParseEnum<LDock>("LAYOUTDOCK", DockEnumStr, DOCK_UNASSIGNED);
 
-	if (Dock != DOCK_MAX)
+	if (Dock != DOCK_UNASSIGNED)
 	{
 		m_Children.PushBack(Widget);
 		m_ChildrenDock.PushBack(Dock);

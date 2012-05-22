@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/array.h>
-#include <framework/base/function.h>
+#include <framework/base/delegate.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSignalBase

@@ -2,28 +2,28 @@
 -------------------------------------------------------------------------------
 lookup3.c, by Bob Jenkins, May 2006, Public Domain.
 
-These are functions for producing 32-bit hashes for hash table lookup.
+These are functions for producing 32-bit hashes for Hash table lookup.
 hashword(), hashlittle(), hashlittle2(), hashbig(), mix(), and final()
-are externally useful functions.  Routines to test the hash are included
+are externally useful functions.  Routines to test the Hash are included
 if SELF_TEST is defined.  You can use this free for any purpose.  It's in
 the public domain.  It has no warranty.
 
 You probably want to use hashlittle().  hashlittle() and hashbig()
-hash byte arrays.  hashlittle() is is faster than hashbig() on
+Hash byte arrays.  hashlittle() is is faster than hashbig() on
 little-endian machines.  Intel and AMD are little-endian machines.
 On second thought, you probably want hashlittle2(), which is identical to
 hashlittle() except it returns two 32-bit hashes for the price of one.
 You could implement hashbig2() if you wanted but I haven't bothered here.
 
-If you want to find a hash of, say, exactly 7 integers, do
+If you want to find a Hash of, say, exactly 7 integers, do
 a = i1;  b = i2;  c = i3;
 mix(a,b,c);
 a += i4; b += i5; c += i6;
 mix(a,b,c);
 a += i7;
 final(a,b,c);
-then use c as the hash value.  If you have a variable length array of
-4-byte integers to hash, use hashword().  If you have a byte array (like
+then use c as the Hash value.  If you have a variable length array of
+4-byte integers to Hash, use hashword().  If you have a byte array (like
 a character string), use hashlittle().  If you have several byte arrays, or
 a mix of things, see the comments above hashlittle().
 
@@ -80,7 +80,7 @@ satisfy this are
 14  9  3  7 17  3
 Well, "9 15 3 18 27 15" didn't quite get 32 bits diffing
 for "differ" defined as + with a one-bit base and a two-bit delta.  I
-used http://burtleburtle.net/bob/hash/avalanche.html to choose
+used http://burtleburtle.net/bob/Hash/avalanche.html to choose
 the operations, constants, and arrangements of the variables.
 
 This does not achieve avalanche.  There are input bits of (a,b,c)
@@ -158,7 +158,7 @@ hashlittle() has to dance around fitting the key bytes into registers.
 uint32 hashword(
     const uint32* k,                   /* the key, an array of uint32 values */
     size_t          length,               /* the length of the key, in uint32s */
-    uint32        initval)         /* the previous hash, or an arbitrary value */
+    uint32        initval)         /* the previous Hash, or an arbitrary value */
 {
 	uint32 a,b,c;
 
@@ -193,19 +193,19 @@ uint32 hashword(
 
 /*
 -------------------------------------------------------------------------------
-hashlittle() -- hash a variable-length key into a 32-bit value
+hashlittle() -- Hash a variable-length key into a 32-bit value
 k       : the key (the unaligned variable-length array of bytes)
 length  : the length of the key, counting by bytes
 initval : can be any 4-byte value
 Returns a 32-bit value.  Every bit of the key affects every bit of
 the return value.  Two keys differing by one or two bits will have
-totally different hash values.
+totally different Hash values.
 
-The best hash table sizes are powers of 2.  There is no need to do
+The best Hash table sizes are powers of 2.  There is no need to do
 mod a prime (mod is sooo slow!).  If you need less than 32 bits,
 use a bitmask.  For example, if you need only 10 bits, do
 h = (h & hashmask(10));
-In which case, the hash table should have hashsize(10) elements.
+In which case, the Hash table should have hashsize(10) elements.
 
 If you are hashing n strings (uint8 **)k, do it like this:
 for (i=0, h=0; i<n; ++i) h = hashlittle( k[i], len[i], h);
@@ -213,7 +213,7 @@ for (i=0, h=0; i<n; ++i) h = hashlittle( k[i], len[i], h);
 By Bob Jenkins, 2006.  bob_jenkins@burtleburtle.net.  You may use this
 code any way you wish, private, educational, or commercial.  It's free.
 
-Use for hash table lookup, or anything where one collision in 2^^32 is
+Use for Hash table lookup, or anything where one collision in 2^^32 is
 acceptable.  Do NOT use for cryptographic purposes.
 -------------------------------------------------------------------------------
 */
@@ -248,7 +248,7 @@ uint32 hashlittle( const void* key, size_t length, uint32 initval)
 		* string is aligned, the masked-off tail is in the same word as the
 		* rest of the string.  Every machine with memory protection I've seen
 		* does it on word boundaries, so is OK with this.  But VALGRIND will
-		* still catch it and complain.  The masking trick does make the hash
+		* still catch it and complain.  The masking trick does make the Hash
 		* noticably faster for short strings (like English words).
 		*/
 #ifndef VALGRIND
@@ -388,20 +388,20 @@ uint32 hashlittle( const void* key, size_t length, uint32 initval)
 
 
 /*
-* hashlittle2: return 2 32-bit hash values
+* hashlittle2: return 2 32-bit Hash values
 *
-* This is identical to hashlittle(), except it returns two 32-bit hash
-* values instead of just one.  This is good enough for hash table
-* lookup with 2^^64 buckets, or if you want a second hash if you're not
+* This is identical to hashlittle(), except it returns two 32-bit Hash
+* values instead of just one.  This is good enough for Hash table
+* lookup with 2^^64 buckets, or if you want a second Hash if you're not
 * happy with the first, or if you want a probably-unique 64-bit ID for
 * the key.  *pc is better mixed than *pb, so use *pc first.  If you want
 * a 64-bit value do something like "*pc + (((uint64_t)*pb)<<32)".
 */
 void hashlittle2(
-    const void* key,       /* the key to hash */
+    const void* key,       /* the key to Hash */
     size_t      length,    /* length of the key */
-    uint32*   pc,        /* IN: primary initval, OUT: primary hash */
-    uint32*   pb)        /* IN: secondary initval, OUT: secondary hash */
+    uint32*   pc,        /* IN: primary initval, OUT: primary Hash */
+    uint32*   pb)        /* IN: secondary initval, OUT: secondary Hash */
 {
 	uint32 a,b,c;                                          /* internal state */
 	union { const void* ptr; size_t i; } u;     /* needed for Mac Powerbook G4 */
@@ -432,7 +432,7 @@ void hashlittle2(
 		* string is aligned, the masked-off tail is in the same word as the
 		* rest of the string.  Every machine with memory protection I've seen
 		* does it on word boundaries, so is OK with this.  But VALGRIND will
-		* still catch it and complain.  The masking trick does make the hash
+		* still catch it and complain.  The masking trick does make the Hash
 		* noticably faster for short strings (like English words).
 		*/
 #ifndef VALGRIND
@@ -608,7 +608,7 @@ uint32 hashbig( const void* key, size_t length, uint32 initval)
 		* string is aligned, the illegal read is in the same word as the
 		* rest of the string.  Every machine with memory protection I've seen
 		* does it on word boundaries, so is OK with this.  But VALGRIND will
-		* still catch it and complain.  The masking trick does make the hash
+		* still catch it and complain.  The masking trick does make the Hash
 		* noticably faster for short strings (like English words).
 		*/
 #ifndef VALGRIND
@@ -761,4 +761,24 @@ uint64 FHash64(const class FString& String)
 uint64 FHash64(const class FStaticString& String)
 {
 	return FHash64(String.GetPtr());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FHash32_
+// Description: Bob Jenkins's one-at-a-time hash
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uint32 FHash32_(const FString& Str)
+{
+	int StrLen = Str.GetLength();
+	uint32 Hash = 0;
+	for(int i = 0; i < StrLen; ++i)
+	{
+		Hash += Str[i];
+		Hash += (Hash << 10);
+		Hash ^= (Hash >> 6);
+	}
+	Hash += (Hash << 3);
+	Hash ^= (Hash >> 11);
+	Hash += (Hash << 15);
+	return Hash;
 }

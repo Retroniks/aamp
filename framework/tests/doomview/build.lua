@@ -1,5 +1,5 @@
 Unit:Using("../../base")
-Unit:Using("../../render")
+Unit:Using("../../graphics")
 
 function Unit:Init()
 	self.static_library = false

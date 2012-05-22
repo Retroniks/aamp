@@ -75,9 +75,9 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 		if (pPlane2->m_LightLevel == LightLevel &&
 			pPlane2->m_Height == Height &&
 			pPlane2->m_pTexture == pTexture &&
-			(ColumnYMax < ColumnYMin || 
+			(ColumnYMax < ColumnYMin /*|| // Column is unused in this plane
 			ColumnYMax == y0 ||
-			ColumnYMin == y1))
+			ColumnYMin == y1*/))
 		{
 			pPlane = pPlane2;
 			break;

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: function.h
+// File: delegate.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -38,7 +38,7 @@ public:
 		return Delegate;
 	}
 	// Constructs a delegate invoking a class member function
-	template <class T, void (T::*TFUNCTION)()>
+	template <class T, TRETURN (T::*TFUNCTION)()>
 	static LThisClass MemberConstruct(T* pObject)
 	{
 		LThisClass Delegate;
@@ -47,7 +47,7 @@ public:
 		return Delegate;
 	}
 	// Constructs a delegate invoking a class member function using a smart reference
-	template <class T, void (T::*TFUNCTION)()>
+	template <class T, TRETURN (T::*TFUNCTION)()>
 	static LThisClass MemberConstruct(const FSharedPtr<T>& Object)
 	{
 		LThisClass Delegate;
@@ -114,7 +114,7 @@ public:
 		return Delegate;
 	}
 	// Constructs a delegate invoking a class member function
-	template <class T, void (T::*TFUNCTION)(TPARAM0)>
+	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
 	static LThisClass MemberConstruct(T* pObject)
 	{
 		LThisClass Delegate;
@@ -123,13 +123,21 @@ public:
 		return Delegate;
 	}
 	// Constructs a delegate invoking a class member function using a smart reference
-	template <class T, void (T::*TFUNCTION)(TPARAM0)>
+	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
 	static LThisClass MemberConstruct(const FSharedPtr<T>& Object)
 	{
 		LThisClass Delegate;
 		Delegate.m_Object = Object;
 		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
 		return Delegate;
+	}
+
+	template <typename T, bool TMEMCOPY>
+	void ForEach(FArray<T, TMEMCOPY>& rArray)
+	{
+		int nLength = rArray.GetLength();
+		for (int i = 0; i < nLength; i++)
+			operator()(rArray[i]);
 	}
 
 private:
@@ -190,7 +198,7 @@ public:
 		return Delegate;
 	}
 	// Constructs a delegate invoking a class member function
-	template <class T, void (T::*TFUNCTION)(TPARAM0, TPARAM1)>
+	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
 	static LThisClass MemberConstruct(T* pObject)
 	{
 		LThisClass Delegate;
@@ -199,7 +207,7 @@ public:
 		return Delegate;
 	}
 	// Constructs a delegate invoking a class member function using a smart reference
-	template <class T, void (T::*TFUNCTION)(TPARAM0, TPARAM1)>
+	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
 	static LThisClass MemberConstruct(const FSharedPtr<T>& Object)
 	{
 		LThisClass Delegate;
@@ -302,25 +310,8 @@ public:
 	}
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FDelegateUtil
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FDelegateUtil
-{
-public:
-	template <typename T, bool TMEMCOPY>
-	static void InvokeForEach(FArray<T, TMEMCOPY>& rArray, const FDelegate1<T&>& Delegate)
-	{
-		int nLength = rArray.GetLength();
-		for (int i = 0; i < nLength; i++)
-			Delegate(rArray[i]);
-	}
-};
-
-
-
-
+// Constructs a delegate that calls FDelete
+FDelegate1<void*> FConstructDeleteDelegate();
 
 
 
@@ -549,33 +540,6 @@ private:
 	FWeakPtr<TCLASS> m_Object;
 	MemberFn m_pfnFn;
 };
-
-// ----------------------------------------------------------------
-// Basic functions
-
-// delete wrapper
-template <typename T>
-class FDeleteFunction : public FFunction1<T*&>
-{
-public:
-	void operator() (T *&pPtr) { delete pPtr; pPtr = 0x0; }
-};
-
-// delete [] wrapper
-template <typename T>
-class FDeleteArrayFunction : public FFunction1<T*&>
-{
-public:
-	void operator() (T *&pPtr) { delete [] pPtr; pPtr = 0x0; }
-};
-
-template <typename T, bool TMEMCOPY>
-static void ApplyOnArray(FArray<T, TMEMCOPY>& rArray, FFunction1<T&>& Delegate)
-{
-	int nLength = rArray.GetLength();
-	for (int i = 0; i < nLength; i++)
-		Delegate(rArray[i]);
-}
 
 // ----------------------------------------------------------------
 // Macros

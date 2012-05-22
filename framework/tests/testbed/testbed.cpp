@@ -1,6 +1,8 @@
 #include <framework/base/base.h>
 #include <framework/base/random.h>
-#include <framework/base/function.h>
+#include <framework/base/delegate.h>
+#include <framework/base/adt/map.h>
+#include <framework/base/adt/string.h>
 
 /*
 #include "smartptr_mt.h"
@@ -46,33 +48,48 @@ int main(int nArgs, char** ppArgs)
 }
 */
 
-void Test(int a, int b)
-{
-	F_BREAKPOINT;
-}
-
-class XFoo : public FClass
-{
-	int x;
-
-public:
-	XFoo() : x(54) { }
-
-	void Test(int a, int b)
-	{
-		FTraceMessage("%i\n", x);
-		F_BREAKPOINT;
-	}
-};
-
 int main(int nArgs, char** ppArgs)
 {
-	FSharedPtr<XFoo> Foo(FNew XFoo);
-	FDelegate2<int, int> DelegateA = FDelegate2<int, int>::StaticConstruct<&Test>();
-	FDelegate2<int, int> DelegateB = FDelegate2<int, int>::MemberConstruct<XFoo, &XFoo::Test>(Foo);
-	//FDelegate0<> DelegateB = FDelegate0<>::MemberConstruct<XFoo, &XFoo::Test>((XFoo*)Foo);
+	int nCollisions0 = 0;
+	int nCollisions1 = 0;
 
-	DelegateA(0, 5);
+	FString Str;
+	FRandom Rand;
+	
+	Str.SetLength(8);
 
-	return 0;
+	for (int k = 0; k < 5; k++)
+	{
+		FMap<uint32, bool> Map0;
+		FMap<uint32, bool> Map1;
+
+		Rand.Seed(Rand.RandomInt32() + (int32)FTimeGetLocalTime());
+
+		for (int i = 0; i < 25000; i++)
+		{
+			for (int j = Str.GetLength(); j--;)
+				Str[j] = (char)Rand.RandomInt32(127)+1;
+
+			uint32 Hash0 = FHash32(Str);
+			uint32 Hash1 = FHash32_(Str);
+
+			if (Map0.Find(Hash0))
+				nCollisions0++;
+			else
+				Map0[Hash0] = 1;
+
+			if (Map1.Find(Hash1))
+				nCollisions1++;
+			else
+				Map1[Hash1] = 1;
+		}
+
+		FTraceMessage("%i iterations..\n", 25000*(k+1));
+	}
+
+	FTraceMessage("Old collisions: %i\n", nCollisions0);
+	FTraceMessage("New collisions: %i\n", nCollisions1);
+
+	uint32 a = FHash32_("Foobar123456789124124124124124");
+	return a;
 }

@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/signal.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/mat4.h>
@@ -724,9 +723,6 @@ public:
 
 	// Returns the number of bytes per texel of specific color format
 	static int GetFormatTexelSize(FRenderTextureFormat);
-
-	// Resize signal
-	FSignal1<FRenderDriver*> m_Signal_OnDisplayResize;
 };
 
 typedef FWeakPtr<FTexture> FTextureWP;

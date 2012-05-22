@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/delegate.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>
 
@@ -46,7 +47,7 @@ struct FUIImage
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FUIStyle
 {
-	typedef FFunction1<const FString&, FTextureSP>& LTextureLoader;
+	typedef FDelegate1<const FString&, FTextureSP>& LTextureLoader;
 
 public:
 	// Load from file

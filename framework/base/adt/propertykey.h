@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/hash.h>
 #include <framework/base/adt/string.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -16,10 +15,9 @@
 class FHashKey
 {
 public:
-	FHashKey() { }
 	FHashKey(uint32 Key) : m_Key(Key) { }
-	FHashKey(const char* pKey) { m_Key = FHash32(FString(pKey).GetUpperCase()); }
-	FHashKey(const FString& Key) { m_Key = FHash32(Key.GetUpperCase()); }
+	FHashKey(const char* pKey);
+	FHashKey(const FString& Key);
 
 	operator uint32 () { return m_Key; }
 	operator const uint32 () const { return m_Key; }
@@ -40,13 +38,9 @@ private:
 class FStringKey : public FStringUpper
 {
 public:
-	FStringKey() { }
 	FStringKey(const char* pString) : FStringUpper(pString) { }
 	FStringKey(const FString& String) : FStringUpper(String) { }
 	FStringKey(const FStaticString& String) : FStringUpper(String) { }
 
-	static FStringKey GenerateSequential(int Index)
-	{
-		return FStringFormat("%.8i", Index++);
-	}
+	static FStringKey GenerateSequential(int Index);
 };

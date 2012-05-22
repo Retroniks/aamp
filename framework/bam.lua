@@ -1,6 +1,7 @@
 Import(PathJoin(PathDir(ModuleFilename()), "build/system/buildsystem.lua"))
 
 AddConfig("debug", "build/configs/config_debug.lua")
+AddConfig("profile", "build/configs/config_profile.lua")
 AddConfig("release", "build/configs/config_release.lua")
 
 AddTarget("win32", "build/targets/target_win32.lua")
