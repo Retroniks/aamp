@@ -27,13 +27,13 @@ void FGUICheckBox::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIElement::OnCreate(pRoot);
 
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("CheckBox");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("CHECKBOX");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;
 
-	Properties.GetValue("Checked", CheckedRect);
-	Properties.GetValue("Unchecked", UncheckedRect);
+	Properties.GetValue("CHECKED", CheckedRect);
+	Properties.GetValue("UNCHECKED", UncheckedRect);
 
 	m_SkinPart_Checked = FGUISkinPart(CheckedRect);
 	m_SkinPart_Unchecked = FGUISkinPart(UncheckedRect);
@@ -49,7 +49,7 @@ void FGUICheckBox::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
-	Properties.GetValue("Text", m_Text);
+	Properties.GetValue("TEXT", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

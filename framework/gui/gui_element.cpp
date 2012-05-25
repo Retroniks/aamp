@@ -59,15 +59,15 @@ void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 	ivec2 Position, Size;
 	FString Identifier;
 
-	Properties.GetValue("Id", Identifier);
-	Properties.GetValue("Margin", m_Padding);
-	Properties.GetValue("PercentualSize", m_PercentualSize);
-	Properties.GetValue("PercentualPosition", m_PercentualPosition);
-	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl);
+	Properties.GetValue("ID", Identifier);
+	Properties.GetValue("MARGIN", m_Padding);
+	Properties.GetValue("PERCENTUALSIZE", m_PercentualSize);
+	Properties.GetValue("PERCENTUALPOSITION", m_PercentualPosition);
+	Properties.ParseFlags("FLAGS", m_Styles, ppFlagTbl);
 
-	if (Properties.GetValue("Position", Position))
+	if (Properties.GetValue("POSITION", Position))
 		SetPosition(Position);
-	if (Properties.GetValue("Size", Size))
+	if (Properties.GetValue("SIZE", Size))
 		SetSize(Size);
 
 	m_Identifier = FHash32(Identifier);

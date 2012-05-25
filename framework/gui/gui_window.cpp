@@ -25,7 +25,7 @@ FGUIElementLook* FGUIWindowLook_Standard::Create(const FGUISkin* pSkin)
 	{
 		Look.Reset(FNew FGUIWindowLook_Standard);
 
-		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Window");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("WINDOW");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -33,12 +33,12 @@ FGUIElementLook* FGUIWindowLook_Standard::Create(const FGUISkin* pSkin)
 		ivec2 TitleBarBorder;
 		ivec2 FormMargin;
 
-		Properties.GetValue("Form", Form);
-		Properties.GetValue("TitleBar", TitleBar);
-		Properties.GetValue("TitleBarActive", TitleBarActive);
-		Properties.GetValue("TitleBarBorder", TitleBarBorder);
-		Properties.GetValue("FormMargin", FormMargin);
-		Properties.GetValue("CaptionOffset", Look->m_CaptionOffset);
+		Properties.GetValue("FORM", Form);
+		Properties.GetValue("TITLEBAR", TitleBar);
+		Properties.GetValue("TITLEBARACTIVE", TitleBarActive);
+		Properties.GetValue("TITLEBARBORDER", TitleBarBorder);
+		Properties.GetValue("FORMMARGIN", FormMargin);
+		Properties.GetValue("CAPTIONOFFSET", Look->m_CaptionOffset);
 
 		Look->m_SkinPart_Form = FGUISkinPart(Form, FormMargin);
 		Look->m_SkinPart_TitleBar = FGUISkinPart(TitleBar, TitleBarBorder);
@@ -136,10 +136,10 @@ void FGUIWindow::OnProperties(const FPropertyTreeHashKey& Properties)
 
 	FGUIElement::OnProperties(Properties);
 
-	Properties.GetValue("Caption", m_Caption);
-	Properties.GetValue("Margin", m_Padding);
-	Properties.GetValue("MinSize", m_MinSize);
-	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
+	Properties.GetValue("CAPTION", m_Caption);
+	Properties.GetValue("MARGIN", m_Padding);
+	Properties.GetValue("MINSIZE", m_MinSize);
+	Properties.ParseFlags("FLAGS", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
 	if (HasStyle(STYLE_CENTERED))
 	{

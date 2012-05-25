@@ -54,13 +54,13 @@ void FGUITreeViewItem::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIListViewItem::OnCreate(pRoot);
 
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TreeView");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TREEVIEW");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
 
-	Properties.GetValue("Expand", ExpandRect);
-	Properties.GetValue("Contract", ContractRect);
+	Properties.GetValue("EXPAND", ExpandRect);
+	Properties.GetValue("CONTRACT", ContractRect);
 
 	m_SkinPart_Expand = FGUISkinPart(ExpandRect);
 	m_SkinPart_Contract = FGUISkinPart(ContractRect);
@@ -200,7 +200,7 @@ void FGUITreeView::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
-	m_ListView->OnProperties(Properties.GetContainer("ListView"));
+	m_ListView->OnProperties(Properties.GetContainer("LISTVIEW"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);

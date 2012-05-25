@@ -1,0 +1,30 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: ui_event.cpp
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#include <framework/base/hash.h>
+#include "ui_event.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Register
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUIEventDispatcher::Register(const FStringHash& NameHash, const FUIDelegate& Delegate)
+{
+	m_Events[NameHash] = Delegate;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Invoke
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUIEventDispatcher::Invoke(const FStringHash& NameHash, FUIEvent* pEvent)
+{
+	FSharedPtr<FUIEvent> Event(pEvent);
+
+	LEventDelegateMap::LIterator It = m_Events.Find(NameHash);
+	if (It)
+		(*It)(Event);
+}

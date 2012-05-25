@@ -17,14 +17,14 @@ void FGUIUtil::CreateElements(FGUIElement* pRootElement, const FPropertyTreeHash
 {
 	FString ClassName;
 
-	if (Properties.GetValue("ClassName", ClassName))
+	if (Properties.GetValue("CLASSNAME", ClassName))
 	{
 		FGUIElementSP Element = FClassFactory::Create(ClassName);
 
 		if (Element)
 		{
 			int iTab = -1;
-			Properties.GetValue("TabIndex", iTab);
+			Properties.GetValue("TABINDEX", iTab);
 
 			// Initiailize
 			Element->OnCreate(pRootElement->GetRoot());

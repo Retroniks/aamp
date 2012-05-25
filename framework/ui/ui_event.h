@@ -6,7 +6,13 @@
 
 #pragma once
 
+#include <framework/base/delegate.h>
+#include <framework/base/adt/map.h>
 #include "ui_widget.h"
+
+class FStringHash;
+
+typedef FDelegate1<const FSharedPtr<class FUIEvent>&> FUIDelegate;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FUIEvent
@@ -18,7 +24,6 @@ class FUIEvent : public FClass
 
 public:
 	FUIEvent(const FSharedPtr<FWidget>& Source) : m_Source(Source) { }
-
 	// Return the widget that emitted this event
 	const FSharedPtr<FWidget>& GetSource() const { return m_Source; }
 
@@ -27,18 +32,19 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIEventClick
+// Class:		FUIEventDispatcher
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FUIEventClick : public FUIEvent
+class FUIEventDispatcher : public FClass
 {
-	F_CLASS_DECLARE(FUIEventClick, FUIEvent);
+	typedef FMap<uint32, FUIDelegate> LEventDelegateMap;
 
 public:
-	FUIEventClick(const FSharedPtr<FWidget>& Source, bool bDown) : FUIEvent(Source), m_bDown(bDown) { }
-
-	bool IsDown() const { return m_bDown; }
+	// Register a event
+	void Register(const FStringHash& NameHash, const FUIDelegate&);
+	// Invoke a event
+	void Invoke(const FStringHash& NameHash, FUIEvent* pEvent);
 
 private:
-	bool m_bDown;
+	LEventDelegateMap m_Events;
 };

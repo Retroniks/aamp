@@ -32,10 +32,10 @@ void FGUIScrollBar::OnProperties(const FPropertyTreeHashKey& Properties)
 
 	bool bUsePercent = false;
 
-	Properties.GetValue("CurValue", m_Value);
-	Properties.GetValue("MaxValue", m_MaxValue);
-	Properties.GetValue("ScrollChange", m_ScrollChange);
-	Properties.GetValue("UsePercentScrollUnit", bUsePercent);
+	Properties.GetValue("CURVALUE", m_Value);
+	Properties.GetValue("MAXVALUE", m_MaxValue);
+	Properties.GetValue("SCROLLCHANGE", m_ScrollChange);
+	Properties.GetValue("USEPERCENTSCROLLUNIT", bUsePercent);
 
 	if (bUsePercent)
 		m_ScrollUnit = UNIT_PERCENT;
@@ -74,7 +74,7 @@ void FGUIScrollBarHorizontal::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIScrollBar::OnCreate(pRoot);
 
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("HorizontalScrollBar");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("HORIZONTALSCROLLBAR");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -84,13 +84,13 @@ void FGUIScrollBarHorizontal::OnCreate(FGUIRoot* pRoot)
 	ivec4 SliderDown;
 	ivec4 Fill;
 
-	Properties.GetValue("LeftButtonUp", LeftButtonUp);
-	Properties.GetValue("LeftButtonDown", LeftButtonDown);
-	Properties.GetValue("RightButtonUp", RightButtonUp);
-	Properties.GetValue("RightButtonDown", RightButtonDown);
-	Properties.GetValue("SliderUp", SliderUp);
-	Properties.GetValue("SliderDown", SliderDown);
-	Properties.GetValue("Fill", Fill);
+	Properties.GetValue("LEFTBUTTONUP", LeftButtonUp);
+	Properties.GetValue("LEFTBUTTONDOWN", LeftButtonDown);
+	Properties.GetValue("RIGHTBUTTONUP", RightButtonUp);
+	Properties.GetValue("RIGHTBUTTONDOWN", RightButtonDown);
+	Properties.GetValue("SLIDERUP", SliderUp);
+	Properties.GetValue("SLIDERDOWN", SliderDown);
+	Properties.GetValue("FILL", Fill);
 
 	m_SkinPart_LeftButtonUp = FGUISkinPart(LeftButtonUp);
 	m_SkinPart_LeftButtonDown = FGUISkinPart(LeftButtonDown);
@@ -311,7 +311,7 @@ void FGUIScrollBarVertical::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIScrollBar::OnCreate(pRoot);
 
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("VerticalScrollBar");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("VERTICALSCROLLBAR");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -321,13 +321,13 @@ void FGUIScrollBarVertical::OnCreate(FGUIRoot* pRoot)
 	ivec4 SliderDown;
 	ivec4 Fill;
 
-	Properties.GetValue("UpButtonUp", UpButtonUp);
-	Properties.GetValue("UpButtonDown", UpButtonDown);
-	Properties.GetValue("DownButtonUp", DownButtonUp);
-	Properties.GetValue("DownButtonDown", DownButtonDown);
-	Properties.GetValue("SliderUp", SliderUp);
-	Properties.GetValue("SliderDown", SliderDown);
-	Properties.GetValue("Fill", Fill);
+	Properties.GetValue("UPBUTTONUP", UpButtonUp);
+	Properties.GetValue("UPBUTTONDOWN", UpButtonDown);
+	Properties.GetValue("DOWNBUTTONUP", DownButtonUp);
+	Properties.GetValue("DOWNBUTTONDOWN", DownButtonDown);
+	Properties.GetValue("SLIDERUP", SliderUp);
+	Properties.GetValue("SLIDERDOWN", SliderDown);
+	Properties.GetValue("FILL", Fill);
 
 	m_SkinPart_UpButtonUp = FGUISkinPart(UpButtonUp);
 	m_SkinPart_UpButtonDown = FGUISkinPart(UpButtonDown);

@@ -5,11 +5,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/ui/ui_display.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_style.h>
-#include <framework/ui/ui_event.h>
-
-#include <framework/ui/ui_eventdispatcher.h>
+#include <framework/ui/ui_eventimpl.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FButton
@@ -24,6 +23,9 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint button
 	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
+	//
+	virtual bool OnMouseClick(FUIDisplay*, const FInputState&, int Button);
+	virtual void OnKeyboardScanCode(FUIDisplay*, const FInputState&, const FInputEvent&, const FInputEventScanCode&) { m_Text = "Typed"; }
 	// Calculates the buttons desired size
 	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
 
@@ -46,8 +48,6 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
 	m_ClickEvent = Properties.GetValue<FString>("CLICKEVENT", "");
 
-//	m_EventHandler.Trigger(m_ClickEvent, FUIEventClick(m_This.Lock(), true));
-
 	return true;
 }
 
@@ -58,12 +58,25 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
 	if (PaintFlags & PAINTFLAG_HOVERED)
-		pStyle->PaintImage(pCanvas, FHash32("BUTTON.DOWN"), Rect);
+		pStyle->PaintImage(pCanvas, "BUTTON.DOWN", Rect);
 	else
-		pStyle->PaintImage(pCanvas, FHash32("BUTTON.UP"), Rect);
+		pStyle->PaintImage(pCanvas, "BUTTON.UP", Rect);
 
 	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
 	pCanvas->PaintText(Rect, m_Text, pFont, pStyle->GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseClick
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FButton::OnMouseClick(FUIDisplay* pDisplay, const FInputState&, int Button)
+{
+	pDisplay->m_EventDispatcher.Invoke(m_ClickEvent, FNew FUIEventClick(m_This.Lock(), true));
+
+	m_Text = "Clicked";
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

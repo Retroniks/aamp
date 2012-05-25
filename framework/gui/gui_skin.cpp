@@ -73,9 +73,9 @@ bool FGUISkin::Load(FInputStream& Stream)
 	FString Icons32Filename;
 	FString TextureFilename;
 
-	SkinReg.GetValue("Texture", TextureFilename);
-	SkinReg.GetValue("Icons16x16", Icons16Filename);
-	SkinReg.GetValue("Icons32x32", Icons32Filename);
+	SkinReg.GetValue("TEXTURE", TextureFilename);
+	SkinReg.GetValue("ICONS16X16", Icons16Filename);
+	SkinReg.GetValue("ICONS32X32", Icons32Filename);
 
 	m_TextureNames[TEXTUREID_SKIN] = TextureFilename;
 	m_TextureNames[TEXTUREID_ICON16] = Icons16Filename;
@@ -83,45 +83,45 @@ bool FGUISkin::Load(FInputStream& Stream)
 
 	// Read color palette
 	{
-		const FPropertyTreeHashKey& Palette = SkinReg.GetContainer("ColorPalette");
+		const FPropertyTreeHashKey& Palette = SkinReg.GetContainer("COLORPALETTE");
 
 		ivec3 Color;
 
-		Palette.GetValue("Text", Color);
+		Palette.GetValue("TEXT", Color);
 		m_ColorPalette[F_GUI_COLOR_TEXT] = Color;
 
-		Palette.GetValue("Highlight", Color);
+		Palette.GetValue("HIGHLIGHT", Color);
 		m_ColorPalette[F_GUI_COLOR_HIGHLIGHT] = Color;
 
-		Palette.GetValue("HighlightInactive", Color);
+		Palette.GetValue("HIGHLIGHTINACTIVE", Color);
 		m_ColorPalette[F_GUI_COLOR_HIGHLIGHT_INACTIVE] = Color;
 	}
 
 	// Create fonts
 	{
-		const FPropertyTreeHashKey& FontReg = SkinReg.GetContainer("Fonts");
+		const FPropertyTreeHashKey& FontReg = SkinReg.GetContainer("FONTS");
 
 		FString Filename;
 
-		FontReg.GetValue("Default", Filename);
+		FontReg.GetValue("DEFAULT", Filename);
 		m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("DefaultBold", Filename);
+		FontReg.GetValue("DEFAULTBOLD", Filename);
 		m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("Custom1", Filename);
+		FontReg.GetValue("CUSTOM1", Filename);
 		m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("Custom2", Filename);
+		FontReg.GetValue("CUSTOM2", Filename);
 		m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("Custom3", Filename);
+		FontReg.GetValue("CUSTOM3", Filename);
 		m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("DefaultSize", m_FontSize);
+		FontReg.GetValue("DEFAULTSIZE", m_FontSize);
 	}
 
-	m_Properties = SkinReg.GetContainer("Elements");
+	m_Properties = SkinReg.GetContainer("ELEMENTS");
 
 	return true;
 }

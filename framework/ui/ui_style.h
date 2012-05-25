@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/delegate.h>
+#include <framework/base/adt/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>
 
@@ -53,7 +54,7 @@ public:
 	// Load from file
 	bool Load(const FString& Filename, LTextureLoader pfnTextureLoader);
 	// Paint an image
-	void PaintImage(FCanvas* pCanvas, uint32 ImageHash, const FCanvasRect&);
+	void PaintImage(FCanvas* pCanvas, const FHashKey& Hash, const FCanvasRect&);
 
 	// Returns a specific font
 	FFont* GetFont(FUIFont Font) { return m_FontContainer.Get(Font); }

@@ -24,7 +24,7 @@ bool FUIStyle::Load(const FString& Filename, LTextureLoader TextureLoader)
 
 	// Load fonts
 	{
-		const FPropertyTreeHashKey& FontProperties = Properties.GetContainer("Font");
+		const FPropertyTreeHashKey& FontProperties = Properties.GetContainer("FONT");
 
 		m_FontContainer.Add( FontProperties.GetValue<FString>("DEFAULT", "") );
 		m_FontContainer.Add( FontProperties.GetValue<FString>("DEFAULTBOLD", "") );
@@ -57,9 +57,9 @@ bool FUIStyle::Load(const FString& Filename, LTextureLoader TextureLoader)
 // Function:	PaintImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIStyle::PaintImage(FCanvas* pCanvas, uint32 ImageHash, const FCanvasRect& Rect)
+void FUIStyle::PaintImage(FCanvas* pCanvas, const FHashKey& Hash, const FCanvasRect& Rect)
 {
-	FMap<uint32, FUIImage>::LIterator It = m_Images.Find(ImageHash);
+	FMap<uint32, FUIImage>::LIterator It = m_Images.Find(Hash);
 	if (It)
 	{
 		const FUIImage& Image = *It;

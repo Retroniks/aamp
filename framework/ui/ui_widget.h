@@ -18,6 +18,7 @@ class FInputEventScanCode;
 class FWidget;
 class FUIStyle;
 class FUIDisplay;
+class FUIEventDispatcher;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
@@ -98,6 +99,8 @@ public:
 
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
+	// Returns the event context. Can be null
+	FUIEventDispatcher* GetEventContext() { return m_pEventContext; }
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -117,4 +120,6 @@ protected:
 	FRectHorizontalAlign m_HorizontalAlignment;
 	// The space around this widgets
 	FCanvasMargin m_Margin;
+	//
+	FUIEventDispatcher* m_pEventContext;
 };

@@ -20,15 +20,15 @@ FGUIElementLook* FGUIButtonLook_Standard::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Button");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("BUTTON");
 
 		ivec2 Margin;
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
 
-		Properties.GetValue("Margin", Margin);
-		Properties.GetValue("ButtonUp", ButtonUpRect);
-		Properties.GetValue("ButtonDown", ButtonDownRect);
+		Properties.GetValue("MARGIN", Margin);
+		Properties.GetValue("BUTTONUP", ButtonUpRect);
+		Properties.GetValue("BUTTONDOWN", ButtonDownRect);
 
 		Look.Reset(FNew FGUIButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, Margin);
@@ -74,15 +74,15 @@ FGUIElementLook* FGUIButtonLook_Toggle::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("ToggleButton");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("TOGGLEBUTTON");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
 		ivec2 Margin;
 
-		Properties.GetValue("Margin", Margin);
-		Properties.GetValue("ButtonUp", ButtonUpRect);
-		Properties.GetValue("ButtonDown", ButtonDownRect);
+		Properties.GetValue("MARGIN", Margin);
+		Properties.GetValue("BUTTONUP", ButtonUpRect);
+		Properties.GetValue("BUTTONDOWN", ButtonDownRect);
 
 		Look.Reset(FNew FGUIButtonLook_Toggle);
 		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, Margin);
@@ -125,15 +125,15 @@ FGUIElementLook* FGUIButtonLook_Tab::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("TabButton");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("TABBUTTON");
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
 		ivec2 Margin;
 
-		Properties.GetValue("Margin", Margin);
-		Properties.GetValue("Active", ActiveRect);
-		Properties.GetValue("Inactive", InactiveRect);
+		Properties.GetValue("MARGIN", Margin);
+		Properties.GetValue("ACTIVE", ActiveRect);
+		Properties.GetValue("INACTIVE", InactiveRect);
 
 		Look.Reset(FNew FGUIButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = FGUISkinPart(InactiveRect, Margin);
@@ -188,8 +188,8 @@ void FGUIButton::OnProperties(const FPropertyTreeHashKey& Properties)
 
 	int Type = -1;
 
-	Properties.GetValue("Text", m_Text);
-	Properties.GetValue("Type", Type);
+	Properties.GetValue("TEXT", m_Text);
+	Properties.GetValue("TYPE", Type);
 
 	if (Type >= 0 && Type < MAX_TYPES)
 	{

@@ -12,7 +12,7 @@ function Config:Execute()
 		config.settings.lib.flags:Add("/LTCG")		-- link-time code generation
 		config.settings.link.flags:Add("/LTCG")		-- link-time code generation
 
---		config.settings.cc.flags:Add("/Z7")
---		config.settings.link.flags:Add("/DEBUG")
+		config.settings.cc.flags:Add("/Z7")
+		config.settings.link.flags:Add("/DEBUG")
 	end
 end

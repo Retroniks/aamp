@@ -21,13 +21,13 @@ FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("Frame");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("FRAME");
 
 		ivec2 Margin;
 		ivec4 FrameRect;
 
-		Properties.GetValue("Margin", Margin);
-		Properties.GetValue("Frame", FrameRect);
+		Properties.GetValue("MARGIN", Margin);
+		Properties.GetValue("FRAME", FrameRect);
 
 		Look.Reset(FNew FGUIFrameLook_Default);
 		Look->m_SkinPart = FGUISkinPart(FrameRect, Margin);
@@ -57,13 +57,13 @@ FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("ExpandFrame");
+		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("EXPANDFRAME");
 
 		ivec2 Margin;
 		ivec4 FrameRect;
 
-		Properties.GetValue("Margin", Margin);
-		Properties.GetValue("Frame", FrameRect);
+		Properties.GetValue("MARGIN", Margin);
+		Properties.GetValue("FRAME", FrameRect);
 
 		Look.Reset(FNew FGUIFrameLook_Fold);
 		Look->m_SkinPart = FGUISkinPart(FrameRect, Margin);
@@ -113,7 +113,7 @@ void FGUIFrame::OnProperties(const FPropertyTreeHashKey& Properties)
 
 	// Parse flags
 	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "foldable", "unfolded", 0x0 };
-	Properties.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
+	Properties.ParseFlags("FLAGS", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
 	CreateLook();
 
@@ -123,8 +123,8 @@ void FGUIFrame::OnProperties(const FPropertyTreeHashKey& Properties)
 		FSharedPtr<FGUIButton> Button(FNew FGUIButton(FGUIButton::TYPE_TOGGLE));
 		FFunction1<FGUIButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<FGUIFrame, FGUIButtonEvent_Click>(this, &FGUIFrame::OnClickTabButton);
 
-		Properties.GetValue("Title", Title);
-		Properties.GetValue("FoldDownHeight", m_FoldDownHeight);
+		Properties.GetValue("TITLE", Title);
+		Properties.GetValue("FOLDDOWNHEIGHT", m_FoldDownHeight);
 
 		AddChild(Button);
 		m_FoldUpHeight = Button->GetLook()->GetSize().y;
@@ -160,7 +160,7 @@ void FGUIFrame::OnProperties(const FPropertyTreeHashKey& Properties)
 				break;
 		}
 
-		if (Properties.GetValue("ActiveTabIndex", iActiveTab))
+		if (Properties.GetValue("ACTIVETABINDEX", iActiveTab))
 		{
 			SetActiveTab(iActiveTab);
 		}

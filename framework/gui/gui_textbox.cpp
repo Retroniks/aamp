@@ -32,13 +32,13 @@ void FGUITextBox::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIElement::OnCreate(pRoot);
 
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TextBox");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TEXTBOX");
 
 	ivec2 Margin;
 	ivec4 Coords;
 
-	Properties.GetValue("Margin", Margin);
-	Properties.GetValue("Coords", Coords);
+	Properties.GetValue("MARGIN", Margin);
+	Properties.GetValue("COORDS", Coords);
 
 	m_SkinPart = FGUISkinPart(Coords, Margin);
 	m_TextSize = GetDefaultFontSize();
@@ -52,7 +52,7 @@ void FGUITextBox::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
-	Properties.GetValue("Text", m_Text);
+	Properties.GetValue("TEXT", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

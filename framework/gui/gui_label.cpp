@@ -18,7 +18,7 @@ void FGUILabel::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
-	Properties.GetValue("Text", m_Text);
+	Properties.GetValue("TEXT", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -142,7 +142,7 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 	FString ClassName;
 	FSharedPtr<FWidget> Widget;
 
-	if (Properties.GetValue("ClassName", ClassName))
+	if (Properties.GetValue("CLASSNAME", ClassName))
 	{
 		// Create class
 		Widget = FClassFactory::Create(ClassName);

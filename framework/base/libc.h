@@ -122,16 +122,20 @@ fp64 FLog10(fp64);
 // Returns true if the specified integer is a power of two
 bool FIsPow2(int);
 
-// Returns true if input is any printable character other than a space
+// Returns true if the parameter is any printable character other than a space
 bool FIsGraph(int Char);
-// Returns true if input is a alphabetic character
-bool FIsAlpha(char Char);
-// Returns true if inputis a numeric character
-bool FIsNumeric(char Char);
+// Returns true if the parameter is a alphabetic character
+bool FIsAlpha(int Char);
+// Returns true if the parameter is a numeric character
+bool FIsNumeric(int Char);
+// Returns true if the parameter is an uppercase alphabetic letter
+bool FIsUpper(int Char);
+// Returns true if the parameter is an lowercase alphabetic letter
+bool FIsLower(int Char);
 // Converts parameter c to its uppercase equivalent
-char FToUpper(char Char);
+char FToUpper(int Char);
 // Converts parameter c to its lowercase equivalent
-char FToLower(char Char);
+char FToLower(int Char);
 
 // ----------------------------------------------------------------
 // C-string functions

@@ -202,13 +202,13 @@ void FGUIListView::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIElement::OnCreate(pRoot);
 
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TextBox");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("TEXTBOX");
 
 	ivec2 Margin;
 	ivec4 Coords;
 
-	Properties.GetValue("Margin", Margin);
-	Properties.GetValue("Coords", Coords);
+	Properties.GetValue("MARGIN", Margin);
+	Properties.GetValue("COORDS", Coords);
 
 	m_SkinPart = FGUISkinPart(Coords, Margin);
 
@@ -228,10 +228,10 @@ void FGUIListView::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
-	m_ScrollElement->OnProperties(Properties.GetContainer("ScrollBar"));
+	m_ScrollElement->OnProperties(Properties.GetContainer("SCROLLBAR"));
 
-	Properties.GetValue("bTiled", m_bHorizontalTiling);
-	Properties.GetValue("TileSize", m_TileSize);
+	Properties.GetValue("BTILED", m_bHorizontalTiling);
+	Properties.GetValue("TILESIZE", m_TileSize);
 
 	F_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
 

@@ -31,8 +31,8 @@ void FGUIImageBox::OnProperties(const FPropertyTreeHashKey& Properties)
 	FImage Image;
 	FString Filename;
 
-	Properties.GetValue("Filename", Filename);
-	Properties.GetValue("Position", m_Position);
+	Properties.GetValue("FILENAME", Filename);
+	Properties.GetValue("POSITION", m_Position);
 
 	if (Image.Load(Filename))
 	{

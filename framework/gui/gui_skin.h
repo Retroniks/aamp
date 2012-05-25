@@ -101,7 +101,7 @@ public:
 	FFont* GetFont(FGUIFont Font);
 	int GetFontSize() const { return m_FontSize; }
 	const FColor128f& GetColor(FGUIColor Color) const { return m_ColorPalette[Color]; }
-	const FPropertyTreeHashKey& GetElementProperties(const char* pName) const { return m_Properties.GetContainer(pName); }
+	const FPropertyTreeHashKey& GetElementProperties(const FHashKey& Key) const { return m_Properties.GetContainer(Key); }
 	
 	bool IsLoaded() const { return m_Textures[0] != 0x0; }
 

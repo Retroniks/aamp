@@ -377,13 +377,13 @@ void FGUIPropertyList::OnCreate(FGUIRoot* pRoot)
 {
 	FGUIElement::OnCreate(pRoot);
 
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("PropertyFile");
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("PROPERTYFILE");
 
 	ivec4 CellRect;
 	ivec2 CellMargin;
 
-	Properties.GetValue("Cell", CellRect);
-	Properties.GetValue("CellMargin", CellMargin);
+	Properties.GetValue("CELL", CellRect);
+	Properties.GetValue("CELLMARGIN", CellMargin);
 
 	m_SkinPart_Cell = FGUISkinPart(CellRect, CellMargin);
 
@@ -400,7 +400,7 @@ void FGUIPropertyList::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
-	m_ListView->OnProperties(Properties.GetContainer("ListView"));
+	m_ListView->OnProperties(Properties.GetContainer("LISTVIEW"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, m_SkinPart_Cell.GetHeight()));
 	m_ListView->SetHorizontalTiling(false);

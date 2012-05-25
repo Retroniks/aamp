@@ -26,8 +26,8 @@ void FGUILevelControl::OnCreate(FGUIRoot* pRoot)
 	FGUIElement::OnCreate(pRoot);
 
 	ivec4 Coords;
-	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("LevelControl");
-	Properties.GetValue("Coords", Coords);
+	const FPropertyTreeHashKey& Properties = m_pSkin->GetElementProperties("LEVELCONTROL");
+	Properties.GetValue("COORDS", Coords);
 
 	m_SkinPart = FGUISkinPart(Coords);
 	m_Size.x = m_SkinPart.GetWidth();

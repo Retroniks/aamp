@@ -699,6 +699,8 @@ uint32 hashbig( const void* key, size_t length, uint32 initval)
 	return c;
 }
 
+#ifndef NEW_HASH
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHash32
 // Description: N/A
@@ -726,48 +728,13 @@ uint32 FHash32(const class FStaticString& String)
 	return FHash32(String.GetPtr());
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FHash64
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint64 FHash64(const char* pString)
-{
-	uint32 Hash0;
-	uint32 Hash1;
-
-	hashlittle2(pString, FStrLength(pString), &Hash0, &Hash1);
-
-	return (uint64(Hash0)<<32) | uint64(Hash1);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FHash64
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint64 FHash64(const class FString& String)
-{
-	uint32 Hash0;
-	uint32 Hash1;
-
-	hashlittle2(String.GetPtr(), String.GetLength(), &Hash0, &Hash1);
-
-	return (uint64(Hash0)<<32) | uint64(Hash1);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FHash64
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint64 FHash64(const class FStaticString& String)
-{
-	return FHash64(String.GetPtr());
-}
+#else
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHash32_
 // Description: Bob Jenkins's one-at-a-time hash
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint32 FHash32_(const FString& Str)
+uint32 FHash32(const FString& Str)
 {
 	int StrLen = Str.GetLength();
 	uint32 Hash = 0;
@@ -782,3 +749,5 @@ uint32 FHash32_(const FString& Str)
 	Hash += (Hash << 15);
 	return Hash;
 }
+
+#endif

@@ -7,13 +7,14 @@
 #include <framework/base/hash.h>
 #include "propertykey.h"
 
+/*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FHashKey::FHashKey(const char* pKey)
 {
-	m_Key = FHash32(FString(pKey).GetUpperCase());
+	m_Hash = FHash32(FString(pKey).GetUpperCase());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -22,8 +23,9 @@ FHashKey::FHashKey(const char* pKey)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FHashKey::FHashKey(const FString& Key)
 {
-	m_Key = FHash32(Key.GetUpperCase());
+	m_Hash = FHash32(Key.GetUpperCase());
 }
+*/
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GenerateSequential

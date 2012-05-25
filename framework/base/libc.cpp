@@ -639,7 +639,7 @@ bool FIsGraph(int Char)
 // Function:	FIsAlpha
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FIsAlpha(char Char)
+bool FIsAlpha(int Char)
 {
 	return isalpha(Char) != 0;
 }
@@ -648,16 +648,34 @@ bool FIsAlpha(char Char)
 // Function:	FIsNumeric
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FIsNumeric(char Char)
+bool FIsNumeric(int Char)
 {
 	return isdigit(Char) != 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FIsUpper
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FIsUpper(int Char)
+{
+	return isupper(Char) != 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FIsLower
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FIsLower(int Char)
+{
+	return islower(Char) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FToUpper
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char FToUpper(char Char)
+char FToUpper(int Char)
 {
 	return toupper(Char);
 }
@@ -666,7 +684,7 @@ char FToUpper(char Char)
 // Function:	FToLower
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char FToLower(char Char)
+char FToLower(int Char)
 {
 	return tolower(Char);
 }

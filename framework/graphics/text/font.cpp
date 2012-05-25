@@ -147,9 +147,9 @@ bool FBitmapFont::Load(FInputStream& rStream)
 	FString TextureFilename;
 
 	// Read properties
-	Properties.GetValue("Texture", TextureFilename);
-	Properties.GetValue("Spacing", m_Spacing);
-	Properties.GetValue("Offset", m_Offset);
+	Properties.GetValue("TEXTURE", TextureFilename);
+	Properties.GetValue("SPACING", m_Spacing);
+	Properties.GetValue("OFFSET", m_Offset);
 
 	// Read texture
 	m_Texture.Reset(FNew FTexture);

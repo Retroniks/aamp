@@ -63,6 +63,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, FFont* pFont, int Font
 		switch (*pText)
 		{
 			// New Line
+		case '|':
 		case '\n':
 			bNewLine = true;
 			break;

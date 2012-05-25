@@ -300,30 +300,5 @@ public:
 	FStringUpper(const FStaticString& String) : FString(String) { this->ToUpperCase(); }
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FStringHash
-// Description: 32-bit hashed string
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FStringHash
-{
-public:
-	FStringHash();
-	FStringHash(uint32 Hash) { m_Hash = Hash; }
-	FStringHash(const char* pStr);
-	FStringHash(const FString& Str);
-
-	operator uint32 () { return m_Hash; }
-	operator const uint32 () const { return m_Hash; }
-	void operator = (const FStringHash& Other) { m_Hash = Other.m_Hash; }
-	bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
-	bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
-
-private:
-	uint32 m_Hash;
-#ifdef F_CONFIG_DEBUG
-	FString m_String;
-#endif
-};
-
 // Easy printf style string construction
 #define FStringFormat FString().Format
