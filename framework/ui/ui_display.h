@@ -23,9 +23,7 @@ public:
 
 
 	// Paint
-	void Paint(FUIStyle*, FCanvas*, const FCanvasRect& Viewport);
-	// Update
-	void Update(const FStepInfo&, const FInputState&);
+	void UpdateAndPaint(FUIStyle*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
 	// Start text input
@@ -37,8 +35,6 @@ public:
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 	// Sets the currently focused widget
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget) { m_FocusedWidget = Widget; }
-
-	FUIEventDispatcher m_EventDispatcher;
 
 private:
 	// Arrange widgets recursively
@@ -55,20 +51,24 @@ private:
 	// Handle mouse release event
 	void HandleMouseRelease(const FInputState&, int Button);
 
-	// Update the hovered widget path (from leaf to root)
-	void UpdateHoveredPath();
+	// Returns the hovered widget
+	FSharedPtr<FWidget> GetHoveredWidget();
 	// Recursive helper function
-	bool UpdateHoveredPathHelper(const FArrangedWidget& ArrangedWidget);
+	FSharedPtr<FWidget> GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget);
 
 private:
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
 	// Focused widget
 	FWeakPtr<FWidget> m_FocusedWidget;
-	// A branch in the widget tree
-	FArray<const FArrangedWidget*> m_HoveredPath;
+	// Hovered widget
+	FWeakPtr<FWidget> m_HoveredWidget;
+	// Arranged form of focused widget
+	FArrangedWidget* m_pFocusedWidgetArranged;
+	// Arranged form of hovered widget
+	FArrangedWidget* m_pHoveredWidgetArranged;
 	// Arranged widget structure
-	FArrangedWidget m_ArrangedWidget;
+	FArrangedWidget m_ArrangedWidgets;
 	// Mouse position
 	ivec2 m_MousePosition;
 };

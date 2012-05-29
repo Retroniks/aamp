@@ -1245,6 +1245,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\ui\ui_eventcontext.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\ui\ui_eventcontext.h"
+				>
+			</File>
+			<File
 				RelativePath="..\ui\ui_eventimpl.h"
 				>
 			</File>
@@ -1277,6 +1285,10 @@
 				</File>
 				<File
 					RelativePath="..\ui\widgets\ui_mainframe.h"
+					>
+				</File>
+				<File
+					RelativePath="..\ui\widgets\ui_textbox.cpp"
 					>
 				</File>
 				<File

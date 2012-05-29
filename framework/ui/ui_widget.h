@@ -15,25 +15,31 @@ class FString;
 class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
-class FWidget;
 class FUIStyle;
 class FUIDisplay;
 class FUIEventDispatcher;
+class FWidget;
+class FEventContext;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
-// Description: Widget associated with a position and size
+// Description: Widget associated with a position, size and a
+//				hierarchy
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FArrangedWidget
 {
-	FArrangedWidget() : m_pWidget(0x0) { }
+	FArrangedWidget() : m_pParent(0x0), m_pWidget(0x0) { }
 	// Arrange child
 	void ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCanvasRect& Rect);
 	// Returns the rectangle to arrange children
 	FCanvasRect GetChildRect() const;
+	// Returns a pointer to the arranged form of a widget
+	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
 
 	// Children
 	FArray<FArrangedWidget> m_Children;
+	// Parent arranged widget
+	FArrangedWidget* m_pParent;
 	// This widget
 	FWidget* m_pWidget;
 	// Widget rectangle
@@ -76,31 +82,31 @@ public:
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed
-	virtual void OnKeyboardType(FUIDisplay*, const FInputState&, const FInputEvent&, const FString&) { }
+	virtual void OnKeyboardType(FEventContext&, const FInputState&, const FInputEvent&, const FString&) { }
 	// Called when a key is pressed which is not considered as text input
-	virtual void OnKeyboardScanCode(FUIDisplay*, const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
+	virtual void OnKeyboardScanCode(FEventContext&, const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
 	// Called when the mouse position enters this widget
-	virtual void OnMouseEnter(FUIDisplay*, const FInputState&) { }
+	virtual void OnMouseEnter(FEventContext&, const FInputState&) { }
 	// Called when the mouse position leaves this widget
-	virtual void OnMouseLeave(FUIDisplay*, const FInputState&) { }
+	virtual void OnMouseLeave(FEventContext&, const FInputState&) { }
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(FUIDisplay*, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseClick(FEventContext&, const FInputState&, int Button) { return false; }
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(FUIDisplay* pWidgetDisplay, const FInputState& InputState, int Button)	{ return OnMouseClick(pWidgetDisplay, InputState, Button); }
+	virtual bool OnMouseDblClick(FEventContext& rEventContext, const FInputState& InputState, int Button) { return OnMouseClick(rEventContext, InputState, Button); }
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(FUIDisplay*, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseRelease(FEventContext&, const FInputState&, int Button) { return false; }
 	// Called when the mouse moves. Returns true if handled otherwise false
-	virtual bool OnMouseMove(FUIDisplay*, const FInputState&) { return false; }
+	virtual bool OnMouseMove(FEventContext&, const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(FUIDisplay*, const FInputState&, int Delta) { return false; }
+	virtual bool OnMouseWheel(FEventContext&, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets preferred size
 	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
+	// Returns the event dispatcher if any
+	virtual FUIEventDispatcher* GetEventDispatcher() { return 0x0; }
 
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
-	// Returns the event context. Can be null
-	FUIEventDispatcher* GetEventContext() { return m_pEventContext; }
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -120,6 +126,4 @@ protected:
 	FRectHorizontalAlign m_HorizontalAlignment;
 	// The space around this widgets
 	FCanvasMargin m_Margin;
-	//
-	FUIEventDispatcher* m_pEventContext;
 };

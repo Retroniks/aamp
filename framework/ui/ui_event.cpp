@@ -20,11 +20,9 @@ void FUIEventDispatcher::Register(const FStringHash& NameHash, const FUIDelegate
 // Function:	Invoke
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIEventDispatcher::Invoke(const FStringHash& NameHash, FUIEvent* pEvent)
+void FUIEventDispatcher::Invoke(const FStringHash& NameHash, const FSharedPtr<FUIEvent>& Event)
 {
-	FSharedPtr<FUIEvent> Event(pEvent);
-
-	LEventDelegateMap::LIterator It = m_Events.Find(NameHash);
+	LDelegateMap::LIterator It = m_Events.Find(NameHash);
 	if (It)
 		(*It)(Event);
 }

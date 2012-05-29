@@ -23,6 +23,7 @@ void FArrangedWidget::ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCan
 
 	rArrangedChild.m_Rect = Rect;
 	rArrangedChild.m_pWidget = pChild;
+	rArrangedChild.m_pParent = this;
 
 	pChild->OnArrange(pStyle, rArrangedChild);
 }
@@ -35,6 +36,28 @@ FCanvasRect FArrangedWidget::GetChildRect() const
 {
 	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding();
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Find
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
+{
+	if (m_pWidget == Widget)
+		return this;
+
+	int nChildren = m_Children.GetLength();
+	for (int i = 0; i < nChildren; i++)
+	{
+		FArrangedWidget* pArrangedWidget = m_Children[i].Find(Widget);
+		if (pArrangedWidget)
+			return pArrangedWidget;
+	}
+
+	return 0x0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FWidget

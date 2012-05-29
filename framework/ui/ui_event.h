@@ -37,14 +37,14 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FUIEventDispatcher : public FClass
 {
-	typedef FMap<uint32, FUIDelegate> LEventDelegateMap;
+	typedef FMap<uint32, FUIDelegate> LDelegateMap;
 
 public:
 	// Register a event
 	void Register(const FStringHash& NameHash, const FUIDelegate&);
 	// Invoke a event
-	void Invoke(const FStringHash& NameHash, FUIEvent* pEvent);
+	void Invoke(const FStringHash& NameHash, const FSharedPtr<FUIEvent>& Event);
 
 private:
-	LEventDelegateMap m_Events;
+	LDelegateMap m_Events;
 };

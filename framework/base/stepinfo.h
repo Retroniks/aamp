@@ -9,7 +9,6 @@
 #include <framework/base/base.h>
 #include <framework/base/timer.h>
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FStepInfo
 // Description: N/A

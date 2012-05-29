@@ -5,32 +5,52 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/input/inputdrv.h>
+#include "ui_eventcontext.h"
 #include "ui_display.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Paint
+// Function:	UpdateAndPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::Paint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Viewport)
+void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
-	pCanvas->PushViewport(Viewport);
+	m_MousePosition = InputState.GetMousePosition();
 
 	if (m_RootWidget)
 	{
+		// Arrange widgets recursively
 		ArrangeRecursively(pStyle, Viewport);
-		PaintRecursively(pStyle, pCanvas, m_ArrangedWidget);
+
+		// Update the widget hovered by the mouse cursor
+		FSharedPtr<FWidget> NewHoveredWidget = GetHoveredWidget();
+		FSharedPtr<FWidget> PrevHoveredWidget = m_HoveredWidget.Lock();;
+
+		m_pHoveredWidgetArranged = m_ArrangedWidgets.Find(NewHoveredWidget);
+		m_pFocusedWidgetArranged = m_ArrangedWidgets.Find(m_FocusedWidget.Lock());
+
+		if (NewHoveredWidget != PrevHoveredWidget)
+		{
+			m_HoveredWidget = NewHoveredWidget;
+
+			if (PrevHoveredWidget)
+			{
+				// OnMouseLeave
+				FEventContext EventContext(m_ArrangedWidgets.Find(PrevHoveredWidget));
+				PrevHoveredWidget->OnMouseLeave(EventContext, InputState);
+			}
+			if (NewHoveredWidget)
+			{
+				// OnMouseEnter
+				FEventContext EventContext(m_pHoveredWidgetArranged);
+				NewHoveredWidget->OnMouseEnter(EventContext, InputState);
+			}
+		}
+
+		// Paint arranged widgets
+		pCanvas->PushViewport(Viewport);
+		PaintRecursively(pStyle, pCanvas, m_ArrangedWidgets);
+		pCanvas->PopViewport();
 	}
-
-	pCanvas->PopViewport();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Update
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::Update(const FStepInfo& StepInfo, const FInputState& InputState)
-{
-	m_MousePosition = InputState.GetMousePosition();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,6 +60,7 @@ void FUIDisplay::Update(const FStepInfo& StepInfo, const FInputState& InputState
 void FUIDisplay::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
 	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
+	FEventContext FocusedEventContext(m_pFocusedWidgetArranged);
 
 	if (InputEvent.IsScanCodeEvent())
 	{
@@ -70,12 +91,12 @@ void FUIDisplay::HandleInputEvent(const FInputState& InputState, const FInputEve
 
 		// Keyboard event
 		if (ScanCodeEvent.IsKeyboardScanCode() && FocusedWidget)
-			FocusedWidget->OnKeyboardScanCode(this, InputState, InputEvent, ScanCodeEvent);
+			FocusedWidget->OnKeyboardScanCode(FocusedEventContext, InputState, InputEvent, ScanCodeEvent);
 	}
 	else if (InputEvent.IsCharEvent() && FocusedWidget)
-		FocusedWidget->OnKeyboardType(this, InputState, InputEvent, InputEvent.GetCharEvent().GetCharAsString());
+		FocusedWidget->OnKeyboardType(FocusedEventContext, InputState, InputEvent, InputEvent.GetCharEvent().GetCharAsString());
 	else if (InputEvent.IsTextEvent() && FocusedWidget)
-		FocusedWidget->OnKeyboardType(this, InputState, InputEvent, InputEvent.GetTextEvent().GetText());
+		FocusedWidget->OnKeyboardType(FocusedEventContext, InputState, InputEvent, InputEvent.GetTextEvent().GetText());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,13 +121,11 @@ void FUIDisplay::StopTextInput()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewport)
 {
-	m_ArrangedWidget.m_Rect = Viewport;
-	m_ArrangedWidget.m_pWidget = m_RootWidget;
-	m_ArrangedWidget.m_Children.Clear();
+	m_ArrangedWidgets.m_Rect = Viewport;
+	m_ArrangedWidgets.m_pWidget = m_RootWidget;
+	m_ArrangedWidgets.m_Children.Clear();
 
-	m_RootWidget->OnArrange(pStyle, m_ArrangedWidget);
-
-	UpdateHoveredPath();
+	m_RootWidget->OnArrange(pStyle, m_ArrangedWidgets);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -117,7 +136,7 @@ void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArr
 {
 	int PaintFlags = 0;
 
-	if (m_HoveredPath.GetLength() > 0 && m_HoveredPath.GetFirst() == &ArrangedWidget)
+	if (m_HoveredWidget.Lock() == ArrangedWidget.m_pWidget)
 		PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 
 	pCanvas->PushViewport(ArrangedWidget.m_Rect);
@@ -132,37 +151,40 @@ void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArr
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UpdateHoveredPath
+// Function:	GetHoveredWidget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::UpdateHoveredPath()
+FSharedPtr<FWidget> FUIDisplay::GetHoveredWidget()
 {
-	m_HoveredPath.Clear();
+	if (m_ArrangedWidgets.m_pWidget)
+		return GetHoveredWidgetHelper(m_ArrangedWidgets);
 
-	if (m_ArrangedWidget.m_pWidget && UpdateHoveredPathHelper(m_ArrangedWidget))
-		m_HoveredPath.PushBack(&m_ArrangedWidget);
+	return FSharedPtr<FWidget>();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UpdateHoveredPathHelper
+// Function:	GetHoveredWidgetHelper
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FUIDisplay::UpdateHoveredPathHelper(const FArrangedWidget& ArrangedWidget)
+FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget)
 {
 	int nChildren = ArrangedWidget.m_Children.GetLength();
   	if (nChildren == 0)
-		return ArrangedWidget.m_pWidget->OnHitTest(ArrangedWidget.m_Rect, m_MousePosition);
+	{
+		if (ArrangedWidget.m_pWidget->OnHitTest(ArrangedWidget.m_Rect, m_MousePosition))
+			return ArrangedWidget.m_pWidget->m_This.Lock();
+	}
+
+	FSharedPtr<FWidget> Widget;
 
 	for (int i = 0; i < nChildren; i++)
 	{
-		if (UpdateHoveredPathHelper(ArrangedWidget.m_Children[i]))
-		{
-			m_HoveredPath.PushBack(&ArrangedWidget.m_Children[i]);
-			return true;
-		}
+		Widget = GetHoveredWidgetHelper(ArrangedWidget.m_Children[i]);
+		if (Widget)
+			return Widget;
 	}
 
-	return false;
+	return Widget;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -171,9 +193,12 @@ bool FUIDisplay::UpdateHoveredPathHelper(const FArrangedWidget& ArrangedWidget)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::HandleMouseMove(const FInputState& InputState)
 {
-	for (int i = 0; i < m_HoveredPath.GetLength(); i++)
-		if (m_HoveredPath[i]->m_pWidget->OnMouseMove(this, InputState))
+	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+	{
+		FEventContext EventContext(pW);
+		if (pW->m_pWidget->OnMouseMove(EventContext, InputState))
 			return;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -182,9 +207,12 @@ void FUIDisplay::HandleMouseMove(const FInputState& InputState)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::HandleMouseWheel(const FInputState& InputState, int Value)
 {
-	for (int i = 0; i < m_HoveredPath.GetLength(); i++)
-		if (m_HoveredPath[i]->m_pWidget->OnMouseWheel(this, InputState, Value))
+	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+	{
+		FEventContext EventContext(pW);
+		if (pW->m_pWidget->OnMouseWheel(EventContext, InputState, Value))
 			return;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -193,13 +221,17 @@ void FUIDisplay::HandleMouseWheel(const FInputState& InputState, int Value)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::HandleMouseClick(const FInputState& InputState, int Button)
 {
-	if (m_HoveredPath.GetLength() > 0)
+	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
+	if (HoveredWidget)
 	{
-		SetFocusedWidget(m_HoveredPath.GetFirst()->m_pWidget->m_This.Lock());
+		SetFocusedWidget(HoveredWidget);
 
-		for (int i = 0; i < m_HoveredPath.GetLength(); i++)
-			if (m_HoveredPath[i]->m_pWidget->OnMouseClick(this, InputState, Button))
+		for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+		{
+			FEventContext EventContext(pW);
+			if (pW->m_pWidget->OnMouseClick(EventContext, InputState, Button))
 				return;
+		}
 	}
 }
 
@@ -209,7 +241,10 @@ void FUIDisplay::HandleMouseClick(const FInputState& InputState, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::HandleMouseRelease(const FInputState& InputState, int Button)
 {
-	for (int i = 0; i < m_HoveredPath.GetLength(); i++)
-		if (m_HoveredPath[i]->m_pWidget->OnMouseRelease(this, InputState, Button))
+	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+	{
+		FEventContext EventContext(pW);
+		if (pW->m_pWidget->OnMouseRelease(EventContext, InputState, Button))
 			return;
+	}
 }
