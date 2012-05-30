@@ -54,7 +54,11 @@ public:
 	// Load from file
 	bool Load(const FString& Filename, LTextureLoader pfnTextureLoader);
 	// Paint an image
-	void PaintImage(FCanvas* pCanvas, const FHashKey& Hash, const FCanvasRect&);
+	void PaintImage(FCanvas* pCanvas, const FUIImage* pImage, const FCanvasRect&);
+	// Paint an image
+	void PaintImage(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&);
+	// 
+	const FUIImage* FindImage(const FHashKey& NameHash);
 
 	// Returns a specific font
 	FFont* GetFont(FUIFont Font) { return m_FontContainer.Get(Font); }
