@@ -31,9 +31,14 @@ enum FUIFont
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FUIImage
 {
+	// Paint an image
+	void Paint(FCanvas* pCanvas, const FCanvasRect&) const;
+
 	int GetWidth() const { return m_TextureRect.GetWidth(); }
 	int GetHeight() const { return m_TextureRect.GetHeight(); }
 
+	// Texture
+	FTexture* m_pTexture;
 	// Texture coordinates
 	FCanvasRect m_TextureRect;
 	// 
@@ -54,10 +59,8 @@ public:
 	// Load from file
 	bool Load(const FString& Filename, LTextureLoader pfnTextureLoader);
 	// Paint an image
-	void PaintImage(FCanvas* pCanvas, const FUIImage* pImage, const FCanvasRect&);
-	// Paint an image
 	void PaintImage(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&);
-	// 
+	// Find a image by name
 	const FUIImage* FindImage(const FHashKey& NameHash);
 
 	// Returns a specific font

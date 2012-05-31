@@ -90,7 +90,7 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 
 	// Paint box
 	const FUIImage* pImage = pStyle->FindImage("TEXTBOX");
-	pStyle->PaintImage(pCanvas, pImage, Rect);
+	pImage->Paint(pCanvas, Rect);
 
 	// Paint text
 	FCanvasTextEditParams TextEditParams;
