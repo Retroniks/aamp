@@ -107,13 +107,13 @@ public:
 
 	void OnPaint(FCanvas* pCanvas)
 	{
-		FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+		//FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-		FCanvasRect Rect = GetContentRect();
+		//FCanvasRect Rect = GetContentRect();
 
-		pCanvas->PaintRect(Rect, m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT_INACTIVE));
-		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), GetRect());
-		pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+		//pCanvas->PaintRect(Rect, m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT_INACTIVE));
+		//m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), GetRect());
+		//pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
 	void SetSize(const ivec2& Size)
@@ -155,7 +155,6 @@ public:
 	{
 		FGUIPropertyItem::OnPaint(pCanvas);
 
-		FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 		const int SeparatorX = GetSeparatorX();
 
 		m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));
@@ -559,7 +558,7 @@ void FGUIPropertyItem::CreateProperty(FGUIPropertyList* pOwner, const FString& K
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIPropertyItem::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	//FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 	const int SeparatorX = GetSeparatorX();
 	const int Width = m_Size.x;
 
@@ -573,8 +572,8 @@ void FGUIPropertyItem::OnPaint(FCanvas* pCanvas)
 	m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), FGUIRect::SizeConstruct(0, 0, SeparatorX, 0));
 	m_pSkin->PaintTileH(pCanvas, m_pList->GetCellPart(), FGUIRect::SizeConstruct(SeparatorX, 0, Width-SeparatorX, 0));
 
-	FCanvasRect Rect = GetContentRect();
-	pCanvas->PaintText(Rect, m_Key, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
+	//FCanvasRect Rect = GetContentRect();
+	//pCanvas->PaintText(Rect, m_Key, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

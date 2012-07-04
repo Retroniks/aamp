@@ -159,11 +159,15 @@ static void MouseWheelCallback(int Pos)
 
 static void KeyCallback(int Key, int Action)
 {
+	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
+
+	if (Action == GLFW_RELEASE && Key < 128)
+		rLocalState.RepeatStop(0, 0);
+
 	int TranslatedKey = TranslateKey(Key);
 	if (TranslatedKey < 0)
 		return;
 
-	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
 	FInputScanCode ScanCode = FInputScanCode(TranslatedKey);
 
 	if (Action == GLFW_PRESS)
@@ -175,9 +179,6 @@ static void KeyCallback(int Key, int Action)
 	{
 		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ZERO);
 		rLocalState.RepeatStop(0, ScanCode);
-
-		if (Key < 128)
-			rLocalState.RepeatStop(0, 0);
 	}
 }
 

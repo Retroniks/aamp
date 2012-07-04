@@ -110,25 +110,18 @@ bool FImage::Load(FInputStream& rStream)
 
 		rStream.Read(Data.GetPtr(), Size);
 
-		uint8* pImageData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_default);
+		// Always load to RGBA8
+		uint8* pImageData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_rgb_alpha);
 
 		if (pImageData)
 		{
-			bool bSuccess = true;
+			Create(FMT_RGBA8, Width, Height);
 
-			if (BytesPerPixel == 3)
-				Create(FMT_RGB8, Width, Height);
-			else if (BytesPerPixel == 4)
-				Create(FMT_RGBA8, Width, Height);
-			else
-				bSuccess = false;
-
-			if (bSuccess)
-				FMemCopy(m_pData, pImageData, m_Width * m_Height * m_BytesPerPixel);
+			FMemCopy(m_pData, pImageData, m_Width * m_Height * m_BytesPerPixel);
 
 			stbi_image_free(pImageData);
 
-			return bSuccess;
+			return true;
 		}
 	}
 
@@ -151,7 +144,11 @@ bool FImage::Load(const FString& Filename)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FImage::Save(const FString& Filename) const
 {
-	if (Filename.GetLowerCase().Find(".tga") != -1)
+	FString LowerFilename = Filename.GetLowerCase();
+	bool bTGA = LowerFilename.EndsWith(".tga");
+	bool bBMP = LowerFilename.EndsWith(".bmp");
+
+	if (bTGA || bBMP)
 	{
 		if (m_Format == FMT_PALETTE8)
 		{
@@ -176,7 +173,10 @@ bool FImage::Save(const FString& Filename) const
 			default: return false;
 		}
 
-		return stbi_write_tga(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
+		if (bTGA)
+			return stbi_write_tga(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
+		if (bBMP)
+			return stbi_write_bmp(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
 	}
 
 	return false;

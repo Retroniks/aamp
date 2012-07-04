@@ -326,7 +326,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 					if (!pProperty->SetValue(LastType, ValueData))
 					{
-						FString Error = FStringFormat("property value '%s' is not nice", ValueData.GetPtr());
+						FString Error = FStringFormat("property value '%s' is erroneous", ValueData.GetPtr());
 						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 					}
 				}

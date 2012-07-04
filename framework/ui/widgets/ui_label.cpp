@@ -50,8 +50,8 @@ bool FLabel::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FLabel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
-	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
-	pCanvas->PaintText(Rect, m_Text, pFont, pStyle->GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	pCanvas->PaintText(Rect, m_Text, Font, pStyle->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -60,8 +60,8 @@ void FLabel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FLabel::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
 {
-	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
-	ivec2 Measure = FTextProcessor::Measure(m_Text, pFont, pStyle->GetDefaultFontSize());
+	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 	return Measure + ivec2(4, 4);
 }

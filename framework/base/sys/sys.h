@@ -124,6 +124,8 @@ public:
 	static void DirectoryChange(const FString& Path);
 	// Traverse all files in a directory and subdirectories
 	static bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
+	// Returns the current working directory
+	static FString DirectoryGetCurrent();
 
 private:
 	// Initializes target platform

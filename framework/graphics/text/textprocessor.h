@@ -8,6 +8,7 @@
 
 #include <framework/base/adt/array.h>
 #include <framework/base/math/rect.h>
+#include <framework/graphics/util/color.h>
 
 enum FTextStyle
 {
@@ -20,6 +21,26 @@ enum FTextStyle
 };
 
 class FFont;
+class FFontCache;
+struct FFontMetrics;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FTextEditParams
+// Description: Optional parameters for text rendering
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FTextEditParams
+{
+	// If true the typical blinking cursor will be painted at m_CursorPosition
+	bool m_bPaintCursor;
+	// If true the selected range of characters will be highlighted
+	bool m_bPaintSelection;
+	// Cursor position
+	int32 m_CursorPosition;
+	// Selection from this position to cursor
+	int32 m_SelectionPosition;
+	// Selection color
+	FColor32 m_SelectionColor;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FTextProcessor
@@ -27,20 +48,55 @@ class FFont;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FTextProcessor
 {
-public:
-	struct LIntermediateGlyphData
+	enum LSelectionState
 	{
-		ivec2 m_Min;
-		ivec2 m_Max;
-		ivec2 m_MinUV;
-		ivec2 m_MaxUV;
+		SELECTION_NOT_STARTED,
+		SELECTION_STARTED,
+		SELECTION_START_ON_NEXT_LINE
 	};
 
-	//
-	static ivec2 Build(const FRect<int>& LayoutRect, const FString& Text, FFont* pFont, int FontSize, int TextStyle, FArrayPOD<LIntermediateGlyphData>& rIntermediateGlyphData);
-	// Returns the dimensions of the specified text string printed with the specified font and font size
-	static ivec2 Measure(const FString& Text, FFont* pFont, int FontSize);
+	struct LTextEditState
+	{
+		LTextEditState(const FTextEditParams* pTextEditParams) : m_pParams(pTextEditParams), m_SelectionState(SELECTION_NOT_STARTED) { }
+
+		const FTextEditParams* m_pParams;
+		LSelectionState m_SelectionState;
+		int m_SelectionStartX;
+	};
+
+public:
+	enum LGeometryType
+	{
+		GEOMETRY_GLYPH,
+		GEOMETRY_CURSOR,
+		GEOMETRY_SELECTION,
+	};
+
+	struct LGlyphGeometry
+	{
+		LGlyphGeometry() : m_Type(GEOMETRY_GLYPH) { }
+
+		FVector2<int16> m_Min;
+		FVector2<int16> m_Max;
+		FVector2<int16> m_MinUV;
+		FVector2<int16> m_MaxUV;
+
+		LGeometryType m_Type : 4;		
+	};
+
+	// Sets the font cache instance to use
+	static void SetFontCache(FFontCache* pFontCache) { ms_pFontCache = pFontCache; }
+
+	// Returns the dimensions of the specified text string with the specified font and flags
+	static ivec2 Measure(const FString& Text, const FFont&);
+	// Build glyph geometry of the specified text string with the specified font and flags
+	static ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont&, int TextStyle, FArrayPOD<LGlyphGeometry>& rGlyphGeometry, const FTextEditParams* = 0x0);
 
 private:
-	static ivec2 InteralProcess(const FString& Text, FFont* pFont, int FontSize, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LIntermediateGlyphData>* pIntermediateGlyphData);
+	//
+	static ivec2 InteralProcess(const FString& Text, const FFont&, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LGlyphGeometry>* pGlyphGeometry, const FTextEditParams*);
+	//
+	static void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LGlyphGeometry>& rGlyphGeometry);
+
+	static FFontCache* ms_pFontCache;
 };

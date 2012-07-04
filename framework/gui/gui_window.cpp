@@ -65,21 +65,21 @@ void FGUIWindowLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 		pSkin->PaintTile(pCanvas, m_SkinPart_Form, FGUIRect::SizeConstruct(FormOffset, Size - FormOffset));
 	}
 
-	// Paint title bar
-	{
-		int FontSize = pElement->GetDefaultFontSize();
-		FFont* pFont = pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	//// Paint title bar
+	//{
+	//	int FontSize = pElement->GetDefaultFontSize();
+	//	FFont* pFont = pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-		int TitleBarWidth = FMin(pCanvas->MeasureText(pFont, FontSize, Caption) + 48, Size.x);
+	//	int TitleBarWidth = FMin(pCanvas->MeasureText(pFont, FontSize, Caption) + 48, Size.x);
 
-		if (Data)
-			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBarActive, FCanvasRect::SizeConstruct(0, 0, TitleBarWidth, 0));
-		else
-			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBar, FCanvasRect::SizeConstruct(0, 0, TitleBarWidth, 0));
+	//	if (Data)
+	//		pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBarActive, FCanvasRect::SizeConstruct(0, 0, TitleBarWidth, 0));
+	//	else
+	//		pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBar, FCanvasRect::SizeConstruct(0, 0, TitleBarWidth, 0));
 
-		// Paint text
-		pCanvas->PaintText(GetCaptionRect(pElement), Caption, pFont, FontSize, F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
-	}
+	//	// Paint text
+	//	pCanvas->PaintText(GetCaptionRect(pElement), Caption, pFont, FontSize, F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	//}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

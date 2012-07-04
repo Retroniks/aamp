@@ -10,6 +10,7 @@
 #include <framework/base/math/vec2.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/util/color.h>
+#include <framework/graphics/render/renderdrv.h>
 
 class FCanvas;
 class FInputStream;
@@ -98,7 +99,7 @@ public:
 	void PaintTileH(FCanvas*, const FGUISkinPart&, const FGUIRect&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
 	void PaintTileV(FCanvas*, const FGUISkinPart&, const ivec2& Position, int Height, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
 
-	FFont* GetFont(FGUIFont Font);
+	//FFont* GetFont(FGUIFont Font);
 	int GetFontSize() const { return m_FontSize; }
 	const FColor128f& GetColor(FGUIColor Color) const { return m_ColorPalette[Color]; }
 	const FPropertyTreeHashKey& GetElementProperties(const FHashKey& Key) const { return m_Properties.GetContainer(Key); }
@@ -113,5 +114,5 @@ private:
 	FTextureSP m_Textures[TEXTUREID_MAX];
 
 	FPropertyTreeHashKey m_Properties;
-	FFontContainer m_FontContainer;
+	//FFontContainer m_FontContainer;
 };

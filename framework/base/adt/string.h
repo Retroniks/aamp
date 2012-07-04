@@ -71,6 +71,8 @@ public:
 	void InsertAt(int Index, const FString& Text);
 	// Removes the char at the specified index
 	void RemoveAt(int Index);
+	// Removes the chars in the range [iStart, iEnd)
+	void RemoveRange(int iStart, int iEnd);
 	// Removes the last char
 	void PopBack();
 	// Format string using printf syntax

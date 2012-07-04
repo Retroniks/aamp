@@ -24,22 +24,6 @@ enum FCanvasSpace
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCanvasTextEditParams
-// Description: Optional parameters for text rendering
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FCanvasTextEditParams
-{
-	// If true the typical blinking cursor will be painted at m_CursorPosition
-	bool m_bPaintCursor;
-	// If true the selected range of characters will be highlighted
-	bool m_bPaintSelection;
-	// Cursor position
-	int32 m_CursorPosition;
-	// Selection from this position to cursor
-	int32 m_SelectionStart;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FCanvas
 // Description: Interface for drawing 2D elements
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -56,7 +40,7 @@ public:
 	virtual void PopViewport() pure;
 
 	// Paints text in the input rectangle with the specified text style
-	virtual ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, FFont*, int FontSize, const FColor32& Color, int TextStyle = 0, FCanvasTextEditParams* = 0x0, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	virtual ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont&, const FColor32& Color, int TextStyle = 0, FTextEditParams* = 0x0, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a line between to points
 	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a filled rectangle
@@ -67,7 +51,4 @@ public:
 	virtual void PaintTexture(const FCanvasRect& Rect, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a texture with custom texture coordinates
 	virtual void PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
-
-	int MeasureText(FFont*, int FontSize, const FString&) const; // REMOVE
-	int MeasureText(FFont*, int FontSize, const FString&, int iBegin, int iEnd) const; // REMOVE
 };

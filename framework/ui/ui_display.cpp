@@ -136,6 +136,8 @@ void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArr
 {
 	int PaintFlags = 0;
 
+	if (m_FocusedWidget.Lock() == ArrangedWidget.m_pWidget)
+		PaintFlags |= FWidget::PAINTFLAG_FOCUSED;
 	if (m_HoveredWidget.Lock() == ArrangedWidget.m_pWidget)
 		PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 

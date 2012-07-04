@@ -101,6 +101,7 @@ public:
 	void GenerateNormalMap(FImage& rDest, fp32 Slope = 255.0f);
 
 	bool IsValid() const;
+	int GetPitch() const			{ return m_Width; }
 	int GetWidth() const			{ return m_Width; }
 	int GetHeight() const			{ return m_Height; }
 	int GetBitsPerPixel() const		{ return m_BytesPerPixel << 3; }

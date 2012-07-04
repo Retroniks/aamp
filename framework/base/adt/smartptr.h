@@ -175,7 +175,7 @@ public:
 	}
 
 	F_FORCEINLINE T&	operator * ()							const	{ return *m_pPtr; }
-	F_FORCEINLINE T* 	operator -> ()							const 	{ return m_pPtr; }
+	F_FORCEINLINE T* 	operator -> ()							const 	{ F_ASSERT(m_pPtr); return m_pPtr; }
 	F_FORCEINLINE bool 	operator <  (const FWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
 	F_FORCEINLINE bool 	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
 	F_FORCEINLINE bool 	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }

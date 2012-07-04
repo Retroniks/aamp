@@ -97,29 +97,29 @@ bool FGUISkin::Load(FInputStream& Stream)
 		m_ColorPalette[F_GUI_COLOR_HIGHLIGHT_INACTIVE] = Color;
 	}
 
-	// Create fonts
-	{
-		const FPropertyTreeHashKey& FontReg = SkinReg.GetContainer("FONTS");
+	//// Create fonts
+	//{
+	//	const FPropertyTreeHashKey& FontReg = SkinReg.GetContainer("FONTS");
 
-		FString Filename;
+	//	FString Filename;
 
-		FontReg.GetValue("DEFAULT", Filename);
-		m_FontContainer.Add(Filename);
+	//	FontReg.GetValue("DEFAULT", Filename);
+	//	m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("DEFAULTBOLD", Filename);
-		m_FontContainer.Add(Filename);
+	//	FontReg.GetValue("DEFAULTBOLD", Filename);
+	//	m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("CUSTOM1", Filename);
-		m_FontContainer.Add(Filename);
+	//	FontReg.GetValue("CUSTOM1", Filename);
+	//	m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("CUSTOM2", Filename);
-		m_FontContainer.Add(Filename);
+	//	FontReg.GetValue("CUSTOM2", Filename);
+	//	m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("CUSTOM3", Filename);
-		m_FontContainer.Add(Filename);
+	//	FontReg.GetValue("CUSTOM3", Filename);
+	//	m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("DEFAULTSIZE", m_FontSize);
-	}
+	//	FontReg.GetValue("DEFAULTSIZE", m_FontSize);
+	//}
 
 	m_Properties = SkinReg.GetContainer("ELEMENTS");
 
@@ -144,14 +144,14 @@ FArray<FGUISkin::LTextureLoadInfo> FGUISkin::GetTextureLoadInfo()
 	return LoadInfoList;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFont
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFont* FGUISkin::GetFont(FGUIFont Font)
-{
-	return m_FontContainer.Get(Font);
-}
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	GetFont
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//FFont* FGUISkin::GetFont(FGUIFont Font)
+//{
+//	return m_FontContainer.Get(Font);
+//}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PaintIcon16

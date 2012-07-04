@@ -7,42 +7,51 @@
 #pragma once
 
 #include <framework/base/delegate.h>
+#include <framework/base/adt/map.h>
 #include <framework/base/adt/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>
 
 typedef FSharedPtr<FTexture> FTextureSP;
 
-// Fonts
-enum FUIFont
+// Color palette
+enum FUIColor
 {
-	F_UI_FONT_DEFAULT,
-	F_UI_FONT_DEFAULT_BOLD,
-	F_UI_FONT_CUSTOM0,
-	F_UI_FONT_CUSTOM1,
-	F_UI_FONT_CUSTOM2,
-	F_UI_FONT_CUSTOM3,
-	F_UI_MAX_FONTS
+	F_UI_COLOR_TEXT,
+	F_UI_COLOR_HIGHLIGHT,
+	F_UI_COLOR_HIGHLIGHT_INACTIVE,
+	F_UI_MAX_COLORS,
+};
+
+// Type faces
+enum FUITypeFace
+{
+	F_UI_TYPEFACE_DEFAULT,
+	F_UI_TYPEFACE_DEFAULT_BOLD,
+	F_UI_TYPEFACE_CUSTOM0,
+	F_UI_TYPEFACE_CUSTOM1,
+	F_UI_TYPEFACE_CUSTOM2,
+	F_UI_TYPEFACE_CUSTOM3,
+	F_UI_MAX_TYPEFACES
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FUIImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FUIImage
+struct FUIBrush
 {
 	// Paint an image
 	void Paint(FCanvas* pCanvas, const FCanvasRect&) const;
-
-	int GetWidth() const { return m_TextureRect.GetWidth(); }
-	int GetHeight() const { return m_TextureRect.GetHeight(); }
 
 	// Texture
 	FTexture* m_pTexture;
 	// Texture coordinates
 	FCanvasRect m_TextureRect;
-	// 
+	// Texture margin
 	FCanvasMargin m_TextureMargin;
+	// Modulative color
+	FColor32 m_Color;
 	//
 	int16 m_ContentFontSize;
 };
@@ -53,28 +62,33 @@ struct FUIImage
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FUIStyle
 {
-	typedef FDelegate1<const FString&, FTextureSP>& LTextureLoader;
-
 public:
+	typedef FDelegate2<const FString&, FImage&, bool> LImageLoader;
+	typedef FDelegate1<const FString&, FSharedPtr<FTypeFace> > LTypeFaceLoader;
+
 	// Load from file
-	bool Load(const FString& Filename, LTextureLoader pfnTextureLoader);
+	bool Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader);
 	// Paint an image
 	void PaintImage(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&);
 	// Find a image by name
-	const FUIImage* FindImage(const FHashKey& NameHash);
+	const FUIBrush* FindBrush(const FHashKey& NameHash);
 
 	// Returns a specific font
-	FFont* GetFont(FUIFont Font) { return m_FontContainer.Get(Font); }
+	FFont GetFont(FUITypeFace Font, int Size = 0) { return m_TypeFaces[Font]->GetFont(Size > 0 ? Size : m_DefaultFontSize); }
+	// Return a color from the palette
+	const FColor32& GetColor(FUIColor Color) const { return m_ColorPalette[Color]; }
 	// Returns the default font size
 	int GetDefaultFontSize() const { return m_DefaultFontSize; }
 
 private:
 	// All image definitions
-	FMap<uint32, FUIImage> m_Images;
+	FMap<uint32, FUIBrush> m_Brushes;
 	// Skin texture
-	FTextureSP m_Texture;
-	// Font container
-	FFontContainer m_FontContainer;
-	// The default font size
+	FTexture m_Texture;
+	// Type faces
+	FSharedPtr<FTypeFace> m_TypeFaces[F_UI_MAX_TYPEFACES];
+	// Color palette
+	FColor32 m_ColorPalette[F_UI_MAX_COLORS];
+	// Default font size
 	int32 m_DefaultFontSize;
 };

@@ -68,7 +68,8 @@ public:
 
 	// Modifies this to be the union of itself and the specified rect
 	void Union(const FRect<T>& Rect);
-	// Modifies this to be the intersection of itself and the specified rect
+	// Modifies this to be the intersection of itself and the specified rect 	editor_d.exe!UCanvasImpl::AddQuad(UCanvasImpl::LBatch * pBatch, const FVector2<int> & Min, const FVector2<int> & Max, const FVector2<int> & MinUV, const FVector2<int> & MaxUV, int Z)  Line 209 + 0x14 bytes	C++
+
 	void Intersect(const FRect<T>& Rect);
 	// Returns true if this rect overlaps the specified rect
 	bool Overlaps(const FRect<T>& Rect) const;

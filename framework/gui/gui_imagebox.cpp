@@ -28,17 +28,17 @@ void FGUIImageBox::OnProperties(const FPropertyTreeHashKey& Properties)
 {
 	FGUIElement::OnProperties(Properties);
 
-	FImage Image;
-	FString Filename;
+	//FImage Image;
+	//FString Filename;
 
-	Properties.GetValue("FILENAME", Filename);
-	Properties.GetValue("POSITION", m_Position);
+	//Properties.GetValue("FILENAME", Filename);
+	//Properties.GetValue("POSITION", m_Position);
 
-	if (Image.Load(Filename))
-	{
-		m_Texture.Create(Image, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
-		m_Size = m_Texture.GetDimensions();
-	}
+	//if (Image.Load(Filename))
+	//{
+	//	m_Texture.Create(Image, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
+	//	m_Size = m_Texture.GetDimensions();
+	//}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

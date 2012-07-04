@@ -78,9 +78,9 @@ public:
 	// Returns true if the number of properties and sub-trees are zero
 	bool IsEmpty() const { return m_Properties.IsEmpty() && m_Containers.IsEmpty(); }
 	// Returns the number of properties on this level
-	int GetNumProperties() const { return m_Properties.GetSize(); }
+	int GetNumProperties() const { return m_Properties.GetLength(); }
 	// Returns the number of sub-trees on this level
-	int GetNumContainers() const { return m_Containers.GetSize(); }
+	int GetNumContainers() const { return m_Containers.GetLength(); }
 	// Get a property value in a string format and returns true on success
 	bool GetValueAsString(LKeyCRef Key, FString& rValue)	const;
 

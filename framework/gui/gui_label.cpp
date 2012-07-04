@@ -27,7 +27,7 @@ void FGUILabel::OnProperties(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUILabel::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	//FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-	pCanvas->PaintText(GetContentRect(), m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
+	//pCanvas->PaintText(GetContentRect(), m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
 }

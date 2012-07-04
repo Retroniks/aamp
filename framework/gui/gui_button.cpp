@@ -52,14 +52,14 @@ void FGUIButtonLook_Standard::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEle
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, pElement->GetRect());
 
 	// Paint text
-	int FontSize = pElement->GetDefaultFontSize();
-	FFont* pFont = pElement->GetDefaultFont();
-	const FString& Text = pButton->GetText();
+	//int FontSize = pElement->GetDefaultFontSize();
+	//FFont* pFont = pElement->GetDefaultFont();
+	//const FString& Text = pButton->GetText();
 
-	if (Data)
-		pCanvas->PaintText(pButton->GetContentRect() + ivec2(1, 1), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
-	else
-		pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	//if (Data)
+	//	pCanvas->PaintText(pButton->GetContentRect() + ivec2(1, 1), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	//else
+	//	pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -106,11 +106,11 @@ void FGUIButtonLook_Toggle::OnPaint(FCanvas* pCanvas, FGUISkin* pSkin, FGUIEleme
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, pElement->GetRect());
 
 	// Paint text
-	int FontSize = pElement->GetDefaultFontSize();
-	FFont* pFont = pElement->GetDefaultFont();
-	const FString& Text = pButton->GetText();
+	//int FontSize = pElement->GetDefaultFontSize();
+	//FFont* pFont = pElement->GetDefaultFont();
+	//const FString& Text = pButton->GetText();
 
-	pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	//pCanvas->PaintText(pButton->GetContentRect(), Text, pFont, FontSize, pSkin->GetColor(F_GUI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

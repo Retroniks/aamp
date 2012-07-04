@@ -61,51 +61,51 @@ void FGUITextBox::OnProperties(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUITextBox::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	//FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-	if (!m_bEmbeddedMode)
-	{
-		m_pSkin->PaintTile(pCanvas, m_SkinPart, GetRect());
-	}
+	//if (!m_bEmbeddedMode)
+	//{
+	//	m_pSkin->PaintTile(pCanvas, m_SkinPart, GetRect());
+	//}
 
-	{
-		FCanvasRect Rect = GetContentRect();
+	//{
+	//	FCanvasRect Rect = GetContentRect();
 
-		int OffsetX = 0;
-		int CursorPixelPos = pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos + 1);
+	//	int OffsetX = 0;
+	//	int CursorPixelPos = pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos + 1);
 
-		if (CursorPixelPos > m_Size.x-4)
-			OffsetX = m_Size.x-4 - CursorPixelPos;
+	//	if (CursorPixelPos > m_Size.x-4)
+	//		OffsetX = m_Size.x-4 - CursorPixelPos;
 
-		if (m_SelectionPos != m_CursorPos)
-		{
-			int x0 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos);
-			int x1 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_SelectionPos);
+	//	if (m_SelectionPos != m_CursorPos)
+	//	{
+	//		int x0 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos);
+	//		int x1 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_SelectionPos);
 
-			FFontMetrics FontMetrics;
-			pFont->GetMetrics(GetDefaultFontSize(), FontMetrics);
+	//		FFontMetrics FontMetrics;
+	//		pFont->GetMetrics(GetDefaultFontSize(), FontMetrics);
 
-			pCanvas->PaintRect(FCanvasRect(x0, 0, x1, FontMetrics.m_Height), m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT));
-		}
+	//		pCanvas->PaintRect(FCanvasRect(x0, 0, x1, FontMetrics.m_Height), m_pSkin->GetColor(F_GUI_COLOR_HIGHLIGHT));
+	//	}
 
-		pCanvas->PaintText(Rect, m_Text, pFont, m_TextSize, F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
+	//	pCanvas->PaintText(Rect, m_Text, pFont, m_TextSize, F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
 
-		//if (!m_bReadOnly && HasFocus())
-		//{
-		//	FFontGlyphInfo GlyphInfo;
+	//	//if (!m_bReadOnly && HasFocus())
+	//	//{
+	//	//	FFontGlyphInfo GlyphInfo;
 
-		//	pFont->GetGlyphInfo('|', m_TextSize, GlyphInfo);
-		//	CursorPixelPos = -GlyphInfo.m_AdvanceX/ 2;
+	//	//	pFont->GetGlyphInfo('|', m_TextSize, GlyphInfo);
+	//	//	CursorPixelPos = -GlyphInfo.m_AdvanceX/ 2;
 
-		//	for (int i = 0; i < m_CursorPos; i++)
-		//	{
-		//		pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
-		//		CursorPixelPos += GlyphInfo.m_AdvanceX;
-		//	}
+	//	//	for (int i = 0; i < m_CursorPos; i++)
+	//	//	{
+	//	//		pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
+	//	//		CursorPixelPos += GlyphInfo.m_AdvanceX;
+	//	//	}
 
-		//	pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
-		//}
-	}
+	//	//	pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
+	//	//}
+	//}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -206,26 +206,26 @@ void FGUITextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Even
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUITextBox::OnMouseClick(const FInputState& InputState, int Button)
 {
-	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
-	FFontGlyphInfo GlyphInfo;
+	//FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	//FFontGlyphInfo GlyphInfo;
 
-	int TextX = 0;
-	int MouseX = GetRelativePosition(InputState.GetMousePosition()).x;
+	//int TextX = 0;
+	//int MouseX = GetRelativePosition(InputState.GetMousePosition()).x;
 
-	for (int i = 0; i < m_Text.GetLength(); i++)
-	{
-		pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
-		TextX += GlyphInfo.m_AdvanceX;
+	//for (int i = 0; i < m_Text.GetLength(); i++)
+	//{
+	//	pFont->GetGlyphInfo(m_Text[i], m_TextSize, GlyphInfo);
+	//	TextX += GlyphInfo.m_AdvanceX;
 
-		if (TextX >= MouseX)
-		{
-			if (FAbs(TextX - MouseX) < FAbs((TextX - GlyphInfo.m_AdvanceX) - MouseX))
-				SetCursorPos(i + 1);
-			else
-				SetCursorPos(i);
-			break;
-		}
-	}
+	//	if (TextX >= MouseX)
+	//	{
+	//		if (FAbs(TextX - MouseX) < FAbs((TextX - GlyphInfo.m_AdvanceX) - MouseX))
+	//			SetCursorPos(i + 1);
+	//		else
+	//			SetCursorPos(i);
+	//		break;
+	//	}
+	//}
 
 //	if (MouseX >= TextX)
 //		SetCursorPos(m_Text.GetLength());

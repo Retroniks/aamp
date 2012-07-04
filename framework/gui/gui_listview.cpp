@@ -156,21 +156,21 @@ const FColor128f& FGUIListViewItem::GetSelectionColor() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIListViewItem_String::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	//FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-	FCanvasRect Rect = GetContentRect();
+	//FCanvasRect Rect = GetContentRect();
 
-	if (IsSelected())
-		pCanvas->PaintRect(Rect, GetSelectionColor());
+	//if (IsSelected())
+	//	pCanvas->PaintRect(Rect, GetSelectionColor());
 
-	if (m_iIcon >= 0)
-	{
-		Rect.MoveLeft(20);
-		m_pSkin->PaintIcon16(pCanvas, ivec2(0, 0), m_iIcon);
-		pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
-	}
-	else
-		pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
+	//if (m_iIcon >= 0)
+	//{
+	//	Rect.MoveLeft(20);
+	//	m_pSkin->PaintIcon16(pCanvas, ivec2(0, 0), m_iIcon);
+	//	pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
+	//}
+	//else
+	//	pCanvas->PaintText(Rect, m_Text, pFont, GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -464,10 +464,11 @@ bool FGUIElement::IsVisible() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FFont* FGUIElement::GetDefaultFont()
 {
-	if (m_Styles & STYLE_TEXT_BOLD)
-		return m_pSkin->GetFont(F_GUI_FONT_DEFAULT_BOLD);
-	else
-		return m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	return 0x0;
+	//if (m_Styles & STYLE_TEXT_BOLD)
+	//	return m_pSkin->GetFont(F_GUI_FONT_DEFAULT_BOLD);
+	//else
+	//	return m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

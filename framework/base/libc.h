@@ -95,32 +95,28 @@ fp64 FArcTan2(fp64, fp64);
 
 // e^x
 fp32 FExp(fp32);
-// e^x
 fp64 FExp(fp64);
 // Power of
 fp32 FPow(fp32, fp32);
-// Power of
 fp64 FPow(fp64, fp64);
 // Square root
 fp32 FSqrt(fp32);
-// Square root
 fp64 FSqrt(fp64);
 // 1 / square root
 fp32 FSqrtRcp(fp32);
-// 1 / square root
 fp64 FSqrtRcp(fp64);
 // Log 2
 fp32 FLog2(fp32);
-// Log 2
 fp64 FLog2(fp64);
-// Log 2
 uint32 FLog2(uint32);
 // Log 10
 fp32 FLog10(fp32);
-// Log 10
 fp64 FLog10(fp64);
 // Returns true if the specified integer is a power of two
 bool FIsPow2(int);
+// Floating-point modulo
+fp32 FModulo(fp32 x, fp32 y);
+fp64 FModulo(fp64 x, fp64 y);
 
 // Returns true if the parameter is any printable character other than a space
 bool FIsGraph(int Char);

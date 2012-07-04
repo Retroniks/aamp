@@ -315,39 +315,39 @@ void FGUIFrame::CreateLook()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIFrame::OnPaint(FCanvas* pCanvas)
 {
-	FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
+	//FFont* pFont = m_pSkin->GetFont(F_GUI_FONT_DEFAULT);
 
-	if (!HasStyle(STYLE_FOLDABLE))
-	{
-		// Update tab size
-		for (int i = 0; i < m_Buttons.GetLength(); i++)
-		{
-			int SizeX = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Buttons[i]->GetText()) + 36;
-			m_Buttons[i]->SetSizeX(SizeX);
-		}
+	//if (!HasStyle(STYLE_FOLDABLE))
+	//{
+	//	// Update tab size
+	//	for (int i = 0; i < m_Buttons.GetLength(); i++)
+	//	{
+	//		int SizeX = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Buttons[i]->GetText()) + 36;
+	//		m_Buttons[i]->SetSizeX(SizeX);
+	//	}
 
-		// Update tab position
-		if (HasStyle(STYLE_TAB_ALIGN_RIGHT))
-		{
-			int PosX = m_TabOffset.x + m_Size.x - 2;
+	//	// Update tab position
+	//	if (HasStyle(STYLE_TAB_ALIGN_RIGHT))
+	//	{
+	//		int PosX = m_TabOffset.x + m_Size.x - 2;
 
-			for (int i = 0; i < m_Buttons.GetLength(); i++)
-			{
-				PosX -= m_Buttons[i]->GetSize().x;
-				m_Buttons[i]->SetPositionX(PosX);
-			}
-		}
-		else
-		{
-			int PosX = m_TabOffset.x + 2;
+	//		for (int i = 0; i < m_Buttons.GetLength(); i++)
+	//		{
+	//			PosX -= m_Buttons[i]->GetSize().x;
+	//			m_Buttons[i]->SetPositionX(PosX);
+	//		}
+	//	}
+	//	else
+	//	{
+	//		int PosX = m_TabOffset.x + 2;
 
-			for (int i = 0; i < m_Buttons.GetLength(); i++)
-			{
-				m_Buttons[i]->SetPositionX(PosX);
-				PosX += m_Buttons[i]->GetSize().x;
-			}
-		}
-	}
+	//		for (int i = 0; i < m_Buttons.GetLength(); i++)
+	//		{
+	//			m_Buttons[i]->SetPositionX(PosX);
+	//			PosX += m_Buttons[i]->GetSize().x;
+	//		}
+	//	}
+	//}
 
-	FGUIElement::OnPaint(pCanvas);
+	//FGUIElement::OnPaint(pCanvas);
 }

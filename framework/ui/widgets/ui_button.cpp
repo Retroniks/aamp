@@ -70,11 +70,16 @@ void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rec
 	else
 		pStyle->PaintImage(pCanvas, "BUTTON.UP", Rect);
 
-	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
-	pCanvas->PaintText(Rect, m_Text, pFont, pStyle->GetDefaultFontSize(), F_COLOR_BLACK, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
-
 	if (PaintFlags & PAINTFLAG_HOVERED)
-		pCanvas->PaintFrame(Rect, FColor32(255, 255, 0));
+		pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
+
+	FFont Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FColor32& TextColor = pStyle->GetColor(F_UI_COLOR_TEXT);
+
+	if (m_bDown)
+		pCanvas->PaintText(Rect + ivec2(1), m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	else
+		pCanvas->PaintText(Rect, m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -117,8 +122,8 @@ void FButton::OnMouseLeave(FEventContext&, const FInputState&)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FButton::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
 {
-	FFont* pFont = pStyle->GetFont(F_UI_FONT_DEFAULT);
-	ivec2 Measure = FTextProcessor::Measure(m_Text, pFont, pStyle->GetDefaultFontSize());
+	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 	return ivec2(FMax(70, Measure.x + 32), Measure.y * 3);
 }
