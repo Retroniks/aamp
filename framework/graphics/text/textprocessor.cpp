@@ -23,57 +23,58 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont& Font)
 // Function:	BuildGeometry
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont& Font, int TextStyle, FArrayPOD<LGlyphGeometry>& rGlyphGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont& Font, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
-	return InteralProcess(Text, Font, TextStyle, &LayoutRect, &rGlyphGeometry, pTextEditParams);
+	return InteralProcess(Text, Font, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	InteralProcess
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LGlyphGeometry>* pGlyphGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT2(ms_pFontCache, "A font cache instance needs to be set in order for FTextProcessor to work");
 
 	FFontMetrics FontMetrics = Font.GetMetrics();
 	LTextEditState TextEditState(pTextEditParams);
 
-	if (pGlyphGeometry)
+	if (pTextGeometry)
 	{
-		pGlyphGeometry->Clear();
-		pGlyphGeometry->Reserve(Text.GetLength());
+		pTextGeometry->Clear();
+		pTextGeometry->Reserve(Text.GetLength());
 	}
 
 	int PenX = 0;
 	int PenY = 0;
 	int nLines = 0;
 	int nChars = 0;
+	int iFirstLineGlyphData = 0;
 	int LineMinX = F_INT32_MAX;
 	int LineMaxX = F_INT32_MIN;
 	int TextBlockWidth = 0;
-	int iFirstLineGlyphData = 0;
-	bool bIgnoreLine = false;
 	uint32 LeftSideGlyph = 0;
+	bool bIgnoreLine = false;
 
-	if (pTextEditParams && pGlyphGeometry)
-		BuildTextEditGeometry(TextEditState, FontMetrics, PenX, PenY, nChars, false, *pGlyphGeometry);
-
+	const int Length = Text.GetLength();
 	const char* pText = Text.GetPtr();
-	for (; *pText; pText++)
-	{
-		bool bLineBreak = false;
-		bool bLastChar = pText[1] == 0;
 
-		switch (*pText)
+	for (int i = 0; i <= Length; i++)
+	{
+		const char Char = pText[i];
+
+		bool bLineBreak = Char == '\n';
+		bool bTerminator = Char == 0;
+
+		if (pTextEditParams && pTextGeometry)
+			BuildTextEditGeometry(TextEditState, FontMetrics, PenX, PenY, nChars, bLineBreak, *pTextGeometry);
+
+		switch (Char)
 		{
 			// Ignore
-		case '\r':
-			break;
-			// New Line
-		case '|':
+		case 0:
 		case '\n':
-			bLineBreak = true;
+		case '\r':
 			break;
 			// Set attributes
 		case '\a':
@@ -82,7 +83,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 		default:
 			if (!bIgnoreLine)
 			{
-				const FCachedGlyph& CachedGlyph = ms_pFontCache->CacheGlyph(Font, *pText);
+				const FCachedGlyph& CachedGlyph = ms_pFontCache->CacheGlyph(Font, Char);
 
 				ivec2 QuadMin = ivec2(PenX, PenY) + CachedGlyph.m_Offset;
 				ivec2 QuadMax = QuadMin + (CachedGlyph.m_MaxUV - CachedGlyph.m_MinUV);
@@ -90,20 +91,20 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 				// Kerning
 				if (LeftSideGlyph)
 				{
-					int Kerning = Font.GetKerning(LeftSideGlyph, *pText);
+					int Kerning = Font.GetKerning(LeftSideGlyph, Char);
 					QuadMin[0] += Kerning;
 					QuadMax[0] += Kerning;
 				}
 
-				if (pGlyphGeometry)
+				if (pTextGeometry)
 				{
-					pGlyphGeometry->Expand(1);
-					LGlyphGeometry& rGlyphGeometry = pGlyphGeometry->GetLast();
+					pTextGeometry->Expand(1);
+					LTextGeometry& rTextGeometry = pTextGeometry->GetLast();
 
-					rGlyphGeometry.m_Min = QuadMin;
-					rGlyphGeometry.m_Max = QuadMax;
-					rGlyphGeometry.m_MinUV = CachedGlyph.m_MinUV;
-					rGlyphGeometry.m_MaxUV = CachedGlyph.m_MaxUV;
+					rTextGeometry.m_Min = QuadMin;
+					rTextGeometry.m_Max = QuadMax;
+					rTextGeometry.m_MinUV = CachedGlyph.m_MinUV;
+					rTextGeometry.m_MaxUV = CachedGlyph.m_MaxUV;
 				}
 
 				PenX += CachedGlyph.m_AdvanceX;
@@ -118,25 +119,32 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 						bIgnoreLine = true;
 				}
 
-				LeftSideGlyph = *pText;
+				LeftSideGlyph = Char;
 			}
 		}
-		
+
+		// Move the pen to the next line on a line break
+		if (bLineBreak)
+		{
+			PenX = 0;
+			PenY += FontMetrics.m_Height;
+		}
+
 		// Increase the number of characters processed
 		nChars++;
 
 		// Enter this block on a new line or on the last character
-		if (bLineBreak || bLastChar)
+		if (bLineBreak || bTerminator)
 		{
 			// Calculate the width of this line and update the max width of any line
-			int LineWidth = (LineMaxX - LineMinX);
+			int LineWidth = (LineMaxX > LineMinX) ? (LineMaxX - LineMinX) : 0;
 			TextBlockWidth = FMax(TextBlockWidth, LineWidth);
 
 			// Align line horizontally
 			if (pLayoutRect)
 			{
 				int HorizontalOffset = 0;
-				int nGlyphGeometry = pGlyphGeometry->GetLength();
+				int nTextGeometry = pTextGeometry->GetLength();
 
 				if (TextStyle & F_TEXTSTYLE_ALIGN_H_CENTER)
 					HorizontalOffset = (pLayoutRect->GetWidth() - LineWidth) / 2 - LineMinX;
@@ -145,22 +153,15 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 
 				if (HorizontalOffset)
 				{
-					for (int i = iFirstLineGlyphData; i < nGlyphGeometry; i++)
+					for (int i = iFirstLineGlyphData; i < nTextGeometry; i++)
 					{
-						LGlyphGeometry& rGlyphGeometry = (*pGlyphGeometry)[i];
-						rGlyphGeometry.m_Min[0] += HorizontalOffset;
-						rGlyphGeometry.m_Max[0] += HorizontalOffset;
+						LTextGeometry& rTextGeometry = (*pTextGeometry)[i];
+						rTextGeometry.m_Min[0] += HorizontalOffset;
+						rTextGeometry.m_Max[0] += HorizontalOffset;
 					}
 				}
 
-				iFirstLineGlyphData = nGlyphGeometry;
-			}
-
-			// Move the pen to the next line only on a line break (not on the last character)
-			if (bLineBreak)
-			{
-				PenX = 0;
-				PenY += FontMetrics.m_Height;
+				iFirstLineGlyphData = nTextGeometry;
 			}
 
 			LineMinX = F_INT32_MAX;
@@ -173,9 +174,6 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 			if (pLayoutRect && PenY > pLayoutRect->GetHeight())
 				break;
 		}
-
-		if (pTextEditParams && pGlyphGeometry)
-			BuildTextEditGeometry(TextEditState, FontMetrics, PenX, PenY, nChars, !bLastChar && pText[1] == '\n', *pGlyphGeometry);
 	}
 
 	int TextBlockHeight = (nLines - 1)*FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
@@ -183,8 +181,8 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 	// Align text piece vertically
 	if (pLayoutRect)
 	{
-		int nGlyphGeometry = pGlyphGeometry->GetLength();
-		if (nGlyphGeometry > 0)
+		int nTextGeometry = pTextGeometry->GetLength();
+		if (nTextGeometry > 0)
 		{
 			ivec2 Offset = pLayoutRect->GetTopLeftPosition();
 			Offset.y += FontMetrics.m_VisualAscender;
@@ -197,11 +195,11 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 					Offset.y += pLayoutRect->GetHeight() - TextBlockHeight;
 			}
 
-			for (int i = 0; i < nGlyphGeometry; i++)
+			for (int i = 0; i < nTextGeometry; i++)
 			{
-				LGlyphGeometry& rGlyphGeometry = (*pGlyphGeometry)[i];
-				rGlyphGeometry.m_Min += Offset;
-				rGlyphGeometry.m_Max += Offset;
+				LTextGeometry& rTextGeometry = (*pTextGeometry)[i];
+				rTextGeometry.m_Min += Offset;
+				rTextGeometry.m_Max += Offset;
 			}
 		}
 	}
@@ -213,15 +211,15 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 // Function:	BuildTextEditGeometry
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LGlyphGeometry>& rGlyphGeometry)
+void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry)
 {
 	const FTextEditParams* pTextEditParams = rState.m_pParams;
 
 	// Cursor
 	if (pTextEditParams->m_bPaintCursor && pTextEditParams->m_CursorPosition == PenPosition)
 	{
-		rGlyphGeometry.Expand(1);
-		LGlyphGeometry& rCursorGeometry = rGlyphGeometry.GetLast();
+		rTextGeometry.Expand(1);
+		LTextGeometry& rCursorGeometry = rTextGeometry.GetLast();
 
 		rCursorGeometry.m_Type = GEOMETRY_CURSOR;
 		rCursorGeometry.m_Min = ivec2(PenX + 0, PenY - FontMetrics.m_VisualAscender - 2);
@@ -237,18 +235,25 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 		if (rState.m_SelectionState == SELECTION_NOT_STARTED && PenPosition == SelectionStart ||
 			rState.m_SelectionState == SELECTION_START_ON_NEXT_LINE && !bLineBreak)
 		{
-			rState.m_SelectionState = SELECTION_STARTED;
+			// Start selection, but never on line breaks
+			if (bLineBreak)
+				rState.m_SelectionState = SELECTION_START_ON_NEXT_LINE;
+			else
+				rState.m_SelectionState = SELECTION_STARTED;
+
 			rState.m_SelectionStartX = PenX;
 		}
 		else if (rState.m_SelectionState == SELECTION_STARTED && (PenPosition == SelectionEnd || bLineBreak))
 		{
-			rGlyphGeometry.Expand(1);
-			LGlyphGeometry& rCursorGeometry = rGlyphGeometry.GetLast();
+			// Stop selection
+			rTextGeometry.Expand(1);
+			LTextGeometry& rCursorGeometry = rTextGeometry.GetLast();
 
 			rCursorGeometry.m_Type = GEOMETRY_SELECTION;
 			rCursorGeometry.m_Min = ivec2(rState.m_SelectionStartX, PenY - FontMetrics.m_VisualAscender - 2);
 			rCursorGeometry.m_Max = ivec2(PenX, PenY - FontMetrics.m_Descender);
 
+			// If this is a line break continue selection on next line
 			if (bLineBreak && SelectionEnd > PenPosition + 1)
 				rState.m_SelectionState = SELECTION_START_ON_NEXT_LINE;
 			else
