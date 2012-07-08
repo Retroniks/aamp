@@ -10,35 +10,7 @@
 #include <framework/ui/ui_style.h>
 #include <framework/ui/ui_eventimpl.h>
 #include <framework/ui/ui_eventcontext.h>
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FButton
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FButton : public FWidget
-{
-	F_CLASS_DECLARE(FButton, FWidget);
-
-public:
-	// Construct button
-	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Paint button
-	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
-	//
-	virtual bool OnMouseClick(FEventContext&, const FInputState&, int Button);
-	//
-	virtual bool OnMouseRelease(FEventContext&, const FInputState&, int Button);
-	//
-	virtual void OnMouseLeave(FEventContext&, const FInputState&);
-	// Calculates the buttons desired size
-	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
-
-private:
-	FString m_Text;
-	FStringHash m_ClickEvent;
-
-	bool m_bDown;
-};
+#include "ui_button.h"
 
 F_CLASS_REGISTER(FButton);
 
@@ -54,8 +26,6 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
 	m_ClickEvent = Properties.GetValue<FString>("CLICKEVENT", "");
 
-	m_bDown = false;
-
 	return true;
 }
 
@@ -70,8 +40,8 @@ void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rec
 	else
 		pStyle->PaintImage(pCanvas, "BUTTON.UP", Rect);
 
-	if (PaintFlags & PAINTFLAG_HOVERED)
-		pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
+	//if (PaintFlags & PAINTFLAG_HOVERED)
+	//	pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
 
 	FFont Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	const FColor32& TextColor = pStyle->GetColor(F_UI_COLOR_TEXT);
@@ -100,7 +70,7 @@ bool FButton::OnMouseRelease(FEventContext& rEventContext, const FInputState&, i
 {
 	if (m_bDown)
 	{
-		rEventContext.InvokeEvent(m_ClickEvent, FNew FUIEventClick(m_This.Lock(), true));
+		rEventContext.InvokeEvent(m_ClickEvent, FNew FUIClickEvent(m_This, true));
 		m_bDown = false;
 	}
 
@@ -120,7 +90,7 @@ void FButton::OnMouseLeave(FEventContext&, const FInputState&)
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FButton::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
+ivec2 FButton::GetDesiredSize(FUIStyle* pStyle) const
 {
 	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);

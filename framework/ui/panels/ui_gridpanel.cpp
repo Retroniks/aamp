@@ -19,10 +19,12 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
+	// Calculates the desired size of all childs
+	virtual ivec2 GetDesiredSize(FUIStyle* pStyle) const;
 
 private:
-	int m_GridCountH;
-	int m_GridCountV;
+	int m_nRows;
+	int m_nColumns;
 };
 
 F_CLASS_REGISTER(FGridPanel);
@@ -38,8 +40,8 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 
 	bool bSuccess = true;
 
-	bSuccess &= Properties.GetValue("LAYOUTGRIDCOUNTH", m_GridCountH);
-	bSuccess &= Properties.GetValue("LAYOUTGRIDCOUNTV", m_GridCountV);
+	bSuccess &= Properties.GetValue("LAYOUTROWS", m_nRows);
+	bSuccess &= Properties.GetValue("LAYOUTCOLUMNS", m_nColumns);
 
 	return bSuccess;
 }
@@ -54,18 +56,16 @@ void FGridPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 
 	int RectWidth = Rect.GetWidth();
 	int RectHeight = Rect.GetHeight();
-	int GridCountH = m_GridCountH;
-	int GridCountV = m_GridCountV;
-	int GridWidth = RectWidth / GridCountH;
-	int GridHeight = RectHeight / GridCountV;
+	int GridWidth = RectWidth / m_nColumns;
+	int GridHeight = RectHeight / m_nRows;
 
 	for (LChildrenMap::LIterator It = m_Children.GetIterator(); It; ++It)
 	{
 		FWidget* pChild = *It;
 
-		int iGrid = It.GetKey();
-		int GridX = (iGrid % GridCountH) * GridWidth + Rect.GetLeft();
-		int GridY = (iGrid / GridCountH) * GridHeight + Rect.GetTop();
+		int GridIndex = It.GetKey();
+		int GridX = (GridIndex % m_nColumns) * GridWidth + Rect.GetLeft();
+		int GridY = (GridIndex / m_nColumns) * GridHeight + Rect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 
@@ -74,4 +74,40 @@ void FGridPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 
 		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FGridPanel::GetDesiredSize(FUIStyle* pStyle) const
+{
+	FArrayInplacePOD<int, 32> RowHeight;
+	FArrayInplacePOD<int, 32> ColumnWidth;
+
+	RowHeight.SetLength(m_nRows);
+	ColumnWidth.SetLength(m_nColumns);
+
+	for (LChildrenMap::LConstIterator It = m_Children.GetIterator(); It; ++It)
+	{
+		const FWidget* pChild = *It;
+
+		int GridIndex = It.GetKey();
+		int iRow = (GridIndex / m_nColumns);
+		int iColumn = (GridIndex % m_nColumns);
+
+		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyle);
+	
+		RowHeight[iRow] = FMax(RowHeight[iRow], ChildDesiredSize.y);
+		ColumnWidth[iColumn] = FMax(ColumnWidth[iColumn], ChildDesiredSize.x);
+	}
+
+	ivec2 DesiredSize(0, 0);
+
+	for (int i = 0; i < m_nColumns; i++)
+		DesiredSize[0] += ColumnWidth[i];	
+	for (int i = 0; i < m_nRows; i++)
+		DesiredSize[1] += RowHeight[i];	
+
+	return DesiredSize;
 }

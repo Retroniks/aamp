@@ -369,10 +369,10 @@ bool FString::IsEmpty() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsNotEmpty
+// Function:	IsNonEmpty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::IsNotEmpty() const
+bool FString::IsNonEmpty() const
 {
 	return GetLength() > 0;
 }

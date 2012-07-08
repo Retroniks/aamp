@@ -1,6 +1,8 @@
 ImportConfig("config_common.lua")
 
 function Config:Execute()
+	config.settings.config_ext = config.settings.config_ext .. "_p" 
+	
 	config.settings.cc.defines:Add("F_CONFIG_RELEASE")
 
 	if family == "windows" then

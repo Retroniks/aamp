@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/class.h>
+#include <framework/base/adt/flagfield.h>
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
 #include <framework/graphics/raster/canvas.h>
@@ -57,14 +58,21 @@ class FWidget : public FClass
 public:
 	enum LSizeRule
 	{
-		SIZERULE_AUTO, // Use the widgets desired size
-		SIZERULE_FILL, // Fill entire space
+		SIZERULE_AUTO,						// Use the widgets desired size
+		SIZERULE_FILL,						// Fill entire space
 	};
 
-	enum LPaintFlags
+	enum LFlag
 	{
-		PAINTFLAG_HOVERED = F_BIT(0), // Is in focus
-		PAINTFLAG_FOCUSED = F_BIT(1), // Is hovered by pointing device
+		FLAG_TEXT_ALIGN_LEFT	= F_BIT(0),	// Generic flag that the widget may or may not use to align any text content
+		FLAG_TEXT_ALIGN_CENTER	= F_BIT(1),	// ^^^
+		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(2),	// ^^^
+	};
+
+	enum LPaintFlag
+	{
+		PAINTFLAG_HOVERED		= F_BIT(0),	// Is in focus
+		PAINTFLAG_FOCUSED		= F_BIT(1),	// Is hovered by pointing device
 	};
 
 	FWidget();
@@ -101,7 +109,7 @@ public:
 	virtual bool OnMouseWheel(FEventContext&, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets preferred size
-	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
+	virtual ivec2 GetDesiredSize(FUIStyle* pStyle) const;
 	// Returns the event dispatcher if any
 	virtual FUIEventDispatcher* GetEventDispatcher() { return 0x0; }
 
@@ -126,4 +134,6 @@ protected:
 	FRectHorizontalAlign m_HorizontalAlignment;
 	// The space around this widgets
 	FCanvasMargin m_Margin;
+	// Generic flags
+	FFlagField32 m_Flags;
 };

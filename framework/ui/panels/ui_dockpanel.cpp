@@ -53,26 +53,29 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 	{
 		FWidget* pChild = m_Children[i];
 		LDock Dock = m_ChildrenDock[i];
-
-		ivec2 DesiredSize = pChild->GetDesiredSize(pStyle, Rect.GetDimensions());
+		ivec2 DesiredSize;
 
 		ChildRect = Rect;
 
 		switch (Dock)
 		{
 		case DOCK_TOP:
+			DesiredSize = pChild->GetDesiredSize(pStyle);
 			Rect.MoveTop(DesiredSize[1]);
 			ChildRect.SetBottom(Rect.GetTop());
 			break;
 		case DOCK_LEFT:
+			DesiredSize = pChild->GetDesiredSize(pStyle);
 			Rect.MoveLeft(DesiredSize[0]);
 			ChildRect.SetRight(Rect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
+			DesiredSize = pChild->GetDesiredSize(pStyle);
 			Rect.MoveBottom(-DesiredSize[1]);
 			ChildRect.SetTop(Rect.GetBottom());
 			break;
 		case DOCK_RIGHT:
+			DesiredSize = pChild->GetDesiredSize(pStyle);
 			Rect.MoveRight(-DesiredSize[0]);
 			ChildRect.SetLeft(Rect.GetRight());
 			break;
@@ -82,6 +85,10 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		}
 
 		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
+	
+		// If no space is left just return	
+		if (Rect.GetWidth() == 0 || Rect.GetHeight() == 0)
+			return;
 	}
 }
 

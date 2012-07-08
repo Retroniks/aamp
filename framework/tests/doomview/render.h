@@ -8,8 +8,8 @@
 #include <framework/graphics/raster/image.h>
 #include <framework/graphics/util/color.h>
 
-const int VP_WIDTH			= 800;
-const int VP_HEIGHT			= 480;
+const int VP_WIDTH			= 1280;
+const int VP_HEIGHT			= 720;
 const fp32 VP_VFOV			= FMathUtil::DegToRad(90.0f);
 const fp32 VP_ASPECTRATIO	= (fp32)VP_WIDTH / (fp32)VP_HEIGHT;
 const fp32 VP_VIEWPLANEDIST	= FCot(VP_VFOV/2);

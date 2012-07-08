@@ -77,7 +77,7 @@ public:
 	bool Overlaps(const LVec2& Point) const;
 
 	// Positions this rectangle in relation to the layout rectangle
-	void Align(const FRect<T>& LayoutRect, FRectHorizontalAlign, FRectVerticalAlign);
+	void Align(const FRect<T>& LayoutRect, FRectHorizontalAlign, FRectVerticalAlign, T HorizontalOffset = 0, T VerticalOffset = 0);
 
 	// Set top edge
 	void SetTop(T s) { m_Top = s; }
@@ -211,10 +211,10 @@ bool FRect<T>::Overlaps(const LVec2& Point) const
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FRectVerticalAlign VAlign)
+void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FRectVerticalAlign VAlign, T HorizontalOffset, T VerticalOffset)
 {
-	T OffsetH = LayoutRect.m_Left - m_Left;
-	T OffsetV = LayoutRect.m_Top - m_Top;
+	T OffsetH = HorizontalOffset + LayoutRect.m_Left - m_Left;
+	T OffsetV = VerticalOffset + LayoutRect.m_Top - m_Top;
 
 	// Align horizontally
 	switch (HAlign)

@@ -23,7 +23,7 @@ class FUIEvent : public FClass
 	F_CLASS_DECLARE(FUIEvent, FClass);
 
 public:
-	FUIEvent(const FSharedPtr<FWidget>& Source) : m_Source(Source) { }
+	FUIEvent(const FWeakPtr<FWidget>& Source) : m_Source(Source.Lock()) { }
 	// Return the widget that emitted this event
 	const FSharedPtr<FWidget>& GetSource() const { return m_Source; }
 

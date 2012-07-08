@@ -129,7 +129,7 @@ public:
 	// Returns true if the string is empty otherwise false
 	bool IsEmpty() const;
 	// Returns false if the string is empty otherwise true
-	bool IsNotEmpty() const;
+	bool IsNonEmpty() const;
 	// Return true if the specified index is valid
 	bool IsValidIndex(int Index) const;
 

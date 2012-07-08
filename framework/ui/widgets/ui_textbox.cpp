@@ -4,61 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/adt/flagfield.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_display.h>
-#include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_style.h>
 #include <framework/ui/ui_eventimpl.h>
 #include <framework/ui/ui_eventcontext.h>
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FTextBox
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FTextBox : public FWidget
-{
-	F_CLASS_DECLARE(FTextBox, FWidget);
-
-	enum
-	{
-		FLAG_READONLY	= F_BIT(0),
-		FLAG_MULTILINE	= F_BIT(1),
-		FLAG_CENTER		= F_BIT(2),
-	};
-
-public:
-	// Construct text box
-	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Paint text box
-	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
-	//
-	virtual bool OnMouseClick(FEventContext&, const FInputState&, int Button);
-	//
-	virtual void OnKeyboardType(FEventContext&, const FInputState&, const FInputEvent& Event, const FString& Text);
-	//
-	virtual void OnKeyboardScanCode(FEventContext&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
-	// Calculates the desired size
-	virtual ivec2 GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const;
-
-private:
-	void SetCursorPosition(int Pos);
-	// Remove all selected characters
-	void DeleteSelection();
-
-private:
-	FString m_Text;
-	FStringHash m_TypeEvent;
-	FFlagField32 m_Flags;
-
-	fp64 m_CursorBlinkStart;
-
-	int32 m_CursorPosition;
-	int32 m_SelectionStart;
-
-	bool m_bDoSelect;
-};
+#include "ui_textbox.h"
 
 F_CLASS_REGISTER(FTextBox);
 
@@ -68,15 +20,15 @@ F_CLASS_REGISTER(FTextBox);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = { "readonly", "multiline", "center", 0x0 };
+	const char* ppFlagTbl[] = { "readonly", "multiline", 0x0 };
 
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	m_Text = Properties.GetValue<FString>("TEXT", "");
-	//m_ClickEvent = Properties.GetValue<FString>("CLICKEVENT", "");
+	m_TypeEvent = Properties.GetValue<FString>("TYPEEVENT", "");
 
-	m_Flags = Properties.ParseFlags<int>("FLAGS", ppFlagTbl);
+	m_TextBoxFlags = Properties.ParseFlags<int>("TEXTBOXFLAGS", ppFlagTbl);
 	m_CursorBlinkStart = FSystem::GetTime();
 	m_CursorPosition = 0;
 	m_SelectionStart = 0;
@@ -94,10 +46,12 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
 
 	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
-	int TextStyle = m_Flags.IsSet(FLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
+	int TextStyle = m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
 
-	if (m_Flags.IsSet(FLAG_CENTER))
+	if (m_Flags.IsSet(FLAG_TEXT_ALIGN_CENTER))
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_CENTER;
+	else if (m_Flags.IsSet(FLAG_TEXT_ALIGN_RIGHT))
+		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
 
 	// Paint box
 	const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
@@ -108,7 +62,7 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 
 	// Paint text
 	FTextEditParams TextEditParams;
-	TextEditParams.m_bPaintCursor = !m_Flags.IsSet(FLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
+	TextEditParams.m_bPaintCursor = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
 	TextEditParams.m_bPaintSelection = m_SelectionStart != m_CursorPosition;
 	TextEditParams.m_CursorPosition = m_CursorPosition;
 	TextEditParams.m_SelectionPosition = m_SelectionStart;
@@ -139,9 +93,9 @@ bool FTextBox::OnMouseClick(FEventContext& rEventContext, const FInputState&, in
 // Function:	OnKeyboardType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::OnKeyboardType(FEventContext&, const FInputState&, const FInputEvent& Event, const FString& Text)
+void FTextBox::OnKeyboardType(FEventContext& rEventContext, const FInputState&, const FInputEvent& Event, const FString& Text)
 {
-	if (m_Flags.IsSet(FLAG_READONLY))
+	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
 
 	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
@@ -150,7 +104,8 @@ void FTextBox::OnKeyboardType(FEventContext&, const FInputState&, const FInputEv
 	m_Text.InsertAt(m_CursorPosition, Text);
 	SetCursorPosition(m_CursorPosition + Text.GetLength());
 
-//	m_Signal_OnKeyboardEvent(FGUIInputEvent(m_This.Lock(), Event));
+	// Invoke event
+	rEventContext.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
 
 	m_CursorBlinkStart = FSystem::GetTime();
 }
@@ -159,9 +114,9 @@ void FTextBox::OnKeyboardType(FEventContext&, const FInputState&, const FInputEv
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::OnKeyboardScanCode(FEventContext&, const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
+void FTextBox::OnKeyboardScanCode(FEventContext& rEventContext, const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
-	if (m_Flags.IsSet(FLAG_READONLY))
+	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
 
 	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
@@ -199,9 +154,12 @@ void FTextBox::OnKeyboardScanCode(FEventContext&, const FInputState&, const FInp
 				break;
 			}
 		case F_INPUT_KEY_ENTER:
-			DeleteSelection();
-			m_Text.InsertAt(m_CursorPosition, '\n');
-			SetCursorPosition(m_CursorPosition + 1);
+			if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
+			{
+				DeleteSelection();
+				m_Text.InsertAt(m_CursorPosition, '\n');
+				SetCursorPosition(m_CursorPosition + 1);
+			}
 			break;
 		case F_INPUT_KEY_LEFT:
 			SetCursorPosition(m_CursorPosition - 1);
@@ -230,6 +188,9 @@ void FTextBox::OnKeyboardScanCode(FEventContext&, const FInputState&, const FInp
 		}
 	}
 
+	// Invoke event
+	rEventContext.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
+
 	m_CursorBlinkStart = FSystem::GetTime();
 }
 
@@ -237,7 +198,7 @@ void FTextBox::OnKeyboardScanCode(FEventContext&, const FInputState&, const FInp
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextBox::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
+ivec2 FTextBox::GetDesiredSize(FUIStyle* pStyle) const
 {
 	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
@@ -249,12 +210,22 @@ ivec2 FTextBox::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
 // Function:	SetCursorPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::SetCursorPosition(int Pos)
+void FTextBox::SetCursorPosition(int Position)
 {
-	m_CursorPosition = FClamp(Pos, 0, m_Text.GetLength());
+	m_CursorPosition = FClamp(Position, 0, m_Text.GetLength());
 
 	if (!m_bDoSelect)
 		m_SelectionStart = m_CursorPosition;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ClearSelection
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTextBox::ClearSelection()
+{
+	m_bDoSelect = false;
+	m_SelectionStart = m_CursorPosition;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -273,4 +244,16 @@ void FTextBox::DeleteSelection()
 	m_bDoSelect = false;
 
 	SetCursorPosition(i0);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTextBox::SetText(const FString& Text)
+{
+	m_Text = Text;
+
+	ClearSelection();
+	SetCursorPosition(m_Text.GetLength());
 }

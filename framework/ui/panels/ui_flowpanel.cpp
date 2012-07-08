@@ -38,9 +38,9 @@ void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		FWidget* pChild = m_Children[i];
 
 		ivec2 RectPos;
-		ivec2 RectSize = Rect.GetDimensions();
+		ivec2 RectSize;
 
-		RectSize = pChild->GetDesiredSize(pStyle, RectSize) + pChild->GetMargin().GetSidesCombined();
+		RectSize = pChild->GetDesiredSize(pStyle) + pChild->GetMargin().GetSidesCombined();
 
 		if (!Packer.Pack(RectSize, RectPos))
 			continue;

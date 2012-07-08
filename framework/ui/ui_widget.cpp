@@ -18,6 +18,8 @@ const char* HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FArrangedWidget::ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCanvasRect& Rect)
 {
+	F_ASSERT(pChild);
+
 	m_Children.Expand(1);
 	FArrangedWidget& rArrangedChild = m_Children.GetLast();
 
@@ -86,9 +88,12 @@ FWidget::~FWidget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
+	const char* ppFlagTbl[] = { "textleft", "textcenter", "textright", 0x0 };
+
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 
+	m_Flags = Properties.ParseFlags<int>("FLAGS", ppFlagTbl);
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleEnumStr, m_SizeRule);
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
@@ -99,7 +104,7 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnHitTest
+// Function:	Align
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FCanvasRect FWidget::Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect)
@@ -111,7 +116,7 @@ FCanvasRect FWidget::Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect)
 	case SIZERULE_AUTO:
 		{
 			// Calculate the desired size
-			ivec2 DesiredSize = GetDesiredSize(pStyle, LayoutRect.GetDimensions());
+			ivec2 DesiredSize = GetDesiredSize(pStyle);
 			// Override size if a fixed size is set and clamp
 			ivec2 RealSize(
 				FMin(m_FixedWidth > 0 ? m_FixedWidth : DesiredSize.x, LayoutRect.GetWidth()),
@@ -170,8 +175,10 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 		// Create class
 		Widget = FClassFactory::Create(ClassName);
 
+		F_ASSERT2(Widget != 0x0, "Failed to create widget class");
+
 		// Construct widget
-		if (Widget && !Widget->Construct(Properties))
+		if (!Widget->Construct(Properties))
 			Widget.Reset(); // Failed
 	}
 
@@ -182,7 +189,8 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle, const ivec2& LayoutSize) const
+ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle) const
 {
-	return LayoutSize;
+	F_ASSERT(false);
+	return ivec2(0, 0);
 }
