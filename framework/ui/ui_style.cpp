@@ -108,7 +108,8 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 
 		m_ColorPalette[F_UI_COLOR_TEXT] = Palette.GetValue("TEXT", MissingColor);
 		m_ColorPalette[F_UI_COLOR_HIGHLIGHT] = Palette.GetValue("HIGHLIGHT", MissingColor);
-		m_ColorPalette[F_UI_COLOR_HIGHLIGHT_INACTIVE] = Palette.GetValue("HIGHLIGHTINACTIVE", MissingColor);
+		m_ColorPalette[F_UI_COLOR_SELECTION] = Palette.GetValue("SELECTION", MissingColor);
+		m_ColorPalette[F_UI_COLOR_SELECTION_INACTIVE] = Palette.GetValue("SELECTIONINACTIVE", MissingColor);
 	}
 
 	// Load fonts

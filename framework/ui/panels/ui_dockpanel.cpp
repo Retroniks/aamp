@@ -31,6 +31,12 @@ public:
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
 	// Adds a child
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
+
+protected:
+	// Calculates the desired size
+	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 private:
 	FArrayPOD<LDock> m_ChildrenDock;
@@ -60,22 +66,22 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		switch (Dock)
 		{
 		case DOCK_TOP:
-			DesiredSize = pChild->GetDesiredSize(pStyle);
+			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
 			Rect.MoveTop(DesiredSize[1]);
 			ChildRect.SetBottom(Rect.GetTop());
 			break;
 		case DOCK_LEFT:
-			DesiredSize = pChild->GetDesiredSize(pStyle);
+			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
 			Rect.MoveLeft(DesiredSize[0]);
 			ChildRect.SetRight(Rect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
-			DesiredSize = pChild->GetDesiredSize(pStyle);
+			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
 			Rect.MoveBottom(-DesiredSize[1]);
 			ChildRect.SetTop(Rect.GetBottom());
 			break;
 		case DOCK_RIGHT:
-			DesiredSize = pChild->GetDesiredSize(pStyle);
+			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
 			Rect.MoveRight(-DesiredSize[0]);
 			ChildRect.SetLeft(Rect.GetRight());
 			break;
@@ -83,6 +89,8 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 			i = nChildren; // Break loop
 			break;
 		}
+
+		ChildRect = pChild->Align(pStyle, ChildRect);
 
 		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
 	
@@ -105,4 +113,21 @@ void FDockPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTree
 		m_Children.PushBack(Widget);
 		m_ChildrenDock.PushBack(Dock);
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetLocalDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FDockPanel::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+{
+	const int nChildren = m_Children.GetLength();
+
+	F_BREAKPOINT;
+	for (int i = 0; i < nChildren; i++)
+	{
+		LDock Dock = m_ChildrenDock[i];
+	}
+
+	return ivec2(0, 0);
 }

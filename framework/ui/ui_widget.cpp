@@ -7,6 +7,7 @@
 #include <framework/base/adt/propertyutil.h>
 #include "ui_compoundwidget.h"
 #include "ui_widget.h"
+#include "ui_event.h"
 
 const char* SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
 const char* VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
@@ -59,6 +60,25 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 	return 0x0;
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InvokeEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const
+{
+	const FArrangedWidget* pArrangedWidget = this;
+	FUIEventDispatcher* pEventDispatcher = 0x0;
+
+	// Find the first event dispatcher by searching upwards
+	while (pArrangedWidget && !(pEventDispatcher = pArrangedWidget->m_pWidget->GetEventDispatcher()))
+		pArrangedWidget = pArrangedWidget->m_pParent;
+
+	FSharedPtr<FUIEvent> Event(pEvent);
+
+	if (pEventDispatcher)
+		pEventDispatcher->Invoke(NameHash, Event);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -69,7 +89,7 @@ FWidget::FWidget()
 {
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
-	m_SizeRule = SIZERULE_AUTO;
+	m_SizeRule = SIZERULE_FILL;
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
 	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
 }
@@ -90,6 +110,7 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
 	const char* ppFlagTbl[] = { "textleft", "textcenter", "textright", 0x0 };
 
+	m_Name = Properties.GetValue<FString>("NAME", "");
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 
@@ -107,23 +128,18 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	Align
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FWidget::Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect)
+FCanvasRect FWidget::Align(FUIStyle* pStyle, FCanvasRect LayoutRect)
 {
 	FCanvasRect Rect;
+
+	LayoutRect -= m_Margin;
 
 	switch (m_SizeRule)
 	{
 	case SIZERULE_AUTO:
 		{
-			// Calculate the desired size
-			ivec2 DesiredSize = GetDesiredSize(pStyle);
-			// Override size if a fixed size is set and clamp
-			ivec2 RealSize(
-				FMin(m_FixedWidth > 0 ? m_FixedWidth : DesiredSize.x, LayoutRect.GetWidth()),
-				FMin(m_FixedHeight > 0 ? m_FixedHeight : DesiredSize.y, LayoutRect.GetHeight())
-			);
-
-			Rect = FCanvasRect::SizeConstruct(RealSize);
+			ivec2 DesiredSize = GetLocalDesiredSize(pStyle, LayoutRect);
+			Rect = FCanvasRect::SizeConstruct(DesiredSize);
 		}
 		break;
 	case SIZERULE_FILL:
@@ -186,11 +202,27 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetDesiredSize
+// Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle) const
+ivec2 FWidget::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	F_ASSERT(false);
 	return ivec2(0, 0);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+{
+	ivec2 Size = GetLocalDesiredSize(pStyle, LayoutRect);
+
+	if (m_FixedWidth > 0)
+		Size.x = m_FixedWidth;
+	if (m_FixedHeight > 0)
+		Size.y = m_FixedHeight;
+
+	return Size + m_Margin.GetSidesCombined();
 }

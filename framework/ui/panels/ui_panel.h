@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/adt/flagfield.h>
 #include <framework/ui/ui_compoundwidget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -14,7 +15,21 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FPanel : public FCompoundWidget
 {
+	enum
+	{
+		PANELFLAG_BACKGROUND = F_BIT(0), // Panel has a visible background
+	};
+
 	F_CLASS_DECLARE(FPanel, FCompoundWidget);
+
+public:
+	// Construct panel
+	bool Construct(const FPropertyTreeHashKey&);
+	// Paint background if the coresponding flag is on
+	void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags);
+
+private:
+	FFlagField32 m_PanelFlags;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -30,6 +45,10 @@ public:
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Arrange child
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
+	// The desired size is the entire size
+	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const { return LayoutRect.GetDimensions(); }
 
 private:
 	FSharedPtr<FWidget> m_Child;
@@ -49,6 +68,8 @@ class FMapPanel : public FPanel
 public:
 	// Adds a child
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 
 protected:
 	// Slot to children map
@@ -67,6 +88,8 @@ class FLinearPanel : public FPanel
 public:
 	// Adds a child
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
 
 protected:
 	// Array of children

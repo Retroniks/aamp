@@ -46,7 +46,7 @@ public:
 	// Paints a filled rectangle
 	virtual void PaintRect(const FCanvasRect& Rect, const FColor32&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a non-filled rectangle
-	virtual void PaintFrame(const FCanvasRect& Rect, const FColor32&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND);
+	virtual void PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND);
 	// Paints a texture
 	virtual void PaintTexture(const FCanvasRect& Rect, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a texture with custom texture coordinates

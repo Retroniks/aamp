@@ -40,14 +40,12 @@ void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		ivec2 RectPos;
 		ivec2 RectSize;
 
-		RectSize = pChild->GetDesiredSize(pStyle) + pChild->GetMargin().GetSidesCombined();
+		RectSize = pChild->GetDesiredSize(pStyle, Rect) + pChild->GetMargin().GetSidesCombined();
 
 		if (!Packer.Pack(RectSize, RectPos))
 			continue;
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(RectPos, RectSize);
-
-		ChildRect -= pChild->GetMargin();
 		ChildRect = pChild->Align(pStyle, ChildRect);
 
 		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/array.h>
+#include <framework/ui/ui_event.h>
 #include <framework/ui/panels/ui_panel.h>
 
 class FButton;
@@ -32,15 +33,24 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
 	virtual void OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
+	// Returns the UI event dispatcher
+	virtual FUIEventDispatcher* GetEventDispatcher() { return &m_EventDispatcher; }
 
 	// Adds a new tab and return its index
-	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget);
+	int AddTab(const FString& ShortName, const FString& LongName, const FSharedPtr<FWidget>& Widget);
 
 private:
 	// Adds a child as a new tab
 	void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// When clicking on a tab
+	void OnClickTab(const FSharedPtr<FUIEvent>&);
+	// Updates the status of all tab buttons
+	void UpdateButtonStatus();
 
 private:
+	FUIEventDispatcher m_EventDispatcher;
 	// Array of tabs
 	FArray<LTab> m_Tabs;
 	// Currently active tab index

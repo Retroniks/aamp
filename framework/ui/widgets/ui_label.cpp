@@ -5,28 +5,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
-#include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_style.h>
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FLabel
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FLabel : public FWidget
-{
-	F_CLASS_DECLARE(FLabel, FWidget);
-
-public:
-	// Construct label
-	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Paint label
-	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
-	// Calculates the labels desired size
-	virtual ivec2 GetDesiredSize(FUIStyle* pStyle) const;
-
-private:
-	FString m_Text;
-};
+#include "ui_label.h"
 
 F_CLASS_REGISTER(FLabel);
 
@@ -66,10 +46,10 @@ void FLabel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetDesiredSize
+// Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FLabel::GetDesiredSize(FUIStyle* pStyle) const
+ivec2 FLabel::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);

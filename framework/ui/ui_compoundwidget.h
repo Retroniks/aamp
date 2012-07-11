@@ -21,7 +21,12 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Adds a child widget
 	virtual void AddChild(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) pure;
-	
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const pure;
+
+	// Finds a specific widget in the hierarchy
+	FSharedPtr<FWidget> FindChild(const FStringHash& Name);
+
 	// Returns the padding that defines the empty space from the border to the first child widget
 	const FCanvasMargin& GetPadding() const { return m_Padding; }
 

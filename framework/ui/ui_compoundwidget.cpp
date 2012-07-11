@@ -33,3 +33,37 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 
 	return true;
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FindChild
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
+{
+	FArray< FSharedPtr<FWidget> > Children;
+	
+	GetChildren(Children);
+
+	// Search in the array
+	for (int i = Children.GetLength(); i--;)
+	{
+		if (Children[i]->GetName() == Name)
+			return Children[i];
+	}
+
+	// Nothing found so search recursively
+	for (int i = Children.GetLength(); i--;)
+	{
+		if (Children[i]->IsClass<FCompoundWidget>())
+		{
+			FSharedPtr<FCompoundWidget> CompundChild = Children[i];
+
+			FSharedPtr<FWidget> Result = CompundChild->FindChild(Name);
+			if (Result)
+				return Result;
+		}
+	}
+
+	// Still nothing found
+	return FSharedPtr<FWidget>();
+}

@@ -4,10 +4,38 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/adt/propertyutil.h>
+#include <framework/ui/ui_style.h>
 #include "ui_panel.h"
 
 F_CLASS_REGISTER(FFillPanel);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Construct
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
+{
+	const char* ppFlagTbl[] = { "background", 0x0 };
+
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	m_PanelFlags = Properties.ParseFlags<int>("PANELFLAGS", ppFlagTbl);
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPaint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
+{
+	if (m_PanelFlags.IsSet(PANELFLAG_BACKGROUND))
+		pStyle->PaintImage(pCanvas, "PANEL.BACKGROUND", Rect);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddChild
@@ -32,6 +60,16 @@ void FFillPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 	}
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetChildren
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FFillPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
+{
+	rArray.Clear();
+	rArray.PushBack(m_Child);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -46,6 +84,19 @@ void FMapPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeH
 		m_Children[LayoutSlot] = Widget;
 	else
 		F_ASSERT2(false, "'LAYOUTSLOT' key is missing or is of the wrong type");
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetChildren
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMapPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
+{
+	rArray.Clear();
+	rArray.Reserve(m_Children.GetLength());
+
+	for (LChildrenMap::LConstIterator It = m_Children.GetIterator(); It; ++It)
+		rArray.PushBack(*It);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

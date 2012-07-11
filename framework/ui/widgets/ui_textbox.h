@@ -27,13 +27,11 @@ public:
 	// Paint text box
 	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
 	//
-	virtual bool OnMouseClick(FEventContext&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	//
-	virtual void OnKeyboardType(FEventContext&, const FInputState&, const FInputEvent& Event, const FString& Text);
+	virtual void OnKeyboardType(const FArrangedWidget&, const FInputState&, const FInputEvent& Event, const FString& Text);
 	//
-	virtual void OnKeyboardScanCode(FEventContext&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
-	// Calculates the desired size
-	virtual ivec2 GetDesiredSize(FUIStyle* pStyle) const;
+	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
 	// Sets the cursor position
 	void SetCursorPosition(int Position);
@@ -42,7 +40,10 @@ public:
 	// Returns the active text
 	const FString& GetText() const { return m_Text; }
 
-private:
+protected:
+	// Calculates the desired size
+	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+
 	// Removes the selection
 	void ClearSelection();
 	// Deletes all characters inside the selection

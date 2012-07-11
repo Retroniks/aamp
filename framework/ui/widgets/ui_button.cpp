@@ -9,7 +9,6 @@
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_style.h>
 #include <framework/ui/ui_eventimpl.h>
-#include <framework/ui/ui_eventcontext.h>
 #include "ui_button.h"
 
 F_CLASS_REGISTER(FButton);
@@ -35,10 +34,23 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
-	if (m_bDown)
-		pStyle->PaintImage(pCanvas, "BUTTON.DOWN", Rect);
-	else
-		pStyle->PaintImage(pCanvas, "BUTTON.UP", Rect);
+	if (m_Type == TYPE_STANDARD)
+	{
+		if (m_Status == STATUS_DOWN)
+			pStyle->PaintImage(pCanvas, "BUTTON.DOWN", Rect);
+		else
+			pStyle->PaintImage(pCanvas, "BUTTON.UP", Rect);
+	}
+	else if (m_Type == TYPE_TAB)
+	{
+		if (m_Status == STATUS_DOWN)
+		{
+			pStyle->PaintImage(pCanvas, "TABBUTTON.DOWN", Rect);
+			//pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
+		}
+		else
+			pStyle->PaintImage(pCanvas, "TABBUTTON.UP", Rect);
+	}
 
 	//if (PaintFlags & PAINTFLAG_HOVERED)
 	//	pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
@@ -46,7 +58,7 @@ void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rec
 	FFont Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	const FColor32& TextColor = pStyle->GetColor(F_UI_COLOR_TEXT);
 
-	if (m_bDown)
+	if (m_Status == STATUS_DOWN)
 		pCanvas->PaintText(Rect + ivec2(1), m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	else
 		pCanvas->PaintText(Rect, m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
@@ -56,9 +68,13 @@ void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rec
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FButton::OnMouseClick(FEventContext& rEventContext, const FInputState&, int Button)
+bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	m_bDown = true;
+	m_Status = STATUS_DOWN;
+
+	if (m_Type == TYPE_TAB)
+		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FUIClickEvent(m_This, true));
+
 	return true;
 }
 
@@ -66,12 +82,12 @@ bool FButton::OnMouseClick(FEventContext& rEventContext, const FInputState&, int
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FButton::OnMouseRelease(FEventContext& rEventContext, const FInputState&, int Button)
+bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	if (m_bDown)
+	if (m_Type == TYPE_STANDARD && m_Status == STATUS_DOWN)
 	{
-		rEventContext.InvokeEvent(m_ClickEvent, FNew FUIClickEvent(m_This, true));
-		m_bDown = false;
+		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FUIClickEvent(m_This, true));
+		m_Status = STATUS_UP;
 	}
 
 	return true;
@@ -81,16 +97,17 @@ bool FButton::OnMouseRelease(FEventContext& rEventContext, const FInputState&, i
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FButton::OnMouseLeave(FEventContext&, const FInputState&)
+void FButton::OnMouseLeave(const FArrangedWidget&, const FInputState&)
 {
-	m_bDown = false;
+	if (m_Type == TYPE_STANDARD)
+		m_Status = STATUS_UP;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetDesiredSize
+// Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FButton::GetDesiredSize(FUIStyle* pStyle) const
+ivec2 FButton::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);

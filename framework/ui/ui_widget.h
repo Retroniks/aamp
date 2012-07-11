@@ -20,7 +20,6 @@ class FUIStyle;
 class FUIDisplay;
 class FUIEventDispatcher;
 class FWidget;
-class FEventContext;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
@@ -30,12 +29,16 @@ class FEventContext;
 struct FArrangedWidget
 {
 	FArrangedWidget() : m_pParent(0x0), m_pWidget(0x0) { }
-	// Arrange child
+	// Arrange a child
 	void ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCanvasRect& Rect);
-	// Returns the rectangle to arrange children
+	// Returns the rectangle
+	const FCanvasRect& GetRect() const { return m_Rect; }
+	// Returns the rectangle minus padding
 	FCanvasRect GetChildRect() const;
 	// Returns a pointer to the arranged form of a widget
 	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
+	// Invoke event
+	void InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const;
 
 	// Children
 	FArray<FArrangedWidget> m_Children;
@@ -81,7 +84,7 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Align widget to the layout rectangle
-	virtual FCanvasRect Align(FUIStyle* pStyle, const FCanvasRect& LayoutRect);
+	virtual FCanvasRect Align(FUIStyle* pStyle, FCanvasRect LayoutRect);
 
 	// Arrange children
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&) { }
@@ -90,31 +93,33 @@ public:
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed
-	virtual void OnKeyboardType(FEventContext&, const FInputState&, const FInputEvent&, const FString&) { }
+	virtual void OnKeyboardType(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FString&) { }
 	// Called when a key is pressed which is not considered as text input
-	virtual void OnKeyboardScanCode(FEventContext&, const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
+	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
 	// Called when the mouse position enters this widget
-	virtual void OnMouseEnter(FEventContext&, const FInputState&) { }
+	virtual void OnMouseEnter(const FArrangedWidget&, const FInputState&) { }
 	// Called when the mouse position leaves this widget
-	virtual void OnMouseLeave(FEventContext&, const FInputState&) { }
+	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&) { }
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(FEventContext&, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button) { return false; }
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(FEventContext& rEventContext, const FInputState& InputState, int Button) { return OnMouseClick(rEventContext, InputState, Button); }
+	virtual bool OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button) { return OnMouseClick(ArrangedWidget, InputState, Button); }
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(FEventContext&, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button) { return false; }
 	// Called when the mouse moves. Returns true if handled otherwise false
-	virtual bool OnMouseMove(FEventContext&, const FInputState&) { return false; }
+	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(FEventContext&, const FInputState&, int Delta) { return false; }
+	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 
-	// Returns the widgets preferred size
-	virtual ivec2 GetDesiredSize(FUIStyle* pStyle) const;
 	// Returns the event dispatcher if any
 	virtual FUIEventDispatcher* GetEventDispatcher() { return 0x0; }
 
+	// Returns the widget name
+	const FStringHash& GetName() const { return m_Name; }
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
+	// Returns the widgets preferred size including the margin
+	ivec2 GetDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -122,6 +127,12 @@ public:
 	static FSharedPtr<FWidget> CreateFromPropertyTree(const FPropertyTreeHashKey& PropertyTree);
 
 protected:
+	// Returns the widgets preferred size
+	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+
+protected:
+	// Widget name for identification
+	FStringHash m_Name;
 	// Fixed width. Only valid if > 0
 	int16 m_FixedWidth;
 	// Fixed width. Only valid if > 0

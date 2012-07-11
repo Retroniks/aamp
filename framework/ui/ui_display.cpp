@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/input/inputdrv.h>
-#include "ui_eventcontext.h"
 #include "ui_display.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,14 +34,13 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 			if (PrevHoveredWidget)
 			{
 				// OnMouseLeave
-				FEventContext EventContext(m_ArrangedWidgets.Find(PrevHoveredWidget));
-				PrevHoveredWidget->OnMouseLeave(EventContext, InputState);
+				FArrangedWidget* pW = m_ArrangedWidgets.Find(PrevHoveredWidget);
+				PrevHoveredWidget->OnMouseLeave(*pW, InputState);
 			}
 			if (NewHoveredWidget)
 			{
 				// OnMouseEnter
-				FEventContext EventContext(m_pHoveredWidgetArranged);
-				NewHoveredWidget->OnMouseEnter(EventContext, InputState);
+				NewHoveredWidget->OnMouseEnter(*m_pHoveredWidgetArranged, InputState);
 			}
 		}
 
@@ -60,7 +58,6 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 void FUIDisplay::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
 	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
-	FEventContext FocusedEventContext(m_pFocusedWidgetArranged);
 
 	if (InputEvent.IsScanCodeEvent())
 	{
@@ -91,12 +88,12 @@ void FUIDisplay::HandleInputEvent(const FInputState& InputState, const FInputEve
 
 		// Keyboard event
 		if (ScanCodeEvent.IsKeyboardScanCode() && FocusedWidget)
-			FocusedWidget->OnKeyboardScanCode(FocusedEventContext, InputState, InputEvent, ScanCodeEvent);
+			FocusedWidget->OnKeyboardScanCode(*m_pFocusedWidgetArranged, InputState, InputEvent, ScanCodeEvent);
 	}
 	else if (InputEvent.IsCharEvent() && FocusedWidget)
-		FocusedWidget->OnKeyboardType(FocusedEventContext, InputState, InputEvent, InputEvent.GetCharEvent().GetCharAsString());
+		FocusedWidget->OnKeyboardType(*m_pFocusedWidgetArranged, InputState, InputEvent, InputEvent.GetCharEvent().GetCharAsString());
 	else if (InputEvent.IsTextEvent() && FocusedWidget)
-		FocusedWidget->OnKeyboardType(FocusedEventContext, InputState, InputEvent, InputEvent.GetTextEvent().GetText());
+		FocusedWidget->OnKeyboardType(*m_pFocusedWidgetArranged, InputState, InputEvent, InputEvent.GetTextEvent().GetText());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -197,8 +194,7 @@ void FUIDisplay::HandleMouseMove(const FInputState& InputState)
 {
 	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
 	{
-		FEventContext EventContext(pW);
-		if (pW->m_pWidget->OnMouseMove(EventContext, InputState))
+		if (pW->m_pWidget->OnMouseMove(*pW, InputState))
 			return;
 	}
 }
@@ -211,8 +207,7 @@ void FUIDisplay::HandleMouseWheel(const FInputState& InputState, int Value)
 {
 	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
 	{
-		FEventContext EventContext(pW);
-		if (pW->m_pWidget->OnMouseWheel(EventContext, InputState, Value))
+		if (pW->m_pWidget->OnMouseWheel(*pW, InputState, Value))
 			return;
 	}
 }
@@ -230,8 +225,7 @@ void FUIDisplay::HandleMouseClick(const FInputState& InputState, int Button)
 
 		for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
 		{
-			FEventContext EventContext(pW);
-			if (pW->m_pWidget->OnMouseClick(EventContext, InputState, Button))
+			if (pW->m_pWidget->OnMouseClick(*pW, InputState, Button))
 				return;
 		}
 	}
@@ -245,8 +239,7 @@ void FUIDisplay::HandleMouseRelease(const FInputState& InputState, int Button)
 {
 	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
 	{
-		FEventContext EventContext(pW);
-		if (pW->m_pWidget->OnMouseRelease(EventContext, InputState, Button))
+		if (pW->m_pWidget->OnMouseRelease(*pW, InputState, Button))
 			return;
 	}
 }

@@ -9,7 +9,6 @@
 #include <framework/ui/ui_display.h>
 #include <framework/ui/ui_style.h>
 #include <framework/ui/ui_eventimpl.h>
-#include <framework/ui/ui_eventcontext.h>
 #include "ui_textbox.h"
 
 F_CLASS_REGISTER(FTextBox);
@@ -66,7 +65,7 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 	TextEditParams.m_bPaintSelection = m_SelectionStart != m_CursorPosition;
 	TextEditParams.m_CursorPosition = m_CursorPosition;
 	TextEditParams.m_SelectionPosition = m_SelectionStart;
-	TextEditParams.m_SelectionColor = pStyle->GetColor(bFocused ? F_UI_COLOR_HIGHLIGHT : F_UI_COLOR_HIGHLIGHT_INACTIVE);
+	TextEditParams.m_SelectionColor = pStyle->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);
 
 	// Cursor blink
 	if (TextEditParams.m_bPaintCursor)
@@ -83,7 +82,7 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTextBox::OnMouseClick(FEventContext& rEventContext, const FInputState&, int Button)
+bool FTextBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
 	m_CursorBlinkStart = FSystem::GetTime();
 	return true;
@@ -93,7 +92,7 @@ bool FTextBox::OnMouseClick(FEventContext& rEventContext, const FInputState&, in
 // Function:	OnKeyboardType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::OnKeyboardType(FEventContext& rEventContext, const FInputState&, const FInputEvent& Event, const FString& Text)
+void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInputState&, const FInputEvent& Event, const FString& Text)
 {
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
@@ -105,7 +104,7 @@ void FTextBox::OnKeyboardType(FEventContext& rEventContext, const FInputState&, 
 	SetCursorPosition(m_CursorPosition + Text.GetLength());
 
 	// Invoke event
-	rEventContext.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
 
 	m_CursorBlinkStart = FSystem::GetTime();
 }
@@ -114,7 +113,7 @@ void FTextBox::OnKeyboardType(FEventContext& rEventContext, const FInputState&, 
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::OnKeyboardScanCode(FEventContext& rEventContext, const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
+void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
@@ -189,16 +188,16 @@ void FTextBox::OnKeyboardScanCode(FEventContext& rEventContext, const FInputStat
 	}
 
 	// Invoke event
-	rEventContext.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
 
 	m_CursorBlinkStart = FSystem::GetTime();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetDesiredSize
+// Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextBox::GetDesiredSize(FUIStyle* pStyle) const
+ivec2 FTextBox::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
