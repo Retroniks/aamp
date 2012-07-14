@@ -176,7 +176,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 		}
 	}
 
-	int TextBlockHeight = (nLines - 1)*FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
+	int TextBlockHeight = GetTextBlockHeight(FontMetrics, nLines);
 
 	// Align text piece vertically
 	if (pLayoutRect)
@@ -260,4 +260,13 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 				rState.m_SelectionState = SELECTION_NOT_STARTED;
 		}
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetTextBlockHeight
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FTextProcessor::GetTextBlockHeight(const FFontMetrics&, int nLines)
+{
+	return (nLines - 1)*FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
 }

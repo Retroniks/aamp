@@ -34,34 +34,33 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
+	ivec2 TextOffset;
+
+	if (m_Status == STATUS_DOWN)
+		TextOffset = ivec2(1);
+
 	if (m_Type == TYPE_STANDARD)
 	{
 		if (m_Status == STATUS_DOWN)
-			pStyle->PaintImage(pCanvas, "BUTTON.DOWN", Rect);
+			pStyle->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
 		else
-			pStyle->PaintImage(pCanvas, "BUTTON.UP", Rect);
+			pStyle->PaintBrush(pCanvas, "BUTTON.UP", Rect);
 	}
 	else if (m_Type == TYPE_TAB)
 	{
 		if (m_Status == STATUS_DOWN)
-		{
-			pStyle->PaintImage(pCanvas, "TABBUTTON.DOWN", Rect);
-			//pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
-		}
+			pStyle->PaintBrush(pCanvas, "TABBUTTON.DOWN", Rect);
 		else
-			pStyle->PaintImage(pCanvas, "TABBUTTON.UP", Rect);
+			pStyle->PaintBrush(pCanvas, "TABBUTTON.UP", Rect);
 	}
 
 	//if (PaintFlags & PAINTFLAG_HOVERED)
-	//	pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
+	//	pStyle->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	FFont Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	const FColor32& TextColor = pStyle->GetColor(F_UI_COLOR_TEXT);
 
-	if (m_Status == STATUS_DOWN)
-		pCanvas->PaintText(Rect + ivec2(1), m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
-	else
-		pCanvas->PaintText(Rect, m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(Rect + TextOffset, m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

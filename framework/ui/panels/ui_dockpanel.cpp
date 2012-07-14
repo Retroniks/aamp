@@ -4,44 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "ui_panel.h"
+#include "ui_dockpanel.h"
 
 const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", 0x0 };
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FDockPanel
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FDockPanel : public FPanel
-{
-	F_CLASS_DECLARE(FDockPanel, FPanel);
-
-	enum LDock
-	{
-		DOCK_TOP,
-		DOCK_LEFT,
-		DOCK_RIGHT,
-		DOCK_BOTTOM,
-		DOCK_FILL,
-		DOCK_UNASSIGNED,
-	};
-
-public:
-	// Arrange children
-	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
-	// Adds a child
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
-	// Returns all children
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
-
-protected:
-	// Calculates the desired size
-	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
-
-private:
-	FArrayPOD<LDock> m_ChildrenDock;
-	FArray< FSharedPtr<FWidget> > m_Children;
-};
 
 F_CLASS_REGISTER(FDockPanel);
 
@@ -51,7 +16,7 @@ F_CLASS_REGISTER(FDockPanel);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	FCanvasRect Rect = rArrangedWidget.GetChildRect();
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 	FCanvasRect ChildRect;
 
 	int nChildren = m_Children.GetLength();
@@ -61,29 +26,29 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		LDock Dock = m_ChildrenDock[i];
 		ivec2 DesiredSize;
 
-		ChildRect = Rect;
+		ChildRect = LayoutRect;
 
 		switch (Dock)
 		{
 		case DOCK_TOP:
 			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
-			Rect.MoveTop(DesiredSize[1]);
-			ChildRect.SetBottom(Rect.GetTop());
+			LayoutRect.MoveTop(DesiredSize[1]);
+			ChildRect.SetBottom(LayoutRect.GetTop());
 			break;
 		case DOCK_LEFT:
 			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
-			Rect.MoveLeft(DesiredSize[0]);
-			ChildRect.SetRight(Rect.GetLeft());
+			LayoutRect.MoveLeft(DesiredSize[0]);
+			ChildRect.SetRight(LayoutRect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
 			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
-			Rect.MoveBottom(-DesiredSize[1]);
-			ChildRect.SetTop(Rect.GetBottom());
+			LayoutRect.MoveBottom(-DesiredSize[1]);
+			ChildRect.SetTop(LayoutRect.GetBottom());
 			break;
 		case DOCK_RIGHT:
 			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
-			Rect.MoveRight(-DesiredSize[0]);
-			ChildRect.SetLeft(Rect.GetRight());
+			LayoutRect.MoveRight(-DesiredSize[0]);
+			ChildRect.SetLeft(LayoutRect.GetRight());
 			break;
 		case DOCK_FILL:
 			i = nChildren; // Break loop
@@ -95,7 +60,7 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
 	
 		// If no space is left just return	
-		if (Rect.GetWidth() == 0 || Rect.GetHeight() == 0)
+		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)
 			return;
 	}
 }
@@ -108,6 +73,15 @@ void FDockPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTree
 {
 	LDock Dock = Properties.ParseEnum<LDock>("LAYOUTDOCK", DockEnumStr, DOCK_UNASSIGNED);
 
+	AddChild(Widget, Dock);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AddChild
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FDockPanel::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
+{
 	if (Dock != DOCK_UNASSIGNED)
 	{
 		m_Children.PushBack(Widget);

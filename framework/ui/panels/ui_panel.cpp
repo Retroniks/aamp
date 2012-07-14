@@ -32,7 +32,7 @@ bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 void FPanel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
 	if (m_PanelFlags.IsSet(PANELFLAG_BACKGROUND))
-		pStyle->PaintImage(pCanvas, "PANEL.BACKGROUND", Rect);
+		pStyle->PaintBrush(pCanvas, "PANEL.BACKGROUND", Rect);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -55,8 +55,8 @@ void FFillPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
 	if (m_Child)
 	{
-		FCanvasRect ChildRect = rArrangedWidget.GetChildRect();
-		rArrangedWidget.ArrangeChild(pStyle, m_Child, ChildRect);
+		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+		rArrangedWidget.ArrangeChild(pStyle, m_Child, LayoutRect);
 	}
 }
 

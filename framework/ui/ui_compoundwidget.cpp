@@ -16,7 +16,7 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_Padding = FPropertyUtil::GetMargin(Properties, FHashKey("PADDING"), FCanvasMargin(0));
+	m_Padding = FPropertyUtil::GetMargin(Properties, FHashKey("PADDING"), m_Padding);
 
 	// Create children
 	{

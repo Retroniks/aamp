@@ -34,7 +34,7 @@ struct FArrangedWidget
 	// Returns the rectangle
 	const FCanvasRect& GetRect() const { return m_Rect; }
 	// Returns the rectangle minus padding
-	FCanvasRect GetChildRect() const;
+	FCanvasRect GetLayoutRect() const;
 	// Returns a pointer to the arranged form of a widget
 	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
 	// Invoke event
@@ -114,6 +114,8 @@ public:
 	// Returns the event dispatcher if any
 	virtual FUIEventDispatcher* GetEventDispatcher() { return 0x0; }
 
+	// Set margin that defines the empty space around this widget
+	void SetMargin(const FCanvasMargin& Margin) { m_Margin = Margin; }
 	// Returns the widget name
 	const FStringHash& GetName() const { return m_Name; }
 	// Returns the margin that defines the empty space around this widgets

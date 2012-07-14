@@ -30,7 +30,7 @@ public:
 	// Returns the padding that defines the empty space from the border to the first child widget
 	const FCanvasMargin& GetPadding() const { return m_Padding; }
 
-private:
+protected:
 	// The space from the border to the first child widget
 	FCanvasMargin m_Padding;
 };

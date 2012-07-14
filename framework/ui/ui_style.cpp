@@ -16,6 +16,35 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect) const
 {
+	switch (m_Type)
+	{
+	case F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN:
+		PaintStrechedWithMargin(pCanvas, Rect);
+		break;
+	case F_UI_BRUSHTYPE_CENTERED:
+		PaintCentered(pCanvas, Rect);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PaintCentered
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect) const
+{
+	FCanvasRect TextureRect = m_TextureRect;
+	TextureRect.Align(Rect, F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
+
+	pCanvas->PaintTexture(TextureRect, m_TextureRect, m_pTexture, m_Color);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PaintStrechedWithMargin
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect) const
+{
 	if (!m_pTexture)
 		return;
 
@@ -33,7 +62,7 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect) const
 	int v1 = m_TextureRect.GetBottom();
 
 	// Start and end parts
-	if (cw && ch)
+	if (cw || ch)
 	{
 		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), m_pTexture, m_Color, BlendMode);
 		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), m_pTexture, m_Color, BlendMode);
@@ -125,8 +154,10 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 		m_DefaultFontSize = FontProperties.GetValue<int32>("DEFAULTSIZE", 11);
 	}
 
-	// Load images
+	// Load brush
 	{
+		const char* ppBrushTypeTable[] = { "streched_with_margin", "centered" };
+
 		FImage BrushImage;
 		FImage PackedImage;
 		PackedImage.Create(FImage::FMT_RGBA8, 512, 512);
@@ -136,10 +167,12 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 		const FPropertyTreeHashKey& ImageProperties = Properties.GetContainer("IMAGE");
 		for (FPropertyTreeHashKey::LConstContainerIterator It = ImageProperties.GetContainerIterator(); It; ++It)
 		{
+			const FPropertyTreeHashKey& Properties = **It;
+
 			FUIBrush Brush;
 			FString ImageFile;
 			
-			(*It)->GetValue("IMAGE", ImageFile);
+			Properties.GetValue("IMAGE", ImageFile);
 
 			// Load brush image
 			if (pfnImageLoader(ImageFile, BrushImage))
@@ -155,14 +188,17 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 
 				BrushImage.Blit(PackedImage, ivec2(0, 0), BrushPosition, BrushDimensions);
 
+				Brush.m_Type = Properties.ParseEnum<FUIBrushType>("TYPE", ppBrushTypeTable, F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN);
 				Brush.m_pTexture = &m_Texture;
-				Brush.m_Color = (*It)->GetValue<vec4>("COLOR", vec4(1.0f));
+				Brush.m_Color = Properties.GetValue<vec4>("COLOR", vec4(1.0f));
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);
-				Brush.m_TextureMargin = FPropertyUtil::GetMargin(**It, FHashKey("MARGIN"), FCanvasMargin(0));
+				Brush.m_TextureMargin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 
 				m_Brushes[It.GetKey()] = Brush;
 			}
 		}
+
+		//PackedImage.Save("ui_texture.bmp");
 		
 		// Create texture with all packed brushes
 		m_Texture.Create(PackedImage, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
@@ -172,10 +208,10 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PaintImage
+// Function:	PaintBrush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIStyle::PaintImage(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect)
+void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect)
 {
 	FindBrush(NameHash)->Paint(pCanvas, Rect);
 }

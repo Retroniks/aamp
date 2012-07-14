@@ -22,7 +22,7 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 
 		// Update the widget hovered by the mouse cursor
 		FSharedPtr<FWidget> NewHoveredWidget = GetHoveredWidget();
-		FSharedPtr<FWidget> PrevHoveredWidget = m_HoveredWidget.Lock();;
+		FSharedPtr<FWidget> PrevHoveredWidget = m_HoveredWidget.Lock();
 
 		m_pHoveredWidgetArranged = m_ArrangedWidgets.Find(NewHoveredWidget);
 		m_pFocusedWidgetArranged = m_ArrangedWidgets.Find(m_FocusedWidget.Lock());
@@ -118,6 +118,8 @@ void FUIDisplay::StopTextInput()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewport)
 {
+	F_SCOPE(FUIDisplay::ArrangeRecursively);
+
 	m_ArrangedWidgets.m_Rect = Viewport;
 	m_ArrangedWidgets.m_pWidget = m_RootWidget;
 	m_ArrangedWidgets.m_Children.Clear();
@@ -131,6 +133,8 @@ void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewpor
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
 {
+	F_SCOPE(FUIDisplay::PaintRecursively);
+
 	int PaintFlags = 0;
 
 	if (m_FocusedWidget.Lock() == ArrangedWidget.m_pWidget)
@@ -167,23 +171,20 @@ FSharedPtr<FWidget> FUIDisplay::GetHoveredWidget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget)
 {
-	int nChildren = ArrangedWidget.m_Children.GetLength();
-  	if (nChildren == 0)
+	if (ArrangedWidget.m_pWidget->OnHitTest(ArrangedWidget.m_Rect, m_MousePosition))
 	{
-		if (ArrangedWidget.m_pWidget->OnHitTest(ArrangedWidget.m_Rect, m_MousePosition))
-			return ArrangedWidget.m_pWidget->m_This.Lock();
+		int nChildren = ArrangedWidget.m_Children.GetLength();
+		for (int i = 0; i < nChildren; i++)
+		{
+			FSharedPtr<FWidget> Widget = GetHoveredWidgetHelper(ArrangedWidget.m_Children[i]);
+			if (Widget)
+				return Widget;
+		}
+
+		return ArrangedWidget.m_pWidget->m_This.Lock();
 	}
 
-	FSharedPtr<FWidget> Widget;
-
-	for (int i = 0; i < nChildren; i++)
-	{
-		Widget = GetHoveredWidgetHelper(ArrangedWidget.m_Children[i]);
-		if (Widget)
-			return Widget;
-	}
-
-	return Widget;
+	return FSharedPtr<FWidget>();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

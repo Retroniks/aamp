@@ -21,21 +21,24 @@ void FArrangedWidget::ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCan
 {
 	F_ASSERT(pChild);
 
-	m_Children.Expand(1);
-	FArrangedWidget& rArrangedChild = m_Children.GetLast();
+	if (GetLayoutRect().Overlaps(Rect))
+	{
+		m_Children.Expand(1);
+		FArrangedWidget& rArrangedChild = m_Children.GetLast();
 
-	rArrangedChild.m_Rect = Rect;
-	rArrangedChild.m_pWidget = pChild;
-	rArrangedChild.m_pParent = this;
+		rArrangedChild.m_Rect = Rect;
+		rArrangedChild.m_pWidget = pChild;
+		rArrangedChild.m_pParent = this;
 
-	pChild->OnArrange(pStyle, rArrangedChild);
+		pChild->OnArrange(pStyle, rArrangedChild);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetChildRect
+// Function:	GetLayoutRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FArrangedWidget::GetChildRect() const
+FCanvasRect FArrangedWidget::GetLayoutRect() const
 {
 	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding();
 }
@@ -110,16 +113,16 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
 	const char* ppFlagTbl[] = { "textleft", "textcenter", "textright", 0x0 };
 
-	m_Name = Properties.GetValue<FString>("NAME", "");
-	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
-	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
+	Properties.GetValue("FIXEDWIDTH", m_FixedWidth);
+	Properties.GetValue("FIXEDHEIGHT", m_FixedHeight);
 
+	m_Name = Properties.GetValue<FString>("NAME", "");
 	m_Flags = Properties.ParseFlags<int>("FLAGS", ppFlagTbl);
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleEnumStr, m_SizeRule);
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
 
-	m_Margin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
+	m_Margin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), m_Margin);
 
 	return true;
 }

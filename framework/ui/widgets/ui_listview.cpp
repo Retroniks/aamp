@@ -3,3 +3,74 @@
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#include <framework/ui/ui_style.h>
+#include "ui_listview.h"
+
+F_CLASS_REGISTER(FListView);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FListView
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FListView::FListView()
+{
+	m_VerticalScrollBar = FClassFactory::Create<FScrollBarVertical>();
+	m_VerticalScrollBar->SetMargin(FCanvasMargin(2));
+	m_StackPanel = FClassFactory::Create<FStackPanel>();
+	m_StackPanel->SetMargin(FCanvasMargin(4));
+	m_StackPanel->SetScrollBar(m_VerticalScrollBar);
+
+	FDockPanel::AddChild(m_VerticalScrollBar, FDockPanel::DOCK_RIGHT);
+	FDockPanel::AddChild(m_StackPanel, FDockPanel::DOCK_FILL);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Construct
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FListView::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPaint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FListView::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
+{
+	pStyle->PaintBrush(pCanvas, "LISTVIEW", Rect);
+
+	m_StackPanel->SetPositionOffset(-m_VerticalScrollBar->GetScrollValue());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AddChild
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FListView::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+{
+	m_StackPanel->AddChild(Widget, Properties);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetLocalDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FListView::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+{
+	return LayoutRect.GetDimensions();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseWheel
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FListView::OnMouseWheel(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Delta)
+{
+	return m_VerticalScrollBar->OnMouseWheel(ArrangedWidget, InputState, Delta);
+}

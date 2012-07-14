@@ -36,15 +36,27 @@ enum FUITypeFace
 	F_UI_MAX_TYPEFACES
 };
 
+enum FUIBrushType
+{
+	F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN,	//
+	F_UI_BRUSHTYPE_CENTERED,				//
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIImage
+// Class:		FUIBrush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FUIBrush
 {
-	// Paint an image
-	void Paint(FCanvas* pCanvas, const FCanvasRect&) const;
+	// Paint brush
+	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect) const;
+	// Paint as F_UI_BRUSHTYPE_CENTERED
+	void PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect) const;
+	// Paint as F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN
+	void PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect) const;
 
+	// Brush type
+	FUIBrushType m_Type;
 	// Texture
 	FTexture* m_pTexture;
 	// Texture coordinates
@@ -70,7 +82,7 @@ public:
 	// Load from file
 	bool Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader);
 	// Paint an image
-	void PaintImage(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&);
+	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&);
 	// Find a image by name
 	const FUIBrush* FindBrush(const FHashKey& NameHash);
 

@@ -29,7 +29,7 @@ bool FTabPanel::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTabPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	const FCanvasRect& LayoutRect = rArrangedWidget.GetChildRect();
+	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect();
 	const int nTabs = m_Tabs.GetLength();
 
 	int TabOffset = 0;

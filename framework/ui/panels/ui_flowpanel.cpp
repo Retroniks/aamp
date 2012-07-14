@@ -28,8 +28,8 @@ F_CLASS_REGISTER(FFlowPanel);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
-	FCanvasRect Rect = rArrangedWidget.GetChildRect();
-	FAtlasPacker Packer(Rect.GetTopLeftPosition(), Rect.GetDimensions());
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+	FAtlasPacker Packer(LayoutRect.GetTopLeftPosition(), LayoutRect.GetDimensions());
 
 	int nChildren = m_Children.GetLength();
 
@@ -40,7 +40,7 @@ void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		ivec2 RectPos;
 		ivec2 RectSize;
 
-		RectSize = pChild->GetDesiredSize(pStyle, Rect) + pChild->GetMargin().GetSidesCombined();
+		RectSize = pChild->GetDesiredSize(pStyle, LayoutRect) + pChild->GetMargin().GetSidesCombined();
 
 		if (!Packer.Pack(RectSize, RectPos))
 			continue;

@@ -57,7 +57,7 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 	pBrush->Paint(pCanvas, Rect);
 
 	if (bFocused)
-		pStyle->PaintImage(pCanvas, "HIGHLIGHT", Rect);
+		pStyle->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	// Paint text
 	FTextEditParams TextEditParams;

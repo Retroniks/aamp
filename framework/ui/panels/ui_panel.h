@@ -25,7 +25,7 @@ class FPanel : public FCompoundWidget
 public:
 	// Construct panel
 	bool Construct(const FPropertyTreeHashKey&);
-	// Paint background if the coresponding flag is on
+	// Paint background if the corresponding flag is on
 	void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags);
 
 private:
@@ -49,6 +49,9 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// The desired size is the entire size
 	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const { return LayoutRect.GetDimensions(); }
+
+	// Set child widget manually
+	void SetChild(const FSharedPtr<FWidget>& Widget) { m_Child = Widget; }
 
 private:
 	FSharedPtr<FWidget> m_Child;
@@ -90,6 +93,15 @@ public:
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
+
+	// Adds a child at the end
+	void AddChild(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
+	// Removes the child with the specified index
+	void RemoveChild(int iChild) { m_Children.RemoveAt(iChild); }
+	// Removes all children
+	void RemoveAllChildren() { m_Children.Clear(); }
+	// Returns the number of children
+	int GetNumChildren() const { return m_Children.GetLength(); }
 
 protected:
 	// Array of children
