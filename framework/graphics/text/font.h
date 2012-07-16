@@ -60,7 +60,7 @@ public:
 	// Construct empty font
 	FFont() : m_Size(0) { }
 	// Construct font from typeface and size
-	FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size) : m_TypeFace(TypeFace), m_Size(Size) { }
+	FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size);
 
 	// Load glyph bitmap data
 	bool LoadGlyph(uint32 Char, FGlyph&) const;
@@ -72,7 +72,7 @@ public:
 	// Returns kerning value given two glyphs
 	int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const;
 	// Returns the font metrics
-	FFontMetrics GetMetrics() const;
+	const FFontMetrics& GetMetrics() const { return m_Metrics; }
 	// Returns a key describing a character glyph in this font
 	uint64 GetGlyphKey(uint32 Char) const;
 	// Returns the typeface
@@ -80,6 +80,7 @@ public:
 
 private:
 	FSharedPtr<FTypeFace> m_TypeFace;
+	FFontMetrics m_Metrics;
 	int m_Size;
 };
 

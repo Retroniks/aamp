@@ -99,6 +99,29 @@ FFont FTypeFace::GetFont(int Size)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FFont
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(TypeFace), m_Size(Size)
+{
+	FT_Face& FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
+
+	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
+
+	// Work out a the "visual ascender" by testing with the height of O and X
+	FGlyph VisualAscenderGlyph;
+
+	LoadGlyph('O', VisualAscenderGlyph);
+	m_Metrics.m_VisualAscender = VisualAscenderGlyph.m_Height;
+	LoadGlyph('X', VisualAscenderGlyph);
+	m_Metrics.m_VisualAscender = FMax(m_Metrics.m_VisualAscender, VisualAscenderGlyph.m_Height);
+
+	m_Metrics.m_Height = int16(FTFace->size->metrics.height >> 6);
+	m_Metrics.m_Ascender = int16(FTFace->size->metrics.ascender >> 6);
+	m_Metrics.m_Descender = int16(FTFace->size->metrics.descender >> 6);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadGlyph
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -178,32 +201,6 @@ int FFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const
 	FT_Vector Delta;
 	FT_Get_Kerning(m_TypeFace->m_pPrivateData->m_FTFace, iGlyphLeft, iGlyph, FT_KERNING_DEFAULT, &Delta);
 	return Delta.x >> 6;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetMetrics
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFontMetrics FFont::GetMetrics() const
-{
-	FT_Face& FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
-
-	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
-
-	// Work out a the "visual ascender" by testing with the height of O and X
-	FGlyph VisualAscenderGlyph;
-	FFontMetrics Metrics;
-
-	LoadGlyph('O', VisualAscenderGlyph);
-	Metrics.m_VisualAscender = VisualAscenderGlyph.m_Height;
-	LoadGlyph('X', VisualAscenderGlyph);
-	Metrics.m_VisualAscender = FMax(Metrics.m_VisualAscender, VisualAscenderGlyph.m_Height);
-
-	Metrics.m_Height = int16(FTFace->size->metrics.height >> 6);
-	Metrics.m_Ascender = int16(FTFace->size->metrics.ascender >> 6);
-	Metrics.m_Descender = int16(FTFace->size->metrics.descender >> 6);
-
-	return Metrics;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

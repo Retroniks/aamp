@@ -63,7 +63,7 @@ void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 	Properties.GetValue("MARGIN", m_Padding);
 	Properties.GetValue("PERCENTUALSIZE", m_PercentualSize);
 	Properties.GetValue("PERCENTUALPOSITION", m_PercentualPosition);
-	Properties.ParseFlags("FLAGS", m_Styles, ppFlagTbl);
+	Properties.ParseFlags("FLAGS", ppFlagTbl, m_Styles);
 
 	if (Properties.GetValue("POSITION", Position))
 		SetPosition(Position);

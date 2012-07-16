@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/adt/string.h>
+#include <framework/base/adt/flagfield.h>
 #include <framework/ui/panels/ui_panel.h>
 
 class FScrollBar;
@@ -17,16 +17,24 @@ class FStackPanel : public FLinearPanel
 {
 	F_CLASS_DECLARE(FStackPanel, FLinearPanel);
 
+	enum
+	{
+		STACKPANELFLAG_ASSUME_SAME_HEIGHT = F_BIT(0), // When this flag is set the height of all items is assumed to be identical. Used as an optimization
+	};
+
 public:
+	FStackPanel();
+	~FStackPanel() { }
+
+	// Construct stack panel
+	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
 
-	// Set an optional scrollbar to update
+	// Set an optional scrollbar
 	void SetScrollBar(const FSharedPtr<FScrollBar>& ScrollBar) { m_ScrollBar = ScrollBar; }
-	// Set position offset which moves the entire stack
-	void SetPositionOffset(int PositionOffset) { m_PositionOffset = PositionOffset; }
 
 private:
 	FSharedPtr<FScrollBar> m_ScrollBar;
-	int m_PositionOffset;
+	FFlagField32 m_StackPanelFlags;
 };

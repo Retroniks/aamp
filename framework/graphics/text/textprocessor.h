@@ -21,7 +21,7 @@ enum FTextStyle
 };
 
 class FFont;
-class FFontCache;
+class FGlyphCache;
 struct FFontMetrics;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,8 +84,8 @@ public:
 		LGeometryType m_Type : 4;		
 	};
 
-	// Sets the font cache instance to use
-	static void SetFontCache(FFontCache* pFontCache) { ms_pFontCache = pFontCache; }
+	// Sets the glyph cache instance to use
+	static void SetGlyphCache(FGlyphCache* pGlyphCache) { ms_pGlyphCache = pGlyphCache; }
 
 	// Returns the dimensions of the specified text string with the specified font and flags
 	static ivec2 Measure(const FString& Text, const FFont&);
@@ -100,5 +100,5 @@ private:
 	//
 	static int GetTextBlockHeight(const FFontMetrics&, int nLines);
 
-	static FFontCache* ms_pFontCache;
+	static FGlyphCache* ms_pGlyphCache;
 };

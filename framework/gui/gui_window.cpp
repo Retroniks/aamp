@@ -139,7 +139,7 @@ void FGUIWindow::OnProperties(const FPropertyTreeHashKey& Properties)
 	Properties.GetValue("CAPTION", m_Caption);
 	Properties.GetValue("MARGIN", m_Padding);
 	Properties.GetValue("MINSIZE", m_MinSize);
-	Properties.ParseFlags("FLAGS", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
+	Properties.ParseFlags("FLAGS", ppFlagTbl, m_Styles, STYLE_EXTENDED_BIT);
 
 	if (HasStyle(STYLE_CENTERED))
 	{

@@ -24,10 +24,11 @@ bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
+	Properties.ParseFlags("TEXTBOXFLAGS", ppFlagTbl, m_TextBoxFlags.GetValueRef());
+
 	m_Text = Properties.GetValue<FString>("TEXT", "");
 	m_TypeEvent = Properties.GetValue<FString>("TYPEEVENT", "");
 
-	m_TextBoxFlags = Properties.ParseFlags<int>("TEXTBOXFLAGS", ppFlagTbl);
 	m_CursorBlinkStart = FSystem::GetTime();
 	m_CursorPosition = 0;
 	m_SelectionStart = 0;

@@ -5,10 +5,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/font.h>
-#include <framework/graphics/text/fontcache.h>
+#include <framework/graphics/text/glyphcache.h>
 #include "textprocessor.h"
 
-FFontCache* FTextProcessor::ms_pFontCache = 0x0;
+FGlyphCache* FTextProcessor::ms_pGlyphCache = 0x0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Measure
@@ -34,7 +34,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
-	F_ASSERT2(ms_pFontCache, "A font cache instance needs to be set in order for FTextProcessor to work");
+	F_ASSERT2(ms_pGlyphCache, "A font cache instance needs to be set in order for FTextProcessor to work");
 
 	FFontMetrics FontMetrics = Font.GetMetrics();
 	LTextEditState TextEditState(pTextEditParams);
@@ -83,7 +83,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 		default:
 			if (!bIgnoreLine)
 			{
-				const FCachedGlyph& CachedGlyph = ms_pFontCache->CacheGlyph(Font, Char);
+				const FCachedGlyph& CachedGlyph = ms_pGlyphCache->CacheGlyph(Font, Char);
 
 				ivec2 QuadMin = ivec2(PenX, PenY) + CachedGlyph.m_Offset;
 				ivec2 QuadMax = QuadMin + (CachedGlyph.m_MaxUV - CachedGlyph.m_MinUV);
@@ -266,7 +266,7 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 // Function:	GetTextBlockHeight
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FTextProcessor::GetTextBlockHeight(const FFontMetrics&, int nLines)
+int FTextProcessor::GetTextBlockHeight(const FFontMetrics& FontMetrics, int nLines)
 {
 	return (nLines - 1)*FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
 }

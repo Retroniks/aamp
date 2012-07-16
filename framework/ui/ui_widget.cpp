@@ -115,9 +115,9 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 
 	Properties.GetValue("FIXEDWIDTH", m_FixedWidth);
 	Properties.GetValue("FIXEDHEIGHT", m_FixedHeight);
+	Properties.ParseFlags("FLAGS", ppFlagTbl, m_Flags.GetValueRef());
 
 	m_Name = Properties.GetValue<FString>("NAME", "");
-	m_Flags = Properties.ParseFlags<int>("FLAGS", ppFlagTbl);
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleEnumStr, m_SizeRule);
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);

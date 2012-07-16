@@ -95,9 +95,9 @@ public:
 	// Returns a property value, if not found the supplied default value will be returned
 	template <typename TVALUE> TVALUE GetValue(LKeyCRef Key, const TVALUE& DefaultValue) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
-	template <typename TVALUE> bool ParseFlags(LKeyCRef Key, TVALUE& rValue, const char** ppTbl, int BaseBit = 0) const;
-	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
-	template <typename TVALUE> TVALUE ParseFlags(LKeyCRef Key, const char** ppTbl, int BaseBit = 0) const;
+	template <typename TVALUE> bool ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE& rValue, int BaseBit = 0) const;
+	//// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
+	//template <typename TVALUE> TVALUE ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE DefaultFlags, int BaseBit = 0) const;
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
 	template <typename TENUM> TENUM ParseEnum(LKeyCRef Key, const char** ppTbl, TENUM Default, int Base = 0) const;
 
@@ -480,7 +480,7 @@ TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key, const TVALUE& DefaultValue) c
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKEY>
 template <typename TVALUE>
-bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, TVALUE& rValue, const char** ppTbl, int BaseBit) const
+bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE& rValue, int BaseBit) const
 {
 	FString Str;
 	FString FlagStr;
@@ -491,18 +491,18 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, TVALUE& rValue, const char** 
 	return Str.ParseFlags(rValue, ppTbl, BaseBit);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ParseFlags
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TKEY>
-template <typename TVALUE>
-TVALUE FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, int BaseBit) const
-{
-	TVALUE Value = 0;
-	ParseFlags(Key, Value, ppTbl, BaseBit);
-	return Value;
-}
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	ParseFlags
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//template <typename TKEY>
+//template <typename TVALUE>
+//TVALUE FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE DefaultFlags, int BaseBit) const
+//{
+//	TVALUE Value = DefaultFlags;
+//	ParseFlags(Key, Value, ppTbl, BaseBit);
+//	return Value;
+//}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ParseEnum

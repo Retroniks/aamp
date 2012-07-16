@@ -19,8 +19,8 @@ bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 
 	if (!LSuperClass::Construct(Properties))
 		return false;
-
-	m_PanelFlags = Properties.ParseFlags<int>("PANELFLAGS", ppFlagTbl);
+	
+	Properties.ParseFlags("PANELFLAGS", ppFlagTbl, m_PanelFlags.GetValueRef());
 
 	return true;
 }

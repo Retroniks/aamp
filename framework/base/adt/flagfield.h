@@ -31,6 +31,9 @@ public:
 	// Returns true if all of the the specified flags are set
 	bool IsAllSet(T Flags) const { return (m_Flags & Flags) == Flags; }
 
+	// Used for compatibility with ParseFlags mostly
+	T& GetValueRef() { return m_Flags; }
+
 	// Serialize
 	friend FOutputStream& operator << (FOutputStream& s, const FFlagField& v) { return s << m_Flags; }
 	// Deserialize

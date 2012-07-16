@@ -44,8 +44,6 @@ bool FListView::Construct(const FPropertyTreeHashKey& Properties)
 void FListView::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
 	pStyle->PaintBrush(pCanvas, "LISTVIEW", Rect);
-
-	m_StackPanel->SetPositionOffset(-m_VerticalScrollBar->GetScrollValue());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
