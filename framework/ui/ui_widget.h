@@ -93,9 +93,10 @@ public:
 
 	enum LFlag
 	{
-		FLAG_TEXT_ALIGN_LEFT	= F_BIT(0),	// Generic flag that the widget may or may not use to align any text content
-		FLAG_TEXT_ALIGN_CENTER	= F_BIT(1),	// ^^^
-		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(2),	// ^^^
+		FLAG_CALL_UPDATE		= F_BIT(0),	// Update this widget
+		FLAG_TEXT_ALIGN_LEFT	= F_BIT(1),	// Generic flag that the widget may or may not use to align any text content
+		FLAG_TEXT_ALIGN_CENTER	= F_BIT(2),	// ^^^
+		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(3),	// ^^^
 	};
 
 	enum LPaintFlag
@@ -150,6 +151,8 @@ public:
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
 	// Returns the widgets preferred size including the margin
 	ivec2 GetDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	// Returns the flag field
+	const FFlagField32& GetFlags() const { return m_Flags; }
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -161,6 +164,8 @@ protected:
 	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 protected:
+	// Generic flags
+	FFlagField32 m_Flags;
 	// Widget name for identification
 	FStringHash m_Name;
 	// Fixed width. Only valid if > 0
@@ -175,6 +180,4 @@ protected:
 	FRectHorizontalAlign m_HorizontalAlignment;
 	// The space around this widgets
 	FCanvasMargin m_Margin;
-	// Generic flags
-	FFlagField32 m_Flags;
 };

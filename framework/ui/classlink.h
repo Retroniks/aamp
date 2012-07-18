@@ -16,4 +16,5 @@ F_CLASS_LINK(FFillPanel);
 F_CLASS_LINK(FGridPanel);
 F_CLASS_LINK(FFlowPanel);
 F_CLASS_LINK(FDockPanel);
+F_CLASS_LINK(FTreeWidget);
 F_CLASS_LINK(FScrollBarVertical);

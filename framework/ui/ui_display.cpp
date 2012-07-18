@@ -13,23 +13,30 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
+	F_SCOPE(FUIDisplay::UpdateAndPaint);
+
 	m_MousePosition = InputState.GetMousePosition();
 
 	if (m_RootWidget)
 	{
 		// Arrange widgets recursively
-		ArrangeRecursively(pStyle, Viewport);
+		{
+			F_SCOPE(FUIDisplay::ArrangeRecursively);
+			ArrangeRecursively(pStyle, Viewport);
+		}
 
-		// Update the widget hovered by the mouse cursor
-		FSharedPtr<FWidget> NewHoveredWidget = GetHoveredWidget();
+		// Update arranged widgets
+		{
+			F_SCOPE(FUIDisplay::UpdateRecursively);
+			UpdateRecursively(pStyle, StepInfo, m_ArrangedWidgets);
+		}
+
+		// Find the widget hovered by the mouse cursor
+		FSharedPtr<FWidget> NewHoveredWidget = FindHoveredWidget();
 		FSharedPtr<FWidget> PrevHoveredWidget = m_HoveredWidget.Lock();
 
 		m_pHoveredWidgetArranged = m_ArrangedWidgets.Find(NewHoveredWidget);
 		m_pFocusedWidgetArranged = m_ArrangedWidgets.Find(m_FocusedWidget.Lock());
-
-		// Update
-		if (m_pHoveredWidgetArranged)
-			UpdateRecursively(pStyle, StepInfo, m_pHoveredWidgetArranged);
 
 		if (NewHoveredWidget != PrevHoveredWidget)
 		{
@@ -120,12 +127,14 @@ void FUIDisplay::StopTextInput()
 // Function:	UpdateRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, FArrangedWidget* pArrangedWidget)
+void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, const FArrangedWidget& ArrangedWidget)
 {
-	if (pArrangedWidget->m_pParent)
-		UpdateRecursively(pStyle, StepInfo, pArrangedWidget->m_pParent);
+	if (ArrangedWidget.m_pWidget->GetFlags().IsSet(FWidget::FLAG_CALL_UPDATE))
+		ArrangedWidget.m_pWidget->OnUpdate(StepInfo);
 
-	pArrangedWidget->m_pWidget->OnUpdate(StepInfo);
+	int nChildren = ArrangedWidget.m_Children.GetLength();
+	for (int i = 0; i < nChildren; i++)
+		UpdateRecursively(pStyle, StepInfo, ArrangedWidget.m_Children[i]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -134,8 +143,6 @@ void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewport)
 {
-	F_SCOPE(FUIDisplay::ArrangeRecursively);
-
 	m_ArrangedWidgets.m_Rect = Viewport;
 	m_ArrangedWidgets.m_pWidget = m_RootWidget;
 	m_ArrangedWidgets.m_Children.Clear();
@@ -149,8 +156,6 @@ void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewpor
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
 {
-	F_SCOPE(FUIDisplay::PaintRecursively);
-
 	int PaintFlags = 0;
 
 	if (m_FocusedWidget.Lock() == ArrangedWidget.m_pWidget)
@@ -170,10 +175,10 @@ void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArr
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetHoveredWidget
+// Function:	FindHoveredWidget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FWidget> FUIDisplay::GetHoveredWidget()
+FSharedPtr<FWidget> FUIDisplay::FindHoveredWidget()
 {
 	if (m_ArrangedWidgets.m_pWidget)
 		return GetHoveredWidgetHelper(m_ArrangedWidgets);

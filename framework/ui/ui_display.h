@@ -36,7 +36,7 @@ public:
 
 private:
 	// Update widgets
-	void UpdateRecursively(FUIStyle*, const FStepInfo&, FArrangedWidget*);
+	void UpdateRecursively(FUIStyle*, const FStepInfo&, const FArrangedWidget&);
 	// Arrange widgets recursively
 	void ArrangeRecursively(FUIStyle*, const FCanvasRect& Viewport);
 	// Paint widgets recursively
@@ -52,7 +52,7 @@ private:
 	void HandleMouseRelease(const FInputState&, int Button);
 
 	// Returns the hovered widget
-	FSharedPtr<FWidget> GetHoveredWidget();
+	FSharedPtr<FWidget> FindHoveredWidget();
 	// Recursive helper function
 	FSharedPtr<FWidget> GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget);
 

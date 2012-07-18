@@ -55,6 +55,11 @@ struct FUIBrush
 	// Paint as F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN
 	void PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
+	// Returns the texture width
+	int GetWidth() const { return m_TextureRect.GetWidth(); }
+	// Returns the texture height
+	int GetHeight() const { return m_TextureRect.GetHeight(); }
+
 	// Brush type
 	FUIBrushType m_Type;
 	// Texture
@@ -63,7 +68,7 @@ struct FUIBrush
 	FCanvasRect m_TextureRect;
 	// Texture margin
 	FCanvasMargin m_TextureMargin;
-	// Modulative color
+	// Mul color
 	FColor32 m_Color;
 	//
 	int16 m_ContentFontSize;

@@ -9,9 +9,10 @@
 #include "ui_widget.h"
 #include "ui_event.h"
 
-const char* SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
-const char* VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
-const char* HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
+const char* g_SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
+const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
+const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
+const char* g_ppFlagNames[] = { "update", "textleft", "textcenter", "textright", 0x0 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeChild
@@ -111,16 +112,14 @@ FWidget::~FWidget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = { "textleft", "textcenter", "textright", 0x0 };
-
 	Properties.GetValue("FIXEDWIDTH", m_FixedWidth);
 	Properties.GetValue("FIXEDHEIGHT", m_FixedHeight);
-	Properties.ParseFlags("FLAGS", ppFlagTbl, m_Flags.GetValueRef());
+	Properties.ParseFlags("FLAGS", g_ppFlagNames, m_Flags.GetValueRef());
 
 	m_Name = Properties.GetValue<FString>("NAME", "");
-	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleEnumStr, m_SizeRule);
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_SizeRuleEnumStr, m_SizeRule);
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
 
 	m_Margin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), m_Margin);
 
@@ -140,19 +139,15 @@ FCanvasRect FWidget::Align(FUIStyle* pStyle, FCanvasRect LayoutRect)
 	switch (m_SizeRule)
 	{
 	case SIZERULE_AUTO:
-		{
-			ivec2 DesiredSize = GetLocalDesiredSize(pStyle, LayoutRect);
-			Rect = FCanvasRect::SizeConstruct(DesiredSize);
-		}
+		Rect = FCanvasRect::SizeConstruct( GetLocalDesiredSize(pStyle, LayoutRect) );
+		// Align in relation to layout rect
+		Rect.Align(LayoutRect, m_HorizontalAlignment, m_VerticalAlignment);
 		break;
 	case SIZERULE_FILL:
 		// Fill the entire layout rect
 		Rect = LayoutRect;
 		break;
 	}
-
-	// Align in relation to layout rect
-	Rect.Align(LayoutRect, m_HorizontalAlignment, m_VerticalAlignment);
 
 	return Rect;
 }
