@@ -21,7 +21,7 @@ public:
 	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
 
 	// Set label text
-	void SetText(const FString& Text) { m_Text = Text; }
+	void SetText(const FString& Text);
 
 protected:
 	// Calculates the labels desired size
@@ -29,4 +29,5 @@ protected:
 
 private:
 	FString m_Text;
+	mutable FCachedDesiredSize m_DesiredSize;
 };

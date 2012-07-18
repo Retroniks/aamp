@@ -114,9 +114,9 @@ void FGlyphCache::BuildTexture()
 // Function:	CacheGlyph
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont& Font, uint32 Char)
+const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 {
-	uint64 Key = Font.GetGlyphKey(Char);
+	uint64 Key = pFont->GetGlyphKey(Char);
 
 	LGlyphMap::LIterator It = m_Glyphs.Find(Key);
 	if (It)
@@ -131,7 +131,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont& Font, uint32 Char)
 
 	// Not cached. Rasterize and pack
 	FGlyph LoadedGlyph;
-	Font.LoadGlyph(Char, LoadedGlyph);
+	pFont->LoadGlyph(Char, LoadedGlyph);
 
 	// Add glyph entry
 	FCachedGlyph* pCachedGlyph = &m_Glyphs[Key];

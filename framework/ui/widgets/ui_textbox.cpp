@@ -45,7 +45,7 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 {
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
 
-	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FFont* pFont = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	int TextStyle = m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
 
 	if (m_Flags.IsSet(FLAG_TEXT_ALIGN_CENTER))
@@ -75,7 +75,7 @@ void FTextBox::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Re
 	FCanvasRect TextRect = Rect - pBrush->m_TextureMargin;
 
 	pCanvas->PushViewport(TextRect + FCanvasMargin(2));
-	pCanvas->PaintText(TextRect, m_Text, Font, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
+	pCanvas->PaintText(TextRect, m_Text, pFont, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
 	pCanvas->PopViewport();
 }
 
@@ -200,7 +200,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextBox::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
-	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 	return ivec2(FMax(70, Measure.x + 32), Measure.y * 3);

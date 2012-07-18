@@ -13,6 +13,7 @@
 #include <framework/graphics/raster/canvas.h>
 
 class FString;
+class FStepInfo;
 class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
@@ -20,6 +21,31 @@ class FUIStyle;
 class FUIDisplay;
 class FUIEventDispatcher;
 class FWidget;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FCachedDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FCachedDesiredSize
+{
+public:
+	FCachedDesiredSize() : m_bDirty(true) { }
+
+	// Assigns a new size and clear dirty flag
+	void Refresh(FUIStyle* pStyle, const ivec2& DesiredSize) { m_pStyle = pStyle; m_DesiredSize = DesiredSize; m_bDirty = false; }
+	// Returns true if the current desired size is out-of-date
+	bool IsDirty(FUIStyle* pStyle) const { return m_bDirty || m_pStyle != pStyle; }
+	// Sets the dirty flag
+	void MarkDirty() { m_bDirty = true; }
+
+	// Returns the current size
+	operator const ivec2& () const { return m_DesiredSize; }
+
+private:
+	FUIStyle* m_pStyle;
+	ivec2 m_DesiredSize;
+	bool m_bDirty;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
@@ -86,6 +112,8 @@ public:
 	// Align widget to the layout rectangle
 	virtual FCanvasRect Align(FUIStyle* pStyle, FCanvasRect LayoutRect);
 
+	// Update
+	virtual void OnUpdate(const FStepInfo&) { }
 	// Arrange children
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&) { }
 	// Paint this widget

@@ -28,9 +28,9 @@ fp64 FSign(fp64);
 // Truncate, round, floor, ceil etc
 
 // Fraction
-fp32 FFrac(fp32);
+fp32 FFrac(fp32, fp32* pIntegerPart = 0x0);
 // Fraction
-fp64 FFrac(fp64);
+fp64 FFrac(fp64, fp64* pIntegerPart = 0x0);
 // Ceil of a float value
 fp32 FCeil(fp32);
 // Ceil

@@ -8,6 +8,7 @@
 						
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
+#include <framework/base/adt/map.h>
 
 class FImage;
 class FString;
@@ -95,6 +96,8 @@ class FTypeFace : public FClass
 	// Not nice but these classes are so nested together because of freetype
 	friend class FFont;
 
+	typedef FMap< uint32, FSharedPtr<FFont> > LFontMap;
+
 public:
 	FTypeFace();
 	~FTypeFace();
@@ -102,9 +105,10 @@ public:
 	// Load from stream
 	bool Load(FInputStream&);
 	// Returns a specific font from this typeface
-	FFont GetFont(int Size);
+	FSharedPtr<FFont> GetFont(int Size);
 
 private:
+	LFontMap m_FontCache;
 	struct FTypeFacePrivateData* m_pPrivateData;
 	static uint16 ms_NextUniqueId;
 	uint16 m_UniqueId;

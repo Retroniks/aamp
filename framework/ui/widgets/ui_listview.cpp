@@ -34,6 +34,9 @@ bool FListView::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
+	m_StackPanel->Construct(Properties.GetContainer("LISTVIEW.STACKPANEL"));
+	m_VerticalScrollBar->Construct(Properties.GetContainer("LISTVIEW.SCROLLBAR"));
+
 	return true;
 }
 

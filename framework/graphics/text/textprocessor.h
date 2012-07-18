@@ -88,13 +88,13 @@ public:
 	static void SetGlyphCache(FGlyphCache* pGlyphCache) { ms_pGlyphCache = pGlyphCache; }
 
 	// Returns the dimensions of the specified text string with the specified font and flags
-	static ivec2 Measure(const FString& Text, const FFont&);
+	static ivec2 Measure(const FString& Text, const FFont*);
 	// Build glyph geometry of the specified text string with the specified font and flags
-	static ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont&, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = 0x0);
+	static ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = 0x0);
 
 private:
 	//
-	static ivec2 InteralProcess(const FString& Text, const FFont&, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
+	static ivec2 InteralProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
 	//
 	static void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
 	//

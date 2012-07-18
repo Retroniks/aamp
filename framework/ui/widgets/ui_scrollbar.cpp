@@ -4,8 +4,14 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/stepinfo.h>
 #include <framework/ui/ui_style.h>
 #include "ui_scrollbar.h"
+
+const fp32 SCROLL_DAMPING = 4.0f;
+const fp32 SCROLL_DEADZONE = 0.1f;
+const fp32 SCROLL_ELASTICITY = 2.0f;
+const fp32 SCROLL_STICKINESS = 0.25f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FScrollBar
@@ -15,9 +21,10 @@ FScrollBar::FScrollBar()
 {
 	m_WindowHeight = 0;
 	m_VirtualHeight = 0;
-	m_ThumbPosition = 0;
-	m_ScrollUnit = UNIT_VALUE;
-	m_ScrollSpeed = 1;
+	m_WindowPosition = 0;
+	m_Speed = 0.0f;
+	m_Error = 0.0f;
+	m_Sensitivity = 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,17 +36,36 @@ bool FScrollBar::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	Properties.GetValue("SCROLLSPEED", m_ScrollSpeed);
+	Properties.GetValue("SENSITIVITY", m_Sensitivity);
 	Properties.GetValue("WINDOWHEIGHT", m_WindowHeight);
 	Properties.GetValue("VIRTUALHEIGHT", m_VirtualHeight);
-	Properties.GetValue("THUMBPOSITION", m_ThumbPosition);
-
-	if (Properties.GetValue<bool>("PERCENTAL", false))
-		m_ScrollUnit = UNIT_PERCENT;
-	else
-		m_ScrollUnit = UNIT_VALUE;
+	Properties.GetValue("THUMBPOSITION", m_WindowPosition);
 
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnUpdate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FScrollBar::OnUpdate(const FStepInfo& StepInfo)
+{
+	// Update error
+	fp32 ErrorInteger;
+	fp32 ErrorFrac = FFrac(m_Error, &ErrorInteger);
+
+	m_Error -= ErrorInteger;
+	m_Error += FFrac(m_Speed);
+
+	// Set new position
+	SetWindowPosition(m_WindowPosition + (int)m_Speed + (int)ErrorInteger);
+
+	// Damping
+	m_Speed -= m_Speed * FSaturate(StepInfo.GetDeltaTime() * SCROLL_DAMPING);
+
+	// Deadzone
+	if (FAbs(m_Speed) < SCROLL_DEADZONE)
+		StopScrolling();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -56,21 +82,23 @@ bool FScrollBar::OnMouseWheel(const FArrangedWidget&, const FInputState&, int De
 // Function:	Scroll
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FScrollBar::Scroll(int nSteps)
+void FScrollBar::Scroll(int Amount)
 {
-	if (m_ScrollUnit == UNIT_VALUE)
-		SetThumbPosition(m_ThumbPosition + nSteps * m_ScrollSpeed);
-	else if (m_ScrollUnit == UNIT_PERCENT)
-		SetThumbPosition(m_ThumbPosition + nSteps * m_VirtualHeight * m_ScrollSpeed / 100);
+	fp32 Acceleration = fp32(Amount * m_Sensitivity);
+
+	if (FAbs(m_Speed) < SCROLL_DEADZONE || FSign(m_Speed) == FSign(Acceleration))
+		m_Speed += Acceleration;
+	else
+		m_Speed *= 0.1f;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetThumbPosition
+// Function:	SetWindowPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FScrollBar::SetThumbPosition(int ThumbPosition)
+void FScrollBar::SetWindowPosition(int WindowPosition)
 {
-	m_ThumbPosition = FClamp(ThumbPosition, 0, FMax(0, m_VirtualHeight - m_WindowHeight));
+	m_WindowPosition = FClamp(WindowPosition, 0, FMax(0, m_VirtualHeight - m_WindowHeight));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -79,9 +107,34 @@ void FScrollBar::SetThumbPosition(int ThumbPosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FScrollBar::SetHeights(int WindowHeight, int VirtualHeight)
 {
+	bool bAtEnd = m_WindowPosition == m_VirtualHeight - m_WindowHeight;
+
 	m_WindowHeight = WindowHeight;
 	m_VirtualHeight = VirtualHeight;
-	m_ThumbPosition = FClamp(m_ThumbPosition, 0, FMax(0, VirtualHeight - WindowHeight));
+
+	if (bAtEnd)
+		m_WindowPosition = FMax(0, VirtualHeight - WindowHeight);
+	else
+		m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, VirtualHeight - WindowHeight));
+}		
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetScrollValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FScrollBar::GetScrollValue() const
+{
+	return FRoundInt(m_WindowPosition + m_Speed*SCROLL_ELASTICITY);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	StopScrolling
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FScrollBar::StopScrolling()
+{
+	m_Speed = 0.0f;
+	m_Error = 0.0f;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -100,11 +153,16 @@ void FScrollBarVertical::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanv
 	if (m_VirtualHeight > m_WindowHeight)
 	{
 		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_VirtualHeight, 16);
-		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_ThumbPosition / (m_VirtualHeight - m_WindowHeight);
+		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_VirtualHeight - m_WindowHeight);
 	}
 
 	FCanvasRect ThumbRect = FCanvasRect::SizeConstruct(ivec2(Rect.GetWidth(), ThumbHeight));
 	ThumbRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, ThumbPosition);
+
+	if (m_Speed > SCROLL_DEADZONE)
+		ThumbRect.MoveTop(FRoundInt(m_Speed*-SCROLL_STICKINESS));
+	else if (m_Speed < -SCROLL_DEADZONE) 
+		ThumbRect.MoveBottom(FRoundInt(m_Speed*-SCROLL_STICKINESS));
 
 	pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.BACKGROUND", Rect);
 	pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB", ThumbRect);

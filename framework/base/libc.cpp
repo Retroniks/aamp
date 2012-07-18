@@ -71,24 +71,30 @@ fp64 FSign(fp64 v)
 // Function:	FFrac
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FFrac(fp32 v)
+fp32 FFrac(fp32 v, fp32* pIntegerPart)
 {
 #ifdef F_PLATFORM_ANDROID
 	fp64 i;
 #else
 	fp32 i;
 #endif
-	return modf(v, &i);
+	fp32 f = modf(v, &i);
+	if (pIntegerPart)
+		*pIntegerPart = i;
+	return f;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FFrac
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FFrac(fp64 v)
+fp64 FFrac(fp64 v, fp64* pIntegerPart)
 {
 	fp64 i;
-	return modf(v, &i);
+	fp64 f = modf(v, &i);
+	if (pIntegerPart)
+		*pIntegerPart = i;
+	return f;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -27,6 +27,10 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 		m_pHoveredWidgetArranged = m_ArrangedWidgets.Find(NewHoveredWidget);
 		m_pFocusedWidgetArranged = m_ArrangedWidgets.Find(m_FocusedWidget.Lock());
 
+		// Update
+		if (m_pHoveredWidgetArranged)
+			UpdateRecursively(pStyle, StepInfo, m_pHoveredWidgetArranged);
+
 		if (NewHoveredWidget != PrevHoveredWidget)
 		{
 			m_HoveredWidget = NewHoveredWidget;
@@ -110,6 +114,18 @@ void FUIDisplay::StartTextInput()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::StopTextInput()
 {
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	UpdateRecursively
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, FArrangedWidget* pArrangedWidget)
+{
+	if (pArrangedWidget->m_pParent)
+		UpdateRecursively(pStyle, StepInfo, pArrangedWidget->m_pParent);
+
+	pArrangedWidget->m_pWidget->OnUpdate(StepInfo);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

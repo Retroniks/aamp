@@ -20,8 +20,6 @@ class FUIStyle;
 class FUIDisplay
 {
 public:
-
-
 	// Paint
 	void UpdateAndPaint(FUIStyle*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Handle and dispatch input events
@@ -37,6 +35,8 @@ public:
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget) { m_FocusedWidget = Widget; }
 
 private:
+	// Update widgets
+	void UpdateRecursively(FUIStyle*, const FStepInfo&, FArrangedWidget*);
 	// Arrange widgets recursively
 	void ArrangeRecursively(FUIStyle*, const FCanvasRect& Viewport);
 	// Paint widgets recursively

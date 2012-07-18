@@ -49,11 +49,11 @@ enum FUIBrushType
 struct FUIBrush
 {
 	// Paint brush
-	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect) const;
+	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
 	// Paint as F_UI_BRUSHTYPE_CENTERED
-	void PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect) const;
+	void PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 	// Paint as F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN
-	void PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect) const;
+	void PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
 	// Brush type
 	FUIBrushType m_Type;
@@ -81,13 +81,13 @@ public:
 
 	// Load from file
 	bool Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader);
-	// Paint an image
-	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&);
+	// Paint a brush
+	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE);
 	// Find a image by name
 	const FUIBrush* FindBrush(const FHashKey& NameHash);
 
 	// Returns a specific font
-	FFont GetFont(FUITypeFace Font, int Size = 0) { return m_TypeFaces[Font]->GetFont(Size > 0 ? Size : m_DefaultFontSize); }
+	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace, int Size = 0);
 	// Return a color from the palette
 	const FColor32& GetColor(FUIColor Color) const { return m_ColorPalette[Color]; }
 	// Returns the default font size

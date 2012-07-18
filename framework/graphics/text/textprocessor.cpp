@@ -14,29 +14,29 @@ FGlyphCache* FTextProcessor::ms_pGlyphCache = 0x0;
 // Function:	Measure
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextProcessor::Measure(const FString& Text, const FFont& Font)
+ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont)
 {
-	return InteralProcess(Text, Font, 0, 0x0, 0x0, 0x0);
+	return InteralProcess(Text, pFont, 0, 0x0, 0x0, 0x0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	BuildGeometry
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont& Font, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
-	return InteralProcess(Text, Font, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
+	return InteralProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	InteralProcess
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont* pFont, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT2(ms_pGlyphCache, "A font cache instance needs to be set in order for FTextProcessor to work");
 
-	FFontMetrics FontMetrics = Font.GetMetrics();
+	FFontMetrics FontMetrics = pFont->GetMetrics();
 	LTextEditState TextEditState(pTextEditParams);
 
 	if (pTextGeometry)
@@ -83,7 +83,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 		default:
 			if (!bIgnoreLine)
 			{
-				const FCachedGlyph& CachedGlyph = ms_pGlyphCache->CacheGlyph(Font, Char);
+				const FCachedGlyph& CachedGlyph = ms_pGlyphCache->CacheGlyph(pFont, Char);
 
 				ivec2 QuadMin = ivec2(PenX, PenY) + CachedGlyph.m_Offset;
 				ivec2 QuadMax = QuadMin + (CachedGlyph.m_MaxUV - CachedGlyph.m_MinUV);
@@ -91,7 +91,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont& Font, int
 				// Kerning
 				if (LeftSideGlyph)
 				{
-					int Kerning = Font.GetKerning(LeftSideGlyph, Char);
+					int Kerning = pFont->GetKerning(LeftSideGlyph, Char);
 					QuadMin[0] += Kerning;
 					QuadMax[0] += Kerning;
 				}

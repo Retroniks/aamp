@@ -57,7 +57,7 @@ void FButton::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rec
 	//if (PaintFlags & PAINTFLAG_HOVERED)
 	//	pStyle->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
-	FFont Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	const FColor32& TextColor = pStyle->GetColor(F_UI_COLOR_TEXT);
 
 	pCanvas->PaintText(Rect + TextOffset, m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
@@ -108,7 +108,7 @@ void FButton::OnMouseLeave(const FArrangedWidget&, const FInputState&)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FButton::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
-	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 	return ivec2(FMax(70, Measure.x + 32), Measure.y * 3);

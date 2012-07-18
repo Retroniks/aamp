@@ -14,39 +14,41 @@ class FScrollBar : public FWidget
 {
 	F_CLASS_DECLARE(FScrollBar, FWidget);
 
-	enum LScrollUnit
-	{
-		UNIT_VALUE,
-		UNIT_PERCENT
-	};
-
 public:
 	FScrollBar();
 	~FScrollBar() { }
 
 	// Construct scroll bar
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// 
+	// Update smooth scrolling
+	virtual void OnUpdate(const FStepInfo&);
+	// Scroll event
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
 
 	// Scroll n units
-	void Scroll(int nSteps);
+	void Scroll(int Amount);
 
 	// Set current window and virtual height
 	void SetHeights(int WindowHeight, int VirtualHeight);
-	// Set scroll speed
-	void SetScrollSpeed(int Speed) { m_ScrollSpeed = Speed; }
+	// Set scroll sensitivity
+	void SetSensitivity(int Sensitivity) { m_Sensitivity = Sensitivity; }
 	// Set the position of the thumb anywhere within the virtual height
-	void SetThumbPosition(int ThumbPosition);
+	void SetWindowPosition(int WindowPosition);
 	// Returns the scroll value
-	int GetScrollValue() const { return m_ThumbPosition; }
+	int GetScrollValue() const;
+
+private:
+	// Set scroll velocity to zero
+	void StopScrolling();
 
 protected:
-	int m_ScrollSpeed;
+	fp32 m_Speed;
+	fp32 m_Error;
+
+	int m_Sensitivity;
 	int m_WindowHeight;
+	int m_WindowPosition;
 	int m_VirtualHeight;
-	int m_ThumbPosition;
-	LScrollUnit m_ScrollUnit;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

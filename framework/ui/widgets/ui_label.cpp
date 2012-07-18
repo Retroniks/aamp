@@ -16,13 +16,11 @@ F_CLASS_REGISTER(FLabel);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FLabel::Construct(const FPropertyTreeHashKey& Properties)
 {
-	// Set default flags
-	m_Flags.Add(FLAG_TEXT_ALIGN_CENTER);
-
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	m_Text = Properties.GetValue<FString>("TEXT", "<Label>");
+	m_DesiredSize.MarkDirty();
 
 	return true;
 }
@@ -33,7 +31,7 @@ bool FLabel::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FLabel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
 {
-	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	
 	int TextStyle = F_TEXTSTYLE_ALIGN_V_CENTER;
 
@@ -44,17 +42,30 @@ void FLabel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect
 	
 	pCanvas->PaintText(Rect, m_Text, Font, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle);
 }
-#include <framework/base/timer.h>
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FLabel::SetText(const FString& Text)
+{
+	m_Text = Text;
+	m_DesiredSize.MarkDirty();
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FLabel::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
-	FScopeTimer t("test", 0);
+	if (m_DesiredSize.IsDirty(pStyle))
+	{
+		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
-	const FFont& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
-	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
+		m_DesiredSize.Refresh(pStyle, Measure + ivec2(4, 4));
+	}
 
-	return Measure + ivec2(4, 4);
+	return m_DesiredSize;
 }

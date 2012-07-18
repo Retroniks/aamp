@@ -28,6 +28,8 @@ public:
 
 	// Construct stack panel
 	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Update scrolling
+	virtual void OnUpdate(const FStepInfo&);
 	// Arrange children
 	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
 

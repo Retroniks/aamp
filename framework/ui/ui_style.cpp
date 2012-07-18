@@ -14,15 +14,15 @@
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect) const
+void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	switch (m_Type)
 	{
 	case F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN:
-		PaintStrechedWithMargin(pCanvas, Rect);
+		PaintStrechedWithMargin(pCanvas, Rect, Color);
 		break;
 	case F_UI_BRUSHTYPE_CENTERED:
-		PaintCentered(pCanvas, Rect);
+		PaintCentered(pCanvas, Rect, Color);
 		break;
 	}
 }
@@ -31,19 +31,19 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect) const
 // Function:	PaintCentered
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect) const
+void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect TextureRect = m_TextureRect;
 	TextureRect.Align(Rect, F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
 
-	pCanvas->PaintTexture(TextureRect, m_TextureRect, m_pTexture, m_Color);
+	pCanvas->PaintTexture(TextureRect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PaintStrechedWithMargin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect) const
+void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	if (!m_pTexture)
 		return;
@@ -61,14 +61,16 @@ void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect
 	int v0 = m_TextureRect.GetTop();
 	int v1 = m_TextureRect.GetBottom();
 
+	FColor32 CombinedColor = m_Color * Color;
+
 	// Start and end parts
 	if (cw || ch)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), m_pTexture, m_Color, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), m_pTexture, m_Color, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), m_pTexture, CombinedColor, BlendMode);
 
-		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), m_pTexture, m_Color, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), m_pTexture, m_Color, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Horizontal tile
@@ -81,14 +83,14 @@ void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect
 		//{
 		//	int BlockSize = FMin(MaxBlockSize, Left);
 
-		//	pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_pTexture, m_Color, BlendMode);
-		//	pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_pTexture, m_Color, BlendMode);
+		//	pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_pTexture, CombinedColor, BlendMode);
+		//	pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_pTexture, CombinedColor, BlendMode);
 
 		//	Left -= BlockSize;
 		//	Start += BlockSize;
 		//}
-		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + Left, y + ch), FCanvasRect(u0 + cw, v0, u1 - cw, v0 + ch), m_pTexture, m_Color, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + Left, y + h), FCanvasRect(u0 + cw, v1 - ch, u1 - cw, v1), m_pTexture, m_Color, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + Left, y + ch), FCanvasRect(u0 + cw, v0, u1 - cw, v0 + ch), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + Left, y + h), FCanvasRect(u0 + cw, v1 - ch, u1 - cw, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Vertical tile
@@ -101,20 +103,20 @@ void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect
 		//{
 		//	int BlockSize = FMin(MaxBlockSize, Left);
 
-		//	pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_pTexture, m_Color);
-		//	pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_pTexture, m_Color);
+		//	pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_pTexture, CombinedColor);
+		//	pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_pTexture, CombinedColor);
 
 		//	Left -= BlockSize;
 		//	Start += BlockSize;
 		//}
 
-		pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + Left), FCanvasRect(u0, v0 + ch, u0 + cw, v1 - ch), m_pTexture, m_Color);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + Left), FCanvasRect(u1 - cw, v0 + ch, u1, v1 - ch), m_pTexture, m_Color);
+		pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + Left), FCanvasRect(u0, v0 + ch, u0 + cw, v1 - ch), m_pTexture, CombinedColor);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + Left), FCanvasRect(u1 - cw, v0 + ch, u1, v1 - ch), m_pTexture, CombinedColor);
 	}
 
 	// Central part
 	{
-		pCanvas->PaintTexture(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), m_pTexture, m_Color);
+		pCanvas->PaintTexture(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), m_pTexture, CombinedColor);
 	}
 }
 
@@ -211,9 +213,9 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 // Function:	PaintBrush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect)
+void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color)
 {
-	FindBrush(NameHash)->Paint(pCanvas, Rect);
+	FindBrush(NameHash)->Paint(pCanvas, Rect, Color);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -228,4 +230,14 @@ const FUIBrush* FUIStyle::FindBrush(const FHashKey& NameHash)
 
 	static const FUIBrush Dummy;
 	return &Dummy;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetFont
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSharedPtr<FFont> FUIStyle::GetFont(FUITypeFace TypeFace, int Size)
+{
+	Size = Size > 0 ? Size : m_DefaultFontSize;
+	return m_TypeFaces[TypeFace]->GetFont(Size);
 }

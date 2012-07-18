@@ -91,9 +91,19 @@ bool FTypeFace::Load(FInputStream& rStream)
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFont FTypeFace::GetFont(int Size)
+FSharedPtr<FFont> FTypeFace::GetFont(int Size)
 {
-	return FFont(m_This.Lock(), Size);
+	uint32 Key = (m_UniqueId << 16) | Size;
+
+	// Check if font is cached
+	LFontMap::LIterator It = m_FontCache.Find(Key);
+	if (It)
+		return *It;
+
+	// Add to the cache
+	FSharedPtr<FFont> Font(FNew FFont(m_This.Lock(), Size));
+	m_FontCache[Key] = Font;
+	return Font;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

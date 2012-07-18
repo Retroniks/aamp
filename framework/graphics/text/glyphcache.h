@@ -46,15 +46,15 @@ class FGlyphCache
 	typedef FMap<uint64, FCachedGlyph> LGlyphMap;
 
 public:
-	// Construct font cache
+	// Construct glyph cache
 	FGlyphCache();
-	// Destruct font cache
+	// Destruct glyph cache
 	~FGlyphCache();
 
-	// Create font cache. Width and Height must be power-of-two
+	// Create glyph cache. Width and Height must be power-of-two
 	void Create(int Width, int Height);
 	// Cache a glyph return a reference to it
-	const FCachedGlyph& CacheGlyph(const FFont& Font, uint32 Char);
+	const FCachedGlyph& CacheGlyph(const FFont* pFont, uint32 Char);
 	// Rebuilds the texture if needed
 	void BuildTexture();
 	// Returns the glyph cache texture
@@ -67,10 +67,8 @@ private:
 private:
 	// True if m_Texture needs to be updated
 	bool m_bDirty;
-
 	// Current local frame number
 	int32 m_Frame;
-
 	// Image containing packed glyph images
 	FImage m_Image;
 	// All cached glyphs

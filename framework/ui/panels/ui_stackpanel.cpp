@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FStackPanel);
 // Function:	FStackPanel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FStackPanel::FStackPanel() : m_StackPanelFlags(/*STACKPANELFLAG_ASSUME_SAME_HEIGHT*/0)
+FStackPanel::FStackPanel() : m_StackPanelFlags(STACKPANELFLAG_ASSUME_SAME_HEIGHT)
 {
 }
 
@@ -34,11 +34,23 @@ bool FStackPanel::Construct(const FPropertyTreeHashKey& Properties)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnUpdate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FStackPanel::OnUpdate(const FStepInfo& StepInfo)
+{
+	m_ScrollBar->OnUpdate(StepInfo);
+}
+
+#include <framework/base/timer.h>
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FStackPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 {
+	//FScopeTimer t("StackPanel", 0.0);
+
 	const int nChildren = m_Children.GetLength();
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 
@@ -50,11 +62,30 @@ void FStackPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		if (m_ScrollBar)
 			ScrollOffset = -m_ScrollBar->GetScrollValue();
 
-		if (m_StackPanelFlags.IsSet(STACKPANELFLAG_ASSUME_SAME_HEIGHT))
+		if (m_StackPanelFlags.IsSet(STACKPANELFLAG_ASSUME_SAME_HEIGHT) && 0)
 		{
 			int ChildHeight = m_Children[0]->GetDesiredSize(pStyle, LayoutRect).y;
-			int nVisibleChilds = LayoutRect.GetHeight() / ChildHeight + 1;
+			int nVisible = LayoutRect.GetHeight() / ChildHeight + 2;
 
+			int iStart = FMax(0, -ScrollOffset / ChildHeight);
+			int iEnd = FMin(nChildren, iStart + nVisible);
+			int PositionOffset = FAbs(ScrollOffset) % ChildHeight;
+
+			StackLength = nChildren * ChildHeight;
+
+			for (int i = iStart; i < iEnd; i++)
+			{
+				FWidget* pChild = m_Children[i];
+
+				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
+
+				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
+				ChildRect = pChild->Align(pStyle, ChildRect);
+
+				rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
+
+				PositionOffset += ChildHeight;
+			}
 		}
 		else
 		{
