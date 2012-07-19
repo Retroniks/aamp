@@ -24,7 +24,7 @@ public:
 	// Construct list view
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint list view
-	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
+	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
 	////
 	//virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	////
@@ -47,7 +47,7 @@ private:
 	// Adds a child to the stack panel
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Calculates the desired size
-	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 private:
 	FSharedPtr<FStackPanel> m_StackPanel;

@@ -20,6 +20,9 @@ class FUIStyle;
 class FUIDisplay
 {
 public:
+	FUIDisplay();
+	~FUIDisplay();
+
 	// Paint
 	void UpdateAndPaint(FUIStyle*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Handle and dispatch input events
@@ -69,6 +72,8 @@ private:
 	FArrangedWidget* m_pHoveredWidgetArranged;
 	// Arranged widget structure
 	FArrangedWidget m_ArrangedWidgets;
+	// Memory allocator for allocation of arranged widgets
+	FMemoryAllocatorLinear m_Allocator;
 	// Mouse position
 	ivec2 m_MousePosition;
 };

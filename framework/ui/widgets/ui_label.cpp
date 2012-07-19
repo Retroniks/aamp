@@ -29,7 +29,7 @@ bool FLabel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FLabel::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
+void FLabel::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	
@@ -57,7 +57,7 @@ void FLabel::SetText(const FString& Text)
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FLabel::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FLabel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	if (m_DesiredSize.IsDirty(pStyle))
 	{

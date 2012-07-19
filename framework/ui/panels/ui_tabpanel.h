@@ -32,7 +32,7 @@ public:
 	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
-	virtual void OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget);
+	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear&);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// Returns the UI event dispatcher

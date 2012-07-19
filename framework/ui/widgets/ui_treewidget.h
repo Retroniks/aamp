@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/time/time.h>
 #include <framework/ui/ui_compoundwidget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,7 +28,7 @@ public:
 	~FTreeWidgetState() { }
 
 	// Paint button
-	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags);
+	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 
@@ -35,9 +36,12 @@ public:
 	void SetState(LState State) { m_State = State; }
 	// Get state
 	LState GetState() const { return m_State; }
+	// Returns the time since the state was last changed
+	FTime GetTimeSinceStateChange() const { return (FTime)m_ChangedTime; }
 
 private:
 	LState m_State;
+	FTimestamp m_ChangedTime;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -53,13 +57,13 @@ public:
 	~FTreeWidget() { }
 
 	// Arrange children
-	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
+	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
 	// Adds a child widget
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const { rChildren = m_Children; }
 	// Computes the desired size
-	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 	// Set widget to wrap
 	void SetWidget(const FSharedPtr<FWidget>& Widget) { m_Widget = Widget; }

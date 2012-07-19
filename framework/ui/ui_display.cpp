@@ -8,6 +8,23 @@
 #include "ui_display.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FUIDisplay
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FUIDisplay::FUIDisplay()
+{
+	m_Allocator.Create(F_KILOBYTES(16));
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FUIDisplay
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FUIDisplay::~FUIDisplay()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UpdateAndPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -19,6 +36,8 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 
 	if (m_RootWidget)
 	{
+		m_Allocator.Rewind();
+
 		// Arrange widgets recursively
 		{
 			F_SCOPE(FUIDisplay::ArrangeRecursively);
@@ -129,12 +148,12 @@ void FUIDisplay::StopTextInput()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, const FArrangedWidget& ArrangedWidget)
 {
-	if (ArrangedWidget.m_pWidget->GetFlags().IsSet(FWidget::FLAG_CALL_UPDATE))
-		ArrangedWidget.m_pWidget->OnUpdate(StepInfo);
+	if (ArrangedWidget.GetWidget()->GetFlags().IsSet(FWidget::FLAG_CALL_UPDATE))
+		ArrangedWidget.GetWidget()->OnUpdate(StepInfo);
 
-	int nChildren = ArrangedWidget.m_Children.GetLength();
+	int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
-		UpdateRecursively(pStyle, StepInfo, ArrangedWidget.m_Children[i]);
+		UpdateRecursively(pStyle, StepInfo, ArrangedWidget.GetChild(i));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -143,11 +162,7 @@ void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewport)
 {
-	m_ArrangedWidgets.m_Rect = Viewport;
-	m_ArrangedWidgets.m_pWidget = m_RootWidget;
-	m_ArrangedWidgets.m_Children.Clear();
-
-	m_RootWidget->OnArrange(pStyle, m_ArrangedWidgets);
+	m_ArrangedWidgets.ArrangeRoot(pStyle, m_Allocator, m_RootWidget, Viewport);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -158,18 +173,18 @@ void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArr
 {
 	int PaintFlags = 0;
 
-	if (m_FocusedWidget.Lock() == ArrangedWidget.m_pWidget)
+	if (m_FocusedWidget.Lock() == ArrangedWidget.GetWidget())
 		PaintFlags |= FWidget::PAINTFLAG_FOCUSED;
-	if (m_HoveredWidget.Lock() == ArrangedWidget.m_pWidget)
+	if (m_HoveredWidget.Lock() == ArrangedWidget.GetWidget())
 		PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 
-	pCanvas->PushViewport(ArrangedWidget.m_Rect);
+	pCanvas->PushViewport(ArrangedWidget.GetRect());
 
-	ArrangedWidget.m_pWidget->OnPaint(pStyle, pCanvas, ArrangedWidget.m_Rect, PaintFlags);
+	ArrangedWidget.GetWidget()->OnPaint(pStyle, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
 
-	int nChildren = ArrangedWidget.m_Children.GetLength();
+	int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
-		PaintRecursively(pStyle, pCanvas, ArrangedWidget.m_Children[i]);
+		PaintRecursively(pStyle, pCanvas, ArrangedWidget.GetChild(i));
 
 	pCanvas->PopViewport();
 }
@@ -180,7 +195,7 @@ void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArr
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSharedPtr<FWidget> FUIDisplay::FindHoveredWidget()
 {
-	if (m_ArrangedWidgets.m_pWidget)
+	if (m_ArrangedWidgets.GetWidget())
 		return GetHoveredWidgetHelper(m_ArrangedWidgets);
 
 	return FSharedPtr<FWidget>();
@@ -192,17 +207,17 @@ FSharedPtr<FWidget> FUIDisplay::FindHoveredWidget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget)
 {
-	if (ArrangedWidget.m_pWidget->OnHitTest(ArrangedWidget.m_Rect, m_MousePosition))
+	if (ArrangedWidget.GetWidget()->OnHitTest(ArrangedWidget.GetRect(), m_MousePosition))
 	{
-		int nChildren = ArrangedWidget.m_Children.GetLength();
+		int nChildren = ArrangedWidget.GetNumChildren();
 		for (int i = 0; i < nChildren; i++)
 		{
-			FSharedPtr<FWidget> Widget = GetHoveredWidgetHelper(ArrangedWidget.m_Children[i]);
+			FSharedPtr<FWidget> Widget = GetHoveredWidgetHelper(ArrangedWidget.GetChild(i));
 			if (Widget)
 				return Widget;
 		}
 
-		return ArrangedWidget.m_pWidget->m_This.Lock();
+		return ArrangedWidget.GetWidget()->m_This.Lock();
 	}
 
 	return FSharedPtr<FWidget>();
@@ -214,9 +229,9 @@ FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& Ar
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::HandleMouseMove(const FInputState& InputState)
 {
-	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
-		if (pW->m_pWidget->OnMouseMove(*pW, InputState))
+		if (pW->GetWidget()->OnMouseMove(*pW, InputState))
 			return;
 	}
 }
@@ -227,9 +242,9 @@ void FUIDisplay::HandleMouseMove(const FInputState& InputState)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::HandleMouseWheel(const FInputState& InputState, int Value)
 {
-	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
-		if (pW->m_pWidget->OnMouseWheel(*pW, InputState, Value))
+		if (pW->GetWidget()->OnMouseWheel(*pW, InputState, Value))
 			return;
 	}
 }
@@ -245,9 +260,9 @@ void FUIDisplay::HandleMouseClick(const FInputState& InputState, int Button)
 	{
 		SetFocusedWidget(HoveredWidget);
 
-		for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 		{
-			if (pW->m_pWidget->OnMouseClick(*pW, InputState, Button))
+			if (pW->GetWidget()->OnMouseClick(*pW, InputState, Button))
 				return;
 		}
 	}
@@ -259,9 +274,9 @@ void FUIDisplay::HandleMouseClick(const FInputState& InputState, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::HandleMouseRelease(const FInputState& InputState, int Button)
 {
-	for (FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->m_pParent)
+	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
-		if (pW->m_pWidget->OnMouseRelease(*pW, InputState, Button))
+		if (pW->GetWidget()->OnMouseRelease(*pW, InputState, Button))
 			return;
 	}
 }

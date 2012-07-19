@@ -33,7 +33,7 @@ public:
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint button
-	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
+	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
 	//
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	//
@@ -52,7 +52,7 @@ public:
 
 protected:
 	// Calculates the buttons desired size
-	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 private:
 	FString m_Text;

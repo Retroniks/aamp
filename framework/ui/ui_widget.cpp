@@ -14,24 +14,40 @@ const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
 const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
 const char* g_ppFlagNames[] = { "update", "textleft", "textcenter", "textright", 0x0 };
 
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ArrangeRoot
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FArrangedWidget::ArrangeRoot(const FUIStyle* pStyle, FMemoryAllocatorLinear& rAllocator, FWidget* pRoot, const FCanvasRect& Rect)
+{
+	m_Rect = Rect;
+	m_pWidget = pRoot;
+	m_pParent = 0x0;
+	m_Children.Clear();
+
+	pRoot->OnArrange(pStyle, *this, rAllocator);
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::ArrangeChild(FUIStyle* pStyle, FWidget* pChild, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinear& rAllocator, FWidget* pChild, const FCanvasRect& Rect)
 {
-	F_ASSERT(pChild);
+	F_ASSERT(pChild && pChild->m_This.Lock());
 
 	if (GetLayoutRect().Overlaps(Rect))
 	{
-		m_Children.Expand(1);
-		FArrangedWidget& rArrangedChild = m_Children.GetLast();
+		FArrangedWidget* pArrangedChild = rAllocator.New<FArrangedWidget>();
 
-		rArrangedChild.m_Rect = Rect;
-		rArrangedChild.m_pWidget = pChild;
-		rArrangedChild.m_pParent = this;
+		pArrangedChild->m_Rect = Rect;
+		pArrangedChild->m_pWidget = pChild;
+		pArrangedChild->m_pParent = this;
 
-		pChild->OnArrange(pStyle, rArrangedChild);
+		pChild->OnArrange(pStyle, *pArrangedChild, rAllocator);
+
+		m_Children.PushBack(pArrangedChild);
 	}
 }
 
@@ -56,7 +72,7 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 	int nChildren = m_Children.GetLength();
 	for (int i = 0; i < nChildren; i++)
 	{
-		FArrangedWidget* pArrangedWidget = m_Children[i].Find(Widget);
+		FArrangedWidget* pArrangedWidget = m_Children[i]->Find(Widget);
 		if (pArrangedWidget)
 			return pArrangedWidget;
 	}
@@ -130,7 +146,7 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	Align
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FWidget::Align(FUIStyle* pStyle, FCanvasRect LayoutRect)
+FCanvasRect FWidget::Align(const FUIStyle* pStyle, FCanvasRect LayoutRect)
 {
 	FCanvasRect Rect;
 
@@ -203,7 +219,7 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	F_ASSERT(false);
 	return ivec2(0, 0);
@@ -213,7 +229,7 @@ ivec2 FWidget::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRe
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FWidget::GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	ivec2 Size = GetLocalDesiredSize(pStyle, LayoutRect);
 

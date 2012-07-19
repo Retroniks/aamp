@@ -26,7 +26,7 @@ public:
 	};
 
 	// Arrange children
-	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
+	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
 	// Adds a child from a declaration
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Returns all children
@@ -37,7 +37,7 @@ public:
 
 protected:
 	// Calculates the desired size
-	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 private:
 	FArrayPOD<LDock> m_ChildrenDock;

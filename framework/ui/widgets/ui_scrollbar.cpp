@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/stepinfo.h>
+#include <framework/base/time/stepinfo.h>
 #include <framework/ui/ui_style.h>
 #include "ui_scrollbar.h"
 
@@ -63,7 +63,7 @@ void FScrollBar::OnUpdate(const FStepInfo& StepInfo)
 	SetWindowPosition(m_WindowPosition + (int)m_Speed + (int)ErrorInteger);
 
 	// Damping
-	m_Speed -= m_Speed * FSaturate(StepInfo.GetDeltaTime() * SCROLL_DAMPING);
+	m_Speed -= m_Speed * FMin(1.0f, StepInfo.GetDeltaTime() * SCROLL_DAMPING);
 
 	// Deadzone
 	if (FAbs(m_Speed) < SCROLL_DEADZONE)
@@ -147,7 +147,7 @@ F_CLASS_REGISTER(FScrollBarVertical);
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FScrollBarVertical::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
+void FScrollBarVertical::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	int ThumbHeight = Rect.GetHeight();
 	int ThumbPosition = 0;
@@ -177,7 +177,7 @@ void FScrollBarVertical::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanv
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FScrollBarVertical::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FScrollBarVertical::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	const FUIBrush* pBrush = pStyle->FindBrush("SCROLLBAR.VERTICAL.BACKGROUND");
 	return ivec2(pBrush->m_TextureRect.GetWidth(), LayoutRect.GetHeight());

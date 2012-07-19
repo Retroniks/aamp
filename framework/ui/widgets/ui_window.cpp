@@ -20,7 +20,7 @@ public:
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint window
-	virtual void OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags);
+	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
 
 private:
 	// Caption text
@@ -48,7 +48,7 @@ bool FWindow::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWindow::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
+void FWindow::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	pStyle->PaintBrush(pCanvas, "WINDOW.FORM", Rect);
 }

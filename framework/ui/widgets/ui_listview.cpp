@@ -44,7 +44,7 @@ bool FListView::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FListView::OnPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags)
+void FListView::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	pStyle->PaintBrush(pCanvas, "LISTVIEW", Rect);
 }
@@ -62,7 +62,7 @@ void FListView::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeH
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FListView::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FListView::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	return LayoutRect.GetDimensions();
 }

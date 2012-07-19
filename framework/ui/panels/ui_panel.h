@@ -26,7 +26,7 @@ public:
 	// Construct panel
 	bool Construct(const FPropertyTreeHashKey&);
 	// Paint background if the corresponding flag is on
-	void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags);
+	void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
 
 private:
 	FFlagField32 m_PanelFlags;
@@ -44,11 +44,11 @@ public:
 	// Set the child
 	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Arrange child
-	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
+	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// The desired size is the entire size
-	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const { return LayoutRect.GetDimensions(); }
+	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const { return LayoutRect.GetDimensions(); }
 
 	// Set child widget manually
 	void SetChild(const FSharedPtr<FWidget>& Widget) { m_Child = Widget; }

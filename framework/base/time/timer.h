@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "base.h"
+#include "time.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FTimer
@@ -21,15 +21,15 @@ public:
 	// Start timer
 	void Start();
 	// Stop and return current time
-	fp64 Stop();
+	FTime Stop();
 	// Stop, return current time and reset to zero
-	fp64 Reset();
+	FTime Reset();
 	// Return current time
-	fp64 GetTime() const;
+	FTime GetTime() const;
 
 private:
-	fp64 m_StartTime;
-	fp64 m_StopTime;
+	FTime m_StartTime;
+	FTime m_StopTime;
 	bool m_bStarted;
 };
 
@@ -40,10 +40,10 @@ private:
 class FScopeTimer : public FTimer
 {
 public:
-	FScopeTimer(const char* pName, fp64 Threshold);
+	FScopeTimer(const char* pName, FTime Threshold);
 	~FScopeTimer();
 
 private:
 	const char* m_pName;
-	fp64 m_Threshold;
+	FTime m_Threshold;
 };

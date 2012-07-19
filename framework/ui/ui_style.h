@@ -87,12 +87,12 @@ public:
 	// Load from file
 	bool Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader);
 	// Paint a brush
-	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE);
+	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
 	// Find a image by name
-	const FUIBrush* FindBrush(const FHashKey& NameHash);
+	const FUIBrush* FindBrush(const FHashKey& NameHash) const;
 
 	// Returns a specific font
-	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace, int Size = 0);
+	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace, int Size = 0) const;
 	// Return a color from the palette
 	const FColor32& GetColor(FUIColor Color) const { return m_ColorPalette[Color]; }
 	// Returns the default font size

@@ -42,15 +42,12 @@ void FStackPanel::OnUpdate(const FStepInfo& StepInfo)
 	m_ScrollBar->OnUpdate(StepInfo);
 }
 
-#include <framework/base/timer.h>
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStackPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
+void FStackPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	//FScopeTimer t("StackPanel", 0.0);
-
 	const int nChildren = m_Children.GetLength();
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 
@@ -82,7 +79,7 @@ void FStackPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
 				ChildRect = pChild->Align(pStyle, ChildRect);
 
-				rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
+				rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 
 				PositionOffset += ChildHeight;
 			}
@@ -102,7 +99,7 @@ void FStackPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
 				ChildRect = pChild->Align(pStyle, ChildRect);
 
-				rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
+				rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 			}
 		}
 	}

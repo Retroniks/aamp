@@ -39,7 +39,7 @@ void FTimer::Start()
 // Function:	Stop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FTimer::Stop()
+FTime FTimer::Stop()
 {
 	if (m_bStarted)
 	{
@@ -53,9 +53,9 @@ fp64 FTimer::Stop()
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FTimer::Reset()
+FTime FTimer::Reset()
 {
-	fp64 Time = Stop();
+	FTime Time = Stop();
 	m_StartTime = m_StopTime = 0.0;
 	return Time;
 }
@@ -64,7 +64,7 @@ fp64 FTimer::Reset()
 // Function:	GetTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FTimer::GetTime() const
+FTime FTimer::GetTime() const
 {
 	if (m_bStarted)
 		return FSystem::GetTime() - m_StartTime;
@@ -78,7 +78,7 @@ fp64 FTimer::GetTime() const
 // Function:	FScopeTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FScopeTimer::FScopeTimer(const char* pName, fp64 Threshold) : m_pName(pName), m_Threshold(Threshold)
+FScopeTimer::FScopeTimer(const char* pName, FTime Threshold) : m_pName(pName), m_Threshold(Threshold)
 {
 	FTimer::Start();
 }
@@ -89,7 +89,7 @@ FScopeTimer::FScopeTimer(const char* pName, fp64 Threshold) : m_pName(pName), m_
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FScopeTimer::~FScopeTimer()
 {
-	fp64 ElapsedTime = FTimer::Stop();
+	FTime ElapsedTime = FTimer::Stop();
 
 	if (ElapsedTime > m_Threshold)
 		FTraceMessage("%s: %.04f ms\n", m_pName, fp32(ElapsedTime*1000.0));

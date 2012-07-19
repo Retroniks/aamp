@@ -61,7 +61,7 @@ class FScrollBarVertical : public FScrollBar
 
 public:
 	// Paints a vertical scroll bar
-	virtual void OnPaint(FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags);
+	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
 	// Calculates the desired size
-	virtual ivec2 GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 };

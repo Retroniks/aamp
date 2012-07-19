@@ -14,7 +14,7 @@ F_CLASS_REGISTER(FDockPanel);
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
+void FDockPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 	FCanvasRect ChildRect;
@@ -57,7 +57,7 @@ void FDockPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 
 		ChildRect = pChild->Align(pStyle, ChildRect);
 
-		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 	
 		// If no space is left just return	
 		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)
@@ -93,7 +93,7 @@ void FDockPanel::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FDockPanel::GetLocalDesiredSize(FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FDockPanel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	const int nChildren = m_Children.GetLength();
 

@@ -17,7 +17,7 @@ class FFlowPanel : public FLinearPanel
 
 public:
 	// Arrange children
-	virtual void OnArrange(FUIStyle*, FArrangedWidget&);
+	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
 };
 
 F_CLASS_REGISTER(FFlowPanel);
@@ -26,7 +26,7 @@ F_CLASS_REGISTER(FFlowPanel);
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
+void FFlowPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 	FAtlasPacker Packer(LayoutRect.GetTopLeftPosition(), LayoutRect.GetDimensions());
@@ -48,6 +48,6 @@ void FFlowPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(RectPos, RectSize);
 		ChildRect = pChild->Align(pStyle, ChildRect);
 
-		rArrangedWidget.ArrangeChild(pStyle, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 	}
 }

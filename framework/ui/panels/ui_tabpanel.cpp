@@ -27,7 +27,7 @@ bool FTabPanel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
+void FTabPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect();
 	const int nTabs = m_Tabs.GetLength();
@@ -47,7 +47,7 @@ void FTabPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 		TabOffset -= DesiredSize.x;
 		TabHeight = FMax(TabHeight, DesiredSize.y);
 
-		rArrangedWidget.ArrangeChild(pStyle, pButton, ButtonRect);
+		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pButton, ButtonRect);
 	}
 
 	// Arrange tab content
@@ -55,7 +55,7 @@ void FTabPanel::OnArrange(FUIStyle* pStyle, FArrangedWidget& rArrangedWidget)
 	{
 		FCanvasRect ChildRect = LayoutRect;
 		ChildRect.MoveTop(TabHeight);
-		rArrangedWidget.ArrangeChild(pStyle, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
 	}
 }
 

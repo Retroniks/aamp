@@ -213,7 +213,7 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 // Function:	PaintBrush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color)
+void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FindBrush(NameHash)->Paint(pCanvas, Rect, Color);
 }
@@ -222,9 +222,9 @@ void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCan
 // Function:	FindImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FUIBrush* FUIStyle::FindBrush(const FHashKey& NameHash)
+const FUIBrush* FUIStyle::FindBrush(const FHashKey& NameHash) const
 {
-	FMap<uint32, FUIBrush>::LIterator It = m_Brushes.Find(NameHash);
+	FMap<uint32, FUIBrush>::LConstIterator It = m_Brushes.Find(NameHash);
 	if (It)
 		return &*It;
 
@@ -236,7 +236,7 @@ const FUIBrush* FUIStyle::FindBrush(const FHashKey& NameHash)
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FFont> FUIStyle::GetFont(FUITypeFace TypeFace, int Size)
+FSharedPtr<FFont> FUIStyle::GetFont(FUITypeFace TypeFace, int Size) const
 {
 	Size = Size > 0 ? Size : m_DefaultFontSize;
 	return m_TypeFaces[TypeFace]->GetFont(Size);

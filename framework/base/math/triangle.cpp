@@ -144,9 +144,9 @@ bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 	vec3 IntersectionNormals[3];
 	fp32 Distances[3];
 
-	IntersectionNormals[0] = Sphere.GetPosition() - FMathUtil::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[0], m_Vertices[1]);
-	IntersectionNormals[1] = Sphere.GetPosition() - FMathUtil::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[1], m_Vertices[2]);
-	IntersectionNormals[2] = Sphere.GetPosition() - FMathUtil::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[2], m_Vertices[0]);
+	IntersectionNormals[0] = Sphere.GetPosition() - FMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[0], m_Vertices[1]);
+	IntersectionNormals[1] = Sphere.GetPosition() - FMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[1], m_Vertices[2]);
+	IntersectionNormals[2] = Sphere.GetPosition() - FMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[2], m_Vertices[0]);
 
 	Distances[0] = IntersectionNormals[0].GetLength();
 	Distances[1] = IntersectionNormals[1].GetLength();

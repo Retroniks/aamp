@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/stepinfo.h>
+#include <framework/base/time/stepinfo.h>
 #include "inputdrv.h"
 
 #define F_INPUT_REPEAT_RATE		0.025f

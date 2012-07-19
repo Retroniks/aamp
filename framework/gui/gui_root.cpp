@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/class.h>
-#include <framework/base/stepinfo.h>
+#include <framework/base/time/stepinfo.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/canvas.h>
 #include "gui_root.h"

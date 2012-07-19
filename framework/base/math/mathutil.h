@@ -13,10 +13,10 @@
 #include "mat4.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMathUtil
+// Function:	FMath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMathUtil
+class FMath
 {
 public:
 	// Look-at matrix
@@ -62,14 +62,12 @@ public:
 	template <typename T> static F_FORCEINLINE T GetAngle(const FVector3<T>& u, const FVector3<T>& v);
 };
 
-//bool LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1, const vec2& e1);
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetAngle
 // Description: Return the angle between two 2-dimensional vectors
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-T FMathUtil::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
+T FMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 {
 	return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 }
@@ -79,7 +77,7 @@ T FMathUtil::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 // Description: Return the angle between two 3-dimensional vectors
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-T FMathUtil::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
+T FMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 {
 	return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 }
@@ -89,7 +87,7 @@ T FMathUtil::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 // Description: Linear interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T1, typename T2>
-T1 FMathUtil::Lerp(const T1& a, const T1& b, T2 t)
+T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 {
 	return T1(a + t * (b - a));
 }
@@ -99,7 +97,7 @@ T1 FMathUtil::Lerp(const T1& a, const T1& b, T2 t)
 // Description: Smooth step function from 0 to 1
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-T FMathUtil::SmoothStep(T t)
+T FMath::SmoothStep(T t)
 {
 	return t*t*(3.0f-2.0f*t);
 }
