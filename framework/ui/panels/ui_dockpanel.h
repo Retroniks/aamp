@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#pragma once
+
 #include <framework/ui/panels/ui_panel.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -26,14 +28,14 @@ public:
 	};
 
 	// Arrange children
-	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
+	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 	// Adds a child from a declaration
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
 
 	// Adds a child using the specified dock type
-	void AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock);
+	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDock Dock);
 
 protected:
 	// Calculates the desired size

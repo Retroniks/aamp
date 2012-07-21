@@ -29,6 +29,7 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FApplication::FApplication()
 {
+	m_DesiredFrameTime = 0.0f;
 	m_bTerminate = false;
 
 	FTraceLog::Attach(FSharedPtr<FTraceLog::FTraceCallback>(FNew FTraceLogFile));
@@ -53,6 +54,7 @@ int FApplication::Main(int nArgs, char** ppArgs)
 	if (!Initialize())
 		return 1;
 
+	FTimer FrameLimiterTimer;
 	FInputEvent Event;
 	FInputDriver* pInputDrv = pSystem->GetSubsystem<FInputDriver>();
 
@@ -62,6 +64,9 @@ int FApplication::Main(int nArgs, char** ppArgs)
 	// Main loop
 	while (!m_bTerminate)
 	{
+		if (m_DesiredFrameTime > 0)
+			FrameLimiterTimer.Start();
+
 		// Update system and all it's subsystems
 		pSystem->Update(m_StepInfo);
 
@@ -70,6 +75,14 @@ int FApplication::Main(int nArgs, char** ppArgs)
 			HandleInputEvent(*m_InputState, Event);
 
 		Tick(m_StepInfo);
+
+		// Limit frame time
+		if (m_DesiredFrameTime > 0)
+		{
+			fp32 SleepDuration = m_DesiredFrameTime - (fp32)FrameLimiterTimer.Reset();
+			if (SleepDuration > 0.0f)
+				FSystem::ThreadSleep(SleepDuration);
+		}
 
 		// Step time
 		m_StepInfo.Step();
@@ -92,4 +105,16 @@ void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 		m_bTerminate = true;
 		break;
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetMaxFPS
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FApplication::SetMaxFPS(int FPS)
+{
+	if (FPS > 0)
+		m_DesiredFrameTime = 1.0f / (fp32)FPS;
+	else
+		m_DesiredFrameTime = 0;
 }

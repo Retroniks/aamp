@@ -59,6 +59,8 @@ struct FUIBrush
 	int GetWidth() const { return m_TextureRect.GetWidth(); }
 	// Returns the texture height
 	int GetHeight() const { return m_TextureRect.GetHeight(); }
+	// Returns the texture dimensions
+	ivec2 GetDimensions() const { return m_TextureRect.GetDimensions(); }
 
 	// Brush type
 	FUIBrushType m_Type;
@@ -92,11 +94,13 @@ public:
 	const FUIBrush* FindBrush(const FHashKey& NameHash) const;
 
 	// Returns a specific font
-	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace, int Size = 0) const;
+	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace = F_UI_TYPEFACE_DEFAULT, int Size = 0) const;
 	// Return a color from the palette
 	const FColor32& GetColor(FUIColor Color) const { return m_ColorPalette[Color]; }
 	// Returns the default font size
 	int GetDefaultFontSize() const { return m_DefaultFontSize; }
+	// Returns the smallest free space that should surround text
+	ivec2 GetSmallestTextMargin() const { return ivec2(4); }
 
 private:
 	// All image definitions

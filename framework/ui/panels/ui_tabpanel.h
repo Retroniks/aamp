@@ -10,6 +10,7 @@
 #include <framework/ui/ui_event.h>
 #include <framework/ui/panels/ui_panel.h>
 
+class FLabel;
 class FButton;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -24,10 +25,12 @@ class FTabPanel : public FPanel
 	{
 		FSharedPtr<FButton> m_Button;
 		FSharedPtr<FWidget> m_Widget;
+		FString m_LongName;
 	};
 
 public:
-	FTabPanel() : m_iActiveTab(0) { }
+	FTabPanel();
+	~FTabPanel() { }
 
 	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);
@@ -43,13 +46,16 @@ public:
 
 private:
 	// Adds a child as a new tab
-	void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// When clicking on a tab
 	void OnClickTab(const FSharedPtr<FUIEvent>&);
 	// Updates the status of all tab buttons
 	void UpdateButtonStatus();
 
 private:
+	// For displaying the long name of the current tab
+	FSharedPtr<FLabel> m_LongNameLabel;
+	// For listening on tab button events
 	FUIEventDispatcher m_EventDispatcher;
 	// Array of tabs
 	FArray<LTab> m_Tabs;

@@ -53,8 +53,15 @@ public:
 
 	// Linear interpolation
 	template <typename T1, typename T2> static F_FORCEINLINE T1 Lerp(const T1& a, const T1& b, T2 t);
-	// Smooth step function from 0 to 1
-	template <typename T> static F_FORCEINLINE T SmoothStep(T t);
+
+	// Returns 1 if the Value parameter is greater than or equal to the Edge parameter, otherwise 0
+	template <typename T> static T Step(T Edge, T Value);
+	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a Sin curve between 0 and 1 is used
+	template <typename T> static T SinStep(T Min, T Max, T Value);
+	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a boing-like curve is used. This curve goes beyond 1
+	template <typename T> static T BoingStep(T Min, T Max, T Value);
+	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a smooth Hermite curve between 0 and 1 is used
+	template <typename T> static T SmoothStep(T Min, T Max, T Value);
 
 	// Return the angle between two 2-dimensional vectors
 	template <typename T> static F_FORCEINLINE T GetAngle(const FVector2<T>& u, const FVector2<T>& v);
@@ -93,11 +100,59 @@ T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SmoothStep
-// Description: Smooth step function from 0 to 1
+// Function:	Step
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-T FMath::SmoothStep(T t)
+static T FMath::Step(T Edge, T Value)
 {
-	return t*t*(3.0f-2.0f*t);
+	return Value >= Edge ? T(1) : T(0);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SinStep
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+static T FMath::SinStep(T Min, T Max, T Value)
+{
+	if (Value <= Min)
+		return T(0);
+	if (Value >= Max)
+		return T(1);
+
+	T t = (Value - Min) / (Max - Min);
+	return FSin(T(F_FP64_PIHALF) * t);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	BoingStep
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+T FMath::BoingStep(T Min, T Max, T Value)
+{
+	if (Value <= Min)
+		return T(0);
+	if (Value >= Max)
+		return T(1);
+
+	T t = (Value - Min) / (Max - Min);
+	return (FSin(t * (T)F_FP64_PI * ((T)0.2 + (T)2.5 * t * t * t)) * FPow((T)1 - t, (T)2.2) + t) * ((T)1 + ((T)1.2 * ((T)1 - t)));
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SmoothStep
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+T FMath::SmoothStep(T Min, T Max, T Value)
+{
+	if (Value <= Min)
+		return T(0);
+	if (Value >= Max)
+		return T(1);
+
+	T t = (Value - Min) / (Max - Min);
+	return t * t * (T(3) - t - t);
 }

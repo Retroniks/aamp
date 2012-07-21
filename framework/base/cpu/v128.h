@@ -447,7 +447,7 @@ F_FORCEINLINE v128 v128_Sqrt(v128 v)
 #elif defined SIMD_SSE
 	return _mm_sqrt_ps(v);
 #else
-	return v128_Construct(FSqrt(v.f32[0]), FSqrt(v.f32[1]), FSqrt(v.f32[2]), FSqrt(v.f32[3]));
+	return v128_Construct(FSquareRoot(v.f32[0]), FSquareRoot(v.f32[1]), FSquareRoot(v.f32[2]), FSquareRoot(v.f32[3]));
 #endif
 }
 
@@ -495,7 +495,7 @@ F_FORCEINLINE v128 v128_Rcp(v128 v)
 
 /*
 	Function: v128_RSqrtEst
-		Element wise reciprocal square root (1/FSqrt(x)) estimate.
+		Element wise reciprocal square root (1/FSquareRoot(x)) estimate.
 */
 F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
 {
@@ -506,13 +506,13 @@ F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
 #elif defined SIMD_SSE
 	return _mm_rsqrt_ps(v);
 #else
-	return v128_Construct(1.0f/FSqrt(v.f32[0]), 1.0f/FSqrt(v.f32[1]), 1.0f/FSqrt(v.f32[2]), 1.0f/FSqrt(v.f32[3]));
+	return v128_Construct(1.0f/FSquareRoot(v.f32[0]), 1.0f/FSquareRoot(v.f32[1]), 1.0f/FSquareRoot(v.f32[2]), 1.0f/FSquareRoot(v.f32[3]));
 #endif
 }
 
 /*
 	Function: v128_RSqrt
-		Element wise reciprocal square root (1/FSqrt(x)).
+		Element wise reciprocal square root (1/FSquareRoot(x)).
 		Calulated using the reciprocal square root estimate and performing a one step Newton-Raphson refinement.
 */
 F_FORCEINLINE v128 v128_RSqrt(v128 v)
@@ -537,7 +537,7 @@ F_FORCEINLINE v128 v128_RSqrt(v128 v)
 //	TODO: Truly horrible
 	return v128_Div(v128_Scalar(1.0f), _mm_sqrt_ps(v));
 #else
-	return v128_Construct(1.0f/FSqrt(v.f32[0]), 1.0f/FSqrt(v.f32[1]), 1.0f/FSqrt(v.f32[2]), 1.0f/FSqrt(v.f32[3]));
+	return v128_Construct(1.0f/FSquareRoot(v.f32[0]), 1.0f/FSquareRoot(v.f32[1]), 1.0f/FSquareRoot(v.f32[2]), 1.0f/FSquareRoot(v.f32[3]));
 #endif
 }
 

@@ -18,7 +18,7 @@ public:
 	// Construct grid panel
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
-	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
+	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 
 protected:
 	// Calculates the desired size of all childs

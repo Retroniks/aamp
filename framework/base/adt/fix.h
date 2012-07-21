@@ -118,9 +118,9 @@ F_FORCEINLINE int FRoundInt(fix32 f)
 	return FRound(f).n >> FIX32_FRACBITS;
 }
 
-inline fix32 FSqrt(const fix32& f)
+inline fix32 FSquareRoot(const fix32& f)
 {
 	fix32 r;
-	r.n = (int32)FSqrt((fp64)(uint64(f.n) << FIX32_FRACBITS)); // bad float-int conversions
+	r.n = (int32)FSquareRoot((fp64)(uint64(f.n) << FIX32_FRACBITS)); // bad float-int conversions
 	return r;
 }

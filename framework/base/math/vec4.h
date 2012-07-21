@@ -53,7 +53,7 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, const FVector4& v)	{ return s << v.x << v.y << v.z << v.w; }
 
 	FVector3<T> GetVec3()											const	{ return FVector3<T>(x, y, z); }
-	T GetLength()													const	{ return (T)FSqrt(x * x + y * y + z * z + w * w); }
+	T GetLength()													const	{ return (T)FSquareRoot(x * x + y * y + z * z + w * w); }
 	T GetLengthSqr()												const	{ return x * x + y * y + z * z + w * w; }
 	void Normalize();
 	inline void NormalizeW();
@@ -78,7 +78,7 @@ public:
 template <typename T>
 void FVector4<T>::Normalize()
 {
-	T Length = (T)FSqrt(x * x + y * y + z * z);
+	T Length = (T)FSquareRoot(x * x + y * y + z * z);
 	F_ASSERT(Length > 0);
 
 	T LengthRcp = 1 / Length;

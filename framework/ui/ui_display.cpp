@@ -14,6 +14,9 @@
 FUIDisplay::FUIDisplay()
 {
 	m_Allocator.Create(F_KILOBYTES(16));
+
+	m_pFocusedWidgetArranged = 0x0;
+	m_pHoveredWidgetArranged = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -32,7 +35,12 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 {
 	F_SCOPE(FUIDisplay::UpdateAndPaint);
 
-	m_MousePosition = InputState.GetMousePosition();
+	ivec2 MousePosition = InputState.GetMousePosition();
+	if (MousePosition != m_MousePosition)
+	{
+		HandleMouseMove(InputState);
+		m_MousePosition = MousePosition;
+	}
 
 	if (m_RootWidget)
 	{
@@ -99,13 +107,16 @@ void FUIDisplay::HandleInputEvent(const FInputState& InputState, const FInputEve
 			FInputScanCode ScanCode = ScanCodeEvent.GetScanCode();
 
 			// Mouse wheel
-			if (ScanCode == F_INPUT_MOUSE_WHEEL_POS)
-				HandleMouseWheel(InputState, (int)ScanCodeEvent.GetValue());
-			else if (ScanCode == F_INPUT_MOUSE_WHEEL_NEG)
-				HandleMouseWheel(InputState, -(int)ScanCodeEvent.GetValue());
+			if (ScanCodeEvent.IsPress())
+			{
+				if (ScanCode == F_INPUT_MOUSE_WHEEL_POS)
+					HandleMouseWheel(InputState, (int)ScanCodeEvent.GetValue());
+				else if (ScanCode == F_INPUT_MOUSE_WHEEL_NEG)
+					HandleMouseWheel(InputState, -(int)ScanCodeEvent.GetValue());
+			}
 
 			// Mouse button
-			else if (ScanCode >= F_INPUT_MOUSE_0 && ScanCode <= F_INPUT_MOUSE_7)
+			if (ScanCode >= F_INPUT_MOUSE_0 && ScanCode <= F_INPUT_MOUSE_7)
 			{
 				//BringOnTop(HotElement);
 
@@ -148,8 +159,15 @@ void FUIDisplay::StopTextInput()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, const FArrangedWidget& ArrangedWidget)
 {
-	if (ArrangedWidget.GetWidget()->GetFlags().IsSet(FWidget::FLAG_CALL_UPDATE))
-		ArrangedWidget.GetWidget()->OnUpdate(StepInfo);
+	FWidget* pWidget = ArrangedWidget.GetWidget();
+
+	if (pWidget->GetFlags().IsSet(FWidget::FLAG_UPDATE_IN_FOCUS))
+	{
+		if (pWidget == m_FocusedWidget.Lock())
+			pWidget->OnUpdate(StepInfo);
+	}
+	else if (pWidget->GetFlags().IsSet(FWidget::FLAG_UPDATE))
+		pWidget->OnUpdate(StepInfo);
 
 	int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)

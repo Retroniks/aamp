@@ -24,9 +24,9 @@ FScrollBar::FScrollBar()
 	m_WindowPosition = 0;
 	m_Speed = 0.0f;
 	m_Error = 0.0f;
-	m_Sensitivity = 1;
+	m_Sensitivity = 3;
 
-	m_Flags.Add(FLAG_CALL_UPDATE);
+	m_Flags.Add(FLAG_UPDATE);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

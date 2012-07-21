@@ -24,10 +24,10 @@ FColor32::FColor32(const class FColor128f& c)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FColor128f::Saturate()
 {
-	m_R = FSaturate(m_R);
-	m_G = FSaturate(m_G);
-	m_B = FSaturate(m_B);
-	m_A = FSaturate(m_A);
+	m_R = FClamp01(m_R);
+	m_G = FClamp01(m_G);
+	m_B = FClamp01(m_B);
+	m_A = FClamp01(m_A);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

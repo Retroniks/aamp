@@ -10,6 +10,7 @@ F_CLASS_LINK(FLabel);
 F_CLASS_LINK(FWindow);
 F_CLASS_LINK(FButton);
 F_CLASS_LINK(FTextBox);
+F_CLASS_LINK(FCheckBox);
 F_CLASS_LINK(FListView);
 F_CLASS_LINK(FTabPanel);
 F_CLASS_LINK(FFillPanel);

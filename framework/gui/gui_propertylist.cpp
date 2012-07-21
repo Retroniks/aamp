@@ -352,7 +352,7 @@ public:
 		fp32 Value = 0.0f;
 		GetPropertyValue(Value);
 
-		Value = FSaturate(Value / 100.0f);
+		Value = FClamp01(Value / 100.0f);
 
 		int x0 = GetSeparatorX();
 		int x1 = x0 + int(Value * (m_Size.x - x0));

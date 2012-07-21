@@ -26,7 +26,7 @@ public:
 	// Construct panel
 	bool Construct(const FPropertyTreeHashKey&);
 	// Paint background if the corresponding flag is on
-	void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
+	void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 private:
 	FFlagField32 m_PanelFlags;
@@ -42,9 +42,9 @@ class FFillPanel : public FPanel
 
 public:
 	// Set the child
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Arrange child
-	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
+	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// The desired size is the entire size
@@ -70,7 +70,7 @@ class FMapPanel : public FPanel
 
 public:
 	// Adds a child
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 
@@ -90,12 +90,12 @@ class FLinearPanel : public FPanel
 
 public:
 	// Adds a child
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
 
 	// Adds a child at the end
-	void AddChild(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
+	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
 	// Removes the child with the specified index
 	void RemoveChild(int iChild) { m_Children.RemoveAt(iChild); }
 	// Removes all children

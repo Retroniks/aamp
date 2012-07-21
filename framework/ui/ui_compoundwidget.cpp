@@ -26,7 +26,7 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 			FSharedPtr<FWidget> Widget = FWidget::CreateFromPropertyTree(**It);
 
 			if (Widget)
-				AddChild(Widget, **It);
+				AddChildFromProperties(Widget, **It);
 
 			++It;
 		}

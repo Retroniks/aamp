@@ -4,7 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#pragma once
+
 #include <framework/ui/ui_widget.h>
+#include <framework/ui/ui_util.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FLabel
@@ -18,7 +21,7 @@ public:
 	// Construct label
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint label
-	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 	// Set label text
 	void SetText(const FString& Text);
@@ -29,5 +32,5 @@ protected:
 
 private:
 	FString m_Text;
-	mutable FCachedDesiredSize m_DesiredSize;
+	mutable FCachedDesiredSize m_CachedDesiredSize;
 };

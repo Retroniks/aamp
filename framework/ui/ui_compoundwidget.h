@@ -20,7 +20,7 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Adds a child widget
-	virtual void AddChild(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) pure;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) pure;
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const pure;
 

@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#pragma once
+
 #include <framework/base/adt/string.h>
 #include <framework/ui/ui_widget.h>
 
@@ -25,7 +27,7 @@ public:
 	// Construct text box
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint text box
-	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	//
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	//

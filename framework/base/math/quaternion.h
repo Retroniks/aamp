@@ -98,7 +98,7 @@ public:
 
 	fp32 GetMagnitude() const
 	{
-		return FSqrt(x*x + y*y + z*z + w*w);
+		return FSquareRoot(x*x + y*y + z*z + w*w);
 	}
 
 	void Negate()
@@ -201,7 +201,7 @@ inline void Slerp( const FQuaternion& q0, const FQuaternion& q1, fp32 t, FQuater
 	absCosom = FAbs( cosom );
 	if ( ( 1.0f - absCosom ) > 1e-6f ) {
 		sinSqr = 1.0f - absCosom * absCosom;
-		sinom = 1.0f / FSqrt( sinSqr );
+		sinom = 1.0f / FSquareRoot( sinSqr );
 		omega = FArcTan2( sinSqr * sinom, absCosom );
 		scale0 = FSin( ( 1.0f - t ) * omega ) * sinom;
 		scale1 = FSin( t * omega ) * sinom;

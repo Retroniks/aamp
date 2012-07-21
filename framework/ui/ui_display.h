@@ -36,6 +36,10 @@ public:
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 	// Sets the currently focused widget
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget) { m_FocusedWidget = Widget; }
+	// Returns the currently focused widget
+	FSharedPtr<FWidget> GetFocusedWidget() { return m_FocusedWidget.Lock(); }
+	// Returns the currently hovered widget
+	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
 
 private:
 	// Update widgets

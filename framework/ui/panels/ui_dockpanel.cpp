@@ -66,21 +66,21 @@ void FDockPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddChild
+// Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockPanel::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FDockPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	LDock Dock = Properties.ParseEnum<LDock>("LAYOUTDOCK", DockEnumStr, DOCK_UNASSIGNED);
 
-	AddChild(Widget, Dock);
+	AddChildFromProperties(Widget, Dock);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddChild
+// Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockPanel::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
+void FDockPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDock Dock)
 {
 	if (Dock != DOCK_UNASSIGNED)
 	{

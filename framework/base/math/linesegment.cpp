@@ -46,8 +46,8 @@ void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3&
 
 	if (FAbs(Denomenator) > 1e-5f)
 	{
-		fp32 s = FSaturate((b*e - c*d) / Denomenator);
-		fp32 t = FSaturate((a*e - b*d) / Denomenator);
+		fp32 s = FClamp01((b*e - c*d) / Denomenator);
+		fp32 t = FClamp01((a*e - b*d) / Denomenator);
 
 		p0 = GetPointAt(s);
 		p1 = Other.GetPointAt(t);

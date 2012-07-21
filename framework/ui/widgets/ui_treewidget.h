@@ -28,7 +28,7 @@ public:
 	~FTreeWidgetState() { }
 
 	// Paint button
-	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 
@@ -57,14 +57,16 @@ public:
 	~FTreeWidget() { }
 
 	// Arrange children
-	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
+	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 	// Adds a child widget
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const { rChildren = m_Children; }
 	// Computes the desired size
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
+	// Adds a child
+	void AddChild(const FSharedPtr<FWidget>& Widget);
 	// Set widget to wrap
 	void SetWidget(const FSharedPtr<FWidget>& Widget) { m_Widget = Widget; }
 	// Set collapsed flag

@@ -99,12 +99,14 @@ fp64 FExp(fp64);
 // Power of
 fp32 FPow(fp32, fp32);
 fp64 FPow(fp64, fp64);
+// Square
+template <typename T> F_FORCEINLINE T FSquare(T v) { return v*v; }
 // Square root
-fp32 FSqrt(fp32);
-fp64 FSqrt(fp64);
+fp32 FSquareRoot(fp32);
+fp64 FSquareRoot(fp64);
 // 1 / square root
-fp32 FSqrtRcp(fp32);
-fp64 FSqrtRcp(fp64);
+fp32 FSquareRootRcp(fp32);
+fp64 FSquareRootRcp(fp64);
 // Log 2
 fp32 FLog2(fp32);
 fp64 FLog2(fp64);

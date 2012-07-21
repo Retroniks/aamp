@@ -23,31 +23,6 @@ class FUIEventDispatcher;
 class FWidget;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCachedDesiredSize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FCachedDesiredSize
-{
-public:
-	FCachedDesiredSize() : m_bDirty(true) { }
-
-	// Assigns a new size and clear dirty flag
-	void Refresh(const FUIStyle* pStyle, const ivec2& DesiredSize) { m_pStyle = pStyle; m_DesiredSize = DesiredSize; m_bDirty = false; }
-	// Returns true if the current desired size is out-of-date
-	bool IsDirty(const FUIStyle* pStyle) const { return m_bDirty || m_pStyle != pStyle; }
-	// Sets the dirty flag
-	void MarkDirty() { m_bDirty = true; }
-
-	// Returns the current size
-	operator const ivec2& () const { return m_DesiredSize; }
-
-private:
-	const FUIStyle* m_pStyle;
-	ivec2 m_DesiredSize;
-	bool m_bDirty;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
 // Description: Arranged widget is a widget associated with a
 //				position, size and a parent/child hierarchy
@@ -55,39 +30,46 @@ private:
 class FArrangedWidget
 {
 public:
-	FArrangedWidget() : m_pParent(0x0), m_pWidget(0x0) { }
+	FArrangedWidget();
+	~FArrangedWidget() { } // Never called so don't put any members that allocate memory in this structure
 
 	// Arrange root widget. This will clear the hierarchy
 	void ArrangeRoot(const FUIStyle*, FMemoryAllocatorLinear&, FWidget* pRoot, const FCanvasRect& Rect);
 	// Arrange a child
 	void ArrangeChild(const FUIStyle*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect);
 	// Invoke event
-	void InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const;
+	bool InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const;
 	// Returns a pointer to the arranged form of a specific widget
 	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
 
 	// Returns the number of children
-	int GetNumChildren() const { return m_Children.GetLength(); }
+	int GetNumChildren() const { return m_nChildren; }
 	// Returns the rectangle used for layout child widgets
 	FCanvasRect GetLayoutRect() const;
 	// Returns the widgets arranged rectangle (not including margin)
 	const FCanvasRect& GetRect() const { return m_Rect; }
 	// Returns a specific child
-	const FArrangedWidget& GetChild(int iChild) const { return *m_Children[iChild]; }
+	FArrangedWidget& GetChild(int iChild) { return *m_ppChildren[iChild]; }
+	// Returns a specific child
+	const FArrangedWidget& GetChild(int iChild) const { return *m_ppChildren[iChild]; }
 	// Returns the parent. Will return NULL if this is the root widget
 	const FArrangedWidget* GetParent() const { return m_pParent; }
 	// Returns the actual widget
 	FWidget* GetWidget() const { return m_pWidget; }
 
 private:
+	// Widget rectangle
+	FCanvasRect m_Rect;
 	// This widget
 	FWidget* m_pWidget;
 	// Parent arranged widget
 	FArrangedWidget* m_pParent;
 	// Children
-	FArray<FArrangedWidget*> m_Children;
-	// Widget rectangle
-	FCanvasRect m_Rect;
+	FArrangedWidget** m_ppChildren;
+	// Current number of children
+	uint16 m_nChildren;
+	// Maximum number of children the current allocation can hold
+	uint16 m_nChildrenCapacity;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,10 +89,11 @@ public:
 
 	enum LFlag
 	{
-		FLAG_CALL_UPDATE		= F_BIT(0),	// Update this widget
-		FLAG_TEXT_ALIGN_LEFT	= F_BIT(1),	// Generic flag that the widget may or may not use to align any text content
-		FLAG_TEXT_ALIGN_CENTER	= F_BIT(2),	// ^^^
-		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(3),	// ^^^
+		FLAG_UPDATE				= F_BIT(0),	// Update this widget
+		FLAG_UPDATE_IN_FOCUS	= F_BIT(1),	// Update this widget only if it's in focus
+		FLAG_TEXT_ALIGN_LEFT	= F_BIT(2),	// Generic flag that the widget may or may not use to align any text content
+		FLAG_TEXT_ALIGN_CENTER	= F_BIT(3),	// ^^^
+		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(4),	// ^^^
 	};
 
 	enum LPaintFlag
@@ -130,9 +113,9 @@ public:
 	// Update
 	virtual void OnUpdate(const FStepInfo&) { }
 	// Arrange children
-	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&) { }
+	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator) { }
 	// Paint this widget
-	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const { }
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const { }
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed

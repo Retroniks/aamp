@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#pragma once
+
 #include <framework/ui/ui_widget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,7 +29,6 @@ public:
 
 	// Scroll n units
 	void Scroll(int Amount);
-
 	// Set current window and virtual height
 	void SetHeights(int WindowHeight, int VirtualHeight);
 	// Set scroll sensitivity
@@ -61,7 +62,7 @@ class FScrollBarVertical : public FScrollBar
 
 public:
 	// Paints a vertical scroll bar
-	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Calculates the desired size
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 };

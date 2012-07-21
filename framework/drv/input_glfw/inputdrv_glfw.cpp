@@ -148,12 +148,12 @@ static void MouseWheelCallback(int Pos)
 	if (Delta > 0)
 	{
 		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_PRESS);
-		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_RELEASE);
+		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
 	}
 	else if (Delta < 0)
 	{
 		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_PRESS);
-		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_RELEASE);
+		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
 	}
 }
 

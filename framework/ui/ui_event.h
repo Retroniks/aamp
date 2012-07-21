@@ -43,7 +43,7 @@ public:
 	// Register a event
 	void Register(const FStringHash& NameHash, const FUIDelegate&);
 	// Invoke a event
-	void Invoke(const FStringHash& NameHash, const FSharedPtr<FUIEvent>& Event);
+	bool Invoke(const FStringHash& NameHash, const FSharedPtr<FUIEvent>& Event);
 
 private:
 	LDelegateMap m_Events;

@@ -47,7 +47,7 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, FVector2& v)			{ return s >> v.x >> v.y; }
 	friend FOutputStream& operator << (FOutputStream& s, const FVector2& v) { return s << v.x << v.y; }
 
-	T GetLength()													const	{ return (T)FSqrt(x * x + y * y); }
+	T GetLength()													const	{ return (T)FSquareRoot(x * x + y * y); }
 	T GetLengthSqr()												const	{ return x * x + y * y; }
 	T GetDistance(const FVector2& Other)							const	{ return (*this - Other).GetLength(); }
 	T GetDistanceSqr(const FVector2& Other)							const	{ return (*this - Other).GetLengthSqr(); }
@@ -58,7 +58,7 @@ public:
 
 	void Normalize()
 	{
-		T Length = (T)FSqrt(x * x + y * y);
+		T Length = (T)FSquareRoot(x * x + y * y);
 		F_ASSERT(Length > 0);
 		T LenghtRcp = 1 / Length;
 

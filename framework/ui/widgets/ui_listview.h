@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#pragma once
+
 #include <framework/base/adt/string.h>
 #include <framework/ui/panels/ui_dockpanel.h>
 #include <framework/ui/panels/ui_stackpanel.h>
@@ -24,7 +26,7 @@ public:
 	// Construct list view
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint list view
-	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	////
 	//virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	////
@@ -37,7 +39,7 @@ public:
 	// Clear all items from the list
 	void ClearList() { m_StackPanel->RemoveAllChildren(); }
 	// Adds an item to the end of the list
-	void AddListItem(const FSharedPtr<FWidget>& Widget) { m_StackPanel->AddChild(Widget); }
+	void AddListItem(const FSharedPtr<FWidget>& Widget) { m_StackPanel->AddChildFromProperties(Widget); }
 	// Removes the item with the specified index
 	void RemoveListItem(int iItem) { m_StackPanel->RemoveChild(iItem); }
 	// Returns the number of items in the list
@@ -45,7 +47,7 @@ public:
 
 private:
 	// Adds a child to the stack panel
-	virtual void AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Calculates the desired size
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 

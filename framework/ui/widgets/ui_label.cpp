@@ -20,7 +20,7 @@ bool FLabel::Construct(const FPropertyTreeHashKey& Properties)
 		return false;
 
 	m_Text = Properties.GetValue<FString>("TEXT", "<Label>");
-	m_DesiredSize.MarkDirty();
+	m_CachedDesiredSize.MarkDirty();
 
 	return true;
 }
@@ -50,7 +50,7 @@ void FLabel::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect
 void FLabel::SetText(const FString& Text)
 {
 	m_Text = Text;
-	m_DesiredSize.MarkDirty();
+	m_CachedDesiredSize.MarkDirty();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -59,13 +59,14 @@ void FLabel::SetText(const FString& Text)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FLabel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
-	if (m_DesiredSize.IsDirty(pStyle))
+	if (m_CachedDesiredSize.IsDirty(pStyle))
 	{
 		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
-		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
+		ivec2 DesiredSize = FTextProcessor::Measure(m_Text, Font);
+		DesiredSize += pStyle->GetSmallestTextMargin();
 
-		m_DesiredSize.Refresh(pStyle, Measure + ivec2(4, 4));
+		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
 	}
 
-	return m_DesiredSize;
+	return m_CachedDesiredSize;
 }

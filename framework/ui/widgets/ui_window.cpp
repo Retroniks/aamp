@@ -20,7 +20,7 @@ public:
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint window
-	virtual void OnPaint(const FUIStyle*, FCanvas*, const FCanvasRect&, int PaintFlags) const;
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 private:
 	// Caption text

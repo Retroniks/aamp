@@ -21,8 +21,8 @@ FListView::FListView()
 	m_StackPanel->SetMargin(FCanvasMargin(4));
 	m_StackPanel->SetScrollBar(m_VerticalScrollBar);
 
-	FDockPanel::AddChild(m_VerticalScrollBar, FDockPanel::DOCK_RIGHT);
-	FDockPanel::AddChild(m_StackPanel, FDockPanel::DOCK_FILL);
+	FDockPanel::AddChildFromProperties(m_VerticalScrollBar, FDockPanel::DOCK_RIGHT);
+	FDockPanel::AddChildFromProperties(m_StackPanel, FDockPanel::DOCK_FILL);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,12 +50,12 @@ void FListView::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasR
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddChild
+// Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FListView::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
-	m_StackPanel->AddChild(Widget, Properties);
+	m_StackPanel->AddChildFromProperties(Widget, Properties);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

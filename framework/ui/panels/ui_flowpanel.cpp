@@ -17,7 +17,7 @@ class FFlowPanel : public FLinearPanel
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FUIStyle*, FArrangedWidget&, FMemoryAllocatorLinear&);
+	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 };
 
 F_CLASS_REGISTER(FFlowPanel);

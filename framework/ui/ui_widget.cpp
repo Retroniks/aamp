@@ -14,7 +14,6 @@ const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
 const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
 const char* g_ppFlagNames[] = { "update", "textleft", "textcenter", "textright", 0x0 };
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeRoot
 // Description: N/A
@@ -24,7 +23,8 @@ void FArrangedWidget::ArrangeRoot(const FUIStyle* pStyle, FMemoryAllocatorLinear
 	m_Rect = Rect;
 	m_pWidget = pRoot;
 	m_pParent = 0x0;
-	m_Children.Clear();
+	m_ppChildren = 0x0;
+	m_nChildren = m_nChildrenCapacity = 0;
 
 	pRoot->OnArrange(pStyle, *this, rAllocator);
 }
@@ -39,15 +39,23 @@ void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinea
 
 	if (GetLayoutRect().Overlaps(Rect))
 	{
-		FArrangedWidget* pArrangedChild = rAllocator.New<FArrangedWidget>();
+		if (m_nChildren >= m_nChildrenCapacity)
+		{
+			// Allocate room for children
+			m_nChildrenCapacity = (uint16)FRoundNextPow2(FMax(8, m_nChildren + 1));
+			FArrangedWidget** ppNewChildren = (FArrangedWidget**)rAllocator.Alloc(m_nChildrenCapacity * sizeof(FArrangedWidget*));
+			FMemCopy(ppNewChildren, m_ppChildren, m_nChildren * sizeof(FArrangedWidget*));
+			m_ppChildren = ppNewChildren;
+		}
 
+		FArrangedWidget* pArrangedChild = rAllocator.New<FArrangedWidget>();
 		pArrangedChild->m_Rect = Rect;
 		pArrangedChild->m_pWidget = pChild;
 		pArrangedChild->m_pParent = this;
 
 		pChild->OnArrange(pStyle, *pArrangedChild, rAllocator);
 
-		m_Children.PushBack(pArrangedChild);
+		m_ppChildren[m_nChildren++] = pArrangedChild;
 	}
 }
 
@@ -69,10 +77,10 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 	if (m_pWidget == Widget)
 		return this;
 
-	int nChildren = m_Children.GetLength();
+	const int nChildren = GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
 	{
-		FArrangedWidget* pArrangedWidget = m_Children[i]->Find(Widget);
+		FArrangedWidget* pArrangedWidget = GetChild(i).Find(Widget);
 		if (pArrangedWidget)
 			return pArrangedWidget;
 	}
@@ -84,19 +92,35 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 // Function:	InvokeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const
+bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const
 {
-	const FArrangedWidget* pArrangedWidget = this;
-	FUIEventDispatcher* pEventDispatcher = 0x0;
-
-	// Find the first event dispatcher by searching upwards
-	while (pArrangedWidget && !(pEventDispatcher = pArrangedWidget->m_pWidget->GetEventDispatcher()))
-		pArrangedWidget = pArrangedWidget->m_pParent;
-
 	FSharedPtr<FUIEvent> Event(pEvent);
 
-	if (pEventDispatcher)
-		pEventDispatcher->Invoke(NameHash, Event);
+	// Find the first event dispatcher by searching upwards
+	const FArrangedWidget* pArrangedWidget = this;
+	while (pArrangedWidget)
+	{
+		FUIEventDispatcher* pEventDispatcher = pArrangedWidget->m_pWidget->GetEventDispatcher();
+
+		if (pEventDispatcher && pEventDispatcher->Invoke(NameHash, Event))
+			return true; // Successfully invoked the event
+
+		pArrangedWidget = pArrangedWidget->m_pParent;
+	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FArrangedWidget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FArrangedWidget::FArrangedWidget()
+{
+	m_pWidget = 0x0;
+	m_pParent = 0x0;
+	m_ppChildren = 0x0;
+	m_nChildren = m_nChildrenCapacity = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

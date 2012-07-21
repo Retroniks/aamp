@@ -102,19 +102,15 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddChild
+// Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&)
+void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&)
 {
 	if (m_Widget)
-	{
-		FSharedPtr<FTreeWidget> TreeWidget = FClassFactory::Create<FTreeWidget>();
-		TreeWidget->SetWidget(Widget);
-		m_Children.PushBack(TreeWidget);
-	}
+		AddChild(Widget);
 	else
-		m_Widget = Widget;
+		SetWidget(Widget);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -135,18 +131,30 @@ ivec2 FTreeWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect
 		for (int i = m_Children.GetLength(); i--;)
 			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyle, LayoutRect).y;
 
-		// Add some expand/collapse animation
-		TimeSinceChange = FSaturate(TimeSinceChange * 4.0);
-		//TimeSinceChange = FMath::SmoothStep(TimeSinceChange);
-		TimeSinceChange = 1.0 - TimeSinceChange;
-		TimeSinceChange *= TimeSinceChange;
-		TimeSinceChange = 1.0 - TimeSinceChange;
+		// Animate some
+		fp32 AnimTime = FMath::SinStep(0.0f, 0.25f, (fp32)TimeSinceChange);
 
 		if (bCollapsed)
-			TimeSinceChange = 1.0 - TimeSinceChange;
+			AnimTime = 1.0f - AnimTime;
 
-		Height += int(TimeSinceChange * ChildrenHeight);
+		Height += int(AnimTime * ChildrenHeight);
 	}
 
 	return ivec2(LayoutRect.GetWidth(), Height);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AddChild
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
+{
+	if (!Widget->IsClass<FTreeWidget>())
+	{
+		FSharedPtr<FTreeWidget> TreeWidget = FClassFactory::Create<FTreeWidget>();
+		TreeWidget->SetWidget(Widget);
+		m_Children.PushBack(TreeWidget);
+	}
+	else
+		m_Children.PushBack(Widget);
 }

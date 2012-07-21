@@ -65,6 +65,8 @@ public:
 	virtual void OnSystemMessage(const FSystemMessage&) pure;
 	// Update frame
 	virtual void OnSystemUpdate(const FStepInfo&) { }
+	// Returns the system instance
+	FSystem& GetSystem() { return *m_pSystem; }
 
 protected:
 	FSystem* const m_pSystem;

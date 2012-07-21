@@ -61,22 +61,25 @@ void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRe
 		pStyle->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	// Paint text
-	FTextEditParams TextEditParams;
-	TextEditParams.m_bPaintCursor = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
-	TextEditParams.m_bPaintSelection = m_SelectionStart != m_CursorPosition;
-	TextEditParams.m_CursorPosition = m_CursorPosition;
-	TextEditParams.m_SelectionPosition = m_SelectionStart;
-	TextEditParams.m_SelectionColor = pStyle->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);
+	if (m_Text.GetLength() > 0 || (PaintFlags & PAINTFLAG_FOCUSED))
+	{
+		FTextEditParams TextEditParams;
+		TextEditParams.m_bPaintCursor = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
+		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CursorPosition;
+		TextEditParams.m_CursorPosition = m_CursorPosition;
+		TextEditParams.m_SelectionPosition = m_SelectionStart;
+		TextEditParams.m_SelectionColor = pStyle->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);
 
-	// Cursor blink
-	if (TextEditParams.m_bPaintCursor)
-		TextEditParams.m_bPaintCursor &= FModulo(FSystem::GetTime() - m_CursorBlinkStart, 1.0) <= 0.5;
+		// Cursor blink
+		if (TextEditParams.m_bPaintCursor)
+			TextEditParams.m_bPaintCursor &= FModulo(FSystem::GetTime() - m_CursorBlinkStart, 1.0) <= 0.5;
 
-	FCanvasRect TextRect = Rect - pBrush->m_TextureMargin;
+		FCanvasRect TextRect = Rect - pBrush->m_TextureMargin;
 
-	pCanvas->PushViewport(TextRect + FCanvasMargin(2));
-	pCanvas->PaintText(TextRect, m_Text, pFont, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
-	pCanvas->PopViewport();
+		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
+		pCanvas->PaintText(TextRect, m_Text, pFont, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
+		pCanvas->PopViewport();
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

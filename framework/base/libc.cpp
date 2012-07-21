@@ -370,37 +370,37 @@ fp64 FPow(fp64 b, fp64 e)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSqrt
+// Function:	FSquareRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FSqrt(fp32 v)
+fp32 FSquareRoot(fp32 v)
 {
 	return sqrt(v);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSqrt
+// Function:	FSquareRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FSqrt(fp64 v)
+fp64 FSquareRoot(fp64 v)
 {
 	return sqrt(v);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSqrtRcp
+// Function:	FSquareRootRcp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FSqrtRcp(fp32 v)
+fp32 FSquareRootRcp(fp32 v)
 {
 	return 1.0f / sqrt(v);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSqrtRcp
+// Function:	FSquareRootRcp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FSqrtRcp(fp64 v)
+fp64 FSquareRootRcp(fp64 v)
 {
 	return 1.0 / sqrt(v);
 }

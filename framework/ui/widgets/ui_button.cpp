@@ -24,6 +24,7 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
 	m_ClickEvent = Properties.GetValue<FString>("CLICKEVENT", "");
+	m_CachedDesiredSize.MarkDirty();
 
 	return true;
 }
@@ -108,8 +109,23 @@ void FButton::OnMouseLeave(const FArrangedWidget&, const FInputState&)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FButton::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
-	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
-	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
+	if (m_CachedDesiredSize.IsDirty(pStyle))
+	{
+		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
-	return ivec2(FMax(70, Measure.x + 32), Measure.y * 3);
+		m_CachedDesiredSize.Refresh(pStyle, ivec2(FMax(70, Measure.x + 32), Measure.y * 3));
+	}
+
+	return m_CachedDesiredSize;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FButton::SetText(const FString& Text)
+{
+	m_Text = Text;
+	m_CachedDesiredSize.MarkDirty();
 }
