@@ -106,5 +106,5 @@ void FStackPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 
 	// Update scrollbar
 	if (m_ScrollBar)
-		m_ScrollBar->SetHeights(LayoutRect.GetHeight(), StackLength);
+		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackLength);
 }

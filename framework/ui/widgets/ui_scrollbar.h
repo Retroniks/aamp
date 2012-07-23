@@ -26,11 +26,15 @@ public:
 	virtual void OnUpdate(const FStepInfo&);
 	// Scroll event
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
+	// Click event
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	// Move event
+	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
 
 	// Scroll n units
 	void Scroll(int Amount);
 	// Set current window and virtual height
-	void SetHeights(int WindowHeight, int VirtualHeight);
+	void SetContentHeight(int WindowHeight, int ContentHeight);
 	// Set scroll sensitivity
 	void SetSensitivity(int Sensitivity) { m_Sensitivity = Sensitivity; }
 	// Set the position of the thumb anywhere within the virtual height
@@ -38,9 +42,11 @@ public:
 	// Returns the scroll value
 	int GetScrollValue() const;
 
-private:
+protected:
 	// Set scroll velocity to zero
 	void StopScrolling();
+	// Returns the thumb size
+	int GetThumbSize() const;
 
 protected:
 	fp32 m_Speed;
@@ -49,7 +55,7 @@ protected:
 	int m_Sensitivity;
 	int m_WindowHeight;
 	int m_WindowPosition;
-	int m_VirtualHeight;
+	int m_ContentHeight;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

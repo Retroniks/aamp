@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/time/stepinfo.h>
+#include <framework/input/inputdrv.h>
 #include <framework/ui/ui_style.h>
 #include "ui_scrollbar.h"
 
@@ -20,7 +21,7 @@ const fp32 SCROLL_STICKINESS = 0.25f;
 FScrollBar::FScrollBar()
 {
 	m_WindowHeight = 0;
-	m_VirtualHeight = 0;
+	m_ContentHeight = 0;
 	m_WindowPosition = 0;
 	m_Speed = 0.0f;
 	m_Error = 0.0f;
@@ -40,7 +41,7 @@ bool FScrollBar::Construct(const FPropertyTreeHashKey& Properties)
 
 	Properties.GetValue("SENSITIVITY", m_Sensitivity);
 	Properties.GetValue("WINDOWHEIGHT", m_WindowHeight);
-	Properties.GetValue("VIRTUALHEIGHT", m_VirtualHeight);
+	Properties.GetValue("CONTENTHEIGHT", m_ContentHeight);
 	Properties.GetValue("THUMBPOSITION", m_WindowPosition);
 
 	return true;
@@ -81,6 +82,41 @@ bool FScrollBar::OnMouseWheel(const FArrangedWidget&, const FInputState&, int De
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseClick
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+{
+	ivec2 Position = InputState.GetMousePosition();
+	Position -= ArrangedWidget.GetRect().GetTopLeftPosition();
+
+	int WindowPosition = (m_ContentHeight - m_WindowHeight) * Position.y / ArrangedWidget.GetRect().GetHeight();
+
+	SetWindowPosition(WindowPosition);
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseMove
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FScrollBar::OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+{
+	if (InputState.IsDown(F_INPUT_MOUSE_0))
+	{
+		ivec2 Position = InputState.GetMousePosition();
+		Position -= ArrangedWidget.GetRect().GetTopLeftPosition();
+
+		int WindowPosition = (m_ContentHeight - m_WindowHeight) * Position.y / ArrangedWidget.GetRect().GetHeight();
+
+		SetWindowPosition(WindowPosition);
+	}
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Scroll
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,24 +136,23 @@ void FScrollBar::Scroll(int Amount)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FScrollBar::SetWindowPosition(int WindowPosition)
 {
-	m_WindowPosition = FClamp(WindowPosition, 0, FMax(0, m_VirtualHeight - m_WindowHeight));
+	m_WindowPosition = FClamp(WindowPosition, 0, FMax(0, m_ContentHeight - m_WindowHeight));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetHeights
+// Function:	SetContentHeight
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FScrollBar::SetHeights(int WindowHeight, int VirtualHeight)
+void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight)
 {
-	bool bAtEnd = m_WindowPosition == m_VirtualHeight - m_WindowHeight;
-
 	m_WindowHeight = WindowHeight;
-	m_VirtualHeight = VirtualHeight;
+	m_ContentHeight = ContentHeight;
 
-	if (bAtEnd)
-		m_WindowPosition = FMax(0, VirtualHeight - WindowHeight);
+	// If the window is at the end, keep it that way
+	if (m_WindowPosition == m_ContentHeight - m_WindowHeight)
+		m_WindowPosition = FMax(0, ContentHeight - m_WindowHeight);
 	else
-		m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, VirtualHeight - WindowHeight));
+		m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, ContentHeight - m_WindowHeight));
 }		
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -139,6 +174,20 @@ void FScrollBar::StopScrolling()
 	m_Error = 0.0f;
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetThumbHeight
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//int FScrollBar::GetThumbHeight(int Height) const
+//{
+//	if (m_ContentHeight > m_WindowHeight)
+//	{
+//		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 16);
+//		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_ContentHeight - m_WindowHeight);
+//	}
+//	return 0;
+//}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 F_CLASS_REGISTER(FScrollBarVertical);
@@ -152,10 +201,10 @@ void FScrollBarVertical::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const
 	int ThumbHeight = Rect.GetHeight();
 	int ThumbPosition = 0;
 
-	if (m_VirtualHeight > m_WindowHeight)
+	if (m_ContentHeight > m_WindowHeight)
 	{
-		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_VirtualHeight, 16);
-		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_VirtualHeight - m_WindowHeight);
+		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 16);
+		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_ContentHeight - m_WindowHeight);
 	}
 
 	FCanvasRect ThumbRect = FCanvasRect::SizeConstruct(ivec2(Rect.GetWidth(), ThumbHeight));
@@ -169,7 +218,7 @@ void FScrollBarVertical::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const
 	pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.BACKGROUND", Rect);
 	pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB", ThumbRect);
 
-	if (m_VirtualHeight > m_WindowHeight)
+	if (m_ContentHeight > m_WindowHeight)
 		pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB.USABLE", ThumbRect);
 }
 
