@@ -1,0 +1,88 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: ui_checkbox.cpp
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#include <framework/ui/ui_style.h>
+#include "ui_checkbox.h"
+
+F_CLASS_REGISTER(FCheckBox);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Construct
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FCheckBox::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	m_Text = Properties.GetValue<FString>("TEXT", "");
+	m_Event = Properties.GetValue<FString>("EVENT", "");
+	m_CachedDesiredSize.MarkDirty();
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPaint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FCheckBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	const FUIBrush* pBrush;
+
+	if (m_Status == STATUS_CHECKED)
+		pBrush = pStyle->FindBrush("CHECKBOX.CHECKED");
+	else
+		pBrush = pStyle->FindBrush("CHECKBOX.UNCHECKED");
+
+	FCanvasRect BrushRect = FCanvasRect::SizeConstruct(pBrush->GetDimensions());
+	BrushRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_CENTER);
+	pBrush->Paint(pCanvas, BrushRect);
+
+	FCanvasRect TextRect = Rect;
+	TextRect.MoveLeft(BrushRect.GetWidth() + pStyle->GetSmallestTextMargin().x);
+
+	pCanvas->PaintText(TextRect, m_Text, pStyle->GetFont(), pStyle->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetLocalDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FCheckBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+{
+	if (m_CachedDesiredSize.IsDirty(pStyle))
+	{
+		const FUIBrush* pBrush = pStyle->FindBrush("CHECKBOX.CHECKED");
+		ivec2 BrushDimensions = pBrush->GetDimensions();
+
+		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+		ivec2 TextDimensions = FTextProcessor::Measure(m_Text, Font);
+
+		ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x, FMax(BrushDimensions.y, TextDimensions.y));
+		DesiredSize += pStyle->GetSmallestTextMargin();
+
+		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
+	}
+
+	return m_CachedDesiredSize;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseClick
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FCheckBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+{
+	if (m_Status == STATUS_CHECKED)
+		m_Status = STATUS_UNCHECKED;
+	else
+		m_Status = STATUS_CHECKED;
+
+	//ArrangedWidget.InvokeEvent(m_Event, 0x0 /* TEMP */);
+
+	return true;
+}
