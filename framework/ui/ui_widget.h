@@ -137,6 +137,8 @@ public:
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 
+	// Returns the widgets preferred size including the margin
+	virtual ivec2 GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 	// Returns the event dispatcher if any
 	virtual FUIEventDispatcher* GetEventDispatcher() { return 0x0; }
 
@@ -146,8 +148,6 @@ public:
 	const FStringHash& GetName() const { return m_Name; }
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
-	// Returns the widgets preferred size including the margin
-	ivec2 GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 	// Returns the flag field
 	const FFlagField32& GetFlags() const { return m_Flags; }
 

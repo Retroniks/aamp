@@ -22,7 +22,6 @@ FPropertyWidget::FPropertyWidget()
 void FPropertyWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
-
 	FCanvasRect KeyRect = LayoutRect;
 	FCanvasRect ValueRect = LayoutRect;
 
@@ -31,6 +30,21 @@ void FPropertyWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrang
 
 	rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Label, KeyRect);
 	rArrangedWidget.ArrangeChild(pStyle, rAllocator, GetValueWidget(), ValueRect);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPaint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FPropertyWidget::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	//FCanvasRect KeyRect = Rect;
+	//FCanvasRect ValueRect = Rect;
+
+	//KeyRect.MoveRight(-Rect.GetWidth() / 2);
+	//ValueRect.MoveLeft(Rect.GetWidth() / 2);
+
+	//pCanvas->PaintInnerMargin(Rect, 1, FColor32(0, 0, 0, 128));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
