@@ -14,6 +14,18 @@
 F_CLASS_REGISTER(FTextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FTextBox
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FTextBox::FTextBox()
+{
+	m_bDoSelect = false;
+	m_CursorBlinkStart = FSystem::GetTime();
+	m_CursorPosition = 0;
+	m_SelectionStart = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -28,11 +40,6 @@ bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 
 	m_Text = Properties.GetValue<FString>("TEXT", "");
 	m_TypeEvent = Properties.GetValue<FString>("TYPEEVENT", "");
-
-	m_CursorBlinkStart = FSystem::GetTime();
-	m_CursorPosition = 0;
-	m_SelectionStart = 0;
-	m_bDoSelect = false;
 
 	return true;
 }

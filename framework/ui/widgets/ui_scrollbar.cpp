@@ -145,11 +145,13 @@ void FScrollBar::SetWindowPosition(int WindowPosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight)
 {
+	bool bWindowAtEnd = m_WindowPosition == m_ContentHeight - m_WindowHeight;
+
 	m_WindowHeight = WindowHeight;
 	m_ContentHeight = ContentHeight;
 
 	// If the window is at the end, keep it that way
-	if (m_WindowPosition == m_ContentHeight - m_WindowHeight)
+	if (bWindowAtEnd)
 		m_WindowPosition = FMax(0, ContentHeight - m_WindowHeight);
 	else
 		m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, ContentHeight - m_WindowHeight));

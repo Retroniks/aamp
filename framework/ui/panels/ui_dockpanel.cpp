@@ -55,8 +55,6 @@ void FDockPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 			break;
 		}
 
-		ChildRect = pChild->Align(pStyle, ChildRect);
-
 		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 	
 		// If no space is left just return	

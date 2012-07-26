@@ -46,8 +46,6 @@ void FFlowPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 			continue;
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(RectPos, RectSize);
-		ChildRect = pChild->Align(pStyle, ChildRect);
-
 		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 	}
 }

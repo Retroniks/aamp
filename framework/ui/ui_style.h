@@ -99,8 +99,6 @@ public:
 	const FColor32& GetColor(FUIColor Color) const { return m_ColorPalette[Color]; }
 	// Returns the default font size
 	int GetDefaultFontSize() const { return m_DefaultFontSize; }
-	// Returns the smallest free space that should surround text
-	ivec2 GetSmallestTextMargin() const { return ivec2(4); }
 
 private:
 	// All image definitions

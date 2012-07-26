@@ -37,7 +37,9 @@ void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinea
 {
 	F_ASSERT(pChild && pChild->m_This.Lock());
 
-	if (GetLayoutRect().Overlaps(Rect))
+	FCanvasRect AlignedRect = pChild->Align(pStyle, Rect);
+
+	if (GetLayoutRect().Overlaps(AlignedRect))
 	{
 		if (m_nChildren >= m_nChildrenCapacity)
 		{
@@ -49,7 +51,7 @@ void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinea
 		}
 
 		FArrangedWidget* pArrangedChild = rAllocator.New<FArrangedWidget>();
-		pArrangedChild->m_Rect = Rect;
+		pArrangedChild->m_Rect = AlignedRect;
 		pArrangedChild->m_pWidget = pChild;
 		pArrangedChild->m_pParent = this;
 

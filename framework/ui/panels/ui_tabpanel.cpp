@@ -68,8 +68,6 @@ void FTabPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidg
 		FCanvasRect LabelRect = FCanvasRect::SizeConstruct(LayoutRect.GetTopLeftPosition(), ivec2(LayoutRect.GetWidth() - TabBarWidth, TabBarHeight));
 
 		m_LongNameLabel->SetText(m_Tabs[m_iActiveTab].m_LongName);
-		LabelRect = m_LongNameLabel->Align(pStyle, LabelRect);
-
 		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_LongNameLabel, LabelRect);
 	}
 

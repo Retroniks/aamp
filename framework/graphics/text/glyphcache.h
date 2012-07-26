@@ -66,7 +66,7 @@ private:
 
 private:
 	// True if m_Texture needs to be updated
-	bool m_bDirty;
+	bool m_bStale;
 	// Current local frame number
 	int32 m_Frame;
 	// Image containing packed glyph images

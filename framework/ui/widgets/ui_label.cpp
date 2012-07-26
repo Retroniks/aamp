@@ -11,6 +11,15 @@
 F_CLASS_REGISTER(FLabel);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FLabel
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FLabel::FLabel()
+{
+	SetMargin(1);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -63,7 +72,7 @@ ivec2 FLabel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& Lay
 	{
 		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 		ivec2 DesiredSize = FTextProcessor::Measure(m_Text, Font);
-		DesiredSize += pStyle->GetSmallestTextMargin();
+		//DesiredSize += pStyle->GetSmallestTextMargin();
 
 		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
 	}

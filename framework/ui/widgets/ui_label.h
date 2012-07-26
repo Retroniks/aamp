@@ -18,6 +18,9 @@ class FLabel : public FWidget
 	F_CLASS_DECLARE(FLabel, FWidget);
 
 public:
+	FLabel();
+	~FLabel() { }
+
 	// Construct label
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint label

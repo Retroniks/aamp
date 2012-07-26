@@ -70,8 +70,6 @@ void FGridPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 		int GridY = (GridIndex / m_nColumns) * GridHeight + LayoutRect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
-		ChildRect = pChild->Align(pStyle, ChildRect);
-
 		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 	}
 }

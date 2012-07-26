@@ -43,7 +43,7 @@ void FCheckBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasR
 	pBrush->Paint(pCanvas, BrushRect);
 
 	FCanvasRect TextRect = Rect;
-	TextRect.MoveLeft(BrushRect.GetWidth() + pStyle->GetSmallestTextMargin().x);
+	TextRect.MoveLeft(BrushRect.GetWidth() + 2);
 
 	pCanvas->PaintText(TextRect, m_Text, pStyle->GetFont(), pStyle->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
 }
@@ -63,7 +63,7 @@ ivec2 FCheckBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& 
 		ivec2 TextDimensions = FTextProcessor::Measure(m_Text, Font);
 
 		ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x, FMax(BrushDimensions.y, TextDimensions.y));
-		DesiredSize += pStyle->GetSmallestTextMargin();
+		DesiredSize += ivec2(2);
 
 		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
 	}

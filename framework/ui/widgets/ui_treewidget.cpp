@@ -75,7 +75,6 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 	{	
 		ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), WidgetDesiredSize.y);
 		ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-		ChildRect = m_Widget->Align(pStyle, ChildRect);
 		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Widget, ChildRect);
 	}
 
@@ -93,7 +92,6 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), DesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, 0, VerticalOffset);
-			ChildRect = pChild->Align(pStyle, ChildRect);
 			rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 
 			VerticalOffset += ChildRect.GetHeight();

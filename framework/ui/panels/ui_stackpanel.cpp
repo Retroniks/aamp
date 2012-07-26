@@ -77,8 +77,6 @@ void FStackPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
-				ChildRect = pChild->Align(pStyle, ChildRect);
-
 				rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 
 				PositionOffset += ChildHeight;
@@ -97,8 +95,6 @@ void FStackPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), DesiredSize.y));
 
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
-				ChildRect = pChild->Align(pStyle, ChildRect);
-
 				rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
 			}
 		}

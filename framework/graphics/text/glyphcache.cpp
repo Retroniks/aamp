@@ -46,7 +46,7 @@ static void GlyphBlit(const FGlyph& Glyph, FImage& rImage, const ivec2& Position
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FGlyphCache::FGlyphCache()
 {
-	m_bDirty = true;
+	m_bStale = true;
 	m_Frame = 0;
 }
 
@@ -80,9 +80,9 @@ void FGlyphCache::Create(int Width, int Height)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGlyphCache::BuildTexture()
 {
-	if (m_bDirty)
+	if (m_bStale)
 	{
-		m_bDirty = false;
+		m_bStale = false;
 		
 		int Width = m_Image.GetWidth();
 		int Height = m_Image.GetHeight();
@@ -126,8 +126,8 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 		return *It;
 	}
 
-	// Mark as dirty
-	m_bDirty = true;
+	// Mark as stale
+	m_bStale = true;
 
 	// Not cached. Rasterize and pack
 	FGlyph LoadedGlyph;

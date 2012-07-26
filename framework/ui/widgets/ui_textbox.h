@@ -24,6 +24,9 @@ class FTextBox : public FWidget
 	};
 
 public:
+	FTextBox();
+	~FTextBox() { }
+
 	// Construct text box
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint text box
