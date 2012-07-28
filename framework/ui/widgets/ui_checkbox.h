@@ -6,6 +6,7 @@
 
 #include <framework/base/adt/string.h>
 #include <framework/ui/ui_widget.h>
+#include <framework/ui/ui_event.h>
 #include <framework/ui/ui_util.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,6 +35,10 @@ public:
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 
+	// Set text
+	void SetText(const FString& Text) { m_Text = Text; }
+	// Set event to trigger when status is changed
+	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Returns the current status
 	LStatus GetStatus() const { return m_Status; }
 
@@ -42,4 +47,22 @@ private:
 	FString m_Text;
 	FStringHash m_Event;
 	mutable FCachedDesiredSize m_CachedDesiredSize;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FWidgetEvent_CheckBox
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FWidgetEvent_CheckBox : public FWidgetEvent
+{
+	F_CLASS_DECLARE(FWidgetEvent_CheckBox, FWidgetEvent);
+
+public:
+	FWidgetEvent_CheckBox(const FWeakPtr<FWidget>& Source, FCheckBox::LStatus Status) : FWidgetEvent(Source), m_Status(Status) { }
+
+	// Returns the new check box status
+	FCheckBox::LStatus GetStatus() const { return m_Status; }
+
+private:
+	FCheckBox::LStatus m_Status;
 };

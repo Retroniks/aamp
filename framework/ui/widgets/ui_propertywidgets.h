@@ -9,6 +9,7 @@
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_textbox.h>
+#include <framework/ui/widgets/ui_checkbox.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyWidgetConstraint
@@ -73,10 +74,30 @@ public:
 	FPropertyWidgetTextBox();
 	~FPropertyWidgetTextBox() { }
 
-	// Returns the textbox
+	// Returns the text box
 	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_TextBox; }
 
 private:
 	// Editable property value
 	FSharedPtr<FTextBox> m_TextBox;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FPropertyWidgetCheckBox
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FPropertyWidgetCheckBox : public FPropertyWidget
+{
+	F_CLASS_DECLARE(FPropertyWidgetCheckBox, FPropertyWidget);
+
+public:
+	FPropertyWidgetCheckBox();
+	~FPropertyWidgetCheckBox() { }
+
+	// Returns the check box
+	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_CheckBox; }
+
+private:
+	// Editable property value
+	FSharedPtr<FCheckBox> m_CheckBox;
 };

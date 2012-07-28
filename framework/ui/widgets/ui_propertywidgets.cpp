@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/ui/ui_style.h>
 #include "ui_propertywidgets.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -13,6 +14,7 @@
 FPropertyWidget::FPropertyWidget()
 {
 	m_Label = FClassFactory::Create<FLabel>();
+	m_Label->GetFlagsRef().Add(FWidget::FLAG_TEXT_ALIGN_RIGHT);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -28,6 +30,10 @@ void FPropertyWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrang
 	KeyRect.MoveRight(-LayoutRect.GetWidth() / 2);
 	ValueRect.MoveLeft(LayoutRect.GetWidth() / 2);
 
+	const FUIBrush* pBorderBrush = pStyle->FindBrush("PROPERTYWIDGET.BORDER");
+	KeyRect -= pBorderBrush->m_TextureMargin;
+	ValueRect -= pBorderBrush->m_TextureMargin;
+
 	rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Label, KeyRect);
 	rArrangedWidget.ArrangeChild(pStyle, rAllocator, GetValueWidget(), ValueRect);
 }
@@ -38,13 +44,14 @@ void FPropertyWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrang
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPropertyWidget::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	//FCanvasRect KeyRect = Rect;
-	//FCanvasRect ValueRect = Rect;
+	FCanvasRect KeyRect = Rect;
+	FCanvasRect ValueRect = Rect;
 
-	//KeyRect.MoveRight(-Rect.GetWidth() / 2);
-	//ValueRect.MoveLeft(Rect.GetWidth() / 2);
+	KeyRect.MoveRight(-Rect.GetWidth() / 2);
+	ValueRect.MoveLeft(Rect.GetWidth() / 2);
 
-	//pCanvas->PaintInnerMargin(Rect, 1, FColor32(0, 0, 0, 128));
+	//pStyle->PaintBrush(pCanvas, "PROPERTYWIDGET.BORDER", KeyRect);
+	pStyle->PaintBrush(pCanvas, "PROPERTYWIDGET.BORDER", ValueRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,9 +61,12 @@ void FPropertyWidget::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FC
 ivec2 FPropertyWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyle, LayoutRect);
-	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyle, LayoutRect);;
+	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyle, LayoutRect);
 
-	return ivec2(NameDesiredSize.x + ValueDesiredSize.x, FMax(NameDesiredSize.y, ValueDesiredSize.y));
+	const FUIBrush* pBorderBrush = pStyle->FindBrush("PROPERTYWIDGET.BORDER");
+	ivec2 BorderSize = pBorderBrush->m_TextureMargin.GetSidesCombined();
+
+	return ivec2(LayoutRect.GetWidth(), FMax(NameDesiredSize.y * 2, ValueDesiredSize.y + BorderSize.y));
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -71,6 +81,21 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 {
 	m_TextBox = FClassFactory::Create<FTextBox>();
 
-	//m_TextBox->SetText("TextBox");
+	m_Label->SetText("Label");
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+F_CLASS_REGISTER(FPropertyWidgetCheckBox);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FPropertyWidgetCheckBox
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
+{
+	m_CheckBox = FClassFactory::Create<FCheckBox>();
+	m_CheckBox->SetText("False");
+
 	m_Label->SetText("Label");
 }

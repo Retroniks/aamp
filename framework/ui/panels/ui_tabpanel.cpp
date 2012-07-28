@@ -30,7 +30,7 @@ bool FTabPanel::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_EventDispatcher.Register("OnClickTab", FUIDelegate::MemberConstruct<LThisClass, &LThisClass::OnClickTab>(this));
+	m_EventDispatcher.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnClickTab>(this));
 
 	return true;
 }
@@ -117,7 +117,7 @@ int FTabPanel::AddTab(const FString& ShortName, const FString& LongName, const F
 // Function:	OnClickTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabPanel::OnClickTab(const FSharedPtr<FUIEvent>& Event)
+void FTabPanel::OnClickTab(const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FButton>& Source = Event->GetSource();
 	const int nTabs = m_Tabs.GetLength();

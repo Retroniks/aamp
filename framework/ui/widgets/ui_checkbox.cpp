@@ -9,6 +9,8 @@
 
 F_CLASS_REGISTER(FCheckBox);
 
+const int CHECKBOX_TEXTSPACING = 4;
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
 // Description: N/A
@@ -43,7 +45,7 @@ void FCheckBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasR
 	pBrush->Paint(pCanvas, BrushRect);
 
 	FCanvasRect TextRect = Rect;
-	TextRect.MoveLeft(BrushRect.GetWidth() + 2);
+	TextRect.MoveLeft(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
 
 	pCanvas->PaintText(TextRect, m_Text, pStyle->GetFont(), pStyle->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
 }
@@ -63,7 +65,7 @@ ivec2 FCheckBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& 
 		ivec2 TextDimensions = FTextProcessor::Measure(m_Text, Font);
 
 		ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x, FMax(BrushDimensions.y, TextDimensions.y));
-		DesiredSize += ivec2(2);
+		DesiredSize.x += CHECKBOX_TEXTSPACING;
 
 		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
 	}
@@ -82,7 +84,7 @@ bool FCheckBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInput
 	else
 		m_Status = STATUS_CHECKED;
 
-	//ArrangedWidget.InvokeEvent(m_Event, 0x0 /* TEMP */);
+	ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_CheckBox(m_This, m_Status));
 
 	return true;
 }

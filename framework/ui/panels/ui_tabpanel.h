@@ -39,7 +39,7 @@ public:
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// Returns the UI event dispatcher
-	virtual FUIEventDispatcher* GetEventDispatcher() { return &m_EventDispatcher; }
+	virtual FWidgetEventDispatcher* GetEventDispatcher() { return &m_EventDispatcher; }
 
 	// Adds a new tab and return its index
 	int AddTab(const FString& ShortName, const FString& LongName, const FSharedPtr<FWidget>& Widget);
@@ -48,7 +48,7 @@ private:
 	// Adds a child as a new tab
 	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// When clicking on a tab
-	void OnClickTab(const FSharedPtr<FUIEvent>&);
+	void OnClickTab(const FSharedPtr<FWidgetEvent>&);
 	// Updates the status of all tab buttons
 	void UpdateButtonStatus();
 
@@ -56,7 +56,7 @@ private:
 	// For displaying the long name of the current tab
 	FSharedPtr<FLabel> m_LongNameLabel;
 	// For listening on tab button events
-	FUIEventDispatcher m_EventDispatcher;
+	FWidgetEventDispatcher m_EventDispatcher;
 	// Array of tabs
 	FArray<LTab> m_Tabs;
 	// Currently active tab index

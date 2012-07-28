@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FStackPanel);
 // Function:	FStackPanel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FStackPanel::FStackPanel() : m_StackPanelFlags(STACKPANELFLAG_ASSUME_SAME_HEIGHT)
+FStackPanel::FStackPanel() : m_StackPanelFlags(0)
 {
 }
 
@@ -59,14 +59,21 @@ void FStackPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		if (m_ScrollBar)
 			ScrollOffset = -m_ScrollBar->GetScrollValue();
 
-		if (m_StackPanelFlags.IsSet(STACKPANELFLAG_ASSUME_SAME_HEIGHT) && 0)
+		if (m_StackPanelFlags.IsSet(STACKPANELFLAG_ASSUME_SAME_HEIGHT))
 		{
 			int ChildHeight = m_Children[0]->GetDesiredSize(pStyle, LayoutRect).y;
-			int nVisible = LayoutRect.GetHeight() / ChildHeight + 2;
+			int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;
 
-			int iStart = FMax(0, -ScrollOffset / ChildHeight);
+			int PositionOffset = ScrollOffset % ChildHeight;
+			int iStart = -ScrollOffset / ChildHeight;
+
+			if (iStart < 0)
+			{
+				PositionOffset -= iStart * ChildHeight;
+				iStart = 0;
+			}
+
 			int iEnd = FMin(nChildren, iStart + nVisible);
-			int PositionOffset = FAbs(ScrollOffset) % ChildHeight;
 
 			StackLength = nChildren * ChildHeight;
 

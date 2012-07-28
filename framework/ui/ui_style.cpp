@@ -54,69 +54,48 @@ void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect
 	int y = Rect.GetTopLeftPosition().y;
 	int w = Rect.GetWidth();
 	int h = Rect.GetHeight();
-	int cw = m_TextureMargin.m_Left;
-	int ch = m_TextureMargin.m_Top;
 	int u0 = m_TextureRect.GetLeft();
 	int u1 = m_TextureRect.GetRight();
 	int v0 = m_TextureRect.GetTop();
 	int v1 = m_TextureRect.GetBottom();
+	int TopM = m_TextureMargin.m_Top;
+	int LeftM = m_TextureMargin.m_Left;
+	int RightM = m_TextureMargin.m_Right;
+	int BottomM = m_TextureMargin.m_Bottom;
 
 	FColor32 CombinedColor = m_Color * Color;
 
 	// Start and end parts
-	if (cw || ch)
+	if (LeftM || TopM || RightM || BottomM)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + LeftM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, y, x + w, y + TopM), FCanvasRect(u1 - RightM, v0, u1, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
 
-		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y + h - BottomM, x + LeftM, y + h), FCanvasRect(u0, v1 - BottomM, u0 + LeftM, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - RightM, v1 - BottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Horizontal tile
 	{
-		int Start = x + cw;
-		int Left = w - 2*cw;
-		//int MaxBlockSize = u1 - u0 - 2*cw;
+		int Start = x + LeftM;
+		int Width = w - LeftM - RightM;
 
-		//while (Left > 0)
-		//{
-		//	int BlockSize = FMin(MaxBlockSize, Left);
-
-		//	pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_pTexture, CombinedColor, BlendMode);
-		//	pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_pTexture, CombinedColor, BlendMode);
-
-		//	Left -= BlockSize;
-		//	Start += BlockSize;
-		//}
-		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + Left, y + ch), FCanvasRect(u0 + cw, v0, u1 - cw, v0 + ch), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + Left, y + h), FCanvasRect(u0 + cw, v1 - ch, u1 - cw, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + LeftM, v0, u1 - RightM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + LeftM, v1 - BottomM, u1 - RightM, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Vertical tile
 	{
-		int Start = y + ch;
-		int Left = h - 2*ch;
-		int MaxBlockSize = v1 - v0 - 2*ch;
+		int Start = y + TopM;
+		int Height = h - TopM - BottomM;
 
-		//while (Left > 0)
-		//{
-		//	int BlockSize = FMin(MaxBlockSize, Left);
-
-		//	pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_pTexture, CombinedColor);
-		//	pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_pTexture, CombinedColor);
-
-		//	Left -= BlockSize;
-		//	Start += BlockSize;
-		//}
-
-		pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + Left), FCanvasRect(u0, v0 + ch, u0 + cw, v1 - ch), m_pTexture, CombinedColor);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + Left), FCanvasRect(u1 - cw, v0 + ch, u1, v1 - ch), m_pTexture, CombinedColor);
+		pCanvas->PaintTexture(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + TopM, u0 + LeftM, v1 - BottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - RightM, v0 + TopM, u1, v1 - BottomM), m_pTexture, CombinedColor);
 	}
 
 	// Central part
 	{
-		pCanvas->PaintTexture(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), m_pTexture, CombinedColor);
+		pCanvas->PaintTexture(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + LeftM, v0 + TopM, u1 - RightM, v1 - BottomM), m_pTexture, CombinedColor);
 	}
 }
 

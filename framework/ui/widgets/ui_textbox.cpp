@@ -6,9 +6,9 @@
 
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/ui/ui_event_generic.h>
 #include <framework/ui/ui_display.h>
 #include <framework/ui/ui_style.h>
-#include <framework/ui/ui_eventimpl.h>
 #include "ui_textbox.h"
 
 F_CLASS_REGISTER(FTextBox);
@@ -110,12 +110,17 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 
 	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
 
+	// Delete any selected characters first
 	DeleteSelection();
+
+	// Insert text at cursor
 	m_Text.InsertAt(m_CursorPosition, Text);
+
+	// Move cursor
 	SetCursorPosition(m_CursorPosition + Text.GetLength());
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(m_This, Event));
 
 	m_CursorBlinkStart = FSystem::GetTime();
 }
@@ -199,7 +204,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 	}
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FUIInputEvent(m_This, Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(m_This, Event));
 
 	m_CursorBlinkStart = FSystem::GetTime();
 }
@@ -213,7 +218,11 @@ ivec2 FTextBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& L
 	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
-	return ivec2(FMax(70, Measure.x + 32), Measure.y * 3);
+	const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
+	const FCanvasMargin& BrushMargin = pBrush->m_TextureMargin;
+	ivec2 BrushMarginSides = BrushMargin.GetSidesCombined();
+
+	return ivec2(FMax(70, Measure.x + BrushMarginSides.x), Measure.y + BrushMarginSides.y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

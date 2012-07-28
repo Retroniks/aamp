@@ -5,10 +5,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/ui/ui_event_generic.h>
 #include <framework/ui/ui_display.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_style.h>
-#include <framework/ui/ui_eventimpl.h>
 #include "ui_button.h"
 
 F_CLASS_REGISTER(FButton);
@@ -73,7 +73,7 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 	m_Status = STATUS_DOWN;
 
 	if (m_Type == TYPE_TAB)
-		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FUIClickEvent(m_This, true));
+		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(m_This, true));
 
 	return true;
 }
@@ -86,7 +86,7 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 {
 	if (m_Type == TYPE_STANDARD && m_Status == STATUS_DOWN)
 	{
-		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FUIClickEvent(m_This, true));
+		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(m_This, false));
 		m_Status = STATUS_UP;
 	}
 

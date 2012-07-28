@@ -12,18 +12,19 @@
 
 class FStringHash;
 
-typedef FDelegate1<const FSharedPtr<class FUIEvent>&> FUIDelegate;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIEvent
+// Class:		FWidgetEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FUIEvent : public FClass
+class FWidgetEvent : public FClass
 {
-	F_CLASS_DECLARE(FUIEvent, FClass);
+	F_CLASS_DECLARE(FWidgetEvent, FClass);
 
 public:
-	FUIEvent(const FWeakPtr<FWidget>& Source) : m_Source(Source.Lock()) { }
+	typedef FDelegate1<const FSharedPtr<FWidgetEvent>&> LDelegate;
+
+	// Construct event
+	FWidgetEvent(const FWeakPtr<FWidget>& Source) : m_Source(Source.Lock()) { }
 	// Return the widget that emitted this event
 	const FSharedPtr<FWidget>& GetSource() const { return m_Source; }
 
@@ -32,18 +33,18 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIEventDispatcher
+// Class:		FWidgetEventDispatcher
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FUIEventDispatcher : public FClass
+class FWidgetEventDispatcher : public FClass
 {
-	typedef FMap<uint32, FUIDelegate> LDelegateMap;
+	typedef FMap<uint32, FWidgetEvent::LDelegate> LDelegateMap;
 
 public:
 	// Register a event
-	void Register(const FStringHash& NameHash, const FUIDelegate&);
+	void Register(const FStringHash& NameHash, const FWidgetEvent::LDelegate&);
 	// Invoke a event
-	bool Invoke(const FStringHash& NameHash, const FSharedPtr<FUIEvent>& Event);
+	bool Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
 	LDelegateMap m_Events;

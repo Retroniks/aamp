@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_eventimpl.h
+// File: ui_event_generic.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,33 +11,35 @@
 class FInputEvent;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIClickEvent
+// Class:		FWidgetEvent_Click
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FUIClickEvent : public FUIEvent
+class FWidgetEvent_Click : public FWidgetEvent
 {
-	F_CLASS_DECLARE(FUIClickEvent, FUIEvent);
+	F_CLASS_DECLARE(FWidgetEvent_Click, FWidgetEvent);
 
 public:
-	FUIClickEvent(const FWeakPtr<FWidget>& Source, bool bDown) : FUIEvent(Source), m_bDown(bDown) { }
+	FWidgetEvent_Click(const FWeakPtr<FWidget>& Source, bool bPress) : FWidgetEvent(Source), m_bPress(bPress) { }
 
-	bool IsDown() const { return m_bDown; }
+	// Returns whether the this event was triggered by a press or not
+	bool IsPress() const { return m_bPress; }
 
 private:
-	bool m_bDown;
+	bool m_bPress;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIInputEvent
+// Class:		FWidgetEvent_Input
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FUIInputEvent : public FUIEvent
+class FWidgetEvent_Input : public FWidgetEvent
 {
-	F_CLASS_DECLARE(FUIInputEvent, FUIEvent);
+	F_CLASS_DECLARE(FWidgetEvent_Input, FWidgetEvent);
 
 public:
-	FUIInputEvent(const FWeakPtr<FWidget>& Source, const FInputEvent& InputEvent) : FUIEvent(Source), m_rInputEvent(InputEvent) { }
+	FWidgetEvent_Input(const FWeakPtr<FWidget>& Source, const FInputEvent& InputEvent) : FWidgetEvent(Source), m_rInputEvent(InputEvent) { }
 
+	// Returns the input event
 	const FInputEvent& GetInputEvent() const { return m_rInputEvent; }
 
 private:

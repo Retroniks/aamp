@@ -19,7 +19,7 @@ class FInputEvent;
 class FInputEventScanCode;
 class FUIStyle;
 class FUIDisplay;
-class FUIEventDispatcher;
+class FWidgetEventDispatcher;
 class FWidget;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -38,7 +38,7 @@ public:
 	// Arrange a child
 	void ArrangeChild(const FUIStyle*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect);
 	// Invoke event
-	bool InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const;
+	bool InvokeEvent(const FStringHash& NameHash, class FWidgetEvent* pEvent) const;
 	// Returns a pointer to the arranged form of a specific widget
 	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
 
@@ -91,9 +91,8 @@ public:
 	{
 		FLAG_UPDATE				= F_BIT(0),	// Update this widget
 		FLAG_UPDATE_IN_FOCUS	= F_BIT(1),	// Update this widget only if it's in focus
-		FLAG_TEXT_ALIGN_LEFT	= F_BIT(2),	// Generic flag that the widget may or may not use to align any text content
-		FLAG_TEXT_ALIGN_CENTER	= F_BIT(3),	// ^^^
-		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(4),	// ^^^
+		FLAG_TEXT_ALIGN_CENTER	= F_BIT(2),	// Generic flag that the widget may or may not use to align any text content
+		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(3),	// ^^^
 	};
 
 	enum LPaintFlag
@@ -140,7 +139,7 @@ public:
 	// Returns the widgets preferred size including the margin
 	virtual ivec2 GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 	// Returns the event dispatcher if any
-	virtual FUIEventDispatcher* GetEventDispatcher() { return 0x0; }
+	virtual FWidgetEventDispatcher* GetEventDispatcher() { return 0x0; }
 
 	// Set margin that defines the empty space around this widget
 	void SetMargin(const FCanvasMargin& Margin) { m_Margin = Margin; }
@@ -150,6 +149,8 @@ public:
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
 	// Returns the flag field
 	const FFlagField32& GetFlags() const { return m_Flags; }
+	// Returns the flag field
+	FFlagField32& GetFlagsRef() { return m_Flags; }
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);

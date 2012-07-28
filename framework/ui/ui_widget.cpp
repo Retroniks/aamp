@@ -12,7 +12,7 @@
 const char* g_SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
 const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
 const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
-const char* g_ppFlagNames[] = { "update", "textleft", "textcenter", "textright", 0x0 };
+const char* g_ppFlagNames[] = { "update", "textcenter", "textright", 0x0 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeRoot
@@ -94,15 +94,15 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 // Function:	InvokeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FUIEvent* pEvent) const
+bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FWidgetEvent* pEvent) const
 {
-	FSharedPtr<FUIEvent> Event(pEvent);
+	FSharedPtr<FWidgetEvent> Event(pEvent);
 
 	// Find the first event dispatcher by searching upwards
 	const FArrangedWidget* pArrangedWidget = this;
 	while (pArrangedWidget)
 	{
-		FUIEventDispatcher* pEventDispatcher = pArrangedWidget->m_pWidget->GetEventDispatcher();
+		FWidgetEventDispatcher* pEventDispatcher = pArrangedWidget->m_pWidget->GetEventDispatcher();
 
 		if (pEventDispatcher && pEventDispatcher->Invoke(NameHash, Event))
 			return true; // Successfully invoked the event

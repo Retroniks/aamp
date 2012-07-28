@@ -20,6 +20,8 @@ fp32 FAbs(fp32);
 // Absolute value
 fp64 FAbs(fp64);
 // Returns the sign
+inline int FSign(int x) { return x >= 0 ? 1 : -1; }
+// Returns the sign
 fp32 FSign(fp32);
 // Returns the sign
 fp64 FSign(fp64);
