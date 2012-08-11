@@ -10,6 +10,7 @@
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_textbox.h>
 #include <framework/ui/widgets/ui_checkbox.h>
+#include "ui_propertyview.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyWidgetConstraint
@@ -20,13 +21,15 @@ class FPropertyWidgetConstraint : public FClass
 	F_CLASS_DECLARE(FPropertyWidgetConstraint, FClass);
 
 public:
-	virtual bool OnCreate(const FPropertyTreeStringKey& Template, FProperty::LType PropertyType) pure;
-	virtual void OnConstrain(FProperty& rProperty) pure;
+	// Construct constraint
+	virtual bool Construct(const FPropertyTreeStringKey& Template) pure;
+	// Apply constraint
+	virtual void ApplyConstraint(FProperty& rProperty) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyWidget
-// Description: N/A
+// Description: Representing a single editable property
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FPropertyWidget : public FCompoundWidget
 {
@@ -48,8 +51,31 @@ public:
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Not used but is a pure function
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const { }
+	// Returns the event dispatcher
+	virtual FWidgetEventDispatcher* GetEventDispatcher() { return &m_EventDispatcher; }
+
+	// Callback when a property is changed
+	virtual void OnPropertyChanged() { }
+
+	// Set property
+	void SetProperty(FPropertyView* pPropertyView, const FString& Key, FProperty::LType Type);
+	// Set constraint
+	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
+	// Calculates the rectangles for the key and value widgets
+	void CalculateKeyAndValueRects(const FCanvasRect& LayoutRect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const;
+
+	// Set property value
+	template <typename T> void SetPropertyValue(const T& Value);
+	// Get property value
+	template <typename T> void GetPropertyValue(T& rValue);
+	// Set property value from a string
+	void SetPropertyValueFromString(const FString& Value);
+	//
+	FString GetPropertyValueAsString() const;
 
 protected:
+	// Pointer to the property view this widget belongs to
+	FPropertyView* m_pPropertyView;
 	// Property key
 	FString m_Key;
 	// Property type
@@ -58,6 +84,8 @@ protected:
 	FSharedPtr<FLabel> m_Label;
 	// Value constraint
 	FSharedPtr<FPropertyWidgetConstraint> m_Constraint;
+	// Event dispatcher
+	FWidgetEventDispatcher m_EventDispatcher;
 	// True if read-only
 	bool m_bReadOnly;
 };
@@ -78,6 +106,11 @@ public:
 	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_TextBox; }
 
 private:
+	// Text box type event
+	void OnTextBoxType(const FSharedPtr<FWidgetEvent>&);
+	// Callback when a property is changed
+	void OnPropertyChanged();
+
 	// Editable property value
 	FSharedPtr<FTextBox> m_TextBox;
 };
@@ -98,6 +131,39 @@ public:
 	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_CheckBox; }
 
 private:
+	// Check box change event
+	void OnCheckBoxChange(const FSharedPtr<FWidgetEvent>&);
+	// Callback when a property is changed
+	void OnPropertyChanged();
+
 	// Editable property value
 	FSharedPtr<FCheckBox> m_CheckBox;
 };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetPropertyValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FPropertyWidget::SetPropertyValue(const T& Value)
+{
+	FProperty Property;
+	Property.SetValue(Value);
+
+	if (m_Constraint)
+		m_Constraint->ApplyConstraint(Property);
+
+	m_pPropertyView->SetProperty(m_Key, Property);
+
+	OnPropertyChanged();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetPropertyValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FPropertyWidget::GetPropertyValue(T& rValue)
+{
+	m_pPropertyView->GetProperty(m_Key).GetValue(rValue);
+}

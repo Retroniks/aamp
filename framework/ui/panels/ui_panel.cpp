@@ -20,7 +20,7 @@ bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 	
-	Properties.ParseFlags("PANELFLAGS", ppFlagTbl, m_PanelFlags.GetValueRef());
+	Properties.ParseFlags("PANELFLAGS", ppFlagTbl, m_PanelFlags);
 
 	return true;
 }
@@ -67,7 +67,8 @@ void FFillPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 void FFillPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
 	rArray.Clear();
-	rArray.PushBack(m_Child);
+	if (m_Child)
+		rArray.PushBack(m_Child);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

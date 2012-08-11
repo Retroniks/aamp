@@ -44,6 +44,10 @@ struct FMargin
 	// Constructs a margin with individual spacing
 	FMargin(int16 Left, int16 Top, int16 Right, int16 Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
 
+	// Returns the vertical margin
+	int GetVertical() const { return m_Top + m_Bottom; }
+	// Returns the horizontal margin
+	int GetHorizontal() const { return m_Left + m_Right; }
 	// Returns the space of the side margins combined
 	FVector2<T> GetSidesCombined() const { return FVector2<T>(m_Left + m_Right, m_Top + m_Bottom); }
 

@@ -17,13 +17,14 @@ class FTextBox : public FWidget
 {
 	F_CLASS_DECLARE(FTextBox, FWidget);
 
-	enum
+public:
+	enum LTextBoxFlag
 	{
-		TEXTBOXFLAG_READONLY	= F_BIT(0),
-		TEXTBOXFLAG_MULTILINE	= F_BIT(1),
+		TEXTBOXFLAG_READONLY	= F_BIT(0),		// Text can not be edited
+		TEXTBOXFLAG_MULTILINE	= F_BIT(1),		// Allows editing of multiple lines
+		TEXTBOXFLAG_COMPACT		= F_BIT(2),		// Skip painting any border
 	};
 
-public:
 	FTextBox();
 	~FTextBox() { }
 
@@ -42,8 +43,14 @@ public:
 	void SetCursorPosition(int Position);
 	// Set text
 	void SetText(const FString&);
+	// Set type event
+	void SetTypeEvent(const FStringHash& TypeEvent) { m_TypeEvent = TypeEvent; }
 	// Returns the active text
 	const FString& GetText() const { return m_Text; }
+	// Returns the text box specific flags
+	const FFlagField<LTextBoxFlag>& GetTextBoxFlags() const { return m_TextBoxFlags; }
+	// Returns the text box specific flags
+	FFlagField<LTextBoxFlag>& GetTextBoxFlagsRef() { return m_TextBoxFlags; }
 
 protected:
 	// Calculates the desired size
@@ -57,7 +64,7 @@ protected:
 private:
 	FString m_Text;
 	FStringHash m_TypeEvent;
-	FFlagField32 m_TextBoxFlags;
+	FFlagField<LTextBoxFlag> m_TextBoxFlags;
 
 	fp64 m_CursorBlinkStart;
 

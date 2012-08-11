@@ -58,24 +58,29 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 	FCanvasRect ChildRect;
 
-	ivec2 WidgetDesiredSize = m_Widget->GetDesiredSize(pStyle, LayoutRect);
+	const int nChildren = m_Children.GetLength();
 
-	// Arrange expand/collapse button
+	if (m_Widget)
 	{
-		const FUIBrush* pBrush = pStyle->FindBrush("TREEVIEW.COLLAPSE");
-		FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(LayoutRect.GetLeft(), LayoutRect.GetTop(), pBrush->GetWidth(), WidgetDesiredSize.y);
+		ivec2 WidgetDesiredSize = m_Widget->GetDesiredSize(pStyle, LayoutRect);
 
-		if (m_Children.IsNonEmpty())
-			rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_State, ButtonRect);
+		// Arrange expand/collapse button
+		{
+			const FUIBrush* pBrush = pStyle->FindBrush("TREEVIEW.COLLAPSE");
+			FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(LayoutRect.GetLeft(), LayoutRect.GetTop(), pBrush->GetWidth(), WidgetDesiredSize.y);
 
-		LayoutRect.MoveLeft(ButtonRect.GetWidth());
-	}
+			if (m_Children.IsNonEmpty())
+				rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_State, ButtonRect);
 
-	// Arrange widget
-	{	
-		ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), WidgetDesiredSize.y);
-		ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Widget, ChildRect);
+			LayoutRect.MoveLeft(ButtonRect.GetWidth());
+		}
+
+		// Arrange widget
+		{	
+			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), WidgetDesiredSize.y);
+			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
+			rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Widget, ChildRect);
+		}
 	}
 
 	// Arrange children
@@ -83,7 +88,6 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 	{
 		int VerticalOffset = ChildRect.GetHeight();
 
-		const int nChildren = m_Children.GetLength();
 		for (int i = 0; i < nChildren; i++)
 		{
 			FWidget* pChild = m_Children[i];
@@ -106,7 +110,16 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&)
 {
 	if (m_Widget)
-		AddChild(Widget);
+	{
+		if (!Widget->IsClass<FTreeWidget>())
+		{
+			FSharedPtr<FTreeWidget> TreeWidget = FClassFactory::Create<FTreeWidget>();
+			TreeWidget->SetWidget(Widget);
+			AddChild(TreeWidget);
+		}
+		else
+			AddChild(Widget);
+	}
 	else
 		SetWidget(Widget);
 }
@@ -117,9 +130,12 @@ void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTreeWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
-	int Height = m_Widget->GetDesiredSize(pStyle, LayoutRect).y;
+	int Height = 0;
 
-	bool bCollapsed = m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED;
+	if (m_Widget)
+		Height += m_Widget->GetDesiredSize(pStyle, LayoutRect).y;
+
+	bool bCollapsed = m_Widget && m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED;
 	FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
 
 	if (!bCollapsed || bCollapsed && TimeSinceChange > 0.0)
@@ -130,7 +146,7 @@ ivec2 FTreeWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect
 			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyle, LayoutRect).y;
 
 		// Animate some
-		fp32 AnimTime = FMath::SinStep(0.0f, 0.25f, (fp32)TimeSinceChange);
+		fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceChange);
 
 		if (bCollapsed)
 			AnimTime = 1.0f - AnimTime;
@@ -142,17 +158,20 @@ ivec2 FTreeWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Clear
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTreeWidget::Clear()
+{
+	m_Widget.Reset();
+	m_Children.Clear();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
 {
-	if (!Widget->IsClass<FTreeWidget>())
-	{
-		FSharedPtr<FTreeWidget> TreeWidget = FClassFactory::Create<FTreeWidget>();
-		TreeWidget->SetWidget(Widget);
-		m_Children.PushBack(TreeWidget);
-	}
-	else
-		m_Children.PushBack(Widget);
+	m_Children.PushBack(Widget);
 }

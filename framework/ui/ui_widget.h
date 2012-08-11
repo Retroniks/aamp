@@ -148,9 +148,9 @@ public:
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin() const { return m_Margin; }
 	// Returns the flag field
-	const FFlagField32& GetFlags() const { return m_Flags; }
+	const FFlagField<LFlag>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
-	FFlagField32& GetFlagsRef() { return m_Flags; }
+	FFlagField<LFlag>& GetFlagsRef() { return m_Flags; }
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -163,7 +163,7 @@ protected:
 
 protected:
 	// Generic flags
-	FFlagField32 m_Flags;
+	FFlagField<LFlag> m_Flags;
 	// Widget name for identification
 	FStringHash m_Name;
 	// Fixed width. Only valid if > 0

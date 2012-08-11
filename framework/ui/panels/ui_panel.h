@@ -15,7 +15,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FPanel : public FCompoundWidget
 {
-	enum
+	enum LPanelFlag
 	{
 		PANELFLAG_BACKGROUND = F_BIT(0), // Panel has a visible background
 	};
@@ -29,7 +29,7 @@ public:
 	void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 private:
-	FFlagField32 m_PanelFlags;
+	FFlagField<LPanelFlag> m_PanelFlags;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

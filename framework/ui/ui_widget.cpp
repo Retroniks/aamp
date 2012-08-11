@@ -156,7 +156,7 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
 	Properties.GetValue("FIXEDWIDTH", m_FixedWidth);
 	Properties.GetValue("FIXEDHEIGHT", m_FixedHeight);
-	Properties.ParseFlags("FLAGS", g_ppFlagNames, m_Flags.GetValueRef());
+	Properties.ParseFlags("FLAGS", g_ppFlagNames, m_Flags);
 
 	m_Name = Properties.GetValue<FString>("NAME", "");
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_SizeRuleEnumStr, m_SizeRule);

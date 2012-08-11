@@ -31,12 +31,12 @@ FTextBox::FTextBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = { "readonly", "multiline", 0x0 };
+	const char* ppFlagTbl[] = { "readonly", "multiline", "compact", 0x0 };
 
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	Properties.ParseFlags("TEXTBOXFLAGS", ppFlagTbl, m_TextBoxFlags.GetValueRef());
+	Properties.ParseFlags("TEXTBOXFLAGS", ppFlagTbl, m_TextBoxFlags);
 
 	m_Text = Properties.GetValue<FString>("TEXT", "");
 	m_TypeEvent = Properties.GetValue<FString>("TYPEEVENT", "");
@@ -51,8 +51,9 @@ bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
-
 	const FFont* pFont = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
+
 	int TextStyle = m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
 
 	if (m_Flags.IsSet(FLAG_TEXT_ALIGN_CENTER))
@@ -60,10 +61,18 @@ void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRe
 	else if (m_Flags.IsSet(FLAG_TEXT_ALIGN_RIGHT))
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
 
-	// Paint box
-	const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
-	pBrush->Paint(pCanvas, Rect);
+	FCanvasRect TextRect = Rect;
 
+	// Paint box
+	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
+	{
+		pBrush->Paint(pCanvas, Rect);
+		TextRect -= pBrush->m_TextureMargin;
+	}
+	else
+		TextRect -= FCanvasMargin(pBrush->m_TextureMargin.m_Left, 0, pBrush->m_TextureMargin.m_Right, 0);
+
+	// Paint highlight
 	if (bFocused)
 		pStyle->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
@@ -80,8 +89,6 @@ void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRe
 		// Cursor blink
 		if (TextEditParams.m_bPaintCursor)
 			TextEditParams.m_bPaintCursor &= FModulo(FSystem::GetTime() - m_CursorBlinkStart, 1.0) <= 0.5;
-
-		FCanvasRect TextRect = Rect - pBrush->m_TextureMargin;
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
 		pCanvas->PaintText(TextRect, m_Text, pFont, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
@@ -215,14 +222,21 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
+	const int MinWidth = 70;
+
 	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
-	const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
-	const FCanvasMargin& BrushMargin = pBrush->m_TextureMargin;
-	ivec2 BrushMarginSides = BrushMargin.GetSidesCombined();
+	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
+	{
+		const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
+		const FCanvasMargin& BrushMargin = pBrush->m_TextureMargin;
+		ivec2 BrushMarginSides = BrushMargin.GetSidesCombined();
 
-	return ivec2(FMax(70, Measure.x + BrushMarginSides.x), Measure.y + BrushMarginSides.y);
+		return ivec2(FMax(MinWidth, Measure.x + BrushMarginSides.x), Measure.y + BrushMarginSides.y);
+	}
+	else
+		return ivec2(FMax(MinWidth, Measure.x), Measure.y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

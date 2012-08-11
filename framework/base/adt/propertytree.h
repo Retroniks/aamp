@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/map.h>
+#include <framework/base/adt/flagfield.h>
 #include "propertykey.h"
 #include "property.h"
 
@@ -82,7 +83,7 @@ public:
 	// Returns the number of sub-trees on this level
 	int GetNumContainers() const { return m_Containers.GetLength(); }
 	// Get a property value in a string format and returns true on success
-	bool GetValueAsString(LKeyCRef Key, FString& rValue)	const;
+	bool GetValueAsString(LKeyCRef Key, FString& rValue) const;
 
 	// Set a property value
 	template <typename TVALUE> void SetValue(LKeyCRef Key, const TVALUE& rValue);
@@ -96,6 +97,8 @@ public:
 	template <typename TVALUE> TVALUE GetValue(LKeyCRef Key, const TVALUE& DefaultValue) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	template <typename TVALUE> bool ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE& rValue, int BaseBit = 0) const;
+	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
+	template <typename TENUM> bool ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField<TENUM>& rFlagField, int BaseBit = 0) const;
 	//// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	//template <typename TVALUE> TVALUE ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE DefaultFlags, int BaseBit = 0) const;
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
@@ -489,6 +492,20 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE& r
 		return false;
 
 	return Str.ParseFlags(rValue, ppTbl, BaseBit);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseFlags
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKEY>
+template <typename TENUM>
+bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField<TENUM>& rFlagField, int BaseBit) const
+{
+	uint64 Flags = rFlagField.GetValue();
+	bool bResult = ParseFlags(Key, ppTbl, Flags, BaseBit);
+	rFlagField = TENUM(Flags);
+	return bResult;
 }
 
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

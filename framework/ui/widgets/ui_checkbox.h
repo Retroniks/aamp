@@ -39,6 +39,8 @@ public:
 	void SetText(const FString& Text) { m_Text = Text; }
 	// Set event to trigger when status is changed
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
+	// Set current status
+	void SetStatus(LStatus Status) { m_Status = Status; }
 	// Returns the current status
 	LStatus GetStatus() const { return m_Status; }
 

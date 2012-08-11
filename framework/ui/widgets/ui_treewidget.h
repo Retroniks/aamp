@@ -65,6 +65,8 @@ public:
 	// Computes the desired size
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
+	// Clear
+	void Clear();
 	// Adds a child
 	void AddChild(const FSharedPtr<FWidget>& Widget);
 	// Set widget to wrap

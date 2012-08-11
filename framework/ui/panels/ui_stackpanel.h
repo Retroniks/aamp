@@ -19,7 +19,7 @@ class FStackPanel : public FLinearPanel
 {
 	F_CLASS_DECLARE(FStackPanel, FLinearPanel);
 
-	enum
+	enum LStackPanelFlag
 	{
 		STACKPANELFLAG_ASSUME_SAME_HEIGHT = F_BIT(0), // When this flag is set the height of all items is assumed to be identical. Used as an optimization
 	};
@@ -40,5 +40,5 @@ public:
 
 private:
 	FSharedPtr<FScrollBar> m_ScrollBar;
-	FFlagField32 m_StackPanelFlags;
+	FFlagField<LStackPanelFlag> m_StackPanelFlags;
 };

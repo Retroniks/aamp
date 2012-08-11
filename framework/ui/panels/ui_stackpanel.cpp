@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FStackPanel);
 // Function:	FStackPanel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FStackPanel::FStackPanel() : m_StackPanelFlags(0)
+FStackPanel::FStackPanel()
 {
 }
 
@@ -28,7 +28,7 @@ bool FStackPanel::Construct(const FPropertyTreeHashKey& Properties)
 
 	const char* ppFlagNames[] = { "assume_same_height", 0x0 };
 
-	Properties.ParseFlags("STACKPANELFLAGS", ppFlagNames, m_StackPanelFlags.GetValueRef());
+	Properties.ParseFlags("STACKPANELFLAGS", ppFlagNames, m_StackPanelFlags);
 
 	return true;
 }
