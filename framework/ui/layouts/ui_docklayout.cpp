@@ -1,20 +1,20 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_dockpanel.cpp
+// File: ui_docklayout.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "ui_dockpanel.h"
+#include "ui_docklayout.h"
 
 const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", 0x0 };
 
-F_CLASS_REGISTER(FDockPanel);
+F_CLASS_REGISTER(FDockLayout);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FDockLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 	FCanvasRect ChildRect;
@@ -67,7 +67,7 @@ void FDockPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 // Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	LDock Dock = Properties.ParseEnum<LDock>("LAYOUTDOCK", DockEnumStr, DOCK_UNASSIGNED);
 
@@ -78,7 +78,7 @@ void FDockPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const
 // Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDock Dock)
+void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDock Dock)
 {
 	if (Dock != DOCK_UNASSIGNED)
 	{
@@ -91,7 +91,7 @@ void FDockPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDock
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FDockPanel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FDockLayout::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	const int nChildren = m_Children.GetLength();
 

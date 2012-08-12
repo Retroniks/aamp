@@ -1,20 +1,20 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_tabpanel.cpp
+// File: ui_tablayout.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_button.h>
-#include "ui_tabpanel.h"
+#include "ui_tablayout.h"
 
-F_CLASS_REGISTER(FTabPanel);
+F_CLASS_REGISTER(FTabLayout);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FTabPanel
+// Function:	FTabLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FTabPanel::FTabPanel()
+FTabLayout::FTabLayout()
 {
 	m_iActiveTab = 0;
 	m_LongNameLabel = FClassFactory::Create<FLabel>();
@@ -25,7 +25,7 @@ FTabPanel::FTabPanel()
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTabPanel::Construct(const FPropertyTreeHashKey& Properties)
+bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -39,7 +39,7 @@ bool FTabPanel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FTabLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect();
 	const int nTabs = m_Tabs.GetLength();
@@ -84,7 +84,7 @@ void FTabPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidg
 // Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	FString TabName = Properties.GetValue<FString>("LAYOUTTABNAME");
 	FString LongName = Properties.GetValue<FString>("LAYOUTTABNAMELONG");
@@ -96,7 +96,7 @@ void FTabPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const 
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FTabPanel::AddTab(const FString& ShortName, const FString& LongName, const FSharedPtr<FWidget>& Widget)
+int FTabLayout::AddTab(const FString& ShortName, const FString& LongName, const FSharedPtr<FWidget>& Widget)
 {
 	LTab Tab;
 	Tab.m_Widget = Widget;
@@ -117,7 +117,7 @@ int FTabPanel::AddTab(const FString& ShortName, const FString& LongName, const F
 // Function:	OnClickTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabPanel::OnClickTab(const FSharedPtr<FWidgetEvent>& Event)
+void FTabLayout::OnClickTab(const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FButton>& Source = Event->GetSource();
 	const int nTabs = m_Tabs.GetLength();
@@ -138,7 +138,7 @@ void FTabPanel::OnClickTab(const FSharedPtr<FWidgetEvent>& Event)
 // Function:	UpdateButtonStatus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabPanel::UpdateButtonStatus()
+void FTabLayout::UpdateButtonStatus()
 {
 	const int nTabs = m_Tabs.GetLength();
 
@@ -153,7 +153,7 @@ void FTabPanel::UpdateButtonStatus()
 // Function:	GetChildren
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
+void FTabLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
 	const int nTabs = m_Tabs.GetLength();
 

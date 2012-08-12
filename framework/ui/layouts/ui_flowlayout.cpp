@@ -1,32 +1,32 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_flowpanel.cpp
+// File: ui_flowlayout.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/util/atlaspacker.h>
-#include "ui_panel.h"
+#include "ui_layout.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FFlowPanel
+// Class:		FFlowLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FFlowPanel : public FLinearPanel
+class FFlowLayout : public FLinearLayout
 {
-	F_CLASS_DECLARE(FFlowPanel, FLinearPanel);
+	F_CLASS_DECLARE(FFlowLayout, FLinearLayout);
 
 public:
 	// Arrange children
 	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 };
 
-F_CLASS_REGISTER(FFlowPanel);
+F_CLASS_REGISTER(FFlowLayout);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FFlowLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 	FAtlasPacker Packer(LayoutRect.GetTopLeftPosition(), LayoutRect.GetDimensions());

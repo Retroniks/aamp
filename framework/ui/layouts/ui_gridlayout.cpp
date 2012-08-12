@@ -1,21 +1,21 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_gridpanel.cpp
+// File: ui_gridlayout.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "ui_panel.h"
+#include "ui_layout.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGridPanel
+// Class:		FGridLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGridPanel : public FMapPanel
+class FGridLayout : public FMapLayout
 {
-	F_CLASS_DECLARE(FGridPanel, FMapPanel);
+	F_CLASS_DECLARE(FGridLayout, FMapLayout);
 
 public:
-	// Construct grid panel
+	// Construct grid layout
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
 	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
@@ -29,13 +29,13 @@ private:
 	int m_nColumns;
 };
 
-F_CLASS_REGISTER(FGridPanel);
+F_CLASS_REGISTER(FGridLayout);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
+bool FGridLayout::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -52,7 +52,7 @@ bool FGridPanel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGridPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FGridLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
 
@@ -78,7 +78,7 @@ void FGridPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGridPanel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FGridLayout::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
 	FArrayInplacePOD<int, 32> RowHeight;
 	FArrayInplacePOD<int, 32> ColumnWidth;

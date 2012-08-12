@@ -9,9 +9,6 @@
 #include <framework/base/adt/string.h>
 #include "base.h"
 
-#define NEW_HASH
-#ifdef NEW_HASH
-
 // Bob Jenkins's one-at-a-time hash
 uint32 FHash32(const class FString&);
 
@@ -51,14 +48,8 @@ F_FORCEINLINE uint32 FHash32Internal(const char (&Str)[2])
 	return Hash;
 }
 
-#else
-
-// Hash functions
-uint32 FHash32(const char* pString);
-uint32 FHash32(const class FString&);
-uint32 FHash32(const class FStaticString&);
-
-#endif
+// Hash value of the empty string
+extern const uint32 F_HASH32_EMPTY;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FStringHash
@@ -67,7 +58,7 @@ uint32 FHash32(const class FStaticString&);
 class FStringHash
 {
 public:
-	F_FORCEINLINE FStringHash() : m_Hash(FHash32("")) { }
+	F_FORCEINLINE FStringHash() : m_Hash(F_HASH32_EMPTY) { }
 	F_FORCEINLINE FStringHash(uint32 Hash) { m_Hash = Hash; }
 	F_FORCEINLINE FStringHash(const FString& Str);
 	template <int N> F_FORCEINLINE FStringHash(const char (&Str)[N]);

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_stackpanel.h
+// File: ui_stacklayout.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7,28 +7,28 @@
 #pragma once
 
 #include <framework/base/adt/flagfield.h>
-#include <framework/ui/panels/ui_panel.h>
+#include <framework/ui/layouts/ui_layout.h>
 
 class FScrollBar;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FStackPanel
+// Class:		FStackLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FStackPanel : public FLinearPanel
+class FStackLayout : public FLinearLayout
 {
-	F_CLASS_DECLARE(FStackPanel, FLinearPanel);
+	F_CLASS_DECLARE(FStackLayout, FLinearLayout);
 
-	enum LStackPanelFlag
+	enum LStackLayoutFlag
 	{
-		STACKPANELFLAG_ASSUME_SAME_HEIGHT = F_BIT(0), // When this flag is set the height of all items is assumed to be identical. Used as an optimization
+		STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT = F_BIT(0), // When this flag is set the height of all items is assumed to be identical. Used as an optimization
 	};
 
 public:
-	FStackPanel();
-	~FStackPanel() { }
+	FStackLayout();
+	~FStackLayout() { }
 
-	// Construct stack panel
+	// Construct stack layout
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Update scrolling
 	virtual void OnUpdate(const FStepInfo&);
@@ -40,5 +40,5 @@ public:
 
 private:
 	FSharedPtr<FScrollBar> m_ScrollBar;
-	FFlagField<LStackPanelFlag> m_StackPanelFlags;
+	FFlagField<LStackLayoutFlag> m_StackLayoutFlags;
 };

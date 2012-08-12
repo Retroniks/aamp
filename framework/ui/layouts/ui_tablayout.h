@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_tabpanel.h
+// File: ui_tablayout.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -8,18 +8,18 @@
 
 #include <framework/base/adt/array.h>
 #include <framework/ui/ui_event.h>
-#include <framework/ui/panels/ui_panel.h>
+#include <framework/ui/layouts/ui_layout.h>
 
 class FLabel;
 class FButton;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FTabPanel
+// Class:		FTabLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FTabPanel : public FPanel
+class FTabLayout : public FLayout
 {
-	F_CLASS_DECLARE(FTabPanel, FPanel);
+	F_CLASS_DECLARE(FTabLayout, FLayout);
 
 	struct LTab
 	{
@@ -29,8 +29,8 @@ class FTabPanel : public FPanel
 	};
 
 public:
-	FTabPanel();
-	~FTabPanel() { }
+	FTabLayout();
+	~FTabLayout() { }
 
 	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);

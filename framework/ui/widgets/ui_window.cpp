@@ -5,16 +5,16 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
-#include <framework/ui/panels/ui_panel.h>
+#include <framework/ui/layouts/ui_layout.h>
 #include <framework/ui/ui_style.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWindow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FWindow : public FFillPanel
+class FWindow : public FFillLayout
 {
-	F_CLASS_DECLARE(FWindow, FFillPanel);
+	F_CLASS_DECLARE(FWindow, FFillLayout);
 
 public:
 	// Construct button

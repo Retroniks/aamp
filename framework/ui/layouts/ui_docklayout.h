@@ -1,20 +1,20 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_dockpanel.h
+// File: ui_docklayout.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #pragma once
 
-#include <framework/ui/panels/ui_panel.h>
+#include <framework/ui/layouts/ui_layout.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FDockPanel
+// Class:		FDockLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FDockPanel : public FPanel
+class FDockLayout : public FLayout
 {
-	F_CLASS_DECLARE(FDockPanel, FPanel);
+	F_CLASS_DECLARE(FDockLayout, FLayout);
 
 public:
 	enum LDock

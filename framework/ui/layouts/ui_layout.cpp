@@ -1,26 +1,26 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_panel.cpp
+// File: ui_layout.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/ui/ui_style.h>
-#include "ui_panel.h"
+#include "ui_layout.h"
 
-F_CLASS_REGISTER(FFillPanel);
+F_CLASS_REGISTER(FFillLayout);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
+bool FLayout::Construct(const FPropertyTreeHashKey& Properties)
 {
 	const char* ppFlagTbl[] = { "background", 0x0 };
 
 	if (!LSuperClass::Construct(Properties))
 		return false;
 	
-	Properties.ParseFlags("PANELFLAGS", ppFlagTbl, m_PanelFlags);
+	Properties.ParseFlags("LAYOUTFLAGS", ppFlagTbl, m_LayoutFlags);
 
 	return true;
 }
@@ -29,9 +29,9 @@ bool FPanel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPanel::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FLayout::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	if (m_PanelFlags.IsSet(PANELFLAG_BACKGROUND))
+	if (m_LayoutFlags.IsSet(LAYOUTFLAG_BACKGROUND))
 		pStyle->PaintBrush(pCanvas, "PANEL.BACKGROUND", Rect);
 }
 
@@ -41,7 +41,7 @@ void FPanel::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect
 // Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFillPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FFillLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	F_ASSERT2(!m_Child, "Only one child allowed");
 	m_Child = Widget;
@@ -51,7 +51,7 @@ void FFillPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFillPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FFillLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	if (m_Child)
 	{
@@ -64,7 +64,7 @@ void FFillPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 // Function:	GetChildren
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFillPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
+void FFillLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
 	rArray.Clear();
 	if (m_Child)
@@ -77,7 +77,7 @@ void FFillPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 // Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMapPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FMapLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	int LayoutSlot;
 
@@ -91,7 +91,7 @@ void FMapPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const 
 // Function:	GetChildren
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMapPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
+void FMapLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
 	rArray.Clear();
 	rArray.Reserve(m_Children.GetLength());
@@ -106,7 +106,7 @@ void FMapPanel::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 // Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FLinearPanel::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FLinearLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	m_Children.PushBack(Widget);
 }

@@ -1,19 +1,19 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_stackpanel.cpp
+// File: ui_stacklayout.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/ui/widgets/ui_scrollbar.h>
-#include "ui_stackpanel.h"
+#include "ui_stacklayout.h"
 
-F_CLASS_REGISTER(FStackPanel);
+F_CLASS_REGISTER(FStackLayout);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStackPanel
+// Function:	FStackLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FStackPanel::FStackPanel()
+FStackLayout::FStackLayout()
 {
 }
 
@@ -21,14 +21,14 @@ FStackPanel::FStackPanel()
 // Function:	Construct
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FStackPanel::Construct(const FPropertyTreeHashKey& Properties)
+bool FStackLayout::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	const char* ppFlagNames[] = { "assume_same_height", 0x0 };
 
-	Properties.ParseFlags("STACKPANELFLAGS", ppFlagNames, m_StackPanelFlags);
+	Properties.ParseFlags("STACKLAYOUTFLAGS", ppFlagNames, m_StackLayoutFlags);
 
 	return true;
 }
@@ -37,7 +37,7 @@ bool FStackPanel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnUpdate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStackPanel::OnUpdate(const FStepInfo& StepInfo)
+void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 {
 	m_ScrollBar->OnUpdate(StepInfo);
 }
@@ -46,7 +46,7 @@ void FStackPanel::OnUpdate(const FStepInfo& StepInfo)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStackPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FStackLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	const int nChildren = m_Children.GetLength();
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
@@ -59,7 +59,7 @@ void FStackPanel::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		if (m_ScrollBar)
 			ScrollOffset = -m_ScrollBar->GetScrollValue();
 
-		if (m_StackPanelFlags.IsSet(STACKPANELFLAG_ASSUME_SAME_HEIGHT))
+		if (m_StackLayoutFlags.IsSet(STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT))
 		{
 			int ChildHeight = m_Children[0]->GetDesiredSize(pStyle, LayoutRect).y;
 			int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;

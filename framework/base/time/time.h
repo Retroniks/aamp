@@ -38,6 +38,9 @@ class FTimestamp
 public:
 	// Construct timestamp from current time
 	FTimestamp() { Snapshot(); }
+	// Construct from FTime
+	FTimestamp(FTime Time) : m_Time(Time) { }
+
 	// Create timestamp from current time
 	void Snapshot();
 	// Returns elapsed time since the last snapshot
@@ -46,3 +49,6 @@ public:
 private:
 	FTime m_Time;
 };
+
+// Represents a time a very very long time ago
+const FTime F_TIME_BEGIN(-F_FP64_MAX);

@@ -24,7 +24,7 @@ public:
 		STATE_COLLAPSED,	// Tree is collapsed
 	};
 
-	FTreeWidgetState() : m_State(STATE_COLLAPSED) { }
+	FTreeWidgetState() : m_State(STATE_COLLAPSED), m_ChangedTime(F_TIME_BEGIN) {  }
 	~FTreeWidgetState() { }
 
 	// Paint button

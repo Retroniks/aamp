@@ -48,7 +48,12 @@ void FLabel::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_CENTER;
 	else if (m_Flags.IsSet(FLAG_TEXT_ALIGN_RIGHT))
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
-	
+
+	// Background
+	if (m_Background != F_HASH32_EMPTY)
+		pStyle->PaintBrush(pCanvas, m_Background, Rect);
+
+	// Text
 	pCanvas->PaintText(Rect, m_Text, Font, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle);
 }
 
@@ -72,7 +77,6 @@ ivec2 FLabel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& Lay
 	{
 		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 		ivec2 DesiredSize = FTextProcessor::Measure(m_Text, Font);
-		//DesiredSize += pStyle->GetSmallestTextMargin();
 
 		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
 	}

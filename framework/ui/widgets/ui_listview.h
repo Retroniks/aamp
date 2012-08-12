@@ -7,17 +7,17 @@
 #pragma once
 
 #include <framework/base/adt/string.h>
-#include <framework/ui/panels/ui_dockpanel.h>
-#include <framework/ui/panels/ui_stackpanel.h>
+#include <framework/ui/layouts/ui_docklayout.h>
+#include <framework/ui/layouts/ui_stacklayout.h>
 #include <framework/ui/widgets/ui_scrollbar.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FListView : public FDockPanel
+class FListView : public FDockLayout
 {
-	F_CLASS_DECLARE(FListView, FDockPanel);
+	F_CLASS_DECLARE(FListView, FDockLayout);
 
 public:
 	FListView();
@@ -52,6 +52,6 @@ private:
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 private:
-	FSharedPtr<FStackPanel> m_StackPanel;
+	FSharedPtr<FStackLayout> m_StackPanel;
 	FSharedPtr<FScrollBarVertical> m_VerticalScrollBar;
 };

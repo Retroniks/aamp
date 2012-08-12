@@ -16,6 +16,7 @@
 class FHashKey
 {
 public:
+	F_FORCEINLINE FHashKey() : m_Hash(FHash32("")) { }
 	F_FORCEINLINE FHashKey(uint32 Hash) : m_Hash(Hash) { }
 	F_FORCEINLINE FHashKey(const FString& Str) { m_Hash = FHash32(Str.GetUpperCase()); }
 	template <int N> F_FORCEINLINE FHashKey(const char (&Str)[N]);

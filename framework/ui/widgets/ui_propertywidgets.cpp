@@ -33,7 +33,7 @@ void FPropertyWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrang
 
 	CalculateKeyAndValueRects(LayoutRect, KeyRect, ValueRect);
 
-	const FUIBrush* pBorderBrush = pStyle->FindBrush("PROPERTYWIDGET.BORDER");
+	const FUIBrush* pBorderBrush = pStyle->FindBrush("PROPERTYWIDGET");
 	KeyRect -= pBorderBrush->m_TextureMargin;
 	ValueRect -= FCanvasMargin(1);//pBorderBrush->m_TextureMargin;
 
@@ -52,9 +52,8 @@ void FPropertyWidget::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FC
 
 	CalculateKeyAndValueRects(Rect, KeyRect, ValueRect);
 
-	pStyle->PaintBrush(pCanvas, "PROPERTYWIDGET.BORDER", KeyRect);
-	pStyle->PaintBrush(pCanvas, "PROPERTYWIDGET.BORDER", ValueRect);
-	//pStyle->PaintBrush(pCanvas, "PROPERTYWIDGET.BORDER", Rect);
+	pStyle->PaintBrush(pCanvas, "PROPERTYWIDGET", KeyRect);
+	pStyle->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -66,8 +65,8 @@ ivec2 FPropertyWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvas
 	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyle, LayoutRect);
 	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyle, LayoutRect);
 
-	const FUIBrush* pBorderBrush = pStyle->FindBrush("PROPERTYWIDGET.BORDER");
-	ivec2 BorderSize = pBorderBrush->m_TextureMargin.GetSidesCombined();
+	//const FUIBrush* pBorderBrush = pStyle->FindBrush("PROPERTYWIDGET");
+	//ivec2 BorderSize = pBorderBrush->m_TextureMargin.GetSidesCombined();
 
 	return ivec2(LayoutRect.GetWidth(), FMax(NameDesiredSize.y * 2, ValueDesiredSize.y /*+ BorderSize.y*/));
 }

@@ -17,12 +17,12 @@ FListView::FListView()
 {
 	m_VerticalScrollBar = FClassFactory::Create<FScrollBarVertical>();
 	m_VerticalScrollBar->SetMargin(FCanvasMargin(2));
-	m_StackPanel = FClassFactory::Create<FStackPanel>();
+	m_StackPanel = FClassFactory::Create<FStackLayout>();
 	m_StackPanel->SetMargin(FCanvasMargin(4));
 	m_StackPanel->SetScrollBar(m_VerticalScrollBar);
 
-	FDockPanel::AddChildFromProperties(m_VerticalScrollBar, FDockPanel::DOCK_RIGHT);
-	FDockPanel::AddChildFromProperties(m_StackPanel, FDockPanel::DOCK_FILL);
+	FDockLayout::AddChildFromProperties(m_VerticalScrollBar, FDockLayout::DOCK_RIGHT);
+	FDockLayout::AddChildFromProperties(m_StackPanel, FDockLayout::DOCK_FILL);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

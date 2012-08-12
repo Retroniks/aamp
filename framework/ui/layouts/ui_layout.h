@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_panel.h
+// File: ui_layout.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -10,35 +10,35 @@
 #include <framework/ui/ui_compoundwidget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FPanel
+// Class:		FLayout
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FPanel : public FCompoundWidget
+class FLayout : public FCompoundWidget
 {
-	enum LPanelFlag
+	enum LLayoutFlag
 	{
-		PANELFLAG_BACKGROUND = F_BIT(0), // Panel has a visible background
+		LAYOUTFLAG_BACKGROUND = F_BIT(0), // Paint a background
 	};
 
-	F_CLASS_DECLARE(FPanel, FCompoundWidget);
+	F_CLASS_DECLARE(FLayout, FCompoundWidget);
 
 public:
-	// Construct panel
+	// Construct layout
 	bool Construct(const FPropertyTreeHashKey&);
 	// Paint background if the corresponding flag is on
 	void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 private:
-	FFlagField<LPanelFlag> m_PanelFlags;
+	FFlagField<LLayoutFlag> m_LayoutFlags;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FFillPanel
+// Class:		FFillLayout
 // Description: A single child that fills the entire layout rect
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FFillPanel : public FPanel
+class FFillLayout : public FLayout
 {
-	F_CLASS_DECLARE(FFillPanel, FPanel);
+	F_CLASS_DECLARE(FFillLayout, FLayout);
 
 public:
 	// Set the child
@@ -58,13 +58,13 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMapPanel
-// Description: Base class for all panels that maps a child to a
+// Class:		FMapLayout
+// Description: Base class for all layouts that maps a child to a
 //				specific slot
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMapPanel : public FPanel
+class FMapLayout : public FLayout
 {
-	F_CLASS_DECLARE(FMapPanel, FPanel);
+	F_CLASS_DECLARE(FMapLayout, FLayout);
 
 	typedef FMap< int16, FSharedPtr<FWidget> > LChildrenMap;
 
@@ -80,13 +80,13 @@ protected:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FLinearPanel
-// Description: Base class for all panels that prefer a linear
+// Class:		FLinearLayout
+// Description: Base class for all layouts that prefer a linear
 //				array of children
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FLinearPanel : public FPanel
+class FLinearLayout : public FLayout
 {
-	F_CLASS_DECLARE(FLinearPanel, FPanel);
+	F_CLASS_DECLARE(FLinearLayout, FLayout);
 
 public:
 	// Adds a child

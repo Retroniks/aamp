@@ -189,6 +189,10 @@ FMargin<T2> FPropertyUtil::GetMargin(const FPropertyTree<T>& Properties, const T
 			Property.GetValue(Value);
 			return FMargin<T2>((T2)Value[0], (T2)Value[1], (T2)Value[2], (T2)Value[3]);
 		}
+		else if (Property.GetType() == FProperty::T_STRING)
+		{
+			return FMargin<T2>(Property.m_Value_pString);
+		}
 		else
 			F_ASSERT2(false, "Margin properties have to use int/float/vec2/vec4 types");
 	}

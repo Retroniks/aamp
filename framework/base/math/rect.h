@@ -35,26 +35,42 @@ enum FRectHorizontalAlign
 template <typename T>
 struct FMargin
 {
+	enum LUnit
+	{
+		UNIT_POINTS,	// "25pt"
+		UNIT_PERCENT,	// "25%"
+	};
+
+	struct LEdgeMargin
+	{
+		LEdgeMargin(LUnit Unit, T nUnits) : m_Unit(Unit), m_nUnits(nUnits) { }
+
+		// Unit type
+		LUnit m_Unit : 16;
+		// Number of units
+		T m_nUnits;
+	};
+
 	// Constructs a zero-size margin
 	FMargin() : m_Left(0), m_Top(0), m_Right(0), m_Bottom(0) { }
 	// Constructs a margin with uniform space on all sides
-	FMargin(int16 Uniform) : m_Left(Uniform), m_Top(Uniform), m_Right(Uniform), m_Bottom(Uniform) { }
+	FMargin(T Uniform) : m_Left(Uniform), m_Top(Uniform), m_Right(Uniform), m_Bottom(Uniform) { }
 	// Constructs a margin with horizontal and vertical space
-	FMargin(int16 Horizontal, int16 Vertical) :  m_Left(Horizontal), m_Top(Vertical),m_Right(Horizontal), m_Bottom(Vertical) { }
+	FMargin(T Horizontal, T Vertical) :  m_Left(Horizontal), m_Top(Vertical),m_Right(Horizontal), m_Bottom(Vertical) { }
 	// Constructs a margin with individual spacing
-	FMargin(int16 Left, int16 Top, int16 Right, int16 Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
+	FMargin(T Left, T Top, T Right, T Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
+	// Constructs a margin from a comma separated string
+	FMargin(const FString& String) { }
 
-	// Returns the vertical margin
-	int GetVertical() const { return m_Top + m_Bottom; }
-	// Returns the horizontal margin
-	int GetHorizontal() const { return m_Left + m_Right; }
 	// Returns the space of the side margins combined
 	FVector2<T> GetSidesCombined() const { return FVector2<T>(m_Left + m_Right, m_Top + m_Bottom); }
 
-	int16 m_Left;
-	int16 m_Top;
-	int16 m_Right;
-	int16 m_Bottom;
+	T m_Left;
+	T m_Top;
+	T m_Right;
+	T m_Bottom;
+
+	//LEdgeMargin m_Left;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

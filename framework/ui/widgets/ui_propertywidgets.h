@@ -70,7 +70,7 @@ public:
 	template <typename T> void GetPropertyValue(T& rValue);
 	// Set property value from a string
 	void SetPropertyValueFromString(const FString& Value);
-	//
+	// Get property value as a string
 	FString GetPropertyValueAsString() const;
 
 protected:

@@ -152,7 +152,7 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 
 			FUIBrush Brush;
 			FString ImageFile;
-			
+
 			Properties.GetValue("IMAGE", ImageFile);
 
 			// Load brush image
