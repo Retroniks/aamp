@@ -144,7 +144,7 @@ FRect<T2> FPropertyUtil::GetRect(const FPropertyTree<T>& Properties, const T& Ke
 			return FRect<T2>::PositionConstruct((T2)Value[0], (T2)Value[1], (T2)Value[2], (T2)Value[3]);
 		}
 		else
-			F_ASSERT2(false, "Margin properties have to use int/float/vec2/vec4 types");
+			F_ASSERT2(false, "Rect properties have to use vec4 type");
 	}
 
 	return Default;

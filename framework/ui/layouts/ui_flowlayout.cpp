@@ -40,7 +40,7 @@ void FFlowLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		ivec2 RectPos;
 		ivec2 RectSize;
 
-		RectSize = pChild->GetDesiredSize(pStyle, LayoutRect) + pChild->GetMargin().GetSidesCombined();
+		RectSize = pChild->GetDesiredSize(pStyle, LayoutRect);
 
 		if (!Packer.Pack(RectSize, RectPos))
 			continue;

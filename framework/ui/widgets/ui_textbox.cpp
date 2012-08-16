@@ -222,21 +222,17 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
 {
-	const int MinWidth = 70;
-
 	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 	{
 		const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
-		const FCanvasMargin& BrushMargin = pBrush->m_TextureMargin;
-		ivec2 BrushMarginSides = BrushMargin.GetSidesCombined();
-
-		return ivec2(FMax(MinWidth, Measure.x + BrushMarginSides.x), Measure.y + BrushMarginSides.y);
+		Measure += pBrush->m_TextureMargin;
 	}
-	else
-		return ivec2(FMax(MinWidth, Measure.x), Measure.y);
+
+	const int MinWidth = 70;
+	return ivec2(FMax(MinWidth, Measure.x), Measure.y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

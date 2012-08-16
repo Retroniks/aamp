@@ -74,7 +74,7 @@ public:
 	// Removes the chars in the range [iStart, iEnd)
 	void RemoveRange(int iStart, int iEnd);
 	// Removes the last char
-	void PopBack();
+	void PopBack(int nCount = 1);
 	// Format string using printf syntax
 	const FString& Format(const char* pFormat, ...);
 	// Parse string using scanf syntax
@@ -120,7 +120,7 @@ public:
 	// Returns the substring [iStart, iEnd)
 	FString GetSubString(int iStart, int iEnd = -1) const;
 	// Returns the substring from beginning to the separator and advances the start position
-	bool GetSubStringBySeparator(char Separator, int& iStart, FString& rSubString) const;
+	bool GetSubStringBySeparator(int& iStart, char Separator, FString& rSubString) const;
 
 	// Returns true if this string begins with the specified substring
 	bool BeginsWith(const FString& Substring) const;

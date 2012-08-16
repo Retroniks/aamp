@@ -264,5 +264,5 @@ ivec2 FWidget::GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutR
 	if (m_FixedHeight > 0)
 		Size.y = m_FixedHeight;
 
-	return Size + m_Margin.GetSidesCombined();
+	return Size + m_Margin;
 }

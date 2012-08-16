@@ -328,13 +328,12 @@ void FString::RemoveRange(int iStart, int iEnd)
 // Function:	PopBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::PopBack()
+void FString::PopBack(int nCount)
 {
-	if (GetLength() > 0)
+	while (GetLength() > 0 && nCount-- > 0)
 	{
-		int ArrayLen = m_Array.GetLength();
-		m_Array[ArrayLen-2] = m_Array[ArrayLen-1];
 		m_Array.PopBack();
+		m_Array.GetLast() = 0;
 	}
 }
 
@@ -645,7 +644,7 @@ FString FString::GetSubString(int iStart, int iEnd) const
 // Function:	GetSubStringBySeparator
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::GetSubStringBySeparator(char Separator, int& iStart, FString& rSubString) const
+bool FString::GetSubStringBySeparator(int& iStart, char Separator, FString& rSubString) const
 {
 	int Length = GetLength();
 	if (iStart >= Length)
