@@ -418,41 +418,35 @@ FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 	T Width = Rect.GetWidth();
 	T Height = Rect.GetHeight();
 
-	T WidthAdd = 0;
-	T WidthDenominator = T(100);
-	if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
-		WidthDenominator += Margin.m_Left;
-	else
-		WidthAdd += Margin.m_Left;
-	if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
-		WidthDenominator += Margin.m_Right;
-	else
-		WidthAdd += Margin.m_Right;
+	T HorizontalMargin[2] = { 0, 0 };
+	HorizontalMargin[Margin.m_LeftUnit] += Margin.m_Left;
+	HorizontalMargin[Margin.m_RightUnit] += Margin.m_Right;
 
-	T NewWidth = (Width + WidthAdd) * T(100) / WidthDenominator;
-	T NewHeight = Height * T(100) / (T(100) + Margin.m_Top + Margin.m_Bottom);
+	T VerticalMargin[2] = { 0, 0 };
+	VerticalMargin[Margin.m_TopUnit] += Margin.m_Top;
+	VerticalMargin[Margin.m_BottomUnit] += Margin.m_Bottom;
 
 	// Left
 	if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Left += NewWidth * Margin.m_Left / T(100);
+		NewRect.m_Left += (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Left / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
 	else
 		NewRect.m_Left += Margin.m_Left;
 
 	// Right
 	if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Right -= NewWidth * Margin.m_Right / T(100);
+		NewRect.m_Right += (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Right / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
 	else
 		NewRect.m_Right -= Margin.m_Right;
 
 	// Top
 	if (Margin.m_TopUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Top += NewHeight * Margin.m_Top / T(100);
+		NewRect.m_Top += (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Top / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
 	else
 		NewRect.m_Top += Margin.m_Top;
 
 	// Bottom
 	if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Bottom -= NewHeight * Margin.m_Bottom / T(100);
+		NewRect.m_Bottom -= (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Bottom / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
 	else
 		NewRect.m_Bottom -= Margin.m_Bottom;
 
@@ -514,16 +508,6 @@ FVector2<T> operator + (const FVector2<T>& Size, const FMargin<T>& Margin)
 		NewSize.y += Margin.m_Bottom;
 
 	return NewSize;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	operator -
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T>
-FVector2<T> operator - (const FVector2<T>& Size, const FMargin<T>& Margin)
-{
-	return Size + (-Margin);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
