@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/math/rect.h>
+#include <framework/base/math/margin.h>
 #include <framework/graphics/util/color.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/graphics/render/renderdrv.h> // TODO: Remove this dependency

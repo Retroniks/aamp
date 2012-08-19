@@ -15,6 +15,7 @@
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/math/rect.h>
+#include <framework/base/math/margin.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyUtil
