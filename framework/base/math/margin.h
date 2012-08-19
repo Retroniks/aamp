@@ -205,7 +205,6 @@ FRect<T> operator + (const FRect<T>& Rect, const FMargin<T>& Margin)
 template <typename T>
 FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 {
-	/*
 	FRect<T> NewRect = Rect;
 
 	T Width = Rect.GetWidth();
@@ -227,7 +226,7 @@ FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 
 	// Right
 	if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Right += (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Right / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
+		NewRect.m_Right -= (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Right / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
 	else
 		NewRect.m_Right -= Margin.m_Right;
 
@@ -240,35 +239,6 @@ FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 	// Bottom
 	if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
 		NewRect.m_Bottom -= (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Bottom / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
-	else
-		NewRect.m_Bottom -= Margin.m_Bottom;
-
-	return NewRect;
-	*/
-
-	FRect<T> NewRect = Rect;
-
-	// Left
-	if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Left += Rect.GetWidth() * Margin.m_Left / T(100);
-	else
-		NewRect.m_Left += Margin.m_Left;
-
-	// Right
-	if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Right -= Rect.GetWidth() * Margin.m_Right / T(100);
-	else
-		NewRect.m_Right -= Margin.m_Right;
-
-	// Top
-	if (Margin.m_TopUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Top += Rect.GetHeight() * Margin.m_Top / T(100);
-	else
-		NewRect.m_Top += Margin.m_Top;
-
-	// Bottom
-	if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Bottom -= Rect.GetHeight() * Margin.m_Bottom / T(100);
 	else
 		NewRect.m_Bottom -= Margin.m_Bottom;
 
