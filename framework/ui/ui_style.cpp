@@ -122,20 +122,20 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 		m_ColorPalette[F_UI_COLOR_SELECTION_INACTIVE] = Palette.GetValue("SELECTIONINACTIVE", MissingColor);
 	}
 
-	// Load fonts
+	// Load typefaces
 	{
-		const FPropertyTreeHashKey& FontProperties = Properties.GetContainer("FONT");
+		const FPropertyTreeHashKey& TypeFaceProperties = Properties.GetContainer("TYPEFACE");
 
-		m_TypeFaces[F_UI_TYPEFACE_CUSTOM0] = pfnTypeFaceLoader( FontProperties.GetValue<FString>("CUSTOM1", "") );
-		m_TypeFaces[F_UI_TYPEFACE_CUSTOM1] = pfnTypeFaceLoader( FontProperties.GetValue<FString>("CUSTOM2", "") );
-		m_TypeFaces[F_UI_TYPEFACE_CUSTOM2] = pfnTypeFaceLoader( FontProperties.GetValue<FString>("CUSTOM3", "") );
-		m_TypeFaces[F_UI_TYPEFACE_DEFAULT] = pfnTypeFaceLoader( FontProperties.GetValue<FString>("DEFAULT", "") );
-		m_TypeFaces[F_UI_TYPEFACE_DEFAULT_BOLD] = pfnTypeFaceLoader( FontProperties.GetValue<FString>("DEFAULTBOLD", "") );
+		m_TypeFaces[F_UI_TYPEFACE_CUSTOM0] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("CUSTOM1", "") );
+		m_TypeFaces[F_UI_TYPEFACE_CUSTOM1] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("CUSTOM2", "") );
+		m_TypeFaces[F_UI_TYPEFACE_CUSTOM2] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("CUSTOM3", "") );
+		m_TypeFaces[F_UI_TYPEFACE_DEFAULT] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("DEFAULT", "") );
+		m_TypeFaces[F_UI_TYPEFACE_DEFAULT_BOLD] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("DEFAULTBOLD", "") );
 
-		m_DefaultFontSize = FontProperties.GetValue<int32>("DEFAULTSIZE", 11);
+		m_DefaultFontSize = TypeFaceProperties.GetValue<int32>("DEFAULTSIZE", 11);
 	}
 
-	// Load brush
+	// Load brushes
 	{
 		const char* ppBrushTypeTable[] = { "streched_with_margin", "centered" };
 
@@ -145,8 +145,8 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 
 		FAtlasPacker Packer(PackedImage);
 
-		const FPropertyTreeHashKey& ImageProperties = Properties.GetContainer("IMAGE");
-		for (FPropertyTreeHashKey::LConstContainerIterator It = ImageProperties.GetContainerIterator(); It; ++It)
+		const FPropertyTreeHashKey& BrushProperties = Properties.GetContainer("BRUSHES");
+		for (FPropertyTreeHashKey::LConstContainerIterator It = BrushProperties.GetContainerIterator(); It; ++It)
 		{
 			const FPropertyTreeHashKey& Properties = **It;
 
@@ -173,16 +173,34 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 				Brush.m_pTexture = &m_Texture;
 				Brush.m_Color = Properties.GetValue<vec4>("COLOR", vec4(1.0f));
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);
-				Brush.m_TextureMargin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
+				Brush.m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 
 				m_Brushes[It.GetKey()] = Brush;
 			}
 		}
 
 		//PackedImage.Save("ui_texture.bmp");
-		
+
 		// Create texture with all packed brushes
 		m_Texture.Create(PackedImage, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
+	}
+
+	// Load styles
+	{
+		FWidgetStyle Style;
+		FCanvasMargin DefaultMargin;
+
+		const FPropertyTreeHashKey& TypeFaceProperties = Properties.GetContainer("STYLES");
+		for (FPropertyTreeHashKey::LConstContainerIterator It = TypeFaceProperties.GetContainerIterator(); It; ++It)
+		{
+			const FPropertyTreeHashKey& Properties = **It;
+
+			Style.m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin);
+			Style.m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
+			Style.m_BrushName = Properties.GetValue<FString>("BRUSH", "");
+
+			m_Styles[It.GetKey()] = Style;
+		}
 	}
 
 	return true;

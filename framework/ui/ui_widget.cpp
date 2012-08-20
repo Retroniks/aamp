@@ -163,7 +163,7 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
 
-	m_Margin = FPropertyUtil::GetMargin(Properties, FHashKey("MARGIN"), m_Margin);
+	m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), m_Margin);
 
 	return true;
 }

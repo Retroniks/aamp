@@ -94,10 +94,10 @@ public:
 	// Gets a value from the property tree if it exists, otherwise the default value is set in the property tree and returned
 	template <typename T, typename T2> static T2 GetAndSetValue(FPropertyTree<T>&, const T& Key, const T2& DefaultValue);
 
-	// Get a rect property
-	template <typename T, typename T2> static FRect<T2> GetRect(const FPropertyTree<T>&, const T& Key, const FRect<T2>& Default);
-	// Get a margin property
-	template <typename T, typename T2> static FMargin<T2> GetMargin(const FPropertyTree<T>&, const T& Key, const FMargin<T2>& Default);
+	// Parse a rect property
+	template <typename T, typename T2> static FRect<T2> ParseRect(const FPropertyTree<T>&, const T& Key, const FRect<T2>& Default);
+	// Parse a margin property
+	template <typename T, typename T2> static FMargin<T2> ParseMargin(const FPropertyTree<T>&, const T& Key, const FMargin<T2>& Default);
 
 private:
 	template <typename T> static bool DoJoin(FPropertyTree<T>&, const FString& Parameter, LLoadContext* pContext);
@@ -128,11 +128,11 @@ T2 FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, co
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetRect
+// Function:	ParseRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, typename T2>
-FRect<T2> FPropertyUtil::GetRect(const FPropertyTree<T>& Properties, const T& Key, const FRect<T2>& Default)
+FRect<T2> FPropertyUtil::ParseRect(const FPropertyTree<T>& Properties, const T& Key, const FRect<T2>& Default)
 {
 	if (Properties.IsPropertyKeyUsed(Key))
 	{
@@ -152,11 +152,11 @@ FRect<T2> FPropertyUtil::GetRect(const FPropertyTree<T>& Properties, const T& Ke
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetMargin
+// Function:	ParseMargin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, typename T2>
-FMargin<T2> FPropertyUtil::GetMargin(const FPropertyTree<T>& Properties, const T& Key, const FMargin<T2>& Default)
+FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyTree<T>& Properties, const T& Key, const FMargin<T2>& Default)
 {
 	if (Properties.IsPropertyKeyUsed(Key))
 	{

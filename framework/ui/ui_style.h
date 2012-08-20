@@ -72,8 +72,22 @@ struct FUIBrush
 	FCanvasMargin m_TextureMargin;
 	// Mul color
 	FColor32 m_Color;
-	//
-	int16 m_ContentFontSize;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FWidgetStyle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FWidgetStyle
+{
+	// The empty space around this widgets
+	FCanvasMargin m_Margin;
+	// The inner space from the border to the first child widget
+	FCanvasMargin m_Padding;
+	// Brush name hash
+	FHashKey m_BrushName;
+	// Font to use
+	FFont* m_pFont;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -101,8 +115,10 @@ public:
 	int GetDefaultFontSize() const { return m_DefaultFontSize; }
 
 private:
-	// All image definitions
+	// Brush definitions
 	FMap<uint32, FUIBrush> m_Brushes;
+	// All image definitions
+	FMap<uint32, FWidgetStyle> m_Styles;
 	// Skin texture
 	FTexture m_Texture;
 	// Type faces
