@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_style.h>
 #include "ui_checkbox.h"
 

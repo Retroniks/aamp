@@ -30,7 +30,7 @@ bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_EventDispatcher.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnClickTab>(this));
+	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnClickTab>(this));
 
 	return true;
 }

@@ -9,10 +9,10 @@
 #include "ui_widget.h"
 #include "ui_event.h"
 
+const char* g_ppFlagNames[] = { "update", "textcenter", "textright", 0x0 };
 const char* g_SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
 const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
 const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
-const char* g_ppFlagNames[] = { "update", "textcenter", "textright", 0x0 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeRoot
@@ -98,13 +98,13 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FWidgetEven
 {
 	FSharedPtr<FWidgetEvent> Event(pEvent);
 
-	// Find the first event dispatcher by searching upwards
+	// Find the first event handler by searching upwards
 	const FArrangedWidget* pArrangedWidget = this;
 	while (pArrangedWidget)
 	{
-		FWidgetEventDispatcher* pEventDispatcher = pArrangedWidget->m_pWidget->GetEventDispatcher();
+		FWidgetEventHandler* pEventHandler = pArrangedWidget->m_pWidget->GetEventHandler();
 
-		if (pEventDispatcher && pEventDispatcher->Invoke(NameHash, Event))
+		if (pEventHandler && pEventHandler->Invoke(NameHash, Event))
 			return true; // Successfully invoked the event
 
 		pArrangedWidget = pArrangedWidget->m_pParent;

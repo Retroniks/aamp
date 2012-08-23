@@ -11,6 +11,7 @@
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
 #include <framework/graphics/raster/canvas.h>
+#include "ui_widgetstyle.h"
 
 class FString;
 class FStepInfo;
@@ -19,8 +20,8 @@ class FInputEvent;
 class FInputEventScanCode;
 class FUIStyle;
 class FUIDisplay;
-class FWidgetEventDispatcher;
 class FWidget;
+class FWidgetEventHandler;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
@@ -138,8 +139,8 @@ public:
 
 	// Returns the widgets preferred size including the margin
 	virtual ivec2 GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
-	// Returns the event dispatcher if any
-	virtual FWidgetEventDispatcher* GetEventDispatcher() { return 0x0; }
+	// Returns the event handler if any
+	virtual FWidgetEventHandler* GetEventHandler() { return 0x0; }
 
 	// Set margin that defines the empty space around this widget
 	void SetMargin(const FCanvasMargin& Margin) { m_Margin = Margin; }
@@ -162,6 +163,8 @@ protected:
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 protected:
+	// Style
+	FWidgetStyle m_Style;
 	// Generic flags
 	FFlagField<LFlag> m_Flags;
 	// Widget name for identification

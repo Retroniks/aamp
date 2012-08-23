@@ -33,10 +33,10 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FWidgetEventDispatcher
+// Class:		FWidgetEventHandler
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FWidgetEventDispatcher : public FClass
+class FWidgetEventHandler : public FClass
 {
 	typedef FMap<uint32, FWidgetEvent::LDelegate> LDelegateMap;
 

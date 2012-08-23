@@ -306,6 +306,7 @@
     <ClInclude Include="..\ui\ui_style.h" />
     <ClInclude Include="..\ui\ui_util.h" />
     <ClInclude Include="..\ui\ui_widget.h" />
+    <ClInclude Include="..\ui\ui_widgetstyle.h" />
     <ClInclude Include="..\ui\widgets\ui_button.h" />
     <ClInclude Include="..\ui\widgets\ui_checkbox.h" />
     <ClInclude Include="..\ui\widgets\ui_label.h" />

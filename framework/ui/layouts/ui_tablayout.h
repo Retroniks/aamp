@@ -38,8 +38,8 @@ public:
 	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear&);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
-	// Returns the UI event dispatcher
-	virtual FWidgetEventDispatcher* GetEventDispatcher() { return &m_EventDispatcher; }
+	// Returns the UI event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Adds a new tab and return its index
 	int AddTab(const FString& ShortName, const FString& LongName, const FSharedPtr<FWidget>& Widget);
@@ -56,7 +56,7 @@ private:
 	// For displaying the long name of the current tab
 	FSharedPtr<FLabel> m_LongNameLabel;
 	// For listening on tab button events
-	FWidgetEventDispatcher m_EventDispatcher;
+	FWidgetEventHandler m_EventHandler;
 	// Array of tabs
 	FArray<LTab> m_Tabs;
 	// Currently active tab index

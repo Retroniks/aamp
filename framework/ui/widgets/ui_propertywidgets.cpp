@@ -143,7 +143,7 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 	m_TextBox->SetTypeEvent("TextBox.Type");
 	m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_COMPACT);
 
-	m_EventDispatcher.Register("TextBox.Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnTextBoxType>(this));
+	m_EventHandler.Register("TextBox.Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnTextBoxType>(this));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -185,7 +185,7 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 	m_CheckBox = FClassFactory::Create<FCheckBox>();
 	m_CheckBox->SetEvent("CheckBox.Change");
 
-	m_EventDispatcher.Register("CheckBox.Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnCheckBoxChange>(this));
+	m_EventHandler.Register("CheckBox.Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnCheckBoxChange>(this));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

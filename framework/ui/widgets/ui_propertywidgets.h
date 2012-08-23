@@ -51,8 +51,8 @@ public:
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Not used but is a pure function
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const { }
-	// Returns the event dispatcher
-	virtual FWidgetEventDispatcher* GetEventDispatcher() { return &m_EventDispatcher; }
+	// Returns the event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Callback when a property is changed
 	virtual void OnPropertyChanged() { }
@@ -84,8 +84,8 @@ protected:
 	FSharedPtr<FLabel> m_Label;
 	// Value constraint
 	FSharedPtr<FPropertyWidgetConstraint> m_Constraint;
-	// Event dispatcher
-	FWidgetEventDispatcher m_EventDispatcher;
+	// Event handler
+	FWidgetEventHandler m_EventHandler;
 	// True if read-only
 	bool m_bReadOnly;
 };

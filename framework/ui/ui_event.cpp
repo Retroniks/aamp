@@ -11,7 +11,7 @@
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetEventDispatcher::Register(const FStringHash& NameHash, const FWidgetEvent::LDelegate& Delegate)
+void FWidgetEventHandler::Register(const FStringHash& NameHash, const FWidgetEvent::LDelegate& Delegate)
 {
 	m_Events[NameHash] = Delegate;
 }
@@ -20,7 +20,7 @@ void FWidgetEventDispatcher::Register(const FStringHash& NameHash, const FWidget
 // Function:	Invoke
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FWidgetEventDispatcher::Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event)
+bool FWidgetEventHandler::Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event)
 {
 	LDelegateMap::LIterator It = m_Events.Find(NameHash);
 	if (It)
