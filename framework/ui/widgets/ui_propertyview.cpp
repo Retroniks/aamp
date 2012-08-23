@@ -30,7 +30,7 @@ FPropertyView::FPropertyView()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPropertyView::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_TreeWidget, rArrangedWidget.GetLayoutRect());
+	rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_TreeWidget, rArrangedWidget.GetLayoutRect(pStyle));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

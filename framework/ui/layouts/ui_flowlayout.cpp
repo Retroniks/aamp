@@ -28,7 +28,7 @@ F_CLASS_REGISTER(FFlowLayout);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FFlowLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 	FAtlasPacker Packer(LayoutRect.GetTopLeftPosition(), LayoutRect.GetDimensions());
 
 	int nChildren = m_Children.GetLength();

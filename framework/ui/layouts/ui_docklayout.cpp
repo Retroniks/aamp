@@ -16,7 +16,7 @@ F_CLASS_REGISTER(FDockLayout);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FDockLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 	FCanvasRect ChildRect;
 
 	int nChildren = m_Children.GetLength();

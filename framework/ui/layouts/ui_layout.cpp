@@ -55,7 +55,7 @@ void FFillLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 {
 	if (m_Child)
 	{
-		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Child, LayoutRect);
 	}
 }

@@ -32,9 +32,9 @@ public:
 	// Set padding
 	void SetPadding(const FCanvasMargin& Padding) { m_Padding = Padding; }
 	// Returns the padding that defines the empty space from the border to the first child widget
-	const FCanvasMargin& GetPadding() const { return m_Padding; }
+	const FCanvasMargin& GetPadding(const FUIStyle*) const { return m_Padding; }
 
-protected:
+private:
 	// The space from the border to the first child widget
 	FCanvasMargin m_Padding;
 };

@@ -54,7 +54,7 @@ bool FGridLayout::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGridLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 
 	int RectWidth = LayoutRect.GetWidth();
 	int RectHeight = LayoutRect.GetHeight();

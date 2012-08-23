@@ -55,7 +55,7 @@ FTreeWidget::FTreeWidget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 	FCanvasRect ChildRect;
 
 	const int nChildren = m_Children.GetLength();

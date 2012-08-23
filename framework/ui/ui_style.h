@@ -11,6 +11,7 @@
 #include <framework/base/adt/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>
+#include "ui_widgetstyle.h"
 #include "ui_widget.h"
 
 typedef FSharedPtr<FTexture> FTextureSP;

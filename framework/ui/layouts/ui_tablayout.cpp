@@ -41,7 +41,7 @@ bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTabLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect();
+	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 	const int nTabs = m_Tabs.GetLength();
 
 	int TabBarWidth = 0;

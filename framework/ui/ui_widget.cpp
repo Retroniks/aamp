@@ -39,7 +39,7 @@ void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinea
 
 	FCanvasRect AlignedRect = pChild->Align(pStyle, Rect);
 
-	if (GetLayoutRect().Overlaps(AlignedRect))
+	if (GetLayoutRect(pStyle).Overlaps(AlignedRect))
 	{
 		if (m_nChildren >= m_nChildrenCapacity)
 		{
@@ -65,9 +65,9 @@ void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinea
 // Function:	GetLayoutRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FArrangedWidget::GetLayoutRect() const
+FCanvasRect FArrangedWidget::GetLayoutRect(const FUIStyle* pStyle) const
 {
-	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding();
+	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding(pStyle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -176,7 +176,7 @@ FCanvasRect FWidget::Align(const FUIStyle* pStyle, FCanvasRect LayoutRect)
 {
 	FCanvasRect Rect;
 
-	LayoutRect -= m_Margin;
+	LayoutRect -= GetMargin(pStyle);
 
 	switch (m_SizeRule)
 	{
@@ -264,5 +264,14 @@ ivec2 FWidget::GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutR
 	if (m_FixedHeight > 0)
 		Size.y = m_FixedHeight;
 
-	return Size + m_Margin;
+	return Size + GetMargin(pStyle);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetMargin
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FCanvasMargin& FWidget::GetMargin(const FUIStyle* pStyle) const
+{
+	return m_Margin;
 }

@@ -11,16 +11,15 @@
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
 #include <framework/graphics/raster/canvas.h>
-#include "ui_widgetstyle.h"
 
 class FString;
+class FWidget;
+class FUIStyle;
 class FStepInfo;
+class FUIDisplay;
 class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
-class FUIStyle;
-class FUIDisplay;
-class FWidget;
 class FWidgetEventHandler;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -46,7 +45,7 @@ public:
 	// Returns the number of children
 	int GetNumChildren() const { return m_nChildren; }
 	// Returns the rectangle used for layout child widgets
-	FCanvasRect GetLayoutRect() const;
+	FCanvasRect GetLayoutRect(const FUIStyle*) const;
 	// Returns the widgets arranged rectangle (not including margin)
 	const FCanvasRect& GetRect() const { return m_Rect; }
 	// Returns a specific child
@@ -147,7 +146,7 @@ public:
 	// Returns the widget name
 	const FStringHash& GetName() const { return m_Name; }
 	// Returns the margin that defines the empty space around this widgets
-	const FCanvasMargin& GetMargin() const { return m_Margin; }
+	const FCanvasMargin& GetMargin(const FUIStyle*) const;
 	// Returns the flag field
 	const FFlagField<LFlag>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
@@ -163,8 +162,8 @@ protected:
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 protected:
-	// Style
-	FWidgetStyle m_Style;
+	// Style name hash
+	FHashKey m_StyleHash;
 	// Generic flags
 	FFlagField<LFlag> m_Flags;
 	// Widget name for identification

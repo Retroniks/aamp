@@ -27,7 +27,7 @@ FPropertyWidget::FPropertyWidget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPropertyWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
 

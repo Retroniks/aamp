@@ -49,7 +49,7 @@ void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 void FStackLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	const int nChildren = m_Children.GetLength();
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect();
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
 
 	int StackLength = 0;
 	int ScrollOffset = 0;
