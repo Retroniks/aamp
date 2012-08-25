@@ -24,7 +24,7 @@ public:
 	typedef FDelegate1<const FSharedPtr<FWidgetEvent>&> LDelegate;
 
 	// Construct event
-	FWidgetEvent(const FWeakPtr<FWidget>& Source) : m_Source(Source.Lock()) { }
+	FWidgetEvent(const FSharedPtr<FWidget>& Source) : m_Source(Source) { }
 	// Return the widget that emitted this event
 	const FSharedPtr<FWidget>& GetSource() const { return m_Source; }
 

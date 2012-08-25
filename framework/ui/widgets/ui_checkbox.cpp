@@ -34,6 +34,8 @@ bool FCheckBox::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCheckBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	const FUIBrush* pBrush;
 
 	if (m_Status == STATUS_CHECKED)
@@ -85,7 +87,7 @@ bool FCheckBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInput
 	else
 		m_Status = STATUS_CHECKED;
 
-	ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_CheckBox(m_This, m_Status));
+	ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_CheckBox(GetThis(), m_Status));
 
 	return true;
 }

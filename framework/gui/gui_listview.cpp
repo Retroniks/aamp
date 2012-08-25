@@ -44,7 +44,7 @@ void FGUIListViewItem::ConfirmSelection()
 	if (m_bSelectionAquired)
 	{
 		FGUIListViewSP ListView = GetListView();
-		ListView->Select(m_This.Lock());
+		ListView->Select(GetThis());
 
 		m_bSelectionAquired = false;
 	}
@@ -299,7 +299,7 @@ void FGUIListView::Clear()
 	if (m_SelectedItem.Lock())
 	{
 		m_SelectedItem.Reset();
-		m_Signal_OnDeselect(FGUISelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
+		m_Signal_OnDeselect(FGUISelectEvent(GetThis(), m_SelectedItem.Lock()));
 	}
 
 	m_Items.Clear();
@@ -342,7 +342,7 @@ void FGUIListView::RemoveItem(const FGUIListViewItemSP& Item)
 
 	if (Item == m_SelectedItem)
 	{
-		m_Signal_OnDeselect(FGUISelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
+		m_Signal_OnDeselect(FGUISelectEvent(GetThis(), m_SelectedItem.Lock()));
 		m_SelectedItem.Reset();
 	}
 
@@ -521,9 +521,9 @@ void FGUIListView::Select(const FGUIListViewItemSP& Item)
 	m_SelectedItem = Item;
 
 	if (Item)
-		m_Signal_OnSelect(FGUISelectEvent(m_This.Lock(), Item));
+		m_Signal_OnSelect(FGUISelectEvent(GetThis(), Item));
 	else
-		m_Signal_OnDeselect(FGUISelectEvent(m_This.Lock(), PrevSelected));
+		m_Signal_OnDeselect(FGUISelectEvent(GetThis(), PrevSelected));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

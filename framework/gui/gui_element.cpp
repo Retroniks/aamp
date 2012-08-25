@@ -84,7 +84,7 @@ void FGUIElement::AddChild(const FGUIElementSP& Element, int iTab)
 	if (!Element->m_pRoot)
 		m_pRoot->InitializeElement(Element);
 
-	Element->m_Parent = m_This;
+	Element->m_Parent = GetThis();
 
 	if (Element->HasStyle(STYLE_ALWAYS_ON_BOTTOM))
 		m_Children.InsertAt(0, Element);
@@ -287,7 +287,7 @@ bool FGUIElement::IsTopElement() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElement::OnFocusGained()
 {
-	m_Signal_OnFocusChanged(FGUIFocusEvent(m_This.Lock(), true));
+	m_Signal_OnFocusChanged(FGUIFocusEvent(GetThis(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -296,7 +296,7 @@ void FGUIElement::OnFocusGained()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElement::OnFocusLost()
 {
-	m_Signal_OnFocusChanged(FGUIFocusEvent(m_This.Lock(), false));
+	m_Signal_OnFocusChanged(FGUIFocusEvent(GetThis(), false));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -318,7 +318,7 @@ FGUIElementSP FGUIElement::GetElementFromPosition(const ivec2& MousePosition, iv
 			return Element;
 	}
 
-	return m_This.Lock();
+	return GetThis();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -361,7 +361,7 @@ void FGUIElement::OnPaintHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUIElement::IsHot() const
 {
-	return m_pRoot->GetHotElement() == m_This;
+	return m_pRoot->GetHotElement() == GetThisWeak();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -370,7 +370,7 @@ bool FGUIElement::IsHot() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUIElement::HasFocus() const
 {
-	return m_pRoot->GetFocusElement() == m_This;
+	return m_pRoot->GetFocusElement() == GetThisWeak();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

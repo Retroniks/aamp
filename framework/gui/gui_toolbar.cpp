@@ -94,7 +94,7 @@ bool FGUIToolBar::OnMouseClick(const FInputState& InputState, int Button)
 bool FGUIToolBar::OnMouseRelease(const FInputState&, int Button)
 {
 	if (m_iPushedButton >= 0)
-		m_Signal_OnClick(FGUIToolBarEvent(m_This.Lock(), m_iPushedButton));
+		m_Signal_OnClick(FGUIToolBarEvent(GetThis(), m_iPushedButton));
 
 	m_iPushedButton = -1;
 

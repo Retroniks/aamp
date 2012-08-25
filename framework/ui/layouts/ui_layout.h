@@ -15,21 +15,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FLayout : public FCompoundWidget
 {
-	enum LLayoutFlag
-	{
-		LAYOUTFLAG_BACKGROUND = F_BIT(0), // Paint a background
-	};
-
 	F_CLASS_DECLARE(FLayout, FCompoundWidget);
-
-public:
-	// Construct layout
-	bool Construct(const FPropertyTreeHashKey&);
-	// Paint background if the corresponding flag is on
-	void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
-
-private:
-	FFlagField<LLayoutFlag> m_LayoutFlags;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

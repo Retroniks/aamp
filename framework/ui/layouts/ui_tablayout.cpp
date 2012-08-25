@@ -18,7 +18,7 @@ FTabLayout::FTabLayout()
 {
 	m_iActiveTab = 0;
 	m_LongNameLabel = FClassFactory::Create<FLabel>();
-	m_LongNameLabel->SetMargin(FCanvasMargin(4, 0));
+	m_LongNameLabel->SetStyle("FTABLAYOUT.LONGNAME");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

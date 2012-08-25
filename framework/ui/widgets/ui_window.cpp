@@ -50,5 +50,7 @@ bool FWindow::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FWindow::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	pStyle->PaintBrush(pCanvas, "WINDOW.FORM", Rect);
 }

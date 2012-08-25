@@ -220,7 +220,7 @@ bool FGUIScrollBarHorizontal::OnMouseClick(const FInputState& InputState, int Bu
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.x - AbsolutePosition.x);
 
-		m_pRoot->LockChild(m_This.Lock());
+		m_pRoot->LockChild(GetThis());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, true);
 	}
 	else if (x < m_Size.x - RightButtonWidth)
@@ -459,7 +459,7 @@ bool FGUIScrollBarVertical::OnMouseClick(const FInputState& InputState, int Butt
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.y - AbsolutePosition.y);
 
-		m_pRoot->LockChild(m_This.Lock());
+		m_pRoot->LockChild(GetThis());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, true);
 	}
 	else if (y < m_Size.y - DownButtonHeight)

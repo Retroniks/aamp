@@ -111,7 +111,7 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 	if (!FPropertyUtil::LoadText(Reader, Properties))
 		return false;
 
-	// Read color palette
+	// Load color palette
 	{
 		const FPropertyTreeHashKey& Palette = Properties.GetContainer("PALETTE");
 		const ivec4 MissingColor(255, 0, 255);
@@ -187,17 +187,13 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 
 	// Load styles
 	{
-		FWidgetStyle Style;
-		FCanvasMargin DefaultMargin;
-
 		const FPropertyTreeHashKey& TypeFaceProperties = Properties.GetContainer("STYLES");
 		for (FPropertyTreeHashKey::LConstContainerIterator It = TypeFaceProperties.GetContainerIterator(); It; ++It)
 		{
 			const FPropertyTreeHashKey& Properties = **It;
 
-			Style.m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin);
-			Style.m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
-			Style.m_BrushName = Properties.GetValue<FString>("BRUSH", "");
+			FWidgetStyle Style;
+			Style.Load(Properties);
 
 			m_Styles[It.GetKey()] = Style;
 		}
@@ -227,6 +223,22 @@ const FUIBrush* FUIStyle::FindBrush(const FHashKey& NameHash) const
 
 	static const FUIBrush Dummy;
 	return &Dummy;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FindStyle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FWidgetStyle* FUIStyle::FindStyle(const FHashKey& NameHash) const
+{
+	if (NameHash != F_HASH32_EMPTYSTRING)
+	{
+		FMap<uint32, FWidgetStyle>::LConstIterator It = m_Styles.Find(NameHash);
+		if (It)
+			return &*It;
+	}
+
+	return 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -29,11 +29,6 @@ public:
 	// Finds a specific widget in the hierarchy
 	FSharedPtr<FWidget> FindChild(const FStringHash& Name);
 
-	// Set padding
-	void SetPadding(const FCanvasMargin& Padding) { m_Padding = Padding; }
-	// Returns the padding that defines the empty space from the border to the first child widget
-	const FCanvasMargin& GetPadding(const FUIStyle*) const { return m_Padding; }
-
 private:
 	// The space from the border to the first child widget
 	FCanvasMargin m_Padding;

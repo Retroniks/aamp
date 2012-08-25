@@ -75,7 +75,7 @@ FClassSP FClassFactory::Create(uint32 Hash)
 	if (pClass)
 	{
 		Class.Reset(pClass);
-		Class->m_This = Class;
+		Class->ClassConstruct(Class);
 	}
 
 	return Class;

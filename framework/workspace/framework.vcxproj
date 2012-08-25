@@ -169,12 +169,14 @@
     <ClCompile Include="..\ui\ui_display.cpp" />
     <ClCompile Include="..\ui\ui_event.cpp" />
     <ClCompile Include="..\ui\ui_style.cpp" />
+    <ClCompile Include="..\ui\ui_util.cpp" />
     <ClCompile Include="..\ui\ui_widget.cpp" />
+    <ClCompile Include="..\ui\ui_widgetstyle.cpp" />
     <ClCompile Include="..\ui\widgets\ui_button.cpp" />
     <ClCompile Include="..\ui\widgets\ui_checkbox.cpp" />
     <ClCompile Include="..\ui\widgets\ui_label.cpp" />
     <ClCompile Include="..\ui\widgets\ui_listview.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_propertyview.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp" />
     <ClCompile Include="..\ui\widgets\ui_propertywidgets.cpp" />
     <ClCompile Include="..\ui\widgets\ui_scrollbar.cpp" />
     <ClCompile Include="..\ui\widgets\ui_textbox.cpp" />
@@ -311,7 +313,7 @@
     <ClInclude Include="..\ui\widgets\ui_checkbox.h" />
     <ClInclude Include="..\ui\widgets\ui_label.h" />
     <ClInclude Include="..\ui\widgets\ui_listview.h" />
-    <ClInclude Include="..\ui\widgets\ui_propertyview.h" />
+    <ClInclude Include="..\ui\widgets\ui_propertygrid.h" />
     <ClInclude Include="..\ui\widgets\ui_propertywidgets.h" />
     <ClInclude Include="..\ui\widgets\ui_scrollbar.h" />
     <ClInclude Include="..\ui\widgets\ui_textbox.h" />

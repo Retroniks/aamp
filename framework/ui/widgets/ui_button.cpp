@@ -35,6 +35,8 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FButton::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	ivec2 TextOffset;
 
 	if (m_Status == STATUS_DOWN)
@@ -73,7 +75,7 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 	m_Status = STATUS_DOWN;
 
 	if (m_Type == TYPE_TAB)
-		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(m_This, true));
+		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(GetThis(), true));
 
 	return true;
 }
@@ -86,7 +88,7 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 {
 	if (m_Type == TYPE_STANDARD && m_Status == STATUS_DOWN)
 	{
-		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(m_This, false));
+		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(GetThis(), false));
 		m_Status = STATUS_UP;
 	}
 

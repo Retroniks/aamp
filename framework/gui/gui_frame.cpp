@@ -241,7 +241,7 @@ void FGUIFrame::SetActiveTab(int iTab)
 	m_Buttons[iTab]->SetDown(true);
 	m_iActiveTab = iTab;
 
-	m_Signal_OnChangeTab(FGUIFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
+	m_Signal_OnChangeTab(FGUIFrameEvent_ChangeTab(GetThis(), m_iActiveTab));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -7,7 +7,7 @@
 #include <framework/base/adt/string.h>
 #include "hash.h"
 
-const uint32 F_HASH32_EMPTY = FHash32("");
+const uint32 F_HASH32_EMPTYSTRING = FHash32("");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHash32_

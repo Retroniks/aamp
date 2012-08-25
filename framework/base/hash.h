@@ -49,7 +49,7 @@ F_FORCEINLINE uint32 FHash32Internal(const char (&Str)[2])
 }
 
 // Hash value of the empty string
-extern const uint32 F_HASH32_EMPTY;
+extern const uint32 F_HASH32_EMPTYSTRING;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FStringHash
@@ -58,7 +58,7 @@ extern const uint32 F_HASH32_EMPTY;
 class FStringHash
 {
 public:
-	F_FORCEINLINE FStringHash() : m_Hash(F_HASH32_EMPTY) { }
+	F_FORCEINLINE FStringHash() : m_Hash(F_HASH32_EMPTYSTRING) { }
 	F_FORCEINLINE FStringHash(uint32 Hash) { m_Hash = Hash; }
 	F_FORCEINLINE FStringHash(const FString& Str);
 	template <int N> F_FORCEINLINE FStringHash(const char (&Str)[N]);

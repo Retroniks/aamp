@@ -9,6 +9,27 @@
 #include <framework/base/math/vec2.h>
 
 class FUIStyle;
+struct FWidgetStyle;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FCachedWidgetStyle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FCachedWidgetStyle
+{
+public:
+	FCachedWidgetStyle() : m_pWidgetStyle(0x0), m_pStyle(0x0) { }
+
+	// Set style name
+	void SetStyleName(const FHashKey& Name);
+	// Returns the style pointer
+	const FWidgetStyle* Get(const FUIStyle* pStyle) const;
+
+private:
+	mutable const FWidgetStyle* m_pWidgetStyle;
+	mutable const FUIStyle* m_pStyle;
+	FHashKey m_Name;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FCachedDesiredSize
@@ -17,7 +38,7 @@ class FUIStyle;
 class FCachedDesiredSize
 {
 public:
-	FCachedDesiredSize() : m_bDirty(true) { }
+	FCachedDesiredSize() : m_bDirty(true), m_pStyle(0x0) { }
 
 	// Assigns a new size and clear dirty flag
 	void Refresh(const FUIStyle* pStyle, const ivec2& DesiredSize) { m_pStyle = pStyle; m_DesiredSize = DesiredSize; m_bDirty = false; }

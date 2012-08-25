@@ -16,6 +16,8 @@ F_CLASS_REGISTER(FTreeWidget);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTreeWidgetState::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	if (m_State == STATE_EXPANDED)
 		pStyle->PaintBrush(pCanvas, "TREEVIEW.COLLAPSE", Rect);
 	else if (m_State == STATE_COLLAPSED)

@@ -284,7 +284,7 @@ public:
 	bool OnMouseClick(const FInputState&, int Button)
 	{
 		m_bLocked = true;
-		m_pRoot->LockChild(m_This.Lock());
+		m_pRoot->LockChild(GetThis());
 		return true;
 	}
 
@@ -513,7 +513,7 @@ void FGUIPropertyList::SetProperty(const FString& Key, const FProperty& Property
 
 	m_Properties.SetProperty(Key, Property);
 
-	m_Signal_OnChange(FGUIPropertyListChangeEvent(m_This.Lock(), m_Properties));
+	m_Signal_OnChange(FGUIPropertyListChangeEvent(GetThis(), m_Properties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -524,7 +524,7 @@ void FGUIPropertyList::ResetProperty(const FString& Key)
 {
 	m_Properties.RemoveProperty(Key);
 
-	m_Signal_OnChange(FGUIPropertyListChangeEvent(m_This.Lock(), m_Properties));
+	m_Signal_OnChange(FGUIPropertyListChangeEvent(GetThis(), m_Properties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

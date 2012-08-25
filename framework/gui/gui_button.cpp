@@ -222,12 +222,12 @@ bool FGUIButton::OnMouseClick(const FInputState& InputState, int Button)
 		else if (m_Type == TYPE_TOGGLE)
 		{
 			m_bDown = !m_bDown;
-			m_Signal_OnClick( FGUIButtonEvent_Click(m_This.Lock(), m_bDown) );
+			m_Signal_OnClick( FGUIButtonEvent_Click(GetThis(), m_bDown) );
 		}
 		else if (m_Type == TYPE_TAB && !m_bDown)
 		{
 			m_bDown = true;
-			m_Signal_OnClick( FGUIButtonEvent_Click(m_This.Lock(), m_bDown) );
+			m_Signal_OnClick( FGUIButtonEvent_Click(GetThis(), m_bDown) );
 		}
 	}
 
@@ -245,7 +245,7 @@ bool FGUIButton::OnMouseRelease(const FInputState&, int Button)
 		if (m_Type == TYPE_STANDARD)
 		{
 			m_bDown = false;
-			m_Signal_OnClick( FGUIButtonEvent_Click(m_This.Lock(), m_bDown) );
+			m_Signal_OnClick( FGUIButtonEvent_Click(GetThis(), m_bDown) );
 		}
 	}
 

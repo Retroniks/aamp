@@ -60,7 +60,7 @@ class FWidgetEvent_CheckBox : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_CheckBox, FWidgetEvent);
 
 public:
-	FWidgetEvent_CheckBox(const FWeakPtr<FWidget>& Source, FCheckBox::LStatus Status) : FWidgetEvent(Source), m_Status(Status) { }
+	FWidgetEvent_CheckBox(const FSharedPtr<FWidget>& Source, FCheckBox::LStatus Status) : FWidgetEvent(Source), m_Status(Status) { }
 
 	// Returns the new check box status
 	FCheckBox::LStatus GetStatus() const { return m_Status; }

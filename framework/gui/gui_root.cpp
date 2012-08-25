@@ -39,7 +39,7 @@ FGUIRoot::~FGUIRoot()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUIRoot::Initialize(const ivec2& Size)
 {
-	F_ASSERT(m_This.Lock());
+	F_ASSERT(GetThis());
 
 	FSystem& rSystem = FSystem::GetInstance();
 	FInputDriver* pInputDrv = rSystem.GetSubsystem<FInputDriver>();
@@ -84,7 +84,7 @@ void FGUIRoot::InitializeElement(const FGUIElementSP& Element, const FPropertyTr
 {
 	if (!Element->m_pRoot)
 	{
-		Element->m_This = Element;
+		//Element->m_This = Element;
 		Element->OnCreate(this);
 		Element->OnProperties(Properties);
 	}
@@ -155,7 +155,7 @@ void FGUIRoot::Update(const FStepInfo& StepInfo, const FInputState& InputState)
 	m_DblClickTimer += StepInfo.GetDeltaTime();
 	m_MousePosition = InputState.GetMousePosition();
 
-	FGUIElementSP Root = m_LockedElement.Lock() ? m_LockedElement.Lock() : m_This.Lock();
+	FGUIElementSP Root = m_LockedElement.Lock() ? m_LockedElement.Lock() : GetThis();
 	FGUIElementSP HotElement = m_HotElement.Lock();
 
 	// Mouse move

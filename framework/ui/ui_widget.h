@@ -114,7 +114,7 @@ public:
 	// Arrange children
 	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator) { }
 	// Paint this widget
-	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const { }
+	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed
@@ -141,12 +141,16 @@ public:
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return 0x0; }
 
-	// Set margin that defines the empty space around this widget
-	void SetMargin(const FCanvasMargin& Margin) { m_Margin = Margin; }
+	// Set widget style
+	void SetStyle(const FHashKey& Style) { m_StyleName = Style; }
 	// Returns the widget name
 	const FStringHash& GetName() const { return m_Name; }
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin(const FUIStyle*) const;
+	// Returns the border
+	const FCanvasMargin& GetBorder(const FUIStyle*) const;
+	// Returns the padding that defines the empty space from the border to the first child widget
+	const FCanvasMargin& GetPadding(const FUIStyle*) const;
 	// Returns the flag field
 	const FFlagField<LFlag>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
@@ -158,12 +162,14 @@ public:
 	static FSharedPtr<FWidget> CreateFromPropertyTree(const FPropertyTreeHashKey& PropertyTree);
 
 protected:
+	// Called when the FClass is instanced
+	virtual void ClassConstruct(const FSharedPtr<FClass>& This);
 	// Returns the widgets preferred size
 	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
 
 protected:
 	// Style name hash
-	FHashKey m_StyleHash;
+	FHashKey m_StyleName;
 	// Generic flags
 	FFlagField<LFlag> m_Flags;
 	// Widget name for identification

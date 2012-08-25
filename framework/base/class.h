@@ -29,6 +29,12 @@ public:
 	FClass() { }
 	virtual ~FClass() { }
 
+	//
+	virtual void ClassConstruct(const FSharedPtr<FClass>& This)
+	{
+		m_This = This;
+	}
+
 	// Returns the class name
 	virtual const char* GetClassName() const
 	{
@@ -74,6 +80,10 @@ public:
 		return static_cast<const TCLASS*>(this);
 	}
 
+	FClassWP GetThisWeak() const { return m_This; }
+	FClassSP GetThis() const { return m_This.Lock(); }
+
+private:
 	// Smart pointer to 'this'
 	FClassWP m_This;
 };
@@ -137,8 +147,7 @@ FSharedPtr<T> FClassFactory::Create()
 {
 	FClass* pClass = FNew T;
 	FClassSP Class(pClass);
-
-	Class->m_This = Class;
+	Class->ClassConstruct(Class);
 	return Class.StaticCast<T>();
 }
 

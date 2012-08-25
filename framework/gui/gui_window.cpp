@@ -249,7 +249,7 @@ bool FGUIWindow::OnMouseMove(const FInputState& InputState)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIWindow::Close()
 {
-	m_Signal_OnClose(FGUIButtonEvent_Click(m_This.Lock(), true));
+	m_Signal_OnClose(FGUIButtonEvent_Click(GetThis(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_propertyview.h
+// File: ui_propertygrid.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -12,16 +12,16 @@
 class FPropertyWidget;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FPropertyView
+// Class:		FPropertyGrid
 // Description: Displays a property tree
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FPropertyView : public FCompoundWidget
+class FPropertyGrid : public FCompoundWidget
 {
-	F_CLASS_DECLARE(FPropertyView, FCompoundWidget);
+	F_CLASS_DECLARE(FPropertyGrid, FCompoundWidget);
 
 public:
-	FPropertyView();
-	~FPropertyView() { }
+	FPropertyGrid();
+	~FPropertyGrid() { }
 
 	// Arrange tree
 	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);

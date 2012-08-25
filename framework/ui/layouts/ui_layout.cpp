@@ -10,34 +10,6 @@
 F_CLASS_REGISTER(FFillLayout);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Construct
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FLayout::Construct(const FPropertyTreeHashKey& Properties)
-{
-	const char* ppFlagTbl[] = { "background", 0x0 };
-
-	if (!LSuperClass::Construct(Properties))
-		return false;
-	
-	Properties.ParseFlags("LAYOUTFLAGS", ppFlagTbl, m_LayoutFlags);
-
-	return true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnPaint
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FLayout::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
-{
-	if (m_LayoutFlags.IsSet(LAYOUTFLAG_BACKGROUND))
-		pStyle->PaintBrush(pCanvas, "PANEL.BACKGROUND", Rect);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddChildFromProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

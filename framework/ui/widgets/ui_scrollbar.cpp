@@ -200,6 +200,8 @@ F_CLASS_REGISTER(FScrollBarVertical);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FScrollBarVertical::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	int ThumbHeight = Rect.GetHeight();
 	int ThumbPosition = 0;
 

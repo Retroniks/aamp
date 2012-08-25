@@ -123,7 +123,7 @@ void FGUITextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, c
 	m_Text.InsertAt(m_CursorPos, Text);
 	SetCursorPos(m_CursorPos + Text.GetLength());
 
-	m_Signal_OnKeyboardEvent(FGUIInputEvent(m_This.Lock(), Event));
+	m_Signal_OnKeyboardEvent(FGUIInputEvent(GetThis(), Event));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -186,7 +186,7 @@ void FGUITextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Even
 				break;
 		}
 
-		m_Signal_OnKeyboardEvent(FGUIInputEvent(m_This.Lock(), Event));
+		m_Signal_OnKeyboardEvent(FGUIInputEvent(GetThis(), Event));
 	}
 	else if (ScanCodeEvent.IsRelease())
 	{

@@ -47,6 +47,8 @@ void FPropertyWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrang
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPropertyWidget::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
 
@@ -88,7 +90,7 @@ void FPropertyWidget::CalculateKeyAndValueRects(const FCanvasRect& LayoutRect, F
 // Function:	SetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyWidget::SetProperty(FPropertyView* pPropertyView, const FString& Key, FProperty::LType Type)
+void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type)
 {
 	m_Key = Key;
 	m_Type = Type;

@@ -10,7 +10,7 @@
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_textbox.h>
 #include <framework/ui/widgets/ui_checkbox.h>
-#include "ui_propertyview.h"
+#include "ui_propertygrid.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyWidgetConstraint
@@ -58,7 +58,7 @@ public:
 	virtual void OnPropertyChanged() { }
 
 	// Set property
-	void SetProperty(FPropertyView* pPropertyView, const FString& Key, FProperty::LType Type);
+	void SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type);
 	// Set constraint
 	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
 	// Calculates the rectangles for the key and value widgets
@@ -75,7 +75,7 @@ public:
 
 protected:
 	// Pointer to the property view this widget belongs to
-	FPropertyView* m_pPropertyView;
+	FPropertyGrid* m_pPropertyView;
 	// Property key
 	FString m_Key;
 	// Property type

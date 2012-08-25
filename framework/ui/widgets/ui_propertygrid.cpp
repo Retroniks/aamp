@@ -1,10 +1,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_propertyview.cpp
+// File: ui_propertygrid.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "ui_propertyview.h"
+#include "ui_propertygrid.h"
 #include "ui_propertywidgets.h"
 
 #define F_TEMPLATEKEY_KEY			"Key"
@@ -13,13 +13,13 @@
 #define F_TEMPLATEKEY_HIDDEN		"bHidden"
 #define F_TEMPLATEKEY_READONLY		"bReadOnly"
 
-F_CLASS_REGISTER(FPropertyView);
+F_CLASS_REGISTER(FPropertyGrid);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FPropertyView
+// Function:	FPropertyGrid
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPropertyView::FPropertyView()
+FPropertyGrid::FPropertyGrid()
 {
 	m_TreeWidget = FClassFactory::Create<FTreeWidget>();
 }
@@ -28,7 +28,7 @@ FPropertyView::FPropertyView()
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyView::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FPropertyGrid::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_TreeWidget, rArrangedWidget.GetLayoutRect(pStyle));
 }
@@ -37,7 +37,7 @@ void FPropertyView::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArranged
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyView::Clear()
+void FPropertyGrid::Clear()
 {
 	m_ChangedProperties.Clear();
 	m_DefaultProperties.Clear();
@@ -48,7 +48,7 @@ void FPropertyView::Clear()
 // Function:	SetTemplate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyView::SetTemplate(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties)
+void FPropertyGrid::SetTemplate(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties)
 {
 	m_TreeWidget->Clear();
 	m_DefaultProperties.Clear();
@@ -68,7 +68,7 @@ void FPropertyView::SetTemplate(const FPropertyTreeStringKey& Template, const FP
 // Function:	AddPropertyFromTemplate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyView::AddPropertyFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
+void FPropertyGrid::AddPropertyFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
 {
 	FString Key;
 	FSharedPtr<FWidget> Widget;
@@ -127,8 +127,7 @@ void FPropertyView::AddPropertyFromTemplate(const FPropertyTreeStringKey& Templa
 		// Category
 		FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
 		Label->SetText(Key);
-		Label->SetMargin(FCanvasMargin(4, 8));
-		Label->SetBackground("PROPERTYWIDGET");
+		Label->SetStyle("FPROPERTYGRID.CATEGORY");
 
 		FSharedPtr<FTreeWidget> ChildTree = FClassFactory::Create<FTreeWidget>();
 		ChildTree->SetWidget(Label);
@@ -144,7 +143,7 @@ void FPropertyView::AddPropertyFromTemplate(const FPropertyTreeStringKey& Templa
 // Function:	GetChildren
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyView::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
+void FPropertyGrid::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 {
 	rChildren.Clear();
 	rChildren.PushBack(m_TreeWidget);
@@ -154,20 +153,20 @@ void FPropertyView::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 // Function:	SetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyView::SetProperty(const FString& Key, const FProperty& Property)
+void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 {
 	F_ASSERT2(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
 
 	m_ChangedProperties.SetProperty(Key, Property);
 
-//	m_Signal_OnChange(FGUIPropertyListChangeEvent(m_This.Lock(), m_ChangedProperties));
+//	m_Signal_OnChange(FGUIPropertyListChangeEvent(GetThisSP(), m_ChangedProperties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ResetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyView::ResetProperty(const FString& Key)
+void FPropertyGrid::ResetProperty(const FString& Key)
 {
 	m_ChangedProperties.RemoveProperty(Key);
 }
@@ -176,7 +175,7 @@ void FPropertyView::ResetProperty(const FString& Key)
 // Function:	GetProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FProperty& FPropertyView::GetProperty(const FString& Key)
+const FProperty& FPropertyGrid::GetProperty(const FString& Key)
 {
 	if (m_ChangedProperties.IsPropertyKeyUsed(Key))
 		return m_ChangedProperties.GetProperty(Key);

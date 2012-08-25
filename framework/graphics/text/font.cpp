@@ -101,7 +101,7 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size)
 		return *It;
 
 	// Add to the cache
-	FSharedPtr<FFont> Font(FNew FFont(m_This.Lock(), Size));
+	FSharedPtr<FFont> Font(FNew FFont(GetThis(), Size));
 	m_FontCache[Key] = Font;
 	return Font;
 }

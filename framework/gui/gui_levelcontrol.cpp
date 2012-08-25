@@ -78,7 +78,7 @@ bool FGUILevelControl::OnMouseClick(const FInputState& InputState, int Button)
 {
 	if (Button == F_INPUT_MOUSE_0)
 	{
-		m_pRoot->LockChild(m_This.Lock());
+		m_pRoot->LockChild(GetThis());
 		m_ButtonStatus = 1;
 	}
 

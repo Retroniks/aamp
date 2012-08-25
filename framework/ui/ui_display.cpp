@@ -189,16 +189,17 @@ void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewpor
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
 {
+	FWidget* pWidget = ArrangedWidget.GetWidget();
 	int PaintFlags = 0;
 
-	if (m_FocusedWidget.Lock() == ArrangedWidget.GetWidget())
+	if (m_FocusedWidget.Lock() == pWidget)
 		PaintFlags |= FWidget::PAINTFLAG_FOCUSED;
-	if (m_HoveredWidget.Lock() == ArrangedWidget.GetWidget())
+	if (m_HoveredWidget.Lock() == pWidget)
 		PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 
 	pCanvas->PushViewport(ArrangedWidget.GetRect());
 
-	ArrangedWidget.GetWidget()->OnPaint(pStyle, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
+	pWidget->OnPaint(pStyle, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
 
 	int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
@@ -235,7 +236,7 @@ FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& Ar
 				return Widget;
 		}
 
-		return ArrangedWidget.GetWidget()->m_This.Lock();
+		return ArrangedWidget.GetWidget()->GetThis();
 	}
 
 	return FSharedPtr<FWidget>();

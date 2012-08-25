@@ -109,7 +109,7 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUITreeViewItem::TryDragAndDrop(FDragAndDropSP& rDragAndDrop)
 {
-	rDragAndDrop.Reset(FNew FGUIDragAndDrop_TreeViewItem(m_This));
+	rDragAndDrop.Reset(FNew FGUIDragAndDrop_TreeViewItem(GetThisWeak()));
 	return true;
 }
 
@@ -226,7 +226,7 @@ void FGUITreeView::Clear()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUITreeView::AddItem(const FGUITreeViewItemSP& Item, FGUITreeViewItemSP Parent)
 {
-	Item->SetOwner(m_This.Lock());
+	Item->SetOwner(GetThis());
 
 	if (Parent)
 		Parent->m_Items.PushBack(Item);

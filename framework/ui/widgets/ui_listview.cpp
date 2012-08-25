@@ -16,9 +16,9 @@ F_CLASS_REGISTER(FListView);
 FListView::FListView()
 {
 	m_VerticalScrollBar = FClassFactory::Create<FScrollBarVertical>();
-	m_VerticalScrollBar->SetMargin(FCanvasMargin(2));
+	m_VerticalScrollBar->SetStyle("FLISTVIEW.VERTICALSCROLLBAR");
 	m_StackPanel = FClassFactory::Create<FStackLayout>();
-	m_StackPanel->SetMargin(FCanvasMargin(4));
+	m_StackPanel->SetStyle("FLISTVIEW.STACKPANEL");
 	m_StackPanel->SetScrollBar(m_VerticalScrollBar);
 
 	FDockLayout::AddChildFromProperties(m_VerticalScrollBar, FDockLayout::DOCK_RIGHT);
@@ -46,6 +46,8 @@ bool FListView::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FListView::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	pStyle->PaintBrush(pCanvas, "LISTVIEW", Rect);
 }
 

@@ -92,6 +92,8 @@ public:
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
 	// Find a image by name
 	const FUIBrush* FindBrush(const FHashKey& NameHash) const;
+	// Find a style by name
+	const FWidgetStyle* FindStyle(const FHashKey& NameHash) const;
 
 	// Returns a specific font
 	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace = F_UI_TYPEFACE_DEFAULT, int Size = 0) const;

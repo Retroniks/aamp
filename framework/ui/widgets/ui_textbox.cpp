@@ -50,6 +50,8 @@ bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
 	const FFont* pFont = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
 	const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
@@ -127,7 +129,7 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 	SetCursorPosition(m_CursorPosition + Text.GetLength());
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(m_This, Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(GetThis(), Event));
 
 	m_CursorBlinkStart = FSystem::GetTime();
 }
@@ -197,7 +199,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 			break;
 		}
 
-		//m_Signal_OnKeyboardEvent(FGUIInputEvent(m_This.Lock(), Event));
+		//m_Signal_OnKeyboardEvent(FGUIInputEvent(GetThisSP(), Event));
 	}
 	else if (ScanCodeEvent.IsRelease())
 	{
@@ -211,7 +213,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 	}
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(m_This, Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(GetThis(), Event));
 
 	m_CursorBlinkStart = FSystem::GetTime();
 }
