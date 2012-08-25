@@ -11,7 +11,7 @@
 #include "ui_event.h"
 
 class FWidget;
-class FUIStyle;
+class FStyleSheet;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FUIDisplay
@@ -24,7 +24,7 @@ public:
 	~FUIDisplay();
 
 	// Paint
-	void UpdateAndPaint(FUIStyle*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	void UpdateAndPaint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
 	// Start text input
@@ -43,11 +43,11 @@ public:
 
 private:
 	// Update widgets
-	void UpdateRecursively(FUIStyle*, const FStepInfo&, const FArrangedWidget&);
+	void UpdateRecursively(FStyleSheet*, const FStepInfo&, const FArrangedWidget&);
 	// Arrange widgets recursively
-	void ArrangeRecursively(FUIStyle*, const FCanvasRect& Viewport);
+	void ArrangeRecursively(FStyleSheet*, const FCanvasRect& Viewport);
 	// Paint widgets recursively
-	void PaintRecursively(FUIStyle*, FCanvas*, const FArrangedWidget&);
+	void PaintRecursively(FStyleSheet*, FCanvas*, const FArrangedWidget&);
 
 	// Handle mouse move event
 	void HandleMouseMove(const FInputState&);

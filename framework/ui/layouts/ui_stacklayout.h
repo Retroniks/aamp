@@ -33,7 +33,7 @@ public:
 	// Update scrolling
 	virtual void OnUpdate(const FStepInfo&);
 	// Arrange children
-	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 
 	// Set an optional scrollbar
 	void SetScrollBar(const FSharedPtr<FScrollBar>& ScrollBar) { m_ScrollBar = ScrollBar; }

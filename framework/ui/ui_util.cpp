@@ -4,30 +4,21 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "ui_style.h"
+#include "ui_stylesheet.h"
 #include "ui_util.h"
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStyleName
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCachedWidgetStyle::SetStyleName(const FHashKey& Name)
-{
-	m_pWidgetStyle = 0x0;
-	m_Name = Name;
-}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Get
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FWidgetStyle* FCachedWidgetStyle::Get(const FUIStyle* pStyle) const
+const FStyle* FCachedStyle::Get(const FStyleSheet* pStyleSheet, const FHashKey& Name) const
 {
-	if (!m_pWidgetStyle || pStyle != m_pStyle)
+	if (!m_pStyle || pStyleSheet != m_pStyleSheet || Name != m_Name)
 	{
-		m_pStyle = pStyle;
-		m_pWidgetStyle = pStyle->FindStyle(m_Name);
+		m_Name = Name;
+		m_pStyleSheet = pStyleSheet;
+		m_pStyle = pStyleSheet->FindStyle(Name);
 	}
 
-	return m_pWidgetStyle;
+	return m_pStyle;
 }

@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/math/mathutil.h>
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_treewidget.h"
 
 F_CLASS_REGISTER(FTreeWidget);
@@ -14,14 +14,14 @@ F_CLASS_REGISTER(FTreeWidget);
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTreeWidgetState::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	if (m_State == STATE_EXPANDED)
-		pStyle->PaintBrush(pCanvas, "TREEVIEW.COLLAPSE", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.COLLAPSE", Rect);
 	else if (m_State == STATE_COLLAPSED)
-		pStyle->PaintBrush(pCanvas, "TREEVIEW.EXPAND", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.EXPAND", Rect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -55,24 +55,25 @@ FTreeWidget::FTreeWidget()
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
 	const int nChildren = m_Children.GetLength();
 
 	if (m_Widget)
 	{
-		ivec2 WidgetDesiredSize = m_Widget->GetDesiredSize(pStyle, LayoutRect);
+		ivec2 WidgetDesiredSize = m_Widget->GetDesiredSize(pStyleSheet, LayoutRect);
 
 		// Arrange expand/collapse button
 		{
-			const FUIBrush* pBrush = pStyle->FindBrush("TREEVIEW.COLLAPSE");
+			const FUIBrush* pBrush = pStyleSheet->FindBrush("TREEVIEW.COLLAPSE");
 			FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(LayoutRect.GetLeft(), LayoutRect.GetTop(), pBrush->GetWidth(), WidgetDesiredSize.y);
+			ButtonRect -= m_Widget->GetMargin(pStyleSheet);
 
 			if (m_Children.IsNonEmpty())
-				rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_State, ButtonRect);
+				rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_State, ButtonRect);
 
 			LayoutRect.MoveLeft(ButtonRect.GetWidth());
 		}
@@ -81,7 +82,7 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		{	
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), WidgetDesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-			rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Widget, ChildRect);
+			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Widget, ChildRect);
 		}
 	}
 
@@ -94,11 +95,11 @@ void FTreeWidget::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		{
 			FWidget* pChild = m_Children[i];
 
-			ivec2 DesiredSize = pChild->GetDesiredSize(pStyle, LayoutRect);
+			ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
 
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), DesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, 0, VerticalOffset);
-			rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
+			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
 
 			VerticalOffset += ChildRect.GetHeight();
 		}
@@ -130,12 +131,12 @@ void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTreeWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FTreeWidget::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	int Height = 0;
 
 	if (m_Widget)
-		Height += m_Widget->GetDesiredSize(pStyle, LayoutRect).y;
+		Height += m_Widget->GetDesiredSize(pStyleSheet, LayoutRect).y;
 
 	bool bCollapsed = m_Widget && m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED;
 	FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
@@ -145,7 +146,7 @@ ivec2 FTreeWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect
 		// Measure children
 		int ChildrenHeight = 0;
 		for (int i = m_Children.GetLength(); i--;)
-			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyle, LayoutRect).y;
+			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, LayoutRect).y;
 
 		// Animate some
 		fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceChange);

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_style.h
+// File: ui_stylesheet.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,10 +77,10 @@ struct FUIBrush
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIStyle
+// Class:		FStyleSheet
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FUIStyle
+class FStyleSheet
 {
 public:
 	typedef FDelegate2<const FString&, FImage&, bool> LImageLoader;
@@ -93,7 +93,7 @@ public:
 	// Find a image by name
 	const FUIBrush* FindBrush(const FHashKey& NameHash) const;
 	// Find a style by name
-	const FWidgetStyle* FindStyle(const FHashKey& NameHash) const;
+	const FStyle* FindStyle(const FHashKey& NameHash) const;
 
 	// Returns a specific font
 	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace = F_UI_TYPEFACE_DEFAULT, int Size = 0) const;
@@ -106,7 +106,7 @@ private:
 	// Brush definitions
 	FMap<uint32, FUIBrush> m_Brushes;
 	// All image definitions
-	FMap<uint32, FWidgetStyle> m_Styles;
+	FMap<uint32, FStyle> m_Styles;
 	// Skin texture
 	FTexture m_Texture;
 	// Type faces

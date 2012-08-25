@@ -8,7 +8,7 @@
 #include <framework/ui/ui_event_generic.h>
 #include <framework/ui/ui_display.h>
 #include <framework/ui/ui_widget.h>
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_button.h"
 
 F_CLASS_REGISTER(FButton);
@@ -33,9 +33,9 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FButton::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	ivec2 TextOffset;
 
@@ -45,23 +45,23 @@ void FButton::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRec
 	if (m_Type == TYPE_STANDARD)
 	{
 		if (m_Status == STATUS_DOWN)
-			pStyle->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
+			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
 		else
-			pStyle->PaintBrush(pCanvas, "BUTTON.UP", Rect);
+			pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
 	}
 	else if (m_Type == TYPE_TAB)
 	{
 		if (m_Status == STATUS_DOWN)
-			pStyle->PaintBrush(pCanvas, "TABBUTTON.DOWN", Rect);
+			pStyleSheet->PaintBrush(pCanvas, "TABBUTTON.DOWN", Rect);
 		else
-			pStyle->PaintBrush(pCanvas, "TABBUTTON.UP", Rect);
+			pStyleSheet->PaintBrush(pCanvas, "TABBUTTON.UP", Rect);
 	}
 
 	//if (PaintFlags & PAINTFLAG_HOVERED)
-	//	pStyle->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
+	//	pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
-	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
-	const FColor32& TextColor = pStyle->GetColor(F_UI_COLOR_TEXT);
+	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FColor32& TextColor = pStyleSheet->GetColor(F_UI_COLOR_TEXT);
 
 	pCanvas->PaintText(Rect + TextOffset, m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }
@@ -109,14 +109,14 @@ void FButton::OnMouseLeave(const FArrangedWidget&, const FInputState&)
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FButton::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FButton::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	if (m_CachedDesiredSize.IsDirty(pStyle))
+	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
-		m_CachedDesiredSize.Refresh(pStyle, ivec2(FMax(70, Measure.x + 32), Measure.y * 3));
+		m_CachedDesiredSize.Refresh(pStyleSheet, ivec2(FMax(70, Measure.x + 32), Measure.y * 3));
 	}
 
 	return m_CachedDesiredSize;

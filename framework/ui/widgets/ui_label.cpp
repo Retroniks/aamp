@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_label.h"
 
 F_CLASS_REGISTER(FLabel);
@@ -37,11 +37,11 @@ bool FLabel::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FLabel::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FLabel::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 	
 	int TextStyle = F_TEXTSTYLE_ALIGN_V_CENTER;
 
@@ -51,7 +51,7 @@ void FLabel::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
 
 	// Text
-	pCanvas->PaintText(Rect, m_Text, Font, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle);
+	pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_Text, Font, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,14 +68,14 @@ void FLabel::SetText(const FString& Text)
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FLabel::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FLabel::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	if (m_CachedDesiredSize.IsDirty(pStyle))
+	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 		ivec2 DesiredSize = FTextProcessor::Measure(m_Text, Font);
 
-		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
+		m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
 	}
 
 	return m_CachedDesiredSize;

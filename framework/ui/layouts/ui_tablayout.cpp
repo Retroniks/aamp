@@ -39,9 +39,9 @@ bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
+	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	const int nTabs = m_Tabs.GetLength();
 
 	int TabBarWidth = 0;
@@ -51,7 +51,7 @@ void FTabLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 	for (int i = nTabs; i--;)
 	{
 		FButton* pButton = m_Tabs[i].m_Button;
-		ivec2 DesiredSize = pButton->GetDesiredSize(pStyle, LayoutRect);
+		ivec2 DesiredSize = pButton->GetDesiredSize(pStyleSheet, LayoutRect);
 
 		FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(DesiredSize);
 		ButtonRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, -TabBarWidth);
@@ -59,7 +59,7 @@ void FTabLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 		TabBarWidth += DesiredSize.x;
 		TabBarHeight = FMax(TabBarHeight, DesiredSize.y);
 
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pButton, ButtonRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pButton, ButtonRect);
 	}
 
 	// Long name label
@@ -68,7 +68,7 @@ void FTabLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 		FCanvasRect LabelRect = FCanvasRect::SizeConstruct(LayoutRect.GetTopLeftPosition(), ivec2(LayoutRect.GetWidth() - TabBarWidth, TabBarHeight));
 
 		m_LongNameLabel->SetText(m_Tabs[m_iActiveTab].m_LongName);
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_LongNameLabel, LabelRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_LongNameLabel, LabelRect);
 	}
 
 	// Arrange tab content
@@ -76,7 +76,7 @@ void FTabLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWid
 	{
 		FCanvasRect ChildRect = LayoutRect;
 		ChildRect.MoveTop(TabBarHeight);
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
 	}
 }
 

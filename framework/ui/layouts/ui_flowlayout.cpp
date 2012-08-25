@@ -17,7 +17,7 @@ class FFlowLayout : public FLinearLayout
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 };
 
 F_CLASS_REGISTER(FFlowLayout);
@@ -26,9 +26,9 @@ F_CLASS_REGISTER(FFlowLayout);
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FAtlasPacker Packer(LayoutRect.GetTopLeftPosition(), LayoutRect.GetDimensions());
 
 	int nChildren = m_Children.GetLength();
@@ -40,12 +40,12 @@ void FFlowLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		ivec2 RectPos;
 		ivec2 RectSize;
 
-		RectSize = pChild->GetDesiredSize(pStyle, LayoutRect);
+		RectSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
 
 		if (!Packer.Pack(RectSize, RectPos))
 			continue;
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(RectPos, RectSize);
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
 	}
 }

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_layout.h"
 
 F_CLASS_REGISTER(FFillLayout);
@@ -23,12 +23,12 @@ void FFillLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFillLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FFillLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	if (m_Child)
 	{
-		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_Child, LayoutRect);
+		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Child, LayoutRect);
 	}
 }
 

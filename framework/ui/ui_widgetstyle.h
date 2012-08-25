@@ -24,10 +24,10 @@ enum FWidgetStyleProperty
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FWidgetStyle
+// Class:		FStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FWidgetStyle
+struct FStyle
 {
 	// Load from property tree
 	void Load(const FPropertyTreeHashKey&);

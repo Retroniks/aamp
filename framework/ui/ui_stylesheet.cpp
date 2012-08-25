@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_style.cpp
+// File: ui_stylesheet.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -8,7 +8,7 @@
 #include <framework/base/adt/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include <framework/graphics/raster/image.h>
-#include "ui_style.h"
+#include "ui_stylesheet.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Paint
@@ -103,7 +103,7 @@ void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader)
+bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
 	FPropertyTreeHashKey Properties;
 	FBlockFileReader Reader(Filename);
@@ -163,7 +163,7 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 				
 				if (!Packer.Pack(BrushDimensions, BrushPosition))
 				{
-					FTraceMessage("[FUIStyle] UI brush image does not fit in the brush atlas\n");
+					FTraceMessage("[FStyleSheet] UI brush image does not fit in the brush atlas\n");
 					continue;
 				}
 
@@ -192,7 +192,7 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 		{
 			const FPropertyTreeHashKey& Properties = **It;
 
-			FWidgetStyle Style;
+			FStyle Style;
 			Style.Load(Properties);
 
 			m_Styles[It.GetKey()] = Style;
@@ -206,7 +206,7 @@ bool FUIStyle::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeF
 // Function:	PaintBrush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FindBrush(NameHash)->Paint(pCanvas, Rect, Color);
 }
@@ -215,7 +215,7 @@ void FUIStyle::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCan
 // Function:	FindImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FUIBrush* FUIStyle::FindBrush(const FHashKey& NameHash) const
+const FUIBrush* FStyleSheet::FindBrush(const FHashKey& NameHash) const
 {
 	FMap<uint32, FUIBrush>::LConstIterator It = m_Brushes.Find(NameHash);
 	if (It)
@@ -229,11 +229,11 @@ const FUIBrush* FUIStyle::FindBrush(const FHashKey& NameHash) const
 // Function:	FindStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FWidgetStyle* FUIStyle::FindStyle(const FHashKey& NameHash) const
+const FStyle* FStyleSheet::FindStyle(const FHashKey& NameHash) const
 {
 	if (NameHash != F_HASH32_EMPTYSTRING)
 	{
-		FMap<uint32, FWidgetStyle>::LConstIterator It = m_Styles.Find(NameHash);
+		FMap<uint32, FStyle>::LConstIterator It = m_Styles.Find(NameHash);
 		if (It)
 			return &*It;
 	}
@@ -245,7 +245,7 @@ const FWidgetStyle* FUIStyle::FindStyle(const FHashKey& NameHash) const
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FFont> FUIStyle::GetFont(FUITypeFace TypeFace, int Size) const
+FSharedPtr<FFont> FStyleSheet::GetFont(FUITypeFace TypeFace, int Size) const
 {
 	Size = Size > 0 ? Size : m_DefaultFontSize;
 	return m_TypeFaces[TypeFace]->GetFont(Size);

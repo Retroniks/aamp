@@ -28,9 +28,9 @@ FPropertyGrid::FPropertyGrid()
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyGrid::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FPropertyGrid::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	rArrangedWidget.ArrangeChild(pStyle, rAllocator, m_TreeWidget, rArrangedWidget.GetLayoutRect(pStyle));
+	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_TreeWidget, rArrangedWidget.GetLayoutRect(pStyleSheet));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

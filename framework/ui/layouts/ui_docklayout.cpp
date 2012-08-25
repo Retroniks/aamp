@@ -14,9 +14,9 @@ F_CLASS_REGISTER(FDockLayout);
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
 	int nChildren = m_Children.GetLength();
@@ -31,22 +31,22 @@ void FDockLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		switch (Dock)
 		{
 		case DOCK_TOP:
-			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect);
 			LayoutRect.MoveTop(DesiredSize[1]);
 			ChildRect.SetBottom(LayoutRect.GetTop());
 			break;
 		case DOCK_LEFT:
-			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect);
 			LayoutRect.MoveLeft(DesiredSize[0]);
 			ChildRect.SetRight(LayoutRect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
-			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect);
 			LayoutRect.MoveBottom(-DesiredSize[1]);
 			ChildRect.SetTop(LayoutRect.GetBottom());
 			break;
 		case DOCK_RIGHT:
-			DesiredSize = pChild->GetDesiredSize(pStyle, ChildRect);
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect);
 			LayoutRect.MoveRight(-DesiredSize[0]);
 			ChildRect.SetLeft(LayoutRect.GetRight());
 			break;
@@ -55,7 +55,7 @@ void FDockLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 			break;
 		}
 
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
 
 		// If no space is left just return	
 		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)
@@ -91,7 +91,7 @@ void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDoc
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FDockLayout::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FDockLayout::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	const int nChildren = m_Children.GetLength();
 

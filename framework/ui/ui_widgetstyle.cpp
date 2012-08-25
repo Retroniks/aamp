@@ -16,7 +16,7 @@ static const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" 
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetStyle::Load(const FPropertyTreeHashKey& Properties)
+void FStyle::Load(const FPropertyTreeHashKey& Properties)
 {
 	const FCanvasMargin DefaultMargin;
 

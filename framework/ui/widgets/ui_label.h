@@ -24,14 +24,14 @@ public:
 	// Construct label
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint label
-	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 	// Set label text
 	void SetText(const FString& Text);
 
 protected:
 	// Calculates the labels desired size
-	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 private:
 	// Label text

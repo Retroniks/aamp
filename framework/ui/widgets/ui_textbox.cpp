@@ -8,7 +8,7 @@
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_event_generic.h>
 #include <framework/ui/ui_display.h>
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_textbox.h"
 
 F_CLASS_REGISTER(FTextBox);
@@ -48,13 +48,13 @@ bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
-	const FFont* pFont = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
-	const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
+	const FFont* pFont = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FUIBrush* pBrush = pStyleSheet->FindBrush("TEXTBOX");
 
 	int TextStyle = m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
 
@@ -76,7 +76,7 @@ void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRe
 
 	// Paint highlight
 	if (bFocused)
-		pStyle->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	// Paint text
 	if (m_Text.GetLength() > 0 || (PaintFlags & PAINTFLAG_FOCUSED))
@@ -86,14 +86,14 @@ void FTextBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRe
 		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CursorPosition;
 		TextEditParams.m_CursorPosition = m_CursorPosition;
 		TextEditParams.m_SelectionPosition = m_SelectionStart;
-		TextEditParams.m_SelectionColor = pStyle->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);
+		TextEditParams.m_SelectionColor = pStyleSheet->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);
 
 		// Cursor blink
 		if (TextEditParams.m_bPaintCursor)
 			TextEditParams.m_bPaintCursor &= FModulo(FSystem::GetTime() - m_CursorBlinkStart, 1.0) <= 0.5;
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
-		pCanvas->PaintText(TextRect, m_Text, pFont, pStyle->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
+		pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
 		pCanvas->PopViewport();
 	}
 }
@@ -222,14 +222,14 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FTextBox::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 	{
-		const FUIBrush* pBrush = pStyle->FindBrush("TEXTBOX");
+		const FUIBrush* pBrush = pStyleSheet->FindBrush("TEXTBOX");
 		Measure += pBrush->m_TextureMargin;
 	}
 

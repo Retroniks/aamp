@@ -46,10 +46,10 @@ void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStackLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	const int nChildren = m_Children.GetLength();
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
 	int StackLength = 0;
 	int ScrollOffset = 0;
@@ -61,7 +61,7 @@ void FStackLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedW
 
 		if (m_StackLayoutFlags.IsSet(STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT))
 		{
-			int ChildHeight = m_Children[0]->GetDesiredSize(pStyle, LayoutRect).y;
+			int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, LayoutRect).y;
 			int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;
 
 			int PositionOffset = ScrollOffset % ChildHeight;
@@ -84,7 +84,7 @@ void FStackLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedW
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
-				rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
+				rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
 
 				PositionOffset += ChildHeight;
 			}
@@ -94,7 +94,7 @@ void FStackLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedW
 			for (int i = 0; i < nChildren; i++)
 			{
 				FWidget* pChild = m_Children[i];
-				ivec2 DesiredSize = pChild->GetDesiredSize(pStyle, LayoutRect);
+				ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
 
 				int PositionOffset = ScrollOffset + StackLength;
 				StackLength += DesiredSize.y;
@@ -102,7 +102,7 @@ void FStackLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedW
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), DesiredSize.y));
 
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
-				rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
+				rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
 			}
 		}
 	}

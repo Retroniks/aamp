@@ -6,7 +6,7 @@
 
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/layouts/ui_layout.h>
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWindow
@@ -20,7 +20,7 @@ public:
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint window
-	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 private:
 	// Caption text
@@ -48,9 +48,9 @@ bool FWindow::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWindow::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FWindow::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	pStyle->PaintBrush(pCanvas, "WINDOW.FORM", Rect);
+	pStyleSheet->PaintBrush(pCanvas, "WINDOW.FORM", Rect);
 }

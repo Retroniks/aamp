@@ -18,11 +18,11 @@ public:
 	// Construct grid layout
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
-	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 
 protected:
 	// Calculates the desired size of all childs
-	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 private:
 	int m_nRows;
@@ -52,9 +52,9 @@ bool FGridLayout::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGridLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyle);
+	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
 	int RectWidth = LayoutRect.GetWidth();
 	int RectHeight = LayoutRect.GetHeight();
@@ -70,7 +70,7 @@ void FGridLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 		int GridY = (GridIndex / m_nColumns) * GridHeight + LayoutRect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
-		rArrangedWidget.ArrangeChild(pStyle, rAllocator, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
 	}
 }
 
@@ -78,7 +78,7 @@ void FGridLayout::OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWi
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGridLayout::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FGridLayout::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	FArrayInplacePOD<int, 32> RowHeight;
 	FArrayInplacePOD<int, 32> ColumnWidth;
@@ -94,7 +94,7 @@ ivec2 FGridLayout::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect
 		int iRow = (GridIndex / m_nColumns);
 		int iColumn = (GridIndex % m_nColumns);
 
-		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyle, LayoutRect);
+		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
 	
 		RowHeight[iRow] = FMax(RowHeight[iRow], ChildDesiredSize.y);
 		ColumnWidth[iColumn] = FMax(ColumnWidth[iColumn], ChildDesiredSize.x);

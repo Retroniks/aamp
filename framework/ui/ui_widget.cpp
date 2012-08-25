@@ -6,7 +6,7 @@
 
 #include <framework/base/adt/propertyutil.h>
 #include "ui_compoundwidget.h"
-#include "ui_style.h"
+#include "ui_stylesheet.h"
 #include "ui_widget.h"
 #include "ui_event.h"
 
@@ -19,7 +19,7 @@ const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 }
 // Function:	ArrangeRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::ArrangeRoot(const FUIStyle* pStyle, FMemoryAllocatorLinear& rAllocator, FWidget* pRoot, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeRoot(const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pRoot, const FCanvasRect& Rect)
 {
 	m_Rect = Rect;
 	m_pWidget = pRoot;
@@ -27,20 +27,20 @@ void FArrangedWidget::ArrangeRoot(const FUIStyle* pStyle, FMemoryAllocatorLinear
 	m_ppChildren = 0x0;
 	m_nChildren = m_nChildrenCapacity = 0;
 
-	pRoot->OnArrange(pStyle, *this, rAllocator);
+	pRoot->OnArrange(pStyleSheet, *this, rAllocator);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinear& rAllocator, FWidget* pChild, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pChild, const FCanvasRect& Rect)
 {
 	F_ASSERT(pChild && pChild->GetThis());
 
-	FCanvasRect AlignedRect = pChild->Align(pStyle, Rect);
+	FCanvasRect AlignedRect = pChild->Align(pStyleSheet, Rect);
 
-	if (GetLayoutRect(pStyle).Overlaps(AlignedRect))
+	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
 		if (m_nChildren >= m_nChildrenCapacity)
 		{
@@ -56,7 +56,7 @@ void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinea
 		pArrangedChild->m_pWidget = pChild;
 		pArrangedChild->m_pParent = this;
 
-		pChild->OnArrange(pStyle, *pArrangedChild, rAllocator);
+		pChild->OnArrange(pStyleSheet, *pArrangedChild, rAllocator);
 
 		m_ppChildren[m_nChildren++] = pArrangedChild;
 	}
@@ -66,9 +66,9 @@ void FArrangedWidget::ArrangeChild(const FUIStyle* pStyle, FMemoryAllocatorLinea
 // Function:	GetLayoutRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FArrangedWidget::GetLayoutRect(const FUIStyle* pStyle) const
+FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 {
-	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding(pStyle);
+	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding(pStyleSheet);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -188,16 +188,16 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	Align
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FWidget::Align(const FUIStyle* pStyle, FCanvasRect LayoutRect)
+FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRect)
 {
 	FCanvasRect Rect;
 
-	LayoutRect -= GetMargin(pStyle);
+	LayoutRect -= GetMargin(pStyleSheet);
 
 	switch (m_SizeRule)
 	{
 	case SIZERULE_AUTO:
-		Rect = FCanvasRect::SizeConstruct( GetLocalDesiredSize(pStyle, LayoutRect) );
+		Rect = FCanvasRect::SizeConstruct( GetLocalDesiredSize(pStyleSheet, LayoutRect) );
 		// Align in relation to layout rect
 		Rect.Align(LayoutRect, m_HorizontalAlignment, m_VerticalAlignment);
 		break;
@@ -214,12 +214,12 @@ FCanvasRect FWidget::Align(const FUIStyle* pStyle, FCanvasRect LayoutRect)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidget::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const FWidgetStyle* pWidgetStyle = pStyle->FindStyle(m_StyleName);
-	if (pWidgetStyle && pWidgetStyle->m_BrushName != F_HASH32_EMPTYSTRING)
+	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
+	if (pStyle && pStyle->m_BrushName != F_HASH32_EMPTYSTRING)
 	{
-		pStyle->PaintBrush(pCanvas, pWidgetStyle->m_BrushName, Rect);
+		pStyleSheet->PaintBrush(pCanvas, pStyle->m_BrushName, Rect);
 	}
 }
 
@@ -274,7 +274,7 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FWidget::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	F_ASSERT(false);
 	return ivec2(0, 0);
@@ -284,29 +284,30 @@ ivec2 FWidget::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& La
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	ivec2 Size = GetLocalDesiredSize(pStyle, LayoutRect);
+	ivec2 Size = GetLocalDesiredSize(pStyleSheet, LayoutRect);
 
-	Size += GetBorder(pStyle);
+	Size += GetPadding(pStyleSheet);
+	Size += GetBorder(pStyleSheet);
 
 	if (m_FixedWidth > 0)
 		Size.x = m_FixedWidth;
 	if (m_FixedHeight > 0)
 		Size.y = m_FixedHeight;
 
-	return Size + GetMargin(pStyle);
+	return Size + GetMargin(pStyleSheet);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetMargin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FCanvasMargin& FWidget::GetMargin(const FUIStyle* pStyle) const
+const FCanvasMargin& FWidget::GetMargin(const FStyleSheet* pStyleSheet) const
 {
-	const FWidgetStyle* pWidgetStyle = pStyle->FindStyle(m_StyleName);
-	if (pWidgetStyle)
-		return pWidgetStyle->m_Margin;
+	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
+	if (pStyle)
+		return pStyle->m_Margin;
 
 	return m_Margin;
 }
@@ -315,11 +316,11 @@ const FCanvasMargin& FWidget::GetMargin(const FUIStyle* pStyle) const
 // Function:	GetBorder
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FCanvasMargin& FWidget::GetBorder(const FUIStyle* pStyle) const
+const FCanvasMargin& FWidget::GetBorder(const FStyleSheet* pStyleSheet) const
 {
-	const FWidgetStyle* pWidgetStyle = pStyle->FindStyle(m_StyleName);
-	if (pWidgetStyle)
-		return pWidgetStyle->m_Border;
+	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
+	if (pStyle)
+		return pStyle->m_Border;
 
 	static FCanvasMargin Empty;
 	return Empty;
@@ -329,11 +330,11 @@ const FCanvasMargin& FWidget::GetBorder(const FUIStyle* pStyle) const
 // Function:	GetPadding
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FCanvasMargin& FWidget::GetPadding(const FUIStyle* pStyle) const
+const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 {
-	const FWidgetStyle* pWidgetStyle = pStyle->FindStyle(m_StyleName);
-	if (pWidgetStyle)
-		return pWidgetStyle->m_Padding;
+	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
+	if (pStyle)
+		return pStyle->m_Padding;
 
 	static FCanvasMargin Empty;
 	return Empty;

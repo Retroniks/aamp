@@ -6,7 +6,7 @@
 
 #include <framework/base/time/stepinfo.h>
 #include <framework/input/inputdrv.h>
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_scrollbar.h"
 
 const fp32 SCROLL_DAMPING = 4.0f;
@@ -122,12 +122,16 @@ bool FScrollBar::OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInput
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FScrollBar::Scroll(int Amount)
 {
-	fp32 Acceleration = fp32(Amount * m_Sensitivity);
+	// Only scroll if there are something to scroll
+	if (m_ContentHeight > m_WindowHeight)
+	{
+		fp32 Acceleration = fp32(Amount * m_Sensitivity);
 
-	if (FAbs(m_Speed) < SCROLL_DEADZONE || FSign(m_Speed) == FSign(Acceleration))
-		m_Speed += Acceleration;
-	else
-		m_Speed *= 0.1f;
+		if (FAbs(m_Speed) < SCROLL_DEADZONE || FSign(m_Speed) == FSign(Acceleration))
+			m_Speed += Acceleration;
+		else
+			m_Speed *= 0.1f;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -176,20 +180,6 @@ void FScrollBar::StopScrolling()
 	m_Error = 0.0f;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetThumbHeight
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//int FScrollBar::GetThumbHeight(int Height) const
-//{
-//	if (m_ContentHeight > m_WindowHeight)
-//	{
-//		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 16);
-//		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_ContentHeight - m_WindowHeight);
-//	}
-//	return 0;
-//}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 F_CLASS_REGISTER(FScrollBarVertical);
@@ -198,9 +188,9 @@ F_CLASS_REGISTER(FScrollBarVertical);
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FScrollBarVertical::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FScrollBarVertical::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	int ThumbHeight = Rect.GetHeight();
 	int ThumbPosition = 0;
@@ -219,19 +209,19 @@ void FScrollBarVertical::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const
 	else if (m_Speed < -SCROLL_DEADZONE) 
 		ThumbRect.MoveBottom(FRoundInt(m_Speed*-SCROLL_STICKINESS));
 
-	pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.BACKGROUND", Rect);
-	pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB", ThumbRect);
+	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.BACKGROUND", Rect);
+	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB", ThumbRect);
 
 	if (m_ContentHeight > m_WindowHeight)
-		pStyle->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB.USABLE", ThumbRect);
+		pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB.USABLE", ThumbRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FScrollBarVertical::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FScrollBarVertical::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	const FUIBrush* pBrush = pStyle->FindBrush("SCROLLBAR.VERTICAL.BACKGROUND");
+	const FUIBrush* pBrush = pStyleSheet->FindBrush("SCROLLBAR.VERTICAL.BACKGROUND");
 	return ivec2(pBrush->m_TextureRect.GetWidth(), LayoutRect.GetHeight());
 }

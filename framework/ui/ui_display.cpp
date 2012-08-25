@@ -31,7 +31,7 @@ FUIDisplay::~FUIDisplay()
 // Function:	UpdateAndPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+void FUIDisplay::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_SCOPE(FUIDisplay::UpdateAndPaint);
 
@@ -49,13 +49,13 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 		// Arrange widgets recursively
 		{
 			F_SCOPE(FUIDisplay::ArrangeRecursively);
-			ArrangeRecursively(pStyle, Viewport);
+			ArrangeRecursively(pStyleSheet, Viewport);
 		}
 
 		// Update arranged widgets
 		{
 			F_SCOPE(FUIDisplay::UpdateRecursively);
-			UpdateRecursively(pStyle, StepInfo, m_ArrangedWidgets);
+			UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgets);
 		}
 
 		// Find the widget hovered by the mouse cursor
@@ -84,7 +84,7 @@ void FUIDisplay::UpdateAndPaint(FUIStyle* pStyle, FCanvas* pCanvas, const FCanva
 
 		// Paint arranged widgets
 		pCanvas->PushViewport(Viewport);
-		PaintRecursively(pStyle, pCanvas, m_ArrangedWidgets);
+		PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgets);
 		pCanvas->PopViewport();
 	}
 }
@@ -157,7 +157,7 @@ void FUIDisplay::StopTextInput()
 // Function:	UpdateRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, const FArrangedWidget& ArrangedWidget)
+void FUIDisplay::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo& StepInfo, const FArrangedWidget& ArrangedWidget)
 {
 	FWidget* pWidget = ArrangedWidget.GetWidget();
 
@@ -171,23 +171,23 @@ void FUIDisplay::UpdateRecursively(FUIStyle* pStyle, const FStepInfo& StepInfo, 
 
 	int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
-		UpdateRecursively(pStyle, StepInfo, ArrangedWidget.GetChild(i));
+		UpdateRecursively(pStyleSheet, StepInfo, ArrangedWidget.GetChild(i));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::ArrangeRecursively(FUIStyle* pStyle, const FCanvasRect& Viewport)
+void FUIDisplay::ArrangeRecursively(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport)
 {
-	m_ArrangedWidgets.ArrangeRoot(pStyle, m_Allocator, m_RootWidget, Viewport);
+	m_ArrangedWidgets.ArrangeRoot(pStyleSheet, m_Allocator, m_RootWidget, Viewport);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PaintRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
+void FUIDisplay::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
 {
 	FWidget* pWidget = ArrangedWidget.GetWidget();
 	int PaintFlags = 0;
@@ -199,11 +199,11 @@ void FUIDisplay::PaintRecursively(FUIStyle* pStyle, FCanvas* pCanvas, const FArr
 
 	pCanvas->PushViewport(ArrangedWidget.GetRect());
 
-	pWidget->OnPaint(pStyle, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
+	pWidget->OnPaint(pStyleSheet, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
 
 	int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
-		PaintRecursively(pStyle, pCanvas, ArrangedWidget.GetChild(i));
+		PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
 
 	pCanvas->PopViewport();
 }

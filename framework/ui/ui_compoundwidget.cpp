@@ -16,8 +16,6 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), m_Padding);
-
 	// Create children
 	{
 		FPropertyTreeHashKey::LConstContainerIterator It = Properties.GetContainerIterator();
@@ -73,7 +71,7 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FCompoundWidget::GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FCompoundWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	return LSuperClass::GetDesiredSize(pStyle, LayoutRect) + GetPadding(pStyle);
+	return LSuperClass::GetDesiredSize(pStyleSheet, LayoutRect);
 }

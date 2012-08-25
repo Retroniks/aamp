@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
-#include <framework/ui/ui_style.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_checkbox.h"
 
 F_CLASS_REGISTER(FCheckBox);
@@ -32,16 +32,16 @@ bool FCheckBox::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCheckBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FCheckBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyle, pCanvas, Rect, PaintFlags);
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FUIBrush* pBrush;
 
 	if (m_Status == STATUS_CHECKED)
-		pBrush = pStyle->FindBrush("CHECKBOX.CHECKED");
+		pBrush = pStyleSheet->FindBrush("CHECKBOX.CHECKED");
 	else
-		pBrush = pStyle->FindBrush("CHECKBOX.UNCHECKED");
+		pBrush = pStyleSheet->FindBrush("CHECKBOX.UNCHECKED");
 
 	FCanvasRect BrushRect = FCanvasRect::SizeConstruct(pBrush->GetDimensions());
 	BrushRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_CENTER);
@@ -50,27 +50,27 @@ void FCheckBox::OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasR
 	FCanvasRect TextRect = Rect;
 	TextRect.MoveLeft(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
 
-	pCanvas->PaintText(TextRect, m_Text, pStyle->GetFont(), pStyle->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(), pStyleSheet->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetLocalDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FCheckBox::GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const
+ivec2 FCheckBox::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	if (m_CachedDesiredSize.IsDirty(pStyle))
+	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FUIBrush* pBrush = pStyle->FindBrush("CHECKBOX.CHECKED");
+		const FUIBrush* pBrush = pStyleSheet->FindBrush("CHECKBOX.CHECKED");
 		ivec2 BrushDimensions = pBrush->GetDimensions();
 
-		const FSharedPtr<FFont>& Font = pStyle->GetFont(F_UI_TYPEFACE_DEFAULT);
+		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 		ivec2 TextDimensions = FTextProcessor::Measure(m_Text, Font);
 
 		ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x, FMax(BrushDimensions.y, TextDimensions.y));
 		DesiredSize.x += CHECKBOX_TEXTSPACING;
 
-		m_CachedDesiredSize.Refresh(pStyle, DesiredSize);
+		m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
 	}
 
 	return m_CachedDesiredSize;

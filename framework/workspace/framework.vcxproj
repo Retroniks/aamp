@@ -168,7 +168,7 @@
     <ClCompile Include="..\ui\ui_compoundwidget.cpp" />
     <ClCompile Include="..\ui\ui_display.cpp" />
     <ClCompile Include="..\ui\ui_event.cpp" />
-    <ClCompile Include="..\ui\ui_style.cpp" />
+    <ClCompile Include="..\ui\ui_stylesheet.cpp" />
     <ClCompile Include="..\ui\ui_util.cpp" />
     <ClCompile Include="..\ui\ui_widget.cpp" />
     <ClCompile Include="..\ui\ui_widgetstyle.cpp" />
@@ -305,7 +305,7 @@
     <ClInclude Include="..\ui\ui_display.h" />
     <ClInclude Include="..\ui\ui_event.h" />
     <ClInclude Include="..\ui\ui_event_generic.h" />
-    <ClInclude Include="..\ui\ui_style.h" />
+    <ClInclude Include="..\ui\ui_stylesheet.h" />
     <ClInclude Include="..\ui\ui_util.h" />
     <ClInclude Include="..\ui\ui_widget.h" />
     <ClInclude Include="..\ui\ui_widgetstyle.h" />

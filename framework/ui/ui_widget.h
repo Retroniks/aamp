@@ -11,12 +11,13 @@
 #include <framework/base/adt/propertytree.h>
 #include <framework/base/math/vec2.h>
 #include <framework/graphics/raster/canvas.h>
+#include "ui_util.h"
 
 class FString;
 class FWidget;
-class FUIStyle;
 class FStepInfo;
 class FUIDisplay;
+class FStyleSheet;
 class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
@@ -34,9 +35,9 @@ public:
 	~FArrangedWidget() { } // Never called so don't put any members that allocate memory in this structure
 
 	// Arrange root widget. This will clear the hierarchy
-	void ArrangeRoot(const FUIStyle*, FMemoryAllocatorLinear&, FWidget* pRoot, const FCanvasRect& Rect);
+	void ArrangeRoot(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pRoot, const FCanvasRect& Rect);
 	// Arrange a child
-	void ArrangeChild(const FUIStyle*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect);
+	void ArrangeChild(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect);
 	// Invoke event
 	bool InvokeEvent(const FStringHash& NameHash, class FWidgetEvent* pEvent) const;
 	// Returns a pointer to the arranged form of a specific widget
@@ -45,7 +46,7 @@ public:
 	// Returns the number of children
 	int GetNumChildren() const { return m_nChildren; }
 	// Returns the rectangle used for layout child widgets
-	FCanvasRect GetLayoutRect(const FUIStyle*) const;
+	FCanvasRect GetLayoutRect(const FStyleSheet*) const;
 	// Returns the widgets arranged rectangle (not including margin)
 	const FCanvasRect& GetRect() const { return m_Rect; }
 	// Returns a specific child
@@ -107,14 +108,14 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Align widget to the layout rectangle
-	virtual FCanvasRect Align(const FUIStyle* pStyle, FCanvasRect LayoutRect);
+	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRect);
 
 	// Update
 	virtual void OnUpdate(const FStepInfo&) { }
 	// Arrange children
-	virtual void OnArrange(const FUIStyle* pStyle, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator) { }
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator) { }
 	// Paint this widget
-	virtual void OnPaint(const FUIStyle* pStyle, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed
@@ -137,7 +138,7 @@ public:
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets preferred size including the margin
-	virtual ivec2 GetDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return 0x0; }
 
@@ -146,11 +147,11 @@ public:
 	// Returns the widget name
 	const FStringHash& GetName() const { return m_Name; }
 	// Returns the margin that defines the empty space around this widgets
-	const FCanvasMargin& GetMargin(const FUIStyle*) const;
+	const FCanvasMargin& GetMargin(const FStyleSheet*) const;
 	// Returns the border
-	const FCanvasMargin& GetBorder(const FUIStyle*) const;
+	const FCanvasMargin& GetBorder(const FStyleSheet*) const;
 	// Returns the padding that defines the empty space from the border to the first child widget
-	const FCanvasMargin& GetPadding(const FUIStyle*) const;
+	const FCanvasMargin& GetPadding(const FStyleSheet*) const;
 	// Returns the flag field
 	const FFlagField<LFlag>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
@@ -165,9 +166,11 @@ protected:
 	// Called when the FClass is instanced
 	virtual void ClassConstruct(const FSharedPtr<FClass>& This);
 	// Returns the widgets preferred size
-	virtual ivec2 GetLocalDesiredSize(const FUIStyle* pStyle, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 protected:
+	// Cached pointer to the widgets style
+	FCachedStyle m_CachedStyle;
 	// Style name hash
 	FHashKey m_StyleName;
 	// Generic flags
