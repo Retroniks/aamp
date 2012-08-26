@@ -31,7 +31,7 @@ class FPropertyUtil
 		T_CURLYBRACKET_BEGIN	= F_BIT(3),
 		T_CURLYBRACKET_END		= F_BIT(4),
 		T_ASSIGN_OPERATOR		= F_BIT(5),
-		T_CONTAINER				= F_BIT(6),
+		T_CHILD					= F_BIT(6),
 		T_JOIN					= F_BIT(7),
 		T_UNASSIGNED			= F_BIT(8)
 	};
@@ -210,7 +210,7 @@ bool FPropertyUtil::DoJoin(FPropertyTree<T>& rProperties, const FString& Paramet
 {
 	if (rProperties.IsContainerKeyUsed(Parameter))
 	{
-		// Join container from same registry
+		// Join child from same registry
 		const FPropertyTree<T>& Super = rProperties.GetContainer(Parameter);
 		rProperties.Join(Super);
 
@@ -218,7 +218,7 @@ bool FPropertyUtil::DoJoin(FPropertyTree<T>& rProperties, const FString& Paramet
 	}
 	else if (pContext)
 	{
-		// Join container from other registry file
+		// Join child from other registry file
 		FString JoinFilename = pContext->m_Path + Parameter;
 
 		if (FSystem::FileExist(JoinFilename))
@@ -271,7 +271,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 	LToken Token = T_UNASSIGNED;
 	LToken LastToken = T_UNASSIGNED;
 
-	int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN;
+	int ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN;
 
 	rProperties.Clear();
 	RegStack.PushBack(&rProperties);
@@ -289,7 +289,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 		switch (Token)
 		{
-			case T_CONTAINER:
+			case T_CHILD:
 			{
 				ExpectedTokens = T_IDENTIFIER | T_CURLYBRACKET_BEGIN;
 				LastIdentifier = Scanner.GetOutput();
@@ -298,7 +298,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 			case T_IDENTIFIER:
 			{
-				ExpectedTokens = T_ASSIGN_OPERATOR | T_PROPERTY_VALUE | T_CURLYBRACKET_BEGIN;
+				ExpectedTokens = T_PROPERTY_VALUE | T_CURLYBRACKET_BEGIN;
 				LastIdentifier = Scanner.GetOutput();
 				break;
 			}
@@ -319,12 +319,12 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 			case T_PROPERTY_VALUE:
 			{
-				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				FString ValueData = Scanner.GetOutput();
 				ValueData.RemoveAll('"');
 
-				if (LastToken == T_ASSIGN_OPERATOR || LastToken == T_IDENTIFIER)
+				if (LastToken == T_IDENTIFIER)
 				{
 					FProperty* pProperty = FNew FProperty;
 					RegStack.GetLast()->SetProperty(LastIdentifier, pProperty);
@@ -350,11 +350,11 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 			case T_CURLYBRACKET_BEGIN:
 			{
-				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				T Key(LastIdentifier);
 
-				if (LastToken == T_CONTAINER)
+				if (LastToken == T_CHILD)
 				{
 					// If a key wasn't specified generate a key that is guaranteed to be sorted
 					Key = T::GenerateSequential(ms_SequentialKey++);
@@ -369,7 +369,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 			case T_CURLYBRACKET_END:
 			{
-				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				if (RegStack.GetLength() <= 1)
 				{
@@ -378,12 +378,6 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 				}
 
 				RegStack.PopBack();
-				break;
-			}
-
-			case T_ASSIGN_OPERATOR:
-			{
-				ExpectedTokens = T_PROPERTY_VALUE;
 				break;
 			}
 

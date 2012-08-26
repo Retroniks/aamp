@@ -175,8 +175,6 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
 
-	m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), m_Margin);
-
 	FString StyleName;
 	if (Properties.GetValue("STYLE", StyleName))
 		m_StyleName = StyleName;
@@ -217,7 +215,7 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRec
 void FWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	if (pStyle && pStyle->m_BrushName != F_HASH32_EMPTYSTRING)
+	if (pStyle->m_BrushName != F_HASH32_EMPTYSTRING)
 	{
 		pStyleSheet->PaintBrush(pCanvas, pStyle->m_BrushName, Rect);
 	}
@@ -306,10 +304,7 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect&
 const FCanvasMargin& FWidget::GetMargin(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	if (pStyle)
-		return pStyle->m_Margin;
-
-	return m_Margin;
+	return pStyle->m_Margin;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -319,11 +314,7 @@ const FCanvasMargin& FWidget::GetMargin(const FStyleSheet* pStyleSheet) const
 const FCanvasMargin& FWidget::GetBorder(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	if (pStyle)
-		return pStyle->m_Border;
-
-	static FCanvasMargin Empty;
-	return Empty;
+	return pStyle->m_Border;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -333,9 +324,5 @@ const FCanvasMargin& FWidget::GetBorder(const FStyleSheet* pStyleSheet) const
 const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	if (pStyle)
-		return pStyle->m_Padding;
-
-	static FCanvasMargin Empty;
-	return Empty;
+	return pStyle->m_Padding;
 }

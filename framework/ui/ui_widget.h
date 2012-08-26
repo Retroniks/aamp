@@ -187,6 +187,4 @@ protected:
 	FRectVerticalAlign m_VerticalAlignment;
 	// Horizontal alignment
 	FRectHorizontalAlign m_HorizontalAlignment;
-	// The space around this widgets
-	FCanvasMargin m_Margin;
 };

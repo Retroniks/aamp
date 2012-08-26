@@ -238,7 +238,8 @@ const FStyle* FStyleSheet::FindStyle(const FHashKey& NameHash) const
 			return &*It;
 	}
 
-	return 0x0;
+	static const FStyle Dummy;
+	return &Dummy;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
