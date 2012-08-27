@@ -34,7 +34,7 @@ public:
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// The desired size is the entire size
-	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const { return LayoutRect.GetDimensions(); }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const { return LayoutRect.GetDimensions(); }
 
 	// Set child widget manually
 	void SetChild(const FSharedPtr<FWidget>& Widget) { m_Child = Widget; }

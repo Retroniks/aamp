@@ -30,7 +30,7 @@ public:
 	// Return m_TreeWidget
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Calculates the desired size
-	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const { return m_TreeWidget->GetLocalDesiredSize(pStyleSheet, LayoutRect); }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const { return m_TreeWidget->CalculateDesiredSize(pStyleSheet, LayoutRect); }
 
 	// Clear
 	void Clear();

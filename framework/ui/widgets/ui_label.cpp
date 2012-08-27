@@ -65,10 +65,10 @@ void FLabel::SetText(const FString& Text)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLocalDesiredSize
+// Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FLabel::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FLabel::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{

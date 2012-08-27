@@ -54,7 +54,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
 	const FFont* pFont = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
-	const FUIBrush* pBrush = pStyleSheet->FindBrush("TEXTBOX");
+	const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
 
 	int TextStyle = m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
 
@@ -68,11 +68,11 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	// Paint box
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 	{
-		pBrush->Paint(pCanvas, Rect);
-		TextRect -= pBrush->m_TextureMargin;
+		Brush.Paint(pCanvas, Rect);
+		TextRect -= Brush.m_TextureMargin;
 	}
 	else
-		TextRect -= FCanvasMargin(pBrush->m_TextureMargin.m_Left, 0, pBrush->m_TextureMargin.m_Right, 0);
+		TextRect -= FCanvasMargin(Brush.m_TextureMargin.m_Left, 0, Brush.m_TextureMargin.m_Right, 0);
 
 	// Paint highlight
 	if (bFocused)
@@ -219,18 +219,18 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLocalDesiredSize
+// Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextBox::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 	{
-		const FUIBrush* pBrush = pStyleSheet->FindBrush("TEXTBOX");
-		Measure += pBrush->m_TextureMargin;
+		const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
+		Measure += Brush.m_TextureMargin;
 	}
 
 	const int MinWidth = 70;

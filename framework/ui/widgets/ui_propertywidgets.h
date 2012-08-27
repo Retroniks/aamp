@@ -46,7 +46,7 @@ public:
 	// Returns the widget used for editing or displaying the property value
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 	// Calculates the desired size
-	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 	// Not used but is a pure function
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Not used but is a pure function

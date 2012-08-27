@@ -219,28 +219,40 @@ FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 	VerticalMargin[Margin.m_BottomUnit] += Margin.m_Bottom;
 
 	// Left
-	if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Left += (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Left / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
-	else
-		NewRect.m_Left += Margin.m_Left;
+	if (Margin.m_Left)
+	{
+		if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
+			NewRect.m_Left += (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Left / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
+		else
+			NewRect.m_Left += Margin.m_Left;
+	}
 
 	// Right
-	if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Right -= (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Right / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
-	else
-		NewRect.m_Right -= Margin.m_Right;
+	if (Margin.m_Right)
+	{
+		if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
+			NewRect.m_Right -= (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Right / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
+		else
+			NewRect.m_Right -= Margin.m_Right;
+	}
 
 	// Top
-	if (Margin.m_TopUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Top += (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Top / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
-	else
-		NewRect.m_Top += Margin.m_Top;
+	if (Margin.m_Top)
+	{
+		if (Margin.m_TopUnit == FMargin<T>::UNIT_PERCENT)
+			NewRect.m_Top += (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Top / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
+		else
+			NewRect.m_Top += Margin.m_Top;
+	}
 
 	// Bottom
-	if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Bottom -= (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Bottom / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
-	else
-		NewRect.m_Bottom -= Margin.m_Bottom;
+	if (Margin.m_Bottom)
+	{
+		if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
+			NewRect.m_Bottom -= (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Bottom / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
+		else
+			NewRect.m_Bottom -= Margin.m_Bottom;
+	}
 
 	return NewRect;
 }

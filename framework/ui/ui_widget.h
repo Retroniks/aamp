@@ -137,7 +137,7 @@ public:
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 
-	// Returns the widgets preferred size including the margin
+	// Returns the widgets desired size including the margin
 	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return 0x0; }
@@ -152,6 +152,8 @@ public:
 	const FCanvasMargin& GetBorder(const FStyleSheet*) const;
 	// Returns the padding that defines the empty space from the border to the first child widget
 	const FCanvasMargin& GetPadding(const FStyleSheet*) const;
+	// Returns the style
+	const FStyle& GetStyle(const FStyleSheet*) const;
 	// Returns the flag field
 	const FFlagField<LFlag>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
@@ -165,8 +167,8 @@ public:
 protected:
 	// Called when the FClass is instanced
 	virtual void ClassConstruct(const FSharedPtr<FClass>& This);
-	// Returns the widgets preferred size
-	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 protected:
 	// Cached pointer to the widgets style

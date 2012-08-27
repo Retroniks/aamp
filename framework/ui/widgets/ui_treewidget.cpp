@@ -68,8 +68,8 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 
 		// Arrange expand/collapse button
 		{
-			const FUIBrush* pBrush = pStyleSheet->FindBrush("TREEVIEW.COLLAPSE");
-			FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(LayoutRect.GetLeft(), LayoutRect.GetTop(), pBrush->GetWidth(), WidgetDesiredSize.y);
+			const FUIBrush& Brush = pStyleSheet->FindBrush("TREEVIEW.COLLAPSE");
+			FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(LayoutRect.GetLeft(), LayoutRect.GetTop(), Brush.GetWidth(), WidgetDesiredSize.y);
 			ButtonRect -= m_Widget->GetMargin(pStyleSheet);
 
 			if (m_Children.IsNonEmpty())
@@ -128,10 +128,10 @@ void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLocalDesiredSize
+// Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTreeWidget::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	int Height = 0;
 

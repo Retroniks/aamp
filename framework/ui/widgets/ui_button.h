@@ -55,7 +55,7 @@ public:
 
 protected:
 	// Calculates the buttons desired size
-	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 private:
 	FString m_Text;

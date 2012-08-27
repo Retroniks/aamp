@@ -22,7 +22,7 @@ public:
 
 protected:
 	// Calculates the desired size of all childs
-	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 private:
 	int m_nRows;
@@ -75,10 +75,10 @@ void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLocalDesiredSize
+// Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGridLayout::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	FArrayInplacePOD<int, 32> RowHeight;
 	FArrayInplacePOD<int, 32> ColumnWidth;

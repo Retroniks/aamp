@@ -33,9 +33,9 @@ void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget&
 
 	CalculateKeyAndValueRects(LayoutRect, KeyRect, ValueRect);
 
-	const FUIBrush* pBorderBrush = pStyleSheet->FindBrush("PROPERTYWIDGET");
-	KeyRect -= pBorderBrush->m_TextureMargin;
-	ValueRect -= FCanvasMargin(1);//pBorderBrush->m_TextureMargin;
+	const FUIBrush& BorderBrush = pStyleSheet->FindBrush("PROPERTYWIDGET");
+	KeyRect -= BorderBrush.m_TextureMargin;
+	ValueRect -= FCanvasMargin(1);
 
 	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Label, KeyRect);
 	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, GetValueWidget(), ValueRect);
@@ -59,10 +59,10 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLocalDesiredSize
+// Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FPropertyWidget::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, LayoutRect);
 	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, LayoutRect);

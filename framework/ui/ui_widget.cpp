@@ -190,18 +190,18 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRec
 {
 	FCanvasRect Rect;
 
-	LayoutRect -= GetMargin(pStyleSheet);
-
 	switch (m_SizeRule)
 	{
 	case SIZERULE_AUTO:
-		Rect = FCanvasRect::SizeConstruct( GetLocalDesiredSize(pStyleSheet, LayoutRect) );
-		// Align in relation to layout rect
+		// TODO: Not sure about this logic
+		Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, LayoutRect) );
 		Rect.Align(LayoutRect, m_HorizontalAlignment, m_VerticalAlignment);
+		Rect -= GetMargin(pStyleSheet);
 		break;
 	case SIZERULE_FILL:
 		// Fill the entire layout rect
 		Rect = LayoutRect;
+		Rect -= GetMargin(pStyleSheet);
 		break;
 	}
 
@@ -214,10 +214,10 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRec
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	if (pStyle->m_BrushName != F_HASH32_EMPTYSTRING)
+	const FStyle& Style = GetStyle(pStyleSheet);
+	if (Style.m_BrushName != F_HASH32_EMPTYSTRING)
 	{
-		pStyleSheet->PaintBrush(pCanvas, pStyle->m_BrushName, Rect);
+		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect);
 	}
 }
 
@@ -269,10 +269,10 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLocalDesiredSize
+// Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
 	F_ASSERT(false);
 	return ivec2(0, 0);
@@ -284,7 +284,7 @@ ivec2 FWidget::GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvas
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	ivec2 Size = GetLocalDesiredSize(pStyleSheet, LayoutRect);
+	ivec2 Size = CalculateDesiredSize(pStyleSheet, LayoutRect);
 
 	Size += GetPadding(pStyleSheet);
 	Size += GetBorder(pStyleSheet);
@@ -294,7 +294,9 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect&
 	if (m_FixedHeight > 0)
 		Size.y = m_FixedHeight;
 
-	return Size + GetMargin(pStyleSheet);
+	Size += GetMargin(pStyleSheet);
+
+	return Size;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -303,8 +305,8 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect&
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const FCanvasMargin& FWidget::GetMargin(const FStyleSheet* pStyleSheet) const
 {
-	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	return pStyle->m_Margin;
+	const FStyle& Style = GetStyle(pStyleSheet);
+	return Style.m_Margin;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -313,8 +315,8 @@ const FCanvasMargin& FWidget::GetMargin(const FStyleSheet* pStyleSheet) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const FCanvasMargin& FWidget::GetBorder(const FStyleSheet* pStyleSheet) const
 {
-	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	return pStyle->m_Border;
+	const FStyle& Style = GetStyle(pStyleSheet);
+	return Style.m_Border;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -323,6 +325,15 @@ const FCanvasMargin& FWidget::GetBorder(const FStyleSheet* pStyleSheet) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 {
-	const FStyle* pStyle = m_CachedStyle.Get(pStyleSheet, m_StyleName);
-	return pStyle->m_Padding;
+	const FStyle& Style = GetStyle(pStyleSheet);
+	return Style.m_Padding;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetStyle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
+{
+	return m_CachedStyle.Get(pStyleSheet, m_StyleName);
 }

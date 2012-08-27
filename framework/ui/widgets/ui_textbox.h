@@ -54,7 +54,7 @@ public:
 
 protected:
 	// Calculates the desired size
-	virtual ivec2 GetLocalDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 	// Removes the selection
 	void ClearSelection();

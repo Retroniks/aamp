@@ -50,6 +50,8 @@ enum FUIBrushType
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FUIBrush
 {
+	FUIBrush() : m_pTexture(0x0) { }
+
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
 	// Paint as F_UI_BRUSHTYPE_CENTERED
@@ -91,9 +93,9 @@ public:
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
 	// Find a image by name
-	const FUIBrush* FindBrush(const FHashKey& NameHash) const;
+	const FUIBrush& FindBrush(const FHashKey& NameHash) const;
 	// Find a style by name
-	const FStyle* FindStyle(const FHashKey& NameHash) const;
+	const FStyle& FindStyle(const FHashKey& NameHash) const;
 
 	// Returns a specific font
 	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace = F_UI_TYPEFACE_DEFAULT, int Size = 0) const;

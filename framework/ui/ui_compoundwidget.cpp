@@ -66,12 +66,3 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 	// Still nothing found
 	return FSharedPtr<FWidget>();
 }
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetDesiredSize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FCompoundWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
-{
-	return LSuperClass::GetDesiredSize(pStyleSheet, LayoutRect);
-}

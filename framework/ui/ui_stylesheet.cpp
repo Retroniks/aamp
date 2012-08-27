@@ -16,6 +16,9 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
+	if (!m_pTexture)
+		return;
+
 	switch (m_Type)
 	{
 	case F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN:
@@ -208,38 +211,38 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	FindBrush(NameHash)->Paint(pCanvas, Rect, Color);
+	FindBrush(NameHash).Paint(pCanvas, Rect, Color);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FindImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FUIBrush* FStyleSheet::FindBrush(const FHashKey& NameHash) const
+const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 {
 	FMap<uint32, FUIBrush>::LConstIterator It = m_Brushes.Find(NameHash);
 	if (It)
-		return &*It;
+		return *It;
 
 	static const FUIBrush Dummy;
-	return &Dummy;
+	return Dummy;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FindStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FStyle* FStyleSheet::FindStyle(const FHashKey& NameHash) const
+const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 {
 	if (NameHash != F_HASH32_EMPTYSTRING)
 	{
 		FMap<uint32, FStyle>::LConstIterator It = m_Styles.Find(NameHash);
 		if (It)
-			return &*It;
+			return *It;
 	}
 
 	static const FStyle Dummy;
-	return &Dummy;
+	return Dummy;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

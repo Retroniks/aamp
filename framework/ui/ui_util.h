@@ -20,8 +20,8 @@ class FCachedStyle
 public:
 	FCachedStyle() : m_pStyleSheet(0x0), m_pStyle(0x0) { }
 
-	// Returns the style pointer
-	const FStyle* Get(const FStyleSheet* pStyleSheet, const FHashKey& Name) const;
+	// Returns the cached style
+	const FStyle& Get(const FStyleSheet* pStyleSheet, const FHashKey& Name) const;
 
 private:
 	mutable const FStyleSheet* m_pStyleSheet;
