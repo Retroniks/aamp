@@ -164,10 +164,10 @@ void FUIDisplay::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo& St
 	if (pWidget->GetFlags().IsSet(FWidget::FLAG_UPDATE_IN_FOCUS))
 	{
 		if (pWidget == m_FocusedWidget.Lock())
-			pWidget->OnUpdate(StepInfo);
+			pWidget->OnUpdate(ArrangedWidget, StepInfo);
 	}
 	else if (pWidget->GetFlags().IsSet(FWidget::FLAG_UPDATE))
-		pWidget->OnUpdate(StepInfo);
+		pWidget->OnUpdate(ArrangedWidget, StepInfo);
 
 	int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)

@@ -23,7 +23,7 @@ public:
 	// Construct scroll bar
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Update smooth scrolling
-	virtual void OnUpdate(const FStepInfo&);
+	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Scroll event
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
 	// Click event

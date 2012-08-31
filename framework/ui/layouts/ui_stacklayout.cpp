@@ -37,9 +37,9 @@ bool FStackLayout::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnUpdate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
+void FStackLayout::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
 {
-	m_ScrollBar->OnUpdate(StepInfo);
+	m_ScrollBar->OnUpdate(*ArrangedWidget.Find(m_ScrollBar), StepInfo);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

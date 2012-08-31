@@ -51,7 +51,7 @@ bool FScrollBar::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnUpdate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FScrollBar::OnUpdate(const FStepInfo& StepInfo)
+void FScrollBar::OnUpdate(const FArrangedWidget&, const FStepInfo& StepInfo)
 {
 	// Update error
 	fp32 ErrorInteger;

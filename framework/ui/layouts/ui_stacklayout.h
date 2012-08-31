@@ -31,7 +31,7 @@ public:
 	// Construct stack layout
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Update scrolling
-	virtual void OnUpdate(const FStepInfo&);
+	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 

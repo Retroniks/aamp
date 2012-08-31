@@ -92,6 +92,26 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Find
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) const
+{
+	if (m_pWidget == Widget)
+		return this;
+
+	const int nChildren = GetNumChildren();
+	for (int i = 0; i < nChildren; i++)
+	{
+		const FArrangedWidget* pArrangedWidget = GetChild(i).Find(Widget);
+		if (pArrangedWidget)
+			return pArrangedWidget;
+	}
+
+	return 0x0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	InvokeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

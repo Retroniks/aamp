@@ -42,6 +42,8 @@ public:
 	bool InvokeEvent(const FStringHash& NameHash, class FWidgetEvent* pEvent) const;
 	// Returns a pointer to the arranged form of a specific widget
 	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
+	// Returns a pointer to the arranged form of a specific widget
+	const FArrangedWidget* Find(const FSharedPtr<FWidget>&) const;
 
 	// Returns the number of children
 	int GetNumChildren() const { return m_nChildren; }
@@ -111,7 +113,7 @@ public:
 	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRect);
 
 	// Update
-	virtual void OnUpdate(const FStepInfo&) { }
+	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&) { }
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator) { }
 	// Paint this widget
