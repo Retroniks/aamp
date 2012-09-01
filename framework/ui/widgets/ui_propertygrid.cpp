@@ -22,6 +22,32 @@ F_CLASS_REGISTER(FPropertyGrid);
 FPropertyGrid::FPropertyGrid()
 {
 	m_TreeWidget = FClassFactory::Create<FTreeWidget>();
+	m_pArrangedWidget = 0x0;
+
+	m_Flags.Add(FLAG_UPDATE);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Construct
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FPropertyGrid::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	m_ChangeEvent = Properties.GetValue<FString>("CHANGEEVENT", "");
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnUpdate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FPropertyGrid::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo&)
+{
+	m_pArrangedWidget = &ArrangedWidget;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -159,7 +185,8 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 
 	m_ChangedProperties.SetProperty(Key, Property);
 
-//	m_Signal_OnChange(FGUIPropertyListChangeEvent(GetThisSP(), m_ChangedProperties));
+	if (m_pArrangedWidget)
+		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(GetThis(), m_ChangedProperties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -169,6 +196,9 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 void FPropertyGrid::ResetProperty(const FString& Key)
 {
 	m_ChangedProperties.RemoveProperty(Key);
+
+	if (m_pArrangedWidget)
+		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(GetThis(), m_ChangedProperties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -8,8 +8,27 @@
 
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/widgets/ui_treewidget.h>
+#include <framework/ui/ui_event.h>
 
 class FPropertyWidget;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FWidgetEvent_PropertyChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FWidgetEvent_PropertyChanged : public FWidgetEvent
+{
+	F_CLASS_DECLARE(FWidgetEvent_PropertyChanged, FWidgetEvent);
+
+public:
+	FWidgetEvent_PropertyChanged(const FSharedPtr<FWidget>& Source, const FPropertyTreeStringKey& Properties) : FWidgetEvent(Source), m_pProperties(&Properties) { }
+
+	// Return new properties
+	const FPropertyTreeStringKey& GetProperties() const { return *m_pProperties; }
+
+private:
+	const FPropertyTreeStringKey* m_pProperties;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyGrid
@@ -23,6 +42,10 @@ public:
 	FPropertyGrid();
 	~FPropertyGrid() { }
 
+	// Construct property grid
+	bool Construct(const FPropertyTreeHashKey& Properties);
+	// Update
+	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Arrange tree
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 	// Dummy implementation
@@ -55,4 +78,8 @@ private:
 	FPropertyTreeStringKey m_ChangedProperties;
 	// Tree widget
 	FSharedPtr<FTreeWidget> m_TreeWidget;	
+	// Pointer to the arranged widget
+	FArrangedWidget const* m_pArrangedWidget;
+	// Event to trigger when a property is changed
+	FStringHash m_ChangeEvent;
 };
