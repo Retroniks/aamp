@@ -39,26 +39,21 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 
 	ivec2 TextOffset;
 
-	if (m_Status == STATUS_DOWN)
-		TextOffset = ivec2(1);
-
 	if (m_Type == TYPE_STANDARD)
 	{
 		if (m_Status == STATUS_DOWN)
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
 		else
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
+
+		if (m_Status == STATUS_DOWN)
+			TextOffset = ivec2(1);
 	}
 	else if (m_Type == TYPE_TAB)
 	{
 		if (m_Status == STATUS_DOWN)
-			pStyleSheet->PaintBrush(pCanvas, "TABBUTTON.DOWN", Rect);
-		else
-			pStyleSheet->PaintBrush(pCanvas, "TABBUTTON.UP", Rect);
+			pStyleSheet->PaintBrush(pCanvas, "TAB.BUTTON", Rect);
 	}
-
-	//if (PaintFlags & PAINTFLAG_HOVERED)
-	//	pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 	const FColor32& TextColor = pStyleSheet->GetColor(F_UI_COLOR_TEXT);

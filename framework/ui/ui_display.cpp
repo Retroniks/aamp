@@ -229,7 +229,7 @@ FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& Ar
 	if (ArrangedWidget.GetWidget()->OnHitTest(ArrangedWidget.GetRect(), m_MousePosition))
 	{
 		int nChildren = ArrangedWidget.GetNumChildren();
-		for (int i = 0; i < nChildren; i++)
+		for (int i = nChildren; i--;)
 		{
 			FSharedPtr<FWidget> Widget = GetHoveredWidgetHelper(ArrangedWidget.GetChild(i));
 			if (Widget)

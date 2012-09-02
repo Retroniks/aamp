@@ -21,8 +21,8 @@ FListView::FListView()
 	m_StackPanel->SetStyle("FLISTVIEW.STACKPANEL");
 	m_StackPanel->SetScrollBar(m_VerticalScrollBar);
 
-	FDockLayout::AddChildFromProperties(m_VerticalScrollBar, FDockLayout::DOCK_RIGHT);
-	FDockLayout::AddChildFromProperties(m_StackPanel, FDockLayout::DOCK_FILL);
+	FDockLayout::AddChild(m_VerticalScrollBar, FDockLayout::DOCK_RIGHT);
+	FDockLayout::AddChild(m_StackPanel, FDockLayout::DOCK_FILL);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

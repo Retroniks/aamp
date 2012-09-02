@@ -71,14 +71,14 @@ void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 {
 	LDock Dock = Properties.ParseEnum<LDock>("LAYOUTDOCK", DockEnumStr, DOCK_UNASSIGNED);
 
-	AddChildFromProperties(Widget, Dock);
+	AddChild(Widget, Dock);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddChildFromProperties
+// Function:	AddChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDock Dock)
+void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 {
 	if (Dock != DOCK_UNASSIGNED)
 	{

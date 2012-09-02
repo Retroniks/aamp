@@ -25,6 +25,7 @@ class FTabLayout : public FLayout
 	{
 		FSharedPtr<FButton> m_Button;
 		FSharedPtr<FWidget> m_Widget;
+		FCanvasRect m_Rect;
 		FString m_LongName;
 	};
 
@@ -53,6 +54,8 @@ private:
 	void UpdateButtonStatus();
 
 private:
+	//
+	FSharedPtr<FWidget> m_BackgroundWidget;
 	// For displaying the long name of the current tab
 	FSharedPtr<FLabel> m_LongNameLabel;
 	// For listening on tab button events

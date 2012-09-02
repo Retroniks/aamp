@@ -600,10 +600,8 @@ public:
 
 	// Set default values
 	void SetDefault();
-	// Set program from hash
-	void SetProgram(uint32 Hash, uint32 Variation = 0);
-	// Set program from name (REMOVE)
-	void SetProgram(const char* pName, uint32 Variation = 0);
+	// Set program
+	void SetProgram(const FStringHash& Name, uint32 Variation = 0);
 	// Set shader constants
 	void SetProgramConstants(int iBinding, FRenderBuffer*);
 	// Set texture
@@ -646,8 +644,8 @@ public:
 public:
 	FRenderBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
 	FTexture* m_pTextures[F_RENDER_MAX_TEXTUREBINDINGS];
+	FStringHash m_Program;
 	uint64 m_ScissorRect			: 48;
-	uint32 m_Program				: 32;
 	uint32 m_ProgramVariation		: 32;
 	uint32 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
@@ -663,10 +661,6 @@ public:
 	uint32 m_bWriteZ				: 1;
 	uint32 m_bWriteColor			: 1;
 	uint32 m_bStencil				: 1;
-
-#ifdef F_CONFIG_DEBUG
-	const char* m_pShaderName;
-#endif
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

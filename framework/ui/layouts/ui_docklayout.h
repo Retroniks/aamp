@@ -35,7 +35,7 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
 
 	// Adds a child using the specified dock type
-	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, LDock Dock);
+	void AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock);
 
 protected:
 	// Calculates the desired size

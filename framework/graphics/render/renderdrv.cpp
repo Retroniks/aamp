@@ -48,10 +48,6 @@ void FRenderAttrib::SetDefault()
 
 	FMemZero(m_pTextures, sizeof(m_pTextures));
 	FMemZero(m_pProgramConstants, sizeof(m_pProgramConstants));
-
-#ifdef F_CONFIG_DEBUG
-	m_pShaderName = "";
-#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,23 +110,10 @@ void FRenderAttrib::SetStencilOpFront(FRenderDriverStencilOp StencilFail, FRende
 // Function:	SetProgram
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetProgram(uint32 Hash, uint32 Variation)
+void FRenderAttrib::SetProgram(const FStringHash& Name, uint32 Variation)
 {
-	m_Program = Hash;
+	m_Program = Name;
 	m_ProgramVariation = Variation;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProgram
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetProgram(const char* pName, uint32 Variation)
-{
-	SetProgram(FHash32(pName), Variation);
-
-#ifdef F_CONFIG_DEBUG
-	m_pShaderName = pName;
-#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
