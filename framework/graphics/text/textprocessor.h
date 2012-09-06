@@ -30,13 +30,13 @@ struct FFontMetrics;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FTextEditParams
 {
-	// If true the typical blinking cursor will be painted at m_CursorPosition
-	bool m_bPaintCursor;
+	// If true the typical blinking caret will be painted at m_CaretPosition
+	bool m_bPaintCaret;
 	// If true the selected range of characters will be highlighted
 	bool m_bPaintSelection;
-	// Cursor position
-	int32 m_CursorPosition;
-	// Selection from this position to cursor
+	// Caret position
+	int32 m_CaretPosition;
+	// Selection from this position to caret
 	int32 m_SelectionPosition;
 	// Selection color
 	FColor32 m_SelectionColor;
@@ -68,7 +68,7 @@ public:
 	enum LGeometryType
 	{
 		GEOMETRY_GLYPH,
-		GEOMETRY_CURSOR,
+		GEOMETRY_CARET,
 		GEOMETRY_SELECTION,
 	};
 

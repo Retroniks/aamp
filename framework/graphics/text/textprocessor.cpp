@@ -215,22 +215,22 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 {
 	const FTextEditParams* pTextEditParams = rState.m_pParams;
 
-	// Cursor
-	if (pTextEditParams->m_bPaintCursor && pTextEditParams->m_CursorPosition == PenPosition)
+	// Caret
+	if (pTextEditParams->m_bPaintCaret && pTextEditParams->m_CaretPosition == PenPosition)
 	{
 		rTextGeometry.Expand(1);
-		LTextGeometry& rCursorGeometry = rTextGeometry.GetLast();
+		LTextGeometry& rCaretGeometry = rTextGeometry.GetLast();
 
-		rCursorGeometry.m_Type = GEOMETRY_CURSOR;
-		rCursorGeometry.m_Min = ivec2(PenX + 0, PenY - FontMetrics.m_VisualAscender - 2);
-		rCursorGeometry.m_Max = ivec2(PenX + 1, PenY - FontMetrics.m_Descender);
+		rCaretGeometry.m_Type = GEOMETRY_CARET;
+		rCaretGeometry.m_Min = ivec2(PenX + 0, PenY - FontMetrics.m_VisualAscender - 2);
+		rCaretGeometry.m_Max = ivec2(PenX + 1, PenY - FontMetrics.m_Descender);
 	}
 
 	// Selection
 	if (pTextEditParams->m_bPaintSelection)
 	{
-		int SelectionStart = FMin(pTextEditParams->m_CursorPosition, pTextEditParams->m_SelectionPosition);
-		int SelectionEnd = FMax(pTextEditParams->m_CursorPosition, pTextEditParams->m_SelectionPosition);
+		int SelectionStart = FMin(pTextEditParams->m_CaretPosition, pTextEditParams->m_SelectionPosition);
+		int SelectionEnd = FMax(pTextEditParams->m_CaretPosition, pTextEditParams->m_SelectionPosition);
 
 		if (rState.m_SelectionState == SELECTION_NOT_STARTED && PenPosition == SelectionStart ||
 			rState.m_SelectionState == SELECTION_START_ON_NEXT_LINE && !bLineBreak)
@@ -247,11 +247,11 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 		{
 			// Stop selection
 			rTextGeometry.Expand(1);
-			LTextGeometry& rCursorGeometry = rTextGeometry.GetLast();
+			LTextGeometry& rCaretGeometry = rTextGeometry.GetLast();
 
-			rCursorGeometry.m_Type = GEOMETRY_SELECTION;
-			rCursorGeometry.m_Min = ivec2(rState.m_SelectionStartX, PenY - FontMetrics.m_VisualAscender - 2);
-			rCursorGeometry.m_Max = ivec2(PenX, PenY - FontMetrics.m_Descender);
+			rCaretGeometry.m_Type = GEOMETRY_SELECTION;
+			rCaretGeometry.m_Min = ivec2(rState.m_SelectionStartX, PenY - FontMetrics.m_VisualAscender - 2);
+			rCaretGeometry.m_Max = ivec2(PenX, PenY - FontMetrics.m_Descender);
 
 			// If this is a line break continue selection on next line
 			if (bLineBreak && SelectionEnd > PenPosition + 1)

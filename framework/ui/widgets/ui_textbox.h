@@ -39,8 +39,8 @@ public:
 	//
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
-	// Sets the cursor position
-	void SetCursorPosition(int Position);
+	// Set caret position
+	void SetCaretPosition(int Position);
 	// Set text
 	void SetText(const FString&);
 	// Set type event
@@ -66,9 +66,9 @@ private:
 	FStringHash m_TypeEvent;
 	FFlagField<LTextBoxFlag> m_TextBoxFlags;
 
-	fp64 m_CursorBlinkStart;
+	fp64 m_CaretBlinkStart;
 
-	int32 m_CursorPosition;
+	int32 m_CaretPosition;
 	int32 m_SelectionStart;
 
 	bool m_bDoSelect;

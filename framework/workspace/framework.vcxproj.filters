@@ -1,0 +1,1008 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="base">
+      <UniqueIdentifier>{991dc409-d823-4af9-a47c-cbfc6533d91b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\cpu">
+      <UniqueIdentifier>{602972e8-ac29-4848-9756-5aace60a2888}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\adt">
+      <UniqueIdentifier>{02c63dde-4625-4c82-90e2-f821af8c88ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\sys">
+      <UniqueIdentifier>{17101658-8002-4403-801c-1485803bdc28}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\io">
+      <UniqueIdentifier>{7c8e2077-4527-4d36-8181-11b175407914}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\mem">
+      <UniqueIdentifier>{9bd419bd-349f-420b-a624-39039f89f596}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\debug">
+      <UniqueIdentifier>{813e4b9a-25cd-41b4-9316-4138aac11933}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\math">
+      <UniqueIdentifier>{71f078a4-800a-46c2-a59c-faab02d02e48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="gui">
+      <UniqueIdentifier>{75ed336f-aef8-4f23-aee9-09d8b8e7307a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="audio">
+      <UniqueIdentifier>{7608f8d5-5037-41f4-81fa-ba26274e8a15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="audio\mixer">
+      <UniqueIdentifier>{33b28aff-7d05-4ae3-bc0a-c2b6b0151ca3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="audio\mixer\dsp">
+      <UniqueIdentifier>{8a071249-381b-4732-b2aa-de6a6e549adc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="audio\mod">
+      <UniqueIdentifier>{b1b6e29a-cf33-44fc-90cc-eb00bc30e1de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="audio\sample">
+      <UniqueIdentifier>{4bbd9dbe-6a49-4a2d-a8fd-965726b9695b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="terminal">
+      <UniqueIdentifier>{5017d6cc-0e1e-4bb4-8667-2f18bbd5ac25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv">
+      <UniqueIdentifier>{a4a233ff-0e96-454a-957b-dbca74d22d2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\render_opengl">
+      <UniqueIdentifier>{18536e4c-7930-4af3-ac26-91fd1db5b877}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\audio_portaudio">
+      <UniqueIdentifier>{370e53d8-51fb-457a-ba6d-6c0ad23bc187}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\render_null">
+      <UniqueIdentifier>{20f8f80b-c898-4f63-865a-24c44edce454}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\net_posix">
+      <UniqueIdentifier>{23bff2d9-152b-4097-b559-4183513f20c7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\input_glfw">
+      <UniqueIdentifier>{bbd9681e-e907-41de-b45d-a43a9dee23bf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\input_winconsole">
+      <UniqueIdentifier>{b37135b0-fb05-4f93-b276-d8a83f86683c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\base_win">
+      <UniqueIdentifier>{e4d426e8-03bf-4d86-8851-0eff050028a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\base_glfw">
+      <UniqueIdentifier>{a4cedb38-3b76-428b-b657-cd95d13aa366}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\base_sdl">
+      <UniqueIdentifier>{74dc79cc-7bc2-42de-b8de-7954eb97b11f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="drv\base_posix">
+      <UniqueIdentifier>{9aed6d51-77f7-4ca4-8dbd-e2a4fed29f5b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="build">
+      <UniqueIdentifier>{9a2c1a9f-1136-46f1-899c-e8af6f57fc9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="build\targets">
+      <UniqueIdentifier>{b6fcbe5b-c5f6-4168-845d-34da0f738a9a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="build\configs">
+      <UniqueIdentifier>{00b2201f-bb73-436c-ab27-44410be73fdf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="build\system">
+      <UniqueIdentifier>{cb251469-8e02-43da-8527-0266b2ebe976}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="input">
+      <UniqueIdentifier>{0eef2dfc-2296-4962-ae6d-da0cb01dc304}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="graphics">
+      <UniqueIdentifier>{24fc72b2-ad10-4e2d-9117-1eed90d56939}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="graphics\util">
+      <UniqueIdentifier>{05c8f8d2-3f8b-4520-a436-13769e2abcc8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="graphics\render">
+      <UniqueIdentifier>{dca74efd-54e1-4054-982b-cb8d5a66e626}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="graphics\raster">
+      <UniqueIdentifier>{53ff7df0-5ab7-4dd9-82c9-47c5e17485cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="graphics\text">
+      <UniqueIdentifier>{4b574e5a-1c42-4ac6-ae7d-880094e3fb0c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="net">
+      <UniqueIdentifier>{d54cddfb-009b-4ba1-8933-16dc31d0835e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="app">
+      <UniqueIdentifier>{0cbf5b6b-c5d7-4706-b1e0-1593f21e4230}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ui">
+      <UniqueIdentifier>{67eecbae-a7bb-4013-8e46-6d0ef5390504}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ui\widgets">
+      <UniqueIdentifier>{ccf8d32a-4f97-48ae-86f2-c22f6a550193}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="base\time">
+      <UniqueIdentifier>{606243e2-ffdb-4353-9b28-9d4dc65415b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ui\layouts">
+      <UniqueIdentifier>{afb75fac-3448-42b6-b5b7-ccfa258ed1bc}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\base\base.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\class.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\codec.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\delegate.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\guid.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\hash.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\libc.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\random.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\tracelog.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\cpu\cpu_cl.cpp">
+      <Filter>base\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\adt\path.cpp">
+      <Filter>base\adt</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\adt\property.cpp">
+      <Filter>base\adt</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\adt\propertyutil.cpp">
+      <Filter>base\adt</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\adt\string.cpp">
+      <Filter>base\adt</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\sys\sys.cpp">
+      <Filter>base\sys</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\sys\threadpool.cpp">
+      <Filter>base\sys</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\io\file.cpp">
+      <Filter>base\io</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\io\stream.cpp">
+      <Filter>base\io</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\io\streamutil.cpp">
+      <Filter>base\io</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\memorymanager.cpp">
+      <Filter>base\mem</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\debug\debug.cpp">
+      <Filter>base\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\debug\profiler.cpp">
+      <Filter>base\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\boundbox.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\clipvolume.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\geometryutil.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\intersect.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\linesegment.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\mat4.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\mathutil.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\noise.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\plane.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\spline.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\triangle.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_button.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_checkbox.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_element.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_frame.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_gridattach.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_imagebox.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_label.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_levelcontrol.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_listview.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_propertylist.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_root.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_scrollbar.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_skin.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_textbox.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_toolbar.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_treeview.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_util.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\gui\gui_window.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\mixer.cpp">
+      <Filter>audio\mixer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_allpassfilter.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_chaineffect.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_chorus.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_combfilter.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_delay.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_equalizer.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_foldbackdistortion.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_reverb.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mixer\dsp\dsp_statefilter.cpp">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_format_mod.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_format_mtm.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_format_s3m.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_format_xm.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_instrument.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_replayer.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_screamtracker3.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_tables.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\mod\mod_track.cpp">
+      <Filter>audio\mod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\sample\memorysample.cpp">
+      <Filter>audio\sample</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\sample\sample.cpp">
+      <Filter>audio\sample</Filter>
+    </ClCompile>
+    <ClCompile Include="..\audio\sample\streamsample.cpp">
+      <Filter>audio\sample</Filter>
+    </ClCompile>
+    <ClCompile Include="..\terminal\terminalutil_ansi.cpp">
+      <Filter>terminal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\terminal\terminalutil_win.cpp">
+      <Filter>terminal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\render_opengl\renderdrv_opengl.cpp">
+      <Filter>drv\render_opengl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\audio_portaudio\audiodrv_portaudio.cpp">
+      <Filter>drv\audio_portaudio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\render_null\renderdrv_null.cpp">
+      <Filter>drv\render_null</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\net_posix\netdrv_posix.cpp">
+      <Filter>drv\net_posix</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\input_glfw\inputdrv_glfw.cpp">
+      <Filter>drv\input_glfw</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\input_winconsole\inputdrv_winconsole.cpp">
+      <Filter>drv\input_winconsole</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\base_win\base_win.cpp">
+      <Filter>drv\base_win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\base_win\vsscanf.cpp">
+      <Filter>drv\base_win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\base_glfw\base_glfw.cpp">
+      <Filter>drv\base_glfw</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\base_sdl\base_sdl.cpp">
+      <Filter>drv\base_sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\drv\base_posix\base_posix.cpp">
+      <Filter>drv\base_posix</Filter>
+    </ClCompile>
+    <ClCompile Include="..\input\inputdrv.cpp">
+      <Filter>input</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\util\atlaspacker.cpp">
+      <Filter>graphics\util</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\util\camera.cpp">
+      <Filter>graphics\util</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\util\color.cpp">
+      <Filter>graphics\util</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\render\renderdrv.cpp">
+      <Filter>graphics\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\render\renderdrv_geometry.cpp">
+      <Filter>graphics\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\render\renderdrv_rendertarget.cpp">
+      <Filter>graphics\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\render\renderdrv_texture.cpp">
+      <Filter>graphics\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\raster\canvas.cpp">
+      <Filter>graphics\raster</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\raster\image.cpp">
+      <Filter>graphics\raster</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\text\font.cpp">
+      <Filter>graphics\text</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\text\textprocessor.cpp">
+      <Filter>graphics\text</Filter>
+    </ClCompile>
+    <ClCompile Include="..\app\application.cpp">
+      <Filter>app</Filter>
+    </ClCompile>
+    <ClCompile Include="..\app\consoleapplication.cpp">
+      <Filter>app</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_compoundwidget.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_display.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_event.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_widget.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_button.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_label.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_textbox.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_window.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_listview.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_scrollbar.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\graphics\text\glyphcache.cpp">
+      <Filter>graphics\text</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_treewidget.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\time\timer.cpp">
+      <Filter>base\time</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\time\time.cpp">
+      <Filter>base\time</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_checkbox.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_propertywidgets.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\layouts\ui_docklayout.cpp">
+      <Filter>ui\layouts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\layouts\ui_flowlayout.cpp">
+      <Filter>ui\layouts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\layouts\ui_gridlayout.cpp">
+      <Filter>ui\layouts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\layouts\ui_layout.cpp">
+      <Filter>ui\layouts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\layouts\ui_stacklayout.cpp">
+      <Filter>ui\layouts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\layouts\ui_tablayout.cpp">
+      <Filter>ui\layouts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_widgetstyle.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_util.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_stylesheet.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\base\base.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\class.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\codec.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\delegate.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\guid.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\hash.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\libc.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\random.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\tracelog.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\cpu\cpu.h">
+      <Filter>base\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\cpu\cpu_cl.h">
+      <Filter>base\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\cpu\cpu_gcc.h">
+      <Filter>base\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\cpu\datatypes.h">
+      <Filter>base\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\cpu\v128.h">
+      <Filter>base\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\cpu\v128util.h">
+      <Filter>base\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\array.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\fix.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\flagfield.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\list.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\map.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\path.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\property.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\propertykey.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\propertytree.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\propertyutil.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\set.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\smartptr.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\adt\string.h">
+      <Filter>base\adt</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\sys\mutex.h">
+      <Filter>base\sys</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\sys\sys.h">
+      <Filter>base\sys</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\sys\thread.h">
+      <Filter>base\sys</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\sys\threadpool.h">
+      <Filter>base\sys</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\io\file.h">
+      <Filter>base\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\io\stream.h">
+      <Filter>base\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\io\streamutil.h">
+      <Filter>base\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\memorymanager.h">
+      <Filter>base\mem</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\debug\debug.h">
+      <Filter>base\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\debug\profiler.h">
+      <Filter>base\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\boundbox.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\clipvolume.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\geometryutil.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\intersect.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\linesegment.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\mat4.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\noise.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\plane.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\quaternion.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\rect.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\sphere.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\spline.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\triangle.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\vec2.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\vec3.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\vec4.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_button.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_checkbox.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_element.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_event.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_frame.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_imagebox.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_label.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_levelcontrol.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_listview.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_propertylist.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_root.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_scrollbar.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_skin.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_textbox.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_toolbar.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_treeview.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_util.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\gui\gui_window.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\audiodrv.h">
+      <Filter>audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\mixer.h">
+      <Filter>audio\mixer</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\mixerdsp.h">
+      <Filter>audio\mixer</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\dsp\dsp_chaineffect.h">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\dsp\dsp_chorus.h">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\dsp\dsp_delay.h">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\dsp\dsp_equalizer.h">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\dsp\dsp_foldbackdistortion.h">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\dsp\dsp_reverb.h">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mixer\dsp\dsp_statefilter.h">
+      <Filter>audio\mixer\dsp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mod\mod.h">
+      <Filter>audio\mod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mod\mod_fasttracker2.h">
+      <Filter>audio\mod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mod\mod_protracker.h">
+      <Filter>audio\mod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mod\mod_replayer.h">
+      <Filter>audio\mod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mod\mod_screamtracker3.h">
+      <Filter>audio\mod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mod\mod_tables.h">
+      <Filter>audio\mod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\mod\mod_track.h">
+      <Filter>audio\mod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\sample\sample.h">
+      <Filter>audio\sample</Filter>
+    </ClInclude>
+    <ClInclude Include="..\audio\sample\wav.h">
+      <Filter>audio\sample</Filter>
+    </ClInclude>
+    <ClInclude Include="..\terminal\terminalutil.h">
+      <Filter>terminal</Filter>
+    </ClInclude>
+    <ClInclude Include="..\drv\drv.h">
+      <Filter>drv</Filter>
+    </ClInclude>
+    <ClInclude Include="..\drv\render_opengl\renderdrv_opengl_shadercontext.h">
+      <Filter>drv\render_opengl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\input\inputdrv.h">
+      <Filter>input</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\util\atlaspacker.h">
+      <Filter>graphics\util</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\util\camera.h">
+      <Filter>graphics\util</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\util\color.h">
+      <Filter>graphics\util</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\render\renderdrv.h">
+      <Filter>graphics\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\raster\canvas.h">
+      <Filter>graphics\raster</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\raster\image.h">
+      <Filter>graphics\raster</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\text\font.h">
+      <Filter>graphics\text</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\text\textprocessor.h">
+      <Filter>graphics\text</Filter>
+    </ClInclude>
+    <ClInclude Include="..\net\netdrv.h">
+      <Filter>net</Filter>
+    </ClInclude>
+    <ClInclude Include="..\app\application.h">
+      <Filter>app</Filter>
+    </ClInclude>
+    <ClInclude Include="..\app\consoleapplication.h">
+      <Filter>app</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\classlink.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_compoundwidget.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_display.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_event.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_widget.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_button.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_textbox.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_label.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_listview.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_scrollbar.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\graphics\text\glyphcache.h">
+      <Filter>graphics\text</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_treewidget.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\time\time.h">
+      <Filter>base\time</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\time\timer.h">
+      <Filter>base\time</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\time\stepinfo.h">
+      <Filter>base\time</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\mathutil.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_util.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_checkbox.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_propertywidgets.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_event_generic.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\layouts\ui_docklayout.h">
+      <Filter>ui\layouts</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\layouts\ui_layout.h">
+      <Filter>ui\layouts</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\layouts\ui_stacklayout.h">
+      <Filter>ui\layouts</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\layouts\ui_tablayout.h">
+      <Filter>ui\layouts</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\margin.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_widgetstyle.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_propertygrid.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_stylesheet.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\base\build.lua">
+      <Filter>base</Filter>
+    </None>
+    <None Include="..\gui\build.lua">
+      <Filter>gui</Filter>
+    </None>
+    <None Include="..\audio\build.lua">
+      <Filter>audio</Filter>
+    </None>
+    <None Include="..\terminal\build.lua">
+      <Filter>terminal</Filter>
+    </None>
+    <None Include="..\drv\render_opengl\build.lua">
+      <Filter>drv\render_opengl</Filter>
+    </None>
+    <None Include="..\drv\audio_portaudio\build.lua">
+      <Filter>drv\audio_portaudio</Filter>
+    </None>
+    <None Include="..\drv\render_null\build.lua">
+      <Filter>drv\render_null</Filter>
+    </None>
+    <None Include="..\drv\net_posix\build.lua">
+      <Filter>drv\net_posix</Filter>
+    </None>
+    <None Include="..\drv\input_glfw\build.lua">
+      <Filter>drv\input_glfw</Filter>
+    </None>
+    <None Include="..\drv\input_winconsole\build.lua">
+      <Filter>drv\input_winconsole</Filter>
+    </None>
+    <None Include="..\drv\base_win\build.lua">
+      <Filter>drv\base_win</Filter>
+    </None>
+    <None Include="..\drv\base_glfw\build.lua">
+      <Filter>drv\base_glfw</Filter>
+    </None>
+    <None Include="..\drv\base_sdl\build.lua">
+      <Filter>drv\base_sdl</Filter>
+    </None>
+    <None Include="..\drv\base_posix\build.lua">
+      <Filter>drv\base_posix</Filter>
+    </None>
+    <None Include="..\build\targets\target_android.lua">
+      <Filter>build\targets</Filter>
+    </None>
+    <None Include="..\build\targets\target_win32.lua">
+      <Filter>build\targets</Filter>
+    </None>
+    <None Include="..\build\targets\target_windows.lua">
+      <Filter>build\targets</Filter>
+    </None>
+    <None Include="..\build\configs\config_common.lua">
+      <Filter>build\configs</Filter>
+    </None>
+    <None Include="..\build\configs\config_debug.lua">
+      <Filter>build\configs</Filter>
+    </None>
+    <None Include="..\build\configs\config_release.lua">
+      <Filter>build\configs</Filter>
+    </None>
+    <None Include="..\build\system\buildsystem.lua">
+      <Filter>build\system</Filter>
+    </None>
+    <None Include="..\build\system\buildsystem_batch.lua">
+      <Filter>build\system</Filter>
+    </None>
+    <None Include="..\build\system\buildsystem_config.lua">
+      <Filter>build\system</Filter>
+    </None>
+    <None Include="..\build\system\buildsystem_target.lua">
+      <Filter>build\system</Filter>
+    </None>
+    <None Include="..\build\system\buildsystem_unit.lua">
+      <Filter>build\system</Filter>
+    </None>
+    <None Include="..\input\build.lua">
+      <Filter>input</Filter>
+    </None>
+    <None Include="..\graphics\build.lua">
+      <Filter>graphics</Filter>
+    </None>
+    <None Include="..\app\build.lua">
+      <Filter>app</Filter>
+    </None>
+    <None Include="..\ui\build.lua">
+      <Filter>ui</Filter>
+    </None>
+    <None Include="..\bam.lua" />
+  </ItemGroup>
+</Project>

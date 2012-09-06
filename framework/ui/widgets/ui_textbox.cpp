@@ -20,8 +20,8 @@ F_CLASS_REGISTER(FTextBox);
 FTextBox::FTextBox()
 {
 	m_bDoSelect = false;
-	m_CursorBlinkStart = FSystem::GetTime();
-	m_CursorPosition = 0;
+	m_CaretBlinkStart = FSystem::GetTime();
+	m_CaretPosition = 0;
 	m_SelectionStart = 0;
 }
 
@@ -82,15 +82,15 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	if (m_Text.GetLength() > 0 || (PaintFlags & PAINTFLAG_FOCUSED))
 	{
 		FTextEditParams TextEditParams;
-		TextEditParams.m_bPaintCursor = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
-		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CursorPosition;
-		TextEditParams.m_CursorPosition = m_CursorPosition;
+		TextEditParams.m_bPaintCaret = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
+		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CaretPosition;
+		TextEditParams.m_CaretPosition = m_CaretPosition;
 		TextEditParams.m_SelectionPosition = m_SelectionStart;
 		TextEditParams.m_SelectionColor = pStyleSheet->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);
 
-		// Cursor blink
-		if (TextEditParams.m_bPaintCursor)
-			TextEditParams.m_bPaintCursor &= FModulo(FSystem::GetTime() - m_CursorBlinkStart, 1.0) <= 0.5;
+		// Caret blink
+		if (TextEditParams.m_bPaintCaret)
+			TextEditParams.m_bPaintCaret &= FModulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
 		pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
@@ -104,7 +104,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTextBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	m_CursorBlinkStart = FSystem::GetTime();
+	m_CaretBlinkStart = FSystem::GetTime();
 	return true;
 }
 
@@ -117,21 +117,21 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
 
-	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
+	F_ASSERT(m_CaretPosition >= 0 && m_CaretPosition <= m_Text.GetLength());
 
 	// Delete any selected characters first
 	DeleteSelection();
 
-	// Insert text at cursor
-	m_Text.InsertAt(m_CursorPosition, Text);
+	// Insert text at caret
+	m_Text.InsertAt(m_CaretPosition, Text);
 
-	// Move cursor
-	SetCursorPosition(m_CursorPosition + Text.GetLength());
+	// Move caret
+	SetCaretPosition(m_CaretPosition + Text.GetLength());
 
 	// Invoke event
 	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(GetThis(), Event));
 
-	m_CursorBlinkStart = FSystem::GetTime();
+	m_CaretBlinkStart = FSystem::GetTime();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -143,7 +143,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
 
-	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
+	F_ASSERT(m_CaretPosition >= 0 && m_CaretPosition <= m_Text.GetLength());
 
 	FInputScanCode ScanCode = ScanCodeEvent.GetScanCode();
 
@@ -158,8 +158,8 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 		case F_INPUT_KEY_DELETE:
 		case F_INPUT_KEY_BACKSPACE:
 			{
-				int i0 = FMin(m_CursorPosition, m_SelectionStart);
-				int i1 = FMax(m_CursorPosition, m_SelectionStart);
+				int i0 = FMin(m_CaretPosition, m_SelectionStart);
+				int i1 = FMax(m_CaretPosition, m_SelectionStart);
 
 				if (i0 == i1)
 				{
@@ -174,28 +174,28 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 
 				m_Text.RemoveRange(i0, i1);
 
-				m_SelectionStart = m_CursorPosition = i0;
+				m_SelectionStart = m_CaretPosition = i0;
 				break;
 			}
 		case F_INPUT_KEY_ENTER:
 			if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
 			{
 				DeleteSelection();
-				m_Text.InsertAt(m_CursorPosition, '\n');
-				SetCursorPosition(m_CursorPosition + 1);
+				m_Text.InsertAt(m_CaretPosition, '\n');
+				SetCaretPosition(m_CaretPosition + 1);
 			}
 			break;
 		case F_INPUT_KEY_LEFT:
-			SetCursorPosition(m_CursorPosition - 1);
+			SetCaretPosition(m_CaretPosition - 1);
 			break;
 		case F_INPUT_KEY_RIGHT:
-			SetCursorPosition(m_CursorPosition + 1);
+			SetCaretPosition(m_CaretPosition + 1);
 			break;
 		case F_INPUT_KEY_HOME:
-			SetCursorPosition(0);
+			SetCaretPosition(0);
 			break;
 		case F_INPUT_KEY_END:
-			SetCursorPosition(m_Text.GetLength());
+			SetCaretPosition(m_Text.GetLength());
 			break;
 		}
 
@@ -215,7 +215,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 	// Invoke event
 	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(GetThis(), Event));
 
-	m_CursorBlinkStart = FSystem::GetTime();
+	m_CaretBlinkStart = FSystem::GetTime();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -238,15 +238,15 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanv
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetCursorPosition
+// Function:	SetCaretPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::SetCursorPosition(int Position)
+void FTextBox::SetCaretPosition(int Position)
 {
-	m_CursorPosition = FClamp(Position, 0, m_Text.GetLength());
+	m_CaretPosition = FClamp(Position, 0, m_Text.GetLength());
 
 	if (!m_bDoSelect)
-		m_SelectionStart = m_CursorPosition;
+		m_SelectionStart = m_CaretPosition;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -256,7 +256,7 @@ void FTextBox::SetCursorPosition(int Position)
 void FTextBox::ClearSelection()
 {
 	m_bDoSelect = false;
-	m_SelectionStart = m_CursorPosition;
+	m_SelectionStart = m_CaretPosition;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -265,8 +265,8 @@ void FTextBox::ClearSelection()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTextBox::DeleteSelection()
 {
-	int i0 = FMin(m_CursorPosition, m_SelectionStart);
-	int i1 = FMax(m_CursorPosition, m_SelectionStart);
+	int i0 = FMin(m_CaretPosition, m_SelectionStart);
+	int i1 = FMax(m_CaretPosition, m_SelectionStart);
 
 	i0 = FClamp(i0, 0, m_Text.GetLength());
 	i1 = FClamp(i1, 0, m_Text.GetLength());
@@ -274,7 +274,7 @@ void FTextBox::DeleteSelection()
 	m_Text.RemoveRange(i0, i1);
 	m_bDoSelect = false;
 
-	SetCursorPosition(i0);
+	SetCaretPosition(i0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -286,5 +286,5 @@ void FTextBox::SetText(const FString& Text)
 	m_Text = Text;
 
 	ClearSelection();
-	SetCursorPosition(m_Text.GetLength());
+	SetCaretPosition(m_Text.GetLength());
 }
