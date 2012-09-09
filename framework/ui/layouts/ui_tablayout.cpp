@@ -49,7 +49,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	const int nTabs = m_Tabs.GetLength();
 
-	FCanvasRect TabBounds(F_INT32_MAX, F_INT32_MAX, F_INT32_MIN, F_INT32_MIN);
+	FCanvasRect TabBounds(F_INT16_MAX, F_INT16_MAX, F_INT16_MIN, F_INT16_MIN);
 
 	// Arrange tabs
 	for (int i = nTabs; i--;)
@@ -63,6 +63,9 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 		TabBounds.Union(TabRect);
 		m_Tabs[i].m_Rect = TabRect;
 	}
+
+	TabBounds.SetLeft(LayoutRect.GetLeft());
+	TabBounds.SetRight(LayoutRect.GetRight());
 
 	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_BackgroundWidget, TabBounds);
 

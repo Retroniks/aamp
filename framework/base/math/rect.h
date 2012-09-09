@@ -71,11 +71,11 @@ public:
 	// Get bottom edge
 	T GetBottom() const { return m_Bottom; }
 	// Get width
-	T GetWidth() const { return m_Right - m_Left; }
+	T GetWidth() const { return FMax(0, m_Right - m_Left); }
 	// Get height
-	T GetHeight() const { return m_Bottom - m_Top; }
+	T GetHeight() const { return FMax(0, m_Bottom - m_Top); }
 	// Get dimensions as a 2D vector
-	LVec2 GetDimensions() const { return LVec2(m_Right - m_Left, m_Bottom - m_Top); }
+	LVec2 GetDimensions() const { return LVec2(GetWidth(), GetHeight()); }
 	// Get min coordinates
 	LVec2 GetTopLeftPosition() const { return LVec2(m_Left, m_Top); }
 	// Get max coordinates

@@ -50,7 +50,6 @@ void FLabel::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	else if (m_Flags.IsSet(FLAG_TEXT_ALIGN_RIGHT))
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
 
-	// Text
 	pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_Text, Font, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle);
 }
 

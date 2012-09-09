@@ -34,8 +34,6 @@ protected:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 private:
-	// Label text
 	FString m_Text;
-	// Cached desired size since measure strings is expensive
 	mutable FCachedDesiredSize m_CachedDesiredSize;
 };

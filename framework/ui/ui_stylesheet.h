@@ -11,7 +11,6 @@
 #include <framework/base/adt/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>
-#include "ui_widgetstyle.h"
 #include "ui_widget.h"
 
 typedef FSharedPtr<FTexture> FTextureSP;
@@ -76,6 +75,31 @@ struct FUIBrush
 	FCanvasMargin m_TextureMargin;
 	// Mul color
 	FColor32 m_Color;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FStyle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FStyle
+{
+	// Load from property tree
+	void Load(const FPropertyTreeHashKey&);
+
+	// The empty space around this widgets
+	FCanvasMargin m_Margin;
+	// The filled space between the margin and padding
+	FCanvasMargin m_Border;
+	// The inner space from the border to the first child widget
+	FCanvasMargin m_Padding;
+	// Vertical alignment
+	FRectVerticalAlign m_VerticalAlignment;
+	// Horizontal alignment
+	FRectHorizontalAlign m_HorizontalAlignment;
+	// Brush name hash
+	FHashKey m_BrushName;
+	// Font to use
+	FFont* m_pFont;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

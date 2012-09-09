@@ -117,7 +117,9 @@ const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FWidgetEvent* pEvent) const
 {
-	FSharedPtr<FWidgetEvent> Event(pEvent);
+	FSharedPtr<FWidgetEvent> Event;
+	if (pEvent)
+		Event.Reset(pEvent);
 
 	// Find the first event handler by searching upwards
 	const FArrangedWidget* pArrangedWidget = this;

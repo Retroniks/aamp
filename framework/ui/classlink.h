@@ -20,5 +20,6 @@ F_CLASS_LINK(FDockLayout);
 F_CLASS_LINK(FStackLayout);
 F_CLASS_LINK(FTreeWidget);
 F_CLASS_LINK(FScrollBarVertical);
+F_CLASS_LINK(FIconStringListWidget);
 F_CLASS_LINK(FPropertyWidgetTextBox);
 F_CLASS_LINK(FPropertyGrid);

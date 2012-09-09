@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/graphics/util/atlaspacker.h>
+#include <framework/ui/ui_stylesheet.h>
 #include "ui_layout.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -18,6 +18,8 @@ class FFlowLayout : public FLinearLayout
 public:
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	// Calculate desired size
+	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 };
 
 F_CLASS_REGISTER(FFlowLayout);
@@ -29,23 +31,51 @@ F_CLASS_REGISTER(FFlowLayout);
 void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
-	FAtlasPacker Packer(LayoutRect.GetTopLeftPosition(), LayoutRect.GetDimensions());
+	FCanvasRect ChildRect;
 
 	int nChildren = m_Children.GetLength();
+	int RowHeight = 0;
+	ivec2 Position = LayoutRect.GetTopLeftPosition();
 
 	for (int i = 0; i < nChildren; i++)
 	{
 		FWidget* pChild = m_Children[i];
+		ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
 
-		ivec2 RectPos;
-		ivec2 RectSize;
+		if (Position.x + DesiredSize.x > LayoutRect.GetRight())
+		{
+			Position.x = LayoutRect.GetLeft();
+			Position.y += RowHeight;
+		}
 
-		RectSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
+		if (pChild->GetStyle(pStyleSheet).m_HorizontalAlignment == F_RECT_HALIGN_RIGHT)
+			Position.x = LayoutRect.GetRight() - DesiredSize.x;
 
-		if (!Packer.Pack(RectSize, RectPos))
-			continue;
-
-		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(RectPos, RectSize);
+		ChildRect = FCanvasRect::SizeConstruct(Position, DesiredSize);
 		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
+
+		Position.x += DesiredSize.x;
+		RowHeight = FMax(RowHeight, DesiredSize.y);
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+{
+	int nChildren = m_Children.GetLength();
+	ivec2 DesiredSize(0, 0);
+
+	for (int i = 0; i < nChildren; i++)
+	{
+		FWidget* pChild = m_Children[i];
+		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
+
+		DesiredSize.x += ChildDesiredSize.x;
+		DesiredSize.y = FMax(DesiredSize.y, ChildDesiredSize.y);
+	}
+
+	return DesiredSize;
 }

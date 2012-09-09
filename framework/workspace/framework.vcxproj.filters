@@ -498,9 +498,6 @@
     <ClCompile Include="..\ui\layouts\ui_tablayout.cpp">
       <Filter>ui\layouts</Filter>
     </ClCompile>
-    <ClCompile Include="..\ui\ui_widgetstyle.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
     <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp">
       <Filter>ui\widgets</Filter>
     </ClCompile>
@@ -509,6 +506,12 @@
     </ClCompile>
     <ClCompile Include="..\ui\ui_stylesheet.cpp">
       <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_listwidgets.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_selectablewidget.cpp">
+      <Filter>ui\widgets</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -905,14 +908,20 @@
     <ClInclude Include="..\base\math\margin.h">
       <Filter>base\math</Filter>
     </ClInclude>
-    <ClInclude Include="..\ui\ui_widgetstyle.h">
-      <Filter>ui</Filter>
-    </ClInclude>
     <ClInclude Include="..\ui\widgets\ui_propertygrid.h">
       <Filter>ui\widgets</Filter>
     </ClInclude>
     <ClInclude Include="..\ui\ui_stylesheet.h">
       <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_selectablewidget.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_listwidgets.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_mainframe.h">
+      <Filter>ui\widgets</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

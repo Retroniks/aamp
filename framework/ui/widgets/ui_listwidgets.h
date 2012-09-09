@@ -1,0 +1,36 @@
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// File: ui_listwidgets.h
+//
+// Copyright (C) Markus Buretorp
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#pragma once
+
+#include "ui_selectablewidget.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FIconStringListWidget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FIconStringListWidget : public FSelectableWidget
+{
+	F_CLASS_DECLARE(FIconStringListWidget, FSelectableWidget);
+
+public:
+	// Paint
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+
+	// Set text
+	void SetText(const FString& Text) { m_Text = Text; }
+	// Set icon brush name
+	void SetIcon(const FHashKey& Name) { m_IconName = Name; }
+
+protected:
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+
+private:
+	FString m_Text;
+	FHashKey m_IconName;
+	mutable FCachedDesiredSize m_CachedDesiredSize;
+};
