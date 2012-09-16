@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_display.h
+// File: ui.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7,24 +7,25 @@
 #pragma once
 
 #include <framework/graphics/raster/canvas.h>
-//#include "ui_widget.h"
 #include "ui_event.h"
 
 class FWidget;
 class FStyleSheet;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FUIDisplay
+// Class:		FUserInterface
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FUIDisplay
+class FUserInterface
 {
 public:
-	FUIDisplay();
-	~FUIDisplay();
+	FUserInterface();
+	~FUserInterface();
 
+	// Update
+	void Update(FStyleSheet*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Paint
-	void UpdateAndPaint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	void Paint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport);
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
 	// Start text input
@@ -38,6 +39,9 @@ public:
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget) { m_FocusedWidget = Widget; }
 	// Returns the currently focused widget
 	FSharedPtr<FWidget> GetFocusedWidget() { return m_FocusedWidget.Lock(); }
+	// Returns the currently focused arranged widget
+	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_pFocusedWidgetArranged; }
+
 	// Returns the currently hovered widget
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
 

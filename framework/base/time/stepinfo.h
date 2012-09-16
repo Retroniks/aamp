@@ -22,6 +22,7 @@ public:
 	{
 		m_dT = 0.0f;
 		m_dTRcp = 0.0f;
+		m_Frame = 0;
 
 		m_Timer.Reset();
 		m_FrameTimer.Reset();
@@ -31,6 +32,7 @@ public:
 	{
 		fp32 dt = (fp32)m_FrameTimer.Reset();
 		m_FrameTimer.Start();
+		m_Frame++;
 
 		m_dT = dt;
 		m_dTRcp = 1.0f / FMax(dt, 1e-6f);
@@ -40,9 +42,13 @@ public:
 	fp32 GetDeltaTime() const { return m_dT; }
 	fp32 GetDeltaTimeRcp() const { return m_dTRcp; }
 
+	int32 GetFrame() const { return m_Frame; }
+
 private:
 	FTimer m_Timer;
 	FTimer m_FrameTimer;
+
+	int32 m_Frame;
 
 	fp32 m_dT;
 	fp32 m_dTRcp;

@@ -5,8 +5,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/ui/ui.h>
 #include <framework/ui/ui_event_generic.h>
-#include <framework/ui/ui_display.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_stylesheet.h>
 #include "ui_button.h"

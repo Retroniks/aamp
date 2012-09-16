@@ -61,7 +61,7 @@ public:
 	// Adds a child widget
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&);
 	// Returns all children
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const { rChildren = m_Children; }
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Computes the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 

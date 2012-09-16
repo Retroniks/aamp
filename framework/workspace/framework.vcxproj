@@ -166,7 +166,7 @@
     <ClCompile Include="..\ui\layouts\ui_stacklayout.cpp" />
     <ClCompile Include="..\ui\layouts\ui_tablayout.cpp" />
     <ClCompile Include="..\ui\ui_compoundwidget.cpp" />
-    <ClCompile Include="..\ui\ui_display.cpp" />
+    <ClCompile Include="..\ui\ui.cpp" />
     <ClCompile Include="..\ui\ui_event.cpp" />
     <ClCompile Include="..\ui\ui_stylesheet.cpp" />
     <ClCompile Include="..\ui\ui_util.cpp" />
@@ -303,7 +303,7 @@
     <ClInclude Include="..\ui\layouts\ui_stacklayout.h" />
     <ClInclude Include="..\ui\layouts\ui_tablayout.h" />
     <ClInclude Include="..\ui\ui_compoundwidget.h" />
-    <ClInclude Include="..\ui\ui_display.h" />
+    <ClInclude Include="..\ui\ui.h" />
     <ClInclude Include="..\ui\ui_event.h" />
     <ClInclude Include="..\ui\ui_event_generic.h" />
     <ClInclude Include="..\ui\ui_stylesheet.h" />

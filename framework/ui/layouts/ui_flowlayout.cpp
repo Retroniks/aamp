@@ -20,6 +20,10 @@ public:
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 	// Calculate desired size
 	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+
+private:
+	// Arrange a row of children
+	void ArrangeRow(const FStyleSheet*, FArrangedWidget&, FMemoryAllocatorLinear&, FArray<FCanvasRect>& Rects, int iFirstChild, int RowHeight);
 };
 
 F_CLASS_REGISTER(FFlowLayout);
@@ -31,11 +35,12 @@ F_CLASS_REGISTER(FFlowLayout);
 void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
-	FCanvasRect ChildRect;
 
 	int nChildren = m_Children.GetLength();
 	int RowHeight = 0;
 	ivec2 Position = LayoutRect.GetTopLeftPosition();
+
+	FArrayInplace<FCanvasRect, 32> RowRects;
 
 	for (int i = 0; i < nChildren; i++)
 	{
@@ -44,18 +49,36 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 
 		if (Position.x + DesiredSize.x > LayoutRect.GetRight())
 		{
+			ArrangeRow(pStyleSheet, rArrangedWidget, rAllocator, RowRects, i - RowRects.GetLength(), RowHeight);
+
 			Position.x = LayoutRect.GetLeft();
 			Position.y += RowHeight;
+			RowHeight = 0;
+			RowRects.Clear();
 		}
 
 		if (pChild->GetStyle(pStyleSheet).m_HorizontalAlignment == F_RECT_HALIGN_RIGHT)
 			Position.x = LayoutRect.GetRight() - DesiredSize.x;
 
-		ChildRect = FCanvasRect::SizeConstruct(Position, DesiredSize);
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
+		RowRects.PushBack(FCanvasRect::SizeConstruct(Position, DesiredSize));
 
 		Position.x += DesiredSize.x;
 		RowHeight = FMax(RowHeight, DesiredSize.y);
+	}
+
+	ArrangeRow(pStyleSheet, rArrangedWidget, rAllocator, RowRects, nChildren - RowRects.GetLength(), RowHeight);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ArrangeRow
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FFlowLayout::ArrangeRow(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator, FArray<FCanvasRect>& Rects, int iFirstChild, int RowHeight)
+{
+	for (int i = 0; i < Rects.GetLength(); i++)
+	{
+		Rects[i].SetHeight(RowHeight);
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Children[iFirstChild + i], Rects[i]);
 	}
 }
 

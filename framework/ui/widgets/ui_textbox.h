@@ -65,6 +65,7 @@ private:
 	FString m_Text;
 	FStringHash m_TypeEvent;
 	FFlagField<LTextBoxFlag> m_TextBoxFlags;
+	mutable FCachedDesiredSize m_CachedDesiredSize;
 
 	fp64 m_CaretBlinkStart;
 

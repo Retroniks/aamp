@@ -16,7 +16,7 @@
 class FString;
 class FWidget;
 class FStepInfo;
-class FUIDisplay;
+class FUserInterface;
 class FStyleSheet;
 class FInputState;
 class FInputEvent;

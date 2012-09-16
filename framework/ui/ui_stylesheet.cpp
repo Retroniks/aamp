@@ -137,6 +137,9 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 	if (!FPropertyUtil::LoadText(Reader, Properties))
 		return false;
 
+	m_Styles.Clear();
+	m_Brushes.Clear();
+
 	// Load color palette
 	{
 		const FPropertyTreeHashKey& Palette = Properties.GetContainer("PALETTE");

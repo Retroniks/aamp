@@ -435,9 +435,6 @@
     <ClCompile Include="..\ui\ui_compoundwidget.cpp">
       <Filter>ui</Filter>
     </ClCompile>
-    <ClCompile Include="..\ui\ui_display.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
     <ClCompile Include="..\ui\ui_event.cpp">
       <Filter>ui</Filter>
     </ClCompile>
@@ -512,6 +509,9 @@
     </ClCompile>
     <ClCompile Include="..\ui\widgets\ui_selectablewidget.cpp">
       <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui.cpp">
+      <Filter>ui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -839,9 +839,6 @@
     <ClInclude Include="..\ui\ui_compoundwidget.h">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="..\ui\ui_display.h">
-      <Filter>ui</Filter>
-    </ClInclude>
     <ClInclude Include="..\ui\ui_event.h">
       <Filter>ui</Filter>
     </ClInclude>
@@ -922,6 +919,9 @@
     </ClInclude>
     <ClInclude Include="..\ui\widgets\ui_mainframe.h">
       <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui.h">
+      <Filter>ui</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

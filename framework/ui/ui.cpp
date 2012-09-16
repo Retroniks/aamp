@@ -1,17 +1,17 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_display.cpp
+// File: ui.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/input/inputdrv.h>
-#include "ui_display.h"
+#include "ui.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FUIDisplay
+// Function:	FUserInterface
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FUIDisplay::FUIDisplay()
+FUserInterface::FUserInterface()
 {
 	m_Allocator.Create(F_KILOBYTES(16));
 
@@ -20,20 +20,20 @@ FUIDisplay::FUIDisplay()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FUIDisplay
+// Function:	~FUserInterface
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FUIDisplay::~FUIDisplay()
+FUserInterface::~FUserInterface()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UpdateAndPaint
+// Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
-	F_SCOPE(FUIDisplay::UpdateAndPaint);
+	F_SCOPE(FUserInterface::Update);
 
 	ivec2 MousePosition = InputState.GetMousePosition();
 	if (MousePosition != m_MousePosition)
@@ -48,13 +48,13 @@ void FUIDisplay::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, cons
 
 		// Arrange widgets recursively
 		{
-			F_SCOPE(FUIDisplay::ArrangeRecursively);
+			F_SCOPE(FUserInterface::ArrangeRecursively);
 			ArrangeRecursively(pStyleSheet, Viewport);
 		}
 
 		// Update arranged widgets
 		{
-			F_SCOPE(FUIDisplay::UpdateRecursively);
+			F_SCOPE(FUserInterface::UpdateRecursively);
 			UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgets);
 		}
 
@@ -81,19 +81,28 @@ void FUIDisplay::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, cons
 				NewHoveredWidget->OnMouseEnter(*m_pHoveredWidgetArranged, InputState);
 			}
 		}
-
-		// Paint arranged widgets
-		pCanvas->PushViewport(Viewport);
-		PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgets);
-		pCanvas->PopViewport();
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Paint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport)
+{
+	F_SCOPE(FUserInterface::Paint);
+
+	// Paint arranged widgets
+	pCanvas->PushViewport(Viewport);
+	PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgets);
+	pCanvas->PopViewport();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	HandleInputEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
+void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
 	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
 
@@ -141,7 +150,7 @@ void FUIDisplay::HandleInputEvent(const FInputState& InputState, const FInputEve
 // Function:	StartTextInput
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::StartTextInput()
+void FUserInterface::StartTextInput()
 {
 }
 
@@ -149,7 +158,7 @@ void FUIDisplay::StartTextInput()
 // Function:	StopTextInput
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::StopTextInput()
+void FUserInterface::StopTextInput()
 {
 }
 
@@ -157,7 +166,7 @@ void FUIDisplay::StopTextInput()
 // Function:	UpdateRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo& StepInfo, const FArrangedWidget& ArrangedWidget)
+void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo& StepInfo, const FArrangedWidget& ArrangedWidget)
 {
 	FWidget* pWidget = ArrangedWidget.GetWidget();
 
@@ -178,7 +187,7 @@ void FUIDisplay::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo& St
 // Function:	ArrangeRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::ArrangeRecursively(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport)
+void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport)
 {
 	m_ArrangedWidgets.ArrangeRoot(pStyleSheet, m_Allocator, m_RootWidget, Viewport);
 }
@@ -187,7 +196,7 @@ void FUIDisplay::ArrangeRecursively(FStyleSheet* pStyleSheet, const FCanvasRect&
 // Function:	PaintRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
+void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
 {
 	FWidget* pWidget = ArrangedWidget.GetWidget();
 	int PaintFlags = 0;
@@ -212,7 +221,7 @@ void FUIDisplay::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas, co
 // Function:	FindHoveredWidget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FWidget> FUIDisplay::FindHoveredWidget()
+FSharedPtr<FWidget> FUserInterface::FindHoveredWidget()
 {
 	if (m_ArrangedWidgets.GetWidget())
 		return GetHoveredWidgetHelper(m_ArrangedWidgets);
@@ -224,7 +233,7 @@ FSharedPtr<FWidget> FUIDisplay::FindHoveredWidget()
 // Function:	GetHoveredWidgetHelper
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget)
+FSharedPtr<FWidget> FUserInterface::GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget)
 {
 	if (ArrangedWidget.GetWidget()->OnHitTest(ArrangedWidget.GetRect(), m_MousePosition))
 	{
@@ -246,7 +255,7 @@ FSharedPtr<FWidget> FUIDisplay::GetHoveredWidgetHelper(const FArrangedWidget& Ar
 // Function:	HandleMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::HandleMouseMove(const FInputState& InputState)
+void FUserInterface::HandleMouseMove(const FInputState& InputState)
 {
 	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
@@ -259,7 +268,7 @@ void FUIDisplay::HandleMouseMove(const FInputState& InputState)
 // Function:	HandleMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::HandleMouseWheel(const FInputState& InputState, int Value)
+void FUserInterface::HandleMouseWheel(const FInputState& InputState, int Value)
 {
 	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
@@ -272,7 +281,7 @@ void FUIDisplay::HandleMouseWheel(const FInputState& InputState, int Value)
 // Function:	HandleMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::HandleMouseClick(const FInputState& InputState, int Button)
+void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 {
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 	if (HoveredWidget)
@@ -291,7 +300,7 @@ void FUIDisplay::HandleMouseClick(const FInputState& InputState, int Button)
 // Function:	HandleMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIDisplay::HandleMouseRelease(const FInputState& InputState, int Button)
+void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Button)
 {
 	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{

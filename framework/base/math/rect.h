@@ -61,6 +61,10 @@ public:
 	void SetRight(T s) { m_Right = s; }
 	// Set bottom edge
 	void SetBottom(T s) { m_Bottom = s; }
+	// Set width, extending to right
+	void SetWidth(T w) { m_Right = m_Left + w; }
+	// Set height, extending down
+	void SetHeight(T h) { m_Bottom = m_Top + h; }
 
 	// Get top edge
 	T GetTop() const { return m_Top; }

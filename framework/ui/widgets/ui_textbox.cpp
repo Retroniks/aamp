@@ -6,8 +6,8 @@
 
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/ui/ui.h>
 #include <framework/ui/ui_event_generic.h>
-#include <framework/ui/ui_display.h>
 #include <framework/ui/ui_stylesheet.h>
 #include "ui_textbox.h"
 
@@ -40,6 +40,7 @@ bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 
 	m_Text = Properties.GetValue<FString>("TEXT", "");
 	m_TypeEvent = Properties.GetValue<FString>("TYPEEVENT", "");
+	m_CachedDesiredSize.MarkDirty();
 
 	return true;
 }
@@ -124,6 +125,7 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 
 	// Insert text at caret
 	m_Text.InsertAt(m_CaretPosition, Text);
+	m_CachedDesiredSize.MarkDirty();
 
 	// Move caret
 	SetCaretPosition(m_CaretPosition + Text.GetLength());
@@ -173,6 +175,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 				i1 = FClamp(i1, 0, m_Text.GetLength());
 
 				m_Text.RemoveRange(i0, i1);
+				m_CachedDesiredSize.MarkDirty();
 
 				m_SelectionStart = m_CaretPosition = i0;
 				break;
@@ -182,6 +185,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 			{
 				DeleteSelection();
 				m_Text.InsertAt(m_CaretPosition, '\n');
+				m_CachedDesiredSize.MarkDirty();
 				SetCaretPosition(m_CaretPosition + 1);
 			}
 			break;
@@ -224,17 +228,22 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
 {
-	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
-	ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
-
-	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
+	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
-		Measure += Brush.m_TextureMargin;
+		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
+
+		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
+		{
+			const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
+			Measure += Brush.m_TextureMargin;
+		}
+
+		const int MinWidth = 70;
+		m_CachedDesiredSize.Refresh(pStyleSheet, ivec2(FMax(MinWidth, Measure.x), Measure.y));
 	}
 
-	const int MinWidth = 70;
-	return ivec2(FMax(MinWidth, Measure.x), Measure.y);
+	return m_CachedDesiredSize;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -272,6 +281,7 @@ void FTextBox::DeleteSelection()
 	i1 = FClamp(i1, 0, m_Text.GetLength());
 
 	m_Text.RemoveRange(i0, i1);
+	m_CachedDesiredSize.MarkDirty();
 	m_bDoSelect = false;
 
 	SetCaretPosition(i0);
@@ -284,6 +294,7 @@ void FTextBox::DeleteSelection()
 void FTextBox::SetText(const FString& Text)
 {
 	m_Text = Text;
+	m_CachedDesiredSize.MarkDirty();
 
 	ClearSelection();
 	SetCaretPosition(m_Text.GetLength());
