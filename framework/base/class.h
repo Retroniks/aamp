@@ -80,6 +80,22 @@ public:
 		return static_cast<const TCLASS*>(this);
 	}
 
+	template <typename TCLASS>
+	TCLASS* DynamicCast()
+	{
+		if (IsClass<TCLASS>())
+			return static_cast<TCLASS*>(this);
+		return 0x0;
+	}
+
+	template <typename TCLASS>
+	const TCLASS* DynamicCast() const
+	{
+		if (IsClass<TCLASS>())
+			return static_cast<const TCLASS*>(this);
+		return 0x0;
+	}
+
 	FClassWP GetThisWeak() const { return m_This; }
 	FClassSP GetThis() const { return m_This.Lock(); }
 

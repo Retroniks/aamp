@@ -24,7 +24,6 @@ public:
 
 	F_FORCEINLINE operator uint32 () { return m_Hash; }
 	F_FORCEINLINE operator const uint32 () const { return m_Hash; }
-	F_FORCEINLINE void operator = (const FHashKey& Other) { m_Hash = Other.m_Hash; }
 	F_FORCEINLINE bool operator < (const FHashKey& Other) const { return m_Hash < Other.m_Hash; }
 	F_FORCEINLINE bool operator == (const FHashKey& Other) const { return m_Hash == Other.m_Hash; }
 

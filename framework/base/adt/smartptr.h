@@ -174,6 +174,22 @@ public:
 			return FSharedPtr<T2>();
 	}
 
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	DynamicCast
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T2>
+	FSharedPtr<T2> DynamicCast() const
+	{
+		if (m_pPtr && m_pRefCount && m_pRefCount->m_UseCount > 0)
+		{
+			T2* pPtr = m_pPtr->template DynamicCast<T2>();
+			if (pPtr)
+				return FSharedPtr<T2>(pPtr, m_pRefCount);
+		}
+		return FSharedPtr<T2>();
+	}
+
 	F_FORCEINLINE T&	operator * ()							const	{ return *m_pPtr; }
 	F_FORCEINLINE T* 	operator -> ()							const 	{ F_ASSERT(m_pPtr); return m_pPtr; }
 	F_FORCEINLINE bool 	operator <  (const FWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }

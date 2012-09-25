@@ -498,9 +498,6 @@
     <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp">
       <Filter>ui\widgets</Filter>
     </ClCompile>
-    <ClCompile Include="..\ui\ui_util.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
     <ClCompile Include="..\ui\ui_stylesheet.cpp">
       <Filter>ui</Filter>
     </ClCompile>
@@ -511,6 +508,9 @@
       <Filter>ui\widgets</Filter>
     </ClCompile>
     <ClCompile Include="..\ui\ui.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_common.cpp">
       <Filter>ui</Filter>
     </ClCompile>
   </ItemGroup>
@@ -921,6 +921,9 @@
       <Filter>ui\widgets</Filter>
     </ClInclude>
     <ClInclude Include="..\ui\ui.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_common.h">
       <Filter>ui</Filter>
     </ClInclude>
   </ItemGroup>

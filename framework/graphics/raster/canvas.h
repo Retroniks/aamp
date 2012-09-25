@@ -33,8 +33,6 @@ class FCanvas
 public:
 	virtual ~FCanvas() { }
 
-	// Set the root viewport
-	virtual void SetViewport(const FCanvasRect&) pure;
 	// Pushes a viewport intersected with the previous on the stack
 	virtual void PushViewport(const FCanvasRect&) pure;
 	// Pops a viewport from the stack

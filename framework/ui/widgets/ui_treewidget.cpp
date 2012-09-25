@@ -95,13 +95,13 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 
 		for (int i = 0; i < nChildren; i++)
 		{
-			FWidget* pChild = m_Children[i];
+			const FSharedPtr<FWidget>& Child = m_Children[i];
 
-			ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
+			ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, LayoutRect);
 
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), DesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, 0, VerticalOffset);
-			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
+			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, Child, ChildRect);
 
 			VerticalOffset += ChildRect.GetHeight();
 		}

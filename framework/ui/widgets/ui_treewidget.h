@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/time/time.h>
+#include <framework/base/adt/set.h>
 #include <framework/ui/ui_compoundwidget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,6 +74,10 @@ public:
 	void SetWidget(const FSharedPtr<FWidget>& Widget) { m_Widget = Widget; }
 	// Set collapsed flag
 	void SetCollapsed(bool bCollapsed) { m_State->SetState(bCollapsed ?  FTreeWidgetState::STATE_COLLAPSED : FTreeWidgetState::STATE_EXPANDED); }
+	// Returns true if collapsed, otherwise false
+	bool IsCollapsed() const { return m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED; }
+	// Returns the wrapped widget
+	const FSharedPtr<FWidget>& GetWidget() const { return m_Widget; }
 
 private:
 	// Wrapped widget
