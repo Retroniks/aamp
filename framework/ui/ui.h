@@ -33,6 +33,11 @@ public:
 	// Stop text input
 	void StopTextInput();
 
+	// Lock focus to the specified widget
+	void LockFocus(const FSharedPtr<FWidget>& Widget) { m_LockedFocusWidget = Widget; }
+	// Unlock locked focus
+	void UnlockFocus() { m_LockedFocusWidget.Reset(); }
+
 	// Sets the root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 	// Sets the currently focused widget
@@ -74,6 +79,8 @@ private:
 	FWeakPtr<FWidget> m_FocusedWidget;
 	// Hovered widget
 	FWeakPtr<FWidget> m_HoveredWidget;
+	// Locked focus widget
+	FSharedPtr<FWidget> m_LockedFocusWidget;
 	// Arranged form of focused widget
 	FArrangedWidget* m_pFocusedWidgetArranged;
 	// Arranged form of hovered widget

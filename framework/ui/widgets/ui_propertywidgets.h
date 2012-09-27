@@ -116,6 +116,25 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FPropertyWidgetFloat
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FPropertyWidgetFloat : public FPropertyWidgetTextBox
+{
+	F_CLASS_DECLARE(FPropertyWidgetFloat, FPropertyWidgetTextBox);
+
+public:
+	FPropertyWidgetFloat() : m_bLocked(false) { }
+
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+
+private:
+	bool m_bLocked;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyWidgetCheckBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

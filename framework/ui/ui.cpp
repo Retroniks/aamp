@@ -61,6 +61,13 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewpor
 		// Find the widget hovered by the mouse cursor
 		FSharedPtr<FWidget> NewHoveredWidget = FindHoveredWidget();
 		FSharedPtr<FWidget> PrevHoveredWidget = m_HoveredWidget.Lock();
+		FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
+
+		if (m_LockedFocusWidget)
+		{
+			FocusedWidget = m_LockedFocusWidget;
+			NewHoveredWidget = m_LockedFocusWidget;
+		}
 
 		m_pHoveredWidgetArranged = m_ArrangedWidgets.Find(NewHoveredWidget);
 		m_pFocusedWidgetArranged = m_ArrangedWidgets.Find(m_FocusedWidget.Lock());
@@ -189,7 +196,7 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport)
 {
-	m_ArrangedWidgets.ArrangeRoot(pStyleSheet, m_Allocator, m_RootWidget, Viewport);
+	m_ArrangedWidgets.ArrangeRoot(this, pStyleSheet, m_Allocator, m_RootWidget, Viewport);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -4,10 +4,84 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_event_generic.h>
 #include <framework/input/inputdrv.h>
 #include "ui_propertywidgets.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FPropertyWidgetConstraint_Clamp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
+{
+	F_CLASS_DECLARE(FPropertyWidgetConstraint_Clamp, FPropertyWidgetConstraint);
+
+public:
+	virtual bool Construct(const FPropertyTreeStringKey& Template)
+	{
+		if (!Template.IsPropertyKeyUsed("CONSTRAINTMIN"))
+		{
+			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
+			return false;
+		}
+		if (!Template.IsPropertyKeyUsed("CONSTRAINTMAX"))
+		{
+			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
+			return false;
+		}
+
+		m_Min = Template.GetProperty("CONSTRAINTMIN");
+		m_Max = Template.GetProperty("CONSTRAINTMAX");
+
+		//if (PropertyType != m_Min.GetType() || PropertyType != m_Max.GetType())
+		//{
+		//	FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMin' and 'ConstraintMax' must match the value type\n");
+		//	return false;
+		//}
+
+		return true;
+	}
+
+	virtual void ApplyConstraint(FProperty& rProperty)
+	{
+		if (rProperty.GetType() == FProperty::T_FLOAT32)
+		{
+			rProperty.m_Value_Int = FClamp(rProperty.m_Value_Int, m_Min.m_Value_Int, m_Max.m_Value_Int);
+		}
+		else if (rProperty.GetType() == FProperty::T_INT32)
+		{
+			rProperty.m_Value_Float = FClamp(rProperty.m_Value_Float, m_Min.m_Value_Float, m_Max.m_Value_Float);
+		}
+		else if (rProperty.GetType() == FProperty::T_VEC2)
+		{
+			rProperty.m_Value_Vec2[0] = FClamp(rProperty.m_Value_Vec2[0], m_Min.m_Value_Vec2[0], m_Max.m_Value_Vec2[0]);
+			rProperty.m_Value_Vec2[1] = FClamp(rProperty.m_Value_Vec2[1], m_Min.m_Value_Vec2[1], m_Max.m_Value_Vec2[1]);
+		}
+		else if (rProperty.GetType() == FProperty::T_VEC3)
+		{
+			rProperty.m_Value_Vec3[0] = FClamp(rProperty.m_Value_Vec3[0], m_Min.m_Value_Vec3[0], m_Max.m_Value_Vec3[0]);
+			rProperty.m_Value_Vec3[1] = FClamp(rProperty.m_Value_Vec3[1], m_Min.m_Value_Vec3[1], m_Max.m_Value_Vec3[1]);
+			rProperty.m_Value_Vec3[2] = FClamp(rProperty.m_Value_Vec3[2], m_Min.m_Value_Vec3[2], m_Max.m_Value_Vec3[2]);
+		}
+		else if (rProperty.GetType() == FProperty::T_VEC4)
+		{
+			rProperty.m_Value_Vec4[0] = FClamp(rProperty.m_Value_Vec4[0], m_Min.m_Value_Vec4[0], m_Max.m_Value_Vec4[0]);
+			rProperty.m_Value_Vec4[1] = FClamp(rProperty.m_Value_Vec4[1], m_Min.m_Value_Vec4[1], m_Max.m_Value_Vec4[1]);
+			rProperty.m_Value_Vec4[2] = FClamp(rProperty.m_Value_Vec4[2], m_Min.m_Value_Vec4[2], m_Max.m_Value_Vec4[2]);
+			rProperty.m_Value_Vec4[3] = FClamp(rProperty.m_Value_Vec4[3], m_Min.m_Value_Vec4[3], m_Max.m_Value_Vec4[3]);
+		}
+	}
+
+private:
+	FProperty m_Min;
+	FProperty m_Max;
+};
+
+F_CLASS_REGISTER(FPropertyWidgetConstraint_Clamp);
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FPropertyWidget
@@ -172,6 +246,59 @@ void FPropertyWidgetTextBox::OnTextBoxType(const FSharedPtr<FWidgetEvent>& Event
 void FPropertyWidgetTextBox::OnPropertyChanged()
 {
 	m_TextBox->SetText(GetPropertyValueAsString());
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+F_CLASS_REGISTER(FPropertyWidgetFloat);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseClick
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FPropertyWidgetFloat::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+{
+	ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
+	m_bLocked = true;
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseRelease
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FPropertyWidgetFloat::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+{
+	ArrangedWidget.GetUserInterface()->UnlockFocus();
+	m_bLocked = false;
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseMove
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FPropertyWidgetFloat::OnMouseMove(const FArrangedWidget&, const FInputState& InputState)
+{
+	if (!m_bLocked)
+		return true;
+
+	const ivec2& MouseMovement = InputState.GetMouseMovement();
+
+	fp32 Delta;
+	fp32 Value = 0.0f;
+
+	if (FAbs(MouseMovement[0]) > FAbs(MouseMovement[1]))
+		Delta = (fp32)MouseMovement[0];
+	else
+		Delta = (fp32)MouseMovement[1];
+
+	GetPropertyValue(Value);
+	SetPropertyValue(Value + 0.01f * FSign(Delta)*Delta*Delta);
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

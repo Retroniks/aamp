@@ -125,9 +125,9 @@ void FPropertyGrid::AddPropertyFromTemplate(const FPropertyTreeStringKey& Templa
 			case FProperty::T_BOOL:
 				PropertyWidget = FClassFactory::Create<FPropertyWidgetCheckBox>();
 				break;
-			//case FProperty::T_FLOAT32:
-			//	Widget.Reset(FNew FGUIPropertyItem_Slider);
-			//	break;
+			case FProperty::T_FLOAT32:
+				PropertyWidget = FClassFactory::Create<FPropertyWidgetFloat>();
+				break;
 			default:
 				PropertyWidget = FClassFactory::Create<FPropertyWidgetTextBox>();
 				break;

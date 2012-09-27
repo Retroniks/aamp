@@ -19,13 +19,14 @@ const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 }
 // Function:	ArrangeRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::ArrangeRoot(const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pRoot, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pRoot, const FCanvasRect& Rect)
 {
 	m_Rect = Rect;
 	m_pWidget = pRoot;
 	m_pParent = 0x0;
 	m_ppChildren = 0x0;
 	m_nChildren = m_nChildrenCapacity = 0;
+	m_pUserInterface = pUserInterface;
 
 	pRoot->OnArrange(pStyleSheet, *this, rAllocator);
 }
@@ -55,6 +56,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAlloca
 		pArrangedChild->m_Rect = AlignedRect;
 		pArrangedChild->m_pWidget = pChild;
 		pArrangedChild->m_pParent = this;
+		pArrangedChild->m_pUserInterface = m_pUserInterface;
 
 		pChild->OnArrange(pStyleSheet, *pArrangedChild, rAllocator);
 

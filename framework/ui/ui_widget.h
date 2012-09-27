@@ -35,7 +35,7 @@ public:
 	~FArrangedWidget() { } // Never called so don't put any members that allocate memory in this structure
 
 	// Arrange root widget. This will clear the hierarchy
-	void ArrangeRoot(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pRoot, const FCanvasRect& Rect);
+	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pRoot, const FCanvasRect& Rect);
 	// Arrange a child
 	void ArrangeChild(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect);
 	// Invoke event
@@ -59,10 +59,14 @@ public:
 	const FArrangedWidget* GetParent() const { return m_pParent; }
 	// Returns the actual widget
 	FWidget* GetWidget() const { return m_pWidget; }
+	// Returns the user interface
+	FUserInterface* GetUserInterface() const { return m_pUserInterface; }
 
 private:
 	// Widget rectangle
 	FCanvasRect m_Rect;
+	// Pointer to user interface
+	FUserInterface* m_pUserInterface;
 	// This widget
 	FWidget* m_pWidget;
 	// Parent arranged widget
