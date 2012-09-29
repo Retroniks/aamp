@@ -30,6 +30,17 @@ static bool Compare(FScope* const& A, FScope* const& B, void* pContext)
 	return A->m_Time > B->m_Time;
 }
 
+FProfileMeasureScope::FProfileMeasureScope(FScope* pScope)
+{
+	FProfiler::PushScope(pScope);
+	m_StartTime = FSystem::GetTime();
+}
+
+FProfileMeasureScope::~FProfileMeasureScope()
+{
+	FProfiler::PopScope(FSystem::GetTime() - m_StartTime);
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
 // Description: N/A
@@ -57,8 +68,8 @@ void FProfiler::Reset()
 	ms_AllScopes.PushBack(&ms_RootScope);
 	ms_Heap.Rewind();
 
-	if (ms_Heap.GetBytesFree() == 0)
-		ms_Heap.Alloc(128*1024);
+	if (ms_Heap.GetSize() == 0)
+		ms_Heap.Create(128*1024);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

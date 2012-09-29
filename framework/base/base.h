@@ -104,6 +104,5 @@ void FTraceMessage(const char* pFormat, ...);
 
 // Common includes
 #include "memorymanager.h"
-#include "debug/profiler.h"
 
 #define F_FRAMEWORK_INCLUDED

@@ -5,7 +5,6 @@ function Config:Execute()
 
 	config.settings.cc.defines:Add("F_CONFIG_DEBUG")
 	config.settings.cc.defines:Add("F_ENABLE_ASSERT")
---	config.settings.cc.defines:Add("F_ENABLE_PROFILER")
 --	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if config.settings.cc.exe_c == "cl" then

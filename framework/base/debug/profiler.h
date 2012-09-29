@@ -8,12 +8,7 @@
 
 #ifdef F_ENABLE_PROFILER
 
-// We cannot include other headers here so we have to declare all needed symbols
-//fp64 FGetTime64();
-uint32 FHash32(const char*);
-
-template <typename T> class FArrayPOD;
-template <typename T, bool TMEMCOPY> class FArray;
+#include <framework/base/adt/array.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FScope
@@ -62,23 +57,15 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FProfilerMeasureScope
+// Class:		FProfileMeasureScope
 // Description: Utility class to measure the execution
 //				time of a given scope
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FProfilerMeasureScope
+class FProfileMeasureScope
 {
 public:
-	F_FORCEINLINE FProfilerMeasureScope(FScope* pScope)
-	{
-		FProfiler::PushScope(pScope);
-		m_StartTime = FSystem::GetTime64();
-	}
-
-	F_FORCEINLINE ~FProfilerMeasureScope()
-	{
-		FProfiler::PopScope(FSystem::GetTime64() - m_StartTime);
-	}
+	FProfileMeasureScope(FScope* pScope);
+	~FProfileMeasureScope();
 
 private:
 	fp64 m_StartTime;
@@ -88,7 +75,7 @@ private:
 #define F_SCOPE(ScopeSym)											\
 	FScope* pScope_ = FProfiler::AllocScope();						\
 	pScope_->m_pName = #ScopeSym;									\
-	FProfilerMeasureScope ProfilerMeassureScope(pScope_);
+	FProfileMeasureScope ProfilerMeassureScope(pScope_);
 
 #else
 

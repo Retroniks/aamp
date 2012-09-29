@@ -50,7 +50,7 @@ public:
 	// Set button status
 	void SetStatus(LStatus Status) { m_Status = Status; }
 	// Sets the event to invoke when clicking this button
-	void SetClickEvent(const FStringHash& Event) { m_ClickEvent = Event; }
+	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 
 protected:
 	// Calculates the buttons desired size
@@ -58,7 +58,7 @@ protected:
 
 private:
 	FString m_Text;
-	FStringHash m_ClickEvent;
+	FStringHash m_Event;
 
 	LType m_Type;
 	LStatus m_Status;

@@ -113,7 +113,7 @@ int FTabLayout::AddTab(const FString& ShortName, const FString& LongName, const 
 	Tab.m_Button = FClassFactory::Create<FButton>();
 	Tab.m_Button->SetText(ShortName);
 	Tab.m_Button->SetType(FButton::TYPE_TAB);
-	Tab.m_Button->SetClickEvent("OnClickTab");
+	Tab.m_Button->SetEvent("OnClickTab");
 	Tab.m_LongName = LongName;
 
 	m_Tabs.PushBack(Tab);

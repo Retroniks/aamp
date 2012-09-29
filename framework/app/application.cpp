@@ -29,6 +29,10 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FApplication::FApplication()
 {
+#ifdef F_ENABLE_PROFILER
+	FProfiler::Reset();
+#endif
+
 	m_DesiredFrameTime = 0.0f;
 	m_bTerminate = false;
 
@@ -64,6 +68,10 @@ int FApplication::Main(int nArgs, char** ppArgs)
 	// Main loop
 	while (!m_bTerminate)
 	{
+#ifdef F_ENABLE_PROFILER
+		FProfiler::Reset();
+#endif
+
 		if (m_DesiredFrameTime > 0)
 			FrameLimiterTimer.Start();
 

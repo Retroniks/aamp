@@ -94,7 +94,7 @@ public:
 		SIZERULE_FILL,						// Fill entire space
 	};
 
-	enum LFlag
+	enum LFlags
 	{
 		FLAG_UPDATE				= F_BIT(0),	// Update this widget
 		FLAG_UPDATE_IN_FOCUS	= F_BIT(1),	// Update this widget only if it's in focus
@@ -102,7 +102,7 @@ public:
 		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(3),	// ^^^
 	};
 
-	enum LPaintFlag
+	enum LPaintFlags
 	{
 		PAINTFLAG_HOVERED		= F_BIT(0),	// Is in focus
 		PAINTFLAG_FOCUSED		= F_BIT(1),	// Is hovered by pointing device
@@ -161,9 +161,9 @@ public:
 	// Returns the style
 	const FStyle& GetStyle(const FStyleSheet*) const;
 	// Returns the flag field
-	const FFlagField<LFlag>& GetFlags() const { return m_Flags; }
+	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
-	FFlagField<LFlag>& GetFlagsRef() { return m_Flags; }
+	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
 
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
@@ -182,7 +182,7 @@ protected:
 	// Style name hash
 	FHashKey m_StyleName;
 	// Generic flags
-	FFlagField<LFlag> m_Flags;
+	FFlagField<LFlags> m_Flags;
 	// Widget name for identification
 	FStringHash m_Name;
 	// Fixed width. Only valid if > 0

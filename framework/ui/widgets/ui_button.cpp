@@ -23,7 +23,7 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 		return false;
 
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
-	m_ClickEvent = Properties.GetValue<FString>("CLICKEVENT", "");
+	m_Event = Properties.GetValue<FString>("EVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
 	return true;
@@ -70,7 +70,7 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 	m_Status = STATUS_DOWN;
 
 	if (m_Type == TYPE_TAB)
-		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(GetThis(), true));
+		ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), true));
 
 	return true;
 }
@@ -83,7 +83,7 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 {
 	if (m_Type == TYPE_STANDARD && m_Status == STATUS_DOWN)
 	{
-		ArrangedWidget.InvokeEvent(m_ClickEvent, FNew FWidgetEvent_Click(GetThis(), false));
+		ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), false));
 		m_Status = STATUS_UP;
 	}
 

@@ -22,12 +22,14 @@ public:
 	// Construct from another flag field
 	FFlagField(const FFlagField<T>& FlagField) : m_Flags(FlagField.m_Flags) { }
 
+	// Set the specified flag on or off
+	void Set(T Flags, bool bOn) { if (bOn) Add(Flags); else Remove(Flags); }
 	// Set the specified flag on
 	void Add(T Flags) { m_Flags = T(m_Flags | Flags); }
 	// Set the specified flag off
-	void Remove(T Flags) { m_Flags &= ~Flags; }
+	void Remove(T Flags) { m_Flags = T(m_Flags & ~Flags); }
 	// Toggle 
-	void Toggle(T Flags) { m_Flags ^= Flags; }
+	void Toggle(T Flags) { m_Flags = T(m_Flags ^ Flags); }
 	// Returns true if any of the the specified flags are set
 	bool IsSet(T Flags) const { return (m_Flags & Flags) != 0; }
 	// Returns true if all of the the specified flags are set

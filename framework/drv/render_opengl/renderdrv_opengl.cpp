@@ -13,6 +13,7 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
+#include <framework/base/debug/profiler.h>
 #include <framework/graphics/render/renderdrv.h>
 #include <framework/graphics/raster/image.h>
 
