@@ -203,8 +203,8 @@ public:
 		}
 		else
 		{
-			m_pInstrument = 0x0;
-			m_pSample = 0x0;
+			m_pInstrument = nullptr;
+			m_pSample = nullptr;
 		}
 	}
 

@@ -39,7 +39,7 @@ public:
 	virtual void PopViewport() pure;
 
 	// Paints text in the input rectangle with the specified text style
-	virtual ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont*, const FColor32& Color, int TextStyle = 0, FTextEditParams* = 0x0, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+	virtual ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont*, const FColor32& Color, int TextStyle = 0, FTextEditParams* = nullptr, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a line between to points
 	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a filled rectangle

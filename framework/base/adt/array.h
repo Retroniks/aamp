@@ -55,7 +55,7 @@ public:
 	// Find the specified element using linear search. Returns -1 if not found
 	int Find(const T& v);
 	// Sort array
-	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = 0x0);
+	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
 	// Swap two values in the array
 	F_FORCEINLINE void Swap(int i0, int i1);
 
@@ -120,7 +120,7 @@ template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray()
 {
 	m_Length = 0;
-	m_pData = 0x0;
+	m_pData = nullptr;
 	m_Capacity = 0;
 	m_bUserAllocated = false;
 	m_bUserAllowHeapGrow = false;
@@ -144,7 +144,7 @@ FArray<T, TMEMCOPY>::FArray(const FArray<T, TMEMCOPY>& v)
 		ConstructRange(m_pData, 0, m_Length, v.m_pData);
 	}
 	else
-		m_pData = 0x0;
+		m_pData = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -334,7 +334,7 @@ void FArray<T, TMEMCOPY>::ClearAndDeallocate()
 	{
 		delete [] (int8*)m_pData;
 		m_Capacity = 0;
-		m_pData = 0x0;
+		m_pData = nullptr;
 	}
 }
 
@@ -842,13 +842,13 @@ public:
 	FFixedArray()
 	{
 		m_Length = 0;
-		m_pData = 0x0;
+		m_pData = nullptr;
 	}
 
 	FFixedArray(int Length)
 	{
 		m_Length = 0;
-		m_pData = 0x0;
+		m_pData = nullptr;
 
 		SetLength(Length);
 	}

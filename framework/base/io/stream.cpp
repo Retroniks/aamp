@@ -70,7 +70,7 @@ FBlockReader::FBlockReader(FInputStream& rStream, int BufferSize) :
 	FInputStreamChain(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
 {
 	m_pBuffer = FNew int8 [m_BufferSize];
-	m_pBufferEnd = 0x0;
+	m_pBufferEnd = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

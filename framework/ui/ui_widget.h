@@ -146,7 +146,7 @@ public:
 	// Returns the widgets desired size including the margin
 	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 	// Returns the event handler if any
-	virtual FWidgetEventHandler* GetEventHandler() { return 0x0; }
+	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_StyleName = Style; }

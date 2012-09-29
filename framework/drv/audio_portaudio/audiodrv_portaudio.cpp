@@ -73,7 +73,7 @@ static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsi
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 {
-	m_pStream = 0x0;
+	m_pStream = nullptr;
 	m_SampleRate = 0;
 }
 
@@ -100,12 +100,12 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 {
 	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
 
-	m_pMusic = 0x0;
+	m_pMusic = nullptr;
 	m_Format = Format;
 	m_SampleRate = SampleRate;
 
 #ifdef MIXER_DSP
-//	g_pGlobalPostEffect = 0x0;
+//	g_pGlobalPostEffect = nullptr;
 #endif
 
 #ifdef F_CONFIG_DEBUG
@@ -131,7 +131,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	StreamParams.channelCount = GetNumChannels();
 	StreamParams.sampleFormat = paInt16;
 	StreamParams.suggestedLatency = 100.0 / 1000.0;
-	StreamParams.hostApiSpecificStreamInfo = 0x0;
+	StreamParams.hostApiSpecificStreamInfo = nullptr;
 
 	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, SampleRate, nFrames, 0, PortAudioCallback, this);
 
@@ -168,7 +168,7 @@ void FAudioDriver_PortAudio::Uninstall()
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();
 
-	m_pMusic = 0x0;
+	m_pMusic = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -215,7 +215,7 @@ void FAudioDriver_PortAudio::SetMusic(FMusic* pCallback)
 	if (pCallback)
 		m_pMusic = pCallback;
 	else
-		m_pMusic = 0x0;
+		m_pMusic = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

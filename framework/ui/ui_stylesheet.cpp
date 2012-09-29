@@ -10,8 +10,8 @@
 #include <framework/graphics/raster/image.h>
 #include "ui_stylesheet.h"
 
-static const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
-static const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
+static const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", nullptr };
+static const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , nullptr };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Paint

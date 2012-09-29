@@ -24,7 +24,7 @@ public:
 	bool Pack(const ivec2& RectSize, ivec2& rRectPos);
 
 private:
-	bool IsLeaf() const { return m_pChilds[0] == 0x0 && m_pChilds[1] == 0x0; }
+	bool IsLeaf() const { return m_pChilds[0] == nullptr && m_pChilds[1] == nullptr; }
 
 	bool m_bOccupied;
 	ivec2 m_RectPos;

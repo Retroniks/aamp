@@ -244,7 +244,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 		else
 		{
 			bool bFlagFound = false;
-			for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
+			for (int iTbl = 0; ppTbl[iTbl] != nullptr; iTbl++)
 			{
 				int BitValue = 1 << (BaseBit + iTbl);
 

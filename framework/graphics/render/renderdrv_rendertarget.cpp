@@ -12,7 +12,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderTarget::FRenderTarget()
 {
-	m_pResource = 0x0;
+	m_pResource = nullptr;
 	m_Width = m_Height = 0;
 	m_nColorAttachments = 0;
 }
@@ -48,7 +48,7 @@ void FRenderTarget::Destroy()
 	if (m_pResource)
 	{
 		m_pResource->OnDestroy();
-		m_pResource = 0x0;
+		m_pResource = nullptr;
 	}
 
 	for (int i = F_RENDER_MAX_COLORATTACHMENTS; i--;)
@@ -67,7 +67,7 @@ void FRenderTarget::AttachTexture(const FSharedPtr<FTexture>& Texture)
 
 	if (Texture->IsDepthTexture())
 	{
-		F_ASSERT2(m_DepthAttachment == 0x0, "Depth texture already attached");
+		F_ASSERT2(m_DepthAttachment == nullptr, "Depth texture already attached");
 		m_DepthAttachment = Texture;
 	}
 	else
@@ -84,7 +84,7 @@ void FRenderTarget::AttachTexture(const FSharedPtr<FTexture>& Texture)
 void FRenderTarget::AttachTexture(FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int TextureFlags)
 {
 	FTextureSP Texture(FNew FTexture);
-	Texture->Create(m_Width, m_Height, 0x0, Format, Filter, Clamp, TextureFlags);
+	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Clamp, TextureFlags);
 	AttachTexture(Texture);
 }
 

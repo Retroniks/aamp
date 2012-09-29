@@ -44,7 +44,7 @@ private:
 
 F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
 
-FInputDriver_GLFW* FInputDriver_GLFW::ms_pThis = 0x0;
+FInputDriver_GLFW* FInputDriver_GLFW::ms_pThis = nullptr;
 
 static int TranslateKey(int Key)
 {
@@ -222,12 +222,12 @@ bool FInputDriver_GLFW::Install()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FInputDriver_GLFW::Uninstall()
 {
-	glfwSetKeyCallback(0x0);
-	glfwSetCharCallback(0x0);
-	glfwSetMouseWheelCallback(0x0);
-	glfwSetMouseButtonCallback(0x0);
+	glfwSetKeyCallback(nullptr);
+	glfwSetCharCallback(nullptr);
+	glfwSetMouseWheelCallback(nullptr);
+	glfwSetMouseButtonCallback(nullptr);
 
-	ms_pThis = 0x0;
+	ms_pThis = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

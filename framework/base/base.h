@@ -9,8 +9,8 @@
 // Macros and defines
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
-#define F_SAFEDELETE(p)							{ FDelete p; p = 0x0; }
-#define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = 0x0; }
+#define F_SAFEDELETE(p)							{ FDelete p; p = nullptr; }
+#define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = nullptr; }
 #define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
 
 #define F_KILOBYTES(Bytes)						(Bytes << 10UL) // Actually kibibyte but kilobyte sounds better

@@ -75,7 +75,7 @@ class FList
 		// Function:	LIterator
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		LIterator() : m_pCurrentNode(0x0)
+		LIterator() : m_pCurrentNode(nullptr)
 		{
 		}
 
@@ -177,7 +177,7 @@ class FList
 				pNode = pNode->m_pNextNode;
 
 				if (!pNode)
-					return Iterator(0x0);
+					return Iterator(nullptr);
 			}
 
 			return Iterator(pNode);
@@ -199,7 +199,7 @@ class FList
 				pNode = pNode->m_pPrevNode;
 
 				if (!pNode)
-					return Iterator(0x0);
+					return Iterator(nullptr);
 			}
 
 			return Iterator(pNode);

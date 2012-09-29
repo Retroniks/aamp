@@ -139,7 +139,7 @@ FInputScanCodeName g_ScanCodeTable[] =
 	F_INPUT_KEY_HOME,			"home",
 	F_INPUT_KEY_END,			"end",
 
-	F_INPUT_MAX_SCANCODES,		0x0
+	F_INPUT_MAX_SCANCODES,		nullptr
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

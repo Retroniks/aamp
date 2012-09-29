@@ -192,7 +192,7 @@ public:
 	~FMODSong();
 
 	void						CleanUp();
-	bool						Load(FInputStream&, FMODInfo * = 0x0);		// Loads any supported format
+	bool						Load(FInputStream&, FMODInfo * = nullptr);		// Loads any supported format
 
 	bool						IsReady()											const	{ return m_bReady; }
 	bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
@@ -211,10 +211,10 @@ private:
 	void						AllocatePatterns(int n);
 	void						AllocateInstruments(int n);
 
-	bool						LoadMOD(FInputStream&, FMODInfo * = 0x0);	// Loads a .mod module
-	bool						LoadMTM(FInputStream&, FMODInfo * = 0x0);	// Loads a .mtm module
-	bool						LoadS3M(FInputStream&, FMODInfo * = 0x0);	// Loads a .s3m module
-	bool						LoadXM (FInputStream&, FMODInfo * = 0x0);	// Loads a .xm module
+	bool						LoadMOD(FInputStream&, FMODInfo * = nullptr);	// Loads a .mod module
+	bool						LoadMTM(FInputStream&, FMODInfo * = nullptr);	// Loads a .mtm module
+	bool						LoadS3M(FInputStream&, FMODInfo * = nullptr);	// Loads a .s3m module
+	bool						LoadXM (FInputStream&, FMODInfo * = nullptr);	// Loads a .xm module
 
 private:
 	bool						m_bReady;									// If loaded

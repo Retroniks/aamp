@@ -173,7 +173,7 @@ FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, i
 	if (It)
 		return &*It;
 
-	return 0x0;
+	return nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,7 +246,7 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 	// Compile base
 	{
 		LShader Shader;
-		if (!CompileCombination(Shader, ShaderContent, 0x0))
+		if (!CompileCombination(Shader, ShaderContent, nullptr))
 			return false;
 
 		uint64 Key = GetKey(Hash, 0);
@@ -446,7 +446,7 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 		{
 			char* pLog = FNew char [LogLength + 1];
 
-			glGetProgramInfoLog(hProgram, LogLength, 0x0, pLog);
+			glGetProgramInfoLog(hProgram, LogLength, nullptr, pLog);
 			glDeleteProgram(hProgram);
 
 			FTraceMessage("[OpenGLDrv] Shader link error: %s\n", pLog);
@@ -575,7 +575,7 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 	{
 		char* pLog = FNew char [LogLength + 1];
 
-		glGetShaderInfoLog(hProgram, LogLength, 0x0, pLog);
+		glGetShaderInfoLog(hProgram, LogLength, nullptr, pLog);
 
 		FTraceMessage("[OpenGLDrv] Shader compilation error: %s\n", pLog);
 		F_SAFEARRAYDELETE(pLog);

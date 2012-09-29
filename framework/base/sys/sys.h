@@ -158,7 +158,7 @@ T* FSystem::GetSubsystem()
 			return static_cast<T*>(m_Subsystems[i]);
 	}
 
-	return 0x0;
+	return nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -135,7 +135,7 @@ FThreadPool::~FThreadPool()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 FThreadPool::AddJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
 {
-	F_ASSERT(pFunc != 0x0);
+	F_ASSERT(pFunc != nullptr);
 
 	if (m_bSingleThread)
 	{
@@ -278,7 +278,7 @@ const FThreadPool::LJobDef* FThreadPool::FetchNext()
 
 	if (m_bNeedSort)
 	{
-		m_JobQueue.Sort(Compare, 0x0);
+		m_JobQueue.Sort(Compare, nullptr);
 		m_bNeedSort = false;
 	}
 

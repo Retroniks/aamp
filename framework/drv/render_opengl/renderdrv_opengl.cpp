@@ -142,7 +142,7 @@ public:
 	void Update(void* pData, int ByteOffset, int ByteWidth)
 	{
 		glBindBuffer(m_TargetGL, m_hBufferGL);
-		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, 0x0);
+		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, nullptr);
 		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, pData);
 	}
 
@@ -171,7 +171,7 @@ class FRenderGL_Texture : public FRenderGL_Resource
 public:
 	FRenderGL_Texture(FTexture* pTexture, const void* pTextureData)
 	{
-		F_ASSERT(pTexture != 0x0);
+		F_ASSERT(pTexture != nullptr);
 
 		int TexFlags = pTexture->m_Flags;
 
@@ -527,7 +527,7 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-FRenderDriver_OpenGL* FRenderDriver_OpenGL::ms_pInstance = 0x0;
+FRenderDriver_OpenGL* FRenderDriver_OpenGL::ms_pInstance = nullptr;
 
 static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
 {
@@ -550,7 +550,7 @@ FRenderDriver_OpenGL::FRenderDriver_OpenGL()
 {
 	m_Stat.Reset();
 
-	m_pLastShader = 0x0;
+	m_pLastShader = nullptr;
 	ms_pInstance = this;
 }
 
@@ -562,7 +562,7 @@ FRenderDriver_OpenGL::~FRenderDriver_OpenGL()
 {
 	Uninstall();
 
-	ms_pInstance = 0x0;
+	ms_pInstance = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -601,7 +601,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 
 	m_BackbufferWidth = Width;
 	m_BackbufferHeight = Height;
-	m_pRenderTarget = 0x0;
+	m_pRenderTarget = nullptr;
 
 	glfwSetWindowTitle(pName);
 	glfwSetWindowSizeCallback(::OnContextResize);
@@ -651,7 +651,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	glHint(GL_GENERATE_MIPMAP_HINT, GL_NICEST);
 
 	// Set default states
-	ReplicateAttrib(0x0, &m_CachedState, true);
+	ReplicateAttrib(nullptr, &m_CachedState, true);
 	SetViewport(ivec2(0, 0), ivec2(Width, Height));
 
 	// Get capabilities
@@ -660,8 +660,8 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	// Enable debug output
 	if (bDebugContext && GLEW_ARB_debug_output)
 	{
-		glDebugMessageCallbackARB(GL_DebugMessage, 0x0);
-		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM_ARB, 0, 0x0, GL_TRUE);
+		glDebugMessageCallbackARB(GL_DebugMessage, nullptr);
+		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM_ARB, 0, nullptr, GL_TRUE);
 	}
 
 	// Check errros
@@ -876,7 +876,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	bool bNewShader = false;
 
 	// Shader
-	if (pShader == 0x0 || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramVariation != pAttrib->m_ProgramVariation)
+	if (pShader == nullptr || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramVariation != pAttrib->m_ProgramVariation)
 	{
 		m_CachedState.m_Program = pAttrib->m_Program;
 		m_CachedState.m_ProgramVariation = pAttrib->m_ProgramVariation;
@@ -1433,7 +1433,7 @@ void FRenderDriver_OpenGL::OnContextDestroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
-	void* pData = FAtomicExchange(pBuffer->m_BufferData.m_pSysMem, 0x0);
+	void* pData = FAtomicExchange(pBuffer->m_BufferData.m_pSysMem, nullptr);
 
 	if (!pBuffer->m_pSuperSet && !pBuffer->m_pResource)
 	{
@@ -1463,7 +1463,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 {
-	void* pData = FAtomicExchange(pTexture->m_pData, 0x0);
+	void* pData = FAtomicExchange(pTexture->m_pData, nullptr);
 
 	if ((pData || !pTexture->m_pResource) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{
@@ -1497,7 +1497,7 @@ void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::AddToDeleteQueue(FRenderResource* pResource)
 {
-	F_ASSERT2(this != 0x0, "Please free resources before destroying the render driver");
+	F_ASSERT2(this != nullptr, "Please free resources before destroying the render driver");
 
 	// FIXME: Needs lock
 	m_DeleteQueue.PushBack(pResource);

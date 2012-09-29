@@ -8,7 +8,7 @@
 #include <framework/graphics/text/glyphcache.h>
 #include "textprocessor.h"
 
-FGlyphCache* FTextProcessor::ms_pGlyphCache = 0x0;
+FGlyphCache* FTextProcessor::ms_pGlyphCache = nullptr;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Measure
@@ -16,7 +16,7 @@ FGlyphCache* FTextProcessor::ms_pGlyphCache = 0x0;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont)
 {
-	return InteralProcess(Text, pFont, 0, 0x0, 0x0, 0x0);
+	return InteralProcess(Text, pFont, 0, nullptr, nullptr, nullptr);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

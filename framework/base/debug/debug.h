@@ -19,7 +19,7 @@
 #ifdef F_ENABLE_ASSERT
 	void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
 
-#	define F_ASSERT(p)				if(p) {} else { FAssertHandler(#p, 0x0, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
+#	define F_ASSERT(p)				if(p) {} else { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #	define F_ASSERT2(p, m)			if(p) {} else { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #else
 #	define F_ASSERT(p)				{;}
@@ -31,7 +31,7 @@
 #define F_ASSERT2_ONCE(p, m)		if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT2(p, Mess); } }
 
 // Verify
-#define F_VERIFY(p)					( (p) ? true : (FAssertHandler(#p, 0x0, __FILE__, __FUNCTION__, __LINE__), F_BREAKPOINT, false) )
+#define F_VERIFY(p)					( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), F_BREAKPOINT, false) )
 
 // Run-time errors
 #define F_ERROR_OUTOFMEMORY			{ FTraceMessage("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }

@@ -13,11 +13,11 @@
 FRenderBuffer::FRenderBuffer()
 {
 	m_Flags = 0;
-	m_pSuperSet = 0x0;
-	m_pResource = 0x0;
+	m_pSuperSet = nullptr;
+	m_pResource = nullptr;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
-	m_BufferData.m_pSysMem = 0x0;
+	m_BufferData.m_pSysMem = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -72,13 +72,13 @@ void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int Byt
 void FRenderBuffer::Destroy()
 {
 	if (m_Flags & F_RENDER_BUFFER_FLAG_FREESYSMEM)
-		FDelete [] FAtomicExchange(m_BufferData.m_pSysMem, 0x0);
+		FDelete [] FAtomicExchange(m_BufferData.m_pSysMem, nullptr);
 
 	if (m_pResource)
 		m_pResource->OnDestroy();
 
-	m_pSuperSet = 0x0;
-	m_pResource = 0x0;
+	m_pSuperSet = nullptr;
+	m_pResource = nullptr;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
 }
@@ -108,8 +108,8 @@ void FRenderBuffer::Update(void* pData, int ByteOffset, int ByteWidth)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderGeometry::FRenderGeometry()
 {
-	m_pIB = 0x0;
-	m_pVB = 0x0;
+	m_pIB = nullptr;
+	m_pVB = nullptr;
 	m_Flags = 0;
 	m_Stride = 0;
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
@@ -141,7 +141,7 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffe
 	m_nCount = nCount;
 	m_Stride = Stride;
 	m_Flags = Flags;
-	m_pIB = 0x0;
+	m_pIB = nullptr;
 	m_pVB = pVB;
 
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));

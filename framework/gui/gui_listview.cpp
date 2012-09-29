@@ -120,9 +120,9 @@ void FGUIListViewItem::OnFocusLost()
 FGUIListViewSP FGUIListViewItem::GetListView() const
 {
 	FGUIElementSP Layer = m_Parent.Lock();
-	F_ASSERT(Layer != 0x0);
+	F_ASSERT(Layer != nullptr);
 	FGUIListViewSP ListView = Layer->GetParent().Lock();
-	F_ASSERT(ListView != 0x0);
+	F_ASSERT(ListView != nullptr);
 
 	return ListView;
 }

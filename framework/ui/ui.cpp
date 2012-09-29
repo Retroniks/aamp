@@ -16,8 +16,8 @@ FUserInterface::FUserInterface()
 {
 	m_Allocator.Create(F_KILOBYTES(16));
 
-	m_pFocusedWidgetArranged = 0x0;
-	m_pHoveredWidgetArranged = 0x0;
+	m_pFocusedWidgetArranged = nullptr;
+	m_pHoveredWidgetArranged = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -361,7 +361,7 @@ struct FRenderCommand_Clear : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Target : public FRenderCommand
 {
-	FRenderCommand_Target() : m_pTarget(0x0), m_ColorAttachmentMipLevel(0) { m_Type = F_RENDER_COMMAND_TARGET; }
+	FRenderCommand_Target() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_RENDER_COMMAND_TARGET; }
 
 	// Set target to switch to
 	void SetTarget(FRenderTarget* pTarget) { m_pTarget = pTarget; }
@@ -378,7 +378,7 @@ struct FRenderCommand_Target : public FRenderCommand
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FRenderCommand_Geometry : public FRenderCommand
 {
-	FRenderCommand_Geometry() : m_pGeometry(0x0) { m_Type = F_RENDER_COMMAND_GEOMETRY; }
+	FRenderCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_RENDER_COMMAND_GEOMETRY; }
 
 	// Set geometry
 	void SetGeometry(const FRenderGeometry* pGeometry) { m_pGeometry = pGeometry; }
@@ -470,7 +470,7 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRenderBufferType BufferType, FRenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = 0x0);
+	void Create(FRenderBufferType BufferType, FRenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = nullptr);
 	// Create a subset buffer
 	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer

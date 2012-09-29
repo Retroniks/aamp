@@ -16,9 +16,9 @@
 FGUIElement::FGUIElement()
 {
 	m_Styles = STYLE_VISIBLE;
-	m_pSkin = 0x0;
-	m_pLook = 0x0;
-	m_pRoot = 0x0;
+	m_pSkin = nullptr;
+	m_pLook = nullptr;
+	m_pRoot = nullptr;
 	m_UserData = 0;
 	m_PercentualSize = ivec2(-1, -1);
 	m_PercentualPosition = ivec2(-1, -1);
@@ -53,7 +53,7 @@ void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 		"anchortop", "anchorleft",
 		"anchorright", "anchorbottom",
 		"visible", "nodraw",
-		"nodrawchildren", "clip", 0x0
+		"nodrawchildren", "clip", nullptr
 	};
 
 	ivec2 Position, Size;
@@ -79,7 +79,7 @@ void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElement::AddChild(const FGUIElementSP& Element, int iTab)
 {
-	F_ASSERT2(m_pRoot != 0x0, "Element not initialized properly");
+	F_ASSERT2(m_pRoot != nullptr, "Element not initialized properly");
 
 	if (!Element->m_pRoot)
 		m_pRoot->InitializeElement(Element);
@@ -464,7 +464,7 @@ bool FGUIElement::IsVisible() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FFont* FGUIElement::GetDefaultFont()
 {
-	return 0x0;
+	return nullptr;
 	//if (m_Styles & STYLE_TEXT_BOLD)
 	//	return m_pSkin->GetFont(F_GUI_FONT_DEFAULT_BOLD);
 	//else

@@ -25,7 +25,7 @@ static const char* g_pTypeNames[FProperty::T_MAX_TYPES] = {
 // Function:	FProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FProperty::FProperty() : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
+FProperty::FProperty() : m_Type(T_UNASSIGNED), m_Value_pString(nullptr)
 {
 }
 
@@ -33,7 +33,7 @@ FProperty::FProperty() : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
 // Function:	FProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FProperty::FProperty(const FProperty& Other) : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
+FProperty::FProperty(const FProperty& Other) : m_Type(T_UNASSIGNED), m_Value_pString(nullptr)
 {
 	*this = Other;
 }
@@ -212,7 +212,7 @@ void FProperty::SetValue(const FMatrix4& Value)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FProperty::SetValue(const char* pValue)
 {
-	F_ASSERT(pValue != 0x0);
+	F_ASSERT(pValue != nullptr);
 
 	Clear();
 
@@ -502,7 +502,7 @@ bool FProperty::GetValue(const char *&rValue) const
 {
 	if (m_Type == T_STRING)
 	{
-		F_ASSERT(m_Value_pString != 0x0);
+		F_ASSERT(m_Value_pString != nullptr);
 		rValue = m_Value_pString;
 		return true;
 	}
@@ -573,7 +573,7 @@ bool FProperty::GetValueAsString(FString& rValue) const
 			rValue = pBuf;
 			break;
 		case T_STRING:
-			F_ASSERT(m_Value_pString != 0x0);
+			F_ASSERT(m_Value_pString != nullptr);
 			rValue = m_Value_pString;
 			break;
 		default:

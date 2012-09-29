@@ -10,25 +10,25 @@
 
 FStaticString::FStaticString()
 {
-	m_pString = 0x0;
+	m_pString = nullptr;
 }
 
 FStaticString::FStaticString(const char* pString)
 {
 	m_pString = pString;
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 }
 
 FStaticString::FStaticString(const FStaticString& String)
 {
 	m_pString = String.GetPtr();
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 }
 
 void FStaticString::operator = (const char* pString)
 {
 	m_pString = pString;
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 }
 
 void FStaticString::operator = (const FStaticString& String)
@@ -38,19 +38,19 @@ void FStaticString::operator = (const FStaticString& String)
 
 bool FStaticString::operator == (const FStaticString& String) const
 {
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 	return FStrCompare(m_pString, String.m_pString) == 0;
 }
 
 bool FStaticString::operator != (const FStaticString& String) const
 {
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 	return FStrCompare(m_pString, String.m_pString) != 0;
 }
 
 char FStaticString::operator [] (int i) const
 {
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 	F_ASSERT(i >= 0 && i < GetLength());
 
 	return m_pString[i];
@@ -58,19 +58,19 @@ char FStaticString::operator [] (int i) const
 
 int FStaticString::GetInt() const
 {
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 	return FStrToInt(m_pString);
 }
 
 fp32 FStaticString::GetFloat() const
 {
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 	return FStrToFloat(m_pString);
 }
 
 bool FStaticString::GetBool() const
 {
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 	if (*this == "true")
 		return true;
 	else if (*this == "false")
@@ -81,7 +81,7 @@ bool FStaticString::GetBool() const
 
 int FStaticString::GetLength() const
 {
-	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(m_pString != nullptr);
 	return FStrLength(m_pString);
 }
 

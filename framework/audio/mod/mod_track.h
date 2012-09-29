@@ -67,7 +67,7 @@ protected:
 	int8						m_Volume;					// Current channel volume (0 - 64)
 	uint8						m_Pan;						// Current channel pan (0 - 255)
 
-	uint16						m_FadeOutVolume;			// 0x0 - 0x8000
+	uint16						m_FadeOutVolume;			// nullptr - 0x8000
 	int8						m_VolumeAdd;				// Used by effects (tremolo)
 	int16						m_PeriodAdd;				// Used by effects (vibrato & arpeggio)
 	int16						m_PeriodInstAdd;			// Used by instrument auto-vibrato

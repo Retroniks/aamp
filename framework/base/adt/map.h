@@ -35,7 +35,7 @@ public:
 		friend class FMap;
 
 	public:
-		LIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
+		LIterator() : m_pCurrent(nullptr), m_pLast(nullptr) { }
 		LIterator(LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
 		F_FORCEINLINE void operator ++ ()
@@ -57,7 +57,7 @@ public:
 		}
 
 		F_FORCEINLINE const TKEY& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
-		F_FORCEINLINE bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+		F_FORCEINLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
 	private:
@@ -71,7 +71,7 @@ public:
 		friend class FMap;
 
 	public:
-		LConstIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
+		LConstIterator() : m_pCurrent(nullptr), m_pLast(nullptr) { }
 		LConstIterator(const LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
 		F_FORCEINLINE void operator ++ ()
@@ -93,7 +93,7 @@ public:
 		}
 
 		F_FORCEINLINE const TKEY& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
-		F_FORCEINLINE bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+		F_FORCEINLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
 	private:

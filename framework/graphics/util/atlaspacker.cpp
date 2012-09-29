@@ -16,8 +16,8 @@ FAtlasPacker::FAtlasPacker(const FImage& Image)
 	m_bOccupied		= false;
 	m_RectPos		= ivec2(0, 0);
 	m_RectSize		= Image.GetDimensions();
-	m_pChilds[0]	= 0x0;
-	m_pChilds[1]	= 0x0;
+	m_pChilds[0]	= nullptr;
+	m_pChilds[1]	= nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,8 +31,8 @@ FAtlasPacker::FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize)
 	m_bOccupied		= false;
 	m_RectPos		= RectPos;
 	m_RectSize		= RectSize;
-	m_pChilds[0]	= 0x0;
-	m_pChilds[1]	= 0x0;
+	m_pChilds[0]	= nullptr;
+	m_pChilds[1]	= nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -17,8 +17,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMemoryAllocatorTLSF::FMemoryAllocatorTLSF()
 {
-	m_hPool = 0x0;
-	m_pSystemStorage = 0x0;
+	m_hPool = nullptr;
+	m_pSystemStorage = nullptr;
 	m_DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN;
 }
 
@@ -95,7 +95,7 @@ FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 {
 	m_Size = 0;
 	m_Cursor = 0;
-	m_pStorage = 0x0;
+	m_pStorage = nullptr;
 	m_bUserStorage = false;
 	m_DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN;
 }
@@ -127,7 +127,7 @@ void FMemoryAllocatorLinear::Create(int Size, int DefaultAlignment)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMemoryAllocatorLinear::Create(int Size, void* pStorage, int DefaultAlignment)
 {
-	F_ASSERT(m_pStorage == 0x0);
+	F_ASSERT(m_pStorage == nullptr);
 
 	m_Size = Size;
 	m_Cursor = 0;
@@ -186,7 +186,7 @@ namespace
 	const int 		GUARD_PATTERN		= 0xBABE;
 	const int 		GUARD_SIZE			= 2;
 
-	SMemoryBlock*	g_pFirst			= 0x0;
+	SMemoryBlock*	g_pFirst			= nullptr;
 	SMemoryStats	g_MemoryStats;
 	FMutex*			g_pMemMutex;
 }
@@ -209,14 +209,14 @@ static void AddBlock(SMemoryBlock* pBlock)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool RemoveBlock(SMemoryBlock* pBlock)
 {
-	SMemoryBlock* pPrevBlock = 0x0;
+	SMemoryBlock* pPrevBlock = nullptr;
 	SMemoryBlock* pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
 		if (pCurrentBlock == pBlock)
 		{
-			if (pPrevBlock == 0x0)
+			if (pPrevBlock == nullptr)
 				g_pFirst = pBlock->m_pNext;
 			else
 				pPrevBlock->m_pNext = pBlock->m_pNext;
@@ -274,10 +274,10 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 	uint8* pPtr = (uint8*)malloc(TotalSize);
 	//uint8 *pPtr = (uint8*)tlsf_malloc(g_hPool, TotalSize);
 
-	if (pPtr == 0x0)
+	if (pPtr == nullptr)
 	{
 		F_ERROR_OUTOFMEMORY;
-		return 0x0;
+		return nullptr;
 	}
 
 	SMemoryBlock* pBlock = (SMemoryBlock*)pPtr;
@@ -313,7 +313,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void DebugFree(void* pPtr, bool bArray)
 {
-	if (pPtr == 0x0)
+	if (pPtr == nullptr)
 		return;
 
 	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
@@ -398,7 +398,7 @@ void NMemoryManager::Finalize()
 {
 	g_pMemMutex->~FMutex();
 	free(g_pMemMutex);
-	g_pMemMutex = 0x0;
+	g_pMemMutex = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

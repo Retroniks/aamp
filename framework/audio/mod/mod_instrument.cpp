@@ -16,7 +16,7 @@
 FMODSong::LSample::LSample()
 {
 	m_bValid = false;
-	m_pData = 0x0;
+	m_pData = nullptr;
 	m_nSamples = 0;
 }
 
@@ -72,7 +72,7 @@ void FMODSong::LSample::Prepare()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FMODSong::LSample::AllocateData()
 {
-	F_ASSERT(m_pData == 0x0);
+	F_ASSERT(m_pData == nullptr);
 
 	if (m_nSamples == 0)
 		return true;
@@ -81,7 +81,7 @@ bool FMODSong::LSample::AllocateData()
 
 	m_pData = FNew int16 [m_nSamples + Padding];
 
-	return m_pData != 0x0;
+	return m_pData != nullptr;
 }
 
 
@@ -103,9 +103,9 @@ FMODSong::LInstrument::LInstrument()
 	m_FadeOut			= 0;
 	m_nSamples			= 0;
 
-	m_pSamples = 0x0;
-	m_pVolEnvelopeTable = 0x0;
-	m_pPanEnvelopeTable = 0x0;
+	m_pSamples = nullptr;
+	m_pVolEnvelopeTable = nullptr;
+	m_pPanEnvelopeTable = nullptr;
 	m_VolEnvelopeTableSize = 0;
 	m_PanEnvelopeTableSize = 0;
 
@@ -144,7 +144,7 @@ void FMODSong::LInstrument::Prepare()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODSong::LInstrument::AllocateSamples(int n)
 {
-	F_ASSERT(m_pSamples == 0x0);
+	F_ASSERT(m_pSamples == nullptr);
 	F_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
 
 	m_nSamples = n;

@@ -37,8 +37,8 @@ FTexture::FTexture()
 	m_Flags = 0;
 	m_Width = 0;
 	m_Height = 0;
-	m_pData = 0x0;
-	m_pResource = 0x0;
+	m_pData = nullptr;
+	m_pResource = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,7 +84,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 {
 	Destroy();
 
-	void* pDataCopy = 0x0;
+	void* pDataCopy = nullptr;
 
 	if (pData)
 	{
@@ -109,11 +109,11 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTexture::Destroy()
 {
-	FDelete [] FAtomicExchange(m_pData, 0x0);
+	FDelete [] FAtomicExchange(m_pData, nullptr);
 
 	if (m_pResource)
 	{
 		m_pResource->OnDestroy();
-		m_pResource = 0x0;
+		m_pResource = nullptr;
 	}
 }

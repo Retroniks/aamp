@@ -56,10 +56,10 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallba
 
 	pDir = opendir(Path.GetPtr());
 
-	if (pDir == 0x0)
+	if (pDir == nullptr)
 		return false;
 
-	while ((pEntry = readdir(pDir)) != 0x0)
+	while ((pEntry = readdir(pDir)) != nullptr)
 	{
 		if (pEntry->d_name[0] == '.')
 			continue;

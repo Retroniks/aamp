@@ -144,7 +144,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstru
 	rSample.m_LoopStart		= LoopStart * 2;
 	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
 	rSample.m_nSamples		= Length * 2;
-	rSample.m_pData			= 0x0;
+	rSample.m_pData			= nullptr;
 	rSample.m_RelativeNote	= 0;
 
 	if (rSample.m_nSamples == 0)

@@ -19,8 +19,8 @@ CChorus::CChorus(FAudioDriver* pAudioDriver, int Delay, int Depth, int Rate) : C
 	F_ASSERT(Depth < Delay);
 
 	m_BufferIndex = 0;
-	m_pBuffers[0] = 0x0;
-	m_pBuffers[1] = 0x0;
+	m_pBuffers[0] = nullptr;
+	m_pBuffers[1] = nullptr;
 
 	int MaxDelay = Delay + Depth;
 

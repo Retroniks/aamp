@@ -229,7 +229,7 @@ void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAlloca
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 {
-	int bLeaf = m_pChilds[0] == 0x0;
+	int bLeaf = m_pChilds[0] == nullptr;
 	rBitWriter.WriteBit(bLeaf);
 
 	if (!bLeaf)
@@ -247,7 +247,7 @@ void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCodec_Huffman::LHuffmanNode::BuildTableBitCodes(FString BitCodes[256], FString& rCurrent) const
 {
-	if (m_pChilds[0] == 0x0)
+	if (m_pChilds[0] == nullptr)
 	{
 		BitCodes[m_Byte] = rCurrent;
 		return;

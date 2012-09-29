@@ -22,7 +22,7 @@ F_CLASS_REGISTER(FPropertyGrid);
 FPropertyGrid::FPropertyGrid()
 {
 	m_TreeWidget = FClassFactory::Create<FTreeWidget>();
-	m_pArrangedWidget = 0x0;
+	m_pArrangedWidget = nullptr;
 
 	m_Flags.Add(FLAG_UPDATE);
 }

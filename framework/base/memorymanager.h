@@ -9,8 +9,8 @@
 #include <new>
 
 #ifdef F_ENABLE_MEMDEBUG
-inline void* operator new		(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
-inline void* operator new []	(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
+inline void* operator new		(size_t Size)	{ F_BREAKPOINT; return nullptr; } // !!! Use 'FNew' not 'new' !!!
+inline void* operator new []	(size_t Size)	{ F_BREAKPOINT; return nullptr; } // !!! Use 'FNew' not 'new' !!!
 
 void* operator new				(size_t Size, const char* pFile, int Line);
 void* operator new []			(size_t Size, const char* pFile, int Line);
@@ -53,7 +53,7 @@ public:
 	~FMemoryAllocatorTLSF();
 
 	// Create allocator
-	void Create(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
+	void Create(int Size, void* pStorage = nullptr, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
 	// Verify that the heap is not corrupted
 	bool CheckHeap();
 

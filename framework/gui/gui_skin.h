@@ -104,7 +104,7 @@ public:
 	const FColor128f& GetColor(FGUIColor Color) const { return m_ColorPalette[Color]; }
 	const FPropertyTreeHashKey& GetElementProperties(const FHashKey& Key) const { return m_Properties.GetContainer(Key); }
 	
-	bool IsLoaded() const { return m_Textures[0] != 0x0; }
+	bool IsLoaded() const { return m_Textures[0] != nullptr; }
 
 private:
 	int32 m_FontSize;

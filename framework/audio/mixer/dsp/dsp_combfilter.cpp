@@ -17,8 +17,8 @@
 CCombFilter::CCombFilter()
 {
 	m_BufferIndex = 0;
-	m_pBuffers[0] = 0x0;
-	m_pBuffers[1] = 0x0;
+	m_pBuffers[0] = nullptr;
+	m_pBuffers[1] = nullptr;
 
 //	SetDamp(0.25f);
 	SetFeedback(0.4f);

@@ -16,7 +16,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FScope
 {
-	FScope() : m_pName(0x0), m_iSuper(-1) { }
+	FScope() : m_pName(nullptr), m_iSuper(-1) { }
 	FScope(const char* pName) : m_pName(pName), m_iSuper(-1) { }
 
 	const char*	m_pName;					// Name of scope

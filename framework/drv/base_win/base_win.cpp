@@ -127,7 +127,7 @@ bool FSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FSystem::DirectoryCreate(const FString& Directory)
 {
-	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
+	return CreateDirectoryA(Directory.GetPtr(), nullptr) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

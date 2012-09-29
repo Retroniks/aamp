@@ -71,7 +71,7 @@ public:
 	FImage(const FImage&);
 	~FImage();
 
-	bool Create(EFormat Format, int Width, int Height, void* pData = 0x0);
+	bool Create(EFormat Format, int Width, int Height, void* pData = nullptr);
 	void Destroy();
 
 	bool Load(FInputStream&);

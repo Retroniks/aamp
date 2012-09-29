@@ -23,7 +23,7 @@ bool FMODSong::LNote::IsEmpty() const
 // Function:	LPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMODSong::LPattern::LPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
+FMODSong::LPattern::LPattern() : m_pNotes(nullptr), m_nNotes(0), m_Length(0)
 {
 }
 
@@ -42,7 +42,7 @@ FMODSong::LPattern::~LPattern()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODSong::LPattern::Allocate(int nNotes)
 {
-	F_ASSERT(m_pNotes == 0x0);
+	F_ASSERT(m_pNotes == nullptr);
 
 	m_nNotes = nNotes;
 
@@ -91,8 +91,8 @@ const FMODSong::LNote& FMODSong::LPattern::GetNote(int Index)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMODSong::FMODSong()
 {
-	m_pPatterns = 0x0;
-	m_pInstruments = 0x0;
+	m_pPatterns = nullptr;
+	m_pInstruments = nullptr;
 
 	CleanUp();
 }
@@ -163,7 +163,7 @@ bool FMODSong::IsValidInstrument(int iInst) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODSong::AllocatePatterns(int n)
 {
-	F_ASSERT(m_pPatterns == 0x0);
+	F_ASSERT(m_pPatterns == nullptr);
 	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 
 	m_nPatterns = n;
@@ -176,7 +176,7 @@ void FMODSong::AllocatePatterns(int n)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODSong::AllocateInstruments(int n)
 {
-	F_ASSERT(m_pInstruments == 0x0);
+	F_ASSERT(m_pInstruments == nullptr);
 	F_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_nInstruments = n;

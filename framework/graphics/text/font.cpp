@@ -50,7 +50,7 @@ uint16 FTypeFace::ms_NextUniqueId = 0;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FTypeFace::FTypeFace()
 {
-	m_pPrivateData = 0x0;
+	m_pPrivateData = nullptr;
 	m_UniqueId = ms_NextUniqueId++;
 }
 
@@ -73,7 +73,7 @@ FTypeFace::~FTypeFace()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTypeFace::Load(FInputStream& rStream)
 {
-	F_ASSERT2(m_pPrivateData == 0x0, "Font already loaded");
+	F_ASSERT2(m_pPrivateData == nullptr, "Font already loaded");
 
 	if (!rStream.IsReady())
 		return false;

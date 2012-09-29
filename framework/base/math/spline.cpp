@@ -86,7 +86,7 @@ void FSplineRN::AddEnd()
 vec3 FSplineRN::Evaluate(fp32 Time)
 {
 	vec3 Position;
-	Evaluate(Time, &Position, 0x0);
+	Evaluate(Time, &Position, nullptr);
 	return Position;
 }
 

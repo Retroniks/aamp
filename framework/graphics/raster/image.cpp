@@ -45,7 +45,7 @@ FImage::FImage()
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
 	m_Format = FMT_UNASSIGNED;
-	m_pData = 0x0;
+	m_pData = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -264,7 +264,7 @@ void FImage::Blit(FImage& rDstImage, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FImage::SetPixel(int x, int y, const FColor32& Color)
 {
-	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	uint8* pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
 
@@ -303,7 +303,7 @@ void FImage::SetPixelSafe(int x, int y, const FColor32& Color)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FImage::SetPixel8(int x, int y, uint8 Color)
 {
-	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	uint8* pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
 	*pDest = Color;
@@ -325,7 +325,7 @@ void FImage::SetPixel8Safe(int x, int y, uint8 Color)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FColor32 FImage::GetPixel(int x, int y) const
 {
-	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	FColor32 Color;
 	uint8* pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
@@ -365,7 +365,7 @@ FColor32 FImage::GetPixel(int x, int y) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint8 FImage::GetPixel8(int x, int y) const
 {
-	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 	F_ASSERT(m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8);
 
 	uint8* pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
@@ -390,7 +390,7 @@ FColor32 FImage::GetPixelSafe(int x, int y) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FImage::IsValid() const
 {
-	return m_Width > 0 && m_Height > 0 && m_pData != 0x0;
+	return m_Width > 0 && m_Height > 0 && m_pData != nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -399,7 +399,7 @@ bool FImage::IsValid() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FImage::SetRawData(uint8* pData)
 {
-	F_ASSERT(m_pData != 0x0 && pData != 0x0);
+	F_ASSERT(m_pData != nullptr && pData != nullptr);
 	FMemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
 }
 

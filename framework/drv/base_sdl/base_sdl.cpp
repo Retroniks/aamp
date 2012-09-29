@@ -80,7 +80,7 @@ fp64 FSystem::GetTime()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FThreadPrivateData
 {
-	FThreadPrivateData() : m_hThread(0x0) { }
+	FThreadPrivateData() : m_hThread(nullptr) { }
 	~FThreadPrivateData() { }
 
 	SDL_Thread* m_hThread;
@@ -126,7 +126,7 @@ FThread::~FThread()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 {
-	F_ASSERT(m_pPrivateData->m_hThread != 0x0);
+	F_ASSERT(m_pPrivateData->m_hThread != nullptr);
 	m_pPrivateData->m_pfnFunc = pfnFunc;
 	m_pPrivateData->m_pUserData = pUserData;
 	m_pPrivateData->m_hThread = SDL_CreateThread(SDLThreadMain, pName, m_pPrivateData);
@@ -138,8 +138,8 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThread::Wait()
 {
-	F_ASSERT(m_pPrivateData->m_hThread != 0x0);
-	SDL_WaitThread(m_pPrivateData->m_hThread, 0x0);
+	F_ASSERT(m_pPrivateData->m_hThread != nullptr);
+	SDL_WaitThread(m_pPrivateData->m_hThread, nullptr);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

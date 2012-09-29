@@ -6,7 +6,7 @@
 
 #include "ui_docklayout.h"
 
-const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", 0x0 };
+const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", nullptr };
 
 F_CLASS_REGISTER(FDockLayout);
 

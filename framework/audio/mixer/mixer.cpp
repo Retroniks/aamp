@@ -30,7 +30,7 @@ const int32		RampSteps			= 1 << RampBits;
 const int32		RampSampleThreshold	= 5000;
 const int32		RampVolumeThreshold	= 20;
 
-FVoiceMixer* FVoice::ms_pMixer = 0x0;
+FVoiceMixer* FVoice::ms_pMixer = nullptr;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SampleMonoData
@@ -97,10 +97,10 @@ FVoice::FVoice()
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
 	m_PlayMode	= PLAYMODE_NORMAL;
-	m_pData		= 0x0;
+	m_pData		= nullptr;
 
 #ifdef MIXER_DSP
-	m_pDSP	= 0x0;
+	m_pDSP	= nullptr;
 #endif
 
 #ifdef MIXER_VOLUME_RAMPING

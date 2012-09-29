@@ -49,7 +49,7 @@ enum FUIBrushType
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FUIBrush
 {
-	FUIBrush() : m_pTexture(0x0) { }
+	FUIBrush() : m_pTexture(nullptr) { }
 
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;

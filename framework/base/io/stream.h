@@ -309,7 +309,7 @@ public:
 	fint			Read(void* pDest, fint nBytes);
 	void			Seek(FSeekOrigin, fint Offset);
 
-	bool			IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
+	bool			IsReady()		const	{ return m_pData != nullptr && m_Size > 0; }
 	fint			GetSize()		const	{ return m_Size; }
 	fint			GetPosition()	const	{ return m_Position; }
 	uint32			GetSourceHash()	const	{ return m_SourceHash; }

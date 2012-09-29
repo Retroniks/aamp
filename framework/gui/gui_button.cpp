@@ -283,5 +283,5 @@ void FGUIButton::CreateLook()
 	else if (m_Type == TYPE_TAB)
 		m_pLook = FGUIButtonLook_Tab::Create(m_pSkin);
 	else
-		m_pLook = 0x0;
+		m_pLook = nullptr;
 }

@@ -20,8 +20,8 @@ CDelay::CDelay(FAudioDriver* pAudioDriver, int ms) : CMixerDSP(pAudioDriver)
 	m_DelayMix = 96;
 	m_Feedback = 64;
 
-	m_pBuffers[0] = 0x0;
-	m_pBuffers[1] = 0x0;
+	m_pBuffers[0] = nullptr;
+	m_pBuffers[1] = nullptr;
 
 	// Allocate
 	m_BufferSize = m_pAudioDriver->GetFramesFromTime(ms);

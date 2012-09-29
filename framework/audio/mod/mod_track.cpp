@@ -21,8 +21,8 @@ void FMODTrack::Initialize(FMODSong* pSong, FVoice* pChannel, int DefaultPan)
 
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
-	m_pInstrument	= 0x0;
-	m_pSample		= 0x0;
+	m_pInstrument	= nullptr;
+	m_pSample		= nullptr;
 	m_Period 		= 0;
 	m_Pan			= 128;
 	m_Volume 		= 0;
@@ -144,7 +144,7 @@ void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 	// Retrig
 	if (m_MixerChanges & MOD_MIXERCHANGE_RETRIG && m_pSample)
 	{
-		m_pMixerVoice->SetData(m_pSample->m_pData, 0x0, m_pSample->m_nSamples);
+		m_pMixerVoice->SetData(m_pSample->m_pData, nullptr, m_pSample->m_nSamples);
 		m_pMixerVoice->SetLoopParams(m_pSample->m_LoopStart, m_pSample->m_LoopEnd);
 		m_pMixerVoice->SetPlayMode((FVoice::EPlayMode)m_pSample->m_PlayMode);
 		m_pMixerVoice->SetPosition(m_TrigPosition);

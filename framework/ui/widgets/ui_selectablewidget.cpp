@@ -28,7 +28,7 @@ F_CLASS_REGISTER(FSelectableWidgetState);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FSelectableWidgetState::FSelectableWidgetState()
 {
-	m_pArrangedWidget = 0x0;
+	m_pArrangedWidget = nullptr;
 	m_Flags.Add(FWidget::FLAG_UPDATE);
 	m_EventHandler.Register("SelectableWidget:Select", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnSelectEvent>(this));
 }

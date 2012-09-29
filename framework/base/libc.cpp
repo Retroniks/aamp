@@ -719,5 +719,5 @@ char FToLower(int Char)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int64 FTimeGetLocalTime()
 {
-	return (int64)time(0x0);
+	return (int64)time(nullptr);
 }

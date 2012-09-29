@@ -152,7 +152,7 @@ const FPlane* FClipVolume::GetFarPlane() const
 		if (m_PlaneTypes[i] == PLANETAG_FAR)
 			return m_Planes+i;
 
-	return 0x0;
+	return nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,5 +165,5 @@ const FPlane* FClipVolume::GetNearPlane() const
 		if (m_PlaneTypes[i] == PLANETAG_NEAR)
 			return m_Planes+i;
 
-	return 0x0;
+	return nullptr;
 }

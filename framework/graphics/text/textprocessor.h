@@ -90,7 +90,7 @@ public:
 	// Returns the dimensions of the specified text string with the specified font and flags
 	static ivec2 Measure(const FString& Text, const FFont*);
 	// Build glyph geometry of the specified text string with the specified font and flags
-	static ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = 0x0);
+	static ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
 
 private:
 	//

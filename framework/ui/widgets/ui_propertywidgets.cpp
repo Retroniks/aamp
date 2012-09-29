@@ -92,7 +92,7 @@ FPropertyWidget::FPropertyWidget()
 	m_Label = FClassFactory::Create<FLabel>();
 	m_Label->GetFlagsRef().Add(FWidget::FLAG_TEXT_ALIGN_RIGHT);
 
-	m_pPropertyView = 0x0;
+	m_pPropertyView = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

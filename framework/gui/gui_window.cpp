@@ -132,7 +132,7 @@ void FGUIWindow::OnCreate(FGUIRoot* pRoot)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIWindow::OnProperties(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
+	const char* ppFlagTbl[] = { "centered", "movable", "resizable", nullptr };
 
 	FGUIElement::OnProperties(Properties);
 

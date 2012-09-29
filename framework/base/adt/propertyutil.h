@@ -85,9 +85,9 @@ public:
 	static void ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut);
 
 	// Load text property tree
-	template <typename T> static bool LoadText(const FString& Filename, FPropertyTree<T>&, LLoadContext* pContext = 0x0);
+	template <typename T> static bool LoadText(const FString& Filename, FPropertyTree<T>&, LLoadContext* pContext = nullptr);
 	// Load text property tree
-	template <typename T> static bool LoadText(FInputStream&, FPropertyTree<T>&, LLoadContext* pContext = 0x0);
+	template <typename T> static bool LoadText(FInputStream&, FPropertyTree<T>&, LLoadContext* pContext = nullptr);
 	// Save text property tree
 	template <typename T> static bool SaveText(FOutputStream&, const FPropertyTree<T>&, int Indentation = 0);
 

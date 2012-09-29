@@ -112,7 +112,7 @@ void FGUIFrame::OnProperties(const FPropertyTreeHashKey& Properties)
 	FGUIElement::OnProperties(Properties);
 
 	// Parse flags
-	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "foldable", "unfolded", 0x0 };
+	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "foldable", "unfolded", nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagTbl, m_Styles, STYLE_EXTENDED_BIT);
 
 	CreateLook();

@@ -21,7 +21,7 @@ FGUIRoot::FGUIRoot()
 	m_bEnabled = false;
 	m_DblClickSpeed = 0.25f;
 	m_DblClickTimer = 0.0f;
-	m_pSkin = 0x0;
+	m_pSkin = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -99,7 +99,7 @@ bool FGUIRoot::BringOnTop(const FGUIElementSP& Element, FGUIElement* pRootElemen
 	if (Element->HasStyle(FGUIElement::STYLE_ALWAYS_ON_BOTTOM))
 		return false;
 
-	if (pRootElement == 0x0)
+	if (pRootElement == nullptr)
 		pRootElement = this;
 
 	FArray<FGUIElementSP>& rChildElements = pRootElement->GetChildren();
@@ -149,7 +149,7 @@ void FGUIRoot::Update(const FStepInfo& StepInfo, const FInputState& InputState)
 {
 	F_SCOPE(FGUIRoot::Update);
 
-	if (!m_bEnabled || m_pSkin == 0x0)
+	if (!m_bEnabled || m_pSkin == nullptr)
 		return;
 
 	m_DblClickTimer += StepInfo.GetDeltaTime();
@@ -344,7 +344,7 @@ void FGUIRoot::SetFocus(const FGUIElementSP& Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIRoot::Paint(FCanvas* pCanvas)
 {
-	if (!m_bEnabled || m_pSkin == 0x0)
+	if (!m_bEnabled || m_pSkin == nullptr)
 		return;
 
 	pCanvas->SetViewport(FCanvasRect::SizeConstruct(m_Position, m_Size));

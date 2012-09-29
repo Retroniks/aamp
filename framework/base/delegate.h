@@ -21,7 +21,7 @@ class FDelegate0
 
 public:
 	// Construct empty delegate
-	LThisClass() : m_pObject(0x0), m_pfnInvoke(0x0) { }
+	LThisClass() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
 	TRETURN operator () ()
 	{
@@ -33,7 +33,7 @@ public:
 	static LThisClass StaticConstruct()
 	{
 		LThisClass Delegate;
-		Delegate.m_pObject = 0x0;
+		Delegate.m_pObject = nullptr;
 		Delegate.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
 		return Delegate;
 	}
@@ -97,7 +97,7 @@ class FDelegate1
 
 public:
 	// Construct empty delegate
-	LThisClass() : m_pObject(0x0), m_pfnInvoke(0x0) { }
+	LThisClass() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
 	TRETURN operator () (TPARAM0 Param0)
 	{
@@ -109,7 +109,7 @@ public:
 	static LThisClass StaticConstruct()
 	{
 		LThisClass Delegate;
-		Delegate.m_pObject = 0x0;
+		Delegate.m_pObject = nullptr;
 		Delegate.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
 		return Delegate;
 	}
@@ -181,7 +181,7 @@ class FDelegate2
 
 public:
 	// Construct empty delegate
-	LThisClass() : m_pObject(0x0), m_pfnInvoke(0x0) { }
+	LThisClass() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
 	TRETURN operator () (TPARAM0 Param0, TPARAM1 Param1)
 	{
@@ -193,7 +193,7 @@ public:
 	static LThisClass StaticConstruct()
 	{
 		LThisClass Delegate;
-		Delegate.m_pObject = 0x0;
+		Delegate.m_pObject = nullptr;
 		Delegate.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
 		return Delegate;
 	}
@@ -372,7 +372,7 @@ class FGlobalFunction0 : public FFunction0<TRETURN>
 	typedef TRETURN (*Function)();
 
 public:
-	FGlobalFunction0() : m_pfnFn(0x0) { }
+	FGlobalFunction0() : m_pfnFn(nullptr) { }
 
 	FGlobalFunction0(Function pfnFn) : m_pfnFn(pfnFn)
 	{
@@ -400,7 +400,7 @@ class FMemberFunction0 : public FFunction0<TRETURN>
 	typedef TRETURN (TCLASS::*MemberFn)();
 
 public:
-	FMemberFunction0() : m_pObject(0x0), m_pfnFn(0x0) { }
+	FMemberFunction0() : m_pObject(nullptr), m_pfnFn(nullptr) { }
 
 	FMemberFunction0(TCLASS* pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn)
 	{
@@ -427,7 +427,7 @@ class FMemberFunction1 : public FFunction1<TPARAM0, TRETURN>
 	typedef TRETURN (TCLASS::*MemberFn)(TPARAM0);
 
 public:
-	FMemberFunction1() : m_pObject(0x0), m_pfnFn(0x0) { }
+	FMemberFunction1() : m_pObject(nullptr), m_pfnFn(nullptr) { }
 
 	FMemberFunction1(TCLASS* pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn)
 	{
@@ -454,7 +454,7 @@ class FMemberFunction2 : public FFunction2<TPARAM0, TPARAM1, TRETURN>
 	typedef TRETURN (TCLASS::*MemberFn)(TPARAM0, TPARAM1);
 
 public:
-	FMemberFunction2() : m_pObject(0x0), m_pfnFn(0x0) { }
+	FMemberFunction2() : m_pObject(nullptr), m_pfnFn(nullptr) { }
 
 	FMemberFunction2(TCLASS* pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn)
 	{
@@ -484,7 +484,7 @@ class FMemberFunction0_Safe : public FFunction0<TRETURN>
 	typedef TRETURN (TCLASS::*MemberFn)();
 
 public:
-	FMemberFunction0_Safe() : m_pfnFn(0x0) { }
+	FMemberFunction0_Safe() : m_pfnFn(nullptr) { }
 
 	FMemberFunction0_Safe(FWeakPtr<TCLASS> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn)
 	{
@@ -518,7 +518,7 @@ class FMemberFunction1_Safe : public FFunction1<TPARAM0, TRETURN>
 	typedef TRETURN (TCLASS::*MemberFn)(TPARAM0);
 
 public:
-	FMemberFunction1_Safe() : m_pfnFn(0x0) { }
+	FMemberFunction1_Safe() : m_pfnFn(nullptr) { }
 
 	FMemberFunction1_Safe(FWeakPtr<TCLASS> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn)
 	{

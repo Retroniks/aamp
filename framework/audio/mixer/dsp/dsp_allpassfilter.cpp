@@ -17,8 +17,8 @@
 CAllPassFilter::CAllPassFilter()
 {
 	m_BufferIndex = 0;
-	m_pBuffers[0] = 0x0;
-	m_pBuffers[1] = 0x0;
+	m_pBuffers[0] = nullptr;
+	m_pBuffers[1] = nullptr;
 
 	SetFeedback(0.5f);
 }
@@ -44,7 +44,7 @@ void CAllPassFilter::AllocateBuffers(FAudioDriver* pAudioDriver, fp32 ms)
 	if (pAudioDriver->GetStreamFormat().m_NumChannels == 1)
 	{
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
-		m_pBuffers[1] = 0x0;
+		m_pBuffers[1] = nullptr;
 
 		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
 	}

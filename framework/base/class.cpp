@@ -42,7 +42,7 @@ FClass* FClassFactory::CreateRaw(uint32 Hash)
 
 	FTraceMessage("[ClassFactory] Failed to create class 0x%x\n", Hash);
 
-	return 0x0;
+	return nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

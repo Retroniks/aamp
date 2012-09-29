@@ -110,12 +110,12 @@ FMODReplayer::FMODReplayer(FAudioDriver* pAudioDriver)
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
-	m_pSong = 0x0;
-	m_pMixer = 0x0;
+	m_pSong = nullptr;
+	m_pMixer = nullptr;
 	m_pAudioDriver = pAudioDriver;
 
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
-		m_Tracks[i] = 0x0;
+		m_Tracks[i] = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,7 +137,7 @@ void FMODReplayer::AllocateTracks()
 {
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		F_ASSERT(m_Tracks[i] == 0x0);
+		F_ASSERT(m_Tracks[i] == nullptr);
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pSong->m_Emulation == MOD_EMULATION_PT)
@@ -154,7 +154,7 @@ void FMODReplayer::AllocateTracks()
 			m_Tracks[i] = FNew FMODTrack_FastTracker2;
 #endif
 
-		F_ASSERT(m_Tracks[i] != 0x0);
+		F_ASSERT(m_Tracks[i] != nullptr);
 	}
 }
 
@@ -176,7 +176,7 @@ void FMODReplayer::ReleaseTracks()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMODReplayer::AllocateInternalChannels()
 {
-	F_ASSERT(m_pMixer == 0x0);
+	F_ASSERT(m_pMixer == nullptr);
 	m_pMixer = m_pAudioDriver->CreateVoicePool(m_nTracks);
 }
 
@@ -189,7 +189,7 @@ void FMODReplayer::ReleaseInternalChannels()
 	if (m_pMixer)
 	{
 		m_pAudioDriver->DestroyVoicePool(m_pMixer);
-		m_pMixer = 0x0;
+		m_pMixer = nullptr;
 	}
 }
 
@@ -236,12 +236,12 @@ void FMODReplayer::PlaybackStop()
 {
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
 
-	m_pSong = 0x0;
+	m_pSong = nullptr;
 	m_bPlaying = false;
 
 	if (m_pMixer)
 	{
-		m_pAudioDriver->SetMusic(0x0);
+		m_pAudioDriver->SetMusic(nullptr);
 
 		for (int i = 0; i < m_nTracks; i++)
 			m_Tracks[i]->StopVoice();

@@ -192,7 +192,7 @@ bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rProp
 
 	rProperties.Clear();
 
-	FPropertyTreeStringKey* pSection = 0x0;
+	FPropertyTreeStringKey* pSection = nullptr;
 
 	LScanner Scanner;
 	LToken Token = T_UNASSIGNED;

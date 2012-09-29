@@ -31,7 +31,7 @@ FTextBox::FTextBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = { "readonly", "multiline", "compact", 0x0 };
+	const char* ppFlagTbl[] = { "readonly", "multiline", "compact", nullptr };
 
 	if (!LSuperClass::Construct(Properties))
 		return false;

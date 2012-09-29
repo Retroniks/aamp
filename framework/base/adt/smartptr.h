@@ -40,7 +40,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE FSharedPtr() : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FSharedPtr() : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 	}
 
@@ -50,7 +50,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(FNew FReferenceCount)
 	{
-		F_ASSERT(p != 0x0);
+		F_ASSERT(p != nullptr);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,7 +68,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FSharedPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FSharedPtr(const FSharedPtr<T>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 		if (p)
 		{
@@ -83,7 +83,7 @@ public:
 	// Description: Copy-construct with type checks for FClass objects
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	FSharedPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FSharedPtr(const FSharedPtr<T2>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 		if (p.m_pPtr && p.m_pRefCount)
 		{
@@ -106,7 +106,7 @@ public:
 	// Function:	Reset
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void Reset(T* pPtr = 0x0)
+	void Reset(T* pPtr = nullptr)
 	{
 		if (m_pRefCount)
 		{
@@ -121,10 +121,10 @@ public:
 				F_SAFEDELETE(m_pRefCount);
 		}
 
-		m_pPtr = 0x0;
-		m_pRefCount = 0x0;
+		m_pPtr = nullptr;
+		m_pRefCount = nullptr;
 
-		if (pPtr != 0x0)
+		if (pPtr != nullptr)
 			*this = FSharedPtr<T>(pPtr);
 	}
 
@@ -154,7 +154,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int GetUseCount() const
 	{
-		if (m_pPtr == 0x0 || m_pRefCount == 0x0)
+		if (m_pPtr == nullptr || m_pRefCount == nullptr)
 			return 0;
 
 		F_ASSERT(m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
@@ -219,7 +219,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE FWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FWeakPtr() : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 	}
 
@@ -227,9 +227,9 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FWeakPtr(const FWeakPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FWeakPtr<T>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
-		if (p.Lock() != 0x0)
+		if (p.Lock() != nullptr)
 		{
 			m_pPtr = p.m_pPtr;
 			m_pRefCount = p.m_pRefCount;
@@ -242,7 +242,7 @@ public:
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	FWeakPtr(const FWeakPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FWeakPtr<T2>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 		FSharedPtr<T> p2 = p.Lock();
 
@@ -258,7 +258,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FWeakPtr(const FSharedPtr<T>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FSharedPtr<T>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 		if (p)
 		{
@@ -273,7 +273,7 @@ public:
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	FWeakPtr(const FSharedPtr<T2>& p) : m_pPtr(0x0), m_pRefCount(0x0)
+	FWeakPtr(const FSharedPtr<T2>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 		FSharedPtr<T> p2 = p;
 
@@ -309,8 +309,8 @@ public:
 				F_SAFEDELETE(m_pRefCount);
 		}
 
-		m_pPtr = 0x0;
-		m_pRefCount = 0x0;
+		m_pPtr = nullptr;
+		m_pRefCount = nullptr;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -319,7 +319,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	FSharedPtr<T> Lock() const
 	{
-		bool bExpired = m_pPtr == 0x0 || m_pRefCount == 0x0 || m_pRefCount->m_UseCount == 0;
+		bool bExpired = m_pPtr == nullptr || m_pRefCount == nullptr || m_pRefCount->m_UseCount == 0;
 
 		if (bExpired)
 			return FSharedPtr<T>();
@@ -369,7 +369,7 @@ private:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	bool IsExpired() const
 	{
-		if (m_pPtr == 0x0 || m_pRefCount == 0x0)
+		if (m_pPtr == nullptr || m_pRefCount == nullptr)
 			return true;
 
 		return m_pRefCount->m_UseCount == 0;
@@ -387,11 +387,11 @@ template <typename T>
 class FScopePtr
 {
 public:
-	FScopePtr() : m_pPtr(0x0)						{ }
+	FScopePtr() : m_pPtr(nullptr)						{ }
 	FScopePtr(T* p) : m_pPtr(p)						{ }
 	~FScopePtr()							 		{ delete m_pPtr; }
 
-	void Reset(T* p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
+	void Reset(T* p = nullptr)							{ delete m_pPtr; m_pPtr = p; }
 
 	F_FORCEINLINE T& operator * ()					{ return *m_pPtr; }
 	F_FORCEINLINE T* operator -> ()					{ return m_pPtr; }

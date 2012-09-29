@@ -15,8 +15,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CMemorySample::CMemorySample()
 {
-	m_pData[0] = 0x0;
-	m_pData[1] = 0x0;
+	m_pData[0] = nullptr;
+	m_pData[1] = nullptr;
 	m_DataLength = 0;
 }
 
@@ -107,7 +107,7 @@ bool CMemorySample::LoadWAV(FInputStream& rStream)
 	if (Header.Channels == 1)
 	{
 		m_pData[0] = FNew int16 [m_DataLength + 1];
-		m_pData[1] = 0x0;
+		m_pData[1] = nullptr;
 	}
 	else if (Header.Channels == 2)
 	{

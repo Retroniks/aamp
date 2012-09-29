@@ -33,7 +33,7 @@ static const char* GetFormatFromFilename(const FString& Filename)
 // Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileReader::FFileReader() : m_pHandle(0x0), m_Size(0)
+FFileReader::FFileReader() : m_pHandle(nullptr), m_Size(0)
 {
 }
 
@@ -41,7 +41,7 @@ FFileReader::FFileReader() : m_pHandle(0x0), m_Size(0)
 // Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileReader::FFileReader(const char* pFilename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const char* pFilename) : m_pHandle(nullptr), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(pFilename);
 }
@@ -50,7 +50,7 @@ FFileReader::FFileReader(const char* pFilename) : m_pHandle(0x0), m_Size(0), m_S
 // Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileReader::FFileReader(const FString& Filename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const FString& Filename) : m_pHandle(nullptr), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(Filename);
 }
@@ -83,7 +83,7 @@ bool FFileReader::Open(const FString& Filename)
 	// Open file
 	m_pHandle = fopen(Filename.GetPtr(), "rb");
 
-	if (m_pHandle == 0x0)
+	if (m_pHandle == nullptr)
 		return false;
 
 	fseek((FILE*)m_pHandle, 0, SEEK_END);
@@ -103,7 +103,7 @@ void FFileReader::Close()
 		fclose((FILE*)m_pHandle);
 
 	m_Size = 0;
-	m_pHandle = 0x0;
+	m_pHandle = nullptr;
 	m_Filename = "";
 }
 
@@ -137,7 +137,7 @@ void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FFileReader::IsReady() const
 {
-	return m_pHandle != 0x0;
+	return m_pHandle != nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -211,7 +211,7 @@ void FBlockFileReader::Close()
 // Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileWriter::FFileWriter() : m_pHandle(0x0)
+FFileWriter::FFileWriter() : m_pHandle(nullptr)
 {
 }
 
@@ -219,7 +219,7 @@ FFileWriter::FFileWriter() : m_pHandle(0x0)
 // Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileWriter::FFileWriter(const char* pFilename) : m_pHandle(0x0)
+FFileWriter::FFileWriter(const char* pFilename) : m_pHandle(nullptr)
 {
 	Open(pFilename);
 }
@@ -228,7 +228,7 @@ FFileWriter::FFileWriter(const char* pFilename) : m_pHandle(0x0)
 // Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileWriter::FFileWriter(const FString& Filename) : m_pHandle(0x0)
+FFileWriter::FFileWriter(const FString& Filename) : m_pHandle(nullptr)
 {
 	Open(Filename);
 }
@@ -252,7 +252,7 @@ bool FFileWriter::Open(const FString& Filename)
 
 	m_pHandle = fopen(Filename.GetPtr(), "wb");
 	
-	return m_pHandle != 0x0;
+	return m_pHandle != nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -274,7 +274,7 @@ void FFileWriter::Close()
 	if (m_pHandle)
 	{
 		fclose((FILE*)m_pHandle);
-		m_pHandle = 0x0;
+		m_pHandle = nullptr;
 	}
 }
 
@@ -284,7 +284,7 @@ void FFileWriter::Close()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FFileWriter::IsReady() const
 {
-	return m_pHandle != 0x0;
+	return m_pHandle != nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

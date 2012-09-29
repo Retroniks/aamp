@@ -48,7 +48,7 @@ public:
 	void LockChild(const FGUIElementSP&);
 	void UnlockChild();
 
-	bool BringOnTop(const FGUIElementSP&, FGUIElement* = 0x0);
+	bool BringOnTop(const FGUIElementSP&, FGUIElement* = nullptr);
 
 	void AddFlag(int Flag)												{ m_Flags |= Flag; }
 	void RemoveFlag(int Flag)											{ m_Flags &= ~Flag; }
@@ -59,7 +59,7 @@ public:
 	void SetFocus(const FGUIElementSP& Element);
 
 	bool IsEnabled() const							{ return m_bEnabled; }
-	bool IsDragAndDropping() const					{ return m_DragAndDrop != 0x0; }
+	bool IsDragAndDropping() const					{ return m_DragAndDrop != nullptr; }
 	FGUISkin* GetSkin()								{ return m_pSkin; }
 	const FGUIElementWP& GetHotElement() const		{ return m_HotElement; }
 	const FGUIElementWP& GetFocusElement() const	{ return m_FocusElement; }

@@ -85,7 +85,7 @@ public:
 	{
 		if (IsClass<TCLASS>())
 			return static_cast<TCLASS*>(this);
-		return 0x0;
+		return nullptr;
 	}
 
 	template <typename TCLASS>
@@ -93,7 +93,7 @@ public:
 	{
 		if (IsClass<TCLASS>())
 			return static_cast<const TCLASS*>(this);
-		return 0x0;
+		return nullptr;
 	}
 
 	FClassWP GetThisWeak() const { return m_This; }
@@ -223,7 +223,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)																\
 	FClass* FClassCreate_##Class() { return FNew Class; }									\
-	void FClassReference_##Class() { Class* pInstance = 0x0; }								\
+	void FClassReference_##Class() { Class* pInstance = nullptr; }								\
 	struct FClassRegister_##Class															\
 	{																						\
 		FClassRegister_##Class()															\
@@ -235,7 +235,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Register a class in the factory, extended version
 #define F_CLASS_REGISTER_EX(Class, Tag)														\
 	FClass* FClassCreate_##Class() { return FNew Class; }									\
-	void FClassReference_##Class() { Class* pInstance = 0x0; }								\
+	void FClassReference_##Class() { Class* pInstance = nullptr; }								\
 	struct FClassRegister_##Class															\
 	{																						\
 		FClassRegister_##Class()															\

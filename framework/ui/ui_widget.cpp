@@ -10,10 +10,10 @@
 #include "ui_widget.h"
 #include "ui_event.h"
 
-const char* g_ppFlagNames[] = { "update", "textcenter", "textright", 0x0 };
-const char* g_SizeRuleEnumStr[] = { "auto", "fill", 0x0 };
-const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", 0x0 };
-const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , 0x0 };
+const char* g_ppFlagNames[] = { "update", "textcenter", "textright", nullptr };
+const char* g_SizeRuleEnumStr[] = { "auto", "fill", nullptr };
+const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", nullptr };
+const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , nullptr };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeRoot
@@ -23,8 +23,8 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSh
 {
 	m_Rect = Rect;
 	m_pWidget = pRoot;
-	m_pParent = 0x0;
-	m_ppChildren = 0x0;
+	m_pParent = nullptr;
+	m_ppChildren = nullptr;
 	m_nChildren = m_nChildrenCapacity = 0;
 	m_pUserInterface = pUserInterface;
 
@@ -90,7 +90,7 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 			return pArrangedWidget;
 	}
 
-	return 0x0;
+	return nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,7 +110,7 @@ const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) 
 			return pArrangedWidget;
 	}
 
-	return 0x0;
+	return nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -144,9 +144,9 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FWidgetEven
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FArrangedWidget::FArrangedWidget()
 {
-	m_pWidget = 0x0;
-	m_pParent = 0x0;
-	m_ppChildren = 0x0;
+	m_pWidget = nullptr;
+	m_pParent = nullptr;
+	m_ppChildren = nullptr;
 	m_nChildren = m_nChildrenCapacity = 0;
 }
 
@@ -282,7 +282,7 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 		// Create class
 		Widget = FClassFactory::Create(ClassName);
 
-		F_ASSERT2(Widget != 0x0, "Failed to create widget class");
+		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
 
 		// Construct widget
 		if (!Widget->Construct(Properties))

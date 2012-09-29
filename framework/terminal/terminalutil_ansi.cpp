@@ -81,8 +81,8 @@ void FTerminalUtil::SetCursorPosition(int x, int y)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTerminalUtil::SetColor(LColor Fore, LColor Back)
 {
-	const char* pForeColorCode = 0x0;
-	const char* pBackColorCode = 0x0;
+	const char* pForeColorCode = nullptr;
+	const char* pBackColorCode = nullptr;
 
 	switch (Fore)
 	{

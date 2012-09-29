@@ -15,10 +15,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CStreamSample::CStreamSample()
 {
-	m_pStream = 0x0;
-	m_pData[0] = 0x0;
-	m_pData[1] = 0x0;
-	m_pTempBuffer = 0x0;
+	m_pStream = nullptr;
+	m_pData[0] = nullptr;
+	m_pData[1] = nullptr;
+	m_pTempBuffer = nullptr;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

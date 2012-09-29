@@ -90,7 +90,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstru
 	rSample.m_FineTune		= s.m_FineTune & 0xF;
 	rSample.m_Volume		= s.m_Volume;
 	rSample.m_Pan			= 128;
-	rSample.m_pData			= 0x0;
+	rSample.m_pData			= nullptr;
 	rSample.m_RelativeNote	= 0;
 
 	if (s.m_LoopEnd - s.m_LoopStart > 2)
