@@ -192,9 +192,6 @@
     <ClCompile Include="..\base\debug\debug.cpp">
       <Filter>base\debug</Filter>
     </ClCompile>
-    <ClCompile Include="..\base\debug\profiler.cpp">
-      <Filter>base\debug</Filter>
-    </ClCompile>
     <ClCompile Include="..\base\math\boundbox.cpp">
       <Filter>base\math</Filter>
     </ClCompile>
@@ -513,6 +510,9 @@
     <ClCompile Include="..\ui\ui_common.cpp">
       <Filter>ui</Filter>
     </ClCompile>
+    <ClCompile Include="..\base\debug\profile.cpp">
+      <Filter>base\debug</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\base\base.h">
@@ -624,9 +624,6 @@
       <Filter>base\mem</Filter>
     </ClInclude>
     <ClInclude Include="..\base\debug\debug.h">
-      <Filter>base\debug</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\debug\profiler.h">
       <Filter>base\debug</Filter>
     </ClInclude>
     <ClInclude Include="..\base\math\boundbox.h">
@@ -925,6 +922,9 @@
     </ClInclude>
     <ClInclude Include="..\ui\ui_common.h">
       <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\debug\profile.h">
+      <Filter>base\debug</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

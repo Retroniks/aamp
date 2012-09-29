@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/debug/profiler.h>
+#include <framework/base/debug/profile.h>
 #include <framework/input/inputdrv.h>
 #include "ui.h"
 

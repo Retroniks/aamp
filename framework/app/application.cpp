@@ -4,9 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/tracelog.h>
 #include <framework/base/io/file.h>
 #include <framework/base/time/stepinfo.h>
-#include <framework/base/tracelog.h>
+#include <framework/base/debug/profile.h>
 #include "application.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,14 +30,14 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FApplication::FApplication()
 {
-#ifdef F_ENABLE_PROFILER
-	FProfiler::Reset();
-#endif
-
 	m_DesiredFrameTime = 0.0f;
 	m_bTerminate = false;
 
 	FTraceLog::Attach(FSharedPtr<FTraceLog::FTraceCallback>(FNew FTraceLogFile));
+
+#ifdef F_ENABLE_PROFILE
+	FProfiler::Reset();
+#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,7 +69,7 @@ int FApplication::Main(int nArgs, char** ppArgs)
 	// Main loop
 	while (!m_bTerminate)
 	{
-#ifdef F_ENABLE_PROFILER
+#ifdef F_ENABLE_PROFILE
 		FProfiler::Reset();
 #endif
 

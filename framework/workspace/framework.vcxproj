@@ -78,7 +78,7 @@
     <ClCompile Include="..\base\io\streamutil.cpp" />
     <ClCompile Include="..\base\memorymanager.cpp" />
     <ClCompile Include="..\base\debug\debug.cpp" />
-    <ClCompile Include="..\base\debug\profiler.cpp" />
+    <ClCompile Include="..\base\debug\profile.cpp" />
     <ClCompile Include="..\base\math\boundbox.cpp" />
     <ClCompile Include="..\base\math\clipvolume.cpp" />
     <ClCompile Include="..\base\math\geometryutil.cpp" />
@@ -226,7 +226,7 @@
     <ClInclude Include="..\base\io\streamutil.h" />
     <ClInclude Include="..\base\memorymanager.h" />
     <ClInclude Include="..\base\debug\debug.h" />
-    <ClInclude Include="..\base\debug\profiler.h" />
+    <ClInclude Include="..\base\debug\profile.h" />
     <ClInclude Include="..\base\math\boundbox.h" />
     <ClInclude Include="..\base\math\clipvolume.h" />
     <ClInclude Include="..\base\math\geometryutil.h" />
