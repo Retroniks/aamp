@@ -61,11 +61,15 @@ void FSelectableWidgetState::SetSelected(const FSharedPtr<FSelectableWidget>& Wi
 
 	// Select current
 	m_Selected = Widget;
-	m_Selected.Lock()->SetSelected(true);
 
-	// Event
-	if (bInvokeEvent)
-		m_pArrangedWidget->InvokeEvent(m_SelectEvent, FNew FWidgetEvent(Widget));
+	if (Widget)
+	{
+		Widget->SetSelected(true);
+
+		// Event
+		if (bInvokeEvent)
+			m_pArrangedWidget->InvokeEvent(m_SelectEvent, FNew FWidgetEvent(Widget));
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -74,7 +78,8 @@ void FSelectableWidgetState::SetSelected(const FSharedPtr<FSelectableWidget>& Wi
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSelectableWidgetState::SetSelectedFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
-	SetSelectedFromUserData(GetThis(), UserData, bInvokeEvent);
+	if (!SetSelectedFromUserData(GetThis(), UserData, bInvokeEvent))
+		SetSelected(FSharedPtr<FSelectableWidget>(), bInvokeEvent);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

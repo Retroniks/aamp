@@ -55,6 +55,8 @@ public:
 		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
 		return Delegate;
 	}
+	// Returns true if constructed, otherwise false
+	operator bool () const { return m_pfnInvoke != nullptr; }
 
 private:
 	template <TRETURN (*TFUNCTION)()>
@@ -131,6 +133,8 @@ public:
 		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
 		return Delegate;
 	}
+	// Returns true if constructed, otherwise false
+	operator bool () const { return m_pfnInvoke != nullptr; }
 
 	template <typename T, bool TMEMCOPY>
 	void ForEach(FArray<T, TMEMCOPY>& rArray)
@@ -215,6 +219,8 @@ public:
 		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
 		return Delegate;
 	}
+	// Returns true if constructed, otherwise false
+	operator bool () const { return m_pfnInvoke != nullptr; }
 
 private:
 	template <TRETURN (*TFUNCTION)(TPARAM0, TPARAM1)>
@@ -246,6 +252,10 @@ private:
 	TRETURN (*m_pfnInvoke)(LThisClass*, TPARAM0, TPARAM1);
 };
 
+// Constructs a delegate that calls FDelete
+FDelegate1<void*> FConstructDeleteDelegate();
+
+/*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSignalBase2
 // Description: N/A
@@ -309,9 +319,6 @@ public:
 			m_Delegates[i](Param0, Param1);
 	}
 };
-
-// Constructs a delegate that calls FDelete
-FDelegate1<void*> FConstructDeleteDelegate();
 
 
 
@@ -549,3 +556,4 @@ private:
 
 #define F_NEW_MEMBER_FUNCTION_0_SAFE(MemberFn)				FNew FMemberFunction0_Safe< LThisClass >(m_This, &LThisClass::MemberFn)
 #define F_NEW_MEMBER_FUNCTION_1_SAFE(MemberFn, Param0)		FNew FMemberFunction1_Safe< LThisClass, Param0 >(m_This, &LThisClass::MemberFn)
+*/

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/string.h>
+#include <framework/base/delegate.h>
 #include <framework/ui/ui_widget.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -21,6 +22,7 @@ public:
 	enum LType
 	{
 		TYPE_STANDARD,
+		TYPE_TOGGLE,
 		TYPE_TAB,
 	};
 
@@ -34,6 +36,8 @@ public:
 
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Update toggle button status
+	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Paint button
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	//
@@ -51,6 +55,9 @@ public:
 	void SetStatus(LStatus Status) { m_Status = Status; }
 	// Sets the event to invoke when clicking this button
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
+
+	// A delegate that return true if a toggle button is pressed
+	FDelegate0<bool> m_pfnIsTogglePressed;
 
 protected:
 	// Calculates the buttons desired size

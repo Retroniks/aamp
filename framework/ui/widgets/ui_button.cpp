@@ -22,11 +22,34 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
+	const char* pTypeNames[] = { "standard", "toggle" };
+
+	m_Type = Properties.ParseEnum<LType>("TYPE", pTypeNames, m_Type);
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
 	m_Event = Properties.GetValue<FString>("EVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
+	if (m_Type == TYPE_TOGGLE)
+		m_Flags.Add(FWidget::FLAG_UPDATE);
+
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnUpdate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FButton::OnUpdate(const FArrangedWidget&, const FStepInfo&)
+{
+	if (m_Type != TYPE_TOGGLE)
+	{
+		m_Flags.Remove(FWidget::FLAG_UPDATE);
+		return;
+	}
+
+	// Update status
+	if (m_pfnIsTogglePressed)
+		m_Status = m_pfnIsTogglePressed() ? STATUS_DOWN : STATUS_UP;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -39,7 +62,7 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 
 	ivec2 TextOffset;
 
-	if (m_Type == TYPE_STANDARD)
+	if (m_Type == TYPE_STANDARD || m_Type == TYPE_TOGGLE)
 	{
 		if (m_Status == STATUS_DOWN)
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
@@ -67,10 +90,19 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	m_Status = STATUS_DOWN;
-
-	if (m_Type == TYPE_TAB)
-		ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), true));
+	switch (m_Type)
+	{
+		case TYPE_STANDARD:
+			m_Status = STATUS_DOWN;
+			break;
+		case TYPE_TOGGLE:
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), true));
+			break;
+		case TYPE_TAB:
+			m_Status = STATUS_DOWN;
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), true));
+			break;
+	}
 
 	return true;
 }
@@ -81,10 +113,19 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	if (m_Type == TYPE_STANDARD && m_Status == STATUS_DOWN)
+	switch (m_Type)
 	{
-		ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), false));
-		m_Status = STATUS_UP;
+	case TYPE_STANDARD:
+		if (m_Status == STATUS_DOWN)
+		{
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), false));
+			m_Status = STATUS_UP;
+		}
+		break;
+	case TYPE_TOGGLE:
+		break;
+	case TYPE_TAB:
+		break;
 	}
 
 	return true;

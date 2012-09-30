@@ -8,7 +8,7 @@
 
 #include <framework/base/adt/array.h>
 #include <framework/base/delegate.h>
-
+/*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSignalBase
 // Description: N/A
@@ -99,3 +99,4 @@ public:
 private:
 	FSignal1<TARG0>* m_pSignal;
 };
+*/
