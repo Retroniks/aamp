@@ -1129,8 +1129,6 @@ void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimen
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 {
-	F_SCOPE(FRenderDriver_OpenGL::Command_SetRenderTarget);
-
 	FRenderTarget* pRenderTarget = pCmd->m_pTarget;
 
 	m_pRenderTarget = pRenderTarget;
