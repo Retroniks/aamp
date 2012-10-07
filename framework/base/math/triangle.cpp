@@ -5,10 +5,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include "linesegment.h"
+#include "vectormath.h"
 #include "intersect.h"
 #include "triangle.h"
 #include "sphere.h"
-#include "mathutil.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FTriangle
@@ -144,9 +144,9 @@ bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 	vec3 IntersectionNormals[3];
 	fp32 Distances[3];
 
-	IntersectionNormals[0] = Sphere.GetPosition() - FMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[0], m_Vertices[1]);
-	IntersectionNormals[1] = Sphere.GetPosition() - FMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[1], m_Vertices[2]);
-	IntersectionNormals[2] = Sphere.GetPosition() - FMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[2], m_Vertices[0]);
+	IntersectionNormals[0] = Sphere.GetPosition() - FVectorMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[0], m_Vertices[1]);
+	IntersectionNormals[1] = Sphere.GetPosition() - FVectorMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[1], m_Vertices[2]);
+	IntersectionNormals[2] = Sphere.GetPosition() - FVectorMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[2], m_Vertices[0]);
 
 	Distances[0] = IntersectionNormals[0].GetLength();
 	Distances[1] = IntersectionNormals[1].GetLength();

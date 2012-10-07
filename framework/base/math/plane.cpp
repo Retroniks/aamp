@@ -9,7 +9,6 @@
 #include "triangle.h"
 #include "plane.h"
 #include "boundbox.h"
-#include "mathutil.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FPlane

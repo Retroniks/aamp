@@ -17,8 +17,6 @@ F_CLASS_REGISTER(FTabLayout);
 FTabLayout::FTabLayout()
 {
 	m_iActiveTab = 0;
-	m_LongNameLabel = FClassFactory::Create<FLabel>();
-	m_LongNameLabel->SetStyle("FTABLAYOUT.LONGNAME");
 	m_BackgroundWidget = FClassFactory::Create<FWidget>();
 	m_BackgroundWidget ->SetStyle("FTABLAYOUT.TABBACKGROUND");
 }
@@ -32,9 +30,7 @@ bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_LongNameLabel->Construct(Properties.GetContainer("TABLAYOUT.LONGNAME"));
 	m_BackgroundWidget->Construct(Properties.GetContainer("TABLAYOUT.BACKGROUND"));
-
 	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnClickTab>(this));
 
 	return true;
@@ -52,13 +48,14 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 	FCanvasRect TabBounds(F_INT16_MAX, F_INT16_MAX, F_INT16_MIN, F_INT16_MIN);
 
 	// Arrange tabs
-	for (int i = nTabs; i--;)
+	//for (int i = nTabs; i--;)
+	for (int i = 0; i < nTabs; i++)
 	{
 		FButton* pButton = m_Tabs[i].m_Button;
 		ivec2 DesiredSize = pButton->GetDesiredSize(pStyleSheet, LayoutRect);
 
 		FCanvasRect TabRect = FCanvasRect::SizeConstruct(DesiredSize);
-		TabRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, -TabBounds.GetWidth());
+		TabRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, TabBounds.GetWidth());
 
 		TabBounds.Union(TabRect);
 		m_Tabs[i].m_Rect = TabRect;
@@ -71,15 +68,6 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 
 	for (int i = 0; i < nTabs; i++)
 		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Tabs[i].m_Button, m_Tabs[i].m_Rect);
-
-	// Long name label
-	if (m_Tabs.IsValidIndex(m_iActiveTab))
-	{
-		FCanvasRect LabelRect = FCanvasRect::SizeConstruct(LayoutRect.GetTopLeftPosition(), ivec2(LayoutRect.GetWidth() - TabBounds.GetWidth(), TabBounds.GetHeight()));
-
-		m_LongNameLabel->SetText(m_Tabs[m_iActiveTab].m_LongName);
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_LongNameLabel, LabelRect);
-	}
 
 	// Arrange tab content
 	if (m_Tabs.IsValidIndex(m_iActiveTab))
@@ -97,24 +85,23 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	FString TabName = Properties.GetValue<FString>("LAYOUTTABNAME");
-	FString LongName = Properties.GetValue<FString>("LAYOUTTABNAMELONG");
 
-	AddTab(TabName, LongName, Widget);
+	AddTab(TabName, Widget);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FTabLayout::AddTab(const FString& ShortName, const FString& LongName, const FSharedPtr<FWidget>& Widget)
+int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
 {
 	LTab Tab;
 	Tab.m_Widget = Widget;
 	Tab.m_Button = FClassFactory::Create<FButton>();
-	Tab.m_Button->SetText(ShortName);
+	Tab.m_Button->SetText(Name);
 	Tab.m_Button->SetType(FButton::TYPE_TAB);
 	Tab.m_Button->SetEvent("OnClickTab");
-	Tab.m_LongName = LongName;
+	Tab.m_Button->SetStyle("FTABLAYOUT.TAB");
 
 	m_Tabs.PushBack(Tab);
 
@@ -171,5 +158,8 @@ void FTabLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 	rArray.Reserve(nTabs);
 
 	for (int iTab = 0; iTab < nTabs; iTab++)
+	{
 		rArray.PushBack(m_Tabs[iTab].m_Button);
+		rArray.PushBack(m_Tabs[iTab].m_Widget);
+	}
 }

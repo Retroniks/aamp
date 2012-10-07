@@ -622,12 +622,12 @@ FString FString::GetUpperCase() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetSubString
+// Function:	GetSubstring
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FString::GetSubString(int iStart, int iEnd) const
+FString FString::GetSubstring(int iStart, int iEnd) const
 {
-	FString SubString;
+	FString Substring;
 
 	int Length = GetLength();
 
@@ -635,22 +635,22 @@ FString FString::GetSubString(int iStart, int iEnd) const
 		iEnd = Length;
 
 	for (int i = iStart; i < iEnd; i++)
-		SubString += m_Array[i];
+		Substring += m_Array[i];
 
-	return SubString;
+	return Substring;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetSubStringBySeparator
+// Function:	GetSubstringBySeparator
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::GetSubStringBySeparator(int& iStart, char Separator, FString& rSubString) const
+bool FString::GetSubstringBySeparator(int& iStart, char Separator, FString& rSubstring) const
 {
 	int Length = GetLength();
 	if (iStart >= Length)
 		return false;
 
-	rSubString.Clear();
+	rSubstring.Clear();
 
 	while (iStart < Length)
 	{
@@ -658,7 +658,7 @@ bool FString::GetSubStringBySeparator(int& iStart, char Separator, FString& rSub
 		if (Char == Separator)
 			break;
 
-		rSubString += Char;
+		rSubstring += Char;
 	}
 
 	return true;
@@ -668,7 +668,7 @@ bool FString::GetSubStringBySeparator(int& iStart, char Separator, FString& rSub
 // Function:	Split
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::Split(FArray<FString>& rSubStrings, char Seperator) const
+void FString::Split(FArray<FString>& rSubstrings, char Seperator) const
 {
 	int Index = 0;
 
@@ -678,12 +678,12 @@ void FString::Split(FArray<FString>& rSubStrings, char Seperator) const
 			if (++Index >= GetLength())
 				return;
 
-		FString SubString;
+		FString Substring;
 
 		while (Index < GetLength() && m_Array[Index] != Seperator)
-			SubString += m_Array[Index++];
+			Substring += m_Array[Index++];
 
-		rSubStrings.PushBack(SubString);
+		rSubstrings.PushBack(Substring);
 	}
 }
 

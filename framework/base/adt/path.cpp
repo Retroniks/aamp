@@ -180,7 +180,7 @@ FString FPath::GetFile() const
 	int i0 = m_Path.FindReverse('/');
 	int i1 = m_Path.GetLength();
 
-	return m_Path.GetSubString(i0+1, i1);
+	return m_Path.GetSubstring(i0+1, i1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -195,7 +195,7 @@ FString FPath::GetFileNoExt() const
 	int i0 = m_Path.FindReverse('/');
 	int i1 = m_Path.FindReverse('.');
 
-	return m_Path.GetSubString(i0+1, i1);
+	return m_Path.GetSubstring(i0+1, i1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -225,7 +225,7 @@ FString FPath::GetPath() const
 	if (i == -1)
 		return "";
 
-	return m_Path.GetSubString(0, i+1);
+	return m_Path.GetSubstring(0, i+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

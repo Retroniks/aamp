@@ -1,19 +1,17 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: mathutil.cpp
+// File: vectormath.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include "vectormath.h"
 #include "mat4.h"
-#include "mathutil.h"
-
-const fp32 EPSILON = 0.000001f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 FMath::LookAt(const vec3& View, const vec3& Up)
+mat4 FVectorMath::LookAt(const vec3& View, const vec3& Up)
 {
 	vec3 z = View;
 	vec3 x = Cross(z, Up); x.Normalize();
@@ -31,7 +29,7 @@ mat4 FMath::LookAt(const vec3& View, const vec3& Up)
 // Function:	LookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 FMath::LookAt(const vec3& Position, const vec3& View, const vec3& Up)
+mat4 FVectorMath::LookAt(const vec3& Position, const vec3& View, const vec3& Up)
 {
 	mat4 M = LookAt(View, Up);
 	M.Translate(-Position);
@@ -42,7 +40,7 @@ mat4 FMath::LookAt(const vec3& Position, const vec3& View, const vec3& Up)
 // Function:	ProjectionOrtho
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 FMath::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
+mat4 FVectorMath::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
 {
 	fp32 invxdelta = 1.0f / (xmax - xmin);
 	fp32 invydelta = 1.0f / (ymax - ymin);
@@ -66,7 +64,7 @@ mat4 FMath::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmi
 // Function:	ProjectionPerspective
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 FMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
+mat4 FVectorMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
 	fp32 f = 1.0f / FTan(Fov * 0.5f);
 	fp32 d = 1.0f / (Near - Far);
@@ -87,7 +85,7 @@ mat4 FMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 // Function:	GetCameraVectors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
+void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
 	rUp = ViewMat.GetRow(1);
 	rFwd = -ViewMat.GetRow(2);
@@ -98,7 +96,7 @@ void FMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, 
 // Function:	ComputeArealCoordinates
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps)
+bool FVectorMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps)
 {
 	vec2 e10 = p1 - p0;
 	vec2 e20 = p2 - p0;
@@ -125,7 +123,7 @@ bool FMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& 
 // Function:	ComputeSphericalCoordinate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 FMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
+vec3 FVectorMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
 	fp32 SinPhi = FSin(Phi);
 
@@ -136,7 +134,7 @@ vec3 FMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 
 // Function:	ClosestPointOnLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec2 FMath::ComputeClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec2& LineEndPoint)
+vec2 FVectorMath::ComputeClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec2& LineEndPoint)
 {
 	vec2 LineDirection = LineEndPoint - LineStartPoint;
 	vec2 Vector1 = Point - LineStartPoint;
@@ -160,7 +158,7 @@ vec2 FMath::ComputeClosestPointOnLine(const vec2& Point, const vec2& LineStartPo
 // Function:	ClosestPointOnLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 FMath::ComputeClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec3& LineEndPoint)
+vec3 FVectorMath::ComputeClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec3& LineEndPoint)
 {
 	vec3 LineDirection	= LineEndPoint - LineStartPoint;
 	vec3 Vector1		= Point - LineStartPoint;
@@ -184,7 +182,7 @@ vec3 FMath::ComputeClosestPointOnLine(const vec3& Point, const vec3& LineStartPo
 // Function:	ClosestPointOnPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 FMath::ComputeClosestPointOnPlane(const vec3& Point, const vec3& PlaneOrigin, const vec3& PlaneNormal)
+vec3 FVectorMath::ComputeClosestPointOnPlane(const vec3& Point, const vec3& PlaneOrigin, const vec3& PlaneNormal)
 {
 	vec3 v = Point - PlaneOrigin;
 

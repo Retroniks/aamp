@@ -120,15 +120,8 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 
 	F_ASSERT(m_CaretPosition >= 0 && m_CaretPosition <= m_Text.GetLength());
 
-	// Delete any selected characters first
-	DeleteSelection();
-
 	// Insert text at caret
-	m_Text.InsertAt(m_CaretPosition, Text);
-	m_CachedDesiredSize.MarkDirty();
-
-	// Move caret
-	SetCaretPosition(m_CaretPosition + Text.GetLength());
+	InsertText(Text);
 
 	// Invoke event
 	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(GetThis(), Event));
@@ -140,7 +133,7 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState&, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
+void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
@@ -178,15 +171,12 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 				m_CachedDesiredSize.MarkDirty();
 
 				m_SelectionStart = m_CaretPosition = i0;
-				break;
 			}
+			break;
 		case F_INPUT_KEY_ENTER:
 			if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
 			{
-				DeleteSelection();
-				m_Text.InsertAt(m_CaretPosition, '\n');
-				m_CachedDesiredSize.MarkDirty();
-				SetCaretPosition(m_CaretPosition + 1);
+				InsertText("\n");
 			}
 			break;
 		case F_INPUT_KEY_LEFT:
@@ -200,6 +190,25 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 			break;
 		case F_INPUT_KEY_END:
 			SetCaretPosition(m_Text.GetLength());
+			break;
+		case F_INPUT_KEY_C:
+			if (InputState.IsDown(F_INPUT_KEY_LCTRL))
+			{
+				FSystem::ClipboardSetText(GetSelectedText());
+			}
+			break;
+		case F_INPUT_KEY_X:
+			if (InputState.IsDown(F_INPUT_KEY_LCTRL))
+			{
+				FSystem::ClipboardSetText(GetSelectedText());
+				EraseSelection();
+			}
+			break;
+		case F_INPUT_KEY_V:
+			if (InputState.IsDown(F_INPUT_KEY_LCTRL))
+			{
+				InsertText(FSystem::ClipboardGetText());
+			}
 			break;
 		}
 
@@ -259,20 +268,20 @@ void FTextBox::SetCaretPosition(int Position)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ClearSelection
+// Function:	RemoveSelection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::ClearSelection()
+void FTextBox::RemoveSelection()
 {
 	m_bDoSelect = false;
 	m_SelectionStart = m_CaretPosition;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DeleteSelection
+// Function:	EraseSelection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTextBox::DeleteSelection()
+void FTextBox::EraseSelection()
 {
 	int i0 = FMin(m_CaretPosition, m_SelectionStart);
 	int i1 = FMax(m_CaretPosition, m_SelectionStart);
@@ -296,6 +305,29 @@ void FTextBox::SetText(const FString& Text)
 	m_Text = Text;
 	m_CachedDesiredSize.MarkDirty();
 
-	ClearSelection();
+	RemoveSelection();
 	SetCaretPosition(m_Text.GetLength());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InsertText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTextBox::InsertText(const FString& Text)
+{
+	EraseSelection();
+	m_Text.InsertAt(m_CaretPosition, Text);
+	m_CachedDesiredSize.MarkDirty();
+	SetCaretPosition(m_CaretPosition + Text.GetLength());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetSelectedText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FString FTextBox::GetSelectedText() const
+{
+	int i0 = FMin(m_CaretPosition, m_SelectionStart);
+	int i1 = FMax(m_CaretPosition, m_SelectionStart);
+	return m_Text.GetSubstring(i0, i1);
 }

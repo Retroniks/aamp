@@ -19,10 +19,10 @@ F_CLASS_REGISTER(FButton);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 {
+	const char* pTypeNames[] = { "standard", "toggle" };
+
 	if (!LSuperClass::Construct(Properties))
 		return false;
-
-	const char* pTypeNames[] = { "standard", "toggle" };
 
 	m_Type = Properties.ParseEnum<LType>("TYPE", pTypeNames, m_Type);
 	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
@@ -152,7 +152,7 @@ ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanva
 		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
 		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
-		m_CachedDesiredSize.Refresh(pStyleSheet, ivec2(FMax(0, Measure.x + 32), Measure.y * 3));
+		m_CachedDesiredSize.Refresh(pStyleSheet, Measure);
 	}
 
 	return m_CachedDesiredSize;

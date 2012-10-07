@@ -19,8 +19,8 @@ FGuid64::FGuid64(const FString& Str)
 	uint32 High;
 	uint32 Low;
 
-	Str.GetSubString(0, 8).Parse("%x", &High);
-	Str.GetSubString(8, 16).Parse("%x", &Low);
+	Str.GetSubstring(0, 8).Parse("%x", &High);
+	Str.GetSubstring(8, 16).Parse("%x", &Low);
 
 	m_Value64 = ((uint64)High << 32) | (uint64)Low;
 }

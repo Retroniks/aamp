@@ -35,3 +35,4 @@ FStringKey FStringKey::GenerateSequential(int Index)
 {
 	return FStringFormat("%.8i", Index++);
 }
+

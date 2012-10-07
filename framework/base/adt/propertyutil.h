@@ -32,8 +32,9 @@ class FPropertyUtil
 		T_CURLYBRACKET_END		= F_BIT(4),
 		T_ASSIGN_OPERATOR		= F_BIT(5),
 		T_CHILD					= F_BIT(6),
-		T_JOIN					= F_BIT(7),
-		T_UNASSIGNED			= F_BIT(8)
+		T_INHERIT				= F_BIT(7),
+		T_INHERIT_FILE			= F_BIT(8),
+		T_UNASSIGNED			= F_BIT(9)
 	};
 
 	struct LLoadContext
@@ -100,7 +101,8 @@ public:
 	template <typename T, typename T2> static FMargin<T2> ParseMargin(const FPropertyTree<T>&, const T& Key, const FMargin<T2>& Default);
 
 private:
-	template <typename T> static bool DoJoin(FPropertyTree<T>&, const FString& Parameter, LLoadContext* pContext);
+	template <typename T> static bool DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString& Key);
+	template <typename T> static bool DoJoinFile(FPropertyTree<T>&, const FString& Filename, LLoadContext* pContext);
 
 	static void SaveText_NewLine(FOutputStream&, int Indentation = 0);
 	static void LoadText_ReportError(FInputStream&, const FString&, int LineNumber);
@@ -206,29 +208,39 @@ FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyTree<T>& Properties, const
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FPropertyUtil::DoJoin(FPropertyTree<T>& rProperties, const FString& Parameter, LLoadContext* pContext)
+bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString& Key)
 {
-	if (rProperties.IsContainerKeyUsed(Parameter))
+	for (int i = Stack.GetLength() - 2; i >= 0; i--)
 	{
-		// Join child from same registry
-		const FPropertyTree<T>& Super = rProperties.GetContainer(Parameter);
-		rProperties.Join(Super);
-
-		return true;
-	}
-	else if (pContext)
-	{
-		// Join child from other registry file
-		FString JoinFilename = pContext->m_Path + Parameter;
-
-		if (FSystem::FileExist(JoinFilename))
+		if (Stack[i]->IsContainerKeyUsed(Key))
 		{
-			FPropertyTree<T> Super;
-			if (LoadText(JoinFilename, Super, pContext))
-				rProperties.Join(Super);
-
+			const FPropertyTree<T>& Super = Stack[i]->GetContainer(Key);
+			Stack.GetLast()->Join(Super);
+	
 			return true;
 		}
+	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	DoJoinFile
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+bool FPropertyUtil::DoJoinFile(FPropertyTree<T>& rProperties, const FString& Filename, LLoadContext* pContext)
+{
+	// Join child from other registry file
+	FString JoinFilename = pContext->m_Path + Filename;
+
+	if (FSystem::FileExist(JoinFilename))
+	{
+		FPropertyTree<T> Super;
+		if (LoadText(JoinFilename, Super, pContext))
+			rProperties.Join(Super);
+
+		return true;
 	}
 
 	return false;
@@ -271,7 +283,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 	LToken Token = T_UNASSIGNED;
 	LToken LastToken = T_UNASSIGNED;
 
-	int ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN;
+	int ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE;
 
 	rProperties.Clear();
 	RegStack.PushBack(&rProperties);
@@ -319,7 +331,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 			case T_PROPERTY_VALUE:
 			{
-				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE | T_CURLYBRACKET_END;
 
 				FString ValueData = Scanner.GetOutput();
 				ValueData.RemoveAll('"');
@@ -335,22 +347,30 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 					}
 				}
-				else if (LastToken == T_JOIN)
+				else if (LastToken == T_INHERIT)
 				{
-					if (!DoJoin(rProperties, ValueData, pContext))
+					if (!DoJoin(RegStack, ValueData))
 					{
 						// Report error
 						FString Error = FStringFormat("join: '%s' not found", ValueData.GetPtr());
 						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 					}
-
+				}
+				else if (LastToken == T_INHERIT_FILE)
+				{
+					if (!DoJoinFile(*RegStack.GetLast(), ValueData, pContext))
+					{
+						// Report error
+						FString Error = FStringFormat("joinfile: '%s' not found", ValueData.GetPtr());
+						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
+					}
 				}
 				break;
 			}
 
 			case T_CURLYBRACKET_BEGIN:
 			{
-				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE | T_CURLYBRACKET_END;
 
 				T Key(LastIdentifier);
 
@@ -369,7 +389,7 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 
 			case T_CURLYBRACKET_END:
 			{
-				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE | T_CURLYBRACKET_END;
 
 				if (RegStack.GetLength() <= 1)
 				{
@@ -381,7 +401,8 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 				break;
 			}
 
-			case T_JOIN:
+			case T_INHERIT:
+			case T_INHERIT_FILE:
 			{
 				ExpectedTokens = T_PROPERTY_VALUE;
 				break;

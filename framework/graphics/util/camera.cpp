@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include <framework/base/math/mathutil.h>
+#include <framework/base/math/vectormath.h>
 #include "camera.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -61,15 +61,15 @@ void FCamera::LookAt(const vec3& Point)
 
 	// Horizontal angle
 	if (Vector.z < 0)
-		m_HAngle = -FMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = -FVectorMath::GetAngle(Vector, vec3(1,0,0));
 	else
-		m_HAngle = FMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = FVectorMath::GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
 	if (m_Forward.y < 0)
-		m_VAngle = -FMath::GetAngle(Vector, m_Forward);
+		m_VAngle = -FVectorMath::GetAngle(Vector, m_Forward);
 	else
-		m_VAngle = FMath::GetAngle(Vector, m_Forward);
+		m_VAngle = FVectorMath::GetAngle(Vector, m_Forward);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,15 +86,15 @@ void FCamera::SetForward(const vec3& View)
 
 	// Horizontal angle
 	if (Vector.z < 0)
-		m_HAngle = -FMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = -FVectorMath::GetAngle(Vector, vec3(1,0,0));
 	else
-		m_HAngle = FMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = FVectorMath::GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
 	if (m_Forward.y < 0)
-		m_VAngle = -FMath::GetAngle(Vector, m_Forward);
+		m_VAngle = -FVectorMath::GetAngle(Vector, m_Forward);
 	else
-		m_VAngle = FMath::GetAngle(Vector, m_Forward);
+		m_VAngle = FVectorMath::GetAngle(Vector, m_Forward);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -156,7 +156,7 @@ void FCamera::UpdateMatrices()
 {
 	if (m_bViewMatDirty)
 	{
-		m_ViewMat = FMath::LookAt(m_Position, m_Forward, m_Up);
+		m_ViewMat = FVectorMath::LookAt(m_Position, m_Forward, m_Up);
 		m_Mat = m_ViewMat.GetInverseOrthogonal();
 
 		m_bViewMatDirty = false;

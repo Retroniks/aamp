@@ -103,34 +103,34 @@ FMargin<T>::FMargin(const FString& String)
 
 	int nValues = 0;
 	int iPosition = 0;
-	FString SubString;
+	FString Substring;
 
-	while (String.GetSubStringBySeparator(iPosition, ',', SubString))
+	while (String.GetSubstringBySeparator(iPosition, ',', Substring))
 	{
 		Values[nValues].m_Unit = UNIT_POINT;
 
-		int Length = SubString.GetLength();
-		if (Length > 1 && !FIsNumeric(SubString[Length-1]) && SubString[Length-1] != '.')
+		int Length = Substring.GetLength();
+		if (Length > 1 && !FIsNumeric(Substring[Length-1]) && Substring[Length-1] != '.')
 		{
-			const char* pSubString = SubString.GetPtr();
+			const char* pSubstring = Substring.GetPtr();
 
 			// X%
-			if (pSubString[Length-1] == '%')
+			if (pSubstring[Length-1] == '%')
 			{
 				Values[nValues].m_Unit = UNIT_PERCENT;
-				SubString.PopBack();
+				Substring.PopBack();
 			}
 			// Xpt
-			else if (Length > 2 && !FStrCompare(pSubString+Length-2, "pt", 2))
+			else if (Length > 2 && !FStrCompare(pSubstring+Length-2, "pt", 2))
 			{
 				Values[nValues].m_Unit = UNIT_POINT;
-				SubString.PopBack(2);
+				Substring.PopBack(2);
 			}
 			else
 				F_ASSERT(false);
 		}
 
-		Values[nValues++].m_nUnits = SubString.ParseInt();
+		Values[nValues++].m_nUnits = Substring.ParseInt();
 	}
 
 	if (nValues == 1)

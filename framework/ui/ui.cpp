@@ -316,3 +316,11 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 			return;
 	}
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InvalidateRect
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUserInterface::InvalidateRect(const FCanvasRect& Rect)
+{
+}

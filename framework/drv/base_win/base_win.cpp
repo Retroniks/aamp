@@ -160,6 +160,45 @@ void FSystem::Trace(const char* pMsg)
 	OutputDebugStringA(pMsg);
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ClipboardSetText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FSystem::ClipboardSetText(const FString& Text)
+{
+	HWND hWnd = GetTopWindow(GetDesktopWindow());
+	if (OpenClipboard(hWnd))
+	{
+		EmptyClipboard();
+		HGLOBAL hClipBuffer = GlobalAlloc(GMEM_DDESHARE, Text.GetLength() + 1);
+		char* pBuffer = (char*)GlobalLock(hClipBuffer);
+		strcpy(pBuffer, Text.GetPtr());
+		GlobalUnlock(hClipBuffer);
+		SetClipboardData(CF_TEXT, hClipBuffer);
+		CloseClipboard();
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ClipboardGetText
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FString FSystem::ClipboardGetText()
+{
+	FString Text;
+
+	HWND hWnd = GetTopWindow(GetDesktopWindow());
+	if (OpenClipboard(hWnd)) 
+	{
+		HANDLE hData = GetClipboardData(CF_TEXT);
+		Text = (const char*)GlobalLock(hData);
+		GlobalUnlock(hData);
+		CloseClipboard();
+	}
+
+	return Text;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

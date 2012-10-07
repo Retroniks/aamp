@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/math/mathutil.h>
+#include <framework/base/math/math.h>
 #include <framework/ui/ui_stylesheet.h>
 #include "ui_treewidget.h"
 
@@ -162,7 +162,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FC
 			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, LayoutRect).y;
 
 		// Animate some
-		fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceChange);
+		fp32 AnimTime = FMath::SinStep(0.0f, 0.15f, (fp32)TimeSinceChange);
 
 		if (bCollapsed)
 			AnimTime = 1.0f - AnimTime;

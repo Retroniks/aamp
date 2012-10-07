@@ -210,9 +210,6 @@
     <ClCompile Include="..\base\math\mat4.cpp">
       <Filter>base\math</Filter>
     </ClCompile>
-    <ClCompile Include="..\base\math\mathutil.cpp">
-      <Filter>base\math</Filter>
-    </ClCompile>
     <ClCompile Include="..\base\math\noise.cpp">
       <Filter>base\math</Filter>
     </ClCompile>
@@ -512,6 +509,12 @@
     </ClCompile>
     <ClCompile Include="..\base\debug\profile.cpp">
       <Filter>base\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\math.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\vectormath.cpp">
+      <Filter>base\math</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -872,9 +875,6 @@
     <ClInclude Include="..\base\time\stepinfo.h">
       <Filter>base\time</Filter>
     </ClInclude>
-    <ClInclude Include="..\base\math\mathutil.h">
-      <Filter>base\math</Filter>
-    </ClInclude>
     <ClInclude Include="..\ui\ui_util.h">
       <Filter>ui</Filter>
     </ClInclude>
@@ -925,6 +925,12 @@
     </ClInclude>
     <ClInclude Include="..\base\debug\profile.h">
       <Filter>base\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\math.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\vectormath.h">
+      <Filter>base\math</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -62,6 +62,7 @@
     <ClCompile Include="..\base\guid.cpp" />
     <ClCompile Include="..\base\hash.cpp" />
     <ClCompile Include="..\base\libc.cpp" />
+    <ClCompile Include="..\base\math\vectormath.cpp" />
     <ClCompile Include="..\base\random.cpp" />
     <ClCompile Include="..\base\time\time.cpp" />
     <ClCompile Include="..\base\time\timer.cpp" />
@@ -85,7 +86,7 @@
     <ClCompile Include="..\base\math\intersect.cpp" />
     <ClCompile Include="..\base\math\linesegment.cpp" />
     <ClCompile Include="..\base\math\mat4.cpp" />
-    <ClCompile Include="..\base\math\mathutil.cpp" />
+    <ClCompile Include="..\base\math\math.cpp" />
     <ClCompile Include="..\base\math\noise.cpp" />
     <ClCompile Include="..\base\math\plane.cpp" />
     <ClCompile Include="..\base\math\spline.cpp" />
@@ -193,6 +194,7 @@
     <ClInclude Include="..\base\hash.h" />
     <ClInclude Include="..\base\libc.h" />
     <ClInclude Include="..\base\math\margin.h" />
+    <ClInclude Include="..\base\math\vectormath.h" />
     <ClInclude Include="..\base\random.h" />
     <ClInclude Include="..\base\time\stepinfo.h" />
     <ClInclude Include="..\base\time\time.h" />
@@ -233,7 +235,7 @@
     <ClInclude Include="..\base\math\intersect.h" />
     <ClInclude Include="..\base\math\linesegment.h" />
     <ClInclude Include="..\base\math\mat4.h" />
-    <ClInclude Include="..\base\math\mathutil.h" />
+    <ClInclude Include="..\base\math\math.h" />
     <ClInclude Include="..\base\math\noise.h" />
     <ClInclude Include="..\base\math\plane.h" />
     <ClInclude Include="..\base\math\quaternion.h" />

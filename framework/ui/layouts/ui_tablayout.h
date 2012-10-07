@@ -26,7 +26,6 @@ class FTabLayout : public FLayout
 		FSharedPtr<FButton> m_Button;
 		FSharedPtr<FWidget> m_Widget;
 		FCanvasRect m_Rect;
-		FString m_LongName;
 	};
 
 public:
@@ -43,7 +42,7 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Adds a new tab and return its index
-	int AddTab(const FString& ShortName, const FString& LongName, const FSharedPtr<FWidget>& Widget);
+	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget);
 
 private:
 	// Adds a child as a new tab
@@ -56,8 +55,6 @@ private:
 private:
 	//
 	FSharedPtr<FWidget> m_BackgroundWidget;
-	// For displaying the long name of the current tab
-	FSharedPtr<FLabel> m_LongNameLabel;
 	// For listening on tab button events
 	FWidgetEventHandler m_EventHandler;
 	// Array of tabs

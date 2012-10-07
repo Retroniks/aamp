@@ -15,27 +15,14 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FStreamUtil::ReadLine(FInputStream& rStream, FString& rString)
 {
-	char Char;
+	char Char = 0;
 	rString.Clear();
 
-	do
-	{
-		if (rStream.IsEOF())
-			return;
-
-		rStream.Read(Char);
-	}
-	while (Char == 0 || Char == 10 || Char == 13);
-
-	rString += Char;
-
-	while (!rStream.IsEOF())
+	while (!rStream.IsEOF() && Char != '\n')
 	{
 		rStream.Read(Char);
 
-		if (Char == 10 || Char == 13)
-			return;
-		else if (Char)
+		if (Char != 0 && Char != '\n' && Char != '\r')
 			rString += Char;
 	}
 }

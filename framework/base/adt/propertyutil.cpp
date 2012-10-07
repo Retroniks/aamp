@@ -102,7 +102,7 @@ bool FPropertyUtil::LScanner::ParseNext(FInputStream& rStream)
 bool FPropertyUtil::LScanner::ParseNextLine(FInputStream& rStream)
 {
 	m_OutputPrev = m_Output;
-	m_Output = m_Line.GetSubString(m_iChar);
+	m_Output = m_Line.GetSubstring(m_iChar);
 	m_Output.Trim();
 	m_Line.Clear();
 	return true;
@@ -131,8 +131,10 @@ FPropertyUtil::LToken FPropertyUtil::LScanner::IdentifyToken(bool bIniFile) cons
 		return T_PROPERTY_VALUE;
 	if (m_Output == "child")
 		return T_CHILD;
-	if (m_Output == "join")
-		return T_JOIN;
+	if (m_Output == "inherit")
+		return T_INHERIT;
+	if (m_Output == "inheritfile")
+		return T_INHERIT_FILE;
 	if (FProperty::GetTypeFromString(m_Output) != FProperty::T_UNASSIGNED)
 		return T_PROPERTY_TYPE;
 
@@ -164,7 +166,7 @@ FPropertyUtil::~FPropertyUtil()
 void FPropertyUtil::LoadText_ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
 {
 	FString ErrorString;
-	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
+	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
 
 	FTraceMessage(ErrorString.GetPtr());
 }

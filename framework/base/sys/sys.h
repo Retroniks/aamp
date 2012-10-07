@@ -74,7 +74,8 @@ protected:
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSystem
-// Description:	Completely thread-safe
+// Description:	Represent the underlying platform/OS
+//				Completely thread-safe
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FSystem
 {
@@ -128,6 +129,11 @@ public:
 	static bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
 	// Returns the current working directory
 	static FString DirectoryGetCurrent();
+
+	// Set clipboard text
+	static void ClipboardSetText(const FString&);
+	// Get clipboard text
+	static FString ClipboardGetText();
 
 private:
 	// Initializes target platform

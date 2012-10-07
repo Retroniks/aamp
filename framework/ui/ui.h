@@ -38,6 +38,9 @@ public:
 	// Unlock locked focus
 	void UnlockFocus() { m_LockedFocusWidget.Reset(); }
 
+	// Invalidate a screen-space rectangle to force a repaint of that particular area
+	void InvalidateRect(const FCanvasRect&);
+
 	// Sets the root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 	// Sets the currently focused widget
@@ -73,6 +76,8 @@ private:
 	FSharedPtr<FWidget> GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget);
 
 private:
+	// List of all dirty rectangles
+	FArrayPOD<FCanvasRect> m_DirtyRects;
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
 	// Focused widget

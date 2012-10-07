@@ -18,8 +18,8 @@ class FHashKey
 public:
 	F_FORCEINLINE FHashKey() : m_Hash(F_HASH32_EMPTYSTRING) { }
 	F_FORCEINLINE FHashKey(uint32 Hash) : m_Hash(Hash) { }
-	F_FORCEINLINE FHashKey(const char* pStr) { m_Hash = FHash32(FString(pStr).GetUpperCase()); }
-	F_FORCEINLINE FHashKey(const FString& Str) { m_Hash = FHash32(Str.GetUpperCase()); }
+	F_FORCEINLINE FHashKey(const char* pStr);
+	F_FORCEINLINE FHashKey(const FString& Str);
 	template <int N> F_FORCEINLINE FHashKey(const char (&Str)[N]);
 
 	F_FORCEINLINE operator uint32 () { return m_Hash; }
@@ -31,14 +31,43 @@ public:
 
 private:
 	uint32 m_Hash;
+#ifdef F_CONFIG_DEBUG
+	FString m_String;
+#endif
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FHashKey::FHashKey(const FString& Str)
+{
+	FString StrUpper = Str.GetUpperCase();
+	m_Hash = FHash32(StrUpper);
+#ifdef F_CONFIG_DEBUG
+	m_String = StrUpper;
+#endif
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FHashKey
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FHashKey::FHashKey(const char* pStr)
+{
+	FString StrUpper = FString(pStr).GetUpperCase();
+	m_Hash = FHash32(StrUpper);
+#ifdef F_CONFIG_DEBUG
+	m_String = StrUpper;
+#endif
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FHashKey
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <int N>
-F_FORCEINLINE FHashKey::FHashKey(const char (&Str)[N])
+FHashKey::FHashKey(const char (&Str)[N])
 {
 #ifdef F_ENABLE_ASSERT
 	// Make sure keys have correct casing

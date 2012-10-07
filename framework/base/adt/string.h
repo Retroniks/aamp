@@ -89,7 +89,7 @@ public:
 	// Replace the specified substring with a new one
 	bool Replace(const FString& Replace, const FString& With);
 	// Split string into multiple substrings separated by a char
-	void Split(FArray<FString>& rSubStrings, char Seperator = ' ') const;
+	void Split(FArray<FString>& rSubstrings, char Seperator = ' ') const;
 	// Removes all occurrences of a specified char
 	void RemoveAll(char Char);
 	// Convert string to lowercase
@@ -118,9 +118,9 @@ public:
 	// Returns a uppercase copy of the string
 	FString GetUpperCase() const;
 	// Returns the substring [iStart, iEnd)
-	FString GetSubString(int iStart, int iEnd = -1) const;
+	FString GetSubstring(int iStart, int iEnd = -1) const;
 	// Returns the substring from beginning to the separator and advances the start position
-	bool GetSubStringBySeparator(int& iStart, char Separator, FString& rSubString) const;
+	bool GetSubstringBySeparator(int& iStart, char Separator, FString& rSubstring) const;
 
 	// Returns true if this string begins with the specified substring
 	bool BeginsWith(const FString& Substring) const;

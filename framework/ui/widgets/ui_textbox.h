@@ -32,21 +32,30 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint text box
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
-	//
+	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
-	//
+	// Type event
 	virtual void OnKeyboardType(const FArrangedWidget&, const FInputState&, const FInputEvent& Event, const FString& Text);
-	//
+	// Scancode event
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
-	// Set caret position
-	void SetCaretPosition(int Position);
 	// Set text
 	void SetText(const FString&);
+	// Insert text at caret position
+	void InsertText(const FString&);
+	// Removes the selection
+	void RemoveSelection();
+	// Erases all selected characters and clear selection
+	void EraseSelection();
+	// Set caret position
+	void SetCaretPosition(int Position);
+
 	// Set type event
 	void SetTypeEvent(const FStringHash& TypeEvent) { m_TypeEvent = TypeEvent; }
-	// Returns the active text
+	// Returns all text
 	const FString& GetText() const { return m_Text; }
+	// Returns selected text
+	FString GetSelectedText() const;
 	// Returns the text box specific flags
 	const FFlagField<LTextBoxFlag>& GetTextBoxFlags() const { return m_TextBoxFlags; }
 	// Returns the text box specific flags
@@ -55,11 +64,6 @@ public:
 protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
-
-	// Removes the selection
-	void ClearSelection();
-	// Deletes all characters inside the selection
-	void DeleteSelection();
 
 private:
 	FString m_Text;
