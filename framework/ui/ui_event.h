@@ -44,7 +44,7 @@ public:
 	// Register a event
 	void Register(const FStringHash& NameHash, const FWidgetEvent::LDelegate&);
 	// Invoke a event
-	bool Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event);
+	bool Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event, FUserInterface* pUserInterface);
 
 private:
 	LDelegateMap m_Events;

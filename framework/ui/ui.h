@@ -26,6 +26,9 @@ public:
 	void Update(FStyleSheet*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Paint
 	void Paint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport);
+	// Invalidate a screen-space rectangle to force a repaint of that particular area
+	void InvalidateRect(const FCanvasRect&);
+	
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
 	// Start text input
@@ -33,13 +36,15 @@ public:
 	// Stop text input
 	void StopTextInput();
 
+	// Add an event
+	void AddEvent(FWidgetEvent::LDelegate Delegate, const FSharedPtr<FWidgetEvent>& Event);
+	// Kick all events
+	void KickEvents();
+
 	// Lock focus to the specified widget
 	void LockFocus(const FSharedPtr<FWidget>& Widget) { m_LockedFocusWidget = Widget; }
 	// Unlock locked focus
 	void UnlockFocus() { m_LockedFocusWidget.Reset(); }
-
-	// Invalidate a screen-space rectangle to force a repaint of that particular area
-	void InvalidateRect(const FCanvasRect&);
 
 	// Sets the root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }

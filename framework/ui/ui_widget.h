@@ -88,12 +88,6 @@ class FWidget : public FClass
 	F_CLASS_DECLARE(FWidget, FClass);
 
 public:
-	enum LSizeRule
-	{
-		SIZERULE_AUTO,						// Use the widgets desired size
-		SIZERULE_FILL,						// Fill entire space
-	};
-
 	enum LFlags
 	{
 		FLAG_UPDATE				= F_BIT(0),	// Update this widget
@@ -185,14 +179,4 @@ protected:
 	FFlagField<LFlags> m_Flags;
 	// Widget name for identification
 	FStringHash m_Name;
-	// Fixed width. Only valid if > 0
-	int16 m_FixedWidth;
-	// Fixed width. Only valid if > 0
-	int16 m_FixedHeight;
-	// Size rule
-	LSizeRule m_SizeRule;
-	// Vertical alignment
-	FRectVerticalAlign m_VerticalAlignment;
-	// Horizontal alignment
-	FRectHorizontalAlign m_HorizontalAlignment;
 };

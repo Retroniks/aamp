@@ -6,6 +6,7 @@
 
 #include <framework/base/hash.h>
 #include "ui_event.h"
+#include "ui.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Register
@@ -20,12 +21,12 @@ void FWidgetEventHandler::Register(const FStringHash& NameHash, const FWidgetEve
 // Function:	Invoke
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FWidgetEventHandler::Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event)
+bool FWidgetEventHandler::Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event, FUserInterface* pUserInterface)
 {
 	LDelegateMap::LIterator It = m_Events.Find(NameHash);
 	if (It)
 	{
-		(*It)(Event);
+		pUserInterface->AddEvent(*It, Event);
 		return true;
 	}
 

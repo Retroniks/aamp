@@ -83,9 +83,22 @@ struct FUIBrush
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FStyle
 {
+	enum LSizeRule
+	{
+		SIZERULE_AUTO,						// Use the widgets desired size
+		SIZERULE_FILL,						// Fill entire space
+	};
+
+	FStyle();
+	~FStyle();
+
 	// Load from property tree
 	void Load(const FPropertyTreeHashKey&);
 
+	// Font to use
+	FFont* m_pFont;
+	// Brush name hash
+	FHashKey m_BrushName;
 	// The empty space around this widgets
 	FCanvasMargin m_Margin;
 	// The filled space between the margin and padding
@@ -96,10 +109,12 @@ struct FStyle
 	FRectVerticalAlign m_VerticalAlignment;
 	// Horizontal alignment
 	FRectHorizontalAlign m_HorizontalAlignment;
-	// Brush name hash
-	FHashKey m_BrushName;
-	// Font to use
-	FFont* m_pFont;
+	// Size rule
+	LSizeRule m_SizeRule;
+	// Fixed width. Only valid if > 0
+	int16 m_FixedWidth;
+	// Fixed height. Only valid if > 0
+	int16 m_FixedHeight;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

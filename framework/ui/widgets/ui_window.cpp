@@ -39,7 +39,6 @@ bool FWindow::Construct(const FPropertyTreeHashKey& Properties)
 		return false;
 
 	m_Caption = Properties.GetValue<FString>("CAPTION", "<Window>");
-	m_SizeRule = SIZERULE_FILL;
 
 	return true;
 }

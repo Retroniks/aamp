@@ -10,6 +10,7 @@
 #include <framework/graphics/raster/image.h>
 #include "ui_stylesheet.h"
 
+static const char* g_SizeRuleEnumStr[] = { "auto", "fill", nullptr };
 static const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", nullptr };
 static const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , nullptr };
 
@@ -108,6 +109,29 @@ void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FStyle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FStyle::FStyle()
+{
+	m_pFont = nullptr;
+	m_SizeRule = SIZERULE_FILL;
+	m_BrushName = F_HASH32_EMPTYSTRING;
+	m_FixedWidth = 0;
+	m_FixedHeight = 0;
+	m_VerticalAlignment = F_RECT_VALIGN_TOP;
+	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FStyle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FStyle::~FStyle()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -118,9 +142,13 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 	m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin);
 	m_Border = FPropertyUtil::ParseMargin(Properties, FHashKey("BORDER"), DefaultMargin);
 	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
+
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_SizeRuleEnumStr, m_SizeRule);
+	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
+	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
+	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
-	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
