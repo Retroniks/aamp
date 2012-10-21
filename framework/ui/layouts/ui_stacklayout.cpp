@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/ui/widgets/ui_scrollbar.h>
+#include <framework/ui/widgets/ui_selectablewidget.h>
 #include "ui_stacklayout.h"
 
 F_CLASS_REGISTER(FStackLayout);
@@ -15,6 +16,8 @@ F_CLASS_REGISTER(FStackLayout);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FStackLayout::FStackLayout()
 {
+	m_EventHandler.Register("SelectableWidget:SelectUp", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
+	m_EventHandler.Register("SelectableWidget:SelectDown", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,6 +43,9 @@ bool FStackLayout::Construct(const FPropertyTreeHashKey& Properties)
 void FStackLayout::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
 {
 	m_ScrollBar->OnUpdate(*ArrangedWidget.Find(m_ScrollBar), StepInfo);
+
+	if (m_ScrollBar->GetScrollSpeed() != 0.0f)
+		ArrangedWidget.InvalidateRect();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,4 +116,56 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rA
 	// Update scrollbar
 	if (m_ScrollBar)
 		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackLength);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Event_SelectUp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FStackLayout::Event_SelectUp(const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
+
+	const int nChildren = GetNumChildren();
+	for (int iChild = 1; iChild < nChildren; iChild++)
+	{
+		if (GetChild(iChild) == CurrentlySelected)
+		{
+			FSharedPtr<FSelectableWidget> Child = GetChild(iChild - 1).DynamicCast<FSelectableWidget>();
+			if (Child)
+			{
+				const FArrangedWidget* pArrangedChild = Event->GetArrangedSource().GetParent()->Find(Child);
+				F_ASSERT(pArrangedChild != nullptr);
+
+				FSelectableWidget::Select(*pArrangedChild);
+			}
+			break;
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Event_SelectDown
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FStackLayout::Event_SelectDown(const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
+
+	const int nChildren = GetNumChildren();
+	for (int iChild = 0; iChild < nChildren - 1; iChild++)
+	{
+		if (GetChild(iChild) == CurrentlySelected)
+		{
+			FSharedPtr<FSelectableWidget> Child = GetChild(iChild + 1).DynamicCast<FSelectableWidget>();
+			if (Child)
+			{
+				const FArrangedWidget* pArrangedChild = Event->GetArrangedSource().GetParent()->Find(Child);
+				F_ASSERT(pArrangedChild != nullptr);
+
+				FSelectableWidget::Select(*pArrangedChild);
+			}
+			break;
+		}
+	}
 }

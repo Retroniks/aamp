@@ -25,8 +25,11 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 
 	switch (m_Type)
 	{
-	case F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN:
-		PaintStrechedWithMargin(pCanvas, Rect, Color);
+	case F_UI_BRUSHTYPE_TILED:
+		PaintTiled(pCanvas, Rect, Color);
+		break;
+	case F_UI_BRUSHTYPE_STRECHED:
+		PaintStreched(pCanvas, Rect, Color);
 		break;
 	case F_UI_BRUSHTYPE_CENTERED:
 		PaintCentered(pCanvas, Rect, Color);
@@ -35,22 +38,31 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PaintTiled
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUIBrush::PaintTiled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+{
+	pCanvas->PaintTextureTiled(Rect, m_TextureRect, m_pTexture, m_Color * Color);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PaintCentered
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	FCanvasRect TextureRect = m_TextureRect;
-	TextureRect.Align(Rect, F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
+	FCanvasRect AlignedRect = m_TextureRect;
+	AlignedRect.Align(Rect, F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
 
-	pCanvas->PaintTexture(TextureRect, m_TextureRect, m_pTexture, m_Color * Color);
+	pCanvas->PaintTexture(AlignedRect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PaintStrechedWithMargin
+// Function:	PaintStreched
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUIBrush::PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	if (!m_pTexture)
 		return;
@@ -194,7 +206,7 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 
 	// Load brushes
 	{
-		const char* ppBrushTypeTable[] = { "streched_with_margin", "centered" };
+		const char* ppBrushTypeTable[] = { "tiled", "streched", "centered" };
 
 		FImage BrushImage;
 		FImage PackedImage;
@@ -226,7 +238,7 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 
 				BrushImage.Blit(PackedImage, ivec2(0, 0), BrushPosition, BrushDimensions);
 
-				Brush.m_Type = Properties.ParseEnum<FUIBrushType>("TYPE", ppBrushTypeTable, F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN);
+				Brush.m_Type = Properties.ParseEnum<FUIBrushType>("TYPE", ppBrushTypeTable, F_UI_BRUSHTYPE_STRECHED);
 				Brush.m_pTexture = &m_Texture;
 				Brush.m_Color = Properties.GetValue<vec4>("COLOR", vec4(1.0f));
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);

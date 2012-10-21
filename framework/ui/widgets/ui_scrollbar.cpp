@@ -51,7 +51,7 @@ bool FScrollBar::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnUpdate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FScrollBar::OnUpdate(const FArrangedWidget&, const FStepInfo& StepInfo)
+void FScrollBar::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
 {
 	// Update error
 	fp32 ErrorInteger;
@@ -69,6 +69,9 @@ void FScrollBar::OnUpdate(const FArrangedWidget&, const FStepInfo& StepInfo)
 	// Deadzone
 	if (FAbs(m_Speed) < SCROLL_DEADZONE)
 		StopScrolling();
+
+	if (m_Speed != 0.0f)
+		ArrangedWidget.InvalidateRect();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

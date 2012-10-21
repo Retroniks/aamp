@@ -18,15 +18,20 @@ class FSelectableWidget : public FWidget
 {
 	F_CLASS_DECLARE(FSelectableWidget, FWidget);
 
+	friend class FSelectableWidgetState;
+
 public:
 	FSelectableWidget() : m_bSelected(false) { }
 	~FSelectableWidget() { }
 
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	// Scancode event
+	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
-	// Sets the selected status
-	void SetSelected(bool bSelected) { m_bSelected = bSelected; }
+	// Selects the specified widget
+	static void Select(const FArrangedWidget&);
+
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
 
@@ -34,6 +39,12 @@ public:
 	void SetUserData(const FWeakPtr<FClass>& UserData) { m_UserData = UserData; }
 	// Get user data
 	const FWeakPtr<FClass>& GetUserData() const { return m_UserData; }
+
+protected:
+	// Paint selection
+	void PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Sets the selected status flag
+	void SetSelectedFlag(bool bSelected) { m_bSelected = bSelected; }
 
 private:
 	FWeakPtr<FClass> m_UserData;

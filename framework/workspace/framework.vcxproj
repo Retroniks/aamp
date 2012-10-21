@@ -92,24 +92,6 @@
     <ClCompile Include="..\base\math\spline.cpp" />
     <ClCompile Include="..\base\math\triangle.cpp" />
     <ClCompile Include="..\graphics\text\glyphcache.cpp" />
-    <ClCompile Include="..\gui\gui_button.cpp" />
-    <ClCompile Include="..\gui\gui_checkbox.cpp" />
-    <ClCompile Include="..\gui\gui_element.cpp" />
-    <ClCompile Include="..\gui\gui_frame.cpp" />
-    <ClCompile Include="..\gui\gui_gridattach.cpp" />
-    <ClCompile Include="..\gui\gui_imagebox.cpp" />
-    <ClCompile Include="..\gui\gui_label.cpp" />
-    <ClCompile Include="..\gui\gui_levelcontrol.cpp" />
-    <ClCompile Include="..\gui\gui_listview.cpp" />
-    <ClCompile Include="..\gui\gui_propertylist.cpp" />
-    <ClCompile Include="..\gui\gui_root.cpp" />
-    <ClCompile Include="..\gui\gui_scrollbar.cpp" />
-    <ClCompile Include="..\gui\gui_skin.cpp" />
-    <ClCompile Include="..\gui\gui_textbox.cpp" />
-    <ClCompile Include="..\gui\gui_toolbar.cpp" />
-    <ClCompile Include="..\gui\gui_treeview.cpp" />
-    <ClCompile Include="..\gui\gui_util.cpp" />
-    <ClCompile Include="..\gui\gui_window.cpp" />
     <ClCompile Include="..\audio\mixer\mixer.cpp" />
     <ClCompile Include="..\audio\mixer\dsp\dsp_allpassfilter.cpp" />
     <ClCompile Include="..\audio\mixer\dsp\dsp_chaineffect.cpp" />
@@ -247,24 +229,6 @@
     <ClInclude Include="..\base\math\vec3.h" />
     <ClInclude Include="..\base\math\vec4.h" />
     <ClInclude Include="..\graphics\text\glyphcache.h" />
-    <ClInclude Include="..\gui\gui_button.h" />
-    <ClInclude Include="..\gui\gui_checkbox.h" />
-    <ClInclude Include="..\gui\gui_element.h" />
-    <ClInclude Include="..\gui\gui_event.h" />
-    <ClInclude Include="..\gui\gui_frame.h" />
-    <ClInclude Include="..\gui\gui_imagebox.h" />
-    <ClInclude Include="..\gui\gui_label.h" />
-    <ClInclude Include="..\gui\gui_levelcontrol.h" />
-    <ClInclude Include="..\gui\gui_listview.h" />
-    <ClInclude Include="..\gui\gui_propertylist.h" />
-    <ClInclude Include="..\gui\gui_root.h" />
-    <ClInclude Include="..\gui\gui_scrollbar.h" />
-    <ClInclude Include="..\gui\gui_skin.h" />
-    <ClInclude Include="..\gui\gui_textbox.h" />
-    <ClInclude Include="..\gui\gui_toolbar.h" />
-    <ClInclude Include="..\gui\gui_treeview.h" />
-    <ClInclude Include="..\gui\gui_util.h" />
-    <ClInclude Include="..\gui\gui_window.h" />
     <ClInclude Include="..\audio\audiodrv.h" />
     <ClInclude Include="..\audio\mixer\mixer.h" />
     <ClInclude Include="..\audio\mixer\mixerdsp.h" />
@@ -327,7 +291,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\base\build.lua" />
-    <None Include="..\gui\build.lua" />
     <None Include="..\audio\build.lua" />
     <None Include="..\terminal\build.lua" />
     <None Include="..\drv\render_opengl\build.lua" />

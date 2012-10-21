@@ -186,7 +186,7 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 	m_ChangedProperties.SetProperty(Key, Property);
 
 	if (m_pArrangedWidget)
-		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(GetThis(), m_ChangedProperties));
+		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(*m_pArrangedWidget, m_ChangedProperties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -198,7 +198,7 @@ void FPropertyGrid::ResetProperty(const FString& Key)
 	m_ChangedProperties.RemoveProperty(Key);
 
 	if (m_pArrangedWidget)
-		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(GetThis(), m_ChangedProperties));
+		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(*m_pArrangedWidget, m_ChangedProperties));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

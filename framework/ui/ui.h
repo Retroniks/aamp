@@ -28,6 +28,8 @@ public:
 	void Paint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport);
 	// Invalidate a screen-space rectangle to force a repaint of that particular area
 	void InvalidateRect(const FCanvasRect&);
+	// Invalidate entire screen to force a repaint of everything
+	void InvalidateScreen();
 	
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
@@ -81,8 +83,12 @@ private:
 	FSharedPtr<FWidget> GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget);
 
 private:
+	// Returns true if the 
+	bool IsRectInvalidiated(const FCanvasRect&);
+
+private:
 	// List of all dirty rectangles
-	FArrayPOD<FCanvasRect> m_DirtyRects;
+	FArrayPOD<FCanvasRect> m_InvalidatedRects;
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
 	// Focused widget
@@ -101,4 +107,6 @@ private:
 	FMemoryAllocatorLinear m_Allocator;
 	// Mouse position
 	ivec2 m_MousePosition;
+	// Dirty rect clear counter
+	int m_InvalidatedFrameCounter;
 };

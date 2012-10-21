@@ -124,7 +124,7 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 	InsertText(Text);
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(GetThis(), Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(ArrangedWidget, Event));
 
 	m_CaretBlinkStart = FSystem::GetTime();
 }
@@ -226,7 +226,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 	}
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(GetThis(), Event));
+	ArrangedWidget.InvokeEvent(m_TypeEvent, FNew FWidgetEvent_Input(ArrangedWidget, Event));
 
 	m_CaretBlinkStart = FSystem::GetTime();
 }

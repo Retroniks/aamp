@@ -16,6 +16,7 @@ enum FRectVerticalAlign
 	F_RECT_VALIGN_CENTER,
 	F_RECT_VALIGN_BOTTOM,
 	F_RECT_VALIGN_BELOW,
+	F_RECT_VALIGN_NONE,
 };
 
 // Horizontal alignment
@@ -26,6 +27,7 @@ enum FRectHorizontalAlign
 	F_RECT_HALIGN_CENTER,
 	F_RECT_HALIGN_RIGHT,
 	F_RECT_HALIGN_RIGHT_OF,
+	F_RECT_HALIGN_NONE,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -195,6 +197,7 @@ void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FR
 	case F_RECT_HALIGN_RIGHT_OF: OffsetH += LayoutRect.GetWidth(); break;
 	case F_RECT_HALIGN_RIGHT: OffsetH += LayoutRect.GetWidth() - GetWidth(); break;
 	case F_RECT_HALIGN_CENTER: OffsetH += (LayoutRect.GetWidth() - GetWidth()) / 2; break;
+	case F_RECT_HALIGN_NONE: OffsetH -= LayoutRect.m_Left - m_Left;
 	}
 
 	// Align vertically
@@ -204,6 +207,7 @@ void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FR
 	case F_RECT_VALIGN_BELOW: OffsetV += LayoutRect.GetHeight(); break;
 	case F_RECT_VALIGN_BOTTOM: OffsetV += LayoutRect.GetHeight() - GetHeight(); break;
 	case F_RECT_VALIGN_CENTER: OffsetV += (LayoutRect.GetHeight() - GetHeight()) / 2; break;
+	case F_RECT_VALIGN_NONE: OffsetH -= LayoutRect.m_Top - m_Top;
 	}
 
 	m_Top += OffsetV;

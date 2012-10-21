@@ -8,6 +8,8 @@
 #include <framework/input/inputdrv.h>
 #include "ui.h"
 
+const int INVALIDATE_FRAMES = 3;
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FUserInterface
 // Description: N/A
@@ -18,6 +20,8 @@ FUserInterface::FUserInterface()
 
 	m_pFocusedWidgetArranged = nullptr;
 	m_pHoveredWidgetArranged = nullptr;
+
+	InvalidateScreen();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -104,6 +108,13 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	pCanvas->PushViewport(Viewport);
 	PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgets);
 	pCanvas->PopViewport();
+
+	// Clear invalidated rects
+	if (m_InvalidatedFrameCounter > 0)
+	{
+		if (--m_InvalidatedFrameCounter == 0)
+			m_InvalidatedRects.Clear();
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -112,6 +123,17 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUserInterface::InvalidateRect(const FCanvasRect& Rect)
 {
+	m_InvalidatedRects.PushBack(Rect);
+	m_InvalidatedFrameCounter = INVALIDATE_FRAMES;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InvalidateScreen
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUserInterface::InvalidateScreen()
+{
+	InvalidateRect(FCanvasRect(F_INT32_MIN, F_INT32_MIN, F_INT32_MAX, F_INT32_MAX));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -231,23 +253,26 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, const FCanvasR
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
 {
-	FWidget* pWidget = ArrangedWidget.GetWidget();
-	int PaintFlags = 0;
+	if (IsRectInvalidiated(ArrangedWidget.GetRect()))
+	{
+		FWidget* pWidget = ArrangedWidget.GetWidget();
+		int PaintFlags = 0;
 
-	if (m_FocusedWidget.Lock() == pWidget)
-		PaintFlags |= FWidget::PAINTFLAG_FOCUSED;
-	if (m_HoveredWidget.Lock() == pWidget)
-		PaintFlags |= FWidget::PAINTFLAG_HOVERED;
+		if (m_FocusedWidget.Lock() == pWidget)
+			PaintFlags |= FWidget::PAINTFLAG_FOCUSED;
+		if (m_HoveredWidget.Lock() == pWidget)
+			PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 
-	pCanvas->PushViewport(ArrangedWidget.GetRect());
+		pCanvas->PushViewport(ArrangedWidget.GetRect());
 
-	pWidget->OnPaint(pStyleSheet, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
+		pWidget->OnPaint(pStyleSheet, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
 
-	int nChildren = ArrangedWidget.GetNumChildren();
-	for (int i = 0; i < nChildren; i++)
-		PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
+		int nChildren = ArrangedWidget.GetNumChildren();
+		for (int i = 0; i < nChildren; i++)
+			PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
 
-	pCanvas->PopViewport();
+		pCanvas->PopViewport();
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -340,4 +365,20 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 		if (pW->GetWidget()->OnMouseRelease(*pW, InputState, Button))
 			return;
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsRectInvalidiated
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FUserInterface::IsRectInvalidiated(const FCanvasRect& Rect)
+{
+	return true; // Until fixed
+	for (int i = m_InvalidatedRects.GetLength(); i--;)
+	{
+		if (m_InvalidatedRects[i].Overlaps(Rect))
+			return true;
+	}
+
+	return false;
 }

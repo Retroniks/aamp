@@ -17,12 +17,12 @@ FListView::FListView()
 {
 	m_VerticalScrollBar = FClassFactory::Create<FScrollBarVertical>();
 	m_VerticalScrollBar->SetStyle("FLISTVIEW.VERTICALSCROLLBAR");
-	m_StackPanel = FClassFactory::Create<FStackLayout>();
-	m_StackPanel->SetStyle("FLISTVIEW.STACKPANEL");
-	m_StackPanel->SetScrollBar(m_VerticalScrollBar);
+	m_StackLayout = FClassFactory::Create<FStackLayout>();
+	m_StackLayout->SetStyle("FLISTVIEW.STACKLAYOUT");
+	m_StackLayout->SetScrollBar(m_VerticalScrollBar);
 
 	FDockLayout::AddChild(m_VerticalScrollBar, FDockLayout::DOCK_RIGHT);
-	FDockLayout::AddChild(m_StackPanel, FDockLayout::DOCK_FILL);
+	FDockLayout::AddChild(m_StackLayout, FDockLayout::DOCK_FILL);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,7 +34,7 @@ bool FListView::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_StackPanel->Construct(Properties.GetContainer("LISTVIEW.STACKPANEL"));
+	m_StackLayout->Construct(Properties.GetContainer("LISTVIEW.STACKLAYOUT"));
 	m_VerticalScrollBar->Construct(Properties.GetContainer("LISTVIEW.SCROLLBAR"));
 
 	return true;
@@ -57,7 +57,7 @@ void FListView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
-	m_StackPanel->AddChildFromProperties(Widget, Properties);
+	m_StackLayout->AddChildFromProperties(Widget, Properties);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

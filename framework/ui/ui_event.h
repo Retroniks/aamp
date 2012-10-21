@@ -24,12 +24,14 @@ public:
 	typedef FDelegate1<const FSharedPtr<FWidgetEvent>&> LDelegate;
 
 	// Construct event
-	FWidgetEvent(const FSharedPtr<FWidget>& Source) : m_Source(Source) { }
+	FWidgetEvent(const FArrangedWidget& Source) : m_pSource(&Source) { }
 	// Return the widget that emitted this event
-	const FSharedPtr<FWidget>& GetSource() const { return m_Source; }
+	FSharedPtr<FWidget> GetSource() const { return m_pSource->GetWidget()->GetThis(); }
+	// Returns the arranged form of the widget that emitted this event
+	const FArrangedWidget& GetArrangedSource() const { return *m_pSource; }
 
 private:
-	FSharedPtr<FWidget> m_Source;
+	FArrangedWidget const* m_pSource;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

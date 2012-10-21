@@ -25,9 +25,6 @@
     <Filter Include="base\math">
       <UniqueIdentifier>{71f078a4-800a-46c2-a59c-faab02d02e48}</UniqueIdentifier>
     </Filter>
-    <Filter Include="gui">
-      <UniqueIdentifier>{75ed336f-aef8-4f23-aee9-09d8b8e7307a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="audio">
       <UniqueIdentifier>{7608f8d5-5037-41f4-81fa-ba26274e8a15}</UniqueIdentifier>
     </Filter>
@@ -221,60 +218,6 @@
     </ClCompile>
     <ClCompile Include="..\base\math\triangle.cpp">
       <Filter>base\math</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_button.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_checkbox.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_element.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_frame.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_gridattach.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_imagebox.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_label.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_levelcontrol.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_listview.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_propertylist.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_root.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_scrollbar.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_skin.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_textbox.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_toolbar.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_treeview.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_util.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\gui\gui_window.cpp">
-      <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="..\audio\mixer\mixer.cpp">
       <Filter>audio\mixer</Filter>
@@ -677,60 +620,6 @@
     <ClInclude Include="..\base\math\vec4.h">
       <Filter>base\math</Filter>
     </ClInclude>
-    <ClInclude Include="..\gui\gui_button.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_checkbox.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_element.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_event.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_frame.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_imagebox.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_label.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_levelcontrol.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_listview.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_propertylist.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_root.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_scrollbar.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_skin.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_textbox.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_toolbar.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_treeview.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_util.h">
-      <Filter>gui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\gui\gui_window.h">
-      <Filter>gui</Filter>
-    </ClInclude>
     <ClInclude Include="..\audio\audiodrv.h">
       <Filter>audio</Filter>
     </ClInclude>
@@ -936,9 +825,6 @@
   <ItemGroup>
     <None Include="..\base\build.lua">
       <Filter>base</Filter>
-    </None>
-    <None Include="..\gui\build.lua">
-      <Filter>gui</Filter>
     </None>
     <None Include="..\audio\build.lua">
       <Filter>audio</Filter>

@@ -15,6 +15,12 @@ class FFlowLayout : public FLinearLayout
 {
 	F_CLASS_DECLARE(FFlowLayout, FLinearLayout);
 
+	struct LChildRectPair
+	{
+		FCanvasRect m_Rect;
+		int m_iChild;
+	};
+
 public:
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
@@ -22,8 +28,10 @@ public:
 	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 private:
-	// Arrange a row of children
-	void ArrangeRow(const FStyleSheet*, FArrangedWidget&, FMemoryAllocatorLinear&, FArray<FCanvasRect>& Rects, int iFirstChild, int RowHeight);
+	// Arrange a row of children to left
+	void ArrangeLeftAlignedRow(const FStyleSheet*, FArrangedWidget&, FMemoryAllocatorLinear&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight);
+	// Arrange a row of children to right
+	void ArrangeRightAlignedRow(const FStyleSheet*, FArrangedWidget&, FMemoryAllocatorLinear&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight);
 };
 
 F_CLASS_REGISTER(FFlowLayout);
@@ -38,47 +46,90 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 
 	int nChildren = m_Children.GetLength();
 	int RowHeight = 0;
-	ivec2 Position = LayoutRect.GetTopLeftPosition();
+	int RowPosition = LayoutRect.GetTop();
+	int RowFreeSpace = LayoutRect.GetWidth();
 
-	FArrayInplace<FCanvasRect, 32> RowRects;
+	LChildRectPair ChildRectPair;
+	FArrayInplace<LChildRectPair, 32> LeftAlignedRects;
+	FArrayInplace<LChildRectPair, 32> RightAlignedRects;
 
 	for (int i = 0; i < nChildren; i++)
 	{
 		FWidget* pChild = m_Children[i];
 		ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
 
-		if (Position.x + DesiredSize.x > LayoutRect.GetRight())
+		if (DesiredSize.x > RowFreeSpace)
 		{
-			ArrangeRow(pStyleSheet, rArrangedWidget, rAllocator, RowRects, i - RowRects.GetLength(), RowHeight);
+			ArrangeLeftAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, LeftAlignedRects, RowHeight);
+			ArrangeRightAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, RightAlignedRects, RowHeight);
 
-			Position.x = LayoutRect.GetLeft();
-			Position.y += RowHeight;
+			RightAlignedRects.Clear();
+			LeftAlignedRects.Clear();
+
+			RowFreeSpace = LayoutRect.GetLeft();
+			RowPosition += RowHeight;
 			RowHeight = 0;
-			RowRects.Clear();
 		}
 
+		ChildRectPair.m_Rect = FCanvasRect::SizeConstruct(ivec2(0, RowPosition), DesiredSize);
+		ChildRectPair.m_iChild = i;
+
 		if (pChild->GetStyle(pStyleSheet).m_HorizontalAlignment == F_RECT_HALIGN_RIGHT)
-			Position.x = LayoutRect.GetRight() - DesiredSize.x;
+			RightAlignedRects.PushBack(ChildRectPair);
+		else
+			LeftAlignedRects.PushBack(ChildRectPair);
 
-		RowRects.PushBack(FCanvasRect::SizeConstruct(Position, DesiredSize));
-
-		Position.x += DesiredSize.x;
+		RowFreeSpace -= DesiredSize.x;
 		RowHeight = FMax(RowHeight, DesiredSize.y);
 	}
 
-	ArrangeRow(pStyleSheet, rArrangedWidget, rAllocator, RowRects, nChildren - RowRects.GetLength(), RowHeight);
+	ArrangeLeftAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, LeftAlignedRects, RowHeight);
+	ArrangeRightAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, RightAlignedRects, RowHeight);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ArrangeRow
+// Function:	ArrangeLeftAlignedRow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowLayout::ArrangeRow(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator, FArray<FCanvasRect>& Rects, int iFirstChild, int RowHeight)
+void FFlowLayout::ArrangeLeftAlignedRow(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight)
 {
-	for (int i = 0; i < Rects.GetLength(); i++)
+	int Offset = 0;
+
+	for (int i = 0; i < ChildRects.GetLength(); i++)
 	{
-		Rects[i].SetHeight(RowHeight);
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Children[iFirstChild + i], Rects[i]);
+		FCanvasRect& rRect = ChildRects[i].m_Rect;
+		int iChild = ChildRects[i].m_iChild;
+		int Width = rRect.GetWidth();
+
+		rRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_NONE, Offset);
+		rRect.SetHeight(RowHeight);
+
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Children[iChild], rRect);
+
+		Offset += Width;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ArrangeRightAlignedRow
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FFlowLayout::ArrangeRightAlignedRow(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight)
+{
+	int Offset = 0;
+
+	for (int i = ChildRects.GetLength(); i--;)
+	{
+		FCanvasRect& rRect = ChildRects[i].m_Rect;
+		int iChild = ChildRects[i].m_iChild;
+		int Width = rRect.GetWidth();
+
+		rRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_NONE, Offset);
+		rRect.SetHeight(RowHeight);
+
+		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Children[iChild], rRect);
+
+		Offset -= Width;
 	}
 }
 

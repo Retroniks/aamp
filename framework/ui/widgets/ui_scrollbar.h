@@ -41,6 +41,8 @@ public:
 	void SetWindowPosition(int WindowPosition);
 	// Returns the scroll value
 	int GetScrollValue() const;
+	// Returns the scoll speed
+	float GetScrollSpeed() const { return m_Speed; }
 
 protected:
 	// Set scroll velocity to zero

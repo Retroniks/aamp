@@ -22,6 +22,7 @@ class FInputState;
 class FInputEvent;
 class FInputEventScanCode;
 class FWidgetEventHandler;
+class FWidgetEvent;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrangedWidget
@@ -39,7 +40,9 @@ public:
 	// Arrange a child
 	void ArrangeChild(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect);
 	// Invoke event
-	bool InvokeEvent(const FStringHash& NameHash, class FWidgetEvent* pEvent) const;
+	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
+	// Invalidate rectangle
+	void InvalidateRect() const;
 	// Returns a pointer to the arranged form of a specific widget
 	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
 	// Returns a pointer to the arranged form of a specific widget

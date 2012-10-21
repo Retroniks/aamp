@@ -88,6 +88,8 @@ public:
 	void RemoveAllChildren() { m_Children.Clear(); }
 	// Returns the number of children
 	int GetNumChildren() const { return m_Children.GetLength(); }
+	// Returns a child from index
+	FSharedPtr<FWidget> GetChild(int iIndex) { return m_Children[iIndex]; }
 
 protected:
 	// Array of children

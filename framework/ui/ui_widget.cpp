@@ -9,6 +9,7 @@
 #include "ui_stylesheet.h"
 #include "ui_widget.h"
 #include "ui_event.h"
+#include "ui.h"
 
 const char* g_ppFlagNames[] = { "update", "textcenter", "textright", nullptr };
 
@@ -114,7 +115,7 @@ const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) 
 // Function:	InvokeEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, class FWidgetEvent* pEvent) const
+bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const
 {
 	FSharedPtr<FWidgetEvent> Event;
 	if (pEvent)
@@ -145,6 +146,15 @@ FArrangedWidget::FArrangedWidget()
 	m_pParent = nullptr;
 	m_ppChildren = nullptr;
 	m_nChildren = m_nChildrenCapacity = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	InvalidateRect
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FArrangedWidget::InvalidateRect() const
+{
+	m_pUserInterface->InvalidateRect(m_Rect);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

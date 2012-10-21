@@ -37,13 +37,15 @@ public:
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
 
 	// Clear all items from the list
-	void ClearList() { m_StackPanel->RemoveAllChildren(); }
+	void ClearList() { m_StackLayout->RemoveAllChildren(); }
 	// Adds an item to the end of the list
-	void AddListItem(const FSharedPtr<FWidget>& Widget) { m_StackPanel->AddChildFromProperties(Widget); }
+	void AddListItem(const FSharedPtr<FWidget>& Widget) { m_StackLayout->AddChildFromProperties(Widget); }
 	// Removes the item with the specified index
-	void RemoveListItem(int iItem) { m_StackPanel->RemoveChild(iItem); }
+	void RemoveListItem(int iItem) { m_StackLayout->RemoveChild(iItem); }
 	// Returns the number of items in the list
-	int GetNumListItems() const { return m_StackPanel->GetNumChildren(); }
+	int GetNumListItems() const { return m_StackLayout->GetNumChildren(); }
+	// Returns a list item by index
+	FSharedPtr<FWidget> GetListItem(int iIndex) { return m_StackLayout->GetChild(iIndex); }
 
 private:
 	// Adds a child to the stack panel
@@ -52,6 +54,6 @@ private:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 
 private:
-	FSharedPtr<FStackLayout> m_StackPanel;
+	FSharedPtr<FStackLayout> m_StackLayout;
 	FSharedPtr<FScrollBarVertical> m_VerticalScrollBar;
 };

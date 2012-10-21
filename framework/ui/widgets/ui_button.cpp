@@ -96,13 +96,15 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 			m_Status = STATUS_DOWN;
 			break;
 		case TYPE_TOGGLE:
-			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), true));
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(ArrangedWidget, true));
 			break;
 		case TYPE_TAB:
 			m_Status = STATUS_DOWN;
-			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), true));
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(ArrangedWidget, true));
 			break;
 	}
+
+	ArrangedWidget.InvalidateRect();
 
 	return true;
 }
@@ -118,7 +120,7 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 	case TYPE_STANDARD:
 		if (m_Status == STATUS_DOWN)
 		{
-			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(GetThis(), false));
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(ArrangedWidget, false));
 			m_Status = STATUS_UP;
 		}
 		break;
@@ -128,6 +130,8 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 		break;
 	}
 
+	ArrangedWidget.InvalidateRect();
+
 	return true;
 }
 
@@ -135,10 +139,13 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FButton::OnMouseLeave(const FArrangedWidget&, const FInputState&)
+void FButton::OnMouseLeave(const FArrangedWidget& ArrangedWidget, const FInputState&)
 {
 	if (m_Type == TYPE_STANDARD)
+	{
 		m_Status = STATUS_UP;
+		ArrangedWidget.InvalidateRect();
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -39,8 +39,9 @@ enum FUITypeFace
 
 enum FUIBrushType
 {
-	F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN,	//
-	F_UI_BRUSHTYPE_CENTERED,				//
+	F_UI_BRUSHTYPE_TILED,
+	F_UI_BRUSHTYPE_STRECHED,
+	F_UI_BRUSHTYPE_CENTERED,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -53,10 +54,12 @@ struct FUIBrush
 
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
+	// Paint as F_UI_BRUSHTYPE_TILED
+	void PaintTiled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 	// Paint as F_UI_BRUSHTYPE_CENTERED
 	void PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 	// Paint as F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN
-	void PaintStrechedWithMargin(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	void PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
 	// Returns the texture width
 	int GetWidth() const { return m_TextureRect.GetWidth(); }

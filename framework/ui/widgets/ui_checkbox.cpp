@@ -87,7 +87,7 @@ bool FCheckBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInput
 	else
 		m_Status = STATUS_CHECKED;
 
-	ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_CheckBox(GetThis(), m_Status));
+	ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_CheckBox(ArrangedWidget, m_Status));
 
 	return true;
 }
