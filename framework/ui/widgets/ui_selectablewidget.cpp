@@ -24,9 +24,9 @@ bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, cons
 // Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSelectableWidget::Select(const FArrangedWidget& ArrangedWidget)
+void FSelectableWidget::Select(const FArrangedWidget& Sender)
 {
-	ArrangedWidget.InvokeEvent("SelectableWidget:Select", FNew FWidgetEvent(ArrangedWidget));
+	Sender.InvokeEvent("SelectableWidget:Select", FNew FWidgetEvent_Select(GetThis()));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -38,13 +38,13 @@ void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget
 	if (IsSelected() && ScanCode.IsPress())
 	{
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectUp", FNew FWidgetEvent(ArrangedWidget));
+			ArrangedWidget.InvokeEvent("SelectableWidget:SelectUp", FNew FWidgetEvent);
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_DOWN)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectDown", FNew FWidgetEvent(ArrangedWidget));
+			ArrangedWidget.InvokeEvent("SelectableWidget:SelectDown", FNew FWidgetEvent);
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_LEFT)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectLeft", FNew FWidgetEvent(ArrangedWidget));
+			ArrangedWidget.InvokeEvent("SelectableWidget:SelectLeft", FNew FWidgetEvent);
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectRight", FNew FWidgetEvent(ArrangedWidget));
+			ArrangedWidget.InvokeEvent("SelectableWidget:SelectRight", FNew FWidgetEvent);
 	}
 }
 
@@ -75,9 +75,8 @@ FSelectableWidgetState::FSelectableWidgetState()
 {
 	m_pArrangedWidget = nullptr;
 	m_Flags.Add(FWidget::FLAG_UPDATE);
-	m_EventHandler.Register("SelectableWidget:Select", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnSelectEvent>(this));
+	m_EventHandler.Register("SelectableWidget:Select", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Select>(this));
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Construct
@@ -117,7 +116,7 @@ void FSelectableWidgetState::SetSelected(const FSharedPtr<FSelectableWidget>& Wi
 
 		// Event
 		if (bInvokeEvent)
-			m_pArrangedWidget->InvokeEvent(m_SelectEvent, FNew FWidgetEvent(*m_pArrangedWidget->Find(Widget)));
+			m_pArrangedWidget->Find(Widget)->InvokeEvent(m_SelectEvent, FNew FWidgetEvent);
 	}
 }
 
@@ -164,10 +163,13 @@ bool FSelectableWidgetState::SetSelectedFromUserData(const FSharedPtr<FCompoundW
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnSelectEvent
+// Function:	Event_Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSelectableWidgetState::OnSelectEvent(const FSharedPtr<FWidgetEvent>& Event)
+bool FSelectableWidgetState::Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
-	SetSelected(Event->GetSource(), true);
+	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
+	SetSelected(SelectEvent->GetWidget(), true);
+
+	return true;
 }

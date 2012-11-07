@@ -96,11 +96,11 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 			m_Status = STATUS_DOWN;
 			break;
 		case TYPE_TOGGLE:
-			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(ArrangedWidget, true));
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(true));
 			break;
 		case TYPE_TAB:
 			m_Status = STATUS_DOWN;
-			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(ArrangedWidget, true));
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(true));
 			break;
 	}
 
@@ -120,7 +120,7 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 	case TYPE_STANDARD:
 		if (m_Status == STATUS_DOWN)
 		{
-			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(ArrangedWidget, false));
+			ArrangedWidget.InvokeEvent(m_Event, FNew FWidgetEvent_Click(false));
 			m_Status = STATUS_UP;
 		}
 		break;

@@ -6,9 +6,18 @@
 
 #include <framework/base/math/math.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/widgets/ui_selectablewidget.h>
 #include "ui_treewidget.h"
 
 F_CLASS_REGISTER(FTreeWidget);
+
+FSharedPtr<FWidget> GetWrappedWidget(const FSharedPtr<FWidget>& Widget)
+{
+	if (Widget->IsClass<FTreeWidget>())
+		return Widget.DynamicCast<FTreeWidget>()->GetRootWidget();
+
+	return Widget;
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPaint
@@ -49,6 +58,11 @@ bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, 
 FTreeWidget::FTreeWidget()
 {
 	m_State = FClassFactory::Create<FTreeWidgetState>();
+
+	m_EventHandler.Register("SelectableWidget:SelectUp", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
+	m_EventHandler.Register("SelectableWidget:SelectDown", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
+	m_EventHandler.Register("SelectableWidget:SelectLeft", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLeft>(this));
+	m_EventHandler.Register("SelectableWidget:SelectRight", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRight>(this));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -62,15 +76,15 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 
 	const int nChildren = m_Children.GetLength();
 
-	if (m_Widget)
+	if (m_RootWidget)
 	{
-		ivec2 WidgetDesiredSize = m_Widget->GetDesiredSize(pStyleSheet, LayoutRect);
+		ivec2 WidgetDesiredSize = m_RootWidget->GetDesiredSize(pStyleSheet, LayoutRect);
 
 		// Arrange expand/collapse button
 		{
 			const FUIBrush& Brush = pStyleSheet->FindBrush("TREEVIEW.COLLAPSE");
 			FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(0, LayoutRect.GetTop(), 0, WidgetDesiredSize.y);
-			ButtonRect -= m_Widget->GetMargin(pStyleSheet);
+			ButtonRect -= m_RootWidget->GetMargin(pStyleSheet);
 			ButtonRect.SetLeft(LayoutRect.GetLeft());
 			ButtonRect.SetRight(LayoutRect.GetLeft() + Brush.GetWidth());
 
@@ -84,7 +98,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 		{	
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), WidgetDesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Widget, ChildRect);
+			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_RootWidget, ChildRect);
 		}
 	}
 
@@ -114,19 +128,19 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&)
 {
-	if (m_Widget)
+	if (m_RootWidget)
 	{
 		if (!Widget->IsClass<FTreeWidget>())
 		{
 			FSharedPtr<FTreeWidget> TreeWidget = FClassFactory::Create<FTreeWidget>();
-			TreeWidget->SetWidget(Widget);
+			TreeWidget->SetRootWidget(Widget);
 			AddChild(TreeWidget);
 		}
 		else
 			AddChild(Widget);
 	}
 	else
-		SetWidget(Widget);
+		SetRootWidget(Widget);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -136,8 +150,8 @@ void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 void FTreeWidget::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 {
 	rChildren = m_Children;
-	if (m_Widget)
-		rChildren.PushBack(m_Widget);
+	if (m_RootWidget)
+		rChildren.PushBack(m_RootWidget);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -148,10 +162,10 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FC
 {
 	int Height = 0;
 
-	if (m_Widget)
-		Height += m_Widget->GetDesiredSize(pStyleSheet, LayoutRect).y;
+	if (m_RootWidget)
+		Height += m_RootWidget->GetDesiredSize(pStyleSheet, LayoutRect).y;
 
-	bool bCollapsed = m_Widget && m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED;
+	bool bCollapsed = m_RootWidget && m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED;
 	FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
 
 	if (!bCollapsed || bCollapsed && TimeSinceChange > 0.0)
@@ -179,7 +193,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FC
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTreeWidget::Clear()
 {
-	m_Widget.Reset();
+	m_RootWidget.Reset();
 	m_Children.Clear();
 }
 
@@ -190,4 +204,138 @@ void FTreeWidget::Clear()
 void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
 {
 	m_Children.PushBack(Widget);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetFlattenedList
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTreeWidget::GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList)
+{
+	if (m_RootWidget)
+		rList.PushBack(m_RootWidget);
+
+	if (IsExpanded())
+	{
+		for (int i = 0; i < m_Children.GetLength(); i++)
+		{
+			if (m_Children[i]->IsClass<FTreeWidget>())
+			{
+				FSharedPtr<FTreeWidget> TreeWidget = m_Children[i];
+				TreeWidget->GetFlattenedList(rList);
+			}
+			else
+				rList.PushBack(m_Children[i]);
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Event_SelectUp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FTreeWidget::Event_SelectUp(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
+	
+	FArrayInplace< FSharedPtr<FWidget>, 128 > FlattenedList;
+	GetFlattenedList(FlattenedList);
+
+	const int Length = FlattenedList.GetLength();
+	for (int i = 1; i < Length; i++)
+	{
+		if (FlattenedList[i] == CurrentlySelected)
+		{
+			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i - 1].DynamicCast<FSelectableWidget>();
+			if (NewSelected)
+			{
+				NewSelected->Select(Event->GetSource());
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Event_SelectDown
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FTreeWidget::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
+
+	FArrayInplace< FSharedPtr<FWidget>, 128 > FlattenedList;
+	GetFlattenedList(FlattenedList);
+
+	const int Length = FlattenedList.GetLength();
+	for (int i = 0; i < Length - 1; i++)
+	{
+		if (FlattenedList[i] == CurrentlySelected)
+		{
+			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i + 1].DynamicCast<FSelectableWidget>();
+			if (NewSelected)
+			{
+				NewSelected->Select(Event->GetSource());
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Event_SelectLeft
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FTreeWidget::Event_SelectLeft(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FArrangedWidget& Selected = Event->GetSource();
+	const FArrangedWidget* pParent = Selected.GetParent();
+
+	FSharedPtr<FTreeWidget> ParentTreeWidget = pParent->GetWidget().DynamicCast<FTreeWidget>();
+
+	if (ParentTreeWidget)
+	{
+		if (ParentTreeWidget->IsExpanded())
+			ParentTreeWidget->SetCollapsed(true);
+		else
+		{
+			FSharedPtr<FWidget> Root;
+			if (pParent->GetWidget()->IsClass<FTreeWidget>())
+				Root = GetWrappedWidget( pParent->GetParent()->GetWidget() );
+			else
+				Root = GetWrappedWidget( pParent->GetWidget() );
+
+			FSharedPtr<FSelectableWidget> Selectable = Root.DynamicCast<FSelectableWidget>();
+			if (Selectable)
+				Selectable->Select(ArrangedWidget);
+		}
+	}
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Event_SelectRight
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FTreeWidget::Event_SelectRight(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FArrangedWidget& Selected = Event->GetSource();
+	const FArrangedWidget* pParent = Selected.GetParent();
+
+	FSharedPtr<FTreeWidget> ParentTreeWidget = pParent->GetWidget().DynamicCast<FTreeWidget>();
+
+	if (ParentTreeWidget)
+	{
+		if (ParentTreeWidget->IsCollapsed())
+			ParentTreeWidget->SetCollapsed(false);
+		else
+			Event_SelectDown(ArrangedWidget, Event);
+	}
+
+	return true;
 }

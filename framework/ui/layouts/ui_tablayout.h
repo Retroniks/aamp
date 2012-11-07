@@ -47,10 +47,10 @@ public:
 private:
 	// Adds a child as a new tab
 	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
-	// When clicking on a tab
-	void OnClickTab(const FSharedPtr<FWidgetEvent>&);
 	// Updates the status of all tab buttons
 	void UpdateButtonStatus();
+	// When clicking on a tab
+	bool Event_ClickTab(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	//

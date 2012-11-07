@@ -24,6 +24,12 @@ enum FCanvasSpace
 	F_CANVAS_SPACE_SCREEN, // Screen-space for pixel perfect rendering
 };
 
+enum FCanvasLayer
+{
+	F_CANVAS_LAYER_BACK,	// Back
+	F_CANVAS_LAYER_FORE,	// Fore
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FCanvas
 // Description: Interface for drawing 2D elements
@@ -32,6 +38,11 @@ class FCanvas
 {
 public:
 	virtual ~FCanvas() { }
+
+	// Pushes a layer to the stack
+	virtual void PushLayer(FCanvasLayer) pure;
+	// Pops a layer from the stack
+	virtual void PopLayer() pure;
 
 	// Pushes a viewport intersected with the previous on the stack
 	virtual void PushViewport(const FCanvasRect&) pure;

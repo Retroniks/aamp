@@ -122,50 +122,65 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rA
 // Function:	Event_SelectUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStackLayout::Event_SelectUp(const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
 
 	const int nChildren = GetNumChildren();
 	for (int iChild = 1; iChild < nChildren; iChild++)
 	{
 		if (GetChild(iChild) == CurrentlySelected)
 		{
-			FSharedPtr<FSelectableWidget> Child = GetChild(iChild - 1).DynamicCast<FSelectableWidget>();
-			if (Child)
+			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild - 1).DynamicCast<FSelectableWidget>();
+			if (NewSelected)
 			{
-				const FArrangedWidget* pArrangedChild = Event->GetArrangedSource().GetParent()->Find(Child);
-				F_ASSERT(pArrangedChild != nullptr);
-
-				FSelectableWidget::Select(*pArrangedChild);
+				NewSelected->Select(Event->GetSource());
+				ScrollToItem(NewSelected);
 			}
-			break;
+
+			return true;
 		}
 	}
+
+	return false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Event_SelectDown
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStackLayout::Event_SelectDown(const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
 
 	const int nChildren = GetNumChildren();
 	for (int iChild = 0; iChild < nChildren - 1; iChild++)
 	{
 		if (GetChild(iChild) == CurrentlySelected)
 		{
-			FSharedPtr<FSelectableWidget> Child = GetChild(iChild + 1).DynamicCast<FSelectableWidget>();
-			if (Child)
+			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild + 1).DynamicCast<FSelectableWidget>();
+			if (NewSelected)
 			{
-				const FArrangedWidget* pArrangedChild = Event->GetArrangedSource().GetParent()->Find(Child);
-				F_ASSERT(pArrangedChild != nullptr);
-
-				FSelectableWidget::Select(*pArrangedChild);
+				NewSelected->Select(Event->GetSource());
+				ScrollToItem(NewSelected);
 			}
-			break;
+
+			return true;
 		}
 	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ScrollToItem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FStackLayout::ScrollToItem(const FSharedPtr<FWidget>& Item)
+{
+	//const int nChildren = GetNumChildren();
+	//for (int iChild = 0; iChild < nChildren; iChild++)
+	//{
+	//	FSharedPtr<FWidget> Widget = GetChild(iChild);
+	//}
 }

@@ -219,14 +219,14 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 	m_TextBox->SetTypeEvent("TextBox:Type");
 	m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_COMPACT);
 
-	m_EventHandler.Register("TextBox:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnTextBoxType>(this));
+	m_EventHandler.Register("TextBox:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnTextBoxType
+// Function:	Event_TextBoxType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyWidgetTextBox::OnTextBoxType(const FSharedPtr<FWidgetEvent>& Event)
+bool FPropertyWidgetTextBox::Event_TextBoxType(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Input> EventInput = Event;
 	if (EventInput->GetInputEvent().IsScanCodeEvent())
@@ -237,6 +237,8 @@ void FPropertyWidgetTextBox::OnTextBoxType(const FSharedPtr<FWidgetEvent>& Event
 			SetPropertyValueFromString(m_TextBox->GetText());
 		}
 	}
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -314,18 +316,19 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 	m_CheckBox = FClassFactory::Create<FCheckBox>();
 	m_CheckBox->SetEvent("CheckBox:Change");
 
-	m_EventHandler.Register("CheckBox:Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnCheckBoxChange>(this));
+	m_EventHandler.Register("CheckBox:Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnCheckBoxChange
+// Function:	Event_CheckBoxChange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyWidgetCheckBox::OnCheckBoxChange(const FSharedPtr<FWidgetEvent>& Event)
+bool FPropertyWidgetCheckBox::Event_CheckBoxChange(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_CheckBox> EventCheckBox = Event;
 	bool bChecked = EventCheckBox->GetStatus() == FCheckBox::STATUS_CHECKED;
 	SetPropertyValue(bChecked);
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

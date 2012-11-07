@@ -128,9 +128,9 @@ void FGeometryUtil<T>::PolygonClip(const LVec4& ClipPlane, const LVec3* pVertice
 	}
 
 	//if (rPolygonPos.GetLength() < 3)
-	//	rPolygonPos.Clear();
+	//	rPolygonPos.Invalidate();
 	//if (rPolygonNeg.GetLength() < 3)
-	//	rPolygonNeg.Clear();
+	//	rPolygonNeg.Invalidate();
 
 #ifndef F_CONFIG_RELEASE
 //		F_ASSERT(rPolygonPos.GetLength() == 0 || rPolygonPos.GetLength() > 2);

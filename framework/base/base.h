@@ -59,13 +59,13 @@ const fp64 		F_FP64_PI						= 3.1415926535897932384626433832795;
 const fp64		F_FP64_PI2						= 6.2831853071795864769252867665590;
 const fp64 		F_FP64_PIHALF					= 1.5707963267948966192313216916398;
 
-const fp32 		F_FP32_MIN						= FLT_MIN;
-const fp32 		F_FP32_MAX						= FLT_MAX;
+const fp32 		F_FP32_PMIN						= FLT_MIN;
+const fp32 		F_FP32_PMAX						= FLT_MAX;
 const fp32 		F_FP32_EPSILON					= FLT_EPSILON;
 const fp32		F_FP32_INF						= (fp32)DBL_MAX;
 const fp32		F_FP32_NINF						= (fp32)-DBL_MAX;
-const fp64 		F_FP64_MIN						= DBL_MIN;
-const fp64 		F_FP64_MAX						= DBL_MAX;
+const fp64 		F_FP64_PMIN						= DBL_MIN;
+const fp64 		F_FP64_PMAX						= DBL_MAX;
 const fp64 		F_FP64_EPSILON					= DBL_EPSILON;
 
 const int8		F_INT8_MIN						= (int8)0x80;

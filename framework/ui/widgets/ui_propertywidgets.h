@@ -107,7 +107,7 @@ public:
 
 private:
 	// Text box type event
-	void OnTextBoxType(const FSharedPtr<FWidgetEvent>&);
+	bool Event_TextBoxType(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
 
@@ -151,7 +151,7 @@ public:
 
 private:
 	// Check box change event
-	void OnCheckBoxChange(const FSharedPtr<FWidgetEvent>&);
+	bool Event_CheckBoxChange(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
 

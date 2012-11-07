@@ -21,7 +21,7 @@ class FWidgetEvent_PropertyChanged : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_PropertyChanged, FWidgetEvent);
 
 public:
-	FWidgetEvent_PropertyChanged(const FArrangedWidget& Source, const FPropertyTreeStringKey& Properties) : FWidgetEvent(Source), m_pProperties(&Properties) { }
+	FWidgetEvent_PropertyChanged(const FPropertyTreeStringKey& Properties) : m_pProperties(&Properties) { }
 
 	// Return new properties
 	const FPropertyTreeStringKey& GetProperties() const { return *m_pProperties; }

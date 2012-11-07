@@ -164,7 +164,7 @@ bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const
 {
-	FPlane::EClass PolyClass = Plane.Classify(*this);
+	FPlane::EObjectClassification PolyClass = Plane.Classify(*this);
 
 	if (PolyClass == FPlane::CLASS_INFRONT)
 	{
@@ -182,7 +182,7 @@ void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<
 		return;
 
 	FRayIntersection Intersection;
-	FPlane::EClass pVertexClass[3];
+	FPlane::EObjectClassification pVertexClass[3];
 
 	for (int i = 0; i < 3; i++)
 		pVertexClass[i] = Plane.Classify(m_Vertices[i]);

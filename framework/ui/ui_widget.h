@@ -61,7 +61,7 @@ public:
 	// Returns the parent. Will return NULL if this is the root widget
 	const FArrangedWidget* GetParent() const { return m_pParent; }
 	// Returns the actual widget
-	FWidget* GetWidget() const { return m_pWidget; }
+	FSharedPtr<FWidget> GetWidget() const;
 	// Returns the user interface
 	FUserInterface* GetUserInterface() const { return m_pUserInterface; }
 

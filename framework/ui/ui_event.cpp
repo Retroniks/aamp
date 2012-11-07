@@ -12,23 +12,20 @@
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FWidgetEventHandler::Register(const FStringHash& NameHash, const FWidgetEvent::LDelegate& Delegate)
+void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEvent::LDelegate& Delegate)
 {
-	m_Events[NameHash] = Delegate;
+	m_Events[EventName] = Delegate;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Invoke
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FWidgetEventHandler::Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event, FUserInterface* pUserInterface)
+bool FWidgetEventHandler::Invoke(FUserInterface* pUserInterface, const FArrangedWidget& ArrangedOwner, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event)
 {
-	LDelegateMap::LIterator It = m_Events.Find(NameHash);
-	if (It)
-	{
-		pUserInterface->AddEvent(*It, Event);
+	LDelegateMap::LIterator It = m_Events.Find(EventName);
+	if (It && (*It)(ArrangedOwner, Event))
 		return true;
-	}
 
 	return false;
 }

@@ -14,6 +14,18 @@
 const char* g_ppFlagNames[] = { "update", "textcenter", "textright", nullptr };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FArrangedWidget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FArrangedWidget::FArrangedWidget()
+{
+	m_pWidget = nullptr;
+	m_pParent = nullptr;
+	m_ppChildren = nullptr;
+	m_nChildren = m_nChildrenCapacity = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -119,7 +131,10 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 {
 	FSharedPtr<FWidgetEvent> Event;
 	if (pEvent)
+	{
 		Event.Reset(pEvent);
+		Event->SetSource(this);
+	}
 
 	// Find the first event handler by searching upwards
 	const FArrangedWidget* pArrangedWidget = this;
@@ -127,7 +142,7 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 	{
 		FWidgetEventHandler* pEventHandler = pArrangedWidget->m_pWidget->GetEventHandler();
 
-		if (pEventHandler && pEventHandler->Invoke(NameHash, Event, m_pUserInterface))
+		if (pEventHandler && pEventHandler->Invoke(m_pUserInterface, *pArrangedWidget, NameHash, Event))
 			return true; // Successfully invoked the event
 
 		pArrangedWidget = pArrangedWidget->m_pParent;
@@ -137,24 +152,21 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FArrangedWidget
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FArrangedWidget::FArrangedWidget()
-{
-	m_pWidget = nullptr;
-	m_pParent = nullptr;
-	m_ppChildren = nullptr;
-	m_nChildren = m_nChildrenCapacity = 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	InvalidateRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FArrangedWidget::InvalidateRect() const
 {
 	m_pUserInterface->InvalidateRect(m_Rect);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetWidget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FSharedPtr<FWidget> FArrangedWidget::GetWidget() const
+{
+	return m_pWidget->GetThis();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -23,12 +23,12 @@ FPlane::FPlane(fp32 a, fp32 b, fp32 c, fp32 d)
 // Function:	FPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPlane::FPlane(const vec3& Origin, const vec3& Normal)
+FPlane::FPlane(const vec3& Point, const vec3& Normal)
 {
 	m_PlaneCoeff.x = Normal.x;
 	m_PlaneCoeff.y = Normal.y;
 	m_PlaneCoeff.z = Normal.z;
-	m_PlaneCoeff.w = -Dot(Normal, Origin);
+	m_PlaneCoeff.w = -Dot(Normal, Point);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -58,7 +58,24 @@ void FPlane::Flip()
 // Function:	Classify
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPlane::EClass FPlane::Classify(const vec3& Point) const
+FPlane::LPlaneClassification FPlane::Classify(const FPlane& Plane) const
+{
+	if (GetNormal() == Plane.GetNormal())
+	{
+		if (GetDistance() == Plane.GetDistance())
+			return PLANECLASS_COPLANAR;
+		else
+			return PLANECLASS_PARALLEL;
+	}
+
+	return PLANECLASS_CUTS;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Classify
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FPlane::EObjectClassification FPlane::Classify(const vec3& Point) const
 {
 	fp32 Distance = GetDistance(Point);
 
@@ -72,14 +89,14 @@ FPlane::EClass FPlane::Classify(const vec3& Point) const
 // Function:	Classify
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPlane::EClass FPlane::Classify(const FTriangle& Triangle) const
+FPlane::EObjectClassification FPlane::Classify(const FTriangle& Triangle) const
 {
 	int nPositive = 0;
 	int nNegative = 0;
 
 	for (int i = 0; i < 3; i++)
 	{
-		EClass Class = Classify(Triangle.GetVertex(i));
+		EObjectClassification Class = Classify(Triangle.GetVertex(i));
 
 		if (Class == CLASS_INFRONT)
 			nPositive++;
@@ -101,7 +118,7 @@ FPlane::EClass FPlane::Classify(const FTriangle& Triangle) const
 // Function:	Classify
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPlane::EClass FPlane::Classify(const FBoundBox& BoundBox) const
+FPlane::EObjectClassification FPlane::Classify(const FBoundBox& BoundBox) const
 {
 	vec3 v[8];
 	BoundBox.GetCorners(v);

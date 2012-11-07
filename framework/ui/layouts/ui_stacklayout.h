@@ -42,10 +42,12 @@ public:
 	void SetScrollBar(const FSharedPtr<FScrollBar>& ScrollBar) { m_ScrollBar = ScrollBar; }
 
 private:
+	// Scroll to the specified item
+	void ScrollToItem(const FSharedPtr<FWidget>&);
 	// Event sent by FSelectableWidget
-	void Event_SelectUp(const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
-	void Event_SelectDown(const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	FWidgetEventHandler m_EventHandler;

@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/numericlimits.h>
 #include "linesegment.h"
 #include "triangle.h"
 #include "sphere.h"
@@ -15,7 +16,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FBoundBox::FBoundBox()
 {
-	Clear();
+	Invalidate();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -24,7 +25,7 @@ FBoundBox::FBoundBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FBoundBox::FBoundBox(const vec3* pP, int nP)
 {
-	Clear();
+	Invalidate();
 	Union(pP, nP);
 }
 
@@ -37,13 +38,13 @@ FBoundBox::FBoundBox(const vec3& Min, const vec3& Max) : m_Min(Min), m_Max(Max)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Clear
+// Function:	Invalidate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBoundBox::Clear()
+void FBoundBox::Invalidate()
 {
-	m_Min = vec3(F_FP32_MAX);
-	m_Max = -m_Min;
+	m_Min = vec3( FNumericLimits<fp32>::GetMax() );
+	m_Max = vec3( FNumericLimits<fp32>::GetMin() );
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

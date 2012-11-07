@@ -31,7 +31,7 @@ bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 		return false;
 
 	m_BackgroundWidget->Construct(Properties.GetContainer("TABLAYOUT.BACKGROUND"));
-	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::OnClickTab>(this));
+	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ClickTab>(this));
 
 	return true;
 }
@@ -45,7 +45,8 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	const int nTabs = m_Tabs.GetLength();
 
-	FCanvasRect TabBounds(F_INT16_MAX, F_INT16_MAX, F_INT16_MIN, F_INT16_MIN);
+	FCanvasRect TabBounds;
+	TabBounds.Invalidate();
 
 	// Arrange tabs
 	//for (int i = nTabs; i--;)
@@ -111,12 +112,12 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnClickTab
+// Function:	Event_ClickTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabLayout::OnClickTab(const FSharedPtr<FWidgetEvent>& Event)
+bool FTabLayout::Event_ClickTab(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FSharedPtr<FButton>& Source = Event->GetSource();
+	const FSharedPtr<FButton>& Source = Event->GetSourceWidget();
 	const int nTabs = m_Tabs.GetLength();
 
 	for (int iTab = 0; iTab < nTabs; iTab++)
@@ -129,6 +130,8 @@ void FTabLayout::OnClickTab(const FSharedPtr<FWidgetEvent>& Event)
 	}
 
 	UpdateButtonStatus();
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

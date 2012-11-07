@@ -19,7 +19,7 @@ class FWidgetEvent_Click : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_Click, FWidgetEvent);
 
 public:
-	FWidgetEvent_Click(const FArrangedWidget& Source, bool bPress) : FWidgetEvent(Source), m_bPress(bPress) { }
+	FWidgetEvent_Click(bool bPress) : m_bPress(bPress) { }
 
 	// Returns whether the this event was triggered by a press or not
 	bool IsPress() const { return m_bPress; }
@@ -37,7 +37,7 @@ class FWidgetEvent_Input : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_Input, FWidgetEvent);
 
 public:
-	FWidgetEvent_Input(const FArrangedWidget& Source, const FInputEvent& InputEvent) : FWidgetEvent(Source), m_rInputEvent(InputEvent) { }
+	FWidgetEvent_Input(const FInputEvent& InputEvent) : m_rInputEvent(InputEvent) { }
 
 	// Returns the input event
 	const FInputEvent& GetInputEvent() const { return m_rInputEvent; }

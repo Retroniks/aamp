@@ -27,8 +27,8 @@ public:
 
 	// Insert an element at the specified index
 	void InsertAt(int iIndex, const T& Element);
-	// Insert at the end of the array
-	void PushBack(const T& Element);
+	// Insert at the end of the array and returns the index to it
+	int PushBack(const T& Element);
 	// Insert another array the end of this array
 	void Append(const T* pElements, int Length);
 	// Insert another array the end of this array
@@ -199,10 +199,11 @@ void FArray<T, TMEMCOPY>::InsertAt(int iIndex, const T& Element)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMEMCOPY>
-void FArray<T, TMEMCOPY>::PushBack(const T& Element)
+int FArray<T, TMEMCOPY>::PushBack(const T& Element)
 {
 	InternalExpand(1);
 	Construct(m_pData, m_Length - 1, Element);
+	return m_Length - 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

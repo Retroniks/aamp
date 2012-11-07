@@ -21,17 +21,20 @@ class FWidgetEvent : public FClass
 	F_CLASS_DECLARE(FWidgetEvent, FClass);
 
 public:
-	typedef FDelegate1<const FSharedPtr<FWidgetEvent>&> LDelegate;
+	typedef FDelegate2<const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&, bool> LDelegate;
 
-	// Construct event
-	FWidgetEvent(const FArrangedWidget& Source) : m_pSource(&Source) { }
-	// Return the widget that emitted this event
-	FSharedPtr<FWidget> GetSource() const { return m_pSource->GetWidget()->GetThis(); }
+	FWidgetEvent() : m_pSource(nullptr) { }
+
+	// Set event source
+	void SetSource(const FArrangedWidget* pSource) { m_pSource = pSource; }
 	// Returns the arranged form of the widget that emitted this event
-	const FArrangedWidget& GetArrangedSource() const { return *m_pSource; }
+	const FArrangedWidget& GetSource() const { return *m_pSource; }
+	// Return the widget that emitted this event
+	FSharedPtr<FWidget> GetSourceWidget() const { return m_pSource->GetWidget()->GetThis(); }
 
 private:
 	FArrangedWidget const* m_pSource;
+	FArrangedWidget const* m_pOwner;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,9 +47,9 @@ class FWidgetEventHandler : public FClass
 
 public:
 	// Register a event
-	void Register(const FStringHash& NameHash, const FWidgetEvent::LDelegate&);
+	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&);
 	// Invoke a event
-	bool Invoke(const FStringHash& NameHash, const FSharedPtr<FWidgetEvent>& Event, FUserInterface* pUserInterface);
+	bool Invoke(FUserInterface* pUserInterface, const FArrangedWidget& ArrangedOwner, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
 	LDelegateMap m_Events;

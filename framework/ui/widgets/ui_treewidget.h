@@ -9,6 +9,7 @@
 #include <framework/base/time/time.h>
 #include <framework/base/adt/set.h>
 #include <framework/ui/ui_compoundwidget.h>
+#include <framework/ui/ui_event.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FTreeWidgetState
@@ -65,23 +66,41 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Computes the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	// Returns the event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Clear
 	void Clear();
 	// Adds a child
 	void AddChild(const FSharedPtr<FWidget>& Widget);
-	// Set widget to wrap
-	void SetWidget(const FSharedPtr<FWidget>& Widget) { m_Widget = Widget; }
+	// Set root widget
+	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 	// Set collapsed flag
 	void SetCollapsed(bool bCollapsed) { m_State->SetState(bCollapsed ?  FTreeWidgetState::STATE_COLLAPSED : FTreeWidgetState::STATE_EXPANDED); }
+	// Returns true if expanded, otherwise false
+	bool IsExpanded() const { return m_State->GetState() == FTreeWidgetState::STATE_EXPANDED; }
 	// Returns true if collapsed, otherwise false
 	bool IsCollapsed() const { return m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED; }
-	// Returns the wrapped widget
-	const FSharedPtr<FWidget>& GetWidget() const { return m_Widget; }
+	// Returns the root widget
+	const FSharedPtr<FWidget>& GetRootWidget() const { return m_RootWidget; }
+	// Returns a flattened list of all expanded children
+	void GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList);
 
 private:
+	// Event sent by FSelectableWidget
+	bool Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	// Event sent by FSelectableWidget
+	bool Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	// Event sent by FSelectableWidget
+	bool Event_SelectLeft(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	// Event sent by FSelectableWidget
+	bool Event_SelectRight(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+
+private:
+	// Event handler
+	FWidgetEventHandler m_EventHandler;
 	// Wrapped widget
-	FSharedPtr<FWidget> m_Widget;
+	FSharedPtr<FWidget> m_RootWidget;
 	// Child tree widgets
 	FArray< FSharedPtr<FWidget> > m_Children;
 	// Expanded / Collapsed state

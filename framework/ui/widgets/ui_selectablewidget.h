@@ -11,6 +11,24 @@
 #include <framework/ui/layouts/ui_layout.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FWidgetEvent_Select
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FWidgetEvent_Select : public FWidgetEvent
+{
+	F_CLASS_DECLARE(FWidgetEvent_Select, FWidgetEvent);
+
+public:
+	FWidgetEvent_Select(const FSharedPtr<FWidget>& Widget) : m_Widget(Widget) { }
+
+	// Returns the widget to be selected
+	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
+
+private:
+	FSharedPtr<FWidget> m_Widget;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FSelectableWidget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -30,7 +48,7 @@ public:
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
 	// Selects the specified widget
-	static void Select(const FArrangedWidget&);
+	void Select(const FArrangedWidget& Sender);
 
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
@@ -81,7 +99,7 @@ private:
 	// Set selected widget from user data. Returns true on success
 	bool SetSelectedFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
 	// Called when a child widget is selected
-	void OnSelectEvent(const FSharedPtr<FWidgetEvent>& Event);
+	bool Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
 	FArrangedWidget const* m_pArrangedWidget;

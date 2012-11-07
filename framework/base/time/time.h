@@ -51,4 +51,4 @@ private:
 };
 
 // Represents a time a very very long time ago
-const FTime F_TIME_BEGIN(-F_FP64_MAX);
+const FTime F_TIME_BEGIN(-F_FP64_PMAX);

@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/numericlimits.h>
 #include <framework/base/math/vec2.h>
 
 // Vertical alignment
@@ -40,9 +41,11 @@ class FRect
 	typedef FVector2<T> LVec2;
 
 public:
-	FRect() { m_Left = m_Top = m_Right = m_Bottom = 0;  }
+	FRect() { Invalidate();  }
 	FRect(T Left, T Top, T Right, T Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
 
+	// Make the rect invalid by settings min and max to inf and -inf respectively
+	void Invalidate();
 	// Modifies this to be the union of itself and the specified rect
 	void Union(const FRect<T>& Rect);
 	// Modifies this to be the intersection of itself and the specified rect
@@ -128,6 +131,19 @@ public:
 	T m_Right;
 	T m_Bottom;
 };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Invalidate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FRect<T>::Invalidate()
+{
+	m_Top = FNumericLimits<T>::GetMax();
+	m_Left = FNumericLimits<T>::GetMax();
+	m_Right = FNumericLimits<T>::GetMin();
+	m_Bottom = FNumericLimits<T>::GetMin();
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Union
