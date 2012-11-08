@@ -24,8 +24,10 @@ class FStream
 public:
 	virtual ~FStream() { }
 
-	virtual bool				IsReady()						const	pure;
-	virtual fint				GetPosition()					const	pure;
+	// Returns true if ready, otherwise false
+	virtual bool IsReady() const pure;
+	// Returns the position within the stream where 0 is the beginning
+	virtual fint GetPosition() const pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,25 +42,38 @@ public:
 	FInputStream() { }
 	~FInputStream() { }
 
-	virtual fint				Read(void* pDest, fint nBytes)			pure;
-	virtual void				Seek(FSeekOrigin, fint Offset)			{ F_BREAKPOINT; }
+	// Read data
+	virtual fint Read(void* pDest, fint nBytes) pure;
+	// Seek
+	virtual void Seek(FSeekOrigin, fint Offset) { F_BREAKPOINT; }
 
-	virtual bool				IsEOF()							const;					// End of stream
-	virtual bool				IsReady()						const	pure;			// Ready to use
-	virtual fint				GetSize()						const	pure;			// Size left in stream
-	virtual fint				GetPosition()					const	pure;			// Position in the stream
-	virtual uint32				GetSourceHash()					const	{ return 0; }	// Hash of the source filename or similar
-	virtual uint32				GetFormatHash()					const	{ return 0; }	// Hash of the extension of the source filename
-	virtual FStaticString		GetDebugName()					const	{ return ""; }	// Source filename for debugging purposes
+	// End of stream
+	virtual bool IsEOF() const;
+	// Ready to use
+	virtual bool IsReady() const pure;
+	// Size left in stream
+	virtual fint GetSize() const pure;
+	// Position in the stream
+	virtual fint GetPosition() const pure;
+	// Hash of the source filename or similar
+	virtual uint32 GetSourceHash() const { return 0; }
+	// Hash of the extension of the source filename
+	virtual uint32 GetFormatHash() const { return 0; }
+	// Source filename for debugging purposes
+	virtual FStaticString GetDebugName() const { return ""; }
 
-	// Read function templates
-	template <typename T> T 	Read()									{ T v; Read(v); return v; }
-	template <typename T> T 	ReadLE() 	{ T v; ReadLE(v); return v; }
-	template <typename T> T 	ReadBE() 	{ T v; ReadBE(v); return v; }
-
-	template <typename T> void 	Read(T& v)								{ Read(&v, sizeof(T)); }
-	template <typename T> void 	ReadLE(T& v) { Read(v); FByteSwapLEtoCPU(v); }
-	template <typename T> void 	ReadBE(T& v) { Read(v); FByteSwapBEtoCPU(v); }
+	// Templated read
+	template <typename T> T Read() { T v; Read(v); return v; }
+	// Templated read (little endian data)
+	template <typename T> T ReadLE() { T v; ReadLE(v); return v; }
+	// Templated read (big endian data)
+	template <typename T> T ReadBE() { T v; ReadBE(v); return v; }
+	// Templated read
+	template <typename T> void Read(T& v) { Read(&v, sizeof(T)); }
+	// Templated read (little endian data)
+	template <typename T> void ReadLE(T& v) { Read(v); FByteSwapLEtoCPU(v); }
+	// Templated read (big endian data)
+	template <typename T> void ReadBE(T& v) { Read(v); FByteSwapBEtoCPU(v); }
 
 	// Support for C++ serialize syntax
 	friend FInputStream& operator >> (FInputStream& s, bool& v)			{ s.ReadLE(v); return s; }
@@ -87,16 +102,20 @@ public:
 	FOutputStream() { }
 	~FOutputStream() { }
 
-	virtual fint				Write(const void* pSrc, fint nBytes)	pure;
-	virtual void				Flush()									pure;
+	// Write data
+	virtual fint Write(const void* pSrc, fint nBytes) pure;
+	// Flush data
+	virtual void Flush() pure;
 
-	virtual bool				IsReady()						const	pure;
-	virtual fint				GetPosition()					const	pure;
+	// Ready to use
+	virtual bool IsReady() const pure;
+	// Position in the stream
+	virtual fint GetPosition() const pure;
 
 	// Write function templates
-	template <typename T> void	Write(const T& v)						{ Write(&v, sizeof(T)); }
-	template <typename T> void	WriteLE(const T& v)						{ T c=v; FByteSwapCPUtoLE(c); Write(c); }
-	template <typename T> void	WriteBE(const T& v)						{ T c=v; FByteSwapCPUtoBE(c); Write(c); }
+	template <typename T> void Write(const T& v) { Write(&v, sizeof(T)); }
+	template <typename T> void WriteLE(const T& v) { T c=v; FByteSwapCPUtoLE(c); Write(c); }
+	template <typename T> void WriteBE(const T& v) { T c=v; FByteSwapCPUtoBE(c); Write(c); }
 
 	// Support for C++ serialize syntax
 	friend FOutputStream& operator << (FOutputStream& s, bool v)		{ s.WriteLE(v); return s; }
@@ -125,19 +144,19 @@ public:
 	FInputStreamChain(FInputStream& rSource) : m_rSource(rSource) { }
 	FInputStreamChain(FInputStream* pSource) : m_rSource(*pSource) { }
 
-	fint			Read(void* pDest, fint nBytes)						{ return m_rSource.Read(pDest, nBytes); }
-	void			Seek(FSeekOrigin Origin, fint Offset)				{ return m_rSource.Seek(Origin, Offset); }
+	fint Read(void* pDest, fint nBytes) { return m_rSource.Read(pDest, nBytes); }
+	void Seek(FSeekOrigin Origin, fint Offset) { return m_rSource.Seek(Origin, Offset); }
 
-	bool			IsReady()									const	{ return m_rSource.IsReady(); }
-	bool			IsEOF()										const	{ return m_rSource.IsEOF(); }
-	fint			GetSize()									const	{ return m_rSource.GetSize(); }
-	fint			GetPosition()								const	{ return m_rSource.GetPosition(); }
-	uint32			GetSourceHash()								const	{ return m_rSource.GetSourceHash(); }
-	uint32			GetFormatHash()								const	{ return m_rSource.GetFormatHash(); }
-	FStaticString	GetDebugName()								const	{ return m_rSource.GetDebugName(); }
+	bool IsEOF() const { return m_rSource.IsEOF(); }
+	bool IsReady() const { return m_rSource.IsReady(); }
+	fint GetSize() const { return m_rSource.GetSize(); }
+	fint GetPosition() const { return m_rSource.GetPosition(); }
+	uint32 GetSourceHash() const { return m_rSource.GetSourceHash(); }
+	uint32 GetFormatHash() const { return m_rSource.GetFormatHash(); }
+	FStaticString GetDebugName() const { return m_rSource.GetDebugName(); }
 
 private:
-	FInputStream&	m_rSource;
+	FInputStream& m_rSource;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -150,14 +169,14 @@ public:
 	FOutputStreamChain(FOutputStream& rDest) : m_rDest(rDest) { }
 	FOutputStreamChain(FOutputStream* pDest) : m_rDest(*pDest) { }
 
-	fint			Write(const void* pSrc, fint nBytes)				{ return m_rDest.Write(pSrc, nBytes); }
-	void			Flush()												{ return m_rDest.Flush(); }
+	fint Write(const void* pSrc, fint nBytes) { return m_rDest.Write(pSrc, nBytes); }
+	void Flush() { return m_rDest.Flush(); }
 
-	bool			IsReady()									const	{ return m_rDest.IsReady(); }
-	fint			GetPosition()								const	{ return m_rDest.GetPosition(); }
+	bool IsReady() const { return m_rDest.IsReady(); }
+	fint GetPosition() const { return m_rDest.GetPosition(); }
 
 private:
-	FOutputStream&	m_rDest;
+	FOutputStream& m_rDest;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -195,17 +214,17 @@ public:
 	FBlockReader(FInputStream& rStream, int BufferSize = F_KILOBYTES(4));
 	~FBlockReader();
 
-	fint	Read(void* pDest, fint nBytes);
-	void	Seek(FSeekOrigin, fint Offset);
+	fint Read(void* pDest, fint nBytes);
+	void Seek(FSeekOrigin, fint Offset);
 
-	bool	IsEOF() const;
-	fint	GetPosition() const;
+	bool IsEOF() const;
+	fint GetPosition() const;
 
 private:
-	int32	m_BufferSize;
-	int32	m_BufferLeft;
-	int8*	m_pBuffer;
-	int8*	m_pBufferEnd;
+	int32 m_BufferSize;
+	int32 m_BufferLeft;
+	int8* m_pBuffer;
+	int8* m_pBufferEnd;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -218,17 +237,17 @@ public:
 	FBlockWriter(FOutputStream& rStream, int BufferSize = F_KILOBYTES(4));
 	~FBlockWriter();
 
-	fint	Write(const void* pSrc, fint nBytes);
-	void	Flush();
+	fint Write(const void* pSrc, fint nBytes);
+	void Flush();
 
-	fint	GetPosition() const;
+	fint GetPosition() const;
 
 private:
-	void	InternalFlush();
+	void InternalFlush();
 
-	int32	m_BufferSize;
-	int32	m_BufferPos;
-	int8*	m_pBuffer;
+	int32 m_BufferSize;
+	int32 m_BufferPos;
+	int8* m_pBuffer;
 };
 	
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -241,16 +260,16 @@ public:
 	// nTrailBits is the number of unused bits at end of the last byte
 	FBitReader(FInputStream& rStream, uint8 nTrailBits);
 
-	fint	Read(void* pDest, fint nBytes);
-	int		ReadBit();
-	uint8	ReadByte();
+	fint Read(void* pDest, fint nBytes);
+	int ReadBit();
+	uint8 ReadByte();
 
-	bool	IsEOF() const;
+	bool IsEOF() const;
 
 private:
-	uint8	m_Byte;
-	uint8	m_iBit;
-	uint8	m_nTrailBits;
+	uint8 m_Byte;
+	uint8 m_iBit;
+	uint8 m_nTrailBits;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -262,14 +281,14 @@ class FBitWriter : public FOutputStream
 public:
 	FBitWriter();
 
-	fint	Write(const void* pSrc, fint nBytes);
-	void	WriteBit(int Bit);
-	void	WriteByte(uint8 Byte);
-	void	Flush() { }
-	void	Flush(FOutputStream&, bool bWriteTrailBits);
+	fint Write(const void* pSrc, fint nBytes);
+	void WriteBit(int Bit);
+	void WriteByte(uint8 Byte);
+	void Flush() { }
+	void Flush(FOutputStream&, bool bWriteTrailBits);
 
-	bool	IsReady() const	{ return true; }
-	fint	GetPosition() const { return m_Bytes.GetLength(); }
+	bool IsReady() const { return true; }
+	fint GetPosition() const { return m_Bytes.GetLength(); }
 
 private:
 	FArrayPOD<uint8> m_Bytes;
@@ -283,13 +302,13 @@ private:
 class FMemoryWriter : public FOutputStream
 {
 public:
-	fint			Write(const void* pSrc, fint nBytes);
-	void			Flush() { }
+	fint Write(const void* pSrc, fint nBytes);
+	void Flush() { }
 
-	bool			IsReady() const		{ return true; }
-	fint			GetSize() const		{ return m_Bytes.GetLength(); }
-	fint			GetPosition() const	{ return m_Bytes.GetLength(); }
-	const uint8*	GetPtr() const		{ return m_Bytes.GetPtr(); }
+	bool IsReady() const { return true; }
+	fint GetSize() const { return m_Bytes.GetLength(); }
+	fint GetPosition() const { return m_Bytes.GetLength(); }
+	const uint8* GetPtr() const { return m_Bytes.GetPtr(); }
 
 private:
 	FArrayPOD<uint8> m_Bytes;
@@ -306,19 +325,19 @@ public:
 	FMemoryReader(const void* pData, int Size, const char* pFilename = "");
 	~FMemoryReader();
 
-	fint			Read(void* pDest, fint nBytes);
-	void			Seek(FSeekOrigin, fint Offset);
+	fint Read(void* pDest, fint nBytes);
+	void Seek(FSeekOrigin, fint Offset);
 
-	bool			IsReady()		const	{ return m_pData != nullptr && m_Size > 0; }
-	fint			GetSize()		const	{ return m_Size; }
-	fint			GetPosition()	const	{ return m_Position; }
-	uint32			GetSourceHash()	const	{ return m_SourceHash; }
-	uint32			GetFormatHash()	const	{ return m_FormatHash; }
+	bool IsReady() const { return m_pData != nullptr && m_Size > 0; }
+	fint GetSize() const { return m_Size; }
+	fint GetPosition() const { return m_Position; }
+	uint32 GetSourceHash() const { return m_SourceHash; }
+	uint32 GetFormatHash() const { return m_FormatHash; }
 
 private:
-	const uint8*	m_pData;
-	fint			m_Size;
-	fint			m_Position;
-	uint32			m_SourceHash;
-	uint32			m_FormatHash;
+	const uint8* m_pData;
+	fint m_Size;
+	fint m_Position;
+	uint32 m_SourceHash;
+	uint32 m_FormatHash;
 };

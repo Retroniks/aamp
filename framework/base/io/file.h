@@ -23,25 +23,25 @@ public:
 	FFileReader(const FString& Filename);
 	~FFileReader();
 
-	bool			Open(const FString& Filename);
-	fint			Read(void* pDest, fint nBytes);
-	void			Seek(FSeekOrigin, fint Offset);
-	void			Close();
+	bool Open(const FString& Filename);
+	fint Read(void* pDest, fint nBytes);
+	void Seek(FSeekOrigin, fint Offset);
+	void Close();
 
-	bool			IsReady()			const;
-	fint			GetSize()			const;
-	fint			GetPosition()		const;
-	uint32			GetSourceHash()		const	{ return m_SourceHash; }
-	uint32			GetFormatHash()		const	{ return m_FormatHash; }
-	FStaticString	GetDebugName()		const;
+	bool IsReady() const;
+	fint GetSize() const;
+	fint GetPosition() const;
+	uint32 GetSourceHash() const { return m_SourceHash; }
+	uint32 GetFormatHash() const { return m_FormatHash; }
+	FStaticString GetDebugName() const;
 
 private:
-	void*			m_pHandle;
-	fint			m_Size;
-	uint32			m_SourceHash;
-	uint32			m_FormatHash;
+	void* m_pHandle;
+	fint m_Size;
+	uint32 m_SourceHash;
+	uint32 m_FormatHash;
 
-	FString			m_Filename;
+	FString m_Filename;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,11 +54,11 @@ public:
 	FBlockFileReader();
 	FBlockFileReader(const FString& Filename);
 
-	bool			Open(const FString& Filename);
-	void			Close();
+	bool Open(const FString& Filename);
+	void Close();
 
 private:
-	FFileReader 	m_File;
+	FFileReader m_File;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,17 +73,17 @@ public:
 	FFileWriter(const FString& Filename);
 	~FFileWriter();
 
-	bool			Open(const FString& Filename);
-	void			Close();
+	bool Open(const FString& Filename);
+	void Close();
 
-	fint			Write(const void* pSrc, fint nBytes);
-	void			Flush();
+	fint Write(const void* pSrc, fint nBytes);
+	void Flush();
 
-	bool			IsReady()		const;
-	fint			GetPosition()	const;
+	bool IsReady() const;
+	fint GetPosition()	const;
 
 private:
-	void*			m_pHandle;
+	void* m_pHandle;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -97,9 +97,9 @@ public:
 	FBlockFileWriter(const FString& Filename);
 	~FBlockFileWriter();
 
-	bool			Open(const FString& Filename);
-	void			Close();
+	bool Open(const FString& Filename);
+	void Close();
 
 private:
-	FFileWriter 	m_File;
+	FFileWriter m_File;
 };
