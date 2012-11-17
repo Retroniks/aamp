@@ -821,6 +821,9 @@
     <ClInclude Include="..\base\math\vectormath.h">
       <Filter>base\math</Filter>
     </ClInclude>
+    <ClInclude Include="..\base\numericlimits.h">
+      <Filter>base</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\base\build.lua">

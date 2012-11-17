@@ -11,8 +11,6 @@
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
 
-void ComputeTangentVectors_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGeometryUtil
 // Description: N/A
@@ -36,23 +34,9 @@ public:
 	// Returns the normal of the plane defined by three points
 	static vec3 PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2);
 
-	// Compute tangent vectors for a list of vertices and texture coordinates
-	static void ComputeTangentVectors(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
-
 private:
 	static void AddPolygonVertex(LVec3Array& rPolygon, const LVec3& Vertex);
-	friend void ComputeTangentVectors_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 };
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ComputeTangentVectors
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T>
-void FGeometryUtil<T>::ComputeTangentVectors(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride)
-{
-	ComputeTangentVectors_fp32(nIndices, nVertices, pIndices, pPos, pTexCoords, pNormals, pTangents, Stride);
-}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PolygonNormal

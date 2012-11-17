@@ -177,6 +177,7 @@
     <ClInclude Include="..\base\libc.h" />
     <ClInclude Include="..\base\math\margin.h" />
     <ClInclude Include="..\base\math\vectormath.h" />
+    <ClInclude Include="..\base\numericlimits.h" />
     <ClInclude Include="..\base\random.h" />
     <ClInclude Include="..\base\time\stepinfo.h" />
     <ClInclude Include="..\base\time\time.h" />
