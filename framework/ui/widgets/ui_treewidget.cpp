@@ -27,9 +27,9 @@ void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 {
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	if (m_State == STATE_EXPANDED)
+	if (m_bExpanded)
 		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.COLLAPSE", Rect);
-	else if (m_State == STATE_COLLAPSED)
+	else
 		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.EXPAND", Rect);
 }
 
@@ -39,11 +39,7 @@ void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, int Button)
 {
-	if (m_State == STATE_COLLAPSED)
-		m_State = STATE_EXPANDED;
-	else
-		m_State = STATE_COLLAPSED;
-
+	m_bExpanded = !m_bExpanded;
 	m_ChangedTime.Snapshot();
 
 	return true;
@@ -165,7 +161,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FC
 	if (m_RootWidget)
 		Height += m_RootWidget->GetDesiredSize(pStyleSheet, LayoutRect).y;
 
-	bool bCollapsed = m_RootWidget && m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED;
+	bool bCollapsed = m_RootWidget && !m_State->IsExpanded();
 	FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
 
 	if (!bCollapsed || bCollapsed && TimeSinceChange > 0.0)
@@ -204,6 +200,35 @@ void FTreeWidget::Clear()
 void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
 {
 	m_Children.PushBack(Widget);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ExpandTo
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
+{
+	for (int i = 0; i < m_Children.GetLength(); i++)
+	{
+		FSharedPtr<FTreeWidget> ChildTree = m_Children[i].DynamicCast<FTreeWidget>();
+
+		if (ChildTree && ChildTree->ExpandTo(Widget))
+		{
+			SetExpanded(true);
+			return true;
+		}
+		else
+		{
+			FSharedPtr<FWidget> Child = GetWrappedWidget(m_Children[i]);
+			if (Child == Widget)
+			{
+				SetExpanded(true);
+				return true;
+			}
+		}
+	}
+
+	return false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -300,7 +325,9 @@ bool FTreeWidget::Event_SelectLeft(const FArrangedWidget& ArrangedWidget, const 
 	if (ParentTreeWidget)
 	{
 		if (ParentTreeWidget->IsExpanded())
-			ParentTreeWidget->SetCollapsed(true);
+		{
+			ParentTreeWidget->SetExpanded(false);
+		}
 		else
 		{
 			FSharedPtr<FWidget> Root;
@@ -331,10 +358,10 @@ bool FTreeWidget::Event_SelectRight(const FArrangedWidget& ArrangedWidget, const
 
 	if (ParentTreeWidget)
 	{
-		if (ParentTreeWidget->IsCollapsed())
-			ParentTreeWidget->SetCollapsed(false);
-		else
+		if (ParentTreeWidget->IsExpanded())
 			Event_SelectDown(ArrangedWidget, Event);
+		else
+			ParentTreeWidget->SetExpanded(true);
 	}
 
 	return true;

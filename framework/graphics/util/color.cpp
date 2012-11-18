@@ -47,8 +47,8 @@ FColor128f FColor128f::GetSaturated() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FColor128f::GammaCorrection(fp32 Gamma)
 {
-	m_R = FPow(m_R, Gamma);
-	m_G = FPow(m_G, Gamma);
-	m_B = FPow(m_B, Gamma);
-	m_A = FPow(m_A, Gamma);
+	m_R = FMath::Pow(m_R, Gamma);
+	m_G = FMath::Pow(m_G, Gamma);
+	m_B = FMath::Pow(m_B, Gamma);
+	m_A = FMath::Pow(m_A, Gamma);
 }

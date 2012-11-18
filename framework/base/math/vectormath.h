@@ -59,7 +59,7 @@ public:
 template <typename T>
 T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 {
-	return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
+	return FMath::ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -69,5 +69,5 @@ T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 template <typename T>
 T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 {
-	return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
+	return FMath::ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 }

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/libc.h>
+#include "math.h"
 #include "vec3.h"
 #include "mat4.h"
 
@@ -66,8 +67,8 @@ public:
 	void Build(const vec3& Axis, fp32 Angle)
 	{
 		fp32 a = Angle * 0.5f;
-		fp32 sina = FSin(a);
-		fp32 cosa = FCos(a);
+		fp32 sina = FMath::Sin(a);
+		fp32 cosa = FMath::Cos(a);
 
 		x = Axis.x * sina;
 		y = Axis.y * sina;
@@ -79,9 +80,9 @@ public:
 	{
 		fp32 a[3] = { AngleX*0.5f, AngleY*0.5f, AngleZ*0.5f };
 
-		FQuaternion Rx(FSin(a[0]), 0, 0, FCos(a[0]));
-		FQuaternion Ry(0, FSin(a[1]), 0, FCos(a[1]));
-		FQuaternion Rz(0, 0, FSin(a[2]), FCos(a[2]));
+		FQuaternion Rx(FMath::Sin(a[0]), 0, 0, FMath::Cos(a[0]));
+		FQuaternion Ry(0, FMath::Sin(a[1]), 0, FMath::Cos(a[1]));
+		FQuaternion Rz(0, 0, FMath::Sin(a[2]), FMath::Cos(a[2]));
 
 		*this = Rx*Ry*Rz;
 	}
@@ -98,7 +99,7 @@ public:
 
 	fp32 GetMagnitude() const
 	{
-		return FSquareRoot(x*x + y*y + z*z + w*w);
+		return FMath::SquareRoot(x*x + y*y + z*z + w*w);
 	}
 
 	void Negate()
@@ -185,12 +186,12 @@ inline FQuaternion Slerp(const FQuaternion& q0, FQuaternion q1, fp32 t)
 	}
 
 	CosTheta = FClamp(CosTheta, -1, 1);			// Robustness: Stay within domain of acos()
-	fp32 Theta = FArcCos(CosTheta) * t;			// Theta = angle between v0 and result
+	fp32 Theta = FMath::ArcCos(CosTheta) * t;	// Theta = angle between v0 and result
 
 	FQuaternion q2 = q1 - q0 * CosTheta;
 	q2.Normalize();								// (v0, v2) is now an orthonormal basis
 
-	return q0 * FCos(Theta) + q2 * FSin(Theta);
+	return q0 * FMath::Cos(Theta) + q2 * FMath::Sin(Theta);
 }
 
 inline void Slerp( const FQuaternion& q0, const FQuaternion& q1, fp32 t, FQuaternion& result )
@@ -198,13 +199,13 @@ inline void Slerp( const FQuaternion& q0, const FQuaternion& q1, fp32 t, FQuater
 	fp32 cosom, absCosom, sinom, sinSqr, omega, scale0, scale1;
 
 	cosom = q0.Dot(q1);
-	absCosom = FAbs( cosom );
+	absCosom = FMath::Abs( cosom );
 	if ( ( 1.0f - absCosom ) > 1e-6f ) {
 		sinSqr = 1.0f - absCosom * absCosom;
-		sinom = 1.0f / FSquareRoot( sinSqr );
-		omega = FArcTan2( sinSqr * sinom, absCosom );
-		scale0 = FSin( ( 1.0f - t ) * omega ) * sinom;
-		scale1 = FSin( t * omega ) * sinom;
+		sinom = 1.0f / FMath::SquareRoot( sinSqr );
+		omega = FMath::ArcTan2( sinSqr * sinom, absCosom );
+		scale0 = FMath::Sin( ( 1.0f - t ) * omega ) * sinom;
+		scale1 = FMath::Sin( t * omega ) * sinom;
 	} else {
 		scale0 = 1.0f - t;
 		scale1 = t;

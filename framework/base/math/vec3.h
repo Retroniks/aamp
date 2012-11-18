@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/io/stream.h>
-#include <framework/base/libc.h>
+#include "math.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FVector3
@@ -47,14 +47,14 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, FVector3& v)			{ return s >> v.x >> v.y >> v.z; }
 	friend FOutputStream& operator << (FOutputStream& s, const FVector3& v)	{ return s << v.x << v.y << v.z; }
 
-	T GetLength()													const	{ return (T)FSquareRoot(x * x + y * y + z * z); }
+	T GetLength()													const	{ return (T)FMath::SquareRoot(x * x + y * y + z * z); }
 	T GetLengthSqr()												const	{ return x * x + y * y + z * z; }
 	T GetDistance(const FVector3& Other)							const	{ return (*this - Other).GetLength(); }
 	T GetDistanceSqr(const FVector3& Other)							const	{ return (*this - Other).GetLengthSqr(); }
 	void Normalize();
 	void NormalizeSafe();
 
-	bool IsNormalized()												const	{ return FAbs(GetLengthSqr() - 1) < 0.001f; }
+	bool IsNormalized()												const	{ return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
 
 public:
 	T x,y,z;
@@ -67,7 +67,7 @@ public:
 template <typename T>
 void FVector3<T>::Normalize()
 {
-	T Length = (T)FSquareRoot(x * x + y * y + z * z);
+	T Length = (T)FMath::SquareRoot(x * x + y * y + z * z);
 	F_ASSERT(Length > 0);
 
 	T LengthRcp = 1 / Length;
@@ -83,7 +83,7 @@ void FVector3<T>::Normalize()
 template <typename T>
 void FVector3<T>::NormalizeSafe()
 {
-	T Length = (T)FSquareRoot(x * x + y * y + z * z);
+	T Length = (T)FMath::SquareRoot(x * x + y * y + z * z);
 
 	if (Length > 1e-8f)
 	{

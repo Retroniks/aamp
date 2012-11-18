@@ -20,13 +20,7 @@ class FTreeWidgetState : public FWidget
 	F_CLASS_DECLARE(FTreeWidgetState, FWidget);
 
 public:
-	enum LState
-	{
-		STATE_EXPANDED,		// Tree is expanded
-		STATE_COLLAPSED,	// Tree is collapsed
-	};
-
-	FTreeWidgetState() : m_State(STATE_COLLAPSED), m_ChangedTime(F_TIME_BEGIN) { }
+	FTreeWidgetState() : m_bExpanded(false), m_ChangedTime(F_TIME_BEGIN) { }
 	~FTreeWidgetState() { }
 
 	// Paint button
@@ -34,15 +28,15 @@ public:
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 
-	// Set state
-	void SetState(LState State) { m_State = State; }
-	// Get state
-	LState GetState() const { return m_State; }
+	// Set expanded flag
+	void SetExpanded(bool bExpanded) { m_bExpanded = bExpanded; }
+	// Returns true if expanded, otherwise false
+	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed
 	FTime GetTimeSinceStateChange() const { return (FTime)m_ChangedTime; }
 
 private:
-	LState m_State;
+	bool m_bExpanded;
 	FTimestamp m_ChangedTime;
 };
 
@@ -73,14 +67,15 @@ public:
 	void Clear();
 	// Adds a child
 	void AddChild(const FSharedPtr<FWidget>& Widget);
+	// Expand from root to the specified widget. Returns true if successful
+	bool ExpandTo(const FSharedPtr<FWidget>& Widget);
+
 	// Set root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
-	// Set collapsed flag
-	void SetCollapsed(bool bCollapsed) { m_State->SetState(bCollapsed ?  FTreeWidgetState::STATE_COLLAPSED : FTreeWidgetState::STATE_EXPANDED); }
+	// Set expanded flag
+	void SetExpanded(bool bExpanded) { m_State->SetExpanded(bExpanded); }
 	// Returns true if expanded, otherwise false
-	bool IsExpanded() const { return m_State->GetState() == FTreeWidgetState::STATE_EXPANDED; }
-	// Returns true if collapsed, otherwise false
-	bool IsCollapsed() const { return m_State->GetState() == FTreeWidgetState::STATE_COLLAPSED; }
+	bool IsExpanded() const { return m_State->IsExpanded(); }
 	// Returns the root widget
 	const FSharedPtr<FWidget>& GetRootWidget() const { return m_RootWidget; }
 	// Returns a flattened list of all expanded children

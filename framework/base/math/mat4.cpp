@@ -253,8 +253,8 @@ void FMatrix4::LoadScale(fp32 x, fp32 y, fp32 z)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::LoadRotateX(fp32 Angle)
 {
-	fp32 sina = (fp32)FSin(Angle);
-	fp32 cosa = (fp32)FCos(Angle);
+	fp32 sina = (fp32)FMath::Sin(Angle);
+	fp32 cosa = (fp32)FMath::Cos(Angle);
 
 	LoadIdentity();
 
@@ -268,8 +268,8 @@ void FMatrix4::LoadRotateX(fp32 Angle)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::LoadRotateY(fp32 Angle)
 {
-	fp32 sina = (fp32)FSin(Angle);
-	fp32 cosa = (fp32)FCos(Angle);
+	fp32 sina = (fp32)FMath::Sin(Angle);
+	fp32 cosa = (fp32)FMath::Cos(Angle);
 
 	LoadIdentity();
 
@@ -283,8 +283,8 @@ void FMatrix4::LoadRotateY(fp32 Angle)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMatrix4::LoadRotateZ(fp32 Angle)
 {
-	fp32 sina = (fp32)FSin(Angle);
-	fp32 cosa = (fp32)FCos(Angle);
+	fp32 sina = (fp32)FMath::Sin(Angle);
+	fp32 cosa = (fp32)FMath::Cos(Angle);
 
 	LoadIdentity();
 
@@ -380,7 +380,6 @@ void FMatrix4::Rotate(const vec3& Origin, const vec3& Axis, fp32 Angle)
 	SetTranslation(t);
 }
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Inverse
 // Description: Code from DOOM 3 SDK
@@ -405,7 +404,7 @@ bool FMatrix4::Inverse()
 
 	det = ( - det3_201_123 * m_s[3][0] + det3_201_023 * m_s[3][1] - det3_201_013 * m_s[3][2] + det3_201_012 * m_s[3][3] );
 
-	if ( FAbs( det ) < MAT4_INVERSE_EPSILON ) {
+	if ( FMath::Abs( det ) < MAT4_INVERSE_EPSILON ) {
 		return false;
 	}
 

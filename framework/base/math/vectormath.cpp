@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include "vectormath.h"
+#include "math.h"
 #include "mat4.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -66,7 +67,7 @@ mat4 FVectorMath::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 mat4 FVectorMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	fp32 f = 1.0f / FTan(Fov * 0.5f);
+	fp32 f = 1.0f / FMath::Tan(Fov * 0.5f);
 	fp32 d = 1.0f / (Near - Far);
 
 	mat4 M;
@@ -125,9 +126,9 @@ bool FVectorMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec3 FVectorMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
-	fp32 SinPhi = FSin(Phi);
+	fp32 SinPhi = FMath::Sin(Phi);
 
-	return vec3(Radius * FCos(Theta) * SinPhi, Radius * FCos(Phi), Radius * FSin(Theta) * SinPhi);
+	return vec3(Radius * FMath::Cos(Theta) * SinPhi, Radius * FMath::Cos(Phi), Radius * FMath::Sin(Theta) * SinPhi);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -304,7 +305,7 @@ bool LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1,
 {
 	fp32 u,n = (e1.y - s1.y)*(e0.x - s0.x) - (e1.x - s1.x)*(e0.y - s0.y);
 
-	if (FAbs(n) < 0.00001f)
+	if (FMath::Abs(n) < 0.00001f)
 		return false;
 
 	u = ((e1.x - s1.x)*(s0.y - s1.y) - (e1.y - s1.y)*(s0.x - s1.x)) / n;
@@ -663,7 +664,7 @@ bool SphereTriIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, co
 {
 	fp32 Distance = _Normal.Dot(_SphereCenter) - _Normal.Dot(_Vertex0);
 
-	if (FAbs(Distance) >= _SphereRadius)
+	if (FMath::Abs(Distance) >= _SphereRadius)
 	{
 		// No collision
 		return false;
@@ -844,23 +845,23 @@ bool BoxFaceIntersectionTest(const vec3& _BoxCenter, fp32 _BoxXSize, fp32 _BoxYS
 	e1 = v2 - v1;
 	e2 = v0 - v2;
 
-	fex = FAbs(e0.x);
-	fey = FAbs(e0.y);
-	fez = FAbs(e0.z);
+	fex = FMath::Abs(e0.x);
+	fey = FMath::Abs(e0.y);
+	fez = FMath::Abs(e0.z);
 	AXISTEST_X01(e0.z,  e0.y,  fez,  fey);
 	AXISTEST_Y02(e0.z,  e0.x,  fez,  fex);
 	AXISTEST_Z12(e0.y,  e0.x,  fey,  fex);
 
-	fex = FAbs(e1.x);
-	fey = FAbs(e1.y);
-	fez = FAbs(e1.z);
+	fex = FMath::Abs(e1.x);
+	fey = FMath::Abs(e1.y);
+	fez = FMath::Abs(e1.z);
 	AXISTEST_X01(e1.z,  e1.y,  fez,  fey);
 	AXISTEST_Y02(e1.z,  e1.x,  fez,  fex);
 	AXISTEST_Z0(e1.y,  e1.x,  fey,  fex);
 
-	fex = FAbs(e2.x);
-	fey = FAbs(e2.y);
-	fez = FAbs(e2.z);
+	fex = FMath::Abs(e2.x);
+	fey = FMath::Abs(e2.y);
+	fez = FMath::Abs(e2.z);
 	AXISTEST_X2(e2.z,  e2.y,  fez,  fey);
 	AXISTEST_Y1(e2.z,  e2.x,  fez,  fex);
 	AXISTEST_Z12(e2.y,  e2.x,  fey,  fex);

@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/math/math.h>
 #include <framework/base/time/stepinfo.h>
 #include <framework/input/inputdrv.h>
 #include <framework/ui/ui_stylesheet.h>
@@ -67,7 +68,7 @@ void FScrollBar::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo
 	m_Speed -= m_Speed * FMin(1.0f, StepInfo.GetDeltaTime() * SCROLL_DAMPING);
 
 	// Deadzone
-	if (FAbs(m_Speed) < SCROLL_DEADZONE)
+	if (FMath::Abs(m_Speed) < SCROLL_DEADZONE)
 		StopScrolling();
 
 	if (m_Speed != 0.0f)
@@ -130,7 +131,7 @@ void FScrollBar::Scroll(int Amount)
 	{
 		fp32 Acceleration = fp32(Amount * m_Sensitivity);
 
-		if (FAbs(m_Speed) < SCROLL_DEADZONE || FSign(m_Speed) == FSign(Acceleration))
+		if (FMath::Abs(m_Speed) < SCROLL_DEADZONE || FMath::Sign(m_Speed) == FMath::Sign(Acceleration))
 			m_Speed += Acceleration;
 		else
 			m_Speed *= 0.1f;

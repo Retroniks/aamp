@@ -6,7 +6,7 @@
 
 #ifdef MODULE_MOD
 
-#include <framework/base/libc.h>
+#include <framework/base/math/math.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/adt/string.h>
 #include <framework/audio/audiodrv.h>

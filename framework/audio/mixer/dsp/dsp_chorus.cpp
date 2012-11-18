@@ -24,14 +24,14 @@ CChorus::CChorus(FAudioDriver* pAudioDriver, int Delay, int Depth, int Rate) : C
 
 	int MaxDelay = Delay + Depth;
 
-	// Create FSin Table
+	// Create FMath::Sin( Table
 	m_SinTableIndex = 0;
 	m_SinTableLength = m_pAudioDriver->GetFramesFromTime(Rate);
 	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by Pi/2 in stereo mode
 	m_pSinTable = FNew uint8 [m_SinTableLength];
 
 	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = uint8(255 * FAbs(FSin(FP32_PI2 * i / m_SinTableLength)));
+		m_pSinTable[i] = uint8(255 * FMath::Abs(FMath::Sin((FP32_PI2 * i / m_SinTableLength)));
 
 	// Allocate
 	m_BufferSize = m_pAudioDriver->GetFramesFromTime(MaxDelay);

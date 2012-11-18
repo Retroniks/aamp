@@ -16,10 +16,99 @@
 class FMath
 {
 public:
+	// Absolute value
+	static int Abs(int);
+	// Absolute value
+	static fp32 Abs(fp32);
+	// Absolute value
+	static fp64 Abs(fp64);
+	// Returns the sign
+	static F_FORCEINLINE int Sign(int x) { return x >= 0 ? 1 : -1; }
+	// Returns the sign
+	static fp32 Sign(fp32);
+	// Returns the sign
+	static fp64 Sign(fp64);
+
+	// ----------------------------------------------------------------
+	// Arithmetic
+
+	// e^x
+	static fp32 Exp(fp32);
+	static fp64 Exp(fp64);
+	// Power of
+	static fp32 Pow(fp32, fp32);
+	static fp64 Pow(fp64, fp64);
+	// Square
+	template <typename T> static F_FORCEINLINE T Square(T v) { return v*v; }
+	// Square root
+	static fp32 SquareRoot(fp32);
+	static fp64 SquareRoot(fp64);
+	// 1 / square root
+	static fp32 SquareRootRcp(fp32);
+	static fp64 SquareRootRcp(fp64);
+	// Log 2
+	static fp32 Log2(fp32);
+	static fp64 Log2(fp64);
+	static uint32 Log2(uint32);
+	// Log 10
+	static fp32 Log10(fp32);
+	static fp64 Log10(fp64);
+	// Returns true if the specified integer is a power of two
+	static bool IsPow2(int);
+	// Floating-point modulo
+	static fp32 Modulo(fp32 x, fp32 y);
+	static fp64 Modulo(fp64 x, fp64 y);
+
+	// ----------------------------------------------------------------
+	// Trigonometry
+
+	// Returns the sine of an angle of x radians
+	static fp32 Sin(fp32);
+	// Returns the sine of an angle of x radians
+	static fp64 Sin(fp64);
+
+	// Returns the cosine of an angle of x radians
+	static fp32 Cos(fp32);
+	// Returns the cosine of an angle of x radians
+	static fp64 Cos(fp64);
+
+	// Returns the tangent of an angle of x radians
+	static fp32 Tan(fp32);
+	// Returns the tangent of an angle of x radians
+	static fp64 Tan(fp64);
+
+	// Returns the cotangent of an angle of x radians
+	static fp32 Cot(fp32);
+	// Returns the cotangent of an angle of x radians
+	static fp64 Cot(fp64);
+
+	// Returns the principal value of the arc sine of x, expressed in radians
+	static fp32 ArcSin(fp32);
+	// Returns the principal value of the arc sine of x, expressed in radians
+	static fp64 ArcSin(fp64);
+
+	// Returns the principal value of the arc cosine of x, expressed in radians
+	static fp32 ArcCos(fp32);
+	// Returns the principal value of the arc cosine of x, expressed in radians
+	static fp64 ArcCos(fp64);
+
+	// Returns the principal value of the arc tangent of x, expressed in radians
+	static fp32 ArcTan(fp32);
+	// Returns the principal value of the arc tangent of x, expressed in radians
+	static fp64 ArcTan(fp64);
+
+	// Returns the principal value of the arc tangent of y/x, expressed in radians
+	static fp32 ArcTan2(fp32, fp32);
+	// Returns the principal value of the arc tangent of y/x, expressed in radians
+	static fp64 ArcTan2(fp64, fp64);
+
 	// Degrees to radians
 	static F_FORCEINLINE fp32 DegToRad(fp32 Deg) { return Deg * 0.01745329251f; }
 	// Radians to degrees
 	static F_FORCEINLINE fp32 RadToDeg(fp32 Rad) { return Rad * 57.29577951f; }
+
+	// ----------------------------------------------------------------
+	// Interpolation
 
 	// Linear interpolation
 	template <typename T1, typename T2> static F_FORCEINLINE T1 Lerp(const T1& a, const T1& b, T2 t);
@@ -67,7 +156,7 @@ static T FMath::SinStep(T Min, T Max, T Value)
 		return T(1);
 
 	T t = (Value - Min) / (Max - Min);
-	return FSin(T(F_FP64_PIHALF) * t);
+	return Sin(T(F_FP64_PIHALF) * t);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -83,7 +172,7 @@ T FMath::BoingStep(T Min, T Max, T Value)
 		return T(1);
 
 	T t = (Value - Min) / (Max - Min);
-	return (FSin(t * (T)F_FP64_PI * ((T)0.2 + (T)2.5 * t * t * t)) * FPow((T)1 - t, (T)2.2) + t) * ((T)1 + ((T)1.2 * ((T)1 - t)));
+	return Sin((t * (T)F_FP64_PI * ((T)0.2 + (T)2.5 * t * t * t)) * FPow((T)1 - t, (T)2.2) + t) * ((T)1 + ((T)1.2 * ((T)1 - t)));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/libc.h>
+#include <framework/base/math/math.h>
 #include "noise.h"
 
 uint8 FPerlinNoise::ms_lPermutations[512] =
@@ -44,9 +44,9 @@ fp32 FPerlinNoise::Noise2(fp32 _x, fp32 _y)
 
 fp32 FPerlinNoise::Noise3(fp32 _x, fp32 _y, fp32 _z) 
 {
-	_x = FAbs(_x);
-	_y = FAbs(_y);
-	_z = FAbs(_z);
+	_x = FMath::Abs(_x);
+	_y = FMath::Abs(_y);
+	_z = FMath::Abs(_z);
 
 	int X = (int)FFloor(_x) & 255;											/* FIND UNIT CUBE THAT */
 	int Y = (int)FFloor(_y) & 255;											/* CONTAINS POINT.     */

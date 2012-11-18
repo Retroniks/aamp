@@ -292,13 +292,13 @@ bool FPropertyWidgetFloat::OnMouseMove(const FArrangedWidget&, const FInputState
 	fp32 Delta;
 	fp32 Value = 0.0f;
 
-	if (FAbs(MouseMovement[0]) > FAbs(MouseMovement[1]))
+	if (FMath::Abs(MouseMovement[0]) > FMath::Abs(MouseMovement[1]))
 		Delta = (fp32)MouseMovement[0];
 	else
 		Delta = (fp32)MouseMovement[1];
 
 	GetPropertyValue(Value);
-	SetPropertyValue(Value + 0.01f * FSign(Delta)*Delta*Delta);
+	SetPropertyValue(Value + 0.01f * FMath::Sign(Delta)*Delta*Delta);
 
 	return true;
 }

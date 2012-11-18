@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/libc.h>
+#include <framework/base/math/math.h>
 #include "mod_tables.h"
 
 #if defined MODULE_MOD || defined MODULE_MTM || defined MODULE_S3M
@@ -298,7 +298,7 @@ int8 g_MODTable_XMInstSinVibrato[256] = {
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int MOD_GetNoteFromAmigaPeriod(int Period)
 {
-	return int(96 - 12*FLog2(fp32(Period) / 107.0f) + 0.5f);
+	return int(96 - 12*FMath::Log2(fp32(Period) / 107.0f) + 0.5f);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -24,9 +24,9 @@ bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, cons
 // Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSelectableWidget::Select(const FArrangedWidget& Sender)
+void FSelectableWidget::Select(const FArrangedWidget& Activator)
 {
-	Sender.InvokeEvent("SelectableWidget:Select", FNew FWidgetEvent_Select(GetThis()));
+	Activator.InvokeEvent("SelectableWidget:Select", FNew FWidgetEvent_Select(GetThis()));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -93,10 +93,10 @@ bool FSelectableWidgetState::Construct(const FPropertyTreeHashKey& Properties)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetSelected
+// Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSelectableWidgetState::SetSelected(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent)
+void FSelectableWidgetState::Select(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent)
 {
 	// Deselect previous
 	FSharedPtr<FSelectableWidget> PreviouslySelected = m_Selected.Lock();
@@ -121,20 +121,20 @@ void FSelectableWidgetState::SetSelected(const FSharedPtr<FSelectableWidget>& Wi
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetSelectedFromUserData
+// Function:	SelectFromUserData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSelectableWidgetState::SetSelectedFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
+void FSelectableWidgetState::SelectFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
-	if (!SetSelectedFromUserData(GetThis(), UserData, bInvokeEvent))
-		SetSelected(FSharedPtr<FSelectableWidget>(), bInvokeEvent);
+	if (!SelectFromUserData(GetThis(), UserData, bInvokeEvent))
+		Select(FSharedPtr<FSelectableWidget>(), bInvokeEvent);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetSelectedFromUserData
+// Function:	SelectFromUserData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FSelectableWidgetState::SetSelectedFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
+bool FSelectableWidgetState::SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
 	FArrayInplace< FSharedPtr<FWidget>, 16> Children;
 	Root->GetChildren(Children);
@@ -146,7 +146,7 @@ bool FSelectableWidgetState::SetSelectedFromUserData(const FSharedPtr<FCompoundW
 			FSharedPtr<FSelectableWidget> SelectableChild = Children[i];
 			if (SelectableChild->GetUserData() == UserData)
 			{
-				SetSelected(SelectableChild, bInvokeEvent);
+				Select(SelectableChild, bInvokeEvent);
 				return true;
 			}
 		}
@@ -154,7 +154,7 @@ bool FSelectableWidgetState::SetSelectedFromUserData(const FSharedPtr<FCompoundW
 		// Recurse
 		if (Children[i]->IsClass<FCompoundWidget>())
 		{
-			if (SetSelectedFromUserData(Children[i], UserData, bInvokeEvent))
+			if (SelectFromUserData(Children[i], UserData, bInvokeEvent))
 				return true;
 		}
 	}
@@ -169,7 +169,7 @@ bool FSelectableWidgetState::SetSelectedFromUserData(const FSharedPtr<FCompoundW
 bool FSelectableWidgetState::Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
-	SetSelected(SelectEvent->GetWidget(), true);
+	Select(SelectEvent->GetWidget(), true);
 
 	return true;
 }

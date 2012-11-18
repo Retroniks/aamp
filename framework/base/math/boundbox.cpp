@@ -215,23 +215,23 @@ bool FBoundBox::OverlapsTriangle(const FTriangle& Triangle) const
 
 	/* Bullet 3:  */
 	/*  test the 9 tests first (this was faster) */
-	fex = FAbs(e0.x);
-	fey = FAbs(e0.y);
-	fez = FAbs(e0.z);
+	fex = FMath::Abs(e0.x);
+	fey = FMath::Abs(e0.y);
+	fez = FMath::Abs(e0.z);
 	AXISTEST_X01(e0.z,  e0.y,  fez,  fey);
 	AXISTEST_Y02(e0.z,  e0.x,  fez,  fex);
 	AXISTEST_Z12(e0.y,  e0.x,  fey,  fex);
 
-	fex = FAbs(e1.x);
-	fey = FAbs(e1.y);
-	fez = FAbs(e1.z);
+	fex = FMath::Abs(e1.x);
+	fey = FMath::Abs(e1.y);
+	fez = FMath::Abs(e1.z);
 	AXISTEST_X01(e1.z,  e1.y,  fez,  fey);
 	AXISTEST_Y02(e1.z,  e1.x,  fez,  fex);
 	AXISTEST_Z0(e1.y,  e1.x,  fey,  fex);
 
-	fex = FAbs(e2.x);
-	fey = FAbs(e2.y);
-	fez = FAbs(e2.z);
+	fex = FMath::Abs(e2.x);
+	fey = FMath::Abs(e2.y);
+	fez = FMath::Abs(e2.z);
 	AXISTEST_X2(e2.z,  e2.y,  fez,  fey);
 	AXISTEST_Y1(e2.z,  e2.x,  fez,  fex);
 	AXISTEST_Z12(e2.y,  e2.x,  fey,  fex);

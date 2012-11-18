@@ -11,22 +11,6 @@
 #include "base.h"
 
 // ----------------------------------------------------------------
-// Basic 
-
-// Absolute value
-int FAbs(int);
-// Absolute value
-fp32 FAbs(fp32);
-// Absolute value
-fp64 FAbs(fp64);
-// Returns the sign
-inline int FSign(int x) { return x >= 0 ? 1 : -1; }
-// Returns the sign
-fp32 FSign(fp32);
-// Returns the sign
-fp64 FSign(fp64);
-
-// ----------------------------------------------------------------
 // Truncate, round, floor, ceil etc
 
 // Fraction
@@ -51,76 +35,6 @@ int FRoundInt(fp32);
 int FRoundInt(fp64);
 // Round to the smallest power-of-two that is greater than the specified value
 uint32 FRoundNextPow2(uint32);
-
-// ----------------------------------------------------------------
-// Trigonometry
-
-// Returns the sine of an angle of x radians
-fp32 FSin(fp32);
-// Returns the sine of an angle of x radians
-fp64 FSin(fp64);
-
-// Returns the cosine of an angle of x radians
-fp32 FCos(fp32);
-// Returns the cosine of an angle of x radians
-fp64 FCos(fp64);
-
-// Returns the tangent of an angle of x radians
-fp32 FTan(fp32);
-// Returns the tangent of an angle of x radians
-fp64 FTan(fp64);
-
-// Returns the cotangent of an angle of x radians
-fp32 FCot(fp32);
-// Returns the cotangent of an angle of x radians
-fp64 FCot(fp64);
-
-// Returns the principal value of the arc sine of x, expressed in radians
-fp32 FArcSin(fp32);
-// Returns the principal value of the arc sine of x, expressed in radians
-fp64 FArcSin(fp64);
-
-// Returns the principal value of the arc cosine of x, expressed in radians
-fp32 FArcCos(fp32);
-// Returns the principal value of the arc cosine of x, expressed in radians
-fp64 FArcCos(fp64);
-
-// Returns the principal value of the arc tangent of x, expressed in radians
-fp32 FArcTan(fp32);
-// Returns the principal value of the arc tangent of x, expressed in radians
-fp64 FArcTan(fp64);
-
-// Returns the principal value of the arc tangent of y/x, expressed in radians
-fp32 FArcTan2(fp32, fp32);
-// Returns the principal value of the arc tangent of y/x, expressed in radians
-fp64 FArcTan2(fp64, fp64);
-
-// e^x
-fp32 FExp(fp32);
-fp64 FExp(fp64);
-// Power of
-fp32 FPow(fp32, fp32);
-fp64 FPow(fp64, fp64);
-// Square
-template <typename T> F_FORCEINLINE T FSquare(T v) { return v*v; }
-// Square root
-fp32 FSquareRoot(fp32);
-fp64 FSquareRoot(fp64);
-// 1 / square root
-fp32 FSquareRootRcp(fp32);
-fp64 FSquareRootRcp(fp64);
-// Log 2
-fp32 FLog2(fp32);
-fp64 FLog2(fp64);
-uint32 FLog2(uint32);
-// Log 10
-fp32 FLog10(fp32);
-fp64 FLog10(fp64);
-// Returns true if the specified integer is a power of two
-bool FIsPow2(int);
-// Floating-point modulo
-fp32 FModulo(fp32 x, fp32 y);
-fp64 FModulo(fp64 x, fp64 y);
 
 // Returns true if the parameter is any printable character other than a space
 bool FIsGraph(int Char);

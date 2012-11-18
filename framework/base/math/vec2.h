@@ -47,18 +47,18 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, FVector2& v)			{ return s >> v.x >> v.y; }
 	friend FOutputStream& operator << (FOutputStream& s, const FVector2& v) { return s << v.x << v.y; }
 
-	T GetLength()													const	{ return (T)FSquareRoot(x * x + y * y); }
+	T GetLength()													const	{ return (T)FMath::SquareRoot(x * x + y * y); }
 	T GetLengthSqr()												const	{ return x * x + y * y; }
 	T GetDistance(const FVector2& Other)							const	{ return (*this - Other).GetLength(); }
 	T GetDistanceSqr(const FVector2& Other)							const	{ return (*this - Other).GetLengthSqr(); }
 	FVector2 Project(const FVector2& Vector)						const	{ return Vector * (Dot(Vector) / Vector.GetLengthSqr()); }
 	void Reflect(const FVector2& Normal)									{ *this = *this - 2 * Normal * Dot(Normal); }
 
-	bool IsNormalized()												const	{ return FAbs(GetLengthSqr() - 1) < 0.001f; }
+	bool IsNormalized()												const	{ return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
 
 	void Normalize()
 	{
-		T Length = (T)FSquareRoot(x * x + y * y);
+		T Length = (T)FMath::SquareRoot(x * x + y * y);
 		F_ASSERT(Length > 0);
 		T LenghtRcp = 1 / Length;
 

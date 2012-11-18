@@ -58,7 +58,7 @@ public:
 	void Normalize();
 	inline void NormalizeW();
 
-	bool IsNormalized()												const	{ return FAbs(GetLengthSqr() - 1) < 0.001f; }
+	bool IsNormalized()												const	{ return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
 
 public:
 	union

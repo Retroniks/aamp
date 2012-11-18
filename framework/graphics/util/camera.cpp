@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
+#include <framework/base/math/math.h>
 #include <framework/base/math/vectormath.h>
 #include "camera.h"
 
@@ -125,10 +126,10 @@ void FCamera::Look(const vec2& Delta)
 	else if (m_VAngle < 0)
 		m_HAngle += F_FP32_PI2;
 
-	fp32 CosYaw		= FCos(m_HAngle);
-	fp32 SinYaw		= FSin(m_HAngle);
-	fp32 SinPitch	= FSin(m_VAngle);
-	fp32 CosPitch	= FCos(m_VAngle);
+	fp32 CosYaw		= FMath::Cos(m_HAngle);
+	fp32 SinYaw		= FMath::Sin(m_HAngle);
+	fp32 SinPitch	= FMath::Sin(m_VAngle);
+	fp32 CosPitch	= FMath::Cos(m_VAngle);
 
 	m_Forward.x = CosYaw * CosPitch;
 	m_Forward.y = SinPitch;

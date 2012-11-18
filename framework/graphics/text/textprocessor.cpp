@@ -49,6 +49,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont* pFont, in
 	int PenY = 0;
 	int nLines = 0;
 	int nChars = 0;
+	int TextOffsetH = 0;
 	int iFirstLineGlyphData = 0;
 	int LineMinX = F_INT32_MAX;
 	int LineMaxX = F_INT32_MIN;
@@ -66,8 +67,18 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont* pFont, in
 		bool bLineBreak = Char == '\n';
 		bool bTerminator = Char == 0;
 
+		int PenPosition = nChars;
+
 		if (pTextEditParams && pTextGeometry)
-			BuildTextEditGeometry(TextEditState, FontMetrics, PenX, PenY, nChars, bLineBreak, *pTextGeometry);
+		{
+			BuildTextEditGeometry(TextEditState, FontMetrics, PenX, PenY, PenPosition, bLineBreak, *pTextGeometry);
+			
+			// If the caret is outside the right edge, move everything so to make the caret visible
+			if (pLayoutRect && pTextEditParams->m_CaretPosition == PenPosition && PenX > pLayoutRect->GetWidth())
+			{
+				TextOffsetH -= PenX - pLayoutRect->GetWidth();
+			}
+		}
 
 		switch (Char)
 		{
@@ -113,9 +124,11 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont* pFont, in
 
 				if (pLayoutRect && PenX >= pLayoutRect->GetWidth())
 				{
+					bool bPastCaret = pTextEditParams == nullptr || PenPosition > pTextEditParams->m_CaretPosition;
+
 					if (TextStyle & F_TEXTSTYLE_WORDWRAP)
 						bLineBreak = true;
-					else if (!(TextStyle & (F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER)))
+					else if (bPastCaret && !(TextStyle & (F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER)))
 						bIgnoreLine = true;
 				}
 
@@ -185,6 +198,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont* pFont, in
 		if (nTextGeometry > 0)
 		{
 			ivec2 Offset = pLayoutRect->GetTopLeftPosition();
+			Offset.x += TextOffsetH;
 			Offset.y += FontMetrics.m_VisualAscender;
 
 			if (TextStyle & (F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_ALIGN_V_BOTTOM))

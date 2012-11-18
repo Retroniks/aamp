@@ -91,7 +91,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 
 		// Caret blink
 		if (TextEditParams.m_bPaintCaret)
-			TextEditParams.m_bPaintCaret &= FModulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
+			TextEditParams.m_bPaintCaret &= FMath::Modulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
 		pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);

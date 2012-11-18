@@ -11,6 +11,7 @@
 
 #if defined MODULE_XM || defined MODULE_MOD
 
+#include <framework/base/math/math.h>
 #include "mod_tables.h"
 #include "mod_track.h"
 
@@ -231,7 +232,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelPan() const
 	{
-		return m_Pan + ((m_EnvelopePanning - 32) * (128 - FAbs(m_Pan - 128)) >> 5);
+		return m_Pan + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(m_Pan - 128)) >> 5);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

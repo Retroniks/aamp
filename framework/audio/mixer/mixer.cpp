@@ -6,8 +6,8 @@
 
 // TODO: Better volume ramping code
 
-#include <framework/base/libc.h>
 #include <framework/base/cpu/v128.h>
+#include <framework/base/math/math.h>
 #include <framework/audio/audiodrv.h>
 #include "mixerdsp.h"
 #include "mixer.h"
@@ -74,8 +74,8 @@ void FVoice::EnableRetrigRamping()
 	// Stereo sample?
 	int16 Data = m_pData[m_Position >> FracBits];
 
-	if (FAbs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-		FAbs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+	if (FMath::Abs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+		FMath::Abs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
 		EnableRamping();
 }
 
@@ -211,7 +211,7 @@ void FVoice::ResetPosition()
 void FVoice::SetVolume(int Volume)
 {
 #ifdef MIXER_VOLUME_RAMPING
-	if (FAbs(m_Volume - Volume) > RampVolumeThreshold)
+	if (FMath::Abs(m_Volume - Volume) > RampVolumeThreshold)
 		EnableRamping();
 #endif
 
@@ -227,7 +227,7 @@ void FVoice::SetVolume(int Volume)
 void FVoice::SetPan(int Pan)
 {
 #ifdef MIXER_VOLUME_RAMPING
-	if (FAbs(m_Pan - Pan) > RampVolumeThreshold)
+	if (FMath::Abs(m_Pan - Pan) > RampVolumeThreshold)
 		EnableRamping();
 #endif
 

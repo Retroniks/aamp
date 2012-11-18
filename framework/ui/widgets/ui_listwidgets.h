@@ -24,6 +24,8 @@ public:
 	void SetText(const FString& Text) { m_Text = Text; }
 	// Set icon brush name
 	void SetIcon(const FHashKey& Name) { m_IconName = Name; }
+	// Returns current text
+	const FString& GetText() const { return m_Text; }
 
 protected:
 	// Calculates the desired size

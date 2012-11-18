@@ -48,7 +48,7 @@ public:
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
 	// Selects the specified widget
-	void Select(const FArrangedWidget& Sender);
+	void Select(const FArrangedWidget& Activator);
 
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
@@ -89,15 +89,15 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Set selected widget
-	void SetSelected(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent);
+	void Select(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent);
 	// Set selected widget from user data
-	void SetSelectedFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
+	void SelectFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
 	// Returns the currently selected widget
 	FSharedPtr<FSelectableWidget> GetSelected() const { return m_Selected.Lock(); }
 
 private:
 	// Set selected widget from user data. Returns true on success
-	bool SetSelectedFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
+	bool SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
 	// Called when a child widget is selected
 	bool Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event);
 
