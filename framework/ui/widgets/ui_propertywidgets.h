@@ -10,6 +10,7 @@
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_textbox.h>
 #include <framework/ui/widgets/ui_checkbox.h>
+#include <framework/ui/widgets/ui_colorpicker.h>
 #include "ui_propertygrid.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -46,7 +47,7 @@ public:
 	// Returns the widget used for editing or displaying the property value
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 	// Not used but is a pure function
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Not used but is a pure function
@@ -55,14 +56,14 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Callback when a property is changed
-	virtual void OnPropertyChanged() { }
+	virtual void OnPropertyChanged();
 
 	// Set property
 	void SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type);
 	// Set constraint
 	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
 	// Calculates the rectangles for the key and value widgets
-	void CalculateKeyAndValueRects(const FCanvasRect& LayoutRect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const;
+	void CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const;
 
 	// Set property value
 	template <typename T> void SetPropertyValue(const T& Value);
@@ -89,6 +90,34 @@ protected:
 	// True if read-only
 	bool m_bReadOnly;
 };
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetPropertyValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FPropertyWidget::SetPropertyValue(const T& Value)
+{
+	FProperty Property;
+	Property.SetValue(Value);
+
+	if (m_Constraint)
+		m_Constraint->ApplyConstraint(Property);
+
+	m_pPropertyView->SetProperty(m_Key, Property);
+
+	OnPropertyChanged();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetPropertyValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FPropertyWidget::GetPropertyValue(T& rValue)
+{
+	m_pPropertyView->GetProperty(m_Key).GetValue(rValue);
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPropertyWidgetTextBox
@@ -126,8 +155,11 @@ class FPropertyWidgetFloat : public FPropertyWidgetTextBox
 public:
 	FPropertyWidgetFloat() : m_bLocked(false) { }
 
+	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	// Release event
 	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	// Move event
 	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
 
 private:
@@ -160,29 +192,26 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetPropertyValue
+// Class:		FPropertyWidgetColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T>
-void FPropertyWidget::SetPropertyValue(const T& Value)
+class FPropertyWidgetColor : public FPropertyWidget
 {
-	FProperty Property;
-	Property.SetValue(Value);
+	F_CLASS_DECLARE(FPropertyWidgetColor, FPropertyWidget);
 
-	if (m_Constraint)
-		m_Constraint->ApplyConstraint(Property);
+public:
+	FPropertyWidgetColor();
+	~FPropertyWidgetColor() { }
 
-	m_pPropertyView->SetProperty(m_Key, Property);
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	// Returns the check box
+	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_ColorPicker; }
 
-	OnPropertyChanged();
-}
+private:
+	// Callback when a property is changed
+	void OnPropertyChanged();
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetPropertyValue
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T>
-void FPropertyWidget::GetPropertyValue(T& rValue)
-{
-	m_pPropertyView->GetProperty(m_Key).GetValue(rValue);
-}
+	// Editable property value
+	FSharedPtr<FColorPicker> m_ColorPicker;
+};

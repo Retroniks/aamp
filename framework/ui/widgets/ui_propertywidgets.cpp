@@ -90,6 +90,7 @@ F_CLASS_REGISTER(FPropertyWidgetConstraint_Clamp);
 FPropertyWidget::FPropertyWidget()
 {
 	m_Label = FClassFactory::Create<FLabel>();
+	m_Label->SetStyle("FPROPERTYWIDGET.KEY");
 	m_Label->GetFlagsRef().Add(FWidget::FLAG_TEXT_ALIGN_RIGHT);
 
 	m_pPropertyView = nullptr;
@@ -101,15 +102,10 @@ FPropertyWidget::FPropertyWidget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
 
-	CalculateKeyAndValueRects(LayoutRect, KeyRect, ValueRect);
-
-	const FUIBrush& BorderBrush = pStyleSheet->FindBrush("PROPERTYWIDGET");
-	KeyRect -= BorderBrush.m_TextureMargin;
-	ValueRect -= FCanvasMargin(1);
+	CalculateKeyAndValueRects(pStyleSheet, rArrangedWidget.GetRect(), KeyRect, ValueRect);
 
 	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Label, KeyRect);
 	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, GetValueWidget(), ValueRect);
@@ -126,7 +122,7 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
 
-	CalculateKeyAndValueRects(Rect, KeyRect, ValueRect);
+	CalculateKeyAndValueRects(pStyleSheet, Rect, KeyRect, ValueRect);
 
 	pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", KeyRect);
 	pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);
@@ -136,28 +132,25 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
-	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, LayoutRect);
-	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, LayoutRect);
+	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, LayoutSize);
+	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, LayoutSize);
 
-	//const FUIBrush* pBorderBrush = pStyleSheet->FindBrush("PROPERTYWIDGET");
-	//ivec2 BorderSize = pBorderBrush->m_TextureMargin.GetSidesCombined();
-
-	return ivec2(LayoutRect.GetWidth(), FMax(NameDesiredSize.y * 2, ValueDesiredSize.y /*+ BorderSize.y*/));
+	return ivec2(LayoutSize.x, FMax(NameDesiredSize.y, ValueDesiredSize.y));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CalculateKeyAndValueRects
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyWidget::CalculateKeyAndValueRects(const FCanvasRect& LayoutRect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
+void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
-	rKeyRect = LayoutRect;
-	rKeyRect.MoveRight(-LayoutRect.GetWidth() / 2);
+	rKeyRect = Rect;
+	rKeyRect.MoveRight(-Rect.GetWidth() / 2);
 
-	rValueRect = LayoutRect;
-	rValueRect.MoveLeft(LayoutRect.GetWidth() / 2);
+	rValueRect = Rect;
+	rValueRect.MoveLeft(Rect.GetWidth() / 2);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -170,8 +163,6 @@ void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& K
 	m_Type = Type;
 	m_pPropertyView = pPropertyView;
 	//m_bReadOnly = bReadOnly;
-
-	m_Label->SetText(Key);
 
 	OnPropertyChanged();
 }
@@ -205,6 +196,18 @@ FString FPropertyWidget::GetPropertyValueAsString() const
 	return Value;
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPropertyChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FPropertyWidget::OnPropertyChanged()
+{
+	if (m_pPropertyView->IsPropertyChanged(m_Key))
+		m_Label->SetText("[" + m_Key + "]");
+	else
+		m_Label->SetText(m_Key);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 F_CLASS_REGISTER(FPropertyWidgetTextBox);
@@ -216,6 +219,7 @@ F_CLASS_REGISTER(FPropertyWidgetTextBox);
 FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 {
 	m_TextBox = FClassFactory::Create<FTextBox>();
+	m_TextBox->SetStyle("FPROPERTYWIDGET.VALUE");
 	m_TextBox->SetTypeEvent("TextBox:Type");
 	m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_COMPACT);
 
@@ -247,6 +251,8 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(const FArrangedWidget&, const FSh
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPropertyWidgetTextBox::OnPropertyChanged()
 {
+	FPropertyWidget::OnPropertyChanged();
+
 	m_TextBox->SetText(GetPropertyValueAsString());
 }
 
@@ -314,6 +320,7 @@ F_CLASS_REGISTER(FPropertyWidgetCheckBox);
 FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 {
 	m_CheckBox = FClassFactory::Create<FCheckBox>();
+	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
 	m_CheckBox->SetEvent("CheckBox:Change");
 
 	m_EventHandler.Register("CheckBox:Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
@@ -337,6 +344,8 @@ bool FPropertyWidgetCheckBox::Event_CheckBoxChange(const FArrangedWidget&, const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FPropertyWidgetCheckBox::OnPropertyChanged()
 {
+	FPropertyWidget::OnPropertyChanged();
+
 	bool bChecked;
 	GetPropertyValue(bChecked);
 
@@ -350,4 +359,40 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 		m_CheckBox->SetText("False");
 		m_CheckBox->SetStatus(FCheckBox::STATUS_UNCHECKED);
 	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FPropertyWidgetColor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FPropertyWidgetColor::FPropertyWidgetColor()
+{
+	m_ColorPicker = FClassFactory::Create<FColorPicker>();
+	m_ColorPicker->SetStyle("FPROPERTYWIDGET.VALUE");
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+{
+	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, LayoutSize);
+	return ivec2(LayoutSize.x, NameDesiredSize.y);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnPropertyChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FPropertyWidgetColor::OnPropertyChanged()
+{
+	FPropertyWidget::OnPropertyChanged();
+
+	vec3 Color;
+	GetPropertyValue(Color);
+
+	m_ColorPicker->SetPickedColor(Color);
 }

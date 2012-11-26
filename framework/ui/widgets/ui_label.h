@@ -30,7 +30,7 @@ public:
 
 protected:
 	// Calculates the labels desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 
 private:
 	FString m_Text;

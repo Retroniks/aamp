@@ -459,6 +459,9 @@
     <ClCompile Include="..\base\math\vectormath.cpp">
       <Filter>base\math</Filter>
     </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_colorpicker.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\base\base.h">
@@ -823,6 +826,9 @@
     </ClInclude>
     <ClInclude Include="..\base\numericlimits.h">
       <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_colorpicker.h">
+      <Filter>ui\widgets</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

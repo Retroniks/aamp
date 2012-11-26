@@ -54,7 +54,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
-	const FFont* pFont = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
 
 	int TextStyle = m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
@@ -235,11 +235,11 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))

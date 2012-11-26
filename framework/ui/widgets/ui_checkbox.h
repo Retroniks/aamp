@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#pragma once
+
 #include <framework/base/adt/string.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_event.h>
@@ -29,10 +31,10 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint check box
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
-	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 
 	// Set text
 	void SetText(const FString& Text) { m_Text = Text; }

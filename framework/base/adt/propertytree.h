@@ -42,6 +42,8 @@ public:
 	void SetContainer(LKeyCRef Key, const FPropertyTree&);
 	// Remove property
 	void RemoveProperty(LKeyCRef Key);
+	// Remove property
+	LPropertyIterator RemoveProperty(const LConstPropertyIterator& It) { return m_Properties.Remove(It); }
 	// Remove container
 	void RemoveContainer(LKeyCRef Key);
 	// Removes all container

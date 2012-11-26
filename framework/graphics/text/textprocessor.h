@@ -97,8 +97,6 @@ private:
 	static ivec2 InteralProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
 	//
 	static void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
-	//
-	static int GetTextBlockHeight(const FFontMetrics&, int nLines);
 
 	static FGlyphCache* ms_pGlyphCache;
 };

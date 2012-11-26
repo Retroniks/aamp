@@ -78,7 +78,7 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 			pStyleSheet->PaintBrush(pCanvas, "TAB.BUTTON", Rect);
 	}
 
-	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FColor32& TextColor = pStyleSheet->GetColor(F_UI_COLOR_TEXT);
 
 	pCanvas->PaintText(Rect + TextOffset, m_Text, Font, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
@@ -152,11 +152,11 @@ void FButton::OnMouseLeave(const FArrangedWidget& ArrangedWidget, const FInputSt
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, Measure);

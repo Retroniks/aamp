@@ -59,7 +59,7 @@ public:
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Computes the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 

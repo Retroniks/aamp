@@ -224,8 +224,8 @@ void FScrollBarVertical::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FScrollBarVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FScrollBarVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	const FUIBrush& Brush = pStyleSheet->FindBrush("SCROLLBAR.VERTICAL.BACKGROUND");
-	return ivec2(Brush.m_TextureRect.GetWidth(), LayoutRect.GetHeight());
+	return ivec2(Brush.m_TextureRect.GetWidth(), LayoutSize.y);
 }

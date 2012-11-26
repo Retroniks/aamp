@@ -22,7 +22,7 @@ public:
 
 protected:
 	// Calculates the desired size of all childs
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 
 private:
 	int m_nRows;
@@ -78,7 +78,7 @@ void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	FArrayInplacePOD<int, 32> RowHeight;
 	FArrayInplacePOD<int, 32> ColumnWidth;
@@ -94,7 +94,7 @@ ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FC
 		int iRow = (GridIndex / m_nColumns);
 		int iColumn = (GridIndex % m_nColumns);
 
-		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect);
+		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutSize);
 	
 		RowHeight[iRow] = FMax(RowHeight[iRow], ChildDesiredSize.y);
 		ColumnWidth[iColumn] = FMax(ColumnWidth[iColumn], ChildDesiredSize.x);

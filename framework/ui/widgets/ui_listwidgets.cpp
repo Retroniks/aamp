@@ -19,7 +19,7 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
-	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 
 	FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
 
@@ -38,11 +38,11 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(F_UI_TYPEFACE_DEFAULT);
+		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		ivec2 DesiredSize = FTextProcessor::Measure(m_Text, Font);
 
 		const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);

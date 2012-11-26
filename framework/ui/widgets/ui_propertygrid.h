@@ -53,7 +53,7 @@ public:
 	// Return m_TreeWidget
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const { return m_TreeWidget->CalculateDesiredSize(pStyleSheet, LayoutRect); }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const { return m_TreeWidget->CalculateDesiredSize(pStyleSheet, LayoutSize); }
 
 	// Clear
 	void Clear();
@@ -66,10 +66,12 @@ public:
 	void ResetProperty(const FString& Key);
 	// Returns an existing property
 	const FProperty& GetProperty(const FString& Key);
+	// Returns true if the specified property is changed
+	bool IsPropertyChanged(const FString& Key) const;
 
 private:
 	// Add a property from the template
-	void AddPropertyFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent);
+	void AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent);
 
 private:
 	// These are the default properties from the template

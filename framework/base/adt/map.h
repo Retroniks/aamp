@@ -72,6 +72,7 @@ public:
 
 	public:
 		LConstIterator() : m_pCurrent(nullptr), m_pLast(nullptr) { }
+		LConstIterator(const LIterator& It) : m_pCurrent(It.m_pCurrent), m_pLast(It.m_pLast) { }
 		LConstIterator(const LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
 		F_FORCEINLINE void operator ++ ()
@@ -207,7 +208,7 @@ public:
 	// Function:	Remove
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	LIterator Remove(const LIterator& It)
+	LIterator Remove(const LConstIterator& It)
 	{
 		int i = m_Array.Find(*It.m_pCurrent);
 		m_Array.RemoveAt(i);

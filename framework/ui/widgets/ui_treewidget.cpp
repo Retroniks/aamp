@@ -74,7 +74,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 
 	if (m_RootWidget)
 	{
-		ivec2 WidgetDesiredSize = m_RootWidget->GetDesiredSize(pStyleSheet, LayoutRect);
+		ivec2 WidgetDesiredSize = m_RootWidget->GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions());
 
 		// Arrange expand/collapse button
 		{
@@ -107,7 +107,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 		{
 			const FSharedPtr<FWidget>& Child = m_Children[i];
 
-			ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, LayoutRect);
+			ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions());
 
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), DesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, 0, VerticalOffset);
@@ -154,12 +154,12 @@ void FTreeWidget::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	int Height = 0;
 
 	if (m_RootWidget)
-		Height += m_RootWidget->GetDesiredSize(pStyleSheet, LayoutRect).y;
+		Height += m_RootWidget->GetDesiredSize(pStyleSheet, LayoutSize).y;
 
 	bool bCollapsed = m_RootWidget && !m_State->IsExpanded();
 	FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
@@ -169,18 +169,23 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FC
 		// Measure children
 		int ChildrenHeight = 0;
 		for (int i = m_Children.GetLength(); i--;)
-			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, LayoutRect).y;
+			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, LayoutSize).y;
 
 		// Animate some
-		fp32 AnimTime = FMath::SinStep(0.0f, 0.15f, (fp32)TimeSinceChange);
+		if (pStyleSheet->GetFlags().IsSet(F_UI_STYLEFLAG_ANIMATE))
+		{
+			fp32 AnimTime = FMath::SinStep(0.0f, 0.15f, (fp32)TimeSinceChange);
 
-		if (bCollapsed)
-			AnimTime = 1.0f - AnimTime;
+			if (bCollapsed)
+				AnimTime = 1.0f - AnimTime;
 
-		Height += int(AnimTime * ChildrenHeight);
+			Height += int(AnimTime * ChildrenHeight);
+		}
+		else if (!bCollapsed)
+			Height += ChildrenHeight;
 	}
 
-	return ivec2(LayoutRect.GetWidth(), Height);
+	return ivec2(LayoutSize.x, Height);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

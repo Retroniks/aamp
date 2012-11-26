@@ -45,7 +45,7 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSh
 // Function:	ArrangeChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pChild, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pChild, const FCanvasRect& Rect, int Flags)
 {
 	F_ASSERT(pChild && pChild->GetThis());
 
@@ -64,6 +64,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAlloca
 
 		FArrangedWidget* pArrangedChild = rAllocator.New<FArrangedWidget>();
 		pArrangedChild->m_Rect = AlignedRect;
+		pArrangedChild->m_Flags = (LFlags)Flags;
 		pArrangedChild->m_pWidget = pChild;
 		pArrangedChild->m_pParent = this;
 		pArrangedChild->m_pUserInterface = m_pUserInterface;
@@ -80,7 +81,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAlloca
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 {
-	return m_Rect - m_pWidget->SafeCast<FCompoundWidget>()->GetPadding(pStyleSheet);
+	return m_pWidget->GetContentRect(pStyleSheet, m_Rect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -119,6 +120,20 @@ const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) 
 		if (pArrangedWidget)
 			return pArrangedWidget;
 	}
+
+	return nullptr;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FindParent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FArrangedWidget* FArrangedWidget::FindParent(const FStringHash& Name)
+{
+	if (m_pWidget->GetName() == Name)
+		return this;
+	if (m_pParent)
+		return m_pParent->FindParent(Name);
 
 	return nullptr;
 }
@@ -219,7 +234,7 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	Align
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRect)
+FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect)
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	FCanvasRect Rect;
@@ -229,7 +244,7 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRec
 	case FStyle::SIZERULE_AUTO:
 		{
 			// TODO: Not sure about this logic
-			Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, LayoutRect) );
+			Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions()) );
 			Rect.Align(LayoutRect, Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
 			Rect -= GetMargin(pStyleSheet);
 		}
@@ -308,7 +323,7 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	F_ASSERT(false);
 	return ivec2(0, 0);
@@ -318,11 +333,11 @@ ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanva
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const
+ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 
-	ivec2 Size = CalculateDesiredSize(pStyleSheet, LayoutRect);
+	ivec2 Size = CalculateDesiredSize(pStyleSheet, LayoutSize);
 
 	Size += GetPadding(pStyleSheet);
 	Size += GetBorder(pStyleSheet);
@@ -374,4 +389,13 @@ const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 {
 	return m_CachedStyle.Get(pStyleSheet, m_StyleName);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetContentRect
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const
+{
+	return Rect - GetPadding(pStyleSheet);
 }

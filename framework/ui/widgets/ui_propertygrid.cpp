@@ -15,6 +15,8 @@
 
 F_CLASS_REGISTER(FPropertyGrid);
 
+#define TEST_REMOVE_UNCHANGED
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FPropertyGrid
 // Description: N/A
@@ -85,16 +87,16 @@ void FPropertyGrid::SetTemplate(const FPropertyTreeStringKey& Template, const FP
 
 	while (It)
 	{
-		AddPropertyFromTemplate(**It, Parent);
+		AddPropertyWidgetFromTemplate(**It, Parent);
 		++It;
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AddPropertyFromTemplate
+// Function:	AddPropertyWidgetFromTemplate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyGrid::AddPropertyFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
+void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
 {
 	FString Key;
 	FSharedPtr<FWidget> Widget;
@@ -116,6 +118,12 @@ void FPropertyGrid::AddPropertyFromTemplate(const FPropertyTreeStringKey& Templa
 		// Add to default
 		m_DefaultProperties.SetProperty(Key, ValueProperty);
 
+#ifdef TEST_REMOVE_UNCHANGED
+		// Remove from changed properties if value is equal
+		if (m_ChangedProperties.IsPropertyKeyUsed(Key) && m_ChangedProperties.GetProperty(Key) == ValueProperty)
+			m_ChangedProperties.RemoveProperty(Key);
+#endif
+
 		if (!bHidden)
 		{
 			FSharedPtr<FPropertyWidget> PropertyWidget;
@@ -124,6 +132,9 @@ void FPropertyGrid::AddPropertyFromTemplate(const FPropertyTreeStringKey& Templa
 			{
 			case FProperty::T_BOOL:
 				PropertyWidget = FClassFactory::Create<FPropertyWidgetCheckBox>();
+				break;
+			case FProperty::T_VEC3:
+				PropertyWidget = FClassFactory::Create<FPropertyWidgetColor>();
 				break;
 			case FProperty::T_FLOAT32:
 				PropertyWidget = FClassFactory::Create<FPropertyWidgetFloat>();
@@ -183,7 +194,12 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 {
 	F_ASSERT2(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
 
-	m_ChangedProperties.SetProperty(Key, Property);
+#ifdef TEST_REMOVE_UNCHANGED
+	if (m_DefaultProperties.GetProperty(Key) == Property)
+		m_ChangedProperties.RemoveProperty(Key);
+	else
+#endif
+		m_ChangedProperties.SetProperty(Key, Property);
 
 	if (m_pArrangedWidget)
 		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(m_ChangedProperties));
@@ -212,4 +228,13 @@ const FProperty& FPropertyGrid::GetProperty(const FString& Key)
 
 	F_ASSERT(m_DefaultProperties.IsPropertyKeyUsed(Key));
 	return m_DefaultProperties.GetProperty(Key);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsPropertyChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FPropertyGrid::IsPropertyChanged(const FString& Key) const
+{
+	return m_ChangedProperties.IsPropertyKeyUsed(Key);
 }

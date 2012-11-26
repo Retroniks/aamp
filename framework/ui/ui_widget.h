@@ -32,13 +32,18 @@ class FWidgetEvent;
 class FArrangedWidget
 {
 public:
+	enum LFlags
+	{
+		FLAG_ALWAYS_ON_TOP		= F_BIT(0),	// Always on top, a second layer of widgets
+	};
+
 	FArrangedWidget();
 	~FArrangedWidget() { } // Never called so don't put any members that allocate memory in this structure
 
 	// Arrange root widget. This will clear the hierarchy
 	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pRoot, const FCanvasRect& Rect);
 	// Arrange a child
-	void ArrangeChild(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect);
+	void ArrangeChild(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect, int Flags = 0);
 	// Invoke event
 	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
 	// Invalidate rectangle
@@ -47,6 +52,8 @@ public:
 	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
 	// Returns a pointer to the arranged form of a specific widget
 	const FArrangedWidget* Find(const FSharedPtr<FWidget>&) const;
+	// Returns a pointer to the arranged form of a specific widget
+	FArrangedWidget* FindParent(const FStringHash& Name);
 
 	// Returns the number of children
 	int GetNumChildren() const { return m_nChildren; }
@@ -62,10 +69,14 @@ public:
 	const FArrangedWidget* GetParent() const { return m_pParent; }
 	// Returns the actual widget
 	FSharedPtr<FWidget> GetWidget() const;
+	// Return flags
+	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the user interface
 	FUserInterface* GetUserInterface() const { return m_pUserInterface; }
 
 private:
+	// Flags
+	FFlagField<LFlags> m_Flags;
 	// Widget rectangle
 	FCanvasRect m_Rect;
 	// Pointer to user interface
@@ -111,7 +122,7 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Align widget to the layout rectangle
-	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, FCanvasRect LayoutRect);
+	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect);
 
 	// Update
 	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&) { }
@@ -141,7 +152,7 @@ public:
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets desired size including the margin
-	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
@@ -162,6 +173,9 @@ public:
 	// Returns the flag field
 	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
 
+	// Returns the input rectangle but with padding subtracted
+	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;
+
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
 	// Create widgets from markup properties
@@ -171,7 +185,7 @@ protected:
 	// Called when the FClass is instanced
 	virtual void ClassConstruct(const FSharedPtr<FClass>& This);
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 
 protected:
 	// Cached pointer to the widgets style

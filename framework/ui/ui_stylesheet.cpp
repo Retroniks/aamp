@@ -126,8 +126,8 @@ void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FStyle::FStyle()
 {
-	m_pFont = nullptr;
 	m_SizeRule = SIZERULE_FILL;
+	m_FontName = "DEFAULT";
 	m_BrushName = F_HASH32_EMPTYSTRING;
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
@@ -156,6 +156,7 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
 
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_SizeRuleEnumStr, m_SizeRule);
+	m_FontName = Properties.GetValue<FString>("FONT", "DEFAULT");
 	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
@@ -171,6 +172,8 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
+	const char* ppGlobalStyleFlagNames[] = { "animate" };
+
 	FPropertyTreeHashKey Properties;
 	FBlockFileReader Reader(Filename);
 
@@ -179,6 +182,8 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 
 	m_Styles.Clear();
 	m_Brushes.Clear();
+
+	Properties.ParseFlags("FLAGS", ppGlobalStyleFlagNames, m_Flags);
 
 	// Load color palette
 	{
@@ -193,20 +198,34 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 
 	// Load typefaces
 	{
-		const FPropertyTreeHashKey& TypeFaceProperties = Properties.GetContainer("TYPEFACE");
+		const FPropertyTreeHashKey& FontProperties = Properties.GetContainer("FONTS");
+		FPropertyTreeHashKey::LConstContainerIterator It = FontProperties.GetContainerIterator();
 
-		m_TypeFaces[F_UI_TYPEFACE_CUSTOM0] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("CUSTOM1", "") );
-		m_TypeFaces[F_UI_TYPEFACE_CUSTOM1] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("CUSTOM2", "") );
-		m_TypeFaces[F_UI_TYPEFACE_CUSTOM2] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("CUSTOM3", "") );
-		m_TypeFaces[F_UI_TYPEFACE_DEFAULT] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("DEFAULT", "") );
-		m_TypeFaces[F_UI_TYPEFACE_DEFAULT_BOLD] = pfnTypeFaceLoader( TypeFaceProperties.GetValue<FString>("DEFAULTBOLD", "") );
+		while (It)
+		{
+			uint32 HashKey = It.GetKey();
 
-		m_DefaultFontSize = TypeFaceProperties.GetValue<int32>("DEFAULTSIZE", 11);
+			FString Filename;
+			if (!(*It)->GetValue("FILENAME", Filename))
+				continue;
+
+			int Size;
+			if (!(*It)->GetValue("SIZE", Size))
+				continue;
+
+			FSharedPtr<FTypeFace> TypeFace = pfnTypeFaceLoader(Filename);
+			if (!TypeFace)
+				continue;
+
+			m_Fonts[HashKey] = TypeFace->GetFont(Size);
+
+			++It;
+		}
 	}
 
 	// Load brushes
 	{
-		const char* ppBrushTypeTable[] = { "tiled", "streched", "centered" };
+		const char* ppBrushTypeTable[] = { "tiled", "stretched", "centered" };
 
 		FImage BrushImage;
 		FImage PackedImage;
@@ -315,8 +334,7 @@ const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FFont> FStyleSheet::GetFont(FUITypeFace TypeFace, int Size) const
+FSharedPtr<FFont> FStyleSheet::GetFont(const FStyle& Style) const
 {
-	Size = Size > 0 ? Size : m_DefaultFontSize;
-	return m_TypeFaces[TypeFace]->GetFont(Size);
+	return m_Fonts[Style.m_FontName];
 }

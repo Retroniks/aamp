@@ -40,13 +40,6 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewpor
 {
 	F_SCOPE(FUserInterface::Update);
 
-	ivec2 MousePosition = InputState.GetMousePosition();
-	if (MousePosition != m_MousePosition)
-	{
-		HandleMouseMove(InputState);
-		m_MousePosition = MousePosition;
-	}
-
 	if (m_RootWidget)
 	{
 		m_Allocator.Rewind();
@@ -76,6 +69,13 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewpor
 
 		m_pHoveredWidgetArranged = m_ArrangedWidgets.Find(NewHoveredWidget);
 		m_pFocusedWidgetArranged = m_ArrangedWidgets.Find(m_FocusedWidget.Lock());
+
+		ivec2 MousePosition = InputState.GetMousePosition();
+		if (MousePosition != m_MousePosition)
+		{
+			HandleMouseMove(InputState);
+			m_MousePosition = MousePosition;
+		}
 
 		if (NewHoveredWidget != PrevHoveredWidget)
 		{
@@ -268,9 +268,20 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas
 
 		pWidget->OnPaint(pStyleSheet, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
 
-		int nChildren = ArrangedWidget.GetNumChildren();
+		const int nChildren = ArrangedWidget.GetNumChildren();
+
+		// Non-always on Top
 		for (int i = 0; i < nChildren; i++)
-			PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
+		{
+			if (!ArrangedWidget.GetChild(i).GetFlags().IsSet(FArrangedWidget::FLAG_ALWAYS_ON_TOP))
+				PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
+		}
+		// Always on Top
+		for (int i = 0; i < nChildren; i++)
+		{
+			if (ArrangedWidget.GetChild(i).GetFlags().IsSet(FArrangedWidget::FLAG_ALWAYS_ON_TOP))
+				PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
+		}
 
 		pCanvas->PopViewport();
 	}

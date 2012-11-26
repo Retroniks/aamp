@@ -156,6 +156,7 @@
     <ClCompile Include="..\ui\ui_widget.cpp" />
     <ClCompile Include="..\ui\widgets\ui_button.cpp" />
     <ClCompile Include="..\ui\widgets\ui_checkbox.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_colorpicker.cpp" />
     <ClCompile Include="..\ui\widgets\ui_label.cpp" />
     <ClCompile Include="..\ui\widgets\ui_listview.cpp" />
     <ClCompile Include="..\ui\widgets\ui_listwidgets.cpp" />
@@ -279,6 +280,7 @@
     <ClInclude Include="..\ui\ui_widget.h" />
     <ClInclude Include="..\ui\widgets\ui_button.h" />
     <ClInclude Include="..\ui\widgets\ui_checkbox.h" />
+    <ClInclude Include="..\ui\widgets\ui_colorpicker.h" />
     <ClInclude Include="..\ui\widgets\ui_label.h" />
     <ClInclude Include="..\ui\widgets\ui_listview.h" />
     <ClInclude Include="..\ui\widgets\ui_listwidgets.h" />

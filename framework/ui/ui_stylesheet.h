@@ -16,7 +16,7 @@
 typedef FSharedPtr<FTexture> FTextureSP;
 
 // Color palette
-enum FUIColor
+enum FUIColorPalette
 {
 	F_UI_COLOR_TEXT,
 	F_UI_COLOR_HIGHLIGHT,
@@ -25,23 +25,18 @@ enum FUIColor
 	F_UI_MAX_COLORS,
 };
 
-// Type faces
-enum FUITypeFace
-{
-	F_UI_TYPEFACE_DEFAULT,
-	F_UI_TYPEFACE_DEFAULT_BOLD,
-	F_UI_TYPEFACE_CUSTOM0,
-	F_UI_TYPEFACE_CUSTOM1,
-	F_UI_TYPEFACE_CUSTOM2,
-	F_UI_TYPEFACE_CUSTOM3,
-	F_UI_MAX_TYPEFACES
-};
-
+// Brush type
 enum FUIBrushType
 {
 	F_UI_BRUSHTYPE_TILED,
 	F_UI_BRUSHTYPE_STRECHED,
 	F_UI_BRUSHTYPE_CENTERED,
+};
+
+// Global style flags
+enum FGlobalStyleFlags
+{
+	F_UI_STYLEFLAG_ANIMATE	= F_BIT(0), // Animations is allowed
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -99,7 +94,7 @@ struct FStyle
 	void Load(const FPropertyTreeHashKey&);
 
 	// Font to use
-	FFont* m_pFont;
+	FHashKey m_FontName;
 	// Brush name hash
 	FHashKey m_BrushName;
 	// The empty space around this widgets
@@ -140,11 +135,11 @@ public:
 	const FStyle& FindStyle(const FHashKey& NameHash) const;
 
 	// Returns a specific font
-	FSharedPtr<FFont> GetFont(FUITypeFace TypeFace = F_UI_TYPEFACE_DEFAULT, int Size = 0) const;
+	FSharedPtr<FFont> GetFont(const FStyle& Style) const;
 	// Return a color from the palette
-	const FColor32& GetColor(FUIColor Color) const { return m_ColorPalette[Color]; }
-	// Returns the default font size
-	int GetDefaultFontSize() const { return m_DefaultFontSize; }
+	const FColor32& GetColor(FUIColorPalette Color) const { return m_ColorPalette[Color]; }
+	// Returns global style flags
+	const FFlagField<FGlobalStyleFlags>& GetFlags() const { return m_Flags; }
 
 private:
 	// Brush definitions
@@ -154,9 +149,9 @@ private:
 	// Skin texture
 	FTexture m_Texture;
 	// Type faces
-	FSharedPtr<FTypeFace> m_TypeFaces[F_UI_MAX_TYPEFACES];
+	FMap<uint32, FSharedPtr<FFont> > m_Fonts;
 	// Color palette
 	FColor32 m_ColorPalette[F_UI_MAX_COLORS];
-	// Default font size
-	int32 m_DefaultFontSize;
+	// Style flags
+	FFlagField<FGlobalStyleFlags> m_Flags;
 };
