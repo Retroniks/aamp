@@ -28,6 +28,8 @@ public:
 	void Add(T Flags) { m_Flags = T(m_Flags | Flags); }
 	// Set the specified flag off
 	void Remove(T Flags) { m_Flags = T(m_Flags & ~Flags); }
+	// Set all flags off
+	void RemoveAll() { m_Flags = (T)0; }
 	// Toggle 
 	void Toggle(T Flags) { m_Flags = T(m_Flags ^ Flags); }
 	// Returns true if any of the the specified flags are set
@@ -36,7 +38,7 @@ public:
 	bool IsAllSet(T Flags) const { return (m_Flags & Flags) == Flags; }
 
 	// Used for compatibility with ParseFlags mostly
-	const T& GetValue() { return m_Flags; }
+	T GetValue() const { return m_Flags; }
 
 	// Serialize
 	friend FOutputStream& operator << (FOutputStream& s, const FFlagField& v) { return s << m_Flags; }

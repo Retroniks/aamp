@@ -99,7 +99,7 @@ public:
 
 	fp32 GetMagnitude() const
 	{
-		return FMath::SquareRoot(x*x + y*y + z*z + w*w);
+		return FMath::Sqrt(x*x + y*y + z*z + w*w);
 	}
 
 	void Negate()
@@ -202,7 +202,7 @@ inline void Slerp( const FQuaternion& q0, const FQuaternion& q1, fp32 t, FQuater
 	absCosom = FMath::Abs( cosom );
 	if ( ( 1.0f - absCosom ) > 1e-6f ) {
 		sinSqr = 1.0f - absCosom * absCosom;
-		sinom = 1.0f / FMath::SquareRoot( sinSqr );
+		sinom = 1.0f / FMath::Sqrt( sinSqr );
 		omega = FMath::ArcTan2( sinSqr * sinom, absCosom );
 		scale0 = FMath::Sin( ( 1.0f - t ) * omega ) * sinom;
 		scale1 = FMath::Sin( t * omega ) * sinom;

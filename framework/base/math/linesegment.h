@@ -15,7 +15,6 @@
 class FLineSegment
 {
 public:
-	FLineSegment() { }
 	FLineSegment(const vec3& Start, const vec3& End);
 
 	vec3 GetPointAt(fp32 t) const; // t = [0, 1]
@@ -31,4 +30,5 @@ private:
 	vec3 m_Direction;
 	vec3 m_Start;
 	vec3 m_End;
+	fp32 m_Length;
 };

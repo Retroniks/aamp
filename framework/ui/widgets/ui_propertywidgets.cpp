@@ -162,7 +162,7 @@ void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& K
 	m_Key = Key;
 	m_Type = Type;
 	m_pPropertyView = pPropertyView;
-	//m_bReadOnly = bReadOnly;
+	m_Label->SetText(m_Key);
 
 	OnPropertyChanged();
 }
@@ -203,9 +203,9 @@ FString FPropertyWidget::GetPropertyValueAsString() const
 void FPropertyWidget::OnPropertyChanged()
 {
 	if (m_pPropertyView->IsPropertyChanged(m_Key))
-		m_Label->SetText("[" + m_Key + "]");
+		m_Label->SetStyle("FPROPERTYWIDGET.KEY.CHANGED");
 	else
-		m_Label->SetText(m_Key);
+		m_Label->SetStyle("FPROPERTYWIDGET.KEY");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -369,7 +369,7 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FPropertyWidgetColor::FPropertyWidgetColor()
 {
-	m_ColorPicker = FClassFactory::Create<FColorPicker>();
+	m_ColorPicker = FClassFactory::Create<FColorWidget>();
 	m_ColorPicker->SetStyle("FPROPERTYWIDGET.VALUE");
 }
 
@@ -394,5 +394,5 @@ void FPropertyWidgetColor::OnPropertyChanged()
 	vec3 Color;
 	GetPropertyValue(Color);
 
-	m_ColorPicker->SetPickedColor(Color);
+	m_ColorPicker->SetColor(Color);
 }

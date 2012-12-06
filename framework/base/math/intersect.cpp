@@ -48,11 +48,11 @@ bool FQueryIntersection(const FLineSegment& Line, const FSphere& Sphere, FRayInt
 
 	if (D > 0.0f)
 	{
-		fp32 t = -B - FMath::SquareRoot(D);
+		fp32 t = -B - FMath::Sqrt(D);
 		rIntersect.m_Distance = t;
 		rIntersect.m_Position = Line.GetStartPoint() + t * Line.GetDirection();
-		return true;
+		return t >= 0.0f && t < Line.GetLength();
 	}
-	else
-		return false;
+
+	return false;
 }

@@ -19,6 +19,7 @@ F_CLASS_LINK(FFlowLayout);
 F_CLASS_LINK(FDockLayout);
 F_CLASS_LINK(FTreeWidget);
 F_CLASS_LINK(FStackLayout);
+F_CLASS_LINK(FColorWidget);
 F_CLASS_LINK(FColorPicker);
 F_CLASS_LINK(FPropertyGrid);
 F_CLASS_LINK(FScrollBarVertical);

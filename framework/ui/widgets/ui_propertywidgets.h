@@ -213,5 +213,5 @@ private:
 	void OnPropertyChanged();
 
 	// Editable property value
-	FSharedPtr<FColorPicker> m_ColorPicker;
+	FSharedPtr<FColorWidget> m_ColorPicker;
 };

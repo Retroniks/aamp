@@ -34,52 +34,65 @@ public:
 
 	// e^x
 	static fp32 Exp(fp32);
+	// e^x
 	static fp64 Exp(fp64);
-	// Power of
+	// x^y
 	static fp32 Pow(fp32, fp32);
+	// x^y
 	static fp64 Pow(fp64, fp64);
 	// Square
 	template <typename T> static F_FORCEINLINE T Square(T v) { return v*v; }
 	// Square root
-	static fp32 SquareRoot(fp32);
-	static fp64 SquareRoot(fp64);
+	static fp32 Sqrt(fp32);
+	// Square root
+	static fp64 Sqrt(fp64);
 	// 1 / square root
-	static fp32 SquareRootRcp(fp32);
-	static fp64 SquareRootRcp(fp64);
+	static fp32 SqrtRcp(fp32);
+	// 1 / square root
+	static fp64 SqrtRcp(fp64);
 	// Log 2
 	static fp32 Log2(fp32);
+	// Log 2
 	static fp64 Log2(fp64);
+	// Log 2
 	static uint32 Log2(uint32);
 	// Log 10
 	static fp32 Log10(fp32);
+	// Log 10
 	static fp64 Log10(fp64);
 	// Returns true if the specified integer is a power of two
 	static bool IsPow2(int);
 	// Floating-point modulo
 	static fp32 Modulo(fp32 x, fp32 y);
+	// Floating-point modulo
 	static fp64 Modulo(fp64 x, fp64 y);
 
 	// ----------------------------------------------------------------
 	// Trigonometry
 
-	// Returns the sine of an angle of x radians
+	// Returns both sine and cosine of x radians in one operation
+	static void SinCos(fp32, fp32& rSin, fp32& rCos);
+	// Returns both sine and cosine of x radians in one operation
+	static void SinCos(fp64, fp64& rSin, fp64& rCos);
+
+	// Returns the sine of x, expressed in radians
 	static fp32 Sin(fp32);
-	// Returns the sine of an angle of x radians
+	// Returns the sine of x, expressed in radians
 	static fp64 Sin(fp64);
 
-	// Returns the cosine of an angle of x radians
+	// Returns the cosine of x, expressed in radians
 	static fp32 Cos(fp32);
-	// Returns the cosine of an angle of x radians
+	// Returns the cosine of x, expressed in radians
 	static fp64 Cos(fp64);
 
-	// Returns the tangent of an angle of x radians
+	// Returns the tangent of x, expressed in radians
 	static fp32 Tan(fp32);
-	// Returns the tangent of an angle of x radians
+	// Returns the tangent of x, expressed in radians
 	static fp64 Tan(fp64);
 
-	// Returns the cotangent of an angle of x radians
+	// Returns the cotangent of x, expressed in radians
 	static fp32 Cot(fp32);
-	// Returns the cotangent of an angle of x radians
+	// Returns the cotangent of x, expressed in radians
 	static fp64 Cot(fp64);
 
 	// Returns the principal value of the arc sine of x, expressed in radians

@@ -11,6 +11,32 @@
 #include <framework/graphics/util/color.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FColorWidget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FColorWidget : public FWidget
+{
+	F_CLASS_DECLARE(FColorWidget, FWidget);
+
+public:
+	// Paint
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Click event
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const { return LayoutSize; }
+
+	// Set color
+	void SetColor(const FColor32& Color) { m_Color = Color; }
+	// Set event to trigger when status is changed
+	void SetEvent(const FStringHash& Event) { m_Event = Event; }
+
+private:
+	FColor32 m_Color;
+	FStringHash m_Event;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FColorPicker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -19,8 +45,6 @@ class FColorPicker : public FWidget
 	F_CLASS_DECLARE(FColorPicker, FWidget);
 
 public:
-	FColorPicker() : m_bExpanded(false) { }
-
 	//// Construct
 	//virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint
@@ -32,15 +56,12 @@ public:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 
-	// Set picked color
-	void SetPickedColor(const FColor32& Color) { m_Color = Color; }
 	// Set event to trigger when status is changed
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
-	// Returns true if expanded
-	bool IsExpanded() const { return m_bExpanded; }
+	// Returns the picked color
+	const FColor32& GetPickedColor() { return m_Color; }
 
 private:
-	bool m_bExpanded;
 	FColor32 m_Color;
 	FStringHash m_Event;
 };

@@ -15,7 +15,8 @@ FLineSegment::FLineSegment(const vec3& Start, const vec3& End)
 	m_End = End;
 	m_Start = Start;
 	m_Direction = (End - Start);
-	m_Direction.Normalize();
+	m_Length = m_Direction.GetLength();
+	m_Direction *= 1.0f / m_Length;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
