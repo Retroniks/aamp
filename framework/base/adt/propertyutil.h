@@ -259,7 +259,7 @@ bool FPropertyUtil::LoadText(const FString& Filename, FPropertyTree<T>& rPropert
 		pContext = &Context;
 
 	FBlockFileReader File(Filename);
-	pContext->m_Path = FPath(Filename).GetPath();
+	pContext->m_Path = FPath::FilenameConstruct(Filename).GetDirectories();
 
 	return LoadText(File, rProperties, pContext);
 }

@@ -44,6 +44,19 @@ public:
 	FRect() { Invalidate();  }
 	FRect(T Left, T Top, T Right, T Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
 
+	// Construct rect from min and max positions
+	static FRect<T> PositionConstruct(const LVec2& Min, const LVec2& Max) { return FRect<T>(Min.x, Min.y, Max.x, Max.y); }
+	// Construct rect from min and max positions
+	static FRect<T> PositionConstruct(T Left, T Top, T Right, T Bottom) { return FRect<T>(Left, Top, Right, Bottom); }
+	// Construct rect from a size
+	static FRect<T> SizeConstruct(const LVec2& Size) { return FRect<T>(0, 0, Size.x, Size.y); }
+	// Construct rect from a size
+	static FRect<T> SizeConstruct(T SizeX, T SizeY) { return FRect<T>(0, 0, SizeX, SizeY); }
+	// Construct rect from position and size
+	static FRect<T> SizeConstruct(const LVec2& Position, const LVec2& Size) { return FRect<T>(Position.x, Position.y, Position.x + Size.x, Position.y + Size.y); }
+	// Construct rect from position and size
+	static FRect<T> SizeConstruct(T PositionX, T PositionY, T SizeX, T SizeY) { return FRect<T>(PositionX, PositionY, PositionX + SizeX, PositionY + SizeY); }
+
 	// Make the rect invalid by settings min and max to inf and -inf respectively
 	void Invalidate();
 	// Modifies this to be the union of itself and the specified rect
@@ -111,19 +124,6 @@ public:
 	void operator -= (const LVec2& Offset) { m_Left -= Offset[0]; m_Top -= Offset[1]; m_Right -= Offset[0]; m_Bottom -= Offset[1]; }
 	// Returns true if the rects are equal
 	bool operator == (const FRect<T>& Rect) const { return m_Top == Rect.m_Top && m_Left == Rect.m_Left && m_Right == Rect.m_Right && m_Bottom == Rect.m_Bottom; }
-
-	// Construct rect from min and max positions
-	static FRect<T> PositionConstruct(const LVec2& Min, const LVec2& Max) { return FRect<T>(Min.x, Min.y, Max.x, Max.y); }
-	// Construct rect from min and max positions
-	static FRect<T> PositionConstruct(T Left, T Top, T Right, T Bottom) { return FRect<T>(Left, Top, Right, Bottom); }
-	// Construct rect from a size
-	static FRect<T> SizeConstruct(const LVec2& Size) { return FRect<T>(0, 0, Size.x, Size.y); }
-	// Construct rect from a size
-	static FRect<T> SizeConstruct(T SizeX, T SizeY) { return FRect<T>(0, 0, SizeX, SizeY); }
-	// Construct rect from position and size
-	static FRect<T> SizeConstruct(const LVec2& Position, const LVec2& Size) { return FRect<T>(Position.x, Position.y, Position.x + Size.x, Position.y + Size.y); }
-	// Construct rect from position and size
-	static FRect<T> SizeConstruct(T PositionX, T PositionY, T SizeX, T SizeY) { return FRect<T>(PositionX, PositionY, PositionX + SizeX, PositionY + SizeY); }
 
 //private:
 	T m_Left;

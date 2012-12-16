@@ -52,7 +52,7 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallba
 	if (Directory.IsEmpty())
 		Path = "./";
 	else
-		Path = Directory.GetPath();
+		Path = Directory.GetDirectories();
 
 	pDir = opendir(Path.GetPtr());
 
@@ -81,7 +81,7 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallba
 				SubDirectory += "/";
 
 				FPath NewDirectory = Directory;
-				NewDirectory.Concat(SubDirectory);
+				NewDirectory.Concatenate(SubDirectory);
 
 				FTraverseDirectory(NewDirectory, true, pCallback);
 			}

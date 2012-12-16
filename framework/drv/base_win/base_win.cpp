@@ -56,8 +56,8 @@ static void SetupSignalCallbacks()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
 {
-	FString Path = PathPattern.GetPath();
-	FString Pattern = PathPattern.GetFile();
+	FPath Path = PathPattern.GetDirectories();
+	FString Pattern = PathPattern.GetFilename();
 
 	if (Pattern.IsEmpty())
 		Pattern = "*.*";
@@ -66,7 +66,7 @@ bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTrav
 
 	// Find files
 	{
-		HANDLE hHandle = FindFirstFileA((Path + Pattern).GetPtr(), &File);
+		HANDLE hHandle = FindFirstFileA((Path.GetString() + Pattern).GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
@@ -83,7 +83,7 @@ bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTrav
 	// Find directories
 	if (bRecursive)
 	{
-		HANDLE hHandle = FindFirstFileA((Path + "*.").GetPtr(), &File);
+		HANDLE hHandle = FindFirstFileA((Path.GetString() + "*.").GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
@@ -92,13 +92,9 @@ bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTrav
 
 			pCallback->OnDirectory(Path, File.cFileName);
 
-			FString SubDirectory;
-			SubDirectory += File.cFileName;
-			SubDirectory += "/";
-
-			FPath NewPathPattern = Path;
-			NewPathPattern.Concat(SubDirectory);
-			NewPathPattern.SetFile(Pattern);
+			FPath SubDirectory = FPath::DirectoryConstruct(File.cFileName);
+			FPath NewPathPattern = Path + SubDirectory;
+			NewPathPattern.SetFilename(Pattern);
 
 			FSystem::DirectoryTraverse(NewPathPattern, true, pCallback);
 
@@ -361,7 +357,7 @@ int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance
 
 	// Retrieve system info
 	FSystemInfo* pSysInfo = const_cast<FSystemInfo*>(FSystem::GetInstance().GetInfo());
-	pSysInfo->m_ExePath = FPath(Args[0]).GetPath();
+	pSysInfo->m_ExePath = FPath::FilenameConstruct(Args[0]).GetDirectories();
 
 	return main(Args.GetLength(), ArgsPtr.GetPtr());
 }

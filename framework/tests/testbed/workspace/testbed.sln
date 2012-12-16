@@ -1,9 +1,9 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 11.00
 # Visual Studio 2010
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "testbed", "testbed.vcxproj", "{74C1B4C4-8997-4129-B998-F1627C3BAC24}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libframework", "..\..\..\workspace\framework.vcxproj", "{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "testbed", "testbed.vcxproj", "{74C1B4C4-8997-4129-B998-F1627C3BAC24}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -13,6 +13,10 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Debug|x64.ActiveCfg = Debug|x64
+		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Release|Win32.ActiveCfg = Release|Win32
+		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Release|x64.ActiveCfg = Release|x64
 		{74C1B4C4-8997-4129-B998-F1627C3BAC24}.Debug|Win32.ActiveCfg = Debug|Win32
 		{74C1B4C4-8997-4129-B998-F1627C3BAC24}.Debug|Win32.Build.0 = Debug|Win32
 		{74C1B4C4-8997-4129-B998-F1627C3BAC24}.Debug|x64.ActiveCfg = Debug|x64
@@ -21,10 +25,6 @@ Global
 		{74C1B4C4-8997-4129-B998-F1627C3BAC24}.Release|Win32.Build.0 = Release|Win32
 		{74C1B4C4-8997-4129-B998-F1627C3BAC24}.Release|x64.ActiveCfg = Release|x64
 		{74C1B4C4-8997-4129-B998-F1627C3BAC24}.Release|x64.Build.0 = Release|x64
-		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Debug|Win32.ActiveCfg = Debug|Win32
-		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Debug|x64.ActiveCfg = Debug|x64
-		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Release|Win32.ActiveCfg = Release|Win32
-		{2CCD9B53-0F5F-49D8-879C-D33B5889370B}.Release|x64.ActiveCfg = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

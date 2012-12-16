@@ -250,7 +250,7 @@ void FFileCollector::OnFile(const FPath& ParentDirectory, const char* pName)
 	if (m_bAbsolute)
 	{
 		FPath Path = ParentDirectory;
-		Path.Concat(pName);
+		Path += FPath::FilenameConstruct(pName);
 		m_Files.PushBack(Path);
 	}
 	else

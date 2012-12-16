@@ -2,6 +2,7 @@
 #include <framework/base/random.h>
 #include <framework/base/delegate.h>
 #include <framework/base/adt/map.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/adt/string.h>
 
 /*
@@ -50,45 +51,8 @@ int main(int nArgs, char** ppArgs)
 
 int main(int nArgs, char** ppArgs)
 {
-	//int nCollisions0 = 0;
-	//int nCollisions1 = 0;
-
-	//FString Str;
-	//FRandom Rand;
-	//
-	//Str.SetLength(8);
-
-	//for (int k = 0; k < 5; k++)
-	//{
-	//	FMap<uint32, bool> Map0;
-	//	FMap<uint32, bool> Map1;
-
-	//	Rand.Seed(Rand.RandomInt32() + (int32)FTimeGetLocalTime());
-
-	//	for (int i = 0; i < 25000; i++)
-	//	{
-	//		for (int j = Str.GetLength(); j--;)
-	//			Str[j] = (char)Rand.RandomInt32(127)+1;
-
-	//		uint32 Hash0 = FHash32(Str);
-	//		uint32 Hash1 = FHash32_(Str);
-
-	//		if (Map0.Find(Hash0))
-	//			nCollisions0++;
-	//		else
-	//			Map0[Hash0] = 1;
-
-	//		if (Map1.Find(Hash1))
-	//			nCollisions1++;
-	//		else
-	//			Map1[Hash1] = 1;
-	//	}
-
-	//	FTraceMessage("%i iterations..\n", 25000*(k+1));
-	//}
-
-	//FTraceMessage("Old collisions: %i\n", nCollisions0);
-	//FTraceMessage("New collisions: %i\n", nCollisions1);
+	FPath a = FPath::ConstructFilename("c:\\foo/\\bar/test.exe");
+	FPath b = FPath::ConstructDirectory("c:\\foo/\\//bar/test\\\\\\");
 
 	return 0;
 }

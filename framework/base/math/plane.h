@@ -52,26 +52,30 @@ public:
 	// Classify a bounding box
 	EObjectClassification Classify(const class FBoundBox& BoundBox) const;
 
-	// Flip plane normal
+	// Flip normal
 	void Flip();
 
-	// Returns the normal
-	vec3 GetNormal() const								{ return m_PlaneCoeff.GetVec3(); }
+	// Returns normal
+	vec3 GetNormal() const { return m_PlaneCoeff.GetVec3(); }
 	// Returns the distance to the origin
-	fp32 GetDistance() const							{ return m_PlaneCoeff.w; }
+	fp32 GetDistance() const { return m_PlaneCoeff.w; }
 	// Returns the distance to the specified point
-	fp32 GetDistance(const vec3& Point) const			{ return Dot(m_PlaneCoeff, vec4(Point)); }
+	fp32 GetDistance(const vec3& Point) const { return Dot(m_PlaneCoeff, vec4(Point)); }
 	// Returns the closest point on this plane to the specified point
 	vec3 GetClosestPoint(const vec3& Point) const;
 
 	// Returns the plane coefficients
-	operator vec4& ()									{ return m_PlaneCoeff; }
+	operator vec4& () { return m_PlaneCoeff; }
 	// Returns the plane coefficients
-	operator const vec4& () const						{ return m_PlaneCoeff; }
+	operator const vec4& () const { return m_PlaneCoeff; }
 	// Returns one of the plane coefficients
-	fp32 operator [] (int i) const						{ return m_PlaneCoeff[i]; }
+	fp32 operator [] (int i) const { return m_PlaneCoeff[i]; }
 	// Returns one of the plane coefficients
-	fp32& operator [] (int i)							{ return m_PlaneCoeff[i]; }
+	fp32& operator [] (int i) { return m_PlaneCoeff[i]; }
+	// Deserialize
+	friend FInputStream& operator >> (FInputStream& s, FPlane& p) { return s >> p.m_PlaneCoeff; }
+	// Serialize
+	friend FOutputStream& operator << (FOutputStream& s, const FPlane& p) { return s << p.m_PlaneCoeff; }
 
 public:
 	vec4 m_PlaneCoeff;

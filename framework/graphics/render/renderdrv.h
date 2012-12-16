@@ -602,7 +602,7 @@ public:
 	void SetDefault();
 	// Set program
 	void SetProgram(const FStringHash& Name, uint32 Variation = 0);
-	// Set shader constants
+	// Set program constants
 	void SetProgramConstants(int iBinding, FRenderBuffer*);
 	// Set texture
 	void SetTexture(int iBinding, FTexture*);

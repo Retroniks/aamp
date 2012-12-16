@@ -11,51 +11,45 @@
 // Function:	FPath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPath::FPath(const FString& Path, bool bForcePath)
+FPath::FPath(const FString& String, bool bIsFilename)
 {
-	m_Path = Path;
+	m_Path = String;
+
+	bool bPreviousWasSlash = false;
 
 	for (int i = 0; i < m_Path.GetLength(); i++)
 	{
 		if (m_Path[i] == '\\')
 			m_Path[i] = '/';
+
+		if (m_Path[i] == '/' && bPreviousWasSlash)
+			m_Path.RemoveAt(i--);
+		else
+			bPreviousWasSlash = m_Path[i] == '/';
 	}
 
-	if (bForcePath && !IsDirectory())
-		m_Path += "/";
+	if (bIsFilename && IsDirectory())
+		m_Path.PopBack();
+	else if (!bIsFilename && !IsDirectory())
+		m_Path += '/';
+
+	F_ASSERT(bIsFilename == IsFilename());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FPath
+// Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPath::FPath(const char* pPath, bool bForcePath)
+void FPath::Clear()
 {
-	m_Path = pPath;
-
-	for (int i = 0; i < m_Path.GetLength(); i++)
-	{
-		if (m_Path[i] == '\\')
-			m_Path[i] = '/';
-	}
-
-	if (bForcePath && !IsDirectory())
-		m_Path += "/";
+	m_Path.Clear();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FPath
+// Function:	Concatenate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPath::~FPath()
-{
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Concat
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPath::Concat(const FPath& Path)
+void FPath::Concatenate(const FPath& Path)
 {
 	F_ASSERT(IsDirectory());
 
@@ -66,15 +60,15 @@ void FPath::Concat(const FPath& Path)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StripPath
+// Function:	StripDirectories
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPath::StripPath()
+void FPath::StripDirectories()
 {
-	int i = m_Path.FindReverse('/');
+	int DelimiterPosition = m_Path.FindReverse('/');
 
-	if (i != -1)
-		m_Path = FString(m_Path.GetPtr() + i + 1);
+	if (DelimiterPosition != -1)
+		m_Path = FString(m_Path.GetPtr() + DelimiterPosition + 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -99,10 +93,10 @@ void FPath::StripFilename()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StripFileExt
+// Function:	StripFileExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPath::StripFileExt()
+void FPath::StripFileExtension()
 {
 	if (IsDirectory())
 		return;
@@ -136,10 +130,10 @@ void FPath::PopDirectory()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetFile
+// Function:	SetFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPath::SetFile(const FString& Filename)
+void FPath::SetFilename(const FString& Filename)
 {
 	F_ASSERT(Filename.GetLength() > 0);
 
@@ -150,17 +144,17 @@ void FPath::SetFile(const FString& Filename)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetFileExt
+// Function:	SetFileExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPath::SetFileExt(const FString& Ext)
+void FPath::SetFileExtension(const FString& Ext)
 {
 	F_ASSERT(Ext.GetLength() > 0);
 
 	if (IsDirectory())
 		return;
 
-	StripFileExt();
+	StripFileExtension();
 
 	if (Ext.GetLength() > 0 && Ext[0] != '.')
 		m_Path += ".";
@@ -169,10 +163,10 @@ void FPath::SetFileExt(const FString& Ext)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFile
+// Function:	GetFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FPath::GetFile() const
+FPath FPath::GetFilename() const
 {
 	if (IsDirectory())
 		return "";
@@ -184,10 +178,10 @@ FString FPath::GetFile() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFileNoExt
+// Function:	GetFilenameWithoutExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FPath::GetFileNoExt() const
+FString FPath::GetFilenameWithoutExtension() const
 {
 	if (IsDirectory())
 		return "";
@@ -199,10 +193,10 @@ FString FPath::GetFileNoExt() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFileExt
+// Function:	GetFileExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FPath::GetFileExt() const
+FString FPath::GetFileExtension() const
 {
 	if (IsDirectory())
 		return "";
@@ -215,10 +209,10 @@ FString FPath::GetFileExt() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetPath
+// Function:	GetDirectories
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FPath::GetPath() const
+FPath FPath::GetDirectories() const
 {
 	int i = m_Path.FindReverse('/');
 
@@ -229,10 +223,10 @@ FString FPath::GetPath() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsFile
+// Function:	IsFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FPath::IsFile() const
+bool FPath::IsFilename() const
 {
 	return !IsDirectory();
 }
@@ -262,4 +256,15 @@ bool FPath::BeginsWithSlash() const
 bool FPath::EndsWithSlash() const
 {
 	return m_Path.GetLength() > 0 && m_Path.GetLast() == '/';
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	operator +
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FPath FPath::operator + (const FPath& Path) const
+{
+	FPath Full = *this;
+	Full.Concatenate(Path);
+	return Full;
 }

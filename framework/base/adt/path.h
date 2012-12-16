@@ -12,41 +12,69 @@ class FString;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FPath
-// Description: Path and filename utility class
+// Description: Represents a path with or without a filename
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FPath
 {
 public:
 	FPath() { }
-	FPath(const FString&, bool bForcePath = false);
-	FPath(const char*, bool bForcePath = false);
-	~FPath();
+	~FPath() { }
 
-	void Concat(const FPath&);
+	// Construct a path to a file
+	static FPath FilenameConstruct(const FString& String) { return FPath(String, true); }
+	// Construct a path to a directory
+	static FPath DirectoryConstruct(const FString& String) { return FPath(String, false); }
 
+	// Make empty
+	void Clear();
+	// Concatenate
+	void Concatenate(const FPath&);
+
+	// Remove trailing directory. Will keep filename
 	void PopDirectory();
-
-	void StripPath();
+	// Remove directories
+	void StripDirectories();
+	// Remove filename
 	void StripFilename();
-	void StripFileExt();
+	// Remove file extension
+	void StripFileExtension();
 
-	void SetFile(const FString&);
-	void SetFileExt(const FString&);
+	// Replace filename
+	void SetFilename(const FString&);
+	// Replace file extension
+	void SetFileExtension(const FString&);
 
-	FString GetPath() const;
-	FString GetFile() const;
-	FString GetFileExt() const;
-	FString GetFileNoExt() const;
+	// Returns just the filename
+	FPath GetFilename() const;
+	// Returns all directories
+	FPath GetDirectories() const;
+	// Returns file extension
+	FString GetFileExtension() const;
+	// Returns filename with out extension
+	FString GetFilenameWithoutExtension() const;
+	// Returns a pointer to the internal string representation
 	const char* GetPtr() const { return m_Path.GetPtr(); }
+	// Returns a reference to the internal string representation
 	const FString& GetString() const { return m_Path; }
 
-	bool IsFile() const;
+	// Returns true if empty
 	bool IsEmpty() const { return m_Path.IsEmpty(); }
+	// Returns true if a filename is present
+	bool IsFilename() const;
+	// Returns true if no filename is present
 	bool IsDirectory() const;
 
-	operator const	FString& () const { return GetString(); }
+	// Returns a reference to the internal string representation
+	operator const FString& () const { return GetString(); }
+	// Concatenate
+	void operator += (const FPath& Path) { Concatenate(Path); }
+	// Concatenate
+	FPath operator + (const FPath& Path) const;
 
 private:
+	FPath(const FString& Path) { m_Path = Path; }
+	FPath(const FString& Path, bool bIsFilename);
+
 	bool BeginsWithSlash() const;
 	bool EndsWithSlash() const;
 

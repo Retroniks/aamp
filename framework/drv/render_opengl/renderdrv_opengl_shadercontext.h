@@ -131,7 +131,7 @@ void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
 	FTraceMessage("[OpenGLDrv] Loading shaders from directory... ");
 
-	FSystem::DirectoryTraverse(Path, false, this);
+	FSystem::DirectoryTraverse(FPath::DirectoryConstruct(Path), false, this);
 
 	FTraceMessage("OK\n");
 }
@@ -146,7 +146,7 @@ void FShaderContext_OpenGL::ReloadShaders()
 	DeleteShaderPrograms();
 
 	for (int i = 0; i < m_ShaderFilenames.GetLength(); i++)
-		LoadShader(m_ShaderFilenames[i]);
+		LoadShader(FPath::FilenameConstruct(m_ShaderFilenames[i]));
 #endif
 }
 
@@ -183,9 +183,9 @@ FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, i
 void FShaderContext_OpenGL::OnFile(const FPath& ParentDirectory, const char* pName)
 {
 	FPath CompletePath = ParentDirectory;
-	CompletePath.SetFile(pName);
+	CompletePath.SetFilename(pName);
 
-	if (CompletePath.GetFileExt() != "glsl")
+	if (CompletePath.GetFileExtension() != "glsl")
 		return;
 
 	if (LoadShader(CompletePath))
@@ -218,8 +218,8 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 
 	// Compute shader hash name
 	FPath HashName(Filename);
-	HashName.StripFileExt();
-	HashName.StripPath();
+	HashName.StripFileExtension();
+	HashName.StripDirectories();
 
 	uint32 Hash = FHash32(HashName);
 
@@ -489,7 +489,7 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 			Filename.RemoveAll('"');
 
 			FPath NewPath = Path;
-			NewPath.Concat(Filename);
+			NewPath.Concatenate(FPath::FilenameConstruct(Filename));
 
 			// Read file
 			FBlockFileReader FileStream;
