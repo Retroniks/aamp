@@ -22,6 +22,8 @@ public:
 	FUserInterface();
 	~FUserInterface();
 
+	// Removes all widgets
+	void Clear();
 	// Update
 	void Update(FStyleSheet*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Paint

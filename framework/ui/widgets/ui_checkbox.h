@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/string.h>
+#include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_event.h>
 
@@ -24,6 +25,8 @@ public:
 		STATUS_CHECKED,
 		STATUS_UNCHECKED,
 	};
+
+	typedef FWidgetEvent_Parameter<FCheckBox::LStatus> LEventClass;
 
 	FCheckBox() : m_Status(STATUS_UNCHECKED) { }
 
@@ -50,22 +53,4 @@ private:
 	FString m_Text;
 	FStringHash m_Event;
 	mutable FCachedDesiredSize m_CachedDesiredSize;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FWidgetEvent_CheckBox
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FWidgetEvent_CheckBox : public FWidgetEvent
-{
-	F_CLASS_DECLARE(FWidgetEvent_CheckBox, FWidgetEvent);
-
-public:
-	FWidgetEvent_CheckBox(FCheckBox::LStatus Status) : m_Status(Status) { }
-
-	// Returns the new check box status
-	FCheckBox::LStatus GetStatus() const { return m_Status; }
-
-private:
-	FCheckBox::LStatus m_Status;
 };

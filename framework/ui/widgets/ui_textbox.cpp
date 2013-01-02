@@ -7,7 +7,7 @@
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui.h>
-#include <framework/ui/ui_event_generic.h>
+#include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_stylesheet.h>
 #include "ui_textbox.h"
 

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_event_generic.h
+// File: ui_commonevents.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -9,6 +9,25 @@
 #include "ui_event.h"
 
 class FInputEvent;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FWidgetEvent_Parameter
+// Description: Event with a single parameter
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+class FWidgetEvent_Parameter : public FWidgetEvent
+{
+	F_CLASS_DECLARE(FWidgetEvent_Parameter, FWidgetEvent);
+
+public:
+	FWidgetEvent_Parameter(const T& Parameter) : m_Parameter(Parameter) { }
+
+	// Returns whether the this event was triggered by a press or not
+	const T& GetParameter() const { return m_Parameter; }
+
+private:
+	T m_Parameter;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FWidgetEvent_Click

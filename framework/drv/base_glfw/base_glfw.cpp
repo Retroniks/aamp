@@ -148,6 +148,7 @@ void FThread::Wait()
 FMutex::FMutex()
 {
 	m_hHandle = glfwCreateMutex();
+	F_ASSERT(m_hHandle != 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -43,6 +43,8 @@ public:
 
 	// Adds a new tab and return its index
 	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget);
+	// Returns an index to the active tab
+	int GetActiveTab() const { return m_iActiveTab; }
 
 private:
 	// Adds a child as a new tab

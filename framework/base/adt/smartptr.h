@@ -441,11 +441,11 @@ template <typename T>
 class FScopePtr
 {
 public:
-	FScopePtr() : m_pPtr(nullptr)						{ }
+	FScopePtr() : m_pPtr(nullptr)					{ }
 	FScopePtr(T* p) : m_pPtr(p)						{ }
 	~FScopePtr()							 		{ delete m_pPtr; }
 
-	void Reset(T* p = nullptr)							{ delete m_pPtr; m_pPtr = p; }
+	void Reset(T* p = nullptr)						{ delete m_pPtr; m_pPtr = p; }
 
 	F_FORCEINLINE T& operator * ()					{ return *m_pPtr; }
 	F_FORCEINLINE T* operator -> ()					{ return m_pPtr; }

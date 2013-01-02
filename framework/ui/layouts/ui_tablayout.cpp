@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_button.h>
 #include "ui_tablayout.h"
@@ -73,7 +74,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 	if (m_Tabs.IsValidIndex(m_iActiveTab))
 	{
 		FCanvasRect ChildRect = LayoutRect;
-		ChildRect.MoveTop(TabBounds.GetHeight());
+		ChildRect.MoveTopEdge(TabBounds.GetHeight());
 		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
 	}
 }
@@ -114,7 +115,7 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
 // Function:	Event_ClickTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTabLayout::Event_ClickTab(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FTabLayout::Event_ClickTab(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FButton>& Source = Event->GetSourceWidget();
 	const int nTabs = m_Tabs.GetLength();
@@ -129,6 +130,8 @@ bool FTabLayout::Event_ClickTab(const FArrangedWidget&, const FSharedPtr<FWidget
 	}
 
 	UpdateButtonStatus();
+
+	ArrangedWidget.InvokeEvent("TabLayout:OnChangeTab", FNew FWidgetEvent_Parameter<int>(m_iActiveTab));
 
 	return true;
 }

@@ -49,7 +49,7 @@ public:
 	// Register a event
 	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&);
 	// Invoke a event
-	bool Invoke(FUserInterface* pUserInterface, const FArrangedWidget& ArrangedOwner, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
+	bool Invoke(const FArrangedWidget& ArrangedOwner, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
 	LDelegateMap m_Events;

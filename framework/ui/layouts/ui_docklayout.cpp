@@ -32,22 +32,22 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 		{
 		case DOCK_TOP:
 			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
-			LayoutRect.MoveTop(DesiredSize[1]);
+			LayoutRect.MoveTopEdge(DesiredSize[1]);
 			ChildRect.SetBottom(LayoutRect.GetTop());
 			break;
 		case DOCK_LEFT:
 			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
-			LayoutRect.MoveLeft(DesiredSize[0]);
+			LayoutRect.MoveLeftEdge(DesiredSize[0]);
 			ChildRect.SetRight(LayoutRect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
 			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
-			LayoutRect.MoveBottom(-DesiredSize[1]);
+			LayoutRect.MoveBottomEdge(-DesiredSize[1]);
 			ChildRect.SetTop(LayoutRect.GetBottom());
 			break;
 		case DOCK_RIGHT:
 			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
-			LayoutRect.MoveRight(-DesiredSize[0]);
+			LayoutRect.MoveRightEdge(-DesiredSize[0]);
 			ChildRect.SetLeft(LayoutRect.GetRight());
 			break;
 		case DOCK_FILL:

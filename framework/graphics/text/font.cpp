@@ -73,7 +73,7 @@ FTypeFace::~FTypeFace()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTypeFace::Load(FInputStream& rStream)
 {
-	F_ASSERT2(m_pPrivateData == nullptr, "Font already loaded");
+	F_ASSERT2(m_pPrivateData == nullptr, "Type face already loaded");
 
 	if (!rStream.IsReady())
 		return false;
@@ -102,7 +102,7 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size)
 
 	// Add to the cache
 	FSharedPtr<FFont> Font(FNew FFont(GetThis(), Size));
-	m_FontCache[Key] = Font;
+	//m_FontCache[Key] = Font; // Disabled until circular dependency is fixed
 	return Font;
 }
 

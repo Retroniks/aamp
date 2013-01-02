@@ -448,7 +448,7 @@ int NMemoryManager::DumpAllocations()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NMemoryManager::ValidateMemory()
 {
-	F_SCOPE(NMemoryManager::ValidateMemory);
+	F_PROFILER_SCOPE(NMemoryManager::ValidateMemory);
 	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
 
 	SMemoryBlock* pCurrentBlock = g_pFirst;

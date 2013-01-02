@@ -33,28 +33,34 @@ FUserInterface::~FUserInterface()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Clear
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUserInterface::Clear()
+{
+	m_RootWidget.Reset();
+	m_LockedFocusWidget.Reset();
+	m_pFocusedWidgetArranged = nullptr;
+	m_pHoveredWidgetArranged = nullptr;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
-	F_SCOPE(FUserInterface::Update);
+	F_PROFILER_SCOPE();
 
 	if (m_RootWidget)
 	{
 		m_Allocator.Rewind();
 
 		// Arrange widgets recursively
-		{
-			F_SCOPE(FUserInterface::ArrangeRecursively);
-			ArrangeRecursively(pStyleSheet, Viewport);
-		}
+		ArrangeRecursively(pStyleSheet, Viewport);
 
 		// Update arranged widgets
-		{
-			F_SCOPE(FUserInterface::UpdateRecursively);
-			UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgets);
-		}
+		UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgets);
 
 		// Find the widget hovered by the mouse cursor
 		FSharedPtr<FWidget> NewHoveredWidget = FindHoveredWidget();
@@ -102,7 +108,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewpor
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport)
 {
-	F_SCOPE(FUserInterface::Paint);
+	F_PROFILER_SCOPE();
 
 	// Paint arranged widgets
 	pCanvas->PushViewport(Viewport);

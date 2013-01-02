@@ -209,9 +209,9 @@ void FScrollBarVertical::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 	ThumbRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, ThumbPosition);
 
 	if (m_Speed > SCROLL_DEADZONE)
-		ThumbRect.MoveTop(FRoundInt(m_Speed*-SCROLL_STICKINESS));
+		ThumbRect.MoveTopEdge(FRoundInt(m_Speed*-SCROLL_STICKINESS));
 	else if (m_Speed < -SCROLL_DEADZONE) 
-		ThumbRect.MoveBottom(FRoundInt(m_Speed*-SCROLL_STICKINESS));
+		ThumbRect.MoveBottomEdge(FRoundInt(m_Speed*-SCROLL_STICKINESS));
 
 	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.BACKGROUND", Rect);
 	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB", ThumbRect);

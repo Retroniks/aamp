@@ -1,15 +1,13 @@
 #include <cstdio>
-#include <framework/base/array.h>
 #include <framework/base/random.h>
-#include <framework/base/file.h>
-#include <framework/base/filepath.h>
-#include <framework/base/stepinfo.h>
-#include <framework/system/system.h>
-#include <framework/system/threadpool.h>
+#include <framework/base/io/file.h>
+#include <framework/base/adt/array.h>
+#include <framework/base/adt/path.h>
+#include <framework/app/application.h>
+#include <framework/base/sys/threadpool.h>
 #include <framework/input/inputdrv.h>
-#include <framework/render/image.h>
-#include <framework/render/texture.h>
-#include <framework/render/renderdrv.h>
+#include <framework/graphics/raster/image.h>
+#include <framework/graphics/render/renderdrv.h>
 
 #include <sdk/glew/glew.h>
 
@@ -94,7 +92,7 @@ public:
 		m_RenderDrv.Destroy();
 	}
 
-	void OnFile(const FFilePath& ParentDirectory, const char* pName)
+	void OnFile(const FPath& ParentDirectory, const char* pName)
 	{
 		CString CompletePath = ParentDirectory;
 		CompletePath += pName;

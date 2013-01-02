@@ -6,7 +6,7 @@
 
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
-#include <framework/ui/ui_event_generic.h>
+#include <framework/ui/ui_commonevents.h>
 #include <framework/input/inputdrv.h>
 #include "ui_propertywidgets.h"
 
@@ -147,10 +147,10 @@ ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, cons
 void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
 	rKeyRect = Rect;
-	rKeyRect.MoveRight(-Rect.GetWidth() / 2);
+	rKeyRect.MoveRightEdge(-Rect.GetWidth() / 2);
 
 	rValueRect = Rect;
-	rValueRect.MoveLeft(Rect.GetWidth() / 2);
+	rValueRect.MoveLeftEdge(Rect.GetWidth() / 2);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -321,9 +321,9 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 {
 	m_CheckBox = FClassFactory::Create<FCheckBox>();
 	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
-	m_CheckBox->SetEvent("CheckBox:Change");
+	m_CheckBox->SetEvent("CheckBox:OnChange");
 
-	m_EventHandler.Register("CheckBox:Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
+	m_EventHandler.Register("CheckBox:OnChange", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -332,8 +332,8 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FPropertyWidgetCheckBox::Event_CheckBoxChange(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidgetEvent_CheckBox> EventCheckBox = Event;
-	bool bChecked = EventCheckBox->GetStatus() == FCheckBox::STATUS_CHECKED;
+	FSharedPtr<FCheckBox::LEventClass> EventCheckBox = Event;
+	bool bChecked = EventCheckBox->GetParameter() == FCheckBox::STATUS_CHECKED;
 	SetPropertyValue(bChecked);
 	return true;
 }

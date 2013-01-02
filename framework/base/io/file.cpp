@@ -303,8 +303,8 @@ fint FFileWriter::GetPosition() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FFileWriter::Flush()
 {
-	F_ASSERT(IsReady());
-	fflush((FILE*)m_pHandle);
+	if (m_pHandle)
+		fflush((FILE*)m_pHandle);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

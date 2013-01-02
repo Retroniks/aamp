@@ -540,7 +540,7 @@ void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 	vec3 v = Wp1 - Wp0;
 	vec3 n0, n1;
 
-	if (FAbs(v.y) > FAbs(v.x))
+	if (FMath::Abs(v.y) > FMath::Abs(v.x))
 		n0 = Cross(v, vec3(1, 0, 0));
 	else
 		n0 = Cross(v, vec3(0, 1, 0));

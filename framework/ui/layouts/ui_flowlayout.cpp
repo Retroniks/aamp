@@ -25,7 +25,7 @@ public:
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
 	// Calculate desired size
-	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
 
 private:
 	// Arrange a row of children to left
@@ -66,7 +66,7 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 			RightAlignedRects.Clear();
 			LeftAlignedRects.Clear();
 
-			RowFreeSpace = LayoutRect.GetLeft();
+			RowFreeSpace = LayoutRect.GetWidth();
 			RowPosition += RowHeight;
 			RowHeight = 0;
 		}

@@ -157,7 +157,7 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 	{
 		FWidgetEventHandler* pEventHandler = pArrangedWidget->m_pWidget->GetEventHandler();
 
-		if (pEventHandler && pEventHandler->Invoke(m_pUserInterface, *pArrangedWidget, NameHash, Event))
+		if (pEventHandler && pEventHandler->Invoke(*pArrangedWidget, NameHash, Event))
 			return true; // Successfully invoked the event
 
 		pArrangedWidget = pArrangedWidget->m_pParent;

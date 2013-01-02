@@ -99,3 +99,5 @@ F_FORCEINLINE FStringHash::FStringHash(const char (&Str)[N])
 	m_String = Str;
 #endif
 }
+
+#define F_DECLARE_UNIQUE_CONSTANT(Name) const uint32 Name = FHash32(#Name)

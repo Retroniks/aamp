@@ -2,127 +2,124 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="base">
-      <UniqueIdentifier>{991dc409-d823-4af9-a47c-cbfc6533d91b}</UniqueIdentifier>
+      <UniqueIdentifier>{5e056daa-30e8-4268-a109-559ea31cea57}</UniqueIdentifier>
     </Filter>
     <Filter Include="base\cpu">
-      <UniqueIdentifier>{602972e8-ac29-4848-9756-5aace60a2888}</UniqueIdentifier>
+      <UniqueIdentifier>{48fe6e9c-6e6f-4468-978d-6c70f2a59031}</UniqueIdentifier>
     </Filter>
     <Filter Include="base\adt">
-      <UniqueIdentifier>{02c63dde-4625-4c82-90e2-f821af8c88ca}</UniqueIdentifier>
+      <UniqueIdentifier>{b95a63b9-4dd8-416b-8fdd-632acaf371b5}</UniqueIdentifier>
     </Filter>
     <Filter Include="base\sys">
-      <UniqueIdentifier>{17101658-8002-4403-801c-1485803bdc28}</UniqueIdentifier>
+      <UniqueIdentifier>{aff9f059-87fd-480c-bdef-06e7ea89b263}</UniqueIdentifier>
     </Filter>
     <Filter Include="base\io">
-      <UniqueIdentifier>{7c8e2077-4527-4d36-8181-11b175407914}</UniqueIdentifier>
+      <UniqueIdentifier>{d4518572-a691-47a0-b5d9-41620d114538}</UniqueIdentifier>
     </Filter>
     <Filter Include="base\mem">
-      <UniqueIdentifier>{9bd419bd-349f-420b-a624-39039f89f596}</UniqueIdentifier>
+      <UniqueIdentifier>{b4c8a153-7aee-46fa-b82f-3698585bea9c}</UniqueIdentifier>
     </Filter>
     <Filter Include="base\debug">
-      <UniqueIdentifier>{813e4b9a-25cd-41b4-9316-4138aac11933}</UniqueIdentifier>
+      <UniqueIdentifier>{3cfc7160-095e-4d00-a3e5-888ee3397acb}</UniqueIdentifier>
     </Filter>
     <Filter Include="base\math">
-      <UniqueIdentifier>{71f078a4-800a-46c2-a59c-faab02d02e48}</UniqueIdentifier>
+      <UniqueIdentifier>{99a9d257-06f3-4bd8-b7fa-31732921e811}</UniqueIdentifier>
     </Filter>
     <Filter Include="audio">
-      <UniqueIdentifier>{7608f8d5-5037-41f4-81fa-ba26274e8a15}</UniqueIdentifier>
+      <UniqueIdentifier>{4940cd84-ecb8-4886-864c-d0442ad1565a}</UniqueIdentifier>
     </Filter>
     <Filter Include="audio\mixer">
-      <UniqueIdentifier>{33b28aff-7d05-4ae3-bc0a-c2b6b0151ca3}</UniqueIdentifier>
+      <UniqueIdentifier>{44b68ccc-b32f-49f6-b0c5-96ff9d63746d}</UniqueIdentifier>
     </Filter>
     <Filter Include="audio\mixer\dsp">
-      <UniqueIdentifier>{8a071249-381b-4732-b2aa-de6a6e549adc}</UniqueIdentifier>
+      <UniqueIdentifier>{247117ce-185d-400e-b29d-24bdc37dd898}</UniqueIdentifier>
     </Filter>
     <Filter Include="audio\mod">
-      <UniqueIdentifier>{b1b6e29a-cf33-44fc-90cc-eb00bc30e1de}</UniqueIdentifier>
+      <UniqueIdentifier>{2c8fb184-0de2-4f14-adff-08c66b28f637}</UniqueIdentifier>
     </Filter>
     <Filter Include="audio\sample">
-      <UniqueIdentifier>{4bbd9dbe-6a49-4a2d-a8fd-965726b9695b}</UniqueIdentifier>
+      <UniqueIdentifier>{b091b86c-8b6b-4312-bb9e-599c4c2a1081}</UniqueIdentifier>
     </Filter>
     <Filter Include="terminal">
-      <UniqueIdentifier>{5017d6cc-0e1e-4bb4-8667-2f18bbd5ac25}</UniqueIdentifier>
+      <UniqueIdentifier>{e36878b3-8b24-40ff-b7ce-da3a6e5c9f49}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv">
-      <UniqueIdentifier>{a4a233ff-0e96-454a-957b-dbca74d22d2b}</UniqueIdentifier>
+      <UniqueIdentifier>{b3f8a76b-12ef-4774-9464-9ff2c618f4c2}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\render_opengl">
-      <UniqueIdentifier>{18536e4c-7930-4af3-ac26-91fd1db5b877}</UniqueIdentifier>
+      <UniqueIdentifier>{3bb10797-7acd-4144-ad7f-c28e2daa50d1}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\audio_portaudio">
-      <UniqueIdentifier>{370e53d8-51fb-457a-ba6d-6c0ad23bc187}</UniqueIdentifier>
+      <UniqueIdentifier>{cc8d81d9-003f-4846-ae5b-a0b8b2510d9e}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\render_null">
-      <UniqueIdentifier>{20f8f80b-c898-4f63-865a-24c44edce454}</UniqueIdentifier>
+      <UniqueIdentifier>{2f6a319d-b42c-4b4d-8bf0-760edce94b5c}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\net_posix">
-      <UniqueIdentifier>{23bff2d9-152b-4097-b559-4183513f20c7}</UniqueIdentifier>
+      <UniqueIdentifier>{5eb1e494-a54f-4307-aaaf-a2c800b6a437}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\input_glfw">
-      <UniqueIdentifier>{bbd9681e-e907-41de-b45d-a43a9dee23bf}</UniqueIdentifier>
+      <UniqueIdentifier>{38fe4234-be46-4c44-b9da-8ef4edbb688b}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\input_winconsole">
-      <UniqueIdentifier>{b37135b0-fb05-4f93-b276-d8a83f86683c}</UniqueIdentifier>
+      <UniqueIdentifier>{ebc2ca9a-73d4-45f7-a0cd-3fca3450d47c}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\base_win">
-      <UniqueIdentifier>{e4d426e8-03bf-4d86-8851-0eff050028a0}</UniqueIdentifier>
+      <UniqueIdentifier>{cf79cd25-381c-44ff-b3e5-856347d8ba59}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\base_glfw">
-      <UniqueIdentifier>{a4cedb38-3b76-428b-b657-cd95d13aa366}</UniqueIdentifier>
+      <UniqueIdentifier>{63e989ee-0d9d-4ac6-b26a-735a3ccd8b76}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\base_sdl">
-      <UniqueIdentifier>{74dc79cc-7bc2-42de-b8de-7954eb97b11f}</UniqueIdentifier>
+      <UniqueIdentifier>{d9b706e7-6ec8-4994-8433-11714d208463}</UniqueIdentifier>
     </Filter>
     <Filter Include="drv\base_posix">
-      <UniqueIdentifier>{9aed6d51-77f7-4ca4-8dbd-e2a4fed29f5b}</UniqueIdentifier>
+      <UniqueIdentifier>{5573dcf5-162b-4cfb-9c3e-914d376d128a}</UniqueIdentifier>
     </Filter>
     <Filter Include="build">
-      <UniqueIdentifier>{9a2c1a9f-1136-46f1-899c-e8af6f57fc9e}</UniqueIdentifier>
+      <UniqueIdentifier>{95ae7abb-1ec3-4845-971b-d767e9853d4d}</UniqueIdentifier>
     </Filter>
     <Filter Include="build\targets">
-      <UniqueIdentifier>{b6fcbe5b-c5f6-4168-845d-34da0f738a9a}</UniqueIdentifier>
+      <UniqueIdentifier>{a906e643-fc11-4607-88cd-f68820d4dced}</UniqueIdentifier>
     </Filter>
     <Filter Include="build\configs">
-      <UniqueIdentifier>{00b2201f-bb73-436c-ab27-44410be73fdf}</UniqueIdentifier>
+      <UniqueIdentifier>{9ecb3ab1-2da7-4745-b765-114d3f71aeb5}</UniqueIdentifier>
     </Filter>
     <Filter Include="build\system">
-      <UniqueIdentifier>{cb251469-8e02-43da-8527-0266b2ebe976}</UniqueIdentifier>
+      <UniqueIdentifier>{b3fbc942-fbe3-4372-83fa-123bf837cd70}</UniqueIdentifier>
     </Filter>
     <Filter Include="input">
-      <UniqueIdentifier>{0eef2dfc-2296-4962-ae6d-da0cb01dc304}</UniqueIdentifier>
+      <UniqueIdentifier>{e6a743e7-636c-4663-9f47-a920689f63f8}</UniqueIdentifier>
     </Filter>
     <Filter Include="graphics">
-      <UniqueIdentifier>{24fc72b2-ad10-4e2d-9117-1eed90d56939}</UniqueIdentifier>
+      <UniqueIdentifier>{0e4f6db2-ffb9-4cd4-b60c-5971346af039}</UniqueIdentifier>
     </Filter>
     <Filter Include="graphics\util">
-      <UniqueIdentifier>{05c8f8d2-3f8b-4520-a436-13769e2abcc8}</UniqueIdentifier>
+      <UniqueIdentifier>{faf86ff5-1716-47b9-bb30-2924a67c6683}</UniqueIdentifier>
     </Filter>
     <Filter Include="graphics\render">
-      <UniqueIdentifier>{dca74efd-54e1-4054-982b-cb8d5a66e626}</UniqueIdentifier>
+      <UniqueIdentifier>{4ed1cf36-73dc-4636-8ea4-4f8c387dc475}</UniqueIdentifier>
     </Filter>
     <Filter Include="graphics\raster">
-      <UniqueIdentifier>{53ff7df0-5ab7-4dd9-82c9-47c5e17485cf}</UniqueIdentifier>
+      <UniqueIdentifier>{00b7b812-251c-4221-926d-a9a162b5e948}</UniqueIdentifier>
     </Filter>
     <Filter Include="graphics\text">
-      <UniqueIdentifier>{4b574e5a-1c42-4ac6-ae7d-880094e3fb0c}</UniqueIdentifier>
+      <UniqueIdentifier>{6bbaa24d-d8ae-46bb-b185-06f76c3a5bb2}</UniqueIdentifier>
     </Filter>
     <Filter Include="net">
-      <UniqueIdentifier>{d54cddfb-009b-4ba1-8933-16dc31d0835e}</UniqueIdentifier>
+      <UniqueIdentifier>{296c452d-e929-4ffa-a18a-845ddc52a05a}</UniqueIdentifier>
     </Filter>
     <Filter Include="app">
-      <UniqueIdentifier>{0cbf5b6b-c5d7-4706-b1e0-1593f21e4230}</UniqueIdentifier>
+      <UniqueIdentifier>{c143a997-25fe-40db-8d58-131e1be3ee78}</UniqueIdentifier>
     </Filter>
     <Filter Include="ui">
-      <UniqueIdentifier>{67eecbae-a7bb-4013-8e46-6d0ef5390504}</UniqueIdentifier>
+      <UniqueIdentifier>{dc6b9bfa-1ac0-49b1-b103-217fe0e52a12}</UniqueIdentifier>
     </Filter>
     <Filter Include="ui\widgets">
-      <UniqueIdentifier>{ccf8d32a-4f97-48ae-86f2-c22f6a550193}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="base\time">
-      <UniqueIdentifier>{606243e2-ffdb-4353-9b28-9d4dc65415b5}</UniqueIdentifier>
+      <UniqueIdentifier>{e61f89f2-2278-4b7e-9f97-d99b1a8caa8a}</UniqueIdentifier>
     </Filter>
     <Filter Include="ui\layouts">
-      <UniqueIdentifier>{afb75fac-3448-42b6-b5b7-ccfa258ed1bc}</UniqueIdentifier>
+      <UniqueIdentifier>{57aff5e9-59f2-4e8f-97e8-f39eeaaa8643}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -148,6 +145,9 @@
       <Filter>base</Filter>
     </ClCompile>
     <ClCompile Include="..\base\random.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\timer.cpp">
       <Filter>base</Filter>
     </ClCompile>
     <ClCompile Include="..\base\tracelog.cpp">
@@ -189,6 +189,9 @@
     <ClCompile Include="..\base\debug\debug.cpp">
       <Filter>base\debug</Filter>
     </ClCompile>
+    <ClCompile Include="..\base\debug\profiler.cpp">
+      <Filter>base\debug</Filter>
+    </ClCompile>
     <ClCompile Include="..\base\math\boundbox.cpp">
       <Filter>base\math</Filter>
     </ClCompile>
@@ -205,6 +208,9 @@
       <Filter>base\math</Filter>
     </ClCompile>
     <ClCompile Include="..\base\math\mat4.cpp">
+      <Filter>base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\base\math\mathutil.cpp">
       <Filter>base\math</Filter>
     </ClCompile>
     <ClCompile Include="..\base\math\noise.cpp">
@@ -372,7 +378,13 @@
     <ClCompile Include="..\ui\ui_compoundwidget.cpp">
       <Filter>ui</Filter>
     </ClCompile>
+    <ClCompile Include="..\ui\ui_display.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
     <ClCompile Include="..\ui\ui_event.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_eventcontext.cpp">
       <Filter>ui</Filter>
     </ClCompile>
     <ClCompile Include="..\ui\ui_widget.cpp">
@@ -390,29 +402,8 @@
     <ClCompile Include="..\ui\widgets\ui_window.cpp">
       <Filter>ui\widgets</Filter>
     </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_listview.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_scrollbar.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\graphics\text\glyphcache.cpp">
-      <Filter>graphics\text</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_treewidget.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\base\time\timer.cpp">
-      <Filter>base\time</Filter>
-    </ClCompile>
-    <ClCompile Include="..\base\time\time.cpp">
-      <Filter>base\time</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_checkbox.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_propertywidgets.cpp">
-      <Filter>ui\widgets</Filter>
+    <ClCompile Include="..\ui\ui_stylesheet.cpp">
+      <Filter>ui</Filter>
     </ClCompile>
     <ClCompile Include="..\ui\layouts\ui_docklayout.cpp">
       <Filter>ui\layouts</Filter>
@@ -426,41 +417,14 @@
     <ClCompile Include="..\ui\layouts\ui_layout.cpp">
       <Filter>ui\layouts</Filter>
     </ClCompile>
+    <ClCompile Include="..\ui\layouts\ui_splitlayout.cpp">
+      <Filter>ui\layouts</Filter>
+    </ClCompile>
     <ClCompile Include="..\ui\layouts\ui_stacklayout.cpp">
       <Filter>ui\layouts</Filter>
     </ClCompile>
     <ClCompile Include="..\ui\layouts\ui_tablayout.cpp">
       <Filter>ui\layouts</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui_stylesheet.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_listwidgets.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_selectablewidget.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui_common.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\base\debug\profile.cpp">
-      <Filter>base\debug</Filter>
-    </ClCompile>
-    <ClCompile Include="..\base\math\math.cpp">
-      <Filter>base\math</Filter>
-    </ClCompile>
-    <ClCompile Include="..\base\math\vectormath.cpp">
-      <Filter>base\math</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_colorpicker.cpp">
-      <Filter>ui\widgets</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -486,6 +450,12 @@
       <Filter>base</Filter>
     </ClInclude>
     <ClInclude Include="..\base\random.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\stepinfo.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\timer.h">
       <Filter>base</Filter>
     </ClInclude>
     <ClInclude Include="..\base\tracelog.h">
@@ -575,6 +545,9 @@
     <ClInclude Include="..\base\debug\debug.h">
       <Filter>base\debug</Filter>
     </ClInclude>
+    <ClInclude Include="..\base\debug\profiler.h">
+      <Filter>base\debug</Filter>
+    </ClInclude>
     <ClInclude Include="..\base\math\boundbox.h">
       <Filter>base\math</Filter>
     </ClInclude>
@@ -591,6 +564,9 @@
       <Filter>base\math</Filter>
     </ClInclude>
     <ClInclude Include="..\base\math\mat4.h">
+      <Filter>base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\base\math\mathutil.h">
       <Filter>base\math</Filter>
     </ClInclude>
     <ClInclude Include="..\base\math\noise.h">
@@ -731,52 +707,25 @@
     <ClInclude Include="..\ui\ui_compoundwidget.h">
       <Filter>ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\ui\ui_display.h">
+      <Filter>ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\ui\ui_event.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_eventcontext.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_eventimpl.h">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="..\ui\ui_widget.h">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_button.h">
+    <ClInclude Include="..\ui\widgets\ui_mainframe.h">
       <Filter>ui\widgets</Filter>
     </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_textbox.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_label.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_listview.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_scrollbar.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\graphics\text\glyphcache.h">
-      <Filter>graphics\text</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_treewidget.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\time\time.h">
-      <Filter>base\time</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\time\timer.h">
-      <Filter>base\time</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\time\stepinfo.h">
-      <Filter>base\time</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_util.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_checkbox.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_propertywidgets.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_event_generic.h">
+    <ClInclude Include="..\ui\ui_stylesheet.h">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="..\ui\layouts\ui_docklayout.h">
@@ -790,45 +739,6 @@
     </ClInclude>
     <ClInclude Include="..\ui\layouts\ui_tablayout.h">
       <Filter>ui\layouts</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\math\margin.h">
-      <Filter>base\math</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_propertygrid.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_stylesheet.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_selectablewidget.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_listwidgets.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_mainframe.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_common.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\debug\profile.h">
-      <Filter>base\debug</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\math\math.h">
-      <Filter>base\math</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\math\vectormath.h">
-      <Filter>base\math</Filter>
-    </ClInclude>
-    <ClInclude Include="..\base\numericlimits.h">
-      <Filter>base</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_colorpicker.h">
-      <Filter>ui\widgets</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

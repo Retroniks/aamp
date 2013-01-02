@@ -1,4 +1,4 @@
-#include <framework/base/libc.h>
+#include <framework/base/math/math.h>
 #include "tinyptc/tinyptc.h"
 #include "display.h"
 
@@ -58,8 +58,8 @@ void DDisplay::Line(int startx, int starty, int endx, int endy, uint32 color)
 	else incy=-1;
 
 	/* determine which distance is greater */
-	delta_x=FAbs(delta_x);
-	delta_y=FAbs(delta_y);
+	delta_x=FMath::Abs(delta_x);
+	delta_y=FMath::Abs(delta_y);
 	if(delta_x>delta_y) distance=delta_x;
 	else distance=delta_y;
 

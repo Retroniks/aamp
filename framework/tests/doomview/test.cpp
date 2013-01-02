@@ -1,9 +1,9 @@
 #include <framework/base/libc.h>
 #include <framework/base/random.h>
-#include <framework/base/timer.h>
-#include <framework/base/stepinfo.h>
+#include <framework/base/time/timer.h>
+#include <framework/base/time/stepinfo.h>
 #include <framework/base/adt/string.h>
-#include <framework/base/math/mathutil.h>
+#include <framework/base/math/math.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
@@ -27,10 +27,10 @@
 //	{
 //		fp32 a0 = F_FP32_PI2 * i / nEdges;
 //		fp32 a1 = F_FP32_PI2 * (i+1) / nEdges;
-//		fp32 s0 = FSin(a0);
-//		fp32 s1 = FSin(a1);
-//		fp32 c0 = FCos(a0);
-//		fp32 c1 = FCos(a1);
+//		fp32 s0 = FMath::Sin(a0);
+//		fp32 s1 = FMath::Sin(a1);
+//		fp32 c0 = FMath::Cos(a0);
+//		fp32 c1 = FMath::Cos(a1);
 //		Edges[i].m_Vertices[1] = 4*vec2(c0, s0);
 //		Edges[i].m_Vertices[0] = 4*vec2(c1, s1);
 //		Edges[i].m_iLowerTexture = i % 6;
@@ -100,13 +100,13 @@ int main()
 			PlayerAngleVel -= LookDamping*dT*PlayerAngleVel;
 
 			if (IsKeyDown('W'))
-				PlayerVel += dT * WalkSpeed * vec3(FSin(PlayerAngle), FCos(PlayerAngle), 0);
+				PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle), FMath::Cos(PlayerAngle), 0);
 			if (IsKeyDown('S'))
-				PlayerVel -= dT * WalkSpeed * vec3(FSin(PlayerAngle), FCos(PlayerAngle), 0);
+				PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle), FMath::Cos(PlayerAngle), 0);
 			if (IsKeyDown('Q'))
-				PlayerVel -= dT * WalkSpeed * vec3(FSin(PlayerAngle+F_FP32_PIHALF), FCos(PlayerAngle+F_FP32_PIHALF), 0);
+				PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle+F_FP32_PIHALF), FMath::Cos(PlayerAngle+F_FP32_PIHALF), 0);
 			if (IsKeyDown('E'))
-				PlayerVel += dT * WalkSpeed * vec3(FSin(PlayerAngle+F_FP32_PIHALF), FCos(PlayerAngle+F_FP32_PIHALF), 0);
+				PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle+F_FP32_PIHALF), FMath::Cos(PlayerAngle+F_FP32_PIHALF), 0);
 			if (IsKeyDown('R'))
 				PlayerVel.z += dT * 1500;
 			if (IsKeyDown('F'))
@@ -121,7 +121,7 @@ int main()
 				WantedShearing += 250;
 
 			if (PlayerShearing != WantedShearing)
-				PlayerShearing = FMathUtil::Lerp(PlayerShearing, WantedShearing, 5*dT);
+				PlayerShearing = FMath::Lerp(PlayerShearing, WantedShearing, 5*dT);
 
 			if (PlayerVel.x != 0 || PlayerVel.y != 0 || PlayerVel.z != 0)
 			{
@@ -134,7 +134,7 @@ int main()
 
 			const DSector* pSector = World->GetSector(vec2(PlayerPos.x, PlayerPos.y));
 			fp32 NewZ = pSector->m_FloorHeight + 40;
-			PlayerPos.z = FMathUtil::Lerp(PlayerPos.z, NewZ, 10*dT);
+			PlayerPos.z = FMath::Lerp(PlayerPos.z, NewZ, 10*dT);
 		}
 
 		// Render view

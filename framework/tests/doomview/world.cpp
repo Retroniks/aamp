@@ -135,7 +135,7 @@ void DWorld::RenderBlueprint(DRenderContext* pRC)
 	int nE = m_Lines.GetLength();
 	int nV = m_Vertices.GetLength();
 
-	fp32 Scale = 0.15f + 0.005f*(fp32)FSin(F_FP64_PI * FSystem::GetTime());
+	fp32 Scale = 0.15f + 0.005f*(fp32)FMath::Sin(F_FP64_PI * FSystem::GetTime());
 
 	for (int i = 0; i < nE; i++)
 	{

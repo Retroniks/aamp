@@ -23,6 +23,8 @@ F_CLASS_LINK(FColorWidget);
 F_CLASS_LINK(FColorPicker);
 F_CLASS_LINK(FPropertyGrid);
 F_CLASS_LINK(FScrollBarVertical);
+F_CLASS_LINK(FVerticalSplitLayout);
+F_CLASS_LINK(FHorizontalSplitLayout);
 F_CLASS_LINK(FIconStringListWidget);
 F_CLASS_LINK(FPropertyWidgetTextBox);
 F_CLASS_LINK(FPropertyWidgetConstraint_Clamp);

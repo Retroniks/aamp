@@ -691,7 +691,7 @@ void FRenderDriver_OpenGL::Uninstall()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDriver_OpenGL::PageFlip()
 {
-	F_SCOPE(FRenderDriver_OpenGL::PageFlip);
+	F_PROFILER_SCOPE();
 
 	F_RENDER_CHECKERRORS;
 

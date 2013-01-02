@@ -106,13 +106,13 @@ public:
 	// Uniformly move all edges by the specified offset
 	void Enlarge(T Delta) { m_Left -= Delta; m_Top -= Delta; m_Right += Delta; m_Bottom += Delta; }
 	// Move top edge by the specified offset
-	void MoveTop(T Delta) { m_Top = FMin(m_Top + Delta, m_Bottom); }
+	void MoveTopEdge(T Delta) { m_Top = FMin(m_Top + Delta, m_Bottom); }
 	// Move left edge by the specified offset
-	void MoveLeft(T Delta) { m_Left = FMin(m_Left + Delta, m_Right); }
+	void MoveLeftEdge(T Delta) { m_Left = FMin(m_Left + Delta, m_Right); }
 	// Move right edge by the specified offset
-	void MoveRight(T Delta) { m_Right = FMax(m_Right + Delta, m_Left); }
+	void MoveRightEdge(T Delta) { m_Right = FMax(m_Right + Delta, m_Left); }
 	// Move bottom edge by the specified offset
-	void MoveBottom(T Delta) { m_Bottom = FMax(m_Bottom + Delta, m_Top); }
+	void MoveBottomEdge(T Delta) { m_Bottom = FMax(m_Bottom + Delta, m_Top); }
 
 	// Offset position by the offset vector
 	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Left + Offset[0], m_Top + Offset[1], m_Right + Offset[0], m_Bottom + Offset[1]); }
@@ -213,7 +213,7 @@ void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FR
 	case F_RECT_HALIGN_RIGHT_OF: OffsetH += LayoutRect.GetWidth(); break;
 	case F_RECT_HALIGN_RIGHT: OffsetH += LayoutRect.GetWidth() - GetWidth(); break;
 	case F_RECT_HALIGN_CENTER: OffsetH += (LayoutRect.GetWidth() - GetWidth()) / 2; break;
-	case F_RECT_HALIGN_NONE: OffsetH -= LayoutRect.m_Left - m_Left;
+	case F_RECT_HALIGN_NONE: OffsetH = HorizontalOffset;
 	}
 
 	// Align vertically
@@ -223,7 +223,7 @@ void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FR
 	case F_RECT_VALIGN_BELOW: OffsetV += LayoutRect.GetHeight(); break;
 	case F_RECT_VALIGN_BOTTOM: OffsetV += LayoutRect.GetHeight() - GetHeight(); break;
 	case F_RECT_VALIGN_CENTER: OffsetV += (LayoutRect.GetHeight() - GetHeight()) / 2; break;
-	case F_RECT_VALIGN_NONE: OffsetH -= LayoutRect.m_Top - m_Top;
+	case F_RECT_VALIGN_NONE: OffsetV = VerticalOffset;
 	}
 
 	m_Top += OffsetV;

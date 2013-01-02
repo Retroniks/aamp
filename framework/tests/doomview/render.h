@@ -4,15 +4,15 @@
 #include <framework/base/adt/array.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
-#include <framework/base/math/mathutil.h>
+#include <framework/base/math/math.h>
 #include <framework/graphics/raster/image.h>
 #include <framework/graphics/util/color.h>
 
 const int VP_WIDTH			= 1280;
 const int VP_HEIGHT			= 720;
-const fp32 VP_VFOV			= FMathUtil::DegToRad(90.0f);
+const fp32 VP_VFOV			= FMath::DegToRad(90.0f);
 const fp32 VP_ASPECTRATIO	= (fp32)VP_WIDTH / (fp32)VP_HEIGHT;
-const fp32 VP_VIEWPLANEDIST	= FCot(VP_VFOV/2);
+const fp32 VP_VIEWPLANEDIST	= FMath::Cot(VP_VFOV/2);
 const fp32 VP_PROJCOEFF_X	= VP_VIEWPLANEDIST;
 const fp32 VP_PROJCOEFF_Y	= VP_VIEWPLANEDIST*VP_ASPECTRATIO;
 
@@ -45,8 +45,8 @@ public:
 	void SetAngle(fp32 Angle)
 	{
 		m_Angle = Angle;
-		m_AngleSin = FSin(m_Angle);
-		m_AngleCos = FCos(m_Angle);
+		m_AngleSin = FMath::Sin(m_Angle);
+		m_AngleCos = FMath::Cos(m_Angle);
 	}
 
 	void SetShearing(fp32 Shearing)
@@ -117,8 +117,8 @@ public:
 		m_bSky = bSky;
 		m_Width = Image.GetWidth();
 		m_Height = Image.GetHeight();
-		m_WidthBit = FLog2((uint32)m_Width);
-		m_HeightBit = FLog2((uint32)m_Height);
+		m_WidthBit = FMath::Log2((uint32)m_Width);
+		m_HeightBit = FMath::Log2((uint32)m_Height);
 		m_pData = FNew uint8 [m_Width * m_Height];
 
 		if (bFlip)

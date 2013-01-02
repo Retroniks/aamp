@@ -87,7 +87,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 			if (m_Children.IsNonEmpty())
 				rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_State, ButtonRect);
 
-			LayoutRect.MoveLeft(ButtonRect.GetWidth());
+			LayoutRect.MoveLeftEdge(ButtonRect.GetWidth());
 		}
 
 		// Arrange widget

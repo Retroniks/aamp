@@ -35,7 +35,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
+    <_ProjectFileVersion>10.0.40219.1</_ProjectFileVersion>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Dummy|Win32'">$(SolutionDir)$(Configuration)\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Dummy|Win32'">$(Configuration)\</IntDir>
     <NMakeBuildCommandLine Condition="'$(Configuration)|$(Platform)'=='Dummy|Win32'" />
@@ -62,10 +62,8 @@
     <ClCompile Include="..\base\guid.cpp" />
     <ClCompile Include="..\base\hash.cpp" />
     <ClCompile Include="..\base\libc.cpp" />
-    <ClCompile Include="..\base\math\vectormath.cpp" />
     <ClCompile Include="..\base\random.cpp" />
-    <ClCompile Include="..\base\time\time.cpp" />
-    <ClCompile Include="..\base\time\timer.cpp" />
+    <ClCompile Include="..\base\timer.cpp" />
     <ClCompile Include="..\base\tracelog.cpp" />
     <ClCompile Include="..\base\cpu\cpu_cl.cpp" />
     <ClCompile Include="..\base\adt\path.cpp" />
@@ -79,19 +77,18 @@
     <ClCompile Include="..\base\io\streamutil.cpp" />
     <ClCompile Include="..\base\memorymanager.cpp" />
     <ClCompile Include="..\base\debug\debug.cpp" />
-    <ClCompile Include="..\base\debug\profile.cpp" />
+    <ClCompile Include="..\base\debug\profiler.cpp" />
     <ClCompile Include="..\base\math\boundbox.cpp" />
     <ClCompile Include="..\base\math\clipvolume.cpp" />
     <ClCompile Include="..\base\math\geometryutil.cpp" />
     <ClCompile Include="..\base\math\intersect.cpp" />
     <ClCompile Include="..\base\math\linesegment.cpp" />
     <ClCompile Include="..\base\math\mat4.cpp" />
-    <ClCompile Include="..\base\math\math.cpp" />
+    <ClCompile Include="..\base\math\mathutil.cpp" />
     <ClCompile Include="..\base\math\noise.cpp" />
     <ClCompile Include="..\base\math\plane.cpp" />
     <ClCompile Include="..\base\math\spline.cpp" />
     <ClCompile Include="..\base\math\triangle.cpp" />
-    <ClCompile Include="..\graphics\text\glyphcache.cpp" />
     <ClCompile Include="..\audio\mixer\mixer.cpp" />
     <ClCompile Include="..\audio\mixer\dsp\dsp_allpassfilter.cpp" />
     <ClCompile Include="..\audio\mixer\dsp\dsp_chaineffect.cpp" />
@@ -146,26 +143,18 @@
     <ClCompile Include="..\ui\layouts\ui_flowlayout.cpp" />
     <ClCompile Include="..\ui\layouts\ui_gridlayout.cpp" />
     <ClCompile Include="..\ui\layouts\ui_layout.cpp" />
+    <ClCompile Include="..\ui\layouts\ui_splitlayout.cpp" />
     <ClCompile Include="..\ui\layouts\ui_stacklayout.cpp" />
     <ClCompile Include="..\ui\layouts\ui_tablayout.cpp" />
     <ClCompile Include="..\ui\ui_compoundwidget.cpp" />
-    <ClCompile Include="..\ui\ui.cpp" />
+    <ClCompile Include="..\ui\ui_display.cpp" />
     <ClCompile Include="..\ui\ui_event.cpp" />
+    <ClCompile Include="..\ui\ui_eventcontext.cpp" />
     <ClCompile Include="..\ui\ui_stylesheet.cpp" />
-    <ClCompile Include="..\ui\ui_common.cpp" />
     <ClCompile Include="..\ui\ui_widget.cpp" />
     <ClCompile Include="..\ui\widgets\ui_button.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_checkbox.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_colorpicker.cpp" />
     <ClCompile Include="..\ui\widgets\ui_label.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_listview.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_listwidgets.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_propertywidgets.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_scrollbar.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_selectablewidget.cpp" />
     <ClCompile Include="..\ui\widgets\ui_textbox.cpp" />
-    <ClCompile Include="..\ui\widgets\ui_treewidget.cpp" />
     <ClCompile Include="..\ui\widgets\ui_window.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -176,13 +165,9 @@
     <ClInclude Include="..\base\guid.h" />
     <ClInclude Include="..\base\hash.h" />
     <ClInclude Include="..\base\libc.h" />
-    <ClInclude Include="..\base\math\margin.h" />
-    <ClInclude Include="..\base\math\vectormath.h" />
-    <ClInclude Include="..\base\numericlimits.h" />
     <ClInclude Include="..\base\random.h" />
-    <ClInclude Include="..\base\time\stepinfo.h" />
-    <ClInclude Include="..\base\time\time.h" />
-    <ClInclude Include="..\base\time\timer.h" />
+    <ClInclude Include="..\base\stepinfo.h" />
+    <ClInclude Include="..\base\timer.h" />
     <ClInclude Include="..\base\tracelog.h" />
     <ClInclude Include="..\base\cpu\cpu.h" />
     <ClInclude Include="..\base\cpu\cpu_cl.h" />
@@ -212,14 +197,14 @@
     <ClInclude Include="..\base\io\streamutil.h" />
     <ClInclude Include="..\base\memorymanager.h" />
     <ClInclude Include="..\base\debug\debug.h" />
-    <ClInclude Include="..\base\debug\profile.h" />
+    <ClInclude Include="..\base\debug\profiler.h" />
     <ClInclude Include="..\base\math\boundbox.h" />
     <ClInclude Include="..\base\math\clipvolume.h" />
     <ClInclude Include="..\base\math\geometryutil.h" />
     <ClInclude Include="..\base\math\intersect.h" />
     <ClInclude Include="..\base\math\linesegment.h" />
     <ClInclude Include="..\base\math\mat4.h" />
-    <ClInclude Include="..\base\math\math.h" />
+    <ClInclude Include="..\base\math\mathutil.h" />
     <ClInclude Include="..\base\math\noise.h" />
     <ClInclude Include="..\base\math\plane.h" />
     <ClInclude Include="..\base\math\quaternion.h" />
@@ -230,7 +215,6 @@
     <ClInclude Include="..\base\math\vec2.h" />
     <ClInclude Include="..\base\math\vec3.h" />
     <ClInclude Include="..\base\math\vec4.h" />
-    <ClInclude Include="..\graphics\text\glyphcache.h" />
     <ClInclude Include="..\audio\audiodrv.h" />
     <ClInclude Include="..\audio\mixer\mixer.h" />
     <ClInclude Include="..\audio\mixer\mixerdsp.h" />
@@ -270,27 +254,14 @@
     <ClInclude Include="..\ui\layouts\ui_layout.h" />
     <ClInclude Include="..\ui\layouts\ui_stacklayout.h" />
     <ClInclude Include="..\ui\layouts\ui_tablayout.h" />
-    <ClInclude Include="..\ui\ui_common.h" />
     <ClInclude Include="..\ui\ui_compoundwidget.h" />
-    <ClInclude Include="..\ui\ui.h" />
+    <ClInclude Include="..\ui\ui_display.h" />
     <ClInclude Include="..\ui\ui_event.h" />
-    <ClInclude Include="..\ui\ui_event_generic.h" />
+    <ClInclude Include="..\ui\ui_eventcontext.h" />
+    <ClInclude Include="..\ui\ui_eventimpl.h" />
     <ClInclude Include="..\ui\ui_stylesheet.h" />
-    <ClInclude Include="..\ui\ui_util.h" />
     <ClInclude Include="..\ui\ui_widget.h" />
-    <ClInclude Include="..\ui\widgets\ui_button.h" />
-    <ClInclude Include="..\ui\widgets\ui_checkbox.h" />
-    <ClInclude Include="..\ui\widgets\ui_colorpicker.h" />
-    <ClInclude Include="..\ui\widgets\ui_label.h" />
-    <ClInclude Include="..\ui\widgets\ui_listview.h" />
-    <ClInclude Include="..\ui\widgets\ui_listwidgets.h" />
     <ClInclude Include="..\ui\widgets\ui_mainframe.h" />
-    <ClInclude Include="..\ui\widgets\ui_propertygrid.h" />
-    <ClInclude Include="..\ui\widgets\ui_propertywidgets.h" />
-    <ClInclude Include="..\ui\widgets\ui_scrollbar.h" />
-    <ClInclude Include="..\ui\widgets\ui_selectablewidget.h" />
-    <ClInclude Include="..\ui\widgets\ui_textbox.h" />
-    <ClInclude Include="..\ui\widgets\ui_treewidget.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\base\build.lua" />

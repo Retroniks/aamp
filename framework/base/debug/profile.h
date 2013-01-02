@@ -72,13 +72,13 @@ private:
 };
 
 // Profiler macros
-#define F_SCOPE(ScopeSym)											\
+#define F_PROFILER_SCOPE()													\
 	FScope* pScope_ = FProfiler::AllocScope();						\
-	pScope_->m_pName = #ScopeSym;									\
+	pScope_->m_pName = __FUNCTION__;								\
 	FProfileMeasureScope ProfilerMeassureScope(pScope_);
 
 #else
 
-#define F_SCOPE(Scope)
+#define F_PROFILER_SCOPE()
 
 #endif
