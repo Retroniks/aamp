@@ -23,15 +23,15 @@ class FFlowLayout : public FLinearLayout
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Calculate desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
 private:
 	// Arrange a row of children to left
-	void ArrangeLeftAlignedRow(const FStyleSheet*, FArrangedWidget&, FMemoryAllocatorLinear&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight);
+	void ArrangeLeftAlignedRow(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight);
 	// Arrange a row of children to right
-	void ArrangeRightAlignedRow(const FStyleSheet*, FArrangedWidget&, FMemoryAllocatorLinear&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight);
+	void ArrangeRightAlignedRow(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight);
 };
 
 F_CLASS_REGISTER(FFlowLayout);
@@ -40,7 +40,7 @@ F_CLASS_REGISTER(FFlowLayout);
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
@@ -56,12 +56,12 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 	for (int i = 0; i < nChildren; i++)
 	{
 		FWidget* pChild = m_Children[i];
-		ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions());
+		ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 
 		if (DesiredSize.x > RowFreeSpace)
 		{
-			ArrangeLeftAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, LeftAlignedRects, RowHeight);
-			ArrangeRightAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, RightAlignedRects, RowHeight);
+			ArrangeLeftAlignedRow(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, LeftAlignedRects, RowHeight);
+			ArrangeRightAlignedRow(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, RightAlignedRects, RowHeight);
 
 			RightAlignedRects.Clear();
 			LeftAlignedRects.Clear();
@@ -83,15 +83,15 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 		RowHeight = FMax(RowHeight, DesiredSize.y);
 	}
 
-	ArrangeLeftAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, LeftAlignedRects, RowHeight);
-	ArrangeRightAlignedRow(pStyleSheet, rArrangedWidget, rAllocator, LayoutRect, RightAlignedRects, RowHeight);
+	ArrangeLeftAlignedRow(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, LeftAlignedRects, RowHeight);
+	ArrangeRightAlignedRow(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, RightAlignedRects, RowHeight);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeLeftAlignedRow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowLayout::ArrangeLeftAlignedRow(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight)
+void FFlowLayout::ArrangeLeftAlignedRow(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight)
 {
 	int Offset = 0;
 
@@ -104,7 +104,7 @@ void FFlowLayout::ArrangeLeftAlignedRow(const FStyleSheet* pStyleSheet, FArrange
 		rRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_NONE, Offset);
 		rRect.SetHeight(RowHeight);
 
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Children[iChild], rRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
 
 		Offset += Width;
 	}
@@ -114,7 +114,7 @@ void FFlowLayout::ArrangeLeftAlignedRow(const FStyleSheet* pStyleSheet, FArrange
 // Function:	ArrangeRightAlignedRow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFlowLayout::ArrangeRightAlignedRow(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight)
+void FFlowLayout::ArrangeRightAlignedRow(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int RowHeight)
 {
 	int Offset = 0;
 
@@ -127,7 +127,7 @@ void FFlowLayout::ArrangeRightAlignedRow(const FStyleSheet* pStyleSheet, FArrang
 		rRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_NONE, Offset);
 		rRect.SetHeight(RowHeight);
 
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Children[iChild], rRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
 
 		Offset -= Width;
 	}
@@ -137,7 +137,7 @@ void FFlowLayout::ArrangeRightAlignedRow(const FStyleSheet* pStyleSheet, FArrang
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	int nChildren = m_Children.GetLength();
 	ivec2 DesiredSize(0, 0);
@@ -145,7 +145,7 @@ ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const iv
 	for (int i = 0; i < nChildren; i++)
 	{
 		FWidget* pChild = m_Children[i];
-		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, LayoutSize);
+		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 
 		DesiredSize.x += ChildDesiredSize.x;
 		DesiredSize.y = FMax(DesiredSize.y, ChildDesiredSize.y);

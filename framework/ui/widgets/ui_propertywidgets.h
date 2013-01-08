@@ -41,13 +41,13 @@ public:
 	~FPropertyWidget() { }
 
 	// Arrange name and value widgets
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Paint frame
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Returns the widget used for editing or displaying the property value
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Not used but is a pure function
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Not used but is a pure function
@@ -204,7 +204,7 @@ public:
 	~FPropertyWidgetColor() { }
 
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Returns the check box
 	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_ColorPicker; }
 

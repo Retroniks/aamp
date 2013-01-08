@@ -24,10 +24,8 @@ public:
 
 	// Removes all widgets
 	void Clear();
-	// Update
-	void Update(FStyleSheet*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
-	// Paint
-	void Paint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport);
+	// Update and paint
+	void UpdateAndPaint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Invalidate a screen-space rectangle to force a repaint of that particular area
 	void InvalidateRect(const FCanvasRect&);
 	// Invalidate entire screen to force a repaint of everything
@@ -61,12 +59,19 @@ public:
 
 	// Returns the currently hovered widget
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
+	// Returns allocator used to allocate memory for arranged widgets
+	FMemoryAllocatorLinear& GetAllocator() { return m_Allocator; }
 
 private:
+	// Update
+	void Update(FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	// Paint
+	void Paint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport);
+
 	// Update widgets
 	void UpdateRecursively(FStyleSheet*, const FStepInfo&, const FArrangedWidget&);
 	// Arrange widgets recursively
-	void ArrangeRecursively(FStyleSheet*, const FCanvasRect& Viewport);
+	void ArrangeRecursively(FStyleSheet*, FTextProcessor*, const FCanvasRect& Viewport);
 	// Paint widgets recursively
 	void PaintRecursively(FStyleSheet*, FCanvas*, const FArrangedWidget&);
 

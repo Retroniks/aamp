@@ -334,7 +334,7 @@ const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FSharedPtr<FFont> FStyleSheet::GetFont(const FStyle& Style) const
+FFont* FStyleSheet::GetFont(const FStyle& Style) const
 {
 	return m_Fonts[Style.m_FontName];
 }

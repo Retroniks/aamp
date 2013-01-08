@@ -14,6 +14,7 @@ class FFont;
 class FColor;
 class FString;
 class FTexture;
+class FTextProcessor;
 struct FTextEditParams;
 
 typedef FRect<int> FCanvasRect;
@@ -63,4 +64,7 @@ public:
 	virtual void PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
 	// Paints a tiled texture with custom texture coordinates
 	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FTexture*, const FColor32& = F_COLOR_WHITE, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) pure;
+
+	// Returns text processor instance
+	virtual FTextProcessor& GetTextProcessor() pure;
 };

@@ -375,36 +375,6 @@
     <ClCompile Include="..\app\consoleapplication.cpp">
       <Filter>app</Filter>
     </ClCompile>
-    <ClCompile Include="..\ui\ui_compoundwidget.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui_display.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui_event.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui_eventcontext.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui_widget.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_button.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_label.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_textbox.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\widgets\ui_window.cpp">
-      <Filter>ui\widgets</Filter>
-    </ClCompile>
-    <ClCompile Include="..\ui\ui_stylesheet.cpp">
-      <Filter>ui</Filter>
-    </ClCompile>
     <ClCompile Include="..\ui\layouts\ui_docklayout.cpp">
       <Filter>ui\layouts</Filter>
     </ClCompile>
@@ -425,6 +395,66 @@
     </ClCompile>
     <ClCompile Include="..\ui\layouts\ui_tablayout.cpp">
       <Filter>ui\layouts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_button.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_checkbox.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_colorpicker.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_label.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_listwidgets.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_listview.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_propertywidgets.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_scrollbar.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_selectablewidget.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_textbox.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_treewidget.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_window.cpp">
+      <Filter>ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_common.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_compoundwidget.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_event.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_stylesheet.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\ui_widget.cpp">
+      <Filter>ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ui\widgets\ui_groupbox.cpp">
+      <Filter>ui\widgets</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -701,33 +731,6 @@
     <ClInclude Include="..\app\consoleapplication.h">
       <Filter>app</Filter>
     </ClInclude>
-    <ClInclude Include="..\ui\classlink.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_compoundwidget.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_display.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_event.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_eventcontext.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_eventimpl.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_widget.h">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\widgets\ui_mainframe.h">
-      <Filter>ui\widgets</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ui\ui_stylesheet.h">
-      <Filter>ui</Filter>
-    </ClInclude>
     <ClInclude Include="..\ui\layouts\ui_docklayout.h">
       <Filter>ui\layouts</Filter>
     </ClInclude>
@@ -739,6 +742,75 @@
     </ClInclude>
     <ClInclude Include="..\ui\layouts\ui_tablayout.h">
       <Filter>ui\layouts</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_button.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_checkbox.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_colorpicker.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_label.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_listwidgets.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_listview.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_mainframe.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_propertygrid.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_propertywidgets.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_scrollbar.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_selectablewidget.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_textbox.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_treewidget.h">
+      <Filter>ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\classlink.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_common.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_commonevents.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_compoundwidget.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_event.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_stylesheet.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_util.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\ui_widget.h">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ui\widgets\ui_groupbox.h">
+      <Filter>ui\widgets</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

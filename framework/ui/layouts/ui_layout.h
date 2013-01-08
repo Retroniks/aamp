@@ -30,14 +30,16 @@ public:
 	// Set the child
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
 	// Arrange child
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// The desired size is the entire size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const { return LayoutSize; }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
-	// Set child widget manually
+	// Set child widget
 	void SetChild(const FSharedPtr<FWidget>& Widget) { m_Child = Widget; }
+	// Returns child widget
+	const FSharedPtr<FWidget>& GetChild() const { return m_Child; }
 
 private:
 	FSharedPtr<FWidget> m_Child;

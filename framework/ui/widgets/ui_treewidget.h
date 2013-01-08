@@ -53,13 +53,13 @@ public:
 	~FTreeWidget() { }
 
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Adds a child widget
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&);
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Computes the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 

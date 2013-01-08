@@ -45,10 +45,20 @@ void FUserInterface::Clear()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	UpdateAndPaint
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+{
+	Update(pStyleSheet, &pCanvas->GetTextProcessor(), Viewport, InputState, StepInfo);
+	Paint(pStyleSheet, pCanvas, Viewport);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_PROFILER_SCOPE();
 
@@ -57,7 +67,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, const FCanvasRect& Viewpor
 		m_Allocator.Rewind();
 
 		// Arrange widgets recursively
-		ArrangeRecursively(pStyleSheet, Viewport);
+		ArrangeRecursively(pStyleSheet, pTextProcessor, Viewport);
 
 		// Update arranged widgets
 		UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgets);
@@ -249,9 +259,9 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo
 // Function:	ArrangeRecursively
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, const FCanvasRect& Viewport)
+void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport)
 {
-	m_ArrangedWidgets.ArrangeRoot(this, pStyleSheet, m_Allocator, m_RootWidget, Viewport);
+	m_ArrangedWidgets.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

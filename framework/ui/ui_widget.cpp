@@ -29,7 +29,7 @@ FArrangedWidget::FArrangedWidget()
 // Function:	ArrangeRoot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pRoot, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FWidget* pRoot, const FCanvasRect& Rect)
 {
 	m_Rect = Rect;
 	m_pWidget = pRoot;
@@ -38,21 +38,23 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSh
 	m_nChildren = m_nChildrenCapacity = 0;
 	m_pUserInterface = pUserInterface;
 
-	pRoot->OnArrange(pStyleSheet, *this, rAllocator);
+	pRoot->OnArrange(pStyleSheet, pTextProcessor, *this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArrangeChild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAllocatorLinear& rAllocator, FWidget* pChild, const FCanvasRect& Rect, int Flags)
+void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FWidget* pChild, const FCanvasRect& Rect, int Flags)
 {
 	F_ASSERT(pChild && pChild->GetThis());
 
-	FCanvasRect AlignedRect = pChild->Align(pStyleSheet, Rect);
+	FCanvasRect AlignedRect = pChild->Align(pStyleSheet, pTextProcessor, Rect);
 
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
+		FMemoryAllocatorLinear& rAllocator = m_pUserInterface->GetAllocator();
+
 		if (m_nChildren >= m_nChildrenCapacity)
 		{
 			// Allocate room for children
@@ -69,7 +71,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FMemoryAlloca
 		pArrangedChild->m_pParent = this;
 		pArrangedChild->m_pUserInterface = m_pUserInterface;
 
-		pChild->OnArrange(pStyleSheet, *pArrangedChild, rAllocator);
+		pChild->OnArrange(pStyleSheet, pTextProcessor, *pArrangedChild);
 
 		m_ppChildren[m_nChildren++] = pArrangedChild;
 	}
@@ -234,7 +236,7 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	Align
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect)
+FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect)
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	FCanvasRect Rect;
@@ -244,7 +246,7 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, const FCanvasRect& La
 	case FStyle::SIZERULE_AUTO:
 		{
 			// TODO: Not sure about this logic
-			Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions()) );
+			Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions()) );
 			Rect.Align(LayoutRect, Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
 			Rect -= GetMargin(pStyleSheet);
 		}
@@ -323,7 +325,7 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	F_ASSERT(false);
 	return ivec2(0, 0);
@@ -333,11 +335,11 @@ ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2&
 // Function:	GetDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 
-	ivec2 Size = CalculateDesiredSize(pStyleSheet, LayoutSize);
+	ivec2 Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 
 	Size += GetPadding(pStyleSheet);
 	Size += GetBorder(pStyleSheet);

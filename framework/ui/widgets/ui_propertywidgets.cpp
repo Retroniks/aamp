@@ -100,15 +100,15 @@ FPropertyWidget::FPropertyWidget()
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
 
 	CalculateKeyAndValueRects(pStyleSheet, rArrangedWidget.GetRect(), KeyRect, ValueRect);
 
-	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Label, KeyRect);
-	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, GetValueWidget(), ValueRect);
+	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Label, KeyRect);
+	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor,GetValueWidget(), ValueRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -132,10 +132,10 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, LayoutSize);
-	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, LayoutSize);
+	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 
 	return ivec2(LayoutSize.x, FMax(NameDesiredSize.y, ValueDesiredSize.y));
 }
@@ -377,9 +377,9 @@ FPropertyWidgetColor::FPropertyWidgetColor()
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, LayoutSize);
+	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 	return ivec2(LayoutSize.x, NameDesiredSize.y);
 }
 

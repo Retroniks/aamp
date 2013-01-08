@@ -146,8 +146,8 @@ private:
 	void PlatformFinalize2();
 
 private:
-	FMutex m_MessageMutex;
 	FSystemInfo m_SystemInfo;
+	FScopePtr<FMutex> m_MessageMutex;
 	FArrayPOD<FSubsystem*> m_Subsystems;
 };
 

@@ -47,13 +47,13 @@ public:
 	// Update
 	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Arrange tree
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Dummy implementation
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Return m_TreeWidget
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const { return m_TreeWidget->CalculateDesiredSize(pStyleSheet, LayoutSize); }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return m_TreeWidget->CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSize); }
 
 	// Clear
 	void Clear();

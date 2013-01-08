@@ -84,19 +84,22 @@ public:
 		LGeometryType m_Type : 4;		
 	};
 
-	// Sets the glyph cache instance to use
-	static void SetGlyphCache(FGlyphCache* pGlyphCache) { ms_pGlyphCache = pGlyphCache; }
+	FTextProcessor() : m_pGlyphCache(nullptr) { }
+	~FTextProcessor() { }
+
+	// Initialize
+	void Initialize(FGlyphCache* pGlyphCache) { m_pGlyphCache = pGlyphCache; }
 
 	// Returns the dimensions of the specified text string with the specified font and flags
-	static ivec2 Measure(const FString& Text, const FFont*);
+	ivec2 Measure(const FString& Text, const FFont*);
 	// Build glyph geometry of the specified text string with the specified font and flags
-	static ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
+	ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
 
 private:
-	//
-	static ivec2 InteralProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
-	//
-	static void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
+	// Used by Measure and BuildGeometry
+	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
+	// Build geometry for text editing graphics
+	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
 
-	static FGlyphCache* ms_pGlyphCache;
+	FGlyphCache* m_pGlyphCache;
 };

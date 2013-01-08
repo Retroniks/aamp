@@ -1,38 +1,35 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_label.cpp
+// File: ui_groupbox.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #pragma once
 
-#include <framework/ui/ui_widget.h>
+#include <framework/base/adt/string.h>
+#include <framework/ui/layouts/ui_layout.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FLabel
+// Class:		FGroupBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FLabel : public FWidget
+class FGroupBox : public FFillLayout
 {
-	F_CLASS_DECLARE(FLabel, FWidget);
+	F_CLASS_DECLARE(FGroupBox, FFillLayout);
 
 public:
-	FLabel();
-	~FLabel() { }
-
-	// Construct label
+	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Paint label
+	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Arrange
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
-	// Set label text
-	void SetText(const FString& Text);
-
-protected:
-	// Calculates the labels desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	// Set caption
+	void SetCaption(const FString& Caption) { m_Caption = Caption; }
 
 private:
-	FString m_Text;
-	mutable FCachedDesiredSize m_CachedDesiredSize;
+	FString m_Caption;
 };

@@ -41,7 +41,7 @@ bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	const int nTabs = m_Tabs.GetLength();
@@ -53,7 +53,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 	for (int i = 0; i < nTabs; i++)
 	{
 		FButton* pButton = m_Tabs[i].m_Button;
-		ivec2 DesiredSize = pButton->GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions());
+		ivec2 DesiredSize = pButton->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 
 		FCanvasRect TabRect = FCanvasRect::SizeConstruct(DesiredSize);
 		TabRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, TabBounds.GetWidth());
@@ -65,17 +65,17 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArr
 	TabBounds.SetLeft(LayoutRect.GetLeft());
 	TabBounds.SetRight(LayoutRect.GetRight());
 
-	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_BackgroundWidget, TabBounds);
+	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_BackgroundWidget, TabBounds);
 
 	for (int i = 0; i < nTabs; i++)
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Tabs[i].m_Button, m_Tabs[i].m_Rect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Tabs[i].m_Button, m_Tabs[i].m_Rect);
 
 	// Arrange tab content
 	if (m_Tabs.IsValidIndex(m_iActiveTab))
 	{
 		FCanvasRect ChildRect = LayoutRect;
 		ChildRect.MoveTopEdge(TabBounds.GetHeight());
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
 	}
 }
 

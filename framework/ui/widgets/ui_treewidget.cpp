@@ -65,7 +65,7 @@ FTreeWidget::FTreeWidget()
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
@@ -74,7 +74,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 
 	if (m_RootWidget)
 	{
-		ivec2 WidgetDesiredSize = m_RootWidget->GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions());
+		ivec2 WidgetDesiredSize = m_RootWidget->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 
 		// Arrange expand/collapse button
 		{
@@ -85,7 +85,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 			ButtonRect.SetRight(LayoutRect.GetLeft() + Brush.GetWidth());
 
 			if (m_Children.IsNonEmpty())
-				rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_State, ButtonRect);
+				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_State, ButtonRect);
 
 			LayoutRect.MoveLeftEdge(ButtonRect.GetWidth());
 		}
@@ -94,7 +94,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 		{	
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), WidgetDesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_RootWidget, ChildRect);
+			rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_RootWidget, ChildRect);
 		}
 	}
 
@@ -107,11 +107,11 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 		{
 			const FSharedPtr<FWidget>& Child = m_Children[i];
 
-			ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, LayoutRect.GetDimensions());
+			ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), DesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, 0, VerticalOffset);
-			rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, Child, ChildRect);
+			rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);
 
 			VerticalOffset += ChildRect.GetHeight();
 		}
@@ -154,12 +154,12 @@ void FTreeWidget::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	int Height = 0;
 
 	if (m_RootWidget)
-		Height += m_RootWidget->GetDesiredSize(pStyleSheet, LayoutSize).y;
+		Height += m_RootWidget->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize).y;
 
 	bool bCollapsed = m_RootWidget && !m_State->IsExpanded();
 	FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
@@ -169,7 +169,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const iv
 		// Measure children
 		int ChildrenHeight = 0;
 		for (int i = m_Children.GetLength(); i--;)
-			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, LayoutSize).y;
+			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize).y;
 
 		// Animate some
 		if (pStyleSheet->GetFlags().IsSet(F_UI_STYLEFLAG_ANIMATE))

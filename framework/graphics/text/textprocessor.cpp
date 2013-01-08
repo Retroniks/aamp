@@ -8,15 +8,13 @@
 #include <framework/graphics/text/glyphcache.h>
 #include "textprocessor.h"
 
-FGlyphCache* FTextProcessor::ms_pGlyphCache = nullptr;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Measure
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont)
 {
-	return InteralProcess(Text, pFont, 0, nullptr, nullptr, nullptr);
+	return InternalProcess(Text, pFont, 0, nullptr, nullptr, nullptr);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -25,16 +23,16 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
-	return InteralProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
+	return InternalProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	InteralProcess
+// Function:	InternalProcess
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont* pFont, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
-	F_ASSERT2(ms_pGlyphCache, "A font cache instance needs to be set in order for FTextProcessor to work");
+	F_ASSERT2(m_pGlyphCache, "Not initialized properly");
 
 	FFontMetrics FontMetrics = pFont->GetMetrics();
 	LTextEditState TextEditState(pTextEditParams);
@@ -94,7 +92,7 @@ ivec2 FTextProcessor::InteralProcess(const FString& Text, const FFont* pFont, in
 		default:
 			if (!bIgnoreLine)
 			{
-				const FCachedGlyph& CachedGlyph = ms_pGlyphCache->CacheGlyph(pFont, Char);
+				const FCachedGlyph& CachedGlyph = m_pGlyphCache->CacheGlyph(pFont, Char);
 
 				ivec2 QuadMin = ivec2(PenX, PenY) + CachedGlyph.m_Offset;
 				ivec2 QuadMax = QuadMin + (CachedGlyph.m_MaxUV - CachedGlyph.m_MinUV);

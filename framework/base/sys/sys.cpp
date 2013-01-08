@@ -80,8 +80,8 @@ FSystem::FSystem()
 	// Initialize memory manager
 	NMemoryManager::Initialize();
 
-	// Manually create mutex after system initialization
-	FPlacementNew (&m_MessageMutex) FMutex;
+	// Create mutex after system initialization
+	m_MessageMutex.Reset(FNew FMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -122,7 +122,7 @@ void FSystem::RemoveSubsystem(FSubsystem* pSubsystem)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
-	F_SCOPE_LOCK_MUTEX(m_MessageMutex);
+	F_SCOPE_LOCK_MUTEX(*m_MessageMutex);
 
 	for (int i = 0; i < m_Subsystems.GetLength(); i++)
 		m_Subsystems[i]->OnSystemMessage(Msg);

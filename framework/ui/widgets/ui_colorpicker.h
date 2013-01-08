@@ -24,7 +24,7 @@ public:
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const { return LayoutSize; }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return LayoutSize; }
 
 	// Set color
 	void SetColor(const FColor32& Color) { m_Color = Color; }
@@ -54,7 +54,7 @@ public:
 	// Move event
 	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
 	// Set event to trigger when status is changed
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }

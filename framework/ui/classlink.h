@@ -11,6 +11,7 @@ F_CLASS_LINK(FWindow);
 F_CLASS_LINK(FButton);
 F_CLASS_LINK(FTextBox);
 F_CLASS_LINK(FCheckBox);
+F_CLASS_LINK(FGroupBox);
 F_CLASS_LINK(FListView);
 F_CLASS_LINK(FTabLayout);
 F_CLASS_LINK(FFillLayout);

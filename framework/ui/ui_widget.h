@@ -16,6 +16,7 @@
 class FString;
 class FWidget;
 class FStepInfo;
+class FTextProcessor;
 class FUserInterface;
 class FStyleSheet;
 class FInputState;
@@ -41,9 +42,9 @@ public:
 	~FArrangedWidget() { } // Never called so don't put any members that allocate memory in this structure
 
 	// Arrange root widget. This will clear the hierarchy
-	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pRoot, const FCanvasRect& Rect);
+	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FTextProcessor*, FWidget* pRoot, const FCanvasRect& Rect);
 	// Arrange a child
-	void ArrangeChild(const FStyleSheet*, FMemoryAllocatorLinear&, FWidget* pChild, const FCanvasRect& Rect, int Flags = 0);
+	void ArrangeChild(const FStyleSheet*, FTextProcessor*, FWidget* pChild, const FCanvasRect& Rect, int Flags = 0);
 	// Invoke event
 	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
 	// Invalidate rectangle
@@ -122,12 +123,12 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Align widget to the layout rectangle
-	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect);
+	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect);
 
 	// Update
 	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&) { }
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator) { }
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) { }
 	// Paint this widget
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Returns true if the widget consider itself hit, otherwise false
@@ -152,7 +153,7 @@ public:
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 
 	// Returns the widgets desired size including the margin
-	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
@@ -185,7 +186,7 @@ protected:
 	// Called when the FClass is instanced
 	virtual void ClassConstruct(const FSharedPtr<FClass>& This);
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
 protected:
 	// Cached pointer to the widgets style

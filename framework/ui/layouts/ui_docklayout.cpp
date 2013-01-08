@@ -14,7 +14,7 @@ F_CLASS_REGISTER(FDockLayout);
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
@@ -31,22 +31,22 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 		switch (Dock)
 		{
 		case DOCK_TOP:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
 			LayoutRect.MoveTopEdge(DesiredSize[1]);
 			ChildRect.SetBottom(LayoutRect.GetTop());
 			break;
 		case DOCK_LEFT:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
 			LayoutRect.MoveLeftEdge(DesiredSize[0]);
 			ChildRect.SetRight(LayoutRect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
 			LayoutRect.MoveBottomEdge(-DesiredSize[1]);
 			ChildRect.SetTop(LayoutRect.GetBottom());
 			break;
 		case DOCK_RIGHT:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
 			LayoutRect.MoveRightEdge(-DesiredSize[0]);
 			ChildRect.SetLeft(LayoutRect.GetRight());
 			break;
@@ -55,7 +55,7 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rAr
 			break;
 		}
 
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, pChild, ChildRect);
 
 		// If no space is left just return	
 		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)
@@ -91,7 +91,7 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	const int nChildren = m_Children.GetLength();
 

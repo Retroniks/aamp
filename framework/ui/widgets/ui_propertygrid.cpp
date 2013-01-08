@@ -56,9 +56,9 @@ void FPropertyGrid::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepI
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FPropertyGrid::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FPropertyGrid::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
-	rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_TreeWidget, rArrangedWidget.GetLayoutRect(pStyleSheet));
+	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_TreeWidget, rArrangedWidget.GetLayoutRect(pStyleSheet));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

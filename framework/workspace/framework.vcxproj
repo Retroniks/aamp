@@ -146,15 +146,25 @@
     <ClCompile Include="..\ui\layouts\ui_splitlayout.cpp" />
     <ClCompile Include="..\ui\layouts\ui_stacklayout.cpp" />
     <ClCompile Include="..\ui\layouts\ui_tablayout.cpp" />
+    <ClCompile Include="..\ui\ui.cpp" />
+    <ClCompile Include="..\ui\ui_common.cpp" />
     <ClCompile Include="..\ui\ui_compoundwidget.cpp" />
-    <ClCompile Include="..\ui\ui_display.cpp" />
     <ClCompile Include="..\ui\ui_event.cpp" />
-    <ClCompile Include="..\ui\ui_eventcontext.cpp" />
     <ClCompile Include="..\ui\ui_stylesheet.cpp" />
     <ClCompile Include="..\ui\ui_widget.cpp" />
     <ClCompile Include="..\ui\widgets\ui_button.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_checkbox.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_colorpicker.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_groupbox.cpp" />
     <ClCompile Include="..\ui\widgets\ui_label.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_listview.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_listwidgets.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_propertygrid.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_propertywidgets.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_scrollbar.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_selectablewidget.cpp" />
     <ClCompile Include="..\ui\widgets\ui_textbox.cpp" />
+    <ClCompile Include="..\ui\widgets\ui_treewidget.cpp" />
     <ClCompile Include="..\ui\widgets\ui_window.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -254,14 +264,28 @@
     <ClInclude Include="..\ui\layouts\ui_layout.h" />
     <ClInclude Include="..\ui\layouts\ui_stacklayout.h" />
     <ClInclude Include="..\ui\layouts\ui_tablayout.h" />
+    <ClInclude Include="..\ui\ui.h" />
+    <ClInclude Include="..\ui\ui_common.h" />
+    <ClInclude Include="..\ui\ui_commonevents.h" />
     <ClInclude Include="..\ui\ui_compoundwidget.h" />
-    <ClInclude Include="..\ui\ui_display.h" />
     <ClInclude Include="..\ui\ui_event.h" />
-    <ClInclude Include="..\ui\ui_eventcontext.h" />
-    <ClInclude Include="..\ui\ui_eventimpl.h" />
     <ClInclude Include="..\ui\ui_stylesheet.h" />
+    <ClInclude Include="..\ui\ui_util.h" />
     <ClInclude Include="..\ui\ui_widget.h" />
+    <ClInclude Include="..\ui\widgets\ui_button.h" />
+    <ClInclude Include="..\ui\widgets\ui_checkbox.h" />
+    <ClInclude Include="..\ui\widgets\ui_colorpicker.h" />
+    <ClInclude Include="..\ui\widgets\ui_groupbox.h" />
+    <ClInclude Include="..\ui\widgets\ui_label.h" />
+    <ClInclude Include="..\ui\widgets\ui_listview.h" />
+    <ClInclude Include="..\ui\widgets\ui_listwidgets.h" />
     <ClInclude Include="..\ui\widgets\ui_mainframe.h" />
+    <ClInclude Include="..\ui\widgets\ui_propertygrid.h" />
+    <ClInclude Include="..\ui\widgets\ui_propertywidgets.h" />
+    <ClInclude Include="..\ui\widgets\ui_scrollbar.h" />
+    <ClInclude Include="..\ui\widgets\ui_selectablewidget.h" />
+    <ClInclude Include="..\ui\widgets\ui_textbox.h" />
+    <ClInclude Include="..\ui\widgets\ui_treewidget.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\base\build.lua" />

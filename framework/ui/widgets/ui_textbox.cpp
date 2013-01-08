@@ -235,12 +235,12 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 Measure = FTextProcessor::Measure(m_Text, Font);
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont);
 
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 		{

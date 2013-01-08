@@ -57,15 +57,15 @@ void FCheckBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FUIBrush& Brush = pStyleSheet->FindBrush("CHECKBOX.CHECKED");
 		ivec2 BrushDimensions = Brush.GetDimensions();
 
-		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 TextDimensions = FTextProcessor::Measure(m_Text, Font);
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		ivec2 TextDimensions = pTextProcessor->Measure(m_Text, pFont);
 
 		ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x + CHECKBOX_TEXTSPACING + 1, FMax(BrushDimensions.y, TextDimensions.y));
 

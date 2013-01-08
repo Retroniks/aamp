@@ -13,6 +13,8 @@
 #include <framework/graphics/raster/canvas.h>
 #include "ui_widget.h"
 
+class FTextProcessor;
+
 typedef FSharedPtr<FTexture> FTextureSP;
 
 // Color palette
@@ -135,7 +137,7 @@ public:
 	const FStyle& FindStyle(const FHashKey& NameHash) const;
 
 	// Returns a specific font
-	FSharedPtr<FFont> GetFont(const FStyle& Style) const;
+	FFont* GetFont(const FStyle& Style) const;
 	// Return a color from the palette
 	const FColor32& GetColor(FUIColorPalette Color) const { return m_ColorPalette[Color]; }
 	// Returns global style flags

@@ -41,7 +41,7 @@ void FLabel::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 {
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	
 	int TextStyle = F_TEXTSTYLE_ALIGN_V_CENTER;
 
@@ -50,7 +50,7 @@ void FLabel::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	else if (m_Flags.IsSet(FLAG_TEXT_ALIGN_RIGHT))
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
 
-	pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_Text, Font, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle);
+	pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -67,12 +67,12 @@ void FLabel::SetText(const FString& Text)
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FLabel::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FLabel::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 DesiredSize = FTextProcessor::Measure(m_Text, Font);
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
 	}

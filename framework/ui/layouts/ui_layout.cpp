@@ -23,12 +23,12 @@ void FFillLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 // Function:	OnArrange
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFillLayout::OnArrange(const FStyleSheet* pStyleSheet, FArrangedWidget& rArrangedWidget, FMemoryAllocatorLinear& rAllocator)
+void FFillLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	if (m_Child)
 	{
 		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
-		rArrangedWidget.ArrangeChild(pStyleSheet, rAllocator, m_Child, LayoutRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, LayoutRect);
 	}
 }
 
@@ -41,6 +41,18 @@ void FFillLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 	rArray.Clear();
 	if (m_Child)
 		rArray.PushBack(m_Child);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec2 FFillLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	if (m_Child)
+		return m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+
+	return LayoutSize;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -19,7 +19,7 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
-	const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 
 	FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
 
@@ -29,7 +29,7 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 
 	FCanvasRect TextRect = ContentRect;
 	TextRect.MoveLeftEdge(Brush.GetWidth() + 4);
-	pCanvas->PaintText(TextRect, m_Text, Font, pStyleSheet->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
 
 	PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
 }
@@ -38,12 +38,12 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, const ivec2& LayoutSize) const
+ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FSharedPtr<FFont>& Font = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 DesiredSize = FTextProcessor::Measure(m_Text, Font);
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont);
 
 		const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
 		DesiredSize.x += Brush.GetWidth() + 4;
