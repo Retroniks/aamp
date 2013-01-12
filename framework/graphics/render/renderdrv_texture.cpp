@@ -1,17 +1,17 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: renderdrv_texture.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/base/io/file.h>
 #include <framework/graphics/raster/image.h>
 #include "renderdrv.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateImageFormat
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static FRenderTextureFormat F_RENDER_TranslateImageFormat(const FImage& Image)
 {
 	switch (Image.GetFormat())
@@ -28,10 +28,10 @@ static FRenderTextureFormat F_RENDER_TranslateImageFormat(const FImage& Image)
 	return F_RENDER_TEXTURE_FMT_RGBA8;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FTexture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FTexture::FTexture()
 {
 	m_Flags = 0;
@@ -41,19 +41,19 @@ FTexture::FTexture()
 	m_pResource = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FTexture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FTexture::~FTexture()
 {
 	Destroy();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTexture::Create(const FImage& Image, FRenderTextureFilter Filter, FRenderTextureClamp Clamp)
 {
 	F_ASSERT(Image.IsValid());
@@ -61,10 +61,10 @@ bool FTexture::Create(const FImage& Image, FRenderTextureFilter Filter, FRenderT
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTexture::Create(const FString& Filename, FRenderTextureFilter Filter, FRenderTextureClamp Clamp)
 {
 	FImage Image;
@@ -76,10 +76,10 @@ bool FTexture::Create(const FString& Filename, FRenderTextureFilter Filter, FRen
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int Flags)
 {
 	Destroy();
@@ -103,10 +103,10 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 	FAtomicExchange(m_pData, pDataCopy);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Destroy
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTexture::Destroy()
 {
 	FDelete [] FAtomicExchange(m_pData, nullptr);

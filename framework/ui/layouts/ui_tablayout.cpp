@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_tablayout.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widgets/ui_label.h>
@@ -11,10 +11,10 @@
 
 F_CLASS_REGISTER(FTabLayout);
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FTabLayout
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FTabLayout::FTabLayout()
 {
 	m_iActiveTab = 0;
@@ -22,10 +22,10 @@ FTabLayout::FTabLayout()
 	m_BackgroundWidget ->SetStyle("FTABLAYOUT.TABBACKGROUND");
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
@@ -37,10 +37,10 @@ bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
@@ -79,10 +79,10 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddChildFromProperties
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	FString TabName = Properties.GetValue<FString>("LAYOUTTABNAME");
@@ -90,10 +90,10 @@ void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const
 	AddTab(TabName, Widget);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddTab
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
 {
 	LTab Tab;
@@ -111,10 +111,10 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
 	return m_Tabs.GetLength() - 1;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_ClickTab
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTabLayout::Event_ClickTab(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FButton>& Source = Event->GetSourceWidget();
@@ -136,10 +136,10 @@ bool FTabLayout::Event_ClickTab(const FArrangedWidget& ArrangedWidget, const FSh
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	UpdateButtonStatus
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTabLayout::UpdateButtonStatus()
 {
 	const int nTabs = m_Tabs.GetLength();
@@ -151,10 +151,10 @@ void FTabLayout::UpdateButtonStatus()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetChildren
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTabLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
 	const int nTabs = m_Tabs.GetLength();

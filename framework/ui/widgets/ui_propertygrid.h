@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_propertygrid.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #pragma once
 
@@ -12,10 +12,10 @@
 
 class FPropertyWidget;
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FWidgetEvent_PropertyChanged
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FWidgetEvent_PropertyChanged : public FWidgetEvent
 {
 	F_CLASS_DECLARE(FWidgetEvent_PropertyChanged, FWidgetEvent);
@@ -30,10 +30,10 @@ private:
 	const FPropertyTreeStringKey* m_pProperties;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyGrid
 // Description: Displays a property tree
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyGrid : public FCompoundWidget
 {
 	F_CLASS_DECLARE(FPropertyGrid, FCompoundWidget);

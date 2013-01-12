@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_docklayout.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include "ui_docklayout.h"
 
@@ -10,10 +10,10 @@ const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", nullptr 
 
 F_CLASS_REGISTER(FDockLayout);
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
@@ -63,10 +63,10 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddChildFromProperties
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
 	LDock Dock = Properties.ParseEnum<LDock>("LAYOUTDOCK", DockEnumStr, DOCK_UNASSIGNED);
@@ -74,10 +74,10 @@ void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 	AddChild(Widget, Dock);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddChild
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 {
 	if (Dock != DOCK_UNASSIGNED)
@@ -87,10 +87,10 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	const int nChildren = m_Children.GetLength();

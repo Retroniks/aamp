@@ -1,16 +1,16 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: canvas.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/graphics/text/font.h> // TEMP!!!!!
 #include "canvas.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PaintInnerMargin
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FCanvas::PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32& Color, FRenderDriverBlendMode BlendMode)
 {
 	const ivec2& Min = Rect.GetTopLeftPosition();

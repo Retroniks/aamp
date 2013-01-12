@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: plane.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include "geometryutil.h"
 #include "linesegment.h"
@@ -10,19 +10,19 @@
 #include "plane.h"
 #include "boundbox.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPlane
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPlane::FPlane(fp32 a, fp32 b, fp32 c, fp32 d)
 {
 	m_PlaneCoeff = vec4(a, b, c, d) / vec3(a, b, c).GetLength();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPlane
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPlane::FPlane(const vec3& Point, const vec3& Normal)
 {
 	m_PlaneCoeff.x = Normal.x;
@@ -31,10 +31,10 @@ FPlane::FPlane(const vec3& Point, const vec3& Normal)
 	m_PlaneCoeff.w = -Dot(Normal, Point);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPlane
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPlane::FPlane(const vec3& v0, const vec3& v1, const vec3& v2)
 {
 	vec3 n = FGeometryUtil<fp32>::PolygonNormal(v0, v1, v2);
@@ -45,19 +45,19 @@ FPlane::FPlane(const vec3& v0, const vec3& v1, const vec3& v2)
 	m_PlaneCoeff.w = -Dot(n, v0);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Flip
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPlane::Flip()
 {
 	m_PlaneCoeff = -m_PlaneCoeff;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Classify
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPlane::LPlaneClassification FPlane::Classify(const FPlane& Plane) const
 {
 	if (GetNormal() == Plane.GetNormal())
@@ -71,10 +71,10 @@ FPlane::LPlaneClassification FPlane::Classify(const FPlane& Plane) const
 	return PLANECLASS_CUTS;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Classify
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPlane::EObjectClassification FPlane::Classify(const vec3& Point) const
 {
 	fp32 Distance = GetDistance(Point);
@@ -85,10 +85,10 @@ FPlane::EObjectClassification FPlane::Classify(const vec3& Point) const
 		return CLASS_BEHIND;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Classify
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPlane::EObjectClassification FPlane::Classify(const FTriangle& Triangle) const
 {
 	int nPositive = 0;
@@ -114,10 +114,10 @@ FPlane::EObjectClassification FPlane::Classify(const FTriangle& Triangle) const
 		return CLASS_CUTS;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Classify
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPlane::EObjectClassification FPlane::Classify(const FBoundBox& BoundBox) const
 {
 	vec3 v[8];
@@ -144,10 +144,10 @@ FPlane::EObjectClassification FPlane::Classify(const FBoundBox& BoundBox) const
 		return CLASS_CUTS;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetClosestPoint
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 vec3 FPlane::GetClosestPoint(const vec3& Point) const
 {
 	const vec3& n = GetNormal();

@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: propertytree.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #pragma once
 
@@ -11,10 +11,10 @@
 #include "propertykey.h"
 #include "property.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyTree
 // Description: Container with keys and values
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 class FPropertyTree
 {
@@ -118,39 +118,39 @@ private:
 typedef FPropertyTree<FHashKey> FPropertyTreeHashKey;
 typedef FPropertyTree<FStringKey> FPropertyTreeStringKey;
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPropertyTree
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 FPropertyTree<TKEY>::FPropertyTree()
 {
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPropertyTree
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 FPropertyTree<TKEY>::FPropertyTree(const FPropertyTree<TKEY>& Other)
 {
 	*this = Other;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FPropertyTree
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 FPropertyTree<TKEY>::~FPropertyTree()
 {
 	Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Clear
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::Clear()
 {
@@ -158,10 +158,10 @@ void FPropertyTree<TKEY>::Clear()
 	m_Containers.DeleteClear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetProperty
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 {
@@ -177,20 +177,20 @@ void FPropertyTree<TKEY>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 }
 
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetProperty
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::SetProperty(LKeyCRef Key, const FProperty& Property)
 {
 	SetProperty(Key, FNew FProperty(Property));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetContainer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::SetContainer(LKeyCRef Key, FPropertyTree* pContainer)
 {
@@ -205,20 +205,20 @@ void FPropertyTree<TKEY>::SetContainer(LKeyCRef Key, FPropertyTree* pContainer)
 		m_Containers[Key] = pContainer;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetContainer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::SetContainer(LKeyCRef Key, const FPropertyTree& Container)
 {
 	SetContainer(Key, FNew FPropertyTree<TKEY>(Container));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RemoveProperty
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::RemoveProperty(LKeyCRef Key)
 {
@@ -231,10 +231,10 @@ void FPropertyTree<TKEY>::RemoveProperty(LKeyCRef Key)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RemoveContainer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::RemoveContainer(LKeyCRef Key)
 {
@@ -247,10 +247,10 @@ void FPropertyTree<TKEY>::RemoveContainer(LKeyCRef Key)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RemoveAllContainers
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::RemoveAllContainers()
 {
@@ -258,10 +258,10 @@ void FPropertyTree<TKEY>::RemoveAllContainers()
 	m_Containers.ClearAndDeallocate();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	IsPropertyKeyUsed
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 bool FPropertyTree<TKEY>::IsPropertyKeyUsed(LKeyCRef Key) const
 {
@@ -269,10 +269,10 @@ bool FPropertyTree<TKEY>::IsPropertyKeyUsed(LKeyCRef Key) const
 	return It;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	IsContainerKeyUsed
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 bool FPropertyTree<TKEY>::IsContainerKeyUsed(LKeyCRef Key) const
 {
@@ -280,10 +280,10 @@ bool FPropertyTree<TKEY>::IsContainerKeyUsed(LKeyCRef Key) const
 	return It;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetProperty
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 FProperty& FPropertyTree<TKEY>::GetProperty(LKeyCRef Key)
 {
@@ -296,10 +296,10 @@ FProperty& FPropertyTree<TKEY>::GetProperty(LKeyCRef Key)
 	return *pEmptyProperty;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetProperty
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 const FProperty& FPropertyTree<TKEY>::GetProperty(LKeyCRef Key) const
 {
@@ -311,10 +311,10 @@ const FProperty& FPropertyTree<TKEY>::GetProperty(LKeyCRef Key) const
 	return EmptyProperty;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetContainer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainer(LKeyCRef Key)
 {
@@ -327,10 +327,10 @@ FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainer(LKeyCRef Key)
 	return *pEmptyContainer;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetContainer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainer(LKeyCRef Key) const
 {
@@ -342,10 +342,10 @@ const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainer(LKeyCRef Key) const
 	return EmptyContainer;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetContainerFromPath
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Path)
 {
@@ -356,10 +356,10 @@ FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Path)
 		return GetContainer(Path);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetContainerFromPath
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Path) const
 {
@@ -370,10 +370,10 @@ const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Pa
 		return GetContainer(Path);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	operator =
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::operator = (const FPropertyTree<TKEY> &Other)
 {
@@ -400,10 +400,10 @@ void FPropertyTree<TKEY>::operator = (const FPropertyTree<TKEY> &Other)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetValue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TVALUE>
 void FPropertyTree<TKEY>::SetValue(LKeyCRef Key, const TVALUE& rValue)
@@ -413,10 +413,10 @@ void FPropertyTree<TKEY>::SetValue(LKeyCRef Key, const TVALUE& rValue)
 	SetProperty(Key, pProperty);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetValue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TVALUE>
 bool FPropertyTree<TKEY>::GetValue(LKeyCRef Key, TVALUE& rValue) const
@@ -427,10 +427,10 @@ bool FPropertyTree<TKEY>::GetValue(LKeyCRef Key, TVALUE& rValue) const
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetValue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TVALUE>
 bool FPropertyTree<TKEY>::GetValue(LKeyCRef Key, TVALUE& rValue, const TVALUE& DefaultValue) const
@@ -443,10 +443,10 @@ bool FPropertyTree<TKEY>::GetValue(LKeyCRef Key, TVALUE& rValue, const TVALUE& D
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetValue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TVALUE>
 TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key) const
@@ -461,10 +461,10 @@ TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key) const
 	return Value;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetValue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TVALUE>
 TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key, const TVALUE& DefaultValue) const
@@ -479,10 +479,10 @@ TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key, const TVALUE& DefaultValue) c
 	return Value;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ParseFlags
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TVALUE>
 bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE& rValue, int BaseBit) const
@@ -496,10 +496,10 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE& r
 	return Str.ParseFlags(rValue, ppTbl, BaseBit);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ParseFlags
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TENUM>
 bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField<TENUM>& rFlagField, int BaseBit) const
@@ -510,10 +510,10 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagFiel
 	return bResult;
 }
 
-//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// ----------------------------------------------------------------
 //// Function:	ParseFlags
 //// Description: N/A
-//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// ----------------------------------------------------------------
 //template <typename TKEY>
 //template <typename TVALUE>
 //TVALUE FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE DefaultFlags, int BaseBit) const
@@ -523,10 +523,10 @@ bool FPropertyTree<TKEY>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagFiel
 //	return Value;
 //}
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ParseEnum
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 template <typename TENUM>
 TENUM FPropertyTree<TKEY>::ParseEnum(LKeyCRef Key, const char** ppTbl, TENUM Default, int Base) const
@@ -539,10 +539,10 @@ TENUM FPropertyTree<TKEY>::ParseEnum(LKeyCRef Key, const char** ppTbl, TENUM Def
 	return Str.ParseEnum<TENUM>(ppTbl, Default, Base);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetValueAsString
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 bool FPropertyTree<TKEY>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 {
@@ -552,10 +552,10 @@ bool FPropertyTree<TKEY>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Join
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename TKEY>
 void FPropertyTree<TKEY>::Join(const FPropertyTree<TKEY>& Other)
 {

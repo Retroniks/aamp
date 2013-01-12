@@ -16,6 +16,7 @@ buildsystem.unitstack = {}
 Import(PathJoin(buildsystem.path, "buildsystem_unit.lua"))
 Import(PathJoin(buildsystem.path, "buildsystem_config.lua"))
 Import(PathJoin(buildsystem.path, "buildsystem_target.lua"))
+Import(PathJoin(buildsystem.path, "buildsystem_msvc_solution.lua"))
 Import(PathJoin(buildsystem.path, "../drivers/driver_gcc.lua"))
 
 function AddUnit(path)
@@ -87,7 +88,11 @@ function BuildPatchList(unit, units)
 	return list
 end
 
-function Build()
+-- -----------------------------------------------------------------
+-- Function:	BuildUnits
+-- Description: N/A
+-- -----------------------------------------------------------------
+function BuildUnits()
 	local target_names = {}
 	if ScriptArgs["target"] then
 		table.insert(target_names, ScriptArgs["target"])

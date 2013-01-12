@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: mod_format_mtm.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #ifdef MODULE_MTM
 
@@ -48,10 +48,10 @@ struct MTM_Track
 	uint8	m_Data[64][3];
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	MTM_LoadSample
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool MTM_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstrument, bool& rb16Bit)
 {
 	MTM_Sample s;
@@ -101,10 +101,10 @@ static bool MTM_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstru
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	MTM_LoadPattern
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool MTM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
@@ -147,10 +147,10 @@ static bool MTM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadMTM
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 {
 	CleanUp();
@@ -243,10 +243,10 @@ bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 			// 16-bit
 			uint16 Data;
 
-			for (uint i = 0; i < rSample.m_nSamples; i++)
+			for (uint j = 0; j < rSample.m_nSamples; j++)
 			{
 				rStream.ReadLE(Data);
-				rSample.m_pData[i] = Data - 0x8000;
+				rSample.m_pData[j] = Data - 0x8000;
 			}
 		}
 		else

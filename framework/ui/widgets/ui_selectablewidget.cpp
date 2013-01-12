@@ -1,18 +1,18 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_selectablewidget.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/input/inputdrv.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
 #include "ui_selectablewidget.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnMouseClick
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
 	Select(ArrangedWidget);
@@ -20,19 +20,19 @@ bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, cons
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Select
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FSelectableWidget::Select(const FArrangedWidget& Activator)
 {
 	Activator.InvokeEvent("SelectableWidget:Select", FNew FWidgetEvent_Select(GetThis()));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnKeyboardScanCode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState&, const FInputEvent&, const FInputEventScanCode& ScanCode)
 {
 	if (IsSelected() && ScanCode.IsPress())
@@ -48,10 +48,10 @@ void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PaintSelection
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	bint bFocus = (PaintFlags & PAINTFLAG_FOCUSED);
@@ -67,10 +67,10 @@ void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* 
 
 F_CLASS_REGISTER(FSelectableWidgetState);
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FSelectableWidgetState
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FSelectableWidgetState::FSelectableWidgetState()
 {
 	m_pArrangedWidget = nullptr;
@@ -78,10 +78,10 @@ FSelectableWidgetState::FSelectableWidgetState()
 	m_EventHandler.Register("SelectableWidget:Select", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Select>(this));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FSelectableWidgetState::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
@@ -92,10 +92,10 @@ bool FSelectableWidgetState::Construct(const FPropertyTreeHashKey& Properties)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Select
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FSelectableWidgetState::Select(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent)
 {
 	// Deselect previous
@@ -120,20 +120,20 @@ void FSelectableWidgetState::Select(const FSharedPtr<FSelectableWidget>& Widget,
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SelectFromUserData
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FSelectableWidgetState::SelectFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
 	if (!SelectFromUserData(GetThis(), UserData, bInvokeEvent))
 		Select(FSharedPtr<FSelectableWidget>(), bInvokeEvent);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SelectFromUserData
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FSelectableWidgetState::SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
 	FArrayInplace< FSharedPtr<FWidget>, 16> Children;
@@ -162,10 +162,10 @@ bool FSelectableWidgetState::SelectFromUserData(const FSharedPtr<FCompoundWidget
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_Select
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FSelectableWidgetState::Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;

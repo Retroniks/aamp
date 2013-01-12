@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: renderdrv.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #pragma once
 
@@ -273,10 +273,10 @@ enum
 	F_RENDER_SUBMIT_FLAG_NOSORT				= F_BIT(0),						// Sort commands on priority and attributes
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderCommand
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 struct FRenderCommand
 {
 	FRenderCommand() : m_Viewport(0), m_Priority(0) { }
@@ -294,10 +294,10 @@ struct FRenderCommand
 	FRenderDriverCommand m_Type : 4;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderCommand_Chain
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 struct FRenderCommand_Chain : public FRenderCommand
 {
 	FRenderCommand_Chain() { m_Type = F_RENDER_COMMAND_CHAIN; }
@@ -316,10 +316,10 @@ struct FRenderCommand_Chain : public FRenderCommand
 	uint16 m_nCommands;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderCommand_Clear
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 struct FRenderCommand_Clear : public FRenderCommand
 {
 	FRenderCommand_Clear() : m_ClearFlags(0) { m_Type = F_RENDER_COMMAND_CLEAR; }
@@ -355,10 +355,10 @@ struct FRenderCommand_Clear : public FRenderCommand
 	uint8 m_ClearFlags;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderCommand_Target
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 struct FRenderCommand_Target : public FRenderCommand
 {
 	FRenderCommand_Target() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_RENDER_COMMAND_TARGET; }
@@ -372,10 +372,10 @@ struct FRenderCommand_Target : public FRenderCommand
 	uint16 m_ColorAttachmentMipLevel;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderCommand_Geometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 struct FRenderCommand_Geometry : public FRenderCommand
 {
 	FRenderCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_RENDER_COMMAND_GEOMETRY; }
@@ -389,10 +389,10 @@ struct FRenderCommand_Geometry : public FRenderCommand
 	FRenderGeometry const* m_pGeometry;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderResource
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderResource
 {
 	F_CLASS_COPYPROTECT(FRenderResource);
@@ -403,10 +403,10 @@ public:
 	virtual void OnDestroy() { }
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FTexture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FTexture : public FClass
 {
 	F_CLASS_DECLARE(FTexture, FClass);
@@ -450,10 +450,10 @@ public:
 	FRenderTextureClamp m_Clamp : 8;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderBuffer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderBuffer
 {
 	F_CLASS_COPYPROTECT(FRenderBuffer);
@@ -491,10 +491,10 @@ public:
 	int16 m_Flags;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderGeometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderGeometry
 {
 	F_CLASS_COPYPROTECT(FRenderGeometry);
@@ -532,10 +532,10 @@ public:
 	uint16 m_Flags;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderTarget
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderTarget
 {
 	F_CLASS_COPYPROTECT(FRenderTarget);
@@ -583,10 +583,10 @@ public:
 	int32 m_nColorAttachments;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderAttrib
 // Description: Render attribute state. Need shrinkage
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderAttrib
 {
 public:
@@ -663,10 +663,10 @@ public:
 	uint32 m_bStencil				: 1;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderDriverStats
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderDriverStats
 {
 public:
@@ -682,10 +682,10 @@ public:
 	int32 m_nTriangles;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderDriver
 // Description: Render device abstraction layer
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderDriver : public FDeviceDriver
 {
 	F_CLASS_DECLARE(FRenderDriver, FDeviceDriver);

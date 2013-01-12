@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: renderdrv_opengl.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #if defined F_PLATFORM_IPHONE
 #	define F_RENDER_OPENGL_ES2 // OpenGL ES 2.0
@@ -19,10 +19,10 @@
 
 #include "renderdrv_opengl_shadercontext.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderDriver_OpenGL
 // Description: OpenGL implementation
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderDriver_OpenGL : public FRenderDriver
 {
 	F_CLASS_DECLARE(FRenderDriver_OpenGL, FRenderDriver);
@@ -101,10 +101,10 @@ private:
 
 F_CLASS_REGISTER_EX(FRenderDriver_OpenGL, "OpenGLDrv");
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderGL_Resource
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderGL_Resource : public FRenderResource
 {
 public:
@@ -115,10 +115,10 @@ public:
 	}
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderGL_Buffer
 // Description: Buffer resource (index, vertex, uniform buffers)
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderGL_Buffer : public FRenderGL_Resource
 {
 public:
@@ -162,10 +162,10 @@ public:
 	GLuint m_hBufferGL;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderGL_Texture
 // Description: Texture resource
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderGL_Texture : public FRenderGL_Resource
 {
 public:
@@ -310,10 +310,10 @@ public:
 	GLuint m_hTextureGL;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FRenderGL_FBO
 // Description: Framebuffer object resource
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FRenderGL_FBO : public FRenderGL_Resource
 {
 public:
@@ -394,20 +394,20 @@ public:
 	FRenderTarget* m_pRenderTarget;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnContextResize
 // Description: GLFW callback
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static void OnContextResize(int w, int h)
 {
 	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
 	pDrv->OnContextResize(ivec2(w, h));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnContextDestroy
 // Description: GLFW callback
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static int OnContextDestroy()
 {
 	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
@@ -416,10 +416,10 @@ static int OnContextDestroy()
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReplicateZTest
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 F_FORCEINLINE static void ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
@@ -448,10 +448,10 @@ F_FORCEINLINE static void ReplicateZTest(int ZTest)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReplicateCullMode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 F_FORCEINLINE static void ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
@@ -470,10 +470,10 @@ F_FORCEINLINE static void ReplicateCullMode(int CullMode)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReplicateBlendMode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
 {
 	switch (BlendMode)
@@ -508,10 +508,10 @@ F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReplicateRasterMode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 {
 	switch (RasterMode)
@@ -542,10 +542,10 @@ static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLen
 	FTraceMessage("[OpenGLDrv] Debug message (%s) '%s'\n", pSeverity, message);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FRenderDriver_OpenGL
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FRenderDriver_OpenGL::FRenderDriver_OpenGL()
 {
 	m_Stat.Reset();
@@ -554,10 +554,10 @@ FRenderDriver_OpenGL::FRenderDriver_OpenGL()
 	ms_pInstance = this;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FRenderDriver_OpenGL
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FRenderDriver_OpenGL::~FRenderDriver_OpenGL()
 {
 	Uninstall();
@@ -565,10 +565,10 @@ FRenderDriver_OpenGL::~FRenderDriver_OpenGL()
 	ms_pInstance = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Install
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char* pName)
 {
 #ifdef F_CONFIG_RELEASE
@@ -672,10 +672,10 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Uninstall
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::Uninstall()
 {
 	ProcessDeleteQueue();
@@ -685,10 +685,10 @@ void FRenderDriver_OpenGL::Uninstall()
 	glfwCloseWindow();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PageFlip
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::PageFlip()
 {
 	F_PROFILER_SCOPE();
@@ -702,28 +702,28 @@ void FRenderDriver_OpenGL::PageFlip()
 	ProcessDeleteQueue();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadPrograms
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::LoadPrograms(const FString& Path)
 {
 	m_ShaderContext.LoadShaders(Path);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReloadPrograms
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::ReloadPrograms()
 {
 	m_ShaderContext.ReloadShaders();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Command_Clear
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::Command_Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
@@ -757,10 +757,10 @@ int Compare(const void* pA, const void* pB)
 	return pCmdA->m_Priority - pCmdB->m_Priority;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Command_RenderGeometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags)
 {
 	uint64 Viewport = 0;	
@@ -819,10 +819,10 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Command_RenderGeometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::Command_RenderGeometry(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib)
 {
 	GLenum PrimitiveGL = FRenderDriver_OpenGL::TranslatePrimitive(pGeometry->m_Primitive);
@@ -865,10 +865,10 @@ void FRenderDriver_OpenGL::Command_RenderGeometry(const FRenderGeometry* pGeomet
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReplicateAttrib
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib, bool bForce)
 {
 	FShaderContext_OpenGL::LShader* pShader = m_pLastShader;
@@ -1108,10 +1108,10 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	F_RENDER_CHECKERRORS;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetViewport
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
 	int RenderTargetHeight = m_pRenderTarget ? m_RenderTargetHeight : m_BackbufferHeight;
@@ -1123,10 +1123,10 @@ void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimen
 	m_ViewportDim = Dimensions;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Command_SetRenderTarget
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 {
 	FRenderTarget* pRenderTarget = pCmd->m_pTarget;
@@ -1175,10 +1175,10 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 }
 
 #ifndef F_CONFIG_RELEASE
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	F_RENDER_CheckErrors
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void F_RENDER_CheckErrors(const char* pFile, int Line)
 {
 #ifndef F_CONFIG_RELEASE
@@ -1205,10 +1205,10 @@ void F_RENDER_CheckErrors(const char* pFile, int Line)
 }
 #endif
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateUsage
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateUsage(FRenderDriverUsage VBType)
 {
 	switch (VBType)
@@ -1221,10 +1221,10 @@ int FRenderDriver_OpenGL::TranslateUsage(FRenderDriverUsage VBType)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateDataType
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateDataType(FRenderDriverDataType DataType)
 {
 	switch (DataType)
@@ -1242,10 +1242,10 @@ int FRenderDriver_OpenGL::TranslateDataType(FRenderDriverDataType DataType)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateClearFlags
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateClearFlags(int ClearFlags)
 {
 	int glClearFlags = 0;
@@ -1260,10 +1260,10 @@ int FRenderDriver_OpenGL::TranslateClearFlags(int ClearFlags)
 	return glClearFlags;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateStencilOp
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateStencilOp(FRenderDriverStencilOp StencilOp)
 {
 	switch (StencilOp)
@@ -1282,10 +1282,10 @@ int FRenderDriver_OpenGL::TranslateStencilOp(FRenderDriverStencilOp StencilOp)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateStencilTest
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateStencilTest(FRenderTest StencilTest)
 {
 	switch (StencilTest)
@@ -1303,10 +1303,10 @@ int FRenderDriver_OpenGL::TranslateStencilTest(FRenderTest StencilTest)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateTexFormat
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateTexFormat(FRenderTextureFormat FmtColor)
 {
 	switch (FmtColor)
@@ -1332,10 +1332,10 @@ int FRenderDriver_OpenGL::TranslateTexFormat(FRenderTextureFormat FmtColor)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateTexClamp
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateTexClamp(FRenderTextureClamp TexClamp)
 {
 	switch (TexClamp)
@@ -1348,10 +1348,10 @@ int FRenderDriver_OpenGL::TranslateTexClamp(FRenderTextureClamp TexClamp)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateTexture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateTexture(FRenderTextureType Tex)
 {
 	switch (Tex)
@@ -1365,10 +1365,10 @@ int FRenderDriver_OpenGL::TranslateTexture(FRenderTextureType Tex)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslatePrimitive
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslatePrimitive(FRenderPrimitive Prim)
 {
 	switch (Prim)
@@ -1383,10 +1383,10 @@ int FRenderDriver_OpenGL::TranslatePrimitive(FRenderPrimitive Prim)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TranslateBufferType
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::TranslateBufferType(FRenderBufferType Type)
 {
 	switch (Type)
@@ -1400,10 +1400,10 @@ int FRenderDriver_OpenGL::TranslateBufferType(FRenderBufferType Type)
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnContextResize
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 {
 	if (Size.x > 0 && Size.y > 0)
@@ -1416,19 +1416,19 @@ void FRenderDriver_OpenGL::OnContextResize(const ivec2& Size)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnContextDestroy
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::OnContextDestroy()
 {
 	m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RefreshBuffer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
 	void* pData = FAtomicExchange(pBuffer->m_BufferData.m_pSysMem, nullptr);
@@ -1455,10 +1455,10 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 		FDelete [] pData;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RefreshTexture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 {
 	void* pData = FAtomicExchange(pTexture->m_pData, nullptr);
@@ -1471,10 +1471,10 @@ void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RefreshRenderTarget
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 {
 	if (!pRenderTarget->m_pResource)
@@ -1489,10 +1489,10 @@ void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddToDeleteQueue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::AddToDeleteQueue(FRenderResource* pResource)
 {
 	F_ASSERT2(this != nullptr, "Please free resources before destroying the render driver");
@@ -1501,10 +1501,10 @@ void FRenderDriver_OpenGL::AddToDeleteQueue(FRenderResource* pResource)
 	m_DeleteQueue.PushBack(pResource);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ProcessDeleteQueue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderDriver_OpenGL::ProcessDeleteQueue()
 {
 	// FIXME: Needs lock
@@ -1514,10 +1514,10 @@ void FRenderDriver_OpenGL::ProcessDeleteQueue()
 	m_DeleteQueue.Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetFeature
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FRenderDriver_OpenGL::GetFeature(FRenderFeature Cap)
 {
 	switch (Cap)

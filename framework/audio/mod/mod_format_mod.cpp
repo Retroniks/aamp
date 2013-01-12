@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: mod_format_mod.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #ifdef MODULE_MOD
 
@@ -23,10 +23,10 @@ enum
 
 const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	MOD_CheckType
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels, int& rPlaybackMode)
 {
 	/*
@@ -111,10 +111,10 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	MOD_LoadSample
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool MOD_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstrument)
 {
 	uint16	Length;
@@ -161,10 +161,10 @@ static bool MOD_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstru
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	MOD_LoadPattern
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
@@ -241,10 +241,10 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadMOD
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 {
 	CleanUp();

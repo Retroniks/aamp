@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: audiodrv_portaudio.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #ifdef F_AUDIODRIVER_PORTAUDIO
 
@@ -14,10 +14,10 @@
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/audiodrv.h>
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FAudioDriver_PortAudio
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FAudioDriver_PortAudio : public FAudioDriver
 {
 	F_CLASS_DECLARE(FAudioDriver_PortAudio, FAudioDriver);
@@ -57,30 +57,30 @@ private:
 
 F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PortAudioCallback
 // Description: Heart
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pData)
 {
 	static_cast<FAudioDriver_PortAudio*>(pData)->MixerCallback((int16*)pOutputBuffer, Frames);
 	return 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FAudioDriver
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 {
 	m_pStream = nullptr;
 	m_SampleRate = 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FAudioDriver
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 {
 	Uninstall();
@@ -92,10 +92,10 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 	m_VoicePools.Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Install
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 {
 	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
@@ -158,10 +158,10 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Uninstall
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FAudioDriver_PortAudio::Uninstall()
 {
 	Pa_StopStream(m_pStream);
@@ -171,10 +171,10 @@ void FAudioDriver_PortAudio::Uninstall()
 	m_pMusic = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CreateVoicePool
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FVoicePool* FAudioDriver_PortAudio::CreateVoicePool(int nChannels)
 {
 	FVoicePool* pVoicePool = FNew FVoicePool(nChannels);
@@ -185,10 +185,10 @@ FVoicePool* FAudioDriver_PortAudio::CreateVoicePool(int nChannels)
 	return pVoicePool;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DestroyVoicePool
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 {
 	int i = m_VoicePools.Find(pVoicePool);
@@ -206,10 +206,10 @@ bool FAudioDriver_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetMusic
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FAudioDriver_PortAudio::SetMusic(FMusic* pCallback)
 {
 	if (pCallback)
@@ -218,37 +218,37 @@ void FAudioDriver_PortAudio::SetMusic(FMusic* pCallback)
 		m_pMusic = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetFramesFromTime
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int32 FAudioDriver_PortAudio::GetFramesFromTime(int ms) const
 {
 	return m_SampleRate * ms / 1000;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetFramesFromTime
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int32 FAudioDriver_PortAudio::GetFramesFromTime(fp32 ms) const
 {
 	return int(m_SampleRate * ms / 1000 + 0.5f);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetNumChannels
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int32 FAudioDriver_PortAudio::GetNumChannels() const
 {
 	return (int)m_Format;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetNumPlayingVoices
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int32 FAudioDriver_PortAudio::GetNumPlayingVoices() const
 {
 	int n = 0;
@@ -263,10 +263,10 @@ int32 FAudioDriver_PortAudio::GetNumPlayingVoices() const
 	return n;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	MixerCallback
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 {
 	const int ClipMin = -0x8000;
@@ -338,10 +338,10 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 #endif
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetInfo
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FAudioDriverInfo FAudioDriver_PortAudio::GetInfo() const
 {
 	FAudioDriverInfo Info;

@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_propertywidgets.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #pragma once
 
@@ -13,10 +13,10 @@
 #include <framework/ui/widgets/ui_colorpicker.h>
 #include "ui_propertygrid.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetConstraint
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyWidgetConstraint : public FClass
 {
 	F_CLASS_DECLARE(FPropertyWidgetConstraint, FClass);
@@ -28,10 +28,10 @@ public:
 	virtual void ApplyConstraint(FProperty& rProperty) pure;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyWidget
 // Description: Representing a single editable property
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyWidget : public FCompoundWidget
 {
 	F_CLASS_DECLARE(FPropertyWidget, FCompoundWidget);
@@ -91,10 +91,10 @@ protected:
 	bool m_bReadOnly;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetPropertyValue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T>
 void FPropertyWidget::SetPropertyValue(const T& Value)
 {
@@ -109,20 +109,20 @@ void FPropertyWidget::SetPropertyValue(const T& Value)
 	OnPropertyChanged();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetPropertyValue
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T>
 void FPropertyWidget::GetPropertyValue(T& rValue)
 {
 	m_pPropertyView->GetProperty(m_Key).GetValue(rValue);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetTextBox
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyWidgetTextBox : public FPropertyWidget
 {
 	F_CLASS_DECLARE(FPropertyWidgetTextBox, FPropertyWidget);
@@ -144,10 +144,10 @@ private:
 	FSharedPtr<FTextBox> m_TextBox;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetFloat
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyWidgetFloat : public FPropertyWidgetTextBox
 {
 	F_CLASS_DECLARE(FPropertyWidgetFloat, FPropertyWidgetTextBox);
@@ -166,10 +166,10 @@ private:
 	bool m_bLocked;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetCheckBox
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyWidgetCheckBox : public FPropertyWidget
 {
 	F_CLASS_DECLARE(FPropertyWidgetCheckBox, FPropertyWidget);
@@ -191,10 +191,10 @@ private:
 	FSharedPtr<FCheckBox> m_CheckBox;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetColor
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyWidgetColor : public FPropertyWidget
 {
 	F_CLASS_DECLARE(FPropertyWidgetColor, FPropertyWidget);

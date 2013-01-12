@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_treewidget.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/base/math/math.h>
 #include <framework/ui/ui_stylesheet.h>
@@ -19,10 +19,10 @@ FSharedPtr<FWidget> GetWrappedWidget(const FSharedPtr<FWidget>& Widget)
 	return Widget;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnPaint
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
@@ -33,10 +33,10 @@ void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.EXPAND", Rect);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnMouseClick
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, int Button)
 {
 	m_bExpanded = !m_bExpanded;
@@ -47,10 +47,10 @@ bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FTreeWidget
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FTreeWidget::FTreeWidget()
 {
 	m_State = FClassFactory::Create<FTreeWidgetState>();
@@ -61,10 +61,10 @@ FTreeWidget::FTreeWidget()
 	m_EventHandler.Register("SelectableWidget:SelectRight", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRight>(this));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
@@ -118,10 +118,10 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddChildFromProperties
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&)
 {
 	if (m_RootWidget)
@@ -139,10 +139,10 @@ void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 		SetRootWidget(Widget);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetChildren
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTreeWidget::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 {
 	rChildren = m_Children;
@@ -150,10 +150,10 @@ void FTreeWidget::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 		rChildren.PushBack(m_RootWidget);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	int Height = 0;
@@ -188,29 +188,29 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	return ivec2(LayoutSize.x, Height);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Clear
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTreeWidget::Clear()
 {
 	m_RootWidget.Reset();
 	m_Children.Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddChild
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
 {
 	m_Children.PushBack(Widget);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ExpandTo
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 {
 	for (int i = 0; i < m_Children.GetLength(); i++)
@@ -236,10 +236,10 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetFlattenedList
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTreeWidget::GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList)
 {
 	if (m_RootWidget)
@@ -260,10 +260,10 @@ void FTreeWidget::GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_SelectUp
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectUp(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
@@ -288,10 +288,10 @@ bool FTreeWidget::Event_SelectUp(const FArrangedWidget& ArrangedWidget, const FS
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_SelectDown
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
@@ -316,10 +316,10 @@ bool FTreeWidget::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWid
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_SelectLeft
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectLeft(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FArrangedWidget& Selected = Event->GetSource();
@@ -350,10 +350,10 @@ bool FTreeWidget::Event_SelectLeft(const FArrangedWidget& ArrangedWidget, const 
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_SelectRight
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectRight(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FArrangedWidget& Selected = Event->GetSource();

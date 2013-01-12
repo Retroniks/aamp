@@ -1,27 +1,27 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_layout.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #pragma once
 
 #include <framework/base/adt/flagfield.h>
 #include <framework/ui/ui_compoundwidget.h>
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FLayout
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FLayout : public FCompoundWidget
 {
 	F_CLASS_DECLARE(FLayout, FCompoundWidget);
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FFillLayout
 // Description: A single child that fills the entire layout rect
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FFillLayout : public FLayout
 {
 	F_CLASS_DECLARE(FFillLayout, FLayout);
@@ -45,11 +45,11 @@ private:
 	FSharedPtr<FWidget> m_Child;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FMapLayout
 // Description: Base class for all layouts that maps a child to a
 //				specific slot
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FMapLayout : public FLayout
 {
 	F_CLASS_DECLARE(FMapLayout, FLayout);
@@ -67,11 +67,11 @@ protected:
 	LChildrenMap m_Children;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FLinearLayout
 // Description: Base class for all layouts that prefer a linear
 //				array of children
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FLinearLayout : public FLayout
 {
 	F_CLASS_DECLARE(FLinearLayout, FLayout);

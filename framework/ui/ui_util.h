@@ -1,55 +1,37 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: ui_common.h
+// ----------------------------------------------------------------
+// File: ui_util.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #pragma once
 
-#include <framework/base/math/vec2.h>
+#include <framework/base/delegate.h>
+#include "ui_compoundwidget.h"
 
-class FStyleSheet;
-struct FStyle;
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCachedStyle
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FCachedStyle
+// ----------------------------------------------------------------
+// Class:		FWidgetTraverser
+// Description: Utility class for widget traversal
+// ----------------------------------------------------------------
+template <typename T>
+class FWidgetTraverser
 {
-public:
-	FCachedStyle() : m_pStyleSheet(0x0), m_pStyle(0x0) { }
+protected:
+	typedef FDelegate1<const FSharedPtr<T>&> LDelegate;
 
-	// Returns the cached style
-	const FStyle& Get(const FStyleSheet* pStyleSheet, const FHashKey& Name) const;
+	void Traverse(const FSharedPtr<FWidget>& Widget, LDelegate OnWidget) const
+	{
+		if (Widget->IsClass<T>())
+			OnWidget(Widget);
 
-private:
-	mutable const FStyleSheet* m_pStyleSheet;
-	mutable const FStyle* m_pStyle;
-	mutable FHashKey m_Name;
-};
+		FSharedPtr<FCompoundWidget> CompoundWidget = Widget.DynamicCast<FCompoundWidget>();
+		if (CompoundWidget)
+		{
+			FArray< FSharedPtr<FWidget> > Children;
+			CompoundWidget->GetChildren(Children);
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCachedDesiredSize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FCachedDesiredSize
-{
-public:
-	FCachedDesiredSize() : m_bDirty(true), m_pStyle(0x0) { }
-
-	// Assigns a new size and clear dirty flag
-	void Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize) { m_pStyle = pStyleSheet; m_DesiredSize = DesiredSize; m_bDirty = false; }
-	// Returns true if the current desired size is out-of-date
-	bool IsDirty(const FStyleSheet* pStyleSheet) const { return m_bDirty || m_pStyle != pStyleSheet; }
-	// Sets the dirty flag
-	void MarkDirty() { m_bDirty = true; }
-
-	// Returns the current size
-	operator const ivec2& () const { return m_DesiredSize; }
-
-private:
-	const FStyleSheet* m_pStyle;
-	ivec2 m_DesiredSize;
-	bool m_bDirty;
+			for (int i = 0; i < Children.GetLength(); i++)
+				Traverse(Children[i], OnWidget);
+		}
+	}
 };

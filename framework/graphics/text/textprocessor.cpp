@@ -1,35 +1,35 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: textprocessor.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/text/glyphcache.h>
 #include "textprocessor.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Measure
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont)
 {
 	return InternalProcess(Text, pFont, 0, nullptr, nullptr, nullptr);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	BuildGeometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	return InternalProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	InternalProcess
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT2(m_pGlyphCache, "Not initialized properly");
@@ -152,7 +152,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 			TextBlockWidth = FMax(TextBlockWidth, LineWidth);
 
 			// Align line horizontally
-			if (pLayoutRect)
+			if (pLayoutRect && pTextGeometry)
 			{
 				int HorizontalOffset = 0;
 				int nTextGeometry = pTextGeometry->GetLength();
@@ -164,9 +164,9 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 
 				if (HorizontalOffset)
 				{
-					for (int i = iFirstLineGlyphData; i < nTextGeometry; i++)
+					for (int j = iFirstLineGlyphData; j < nTextGeometry; j++)
 					{
-						LTextGeometry& rTextGeometry = (*pTextGeometry)[i];
+						LTextGeometry& rTextGeometry = (*pTextGeometry)[j];
 						rTextGeometry.m_Min[0] += HorizontalOffset;
 						rTextGeometry.m_Max[0] += HorizontalOffset;
 					}
@@ -191,7 +191,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 	int TextBlockHeight = (nLines - 1) * FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
 
 	// Align text piece vertically
-	if (pLayoutRect)
+	if (pLayoutRect && pTextGeometry)
 	{
 		int nTextGeometry = pTextGeometry->GetLength();
 		if (nTextGeometry > 0)
@@ -223,10 +223,10 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 	return ivec2(TextBlockWidth, TextBlockHeight);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	BuildTextEditGeometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry)
 {
 	const FTextEditParams* pTextEditParams = rState.m_pParams;

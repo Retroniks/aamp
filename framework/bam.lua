@@ -5,4 +5,4 @@ AddConfig("profile", "build/configs/config_profile.lua")
 AddConfig("release", "build/configs/config_release.lua")
 
 AddTarget("win32", "build/targets/target_win32.lua")
-AddTarget("android", "build/targets/target_android.lua")
+--AddTarget("android", "build/targets/target_android.lua")

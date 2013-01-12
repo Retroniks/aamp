@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: memorymanager.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <cstdlib>
 #include <framework/base/sys/sys.h>
@@ -11,10 +11,10 @@
 #include "libc.h"
 #include "base.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FMemoryAllocatorTLSF
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FMemoryAllocatorTLSF::FMemoryAllocatorTLSF()
 {
 	m_hPool = nullptr;
@@ -22,20 +22,20 @@ FMemoryAllocatorTLSF::FMemoryAllocatorTLSF()
 	m_DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FMemoryAllocatorTLSF
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FMemoryAllocatorTLSF::~FMemoryAllocatorTLSF()
 {
 	if (m_pSystemStorage)
 		free(m_pSystemStorage);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FMemoryAllocatorTLSF::Create(int Size, void* pStorage, int DefaultAlignment)
 {
 	if (!pStorage)
@@ -45,19 +45,19 @@ void FMemoryAllocatorTLSF::Create(int Size, void* pStorage, int DefaultAlignment
 	m_DefaultAlignment = DefaultAlignment;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CheckHeap
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FMemoryAllocatorTLSF::CheckHeap()
 {
 	return !tlsf_check_heap(m_hPool);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Alloc
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void* FMemoryAllocatorTLSF::Alloc(int Size, int Alignment)
 {
 	void* pBlock;
@@ -76,10 +76,10 @@ void* FMemoryAllocatorTLSF::Alloc(int Size, int Alignment)
 	return pBlock;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Free
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FMemoryAllocatorTLSF::Free(void* pMem)
 {
 	tlsf_free(m_hPool, pMem);
@@ -87,10 +87,10 @@ void FMemoryAllocatorTLSF::Free(void* pMem)
 
 
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FMemoryAllocatorLinear
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 {
 	m_Size = 0;
@@ -100,20 +100,20 @@ FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 	m_DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FMemoryAllocatorLinear
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 {
 	if (!m_bUserStorage)
 		F_SAFEARRAYDELETE(m_pStorage);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FMemoryAllocatorLinear::Create(int Size, int DefaultAlignment)
 {
 	Create(Size, FNew uint8 [Size], DefaultAlignment);
@@ -121,10 +121,10 @@ void FMemoryAllocatorLinear::Create(int Size, int DefaultAlignment)
 	m_bUserStorage = false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FMemoryAllocatorLinear::Create(int Size, void* pStorage, int DefaultAlignment)
 {
 	F_ASSERT(m_pStorage == nullptr);
@@ -136,10 +136,10 @@ void FMemoryAllocatorLinear::Create(int Size, void* pStorage, int DefaultAlignme
 	m_DefaultAlignment = FMax(1, DefaultAlignment);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Alloc
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void* FMemoryAllocatorLinear::Alloc(int Size, int Alignment)
 {
 	uint32 RealAlign = FMax(Alignment, m_DefaultAlignment) - 1;
@@ -193,20 +193,20 @@ namespace
 
 //tlsf_pool g_hPool;
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddBlock
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static void AddBlock(SMemoryBlock* pBlock)
 {
 	pBlock->m_pNext = g_pFirst;
 	g_pFirst = pBlock;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RemoveBlock
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool RemoveBlock(SMemoryBlock* pBlock)
 {
 	SMemoryBlock* pPrevBlock = nullptr;
@@ -231,10 +231,10 @@ static bool RemoveBlock(SMemoryBlock* pBlock)
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ValidateBlock
 // Description: Check guard bytes of a memory block
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool ValidateBlock(SMemoryBlock* pBlock)
 {
 	if (pBlock->m_HeadGuard != GUARD_PATTERN)
@@ -259,10 +259,10 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DebugAlloc
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 {
 	F_ASSERT(Size > 0);
@@ -307,10 +307,10 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 	return pPtr + BLOCK_SIZE;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DebugFree
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static void DebugFree(void* pPtr, bool bArray)
 {
 	if (pPtr == nullptr)
@@ -341,46 +341,46 @@ static void DebugFree(void* pPtr, bool bArray)
 	//tlsf_free(g_hPool, pBlock);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	new
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void* operator new (size_t Size, const char* pFile, int Line)
 {
 	return DebugAlloc(Size, pFile, Line, false);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	new []
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void* operator new [] (size_t Size, const char* pFile, int Line)
 {
 	return DebugAlloc(Size, pFile, Line, true);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	delete
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void operator delete (void* pPtr)
 {
 	DebugFree(pPtr, false);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	delete []
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void operator delete []	(void* pPtr)
 {
 	DebugFree(pPtr, true);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Initialize
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void NMemoryManager::Initialize()
 {
 	g_pMemMutex = FPlacementNew (malloc(sizeof FMutex)) FMutex;
@@ -390,10 +390,10 @@ void NMemoryManager::Initialize()
 //	g_hPool = tlsf_create(pBlock, nBytes);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Finalize
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void NMemoryManager::Finalize()
 {
 	g_pMemMutex->~FMutex();
@@ -401,19 +401,19 @@ void NMemoryManager::Finalize()
 	g_pMemMutex = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetMemoryStats
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void NMemoryManager::GetMemoryStats(SMemoryStats& rStats)
 {
 	rStats = g_MemoryStats;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DumpAllocations
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int NMemoryManager::DumpAllocations()
 {
 	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
@@ -442,10 +442,10 @@ int NMemoryManager::DumpAllocations()
 	return TotalLeakedBytes;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ValidateMemory
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool NMemoryManager::ValidateMemory()
 {
 	F_PROFILER_SCOPE(NMemoryManager::ValidateMemory);

@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: inputdrv_winconsole.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #ifdef F_PLATFORM_WINDOWS
 
@@ -13,10 +13,10 @@
 #include <windows.h>
 #include <framework/input/inputdrv.h>
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FInputDriver_WinConsole
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FInputDriver_WinConsole : public FInputDriver
 {
 	F_CLASS_DECLARE(FInputDriver_WinConsole, FInputDriver);
@@ -38,10 +38,10 @@ private:
 	FInputState m_LocalState;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnSystemUpdate
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 {
 	int Key = ReadKey();
@@ -67,10 +67,10 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 	m_LocalState.Tick(StepInfo);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReadKey
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 int FInputDriver_WinConsole::ReadKey()
 {
 	const int TimeoutMsec = 250;

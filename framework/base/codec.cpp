@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: codec.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/base/adt/string.h>
 #include "codec.h"
@@ -14,10 +14,10 @@ F_CLASS_REGISTER(FCodec_RLE);
 
 const uint8 RLE_LEAD = 5;
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	EncodeWriteRun
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FCodec_RLE::EncodeWriteRun(FOutputStream& rOut, uint8 Byte, uint8 Count)
 {
 	for (int i = FMin(Count, RLE_LEAD); i--;)
@@ -27,10 +27,10 @@ void FCodec_RLE::EncodeWriteRun(FOutputStream& rOut, uint8 Byte, uint8 Count)
 		rOut << Count;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Encode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
@@ -59,10 +59,10 @@ bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Decode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
@@ -101,10 +101,10 @@ bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut)
 // FCodec_Huffman
 //
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Encode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 {
 	fint SavedPos = rIn.GetPosition();
@@ -153,10 +153,10 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 
 	// Build table bitcodes
 	FString EmptyStr;
-	FString BitCodes[256];
+	FString* pBitCodes = FNew FString [256];
 
 	LHuffmanNode* pRoot = Nodes[0];
-	pRoot->BuildTableBitCodes(BitCodes, EmptyStr);
+	pRoot->BuildTableBitCodes(pBitCodes, EmptyStr);
 
 	// Write table
 	FBitWriter BitWriter;
@@ -166,7 +166,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 	while (!rIn.IsEOF())
 	{
 		uint8 Byte = rIn.Read<uint8>();
-		const FString& BitCode = BitCodes[Byte];
+		const FString& BitCode = pBitCodes[Byte];
 		int BitCodeLength = BitCode.GetLength();
 
 		for (int i = 0; i < BitCodeLength; i++)
@@ -175,13 +175,15 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 
 	BitWriter.Flush(rOut, true);
 
+	FDeleteArray pBitCodes;
+
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Decode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut)
 {
 	FBitReader BitReader(rIn, rIn.Read<uint8>());
@@ -204,10 +206,10 @@ bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReadTable
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAllocator& rNodeAllocator)
 {
 	int bLeaf = rBitReader.ReadBit();
@@ -223,10 +225,10 @@ void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAlloca
 		m_Byte = rBitReader.ReadByte();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	WriteTable
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 {
 	int bLeaf = m_pChilds[0] == nullptr;
@@ -241,10 +243,10 @@ void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 		rBitWriter.WriteByte(m_Byte);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	BuildTableBitCodes
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::BuildTableBitCodes(FString BitCodes[256], FString& rCurrent) const
 {
 	if (m_pChilds[0] == nullptr)

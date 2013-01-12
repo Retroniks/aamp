@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_propertywidgets.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
@@ -10,10 +10,10 @@
 #include <framework/input/inputdrv.h>
 #include "ui_propertywidgets.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetConstraint_Clamp
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
 {
 	F_CLASS_DECLARE(FPropertyWidgetConstraint_Clamp, FPropertyWidgetConstraint);
@@ -83,10 +83,10 @@ F_CLASS_REGISTER(FPropertyWidgetConstraint_Clamp);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPropertyWidget
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPropertyWidget::FPropertyWidget()
 {
 	m_Label = FClassFactory::Create<FLabel>();
@@ -96,10 +96,10 @@ FPropertyWidget::FPropertyWidget()
 	m_pPropertyView = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	FCanvasRect KeyRect;
@@ -111,10 +111,10 @@ void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* 
 	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor,GetValueWidget(), ValueRect);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnPaint
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
@@ -128,10 +128,10 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 	pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
@@ -140,10 +140,10 @@ ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTex
 	return ivec2(LayoutSize.x, FMax(NameDesiredSize.y, ValueDesiredSize.y));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CalculateKeyAndValueRects
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
 	rKeyRect = Rect;
@@ -153,10 +153,10 @@ void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 	rValueRect.MoveLeftEdge(Rect.GetWidth() / 2);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetProperty
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type)
 {
 	m_Key = Key;
@@ -167,10 +167,10 @@ void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& K
 	OnPropertyChanged();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetPropertyValueFromString
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 {
 	FProperty Property;
@@ -184,10 +184,10 @@ void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 	OnPropertyChanged();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetPropertyValueAsString
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FString FPropertyWidget::GetPropertyValueAsString() const
 {
 	FString Value;
@@ -196,10 +196,10 @@ FString FPropertyWidget::GetPropertyValueAsString() const
 	return Value;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnPropertyChanged
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidget::OnPropertyChanged()
 {
 	if (m_pPropertyView->IsPropertyChanged(m_Key))
@@ -212,10 +212,10 @@ void FPropertyWidget::OnPropertyChanged()
 
 F_CLASS_REGISTER(FPropertyWidgetTextBox);
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPropertyWidgetTextBox
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 {
 	m_TextBox = FClassFactory::Create<FTextBox>();
@@ -226,10 +226,10 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 	m_EventHandler.Register("TextBox:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_TextBoxType
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::Event_TextBoxType(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Input> EventInput = Event;
@@ -245,10 +245,10 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(const FArrangedWidget&, const FSh
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnPropertyChanged
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidgetTextBox::OnPropertyChanged()
 {
 	FPropertyWidget::OnPropertyChanged();
@@ -260,10 +260,10 @@ void FPropertyWidgetTextBox::OnPropertyChanged()
 
 F_CLASS_REGISTER(FPropertyWidgetFloat);
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnMouseClick
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
 	ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
@@ -272,10 +272,10 @@ bool FPropertyWidgetFloat::OnMouseClick(const FArrangedWidget& ArrangedWidget, c
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnMouseRelease
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
 	ArrangedWidget.GetUserInterface()->UnlockFocus();
@@ -284,10 +284,10 @@ bool FPropertyWidgetFloat::OnMouseRelease(const FArrangedWidget& ArrangedWidget,
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnMouseMove
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseMove(const FArrangedWidget&, const FInputState& InputState)
 {
 	if (!m_bLocked)
@@ -313,10 +313,10 @@ bool FPropertyWidgetFloat::OnMouseMove(const FArrangedWidget&, const FInputState
 
 F_CLASS_REGISTER(FPropertyWidgetCheckBox);
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPropertyWidgetCheckBox
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 {
 	m_CheckBox = FClassFactory::Create<FCheckBox>();
@@ -326,10 +326,10 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 	m_EventHandler.Register("CheckBox:OnChange", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Event_CheckBoxChange
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FPropertyWidgetCheckBox::Event_CheckBoxChange(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FCheckBox::LEventClass> EventCheckBox = Event;
@@ -338,10 +338,10 @@ bool FPropertyWidgetCheckBox::Event_CheckBoxChange(const FArrangedWidget&, const
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnPropertyChanged
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidgetCheckBox::OnPropertyChanged()
 {
 	FPropertyWidget::OnPropertyChanged();
@@ -363,30 +363,30 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FPropertyWidgetColor
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FPropertyWidgetColor::FPropertyWidgetColor()
 {
 	m_ColorPicker = FClassFactory::Create<FColorWidget>();
 	m_ColorPicker->SetStyle("FPROPERTYWIDGET.VALUE");
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 	return ivec2(LayoutSize.x, NameDesiredSize.y);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnPropertyChanged
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FPropertyWidgetColor::OnPropertyChanged()
 {
 	FPropertyWidget::OnPropertyChanged();

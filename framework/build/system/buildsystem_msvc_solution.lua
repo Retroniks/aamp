@@ -1,0 +1,292 @@
+-- -----------------------------------------------------------------
+-- Function:	WriteLine
+-- Description: N/A
+-- -----------------------------------------------------------------
+function WriteLine(f, fmt, ...)
+	f:write( string.format( fmt .. '\n', ... ) )
+end
+
+-- -----------------------------------------------------------------
+-- Function:	WinPath
+-- Description: N/A
+-- -----------------------------------------------------------------
+function WinPath(path)
+	return string.gsub(path, '/', '\\')
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathTrimLeadingDots
+-- Description: N/A
+-- -----------------------------------------------------------------
+function PathTrimLeadingDots( str )
+	return string.gsub( str, '%.%./', '' )
+end
+
+-- -----------------------------------------------------------------
+-- Function:	RandomGuid
+-- Description: N/A
+-- -----------------------------------------------------------------
+function RandomGuid() 
+	local chars = "0123456789ABCDEF"
+	local pattern = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942"
+	local ret = ""
+	--for _,c in pairs(pattern) do
+	for i = 1, #pattern do
+		local c = pattern:sub(i, i)
+		if c == '-' then
+			ret = ret .. '-'
+		else
+			local x = math.random(16)
+			ret = ret .. chars:sub(x, x)
+		end
+	end
+	return ret
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GetDirs
+-- Description: N/A
+-- -----------------------------------------------------------------
+function GetDirs( path, result )
+	local i = 1
+	while 1 do
+		local j = path:find( '/', i, true )
+		if not j then
+			result[ path ] = 1
+			return
+		else
+			result[ path:sub( 1, j - 1 ) ] = 1
+			i = j + 1
+		end
+	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GetItemType
+-- Description: N/A
+-- -----------------------------------------------------------------
+function GetItemType(filename)
+	local exts = {
+		h = 'ClInclude',
+		c = 'ClCompile',
+		cpp = 'ClCompile',
+		rc = 'ResourceCompile',
+	}
+	local ext = PathFileExt( filename )
+	return exts[ ext ] or 'CustomBuild'
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateMSVCProject
+-- Description: N/A
+-- -----------------------------------------------------------------
+function GenerateMSVCProject(name, source_path, buildinfo)
+	local filename = name .. ".vcxproj"
+
+	project = {}
+	project["name"] = name
+	project["filename"] = filename
+	project["guid"] = RandomGuid()
+
+	print('Generating MSVC project: ' .. filename)
+
+	-- create project
+	local vcxproj = io.open(filename, 'w')
+	local files = TableFlatten(CollectRecursive(
+		PathJoin(source_path, "*.h"),
+		PathJoin(source_path, "*.c"),
+		PathJoin(source_path, "*.cpp")))
+
+	WriteLine( vcxproj, '<?xml version="1.0" encoding="utf-8"?>' )
+	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
+	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
+	for cid,config in pairs(buildsystem.configs) do
+		for tid,target in pairs(buildsystem.targets) do
+			--local cn = get_config_name( cid, pid, platforms )
+			WriteLine( vcxproj, '    <ProjectConfiguration Include="%s|%s">', config.name, target.name )
+			WriteLine( vcxproj, '      <Configuration>%s</Configuration>', config.name )
+			WriteLine( vcxproj, '      <Platform>%s</Platform>', target.name )
+			WriteLine( vcxproj, '    </ProjectConfiguration>' )
+		end
+	end
+	WriteLine( vcxproj, '  </ItemGroup>' )
+
+	WriteLine( vcxproj, '  <ItemGroup>' )
+	for _,filepath in pairs( files ) do
+		local filepathw = WinPath( PathJoin( "", filepath ) )
+		local itemtype = GetItemType( filepath )
+		WriteLine( vcxproj, '    <%s Include="%s" />', itemtype, filepathw )
+	end
+	WriteLine( vcxproj, '  </ItemGroup>	' )
+
+	WriteLine( vcxproj, '  <PropertyGroup Label="Globals">' )
+	WriteLine( vcxproj, '    <ProjectGuid>{%s}</ProjectGuid>', project['guid'] )
+	WriteLine( vcxproj, '    <Keyword>MakeFileProj</Keyword>' )
+	WriteLine( vcxproj, '    <ProjectName>%s</ProjectName>', project['name'] )
+	WriteLine( vcxproj, '  </PropertyGroup>' )
+
+	WriteLine( vcxproj, '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />' )
+	for cid,config in pairs(buildsystem.configs) do
+		for tid,target in pairs(buildsystem.targets) do
+			--local cn = get_config_name( cid, pid, platforms )
+			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s|%s\'" Label="Configuration">', config.name, target.name )
+			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
+			WriteLine( vcxproj, '    <PlatformToolset>v110</PlatformToolset>' )
+
+			local outdir = "test"--MakeOutDir( projectConfig.name, pid, project.subplatform, cid )
+			--WriteLine( vcxproj, '    <OutDir>$(ProjectDir)%s/%s</OutDir>', "relative_root", outdir )
+			--WriteLine( vcxproj, '    <OutputPath>$(OutDir)/</OutputPath>' )
+			--WriteLine( vcxproj, '    <IntDir>$(OutDir)/intermediate</IntDir>' )
+			WriteLine( vcxproj, '  </PropertyGroup>' )
+		end
+	end
+
+	WriteLine( vcxproj, '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />' )
+	WriteLine( vcxproj, '  <ImportGroup Label="ExtensionSettings">' )
+	WriteLine( vcxproj, '  </ImportGroup>' )
+
+	if buildinfo then
+		for cid,config in pairs(buildsystem.configs) do
+			for tid,target in pairs(buildsystem.targets) do
+				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"])
+				local cmd_build = cmd_base
+				local cmd_clean = cmd_base .. " -c"
+				local cmd_rebuild = cmd_base .. " -f"
+
+				WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s|%s\'">', cid, tid )
+				WriteLine( vcxproj, '    <NMakeBuildCommandLine>%s</NMakeBuildCommandLine>', cmd_build )
+				WriteLine( vcxproj, '    <NMakeReBuildCommandLine>%s</NMakeReBuildCommandLine>', cmd_rebuild )
+				WriteLine( vcxproj, '    <NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean )
+
+				-- add output info
+				local output = buildinfo["exe_base"] .. config.settings.config_ext .. ".exe"
+				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', WinPath(output))
+
+				-- add debug setup
+				local working_directory = WinPath(buildinfo["workingdirectory"] or "$(ProjectDir)")
+
+				WriteLine( vcxproj, '    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>' )
+				WriteLine( vcxproj, '    <LocalDebuggerCommand>$(NMakeOutput)</LocalDebuggerCommand>' )
+				WriteLine( vcxproj, '    <LocalDebuggerWorkingDirectory>' .. working_directory .. '</LocalDebuggerWorkingDirectory>' )
+				WriteLine( vcxproj, '    <LocalDebuggerCommandArguments>' .. buildinfo["exe_args"] .. '</LocalDebuggerCommandArguments>' )	-- TODO: hardcoded for game debugging
+				WriteLine( vcxproj, '  </PropertyGroup>' )
+			end
+		end
+	end
+
+	--[[
+	for cid,config in pairs(buildsystem.configs) do
+		for tid,target in pairs(buildsystem.targets) do
+			local cn = get_config_name( cid, pid, platforms )
+			WriteLine( vcxproj, '  <ItemDefinitionGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s\'">', cn.combined )
+			if pid == 'xenon' then
+				WriteLine( vcxproj, '    <Deploy>' )
+				WriteLine( vcxproj, '      <DeploymentType>CopyToHardDrive</DeploymentType>' )
+				WriteLine( vcxproj, '    </Deploy>' )
+			end
+			WriteLine( vcxproj, '  </ItemDefinitionGroup>' )
+		end
+	end
+	]]--
+
+	WriteLine( vcxproj, '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.targets" />' )		-- Cpp2
+	WriteLine( vcxproj, '  <ImportGroup Label="ExtensionTargets">' )
+	WriteLine( vcxproj, '  </ImportGroup>' )
+	WriteLine( vcxproj, '</Project>' )
+
+	vcxproj:close()
+
+	-- create project "filters" file
+	local filters = io.open(project['filename'] .. '.filters', 'w')
+
+	WriteLine(filters, '<?xml version="1.0" encoding="utf-8"?>')
+	WriteLine(filters, '<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
+
+	local dirs = {}
+	for _,filepath in pairs(files) do
+		filepath = string.gsub(filepath, source_path, "")
+		local dir = PathDir(filepath)
+		GetDirs(dir, dirs)
+	end
+
+	WriteLine(filters, '  <ItemGroup>')
+	for dir,_ in pairs(dirs) do
+		local dirw = WinPath(dir)
+		if dirw ~= "" then
+			WriteLine(filters, '    <Filter Include="%s">', dirw)
+			WriteLine(filters, '      <UniqueIdentifier>{%s}</UniqueIdentifier>', RandomGuid())
+			WriteLine(filters, '    </Filter>')
+		end
+	end
+	WriteLine(filters, '  </ItemGroup>')
+	WriteLine(filters, '  <ItemGroup>')
+
+	for _,filepath in pairs(files) do
+		local itemtype = GetItemType(filepath)
+		local filepath2 = string.gsub(filepath, source_path, "")
+		local dir = WinPath(PathDir(filepath2))
+
+		WriteLine(filters, '    <%s Include="%s">', itemtype, WinPath(filepath))
+		WriteLine(filters, '      <Filter>%s</Filter>', WinPath(dir))
+		WriteLine(filters, '    </%s>', itemtype)
+	end
+
+	WriteLine(filters, '  </ItemGroup>')
+	WriteLine(filters, '</Project>')
+
+	filters:close()
+
+
+	return project
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateMSVCSolution
+-- Description: N/A
+-- -----------------------------------------------------------------
+function GenerateMSVCSolution(name, projects)
+	local filename = name .. ".sln"
+	local guid = RandomGuid()
+	local sln = io.open( filename, 'w' )
+
+	print("Generating MSVC solution: " .. filename)
+
+	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
+	WriteLine( sln, '# Visual Studio 2012' )
+	for _, project in pairs( projects ) do
+--		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', guid1, proj_name, proj_filename, guid2 )
+		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', guid, project['name'], project['filename'], project['guid'] )
+		WriteLine( sln, 'EndProject' )
+	end
+	WriteLine( sln, 'Global' )
+	WriteLine( sln, '	GlobalSection(SolutionConfigurationPlatforms) = preSolution' )
+	for cid,config in pairs(buildsystem.configs) do
+		for tid,target in pairs(buildsystem.targets) do
+			WriteLine( sln, '		%s|%s = %s|%s', config.name, target.name, config.name, target.name )
+		end
+	end
+	WriteLine( sln, '	EndGlobalSection' )
+	WriteLine( sln, '	GlobalSection(ProjectConfigurationPlatforms) = postSolution' )
+	for _,project in pairs(projects) do
+		for cid,config in pairs(buildsystem.configs) do
+			for tid,target in pairs(buildsystem.targets) do
+				-- map solution config to project config
+				local cn = ""--get_config_name( cid, pid, platforms )
+				WriteLine( sln, '		{%s}.%s|%s.ActiveCfg = %s|%s', project['guid'], config.name, target.name, config.name, target.name )
+				-- should project config be built by solution config?
+			--	print( string.format( '%s, %s, %s: %d', project['name'], cid, pid, InTable( pid, project['platforms'] ) and '1' or '0' ) )
+				--if project['default'] and ( InTable( pid, project['platforms'] ) or pid == 'all' ) then
+				--	WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s', project['guid'], config.name, platform.name, cn.combined )
+				--end
+			end
+		end
+	end
+
+	WriteLine( sln, '	EndGlobalSection' )
+	WriteLine( sln, '	GlobalSection(SolutionProperties) = preSolution' )
+	WriteLine( sln, '		HideSolutionNode = FALSE' )
+	WriteLine( sln, '	EndGlobalSection' )
+	WriteLine( sln, 'EndGlobal' )
+
+	sln:close()
+end

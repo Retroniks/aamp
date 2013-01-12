@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: mod_format_s3m.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #ifdef MODULE_S3M
 
@@ -54,10 +54,10 @@ struct S3M_Sample
 	uint32	m_ID;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	S3M_LoadInstrument
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rInstrument)
 {
 	// Read sample type
@@ -120,7 +120,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 			rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 
 		// Read sample data
-		rStream.Seek(F_SEEK_SET, (uint32(Sample.m_MemSegHigh) << 16 | Sample.m_MemSegLow) << 4);
+		rStream.Seek(F_SEEK_SET, (fint(Sample.m_MemSegHigh) << 16 | fint(Sample.m_MemSegLow)) << 4);
 
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_STEREO)
 		{
@@ -147,10 +147,10 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	S3M_LoadPattern
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool S3M_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, int8 ChannelMap[32], int NumChannels, int& rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
@@ -252,10 +252,10 @@ static bool S3M_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadS3M
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 {
 	CleanUp();

@@ -1,15 +1,15 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: renderdrv_geometry.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include "renderdrv.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FRenderBuffer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FRenderBuffer::FRenderBuffer()
 {
 	m_Flags = 0;
@@ -20,19 +20,19 @@ FRenderBuffer::FRenderBuffer()
 	m_BufferData.m_pSysMem = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FRenderBuffer
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FRenderBuffer::~FRenderBuffer()
 {
 	Destroy();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderBuffer::Create(FRenderBufferType BufferType, FRenderDriverUsage Usage, int Flags, int ByteWidth, void* pData)
 {
 	Destroy();
@@ -47,10 +47,10 @@ void FRenderBuffer::Create(FRenderBufferType BufferType, FRenderDriverUsage Usag
 		Update(pData, m_ByteOffset, m_ByteWidth);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int ByteWidth)
 {
 	F_ASSERT(pSharedBuffer->m_ByteWidth > 0);
@@ -65,10 +65,10 @@ void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int Byt
 	m_ByteOffset = ByteOffset;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Destroy
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderBuffer::Destroy()
 {
 	if (m_Flags & F_RENDER_BUFFER_FLAG_FREESYSMEM)
@@ -83,10 +83,10 @@ void FRenderBuffer::Destroy()
 	m_ByteOffset = 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Update
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderBuffer::Update(void* pData, int ByteOffset, int ByteWidth)
 {
 	if (ByteWidth < 0)
@@ -102,10 +102,10 @@ void FRenderBuffer::Update(void* pData, int ByteOffset, int ByteWidth)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FRenderGeometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FRenderGeometry::FRenderGeometry()
 {
 	m_pIB = nullptr;
@@ -115,10 +115,10 @@ FRenderGeometry::FRenderGeometry()
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FRenderGeometry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FRenderGeometry::~FRenderGeometry()
 {
 	if (m_Flags & F_RENDER_GEOMETRY_FLAG_FREEBUFFERS)
@@ -128,10 +128,10 @@ FRenderGeometry::~FRenderGeometry()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
@@ -147,10 +147,10 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffe
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pIB->m_Type == F_RENDER_BUFFER_INDEX);
@@ -167,10 +167,10 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffe
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DeclareVertexAttrib
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FRenderGeometry::DeclareVertexAttrib(FRenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDriverDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");

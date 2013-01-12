@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: ui_stylesheet.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/base/io/file.h>
 #include <framework/base/adt/propertyutil.h>
@@ -14,10 +14,10 @@ static const char* g_SizeRuleEnumStr[] = { "auto", "fill", nullptr };
 static const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", nullptr };
 static const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , nullptr };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Paint
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	if (!m_pTexture)
@@ -37,19 +37,19 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PaintTiled
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FUIBrush::PaintTiled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	pCanvas->PaintTextureTiled(Rect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PaintCentered
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect AlignedRect = m_TextureRect;
@@ -58,10 +58,10 @@ void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 	pCanvas->PaintTexture(AlignedRect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PaintStreched
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	if (!m_pTexture)
@@ -120,10 +120,10 @@ void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FStyle
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FStyle::FStyle()
 {
 	m_SizeRule = SIZERULE_FILL;
@@ -135,18 +135,18 @@ FStyle::FStyle()
 	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FStyle
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FStyle::~FStyle()
 {
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Load
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FStyle::Load(const FPropertyTreeHashKey& Properties)
 {
 	const FCanvasMargin DefaultMargin;
@@ -166,10 +166,10 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Load
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
 	const char* ppGlobalStyleFlagNames[] = { "animate" };
@@ -290,19 +290,19 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PaintBrush
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FindBrush(NameHash).Paint(pCanvas, Rect, Color);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FindImage
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 {
 	FMap<uint32, FUIBrush>::LConstIterator It = m_Brushes.Find(NameHash);
@@ -313,10 +313,10 @@ const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 	return Dummy;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FindStyle
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 {
 	if (NameHash != F_HASH32_EMPTYSTRING)
@@ -330,10 +330,10 @@ const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 	return Dummy;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetFont
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FFont* FStyleSheet::GetFont(const FStyle& Style) const
 {
 	return m_Fonts[Style.m_FontName];

@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: renderdrv_opengl_shadercontext.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include <framework/base/io/file.h>
 #include <framework/base/io/streamutil.h>
@@ -10,10 +10,10 @@
 #include <framework/base/adt/path.h>
 #include <framework/base/sys/sys.h>
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FShaderContext_OpenGL
 // Description: OpenGL shader context
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 class FShaderContext_OpenGL : public FTraverseCallback
 {
 public:
@@ -78,27 +78,27 @@ private:
 	bint m_bFeatureHardwarePCF;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Name:		FShaderContext_OpenGL
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FShaderContext_OpenGL::FShaderContext_OpenGL()
 {
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FShaderContext_OpenGL
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FShaderContext_OpenGL::~FShaderContext_OpenGL()
 {
 	DeleteShaderPrograms();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FShaderContext_OpenGL
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::Initialize(FRenderDriver* pDrv)
 {
 	m_Shaders.Reserve(512);
@@ -106,10 +106,10 @@ void FShaderContext_OpenGL::Initialize(FRenderDriver* pDrv)
 	m_bFeatureHardwarePCF = pDrv->GetFeature(F_RENDER_FEATURE_HARDWARE_PCF);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DeleteShaderPrograms
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::DeleteShaderPrograms()
 {
 	FMap<uint64, LShader>::LIterator It = m_Shaders.GetIterator();
@@ -123,10 +123,10 @@ void FShaderContext_OpenGL::DeleteShaderPrograms()
 	m_Shaders.Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Name:		LoadShaders
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
 	FTraceMessage("[OpenGLDrv] Loading shaders from directory... ");
@@ -136,10 +136,10 @@ void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 	FTraceMessage("OK\n");
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ReloadShaders
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::ReloadShaders()
 {
 #ifndef F_CONFIG_RELEASE
@@ -150,20 +150,20 @@ void FShaderContext_OpenGL::ReloadShaders()
 #endif
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	UnloadShaders
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::UnloadShaders()
 {
 	DeleteShaderPrograms();
 	m_ShaderFilenames.Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetShader
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, int32 Variation)
 {
 	uint64 Key = GetKey(Shader, Variation);
@@ -176,10 +176,10 @@ FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, i
 	return nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Name:		OnFile
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::OnFile(const FPath& ParentDirectory, const char* pName)
 {
 	FPath CompletePath = ParentDirectory;
@@ -201,10 +201,10 @@ void FShaderContext_OpenGL::OnFile(const FPath& ParentDirectory, const char* pNa
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Name:		LoadShader
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 {
 	// Read shader
@@ -283,10 +283,10 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CompileCombination
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderContent& ShaderContent, const FArray<FString>* pFlagCombination)
 {
 	FString VertexProgramSource;
@@ -465,10 +465,10 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Name:		ParseShader
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path, LShaderContent& rOutput, LSection InitialSection)
 {
 	FString Line;
@@ -556,10 +556,10 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 		rOutput.m_GeometryProgramSource.Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Name:		CompileProgram
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 {
 	int Status = 0;
@@ -586,10 +586,10 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 	return Status != 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ParseVariationFlags
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::ParseVariationFlags(const LShaderContent& ShaderContent, FArray<FString>& rVariationFlags)
 {
 	char pName[256];
@@ -612,10 +612,10 @@ void FShaderContext_OpenGL::ParseVariationFlags(const LShaderContent& ShaderCont
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetupShaderProgram
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FShaderContext_OpenGL::SetupShaderProgram(LShader& rShader, const LShaderContent& ShaderContent)
 {
 	int hProgram = rShader.m_hProgram;
@@ -658,10 +658,10 @@ void FShaderContext_OpenGL::SetupShaderProgram(LShader& rShader, const LShaderCo
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GenCombination
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FArray< FArrayPOD<int> > FShaderContext_OpenGL::GenCombination(int n)
 {
 	// Horrible horrible code

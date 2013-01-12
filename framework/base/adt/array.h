@@ -1,17 +1,17 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: array.h
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #pragma once
 
 #include <framework/base/libc.h>
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FArray
 // Description: Generic array class
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY = false>
 class FArray
 {
@@ -112,10 +112,10 @@ private:
 	uint32	m_bUserAllowHeapGrow : 1;	// If user allocated, array may grow beyond user memory by swtiching to heap memory
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FArray
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray()
 {
@@ -126,10 +126,10 @@ FArray<T, TMEMCOPY>::FArray()
 	m_bUserAllowHeapGrow = false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FArray
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray(const FArray<T, TMEMCOPY>& v)
 {
@@ -147,10 +147,10 @@ FArray<T, TMEMCOPY>::FArray(const FArray<T, TMEMCOPY>& v)
 		m_pData = nullptr;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FArray
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
 {
@@ -161,20 +161,20 @@ FArray<T, TMEMCOPY>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
 	m_bUserAllowHeapGrow = bAllowHeapGrow;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FArray
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::~FArray()
 {
 	ClearAndDeallocate();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	InsertAt
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::InsertAt(int iIndex, const T& Element)
 {
@@ -194,10 +194,10 @@ void FArray<T, TMEMCOPY>::InsertAt(int iIndex, const T& Element)
 		Construct(m_pData, 0, Element);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PushBack
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 int FArray<T, TMEMCOPY>::PushBack(const T& Element)
 {
@@ -206,10 +206,10 @@ int FArray<T, TMEMCOPY>::PushBack(const T& Element)
 	return m_Length - 1;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Append
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Append(const T* pElements, int Length)
 {
@@ -218,20 +218,20 @@ void FArray<T, TMEMCOPY>::Append(const T* pElements, int Length)
 	ConstructRange(m_pData, m_Length - Length, m_Length, pElements);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Append
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Append(const FArray<T, TMEMCOPY>& v)
 {
 	Append(v.GetPtr(), v.GetLength());
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RemoveAt
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::RemoveAt(int32 iIndex)
 {
@@ -244,10 +244,10 @@ void FArray<T, TMEMCOPY>::RemoveAt(int32 iIndex)
 	InternalShrink(1);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RemoveAtSwap
 // Description: O(1) erase. Does not preserve order!
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::RemoveAtSwap(int32 iIndex)
 {
@@ -263,10 +263,10 @@ void FArray<T, TMEMCOPY>::RemoveAtSwap(int32 iIndex)
 	InternalShrink(1);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Remove
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 bool FArray<T, TMEMCOPY>::Remove(const T& Elem)
 {
@@ -280,10 +280,10 @@ bool FArray<T, TMEMCOPY>::Remove(const T& Elem)
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RemoveSwap
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 bool FArray<T, TMEMCOPY>::RemoveSwap(const T& Elem)
 {
@@ -297,10 +297,10 @@ bool FArray<T, TMEMCOPY>::RemoveSwap(const T& Elem)
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PopBack
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 T FArray<T, TMEMCOPY>::PopBack()
 {
@@ -311,10 +311,10 @@ T FArray<T, TMEMCOPY>::PopBack()
 	return Last;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Clear
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Clear()
 {
@@ -322,10 +322,10 @@ void FArray<T, TMEMCOPY>::Clear()
 	m_Length = 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ClearAndDeallocate
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::ClearAndDeallocate()
 {
@@ -339,10 +339,10 @@ void FArray<T, TMEMCOPY>::ClearAndDeallocate()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OptimizeCapacity
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::OptimizeCapacity()
 {
@@ -352,10 +352,10 @@ void FArray<T, TMEMCOPY>::OptimizeCapacity()
 		ClearAndDeallocate();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SetLength
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::SetLength(int Length)
 {
@@ -367,10 +367,10 @@ void FArray<T, TMEMCOPY>::SetLength(int Length)
 		Shrink(m_Length - Length);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Expand
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Expand(int n)
 {
@@ -379,10 +379,10 @@ void FArray<T, TMEMCOPY>::Expand(int n)
 	ConstructRange(m_pData, m_Length - n, m_Length, T());
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Shrink
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Shrink(int n)
 {
@@ -391,20 +391,20 @@ void FArray<T, TMEMCOPY>::Shrink(int n)
 	InternalShrink(n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Reserve
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Reserve(int Capacity)
 {
 	InternalAllocate(Capacity);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetFirst
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 T& FArray<T, TMEMCOPY>::GetFirst()
 {
@@ -412,10 +412,10 @@ T& FArray<T, TMEMCOPY>::GetFirst()
 	return m_pData[0];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetFirst
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 const T& FArray<T, TMEMCOPY>::GetFirst() const
 {
@@ -423,10 +423,10 @@ const T& FArray<T, TMEMCOPY>::GetFirst() const
 	return m_pData[0];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetLast
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 T& FArray<T, TMEMCOPY>::GetLast()
 {
@@ -434,10 +434,10 @@ T& FArray<T, TMEMCOPY>::GetLast()
 	return m_pData[m_Length - 1];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetLast
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 const T& FArray<T, TMEMCOPY>::GetLast() const
 {
@@ -445,10 +445,10 @@ const T& FArray<T, TMEMCOPY>::GetLast() const
 	return m_pData[m_Length - 1];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Find
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 int FArray<T, TMEMCOPY>::Find(const T& v)
 {
@@ -459,10 +459,10 @@ int FArray<T, TMEMCOPY>::Find(const T& v)
 	return -1;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Swap
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Swap(int i0, int i1)
 {
@@ -477,20 +477,20 @@ void FArray<T, TMEMCOPY>::Swap(int i0, int i1)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Sort
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Sort(bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
 {
 	QuickSort(0, m_Length-1, pfnLessThan, pContext);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	QuickSort
 // Description: Not optimized
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
 {
@@ -544,10 +544,10 @@ void FArray<T, TMEMCOPY>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	operator []
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 T& FArray<T, TMEMCOPY>::operator [] (int i)
 {
@@ -555,10 +555,10 @@ T& FArray<T, TMEMCOPY>::operator [] (int i)
 	return m_pData[i];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	operator []
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 const T& FArray<T, TMEMCOPY>::operator [] (int i) const
 {
@@ -566,10 +566,10 @@ const T& FArray<T, TMEMCOPY>::operator [] (int i) const
 	return m_pData[i];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	operator =
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::operator = (const FArray<T, TMEMCOPY>& v)
 {
@@ -580,10 +580,10 @@ void FArray<T, TMEMCOPY>::operator = (const FArray<T, TMEMCOPY>& v)
 	ConstructRange(m_pData, 0, m_Length, v.m_pData);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	operator ==
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 bool FArray<T, TMEMCOPY>::operator == (const FArray<T, TMEMCOPY>& v)
 {
@@ -599,10 +599,10 @@ bool FArray<T, TMEMCOPY>::operator == (const FArray<T, TMEMCOPY>& v)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	InternalExpand
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::InternalExpand(int n)
 {
@@ -618,10 +618,10 @@ void FArray<T, TMEMCOPY>::InternalExpand(int n)
 	m_Length = NewLength;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	InternalShrink
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::InternalShrink(int n)
 {
@@ -633,10 +633,10 @@ void FArray<T, TMEMCOPY>::InternalShrink(int n)
 		m_Length = 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	InternalAllocate
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::InternalAllocate(int Capacity, bool bAllocShrink)
 {
@@ -672,10 +672,10 @@ void FArray<T, TMEMCOPY>::InternalAllocate(int Capacity, bool bAllocShrink)
 		m_pData = (T*)FNew int8 [sizeof(T) * m_Capacity];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetCapacityFromLength
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 int FArray<T, TMEMCOPY>::GetCapacityFromLength(int n)
 {
@@ -683,10 +683,10 @@ int FArray<T, TMEMCOPY>::GetCapacityFromLength(int n)
 	return FMax(MinLength, FRoundNextPow2(n));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Construct(T* pPtr, int iIndex, const T& Value)
 {
@@ -700,10 +700,10 @@ void FArray<T, TMEMCOPY>::Construct(T* pPtr, int iIndex, const T& Value)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::ConstructRange(T* pPtr, int iStart, int iEnd, const T& Value)
 {
@@ -720,10 +720,10 @@ void FArray<T, TMEMCOPY>::ConstructRange(T* pPtr, int iStart, int iEnd, const T&
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::ConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues)
 {
@@ -738,10 +738,10 @@ void FArray<T, TMEMCOPY>::ConstructRange(T* pPtr, int iStart, int iEnd, const T*
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Destruct
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Destruct(T* pPtr, int iIndex)
 {
@@ -749,10 +749,10 @@ void FArray<T, TMEMCOPY>::Destruct(T* pPtr, int iIndex)
 		pPtr[iIndex].~T();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Destruct
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::DestructRange(T* pPtr, int iStart, int iEnd)
 {
@@ -763,10 +763,10 @@ void FArray<T, TMEMCOPY>::DestructRange(T* pPtr, int iStart, int iEnd)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Copy
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Copy(T& rDst, const T& rSrc)
 {
@@ -778,10 +778,10 @@ void FArray<T, TMEMCOPY>::Copy(T& rDst, const T& rSrc)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FArrayPOD
 // Description: POD specialization
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T>
 class FArrayPOD : public FArray<T, true>
 {
@@ -795,10 +795,10 @@ public:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FArrayInplace
 // Description: Array using inplace memory (stack)
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, int TCAPACITY, bool TMEMCOPY = false>
 class FArrayInplace : public FArray<T, TMEMCOPY>
 {
@@ -815,10 +815,10 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FArrayInplacePOD
 // Description: POD specialization
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T, int TCAPACITY>
 class FArrayInplacePOD : public FArrayInplace<T, TCAPACITY, true>
 {
@@ -832,10 +832,10 @@ public:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Class:		FFixedArray
 // Description: Array with fixed size. I don't like this, remove!
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 template <typename T>
 class FFixedArray
 {
