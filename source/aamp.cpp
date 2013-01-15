@@ -132,7 +132,7 @@ void XModulePlaylist::Shuffle(bool bPreserveCurrent)
 
 	while (m_OrderTable.GetLength() > 0)
 	{
-		int iRandom = FRandom::ms_Global.RandomInt32(m_OrderTable.GetLength() - 1);
+		int iRandom = FRandom::ms_Global.RandomUInt32(m_OrderTable.GetLength() - 1);
 
 		if (m_OrderTable[iRandom] == iCurrentSong)
 			iCurrentOrderNew = NewOrderTable.GetLength();
