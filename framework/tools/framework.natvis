@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+	<Type Name="FArray&lt;*&gt;">
+		<DisplayString>Length={m_Length} Capacity={m_Capacity}</DisplayString>
+		<Expand>
+			<ArrayItems>
+				<Size>m_Length</Size>
+				<ValuePointer>m_pData</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
+	<Type Name="FMap&lt;*&gt;">
+		<DisplayString>Length={m_Array.m_Length} Capacity={m_Array.m_Capacity}</DisplayString>
+		<Expand>
+			<Item Name="[Length]">m_Array.m_Length</Item>
+			<Item Name="[Capacity]">m_Array.m_Capacity</Item>
+			<ArrayItems>
+				<Size>m_Array.m_Length</Size>
+				<ValuePointer>m_Array.m_pData</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
+	<Type Name="FPath">
+		<DisplayString>{m_Path.m_Array.m_pData}</DisplayString>
+	</Type>
+	<Type Name="FString">
+		<DisplayString>{m_Array.m_pData}</DisplayString>
+	</Type>
+</AutoVisualizer>

@@ -136,14 +136,6 @@ public:
 	// Returns true if constructed, otherwise false
 	operator bool () const { return m_pfnInvoke != nullptr; }
 
-	template <typename T, bool TMEMCOPY>
-	void ForEach(FArray<T, TMEMCOPY>& rArray)
-	{
-		int nLength = rArray.GetLength();
-		for (int i = 0; i < nLength; i++)
-			operator()(rArray[i]);
-	}
-
 private:
 	template <TRETURN (*TFUNCTION)(TPARAM0)>
 	static TRETURN StaticInvoke(LThisClass* pDelegate, TPARAM0 Param0)
@@ -252,5 +244,21 @@ private:
 	TRETURN (*m_pfnInvoke)(LThisClass*, TPARAM0, TPARAM1);
 };
 
-// Constructs a delegate that calls FDelete
-FDelegate1<void*> FConstructDeleteDelegate(); // TODO: Make nicer
+// ----------------------------------------------------------------
+// Class:		FDelegateUtil
+// Description: N/A
+// ----------------------------------------------------------------
+struct FDelegateUtil
+{
+	// Returns a delegate that calls FDelete to free memory
+	static FDelegate1<void*> Delete();
+
+	// Calls a delegate for each element in an array
+	template <typename T, bool TMEMCOPY, typename T2>
+	static void ForEach(FArray<T, TMEMCOPY>& rArray, FDelegate1<T2>& rDelegate)
+	{
+		const int nLength = rArray.GetLength();
+		for (int i = 0; i < nLength; i++)
+			rDelegate(rArray[i]);
+	}
+};

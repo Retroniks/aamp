@@ -40,6 +40,8 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 	// Returns the UI event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
 	// Adds a new tab and return its index
 	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget);

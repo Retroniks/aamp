@@ -14,7 +14,7 @@
 // ----------------------------------------------------------------
 class FThread
 {
-	F_CLASS_COPYPROTECT(FThread);
+	F_DISALLOW_COPY_AND_ASSIGN(FThread);
 
 public:
 	typedef void (*LThreadFunc)(FThread*, void*);

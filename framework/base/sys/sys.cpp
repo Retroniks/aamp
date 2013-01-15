@@ -23,7 +23,7 @@ F_ASSERT_STATIC(sizeof(uint64) == 8);
 F_ASSERT_STATIC(sizeof(pint) == sizeof(void*));
 F_ASSERT_STATIC(sizeof(puint) == sizeof(void*));
 
-#ifdef F_COMPILER_CL
+#ifdef F_DISALLOW_COPY_AND_ASSIGN
 #	pragma warning(disable : 4073)
 #	pragma init_seg(lib)
 	static FSystem g_System;

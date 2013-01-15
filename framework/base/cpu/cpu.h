@@ -8,7 +8,7 @@
 
 #include "datatypes.h"
 
-#if defined F_COMPILER_CL
+#if defined F_DISALLOW_COPY_AND_ASSIGN
 #	include "cpu_cl.h"
 #elif defined F_COMPILER_GCC
 #	include "cpu_gcc.h"

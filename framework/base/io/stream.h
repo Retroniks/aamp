@@ -36,7 +36,7 @@ public:
 // ----------------------------------------------------------------
 class FInputStream : public FStream
 {
-	F_CLASS_COPYPROTECT(FInputStream);
+	F_DISALLOW_COPY_AND_ASSIGN(FInputStream);
 
 public:
 	FInputStream() { }
@@ -96,7 +96,7 @@ public:
 // ----------------------------------------------------------------
 class FOutputStream : public FStream
 {
-	F_CLASS_COPYPROTECT(FOutputStream);
+	F_DISALLOW_COPY_AND_ASSIGN(FOutputStream);
 
 public:
 	FOutputStream() { }

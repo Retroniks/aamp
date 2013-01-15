@@ -168,3 +168,31 @@ void FTabLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 		rArray.PushBack(m_Tabs[iTab].m_Widget);
 	}
 }
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FTabLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	if (m_Tabs.IsValidIndex(m_iActiveTab))
+	{
+		ivec2 DesiredSize = m_Tabs[m_iActiveTab].m_Widget->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+
+		int TabsWidth = 0;
+		int TabsHeight = 0;
+
+		for (int i = 0; i < m_Tabs.GetLength(); i++)
+		{
+			TabsWidth += m_Tabs[i].m_Rect.GetWidth();
+			TabsHeight = FMax(TabsHeight, m_Tabs[i].m_Rect.GetHeight());
+		}
+		
+		DesiredSize.x = FMax(TabsWidth, DesiredSize.x);
+		DesiredSize.y += TabsHeight;
+
+		return DesiredSize;
+	}
+
+	return LayoutSize;
+}

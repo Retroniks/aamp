@@ -335,15 +335,20 @@ ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 // Function:	GetDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal, bool bCalculateVertical) const
 {
+	F_ASSERT2(bCalculateHorizontal || bCalculateVertical, "Non-sense");
+
 	const FStyle& Style = GetStyle(pStyleSheet);
 
-	ivec2 Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+	ivec2 Size(0, 0);
 
-	Size += GetPadding(pStyleSheet);
-	Size += GetBorder(pStyleSheet);
-
+	if (Style.m_FixedWidth <= 0 && bCalculateHorizontal || Style.m_FixedHeight <= 0 && bCalculateVertical)
+	{
+		Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		Size += GetPadding(pStyleSheet);
+		Size += GetBorder(pStyleSheet);
+	}
 	if (Style.m_FixedWidth > 0)
 		Size.x = Style.m_FixedWidth;
 	if (Style.m_FixedHeight > 0)

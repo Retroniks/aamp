@@ -395,7 +395,7 @@ struct FRenderCommand_Geometry : public FRenderCommand
 // ----------------------------------------------------------------
 class FRenderResource
 {
-	F_CLASS_COPYPROTECT(FRenderResource);
+	F_DISALLOW_COPY_AND_ASSIGN(FRenderResource);
 
 public:
 	FRenderResource() { }
@@ -456,7 +456,7 @@ public:
 // ----------------------------------------------------------------
 class FRenderBuffer
 {
-	F_CLASS_COPYPROTECT(FRenderBuffer);
+	F_DISALLOW_COPY_AND_ASSIGN(FRenderBuffer);
 
 	struct LBufferData
 	{
@@ -497,7 +497,7 @@ public:
 // ----------------------------------------------------------------
 class FRenderGeometry
 {
-	F_CLASS_COPYPROTECT(FRenderGeometry);
+	F_DISALLOW_COPY_AND_ASSIGN(FRenderGeometry);
 
 public:
 	FRenderGeometry();
@@ -538,7 +538,7 @@ public:
 // ----------------------------------------------------------------
 class FRenderTarget
 {
-	F_CLASS_COPYPROTECT(FRenderTarget);
+	F_DISALLOW_COPY_AND_ASSIGN(FRenderTarget);
 
 	struct LDepthAttachment
 	{

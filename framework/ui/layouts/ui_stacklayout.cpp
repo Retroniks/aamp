@@ -67,7 +67,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 		if (m_StackLayoutFlags.IsSet(STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT))
 		{
-			int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions()).y;
+			int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 			int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;
 
 			int PositionOffset = ScrollOffset % ChildHeight;
@@ -100,12 +100,12 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			for (int i = 0; i < nChildren; i++)
 			{
 				FWidget* pChild = m_Children[i];
-				ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
+				int ChildHeight = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 
 				int PositionOffset = ScrollOffset + StackLength;
-				StackLength += DesiredSize.y;
+				StackLength += ChildHeight;
 
-				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), DesiredSize.y));
+				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
 				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, pChild, ChildRect);

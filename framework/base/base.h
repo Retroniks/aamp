@@ -11,7 +11,7 @@
 #define F_BIT(i)								(1 << (i))
 #define F_SAFEDELETE(p)							{ FDelete p; p = nullptr; }
 #define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = nullptr; }
-#define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
+#define F_DISALLOW_COPY_AND_ASSIGN(Class)		private: Class(const Class &) { } void operator = (const Class &) { }
 
 #define F_KILOBYTES(Bytes)						(Bytes << 10UL) // Actually kibibyte but kilobyte sounds better
 #define F_MEGABYTES(Bytes)						(Bytes << 20UL) // Actually mebibyte but megabyte sounds better

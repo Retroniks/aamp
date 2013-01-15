@@ -152,13 +152,13 @@ public:
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 
-	// Returns the widgets desired size including the margin
-	virtual ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_StyleName = Style; }
+	// Returns the widgets desired size including the margin
+	ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal = true, bool bCalculateVertical = true) const;
 	// Returns the widget name
 	const FStringHash& GetName() const { return m_Name; }
 	// Returns the margin that defines the empty space around this widgets

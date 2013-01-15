@@ -15,7 +15,7 @@
 #include "string.h"
 #include "libc.h"
 
-#ifdef F_COMPILER_CL
+#ifdef F_DISALLOW_COPY_AND_ASSIGN
 	#define snprintf sprintf_s
 	#define vsnprintf vsprintf_s
 	

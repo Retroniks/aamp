@@ -108,7 +108,7 @@ public:
 // ----------------------------------------------------------------
 class FVoicePool
 {
-	F_CLASS_COPYPROTECT(FVoicePool);
+	F_DISALLOW_COPY_AND_ASSIGN(FVoicePool);
 
 public:
 	FVoicePool(int nVoices);

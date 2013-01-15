@@ -77,17 +77,30 @@ public:
 	// Returns a const reference to the i'th element
 	F_FORCEINLINE const T& operator [] (int i) const;
 
+	// Returns a reference to the first element
 	F_FORCEINLINE T& GetFirst();
+	// Returns a reference to the last element
 	F_FORCEINLINE T& GetLast();
+	// Returns a reference to the first element
 	F_FORCEINLINE const T& GetFirst() const;
+	// Returns a reference to the last element
 	F_FORCEINLINE const T& GetLast() const;
-	F_FORCEINLINE const T* GetPtr() const					{ return m_pData; }
-	F_FORCEINLINE T* GetPtr()								{ return m_pData; }
-	F_FORCEINLINE int GetLength() const						{ return m_Length; }
-	F_FORCEINLINE int GetCapacity() const					{ return m_Capacity; }
-	F_FORCEINLINE bool IsEmpty() const						{ return m_Length == 0; }
-	F_FORCEINLINE bool IsNonEmpty() const					{ return m_Length > 0; }
-	F_FORCEINLINE bool IsValidIndex(int iIndex) const		{ return iIndex >= 0 && iIndex < m_Length; }
+	// Returns a pointer to the first element of the array
+	F_FORCEINLINE const T* GetPtr() const { return m_pData; }
+	// Returns a pointer to the first element of the array
+	F_FORCEINLINE T* GetPtr() { return m_pData; }
+	// Returns the number of elements in the array
+	F_FORCEINLINE int GetLength() const { return m_Length; }
+	// Returns the byte length
+	F_FORCEINLINE int GetByteLength() const { return m_Length * sizeof(T); }
+	// Returns the number of elements this array currently can hold
+	F_FORCEINLINE int GetCapacity() const { return m_Capacity; }
+	// Returns true if this array is empty
+	F_FORCEINLINE bool IsEmpty() const { return m_Length == 0; }
+	// Returns true if this array is non-empty
+	F_FORCEINLINE bool IsNonEmpty() const { return m_Length > 0; }
+	// Returns true if the specified index is a valid index
+	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Length; }
 
 private:
 	F_FORCEINLINE int GetCapacityFromLength(int Size);
@@ -105,11 +118,16 @@ private:
 	void InternalAllocate(int Capacity, bool bAllowShrink = false);
 
 private:
-	T*		m_pData;
-	uint32	m_Length;						// Current number of elements
-	uint32	m_Capacity : 30;			// Maximum number of elements m_pData can hold
-	uint32	m_bUserAllocated : 1;		// Indicates that m_pData is user allocated
-	uint32	m_bUserAllowHeapGrow : 1;	// If user allocated, array may grow beyond user memory by swtiching to heap memory
+	// Pointer to first element
+	T* m_pData;
+	// Current number of elements
+	uint32	m_Length;
+	// Maximum number of elements m_pData can hold
+	uint32	m_Capacity : 30;
+	// Indicates that m_pData is user allocated
+	uint32	m_bUserAllocated : 1;
+	// If user allocated, array may grow beyond user memory by swtiching to heap memory
+	uint32	m_bUserAllowHeapGrow : 1;
 };
 
 // ----------------------------------------------------------------

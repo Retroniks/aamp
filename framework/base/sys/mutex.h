@@ -14,7 +14,7 @@
 // ----------------------------------------------------------------
 class FMutex
 {
-	F_CLASS_COPYPROTECT(FMutex);
+	F_DISALLOW_COPY_AND_ASSIGN(FMutex);
 
 	friend class FCondition;
 
@@ -37,7 +37,7 @@ private:
 // ----------------------------------------------------------------
 class FSpinLock
 {
-	F_CLASS_COPYPROTECT(FSpinLock);
+	F_DISALLOW_COPY_AND_ASSIGN(FSpinLock);
 
 public:
 	FSpinLock();
@@ -60,7 +60,7 @@ private:
 // ----------------------------------------------------------------
 class FCondition
 {
-	F_CLASS_COPYPROTECT(FCondition);
+	F_DISALLOW_COPY_AND_ASSIGN(FCondition);
 
 public:
 	FCondition();
@@ -84,7 +84,7 @@ private:
 template <typename T>
 class FScopeLock
 {
-	F_CLASS_COPYPROTECT(FScopeLock);
+	F_DISALLOW_COPY_AND_ASSIGN(FScopeLock);
 
 public:
 	F_FORCEINLINE FScopeLock(T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }

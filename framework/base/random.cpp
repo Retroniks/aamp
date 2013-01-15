@@ -42,7 +42,7 @@ FRandom::FRandom(uint32 OneSeed)
 // ----------------------------------------------------------------
 fp32 FRandom::RandomFP32()
 {
-	return fp32(RandomInt32()) * (1.0f/4294967295.0f);
+	return fp32(RandomUInt32()) * (1.0f/4294967295.0f);
 }
 
 // ----------------------------------------------------------------
@@ -60,7 +60,7 @@ fp32 FRandom::RandomFP32(fp32 n)
 // ----------------------------------------------------------------
 fp32 FRandom::RandomFP32Exc()
 {
-	return fp32(RandomInt32()) * (1.0f/4294967296.0f);
+	return fp32(RandomUInt32()) * (1.0f/4294967296.0f);
 }
 
 // ----------------------------------------------------------------
@@ -78,7 +78,7 @@ fp32 FRandom::RandomFP32Exc(fp32 n)
 // ----------------------------------------------------------------
 fp32 FRandom::RandomFP32DblExc()
 {
-	return (fp32(RandomInt32()) + 0.5f) * (1.0f/4294967296.0f);
+	return (fp32(RandomUInt32()) + 0.5f) * (1.0f/4294967296.0f);
 }
 
 // ----------------------------------------------------------------
@@ -96,7 +96,7 @@ fp32 FRandom::RandomFP32DblExc(fp32 n)
 // ----------------------------------------------------------------
 fp64 FRandom::RandomFP53()
 {
-	uint32 a = RandomInt32() >> 5, b = RandomInt32() >> 6;
+	uint32 a = RandomUInt32() >> 5, b = RandomUInt32() >> 6;
 	return ( a * 67108864.0 + b ) * (1.0/9007199254740992.0);  // by Isaku Wada
 }
 
@@ -104,7 +104,7 @@ fp64 FRandom::RandomFP53()
 // Function:	RandomInt32
 // Description: N/A
 // ----------------------------------------------------------------
-uint32 FRandom::RandomInt32()
+uint32 FRandom::RandomUInt32()
 {
 	// Pull a 32-bit integer from the generator m_pState
 	// Every other access function simply transforms the numbers extracted here
@@ -126,7 +126,7 @@ uint32 FRandom::RandomInt32()
 // Function:	RandomInt32
 // Description: N/A
 // ----------------------------------------------------------------
-uint32 FRandom::RandomInt32(uint32 n)
+uint32 FRandom::RandomUInt32(uint32 n)
 {
 	// Find which bits are used in n
 	// Optimized by Magnus Jonsson (magnus@smartelectronix.com)
@@ -140,7 +140,7 @@ uint32 FRandom::RandomInt32(uint32 n)
 	// Draw numbers until one is found in [0,n]
 	uint32 i;
 	do
-		i = RandomInt32() & used;  // toss unused bits to shorten search
+		i = RandomUInt32() & used;  // toss unused bits to shorten search
 	while( i > n );
 	return i;
 }

@@ -46,7 +46,7 @@ enum
 // ----------------------------------------------------------------
 class FMemoryAllocatorTLSF
 {
-	F_CLASS_COPYPROTECT(FMemoryAllocatorTLSF);
+	F_DISALLOW_COPY_AND_ASSIGN(FMemoryAllocatorTLSF);
 
 public:
 	FMemoryAllocatorTLSF();
@@ -100,7 +100,7 @@ void FMemoryAllocatorTLSF::Delete(T* pObj)
 // ----------------------------------------------------------------
 class FMemoryAllocatorLinear
 {
-	F_CLASS_COPYPROTECT(FMemoryAllocatorLinear);
+	F_DISALLOW_COPY_AND_ASSIGN(FMemoryAllocatorLinear);
 
 public:
 	FMemoryAllocatorLinear();

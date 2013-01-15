@@ -185,7 +185,7 @@ void DRenderContext::RenderPlanes()
 		int TuMask = TexWidth-1;
 
 #ifdef DEBUG_PLANE_RENDERING
-		uint32 Color = Rnd.RandomInt32();
+		uint32 Color = Rnd.RandomUInt32();
 #endif
 
 		for (int Sy = SyMin; Sy < SyMax; Sy++)

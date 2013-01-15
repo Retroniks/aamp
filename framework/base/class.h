@@ -23,7 +23,7 @@ typedef FSharedPtr<FClass> FClassSP;
 // ----------------------------------------------------------------
 class FClass
 {
-	F_CLASS_COPYPROTECT(FClass);
+	F_DISALLOW_COPY_AND_ASSIGN(FClass);
 
 public:
 	FClass() { }

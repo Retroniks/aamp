@@ -9,10 +9,10 @@
 static void DeleteWrapper(void* pPtr) { delete pPtr; }
 
 // ----------------------------------------------------------------
-// Function:	FConstructDeleteDelegate
+// Function:	Delete
 // Description: N/A
 // ----------------------------------------------------------------
-FDelegate1<void*> FConstructDeleteDelegate()
+FDelegate1<void*> FDelegateUtil::Delete()
 {
 	return FDelegate1<void*>::StaticConstruct<DeleteWrapper>();
 }

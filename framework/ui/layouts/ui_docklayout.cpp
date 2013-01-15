@@ -31,22 +31,22 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		switch (Dock)
 		{
 		case DOCK_TOP:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
 			LayoutRect.MoveTopEdge(DesiredSize[1]);
 			ChildRect.SetBottom(LayoutRect.GetTop());
 			break;
 		case DOCK_LEFT:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
 			LayoutRect.MoveLeftEdge(DesiredSize[0]);
 			ChildRect.SetRight(LayoutRect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
 			LayoutRect.MoveBottomEdge(-DesiredSize[1]);
 			ChildRect.SetTop(LayoutRect.GetBottom());
 			break;
 		case DOCK_RIGHT:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions());
+			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
 			LayoutRect.MoveRightEdge(-DesiredSize[0]);
 			ChildRect.SetLeft(LayoutRect.GetRight());
 			break;
@@ -93,13 +93,5 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 // ----------------------------------------------------------------
 ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	const int nChildren = m_Children.GetLength();
-
-	F_BREAKPOINT;
-	for (int i = 0; i < nChildren; i++)
-	{
-		LDock Dock = m_ChildrenDock[i];
-	}
-
-	return ivec2(0, 0);
+	return LayoutSize;
 }

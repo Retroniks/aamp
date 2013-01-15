@@ -7,7 +7,7 @@
 #pragma once
 
 // Breakpoint
-#if defined F_COMPILER_CL
+#if defined F_DISALLOW_COPY_AND_ASSIGN
 #	define F_BREAKPOINT				__debugbreak()
 #elif defined F_COMPILER_GCC
 #	define F_BREAKPOINT				__builtin_trap()
