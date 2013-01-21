@@ -346,7 +346,7 @@ void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return Inter
 // Function:	WinMain
 // Description: N/A
 // ----------------------------------------------------------------
-int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd)
+int WINAPI WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in LPSTR lpCmdLine, __in int nShowCmd)
 {
 	FArrayInplace<FString, 8> Args(true);
 	FArrayInplace<char*, 8, true> ArgsPtr(true);

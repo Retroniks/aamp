@@ -888,7 +888,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 #ifdef F_CONFIG_DEBUG
 		if (!bForce && !pShader)
 		{
-			//FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_pShaderName);
+			FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_Program.GetString());
 			return;
 		}
 #endif

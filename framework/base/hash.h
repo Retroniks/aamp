@@ -68,6 +68,10 @@ public:
 	F_FORCEINLINE bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
 	F_FORCEINLINE bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
 
+#ifdef F_CONFIG_DEBUG
+	const FString& GetString() const { return m_String; }
+#endif
+
 private:
 	uint32 m_Hash;
 #ifdef F_CONFIG_DEBUG

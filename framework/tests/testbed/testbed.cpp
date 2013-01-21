@@ -4,6 +4,7 @@
 #include <framework/base/adt/map.h>
 #include <framework/base/adt/path.h>
 #include <framework/base/adt/string.h>
+#include <framework/base/math/math.h>
 
 /*
 #include "smartptr_mt.h"
@@ -49,10 +50,17 @@ int main(int nArgs, char** ppArgs)
 }
 */
 
+float Gaussian(float x, float y, float q = 3.0f)
+{
+	return FMath::Exp( -(x*x + y*y) / (2*q*q) ) / (F_FP32_PI2*q*q);
+}
+
 int main(int nArgs, char** ppArgs)
 {
 	FPath a = FPath::ConstructFilename("c:\\foo/\\bar/test.exe");
 	FPath b = FPath::ConstructDirectory("c:\\foo/\\//bar/test\\\\\\");
+
+	for (int y = 0; y < 3)
 
 	return 0;
 }
