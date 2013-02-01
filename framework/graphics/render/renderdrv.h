@@ -238,24 +238,20 @@ enum FRenderTextureFlag
 	F_RENDER_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),						// Texture is shadow map
 };
 
-// Geometry flags
-enum FRenderGeometryFlag
-{
-	F_RENDER_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),						// Will free render buffers when destructed
-};
-
-// Buffer flags
-enum FRenderBufferFlag
-{
-	F_RENDER_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),						// Will free system side memory after uploaded to device
-};
-
 // Buffer types
 enum FRenderBufferType
 {
 	F_RENDER_BUFFER_INDEX,													// Index buffer
 	F_RENDER_BUFFER_VERTEX,													// Vertex buffer
 	F_RENDER_BUFFER_CONSTANT												// Program constant buffer
+};
+
+// How to treat local (system memory) data after uploaded to render backend
+enum FRenderLocalDataUsage
+{
+	F_RENDER_LOCALDATA_IS_STATIC,
+	F_RENDER_LOCALDATA_NEED_COPY,
+	F_RENDER_LOCALDATA_NEED_FREE,
 };
 
 // Commands
@@ -390,16 +386,16 @@ struct FRenderCommand_Geometry : public FRenderCommand
 };
 
 // ----------------------------------------------------------------
-// Class:		FRenderResource
+// Class:		FRenderBackendResource
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderResource
+class FRenderBackendResource
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FRenderResource);
+	F_DISALLOW_COPY_AND_ASSIGN(FRenderBackendResource);
 
 public:
-	FRenderResource() { }
-	virtual ~FRenderResource() { }
+	FRenderBackendResource() { }
+	virtual ~FRenderBackendResource() { }
 	virtual void OnDestroy() { }
 };
 
@@ -438,8 +434,8 @@ public:
 	inline bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
 public:
-	FRenderResource* m_pResource;
-	void* m_pData;
+	FRenderBackendResource* m_pResource;
+	void* m_pLocalData;
 
 	int16 m_Width;
 	int16 m_Height;
@@ -458,11 +454,12 @@ class FRenderBuffer
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FRenderBuffer);
 
-	struct LBufferData
+	struct LPendingUpdate
 	{
-		void* m_pSysMem;
+		void* m_pLocalData;
 		int32 m_ByteOffset;
 		int32 m_ByteWidth;
+		bool m_bNeedFree;
 	};
 
 public:
@@ -470,25 +467,26 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRenderBufferType BufferType, FRenderDriverUsage Usage, int Flags, int ByteWidth, void* pData = nullptr);
-	// Create a subset buffer
-	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
+	void Create(FRenderBufferType Type, FRenderDriverUsage Usage, int ByteWidth);
+	// Create a reference to a larger buffer
+	void Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer
 	void Destroy();
-	// Update buffer with some system memory data
-	void Update(void* pData, int ByteOffset = 0, int ByteWidth = -1);
+	// Update buffer from system memory data
+	void Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalData, int ByteOffset = 0, int ByteWidth = -1);
 
 public:
-	FRenderResource* m_pResource;
-	FRenderBuffer* m_pSuperSet;	// If non-zero this buffer is a subset of a larger buffer
-	LBufferData m_BufferData;	// Used to update buffer content
+	FRenderBackendResource* m_pResource;
+	// If non-zero this buffer is a subset of a larger buffer
+	FRenderBuffer* m_pReferenceBuffer;
+	// Used to update buffer content
+	LPendingUpdate m_PendingUpdate;
 
 	FRenderDriverUsage m_Usage;
 	FRenderBufferType m_Type;
 
 	int32 m_ByteOffset;
 	int32 m_ByteWidth;
-	int16 m_Flags;
 };
 
 // ----------------------------------------------------------------
@@ -504,9 +502,9 @@ public:
 	~FRenderGeometry();
 
 	// Set geometry and primitive topology
-	void Create(FRenderPrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
+	void Create(FRenderPrimitive, FRenderBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
-	void Create(FRenderPrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
+	void Create(FRenderPrimitive, FRenderBuffer* pVB, FRenderBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Declare vertex attribute properties
 	void DeclareVertexAttrib(FRenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
 
@@ -529,7 +527,7 @@ public:
 	uint32 m_iFirst;
 	uint32 m_nCount;
 	uint16 m_Stride;
-	uint16 m_Flags;
+	bool m_bFreeBuffers;
 };
 
 // ----------------------------------------------------------------
@@ -573,7 +571,7 @@ public:
 	FTexture* GetDepthAttachment();
 
 public:
-	FRenderResource* m_pResource;
+	FRenderBackendResource* m_pResource;
 
 	FSharedPtr<FTexture> m_ColorAttachments[F_RENDER_MAX_COLORATTACHMENTS];
 	FSharedPtr<FTexture> m_DepthAttachment;

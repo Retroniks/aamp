@@ -54,7 +54,7 @@ public:
 	void OnContextResize(const ivec2& Size);
 	void OnContextDestroy();
 
-	void AddToDeleteQueue(FRenderResource*);
+	void AddToDeleteQueue(FRenderBackendResource*);
 	void ProcessDeleteQueue();
 
 	static int TranslateUsage(FRenderDriverUsage);
@@ -78,7 +78,7 @@ private:
 	void RefreshRenderTarget(FRenderTarget*);
 
 private:
-	FArray<FRenderResource*> m_DeleteQueue;
+	FArray<FRenderBackendResource*> m_DeleteQueue;
 
 	FShaderContext_OpenGL m_ShaderContext;
 	FShaderContext_OpenGL::LShader* m_pLastShader;
@@ -105,7 +105,7 @@ F_CLASS_REGISTER_EX(FRenderDriver_OpenGL, "OpenGLDrv");
 // Class:		FRenderGL_Resource
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderGL_Resource : public FRenderResource
+class FRenderGL_Resource : public FRenderBackendResource
 {
 public:
 	void OnDestroy()
@@ -124,7 +124,7 @@ class FRenderGL_Buffer : public FRenderGL_Resource
 public:
 	FRenderGL_Buffer(FRenderBuffer* pBuffer, const void* pBufferData)
 	{
-		F_ASSERT(!pBuffer->m_pSuperSet);
+		F_ASSERT(!pBuffer->m_pReferenceBuffer);
 
 		GLenum UsageGL = FRenderDriver_OpenGL::TranslateUsage(pBuffer->m_Usage);
 		m_TargetGL = FRenderDriver_OpenGL::TranslateBufferType(pBuffer->m_Type);
@@ -148,10 +148,10 @@ public:
 
 	static FRenderGL_Buffer* Get(FRenderBuffer* pBuffer)
 	{
-		FRenderResource* pResource;
+		FRenderBackendResource* pResource;
 
-		if (pBuffer->m_pSuperSet)
-			pResource = pBuffer->m_pSuperSet->m_pResource;
+		if (pBuffer->m_pReferenceBuffer)
+			pResource = pBuffer->m_pReferenceBuffer->m_pResource;
 		else
 			pResource = pBuffer->m_pResource;
 
@@ -1431,28 +1431,28 @@ void FRenderDriver_OpenGL::OnContextDestroy()
 // ----------------------------------------------------------------
 void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
-	void* pData = FAtomicExchange(pBuffer->m_BufferData.m_pSysMem, nullptr);
+	void* pLocalData = FAtomicExchange(pBuffer->m_PendingUpdate.m_pLocalData, nullptr);
 
-	if (!pBuffer->m_pSuperSet && !pBuffer->m_pResource)
+	if (!pBuffer->m_pReferenceBuffer && !pBuffer->m_pResource)
 	{
-		pBuffer->m_pResource = FNew FRenderGL_Buffer(pBuffer, pData);
+		pBuffer->m_pResource = FNew FRenderGL_Buffer(pBuffer, pLocalData);
 	}
-	else if (pData)
+	else if (pLocalData)
 	{
 		int RealByteOffset = pBuffer->m_ByteOffset;;
 
-		if (pBuffer->m_pSuperSet)
+		if (pBuffer->m_pReferenceBuffer)
 		{
-			RefreshBuffer(pBuffer->m_pSuperSet);
-			RealByteOffset += pBuffer->m_pSuperSet->m_ByteOffset;
+			RefreshBuffer(pBuffer->m_pReferenceBuffer);
+			RealByteOffset += pBuffer->m_pReferenceBuffer->m_ByteOffset;
 		}
 
 		FRenderGL_Buffer* pBufferGL = FRenderGL_Buffer::Get(pBuffer);
-		pBufferGL->Update(pData, RealByteOffset + pBuffer->m_BufferData.m_ByteOffset, pBuffer->m_BufferData.m_ByteWidth);
+		pBufferGL->Update(pLocalData, RealByteOffset + pBuffer->m_PendingUpdate.m_ByteOffset, pBuffer->m_PendingUpdate.m_ByteWidth);
 	}
 
-	if (pData && (pBuffer->m_Flags & F_RENDER_BUFFER_FLAG_FREESYSMEM))
-		FDelete [] pData;
+	if (pLocalData && (pBuffer->m_PendingUpdate.m_bNeedFree))
+		FDelete [] pLocalData;
 }
 
 // ----------------------------------------------------------------
@@ -1461,7 +1461,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 // ----------------------------------------------------------------
 void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 {
-	void* pData = FAtomicExchange(pTexture->m_pData, nullptr);
+	void* pData = FAtomicExchange(pTexture->m_pLocalData, nullptr);
 
 	if ((pData || !pTexture->m_pResource) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{
@@ -1493,7 +1493,7 @@ void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 // Function:	AddToDeleteQueue
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::AddToDeleteQueue(FRenderResource* pResource)
+void FRenderDriver_OpenGL::AddToDeleteQueue(FRenderBackendResource* pResource)
 {
 	F_ASSERT2(this != nullptr, "Please free resources before destroying the render driver");
 

@@ -12,12 +12,12 @@
 // ----------------------------------------------------------------
 FRenderBuffer::FRenderBuffer()
 {
-	m_Flags = 0;
-	m_pSuperSet = nullptr;
+	m_pReferenceBuffer = nullptr;
 	m_pResource = nullptr;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
-	m_BufferData.m_pSysMem = nullptr;
+	m_PendingUpdate.m_pLocalData = nullptr;
+	m_PendingUpdate.m_bNeedFree = false;
 }
 
 // ----------------------------------------------------------------
@@ -33,34 +33,29 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Create(FRenderBufferType BufferType, FRenderDriverUsage Usage, int Flags, int ByteWidth, void* pData)
+void FRenderBuffer::Create(FRenderBufferType Type, FRenderDriverUsage Usage, int ByteWidth)
 {
 	Destroy();
 
-	m_Type = BufferType;
-	m_Flags = Flags;
+	m_Type = Type;
 	m_Usage = Usage;
 	m_ByteWidth = ByteWidth;
 	m_ByteOffset = 0;
-
-	if (pData)
-		Update(pData, m_ByteOffset, m_ByteWidth);
 }
 
 // ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int ByteWidth)
+void FRenderBuffer::Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth)
 {
-	F_ASSERT(pSharedBuffer->m_ByteWidth > 0);
+	F_ASSERT(pReferenceBuffer->m_ByteWidth > 0);
 
 	Destroy();
 
-	m_Type = pSharedBuffer->m_Type;
-	m_Flags = pSharedBuffer->m_Flags;
-	m_Usage = pSharedBuffer->m_Usage;
-	m_pSuperSet = pSharedBuffer;
+	m_Type = pReferenceBuffer->m_Type;
+	m_Usage = pReferenceBuffer->m_Usage;
+	m_pReferenceBuffer = pReferenceBuffer;
 	m_ByteWidth = ByteWidth;
 	m_ByteOffset = ByteOffset;
 }
@@ -71,33 +66,47 @@ void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int Byt
 // ----------------------------------------------------------------
 void FRenderBuffer::Destroy()
 {
-	if (m_Flags & F_RENDER_BUFFER_FLAG_FREESYSMEM)
-		FDelete [] FAtomicExchange(m_BufferData.m_pSysMem, nullptr);
+	if (m_PendingUpdate.m_bNeedFree)
+		FDelete [] FAtomicExchange(m_PendingUpdate.m_pLocalData, nullptr);
 
 	if (m_pResource)
 		m_pResource->OnDestroy();
 
-	m_pSuperSet = nullptr;
 	m_pResource = nullptr;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
+	m_pReferenceBuffer = nullptr;
+	m_PendingUpdate.m_pLocalData = nullptr;
+	m_PendingUpdate.m_bNeedFree = false;
 }
 
 // ----------------------------------------------------------------
 // Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Update(void* pData, int ByteOffset, int ByteWidth)
+void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalData, int ByteOffset, int ByteWidth)
 {
 	if (ByteWidth < 0)
 		ByteWidth = m_ByteWidth;
 
 	F_ASSERT2(ByteOffset >= 0 && ByteOffset+ByteWidth <= m_ByteWidth, "Out of bounds");
 
-	m_BufferData.m_ByteWidth = ByteWidth;
-	m_BufferData.m_ByteOffset = ByteOffset;
+	if (LocalDataUsage == F_RENDER_LOCALDATA_NEED_COPY)
+	{
+		void* pLocalDataCopy = FNew uint8 [ByteWidth];
+		FMemCopy(pLocalDataCopy, pLocalData, ByteWidth);
+		pLocalData = pLocalDataCopy;
+		m_PendingUpdate.m_bNeedFree = true;
+	}
+	else if (LocalDataUsage == F_RENDER_LOCALDATA_NEED_FREE)
+		m_PendingUpdate.m_bNeedFree = true;
+	else
+		m_PendingUpdate.m_bNeedFree = false;
 
-	FAtomicExchange(m_BufferData.m_pSysMem, pData);
+	m_PendingUpdate.m_ByteWidth = ByteWidth;
+	m_PendingUpdate.m_ByteOffset = ByteOffset;
+
+	FAtomicExchange(m_PendingUpdate.m_pLocalData, pLocalData);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -110,8 +119,9 @@ FRenderGeometry::FRenderGeometry()
 {
 	m_pIB = nullptr;
 	m_pVB = nullptr;
-	m_Flags = 0;
 	m_Stride = 0;
+	m_bFreeBuffers = false;
+
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
@@ -121,7 +131,7 @@ FRenderGeometry::FRenderGeometry()
 // ----------------------------------------------------------------
 FRenderGeometry::~FRenderGeometry()
 {
-	if (m_Flags & F_RENDER_GEOMETRY_FLAG_FREEBUFFERS)
+	if (m_bFreeBuffers)
 	{
 		FDelete m_pIB;
 		FDelete m_pVB;
@@ -132,15 +142,15 @@ FRenderGeometry::~FRenderGeometry()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount)
+void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
 
+	m_bFreeBuffers = bFreeBuffers;
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
 	m_nCount = nCount;
 	m_Stride = Stride;
-	m_Flags = Flags;
 	m_pIB = nullptr;
 	m_pVB = pVB;
 
@@ -151,16 +161,16 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffe
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderGeometry::Create(FRenderPrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount)
+void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, FRenderBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pIB->m_Type == F_RENDER_BUFFER_INDEX);
 	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
 
+	m_bFreeBuffers = bFreeBuffers;
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
 	m_nCount = nCount;
 	m_Stride = Stride;
-	m_Flags = Flags;
 	m_pIB = pIB;
 	m_pVB = pVB;
 
