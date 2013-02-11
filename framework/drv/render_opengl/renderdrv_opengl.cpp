@@ -618,11 +618,11 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	// Check vendor
 	const char* pVendorString = (const char*)glGetString(GL_VENDOR);
 
-	if (FStrFind(pVendorString, "NVIDIA") != -1)
+	if (FStringTools::Find(pVendorString, "NVIDIA") != -1)
 		m_Vendor = F_RENDER_VENDOR_NVIDIA;
-	else if (FStrFind(pVendorString, "Intel") != -1)
+	else if (FStringTools::Find(pVendorString, "Intel") != -1)
 		m_Vendor = F_RENDER_VENDOR_INTEL;
-	else if (FStrFind(pVendorString, "ATI") != -1)
+	else if (FStringTools::Find(pVendorString, "ATI") != -1)
 		m_Vendor = F_RENDER_VENDOR_ATI;
 	else
 		m_Vendor = F_RENDER_VENDOR_UNKNOWN;

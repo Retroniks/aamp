@@ -11,7 +11,7 @@
 #include <framework/base/adt/path.h>
 #include "file.h"
 
-#ifdef F_DISALLOW_COPY_AND_ASSIGN
+#ifdef F_COMPILER_CL
 #	define ftell _ftelli64
 #	define fseek _fseeki64
 #endif

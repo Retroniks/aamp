@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "libc.h"
+#include <base/sys/sys.h>
 #include "random.h"
 
 namespace
@@ -162,7 +162,7 @@ void FRandom::Seed(uint32 OneSeed)
 // ----------------------------------------------------------------
 void FRandom::Seed()
 {
-	Seed((int32)FTimeGetLocalTime());
+	Seed((int32)FSystem::GetLocalTime());
 }
 
 // ----------------------------------------------------------------

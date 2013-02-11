@@ -481,7 +481,7 @@ void FPropertyUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* 
 			break;
 		case FProperty::T_STRING:
 		{
-			int Len = FStrLength(pProperty->m_Value_pString);
+			int Len = FStringTools::Length(pProperty->m_Value_pString);
 			rStream.WriteLE<int32>(Len);
 			rStream.Write(pProperty->m_Value_pString, Len);
 			break;

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/libc.h>
+#include <framework/base/math/math.h>
 
 // ----------------------------------------------------------------
 // Class:		FArray
@@ -16,11 +17,11 @@ template <typename T, bool TMEMCOPY = false>
 class FArray
 {
 public:
-	// Creates a zero length array
+	// Constructs a zero length array
 	FArray();
-	// Creates a copy of another array
+	// Constructs a copy of another array
 	FArray(const FArray<T, TMEMCOPY>& v);
-	// Creates a zero length array from user allocated memory
+	// Constructs a zero length array from user allocated memory
 	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);
 	// Deallocates array memory
 	~FArray();
@@ -126,7 +127,7 @@ private:
 	uint32	m_Capacity : 30;
 	// Indicates that m_pData is user allocated
 	uint32	m_bUserAllocated : 1;
-	// If user allocated, array may grow beyond user memory by swtiching to heap memory
+	// If user allocated, array may grow beyond user memory by switching to heap memory
 	uint32	m_bUserAllowHeapGrow : 1;
 };
 
@@ -698,7 +699,7 @@ template <typename T, bool TMEMCOPY>
 int FArray<T, TMEMCOPY>::GetCapacityFromLength(int n)
 {
 	const int MinLength = 1 << 3;
-	return FMax(MinLength, FRoundNextPow2(n));
+	return FMax(MinLength, FMath::RoundNextPow2(n));
 }
 
 // ----------------------------------------------------------------

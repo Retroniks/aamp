@@ -4,50 +4,335 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <framework/base/libc.h>
 #include <framework/base/io/stream.h>
 #include "string.h"
 
+#ifdef F_COMPILER_CL
+#	define snprintf sprintf_s
+#	define vsnprintf vsprintf_s
+#	define stricmp _stricmp
+#	define strnicmp _strnicmp
+	int vsscanf(const char* str, const char* format, va_list arglist);
+#else
+#	define stricmp strcasecmp
+#	define strnicmp strncasecmp
+#endif
+
+// ----------------------------------------------------------------
+// Function:	IsGraph
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsGraph(int Char)
+{
+	return Char >= 0 && Char < 256 && isgraph(Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlpha
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsAlpha(int Char)
+{
+	return isalpha(Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsNumeric
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsNumeric(int Char)
+{
+	return isdigit(Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsUpper
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsUpper(int Char)
+{
+	return isupper(Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsLower
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsLower(int Char)
+{
+	return islower(Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	ToUpper
+// Description: N/A
+// ----------------------------------------------------------------
+char FStringTools::ToUpper(int Char)
+{
+	return toupper(Char);
+}
+
+// ----------------------------------------------------------------
+// Function:	ToLower
+// Description: N/A
+// ----------------------------------------------------------------
+char FStringTools::ToLower(int Char)
+{
+	return tolower(Char);
+}
+
+// ----------------------------------------------------------------
+// Function:	ToInt
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::ParseInt(const char* pStr)
+{
+	return atoi(pStr);
+}
+
+// ----------------------------------------------------------------
+// Function:	ToBool
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::ParseBool(const char* pStr)
+{
+	F_ASSERT(pStr[0] != 0); // We don't want an empty string here
+
+	if (pStr[1] != 0)
+	{
+		if (CompareCaseInsensitive(pStr, "true") == 0)
+			return true;
+		if (CompareCaseInsensitive(pStr, "false") == 0)
+			return false;
+	}
+
+	return atoi(pStr) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	ToFloat
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FStringTools::ParseFloat(const char* pStr)
+{
+	return (fp32)atof(pStr);
+}
+
+// ----------------------------------------------------------------
+// Function:	Copy
+// Description: N/A
+// ----------------------------------------------------------------
+void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
+{
+	strncpy(pDest, pSrc, BufferSize);
+}
+
+// ----------------------------------------------------------------
+// Function:	Concat
+// Description: N/A
+// ----------------------------------------------------------------
+void FStringTools::Concat(char* pDest, const char* pSrc, int BufferSize)
+{
+	strncat(pDest, pSrc, BufferSize);
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Find(const char* pStr, char ToFind)
+{
+	const char* pRes = strchr(pStr, ToFind);
+
+	if (pRes)
+		return int(pStr - pRes);
+
+	return -1;
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Find(const char* pStr, const char* pToFind)
+{
+	const char* pRes = strstr(pStr, pToFind);
+
+	if (pRes)
+		return int(pStr - pRes);
+
+	return -1;
+}
+
+// ----------------------------------------------------------------
+// Function:	Length
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Length(const char* pSrc)
+{
+	return (int)strlen(pSrc);
+}
+
+// ----------------------------------------------------------------
+// Function:	Compare
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Compare(const char* pStr0, const char* pStr1)
+{
+	return strcmp(pStr0, pStr1);
+}
+
+// ----------------------------------------------------------------
+// Function:	Compare
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Compare(const char* pStr0, const char* pStr1, int Max)
+{
+	return strncmp(pStr0, pStr1, Max);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareCaseInsensitive
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1)
+{
+	return stricmp(pStr0, pStr1);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareCaseInsensitive
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1, int Max)
+{
+	return strnicmp(pStr0, pStr1, Max);
+}
+
+// ----------------------------------------------------------------
+// Function:	Format
+// Description: N/A
+// ----------------------------------------------------------------
+char* FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
+{
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	vsnprintf(pDest, BufferSize, pFormat, ArgList);
+	va_end(ArgList);
+	return pDest;
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatArgList
+// Description: N/A
+// ----------------------------------------------------------------
+char* FStringTools::FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
+{
+	vsnprintf(pDest, BufferSize, pFormat, ArgList);
+	return pDest;
+}
+
+// ----------------------------------------------------------------
+// Function:	Parse
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Parse(const char* pStr, const char* pFormat, ...)
+{
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	int Ret = vsscanf(pStr, pFormat, ArgList);
+	va_end(ArgList);
+	return Ret;
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseArgList
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::ParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
+{
+	return vsscanf(pStr, pFormat, ArgList);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	FStaticString
+// Description: N/A
+// ----------------------------------------------------------------
 FStaticString::FStaticString()
 {
 	m_pString = nullptr;
 }
 
+// ----------------------------------------------------------------
+// Function:	FStaticString
+// Description: N/A
+// ----------------------------------------------------------------
 FStaticString::FStaticString(const char* pString)
 {
 	m_pString = pString;
 	F_ASSERT(m_pString != nullptr);
 }
 
+// ----------------------------------------------------------------
+// Function:	FStaticString
+// Description: N/A
+// ----------------------------------------------------------------
 FStaticString::FStaticString(const FStaticString& String)
 {
 	m_pString = String.GetPtr();
 	F_ASSERT(m_pString != nullptr);
 }
 
+// ----------------------------------------------------------------
+// Function:	operator =
+// Description: N/A
+// ----------------------------------------------------------------
 void FStaticString::operator = (const char* pString)
 {
 	m_pString = pString;
 	F_ASSERT(m_pString != nullptr);
 }
 
+// ----------------------------------------------------------------
+// Function:	operator =
+// Description: N/A
+// ----------------------------------------------------------------
 void FStaticString::operator = (const FStaticString& String)
 {
 	m_pString = String.m_pString;
 }
 
+// ----------------------------------------------------------------
+// Function:	operator ==
+// Description: N/A
+// ----------------------------------------------------------------
 bool FStaticString::operator == (const FStaticString& String) const
 {
 	F_ASSERT(m_pString != nullptr);
-	return FStrCompare(m_pString, String.m_pString) == 0;
+	return FStringTools::Compare(m_pString, String.m_pString) == 0;
 }
 
+// ----------------------------------------------------------------
+// Function:	operator !=
+// Description: N/A
+// ----------------------------------------------------------------
 bool FStaticString::operator != (const FStaticString& String) const
 {
 	F_ASSERT(m_pString != nullptr);
-	return FStrCompare(m_pString, String.m_pString) != 0;
+	return FStringTools::Compare(m_pString, String.m_pString) != 0;
 }
 
+// ----------------------------------------------------------------
+// Function:	operator []
+// Description: N/A
+// ----------------------------------------------------------------
 char FStaticString::operator [] (int i) const
 {
 	F_ASSERT(m_pString != nullptr);
@@ -56,33 +341,44 @@ char FStaticString::operator [] (int i) const
 	return m_pString[i];
 }
 
-int FStaticString::GetInt() const
+// ----------------------------------------------------------------
+// Function:	ParseInt
+// Description: N/A
+// ----------------------------------------------------------------
+int FStaticString::ParseInt() const
 {
 	F_ASSERT(m_pString != nullptr);
-	return FStrToInt(m_pString);
+	return FStringTools::ParseInt(m_pString);
 }
 
-fp32 FStaticString::GetFloat() const
+// ----------------------------------------------------------------
+// Function:	ParseBool
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStaticString::ParseBool() const
 {
 	F_ASSERT(m_pString != nullptr);
-	return FStrToFloat(m_pString);
+	return FStringTools::ParseBool(m_pString);
 }
 
-bool FStaticString::GetBool() const
+// ----------------------------------------------------------------
+// Function:	ParseFloat
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FStaticString::ParseFloat() const
 {
 	F_ASSERT(m_pString != nullptr);
-	if (*this == "true")
-		return true;
-	else if (*this == "false")
-		return false;
-	else
-		return GetInt() != 0;
+	return FStringTools::ParseFloat(m_pString);
 }
 
+// ----------------------------------------------------------------
+// Function:	GetLength
+// Description: N/A
+// ----------------------------------------------------------------
 int FStaticString::GetLength() const
 {
 	F_ASSERT(m_pString != nullptr);
-	return FStrLength(m_pString);
+	return FStringTools::Length(m_pString);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -102,7 +398,7 @@ FString::FString() : m_Array(true)
 // ----------------------------------------------------------------
 FString::FString(const char* pString) : m_Array(true)
 {
-	m_Array.Append(pString, FStrLength(pString)+1);
+	m_Array.Append(pString, FStringTools::Length(pString)+1);
 }
 
 // ----------------------------------------------------------------
@@ -145,7 +441,7 @@ void FString::operator = (const FString& String)
 // ----------------------------------------------------------------
 bool FString::operator == (const char* s) const
 {
-	return FStrCompare(GetPtr(), s) == 0;
+	return FStringTools::Compare(GetPtr(), s) == 0;
 }
 
 // ----------------------------------------------------------------
@@ -157,7 +453,7 @@ bool FString::operator == (const FString& s) const
 	if (GetLength() != s.GetLength())
 		return false;
 
-	return FStrCompare(GetPtr(), s.GetPtr()) == 0;
+	return FStringTools::Compare(GetPtr(), s.GetPtr()) == 0;
 }
 
 // ----------------------------------------------------------------
@@ -175,7 +471,7 @@ bool FString::operator != (const FString& String) const
 // ----------------------------------------------------------------
 bool FString::operator < (const FString& s) const
 {
-	return FStrCompare(GetPtr(), s.GetPtr()) < 0;
+	return FStringTools::Compare(GetPtr(), s.GetPtr()) < 0;
 }
 
 // ----------------------------------------------------------------
@@ -184,7 +480,7 @@ bool FString::operator < (const FString& s) const
 // ----------------------------------------------------------------
 bool FString::operator > (const FString& s) const
 {
-	return FStrCompare(GetPtr(), s.GetPtr()) > 0;
+	return FStringTools::Compare(GetPtr(), s.GetPtr()) > 0;
 }
 
 // ----------------------------------------------------------------
@@ -401,7 +697,7 @@ void FString::Reserve(int Length)
 void FString::ToLowerCase()
 {
 	for (int i = m_Array.GetLength(); i--;)
-		m_Array[i] = FToLower(m_Array[i]);
+		m_Array[i] = FStringTools::ToLower(m_Array[i]);
 }
 
 // ----------------------------------------------------------------
@@ -411,7 +707,7 @@ void FString::ToLowerCase()
 void FString::ToUpperCase()
 {
 	for (int i = m_Array.GetLength(); i--;)
-		m_Array[i] = FToUpper(m_Array[i]);
+		m_Array[i] = FStringTools::ToUpper(m_Array[i]);
 }
 
 // ----------------------------------------------------------------
@@ -424,11 +720,11 @@ const FString& FString::Format(const char* pFormat,...)
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	FStrFormatArgList(pBuffer, 1024, pFormat, ArgList);
+	FStringTools::FormatArgList(pBuffer, 1024, pFormat, ArgList);
 	va_end(ArgList);
 
 	m_Array.Clear();
-	m_Array.Append(pBuffer, FStrLength(pBuffer)+1);
+	m_Array.Append(pBuffer, FStringTools::Length(pBuffer)+1);
 
 	return *this;
 }
@@ -441,7 +737,7 @@ void FString::Parse(const char* pFormat, ...) const
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	FStrParseArgList(GetPtr(), pFormat, ArgList);
+	FStringTools::ParseArgList(GetPtr(), pFormat, ArgList);
 	va_end(ArgList);
 }
 
@@ -565,10 +861,7 @@ void FString::RemoveAll(char Char)
 // ----------------------------------------------------------------
 int FString::ParseInt() const
 {
-	if (m_Array.IsEmpty())
-		return 0; // Hmm
-
-	return FStrToInt(GetPtr());
+	return FStringTools::ParseInt(GetPtr());
 }
 
 // ----------------------------------------------------------------
@@ -577,10 +870,7 @@ int FString::ParseInt() const
 // ----------------------------------------------------------------
 fp32 FString::ParseFloat() const
 {
-	if (m_Array.IsEmpty())
-		return 0.0f; // Hmm
-
-	return FStrToFloat(GetPtr());
+	return FStringTools::ParseFloat(GetPtr());
 }
 
 // ----------------------------------------------------------------
@@ -589,14 +879,7 @@ fp32 FString::ParseFloat() const
 // ----------------------------------------------------------------
 bool FString::ParseBool() const
 {
-	FString Lowered = GetLowerCase();
-	Lowered.Trim();
-	if (Lowered == "true")
-		return true;
-	else if (Lowered == "false")
-		return false;
-	else
-		return ParseInt() != 0;
+	return FStringTools::ParseBool(GetPtr());
 }
 
 // ----------------------------------------------------------------

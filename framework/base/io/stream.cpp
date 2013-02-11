@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/hash.h>
+#include <framework/base/libc.h>
 #include "stream.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -30,7 +31,7 @@ bool FInputStream::IsEOF() const
 // ----------------------------------------------------------------
 FOutputStream& operator << (FOutputStream& s, const char* v)
 {
-	uint16 Length = FStrLength(v);
+	uint16 Length = FStringTools::Length(v);
 
 	s << Length;
 	s.Write(v, Length);
@@ -383,7 +384,7 @@ FMemoryReader::FMemoryReader(const FMemoryWriter& Writer, const char* pFilename)
 	m_Position = 0;
 	m_SourceHash = FHash32(pFilename);
 
-	int Pos = FStrFind(pFilename, '.');
+	int Pos = FStringTools::Find(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = FHash32(pFilename+Pos);
 	else
@@ -401,7 +402,7 @@ FMemoryReader::FMemoryReader(const void* pData, int Size, const char* pFilename)
 	m_Position = 0;
 	m_SourceHash = FHash32(pFilename);
 
-	int Pos = FStrFind(pFilename, '.');
+	int Pos = FStringTools::Find(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = FHash32(pFilename+Pos);
 	else

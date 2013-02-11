@@ -6,10 +6,68 @@
 
 #pragma once
 
+#include <stdarg.h> // meh
 #include "array.h"
 
 class FInputStream;
 class FOutputStream;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FStringTools
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FStringTools
+{
+public:
+	// Returns true if the parameter is any printable character other than a space
+	static bool IsGraph(int Char);
+	// Returns true if the parameter is a alphabetic character
+	static bool IsAlpha(int Char);
+	// Returns true if the parameter is a numeric character
+	static bool IsNumeric(int Char);
+	// Returns true if the parameter is an uppercase alphabetic letter
+	static bool IsUpper(int Char);
+	// Returns true if the parameter is an lowercase alphabetic letter
+	static bool IsLower(int Char);
+	// Converts parameter c to its uppercase equivalent
+	static char ToUpper(int Char);
+	// Converts parameter c to its lowercase equivalent
+	static char ToLower(int Char);
+
+	// Interpreters the string as an integral value
+	static int ParseInt(const char* pStr);
+	// Interpreters the string as an boolean value
+	static bool ParseBool(const char* pStr);
+	// Interpreters the string as an floating point value
+	static fp32 ParseFloat(const char* pStr);
+
+	// Copy c-string from pSrc to pDest
+	static void Copy(char* pDest, const char* pSrc, int BufferSize);
+	// Concatenate c-string pStc to pDest
+	static void Concat(char* pDest, const char* pSrc, int BufferSize);
+	// Returns the position of the specified character if found, otherwise -1
+	static int Find(const char* pStr, char ToFind);
+	// Returns the position of the specified sub-string if found, otherwise -1
+	static int Find(const char* pStr, const char* pToFind);
+	// Returns the length of the string
+	static int Length(const char* pSrc);
+	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+	static int Compare(const char* pStr0, const char* pStr1);
+	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+	static int Compare(const char* pStr0, const char* pStr1, int Max);
+	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+	static int CompareCaseInsensitive(const char* pStr0, const char* pStr1);
+	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+	static int CompareCaseInsensitive(const char* pStr0, const char* pStr1, int Max);
+	// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments
+	static int Parse(const char* pStr, const char* pFormat, ...);
+	// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments
+	static int ParseArgList(const char* pStr, const char* pFormat, va_list ArgList);
+	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
+	static char* Format(char* pDest, int BufferSize, const char* pFormat, ...);
+	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
+	static char* FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
+};
 
 // ----------------------------------------------------------------
 // Class:		FStaticString
@@ -28,14 +86,15 @@ public:
 	bool operator != (const FStaticString&) const;
 	char operator [] (int) const;
 
+	// Interpreters the string as an integral value
+	int ParseInt() const;
+	// Interpreters the string as an boolean value
+	bool ParseBool() const;
+	// Interpreters the string as an floating point value
+	fp32 ParseFloat() const;
+
 	// Returns the number of characters in this string
 	int GetLength() const;
-	// Interpreters the string as an integral value
-	int GetInt() const;
-	// Interpreters the string as an boolean value
-	bool GetBool() const;
-	// Interpreters the string as an floating point value
-	fp32 GetFloat() const;
 	// Returns the pointer to the content of the string
 	const char* GetPtr() const { return m_pString; }
 
@@ -229,7 +288,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 		while (iChar < StrLower.GetLength() && StrLower[iChar] != '-' && StrLower[iChar] != '+')
 		{
 			char Char = StrLower[iChar++];
-			F_ASSERT2(Char == FToLower(Char), "All flags should be in lower case");
+			F_ASSERT2(Char == FStringTools::ToLower(Char), "All flags should be in lower case");
 			FlagStr += Char;
 		}
 

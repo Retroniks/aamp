@@ -110,7 +110,7 @@ FMargin<T>::FMargin(const FString& String)
 		Values[nValues].m_Unit = UNIT_POINT;
 
 		int Length = Substring.GetLength();
-		if (Length > 1 && !FIsNumeric(Substring[Length-1]) && Substring[Length-1] != '.')
+		if (Length > 1 && !FStringTools::IsNumeric(Substring[Length-1]) && Substring[Length-1] != '.')
 		{
 			const char* pSubstring = Substring.GetPtr();
 
@@ -121,7 +121,7 @@ FMargin<T>::FMargin(const FString& String)
 				Substring.PopBack();
 			}
 			// Xpt
-			else if (Length > 2 && !FStrCompare(pSubstring+Length-2, "pt", 2))
+			else if (Length > 2 && !FStringTools::Compare(pSubstring+Length-2, "pt", 2))
 			{
 				Values[nValues].m_Unit = UNIT_POINT;
 				Substring.PopBack(2);

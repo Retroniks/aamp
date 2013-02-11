@@ -30,7 +30,7 @@
 
 // ----------------------------------------------------------------
 // Intel SSE
-#elif defined SIMD_SSE && defined F_DISALLOW_COPY_AND_ASSIGN
+#elif defined SIMD_SSE && defined F_COMPILER_CL
 #	define _INC_CRTDEFS
 #	include <xmmintrin.h>
 

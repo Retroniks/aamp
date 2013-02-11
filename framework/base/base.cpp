@@ -20,7 +20,7 @@ void FTraceMessage(const char* pFormat, ...)
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	FStrFormatArgList(pBuffer, BufferSize, pFormat, ArgList);
+	FStringTools::FormatArgList(pBuffer, BufferSize, pFormat, ArgList);
 	va_end(ArgList);
 
 	FSystem::Trace(pBuffer);

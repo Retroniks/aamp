@@ -69,7 +69,7 @@ void FVerticalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProces
 	FCanvasRect Rect0 = LayoutRect;
 	FCanvasRect Rect1 = LayoutRect;
 
-	int Offset = FRoundInt(m_SplitPercentage * LayoutRect.GetHeight());
+	int Offset = FMath::RoundInt(m_SplitPercentage * LayoutRect.GetHeight());
 
 	Rect0.MoveBottomEdge(-(LayoutRect.GetHeight() - Offset));
 	Rect1.MoveTopEdge(Offset);
@@ -110,7 +110,7 @@ void FHorizontalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProc
 	FCanvasRect Rect0 = LayoutRect;
 	FCanvasRect Rect1 = LayoutRect;
 
-	int Offset = FRoundInt(m_SplitPercentage * LayoutRect.GetWidth());
+	int Offset = FMath::RoundInt(m_SplitPercentage * LayoutRect.GetWidth());
 
 	Rect0.MoveRightEdge(-(LayoutRect.GetWidth() - Offset));
 	Rect1.MoveLeftEdge(Offset);

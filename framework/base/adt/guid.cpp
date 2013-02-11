@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "random.h"
-#include "libc.h"
+#include <framework/base/sys/sys.h>
+#include <framework/base/random.h>
 #include "guid.h"
 
 // ----------------------------------------------------------------
@@ -31,7 +31,7 @@ FGuid64::FGuid64(const FString& Str)
 // ----------------------------------------------------------------
 void FGuid64::Generate()
 {
-	uint32 a = (uint32)FTimeGetLocalTime();
+	uint32 a = (uint32)FSystem::GetLocalTime();
 	uint32 b = FRandom::ms_Global.RandomUInt32();
 	m_Value64 = ((uint64)a << (uint64)32) | (uint64)b;
 }

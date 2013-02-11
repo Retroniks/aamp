@@ -48,12 +48,12 @@ fp32 FPerlinNoise::Noise3(fp32 _x, fp32 _y, fp32 _z)
 	_y = FMath::Abs(_y);
 	_z = FMath::Abs(_z);
 
-	int X = (int)FFloor(_x) & 255;											/* FIND UNIT CUBE THAT */
-	int Y = (int)FFloor(_y) & 255;											/* CONTAINS POINT.     */
-	int Z = (int)FFloor(_z) & 255;
-	_x -= FFloor(_x);														/* FIND RELATIVE X,Y,Z */
-	_y -= FFloor(_y);														/* OF POINT IN CUBE.   */
-	_z -= FFloor(_z);
+	int X = (int)FMath::Floor(_x) & 255;									/* FIND UNIT CUBE THAT */
+	int Y = (int)FMath::Floor(_y) & 255;									/* CONTAINS POINT.     */
+	int Z = (int)FMath::Floor(_z) & 255;
+	_x -= FMath::Floor(_x);													/* FIND RELATIVE X,Y,Z */
+	_y -= FMath::Floor(_y);													/* OF POINT IN CUBE.   */
+	_z -= FMath::Floor(_z);
 	fp32 u = Fade(_x);														/* COMPUTE FADE CURVES */
 	fp32 v = Fade(_y);														/* FOR EACH OF X,Y,Z.  */
 	fp32 w = Fade(_z);

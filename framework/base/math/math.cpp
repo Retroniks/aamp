@@ -52,6 +52,128 @@ fp64 FMath::Sign(fp64 x)
 	return x >= 0.0 ? 1.0 : -1.0;
 }
 
+// ----------------------------------------------------------------
+// Function:	Frac
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FMath::Frac(fp32 v, fp32* pIntegerPart)
+{
+#ifdef F_PLATFORM_ANDROID
+	fp64 i;
+#else
+	fp32 i;
+#endif
+	fp32 f = modf(v, &i);
+	if (pIntegerPart)
+		*pIntegerPart = i;
+	return f;
+}
+
+// ----------------------------------------------------------------
+// Function:	Frac
+// Description: N/A
+// ----------------------------------------------------------------
+fp64 FMath::Frac(fp64 v, fp64* pIntegerPart)
+{
+	fp64 i;
+	fp64 f = modf(v, &i);
+	if (pIntegerPart)
+		*pIntegerPart = i;
+	return f;
+}
+
+// ----------------------------------------------------------------
+// Function:	Ceil
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FMath::Ceil(fp32 v)
+{
+	return ceil(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	Ceil
+// Description: N/A
+// ----------------------------------------------------------------
+fp64 FMath::Ceil(fp64 v)
+{
+	return ceil(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	Floor
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FMath::Floor(fp32 v)
+{
+	return floor(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	Floor
+// Description: N/A
+// ----------------------------------------------------------------
+fp64 FMath::Floor(fp64 v)
+{
+	return floor(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	Round
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FMath::Round(fp32 v)
+{
+	// TODO: Can be done really fast on x86
+	return (v > 0.0f) ? floor(v + 0.5f) : ceil(v - 0.5f);
+}
+
+// ----------------------------------------------------------------
+// Function:	Round
+// Description: N/A
+// ----------------------------------------------------------------
+fp64 FMath::Round(fp64 v)
+{
+	// TODO: Can be done really fast on x86
+	return (v > 0.0) ? floor(v + 0.5) : ceil(v - 0.5);
+}
+
+// ----------------------------------------------------------------
+// Function:	RoundInt
+// Description: N/A
+// ----------------------------------------------------------------
+int FMath::RoundInt(fp32 v)
+{
+	// TODO: Can be done really fast on x86
+	return (int)FMath::Round(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	RoundInt
+// Description: N/A
+// ----------------------------------------------------------------
+int FMath::RoundInt(fp64 v)
+{
+	// TODO: Can be done really fast on x86
+	return (int)FMath::Round(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	RoundNextPow2
+// Description: N/A
+// ----------------------------------------------------------------
+uint32 FMath::RoundNextPow2(uint32 n)
+{
+	n--;
+	n |= n >> 1;
+	n |= n >> 2;
+	n |= n >> 4;
+	n |= n >> 8;
+	n |= n >> 16;
+	n++;
+	return n;
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Exp
 // Description: N/A

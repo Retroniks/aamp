@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/libc.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FMath
@@ -28,7 +27,29 @@ public:
 	static fp32 Sign(fp32);
 	// Returns the sign
 	static fp64 Sign(fp64);
-
+	// Fraction
+	static fp32 Frac(fp32, fp32* pIntegerPart = nullptr);
+	// Fraction
+	static fp64 Frac(fp64, fp64* pIntegerPart = nullptr);
+	// Ceil of a float value
+	static fp32 Ceil(fp32);
+	// Ceil
+	static fp64 Ceil(fp64);
+	// Floor
+	static fp32 Floor(fp32);
+	// Floor
+	static fp64 Floor(fp64);
+	// Round to nearest integral value
+	static fp32 Round(fp32);
+	// Round to nearest integral value
+	static fp64 Round(fp64);
+	// Round to nearest integer
+	static int RoundInt(fp32);
+	// Round to nearest integer
+	static int RoundInt(fp64);
+	// Round to the smallest power-of-two that is greater than the specified value
+	static uint32 RoundNextPow2(uint32);
+	
 	// ----------------------------------------------------------------
 	// Arithmetic
 

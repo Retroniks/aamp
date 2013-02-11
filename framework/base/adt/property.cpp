@@ -216,10 +216,10 @@ void FProperty::SetValue(const char* pValue)
 
 	Clear();
 
-	int Length = FStrLength(pValue)+1;
+	int Length = FStringTools::Length(pValue)+1;
 
 	m_Value_pString = FNew char [Length];
-	FStrCopy(m_Value_pString, pValue, Length);
+	FStringTools::Copy(m_Value_pString, pValue, Length);
 
 	m_Type = T_STRING;
 }
@@ -260,31 +260,31 @@ bool FProperty::SetValue(LType Type, const FString& String)
 		case T_VEC2:
 		{
 			float k[2] = { 0.0f };
-			bSuccess = FStrParse(pStr, "%g,%g", &k[0], &k[1]) == 2;
+			bSuccess = FStringTools::Parse(pStr, "%g,%g", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
 			float k[3] = { 0.0f };
-			bSuccess = FStrParse(pStr, "%g,%g,%g", &k[0], &k[1], &k[2]) == 3;
+			bSuccess = FStringTools::Parse(pStr, "%g,%g,%g", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
 			float k[4] = { 0.0f };
-			bSuccess = FStrParse(pStr, "%g,%g,%g,%g", &k[0], &k[1], &k[2], &k[3]) == 4;
+			bSuccess = FStringTools::Parse(pStr, "%g,%g,%g,%g", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
 		}
 		case T_MAT4:
 		{
 			float k[16] = { 0.0f };
-			bSuccess = FStrParse(pStr,
-			                         "%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
-			                         &k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
-			                         &k[8], &k[9], &k[10], &k[11], &k[12], &k[13], &k[14], &k[15]) == 16;
+			bSuccess = FStringTools::Parse(pStr,
+				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
+				&k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
+				&k[8], &k[9], &k[10], &k[11], &k[12], &k[13], &k[14], &k[15]) == 16;
 			SetValue(FMatrix4(k));
 			break;
 		}
@@ -540,36 +540,36 @@ bool FProperty::GetValueAsString(FString& rValue) const
 			rValue = "?";
 			return false;
 		case T_BOOL:
-			FStrFormat(pBuf, BufferSize, "%i", m_Value_Bool);
+			FStringTools::Format(pBuf, BufferSize, "%i", m_Value_Bool);
 			rValue = pBuf;
 			break;
 		case T_INT32:
-			FStrFormat(pBuf, BufferSize, "%i", m_Value_Int);
+			FStringTools::Format(pBuf, BufferSize, "%i", m_Value_Int);
 			rValue = pBuf;
 			break;
 		case T_FLOAT32:
-			FStrFormat(pBuf, BufferSize, "%g", m_Value_Float);
+			FStringTools::Format(pBuf, BufferSize, "%g", m_Value_Float);
 			rValue = pBuf;
 			break;
 		case T_VEC2:
-			FStrFormat(pBuf, BufferSize, "%g, %g", m_Value_Vec2[0], m_Value_Vec2[1]);
+			FStringTools::Format(pBuf, BufferSize, "%g, %g", m_Value_Vec2[0], m_Value_Vec2[1]);
 			rValue = pBuf;
 			break;
 		case T_VEC3:
-			FStrFormat(pBuf, BufferSize, "%g, %g, %g", m_Value_Vec3[0], m_Value_Vec3[1], m_Value_Vec3[2]);
+			FStringTools::Format(pBuf, BufferSize, "%g, %g, %g", m_Value_Vec3[0], m_Value_Vec3[1], m_Value_Vec3[2]);
 			rValue = pBuf;
 			break;
 		case T_VEC4:
-			FStrFormat(pBuf, BufferSize, "%g, %g, %g, %g", m_Value_Vec4[0], m_Value_Vec4[1], m_Value_Vec4[2], m_Value_Vec4[3]);
+			FStringTools::Format(pBuf, BufferSize, "%g, %g, %g, %g", m_Value_Vec4[0], m_Value_Vec4[1], m_Value_Vec4[2], m_Value_Vec4[3]);
 			rValue = pBuf;
 			break;
 		case T_MAT4:
-			FStrFormat(pBuf, BufferSize,
-			               "%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
-			               m_Value_Mat4[0], m_Value_Mat4[1], m_Value_Mat4[2], m_Value_Mat4[3],
-			               m_Value_Mat4[4], m_Value_Mat4[5], m_Value_Mat4[6], m_Value_Mat4[7],
-			               m_Value_Mat4[8], m_Value_Mat4[9], m_Value_Mat4[10], m_Value_Mat4[11],
-			               m_Value_Mat4[12], m_Value_Mat4[13], m_Value_Mat4[14], m_Value_Mat4[15]);
+			FStringTools::Format(pBuf, BufferSize,
+				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
+				m_Value_Mat4[0], m_Value_Mat4[1], m_Value_Mat4[2], m_Value_Mat4[3],
+				m_Value_Mat4[4], m_Value_Mat4[5], m_Value_Mat4[6], m_Value_Mat4[7],
+				m_Value_Mat4[8], m_Value_Mat4[9], m_Value_Mat4[10], m_Value_Mat4[11],
+				m_Value_Mat4[12], m_Value_Mat4[13], m_Value_Mat4[14], m_Value_Mat4[15]);
 			rValue = pBuf;
 			break;
 		case T_STRING:
@@ -683,7 +683,7 @@ bool FProperty::operator == (const FProperty& Other) const
 			}
 			return true;
 		case T_STRING:
-			return FStrCompare(m_Value_pString, Other.m_Value_pString) == 0;
+			return FStringTools::Compare(m_Value_pString, Other.m_Value_pString) == 0;
 			break;
 		default:
 			F_BREAKPOINT;

@@ -529,9 +529,9 @@ FString FInputEventChar::GetCharAsString() const
 // ----------------------------------------------------------------
 void FInputEventText::Construct(const char* pText)
 {
-	F_ASSERT(FStrLength(pText) < F_INPUT_MAX_TEXT_LENGTH - 1);
+	F_ASSERT(FStringTools::Length(pText) < F_INPUT_MAX_TEXT_LENGTH - 1);
 
-	FMemCopy(m_Text, pText, FStrLength(pText) + 1);
+	FMemCopy(m_Text, pText, FStringTools::Length(pText) + 1);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

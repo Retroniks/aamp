@@ -113,6 +113,8 @@ public:
 	// Returns the elapsed time since program start in seconds
 	static fp64 GetTime();
 	// Returns the local time
+	static int64 GetLocalTime();
+	// Returns the local time
 	static void GetLocalTime(int& rHour, int& rMin, int& rSec);
 	// Returns the local date
 	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);

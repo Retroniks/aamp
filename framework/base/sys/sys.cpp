@@ -23,7 +23,7 @@ F_ASSERT_STATIC(sizeof(uint64) == 8);
 F_ASSERT_STATIC(sizeof(pint) == sizeof(void*));
 F_ASSERT_STATIC(sizeof(puint) == sizeof(void*));
 
-#ifdef F_DISALLOW_COPY_AND_ASSIGN
+#ifdef F_COMPILER_CL
 #	pragma warning(disable : 4073)
 #	pragma init_seg(lib)
 	static FSystem g_System;
@@ -145,6 +145,15 @@ void FSystem::Update(const FStepInfo& StepInfo)
 FSystem& FSystem::GetInstance()
 {
 	return g_System;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetLocalTime
+// Description: N/A
+// ----------------------------------------------------------------
+int64 FSystem::GetLocalTime()
+{
+	return (int64)time(nullptr);
 }
 
 // ----------------------------------------------------------------

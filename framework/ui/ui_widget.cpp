@@ -58,7 +58,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 		if (m_nChildren >= m_nChildrenCapacity)
 		{
 			// Allocate room for children
-			m_nChildrenCapacity = (uint16)FRoundNextPow2(FMax(8, m_nChildren + 1));
+			m_nChildrenCapacity = (uint16)FMath::RoundNextPow2(FMax(8, m_nChildren + 1));
 			FArrangedWidget** ppNewChildren = (FArrangedWidget**)rAllocator.Alloc(m_nChildrenCapacity * sizeof(FArrangedWidget*));
 			FMemCopy(ppNewChildren, m_ppChildren, m_nChildren * sizeof(FArrangedWidget*));
 			m_ppChildren = ppNewChildren;

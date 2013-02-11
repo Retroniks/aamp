@@ -14,7 +14,7 @@
 // fp32		- 32-bit floating point
 // fp64		- 64-bit floating point
 
-#if defined F_DISALLOW_COPY_AND_ASSIGN
+#if defined F_COMPILER_CL
 	typedef signed __int8             			int8;
 	typedef signed __int16			  			int16;
 	typedef signed __int32             			int32;
