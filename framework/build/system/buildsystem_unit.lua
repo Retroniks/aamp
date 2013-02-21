@@ -30,7 +30,7 @@ function DefaultBuild(self)
 	local output = nil
 
 	if self.batchbuild then
-		cpp_src = BatchCFiles(cpp_src, "unit_" .. self.targetname, 8)
+		cpp_src = BatchCFiles(cpp_src, "unit_" .. self.targetname, 12)
 	end
 
 	if next(c_src) ~= nil or next(cpp_src) ~= nil then

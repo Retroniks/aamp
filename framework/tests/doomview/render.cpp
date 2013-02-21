@@ -13,7 +13,7 @@ const fp32 NEARCLIP = 1.0f;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay)
 {
-	m_Heap.Create(F_KILOBYTES(256));
+	m_Heap.Create(F_KIBIBYTES(256));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

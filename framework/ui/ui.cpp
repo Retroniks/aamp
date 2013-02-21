@@ -16,7 +16,7 @@ const int INVALIDATE_FRAMES = 3;
 // ----------------------------------------------------------------
 FUserInterface::FUserInterface()
 {
-	m_Allocator.Create(F_KILOBYTES(16));
+	m_Allocator.Create(F_KIBIBYTES(16));
 
 	m_pFocusedWidgetArranged = nullptr;
 	m_pHoveredWidgetArranged = nullptr;

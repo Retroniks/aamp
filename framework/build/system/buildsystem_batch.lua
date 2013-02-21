@@ -19,7 +19,7 @@ function BatchCFiles(input, output, batch_size)
 		local files_in_batch = 0
 		local batch_file
 
-		batch_file = ".bam/" .. path .. output
+		batch_file = PathJoin(".bam/", output)
 		if not onebatch then
 			batch_file = batch_file .. "_" .. batch_index 
 		end
@@ -48,7 +48,7 @@ function BatchCFiles(input, output, batch_size)
 			file:write(batch)
 			file:close()
 		end
-		
+
 		batch_index = batch_index + 1
 		table.insert(batch_files, batch_file)
 	end

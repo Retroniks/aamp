@@ -35,6 +35,10 @@ void operator delete []			(void* pPtr);
 
 #endif
 
+#define F_SAFEDELETE(p)			{ FDelete p; p = nullptr; }
+#define F_SAFEARRAYDELETE(p)	{ FDelete [] p; p = nullptr; }
+
+
 enum
 {
 	F_MEMHEAP_DEFAULT_ALIGN		= 4
@@ -108,7 +112,7 @@ public:
 
 	// Create allocator
 	void Create(int Size, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
-	// Create allocato
+	// Create allocator
 	void Create(int Size, void* pStorage, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
 	// Verify that the heap is not corrupted
 	bool CheckHeap() { return true; }

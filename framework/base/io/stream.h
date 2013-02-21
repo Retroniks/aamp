@@ -211,7 +211,7 @@ private:
 class FBlockReader : public FInputStreamChain
 {
 public:
-	FBlockReader(FInputStream& rStream, int BufferSize = F_KILOBYTES(4));
+	FBlockReader(FInputStream& rStream, int BufferSize = F_KIBIBYTES(4));
 	~FBlockReader();
 
 	fint Read(void* pDest, fint nBytes);
@@ -234,7 +234,7 @@ private:
 class FBlockWriter : public FOutputStreamChain
 {
 public:
-	FBlockWriter(FOutputStream& rStream, int BufferSize = F_KILOBYTES(4));
+	FBlockWriter(FOutputStream& rStream, int BufferSize = F_KIBIBYTES(4));
 	~FBlockWriter();
 
 	fint Write(const void* pSrc, fint nBytes);

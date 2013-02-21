@@ -6,15 +6,17 @@
 
 #pragma once
 
-// Macros and defines
+// Macro for declaring pure virtual functions
 #define pure									= 0
+// Returns the value of a single bit
 #define F_BIT(i)								(1 << (i))
-#define F_SAFEDELETE(p)							{ FDelete p; p = nullptr; }
-#define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = nullptr; }
+// Make the copy constructor and assignment operator private
 #define F_DISALLOW_COPY_AND_ASSIGN(Class)		private: Class(const Class &) { } void operator = (const Class &) { }
-
-#define F_KILOBYTES(Bytes)						(Bytes << 10UL) // Actually kibibyte but kilobyte sounds better
-#define F_MEGABYTES(Bytes)						(Bytes << 20UL) // Actually mebibyte but megabyte sounds better
+// Returns bytes * 1024
+#define F_KIBIBYTES(Bytes)						((Bytes) << 10UL)
+// Returns bytes * 1024 * 1024
+#define F_MEBIBYTES(Bytes)						((Bytes) << 20UL)
+// Returns the length of a static C array
 #define F_STATICARRAYLENGTH(a)					(sizeof(a)/sizeof(*(a)))
 
 // Compiler specifics
@@ -82,16 +84,6 @@ const uint16	F_UINT16_MAX					= 0xFFFF;
 const uint32	F_UINT32_MAX					= 0xFFFFFFFF;
 const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
 
-// Common functions
-template <typename T0, typename T1> F_FORCEINLINE T0 FMin(T0 x, T1 y) { return (x <= y ? x : y); }
-template <typename T0, typename T1> F_FORCEINLINE T0 FMax(T0 x, T1 y) { return (x >= y ? x : y); }
-template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 FMin(T0 x, T1 y, T2 z) { return FMin(FMin(x, y), z); }
-template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 FMax(T0 x, T1 y, T2 z) { return FMax(FMax(x, y), z); }
-template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 FClamp(T0 Value, T1 Min, T2 Max) { return Value < Min ? Min : (Value > Max ? Max : Value); }
-template <typename T> F_FORCEINLINE T FClamp01(T Value) { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
-template <typename T> F_FORCEINLINE T FAlignUp(T Value, int Alignment) { return (Value + (Alignment-1)) & ~(Alignment-1); }
-template <typename T> F_FORCEINLINE T FAlignDown(T Value, int Alignment) { return Value & ~(Alignment-1); }
-template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b = c; }
 
 void FTraceMessage(const char* pFormat, ...);
 
@@ -102,6 +94,7 @@ void FTraceMessage(const char* pFormat, ...);
 #endif
 
 // Common includes
+#include "base_functions.h"
 #include "memorymanager.h"
 
 #define F_FRAMEWORK_INCLUDED
