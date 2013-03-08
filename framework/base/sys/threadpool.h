@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/delegate.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/base/sys/thread.h>
@@ -63,8 +64,10 @@ public:
 	FThreadPool(int nWorkerThreads);
 	~FThreadPool();
 
-	// Adds a new job and returns a handle to it
-	int32 AddJob(FThreadPoolJob*, FThreadPoolPriority Priority = F_THREADPOOL_PRIORITY_MED);
+	// Schedule a new job and returns a handle to it
+	int32 ScheduleJob(FThreadPoolJob*, FThreadPoolPriority Priority = F_THREADPOOL_PRIORITY_MED);
+	// Schedule a new job and returns a handle to it
+	int32 ScheduleJobWithResult(FThreadPoolJob*, const FDelegate1<FThreadPoolJob*>& FinishedCallback, FThreadPoolPriority Priority = F_THREADPOOL_PRIORITY_MED);
 	// Wait for job to complete
 	void WaitJob(int32 hJob);
 	// Wait for jobs to complete
@@ -78,7 +81,7 @@ public:
 	int GetNumThreads() const { return m_Threads.GetLength(); }
 
 private:
-	// Returns wether a job is consumed or not
+	// Returns whether a job is consumed or not
 	bool IsConsumed(int32 hJob);
 	// Returns next job to process
 	const LJobDef* FetchNext();

@@ -130,10 +130,10 @@ FThreadPool::~FThreadPool()
 }
 
 // ----------------------------------------------------------------
-// Function:	AddJob
+// Function:	ScheduleJob
 // Description: N/A
 // ----------------------------------------------------------------
-int32 FThreadPool::AddJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
+int32 FThreadPool::ScheduleJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
 {
 	F_ASSERT(pFunc != nullptr);
 
