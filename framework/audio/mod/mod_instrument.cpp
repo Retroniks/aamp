@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/libc.h>
-#include <framework/base/sys/sys.h>
 #include <framework/audio/audiodrv.h>
 #include "mod.h"
 

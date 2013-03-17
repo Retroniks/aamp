@@ -81,7 +81,7 @@ FSystem::FSystem()
 	NMemoryManager::Initialize();
 
 	// Create mutex after system initialization
-	m_MessageMutex.Reset(FNew FMutex);
+	m_MessageMutex.Reset(FNew FMutexReentrant);
 }
 
 // ----------------------------------------------------------------
@@ -190,15 +190,6 @@ void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 	rDay = tinfo->tm_mday;
 }
 
-// ----------------------------------------------------------------
-// Function:	FileExist
-// Description: N/A
-// ----------------------------------------------------------------
-bool FSystem::FileExist(const FString& Filename)
-{
-	FFileReader FileReader;
-	return FileReader.Open(Filename);
-}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -246,22 +237,4 @@ void FSpinLock::Unlock()
 {
 	FReadWriteBarrier();
 	FAtomicExchange(m_Lock, 0);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	OnFile
-// Description: N/A
-// ----------------------------------------------------------------
-void FFileCollector::OnFile(const FPath& ParentDirectory, const char* pName)
-{
-	if (m_bAbsolute)
-	{
-		FPath Path = ParentDirectory;
-		Path += FPath::FilenameConstruct(pName);
-		m_Files.PushBack(Path);
-	}
-	else
-		m_Files.PushBack(pName);
 }

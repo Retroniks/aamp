@@ -29,29 +29,14 @@ public:
 	FClass() { }
 	virtual ~FClass() { }
 
-	//
-	virtual void ClassConstruct(const FSharedPtr<FClass>& This)
-	{
-		m_This = This;
-	}
-
+	// Construct class
+	virtual void ClassConstruct(const FSharedPtr<FClass>& This) { m_This = This; }
 	// Returns the class name
-	virtual const char* GetClassName() const
-	{
-		return "FClass";
-	}
-
+	virtual const char* GetClassName() const { return "FClass"; }
 	// Returns the hash value of the class name
-	virtual uint32 GetClassNameHash() const
-	{
-		return FClass::GetClassNameHashStatic();
-	}
-
+	virtual uint32 GetClassNameHash() const { return FClass::GetClassNameHashStatic(); }
 	// Returns true if the specified class is the same or a base class
-	virtual bool IsClass(uint32 OtherClassHash) const
-	{
-		return OtherClassHash == FClass::GetClassNameHashStatic();
-	}
+	virtual bool IsClass(uint32 OtherClassHash) const { return OtherClassHash == FClass::GetClassNameHashStatic(); }
 
 	template <typename TCLASS>
 	bool IsClass() const

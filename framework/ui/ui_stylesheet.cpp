@@ -10,7 +10,7 @@
 #include <framework/graphics/raster/image.h>
 #include "ui_stylesheet.h"
 
-static const char* g_SizeRuleEnumStr[] = { "auto", "fill", nullptr };
+static const char* g_SizeRuleEnumStr[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
 static const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", nullptr };
 static const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , nullptr };
 

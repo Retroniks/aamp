@@ -36,19 +36,22 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 		}
 
 		// Fetch next job from queue
-		const LJobDef* pJobDef = pThreadPool->FetchNext();
+		FThreadPoolJob* pJob = pThreadPool->FetchNext();
 
-		FThreadPoolJob* pfnJob = pJobDef->m_pfnJob;
-		pThreadContext->m_hRunningJob = pJobDef->m_hJob;
-		pThreadPool->m_JobQueueMutex.Unlock();
-
-		if (pfnJob)
+		if (pJob)
 		{
+			pThreadContext->m_hRunningJob = pJob->m_hJob;
+			pThreadPool->m_JobQueueMutex.Unlock();
+
 			// Run job
-			(*pfnJob)();
+			(*pJob)();
+
+			// Signal
+			if (pJob->m_FinishedCallback)
+				pJob->m_FinishedCallback(pJob);
 
 			// Delete
-			FDelete pfnJob;
+			FDelete pJob;
 
 			pThreadPool->m_JobQueueMutex.Lock();
 			pThreadContext->m_hRunningJob = F_THREADPOOL_INVALID_JOB;
@@ -62,16 +65,16 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 // Function:	Compare
 // Description: N/A
 // ----------------------------------------------------------------
-bool FThreadPool::Compare(const FThreadPool::LJobDef& Job0, const FThreadPool::LJobDef& Job1, void*)
+bool FThreadPool::Compare(FThreadPoolJob* const& pJob0, FThreadPoolJob* const& pJob1, void*)
 {
-	return Job0.m_Priority < Job1.m_Priority;
+	return pJob0->m_Priority < pJob1->m_Priority;
 }
 
 // ----------------------------------------------------------------
 // Function:	FThreadPool
 // Description: N/A
 // ----------------------------------------------------------------
-FThreadPool::FThreadPool(int nWorkerThreads)
+FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
 {
 #ifdef THREADPOOL_DISABLE
 	nWorkerThreads = 0;
@@ -92,9 +95,12 @@ FThreadPool::FThreadPool(int nWorkerThreads)
 
 		for (int i = 0; i < m_Threads.GetLength(); i++)
 		{
+			char ThreadName[64];
+			FStringTools::Format(ThreadName, sizeof(ThreadName), "%s orker %i", pName, i);
+
 			m_Threads[i].m_pThreadPool = this;
 			m_Threads[i].m_Thread.Reset(FNew FThread);
-			m_Threads[i].m_Thread->Create("ThreadPoolWorker", WorkerThread, &m_Threads[i]);
+			m_Threads[i].m_Thread->Create(ThreadName, WorkerThread, &m_Threads[i]);
 		}
 	}
 }
@@ -110,9 +116,9 @@ FThreadPool::~FThreadPool()
 	// Set terminate flag
 	m_bTerminating = true;
 
-	// Delete any remaning jobs
+	// Delete any remaining jobs
 	for (int i = m_JobQueue.GetLength(); i--;)
-		FDelete m_JobQueue[i].m_pfnJob;
+		FDelete m_JobQueue[i];
 
 	m_JobQueue.Clear();
 	m_JobQueueMutex.Unlock();
@@ -133,39 +139,38 @@ FThreadPool::~FThreadPool()
 // Function:	ScheduleJob
 // Description: N/A
 // ----------------------------------------------------------------
-int32 FThreadPool::ScheduleJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
+int32 FThreadPool::ScheduleJob(FThreadPoolJob* pJob)
 {
-	F_ASSERT(pFunc != nullptr);
+	F_ASSERT(pJob != nullptr);
 
 	if (m_bSingleThread)
 	{
-		(*pFunc)();
-		FDelete pFunc;
+		// Execute intermediately
+		(*pJob)();
+		if (pJob->m_FinishedCallback)
+			pJob->m_FinishedCallback(pJob);
+		FDelete pJob;
 		return F_THREADPOOL_INVALID_JOB;
 	}
-
-	LJobDef JobDef;
-	JobDef.m_pfnJob = pFunc;
-	JobDef.m_Priority = Priority;
 
 	// Acquire mutex
 	m_JobQueueMutex.Lock();
 
 	// Assign job handle
-	JobDef.m_hJob = m_hNextHandle++;
+	pJob->m_hJob = m_hNextHandle++;
 
 	// Only flag for sorting if really needed
-	if (!m_bNeedSort && m_JobQueue.GetLength() > 0 && m_JobQueue.GetLast().m_Priority > Priority)
+	if (!m_bNeedSort && m_JobQueue.GetLength() > 0 && m_JobQueue.GetLast()->m_Priority > pJob->m_Priority)
 		m_bNeedSort = true;
 
 	// Add job definition
-	m_JobQueue.PushBack(JobDef);
+	m_JobQueue.PushBack(pJob);
 
 	// Unlock and signal
 	m_JobQueueMutex.Unlock();
 	m_JobQueueNotEmpty.Signal();
 
-	return JobDef.m_hJob;
+	return pJob->m_hJob;
 }
 
 // ----------------------------------------------------------------
@@ -254,7 +259,7 @@ bool FThreadPool::IsConsumed(int32 hJob)
 	// Check job queue
 	for (int i = m_JobQueue.GetLength(); i--;)
 	{
-		if (m_JobQueue[i].m_hJob == hJob)
+		if (m_JobQueue[i]->m_hJob == hJob)
 			return false;
 	}
 
@@ -272,7 +277,7 @@ bool FThreadPool::IsConsumed(int32 hJob)
 // Function:	FetchNext
 // Description: N/A
 // ----------------------------------------------------------------
-const FThreadPool::LJobDef* FThreadPool::FetchNext()
+FThreadPoolJob* FThreadPool::FetchNext()
 {
 	F_ASSERT(m_JobQueue.IsNonEmpty());
 
@@ -282,7 +287,7 @@ const FThreadPool::LJobDef* FThreadPool::FetchNext()
 		m_bNeedSort = false;
 	}
 
-	const FThreadPool::LJobDef* pJob = &m_JobQueue.GetLast();
+	FThreadPoolJob* pJob = m_JobQueue.GetLast();
 	m_JobQueue.PopBack();
 	return pJob;
 }

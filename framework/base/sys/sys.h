@@ -119,19 +119,6 @@ public:
 	// Returns the local date
 	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);
 
-	// Copy a file
-	static bool FileCopy(const FString& SourceFile, const FString& DestFile);
-	// Checks if a file exists
-	static bool FileExist(const FString& Filename);
-	// Creates a new directory
-	static bool DirectoryCreate(const FString& Directory);
-	// Set current working directory
-	static void DirectoryChange(const FString& Path);
-	// Traverse all files in a directory and subdirectories
-	static bool DirectoryTraverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
-	// Returns the current working directory
-	static FString DirectoryGetCurrent();
-
 	// Set clipboard text
 	static void ClipboardSetText(const FString&);
 	// Get clipboard text
@@ -149,7 +136,7 @@ private:
 
 private:
 	FSystemInfo m_SystemInfo;
-	FScopePtr<FMutex> m_MessageMutex;
+	FScopePtr<FMutexReentrant> m_MessageMutex;
 	FArrayPOD<FSubsystem*> m_Subsystems;
 };
 
@@ -168,33 +155,3 @@ T* FSystem::GetSubsystem()
 
 	return nullptr;
 }
-
-// ----------------------------------------------------------------
-// Class:		FTraverseCallback
-// Description: N/A
-// ----------------------------------------------------------------
-class FTraverseCallback
-{
-public:
-	virtual ~FTraverseCallback() { }
-	virtual void OnFile(const FPath& ParentDirectory, const char* pName) { }
-	virtual void OnDirectory(const FPath& ParentDirectory, const char* pName) { }
-	virtual void OnLeaveDirectory() { }
-};
-
-// ----------------------------------------------------------------
-// Class:		FFileCollector
-// Description: N/A
-// ----------------------------------------------------------------
-class FFileCollector : public FTraverseCallback
-{
-public:
-	FFileCollector(bool bAbsolute) : m_bAbsolute(bAbsolute) { }
-
-	void OnFile(const FPath& ParentDirectory, const char* pName);
-
-	FArray<FString> m_Files;
-
-private:
-	bool m_bAbsolute;
-};

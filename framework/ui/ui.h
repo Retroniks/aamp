@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <framework/base/sys/mutex.h>
+#include <framework/base/sys/threadpool.h>
 #include <framework/graphics/raster/canvas.h>
 #include "ui_event.h"
 
@@ -30,7 +32,7 @@ public:
 	void InvalidateRect(const FCanvasRect&);
 	// Invalidate entire screen to force a repaint of everything
 	void InvalidateScreen();
-	
+
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
 	// Start text input
@@ -38,20 +40,15 @@ public:
 	// Stop text input
 	void StopTextInput();
 
-	// Add an event
-	void AddEvent(FWidgetEvent::LDelegate Delegate, const FSharedPtr<FWidgetEvent>& Event);
-	// Kick all events
-	void KickEvents();
-
 	// Lock focus to the specified widget
 	void LockFocus(const FSharedPtr<FWidget>& Widget) { m_LockedFocusWidget = Widget; }
 	// Unlock locked focus
 	void UnlockFocus() { m_LockedFocusWidget.Reset(); }
 
 	// Sets the root widget
-	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
+	void SetRootWidget(const FSharedPtr<FWidget>& Widget);
 	// Sets the currently focused widget
-	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget) { m_FocusedWidget = Widget; }
+	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget);
 	// Returns the currently focused widget
 	FSharedPtr<FWidget> GetFocusedWidget() { return m_FocusedWidget.Lock(); }
 	// Returns the currently focused arranged widget
@@ -61,6 +58,10 @@ public:
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
 	// Returns allocator used to allocate memory for arranged widgets
 	FMemoryAllocatorLinear& GetAllocator() { return m_Allocator; }
+	// Returns the thread pool
+	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
+	// Returns mutex used for thread-safe widget updates
+	FMutexReentrant& GetMutex() { return m_Mutex; }
 
 private:
 	// Update
@@ -112,6 +113,10 @@ private:
 	FArrangedWidget m_ArrangedWidgets;
 	// Memory allocator for allocation of arranged widgets
 	FMemoryAllocatorLinear m_Allocator;
+	// Thread pool for async events
+	FThreadPool m_ThreadPool;
+	// Lock for thread safe handling of widgets
+	FMutexReentrant m_Mutex;
 	// Mouse position
 	ivec2 m_MousePosition;
 	// Dirty rect clear counter

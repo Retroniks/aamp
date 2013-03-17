@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "filesystem.h"
 #include "stream.h"
 #include "string.h"
 
@@ -36,7 +37,7 @@ public:
 	FStaticString GetDebugName() const;
 
 private:
-	void* m_pHandle;
+	FFileHandle m_hFile;
 	fint m_Size;
 	uint32 m_SourceHash;
 	uint32 m_FormatHash;
@@ -83,7 +84,7 @@ public:
 	fint GetPosition()	const;
 
 private:
-	void* m_pHandle;
+	FFileHandle m_hFile;
 };
 
 // ----------------------------------------------------------------

@@ -321,9 +321,9 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 {
 	m_CheckBox = FClassFactory::Create<FCheckBox>();
 	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
-	m_CheckBox->SetEvent("CheckBox:OnChange");
+	m_CheckBox->SetEvent("CheckBox:Change");
 
-	m_EventHandler.Register("CheckBox:OnChange", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
+	m_EventHandler.Register("CheckBox:Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
 
 // ----------------------------------------------------------------

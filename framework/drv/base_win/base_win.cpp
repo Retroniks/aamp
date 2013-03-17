@@ -13,6 +13,7 @@
 #include <framework/base/libc.h>
 #include <framework/base/adt/path.h>
 #include <framework/base/sys/sys.h>
+#include <framework/base/io/filesystem.h>
 
 // Feel the pain of including windows.h, ARGH
 #define WIN32_LEAN_AND_MEAN
@@ -21,6 +22,9 @@
 #include <signal.h>
 #include <windows.h>
 #undef Yield
+#undef CopyFile
+#undef CreateDirectory
+#undef GetCurrentDirectory
 
 int main(int nArgs, char** ppArgs);
 
@@ -47,102 +51,6 @@ static void SetupSignalCallbacks()
 {
 	signal(SIGINT, SignalCallback_Break);
 	signal(SIGBREAK, SignalCallback_Break);
-}
-
-// ----------------------------------------------------------------
-// Function:	DirectoryTraverse
-// Description: N/A
-// ----------------------------------------------------------------
-bool FSystem::DirectoryTraverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
-{
-	FPath Path = PathPattern.GetDirectories();
-	FString Pattern = PathPattern.GetFilename();
-
-	if (Pattern.IsEmpty())
-		Pattern = "*.*";
-
-	WIN32_FIND_DATA File;
-
-	// Find files
-	{
-		HANDLE hHandle = FindFirstFileA((Path.GetString() + Pattern).GetPtr(), &File);
-
-		if (hHandle != INVALID_HANDLE_VALUE) do
-		{
-			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-				continue;
-
-			pCallback->OnFile(Path, File.cFileName);
-		}
-		while (FindNextFileA(hHandle, &File));
-
-		FindClose(hHandle);
-	}
-
-	// Find directories
-	if (bRecursive)
-	{
-		HANDLE hHandle = FindFirstFileA((Path.GetString() + "*.").GetPtr(), &File);
-
-		if (hHandle != INVALID_HANDLE_VALUE) do
-		{
-			if (File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-				continue;
-
-			pCallback->OnDirectory(Path, File.cFileName);
-
-			FPath SubDirectory = FPath::DirectoryConstruct(File.cFileName);
-			FPath NewPathPattern = Path + SubDirectory;
-			NewPathPattern.SetFilename(Pattern);
-
-			FSystem::DirectoryTraverse(NewPathPattern, true, pCallback);
-
-			pCallback->OnLeaveDirectory();
-		}
-		while (FindNextFileA(hHandle, &File));
-
-		FindClose(hHandle);
-	}
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	FileCopy
-// Description: N/A
-// ----------------------------------------------------------------
-bool FSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
-{
-	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	DirectoryCreate
-// Description: N/A
-// ----------------------------------------------------------------
-bool FSystem::DirectoryCreate(const FString& Directory)
-{
-	return CreateDirectoryA(Directory.GetPtr(), nullptr) != 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	DirectoryChange
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::DirectoryChange(const FString& Path)
-{
-	SetCurrentDirectoryA(Path.GetPtr());
-}
-
-// ----------------------------------------------------------------
-// Function:	DirectoryGetCurrent
-// Description: N/A
-// ----------------------------------------------------------------
-FString FSystem::DirectoryGetCurrent()
-{
-	char Buffer[256];
-	GetCurrentDirectoryA(sizeof(Buffer), Buffer);
-	return Buffer;
 }
 
 // ----------------------------------------------------------------
@@ -196,8 +104,6 @@ FString FSystem::ClipboardGetText()
 
 	return Text;
 }
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize2
@@ -319,6 +225,134 @@ void Mutex_Unlock(MutexT hMutex)
 	LeaveCriticalSection((CRITICAL_SECTION *)hMutex);
 }
 */
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	Traverse
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::Traverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
+{
+	FPath Path = PathPattern.GetDirectories();
+	FString Pattern = PathPattern.GetFilename();
+
+	if (Pattern.IsEmpty())
+		Pattern = "*.*";
+
+	WIN32_FIND_DATA File;
+
+	// Find files
+	{
+		HANDLE hHandle = FindFirstFileA((Path.GetString() + Pattern).GetPtr(), &File);
+
+		if (hHandle != INVALID_HANDLE_VALUE) do
+		{
+			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+				continue;
+
+			pCallback->OnTraverseFile(Path, File.cFileName);
+		}
+		while (FindNextFileA(hHandle, &File));
+
+		FindClose(hHandle);
+	}
+
+	// Find directories
+	{
+		HANDLE hHandle = FindFirstFileA((Path.GetString() + "*.").GetPtr(), &File);
+
+		if (hHandle != INVALID_HANDLE_VALUE) do
+		{
+			if (File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+				continue;
+
+			pCallback->OnTraverseDirectory(Path, File.cFileName);
+
+			FPath SubDirectory = FPath::DirectoryConstruct(File.cFileName);
+			FPath NewPathPattern = Path + SubDirectory;
+			NewPathPattern.SetFilename(Pattern);
+
+			if (bRecursive)
+				FFileSystem::Traverse(NewPathPattern, true, pCallback);
+
+			pCallback->OnLeaveDirectory();
+		}
+		while (FindNextFileA(hHandle, &File));
+
+		FindClose(hHandle);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CopyFile
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::CopyFile(const FString& SourceFile, const FString& DestFile)
+{
+	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	DirectoryCreate
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::DirectoryCreate(const FString& Directory)
+{
+	return CreateDirectoryA(Directory.GetPtr(), nullptr) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	DirectoryChange
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileSystem::DirectoryChange(const FString& Path)
+{
+	SetCurrentDirectoryA(Path.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	GetCurrentDirectory
+// Description: N/A
+// ----------------------------------------------------------------
+FString FFileSystem::GetCurrentDirectory()
+{
+	char Buffer[256];
+	GetCurrentDirectoryA(sizeof(Buffer), Buffer);
+	return Buffer;
+}
+
+// ----------------------------------------------------------------
+// Function:	Touch
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileSystem::Touch(const FString& Filename)
+{
+	HANDLE handle;
+	FILETIME ft;
+	SYSTEMTIME st;
+
+	handle = CreateFile(
+		Filename.GetPtr(),
+		GENERIC_READ | GENERIC_WRITE,
+		FILE_SHARE_WRITE | FILE_SHARE_READ | FILE_SHARE_DELETE,
+		NULL,
+		OPEN_EXISTING,
+		FILE_ATTRIBUTE_NORMAL,
+		NULL);
+
+	if(handle != INVALID_HANDLE_VALUE)
+	{
+		GetSystemTime(&st);
+		SystemTimeToFileTime(&st, &ft);
+		SetFileTime(handle, (LPFILETIME)NULL, (LPFILETIME)NULL, &ft);
+		CloseHandle(handle);
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 F_ASSERT_STATIC(sizeof(int32) == sizeof(volatile long));
 F_ASSERT_STATIC(sizeof(uint32) == sizeof(volatile long));

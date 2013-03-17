@@ -9,7 +9,7 @@
 #include <framework/base/sys/mutex.h>
 #include "tracelog.h"
 
-static FMutex g_LogMutex;
+static FMutexReentrant g_LogMutex;
 static FArray< FSharedPtr<FTraceLog::FTraceCallback> > g_TraceCallbacks;
 
 // ----------------------------------------------------------------

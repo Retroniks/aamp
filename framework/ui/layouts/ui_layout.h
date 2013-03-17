@@ -91,7 +91,7 @@ public:
 	// Returns the number of children
 	int GetNumChildren() const { return m_Children.GetLength(); }
 	// Returns a child from index
-	FSharedPtr<FWidget> GetChild(int iIndex) { return m_Children[iIndex]; }
+	FSharedPtr<FWidget> GetChild(int iIndex) const { return m_Children[iIndex]; }
 
 protected:
 	// Array of children

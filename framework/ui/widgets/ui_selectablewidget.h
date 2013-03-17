@@ -36,7 +36,7 @@ class FSelectableWidget : public FWidget
 {
 	F_CLASS_DECLARE(FSelectableWidget, FWidget);
 
-	friend class FSelectableWidgetState;
+	friend class FSelectableWidgetGroup;
 
 public:
 	FSelectableWidget() : m_bSelected(false) { }
@@ -49,7 +49,6 @@ public:
 
 	// Selects the specified widget
 	void Select(const FArrangedWidget& Activator);
-
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
 
@@ -70,16 +69,16 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FSelectableWidgetState
+// Class:		FSelectableWidgetGroup
 // Description: N/A
 // ----------------------------------------------------------------
-class FSelectableWidgetState : public FFillLayout
+class FSelectableWidgetGroup : public FFillLayout
 {
-	F_CLASS_DECLARE(FSelectableWidgetState, FFillLayout);
+	F_CLASS_DECLARE(FSelectableWidgetGroup, FFillLayout);
 
 public:
-	FSelectableWidgetState();
-	~FSelectableWidgetState() { }
+	FSelectableWidgetGroup();
+	~FSelectableWidgetGroup() { }
 
 	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);

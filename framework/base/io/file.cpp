@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <stdio.h>
 #include <framework/base/hash.h>
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
@@ -33,7 +32,7 @@ static const char* GetFormatFromFilename(const FString& Filename)
 // Function:	FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
-FFileReader::FFileReader() : m_pHandle(nullptr), m_Size(0)
+FFileReader::FFileReader() : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0)
 {
 }
 
@@ -41,7 +40,7 @@ FFileReader::FFileReader() : m_pHandle(nullptr), m_Size(0)
 // Function:	FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
-FFileReader::FFileReader(const char* pFilename) : m_pHandle(nullptr), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(pFilename);
 }
@@ -50,7 +49,7 @@ FFileReader::FFileReader(const char* pFilename) : m_pHandle(nullptr), m_Size(0),
 // Function:	FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
-FFileReader::FFileReader(const FString& Filename) : m_pHandle(nullptr), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(Filename);
 }
@@ -81,14 +80,14 @@ bool FFileReader::Open(const FString& Filename)
 	m_FormatHash = FHash32(GetFormatFromFilename(Source));
 
 	// Open file
-	m_pHandle = fopen(Filename.GetPtr(), "rb");
+	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::FILE_OPEN_READ);
 
-	if (m_pHandle == nullptr)
+	if (m_hFile == F_FILE_INVALID_HANDLE)
 		return false;
 
-	fseek((FILE*)m_pHandle, 0, SEEK_END);
-	m_Size = ftell((FILE*)m_pHandle);
-	fseek((FILE*)m_pHandle, 0, SEEK_SET);
+	FFileSystem::FileSeekEnd(m_hFile, 0);
+	m_Size = FFileSystem::FilePosition(m_hFile);
+	FFileSystem::FileSeekBegin(m_hFile, 0);
 
 	return true;
 }
@@ -99,11 +98,13 @@ bool FFileReader::Open(const FString& Filename)
 // ----------------------------------------------------------------
 void FFileReader::Close()
 {
-	if (m_pHandle)
-		fclose((FILE*)m_pHandle);
+	if (m_hFile != F_FILE_INVALID_HANDLE)
+	{
+		FFileSystem::FileClose(m_hFile);
+		m_hFile = F_FILE_INVALID_HANDLE;
+	}
 
 	m_Size = 0;
-	m_pHandle = nullptr;
 	m_Filename = "";
 }
 
@@ -114,7 +115,7 @@ void FFileReader::Close()
 fint FFileReader::Read(void* pDest, fint nBytes)
 {
 	F_ASSERT(IsReady());
-	return fread(pDest, 1, (size_t)nBytes, (FILE*)m_pHandle);
+	return FFileSystem::FileRead(m_hFile, pDest, nBytes);
 }
 
 // ----------------------------------------------------------------
@@ -126,9 +127,9 @@ void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 	F_ASSERT(IsReady());
 
 	if (Origin == F_SEEK_SET)
-		fseek((FILE*)m_pHandle, (size_t)Offset, SEEK_SET);
+		FFileSystem::FileSeekBegin(m_hFile, Offset);
 	else /*if (Origin == S_CURRENT)*/
-		fseek((FILE*)m_pHandle, (size_t)Offset, SEEK_CUR);
+		FFileSystem::FileSeekCurrent(m_hFile, Offset);
 }
 
 // ----------------------------------------------------------------
@@ -137,7 +138,7 @@ void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 // ----------------------------------------------------------------
 bool FFileReader::IsReady() const
 {
-	return m_pHandle != nullptr;
+	return m_hFile != F_FILE_INVALID_HANDLE;
 }
 
 // ----------------------------------------------------------------
@@ -156,7 +157,7 @@ fint FFileReader::GetSize() const
 fint FFileReader::GetPosition() const
 {
 	F_ASSERT(IsReady());
-	return ftell((FILE*)m_pHandle);
+	return FFileSystem::FilePosition(m_hFile);
 }
 
 // ----------------------------------------------------------------
@@ -211,7 +212,7 @@ void FBlockFileReader::Close()
 // Function:	FFileWriter
 // Description: N/A
 // ----------------------------------------------------------------
-FFileWriter::FFileWriter() : m_pHandle(nullptr)
+FFileWriter::FFileWriter() : m_hFile(F_FILE_INVALID_HANDLE)
 {
 }
 
@@ -219,7 +220,7 @@ FFileWriter::FFileWriter() : m_pHandle(nullptr)
 // Function:	FFileWriter
 // Description: N/A
 // ----------------------------------------------------------------
-FFileWriter::FFileWriter(const char* pFilename) : m_pHandle(nullptr)
+FFileWriter::FFileWriter(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE)
 {
 	Open(pFilename);
 }
@@ -228,7 +229,7 @@ FFileWriter::FFileWriter(const char* pFilename) : m_pHandle(nullptr)
 // Function:	FFileWriter
 // Description: N/A
 // ----------------------------------------------------------------
-FFileWriter::FFileWriter(const FString& Filename) : m_pHandle(nullptr)
+FFileWriter::FFileWriter(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDLE)
 {
 	Open(Filename);
 }
@@ -250,9 +251,9 @@ bool FFileWriter::Open(const FString& Filename)
 {
 	Close();
 
-	m_pHandle = fopen(Filename.GetPtr(), "wb");
+	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::FILE_OPEN_WRITE);
 	
-	return m_pHandle != nullptr;
+	return m_hFile != F_FILE_INVALID_HANDLE;
 }
 
 // ----------------------------------------------------------------
@@ -262,7 +263,7 @@ bool FFileWriter::Open(const FString& Filename)
 fint FFileWriter::Write(const void* pSrc, fint nBytes)
 {
 	F_ASSERT(IsReady());
-	return fwrite(pSrc, 1, (size_t)nBytes, (FILE*)m_pHandle);
+	return FFileSystem::FileWrite(m_hFile, pSrc, nBytes);
 }
 
 // ----------------------------------------------------------------
@@ -271,10 +272,10 @@ fint FFileWriter::Write(const void* pSrc, fint nBytes)
 // ----------------------------------------------------------------
 void FFileWriter::Close()
 {
-	if (m_pHandle)
+	if (m_hFile != F_FILE_INVALID_HANDLE)
 	{
-		fclose((FILE*)m_pHandle);
-		m_pHandle = nullptr;
+		FFileSystem::FileClose(m_hFile);
+		m_hFile = F_FILE_INVALID_HANDLE;
 	}
 }
 
@@ -284,7 +285,7 @@ void FFileWriter::Close()
 // ----------------------------------------------------------------
 bool FFileWriter::IsReady() const
 {
-	return m_pHandle != nullptr;
+	return m_hFile != F_FILE_INVALID_HANDLE;
 }
 
 // ----------------------------------------------------------------
@@ -294,7 +295,7 @@ bool FFileWriter::IsReady() const
 fint FFileWriter::GetPosition() const
 {
 	F_ASSERT(IsReady());
-	return ftell((FILE*)m_pHandle);
+	return FFileSystem::FilePosition(m_hFile);
 }
 
 // ----------------------------------------------------------------
@@ -303,8 +304,8 @@ fint FFileWriter::GetPosition() const
 // ----------------------------------------------------------------
 void FFileWriter::Flush()
 {
-	if (m_pHandle)
-		fflush((FILE*)m_pHandle);
+	if (m_hFile != F_FILE_INVALID_HANDLE)
+		FFileSystem::FileFlush(m_hFile);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -142,20 +142,20 @@ void FThread::Wait()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FMutex
+// Function:	FMutexReentrant
 // Description: N/A
 // ----------------------------------------------------------------
-FMutex::FMutex()
+FMutexReentrant::FMutexReentrant()
 {
 	m_hHandle = glfwCreateMutex();
 	F_ASSERT(m_hHandle != 0);
 }
 
 // ----------------------------------------------------------------
-// Function:	~FMutex
+// Function:	~FMutexReentrant
 // Description: N/A
 // ----------------------------------------------------------------
-FMutex::~FMutex()
+FMutexReentrant::~FMutexReentrant()
 {
 	glfwDestroyMutex(m_hHandle);
 }
@@ -164,7 +164,7 @@ FMutex::~FMutex()
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutex::Lock()
+void FMutexReentrant::Lock()
 {
 	glfwLockMutex(m_hHandle);
 }
@@ -173,7 +173,7 @@ void FMutex::Lock()
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutex::Unlock()
+void FMutexReentrant::Unlock()
 {
 	glfwUnlockMutex(m_hHandle);
 }
@@ -202,7 +202,7 @@ FCondition::~FCondition()
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(const FMutex& Mutex)
+void FCondition::Wait(const FMutexReentrant& Mutex)
 {
 	glfwWaitCond(m_hHandle, Mutex.m_hHandle, GLFW_INFINITY);
 }

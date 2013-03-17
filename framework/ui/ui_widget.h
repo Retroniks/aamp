@@ -47,6 +47,8 @@ public:
 	void ArrangeChild(const FStyleSheet*, FTextProcessor*, FWidget* pChild, const FCanvasRect& Rect, int Flags = 0);
 	// Invoke event
 	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
+	// Invoke event
+	bool InvokeAsyncEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
 	// Invalidate rectangle
 	void InvalidateRect() const;
 	// Returns a pointer to the arranged form of a specific widget
@@ -151,6 +153,10 @@ public:
 	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
+	// Called when widget get focus
+	virtual void OnFocus() { }
+	// Called when widget loses focus
+	virtual void OnFocusLost() { }
 
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }

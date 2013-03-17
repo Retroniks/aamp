@@ -165,6 +165,10 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 		pArrangedWidget = pArrangedWidget->m_pParent;
 	}
 
+#ifdef F_CONFIG_DEBUG
+	FTraceMessage("[UI] Unhandled event '%s'\n", NameHash.GetString().GetPtr());
+#endif
+
 	return false;
 }
 
@@ -244,19 +248,28 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 	switch (Style.m_SizeRule)
 	{
 	case FStyle::SIZERULE_AUTO:
-		{
-			// TODO: Not sure about this logic
-			Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions()) );
-			Rect.Align(LayoutRect, Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
-			Rect -= GetMargin(pStyleSheet);
-		}
+		Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions()) );
+		Rect.Align(LayoutRect, Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
+		break;
+	case FStyle::SIZERULE_AUTO_VERTICAL:
+		Rect = LayoutRect;
+		Rect.SetTop(0);
+		Rect.SetBottom( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y );
+		Rect.Align(LayoutRect, F_RECT_HALIGN_NONE, Style.m_VerticalAlignment);
+		break;
+	case FStyle::SIZERULE_AUTO_HORIZONTAL:
+		Rect = LayoutRect;
+		Rect.SetLeft(0);
+		Rect.SetRight( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x );
+		Rect.Align(LayoutRect, Style.m_HorizontalAlignment, F_RECT_VALIGN_NONE);
 		break;
 	case FStyle::SIZERULE_FILL:
 		// Fill the entire layout rect
 		Rect = LayoutRect;
-		Rect -= GetMargin(pStyleSheet);
 		break;
 	}
+
+	Rect -= GetMargin(pStyleSheet);
 
 	return Rect;
 }

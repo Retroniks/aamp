@@ -34,7 +34,6 @@ public:
 
 private:
 	FArrangedWidget const* m_pSource;
-	FArrangedWidget const* m_pOwner;
 };
 
 // ----------------------------------------------------------------
@@ -43,14 +42,20 @@ private:
 // ----------------------------------------------------------------
 class FWidgetEventHandler : public FClass
 {
-	typedef FMap<uint32, FWidgetEvent::LDelegate> LDelegateMap;
+	struct LEventCallback
+	{
+		FWidgetEvent::LDelegate m_Delegate;
+		bool m_bAsync;
+	};
+
+	typedef FMap<uint32, LEventCallback> LEventMap;
 
 public:
-	// Register a event
-	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&);
-	// Invoke a event
+	// Register an event
+	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&, bool bAsync = false);
+	// Invoke an event
 	bool Invoke(const FArrangedWidget& ArrangedOwner, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
-	LDelegateMap m_Events;
+	LEventMap m_Events;
 };

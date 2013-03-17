@@ -9,18 +9,18 @@
 #include <framework/base/base.h>
 
 // ----------------------------------------------------------------
-// Class:		FMutex
+// Class:		FMutexReentrant
 // Description: N/A
 // ----------------------------------------------------------------
-class FMutex
+class FMutexReentrant
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FMutex);
+	F_DISALLOW_COPY_AND_ASSIGN(FMutexReentrant);
 
 	friend class FCondition;
 
 public:
-	FMutex();
-	~FMutex();
+	FMutexReentrant();
+	~FMutexReentrant();
 
 	// Lock mutex
 	void Lock();
@@ -67,7 +67,7 @@ public:
 	~FCondition();
 
 	// Wait for condition. Input mutex must not be locked
-	void Wait(const FMutex&);
+	void Wait(const FMutexReentrant&);
 	// Signal to one listener
 	void Signal();
 	// Signal to all listeners
@@ -75,6 +75,28 @@ public:
 
 private:
 	void* m_hHandle;
+};
+
+// ----------------------------------------------------------------
+// Class:		FEvent
+// Description: N/A
+// ----------------------------------------------------------------
+class FEvent
+{
+	F_DISALLOW_COPY_AND_ASSIGN(FEvent);
+
+public:
+	FEvent() { }
+	~FEvent() { }
+
+	// Wait for event
+	void Wait() { m_Condition.Wait(m_Mutex); }
+	// Signal event
+	void Signal() { m_Condition.Signal(); }
+
+private:
+	FCondition m_Condition;
+	FMutexReentrant m_Mutex;
 };
 
 // ----------------------------------------------------------------
@@ -96,6 +118,6 @@ private:
 };
 
 // Lock mutex macro
-#define F_SCOPE_LOCK_MUTEX(m) FScopeLock<FMutex> Lock##__LINE__(m)
+#define F_SCOPE_LOCK_MUTEX(m) FScopeLock<FMutexReentrant> Lock##__LINE__(m)
 // Lock spinlock macro
 #define F_SCOPE_LOCK_SPINLOCK(m) FScopeLock<FSpinLock> Lock##__LINE__(m)

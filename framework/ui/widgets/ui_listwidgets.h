@@ -26,6 +26,8 @@ public:
 	void SetIcon(const FHashKey& Name) { m_IconName = Name; }
 	// Returns current text
 	const FString& GetText() const { return m_Text; }
+	// Returns current icon
+	const FHashKey& GetIcon() const { return m_IconName; }
 
 protected:
 	// Calculates the desired size

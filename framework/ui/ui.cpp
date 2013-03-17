@@ -8,13 +8,14 @@
 #include <framework/input/inputdrv.h>
 #include "ui.h"
 
-const int INVALIDATE_FRAMES = 3;
+const int UI_INVALIDATE_FRAMES	= 3;
+const int UI_THREAD_POOL_SIZE	= 2;
 
 // ----------------------------------------------------------------
 // Function:	FUserInterface
 // Description: N/A
 // ----------------------------------------------------------------
-FUserInterface::FUserInterface()
+FUserInterface::FUserInterface() : m_ThreadPool("UI", UI_THREAD_POOL_SIZE)
 {
 	m_Allocator.Create(F_KIBIBYTES(16));
 
@@ -50,6 +51,8 @@ void FUserInterface::Clear()
 // ----------------------------------------------------------------
 void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
+
 	Update(pStyleSheet, &pCanvas->GetTextProcessor(), Viewport, InputState, StepInfo);
 	Paint(pStyleSheet, pCanvas, Viewport);
 }
@@ -140,7 +143,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 void FUserInterface::InvalidateRect(const FCanvasRect& Rect)
 {
 	m_InvalidatedRects.PushBack(Rect);
-	m_InvalidatedFrameCounter = INVALIDATE_FRAMES;
+	m_InvalidatedFrameCounter = UI_INVALIDATE_FRAMES;
 }
 
 // ----------------------------------------------------------------
@@ -158,6 +161,8 @@ void FUserInterface::InvalidateScreen()
 // ----------------------------------------------------------------
 void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
+
 	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
 
 	if (InputEvent.IsScanCodeEvent())
@@ -214,24 +219,6 @@ void FUserInterface::StartTextInput()
 // ----------------------------------------------------------------
 void FUserInterface::StopTextInput()
 {
-}
-
-// ----------------------------------------------------------------
-// Function:	AddEvent
-// Description: N/A
-// ----------------------------------------------------------------
-void FUserInterface::AddEvent(FWidgetEvent::LDelegate Delegate, const FSharedPtr<FWidgetEvent>& Event)
-{
-	F_BREAKPOINT;
-}
-
-// ----------------------------------------------------------------
-// Function:	KickEvents
-// Description: N/A
-// ----------------------------------------------------------------
-void FUserInterface::KickEvents()
-{
-	F_BREAKPOINT;
 }
 
 // ----------------------------------------------------------------
@@ -409,4 +396,36 @@ bool FUserInterface::IsRectInvalidiated(const FCanvasRect& Rect)
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetRootWidget
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetRootWidget(const FSharedPtr<FWidget>& Widget)
+{
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
+
+	m_RootWidget = Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetFocusedWidget
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
+{
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
+
+	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
+	if (FocusedWidget != Widget)
+	{
+		if (FocusedWidget)
+			FocusedWidget->OnFocusLost();
+
+		m_FocusedWidget = Widget;
+
+		if (Widget)
+			Widget->OnFocus();
+	}
 }

@@ -27,6 +27,8 @@ public:
 
 	// Make empty
 	void Clear();
+	// Remove redundant ..
+	void CleanUp();
 	// Concatenate
 	void Concatenate(const FPath&);
 
@@ -52,6 +54,8 @@ public:
 	FString GetFileExtension() const;
 	// Returns filename with out extension
 	FString GetFilenameWithoutExtension() const;
+	// Returns the number of directories
+	int GetNumDirectories() const;
 	// Returns a pointer to the internal string representation
 	const char* GetPtr() const { return m_Path.GetPtr(); }
 	// Returns a reference to the internal string representation

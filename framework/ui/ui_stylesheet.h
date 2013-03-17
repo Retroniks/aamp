@@ -85,8 +85,10 @@ struct FStyle
 {
 	enum LSizeRule
 	{
-		SIZERULE_AUTO,						// Use the widgets desired size
 		SIZERULE_FILL,						// Fill entire space
+		SIZERULE_AUTO,						// Use the widgets desired size
+		SIZERULE_AUTO_VERTICAL,				// Use the widgets desired size for vertical size and fill horizontal space
+		SIZERULE_AUTO_HORIZONTAL,			// Use the widgets desired size for horizontal size and fill vertical space
 	};
 
 	FStyle();

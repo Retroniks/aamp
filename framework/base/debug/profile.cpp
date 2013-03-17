@@ -19,7 +19,7 @@ FMemoryAllocatorLinear	FProfiler::ms_Heap;
 FArrayPOD<FScope>		FProfiler::ms_TopScopes;
 FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
 
-static FMutex			g_ProfileMutex;
+static FMutexReentrant			g_ProfileMutex;
 
 struct FScopeLink
 {

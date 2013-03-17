@@ -15,6 +15,8 @@ class FGridLayout : public FMapLayout
 	F_CLASS_DECLARE(FGridLayout, FMapLayout);
 
 public:
+	FGridLayout() : m_nRows(1), m_nColumns(1) { }
+
 	// Construct grid layout
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange children
@@ -40,12 +42,10 @@ bool FGridLayout::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	bool bSuccess = true;
+	Properties.GetValue("LAYOUTROWS", m_nRows);
+	Properties.GetValue("LAYOUTCOLUMNS", m_nColumns);
 
-	bSuccess &= Properties.GetValue("LAYOUTROWS", m_nRows);
-	bSuccess &= Properties.GetValue("LAYOUTCOLUMNS", m_nColumns);
-
-	return bSuccess;
+	return true;
 }
 
 // ----------------------------------------------------------------

@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/sys/sys.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/input/inputdrv.h>
 

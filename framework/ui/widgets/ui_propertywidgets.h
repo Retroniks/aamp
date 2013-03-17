@@ -10,7 +10,7 @@
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_textbox.h>
 #include <framework/ui/widgets/ui_checkbox.h>
-#include <framework/ui/widgets/ui_colorpicker.h>
+#include <framework/ui/extended/ui_colorpicker.h>
 #include "ui_propertygrid.h"
 
 // ----------------------------------------------------------------

@@ -46,6 +46,23 @@ void FPath::Clear()
 }
 
 // ----------------------------------------------------------------
+// Function:	CleanUp
+// Description: N/A
+// ----------------------------------------------------------------
+void FPath::CleanUp()
+{
+	int FindPosition;
+	while ((FindPosition = m_Path.Find("/..")) > 0)
+	{
+		int RemoveFrom = FMax(0, m_Path.FindReverse('/', FindPosition - 1));
+		int RemoveCount = FindPosition - RemoveFrom + 3;
+
+		while (RemoveCount-- > 0)
+			m_Path.RemoveAt(RemoveFrom);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	Concatenate
 // Description: N/A
 // ----------------------------------------------------------------
@@ -220,6 +237,24 @@ FPath FPath::GetDirectories() const
 		return "";
 
 	return m_Path.GetSubstring(0, i+1);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetNumDirectories
+// Description: N/A
+// ----------------------------------------------------------------
+int FPath::GetNumDirectories() const
+{
+	int i = m_Path.GetLength() - 2; // Begin on second last character
+	int nDirectories = 0;
+
+	while (i > 0)
+	{
+		if (m_Path[i--] == '/')
+			nDirectories++;
+	}
+
+	return nDirectories;
 }
 
 // ----------------------------------------------------------------

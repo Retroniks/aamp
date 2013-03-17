@@ -16,13 +16,19 @@ class FSplitLayout : public FLinearLayout
 	F_CLASS_DECLARE(FSplitLayout, FLinearLayout);
 
 public:
+	enum LSplitPosition
+	{
+		SPLIT_FIXED,
+		SPLIT_FIRST_DECIDES,
+		SPLIT_SECOND_DECIDES,
+	};
+
 	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Calculate desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return LayoutSize; }
 
 protected:
-	fp32 m_SplitPercentage;
+	LSplitPosition m_SplitPosition;
+	fp32 m_FixedPercentage;
 };
 
 // ----------------------------------------------------------------
@@ -34,7 +40,10 @@ bool FSplitLayout::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_SplitPercentage = FClamp01( Properties.GetValue<fp32>("SPLITPERCENTAGE") / 100.0f );
+	const char* ppSplitPositionTable[] = { "fixed", "first", "second" };
+
+	m_SplitPosition = Properties.ParseEnum("SPLITPOSITION", ppSplitPositionTable, SPLIT_FIXED);
+	m_FixedPercentage = FClamp01( Properties.GetValue<fp32>("FIXEDPERCENTAGE", 50.0f) / 100.0f );
 
 	return true;
 }
@@ -52,6 +61,8 @@ class FVerticalSplitLayout : public FSplitLayout
 public:
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	// Calculate desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 };
 
 F_CLASS_REGISTER(FVerticalSplitLayout);
@@ -69,15 +80,44 @@ void FVerticalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProces
 	FCanvasRect Rect0 = LayoutRect;
 	FCanvasRect Rect1 = LayoutRect;
 
-	int Offset = FMath::RoundInt(m_SplitPercentage * LayoutRect.GetHeight());
+	int DividerPosition = 0;
 
-	Rect0.MoveBottomEdge(-(LayoutRect.GetHeight() - Offset));
-	Rect1.MoveTopEdge(Offset);
+	if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
+		DividerPosition = FMath::RoundInt(m_FixedPercentage * LayoutRect.GetHeight());
+	else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
+		DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+	else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
+		DividerPosition = LayoutRect.GetHeight() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+
+	Rect0.MoveBottomEdge(-(LayoutRect.GetHeight() - DividerPosition));
+	Rect1.MoveTopEdge(DividerPosition);
 
 	if (nChildren > 0)
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
 	if (nChildren > 1)
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(1), Rect1);
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FVerticalSplitLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	const int nChildren = GetNumChildren();
+	ivec2 DesiredSize(0, 0);
+
+	if (nChildren > 0)
+		DesiredSize += GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+
+	if (nChildren > 1)
+	{
+		ivec2 ChildDesiredSize = GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		DesiredSize.x = FMax(DesiredSize.x, ChildDesiredSize.x);
+		DesiredSize.y += ChildDesiredSize.y;
+	}
+
+	return DesiredSize;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -93,6 +133,8 @@ class FHorizontalSplitLayout : public FSplitLayout
 public:
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	// Calculate desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 };
 
 F_CLASS_REGISTER(FHorizontalSplitLayout);
@@ -110,13 +152,42 @@ void FHorizontalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProc
 	FCanvasRect Rect0 = LayoutRect;
 	FCanvasRect Rect1 = LayoutRect;
 
-	int Offset = FMath::RoundInt(m_SplitPercentage * LayoutRect.GetWidth());
+	int DividerPosition = 0;
+	
+	if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
+		DividerPosition = FMath::RoundInt(m_FixedPercentage * LayoutRect.GetWidth());
+	else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
+		DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
+	else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
+		DividerPosition = LayoutRect.GetWidth() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
 
-	Rect0.MoveRightEdge(-(LayoutRect.GetWidth() - Offset));
-	Rect1.MoveLeftEdge(Offset);
+	Rect0.MoveRightEdge(-(LayoutRect.GetWidth() - DividerPosition));
+	Rect1.MoveLeftEdge(DividerPosition);
 
 	if (nChildren > 0)
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
 	if (nChildren > 1)
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(1), Rect1);
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FHorizontalSplitLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	const int nChildren = GetNumChildren();
+	ivec2 DesiredSize(0, 0);
+
+	if (nChildren > 0)
+		DesiredSize += GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+
+	if (nChildren > 1)
+	{
+		ivec2 ChildDesiredSize = GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		DesiredSize.x += ChildDesiredSize.x;
+		DesiredSize.y = FMax(DesiredSize.y, ChildDesiredSize.y);
+	}
+
+	return DesiredSize;
 }

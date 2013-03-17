@@ -1,0 +1,333 @@
+// ----------------------------------------------------------------
+// File: ui_filebrowser.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/base/io/filesystem.h>
+#include <framework/base/sys/threadpool.h>
+#include <framework/base/adt/propertyutil.h>
+#include <framework/input/inputdrv.h>
+#include <framework/ui/widgets/ui_button.h>
+#include <framework/ui/widgets/ui_textbox.h>
+#include <framework/ui/widgets/ui_listview.h>
+#include <framework/ui/widgets/ui_listwidgets.h>
+#include <framework/ui/ui_commonevents.h>
+#include <framework/ui/ui.h>
+#include "ui_filebrowser.h"
+
+F_CLASS_REGISTER(FFileBrowser);
+
+const FHashKey FileIcon			= "FFILEBROWSER.ICON.FILE";
+const FHashKey DirectoryIcon	= "FFILEBROWSER.ICON.DIRECTORY";
+
+// ----------------------------------------------------------------
+// Function:	FFileListingJob
+// Description: N/A
+// ----------------------------------------------------------------
+class FFileListingJob : public FThreadPoolJob, public FTraverseCallback
+{
+public:
+	FFileListingJob(const FPath& Path) : m_Path(Path)
+	{
+	}
+
+	virtual void operator() ()
+	{
+		FFileSystem::Traverse(m_Path, false, this);
+	}
+
+	virtual void OnTraverseFile(const FPath& ParentDirectory, const char* pName)
+	{
+		m_Files.PushBack(pName);
+	}
+
+	virtual void OnTraverseDirectory(const FPath& ParentDirectory, const char* pName)
+	{
+		m_Subdirectories.PushBack(pName);
+	}
+
+	FPath m_Path;
+	FArray<FString> m_Files;
+	FArray<FString> m_Subdirectories;
+};
+
+// ----------------------------------------------------------------
+// Class:		FFileListWidget
+// Description: N/A
+// ----------------------------------------------------------------
+class FFileListWidget : public FIconStringListWidget
+{
+	F_CLASS_DECLARE(FFileListWidget, FIconStringListWidget);
+
+public:
+	virtual bool OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+	{
+		ArrangedWidget.InvokeEvent("FFileBrowser:OnSelect", FNew FWidgetEvent_Select(GetThis()));
+		return true;
+	}
+
+	virtual bool OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+	{
+		if (InputState.IsDown(F_INPUT_MOUSE_0))
+		{
+			Select(ArrangedWidget);
+			return true;
+		}
+		return false;
+	}
+};
+
+// ----------------------------------------------------------------
+// Function:	FFileBrowser
+// Description: N/A
+// ----------------------------------------------------------------
+FFileBrowser::FFileBrowser()
+{
+	m_pThreadPool = nullptr;
+	m_hListingJob = F_THREADPOOL_INVALID_JOB;
+	m_bNeedRefresh = true;
+
+	GetFlagsRef().Add(FWidget::FLAG_UPDATE);
+
+	// Create widgets
+	FFileReader Reader("d:/test.ui");
+	FPropertyTreeHashKey ChildProperties;
+	FPropertyUtil::LoadText(Reader, ChildProperties, nullptr);
+
+	SetChild( CreateFromPropertyTree(ChildProperties) );
+
+	// Find widgets
+	m_pPathWidget = FindChild("FFileBrowser.Path")->SafeCast<FTextBox>();
+	m_pFileListWidget = FindChild("FFileBrowser.FileList")->SafeCast<FListView>();
+
+	// Set default path
+	m_Path = FPath::DirectoryConstruct(FFileSystem::GetCurrentDirectory());
+
+	// Register events
+	m_EventHandler.Register("FFileBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
+	m_EventHandler.Register("FFileBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
+	m_EventHandler.Register("FFileBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
+	m_EventHandler.Register("FFileBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
+}
+
+// ----------------------------------------------------------------
+// Function:	OnArrange
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+{
+	m_pThreadPool = rArrangedWidget.GetUserInterface()->GetThreadPool();
+
+	if (m_bNeedRefresh)
+	{
+		m_bNeedRefresh = false;
+		ScheduleListingJob();
+	}
+
+	UpdateFromListingResult();
+
+	LSuperClass::OnArrange(pStyleSheet, pTextProcessor, rArrangedWidget);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnFocusLost
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileBrowser::OnFocusLost()
+{
+	F_BREAKPOINT;
+}
+
+// ----------------------------------------------------------------
+// Function:	WaitListingJob
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileBrowser::WaitListingJob()
+{
+	F_ASSERT(m_pThreadPool != nullptr);
+	m_pThreadPool->WaitJob(m_hListingJob);
+}
+
+// ----------------------------------------------------------------
+// Function:	ScheduleListingJob
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileBrowser::ScheduleListingJob()
+{
+	F_ASSERT(m_pThreadPool != nullptr);
+
+	WaitListingJob();
+
+	FDelegate1<FThreadPoolJob*> FinishedCallback = FDelegate1<FThreadPoolJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(this);
+
+	FFileListingJob* pJob = FNew FFileListingJob(m_Path.GetDirectories());
+	pJob->SetFinishedCallback(FinishedCallback);
+
+	m_hListingJob = m_pThreadPool->ScheduleJob(pJob);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnListingFinished
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileBrowser::OnListingFinished(FThreadPoolJob* pJob)
+{
+	F_SCOPE_LOCK_MUTEX(m_ListingMutex);
+
+	FFileListingJob* pListJob = (FFileListingJob*)pJob;
+	m_ListingResult.m_Subdirectories = pListJob->m_Subdirectories;
+	m_ListingResult.m_Files = pListJob->m_Files;
+	m_ListingResult.m_bFresh = true;
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateFromListingResult
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileBrowser::UpdateFromListingResult()
+{
+	F_SCOPE_LOCK_MUTEX(m_ListingMutex);
+
+	if (!m_ListingResult.m_bFresh)
+		return;
+
+	m_pPathWidget->SetText(m_Path);
+	m_pFileListWidget->ClearList();
+
+	// Add ".."
+	if (m_Path.GetNumDirectories() > 0)
+	{
+		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+		Item->SetText("..");
+		Item->SetIcon(DirectoryIcon);
+
+		m_pFileListWidget->AddListItem(Item);
+	}
+
+	// Add directories
+	for (int i = 0; i < m_ListingResult.m_Subdirectories.GetLength(); i++)
+	{
+		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+		Item->SetText(m_ListingResult.m_Subdirectories[i]);
+		Item->SetIcon(DirectoryIcon);
+
+		m_pFileListWidget->AddListItem(Item);
+	}
+
+	// Add files
+	for (int i = 0; i < m_ListingResult.m_Files.GetLength(); i++)
+	{
+		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+		Item->SetText(m_ListingResult.m_Files[i]);
+		Item->SetIcon(FileIcon);
+
+		m_pFileListWidget->AddListItem(Item);
+	}
+
+	m_ListingResult.m_Subdirectories.Clear();
+	m_ListingResult.m_Files.Clear();
+	m_ListingResult.m_bFresh = false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnOK
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileBrowser::Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
+{
+	m_CloseEvent.Signal();
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnCancel
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileBrowser::Event_OnCancel(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
+{
+	m_CloseEvent.Signal();
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnSelect
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileBrowser::Event_OnSelect(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (m_pThreadPool->TryWaitJob(m_hListingJob))
+	{
+		FSharedPtr<FFileListWidget> Item = Event->GetSource().GetWidget();
+		bool bDirectory = Item->GetIcon() == DirectoryIcon;
+
+		if (bDirectory)
+		{
+			m_Path.StripFilename();
+			m_Path += FPath::DirectoryConstruct(Item->GetText());
+			m_Path.CleanUp();
+
+			ScheduleListingJob();
+		}
+		else
+		{
+			m_Path.StripFilename();
+			m_Path += FPath::FilenameConstruct(Item->GetText());
+			m_pPathWidget->SetText(m_Path);
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnTypePath
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileBrowser::Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FInputEvent& InputEvent = Event.DynamicCast<FWidgetEvent_Input>()->GetInputEvent();
+
+	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_ENTER)
+	{
+		m_Path = FPath::DirectoryConstruct(m_pPathWidget->GetText());
+		m_Path.CleanUp();
+
+		while (!FFileSystem::DirectoryExists(m_Path) && m_Path.GetNumDirectories() > 0)
+			m_Path.PopDirectory();
+
+		if (!FFileSystem::DirectoryExists(m_Path))
+			m_Path = FPath::DirectoryConstruct(FFileSystem::GetCurrentDirectory());
+
+		ScheduleListingJob();
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Open
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileBrowser::Open(FUserInterface* pUI, const LOpenParameters& Parameters, LOpenResult& rResult)
+{
+	F_ASSERT(Parameters.m_Layer != nullptr);
+
+	// Create file browser object
+	FSharedPtr<FFileBrowser> FileBrowser = FClassFactory::Create<FFileBrowser>();
+
+	// Acquire user-interface lock and add file browser
+	pUI->GetMutex().Lock();
+	Parameters.m_Layer->PushLayer(FileBrowser);
+	pUI->GetMutex().Unlock();
+
+	// Wait until closed
+	FileBrowser->m_CloseEvent.Wait();
+
+	// Acquire user-interface lock and remove file browser
+	pUI->GetMutex().Lock();
+	Parameters.m_Layer->PopLayer();
+	pUI->GetMutex().Unlock();
+
+	return false;
+}

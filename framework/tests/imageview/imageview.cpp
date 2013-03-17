@@ -29,7 +29,7 @@ public:
 	}
 
 	FImage m_Image;
-	FMutex m_Mutex;
+	FMutexReentrant m_Mutex;
 	FThread m_Thread;
 	const char* m_pFilename;
 };
@@ -92,7 +92,7 @@ public:
 		m_RenderDrv.Destroy();
 	}
 
-	void OnFile(const FPath& ParentDirectory, const char* pName)
+	void OnTraverseFile(const FPath& ParentDirectory, const char* pName)
 	{
 		CString CompletePath = ParentDirectory;
 		CompletePath += pName;

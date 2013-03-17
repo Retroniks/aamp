@@ -6,9 +6,9 @@
 
 #include <framework/base/io/file.h>
 #include <framework/base/io/streamutil.h>
+#include <framework/base/io/filesystem.h>
 #include <framework/base/adt/map.h>
 #include <framework/base/adt/path.h>
-#include <framework/base/sys/sys.h>
 
 // ----------------------------------------------------------------
 // Class:		FShaderContext_OpenGL
@@ -55,7 +55,7 @@ public:
 	LShader* GetShader(int32 Shader, int32 Variation);
 
 private:
-	void OnFile(const FPath& ParentDirectory, const char* pName);
+	void OnTraverseFile(const FPath& ParentDirectory, const char* pName);
 
 	bool LoadShader(const FPath& Filename);
 	void ParseShader(FInputStream&, const FPath&, LShaderContent&, LSection = SECTION_VOID);
@@ -131,7 +131,7 @@ void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
 	FTraceMessage("[OpenGLDrv] Loading shaders from directory... ");
 
-	FSystem::DirectoryTraverse(FPath::DirectoryConstruct(Path), true, this);
+	FFileSystem::Traverse(FPath::DirectoryConstruct(Path), true, this);
 
 	FTraceMessage("OK\n");
 }
@@ -177,10 +177,10 @@ FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, i
 }
 
 // ----------------------------------------------------------------
-// Name:		OnFile
+// Name:		OnTraverseFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FShaderContext_OpenGL::OnFile(const FPath& ParentDirectory, const char* pName)
+void FShaderContext_OpenGL::OnTraverseFile(const FPath& ParentDirectory, const char* pName)
 {
 	FPath CompletePath = ParentDirectory;
 	CompletePath.SetFilename(pName);

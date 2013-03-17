@@ -33,9 +33,22 @@ enum FThreadPoolPriority
 // ----------------------------------------------------------------
 class FThreadPoolJob
 {
+	friend class FThreadPool;
+
 public:
+	FThreadPoolJob() : m_Priority(F_THREADPOOL_PRIORITY_MED), m_hJob(-1) { }
 	virtual ~FThreadPoolJob() { }
 	virtual void operator() () pure;
+
+	// Set job priority, must be set before scheduling
+	void SetPriority(FThreadPoolPriority Priority) { m_Priority = Priority; }
+	// Set finished callback, must be set before scheduling
+	void SetFinishedCallback(const FDelegate1<FThreadPoolJob*>& FinishedCallback) { m_FinishedCallback = FinishedCallback; }
+
+private:
+	FDelegate1<FThreadPoolJob*> m_FinishedCallback;
+	int32 m_Priority;
+	int32 m_hJob;
 };
 
 // ----------------------------------------------------------------
@@ -44,13 +57,6 @@ public:
 // ----------------------------------------------------------------
 class FThreadPool
 {
-	struct LJobDef
-	{
-		int32 m_Priority;
-		int32 m_hJob;
-		FThreadPoolJob* m_pfnJob;
-	};
-
 	struct LThreadContext
 	{
 		LThreadContext() : m_hRunningJob(F_THREADPOOL_INVALID_JOB) { }
@@ -61,13 +67,11 @@ class FThreadPool
 	};
 
 public:
-	FThreadPool(int nWorkerThreads);
+	FThreadPool(const char* pName, int nWorkerThreads);
 	~FThreadPool();
 
 	// Schedule a new job and returns a handle to it
-	int32 ScheduleJob(FThreadPoolJob*, FThreadPoolPriority Priority = F_THREADPOOL_PRIORITY_MED);
-	// Schedule a new job and returns a handle to it
-	int32 ScheduleJobWithResult(FThreadPoolJob*, const FDelegate1<FThreadPoolJob*>& FinishedCallback, FThreadPoolPriority Priority = F_THREADPOOL_PRIORITY_MED);
+	int32 ScheduleJob(FThreadPoolJob*);
 	// Wait for job to complete
 	void WaitJob(int32 hJob);
 	// Wait for jobs to complete
@@ -84,19 +88,19 @@ private:
 	// Returns whether a job is consumed or not
 	bool IsConsumed(int32 hJob);
 	// Returns next job to process
-	const LJobDef* FetchNext();
+	FThreadPoolJob* FetchNext();
 	// Worker thread function
 	static void WorkerThread(FThread*, void*);
 	// Sort function
-	static bool Compare(const LJobDef&, const LJobDef&, void*);
+	static bool Compare(FThreadPoolJob* const&, FThreadPoolJob* const&, void*);
 
 private:
-	FArrayPOD<LJobDef> m_JobQueue;
+	FArray<FThreadPoolJob*> m_JobQueue;
 	FArray<LThreadContext> m_Threads;
 
 	FCondition m_JobConsumed;
 	FCondition m_JobQueueNotEmpty;
-	FMutex m_JobQueueMutex;
+	FMutexReentrant m_JobQueueMutex;
 
 	int32 m_hNextHandle;
 

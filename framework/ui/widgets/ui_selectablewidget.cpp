@@ -65,13 +65,13 @@ void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-F_CLASS_REGISTER(FSelectableWidgetState);
+F_CLASS_REGISTER(FSelectableWidgetGroup);
 
 // ----------------------------------------------------------------
-// Function:	FSelectableWidgetState
+// Function:	FSelectableWidgetGroup
 // Description: N/A
 // ----------------------------------------------------------------
-FSelectableWidgetState::FSelectableWidgetState()
+FSelectableWidgetGroup::FSelectableWidgetGroup()
 {
 	m_pArrangedWidget = nullptr;
 	m_Flags.Add(FWidget::FLAG_UPDATE);
@@ -82,7 +82,7 @@ FSelectableWidgetState::FSelectableWidgetState()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidgetState::Construct(const FPropertyTreeHashKey& Properties)
+bool FSelectableWidgetGroup::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -96,9 +96,9 @@ bool FSelectableWidgetState::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	Select
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidgetState::Select(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent)
+void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent)
 {
-	// Deselect previous
+	// De-select previous
 	FSharedPtr<FSelectableWidget> PreviouslySelected = m_Selected.Lock();
 	if (PreviouslySelected)
 		PreviouslySelected->SetSelectedFlag(false);
@@ -108,15 +108,18 @@ void FSelectableWidgetState::Select(const FSharedPtr<FSelectableWidget>& Widget,
 
 	if (Widget)
 	{
-		FUserInterface* pUI = m_pArrangedWidget->GetUserInterface();
-
 		Widget->SetSelectedFlag(true);
 
-		pUI->SetFocusedWidget(Widget);		
+		if (m_pArrangedWidget)
+		{
+			FUserInterface* pUI = m_pArrangedWidget->GetUserInterface();
 
-		// Event
-		if (bInvokeEvent)
-			m_pArrangedWidget->Find(Widget)->InvokeEvent(m_SelectEvent, FNew FWidgetEvent);
+			pUI->SetFocusedWidget(Widget);
+
+			// Event
+			if (bInvokeEvent && m_SelectEvent)
+				m_pArrangedWidget->Find(Widget)->InvokeEvent(m_SelectEvent, FNew FWidgetEvent);
+		}
 	}
 }
 
@@ -124,7 +127,7 @@ void FSelectableWidgetState::Select(const FSharedPtr<FSelectableWidget>& Widget,
 // Function:	SelectFromUserData
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidgetState::SelectFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
+void FSelectableWidgetGroup::SelectFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
 	if (!SelectFromUserData(GetThis(), UserData, bInvokeEvent))
 		Select(FSharedPtr<FSelectableWidget>(), bInvokeEvent);
@@ -134,7 +137,7 @@ void FSelectableWidgetState::SelectFromUserData(const FWeakPtr<FClass>& UserData
 // Function:	SelectFromUserData
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidgetState::SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
+bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
 	FArrayInplace< FSharedPtr<FWidget>, 16> Children;
 	Root->GetChildren(Children);
@@ -166,7 +169,7 @@ bool FSelectableWidgetState::SelectFromUserData(const FSharedPtr<FCompoundWidget
 // Function:	Event_Select
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidgetState::Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FSelectableWidgetGroup::Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	Select(SelectEvent->GetWidget(), true);

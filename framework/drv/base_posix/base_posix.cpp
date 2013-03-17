@@ -17,6 +17,7 @@
 #include <framework/base/signal.h>
 #include <framework/base/system.h>
 #include <framework/base/adt/path.h>
+#include <framework/base/io/filesystem.h>
 
 FSignal0 g_AbortSignal;
 
@@ -72,7 +73,7 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallba
 
 		if (S_ISDIR(Info.st_mode))
 		{
-			pCallback->OnDirectory(Directory, pEntry->d_name);
+			pCallback->OnTraverseDirectory(Directory, pEntry->d_name);
 
 			if (bRecursive)
 			{
@@ -89,7 +90,7 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallba
 			pCallback->OnLeaveDirectory();
 		}
 		else
-			pCallback->OnFile(Directory, pEntry->d_name);
+			pCallback->OnTraverseFile(Directory, pEntry->d_name);
 	}
 
 	closedir(pDir);
@@ -136,6 +137,15 @@ void FSetCurrentDirectory(const FString& Directory)
 	cmd += Directory;
 
 	int ret = system(cmd.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	Touch
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileSystem::Touch(const FString& Filename)
+{
+	utime(Filename.GetPtr(), NULL);
 }
 
 // ----------------------------------------------------------------

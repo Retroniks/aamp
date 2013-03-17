@@ -47,7 +47,7 @@ private:
 	FArrayPOD<FVoicePool*>	m_VoicePools;
 	FVoiceMixer m_Mixer;
 	FMusic* m_pMusic;
-	FMutex m_Mutex;
+	FMutexReentrant m_Mutex;
 
 	int32 m_SampleRate;
 	FAudioFormat m_Format;

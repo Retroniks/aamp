@@ -188,7 +188,7 @@ namespace
 
 	SMemoryBlock*	g_pFirst			= nullptr;
 	SMemoryStats	g_MemoryStats;
-	FMutex*			g_pMemMutex;
+	FMutexReentrant*			g_pMemMutex;
 }
 
 //tlsf_pool g_hPool;
@@ -383,7 +383,7 @@ void operator delete []	(void* pPtr)
 // ----------------------------------------------------------------
 void NMemoryManager::Initialize()
 {
-	g_pMemMutex = FPlacementNew (malloc(sizeof FMutex)) FMutex;
+	g_pMemMutex = FPlacementNew (malloc(sizeof FMutexReentrant)) FMutexReentrant;
 
 //	int nBytes = 40*1024*1024;
 //	void *pBlock = malloc(nBytes);
@@ -396,7 +396,7 @@ void NMemoryManager::Initialize()
 // ----------------------------------------------------------------
 void NMemoryManager::Finalize()
 {
-	g_pMemMutex->~FMutex();
+	g_pMemMutex->~FMutexReentrant();
 	free(g_pMemMutex);
 	g_pMemMutex = nullptr;
 }
@@ -426,7 +426,7 @@ int NMemoryManager::DumpAllocations()
 
 	while (pCurrentBlock)
 	{
-		FStrFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
+		FStringTools::Format(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
 		FTraceMessage(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->m_Size;
@@ -435,7 +435,7 @@ int NMemoryManager::DumpAllocations()
 
 	if  (TotalLeakedBytes > 0)
 	{
-		FStrFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+		FStringTools::Format(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
 		FTraceMessage(Buffer);
 	}
 
@@ -448,7 +448,6 @@ int NMemoryManager::DumpAllocations()
 // ----------------------------------------------------------------
 bool NMemoryManager::ValidateMemory()
 {
-	F_PROFILER_SCOPE(NMemoryManager::ValidateMemory);
 	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
 
 	SMemoryBlock* pCurrentBlock = g_pFirst;

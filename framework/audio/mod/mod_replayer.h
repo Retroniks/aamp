@@ -126,7 +126,7 @@ private:
 	FMODSong*		m_pSong;					// Current module
 	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 
-	FMutex			m_Mutex;					// Noo!
+	FMutexReentrant			m_Mutex;					// Noo!
 
 	FVoicePool*		m_pMixer;
 	FAudioDriver* 	m_pAudioDriver;

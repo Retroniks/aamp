@@ -9,11 +9,11 @@
 #include <framework/base/io/file.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/streamutil.h>
+#include <framework/base/io/filesystem.h>
 #include <framework/base/adt/path.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/adt/propertytree.h>
-#include <framework/base/sys/sys.h>
 #include <framework/base/math/rect.h>
 #include <framework/base/math/margin.h>
 
@@ -89,6 +89,8 @@ public:
 	template <typename T> static bool LoadText(const FString& Filename, FPropertyTree<T>&, LLoadContext* pContext = nullptr);
 	// Load text property tree
 	template <typename T> static bool LoadText(FInputStream&, FPropertyTree<T>&, LLoadContext* pContext = nullptr);
+	// Save text property tree
+	template <typename T> static bool SaveText(const FString& Filename, const FPropertyTree<T>&, int Indentation = 0);
 	// Save text property tree
 	template <typename T> static bool SaveText(FOutputStream&, const FPropertyTree<T>&, int Indentation = 0);
 
@@ -234,7 +236,7 @@ bool FPropertyUtil::DoJoinFile(FPropertyTree<T>& rProperties, const FString& Fil
 	// Join child from other registry file
 	FString JoinFilename = pContext->m_Path + Filename;
 
-	if (FSystem::FileExist(JoinFilename))
+	if (FFileSystem::FileExist(JoinFilename))
 	{
 		FPropertyTree<T> Super;
 		if (LoadText(JoinFilename, Super, pContext))
@@ -422,6 +424,17 @@ bool FPropertyUtil::LoadText(FInputStream& rStream, FPropertyTree<T>& rPropertie
 	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SaveText
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+bool FPropertyUtil::SaveText(const FString& Filename, const FPropertyTree<T>& Container, int Indentation)
+{
+	FFileWriter File(Filename);
+	return SaveText(File, Container, Indentation);
 }
 
 // ----------------------------------------------------------------

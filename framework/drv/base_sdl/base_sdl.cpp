@@ -145,19 +145,19 @@ void FThread::Wait()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FMutex
+// Function:	FMutexReentrant
 // Description: N/A
 // ----------------------------------------------------------------
-FMutex::FMutex()
+FMutexReentrant::FMutexReentrant()
 {
 	m_hHandle = SDL_CreateMutex();
 }
 
 // ----------------------------------------------------------------
-// Function:	~FMutex
+// Function:	~FMutexReentrant
 // Description: N/A
 // ----------------------------------------------------------------
-FMutex::~FMutex()
+FMutexReentrant::~FMutexReentrant()
 {
 	SDL_DestroyMutex((SDL_mutex*)m_hHandle);
 }
@@ -166,7 +166,7 @@ FMutex::~FMutex()
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutex::Lock()
+void FMutexReentrant::Lock()
 {
 	SDL_LockMutex((SDL_mutex*)m_hHandle);
 }
@@ -175,7 +175,7 @@ void FMutex::Lock()
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutex::Unlock()
+void FMutexReentrant::Unlock()
 {
 	SDL_UnlockMutex((SDL_mutex*)m_hHandle);
 }
@@ -204,7 +204,7 @@ FCondition::~FCondition()
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(const FMutex& Mutex)
+void FCondition::Wait(const FMutexReentrant& Mutex)
 {
 	SDL_CondWait((SDL_cond*)m_hHandle, (SDL_mutex*)Mutex.m_hHandle);
 }
