@@ -88,7 +88,7 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 {
-	FFileCollector FileCollector(true);
+	FFileCollectTraverse FileCollector(true);
 	FSystem::DirectoryTraverse(pFilter, bRecursive, &FileCollector);
 
 	m_Songs.Reserve(FileCollector.m_Files.GetLength());
@@ -241,7 +241,7 @@ private:
 	FMODInfo m_Info;
 
 	FThread m_RenderingThread;
-	FMutex m_RenderingMutex;
+	FMutexReentrant m_RenderingMutex;
 
 	int8 m_LastPrintedPan[32];
 	int8 m_LastPrintedVolume[32];
@@ -422,7 +422,7 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 	//}
 	else if (Char == 'Q')
 	{
-		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+		BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 	}
 }
 
