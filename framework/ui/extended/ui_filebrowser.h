@@ -41,10 +41,19 @@ public:
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Called when widget loses focus
 	virtual void OnFocusLost();
+	// Called when user-interface is destroyed
+	virtual void OnUserInterfaceDestroyed(FUserInterface*);
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 public:
+	enum LResult
+	{
+		RESULT_OK,			// OK was pressed
+		RESULT_CANCEL,		// Cancel was pressed
+		RESULT_DESTROYED	// User-interface was destroyed
+	};
+
 	struct LOpenParameters
 	{
 		// Parent widget
@@ -55,6 +64,8 @@ public:
 
 	struct LOpenResult
 	{
+		// Close result
+		LResult m_Result;
 		// File or directory that was selected
 		FPath m_Path;
 	};

@@ -157,6 +157,8 @@ public:
 	virtual void OnFocus() { }
 	// Called when widget loses focus
 	virtual void OnFocusLost() { }
+	// Called when user-interface is destroyed
+	virtual void OnUserInterfaceDestroyed(FUserInterface*) { }
 
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }

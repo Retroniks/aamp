@@ -140,6 +140,15 @@ void FFileBrowser::OnFocusLost()
 }
 
 // ----------------------------------------------------------------
+// Function:	OnUserInterfaceDestroyed
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileBrowser::OnUserInterfaceDestroyed(FUserInterface*)
+{
+	m_CloseEvent.Signal();
+}
+
+// ----------------------------------------------------------------
 // Function:	WaitListingJob
 // Description: N/A
 // ----------------------------------------------------------------
