@@ -140,11 +140,12 @@ void FFileBrowser::OnFocusLost()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnUserInterfaceDestroyed
+// Function:	OnRemoved
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::OnUserInterfaceDestroyed(FUserInterface*)
+void FFileBrowser::OnRemoved(FUserInterface*)
 {
+	m_ParamsOut.m_Result = RESULT_REMOVED;
 	m_CloseEvent.Signal();
 }
 
@@ -245,6 +246,8 @@ void FFileBrowser::UpdateFromListingResult()
 // ----------------------------------------------------------------
 bool FFileBrowser::Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
 {
+	m_ParamsOut.m_Path = m_Path;
+	m_ParamsOut.m_Result = RESULT_OK;
 	m_CloseEvent.Signal();
 	return true;
 }
@@ -255,6 +258,7 @@ bool FFileBrowser::Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEv
 // ----------------------------------------------------------------
 bool FFileBrowser::Event_OnCancel(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
 {
+	m_ParamsOut.m_Result = RESULT_CANCEL;
 	m_CloseEvent.Signal();
 	return true;
 }
@@ -318,25 +322,29 @@ bool FFileBrowser::Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWi
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileBrowser::Open(FUserInterface* pUI, const LOpenParameters& Parameters, LOpenResult& rResult)
+FFileBrowser::LResult FFileBrowser::Open(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
 {
-	F_ASSERT(Parameters.m_Layer != nullptr);
+	F_ASSERT(ParamsIn.m_Layer != nullptr);
 
 	// Create file browser object
 	FSharedPtr<FFileBrowser> FileBrowser = FClassFactory::Create<FFileBrowser>();
 
 	// Acquire user-interface lock and add file browser
-	pUI->GetMutex().Lock();
-	Parameters.m_Layer->PushLayer(FileBrowser);
-	pUI->GetMutex().Unlock();
+	pUI->LockMutex();
+	ParamsIn.m_Layer->PushLayer(FileBrowser);
+	pUI->UnlockMutex();
 
 	// Wait until closed
 	FileBrowser->m_CloseEvent.Wait();
+	rParamsOut = FileBrowser->m_ParamsOut;
 
-	// Acquire user-interface lock and remove file browser
-	pUI->GetMutex().Lock();
-	Parameters.m_Layer->PopLayer();
-	pUI->GetMutex().Unlock();
+	if (rParamsOut.m_Result != RESULT_REMOVED)
+	{
+		// Acquire user-interface lock and remove file browser
+		pUI->LockMutex();
+		ParamsIn.m_Layer->PopLayer();
+		pUI->UnlockMutex();
+	}
 
-	return false;
+	return rParamsOut.m_Result;
 }

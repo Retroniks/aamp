@@ -1,0 +1,48 @@
+string ClassName "FVerticalSplitLayout"
+string SplitPosition "second"
+
+child
+{
+	string ClassName "FSelectableWidgetGroup"
+	string Name "FFileBrowser.SelectionGroup"
+
+	child
+	{
+		string ClassName "FListView"
+		string Style "FFileBrowser.FileList"
+		string Name "FFileBrowser.FileList"
+	}
+}
+
+child
+{
+	string ClassName "FHorizontalSplitLayout"
+	string SplitPosition "second"
+
+	child
+	{
+		string ClassName "FTextBox"
+		string TypeEvent "FFileBrowser:OnTypePath"
+		string Style "FFileBrowser.Path"
+		string Name "FFileBrowser.Path"
+	}
+	child
+	{
+		string ClassName "FFlowLayout"
+
+		child
+		{
+			string ClassName "FButton"
+			string Event "FFileBrowser:OnOK"
+			string Style "FFileBrowser.OK"
+			string Text "OK"
+		}
+		child
+		{
+			string ClassName "FButton"
+			string Event "FFileBrowser:OnCancel"
+			string Style "FFileBrowser.Cancel"
+			string Text "Cancel"
+		}
+	}
+}

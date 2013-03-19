@@ -41,8 +41,8 @@ public:
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Called when widget loses focus
 	virtual void OnFocusLost();
-	// Called when user-interface is destroyed
-	virtual void OnUserInterfaceDestroyed(FUserInterface*);
+	// Called when removed from user-interface
+	virtual void OnRemoved(FUserInterface*);
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
@@ -51,10 +51,10 @@ public:
 	{
 		RESULT_OK,			// OK was pressed
 		RESULT_CANCEL,		// Cancel was pressed
-		RESULT_DESTROYED	// User-interface was destroyed
+		RESULT_REMOVED		// User-interface was destroyed
 	};
 
-	struct LOpenParameters
+	struct LOpenParamsIn
 	{
 		// Parent widget
 		FSharedPtr<FLayerLayout> m_Layer;
@@ -62,7 +62,7 @@ public:
 		FPath m_InitialPath;
 	};
 
-	struct LOpenResult
+	struct LOpenParamsOut
 	{
 		// Close result
 		LResult m_Result;
@@ -71,8 +71,7 @@ public:
 	};
 
 	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
-	static bool Open(FUserInterface*, const LOpenParameters&, LOpenResult&);
-	FEvent m_CloseEvent;
+	static LResult Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
 
 private:
 	// Wait for listing job
@@ -94,14 +93,28 @@ private:
 	bool Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
 
 private:
+	// Current path
 	FPath m_Path;
+	// Event signaled when closed
+	FEvent m_CloseEvent;
+	// Path widget
 	FTextBox* m_pPathWidget;
+	// File list widget
 	FListView* m_pFileListWidget;
+	// User-interface thread pool
 	FThreadPool* m_pThreadPool;
+	// Event handler
 	FWidgetEventHandler m_EventHandler;
-
+	
+	// Mutex for listing job
 	FMutexReentrant m_ListingMutex;
+	// Result from last listing
 	LListingResult m_ListingResult;
+	// Current listing job
 	int32 m_hListingJob;
+	// True if a new listing is needed
 	bool m_bNeedRefresh;
+
+	// Output parameters
+	LOpenParamsOut m_ParamsOut;
 };

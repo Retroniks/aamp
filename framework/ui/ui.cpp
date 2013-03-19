@@ -6,6 +6,7 @@
 
 #include <framework/base/debug/profile.h>
 #include <framework/input/inputdrv.h>
+#include "ui_compoundwidget.h"
 #include "ui.h"
 
 const int UI_INVALIDATE_FRAMES	= 3;
@@ -31,6 +32,7 @@ FUserInterface::FUserInterface() : m_ThreadPool("UI", UI_THREAD_POOL_SIZE)
 // ----------------------------------------------------------------
 FUserInterface::~FUserInterface()
 {
+	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -39,6 +41,8 @@ FUserInterface::~FUserInterface()
 // ----------------------------------------------------------------
 void FUserInterface::Clear()
 {
+	NotifyRemovedRecursively(m_RootWidget);
+
 	m_RootWidget.Reset();
 	m_LockedFocusWidget.Reset();
 	m_pFocusedWidgetArranged = nullptr;
@@ -287,6 +291,27 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas
 		}
 
 		pCanvas->PopViewport();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	NotifyRemovedRecursively
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
+{
+	if (Widget)
+	{
+		if (Widget->IsClass<FCompoundWidget>())
+		{
+			FArrayInplace< FSharedPtr<FWidget>, 32 > Children;
+			Widget->SafeCast<FCompoundWidget>()->GetChildren(Children);
+
+			for (int i = 0; i < Children.GetLength(); i++)
+				NotifyRemovedRecursively(Children[i]);
+		}
+
+		Widget->OnRemoved(this);
 	}
 }
 

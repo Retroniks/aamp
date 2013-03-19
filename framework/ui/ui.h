@@ -45,6 +45,11 @@ public:
 	// Unlock locked focus
 	void UnlockFocus() { m_LockedFocusWidget.Reset(); }
 
+	// Lock update and rendering mutex. This must be done if you are modifying widget states for other threads
+	void LockMutex() { m_Mutex.Lock(); }
+	// Unlock mutex
+	void UnlockMutex() { m_Mutex.Unlock(); }
+
 	// Sets the root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget);
 	// Sets the currently focused widget
@@ -60,8 +65,6 @@ public:
 	FMemoryAllocatorLinear& GetAllocator() { return m_Allocator; }
 	// Returns the thread pool
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
-	// Returns mutex used for thread-safe widget updates
-	FMutexReentrant& GetMutex() { return m_Mutex; }
 
 private:
 	// Update
@@ -75,6 +78,8 @@ private:
 	void ArrangeRecursively(FStyleSheet*, FTextProcessor*, const FCanvasRect& Viewport);
 	// Paint widgets recursively
 	void PaintRecursively(FStyleSheet*, FCanvas*, const FArrangedWidget&);
+	// Notify widgets that they are removed from this user interface
+	void NotifyRemovedRecursively(const FSharedPtr<FWidget>&);
 
 	// Handle mouse move event
 	void HandleMouseMove(const FInputState&);
