@@ -58,8 +58,10 @@ public:
 	{
 		// Parent widget
 		FSharedPtr<FLayerLayout> m_Layer;
-		// Initial path
-		FPath m_InitialPath;
+		// Root path
+		FPath m_RootPath;
+		// Initial path relative to root
+		FPath m_InitialPathRelative;
 	};
 
 	struct LOpenParamsOut
@@ -93,8 +95,10 @@ private:
 	bool Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
 
 private:
-	// Current path
-	FPath m_Path;
+	// Root path
+	FPath m_RootPath;
+	// Current relative path
+	FPath m_RelativePath;
 	// Event signaled when closed
 	FEvent m_CloseEvent;
 	// Path widget

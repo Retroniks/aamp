@@ -6,6 +6,7 @@ function Config:Execute()
 	config.settings.cc.defines:Add("F_CONFIG_DEBUG")
 	config.settings.cc.defines:Add("F_ENABLE_ASSERT")
 --	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG")
+	config.settings.cc.defines:Add("F_NATIVE_RTTI")
 
 	if config.settings.cc.exe_c == "cl" then
 		config.settings.cc.flags:Add("/MTd")

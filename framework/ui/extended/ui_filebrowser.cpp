@@ -91,18 +91,15 @@ FFileBrowser::FFileBrowser()
 	GetFlagsRef().Add(FWidget::FLAG_UPDATE);
 
 	// Create widgets
-	FFileReader Reader("d:/test.ui");
+	FFileReader Reader("d:/code/jmbtech2/source/code/framework/ui/extended/ui_filebrowser.ui");
 	FPropertyTreeHashKey ChildProperties;
-	FPropertyUtil::LoadText(Reader, ChildProperties, nullptr);
+	F_VERIFY( FPropertyUtil::LoadText(Reader, ChildProperties, nullptr) );
 
 	SetChild( CreateFromPropertyTree(ChildProperties) );
 
 	// Find widgets
 	m_pPathWidget = FindChild("FFileBrowser.Path")->SafeCast<FTextBox>();
 	m_pFileListWidget = FindChild("FFileBrowser.FileList")->SafeCast<FListView>();
-
-	// Set default path
-	m_Path = FPath::DirectoryConstruct(FFileSystem::GetCurrentDirectory());
 
 	// Register events
 	m_EventHandler.Register("FFileBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
@@ -171,7 +168,8 @@ void FFileBrowser::ScheduleListingJob()
 
 	FDelegate1<FThreadPoolJob*> FinishedCallback = FDelegate1<FThreadPoolJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(this);
 
-	FFileListingJob* pJob = FNew FFileListingJob(m_Path.GetDirectories());
+	FPath Path = m_RootPath + m_RelativePath;
+	FFileListingJob* pJob = FNew FFileListingJob(Path.GetDirectories());
 	pJob->SetFinishedCallback(FinishedCallback);
 
 	m_hListingJob = m_pThreadPool->ScheduleJob(pJob);
@@ -202,11 +200,11 @@ void FFileBrowser::UpdateFromListingResult()
 	if (!m_ListingResult.m_bFresh)
 		return;
 
-	m_pPathWidget->SetText(m_Path);
+	m_pPathWidget->SetText(m_RelativePath);
 	m_pFileListWidget->ClearList();
 
 	// Add ".."
-	if (m_Path.GetNumDirectories() > 0)
+	if (m_RelativePath.GetNumDirectories() > 0)
 	{
 		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
 		Item->SetText("..");
@@ -246,7 +244,7 @@ void FFileBrowser::UpdateFromListingResult()
 // ----------------------------------------------------------------
 bool FFileBrowser::Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
 {
-	m_ParamsOut.m_Path = m_Path;
+	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
 	m_ParamsOut.m_Result = RESULT_OK;
 	m_CloseEvent.Signal();
 	return true;
@@ -276,17 +274,17 @@ bool FFileBrowser::Event_OnSelect(const FArrangedWidget& ArrangedWidget, const F
 
 		if (bDirectory)
 		{
-			m_Path.StripFilename();
-			m_Path += FPath::DirectoryConstruct(Item->GetText());
-			m_Path.CleanUp();
+			m_RelativePath.StripFilename();
+			m_RelativePath += FPath::DirectoryConstruct(Item->GetText());
+			m_RelativePath.CleanUp();
 
 			ScheduleListingJob();
 		}
 		else
 		{
-			m_Path.StripFilename();
-			m_Path += FPath::FilenameConstruct(Item->GetText());
-			m_pPathWidget->SetText(m_Path);
+			m_RelativePath.StripFilename();
+			m_RelativePath += FPath::FilenameConstruct(Item->GetText());
+			m_pPathWidget->SetText(m_RelativePath);
 		}
 	}
 
@@ -303,14 +301,14 @@ bool FFileBrowser::Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWi
 
 	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_ENTER)
 	{
-		m_Path = FPath::DirectoryConstruct(m_pPathWidget->GetText());
-		m_Path.CleanUp();
+		m_RelativePath = FPath::DirectoryConstruct(m_pPathWidget->GetText());
+		m_RelativePath.CleanUp();
 
-		while (!FFileSystem::DirectoryExists(m_Path) && m_Path.GetNumDirectories() > 0)
-			m_Path.PopDirectory();
+		while (!FFileSystem::DirectoryExists(m_RelativePath) && m_RelativePath.GetNumDirectories() > 0)
+			m_RelativePath.PopDirectory();
 
-		if (!FFileSystem::DirectoryExists(m_Path))
-			m_Path = FPath::DirectoryConstruct(FFileSystem::GetCurrentDirectory());
+		if (!FFileSystem::DirectoryExists(m_RelativePath))
+			m_RelativePath = FPath::DirectoryConstruct(FFileSystem::GetCurrentDirectory());
 
 		ScheduleListingJob();
 	}
@@ -328,6 +326,10 @@ FFileBrowser::LResult FFileBrowser::Open(FUserInterface* pUI, const LOpenParamsI
 
 	// Create file browser object
 	FSharedPtr<FFileBrowser> FileBrowser = FClassFactory::Create<FFileBrowser>();
+	FileBrowser->m_RootPath = ParamsIn.m_RootPath;
+	FileBrowser->m_RootPath.CleanUp();
+	FileBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
+	FileBrowser->m_RelativePath.CleanUp();
 
 	// Acquire user-interface lock and add file browser
 	pUI->LockMutex();

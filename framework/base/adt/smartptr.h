@@ -147,7 +147,7 @@ public:
 	{
 		if (p.m_pPtr && p.m_pRefCount)
 		{
-			m_pPtr = p.m_pPtr->template SafeCast<T>();
+			m_pPtr = safe_cast<T>(p.m_pPtr);
 			m_pRefCount = p.m_pRefCount;
 			m_pRefCount->AddStrongReference();
 		}
@@ -263,6 +263,8 @@ public:
 	F_FORCEINLINE operator T* ()								const	{ if(m_pPtr) { F_ASSERT(m_pRefCount && GetStrongRefCount() > 0); } return m_pPtr; }
 
 private:
+	template <typename T0, typename T1>	friend FSharedPtr<T0> safe_cast(const FSharedPtr<T1>&);
+
 	T* m_pPtr;
 	FReferenceCount* m_pRefCount;
 };
@@ -441,19 +443,19 @@ template <typename T>
 class FScopePtr
 {
 public:
-	FScopePtr() : m_pPtr(nullptr)					{ }
-	FScopePtr(T* p) : m_pPtr(p)						{ }
-	~FScopePtr()							 		{ delete m_pPtr; }
+	FScopePtr() : m_pPtr(nullptr) { }
+	FScopePtr(T* p) : m_pPtr(p) { }
+	~FScopePtr() { delete m_pPtr; }
 
-	void Reset(T* p = nullptr)						{ delete m_pPtr; m_pPtr = p; }
+	void Reset(T* p = nullptr) { delete m_pPtr; m_pPtr = p; }
 
-	F_FORCEINLINE T& operator * ()					{ return *m_pPtr; }
-	F_FORCEINLINE T* operator -> ()					{ return m_pPtr; }
-	F_FORCEINLINE const T* operator -> ()	const	{ return m_pPtr; }
-	F_FORCEINLINE const T& operator * ()	const 	{ return *m_pPtr; }
+	F_FORCEINLINE T& operator * () { return *m_pPtr; }
+	F_FORCEINLINE T* operator -> () { return m_pPtr; }
+	F_FORCEINLINE const T* operator -> () const { return m_pPtr; }
+	F_FORCEINLINE const T& operator * () const { return *m_pPtr; }
 
-	F_FORCEINLINE operator T* ()					{ return m_pPtr; }
-	F_FORCEINLINE operator const T* ()		const	{ return m_pPtr; }
+	F_FORCEINLINE operator T* () { return m_pPtr; }
+	F_FORCEINLINE operator const T* () const { return m_pPtr; }
 
 private:
 	FScopePtr(const FScopePtr<T>&) { }
@@ -461,3 +463,13 @@ private:
 
 	T* m_pPtr;
 };
+
+// ----------------------------------------------------------------
+// Function:	safe_cast
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T0, typename T1>
+FSharedPtr<T0> safe_cast(const FSharedPtr<T1>& Object)
+{
+	return FSharedPtr<T0>( safe_cast<T0>(Object.m_pPtr), Object.m_pRefCount );
+}

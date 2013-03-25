@@ -245,7 +245,7 @@ FPath FPath::GetDirectories() const
 // ----------------------------------------------------------------
 int FPath::GetNumDirectories() const
 {
-	int i = m_Path.GetLength() - 2; // Begin on second last character
+	int i = m_Path.GetLength() - 1;
 	int nDirectories = 0;
 
 	while (i > 0)
