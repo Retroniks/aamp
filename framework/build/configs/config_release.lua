@@ -1,8 +1,8 @@
 ImportConfig("config_common.lua")
 
 function Config:Execute()
-	config.settings.cc.defines:Add("F_CONFIG_RELEASE")
-	config.settings.cc.defines:Add("F_ENABLE_PROFILE")
+	config.settings.cc.defines:Add("F_CONFIG_RELEASE=1")
+	config.settings.cc.defines:Add("F_ENABLE_PROFILE=1")
 
 	if family == "windows" then
 		config.settings.cc.flags:Add("/MT")

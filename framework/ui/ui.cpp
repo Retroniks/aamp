@@ -107,8 +107,9 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 			if (PrevHoveredWidget)
 			{
 				// OnMouseLeave
-				FArrangedWidget* pW = m_ArrangedWidgets.Find(PrevHoveredWidget);
-				PrevHoveredWidget->OnMouseLeave(*pW, InputState);
+				FArrangedWidget* pWidget = m_ArrangedWidgets.Find(PrevHoveredWidget);
+				if (pWidget)
+					PrevHoveredWidget->OnMouseLeave(*pWidget, InputState);
 			}
 			if (NewHoveredWidget)
 			{
@@ -304,7 +305,7 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 	{
 		if (Widget->IsClass<FCompoundWidget>())
 		{
-			FArrayInplace< FSharedPtr<FWidget>, 32 > Children;
+			FArrayInplace<FSharedPtr<FWidget>, 32> Children(true);
 			Widget->SafeCast<FCompoundWidget>()->GetChildren(Children);
 
 			for (int i = 0; i < Children.GetLength(); i++)
@@ -445,12 +446,27 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
 	if (FocusedWidget != Widget)
 	{
+		// Call OnFocusLost
 		if (FocusedWidget)
+		{
 			FocusedWidget->OnFocusLost();
+
+			// Call OnChildFocusLost
+			{
+				const FArrangedWidget* pParent = m_pFocusedWidgetArranged->GetParent();
+				while (pParent && !pParent->Find(Widget))
+				{
+					pParent->GetWidget()->OnChildFocusLost();
+					pParent = pParent->GetParent();
+				}
+			}
+		}
 
 		m_FocusedWidget = Widget;
 
+		// Call OnFocus
 		if (Widget)
 			Widget->OnFocus();
 	}
 }
+																	 

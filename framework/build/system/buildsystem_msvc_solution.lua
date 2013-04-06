@@ -80,7 +80,7 @@ end
 -- Function:	GenerateMSVCProject
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateMSVCProject(name, source_path, buildinfo)
+function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 	local filename = name .. ".vcxproj"
 
 	project = {}
@@ -92,10 +92,12 @@ function GenerateMSVCProject(name, source_path, buildinfo)
 
 	-- create project
 	local vcxproj = io.open(filename, 'w')
-	local files = TableFlatten(CollectRecursive(
-		PathJoin(source_path, "*.h"),
-		PathJoin(source_path, "*.c"),
-		PathJoin(source_path, "*.cpp")))
+
+	local files = {}
+	for fid,filter in pairs(file_filters) do
+		files[fid] = CollectRecursive(PathJoin(source_path, filter))
+	end
+	files = TableFlatten(files)
 
 	WriteLine( vcxproj, '<?xml version="1.0" encoding="utf-8"?>' )
 	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
@@ -146,6 +148,8 @@ function GenerateMSVCProject(name, source_path, buildinfo)
 	WriteLine( vcxproj, '  </ImportGroup>' )
 
 	if buildinfo then
+		project['build'] = buildinfo.build
+
 		for cid,config in pairs(buildsystem.configs) do
 			for tid,target in pairs(buildsystem.targets) do
 				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"])
@@ -275,9 +279,9 @@ function GenerateMSVCSolution(name, projects)
 				WriteLine( sln, '		{%s}.%s|%s.ActiveCfg = %s|%s', project['guid'], config.name, target.name, config.name, target.name )
 				-- should project config be built by solution config?
 			--	print( string.format( '%s, %s, %s: %d', project['name'], cid, pid, InTable( pid, project['platforms'] ) and '1' or '0' ) )
-				--if project['default'] and ( InTable( pid, project['platforms'] ) or pid == 'all' ) then
-				--	WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s', project['guid'], config.name, platform.name, cn.combined )
-				--end
+				if project['build'] then --and ( InTable( tid, project['platforms'] ) or tid == 'all' ) then
+					WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s|%s', project['guid'], config.name, target.name, config.name, target.name )
+				end
 			end
 		end
 	end

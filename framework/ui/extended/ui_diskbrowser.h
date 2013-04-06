@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: ui_filebrowser.h
+// File: ui_diskbrowser.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -9,6 +9,7 @@
 #include <framework/base/adt/path.h>
 #include <framework/ui/layouts/ui_layout.h>
 #include <framework/ui/layouts/ui_layerlayout.h>
+#include <framework/ui/widgets/ui_window.h>
 #include <framework/ui/ui_event.h>
 
 class FTextBox;
@@ -17,12 +18,12 @@ class FThreadPool;
 class FThreadPoolJob;
 
 // ----------------------------------------------------------------
-// Class:		FFileBrowser
+// Class:		FDiskBrowser
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileBrowser : public FFillLayout
+class FDiskBrowser : public FWindow
 {
-	F_CLASS_DECLARE(FFileBrowser, FFillLayout);
+	F_CLASS_DECLARE(FDiskBrowser, FWindow);
 
 	struct LListingResult
 	{
@@ -34,13 +35,15 @@ class FFileBrowser : public FFillLayout
 	};
 
 public:
-	FFileBrowser();
-	~FFileBrowser() { }
+	FDiskBrowser();
+	~FDiskBrowser() { }
 
 	// Arrange
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Called when widget loses focus
 	virtual void OnFocusLost();
+	// Called when a child widget loses focus
+	virtual void OnChildFocusLost();
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*);
 	// Returns the event handler

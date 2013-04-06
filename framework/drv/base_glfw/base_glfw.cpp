@@ -158,24 +158,27 @@ FMutexReentrant::FMutexReentrant()
 FMutexReentrant::~FMutexReentrant()
 {
 	glfwDestroyMutex(m_hHandle);
+	m_hHandle = 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock()
+void FMutexReentrant::Lock() const
 {
-	glfwLockMutex(m_hHandle);
+	if (m_hHandle)
+		glfwLockMutex(m_hHandle);
 }
 
 // ----------------------------------------------------------------
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock()
+void FMutexReentrant::Unlock() const
 {
-	glfwUnlockMutex(m_hHandle);
+	if (m_hHandle)
+		glfwUnlockMutex(m_hHandle);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

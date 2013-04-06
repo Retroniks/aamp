@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/base/delegate.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/smartptr.h>
+#include <framework/base/adt/delegate.h>
 #include <framework/base/sys/thread.h>
 #include <framework/base/sys/mutex.h>
 

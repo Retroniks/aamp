@@ -23,9 +23,9 @@ public:
 	~FMutexReentrant();
 
 	// Lock mutex
-	void Lock();
+	void Lock() const;
 	// Unlock mutex
-	void Unlock();
+	void Unlock() const;
 
 private:
 	void* m_hHandle;
@@ -33,7 +33,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FSpinLock
-// Description: N/A
+// Description: Not reentrant
 // ----------------------------------------------------------------
 class FSpinLock
 {
@@ -44,14 +44,14 @@ public:
 	~FSpinLock();
 
 	// Lock spinlock
-	void Lock();
+	void Lock() const;
 	// Try to lock spinlock and returns true if succeeded
-	bool TryLock();
+	bool TryLock() const;
 	// Unlock spinlock
-	void Unlock();
+	void Unlock() const;
 
 private:
-	uint32 m_Lock;
+	mutable uint32 m_Lock;
 };
 
 // ----------------------------------------------------------------
@@ -109,12 +109,12 @@ class FScopeLock
 	F_DISALLOW_COPY_AND_ASSIGN(FScopeLock);
 
 public:
-	F_FORCEINLINE FScopeLock(T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }
-	F_FORCEINLINE FScopeLock(T* LockType) : m_LockType(LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE FScopeLock(const T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE FScopeLock(const T* LockType) : m_LockType(LockType) { m_LockType->Lock(); }
 	F_FORCEINLINE ~FScopeLock() { m_LockType->Unlock(); }
 
 private:
-	T* m_LockType;
+	const T* m_LockType;
 };
 
 // Lock mutex macro

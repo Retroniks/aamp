@@ -248,10 +248,15 @@ private:
 // Class:		FDelegateUtil
 // Description: N/A
 // ----------------------------------------------------------------
-struct FDelegateUtil
+class FDelegateUtil
 {
+public:
 	// Returns a delegate that calls FDelete to free memory
-	static FDelegate1<void*> Delete();
+	template <typename T>
+	static FDelegate1<T*> Delete()
+	{
+		return FDelegate1<T*>::StaticConstruct<DeleteWrapper>();
+	}
 
 	// Calls a delegate for each element in an array
 	template <typename T, bool TMEMCOPY, typename T2>
@@ -261,4 +266,8 @@ struct FDelegateUtil
 		for (int i = 0; i < nLength; i++)
 			rDelegate(rArray[i]);
 	}
+
+private:
+	// Wrapper function for FDelete
+	template <typename T> static void DeleteWrapper(T* pPtr) { FDelete pPtr; }
 };

@@ -16,9 +16,9 @@
 #endif
 
 // Assert
-#ifdef F_ENABLE_ASSERT
-	void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
+void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
 
+#ifdef F_ENABLE_ASSERT
 #	define F_ASSERT(p)				if(p) {} else { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #	define F_ASSERT2(p, m)			if(p) {} else { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #else

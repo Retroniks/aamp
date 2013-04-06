@@ -21,6 +21,7 @@
 #define VC_EXTRA_LEAN
 #include <signal.h>
 #include <windows.h>
+#include <dbghelp.h>
 #undef Yield
 #undef CopyFile
 #undef CreateDirectory
@@ -103,6 +104,52 @@ FString FSystem::ClipboardGetText()
 	}
 
 	return Text;
+}
+
+// ----------------------------------------------------------------
+// Function:	CaptureStackTrace
+// Description: N/A
+// ----------------------------------------------------------------
+FStackTrace FSystem::StackTraceCapture()
+{
+	HANDLE Process = GetCurrentProcess();
+	SymInitialize(Process, NULL, TRUE);
+
+	FStackTrace StackTrace;
+	const int MaxNameLength = sizeof StackTrace.m_pFrames[0].m_Name;
+
+	void* pStack[16];
+	uint16 nFrames = CaptureStackBackTrace(2, 16, pStack, NULL);
+	SYMBOL_INFO* pSymbol = (SYMBOL_INFO*)malloc(sizeof SYMBOL_INFO + MaxNameLength * sizeof(char));
+	pSymbol->MaxNameLen = MaxNameLength - 1;
+	pSymbol->SizeOfStruct = sizeof SYMBOL_INFO;
+
+	StackTrace.m_nFrames = nFrames;
+	StackTrace.m_pFrames = (FStackTrace::LFrame*)malloc(sizeof FStackTrace::LFrame * nFrames);
+
+	for (int i = 0; i < nFrames; i++)
+	{
+		FStackTrace::LFrame& rFrame = StackTrace.m_pFrames[i];
+
+		SymFromAddr(Process, (DWORD64)(pStack[i]), 0, pSymbol);
+		FMemCopy(rFrame.m_Name, pSymbol->Name, pSymbol->NameLen);
+		rFrame.m_Name[pSymbol->NameLen] = 0;
+	}
+
+	free(pSymbol);
+
+	return StackTrace;
+}
+
+// ----------------------------------------------------------------
+// Function:	FreeStackTrace
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::StackTraceFree(FStackTrace& StackTrace)
+{
+	free(StackTrace.m_pFrames);
+	StackTrace.m_pFrames = nullptr;
+	StackTrace.m_nFrames = 0;
 }
 
 // ----------------------------------------------------------------

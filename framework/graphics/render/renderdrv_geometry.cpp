@@ -106,7 +106,8 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 	m_PendingUpdate.m_ByteWidth = ByteWidth;
 	m_PendingUpdate.m_ByteOffset = ByteOffset;
 
-	FAtomicExchange(m_PendingUpdate.m_pLocalData, pLocalData);
+	void* pOldData = FAtomicExchange(m_PendingUpdate.m_pLocalData, pLocalData);
+	F_ASSERT2(pOldData == nullptr, "Potential memory leak");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

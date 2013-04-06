@@ -139,7 +139,7 @@ void FSelectableWidgetGroup::SelectFromUserData(const FWeakPtr<FClass>& UserData
 // ----------------------------------------------------------------
 bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent)
 {
-	FArrayInplace< FSharedPtr<FWidget>, 16> Children;
+	FArrayInplace< FSharedPtr<FWidget>, 16> Children(true);
 	Root->GetChildren(Children);
 
 	for (int i = 0; i < Children.GetLength(); i++)

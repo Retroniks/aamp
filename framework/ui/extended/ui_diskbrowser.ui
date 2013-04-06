@@ -4,13 +4,13 @@ string SplitPosition "second"
 child
 {
 	string ClassName "FSelectableWidgetGroup"
-	string Name "FFileBrowser.SelectionGroup"
+	string Name "FDiskBrowser.SelectionGroup"
 
 	child
 	{
 		string ClassName "FListView"
-		string Style "FFileBrowser.FileList"
-		string Name "FFileBrowser.FileList"
+		string Style "FDiskBrowser.FileList"
+		string Name "FDiskBrowser.FileList"
 	}
 }
 
@@ -22,9 +22,9 @@ child
 	child
 	{
 		string ClassName "FTextBox"
-		string TypeEvent "FFileBrowser:OnTypePath"
-		string Style "FFileBrowser.Path"
-		string Name "FFileBrowser.Path"
+		string TypeEvent "FDiskBrowser:OnTypePath"
+		string Style "FDiskBrowser.Path"
+		string Name "FDiskBrowser.Path"
 	}
 	child
 	{
@@ -33,15 +33,15 @@ child
 		child
 		{
 			string ClassName "FButton"
-			string Event "FFileBrowser:OnOK"
-			string Style "FFileBrowser.OK"
+			string Event "FDiskBrowser:OnOK"
+			string Style "FDiskBrowser.OK"
 			string Text "OK"
 		}
 		child
 		{
 			string ClassName "FButton"
-			string Event "FFileBrowser:OnCancel"
-			string Style "FFileBrowser.Cancel"
+			string Event "FDiskBrowser:OnCancel"
+			string Style "FDiskBrowser.Cancel"
 			string Text "Cancel"
 		}
 	}

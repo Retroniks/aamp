@@ -35,6 +35,3 @@ uint64 FByteSwap64(uint64 Value);
 uint32 FBitScanForward32(uint32 Mask);
 // Bitscan backward
 uint32 FBitScanReverse32(uint32 Mask);
-
-// Read/write memory barrier
-void FReadWriteBarrier();

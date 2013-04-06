@@ -28,15 +28,15 @@
 
 int32 FAtomicAdd(int32& rDst, int32 Add)							{ return _InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
 int32 FAtomicSub(int32& rDst, int32 Sub)							{ return _InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
-int32 FAtomicIncrement(int32& rDst)									{ return _InterlockedIncrement((volatile long*)&rDst) - 1; }
-int32 FAtomicDecrement(int32& rDst)									{ return _InterlockedDecrement((volatile long*)&rDst) + 1; }
+int32 FAtomicIncrement(int32& rDst)									{ return _InterlockedIncrement((volatile long*)&rDst); }
+int32 FAtomicDecrement(int32& rDst)									{ return _InterlockedDecrement((volatile long*)&rDst); }
 int32 FAtomicExchange(int32& rDst, int32 Val)						{ return _InterlockedExchange((volatile long*)&rDst, Val); }
 int32 FAtomicCompareExchange(int32& rDst, int32 Cmp, int32 Val)		{ return _InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
 
 uint32 FAtomicAdd(uint32& rDst, uint32 Add)							{ return _InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
 uint32 FAtomicSub(uint32& rDst, uint32 Sub)							{ return _InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
-uint32 FAtomicIncrement(uint32& rDst)								{ return _InterlockedIncrement((volatile long*)&rDst) - 1; }
-uint32 FAtomicDecrement(uint32& rDst)								{ return _InterlockedDecrement((volatile long*)&rDst) + 1; }
+uint32 FAtomicIncrement(uint32& rDst)								{ return _InterlockedIncrement((volatile long*)&rDst); }
+uint32 FAtomicDecrement(uint32& rDst)								{ return _InterlockedDecrement((volatile long*)&rDst); }
 uint32 FAtomicExchange(uint32& rDst, uint32 Val)					{ return _InterlockedExchange((volatile long*)&rDst, Val); }
 uint32 FAtomicCompareExchange(uint32& rDst, uint32 Cmp, uint32 Val)	{ return _InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
 
@@ -53,5 +53,3 @@ uint32 FByteSwap32(uint32 Value) 									{ return _byteswap_ulong(Value); }
 uint64 FByteSwap64(uint64 Value) 									{ return _byteswap_uint64(Value); }
 uint32 FBitScanForward32(uint32 Mask) 								{ unsigned long i; _BitScanForward(&i, Mask); return i; }
 uint32 FBitScanReverse32(uint32 Mask) 								{ unsigned long i; _BitScanReverse(&i, Mask); return i; }
-
-void FReadWriteBarrier()											{ _ReadWriteBarrier(); }

@@ -11,6 +11,8 @@
 #include "libc.h"
 #include "base.h"
 
+#define F_MEMORY_SAVE_STACKTRACE()	0	// Very slow
+
 // ----------------------------------------------------------------
 // Function:	FMemoryAllocatorTLSF
 // Description: N/A
@@ -174,6 +176,9 @@ namespace
 	// ----------------------------------------------------
 	struct SMemoryBlock
 	{
+#if F_MEMORY_SAVE_STACKTRACE()
+		FStackTrace		m_StackTrace;		// Stack trace for this allocation
+#endif
 		const char*		m_pFile;			// Filename in which the allocation was invoked
 		SMemoryBlock*	m_pNext;			// Pointer to next memory block
 		uint32			m_Size	: 24;		// m_Size of allocation
@@ -188,10 +193,24 @@ namespace
 
 	SMemoryBlock*	g_pFirst			= nullptr;
 	SMemoryStats	g_MemoryStats;
-	FMutexReentrant*			g_pMemMutex;
+	FMutexReentrant*g_pMemMutex;
 }
 
 //tlsf_pool g_hPool;
+
+// ----------------------------------------------------------------
+// Function:	PrintStackTrace
+// Description: N/A
+// ----------------------------------------------------------------
+static void PrintStackTrace(const FStackTrace& StackTrace)
+{
+	FTraceMessage("    Stack Trace:\n");
+
+	for (int i = 0; i < StackTrace.m_nFrames; i++)
+		FTraceMessage("    %i: %s\n", StackTrace.m_nFrames - i - 1, StackTrace.m_pFrames[i].m_Name);
+
+	FTraceMessage("\n");
+}
 
 // ----------------------------------------------------------------
 // Function:	AddBlock
@@ -286,6 +305,9 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 	pBlock->m_Line = Line;
 	pBlock->m_Flags = bArray ? MEMFLAG_ARRAY : 0;
 	pBlock->m_pFile = pFile;
+#if F_MEMORY_SAVE_STACKTRACE()
+	pBlock->m_StackTrace = FSystem::StackTraceCapture();
+#endif
 
 	// Initialize memory
 	FMemFill(pPtr + BLOCK_SIZE, Size, 0xCC);
@@ -320,6 +342,12 @@ static void DebugFree(void* pPtr, bool bArray)
 
 	SMemoryBlock* pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
+#if F_MEMORY_SAVE_STACKTRACE()
+	// Free stack trace
+	FSystem::StackTraceFree(pBlock->m_StackTrace);
+#endif
+
+	// Remove block from linked list
 	if (!RemoveBlock(pBlock))
 	{
 		// Dual delete or just a bad pointer
@@ -428,6 +456,9 @@ int NMemoryManager::DumpAllocations()
 	{
 		FStringTools::Format(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
 		FTraceMessage(Buffer);
+#if F_MEMORY_SAVE_STACKTRACE()
+		PrintStackTrace(pCurrentBlock->m_StackTrace);
+#endif
 
 		TotalLeakedBytes += pCurrentBlock->m_Size;
 		pCurrentBlock = pCurrentBlock->m_pNext;

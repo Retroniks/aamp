@@ -14,6 +14,8 @@ F_CLASS_REGISTER(FLayerLayout);
 // ----------------------------------------------------------------
 void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
+
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
 	for (int i = 0; i < m_Layers.GetLength(); i++)
@@ -35,6 +37,7 @@ void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, con
 // ----------------------------------------------------------------
 void FLayerLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	rArray = m_Layers;
 }
 
@@ -53,6 +56,7 @@ ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPr
 // ----------------------------------------------------------------
 void FLayerLayout::PushLayer(const FSharedPtr<FWidget>& Widget)
 {
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	m_Layers.PushBack(Widget);
 }
 
@@ -62,5 +66,6 @@ void FLayerLayout::PushLayer(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 void FLayerLayout::PopLayer()
 {
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	m_Layers.PopBack();
 }

@@ -7,6 +7,8 @@ function Target.Execute()
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE")
 	target.settings.cc.defines:Add("_HAS_ITERATOR_DEBUGGING=0")
 
+	target.settings.link.libs:Add("dbghelp")
+
 	if not x64 then
 		target.settings.cc.flags:Add("/arch:SSE2")	-- SSE required for fast int-float conversions
 	else

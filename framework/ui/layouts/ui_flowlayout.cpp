@@ -50,8 +50,8 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	int RowFreeSpace = LayoutRect.GetWidth();
 
 	LChildRectPair ChildRectPair;
-	FArrayInplace<LChildRectPair, 32> LeftAlignedRects;
-	FArrayInplace<LChildRectPair, 32> RightAlignedRects;
+	FArrayInplace<LChildRectPair, 32> LeftAlignedRects(true);
+	FArrayInplace<LChildRectPair, 32> RightAlignedRects(true);
 
 	for (int i = 0; i < nChildren; i++)
 	{

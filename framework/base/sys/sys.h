@@ -74,6 +74,21 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FSystem
+// Description:	N/A
+// ----------------------------------------------------------------
+struct FStackTrace
+{
+	struct LFrame
+	{
+		char m_Name[64];
+	};
+
+	LFrame* m_pFrames;
+	uint32 m_nFrames;
+};
+
+// ----------------------------------------------------------------
+// Class:		FSystem
 // Description:	Represent the underlying platform/OS
 //				Completely thread-safe
 // ----------------------------------------------------------------
@@ -102,6 +117,11 @@ public:
 
 	// Trace message (stdout and loggers)
 	static void Trace(const char* pMsg);
+	
+	// Capture current stack trace
+	static FStackTrace StackTraceCapture();
+	// Free a captured stack trace
+	static void StackTraceFree(FStackTrace&);
 
 	// Suspend execution of the current thread for the specified time
 	static void ThreadSleep(fp32 Seconds);

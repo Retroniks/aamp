@@ -46,7 +46,7 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 {
 	int Key = ReadKey();
 
-	if (FIsGraph(Key))
+	if (FStringTools::IsGraph(Key))
 	{
 		FInputEvent Event;
 		Event.ConstructCharEvent(0, (char)Key);

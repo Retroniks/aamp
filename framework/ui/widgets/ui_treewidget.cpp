@@ -268,7 +268,7 @@ bool FTreeWidget::Event_SelectUp(const FArrangedWidget& ArrangedWidget, const FS
 {
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
 	
-	FArrayInplace< FSharedPtr<FWidget>, 128 > FlattenedList;
+	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
 	GetFlattenedList(FlattenedList);
 
 	const int Length = FlattenedList.GetLength();
@@ -296,7 +296,7 @@ bool FTreeWidget::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWid
 {
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
 
-	FArrayInplace< FSharedPtr<FWidget>, 128 > FlattenedList;
+	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
 	GetFlattenedList(FlattenedList);
 
 	const int Length = FlattenedList.GetLength();

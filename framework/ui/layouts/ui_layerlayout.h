@@ -34,5 +34,8 @@ protected:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
 private:
+	// Layer array
 	FArray< FSharedPtr<FWidget> > m_Layers;
+	// Layers are usually access from multiple thread so we need to lock
+	FMutexReentrant m_Mutex;
 };

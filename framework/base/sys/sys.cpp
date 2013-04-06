@@ -90,6 +90,11 @@ FSystem::FSystem()
 // ----------------------------------------------------------------
 FSystem::~FSystem()
 {
+	F_ASSERT(m_Subsystems.GetLength() == 0);
+
+	m_Subsystems.ClearAndDeallocate();
+	m_MessageMutex.Reset();
+
 	NMemoryManager::DumpAllocations();
 	NMemoryManager::Finalize();
 
@@ -190,7 +195,6 @@ void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 	rDay = tinfo->tm_mday;
 }
 
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -214,17 +218,17 @@ FSpinLock::~FSpinLock()
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FSpinLock::Lock()
+void FSpinLock::Lock() const
 {
 	while (!TryLock())
-		;//FSystem::ThreadYield();
+		FSystem::ThreadYield();
 }
 
 // ----------------------------------------------------------------
 // Function:	TryLock
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSpinLock::TryLock()
+bool FSpinLock::TryLock() const
 {
 	return FAtomicExchange(m_Lock, 1) == 0;
 }
@@ -233,8 +237,7 @@ bool FSpinLock::TryLock()
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FSpinLock::Unlock()
+void FSpinLock::Unlock() const
 {
-	FReadWriteBarrier();
 	FAtomicExchange(m_Lock, 0);
 }

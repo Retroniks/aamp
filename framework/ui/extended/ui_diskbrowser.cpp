@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: ui_filebrowser.cpp
+// File: ui_diskbrowser.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -14,12 +14,12 @@
 #include <framework/ui/widgets/ui_listwidgets.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui.h>
-#include "ui_filebrowser.h"
+#include "ui_diskbrowser.h"
 
-F_CLASS_REGISTER(FFileBrowser);
+F_CLASS_REGISTER(FDiskBrowser);
 
-const FHashKey FileIcon			= "FFILEBROWSER.ICON.FILE";
-const FHashKey DirectoryIcon	= "FFILEBROWSER.ICON.DIRECTORY";
+const FHashKey FileIcon			= "FDISKBROWSER.ICON.FILE";
+const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 
 // ----------------------------------------------------------------
 // Function:	FFileListingJob
@@ -63,7 +63,7 @@ class FFileListWidget : public FIconStringListWidget
 public:
 	virtual bool OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 	{
-		ArrangedWidget.InvokeEvent("FFileBrowser:OnSelect", FNew FWidgetEvent_Select(GetThis()));
+		ArrangedWidget.InvokeEvent("FDiskBrowser:OnSelect", FNew FWidgetEvent_Select(GetThis()));
 		return true;
 	}
 
@@ -76,13 +76,19 @@ public:
 		}
 		return false;
 	}
+
+	virtual bool OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+	{
+		ArrangedWidget.InvokeEvent("FDiskBrowser:OnOK", nullptr);
+		return true;
+	}
 };
 
 // ----------------------------------------------------------------
-// Function:	FFileBrowser
+// Function:	FDiskBrowser
 // Description: N/A
 // ----------------------------------------------------------------
-FFileBrowser::FFileBrowser()
+FDiskBrowser::FDiskBrowser()
 {
 	m_pThreadPool = nullptr;
 	m_hListingJob = F_THREADPOOL_INVALID_JOB;
@@ -91,28 +97,28 @@ FFileBrowser::FFileBrowser()
 	GetFlagsRef().Add(FWidget::FLAG_UPDATE);
 
 	// Create widgets
-	FFileReader Reader("d:/code/jmbtech2/source/code/framework/ui/extended/ui_filebrowser.ui");
+	FFileReader Reader("d:/code/jmbtech2/source/code/framework/ui/extended/ui_diskbrowser.ui");
 	FPropertyTreeHashKey ChildProperties;
 	F_VERIFY( FPropertyUtil::LoadText(Reader, ChildProperties, nullptr) );
 
 	SetChild( CreateFromPropertyTree(ChildProperties) );
 
 	// Find widgets
-	m_pPathWidget = FindChild("FFileBrowser.Path")->SafeCast<FTextBox>();
-	m_pFileListWidget = FindChild("FFileBrowser.FileList")->SafeCast<FListView>();
+	m_pPathWidget = FindChild("FDiskBrowser.Path")->SafeCast<FTextBox>();
+	m_pFileListWidget = FindChild("FDiskBrowser.FileList")->SafeCast<FListView>();
 
 	// Register events
-	m_EventHandler.Register("FFileBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
-	m_EventHandler.Register("FFileBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
-	m_EventHandler.Register("FFileBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
-	m_EventHandler.Register("FFileBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
+	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
+	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
+	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
+	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
 }
 
 // ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	m_pThreadPool = rArrangedWidget.GetUserInterface()->GetThreadPool();
 
@@ -131,16 +137,26 @@ void FFileBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // Function:	OnFocusLost
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::OnFocusLost()
+void FDiskBrowser::OnFocusLost()
 {
-	F_BREAKPOINT;
+	m_ParamsOut.m_Result = RESULT_CANCEL;
+	m_CloseEvent.Signal();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnChildFocusLost
+// Description: N/A
+// ----------------------------------------------------------------
+void FDiskBrowser::OnChildFocusLost()
+{
+	OnFocusLost();
 }
 
 // ----------------------------------------------------------------
 // Function:	OnRemoved
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::OnRemoved(FUserInterface*)
+void FDiskBrowser::OnRemoved(FUserInterface*)
 {
 	m_ParamsOut.m_Result = RESULT_REMOVED;
 	m_CloseEvent.Signal();
@@ -150,7 +166,7 @@ void FFileBrowser::OnRemoved(FUserInterface*)
 // Function:	WaitListingJob
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::WaitListingJob()
+void FDiskBrowser::WaitListingJob()
 {
 	F_ASSERT(m_pThreadPool != nullptr);
 	m_pThreadPool->WaitJob(m_hListingJob);
@@ -160,7 +176,7 @@ void FFileBrowser::WaitListingJob()
 // Function:	ScheduleListingJob
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::ScheduleListingJob()
+void FDiskBrowser::ScheduleListingJob()
 {
 	F_ASSERT(m_pThreadPool != nullptr);
 
@@ -179,7 +195,7 @@ void FFileBrowser::ScheduleListingJob()
 // Function:	OnListingFinished
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::OnListingFinished(FThreadPoolJob* pJob)
+void FDiskBrowser::OnListingFinished(FThreadPoolJob* pJob)
 {
 	F_SCOPE_LOCK_MUTEX(m_ListingMutex);
 
@@ -193,7 +209,7 @@ void FFileBrowser::OnListingFinished(FThreadPoolJob* pJob)
 // Function:	UpdateFromListingResult
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileBrowser::UpdateFromListingResult()
+void FDiskBrowser::UpdateFromListingResult()
 {
 	F_SCOPE_LOCK_MUTEX(m_ListingMutex);
 
@@ -242,7 +258,7 @@ void FFileBrowser::UpdateFromListingResult()
 // Function:	Event_OnOK
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileBrowser::Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
+bool FDiskBrowser::Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
 {
 	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
 	m_ParamsOut.m_Result = RESULT_OK;
@@ -254,7 +270,7 @@ bool FFileBrowser::Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEv
 // Function:	Event_OnCancel
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileBrowser::Event_OnCancel(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
+bool FDiskBrowser::Event_OnCancel(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&)
 {
 	m_ParamsOut.m_Result = RESULT_CANCEL;
 	m_CloseEvent.Signal();
@@ -265,7 +281,7 @@ bool FFileBrowser::Event_OnCancel(const FArrangedWidget&, const FSharedPtr<FWidg
 // Function:	Event_OnSelect
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileBrowser::Event_OnSelect(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+bool FDiskBrowser::Event_OnSelect(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
 {
 	if (m_pThreadPool->TryWaitJob(m_hListingJob))
 	{
@@ -295,7 +311,7 @@ bool FFileBrowser::Event_OnSelect(const FArrangedWidget& ArrangedWidget, const F
 // Function:	Event_OnTypePath
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileBrowser::Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FDiskBrowser::Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FInputEvent& InputEvent = Event.DynamicCast<FWidgetEvent_Input>()->GetInputEvent();
 
@@ -320,33 +336,26 @@ bool FFileBrowser::Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWi
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-FFileBrowser::LResult FFileBrowser::Open(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
+FDiskBrowser::LResult FDiskBrowser::Open(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
 {
 	F_ASSERT(ParamsIn.m_Layer != nullptr);
 
 	// Create file browser object
-	FSharedPtr<FFileBrowser> FileBrowser = FClassFactory::Create<FFileBrowser>();
+	FSharedPtr<FDiskBrowser> FileBrowser = FClassFactory::Create<FDiskBrowser>();
 	FileBrowser->m_RootPath = ParamsIn.m_RootPath;
 	FileBrowser->m_RootPath.CleanUp();
 	FileBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
 	FileBrowser->m_RelativePath.CleanUp();
 
 	// Acquire user-interface lock and add file browser
-	pUI->LockMutex();
-	ParamsIn.m_Layer->PushLayer(FileBrowser);
-	pUI->UnlockMutex();
+	FileBrowser->Show(ParamsIn.m_Layer);
 
 	// Wait until closed
 	FileBrowser->m_CloseEvent.Wait();
 	rParamsOut = FileBrowser->m_ParamsOut;
 
-	if (rParamsOut.m_Result != RESULT_REMOVED)
-	{
-		// Acquire user-interface lock and remove file browser
-		pUI->LockMutex();
-		ParamsIn.m_Layer->PopLayer();
-		pUI->UnlockMutex();
-	}
+//	if (rParamsOut.m_Result != RESULT_REMOVED)
+		FileBrowser->Hide();
 
 	return rParamsOut.m_Result;
 }

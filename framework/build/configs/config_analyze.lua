@@ -3,10 +3,10 @@ ImportConfig("config_common.lua")
 function Config:Execute()
 	config.settings.config_ext = config.settings.config_ext .. "_a"
 
-	config.settings.cc.defines:Add("F_CONFIG_DEBUG")
-	config.settings.cc.defines:Add("F_ENABLE_ASSERT")
---	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG")
-	config.settings.cc.defines:Add("F_NATIVE_RTTI")
+	config.settings.cc.defines:Add("F_CONFIG_DEBUG=1")
+	config.settings.cc.defines:Add("F_ENABLE_ASSERT=1")
+--	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
+	config.settings.cc.defines:Add("F_NATIVE_RTTI=1")
 
 	if config.settings.cc.exe_c == "cl" then
 		config.settings.cc.flags:Add("/analyze")

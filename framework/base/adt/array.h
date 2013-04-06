@@ -822,8 +822,8 @@ template <typename T, int TCAPACITY, bool TMEMCOPY = false>
 class FArrayInplace : public FArray<T, TMEMCOPY>
 {
 public:
-	FArrayInplace(bool bAllowHeapGrow = false) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { }
-	FArrayInplace(const FArrayInplace<T, TCAPACITY, TMEMCOPY>& v, bool bAllowHeapGrow = false) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { *this = v; }
+	FArrayInplace(bool bAllowHeapGrow) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { }
+	FArrayInplace(const FArrayInplace<T, TCAPACITY, TMEMCOPY>& v, bool bAllowHeapGrow) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { *this = v; }
 	~FArrayInplace() { FArray<T, TMEMCOPY>::ClearAndDeallocate(); }
 
 	void operator = (const FArrayInplace<T, TCAPACITY, TMEMCOPY>& v) { FArray<T, TMEMCOPY>::operator = (v); }

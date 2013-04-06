@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_ENABLE_ASSERT
-
 #include <framework/base/base.h>
 
 // ----------------------------------------------------------------
@@ -19,5 +17,3 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 
 	FTraceMessage("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }
-
-#endif

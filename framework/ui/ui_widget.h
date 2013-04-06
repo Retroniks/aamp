@@ -47,8 +47,6 @@ public:
 	void ArrangeChild(const FStyleSheet*, FTextProcessor*, FWidget* pChild, const FCanvasRect& Rect, int Flags = 0);
 	// Invoke event
 	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
-	// Invoke event
-	bool InvokeAsyncEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
 	// Invalidate rectangle
 	void InvalidateRect() const;
 	// Returns a pointer to the arranged form of a specific widget
@@ -157,6 +155,8 @@ public:
 	virtual void OnFocus() { }
 	// Called when widget loses focus
 	virtual void OnFocusLost() { }
+	// Called when a child widget loses focus
+	virtual void OnChildFocusLost() { }
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) { }
 

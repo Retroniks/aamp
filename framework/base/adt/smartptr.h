@@ -7,13 +7,13 @@
 #pragma once
 
 #include <framework/base/base.h>
-
-#ifdef F_CONFIG_DEBUG
-//#	define F_SMARTPTR_VERIFY_THREAD
-#endif
+#include <framework/base/sys/mutex.h>
 
 template <class T> class FWeakPtr;
 
+#define IMPL 1
+#if IMPL == 0
+#include <atomic>
 // ----------------------------------------------------------------
 // Class:		FReferenceCount
 // Description: N/A
@@ -21,69 +21,89 @@ template <class T> class FWeakPtr;
 class FReferenceCount
 {
 public:
-	// ----------------------------------------------------------------
-	// Function:	FReferenceCount
-	// Description: N/A
-	// ----------------------------------------------------------------
-	FReferenceCount() : m_Strong(1), m_Weak(0)
-	{
-		InitVerifyThread();
-	}
+	FReferenceCount() : m_Hard(0), m_Weak(0) { }
 
-	// ----------------------------------------------------------------
-	// Function:	AddWeakReference
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void AddWeakReference()
-	{
-		VerifyThread();
-		m_Weak++;
-	}
+	// Increments weak reference count and returns the new value
+	F_FORCEINLINE int16 IncrementWeak() { return ++m_Weak; }
+	// Increments hard reference count and returns the new value
+	F_FORCEINLINE int16 IncrementHard() { return ++m_Hard; }
+	// Decrements weak reference count and returns the new value
+	F_FORCEINLINE int16 DecrementWeak() { F_ASSERT(m_Weak > 0); return --m_Weak; }
+	// Decrements hard reference count and returns the new value
+	F_FORCEINLINE int16 DecrementHard() { F_ASSERT(m_Hard > 0); return --m_Hard; }
+	// Returns the number of weak references
+	F_FORCEINLINE int16 GetWeakCount() { return m_Weak; }
+	// Returns the number of hard references
+	F_FORCEINLINE int16 GetHardCount() { return m_Hard; }
 
-	// ----------------------------------------------------------------
-	// Function:	AddStrongReference
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void AddStrongReference()
-	{
-		VerifyThread();
-		m_Strong++;
-	}
+private:
+	// Hard reference count
+	std::atomic<int16> m_Hard;
+	// Weak reference count
+	std::atomic<int16> m_Weak;
+};
+#elif IMPL == 1
+// ----------------------------------------------------------------
+// Class:		FReferenceCount
+// Description: N/A
+// ----------------------------------------------------------------
+class FReferenceCount
+{
+public:
+	FReferenceCount() : m_Hard(0), m_Weak(0) { }
 
-	// ----------------------------------------------------------------
-	// Function:	RemoveWeakReference
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void RemoveWeakReference()
-	{
-		VerifyThread();
-		m_Weak--;
-	}
+	// Increments weak reference count and returns the new value
+	F_FORCEINLINE int16 IncrementWeak() { return (int16)FAtomicIncrement(m_Weak); }
+	// Increments hard reference count and returns the new value
+	F_FORCEINLINE int16 IncrementHard() { return (int16)FAtomicIncrement(m_Hard); }
+	// Decrements weak reference count and returns the new value
+	F_FORCEINLINE int16 DecrementWeak() { F_ASSERT(m_Weak > 0); return (int16)FAtomicDecrement(m_Weak); }
+	// Decrements hard reference count and returns the new value
+	F_FORCEINLINE int16 DecrementHard() { F_ASSERT(m_Hard > 0); return (int16)FAtomicDecrement(m_Hard); }
+	// Returns the number of weak references
+	F_FORCEINLINE int16 GetWeakCount() { return (int16)m_Weak; }
+	// Returns the number of hard references
+	F_FORCEINLINE int16 GetHardCount() { return (int16)m_Hard; }
 
-	// ----------------------------------------------------------------
-	// Function:	RemoveStrongReference
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void RemoveStrongReference()
-	{
-		VerifyThread();
-		m_Strong--;
-	}
+private:
+	// Hard reference count
+	int32 m_Hard;
+	// Weak reference count
+	int32 m_Weak;
+};
+#elif IMPL == 2
+#pragma pack(push, 1)
+// ----------------------------------------------------------------
+// Class:		FReferenceCount
+// Description: N/A
+// ----------------------------------------------------------------
+class FReferenceCount
+{
+public:
+	FReferenceCount() : m_Hard(0), m_Weak(0) { }
 
-#ifdef F_SMARTPTR_VERIFY_THREAD
-	void InitVerifyThread();
-	void VerifyThread();
-	int m_ThreadID;
-#else
-	void InitVerifyThread() { }
-	void VerifyThread() { }
-#endif
+	// Increments weak reference count and returns the new value
+	F_FORCEINLINE int16 IncrementWeak() { return ++m_Weak; }
+	// Increments hard reference count and returns the new value
+	F_FORCEINLINE int16 IncrementHard() { return ++m_Hard; }
+	// Decrements weak reference count and returns the new value
+	F_FORCEINLINE int16 DecrementWeak() { F_ASSERT(m_Weak > 0); return --m_Weak; }
+	// Decrements hard reference count and returns the new value
+	F_FORCEINLINE int16 DecrementHard() { F_ASSERT(m_Hard > 0); return --m_Hard; }
+	// Returns the number of weak references
+	F_FORCEINLINE int16 GetWeakCount() { return m_Weak; }
+	// Returns the number of hard references
+	F_FORCEINLINE int16 GetHardCount() { return m_Hard; }
 
-	// Strong reference count
-	int16 m_Strong;
+private:
+	uint8 a;
+	// Hard reference count
+	int16 m_Hard;
 	// Weak reference count
 	int16 m_Weak;
 };
+#pragma pack(pop)
+#endif
 
 // ----------------------------------------------------------------
 // Class:		FSharedPtr
@@ -111,6 +131,7 @@ public:
 	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(FNew FReferenceCount)
 	{
 		F_ASSERT(p != nullptr);
+		m_pRefCount->IncrementHard();
 	}
 
 	// ----------------------------------------------------------------
@@ -120,8 +141,8 @@ public:
 	F_FORCEINLINE explicit FSharedPtr(T* p, FReferenceCount* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 	{
 		F_ASSERT(m_pPtr && m_pRefCount);
-		F_ASSERT(m_pRefCount->m_Strong > 0);
-		m_pRefCount->AddStrongReference();
+		F_ASSERT(m_pRefCount->GetHardCount() > 0);
+		m_pRefCount->IncrementHard();
 	}
 
 	// ----------------------------------------------------------------
@@ -134,7 +155,7 @@ public:
 		{
 			m_pPtr = p.m_pPtr;
 			m_pRefCount = p.m_pRefCount;
-			m_pRefCount->AddStrongReference();
+			m_pRefCount->IncrementHard();
 		}
 	}
 
@@ -149,7 +170,7 @@ public:
 		{
 			m_pPtr = safe_cast<T>(p.m_pPtr);
 			m_pRefCount = p.m_pRefCount;
-			m_pRefCount->AddStrongReference();
+			m_pRefCount->IncrementHard();
 		}
 	}
 
@@ -168,19 +189,14 @@ public:
 	// ----------------------------------------------------------------
 	void Reset(T* pPtr = nullptr)
 	{
-		if (m_pRefCount)
+		// Delete object if this is the only reference to it
+		if (m_pRefCount && m_pRefCount->DecrementHard() == 0)
 		{
-			F_ASSERT(m_pRefCount->m_Strong > 0 && m_pRefCount->m_Weak >= 0);
-
-			// Delete object if this is the only reference to it
-			if (m_pRefCount->m_Strong <= 1)
-				F_SAFEDELETE(m_pPtr);
-
-			m_pRefCount->RemoveStrongReference();
-
 			// Delete reference count object if this is the last smart pointer object
-			if (m_pRefCount->m_Strong == 0 && m_pRefCount->m_Weak == 0)
+			if (m_pRefCount->GetWeakCount() == 0)
 				F_SAFEDELETE(m_pRefCount);
+
+			F_SAFEDELETE(m_pPtr);
 		}
 
 		m_pPtr = nullptr;
@@ -194,33 +210,33 @@ public:
 	// Function:	operator =
 	// Description: N/A
 	// ----------------------------------------------------------------
-	FSharedPtr<T>& operator = (const FSharedPtr<T>& p)
+	FSharedPtr<T>& operator = (const FSharedPtr<T>& sp)
 	{
-		Reset();
-
-		m_pPtr = p.m_pPtr;
-		m_pRefCount = p.m_pRefCount;
-
-		if (m_pRefCount)
+		if (m_pRefCount != sp.m_pRefCount)
 		{
-			F_ASSERT(m_pRefCount->m_Strong > 0);
-			m_pRefCount->AddStrongReference();
+			if (sp)
+				sp.m_pRefCount->IncrementHard();
+
+			Reset();
+
+			m_pPtr = sp.m_pPtr;
+			m_pRefCount = sp.m_pRefCount;
 		}
 
 		return *this;
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	GetStrongRefCount
+	// Function:	GetHardReferenceCount
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int GetStrongRefCount() const
+	int GetHardReferenceCount() const
 	{
 		if (m_pPtr == nullptr || m_pRefCount == nullptr)
 			return 0;
 
-		F_ASSERT(m_pRefCount->m_Strong > 0 && m_pRefCount->m_Weak >= 0);
-		return m_pRefCount->m_Strong;
+		F_ASSERT(m_pRefCount->GetHardCount() > 0 && m_pRefCount->GetWeakCount() >= 0);
+		return m_pRefCount->GetHardCount();
 	}
 
 	// ----------------------------------------------------------------
@@ -230,7 +246,7 @@ public:
 	template <typename T2>
 	FSharedPtr<T2> StaticCast() const
 	{
-		if (m_pPtr && m_pRefCount && m_pRefCount->m_Strong > 0)
+		if (m_pPtr && m_pRefCount)
 			return FSharedPtr<T2>(static_cast<T2*>(m_pPtr), m_pRefCount);
 		else
 			return FSharedPtr<T2>();
@@ -243,7 +259,7 @@ public:
 	template <typename T2>
 	FSharedPtr<T2> DynamicCast() const
 	{
-		if (m_pPtr && m_pRefCount && m_pRefCount->m_Strong > 0)
+		if (m_pPtr && m_pRefCount)
 		{
 			T2* pPtr = m_pPtr->template DynamicCast<T2>();
 			if (pPtr)
@@ -260,7 +276,7 @@ public:
 	F_FORCEINLINE bool 	operator <  (const FSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
 	F_FORCEINLINE bool 	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
 	F_FORCEINLINE bool 	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
-	F_FORCEINLINE operator T* ()								const	{ if(m_pPtr) { F_ASSERT(m_pRefCount && GetStrongRefCount() > 0); } return m_pPtr; }
+	F_FORCEINLINE operator T* ()								const	{ return m_pPtr; }
 
 private:
 	template <typename T0, typename T1>	friend FSharedPtr<T0> safe_cast(const FSharedPtr<T1>&);
@@ -291,13 +307,14 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	FWeakPtr(const FWeakPtr<T>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
+	FWeakPtr(const FWeakPtr<T>& wp) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
-		if (p.Lock() != nullptr)
+		FSharedPtr<T> sp = wp.Lock();
+		if (sp)
 		{
-			m_pPtr = p.m_pPtr;
-			m_pRefCount = p.m_pRefCount;
-			m_pRefCount->AddWeakReference();
+			m_pPtr = sp.m_pPtr;
+			m_pRefCount = sp.m_pRefCount;
+			m_pRefCount->IncrementWeak();
 		}
 	}
 
@@ -306,15 +323,14 @@ public:
 	// Description: N/A
 	// ----------------------------------------------------------------
 	template <typename T2>
-	FWeakPtr(const FWeakPtr<T2>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
+	FWeakPtr(const FWeakPtr<T2>& wp) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
-		FSharedPtr<T> p2 = p.Lock();
-
-		if (p2)
+		FSharedPtr<T> sp = wp.Lock();
+		if (sp)
 		{
-			m_pPtr = p2.m_pPtr;
-			m_pRefCount = p2.m_pRefCount;
-			m_pRefCount->AddWeakReference();
+			m_pPtr = sp.m_pPtr;
+			m_pRefCount = sp.m_pRefCount;
+			m_pRefCount->IncrementWeak();
 		}
 	}
 
@@ -322,13 +338,13 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	FWeakPtr(const FSharedPtr<T>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
+	FWeakPtr(const FSharedPtr<T>& sp) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
-		if (p)
+		if (sp)
 		{
-			m_pPtr = p.m_pPtr;
-			m_pRefCount = p.m_pRefCount;
-			m_pRefCount->AddWeakReference();
+			m_pPtr = sp.m_pPtr;
+			m_pRefCount = sp.m_pRefCount;
+			m_pRefCount->IncrementWeak();
 		}
 	}
 
@@ -337,15 +353,14 @@ public:
 	// Description: N/A
 	// ----------------------------------------------------------------
 	template <typename T2>
-	FWeakPtr(const FSharedPtr<T2>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
+	FWeakPtr(const FSharedPtr<T2>& sp) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
-		FSharedPtr<T> p2 = p;
-
+		FSharedPtr<T> p2 = sp;
 		if (p2)
 		{
 			m_pPtr = p2.m_pPtr;
 			m_pRefCount = p2.m_pRefCount;
-			m_pRefCount->AddWeakReference();
+			m_pRefCount->IncrementWeak();
 		}
 	}
 
@@ -364,16 +379,9 @@ public:
 	// ----------------------------------------------------------------
 	void Reset()
 	{
-		if (m_pRefCount)
-		{
-			F_ASSERT(m_pRefCount->m_Strong >= 0 && m_pRefCount->m_Weak > 0);
-
-			m_pRefCount->RemoveWeakReference();
-
-			// Delete reference count object if this is the last smart pointer object
-			if (m_pRefCount->m_Weak == 0 && m_pRefCount->m_Strong == 0)
-				F_SAFEDELETE(m_pRefCount);
-		}
+		// Delete reference count object if this is the last smart pointer object
+		if (m_pRefCount && m_pRefCount->DecrementWeak() == 0 && m_pRefCount->GetHardCount() == 0)
+			F_SAFEDELETE(m_pRefCount);
 
 		m_pPtr = nullptr;
 		m_pRefCount = nullptr;
@@ -385,51 +393,42 @@ public:
 	// ----------------------------------------------------------------
 	FSharedPtr<T> Lock() const
 	{
-		bool bExpired = m_pPtr == nullptr || m_pRefCount == nullptr || m_pRefCount->m_Strong == 0;
-
-		if (bExpired)
-			return FSharedPtr<T>();
-		else
+		if (m_pRefCount && m_pRefCount->GetHardCount() > 0)
 			return FSharedPtr<T>(m_pPtr, m_pRefCount);
+		else
+			return FSharedPtr<T>();
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	operator =
 	// Description: N/A
 	// ----------------------------------------------------------------
-	FWeakPtr<T>& operator = (const FWeakPtr<T>& w)
+	FWeakPtr<T>& operator = (const FWeakPtr<T>& wp)
 	{
-		Reset();
-
-		if (w.Lock())
+		if (m_pRefCount != wp.m_pRefCount)
 		{
-			m_pPtr = w.m_pPtr;
-			m_pRefCount = w.m_pRefCount;
+			Reset();
 
-			F_ASSERT(m_pRefCount->m_Strong > 0);
-			m_pRefCount->AddWeakReference();
+			FSharedPtr<T> sp = wp.Lock();
+			if (sp)
+			{
+				m_pPtr = sp.m_pPtr;
+				m_pRefCount = sp.m_pRefCount;
+				m_pRefCount->IncrementWeak();
+			}
 		}
 
 		return *this;
 	}
 
-	F_FORCEINLINE bool	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !IsExpired(); }
-	F_FORCEINLINE bool	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  IsExpired(); }
-	F_FORCEINLINE bool	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !IsExpired(); }
-	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  IsExpired(); }
+	F_FORCEINLINE bool	operator == (const FWeakPtr<T>& o) const 	{ return m_pPtr == o.m_pPtr && !IsExpired(); }
+	F_FORCEINLINE bool	operator != (const FWeakPtr<T>& o) const 	{ return m_pPtr != o.m_pPtr ||  IsExpired(); }
+	F_FORCEINLINE bool	operator == (const FSharedPtr<T>& o) const 	{ return m_pPtr == o.m_pPtr && !IsExpired(); }
+	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o) const 	{ return m_pPtr != o.m_pPtr ||  IsExpired(); }
 
 private:
-	// ----------------------------------------------------------------
-	// Function:	IsExpired
-	// Description: N/A
-	// ----------------------------------------------------------------
-	bool IsExpired() const
-	{
-		if (m_pPtr == nullptr || m_pRefCount == nullptr)
-			return true;
-
-		return m_pRefCount->m_Strong == 0;
-	}
+	// Returns true if pointer is expired
+	bool IsExpired() const { return m_pRefCount ? m_pRefCount->GetHardCount() == 0 : true; }
 
 	T* m_pPtr;
 	FReferenceCount* m_pRefCount;

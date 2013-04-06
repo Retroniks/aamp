@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/string.h>
-#include <framework/base/delegate.h>
+#include <framework/base/adt/delegate.h>
 #include <framework/ui/ui_widget.h>
 
 // ----------------------------------------------------------------

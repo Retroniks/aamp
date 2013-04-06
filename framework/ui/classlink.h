@@ -23,7 +23,7 @@ F_CLASS_LINK(FStackLayout);
 F_CLASS_LINK(FLayerLayout);
 F_CLASS_LINK(FColorWidget);
 F_CLASS_LINK(FColorPicker);
-F_CLASS_LINK(FFileBrowser);
+F_CLASS_LINK(FDiskBrowser);
 F_CLASS_LINK(FPropertyGrid);
 F_CLASS_LINK(FScrollBarVertical);
 F_CLASS_LINK(FVerticalSplitLayout);

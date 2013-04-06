@@ -1,16 +1,24 @@
 #include <framework/base/base.h>
 #include <framework/base/random.h>
-#include <framework/base/delegate.h>
 #include <framework/base/adt/map.h>
 #include <framework/base/adt/path.h>
 #include <framework/base/adt/string.h>
+#include <framework/base/adt/delegate.h>
+#include <framework/base/sys/threadpool.h>
 #include <framework/base/math/math.h>
+#include <framework/base/time/timer.h>
+#include <memory>
 
-/*
-#include "smartptr_mt.h"
+#if 0
+#	define FSharedPtr std::shared_ptr
+#	define FWeakPtr std::weak_ptr
+#	define Reset reset
+#	define Lock lock
+#	define GetHardReferenceCount use_count
+#endif
 
-FSharedPtr2<int> A(FNew int);
-FSharedPtr2<int> B(FNew int);
+FSharedPtr<int> A(FNew int);
+FSharedPtr<int> B(FNew int);
 
 class XSmartPtrTest : public FThreadPoolJob
 {
@@ -19,48 +27,43 @@ public:
 	{
 		for (int i = 0; i < 1000000; i++)
 		{
-			//FWeakPtr2<int> C = A; 
-			//FWeakPtr2<int> D = B; 
-			//FSharedPtr2<int> E = C.Lock(); 
-			//FSharedPtr2<int> F = D.Lock();
+			FWeakPtr<int> C = A; 
+			FWeakPtr<int> D = B; 
+			FSharedPtr<int> E = C.Lock(); 
+			FSharedPtr<int> F = D.Lock();
 
-			//E = F;
-			//F.Reset();
-			FSharedPtr2<int> E = A;
-		}
+			E = F;
+			F.Reset();
+			E = C.Lock();
+			F = B;
+			B = F;
+
+			C = D;
+			C = C;
+//			A.Reset(FNew int);
+
+			//if ( !(i & 15) )
+			//	A.Reset();
+
+			//FSharedPtr<int> E = A;
+
+			//if ( !(i & 31) )
+			//	A.Reset(FNew int);
+ 		}
 	}
 };
 
-#include <framework/base/timer.h>
 int main(int nArgs, char** ppArgs)
 {
 	FScopeTimer t("Test", 0.0f);
-	FThreadPool ThreadPool(1);
+	FThreadPool ThreadPool("Test", 4);
 
-	FReadWriteBarrier();
-
-	ThreadPool.AddJob(FNew XSmartPtrTest);
-	ThreadPool.AddJob(FNew XSmartPtrTest);
-	ThreadPool.AddJob(FNew XSmartPtrTest);
-	ThreadPool.AddJob(FNew XSmartPtrTest);
+	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
+	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
+	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
+	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
 	ThreadPool.WaitAllJobs();
 
-	F_ASSERT(A.GetUseCount() == 1);
-	F_ASSERT(B.GetUseCount() == 1);
-}
-*/
-
-float Gaussian(float x, float y, float q = 3.0f)
-{
-	return FMath::Exp( -(x*x + y*y) / (2*q*q) ) / (F_FP32_PI2*q*q);
-}
-
-int main(int nArgs, char** ppArgs)
-{
-	FPath a = FPath::ConstructFilename("c:\\foo/\\bar/test.exe");
-	FPath b = FPath::ConstructDirectory("c:\\foo/\\//bar/test\\\\\\");
-
-	for (int y = 0; y < 3)
-
-	return 0;
+	F_VERIFY(A.GetHardReferenceCount() == 1);
+	F_VERIFY(B.GetHardReferenceCount() == 1);
 }

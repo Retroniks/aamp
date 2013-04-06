@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <framework/base/delegate.h>
 #include <framework/base/adt/map.h>
+#include <framework/base/adt/delegate.h>
 #include "ui_widget.h"
 
 class FStringHash;
