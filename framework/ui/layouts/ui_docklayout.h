@@ -6,15 +6,15 @@
 
 #pragma once
 
-#include <framework/ui/layouts/ui_layout.h>
+#include <framework/ui/ui_compoundwidget.h>
 
 // ----------------------------------------------------------------
 // Class:		FDockLayout
 // Description: N/A
 // ----------------------------------------------------------------
-class FDockLayout : public FLayout
+class FDockLayout : public FCompoundWidget
 {
-	F_CLASS_DECLARE(FDockLayout, FLayout);
+	F_CLASS_DECLARE(FDockLayout, FCompoundWidget);
 
 public:
 	enum LDock

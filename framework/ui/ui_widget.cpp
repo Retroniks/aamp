@@ -19,61 +19,82 @@ const char* g_ppFlagNames[] = { "update", "textcenter", "textright", nullptr };
 // ----------------------------------------------------------------
 FArrangedWidget::FArrangedWidget()
 {
-	m_pWidget = nullptr;
 	m_pParent = nullptr;
-	m_ppChildren = nullptr;
-	m_nChildren = m_nChildrenCapacity = 0;
+	m_pUserInterface = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FArrangedWidget
+// Description: N/A
+// ----------------------------------------------------------------
+FArrangedWidget::~FArrangedWidget()
+{
+	Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Clear
+// Description: N/A
+// ----------------------------------------------------------------
+void FArrangedWidget::Clear()
+{
+	for (int i = 0; i < m_Children.GetLength(); i++)
+		FDelete m_Children[i];
+
+	m_Widget.Reset();
+	m_Children.Clear();
+	m_pParent = nullptr;
+	m_pUserInterface = nullptr;
 }
 
 // ----------------------------------------------------------------
 // Function:	ArrangeRoot
 // Description: N/A
 // ----------------------------------------------------------------
-void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FWidget* pRoot, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
 {
+	Clear();
+
 	m_Rect = Rect;
-	m_pWidget = pRoot;
-	m_pParent = nullptr;
-	m_ppChildren = nullptr;
-	m_nChildren = m_nChildrenCapacity = 0;
+	m_Widget = Root;
 	m_pUserInterface = pUserInterface;
 
-	pRoot->OnArrange(pStyleSheet, pTextProcessor, *this);
+	Root->OnArrange(pStyleSheet, pTextProcessor, *this);
 }
 
 // ----------------------------------------------------------------
 // Function:	ArrangeChild
 // Description: N/A
 // ----------------------------------------------------------------
-void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FWidget* pChild, const FCanvasRect& Rect, int Flags)
+void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect, int Flags)
 {
-	F_ASSERT(pChild && pChild->GetThis());
+	F_ASSERT(Child != nullptr);
 
-	FCanvasRect AlignedRect = pChild->Align(pStyleSheet, pTextProcessor, Rect);
+	FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
-		FMemoryAllocatorLinear& rAllocator = m_pUserInterface->GetAllocator();
+		//FMemoryAllocatorLinear& rAllocator = m_pUserInterface->GetAllocator();
 
-		if (m_nChildren >= m_nChildrenCapacity)
-		{
-			// Allocate room for children
-			m_nChildrenCapacity = (uint16)FMath::RoundNextPow2(FMax(8, m_nChildren + 1));
-			FArrangedWidget** ppNewChildren = (FArrangedWidget**)rAllocator.Alloc(m_nChildrenCapacity * sizeof(FArrangedWidget*));
-			FMemCopy(ppNewChildren, m_ppChildren, m_nChildren * sizeof(FArrangedWidget*));
-			m_ppChildren = ppNewChildren;
-		}
+		//if (m_nChildren >= m_nChildrenCapacity)
+		//{
+		//	// Allocate room for children
+		//	m_nChildrenCapacity = (uint16)FMath::RoundNextPow2(FMax(8, m_nChildren + 1));
+		//	FArrangedWidget** ppNewChildren = (FArrangedWidget**)rAllocator.Alloc(m_nChildrenCapacity * sizeof(FArrangedWidget*));
+		//	FMemCopy(ppNewChildren, m_ppChildren, m_nChildren * sizeof(FArrangedWidget*));
+		//	m_ppChildren = ppNewChildren;
+		//}
 
-		FArrangedWidget* pArrangedChild = rAllocator.New<FArrangedWidget>();
+		FArrangedWidget* pArrangedChild = FNew FArrangedWidget;
 		pArrangedChild->m_Rect = AlignedRect;
 		pArrangedChild->m_Flags = (LFlags)Flags;
-		pArrangedChild->m_pWidget = pChild;
+		pArrangedChild->m_Widget = Child;
 		pArrangedChild->m_pParent = this;
 		pArrangedChild->m_pUserInterface = m_pUserInterface;
 
-		pChild->OnArrange(pStyleSheet, pTextProcessor, *pArrangedChild);
+		m_Children.PushBack(pArrangedChild);
 
-		m_ppChildren[m_nChildren++] = pArrangedChild;
+		Child->OnArrange(pStyleSheet, pTextProcessor, *pArrangedChild);
 	}
 }
 
@@ -83,7 +104,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 // ----------------------------------------------------------------
 FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 {
-	return m_pWidget->GetContentRect(pStyleSheet, m_Rect);
+	return m_Widget->GetContentRect(pStyleSheet, m_Rect);
 }
 
 // ----------------------------------------------------------------
@@ -92,7 +113,7 @@ FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 // ----------------------------------------------------------------
 FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 {
-	if (m_pWidget == Widget)
+	if (m_Widget == Widget)
 		return this;
 
 	const int nChildren = GetNumChildren();
@@ -112,7 +133,7 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) const
 {
-	if (m_pWidget == Widget)
+	if (m_Widget == Widget)
 		return this;
 
 	const int nChildren = GetNumChildren();
@@ -132,7 +153,7 @@ const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) 
 // ----------------------------------------------------------------
 FArrangedWidget* FArrangedWidget::FindParent(const FStringHash& Name)
 {
-	if (m_pWidget->GetName() == Name)
+	if (m_Widget->GetName() == Name)
 		return this;
 	if (m_pParent)
 		return m_pParent->FindParent(Name);
@@ -157,9 +178,9 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 	const FArrangedWidget* pArrangedWidget = this;
 	while (pArrangedWidget)
 	{
-		FWidgetEventHandler* pEventHandler = pArrangedWidget->m_pWidget->GetEventHandler();
+		FWidgetEventHandler* pEventHandler = pArrangedWidget->m_Widget->GetEventHandler();
 
-		if (pEventHandler && pEventHandler->Invoke(*pArrangedWidget, NameHash, Event))
+		if (pEventHandler && pEventHandler->Invoke(*this, NameHash, Event))
 			return true; // Successfully invoked the event
 
 		pArrangedWidget = pArrangedWidget->m_pParent;
@@ -179,15 +200,6 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 void FArrangedWidget::InvalidateRect() const
 {
 	m_pUserInterface->InvalidateRect(m_Rect);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetWidget
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FArrangedWidget::GetWidget() const
-{
-	return m_pWidget->GetThis();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

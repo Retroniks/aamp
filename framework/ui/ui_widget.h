@@ -39,12 +39,14 @@ public:
 	};
 
 	FArrangedWidget();
-	~FArrangedWidget() { } // Never called so don't put any members that allocate memory in this structure
+	~FArrangedWidget();
 
+	// Clear
+	void Clear();
 	// Arrange root widget. This will clear the hierarchy
-	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FTextProcessor*, FWidget* pRoot, const FCanvasRect& Rect);
+	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
 	// Arrange a child
-	void ArrangeChild(const FStyleSheet*, FTextProcessor*, FWidget* pChild, const FCanvasRect& Rect, int Flags = 0);
+	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect, int Flags = 0);
 	// Invoke event
 	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
 	// Invalidate rectangle
@@ -57,19 +59,19 @@ public:
 	FArrangedWidget* FindParent(const FStringHash& Name);
 
 	// Returns the number of children
-	int GetNumChildren() const { return m_nChildren; }
+	int GetNumChildren() const { return m_Children.GetLength(); }
 	// Returns the rectangle used for layout child widgets
 	FCanvasRect GetLayoutRect(const FStyleSheet*) const;
 	// Returns the widgets arranged rectangle (not including margin)
 	const FCanvasRect& GetRect() const { return m_Rect; }
 	// Returns a specific child
-	FArrangedWidget& GetChild(int iChild) { return *m_ppChildren[iChild]; }
+	FArrangedWidget& GetChild(int iChild) { return *m_Children[iChild]; }
 	// Returns a specific child
-	const FArrangedWidget& GetChild(int iChild) const { return *m_ppChildren[iChild]; }
+	const FArrangedWidget& GetChild(int iChild) const { return *m_Children[iChild]; }
 	// Returns the parent. Will return NULL if this is the root widget
 	const FArrangedWidget* GetParent() const { return m_pParent; }
 	// Returns the actual widget
-	FSharedPtr<FWidget> GetWidget() const;
+	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
 	// Return flags
 	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the user interface
@@ -83,15 +85,11 @@ private:
 	// Pointer to user interface
 	FUserInterface* m_pUserInterface;
 	// This widget
-	FWidget* m_pWidget;
+	FSharedPtr<FWidget> m_Widget;
 	// Parent arranged widget
 	FArrangedWidget* m_pParent;
 	// Children
-	FArrangedWidget** m_ppChildren;
-	// Current number of children
-	uint16 m_nChildren;
-	// Maximum number of children the current allocation can hold
-	uint16 m_nChildrenCapacity;
+	FArray<FArrangedWidget*> m_Children;
 };
 
 // ----------------------------------------------------------------

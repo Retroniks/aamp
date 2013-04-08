@@ -11,8 +11,8 @@
 #include "ui_stylesheet.h"
 
 static const char* g_SizeRuleEnumStr[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
-static const char* g_VerticalAlignmentEnumStr[] = { "top", "center", "bottom", nullptr };
-static const char* g_HorizontalAlignmentEnumStr[] = { "left", "center", "right" , nullptr };
+static const char* g_VerticalAlignmentEnumStr[] = { "above", "top", "center", "bottom", "below", nullptr };
+static const char* g_HorizontalAlignmentEnumStr[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 
 // ----------------------------------------------------------------
 // Function:	Paint
@@ -160,8 +160,8 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment, F_RECT_VALIGN_TOP);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_HorizontalAlignmentEnumStr, m_HorizontalAlignment, F_RECT_HALIGN_LEFT);
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_HorizontalAlignmentEnumStr, m_HorizontalAlignment);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

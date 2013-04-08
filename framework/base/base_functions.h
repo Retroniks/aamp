@@ -77,7 +77,7 @@ template <typename T0, typename T1> F_FORCEINLINE const T0* safe_cast(const T1* 
 {
 #if defined F_NATIVE_RTTI
 	T0* Casted = dynamic_cast<T0*>(pObject);
-	F_ASSERT(Casted != nullptr);
+	F_ASSERT2(Casted != nullptr, "Invalid safe_cast");
 	return Casted;
 #else
 	return static_cast<T0*>(pObject);

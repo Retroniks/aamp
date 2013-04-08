@@ -22,7 +22,7 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	int nChildren = m_Children.GetLength();
 	for (int i = 0; i < nChildren; i++)
 	{
-		FWidget* pChild = m_Children[i];
+		const FSharedPtr<FWidget>& Child = m_Children[i];
 		LDock Dock = m_ChildrenDock[i];
 		ivec2 DesiredSize;
 
@@ -31,22 +31,22 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		switch (Dock)
 		{
 		case DOCK_TOP:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
+			DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
 			LayoutRect.MoveTopEdge(DesiredSize[1]);
 			ChildRect.SetBottom(LayoutRect.GetTop());
 			break;
 		case DOCK_LEFT:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
+			DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
 			LayoutRect.MoveLeftEdge(DesiredSize[0]);
 			ChildRect.SetRight(LayoutRect.GetLeft());
 			break;
 		case DOCK_BOTTOM:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
+			DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
 			LayoutRect.MoveBottomEdge(-DesiredSize[1]);
 			ChildRect.SetTop(LayoutRect.GetBottom());
 			break;
 		case DOCK_RIGHT:
-			DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
+			DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
 			LayoutRect.MoveRightEdge(-DesiredSize[0]);
 			ChildRect.SetLeft(LayoutRect.GetRight());
 			break;
@@ -55,7 +55,7 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 			break;
 		}
 
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);
 
 		// If no space is left just return	
 		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)

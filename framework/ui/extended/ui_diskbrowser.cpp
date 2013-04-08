@@ -348,7 +348,7 @@ FDiskBrowser::LResult FDiskBrowser::Open(FUserInterface* pUI, const LOpenParamsI
 	FileBrowser->m_RelativePath.CleanUp();
 
 	// Acquire user-interface lock and add file browser
-	FileBrowser->Show(ParamsIn.m_Layer);
+	FileBrowser->Show(ParamsIn.m_Layer, ParamsIn.m_AlignRelative);
 
 	// Wait until closed
 	FileBrowser->m_CloseEvent.Wait();

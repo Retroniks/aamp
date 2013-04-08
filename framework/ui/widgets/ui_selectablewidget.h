@@ -8,7 +8,7 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/ui_widget.h>
-#include <framework/ui/layouts/ui_layout.h>
+#include <framework/ui/layouts/ui_filllayout.h>
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_Select

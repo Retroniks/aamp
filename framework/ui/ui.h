@@ -58,6 +58,8 @@ public:
 	FSharedPtr<FWidget> GetFocusedWidget() { return m_FocusedWidget.Lock(); }
 	// Returns the currently focused arranged widget
 	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_pFocusedWidgetArranged; }
+	// Returns a pointer to the arranged form of a specific widget
+	const FArrangedWidget* FindArrangedWidget(const FSharedPtr<FWidget>& Widget) const { return m_ArrangedWidgetRoot.Find(Widget); }
 
 	// Returns the currently hovered widget
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
@@ -115,7 +117,7 @@ private:
 	// Arranged form of hovered widget
 	FArrangedWidget* m_pHoveredWidgetArranged;
 	// Arranged widget structure
-	FArrangedWidget m_ArrangedWidgets;
+	FArrangedWidget m_ArrangedWidgetRoot;
 	// Memory allocator for allocation of arranged widgets
 	FMemoryAllocatorLinear m_Allocator;
 	// Thread pool for async events

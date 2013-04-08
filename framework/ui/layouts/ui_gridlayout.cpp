@@ -4,15 +4,15 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "ui_layout.h"
+#include <framework/ui/ui_compoundwidget.h>
 
 // ----------------------------------------------------------------
 // Class:		FGridLayout
 // Description: N/A
 // ----------------------------------------------------------------
-class FGridLayout : public FMapLayout
+class FGridLayout : public FCompoundWidgetMapped
 {
-	F_CLASS_DECLARE(FGridLayout, FMapLayout);
+	F_CLASS_DECLARE(FGridLayout, FCompoundWidgetMapped);
 
 public:
 	FGridLayout() : m_nRows(1), m_nColumns(1) { }
@@ -63,14 +63,12 @@ void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 
 	for (LChildrenMap::LIterator It = m_Children.GetIterator(); It; ++It)
 	{
-		FWidget* pChild = *It;
-
 		int GridIndex = It.GetKey();
 		int GridX = (GridIndex % m_nColumns) * GridWidth + LayoutRect.GetLeft();
 		int GridY = (GridIndex / m_nColumns) * GridHeight + LayoutRect.GetTop();
 
 		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, pChild, ChildRect);
+		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, *It, ChildRect);
 	}
 }
 

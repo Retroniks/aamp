@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/adt/flagfield.h>
+#include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
-#include <framework/ui/layouts/ui_layout.h>
 
 class FScrollBar;
 
@@ -16,9 +16,9 @@ class FScrollBar;
 // Class:		FStackLayout
 // Description: N/A
 // ----------------------------------------------------------------
-class FStackLayout : public FLinearLayout
+class FStackLayout : public FCompoundWidgetLinear
 {
-	F_CLASS_DECLARE(FStackLayout, FLinearLayout);
+	F_CLASS_DECLARE(FStackLayout, FCompoundWidgetLinear);
 
 	enum LStackLayoutFlag
 	{

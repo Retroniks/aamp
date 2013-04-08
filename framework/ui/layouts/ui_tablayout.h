@@ -8,7 +8,7 @@
 
 #include <framework/base/adt/array.h>
 #include <framework/ui/ui_event.h>
-#include <framework/ui/layouts/ui_layout.h>
+#include <framework/ui/ui_compoundwidget.h>
 
 class FLabel;
 class FButton;
@@ -17,9 +17,9 @@ class FButton;
 // Class:		FTabLayout
 // Description: N/A
 // ----------------------------------------------------------------
-class FTabLayout : public FLayout
+class FTabLayout : public FCompoundWidget
 {
-	F_CLASS_DECLARE(FTabLayout, FLayout);
+	F_CLASS_DECLARE(FTabLayout, FCompoundWidget);
 
 	struct LTab
 	{

@@ -5,15 +5,15 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_stylesheet.h>
-#include "ui_layout.h"
+#include <framework/ui/ui_compoundwidget.h>
 
 // ----------------------------------------------------------------
 // Class:		FFlowLayout
 // Description: N/A
 // ----------------------------------------------------------------
-class FFlowLayout : public FLinearLayout
+class FFlowLayout : public FCompoundWidgetLinear
 {
-	F_CLASS_DECLARE(FFlowLayout, FLinearLayout);
+	F_CLASS_DECLARE(FFlowLayout, FCompoundWidgetLinear);
 
 	struct LChildRectPair
 	{

@@ -6,15 +6,15 @@
 
 #pragma once
 
-#include <framework/ui/layouts/ui_layout.h>
+#include <framework/ui/ui_compoundwidget.h>
 
 // ----------------------------------------------------------------
 // Class:		FLayerLayout
 // Description: N/A
 // ----------------------------------------------------------------
-class FLayerLayout : public FLayout
+class FLayerLayout : public FCompoundWidget
 {
-	F_CLASS_DECLARE(FLayerLayout, FLayout);
+	F_CLASS_DECLARE(FLayerLayout, FCompoundWidget);
 
 public:
 	// Arrange children

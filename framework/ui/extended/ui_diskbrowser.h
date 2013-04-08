@@ -7,9 +7,9 @@
 #pragma once
 
 #include <framework/base/adt/path.h>
-#include <framework/ui/layouts/ui_layout.h>
 #include <framework/ui/layouts/ui_layerlayout.h>
 #include <framework/ui/widgets/ui_window.h>
+#include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
 
 class FTextBox;
@@ -61,6 +61,8 @@ public:
 	{
 		// Parent widget
 		FSharedPtr<FLayerLayout> m_Layer;
+		// Align relative to
+		FSharedPtr<FWidget> m_AlignRelative;
 		// Root path
 		FPath m_RootPath;
 		// Initial path relative to root

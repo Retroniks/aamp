@@ -66,3 +66,66 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 	// Still nothing found
 	return FSharedPtr<FWidget>();
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	AddChildFromProperties
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+{
+	F_ASSERT2(!m_Child, "Only one child allowed");
+	m_Child = Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetChildren
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetSingle::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
+{
+	rArray.Clear();
+	if (m_Child)
+		rArray.PushBack(m_Child);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	AddChildFromProperties
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+{
+	m_Children.PushBack(Widget);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	AddChildFromProperties
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+{
+	int LayoutSlot;
+
+	if (Properties.GetValue("LAYOUTSLOT", LayoutSlot))
+		m_Children[LayoutSlot] = Widget;
+	else
+		F_ASSERT2(false, "'LAYOUTSLOT' key is missing or is of the wrong type");
+}
+
+// ----------------------------------------------------------------
+// Function:	GetChildren
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetMapped::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
+{
+	rArray.Clear();
+	rArray.Reserve(m_Children.GetLength());
+
+	for (LChildrenMap::LConstIterator It = m_Children.GetIterator(); It; ++It)
+		rArray.PushBack(*It);
+}

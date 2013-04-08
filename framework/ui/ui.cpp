@@ -77,7 +77,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 		ArrangeRecursively(pStyleSheet, pTextProcessor, Viewport);
 
 		// Update arranged widgets
-		UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgets);
+		UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgetRoot);
 
 		// Find the widget hovered by the mouse cursor
 		FSharedPtr<FWidget> NewHoveredWidget = FindHoveredWidget();
@@ -90,8 +90,8 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 			NewHoveredWidget = m_LockedFocusWidget;
 		}
 
-		m_pHoveredWidgetArranged = m_ArrangedWidgets.Find(NewHoveredWidget);
-		m_pFocusedWidgetArranged = m_ArrangedWidgets.Find(m_FocusedWidget.Lock());
+		m_pHoveredWidgetArranged = m_ArrangedWidgetRoot.Find(NewHoveredWidget);
+		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(m_FocusedWidget.Lock());
 
 		ivec2 MousePosition = InputState.GetMousePosition();
 		if (MousePosition != m_MousePosition)
@@ -107,7 +107,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 			if (PrevHoveredWidget)
 			{
 				// OnMouseLeave
-				FArrangedWidget* pWidget = m_ArrangedWidgets.Find(PrevHoveredWidget);
+				FArrangedWidget* pWidget = m_ArrangedWidgetRoot.Find(PrevHoveredWidget);
 				if (pWidget)
 					PrevHoveredWidget->OnMouseLeave(*pWidget, InputState);
 			}
@@ -130,7 +130,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 	// Paint arranged widgets
 	pCanvas->PushViewport(Viewport);
-	PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgets);
+	PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgetRoot);
 	pCanvas->PopViewport();
 
 	// Clear invalidated rects
@@ -253,7 +253,7 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo
 // ----------------------------------------------------------------
 void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport)
 {
-	m_ArrangedWidgets.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
+	m_ArrangedWidgetRoot.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
 }
 
 // ----------------------------------------------------------------
@@ -322,8 +322,8 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FUserInterface::FindHoveredWidget()
 {
-	if (m_ArrangedWidgets.GetWidget())
-		return GetHoveredWidgetHelper(m_ArrangedWidgets);
+	if (m_ArrangedWidgetRoot.GetWidget())
+		return GetHoveredWidgetHelper(m_ArrangedWidgetRoot);
 
 	return FSharedPtr<FWidget>();
 }

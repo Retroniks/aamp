@@ -27,3 +27,80 @@ public:
 	// Finds a specific widget in the hierarchy
 	FSharedPtr<FWidget> FindChild(const FStringHash& Name);
 };
+
+// ----------------------------------------------------------------
+// Class:		FCompoundWidgetSingle
+// Description: Helper class for compounds widgets that have one child
+// ----------------------------------------------------------------
+class FCompoundWidgetSingle : public FCompoundWidget
+{
+	F_CLASS_DECLARE(FCompoundWidgetSingle, FCompoundWidget);
+
+public:
+	// Set the child
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
+
+	// Set child widget
+	void SetChild(const FSharedPtr<FWidget>& Widget) { m_Child = Widget; }
+	// Returns child widget
+	const FSharedPtr<FWidget>& GetChild() const { return m_Child; }
+
+protected:
+	// Single child
+	FSharedPtr<FWidget> m_Child;
+};
+
+// ----------------------------------------------------------------
+// Class:		FCompoundWidgetLinear
+// Description: Helper class for compounds widgets that prefer a
+//				linear array of children
+// ----------------------------------------------------------------
+class FCompoundWidgetLinear : public FCompoundWidget
+{
+	F_CLASS_DECLARE(FCompoundWidgetLinear, FCompoundWidget);
+
+public:
+	// Adds a child
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
+
+	// Adds a child at the end
+	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
+	// Removes the child with the specified index
+	void RemoveChild(int iChild) { m_Children.RemoveAt(iChild); }
+	// Removes all children
+	void RemoveAllChildren() { m_Children.Clear(); }
+	// Returns the number of children
+	int GetNumChildren() const { return m_Children.GetLength(); }
+	// Returns a child from index
+	FSharedPtr<FWidget> GetChild(int iIndex) const { return m_Children[iIndex]; }
+
+protected:
+	// Array of children
+	FArray< FSharedPtr<FWidget> > m_Children;
+};
+
+// ----------------------------------------------------------------
+// Class:		FCompoundWidgetMapped
+// Description: Helper class for compounds widgets that prefer to
+//				map children to slots
+// ----------------------------------------------------------------
+class FCompoundWidgetMapped : public FCompoundWidget
+{
+	F_CLASS_DECLARE(FCompoundWidgetMapped, FCompoundWidget);
+
+	typedef FMap< int16, FSharedPtr<FWidget> > LChildrenMap;
+
+public:
+	// Adds a child
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	// Returns all children
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
+
+protected:
+	// Slot to children map
+	LChildrenMap m_Children;
+};

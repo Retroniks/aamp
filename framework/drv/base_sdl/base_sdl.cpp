@@ -107,7 +107,7 @@ static int SDLThreadMain(void* pData)
 FThread::FThread() : m_bTerminate(false)
 {
 	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
-	m_pPrivateData = FNew (m_PrivateStorage) FThreadPrivateData;
+	m_pPrivateData = FPlacementNew (m_PrivateStorage) FThreadPrivateData;
 	m_pPrivateData->m_pThread = this;
 }
 
@@ -160,13 +160,14 @@ FMutexReentrant::FMutexReentrant()
 FMutexReentrant::~FMutexReentrant()
 {
 	SDL_DestroyMutex((SDL_mutex*)m_hHandle);
+	m_hHandle = nullptr;
 }
 
 // ----------------------------------------------------------------
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock()
+void FMutexReentrant::Lock() const
 {
 	SDL_LockMutex((SDL_mutex*)m_hHandle);
 }
@@ -175,7 +176,7 @@ void FMutexReentrant::Lock()
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock()
+void FMutexReentrant::Unlock() const
 {
 	SDL_UnlockMutex((SDL_mutex*)m_hHandle);
 }

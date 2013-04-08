@@ -5,15 +5,15 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_stylesheet.h>
-#include "ui_layout.h"
+#include <framework/ui/ui_compoundwidget.h>
 
 // ----------------------------------------------------------------
 // Class:		FSplitLayout
 // Description: N/A
 // ----------------------------------------------------------------
-class FSplitLayout : public FLinearLayout
+class FSplitLayout : public FCompoundWidgetLinear
 {
-	F_CLASS_DECLARE(FSplitLayout, FLinearLayout);
+	F_CLASS_DECLARE(FSplitLayout, FCompoundWidgetLinear);
 
 public:
 	enum LSplitPosition
