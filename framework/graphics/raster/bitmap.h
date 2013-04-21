@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: image.h
+// File: bitmap.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -26,10 +26,10 @@ struct FPalette
 typedef FSharedPtr<FPalette> FPaletteSP;
 
 // ----------------------------------------------------------------
-// Class:		FImage
+// Class:		FBitmap
 // Description: Graphical image representation
 // ----------------------------------------------------------------
-class FImage
+class FBitmap
 {
 public:
 	// ----------------------------------------------------------------
@@ -56,7 +56,7 @@ public:
 		fp32 m_pKernel[3][3];	// YxX
 	};
 
-	enum EFormat
+	enum LFormat
 	{
 		FMT_UNASSIGNED,
 		FMT_GREY8,			// 8-bit
@@ -67,11 +67,11 @@ public:
 	};
 
 public:
-	FImage();
-	FImage(const FImage&);
-	~FImage();
+	FBitmap();
+	FBitmap(const FBitmap&);
+	~FBitmap();
 
-	bool Create(EFormat Format, int Width, int Height, void* pData = nullptr);
+	bool Create(LFormat Format, int Width, int Height, void* pData = nullptr);
 	void Destroy();
 
 	bool Load(FInputStream&);
@@ -81,7 +81,7 @@ public:
 	void ClearToBlack();
 	void ClearToColor(const FColor32& Color);
 
-	void Blit(FImage& rDstImage, ivec2 SrcPos, ivec2 DstPos, ivec2 Size);
+	void Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size);
 
 	void SetRawData(uint8* pData);
 	void SetPalette(const FPaletteSP&);
@@ -95,10 +95,10 @@ public:
 	FColor32 MakeColor(int r, int g, int b, int a = 255);
 
 	void ApplyFilter(const LFilter& Filter);
-	void ApplyFilter(const LFilter& Filter, FImage& rOutput);
+	void ApplyFilter(const LFilter& Filter, FBitmap& rOutput);
 
-	void GenerateMipmap(FImage& rDest, int MipLevel);
-	void GenerateNormalMap(FImage& rDest, fp32 Slope = 255.0f);
+	void GenerateMipmap(FBitmap& rDest, int MipLevel);
+	void GenerateNormalMap(FBitmap& rDest, fp32 Slope = 255.0f);
 
 	bool IsValid() const;
 	int GetPitch() const			{ return m_Width; }
@@ -111,9 +111,9 @@ public:
 	uint8* GetDataPtr()				{ return m_pData; }
 	const uint8* GetDataPtr() const	{ return m_pData; }
 	FPaletteSP GetPalette() const	{ return m_Palette; }
-	EFormat GetFormat() const		{ return m_Format; }
+	LFormat GetFormat() const		{ return m_Format; }
 
-	void operator = (const FImage&);
+	void operator = (const FBitmap&);
 
 private:
 	void RepeatPosition(int& rX, int& rY);
@@ -123,5 +123,5 @@ private:
 	int16 m_Width;
 	int16 m_Height;
 	uint8 m_BytesPerPixel;
-	EFormat m_Format : 8;
+	LFormat m_Format : 8;
 };

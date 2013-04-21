@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/time/time.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/adt/delegate.h>
 #include <framework/ui/ui_widget.h>
@@ -40,11 +41,11 @@ public:
 	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Paint button
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
-	//
+	// Mouse click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
-	//
+	// Mouse release event
 	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
-	//
+	// Mouse leave event
 	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
 
 	// Set button text
@@ -66,6 +67,7 @@ protected:
 private:
 	FString m_Text;
 	FStringHash m_Event;
+	FTimestamp m_ConstructTime;
 
 	LType m_Type;
 	LStatus m_Status;

@@ -6,7 +6,7 @@
 
 #include <framework/base/adt/smartptr.h>
 #include <framework/base/adt/array.h>
-#include <framework/base/sys/mutex.h>
+#include <framework/base/conc/mutex.h>
 #include "tracelog.h"
 
 static FMutexReentrant g_LogMutex;

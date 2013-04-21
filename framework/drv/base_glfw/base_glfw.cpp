@@ -8,8 +8,8 @@
 
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/sys/sys.h>
-#include <framework/base/sys/mutex.h>
-#include <framework/base/sys/thread.h>
+#include <framework/base/conc/mutex.h>
+#include <framework/base/conc/thread.h>
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
@@ -105,6 +105,7 @@ FThread::FThread() : m_bTerminate(false)
 {
 	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
 	m_pPrivateData = FPlacementNew (m_PrivateStorage) FThreadPrivateData;
+	F_ASSERT(m_pPrivateData != nullptr);
 	m_pPrivateData->m_pThread = this;
 }
 

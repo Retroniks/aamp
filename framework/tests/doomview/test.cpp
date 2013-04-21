@@ -12,7 +12,7 @@
 #include <framework/base/math/intersect.h>
 #include <framework/base/sys/sys.h>
 #include <framework/input/inputdrv.h>
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 #include "display.h"
 #include "render.h"
 #include "world.h"

@@ -41,7 +41,7 @@ private:
 	void LoadPlayPal();
 	void LoadColorMap();
 	void LoadTextureDef(const char* pLumpName);
-	void LoadPicture(const FString& Name, FImage&);
+	void LoadPicture(const FString& Name, FBitmap&);
 
 	void LoadLump(DWorld* pWorld, int iEntry);
 	void LoadLump_Vertices(DWorld* pWorld, int LumpSize);

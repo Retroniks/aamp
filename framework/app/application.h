@@ -49,7 +49,7 @@ public:
 
 private:
 	FSharedPtr<FInputState> m_InputState;
+	FAtomicFlag m_bTerminate;
 	FStepInfo m_StepInfo;
-	volatile bool m_bTerminate;
 	fp32 m_DesiredFrameTime;
 };

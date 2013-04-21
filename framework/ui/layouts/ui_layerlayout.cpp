@@ -56,6 +56,7 @@ ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPr
 // ----------------------------------------------------------------
 void FLayerLayout::PushLayer(const FSharedPtr<FWidget>& Widget)
 {
+	F_ASSERT(Widget != nullptr);
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	m_Layers.PushBack(Widget);
 }

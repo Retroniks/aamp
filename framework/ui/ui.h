@@ -6,8 +6,9 @@
 
 #pragma once
 
-#include <framework/base/sys/mutex.h>
-#include <framework/base/sys/threadpool.h>
+#include <framework/base/conc/mutex.h>
+#include <framework/base/conc/threadpool.h>
+#include <framework/base/mem/allocator_linear.h>
 #include <framework/graphics/raster/canvas.h>
 #include "ui_event.h"
 
@@ -32,6 +33,8 @@ public:
 	void InvalidateRect(const FCanvasRect&);
 	// Invalidate entire screen to force a repaint of everything
 	void InvalidateScreen();
+	// Invoke event
+	bool InvokeEvent(const FStringHash& NameHash, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent);
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
@@ -54,8 +57,10 @@ public:
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget);
 	// Sets the currently focused widget
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget);
+	// Returns the root widget
+	FSharedPtr<FWidget> GetRootWidget() const { return m_RootWidget; }
 	// Returns the currently focused widget
-	FSharedPtr<FWidget> GetFocusedWidget() { return m_FocusedWidget.Lock(); }
+	FSharedPtr<FWidget> GetFocusedWidget() const { return m_FocusedWidget.Lock(); }
 	// Returns the currently focused arranged widget
 	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_pFocusedWidgetArranged; }
 	// Returns a pointer to the arranged form of a specific widget

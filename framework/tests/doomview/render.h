@@ -5,7 +5,7 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/math.h>
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/util/color.h>
 
 const int VP_WIDTH			= 1280;
@@ -112,11 +112,11 @@ public:
 		FDeleteArray m_pData;
 	}
 
-	void Create(const FImage& Image, bool bSky, bool bFlip)
+	void Create(const FBitmap& Bitmap, bool bSky, bool bFlip)
 	{
 		m_bSky = bSky;
-		m_Width = Image.GetWidth();
-		m_Height = Image.GetHeight();
+		m_Width = Bitmap.GetWidth();
+		m_Height = Bitmap.GetHeight();
 		m_WidthBit = FMath::Log2((uint32)m_Width);
 		m_HeightBit = FMath::Log2((uint32)m_Height);
 		m_pData = FNew uint8 [m_Width * m_Height];
@@ -126,7 +126,7 @@ public:
 			for (int y = 0; y < m_Height; y++)
 			{
 				for (int x = 0; x < m_Width; x++)
-					m_pData[x*m_Height+y] = Image.GetPixel8(x, y);
+					m_pData[x*m_Height+y] = Bitmap.GetPixel8(x, y);
 			}
 		}
 		else
@@ -134,7 +134,7 @@ public:
 			for (int y = 0; y < m_Height; y++)
 			{
 				for (int x = 0; x < m_Width; x++)
-					m_pData[y*m_Width+x] = Image.GetPixel8(x, y);
+					m_pData[y*m_Width+x] = Bitmap.GetPixel8(x, y);
 			}
 		}
 	}

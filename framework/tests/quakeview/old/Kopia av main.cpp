@@ -1,5 +1,5 @@
 #include <allegro.h>
-#include <foo/func/image.h>
+#include <foo/func/bitmap.h>
 #include <foo/func/filestream.h>
 #include <framework/math/math.h>
 #include <framework/math/vector2.h>

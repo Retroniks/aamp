@@ -47,7 +47,8 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	int nChildren = m_Children.GetLength();
 	int RowHeight = 0;
 	int RowPosition = LayoutRect.GetTop();
-	int RowFreeSpace = LayoutRect.GetWidth();
+	int RowWidthLeft = LayoutRect.GetWidth();
+	int HeightLeft = LayoutRect.GetHeight();
 
 	LChildRectPair ChildRectPair;
 	FArrayInplace<LChildRectPair, 32> LeftAlignedRects(true);
@@ -56,9 +57,9 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	for (int i = 0; i < nChildren; i++)
 	{
 		FWidget* pChild = m_Children[i];
-		ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
+		ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, ivec2(RowWidthLeft, HeightLeft));
 
-		if (DesiredSize.x > RowFreeSpace)
+		if (DesiredSize.x > RowWidthLeft)
 		{
 			ArrangeLeftAlignedRow(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, LeftAlignedRects, RowHeight);
 			ArrangeRightAlignedRow(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, RightAlignedRects, RowHeight);
@@ -66,8 +67,9 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 			RightAlignedRects.Clear();
 			LeftAlignedRects.Clear();
 
-			RowFreeSpace = LayoutRect.GetWidth();
+			RowWidthLeft = LayoutRect.GetWidth();
 			RowPosition += RowHeight;
+			HeightLeft -= RowHeight;
 			RowHeight = 0;
 		}
 
@@ -79,7 +81,7 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		else
 			LeftAlignedRects.PushBack(ChildRectPair);
 
-		RowFreeSpace -= DesiredSize.x;
+		RowWidthLeft -= DesiredSize.x;
 		RowHeight = FMax(RowHeight, DesiredSize.y);
 	}
 
@@ -142,6 +144,7 @@ ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	int nChildren = m_Children.GetLength();
 	ivec2 DesiredSize(0, 0);
 
+	// TODO: Handle if we go past LayoutSize.x
 	for (int i = 0; i < nChildren; i++)
 	{
 		FWidget* pChild = m_Children[i];

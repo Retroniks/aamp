@@ -13,7 +13,7 @@
 #include <framework/graphics/util/color.h>
 #include <framework/drv/drv.h>
 
-class FImage;
+class FBitmap;
 class FString;
 class FTexture;
 class FRenderAttrib;
@@ -412,7 +412,7 @@ public:
 	virtual ~FTexture();
 
 	// Creates a color texture
-	bool Create(const FImage&, FRenderTextureFilter Filter, FRenderTextureClamp Clamp);
+	bool Create(const FBitmap&, FRenderTextureFilter Filter, FRenderTextureClamp Clamp);
 	// Creates a color texture from file
 	bool Create(const FString& Filename, FRenderTextureFilter Filter, FRenderTextureClamp Clamp);
 	// Creates a texture
@@ -434,8 +434,8 @@ public:
 	inline bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
 public:
+	FAtomicPointer m_pLocalData;
 	FRenderBackendResource* m_pResource;
-	void* m_pLocalData;
 
 	int16 m_Width;
 	int16 m_Height;
@@ -456,7 +456,7 @@ class FRenderBuffer
 
 	struct LPendingUpdate
 	{
-		void* m_pLocalData;
+		FAtomicPointer m_pLocalData;
 		int32 m_ByteOffset;
 		int32 m_ByteWidth;
 		bool m_bNeedFree;
@@ -721,12 +721,3 @@ typedef FWeakPtr<FTexture> FTextureWP;
 typedef FSharedPtr<FTexture> FTextureSP;
 typedef FWeakPtr<FRenderTarget> FRenderTargetWP;
 typedef FSharedPtr<FRenderTarget> FRenderTargetSP;
-
-// ----------------------------------------------------------------
-// Debugging
-#ifdef F_CONFIG_RELEASE
-#	define F_RENDER_CHECKERRORS
-#else
-	void F_RENDER_CheckErrors(const char* pFile, int Line);
-#	define F_RENDER_CHECKERRORS F_RENDER_CheckErrors(__FILE__, __LINE__)
-#endif

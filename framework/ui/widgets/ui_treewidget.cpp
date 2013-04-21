@@ -7,6 +7,7 @@
 #include <framework/base/math/math.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/widgets/ui_selectablewidget.h>
+#include <framework/ui/ui.h>
 #include "ui_treewidget.h"
 
 F_CLASS_REGISTER(FTreeWidget);
@@ -264,9 +265,9 @@ void FTreeWidget::GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList)
 // Function:	Event_SelectUp
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectUp(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 	
 	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
 	GetFlattenedList(FlattenedList);
@@ -279,7 +280,7 @@ bool FTreeWidget::Event_SelectUp(const FArrangedWidget& ArrangedWidget, const FS
 			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i - 1].DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(Event->GetSource());
+				NewSelected->Select(pUI);
 				return true;
 			}
 		}
@@ -292,9 +293,9 @@ bool FTreeWidget::Event_SelectUp(const FArrangedWidget& ArrangedWidget, const FS
 // Function:	Event_SelectDown
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 
 	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
 	GetFlattenedList(FlattenedList);
@@ -307,7 +308,7 @@ bool FTreeWidget::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWid
 			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i + 1].DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(Event->GetSource());
+				NewSelected->Select(pUI);
 				return true;
 			}
 		}
@@ -320,10 +321,10 @@ bool FTreeWidget::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWid
 // Function:	Event_SelectLeft
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectLeft(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FArrangedWidget& Selected = Event->GetSource();
-	const FArrangedWidget* pParent = Selected.GetParent();
+	const FArrangedWidget* pSelected = pUI->FindArrangedWidget(Event->GetSource());
+	const FArrangedWidget* pParent = pSelected->GetParent();
 
 	FSharedPtr<FTreeWidget> ParentTreeWidget = pParent->GetWidget().DynamicCast<FTreeWidget>();
 
@@ -343,7 +344,7 @@ bool FTreeWidget::Event_SelectLeft(const FArrangedWidget& ArrangedWidget, const 
 
 			FSharedPtr<FSelectableWidget> Selectable = Root.DynamicCast<FSelectableWidget>();
 			if (Selectable)
-				Selectable->Select(ArrangedWidget);
+				Selectable->Select(pUI);
 		}
 	}
 
@@ -354,17 +355,17 @@ bool FTreeWidget::Event_SelectLeft(const FArrangedWidget& ArrangedWidget, const 
 // Function:	Event_SelectRight
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectRight(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FArrangedWidget& Selected = Event->GetSource();
-	const FArrangedWidget* pParent = Selected.GetParent();
+	const FArrangedWidget* pSelected = pUI->FindArrangedWidget(Event->GetSource());
+	const FArrangedWidget* pParent = pSelected->GetParent();
 
 	FSharedPtr<FTreeWidget> ParentTreeWidget = pParent->GetWidget().DynamicCast<FTreeWidget>();
 
 	if (ParentTreeWidget)
 	{
 		if (ParentTreeWidget->IsExpanded())
-			Event_SelectDown(ArrangedWidget, Event);
+			Event_SelectDown(pUI, Event);
 		else
 			ParentTreeWidget->SetExpanded(true);
 	}

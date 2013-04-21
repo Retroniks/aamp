@@ -47,9 +47,9 @@ private:
 	// Scroll to the specified item
 	void ScrollToItem(const FSharedPtr<FWidget>&);
 	// Event sent by FSelectableWidget
-	bool Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
-	bool Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectDown(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	FWidgetEventHandler m_EventHandler;

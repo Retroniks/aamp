@@ -536,7 +536,7 @@ TENUM FPropertyTree<TKEY>::ParseEnum(LKeyCRef Key, const char** ppTbl, TENUM Def
 	if (!GetValue(Key, Str))
 		return Default;
 
-	return Str.ParseEnum<TENUM>(ppTbl, Default, Base);
+	return Str.ParseEnum<TENUM>(ppTbl, Base);
 }
 
 // ----------------------------------------------------------------

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/conc/atomic.h>
 
 // ----------------------------------------------------------------
 // Class:		FMutexReentrant
@@ -51,7 +52,7 @@ public:
 	void Unlock() const;
 
 private:
-	mutable uint32 m_Lock;
+	mutable FAtomic32 m_Lock;
 };
 
 // ----------------------------------------------------------------

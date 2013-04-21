@@ -9,10 +9,10 @@ function Config:Execute()
 		config.settings.cc.flags:Add("/O2")			-- maximize speed
 		config.settings.cc.flags:Add("/GR-")		-- disable rtti
 		config.settings.cc.flags:Add("/GS-")		-- disable security checks
---		config.settings.cc.flags:Add("/GL")			-- global optimizations
+		config.settings.cc.flags:Add("/GL")			-- global optimizations
 
---		config.settings.lib.flags:Add("/LTCG")		-- link-time code generation
---		config.settings.link.flags:Add("/LTCG")		-- link-time code generation
+		config.settings.lib.flags:Add("/LTCG")		-- link-time code generation
+		config.settings.link.flags:Add("/LTCG")		-- link-time code generation
 
 		config.settings.cc.flags:Add("/Z7")
 		config.settings.link.flags:Add("/DEBUG")

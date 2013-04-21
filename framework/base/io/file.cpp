@@ -354,3 +354,8 @@ void FBlockFileWriter::Close()
 {
 	m_File.Close();
 }
+
+#ifdef F_COMPILER_CL
+#	undef ftell
+#	undef fseek
+#endif

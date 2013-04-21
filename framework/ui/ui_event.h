@@ -21,19 +21,15 @@ class FWidgetEvent : public FClass
 	F_CLASS_DECLARE(FWidgetEvent, FClass);
 
 public:
-	typedef FDelegate2<const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&, bool> LDelegate;
-
-	FWidgetEvent() : m_pSource(nullptr) { }
+	typedef FDelegate2<FUserInterface*, const FSharedPtr<FWidgetEvent>&, bool> LDelegate;
 
 	// Set event source
-	void SetSource(const FArrangedWidget* pSource) { m_pSource = pSource; }
-	// Returns the arranged form of the widget that emitted this event
-	const FArrangedWidget& GetSource() const { return *m_pSource; }
-	// Return the widget that emitted this event
-	FSharedPtr<FWidget> GetSourceWidget() const { return m_pSource->GetWidget()->GetThis(); }
+	void SetSource(const FSharedPtr<FWidget>& Source) { m_Source = Source; }
+	// Returns the widget that emitted this event
+	const FSharedPtr<FWidget>& GetSource() const { return m_Source; }
 
 private:
-	FArrangedWidget const* m_pSource;
+	FSharedPtr<FWidget> m_Source;
 };
 
 // ----------------------------------------------------------------
@@ -54,7 +50,7 @@ public:
 	// Register an event
 	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&, bool bAsync = false);
 	// Invoke an event
-	bool Invoke(const FArrangedWidget& ArrangedOwner, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
+	bool Invoke(FUserInterface* pUI, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
 	LEventMap m_Events;

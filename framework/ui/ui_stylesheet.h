@@ -27,14 +27,6 @@ enum FUIColorPalette
 	F_UI_MAX_COLORS,
 };
 
-// Brush type
-enum FUIBrushType
-{
-	F_UI_BRUSHTYPE_TILED,
-	F_UI_BRUSHTYPE_STRECHED,
-	F_UI_BRUSHTYPE_CENTERED,
-};
-
 // Global style flags
 enum FGlobalStyleFlags
 {
@@ -45,18 +37,31 @@ enum FGlobalStyleFlags
 // Class:		FUIBrush
 // Description: N/A
 // ----------------------------------------------------------------
-struct FUIBrush
+class FUIBrush
 {
+public:
+	// Brush type
+	enum LDrawType
+	{
+		F_UI_BRUSHTYPE_TILE,		// Tile the entire texture inside of the input rectangle
+		F_UI_BRUSHTYPE_CENTER,		// Center the unscaled texture in the input rectangle
+		F_UI_BRUSHTYPE_BOX,			// A 3x3 box where the sides and the middle stretch based on the margin
+		F_UI_BRUSHTYPE_OUTERBORDER,	// A 3x3 border outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
+	};
+
 	FUIBrush() : m_pTexture(nullptr) { }
+	~FUIBrush() { }
 
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
-	// Paint as F_UI_BRUSHTYPE_TILED
-	void PaintTiled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as F_UI_BRUSHTYPE_CENTERED
-	void PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as F_UI_BRUSHTYPE_STRECHED_WITH_MARGIN
-	void PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as F_UI_BRUSHTYPE_TILE
+	void PaintTypeTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as F_UI_BRUSHTYPE_CENTER
+	void PaintTypeCenter(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as F_UI_BRUSHTYPE_BOX
+	void PaintTypeBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as F_UI_BRUSHTYPE_OUTERBORDER
+	void PaintTypeOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
 	// Returns the texture width
 	int GetWidth() const { return m_TextureRect.GetWidth(); }
@@ -65,8 +70,13 @@ struct FUIBrush
 	// Returns the texture dimensions
 	ivec2 GetDimensions() const { return m_TextureRect.GetDimensions(); }
 
+private:
+	// Paint a 3x3 box with optional middle
+	void PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const;
+
+public:
 	// Brush type
-	FUIBrushType m_Type;
+	LDrawType m_Type;
 	// Texture
 	FTexture* m_pTexture;
 	// Texture coordinates
@@ -101,6 +111,8 @@ struct FStyle
 	FHashKey m_FontName;
 	// Brush name hash
 	FHashKey m_BrushName;
+	// Shadow brush name hash
+	FHashKey m_ShadowBrushName;
 	// The empty space around this widgets
 	FCanvasMargin m_Margin;
 	// The filled space between the margin and padding
@@ -126,11 +138,11 @@ struct FStyle
 class FStyleSheet
 {
 public:
-	typedef FDelegate2<const FString&, FImage&, bool> LImageLoader;
+	typedef FDelegate2<const FString&, FBitmap&, bool> LBitmapLoader;
 	typedef FDelegate1<const FString&, FSharedPtr<FTypeFace> > LTypeFaceLoader;
 
 	// Load from file
-	bool Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader);
+	bool Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader);
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
 	// Find a image by name

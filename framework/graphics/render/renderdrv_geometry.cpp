@@ -67,7 +67,7 @@ void FRenderBuffer::Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int 
 void FRenderBuffer::Destroy()
 {
 	if (m_PendingUpdate.m_bNeedFree)
-		FDelete [] FAtomicExchange(m_PendingUpdate.m_pLocalData, nullptr);
+		FDelete [] m_PendingUpdate.m_pLocalData.Exchange(nullptr);
 
 	if (m_pResource)
 		m_pResource->OnDestroy();
@@ -106,7 +106,7 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 	m_PendingUpdate.m_ByteWidth = ByteWidth;
 	m_PendingUpdate.m_ByteOffset = ByteOffset;
 
-	void* pOldData = FAtomicExchange(m_PendingUpdate.m_pLocalData, pLocalData);
+	void* pOldData = m_PendingUpdate.m_pLocalData.Exchange(pLocalData);
 	F_ASSERT2(pOldData == nullptr, "Potential memory leak");
 }
 

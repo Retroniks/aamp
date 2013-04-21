@@ -54,7 +54,7 @@ private:
 	// Updates the status of all tab buttons
 	void UpdateButtonStatus();
 	// When clicking on a tab
-	bool Event_ClickTab(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_ClickTab(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	//

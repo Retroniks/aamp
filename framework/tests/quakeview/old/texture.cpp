@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/func/image.h>
+#include <foo/func/bitmap.h>
 #include <foo/func/filestream.h>
 #include <framework/math/math.h>
 #include "texture.h"

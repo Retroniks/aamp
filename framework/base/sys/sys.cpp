@@ -230,7 +230,7 @@ void FSpinLock::Lock() const
 // ----------------------------------------------------------------
 bool FSpinLock::TryLock() const
 {
-	return FAtomicExchange(m_Lock, 1) == 0;
+	return m_Lock.Exchange(1) == 0;
 }
 
 // ----------------------------------------------------------------
@@ -239,5 +239,5 @@ bool FSpinLock::TryLock() const
 // ----------------------------------------------------------------
 void FSpinLock::Unlock() const
 {
-	FAtomicExchange(m_Lock, 0);
+	m_Lock.Exchange(0);
 }

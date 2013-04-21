@@ -95,6 +95,6 @@ void FTraceMessage(const char* pFormat, ...);
 
 // Common includes
 #include "base_functions.h"
-#include "memorymanager.h"
+#include "mem/memorymanager.h"
 
 #define F_FRAMEWORK_INCLUDED

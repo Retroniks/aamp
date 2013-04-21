@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/adt/map.h>
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/render/renderdrv.h>
 #include <framework/graphics/util/atlaspacker.h>
 
@@ -69,11 +69,11 @@ private:
 	bool m_bStale;
 	// Current local frame number
 	int32 m_Frame;
-	// Image containing packed glyph images
-	FImage m_Image;
+	// Bitmap containing packed glyph images
+	FBitmap m_Bitmap;
 	// All cached glyphs
 	LGlyphMap m_Glyphs;
-	// Texture version of m_Image
+	// Texture version of m_Bitmap
 	FTexture m_Texture;
 	// Glyph packer
 	FScopePtr<FAtlasPacker> m_Packer;

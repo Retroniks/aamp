@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: image.cpp
+// File: bitmap.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -11,9 +11,9 @@
 #include <framework/base/adt/string.h>
 #include <framework/base/io/stream.h>
 #include <framework/graphics/util/color.h>
-#include "image.h"
+#include "bitmap.h"
 
-static int8 g_pFormatToBPP[FImage::MAX_FORMATS] = { 0, 1, 1, 3, 4 };
+static int8 g_pFormatToBPP[FBitmap::MAX_FORMATS] = { 0, 1, 1, 3, 4 };
 
 static uint32 g_Hash_BMP = FHash32("bmp");
 static uint32 g_Hash_TGA = FHash32("tga");
@@ -25,7 +25,7 @@ static uint32 g_Hash_JPEG = FHash32("jpeg");
 // Function:	LFilter
 // Description: N/A
 // ----------------------------------------------------------------
-FImage::LFilter::LFilter()
+FBitmap::LFilter::LFilter()
 {
 	FMemZero(m_pKernel, sizeof(m_pKernel));
 
@@ -37,10 +37,10 @@ FImage::LFilter::LFilter()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FImage
+// Function:	FBitmap
 // Description: N/A
 // ----------------------------------------------------------------
-FImage::FImage()
+FBitmap::FBitmap()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
@@ -49,19 +49,19 @@ FImage::FImage()
 }
 
 // ----------------------------------------------------------------
-// Function:	FImage
+// Function:	FBitmap
 // Description: N/A
 // ----------------------------------------------------------------
-FImage::FImage(const FImage& Image)
+FBitmap::FBitmap(const FBitmap& Bitmap)
 {
-	*this = Image;
+	*this = Bitmap;
 }
 
 // ----------------------------------------------------------------
-// Function:	~FImage
+// Function:	~FBitmap
 // Description: N/A
 // ----------------------------------------------------------------
-FImage::~FImage()
+FBitmap::~FBitmap()
 {
 	Destroy();
 }
@@ -70,7 +70,7 @@ FImage::~FImage()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FImage::Create(EFormat Format, int Width, int Height, void* pData)
+bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 {
 	Destroy();
 
@@ -95,7 +95,7 @@ bool FImage::Create(EFormat Format, int Width, int Height, void* pData)
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FImage::Load(FInputStream& rStream)
+bool FBitmap::Load(FInputStream& rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -111,15 +111,15 @@ bool FImage::Load(FInputStream& rStream)
 		rStream.Read(Data.GetPtr(), Size);
 
 		// Always load to RGBA8
-		uint8* pImageData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_rgb_alpha);
+		uint8* pBitmapData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_rgb_alpha);
 
-		if (pImageData)
+		if (pBitmapData)
 		{
 			Create(FMT_RGBA8, Width, Height);
 
-			FMemCopy(m_pData, pImageData, m_Width * m_Height * m_BytesPerPixel);
+			FMemCopy(m_pData, pBitmapData, m_Width * m_Height * m_BytesPerPixel);
 
-			stbi_image_free(pImageData);
+			stbi_image_free(pBitmapData);
 
 			return true;
 		}
@@ -132,7 +132,7 @@ bool FImage::Load(FInputStream& rStream)
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FImage::Load(const FString& Filename)
+bool FBitmap::Load(const FString& Filename)
 {
 	FBlockFileReader Reader(Filename);
 	return Load(Reader);
@@ -142,7 +142,7 @@ bool FImage::Load(const FString& Filename)
 // Function:	Save
 // Description: N/A
 // ----------------------------------------------------------------
-bool FImage::Save(const FString& Filename) const
+bool FBitmap::Save(const FString& Filename) const
 {
 	FString LowerFilename = Filename.GetLowerCase();
 	bool bTGA = LowerFilename.EndsWith(".tga");
@@ -152,7 +152,7 @@ bool FImage::Save(const FString& Filename) const
 	{
 		if (m_Format == FMT_PALETTE8)
 		{
-			FImage Final;
+			FBitmap Final;
 			Final.Create(FMT_RGBA8, m_Width, m_Height);
 
 			for (int y = 0; y < m_Height; y++)
@@ -186,7 +186,7 @@ bool FImage::Save(const FString& Filename) const
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::Destroy()
+void FBitmap::Destroy()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
@@ -199,7 +199,7 @@ void FImage::Destroy()
 // Function:	ClearToBlack
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::ClearToBlack()
+void FBitmap::ClearToBlack()
 {
 	FMemZero(m_pData, m_Width*m_Height*m_BytesPerPixel);
 }
@@ -208,7 +208,7 @@ void FImage::ClearToBlack()
 // Function:	ClearToColor
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::ClearToColor(const FColor32& Color)
+void FBitmap::ClearToColor(const FColor32& Color)
 {
 	for (int y = 0; y < m_Height; y++)
 		for (int x = 0; x < m_Width; x++)
@@ -219,9 +219,9 @@ void FImage::ClearToColor(const FColor32& Color)
 // Function:	Blit
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::Blit(FImage& rDstImage, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
+void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 {
-	F_ASSERT(m_Format == rDstImage.m_Format);
+	F_ASSERT(m_Format == rDstBitmap.m_Format);
 	F_ASSERT(Size.x > 0 && Size.y > 0);
 
 	// Adjust source rectangle
@@ -241,14 +241,14 @@ void FImage::Blit(FImage& rDstImage, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 	Size -= DstAdjust;
 
 	// Clamp size
-	Size.x = FMin(Size.x, m_Width - SrcPos.x, rDstImage.m_Width - DstPos.x);
-	Size.y = FMin(Size.y, m_Height - SrcPos.y, rDstImage.m_Height - DstPos.y);
+	Size.x = FMin(Size.x, m_Width - SrcPos.x, rDstBitmap.m_Width - DstPos.x);
+	Size.y = FMin(Size.y, m_Height - SrcPos.y, rDstBitmap.m_Height - DstPos.y);
 
 	int ByteWidth = Size.x * m_BytesPerPixel;
 	int SrcByteWidth = m_Width * m_BytesPerPixel;
-	int DstByteWidth = rDstImage.m_Width * m_BytesPerPixel;
+	int DstByteWidth = rDstBitmap.m_Width * m_BytesPerPixel;
 	uint8* pSrc = m_pData + SrcPos.y*SrcByteWidth + SrcPos.x*m_BytesPerPixel;
-	uint8* pDst = rDstImage.m_pData + DstPos.y*DstByteWidth + DstPos.x*m_BytesPerPixel;
+	uint8* pDst = rDstBitmap.m_pData + DstPos.y*DstByteWidth + DstPos.x*m_BytesPerPixel;
 
 	for (int i = Size.y; i--;)
 	{
@@ -262,7 +262,7 @@ void FImage::Blit(FImage& rDstImage, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 // Function:	SetPixel
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::SetPixel(int x, int y, const FColor32& Color)
+void FBitmap::SetPixel(int x, int y, const FColor32& Color)
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
@@ -291,7 +291,7 @@ void FImage::SetPixel(int x, int y, const FColor32& Color)
 // Function:	SetPixelSafe
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::SetPixelSafe(int x, int y, const FColor32& Color)
+void FBitmap::SetPixelSafe(int x, int y, const FColor32& Color)
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 		SetPixel(x, y, Color);
@@ -301,7 +301,7 @@ void FImage::SetPixelSafe(int x, int y, const FColor32& Color)
 // Function:	SetPixel8
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::SetPixel8(int x, int y, uint8 Color)
+void FBitmap::SetPixel8(int x, int y, uint8 Color)
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
@@ -313,7 +313,7 @@ void FImage::SetPixel8(int x, int y, uint8 Color)
 // Function:	SetPixel8Safe
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::SetPixel8Safe(int x, int y, uint8 Color)
+void FBitmap::SetPixel8Safe(int x, int y, uint8 Color)
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 		SetPixel8(x, y, Color);
@@ -323,7 +323,7 @@ void FImage::SetPixel8Safe(int x, int y, uint8 Color)
 // Function:	GetPixel
 // Description: N/A
 // ----------------------------------------------------------------
-FColor32 FImage::GetPixel(int x, int y) const
+FColor32 FBitmap::GetPixel(int x, int y) const
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
@@ -363,7 +363,7 @@ FColor32 FImage::GetPixel(int x, int y) const
 // Function:	GetPixel8
 // Description: N/A
 // ----------------------------------------------------------------
-uint8 FImage::GetPixel8(int x, int y) const
+uint8 FBitmap::GetPixel8(int x, int y) const
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 	F_ASSERT(m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8);
@@ -376,7 +376,7 @@ uint8 FImage::GetPixel8(int x, int y) const
 // Function:	GetPixelSafe
 // Description: N/A
 // ----------------------------------------------------------------
-FColor32 FImage::GetPixelSafe(int x, int y) const
+FColor32 FBitmap::GetPixelSafe(int x, int y) const
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 		return GetPixel(x, y);
@@ -388,7 +388,7 @@ FColor32 FImage::GetPixelSafe(int x, int y) const
 // Function:	IsValid
 // Description: N/A
 // ----------------------------------------------------------------
-bool FImage::IsValid() const
+bool FBitmap::IsValid() const
 {
 	return m_Width > 0 && m_Height > 0 && m_pData != nullptr;
 }
@@ -397,7 +397,7 @@ bool FImage::IsValid() const
 // Function:	SetRawData
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::SetRawData(uint8* pData)
+void FBitmap::SetRawData(uint8* pData)
 {
 	F_ASSERT(m_pData != nullptr && pData != nullptr);
 	FMemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
@@ -407,7 +407,7 @@ void FImage::SetRawData(uint8* pData)
 // Function:	SetPalette
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::SetPalette(const FSharedPtr<FPalette>& Palette)
+void FBitmap::SetPalette(const FSharedPtr<FPalette>& Palette)
 {
 	m_Palette = Palette;	
 }
@@ -416,7 +416,7 @@ void FImage::SetPalette(const FSharedPtr<FPalette>& Palette)
 // Function:	GenerateMipmap
 // Description: Simple box filter in linear color space
 // ----------------------------------------------------------------
-void FImage::GenerateMipmap(FImage& rDest, int MipLevel)
+void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel)
 {
 	const fp32 Gamma = 2.2f;
 
@@ -463,20 +463,20 @@ void FImage::GenerateMipmap(FImage& rDest, int MipLevel)
 // Function:	operator =
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::operator = (const FImage& Image)
+void FBitmap::operator = (const FBitmap& Bitmap)
 {
 	Destroy();
-	Create(Image.GetFormat(), Image.GetWidth(), Image.GetHeight());
-	SetPalette(Image.GetPalette());
+	Create(Bitmap.GetFormat(), Bitmap.GetWidth(), Bitmap.GetHeight());
+	SetPalette(Bitmap.GetPalette());
 
-	FMemCopy(m_pData, Image.GetDataPtr(), Image.GetDataSize());
+	FMemCopy(m_pData, Bitmap.GetDataPtr(), Bitmap.GetDataSize());
 }
 
 // ----------------------------------------------------------------
 // Function:	GenerateNormalMap
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::GenerateNormalMap(FImage& rDest, fp32 Slope)
+void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 {
 	LFilter dx,dy;
 
@@ -523,7 +523,7 @@ void FImage::GenerateNormalMap(FImage& rDest, fp32 Slope)
 // Function:	RepeatPosition
 // Description: N/A
 // ----------------------------------------------------------------
-void FImage::RepeatPosition(int& rX, int& rY)
+void FBitmap::RepeatPosition(int& rX, int& rY)
 {
 	if (rX >= m_Width)
 		rX -= m_Width;

@@ -26,17 +26,17 @@ static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGly
 // Function:	GlyphBlit
 // Description: Blit the glyph bitmap to an image
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void GlyphBlit(const FGlyph& Glyph, FImage& rImage, const ivec2& Position)
+static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Position)
 {
 	const uint8* pSrc = Glyph.m_pBitmap;
-	uint8* pDst = rImage.GetDataPtr() + Position.y*rImage.GetWidth() + Position.x;
+	uint8* pDst = rBitmap.GetDataPtr() + Position.y*rBitmap.GetWidth() + Position.x;
 
 	for (int y = 0; y < Glyph.m_Height; y++)
 	{
 		FMemCopy(pDst, pSrc, Glyph.m_Width);
 
 		pSrc += Glyph.m_Pitch;
-		pDst += rImage.GetPitch();
+		pDst += rBitmap.GetPitch();
 	}
 }
 
@@ -67,11 +67,11 @@ void FGlyphCache::Create(int Width, int Height)
 	F_ASSERT(FMath::IsPow2(Width) && FMath::IsPow2(Height));
 
 	// Create image
-	m_Image.Create(FImage::FMT_GREY8, Width, Height);
-	m_Image.ClearToBlack();
+	m_Bitmap.Create(FBitmap::FMT_GREY8, Width, Height);
+	m_Bitmap.ClearToBlack();
 
 	// Create packer
-	m_Packer.Reset(FNew FAtlasPacker(m_Image));
+	m_Packer.Reset(FNew FAtlasPacker(m_Bitmap));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,25 +84,25 @@ void FGlyphCache::BuildTexture()
 	{
 		m_bStale = false;
 		
-		int Width = m_Image.GetWidth();
-		int Height = m_Image.GetHeight();
+		int Width = m_Bitmap.GetWidth();
+		int Height = m_Bitmap.GetHeight();
 
-		FImage ImageRGBA;
-		ImageRGBA.Create(FImage::FMT_RGBA8, Width, Height);
+		FBitmap BitmapRGBA;
+		BitmapRGBA.Create(FBitmap::FMT_RGBA8, Width, Height);
 
 		for (int y = Height; y--;)
 		{
 			for (int x = Width; x--;)
 			{
-				int Alpha = m_Image.GetDataPtr()[y * Width + x];
+				int Alpha = m_Bitmap.GetDataPtr()[y * Width + x];
 
-				ImageRGBA.SetPixel(x, y, FColor32(255, 255, 255, Alpha));
+				BitmapRGBA.SetPixel(x, y, FColor32(255, 255, 255, Alpha));
 			}
 		}
 
-		m_Texture.Create(ImageRGBA, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_NONE);
+		m_Texture.Create(BitmapRGBA, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_NONE);
 
-		//m_Image.Save(FStringFormat("c:/glyphcache_%x.tga", (int32)this));
+		//m_Bitmap.Save(FStringFormat("c:/glyphcache_%x.tga", (int32)this));
 
 		//FTraceMessage("[FGlyphCache] Font cache texture rebuilt\n");
 	}
@@ -151,7 +151,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 	else if (m_Packer->Pack(GlyphDimensions, GlyphPosition))
 	{
 		// Glyph fits in cache. Copy bitmap
-		GlyphBlit(LoadedGlyph, m_Image, GlyphPosition);
+		GlyphBlit(LoadedGlyph, m_Bitmap, GlyphPosition);
 
 		pCachedGlyph->m_MinUV = GlyphPosition;
 		pCachedGlyph->m_MaxUV = GlyphPosition + GlyphDimensions;
@@ -165,7 +165,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 		pCachedGlyph->m_MinUV = ivec2(0, 0);
 		pCachedGlyph->m_MaxUV = GlyphDimensions;
 
-		//m_Image.Save(FStringFormat("c:/glyphcache_pre_%x.bmp", (int32)this));
+		//m_Bitmap.Save(FStringFormat("c:/glyphcache_pre_%x.bmp", (int32)this));
 
 		// Repack
 		if (!RepackAllGlyphs(Key, LoadedGlyph))
@@ -177,7 +177,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 		// Update broken pointer
 		pCachedGlyph = &m_Glyphs[Key];
 
-		//m_Image.Save(FStringFormat("c:/glyphcache_post_%x.bmp", (int32)this));
+		//m_Bitmap.Save(FStringFormat("c:/glyphcache_post_%x.bmp", (int32)this));
 	}
 
 	return *pCachedGlyph;
@@ -213,11 +213,11 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	// Sort used glyphs on size
 	GlyphArray.Sort(GlyphCompare);
 	
-	FImage NewImage;
-	NewImage.Create(m_Image.GetFormat(), m_Image.GetWidth(), m_Image.GetHeight());
-	NewImage.ClearToBlack();
+	FBitmap NewBitmap;
+	NewBitmap.Create(m_Bitmap.GetFormat(), m_Bitmap.GetWidth(), m_Bitmap.GetHeight());
+	NewBitmap.ClearToBlack();
 
-	m_Packer.Reset(FNew FAtlasPacker(NewImage));
+	m_Packer.Reset(FNew FAtlasPacker(NewBitmap));
 
 	// Try packing all sorted glyphs, begin with the largest
 	FArrayPOD<ivec2> GlyphPositions;
@@ -252,16 +252,16 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 			ivec2 GlyphPosition = GlyphPositions.PopBack();
 
 			if (pGlyph == pCurrentCachedGlyph)
-				GlyphBlit(LoadedGlyph, NewImage, GlyphPosition);
+				GlyphBlit(LoadedGlyph, NewBitmap, GlyphPosition);
 			else
-				m_Image.Blit(NewImage, pGlyph->m_MinUV, GlyphPosition, GlyphDimensions);
+				m_Bitmap.Blit(NewBitmap, pGlyph->m_MinUV, GlyphPosition, GlyphDimensions);
 
 			pGlyph->m_MinUV = GlyphPosition;
 			pGlyph->m_MaxUV = GlyphPosition + GlyphDimensions;
 		}
 	}
 
-	m_Image = NewImage;
+	m_Bitmap = NewBitmap;
 
 	return true;
 }

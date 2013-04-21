@@ -8,7 +8,7 @@
 
 #include <framework/base/math/vec2.h>
 
-class FImage;
+class FBitmap;
 
 // ----------------------------------------------------------------
 // Class:		FAtlasPacker
@@ -17,7 +17,7 @@ class FImage;
 class FAtlasPacker
 {
 public:
-	FAtlasPacker(const FImage&);
+	FAtlasPacker(const FBitmap&);
 	FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize);
 	~FAtlasPacker();
 

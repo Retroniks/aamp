@@ -1,0 +1,81 @@
+// ----------------------------------------------------------------
+// File: allocator_linear.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/base/base.h>
+#include <framework/base/conc/atomic.h>
+
+// ----------------------------------------------------------------
+// Class:		FMemoryAllocatorLinear
+// Description: N/A
+// ----------------------------------------------------------------
+class F_ALIGN(16) FMemoryAllocatorLinear
+{
+	F_DISALLOW_COPY_AND_ASSIGN(FMemoryAllocatorLinear);
+
+	enum
+	{
+		DEFAULT_ALIGNMENT = 4
+	};
+
+public:
+	FMemoryAllocatorLinear();
+	~FMemoryAllocatorLinear();
+
+	// Create allocator
+	void Create(int Size, int DefaultAlignment = DEFAULT_ALIGNMENT);
+	// Create allocator
+	void Create(int Size, void* pStorage, int DefaultAlignment = DEFAULT_ALIGNMENT);
+	// Verify that the heap is not corrupted
+	bool CheckHeap() { return true; }
+
+	// Allocates n bytes of memory (THREAD SAFE)
+	void* Alloc(int Size, int Alignment = 0);
+	// Free function defined for consistency
+	void Free(void*) { }
+	// Invalidates all allocated memory
+	void Rewind() { m_Cursor = 0; }
+	// Allocate object
+	template <typename T> T* New(int Alignment = 0);
+	// Delete object
+	template <typename T> void Delete(T* pObj);
+
+	// Returns total size in bytes
+	uint32 GetSize() const { return m_Size; }
+	// Returns allocated size in bytes
+	uint32 GetBytesFree() const { return m_Size - m_Cursor; }
+	// Returns allocated size in bytes
+	uint32 GetBytesAllocated() const { return m_Cursor; }
+
+private:
+	FAtomic32 m_Cursor;
+	uint8* m_pStorage;
+	uint32 m_Size;
+	uint16 m_DefaultAlignment;
+	uint16 m_bUserStorage;
+};
+
+// ----------------------------------------------------------------
+// Function:	New
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+T* FMemoryAllocatorLinear::New(int Alignment)
+{
+	void* pMem = Alloc(sizeof(T), Alignment);
+	return FPlacementNew (pMem) T;
+}
+
+// ----------------------------------------------------------------
+// Function:	Delete
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FMemoryAllocatorLinear::Delete(T* pObj)
+{
+	pObj->~T();
+}

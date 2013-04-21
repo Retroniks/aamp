@@ -16,11 +16,11 @@ class FInvokeAsyncEventJob : public FThreadPoolJob
 {
 public:
 	// Construct job
-	FInvokeAsyncEventJob(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event, FWidgetEvent::LDelegate Delegate) : m_ArrangedWidget(ArrangedWidget), m_Event(Event), m_Delegate(Delegate) { }
+	FInvokeAsyncEventJob(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event, FWidgetEvent::LDelegate Delegate) : m_pUserInterface(pUI), m_Event(Event), m_Delegate(Delegate) { }
 	// Run job
-	virtual void operator () ()	{ m_Delegate(m_ArrangedWidget, m_Event); }
+	virtual void operator () ()	{ m_Delegate(m_pUserInterface, m_Event); }
 
-	const FArrangedWidget& m_ArrangedWidget;
+	FUserInterface* m_pUserInterface;
 	FSharedPtr<FWidgetEvent> m_Event;
 	FWidgetEvent::LDelegate m_Delegate;
 };
@@ -40,7 +40,7 @@ void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEv
 // Function:	Invoke
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWidgetEventHandler::Invoke(const FArrangedWidget& ArrangedOwner, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event)
+bool FWidgetEventHandler::Invoke(FUserInterface* pUI, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event)
 {
 	LEventMap::LIterator It = m_Events.Find(EventName);
 	if (It)
@@ -48,14 +48,14 @@ bool FWidgetEventHandler::Invoke(const FArrangedWidget& ArrangedOwner, const FSt
 		if (It->m_bAsync)
 		{
 			// Call asynchronous
-			FThreadPool* pThreadPool = ArrangedOwner.GetUserInterface()->GetThreadPool();
-			FInvokeAsyncEventJob* pJob = FNew FInvokeAsyncEventJob(ArrangedOwner, Event, It->m_Delegate);
+			FThreadPool* pThreadPool = pUI->GetThreadPool();
+			FInvokeAsyncEventJob* pJob = FNew FInvokeAsyncEventJob(pUI, Event, It->m_Delegate);
 			pThreadPool->ScheduleJob(pJob);
 		}
 		else
 		{
 			// Call immediately
-			return (It->m_Delegate)(ArrangedOwner, Event);
+			return (It->m_Delegate)(pUI, Event);
 		}
 	}
 

@@ -278,8 +278,6 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 		m_Shaders[Key] = Shader;
 	}
 
-	F_RENDER_CHECKERRORS;
-
 	return true;
 }
 
@@ -569,8 +567,6 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 	glGetShaderiv(hProgram, GL_COMPILE_STATUS, &Status);
 	glGetShaderiv(hProgram, GL_INFO_LOG_LENGTH, &LogLength);
 
-	F_RENDER_CHECKERRORS;
-
 	if (!Status && LogLength > 0)
 	{
 		char* pLog = FNew char [LogLength + 1];
@@ -580,8 +576,6 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 		FTraceMessage("[OpenGLDrv] Shader compilation error: %s\n", pLog);
 		F_SAFEARRAYDELETE(pLog);
 	}
-
-	F_RENDER_CHECKERRORS;
 
 	return Status != 0;
 }

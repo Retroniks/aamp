@@ -40,10 +40,8 @@ public:
 
 	// Arrange
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
-	// Called when widget loses focus
-	virtual void OnFocusLost();
-	// Called when a child widget loses focus
-	virtual void OnChildFocusLost();
+	// Called when window is closed
+	virtual void OnCloseWindow();
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*);
 	// Returns the event handler
@@ -54,7 +52,6 @@ public:
 	{
 		RESULT_OK,			// OK was pressed
 		RESULT_CANCEL,		// Cancel was pressed
-		RESULT_REMOVED		// User-interface was destroyed
 	};
 
 	struct LOpenParamsIn
@@ -91,13 +88,13 @@ private:
 	void UpdateFromListingResult();
 
 	// Pressing OK
-	bool Event_OnOK(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Pressing Cancel
-	bool Event_OnCancel(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// When selecting a item in the list view
-	bool Event_OnSelect(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// When typing in path textbox
-	bool Event_OnTypePath(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	// Root path

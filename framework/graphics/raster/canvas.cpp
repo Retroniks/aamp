@@ -21,3 +21,13 @@ void FCanvas::PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Mar
 	PaintRect(FCanvasRect(Min.x + Margin.m_Left, Min.y, Max.x - Margin.m_Right, Min.y + Margin.m_Top), Color, BlendMode);
 	PaintRect(FCanvasRect(Min.x + Margin.m_Left, Max.y - Margin.m_Bottom, Max.x - Margin.m_Right, Max.y), Color, BlendMode);
 }
+
+// ----------------------------------------------------------------
+// Function:	PaintTexture
+// Description: N/A
+// ----------------------------------------------------------------
+void FCanvas::PaintTexture(const FCanvasRect& Rect, FTexture* pTexture, const FColor32& Color, FRenderDriverBlendMode BlendMode)
+{
+	FCanvasRect UvRect(0, 0, pTexture->GetWidth(), pTexture->GetHeight());
+	PaintTexture(Rect, UvRect, pTexture, Color, BlendMode);
+}

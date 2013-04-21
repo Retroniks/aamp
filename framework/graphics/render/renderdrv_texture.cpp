@@ -5,22 +5,22 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/io/file.h>
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 #include "renderdrv.h"
 
 // ----------------------------------------------------------------
-// Function:	TranslateImageFormat
+// Function:	TranslateBitmapFormat
 // Description: N/A
 // ----------------------------------------------------------------
-static FRenderTextureFormat F_RENDER_TranslateImageFormat(const FImage& Image)
+static FRenderTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 {
-	switch (Image.GetFormat())
+	switch (Bitmap.GetFormat())
 	{
-		case FImage::FMT_GREY8:
+		case FBitmap::FMT_GREY8:
 			return F_RENDER_TEXTURE_FMT_R8;
-		case FImage::FMT_RGB8:
+		case FBitmap::FMT_RGB8:
 			return F_RENDER_TEXTURE_FMT_RGB8;
-		case FImage::FMT_RGBA8:
+		case FBitmap::FMT_RGBA8:
 			return F_RENDER_TEXTURE_FMT_RGBA8;
 	}
 
@@ -54,10 +54,10 @@ FTexture::~FTexture()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTexture::Create(const FImage& Image, FRenderTextureFilter Filter, FRenderTextureClamp Clamp)
+bool FTexture::Create(const FBitmap& Bitmap, FRenderTextureFilter Filter, FRenderTextureClamp Clamp)
 {
-	F_ASSERT(Image.IsValid());
-	Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), F_RENDER_TranslateImageFormat(Image), Filter, Clamp);
+	F_ASSERT(Bitmap.IsValid());
+	Create(Bitmap.GetWidth(), Bitmap.GetHeight(), Bitmap.GetDataPtr(), TranslateBitmapFormat(Bitmap), Filter, Clamp);
 	return true;
 }
 
@@ -67,11 +67,11 @@ bool FTexture::Create(const FImage& Image, FRenderTextureFilter Filter, FRenderT
 // ----------------------------------------------------------------
 bool FTexture::Create(const FString& Filename, FRenderTextureFilter Filter, FRenderTextureClamp Clamp)
 {
-	FImage Image;
+	FBitmap Bitmap;
 	FBlockFileReader Reader(Filename);
 
-	if (Image.Load(Reader))
-		return Create(Image, Filter, Clamp);
+	if (Bitmap.Load(Reader))
+		return Create(Bitmap, Filter, Clamp);
 
 	return false;
 }
@@ -100,7 +100,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 	m_Clamp = Clamp;
 	m_Flags = Flags;
 
-	FAtomicExchange(m_pLocalData, pDataCopy);
+	m_pLocalData = pDataCopy;
 }
 
 // ----------------------------------------------------------------
@@ -109,7 +109,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 // ----------------------------------------------------------------
 void FTexture::Destroy()
 {
-	FDelete [] FAtomicExchange(m_pLocalData, nullptr);
+	FDelete [] m_pLocalData.Exchange(nullptr);
 
 	if (m_pResource)
 	{

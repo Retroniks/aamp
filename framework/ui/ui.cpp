@@ -7,6 +7,7 @@
 #include <framework/base/debug/profile.h>
 #include <framework/input/inputdrv.h>
 #include "ui_compoundwidget.h"
+#include "ui_stylesheet.h"
 #include "ui.h"
 
 const int UI_INVALIDATE_FRAMES	= 3;
@@ -45,6 +46,7 @@ void FUserInterface::Clear()
 
 	m_RootWidget.Reset();
 	m_LockedFocusWidget.Reset();
+	m_ArrangedWidgetRoot.Clear();
 	m_pFocusedWidgetArranged = nullptr;
 	m_pHoveredWidgetArranged = nullptr;
 }
@@ -161,6 +163,38 @@ void FUserInterface::InvalidateScreen()
 }
 
 // ----------------------------------------------------------------
+// Function:	InvokeEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FUserInterface::InvokeEvent(const FStringHash& NameHash, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent)
+{
+	FSharedPtr<FWidgetEvent> Event;
+	if (pEvent)
+	{
+		Event.Reset(pEvent);
+		Event->SetSource(Source);
+	}
+
+	// Find the first event handler by searching upwards
+	const FArrangedWidget* pArrangedWidget = FindArrangedWidget(Source);
+	while (pArrangedWidget)
+	{
+		FWidgetEventHandler* pEventHandler = pArrangedWidget->GetWidget()->GetEventHandler();
+
+		if (pEventHandler && pEventHandler->Invoke(this, NameHash, Event))
+			return true; // Successfully invoked the event
+
+		pArrangedWidget = pArrangedWidget->GetParent();
+	}
+
+#ifdef F_CONFIG_DEBUG
+	FTraceMessage("[UI] Unhandled event '%s'\n", NameHash.GetString().GetPtr());
+#endif
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	HandleInputEvent
 // Description: N/A
 // ----------------------------------------------------------------
@@ -262,9 +296,17 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor
 // ----------------------------------------------------------------
 void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FArrangedWidget& ArrangedWidget)
 {
+	const FWidget* pWidget = ArrangedWidget.GetWidget();
+	const FCanvasRect& WidgetRect = ArrangedWidget.GetRect();
+	const FStyle& WidgetStyle = pWidget->GetStyle(pStyleSheet);
+
+	if (WidgetStyle.m_ShadowBrushName)
+	{
+		pStyleSheet->PaintBrush(pCanvas, WidgetStyle.m_ShadowBrushName, WidgetRect);
+	}
+
 	if (IsRectInvalidiated(ArrangedWidget.GetRect()))
 	{
-		FWidget* pWidget = ArrangedWidget.GetWidget();
 		int PaintFlags = 0;
 
 		if (m_FocusedWidget.Lock() == pWidget)
@@ -272,24 +314,13 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas
 		if (m_HoveredWidget.Lock() == pWidget)
 			PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 
-		pCanvas->PushViewport(ArrangedWidget.GetRect());
+		pCanvas->PushViewport(WidgetRect);
+		pWidget->OnPaint(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
 
-		pWidget->OnPaint(pStyleSheet, pCanvas, ArrangedWidget.GetRect(), PaintFlags);
-
+		// Paint children
 		const int nChildren = ArrangedWidget.GetNumChildren();
-
-		// Non-always on Top
 		for (int i = 0; i < nChildren; i++)
-		{
-			if (!ArrangedWidget.GetChild(i).GetFlags().IsSet(FArrangedWidget::FLAG_ALWAYS_ON_TOP))
-				PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
-		}
-		// Always on Top
-		for (int i = 0; i < nChildren; i++)
-		{
-			if (ArrangedWidget.GetChild(i).GetFlags().IsSet(FArrangedWidget::FLAG_ALWAYS_ON_TOP))
-				PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
-		}
+			PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
 
 		pCanvas->PopViewport();
 	}
@@ -448,19 +479,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 	{
 		// Call OnFocusLost
 		if (FocusedWidget)
-		{
 			FocusedWidget->OnFocusLost();
-
-			// Call OnChildFocusLost
-			{
-				const FArrangedWidget* pParent = m_pFocusedWidgetArranged->GetParent();
-				while (pParent && !pParent->Find(Widget))
-				{
-					pParent->GetWidget()->OnChildFocusLost();
-					pParent = pParent->GetParent();
-				}
-			}
-		}
 
 		m_FocusedWidget = Widget;
 
@@ -469,4 +488,3 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 			Widget->OnFocus();
 	}
 }
-																	 

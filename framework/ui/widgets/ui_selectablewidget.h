@@ -47,8 +47,8 @@ public:
 	// Scancode event
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
-	// Selects the specified widget
-	void Select(const FArrangedWidget& Activator);
+	// Selects this widget
+	void Select(FUserInterface*);
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
 
@@ -98,7 +98,7 @@ private:
 	// Set selected widget from user data. Returns true on success
 	bool SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
 	// Called when a child widget is selected
-	bool Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event);
+	bool Event_Select(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
 	FArrangedWidget const* m_pArrangedWidget;

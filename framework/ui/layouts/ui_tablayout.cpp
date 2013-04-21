@@ -115,9 +115,9 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
 // Function:	Event_ClickTab
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTabLayout::Event_ClickTab(const FArrangedWidget& ArrangedWidget, const FSharedPtr<FWidgetEvent>& Event)
+bool FTabLayout::Event_ClickTab(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FSharedPtr<FButton>& Source = Event->GetSourceWidget();
+	const FSharedPtr<FButton>& Source = Event->GetSource();
 	const int nTabs = m_Tabs.GetLength();
 
 	for (int iTab = 0; iTab < nTabs; iTab++)
@@ -131,7 +131,7 @@ bool FTabLayout::Event_ClickTab(const FArrangedWidget& ArrangedWidget, const FSh
 
 	UpdateButtonStatus();
 
-	ArrangedWidget.InvokeEvent("TabLayout:OnChangeTab", FNew FWidgetEvent_Parameter<int>(m_iActiveTab));
+	InvokeEvent(pUI, "TabLayout:OnChangeTab", FNew FWidgetEvent_Parameter<int>(m_iActiveTab));
 
 	return true;
 }

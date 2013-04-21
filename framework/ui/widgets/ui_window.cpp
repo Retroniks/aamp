@@ -39,34 +39,57 @@ void FWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPro
 		if (pAlignRelative)
 		{
 			const FStyle& Style = GetStyle(pStyleSheet);
+			const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
-			FCanvasRect LayoutRect = FCanvasRect::SizeConstruct(400, 300);//rArrangedWidget.GetLayoutRect(pStyleSheet);
-			LayoutRect.Align(pAlignRelative->GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
-			rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, LayoutRect);
+			ivec2 DesiredSize = m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
+			FCanvasRect ContentRect = FCanvasRect::SizeConstruct(DesiredSize);
+			FTime TimeSinceOpen = m_OpenTime;
+
+			// Animate
+			if (TimeSinceOpen < 0.25 && pStyleSheet->GetFlags().IsSet(F_UI_STYLEFLAG_ANIMATE))
+			{
+				fp32 AnimTime = FMath::SinStep(0.0f, 0.25f, (fp32)TimeSinceOpen);
+				//ContentRect.SetWidth( FMath::RoundInt(ContentRect.GetWidth() * AnimTime) );
+				ContentRect.SetHeight( FMath::RoundInt(ContentRect.GetHeight() * AnimTime) );
+			}
+
+			ContentRect.Align(pAlignRelative->GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
+			rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, ContentRect);
 		}
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	Show
+// Function:	OpenWindow
 // Description: N/A
 // ----------------------------------------------------------------
-void FWindow::Show(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative)
+void FWindow::OpenWindow(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative)
 {
-	F_ASSERT(m_Layer == nullptr);
 	m_Layer = Layer;
 	m_AlignRelative = AlignRelative;
+	m_OpenTime.Snapshot();
 	Layer->PushLayer(GetThis());
 }
 
 // ----------------------------------------------------------------
-// Function:	Hide
+// Function:	CloseWindow
 // Description: N/A
 // ----------------------------------------------------------------
-void FWindow::Hide()
+void FWindow::CloseWindow()
 {
-	F_ASSERT(m_Layer != nullptr);
-	FSharedPtr<FLayerLayout> Layer = m_Layer;
-	m_Layer.Reset();
-	Layer->PopLayer();
+	FSharedPtr<FLayerLayout> Layer = m_Layer.Lock();
+	if (Layer)
+		Layer->PopLayer();
+
+	OnCloseWindow();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnFocus
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow::OnFocus()
+{
+	// This might look odd but when we get here it means that the window content no longer have focus
+	CloseWindow();
 }

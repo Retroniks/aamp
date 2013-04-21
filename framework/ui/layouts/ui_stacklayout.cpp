@@ -119,9 +119,9 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // Function:	Event_SelectUp
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 
 	const int nChildren = GetNumChildren();
 	for (int iChild = 1; iChild < nChildren; iChild++)
@@ -131,7 +131,7 @@ bool FStackLayout::Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidg
 			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild - 1).DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(Event->GetSource());
+				NewSelected->Select(pUI);
 				ScrollToItem(NewSelected);
 			}
 
@@ -146,9 +146,9 @@ bool FStackLayout::Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidg
 // Function:	Event_SelectDown
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidget> CurrentlySelected = Event->GetSourceWidget();
+	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 
 	const int nChildren = GetNumChildren();
 	for (int iChild = 0; iChild < nChildren - 1; iChild++)
@@ -158,7 +158,7 @@ bool FStackLayout::Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWi
 			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild + 1).DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(Event->GetSource());
+				NewSelected->Select(pUI);
 				ScrollToItem(NewSelected);
 			}
 

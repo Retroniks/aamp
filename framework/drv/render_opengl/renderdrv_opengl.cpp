@@ -15,7 +15,7 @@
 
 #include <framework/base/debug/profile.h>
 #include <framework/graphics/render/renderdrv.h>
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 
 #include "renderdrv_opengl_shadercontext.h"
 
@@ -385,7 +385,6 @@ public:
 
 	void CheckStatus()
 	{
-		F_RENDER_CHECKERRORS;
 		int Status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 		F_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE);
 	}
@@ -613,8 +612,6 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 		return false;
 	}
 
-	F_RENDER_CHECKERRORS;
-
 	// Check vendor
 	const char* pVendorString = (const char*)glGetString(GL_VENDOR);
 
@@ -630,6 +627,14 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	FTraceMessage("[OpenGLDrv] GL_VENDOR: %s\n", pVendorString);
 	FTraceMessage("[OpenGLDrv] GL_VERSION: %s\n", glGetString(GL_VERSION));
 	FTraceMessage("[OpenGLDrv] GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+
+	// Enable debug output
+	if (bDebugContext && GLEW_ARB_debug_output)
+	{
+		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS_ARB);
+		glDebugMessageCallbackARB(GL_DebugMessage, nullptr);
+		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM_ARB, 0, nullptr, GL_TRUE);
+	}
 
 	// Initialize
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -657,16 +662,6 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	// Get capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
 
-	// Enable debug output
-	if (bDebugContext && GLEW_ARB_debug_output)
-	{
-		glDebugMessageCallbackARB(GL_DebugMessage, nullptr);
-		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM_ARB, 0, nullptr, GL_TRUE);
-	}
-
-	// Check errros
-	F_RENDER_CHECKERRORS;
-
 	m_ShaderContext.Initialize(this);
 
 	return true;
@@ -692,8 +687,6 @@ void FRenderDriver_OpenGL::Uninstall()
 void FRenderDriver_OpenGL::PageFlip()
 {
 	F_PROFILER_SCOPE();
-
-	F_RENDER_CHECKERRORS;
 
 	glfwSwapBuffers();
 
@@ -1104,8 +1097,6 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 				glBindTexture(GL_TEXTURE_2D, 0);
 		}
 	}
-
-	F_RENDER_CHECKERRORS;
 }
 
 // ----------------------------------------------------------------
@@ -1170,40 +1161,7 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 		glDrawBuffer(GL_BACK);
 		glReadBuffer(GL_BACK);
 	}
-
-  	F_RENDER_CHECKERRORS;
 }
-
-#ifndef F_CONFIG_RELEASE
-// ----------------------------------------------------------------
-// Function:	F_RENDER_CheckErrors
-// Description: N/A
-// ----------------------------------------------------------------
-void F_RENDER_CheckErrors(const char* pFile, int Line)
-{
-#ifndef F_CONFIG_RELEASE
-	int Error;
-
-	while ((Error = glGetError()) != GL_NO_ERROR)
-	{
-		FTraceMessage("[OpenGLDrv] %s (%i) : OpenGL error ", pFile, Line);
-
-		switch (Error)
-		{
-			case GL_INVALID_ENUM:					FTraceMessage("'GL_INVALID_ENUM'"); break;
-			case GL_INVALID_VALUE:					FTraceMessage("'GL_INVALID_VALUE'"); break;
-			case GL_INVALID_OPERATION:				FTraceMessage("'GL_INVALID_OPERATION'"); break;
-			case GL_OUT_OF_MEMORY:					FTraceMessage("'GL_OUT_OF_MEMORY'"); break;
-			case GL_INVALID_FRAMEBUFFER_OPERATION:	FTraceMessage("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
-			default:								FTraceMessage("UNKNOWN ERROR (FIXME)"); break;
-		};
-
-		FTraceMessage(" catched\n");
-		F_BREAKPOINT;
-	}
-#endif
-}
-#endif
 
 // ----------------------------------------------------------------
 // Function:	TranslateUsage
@@ -1431,7 +1389,7 @@ void FRenderDriver_OpenGL::OnContextDestroy()
 // ----------------------------------------------------------------
 void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
-	void* pLocalData = FAtomicExchange(pBuffer->m_PendingUpdate.m_pLocalData, nullptr);
+	void* pLocalData = pBuffer->m_PendingUpdate.m_pLocalData.Exchange(nullptr);
 
 	if (!pBuffer->m_pReferenceBuffer && !pBuffer->m_pResource)
 	{
@@ -1461,7 +1419,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 // ----------------------------------------------------------------
 void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 {
-	void* pData = FAtomicExchange(pTexture->m_pLocalData, nullptr);
+	void* pData = pTexture->m_pLocalData.Exchange(nullptr);
 
 	if ((pData || !pTexture->m_pResource) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{

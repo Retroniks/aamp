@@ -4,7 +4,8 @@
 #include <framework/base/adt/path.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/adt/delegate.h>
-#include <framework/base/sys/threadpool.h>
+#include <framework/base/conc/atomic.h>
+#include <framework/base/conc/threadpool.h>
 #include <framework/base/math/math.h>
 #include <framework/base/time/timer.h>
 #include <memory>
@@ -55,6 +56,9 @@ public:
 
 int main(int nArgs, char** ppArgs)
 {
+	FAtomic32 Atomic32(1);
+	FAtomicFlag AtomicFlag;
+
 	FScopeTimer t("Test", 0.0f);
 	FThreadPool ThreadPool("Test", 4);
 

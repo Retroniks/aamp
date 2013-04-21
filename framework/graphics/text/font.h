@@ -10,7 +10,7 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/adt/map.h>
 
-class FImage;
+class FBitmap;
 class FString;
 class FTypeFace;
 class FInputStream;
@@ -66,7 +66,7 @@ public:
 	// Load glyph bitmap data
 	bool LoadGlyph(uint32 Char, FGlyph&) const;
 	// Raster a string as an image
-	bool RasterString(const FString&, FImage& rDest);
+	bool RasterString(const FString&, FBitmap& rDest);
 
 	// Returns the font size
 	int GetSize() const { return m_Size; }

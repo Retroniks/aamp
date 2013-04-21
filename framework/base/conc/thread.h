@@ -32,7 +32,7 @@ public:
 	bool IsTerminating() const { return m_bTerminate; }
 
 private:
-	volatile bool m_bTerminate;
+	FAtomicFlag m_bTerminate;
 	struct FThreadPrivateData* m_pPrivateData;
 	uint8 m_PrivateStorage[64];
 };

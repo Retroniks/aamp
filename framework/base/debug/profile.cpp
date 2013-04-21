@@ -9,7 +9,7 @@
 #include <framework/base/adt/map.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/sys/sys.h>
-#include <framework/base/sys/mutex.h>
+#include <framework/base/conc/mutex.h>
 #include "profile.h"
 
 bool					FProfiler::ms_bTrace = false;

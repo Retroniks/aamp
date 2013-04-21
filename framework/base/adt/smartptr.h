@@ -7,13 +7,10 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/sys/mutex.h>
+#include <framework/base/conc/atomic.h>
 
 template <class T> class FWeakPtr;
 
-#define IMPL 1
-#if IMPL == 0
-#include <atomic>
 // ----------------------------------------------------------------
 // Class:		FReferenceCount
 // Description: N/A
@@ -38,72 +35,10 @@ public:
 
 private:
 	// Hard reference count
-	std::atomic<int16> m_Hard;
+	FAtomic16 m_Hard;
 	// Weak reference count
-	std::atomic<int16> m_Weak;
+	FAtomic16 m_Weak;
 };
-#elif IMPL == 1
-// ----------------------------------------------------------------
-// Class:		FReferenceCount
-// Description: N/A
-// ----------------------------------------------------------------
-class FReferenceCount
-{
-public:
-	FReferenceCount() : m_Hard(0), m_Weak(0) { }
-
-	// Increments weak reference count and returns the new value
-	F_FORCEINLINE int16 IncrementWeak() { return (int16)FAtomicIncrement(m_Weak); }
-	// Increments hard reference count and returns the new value
-	F_FORCEINLINE int16 IncrementHard() { return (int16)FAtomicIncrement(m_Hard); }
-	// Decrements weak reference count and returns the new value
-	F_FORCEINLINE int16 DecrementWeak() { F_ASSERT(m_Weak > 0); return (int16)FAtomicDecrement(m_Weak); }
-	// Decrements hard reference count and returns the new value
-	F_FORCEINLINE int16 DecrementHard() { F_ASSERT(m_Hard > 0); return (int16)FAtomicDecrement(m_Hard); }
-	// Returns the number of weak references
-	F_FORCEINLINE int16 GetWeakCount() { return (int16)m_Weak; }
-	// Returns the number of hard references
-	F_FORCEINLINE int16 GetHardCount() { return (int16)m_Hard; }
-
-private:
-	// Hard reference count
-	int32 m_Hard;
-	// Weak reference count
-	int32 m_Weak;
-};
-#elif IMPL == 2
-#pragma pack(push, 1)
-// ----------------------------------------------------------------
-// Class:		FReferenceCount
-// Description: N/A
-// ----------------------------------------------------------------
-class FReferenceCount
-{
-public:
-	FReferenceCount() : m_Hard(0), m_Weak(0) { }
-
-	// Increments weak reference count and returns the new value
-	F_FORCEINLINE int16 IncrementWeak() { return ++m_Weak; }
-	// Increments hard reference count and returns the new value
-	F_FORCEINLINE int16 IncrementHard() { return ++m_Hard; }
-	// Decrements weak reference count and returns the new value
-	F_FORCEINLINE int16 DecrementWeak() { F_ASSERT(m_Weak > 0); return --m_Weak; }
-	// Decrements hard reference count and returns the new value
-	F_FORCEINLINE int16 DecrementHard() { F_ASSERT(m_Hard > 0); return --m_Hard; }
-	// Returns the number of weak references
-	F_FORCEINLINE int16 GetWeakCount() { return m_Weak; }
-	// Returns the number of hard references
-	F_FORCEINLINE int16 GetHardCount() { return m_Hard; }
-
-private:
-	uint8 a;
-	// Hard reference count
-	int16 m_Hard;
-	// Weak reference count
-	int16 m_Weak;
-};
-#pragma pack(pop)
-#endif
 
 // ----------------------------------------------------------------
 // Class:		FSharedPtr
@@ -189,7 +124,7 @@ public:
 	// ----------------------------------------------------------------
 	void Reset(T* pPtr = nullptr)
 	{
-		// Delete object if this is the only reference to it
+		// Delete object if this is the last reference to it
 		if (m_pRefCount && m_pRefCount->DecrementHard() == 0)
 		{
 			// Delete reference count object if this is the last smart pointer object

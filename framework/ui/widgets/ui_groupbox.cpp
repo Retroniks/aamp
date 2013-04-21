@@ -69,5 +69,5 @@ ivec2 FGroupBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 		return DesiredSize;
 	}
 
-	return LayoutSize;
+	return ivec2(0, 0);
 }

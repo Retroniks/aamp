@@ -15,7 +15,7 @@
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	Select(ArrangedWidget);
+	Select(ArrangedWidget.GetUserInterface());
 
 	return false;
 }
@@ -24,9 +24,9 @@ bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, cons
 // Function:	Select
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::Select(const FArrangedWidget& Activator)
+void FSelectableWidget::Select(FUserInterface* pUI)
 {
-	Activator.InvokeEvent("SelectableWidget:Select", FNew FWidgetEvent_Select(GetThis()));
+	pUI->InvokeEvent("SelectableWidget:Select", GetThis(), FNew FWidgetEvent_Select(GetThis()));
 }
 
 // ----------------------------------------------------------------
@@ -37,14 +37,16 @@ void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget
 {
 	if (IsSelected() && ScanCode.IsPress())
 	{
+		FUserInterface* pUI = ArrangedWidget.GetUserInterface();
+
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectUp", FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectUp", GetThis(), FNew FWidgetEvent);
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_DOWN)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectDown", FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectDown", GetThis(), FNew FWidgetEvent);
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_LEFT)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectLeft", FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectLeft", GetThis(), FNew FWidgetEvent);
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
-			ArrangedWidget.InvokeEvent("SelectableWidget:SelectRight", FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectRight", GetThis(), FNew FWidgetEvent);
 	}
 }
 
@@ -169,7 +171,7 @@ bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget
 // Function:	Event_Select
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidgetGroup::Event_Select(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FSelectableWidgetGroup::Event_Select(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	Select(SelectEvent->GetWidget(), true);

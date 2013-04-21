@@ -83,13 +83,13 @@ public:
 
 private:
 	// Event sent by FSelectableWidget
-	bool Event_SelectUp(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
-	bool Event_SelectDown(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectDown(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
-	bool Event_SelectLeft(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectLeft(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
-	bool Event_SelectRight(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_SelectRight(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	// Event handler

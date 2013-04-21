@@ -136,7 +136,7 @@ public:
 
 private:
 	// Text box type event
-	bool Event_TextBoxType(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_TextBoxType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
 
@@ -183,7 +183,7 @@ public:
 
 private:
 	// Check box change event
-	bool Event_CheckBoxChange(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>&);
+	bool Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
 
@@ -206,12 +206,12 @@ public:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Returns the check box
-	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_ColorPicker; }
+	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_ColorWidget; }
 
 private:
 	// Callback when a property is changed
 	void OnPropertyChanged();
 
 	// Editable property value
-	FSharedPtr<FColorWidget> m_ColorPicker;
+	FSharedPtr<FColorWidget> m_ColorWidget;
 };

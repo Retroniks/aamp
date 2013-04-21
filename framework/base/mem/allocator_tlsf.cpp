@@ -1,0 +1,82 @@
+// ----------------------------------------------------------------
+// File: allocator_tlsf.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <sdk/tlsf/tlsf.h>
+#include "allocator_tlsf.h"
+
+// ----------------------------------------------------------------
+// Function:	FMemoryAllocatorTLSF
+// Description: N/A
+// ----------------------------------------------------------------
+FMemoryAllocatorTLSF::FMemoryAllocatorTLSF()
+{
+	m_hPool = nullptr;
+	m_pSystemStorage = nullptr;
+	m_DefaultAlignment = DEFAULT_ALIGNMENT;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FMemoryAllocatorTLSF
+// Description: N/A
+// ----------------------------------------------------------------
+FMemoryAllocatorTLSF::~FMemoryAllocatorTLSF()
+{
+	if (m_pSystemStorage)
+		free(m_pSystemStorage);
+}
+
+// ----------------------------------------------------------------
+// Function:	Create
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemoryAllocatorTLSF::Create(int Size, void* pStorage, int DefaultAlignment)
+{
+	if (!pStorage)
+		pStorage = m_pSystemStorage = malloc(Size);
+
+	m_hPool = tlsf_create(pStorage, Size);
+	m_DefaultAlignment = DefaultAlignment;
+}
+
+// ----------------------------------------------------------------
+// Function:	CheckHeap
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMemoryAllocatorTLSF::CheckHeap()
+{
+	return !tlsf_check_heap(m_hPool);
+}
+
+// ----------------------------------------------------------------
+// Function:	Alloc
+// Description: N/A
+// ----------------------------------------------------------------
+void* FMemoryAllocatorTLSF::Alloc(int Size, int Alignment)
+{
+	void* pBlock;
+
+	int RealAlign = FMax(Alignment, m_DefaultAlignment);
+	if (RealAlign > 4)
+		pBlock = tlsf_memalign(m_hPool, RealAlign, Size);
+	else
+		pBlock = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
+
+	F_ASSERT(((puint)pBlock & (RealAlign - 1)) == 0);
+
+	if (!pBlock)
+		F_ERROR_OUTOFMEMORY;
+
+	return pBlock;
+}
+
+// ----------------------------------------------------------------
+// Function:	Free
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemoryAllocatorTLSF::Free(void* pMem)
+{
+	tlsf_free(m_hPool, pMem);
+}

@@ -7,7 +7,7 @@
 #include <framework/base/io/file.h>
 #include <framework/base/adt/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 #include "ui_stylesheet.h"
 
 static const char* g_SizeRuleEnumStr[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
@@ -25,32 +25,37 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 
 	switch (m_Type)
 	{
-	case F_UI_BRUSHTYPE_TILED:
-		PaintTiled(pCanvas, Rect, Color);
+	case F_UI_BRUSHTYPE_TILE:
+		PaintTypeTile(pCanvas, Rect, Color);
 		break;
-	case F_UI_BRUSHTYPE_STRECHED:
-		PaintStreched(pCanvas, Rect, Color);
+	case F_UI_BRUSHTYPE_CENTER:
+		PaintTypeCenter(pCanvas, Rect, Color);
 		break;
-	case F_UI_BRUSHTYPE_CENTERED:
-		PaintCentered(pCanvas, Rect, Color);
+	case F_UI_BRUSHTYPE_BOX:
+		PaintTypeBox(pCanvas, Rect, Color);
 		break;
+	case F_UI_BRUSHTYPE_OUTERBORDER:
+		PaintTypeOuterBorder(pCanvas, Rect, Color);
+		break;
+	default:
+		F_BREAKPOINT;
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintTiled
+// Function:	PaintTypeTile
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintTiled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintTypeTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	pCanvas->PaintTextureTiled(Rect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintCentered
+// Function:	PaintTypeCenter
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintTypeCenter(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect AlignedRect = m_TextureRect;
 	AlignedRect.Align(Rect, F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
@@ -59,14 +64,29 @@ void FUIBrush::PaintCentered(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintStreched
+// Function:	PaintTypeBox
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintTypeBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	if (!m_pTexture)
-		return;
+	PaintBoxInternal(pCanvas, Rect, Color, true);
+}
 
+// ----------------------------------------------------------------
+// Function:	PaintTypeOuterBorder
+// Description: N/A
+// ----------------------------------------------------------------
+void FUIBrush::PaintTypeOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+{
+	PaintBoxInternal(pCanvas, Rect + m_TextureMargin, Color, false);
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintBoxInternal
+// Description: N/A
+// ----------------------------------------------------------------
+void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
+{
 	FRenderDriverBlendMode BlendMode = F_RENDER_BLENDMODE_ALPHABLEND;
 
 	int x = Rect.GetTopLeftPosition().x;
@@ -84,7 +104,7 @@ void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 
 	FColor32 CombinedColor = m_Color * Color;
 
-	// Start and end parts
+	// Corners
 	if (LeftM || TopM || RightM || BottomM)
 	{
 		pCanvas->PaintTexture(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + LeftM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
@@ -94,7 +114,7 @@ void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - RightM, v1 - BottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
-	// Horizontal tile
+	// Strech horizontal sides
 	{
 		int Start = x + LeftM;
 		int Width = w - LeftM - RightM;
@@ -103,7 +123,7 @@ void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 		pCanvas->PaintTexture(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + LeftM, v1 - BottomM, u1 - RightM, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
-	// Vertical tile
+	// Strech vertical sides
 	{
 		int Start = y + TopM;
 		int Height = h - TopM - BottomM;
@@ -112,7 +132,8 @@ void FUIBrush::PaintStreched(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - RightM, v0 + TopM, u1, v1 - BottomM), m_pTexture, CombinedColor);
 	}
 
-	// Central part
+	// Middle
+	if (bMiddle)
 	{
 		pCanvas->PaintTexture(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + LeftM, v0 + TopM, u1 - RightM, v1 - BottomM), m_pTexture, CombinedColor);
 	}
@@ -128,7 +149,6 @@ FStyle::FStyle()
 {
 	m_SizeRule = SIZERULE_FILL;
 	m_FontName = "DEFAULT";
-	m_BrushName = F_HASH32_EMPTYSTRING;
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
@@ -158,6 +178,7 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_SizeRuleEnumStr, m_SizeRule);
 	m_FontName = Properties.GetValue<FString>("FONT", "DEFAULT");
 	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
+	m_ShadowBrushName = Properties.GetValue<FString>("SHADOWBRUSH", "");
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment);
@@ -170,7 +191,7 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTypeFaceLoader pfnTypeFaceLoader)
+bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
 	const char* ppGlobalStyleFlagNames[] = { "animate" };
 
@@ -205,15 +226,15 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 		{
 			uint32 HashKey = It.GetKey();
 
-			FString Filename;
-			if (!(*It)->GetValue("FILENAME", Filename))
+			FString TypeFaceFilename;
+			if (!(*It)->GetValue("FILENAME", TypeFaceFilename))
 				continue;
 
 			int Size;
 			if (!(*It)->GetValue("SIZE", Size))
 				continue;
 
-			FSharedPtr<FTypeFace> TypeFace = pfnTypeFaceLoader(Filename);
+			FSharedPtr<FTypeFace> TypeFace = pfnTypeFaceLoader(TypeFaceFilename);
 			if (!TypeFace)
 				continue;
 
@@ -225,63 +246,61 @@ bool FStyleSheet::Load(const FString& Filename, LImageLoader pfnImageLoader, LTy
 
 	// Load brushes
 	{
-		const char* ppBrushTypeTable[] = { "tiled", "stretched", "centered" };
+		const char* ppBrushTypeTable[] = { "tile", "center", "box", "outerborder", nullptr };
 
-		FImage BrushImage;
-		FImage PackedImage;
-		PackedImage.Create(FImage::FMT_RGBA8, 512, 512);
+		FBitmap BrushBitmap;
+		FBitmap PackedBitmap;
+		PackedBitmap.Create(FBitmap::FMT_RGBA8, 512, 512);
 
-		FAtlasPacker Packer(PackedImage);
+		FAtlasPacker Packer(PackedBitmap);
 
-		const FPropertyTreeHashKey& BrushProperties = Properties.GetContainer("BRUSHES");
-		for (FPropertyTreeHashKey::LConstContainerIterator It = BrushProperties.GetContainerIterator(); It; ++It)
+		const FPropertyTreeHashKey& Brushes = Properties.GetContainer("BRUSHES");
+		for (FPropertyTreeHashKey::LConstContainerIterator It = Brushes.GetContainerIterator(); It; ++It)
 		{
-			const FPropertyTreeHashKey& Properties = **It;
+			const FPropertyTreeHashKey& BrushProperties = **It;
 
 			FUIBrush Brush;
-			FString ImageFile;
+			FString BitmapFile;
 
-			Properties.GetValue("IMAGE", ImageFile);
+			BrushProperties.GetValue("BITMAP", BitmapFile);
 
 			// Load brush image
-			if (pfnImageLoader(ImageFile, BrushImage))
+			if (pfnBitmapLoader(BitmapFile, BrushBitmap))
 			{
 				ivec2 BrushPosition;
-				ivec2 BrushDimensions = BrushImage.GetDimensions();
-				
+				ivec2 BrushDimensions = BrushBitmap.GetDimensions();
+
 				if (!Packer.Pack(BrushDimensions, BrushPosition))
 				{
 					FTraceMessage("[FStyleSheet] UI brush image does not fit in the brush atlas\n");
 					continue;
 				}
 
-				BrushImage.Blit(PackedImage, ivec2(0, 0), BrushPosition, BrushDimensions);
+				BrushBitmap.Blit(PackedBitmap, ivec2(0, 0), BrushPosition, BrushDimensions);
 
-				Brush.m_Type = Properties.ParseEnum<FUIBrushType>("TYPE", ppBrushTypeTable, F_UI_BRUSHTYPE_STRECHED);
+				Brush.m_Type = BrushProperties.ParseEnum<FUIBrush::LDrawType>("TYPE", ppBrushTypeTable, FUIBrush::F_UI_BRUSHTYPE_BOX);
 				Brush.m_pTexture = &m_Texture;
-				Brush.m_Color = Properties.GetValue<vec4>("COLOR", vec4(1.0f));
+				Brush.m_Color = BrushProperties.GetValue<vec4>("COLOR", vec4(1.0f));
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);
-				Brush.m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
+				Brush.m_TextureMargin = FPropertyUtil::ParseMargin(BrushProperties, FHashKey("MARGIN"), FCanvasMargin(0));
 
 				m_Brushes[It.GetKey()] = Brush;
 			}
 		}
 
-		//PackedImage.Save("ui_texture.bmp");
+		//PackedBitmap.Save("ui_texture.bmp");
 
 		// Create texture with all packed brushes
-		m_Texture.Create(PackedImage, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
+		m_Texture.Create(PackedBitmap, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
 	}
 
 	// Load styles
 	{
-		const FPropertyTreeHashKey& TypeFaceProperties = Properties.GetContainer("STYLES");
-		for (FPropertyTreeHashKey::LConstContainerIterator It = TypeFaceProperties.GetContainerIterator(); It; ++It)
+		const FPropertyTreeHashKey& Styles = Properties.GetContainer("STYLES");
+		for (FPropertyTreeHashKey::LConstContainerIterator It = Styles.GetContainerIterator(); It; ++It)
 		{
-			const FPropertyTreeHashKey& Properties = **It;
-
 			FStyle Style;
-			Style.Load(Properties);
+			Style.Load(**It);
 
 			m_Styles[It.GetKey()] = Style;
 		}
@@ -300,7 +319,7 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const F
 }
 
 // ----------------------------------------------------------------
-// Function:	FindImage
+// Function:	FindBrush
 // Description: N/A
 // ----------------------------------------------------------------
 const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const

@@ -33,11 +33,6 @@ class FWidgetEvent;
 class FArrangedWidget
 {
 public:
-	enum LFlags
-	{
-		FLAG_ALWAYS_ON_TOP		= F_BIT(0),	// Always on top, a second layer of widgets
-	};
-
 	FArrangedWidget();
 	~FArrangedWidget();
 
@@ -46,7 +41,7 @@ public:
 	// Arrange root widget. This will clear the hierarchy
 	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
 	// Arrange a child
-	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect, int Flags = 0);
+	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect);
 	// Invoke event
 	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
 	// Invalidate rectangle
@@ -65,21 +60,17 @@ public:
 	// Returns the widgets arranged rectangle (not including margin)
 	const FCanvasRect& GetRect() const { return m_Rect; }
 	// Returns a specific child
-	FArrangedWidget& GetChild(int iChild) { return *m_Children[iChild]; }
+	FArrangedWidget& GetChild (int iChild) { return *m_Children[iChild]; }
 	// Returns a specific child
 	const FArrangedWidget& GetChild(int iChild) const { return *m_Children[iChild]; }
 	// Returns the parent. Will return NULL if this is the root widget
 	const FArrangedWidget* GetParent() const { return m_pParent; }
 	// Returns the actual widget
 	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
-	// Return flags
-	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the user interface
 	FUserInterface* GetUserInterface() const { return m_pUserInterface; }
 
 private:
-	// Flags
-	FFlagField<LFlags> m_Flags;
 	// Widget rectangle
 	FCanvasRect m_Rect;
 	// Pointer to user interface
@@ -105,6 +96,8 @@ public:
 	{
 		FLAG_UPDATE				= F_BIT(0),	// Update this widget
 		FLAG_UPDATE_IN_FOCUS	= F_BIT(1),	// Update this widget only if it's in focus
+
+		// TODO: Move to style sheet
 		FLAG_TEXT_ALIGN_CENTER	= F_BIT(2),	// Generic flag that the widget may or may not use to align any text content
 		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(3),	// ^^^
 	};
@@ -153,13 +146,14 @@ public:
 	virtual void OnFocus() { }
 	// Called when widget loses focus
 	virtual void OnFocusLost() { }
-	// Called when a child widget loses focus
-	virtual void OnChildFocusLost() { }
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) { }
 
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
+
+	// Invoke event
+	bool InvokeEvent(FUserInterface* pUI, const FStringHash& NameHash, FWidgetEvent* pEvent);
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_StyleName = Style; }

@@ -161,7 +161,7 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 // Function:	RasterString
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFont::RasterString(const FString& Str, FImage& rDest)
+bool FFont::RasterString(const FString& Str, FBitmap& rDest)
 {
 	F_BREAKPOINT;
 	/*
@@ -185,7 +185,7 @@ bool FFont::RasterString(const FString& Str, FImage& rDest)
 	}
 
 	// Create image
-	rDest.Create(FImage::FMT_GREY8, ImageSize.x, ImageSize.y);
+	rDest.Create(FBitmap::FMT_GREY8, ImageSize.x, ImageSize.y);
 	rDest.ClearToBlack();
 
 	ivec2 GlyphPos(0, 0);

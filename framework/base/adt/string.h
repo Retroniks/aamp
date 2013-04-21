@@ -168,7 +168,7 @@ public:
 	// Interpreters the string as an floating point value
 	fp32 ParseFloat() const;
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
-	template <typename TENUM> TENUM ParseEnum(const char** ppTbl, TENUM Default, int Base = 0);
+	template <typename TENUM> TENUM ParseEnum(const char** ppTbl, int Base = 0);
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	template <typename TVALUE> bool ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit = 0);
 
@@ -249,7 +249,7 @@ protected:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TENUM>
-TENUM FString::ParseEnum(const char** ppTbl, TENUM Default, int Base)
+TENUM FString::ParseEnum(const char** ppTbl, int Base)
 {
 	int Value = Base;
 	FString StrLower = GetLowerCase();
@@ -263,7 +263,8 @@ TENUM FString::ParseEnum(const char** ppTbl, TENUM Default, int Base)
 		++Value;
 	}
 
-	return Default;
+	F_ASSERT2(false, "Invalid enum value");
+	return TENUM();
 }
 
 // ----------------------------------------------------------------

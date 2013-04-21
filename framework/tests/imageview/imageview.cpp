@@ -6,29 +6,29 @@
 #include <framework/app/application.h>
 #include <framework/base/sys/threadpool.h>
 #include <framework/input/inputdrv.h>
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/render/renderdrv.h>
 
 #include <sdk/glew/glew.h>
 
 const int MAX_PRECACHE = 8;
 
-class AImagePrecacheJob : public FThreadPoolJob
+class ABitmapPrecacheJob : public FThreadPoolJob
 {
 public:
-	AImagePrecacheJob() : m_pFilename(0x0) { }
+	ABitmapPrecacheJob() : m_pFilename(0x0) { }
 
 	void operator () ()
 	{
 		FBlockFileReader Stream(m_pFilename);
 
 		m_Mutex.Lock();
-		m_Image.Destroy();
-		m_Image.Load(Stream);
+		m_Bitmap.Destroy();
+		m_Bitmap.Load(Stream);
 		m_Mutex.Unlock();
 	}
 
-	FImage m_Image;
+	FBitmap m_Bitmap;
 	FMutexReentrant m_Mutex;
 	FThread m_Thread;
 	const char* m_pFilename;
@@ -47,10 +47,10 @@ public:
 		NInputKit::ShowSystemCursor();
 
 		m_hThread = SYS_THREAD_INVALID;
-		m_iLoadImage = 0;
-		m_iDisplayImage = 0;
-		m_iDisplayImageNext = 0;
-		m_DisplayImageId = 0;
+		m_iLoadBitmap = 0;
+		m_iDisplayBitmap = 0;
+		m_iDisplayBitmapNext = 0;
+		m_DisplayBitmapId = 0;
 		m_Files.Reserve(100000);
 
 		// Collect files
@@ -140,9 +140,9 @@ public:
 					if (m_Order.IsEmpty())
 						GenSlideShowOrder();
 
-					bool bLoadImageInvalid = !m_Precache[m_iLoadImage].m_Image.IsValid();
+					bool bLoadBitmapInvalid = !m_Precache[m_iLoadBitmap].m_Bitmap.IsValid();
 
-					if (bLoadImageInvalid)
+					if (bLoadBitmapInvalid)
 					{
 						int iRand = CRandom::ms_Global.RandomInt32(m_Order.GetSize() - 1);
 						int iFile = m_Order[iRand];
@@ -150,46 +150,46 @@ public:
 						m_hThread = SYS_THREAD_INVALID;
 
 						m_Order.RemoveAt(iRand);
-						m_Precache[m_iLoadImage].m_pThreadHandle = &m_hThread;
-						m_Precache[m_iLoadImage].m_pFilename = m_Files[iFile].GetPtr();
-						m_hThread = Sys_ThreadCreate(LoadImageAsync, &m_Precache[m_iLoadImage]);
+						m_Precache[m_iLoadBitmap].m_pThreadHandle = &m_hThread;
+						m_Precache[m_iLoadBitmap].m_pFilename = m_Files[iFile].GetPtr();
+						m_hThread = Sys_ThreadCreate(LoadBitmapAsync, &m_Precache[m_iLoadBitmap]);
 
 						Sys_ThreadWait(m_hThread);
 
-						F_TRACE("Loading '%s'...", m_Precache[m_iLoadImage].m_pFilename);
+						F_TRACE("Loading '%s'...", m_Precache[m_iLoadBitmap].m_pFilename);
 					}
 
-					m_iLoadImage = (m_iLoadImage+1) % MAX_PRECACHE;
+					m_iLoadBitmap = (m_iLoadBitmap+1) % MAX_PRECACHE;
 				}
 			}
 
 			// Update display image
 			{
-				m_Precache[m_iDisplayImage].m_Mutex.Lock();
+				m_Precache[m_iDisplayBitmap].m_Mutex.Lock();
 
 				bool bTimeIsUp = m_Timer.GetElapsedTime() > 1.3f;
 				bool bSpacePressed = Keyboard.IsKeyPressed(KEY_SPACE);
-				bool bDisplayImageValid = m_Precache[m_iDisplayImage].m_Image.IsValid();
+				bool bDisplayBitmapValid = m_Precache[m_iDisplayBitmap].m_Image.IsValid();
 				bool bDisplayTextureInvalid = !m_DisplayTexture.IsValid();
 
-				if (bDisplayImageValid && bDisplayTextureInvalid || bTimeIsUp || bSpacePressed)
+				if (bDisplayBitmapValid && bDisplayTextureInvalid || bTimeIsUp || bSpacePressed)
 				{
-					m_iDisplayImage = m_iDisplayImageNext;
-					DisplayFilename = m_Precache[m_iDisplayImage].m_pFilename;
+					m_iDisplayBitmap = m_iDisplayBitmapNext;
+					DisplayFilename = m_Precache[m_iDisplayBitmap].m_pFilename;
 
 					m_DisplayTexture.Destroy();
-					m_DisplayTexture.Create(m_Precache[m_iDisplayImage].m_Image, RD_FILTER_BILINEAR, RD_CLAMP_EDGE);
-					m_Precache[m_iDisplayImage].m_Image.Destroy();
-					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
-					m_iDisplayImageNext = (m_iDisplayImage+1) % MAX_PRECACHE;
-					m_DisplayImageId++;
+					m_DisplayTexture.Create(m_Precache[m_iDisplayBitmap].m_Image, RD_FILTER_BILINEAR, RD_CLAMP_EDGE);
+					m_Precache[m_iDisplayBitmap].m_Image.Destroy();
+					m_Precache[m_iDisplayBitmap].m_Mutex.Unlock();
+					m_iDisplayBitmapNext = (m_iDisplayBitmap+1) % MAX_PRECACHE;
+					m_DisplayBitmapId++;
 
 					m_Timer.Reset();
 					m_Zoom = 1.0f;
 					m_Translation = vec2(0, 0);
 				}
 				else
-					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
+					m_Precache[m_iDisplayBitmap].m_Mutex.Unlock();
 			}
 
 			// Draw
@@ -203,7 +203,7 @@ public:
 
 			//for (int i = 0; i < MAX_PRECACHE; i++)
 			//{
-			//	int bOk = m_Precache[i].m_Image.IsValid();
+			//	int bOk = m_Precache[i].m_Bitmap.IsValid();
 
 			//	CLog::Write("%i ", bOk);
 			//}
@@ -287,10 +287,10 @@ public:
 	}
 
 private:
-	int m_iLoadImage;
-	int m_iDisplayImage;
-	int m_iDisplayImageNext;
-	int m_DisplayImageId;
+	int m_iLoadBitmap;
+	int m_iDisplayBitmap;
+	int m_iDisplayBitmapNext;
+	int m_DisplayBitmapId;
 	int m_hThread;
 	fp32 m_Zoom;
 	vec2 m_Translation;

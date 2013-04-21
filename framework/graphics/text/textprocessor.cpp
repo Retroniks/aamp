@@ -217,7 +217,6 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 		}
 	}
 
-	// TODO: Explain this :)
 	TextBlockHeight = nLines * FontMetrics.m_Height;
 
 	return ivec2(TextBlockWidth, TextBlockHeight);

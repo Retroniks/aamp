@@ -11,7 +11,7 @@
 #include "ui_event.h"
 #include "ui.h"
 
-const char* g_ppFlagNames[] = { "update", "textcenter", "textright", nullptr };
+const char* g_ppFlagNames[] = { nullptr };
 
 // ----------------------------------------------------------------
 // Function:	FArrangedWidget
@@ -66,9 +66,9 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSh
 // Function:	ArrangeChild
 // Description: N/A
 // ----------------------------------------------------------------
-void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect, int Flags)
+void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect)
 {
-	F_ASSERT(Child != nullptr);
+ 	F_ASSERT(Child != nullptr);
 
 	FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 
@@ -87,7 +87,6 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 		FArrangedWidget* pArrangedChild = FNew FArrangedWidget;
 		pArrangedChild->m_Rect = AlignedRect;
-		pArrangedChild->m_Flags = (LFlags)Flags;
 		pArrangedChild->m_Widget = Child;
 		pArrangedChild->m_pParent = this;
 		pArrangedChild->m_pUserInterface = m_pUserInterface;
@@ -96,6 +95,15 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 		Child->OnArrange(pStyleSheet, pTextProcessor, *pArrangedChild);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	InvokeEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const
+{
+	return m_pUserInterface->InvokeEvent(NameHash, m_Widget, pEvent);
 }
 
 // ----------------------------------------------------------------
@@ -159,38 +167,6 @@ FArrangedWidget* FArrangedWidget::FindParent(const FStringHash& Name)
 		return m_pParent->FindParent(Name);
 
 	return nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	InvokeEvent
-// Description: N/A
-// ----------------------------------------------------------------
-bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const
-{
-	FSharedPtr<FWidgetEvent> Event;
-	if (pEvent)
-	{
-		Event.Reset(pEvent);
-		Event->SetSource(this);
-	}
-
-	// Find the first event handler by searching upwards
-	const FArrangedWidget* pArrangedWidget = this;
-	while (pArrangedWidget)
-	{
-		FWidgetEventHandler* pEventHandler = pArrangedWidget->m_Widget->GetEventHandler();
-
-		if (pEventHandler && pEventHandler->Invoke(*this, NameHash, Event))
-			return true; // Successfully invoked the event
-
-		pArrangedWidget = pArrangedWidget->m_pParent;
-	}
-
-#ifdef F_CONFIG_DEBUG
-	FTraceMessage("[UI] Unhandled event '%s'\n", NameHash.GetString().GetPtr());
-#endif
-
-	return false;
 }
 
 // ----------------------------------------------------------------
@@ -344,6 +320,15 @@ FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& 
 	}
 
 	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	InvokeEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& NameHash, FWidgetEvent* pEvent)
+{
+	return pUI->InvokeEvent(NameHash, GetThis(), pEvent);
 }
 
 // ----------------------------------------------------------------

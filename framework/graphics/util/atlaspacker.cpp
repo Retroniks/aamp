@@ -4,18 +4,18 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/raster/image.h>
+#include <framework/graphics/raster/bitmap.h>
 #include "atlaspacker.h"
 
 // ----------------------------------------------------------------
 // Function:	FAtlasPacker
 // Description: N/A
 // ----------------------------------------------------------------
-FAtlasPacker::FAtlasPacker(const FImage& Image)
+FAtlasPacker::FAtlasPacker(const FBitmap& Bitmap)
 {
 	m_bOccupied		= false;
 	m_RectPos		= ivec2(0, 0);
-	m_RectSize		= Image.GetDimensions();
+	m_RectSize		= Bitmap.GetDimensions();
 	m_pChilds[0]	= nullptr;
 	m_pChilds[1]	= nullptr;
 }

@@ -230,7 +230,7 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 // Function:	Event_TextBoxType
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetTextBox::Event_TextBoxType(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Input> EventInput = Event;
 	if (EventInput->GetInputEvent().IsScanCodeEvent())
@@ -330,7 +330,7 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 // Function:	Event_CheckBoxChange
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetCheckBox::Event_CheckBoxChange(const FArrangedWidget&, const FSharedPtr<FWidgetEvent>& Event)
+bool FPropertyWidgetCheckBox::Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FCheckBox::LEventClass> EventCheckBox = Event;
 	bool bChecked = EventCheckBox->GetParameter() == FCheckBox::STATUS_CHECKED;
@@ -369,8 +369,8 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 // ----------------------------------------------------------------
 FPropertyWidgetColor::FPropertyWidgetColor()
 {
-	m_ColorPicker = FClassFactory::Create<FColorWidget>();
-	m_ColorPicker->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_ColorWidget = FClassFactory::Create<FColorWidget>();
+	m_ColorWidget->SetStyle("FPROPERTYWIDGET.VALUE");
 }
 
 // ----------------------------------------------------------------
@@ -394,5 +394,5 @@ void FPropertyWidgetColor::OnPropertyChanged()
 	vec3 Color;
 	GetPropertyValue(Color);
 
-	m_ColorPicker->SetColor(Color);
+	m_ColorWidget->SetColor(Color);
 }

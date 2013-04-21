@@ -691,18 +691,18 @@ DTexture* DWad::LoadFlat(const FString& Name)
 	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
 
 	// Flats are always 64x64
-	FImage Image;
-	Image.Create(FImage::FMT_PALETTE8, 64, 64);
-	Image.SetPalette(m_PlayPal);
+	FBitmap Bitmap;
+	Bitmap.Create(FBitmap::FMT_PALETTE8, 64, 64);
+	Bitmap.SetPalette(m_PlayPal);
 
-	m_File.Read(Image.GetDataPtr(), 64*64);
+	m_File.Read(Bitmap.GetDataPtr(), 64*64);
 
 	// Restore file pointer
 	m_File.Seek(F_SEEK_SET, SavedPos);
 
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
-	pTexture->Create(Image, false, false);
+	pTexture->Create(Bitmap, false, false);
 
 	m_LoadedTextures[Key] = pTexture;
 
@@ -735,10 +735,10 @@ DTexture* DWad::LoadWall(const FString& Name)
 	// Save file pointer
 	fint SavedPos = m_File.GetPosition();
 
-	FImage Image;
-	FImage PatchImage;
-	Image.Create(FImage::FMT_PALETTE8, pDef->m_Width, pDef->m_Height);
-	Image.SetPalette(m_PlayPal);
+	FBitmap Bitmap;
+	FBitmap PatchBitmap;
+	Bitmap.Create(FBitmap::FMT_PALETTE8, pDef->m_Width, pDef->m_Height);
+	Bitmap.SetPalette(m_PlayPal);
 
 	for (int i = 0; i < pDef->m_nPatches; i++)
 	{
@@ -750,11 +750,11 @@ DTexture* DWad::LoadWall(const FString& Name)
 		m_File.Seek(F_SEEK_SET, pPNameEntry->m_Offset + 4 + 8*pPatch->m_iPatch);
 		m_File >> PatchName;
 									   
-		LoadPicture(PatchName, PatchImage);
-		PatchImage.Blit(Image, ivec2(0, 0), ivec2(pPatch->m_OffsetX, pPatch->m_OffsetY), PatchImage.GetDimensions());
+		LoadPicture(PatchName, PatchBitmap);
+		PatchBitmap.Blit(Bitmap, ivec2(0, 0), ivec2(pPatch->m_OffsetX, pPatch->m_OffsetY), PatchBitmap.GetDimensions());
 	}
 
-	//Image.Save(FStringFormat("c:/%s.tga", Name.GetPtr()));
+	//Bitmap.Save(FStringFormat("c:/%s.tga", Name.GetPtr()));
 
 	// Restore file pointer
 	m_File.Seek(F_SEEK_SET, SavedPos);
@@ -764,7 +764,7 @@ DTexture* DWad::LoadWall(const FString& Name)
 
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
-	pTexture->Create(Image, bSky, !bSky);
+	pTexture->Create(Bitmap, bSky, !bSky);
 
 	m_LoadedTextures[Key] = pTexture;
 
@@ -775,7 +775,7 @@ DTexture* DWad::LoadWall(const FString& Name)
 // Function:	LoadPicture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void DWad::LoadPicture(const FString& Name, FImage& rImage)
+void DWad::LoadPicture(const FString& Name, FBitmap& rBitmap)
 {
 	const LDirectoryEntry* pEntry = FindEntry(FString(Name).GetUpperCase());
 	if (!pEntry)
@@ -796,8 +796,8 @@ void DWad::LoadPicture(const FString& Name, FImage& rImage)
 		m_File >> ColumnOffsets[i];
 
 	// Build pixel data
-	rImage.Create(FImage::FMT_PALETTE8, PatchWidth, PatchHeight);
-	rImage.SetPalette(m_PlayPal);
+	rBitmap.Create(FBitmap::FMT_PALETTE8, PatchWidth, PatchHeight);
+	rBitmap.SetPalette(m_PlayPal);
 
 	for (int i = 0; i < PatchWidth; i++)
 	{
@@ -819,7 +819,7 @@ void DWad::LoadPicture(const FString& Name, FImage& rImage)
 			for (int j = 0; j < PixelCount; j++)
 			{
 				m_File >> Dummy;		
-				rImage.SetPixel8(i, RowStart + j, Dummy);
+				rBitmap.SetPixel8(i, RowStart + j, Dummy);
 			}
 
 			m_File >> Dummy;

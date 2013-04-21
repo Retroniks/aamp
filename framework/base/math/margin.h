@@ -50,7 +50,7 @@ struct FMargin
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
 FMargin<T>::FMargin() :
-m_Left(0), m_Top(0), m_Right(0), m_Bottom(0),
+	m_Left(0), m_Top(0), m_Right(0), m_Bottom(0),
 	m_LeftUnit(UNIT_POINT), m_TopUnit(UNIT_POINT), m_RightUnit(UNIT_POINT), m_BottomUnit(UNIT_POINT)
 {
 }
@@ -61,7 +61,7 @@ m_Left(0), m_Top(0), m_Right(0), m_Bottom(0),
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
 FMargin<T>::FMargin(T Uniform) :
-m_Left(Uniform), m_Top(Uniform), m_Right(Uniform), m_Bottom(Uniform),
+	m_Left(Uniform), m_Top(Uniform), m_Right(Uniform), m_Bottom(Uniform),
 	m_LeftUnit(UNIT_POINT), m_TopUnit(UNIT_POINT), m_RightUnit(UNIT_POINT), m_BottomUnit(UNIT_POINT)
 {
 }
@@ -72,7 +72,7 @@ m_Left(Uniform), m_Top(Uniform), m_Right(Uniform), m_Bottom(Uniform),
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
 FMargin<T>::FMargin(T Horizontal, T Vertical) :
-m_Left(Horizontal), m_Top(Vertical), m_Right(Horizontal), m_Bottom(Vertical),
+	m_Left(Horizontal), m_Top(Vertical), m_Right(Horizontal), m_Bottom(Vertical),
 	m_LeftUnit(UNIT_POINT), m_TopUnit(UNIT_POINT), m_RightUnit(UNIT_POINT), m_BottomUnit(UNIT_POINT)
 {
 }
@@ -83,7 +83,7 @@ m_Left(Horizontal), m_Top(Vertical), m_Right(Horizontal), m_Bottom(Vertical),
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
 FMargin<T>::FMargin(T Left, T Top, T Right, T Bottom) :
-m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom),
+	m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom),
 	m_LeftUnit(UNIT_POINT), m_TopUnit(UNIT_POINT), m_RightUnit(UNIT_POINT), m_BottomUnit(UNIT_POINT)
 {
 }
