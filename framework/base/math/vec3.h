@@ -169,19 +169,6 @@ void Reflect(const FVector3<T>& v, const FVector3<T>& n)
 	return v - 2 * n * Dot(v, n);
 }
 
-// ----------------------------------------------------------------
-// Function:	FClamp
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T0, typename T1, typename T2>
-FVector3<T0> FClamp(const FVector3<T0>& v, T1 Min, T2 Max)
-{
-	return FVector3<T0>(
-	           FClamp(v.x, Min, Max),
-	           FClamp(v.y, Min, Max),
-	           FClamp(v.z, Min, Max));
-}
-
 // Type definitions
 typedef FVector3<fp32>	vec3;
 typedef FVector3<fp64>	dvec3;

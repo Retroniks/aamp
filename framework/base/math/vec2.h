@@ -47,6 +47,8 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, FVector2& v)			{ return s >> v.x >> v.y; }
 	friend FOutputStream& operator << (FOutputStream& s, const FVector2& v) { return s << v.x << v.y; }
 
+	FVector2 Clamp(const FVector2& Min, const FVector2& Max) const;
+
 	T GetLength()													const	{ return (T)FMath::Sqrt(x * x + y * y); }
 	T GetLengthSqr()												const	{ return x * x + y * y; }
 	T GetDistance(const FVector2& Other)							const	{ return (*this - Other).GetLength(); }
@@ -93,15 +95,13 @@ F_FORCEINLINE T Dot(const FVector2<T> &a, const FVector2<T> &b)
 }
 
 // ----------------------------------------------------------------
-// Function:	FClamp
+// Function:	Clamp
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector2<T> FClamp(const FVector2<T> &v, T Min, T Max)
+FVector2<T> FVector2<T>::Clamp(const FVector2<T>& Min, const FVector2<T>& Max) const
 {
-	return FVector2<T>(
-	           FClamp(v.x, Min, Max),
-	           FClamp(v.y, Min, Max));
+	return FVector2<T>(FClamp(x, Min.x, Max.x), FClamp(y, Min.y, Max.y));
 }
 
 // Type definitions

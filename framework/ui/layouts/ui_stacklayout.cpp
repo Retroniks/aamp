@@ -55,7 +55,7 @@ void FStackLayout::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepIn
 void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	const int nChildren = m_Children.GetLength();
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	const FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
 	int StackLength = 0;
 	int ScrollOffset = 0;
@@ -95,12 +95,15 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 		}
 		else
 		{
+			ivec2 RemainingLayoutSize = LayoutRect.GetDimensions();
+
 			for (int i = 0; i < nChildren; i++)
 			{
-				int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
-
+				int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize, false, true).y;
 				int PositionOffset = ScrollOffset + StackLength;
+
 				StackLength += ChildHeight;
+				RemainingLayoutSize.y -= ChildHeight;
 
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 
@@ -188,14 +191,16 @@ void FStackLayout::ScrollToItem(const FSharedPtr<FWidget>& Item)
 // ----------------------------------------------------------------
 ivec2 FStackLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	int nChildren = m_Children.GetLength();
 	ivec2 DesiredSize(0, 0);
+	ivec2 RemainingLayoutSize = LayoutSize;
 
+	const int nChildren = m_Children.GetLength();
 	for (int i = 0; i < nChildren; i++)
 	{
 		FWidget* pChild = m_Children[i];
-		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize);
 
+		RemainingLayoutSize.y -= ChildDesiredSize.y;
 		DesiredSize.x = FMax(DesiredSize.x, ChildDesiredSize.x);
 		DesiredSize.y += ChildDesiredSize.y;
 	}

@@ -1,5 +1,4 @@
-string ClassName "FStackLayout"
-string SplitPosition "second"
+string ClassName "FFlowLayout"
 string Style "FColorPicker.Content"
 
 child
@@ -24,78 +23,93 @@ child
 child
 {
 	string ClassName "FFlowLayout"
-	string Style "FColorPicker.RGBPanel"
 
 	child
 	{
-		string ClassName "FLabel"
-		string Style "FColorPicker.R.Label"
-		string Text "R:"
-	}
-	child
-	{
-		string ClassName "FTextBox"
-		string Style "FColorPicker.R"
-		string Name "FColorPicker.R"
-		string Text "0"
-	}
-	child
-	{
-		string ClassName "FLabel"
-		string Style "FColorPicker.G.Label"
-		string Text "G:"
-	}
-	child
-	{
-		string ClassName "FTextBox"
-		string Style "FColorPicker.G"
-		string Name "FColorPicker.G"
-		string Text "0"
-	}
-	child
-	{
-		string ClassName "FLabel"
-		string Style "FColorPicker.B.Label"
-		string Text "B:"
-	}
-	child
-	{
-		string ClassName "FTextBox"
-		string Style "FColorPicker.B"
-		string Name "FColorPicker.B"
-		string Text "0"
-	}
-	child
-	{
-		string ClassName "FLabel"
-		string Style "FColorPicker.Hex.Label"
-		string Text "Hex:"
-	}
-	child
-	{
-		string ClassName "FTextBox"
-		string Style "FColorPicker.Hex"
-		string Name "FColorPicker.Hex"
-		string Text "000000"
-	}
-}
+		string ClassName "FFlowLayout"
 
-child
-{
-	string ClassName "FFlowLayout"
-
-	child
-	{
-		string ClassName "FButton"
-		string Event "FColorPicker:OnOK"
-		string Style "FColorPicker.OK"
-		string Text "OK"
+		child
+		{
+			string ClassName "FLabel"
+			string Style "FColorPicker.R.Label"
+			string Text "Red:"
+		}
+		child
+		{
+			string ClassName "FTextBox"
+			string Style "FColorPicker.R.TextBox"
+			string Name "FColorPicker.R.TextBox"
+		}
 	}
 	child
 	{
-		string ClassName "FButton"
-		string Event "FColorPicker:OnCancel"
-		string Style "FColorPicker.Cancel"
-		string Text "Cancel"
+		string ClassName "FFlowLayout"
+
+		child
+		{
+			string ClassName "FLabel"
+			string Style "FColorPicker.G.Label"
+			string Text "Green:"
+		}
+		child
+		{
+			string ClassName "FTextBox"
+			string Style "FColorPicker.G.TextBox"
+			string Name "FColorPicker.G.TextBox"
+		}
+	}
+	child
+	{
+		string ClassName "FFlowLayout"
+
+		child
+		{
+			string ClassName "FLabel"
+			string Style "FColorPicker.B.Label"
+			string Text "Blue:"
+		}
+		child
+		{
+			string ClassName "FTextBox"
+			string Style "FColorPicker.B.TextBox"
+			string Name "FColorPicker.B.TextBox"
+		}
+	}
+	child
+	{
+		string ClassName "FFlowLayout"
+
+		child
+		{
+			string ClassName "FLabel"
+			string Style "FColorPicker.Hex.Label"
+			string Text "Hexadecimal:"
+		}
+		child
+		{
+			string ClassName "FTextBox"
+			string Style "FColorPicker.Hex"
+			string Name "FColorPicker.Hex"
+		}
+	}
+	child
+	{
+		string ClassName "FFlowLayout"
+		string Style "FColorPicker.ButtonPanel"
+
+		child
+		{
+			string ClassName "FButton"
+			string Event "FColorPicker:OnOK"
+			string Style "FColorPicker.OK"
+			string Text "OK"
+		}
+		child
+		{
+			string ClassName "FButton"
+			string Event "FColorPicker:OnCancel"
+			string Style "FColorPicker.Cancel"
+			string Text "Cancel"
+		}
 	}
 }
