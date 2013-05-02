@@ -12,6 +12,7 @@
 // ----------------------------------------------------------------
 FRenderBuffer::FRenderBuffer()
 {
+	m_Type = F_RENDER_BUFFER_UNASSIGNED;
 	m_pReferenceBuffer = nullptr;
 	m_pResource = nullptr;
 	m_ByteWidth = 0;
@@ -99,9 +100,13 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 		m_PendingUpdate.m_bNeedFree = true;
 	}
 	else if (LocalDataUsage == F_RENDER_LOCALDATA_NEED_FREE)
+	{
 		m_PendingUpdate.m_bNeedFree = true;
-	else
+	}
+	else //if (LocalDataUsage == F_RENDER_LOCALDATA_IS_STATIC)
+	{
 		m_PendingUpdate.m_bNeedFree = false;
+	}
 
 	m_PendingUpdate.m_ByteWidth = ByteWidth;
 	m_PendingUpdate.m_ByteOffset = ByteOffset;

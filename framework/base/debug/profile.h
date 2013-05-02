@@ -9,6 +9,7 @@
 #ifdef F_ENABLE_PROFILE
 
 #include <framework/base/adt/array.h>
+#include <framework/base/mem/allocator_linear.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FScope
@@ -72,7 +73,7 @@ private:
 };
 
 // Profiler macros
-#define F_PROFILER_SCOPE()													\
+#define F_PROFILER_SCOPE()											\
 	FScope* pScope_ = FProfiler::AllocScope();						\
 	pScope_->m_pName = __FUNCTION__;								\
 	FProfileMeasureScope ProfilerMeassureScope(pScope_);

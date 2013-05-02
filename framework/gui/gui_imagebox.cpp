@@ -47,5 +47,5 @@ void FGUIImageBox::OnProperties(const FPropertyTreeHashKey& Properties)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIImageBox::OnPaint(FCanvas* pCanvas)
 {
-	pCanvas->PaintTexture(FCanvasRect::SizeConstruct(m_Position, m_Texture.GetDimensions()), &m_Texture, F_COLOR_WHITE);
+	pCanvas->PaintTextureStretched(FCanvasRect::SizeConstruct(m_Position, m_Texture.GetDimensions()), &m_Texture, F_COLOR_WHITE);
 }

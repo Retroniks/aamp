@@ -60,7 +60,7 @@ void FUIBrush::PaintTypeCenter(FCanvas* pCanvas, const FCanvasRect& Rect, const 
 	FCanvasRect AlignedRect = m_TextureRect;
 	AlignedRect.Align(Rect, F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
 
-	pCanvas->PaintTexture(AlignedRect, m_TextureRect, m_pTexture, m_Color * Color);
+	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
@@ -107,11 +107,11 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 	// Corners
 	if (LeftM || TopM || RightM || BottomM)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + LeftM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, y, x + w, y + TopM), FCanvasRect(u1 - RightM, v0, u1, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + LeftM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y, x + w, y + TopM), FCanvasRect(u1 - RightM, v0, u1, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
 
-		pCanvas->PaintTexture(FCanvasRect(x, y + h - BottomM, x + LeftM, y + h), FCanvasRect(u0, v1 - BottomM, u0 + LeftM, v1), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - RightM, v1 - BottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y + h - BottomM, x + LeftM, y + h), FCanvasRect(u0, v1 - BottomM, u0 + LeftM, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - RightM, v1 - BottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Strech horizontal sides
@@ -119,8 +119,8 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 		int Start = x + LeftM;
 		int Width = w - LeftM - RightM;
 
-		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + LeftM, v0, u1 - RightM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + LeftM, v1 - BottomM, u1 - RightM, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + LeftM, v0, u1 - RightM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + LeftM, v1 - BottomM, u1 - RightM, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Strech vertical sides
@@ -128,14 +128,14 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 		int Start = y + TopM;
 		int Height = h - TopM - BottomM;
 
-		pCanvas->PaintTexture(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + TopM, u0 + LeftM, v1 - BottomM), m_pTexture, CombinedColor);
-		pCanvas->PaintTexture(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - RightM, v0 + TopM, u1, v1 - BottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + TopM, u0 + LeftM, v1 - BottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - RightM, v0 + TopM, u1, v1 - BottomM), m_pTexture, CombinedColor);
 	}
 
 	// Middle
 	if (bMiddle)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + LeftM, v0 + TopM, u1 - RightM, v1 - BottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + LeftM, v0 + TopM, u1 - RightM, v1 - BottomM), m_pTexture, CombinedColor);
 	}
 }
 

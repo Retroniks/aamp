@@ -165,7 +165,7 @@ void FGUISkin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 	int u = 16 * (iIcon % w);
 	int v = 16 * (iIcon / w);
 
-	pCanvas->PaintTexture(FCanvasRect::SizeConstruct(Position, ivec2(16)), FCanvasRect::SizeConstruct(u, v, 16, 16), Texture, F_COLOR_WHITE);
+	pCanvas->PaintTextureStretched(FCanvasRect::SizeConstruct(Position, ivec2(16)), FCanvasRect::SizeConstruct(u, v, 16, 16), Texture, F_COLOR_WHITE);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -180,7 +180,7 @@ void FGUISkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 	int u = 32 * (iIcon % w);
 	int v = 32 * (iIcon / w);
 
-	pCanvas->PaintTexture(FCanvasRect::SizeConstruct(Position, ivec2(32)), FCanvasRect::SizeConstruct(u, v, 32, 32), Texture);
+	pCanvas->PaintTextureStretched(FCanvasRect::SizeConstruct(Position, ivec2(32)), FCanvasRect::SizeConstruct(u, v, 32, 32), Texture);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -194,7 +194,7 @@ void FGUISkin::Paint(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Po
 
 	const FTextureSP& Texture = m_Textures[TEXTUREID_SKIN];
 
-	pCanvas->PaintTexture(FCanvasRect::SizeConstruct(Position, Part.GetSize()), FCanvasRect::PositionConstruct(Part.m_UVMin, Part.m_UVMax), Texture, F_COLOR_WHITE, BlendMode);
+	pCanvas->PaintTextureStretched(FCanvasRect::SizeConstruct(Position, Part.GetSize()), FCanvasRect::PositionConstruct(Part.m_UVMin, Part.m_UVMax), Texture, F_COLOR_WHITE, BlendMode);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -221,8 +221,8 @@ void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const FCan
 	// Start and end parts
 	if (cw)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + h), FCanvasRect(u0, v0, u0 + cw, v1), Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + h), FCanvasRect(u1 - cw, v0, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + cw, y + h), FCanvasRect(u0, v0, u0 + cw, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - cw, y, x + w, y + h), FCanvasRect(u1 - cw, v0, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
 	}
 
 	// Paint the middle as tiled rects
@@ -234,7 +234,7 @@ void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const FCan
 	{
 		int BlockSize = FMin(MaxBlockSize, Left);
 
-		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), Texture, F_COLOR_WHITE, BlendMode);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -264,8 +264,8 @@ void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec
 	// Start and end parts
 	if (ch)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + w, y + ch), FCanvasRect(u0, v0, u1, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + w, y + h), FCanvasRect(u0, v1 - ch, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + w, y + ch), FCanvasRect(u0, v0, u1, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y + h - ch, x + w, y + h), FCanvasRect(u0, v1 - ch, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
 	}
 
 	// Paint the middle as tiled rects
@@ -277,7 +277,7 @@ void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec
 	{
 		int BlockSize = FMin(MaxBlockSize, Left);
 
-		pCanvas->PaintTexture(FCanvasRect(x, Start, x + w, Start + BlockSize), FCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + w, Start + BlockSize), FCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), Texture, F_COLOR_WHITE, BlendMode);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -309,11 +309,11 @@ void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanv
 	// Start and end parts
 	if (cw && ch)
 	{
-		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
 
-		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), Texture, F_COLOR_WHITE, BlendMode);
-		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), Texture, F_COLOR_WHITE, BlendMode);
 	}
 
 	// Horizontal tile
@@ -326,8 +326,8 @@ void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanv
 		{
 			int BlockSize = FMin(MaxBlockSize, Left);
 
-			pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
-			pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), Texture, F_COLOR_WHITE, BlendMode);
+			pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), Texture, F_COLOR_WHITE, BlendMode);
+			pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), Texture, F_COLOR_WHITE, BlendMode);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -344,8 +344,8 @@ void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanv
 		{
 			int BlockSize = FMin(MaxBlockSize, Left);
 
-			pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), Texture);
-			pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), Texture);
+			pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), Texture);
+			pCanvas->PaintTextureStretched(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), Texture);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -354,6 +354,6 @@ void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanv
 
 	// Central part
 	{
-		pCanvas->PaintTexture(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), Texture);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), Texture);
 	}
 }

@@ -55,7 +55,15 @@ bool FColorWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FIn
 FColorPicker_HSL::FColorPicker_HSL()
 {
 	m_bSelecting = false;
-	m_bStaleTexture = false;
+
+	LProgramConstants DefaultConstants;
+	DefaultConstants.m_HSL = vec3(0.0, 1.0, 0.5);
+
+	m_Constants.Create(F_RENDER_BUFFER_CONSTANT, F_RENDER_USAGE_STATIC, sizeof(LProgramConstants));
+	m_Constants.Update(F_RENDER_LOCALDATA_NEED_COPY, &DefaultConstants);
+
+	m_Attrib.SetBlendMode(F_RENDER_BLENDMODE_REPLACE);
+	m_Attrib.SetProgramConstants(1, &m_Constants);
 }
 
 // ----------------------------------------------------------------
@@ -64,32 +72,22 @@ FColorPicker_HSL::FColorPicker_HSL()
 // ----------------------------------------------------------------
 void FColorPicker_HSL::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	// Update last arranged rect
-	m_LastRect = Rect;
-
-	// Check if we need to rebuild the texture
-	if (Rect.GetDimensions() != m_Texture.GetDimensions())
-		m_bStaleTexture = true;
-
-	// Paint texture
-	pCanvas->PaintTexture(Rect, &m_Texture);
-}
-
-// ----------------------------------------------------------------
-// Function:	BuildTexture
-// Description: N/A
-// ----------------------------------------------------------------
-void FColorPicker_HSL::BuildTexture(const vec3& HSL)
-{
-	FBitmap Bitmap;
-	Bitmap.Create(FBitmap::FMT_RGB8, m_LastRect.GetWidth(), m_LastRect.GetHeight());
-
-	m_Texture.Create(m_LastRect.GetWidth(), m_LastRect.GetHeight(), nullptr, F_RENDER_TEXTURE_FMT_RGB8, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_NONE);
+	FCanvasRect RectUV = FCanvasRect::SizeConstruct(1, 1);
+	pCanvas->PaintComplex(Rect, RectUV, &m_Attrib);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 F_CLASS_REGISTER(FColorPicker_H);
+
+// ----------------------------------------------------------------
+// Function:	FColorPicker_H
+// Description: N/A
+// ----------------------------------------------------------------
+FColorPicker_H::FColorPicker_H()
+{
+	m_Attrib.SetProgram("gui_colorpicker", 1);
+}
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove
@@ -103,6 +101,15 @@ bool FColorPicker_H::OnMouseMove(const FArrangedWidget&, const FInputState&)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 F_CLASS_REGISTER(FColorPicker_SL);
+
+// ----------------------------------------------------------------
+// Function:	FColorPicker_SL
+// Description: N/A
+// ----------------------------------------------------------------
+FColorPicker_SL::FColorPicker_SL()
+{
+	m_Attrib.SetProgram("gui_colorpicker", 0);
+}
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove

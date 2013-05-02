@@ -29,7 +29,7 @@ child
 	}
 	child
 	{
-		string ClassName "FFlowLayout"
+		string ClassName "FFlowLayoutHorizontal"
 
 		child
 		{

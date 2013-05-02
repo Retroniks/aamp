@@ -241,6 +241,7 @@ enum FRenderTextureFlag
 // Buffer types
 enum FRenderBufferType
 {
+	F_RENDER_BUFFER_UNASSIGNED,												// Used for initialization only
 	F_RENDER_BUFFER_INDEX,													// Index buffer
 	F_RENDER_BUFFER_VERTEX,													// Vertex buffer
 	F_RENDER_BUFFER_CONSTANT												// Program constant buffer

@@ -1,9 +1,9 @@
-string ClassName "FFlowLayout"
+string ClassName "FFlowLayoutHorizontal"
 string Style "FColorPicker.Content"
 
 child
 {
-	string ClassName "FFlowLayout"
+	string ClassName "FFlowLayoutHorizontal"
 	string Style "FColorPicker.HSLPanel"
 
 	child
@@ -22,11 +22,11 @@ child
 
 child
 {
-	string ClassName "FFlowLayout"
+	string ClassName "FFlowLayoutVertical"
 
 	child
 	{
-		string ClassName "FFlowLayout"
+		string ClassName "FFlowLayoutHorizontal"
 
 		child
 		{
@@ -43,7 +43,7 @@ child
 	}
 	child
 	{
-		string ClassName "FFlowLayout"
+		string ClassName "FFlowLayoutHorizontal"
 
 		child
 		{
@@ -60,7 +60,7 @@ child
 	}
 	child
 	{
-		string ClassName "FFlowLayout"
+		string ClassName "FFlowLayoutHorizontal"
 
 		child
 		{
@@ -77,7 +77,7 @@ child
 	}
 	child
 	{
-		string ClassName "FFlowLayout"
+		string ClassName "FFlowLayoutHorizontal"
 
 		child
 		{
@@ -94,7 +94,7 @@ child
 	}
 	child
 	{
-		string ClassName "FFlowLayout"
+		string ClassName "FFlowLayoutHorizontal"
 		string Style "FColorPicker.ButtonPanel"
 
 		child

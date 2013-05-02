@@ -7,10 +7,11 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/math/math.h>
 
 #ifndef F_CONF_DEBUG // To minimize the compile times in debug
 #	ifdef F_CPU_X86
-#		define SIMD_SSE 2
+#		define SIMD_SSE 3
 #	endif
 #endif
 
@@ -447,7 +448,7 @@ F_FORCEINLINE v128 v128_Sqrt(v128 v)
 #elif defined SIMD_SSE
 	return _mm_sqrt_ps(v);
 #else
-	return v128_Construct(FSquareRoot(v.f32[0]), FSquareRoot(v.f32[1]), FSquareRoot(v.f32[2]), FSquareRoot(v.f32[3]));
+	return v128_Construct(FMath::Sqrt(v.f32[0]), FMath::Sqrt(v.f32[1]), FMath::Sqrt(v.f32[2]), FMath::Sqrt(v.f32[3]));
 #endif
 }
 
@@ -506,7 +507,7 @@ F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
 #elif defined SIMD_SSE
 	return _mm_rsqrt_ps(v);
 #else
-	return v128_Construct(1.0f/FSquareRoot(v.f32[0]), 1.0f/FSquareRoot(v.f32[1]), 1.0f/FSquareRoot(v.f32[2]), 1.0f/FSquareRoot(v.f32[3]));
+	return v128_Construct(FMath::SqrtRcp(v.f32[0]), FMath::SqrtRcp(v.f32[1]), FMath::SqrtRcp(v.f32[2]), FMath::SqrtRcp(v.f32[3]));
 #endif
 }
 
@@ -537,7 +538,7 @@ F_FORCEINLINE v128 v128_RSqrt(v128 v)
 //	TODO: Truly horrible
 	return v128_Div(v128_Scalar(1.0f), _mm_sqrt_ps(v));
 #else
-	return v128_Construct(1.0f/FSquareRoot(v.f32[0]), 1.0f/FSquareRoot(v.f32[1]), 1.0f/FSquareRoot(v.f32[2]), 1.0f/FSquareRoot(v.f32[3]));
+	return v128_Construct(FMath::SqrtRcp(v.f32[0]), FMath::SqrtRcp(v.f32[1]), FMath::SqrtRcp(v.f32[2]), FMath::SqrtRcp(v.f32[3]));
 #endif
 }
 

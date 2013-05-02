@@ -81,7 +81,7 @@ public:
 		FVector2<int16> m_MinUV;
 		FVector2<int16> m_MaxUV;
 
-		LGeometryType m_Type : 4;		
+		LGeometryType m_Type;
 	};
 
 	FTextProcessor() : m_pGlyphCache(nullptr) { }

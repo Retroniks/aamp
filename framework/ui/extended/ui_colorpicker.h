@@ -44,6 +44,11 @@ class FColorPicker_HSL : public FWidget
 {
 	F_CLASS_DECLARE(FColorPicker_HSL, FWidget);
 
+	struct LProgramConstants
+	{
+		vec3 m_HSL;
+	};
+
 public:
 	FColorPicker_HSL();
 	~FColorPicker_HSL() { }
@@ -59,13 +64,10 @@ public:
 	// Mouse move event
 	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&) pure;
 
-	void BuildTexture(const vec3& HSL);
-
 protected:
-	mutable FCanvasRect m_LastRect;
-	mutable FTexture m_Texture;
-	mutable bool m_bStaleTexture;
 	bool m_bSelecting;
+	FRenderAttrib m_Attrib;
+	FRenderBuffer m_Constants;
 };
 
 // ----------------------------------------------------------------
@@ -77,7 +79,7 @@ class FColorPicker_H : public FColorPicker_HSL
 	F_CLASS_DECLARE(FColorPicker_H, FColorPicker_HSL);
 
 public:
-	FColorPicker_H() { }
+	FColorPicker_H();
 	~FColorPicker_H() { }
 
 	// Mouse move event
@@ -100,7 +102,7 @@ class FColorPicker_SL : public FColorPicker_HSL
 	F_CLASS_DECLARE(FColorPicker_SL, FColorPicker_HSL);
 
 public:
-	FColorPicker_SL() { }
+	FColorPicker_SL();
 	~FColorPicker_SL() { }
 
 	// Mouse move event
