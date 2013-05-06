@@ -4,25 +4,35 @@ string Style "FColorPicker.Content"
 child
 {
 	string ClassName "FFlowLayoutHorizontal"
-	string Style "FColorPicker.HSLPanel"
+	string Style "FColorPicker.HSVPanel"
 
 	child
 	{
-		string ClassName "FColorPicker_H"
+		string ClassName "FColorPickerHComponent"
+		string ChangeEvent "FColorPicker:OnChangeH"
 		string Style "FColorPicker.H.Color"
 		string Name "FColorPicker.H"
 	}
 	child
 	{
-		string ClassName "FColorPicker_SL"
-		string Style "FColorPicker.SL.Color"
-		string Name "FColorPicker.SL"
+		string ClassName "FColorPickerSVComponent"
+		string ChangeEvent "FColorPicker:OnChangeSV"
+		string Style "FColorPicker.SV.Color"
+		string Name "FColorPicker.SV"
 	}
 }
 
 child
 {
 	string ClassName "FFlowLayoutVertical"
+
+	child
+	{
+		string ClassName "FColorWidget"
+		string Style "FColorPicker.Color"
+		string Name "FColorPicker.Color"
+		bool Pickable "false"
+	}
 
 	child
 	{
@@ -37,6 +47,7 @@ child
 		child
 		{
 			string ClassName "FTextBox"
+			string TypeEvent "FColorPicker:OnChangeR"
 			string Style "FColorPicker.R.TextBox"
 			string Name "FColorPicker.R.TextBox"
 		}
@@ -54,6 +65,7 @@ child
 		child
 		{
 			string ClassName "FTextBox"
+			string TypeEvent "FColorPicker:OnChangeG"
 			string Style "FColorPicker.G.TextBox"
 			string Name "FColorPicker.G.TextBox"
 		}
@@ -71,6 +83,7 @@ child
 		child
 		{
 			string ClassName "FTextBox"
+			string TypeEvent "FColorPicker:OnChangeB"
 			string Style "FColorPicker.B.TextBox"
 			string Name "FColorPicker.B.TextBox"
 		}
@@ -83,13 +96,14 @@ child
 		{
 			string ClassName "FLabel"
 			string Style "FColorPicker.Hex.Label"
-			string Text "Hexadecimal:"
+			string Text "Hex:"
 		}
 		child
 		{
 			string ClassName "FTextBox"
-			string Style "FColorPicker.Hex"
-			string Name "FColorPicker.Hex"
+			string TypeEvent "FColorPicker:OnChangeHex"
+			string Style "FColorPicker.Hex.TextBox"
+			string Name "FColorPicker.Hex.TextBox"
 		}
 	}
 	child

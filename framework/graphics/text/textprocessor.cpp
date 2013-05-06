@@ -94,8 +94,8 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 			{
 				const FCachedGlyph& CachedGlyph = m_pGlyphCache->CacheGlyph(pFont, Char);
 
-				ivec2 QuadMin = ivec2(PenX, PenY) + CachedGlyph.m_Offset;
-				ivec2 QuadMax = QuadMin + (CachedGlyph.m_MaxUV - CachedGlyph.m_MinUV);
+				ivec2 QuadMin = ivec2(PenX, PenY) + ivec2(CachedGlyph.m_Offset);
+				ivec2 QuadMax = QuadMin + ivec2(CachedGlyph.m_MaxUV - CachedGlyph.m_MinUV);
 
 				// Kerning
 				if (LeftSideGlyph)
@@ -110,10 +110,10 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 					pTextGeometry->Expand(1);
 					LTextGeometry& rTextGeometry = pTextGeometry->GetLast();
 
-					rTextGeometry.m_Min = QuadMin;
-					rTextGeometry.m_Max = QuadMax;
-					rTextGeometry.m_MinUV = CachedGlyph.m_MinUV;
-					rTextGeometry.m_MaxUV = CachedGlyph.m_MaxUV;
+					rTextGeometry.m_Min = FVector2<int16>(QuadMin);
+					rTextGeometry.m_Max = FVector2<int16>(QuadMax);
+					rTextGeometry.m_MinUV = FVector2<int16>(CachedGlyph.m_MinUV);
+					rTextGeometry.m_MaxUV = FVector2<int16>(CachedGlyph.m_MaxUV);
 				}
 
 				PenX += CachedGlyph.m_AdvanceX;
@@ -196,7 +196,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 		int nTextGeometry = pTextGeometry->GetLength();
 		if (nTextGeometry > 0)
 		{
-			ivec2 Offset = pLayoutRect->GetTopLeftPosition();
+			FVector2<int16> Offset(pLayoutRect->GetTopLeftPosition());
 			Offset.x += TextOffsetH;
 			Offset.y += FontMetrics.m_VisualAscender;
 
@@ -237,8 +237,8 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 		LTextGeometry& rCaretGeometry = rTextGeometry.GetLast();
 
 		rCaretGeometry.m_Type = GEOMETRY_CARET;
-		rCaretGeometry.m_Min = ivec2(PenX + 0, PenY - FontMetrics.m_VisualAscender - 2);
-		rCaretGeometry.m_Max = ivec2(PenX + 1, PenY - FontMetrics.m_Descender);
+		rCaretGeometry.m_Min = FVector2<int16>(PenX + 0, PenY - FontMetrics.m_VisualAscender - 2);
+		rCaretGeometry.m_Max = FVector2<int16>(PenX + 1, PenY - FontMetrics.m_Descender);
 	}
 
 	// Selection
@@ -265,8 +265,8 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 			LTextGeometry& rCaretGeometry = rTextGeometry.GetLast();
 
 			rCaretGeometry.m_Type = GEOMETRY_SELECTION;
-			rCaretGeometry.m_Min = ivec2(rState.m_SelectionStartX, PenY - FontMetrics.m_VisualAscender - 2);
-			rCaretGeometry.m_Max = ivec2(PenX, PenY - FontMetrics.m_Descender);
+			rCaretGeometry.m_Min = FVector2<int16>(rState.m_SelectionStartX, PenY - FontMetrics.m_VisualAscender - 2);
+			rCaretGeometry.m_Max = FVector2<int16>(PenX, PenY - FontMetrics.m_Descender);
 
 			// If this is a line break continue selection on next line
 			if (bLineBreak && SelectionEnd > PenPosition + 1)

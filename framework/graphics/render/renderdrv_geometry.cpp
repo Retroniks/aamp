@@ -92,6 +92,8 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 
 	F_ASSERT2(ByteOffset >= 0 && ByteOffset+ByteWidth <= m_ByteWidth, "Out of bounds");
 
+	bool bOldPendingDataNeedFree = m_PendingUpdate.m_bNeedFree;
+
 	if (LocalDataUsage == F_RENDER_LOCALDATA_NEED_COPY)
 	{
 		void* pLocalDataCopy = FNew uint8 [ByteWidth];
@@ -111,8 +113,9 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 	m_PendingUpdate.m_ByteWidth = ByteWidth;
 	m_PendingUpdate.m_ByteOffset = ByteOffset;
 
-	void* pOldData = m_PendingUpdate.m_pLocalData.Exchange(pLocalData);
-	F_ASSERT2(pOldData == nullptr, "Potential memory leak");
+	void* pOldPendingData = m_PendingUpdate.m_pLocalData.Exchange(pLocalData);
+	if (bOldPendingDataNeedFree)
+		delete [] pOldPendingData;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

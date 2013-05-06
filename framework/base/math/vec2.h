@@ -22,7 +22,7 @@ public:
 	F_FORCEINLINE FVector2(const FVector2& a)								{ x = a.x; y = a.y; }
 	F_FORCEINLINE explicit FVector2(T a)									{ x = a; y = a; }
 	F_FORCEINLINE explicit FVector2(T* p)									{ x = *p++; y = *p; }
-	template <class T2> FVector2(const FVector2<T2>& a)						{ x = (T)a.x; y = (T)a.y; }
+	template <class T2> explicit FVector2(const FVector2<T2>& a)			{ x = (T)a.x; y = (T)a.y; }
 
 	F_FORCEINLINE bool operator == (const FVector2& a)				const	{ return (x == a.x && y == a.y); }
 	F_FORCEINLINE bool operator != (const FVector2& a)				const	{ return (x != a.x || y != a.y); }

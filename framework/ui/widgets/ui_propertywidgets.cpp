@@ -218,12 +218,14 @@ F_CLASS_REGISTER(FPropertyWidgetTextBox);
 // ----------------------------------------------------------------
 FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 {
+	const FStringHash EventName = "FPropertyWidgetTextBox.TextBox:OnType";
+
 	m_TextBox = FClassFactory::Create<FTextBox>();
 	m_TextBox->SetStyle("FPROPERTYWIDGET.VALUE");
-	m_TextBox->SetTypeEvent("TextBox:Type");
+	m_TextBox->SetTypeEvent(EventName);
 	m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_COMPACT);
 
-	m_EventHandler.Register("TextBox:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
+	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
 }
 
 // ----------------------------------------------------------------
@@ -278,7 +280,7 @@ bool FPropertyWidgetFloat::OnMouseClick(const FArrangedWidget& ArrangedWidget, c
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	ArrangedWidget.GetUserInterface()->UnlockFocus();
+	ArrangedWidget.GetUserInterface()->UnlockFocus(GetThis());
 	m_bLocked = false;
 
 	return true;
@@ -319,11 +321,13 @@ F_CLASS_REGISTER(FPropertyWidgetCheckBox);
 // ----------------------------------------------------------------
 FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 {
+	const FStringHash EventName = "FPropertyWidgetCheckBox.CheckBox:OnChanged";
+
 	m_CheckBox = FClassFactory::Create<FCheckBox>();
 	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
-	m_CheckBox->SetEvent("CheckBox:Change");
+	m_CheckBox->SetEvent(EventName);
 
-	m_EventHandler.Register("CheckBox:Change", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
+	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
 
 // ----------------------------------------------------------------
@@ -371,6 +375,8 @@ FPropertyWidgetColor::FPropertyWidgetColor()
 {
 	m_ColorWidget = FClassFactory::Create<FColorWidget>();
 	m_ColorWidget->SetStyle("FPROPERTYWIDGET.VALUE");
+
+	m_EventHandler.Register("FColorWidget:OnColorChanged", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnColorChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -381,6 +387,20 @@ ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet,
 {
 	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 	return ivec2(LayoutSize.x, NameDesiredSize.y);
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnColorChanged
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetColor::Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FColorWidget> ColorWidget = Event->GetSource();
+	const FColor32& Color = ColorWidget->GetColor();
+
+	SetPropertyValue(vec3(Color));
+
+	return true;
 }
 
 // ----------------------------------------------------------------

@@ -169,11 +169,8 @@ void FUserInterface::InvalidateScreen()
 bool FUserInterface::InvokeEvent(const FStringHash& NameHash, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent)
 {
 	FSharedPtr<FWidgetEvent> Event;
-	if (pEvent)
-	{
-		Event.Reset(pEvent);
-		Event->SetSource(Source);
-	}
+	Event.Reset(pEvent ? pEvent : FNew FWidgetEvent);
+	Event->SetSource(Source);
 
 	// Find the first event handler by searching upwards
 	const FArrangedWidget* pArrangedWidget = FindArrangedWidget(Source);
@@ -258,6 +255,26 @@ void FUserInterface::StartTextInput()
 // ----------------------------------------------------------------
 void FUserInterface::StopTextInput()
 {
+}
+
+// ----------------------------------------------------------------
+// Function:	LockFocus
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
+{
+	if (!m_LockedFocusWidget)
+		m_LockedFocusWidget = Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	UnlockFocus
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::UnlockFocus(const FSharedPtr<FWidget>& Widget)
+{
+	if (Widget == m_LockedFocusWidget)
+		m_LockedFocusWidget.Reset();
 }
 
 // ----------------------------------------------------------------

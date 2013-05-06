@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/hash.h>
+#include <framework/base/time/timer.h>
 #include "ui_event.h"
 #include "ui.h"
 
@@ -54,8 +55,21 @@ bool FWidgetEventHandler::Invoke(FUserInterface* pUI, const FStringHash& EventNa
 		}
 		else
 		{
+#ifndef F_CONFIG_RELEASE
+			FTimer Timer;
+			Timer.Start();
+#endif
+
 			// Call immediately
-			return (It->m_Delegate)(pUI, Event);
+			bool bReturnValue = (It->m_Delegate)(pUI, Event);
+
+#ifndef F_CONFIG_RELEASE
+			const fp32 ElapsedMsec = (fp32)Timer.Stop() * 1000.0f;
+			if (ElapsedMsec > 10.0f)
+				FTraceMessage("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", EventName.GetString().GetPtr(), ElapsedMsec);
+#endif
+
+			return bReturnValue;
 		}
 	}
 

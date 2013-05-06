@@ -145,16 +145,16 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 	if (GlyphDimensions.x == 0 || GlyphDimensions.y == 0)
 	{
 		// Zero-area glyph. No need to pack
-		pCachedGlyph->m_MinUV = ivec2(0, 0);
-		pCachedGlyph->m_MaxUV = ivec2(0, 0);
+		pCachedGlyph->m_MinUV = FVector2<int16>(0, 0);
+		pCachedGlyph->m_MaxUV = FVector2<int16>(0, 0);
 	}
 	else if (m_Packer->Pack(GlyphDimensions, GlyphPosition))
 	{
 		// Glyph fits in cache. Copy bitmap
 		GlyphBlit(LoadedGlyph, m_Bitmap, GlyphPosition);
 
-		pCachedGlyph->m_MinUV = GlyphPosition;
-		pCachedGlyph->m_MaxUV = GlyphPosition + GlyphDimensions;
+		pCachedGlyph->m_MinUV = FVector2<int16>(GlyphPosition);
+		pCachedGlyph->m_MaxUV = FVector2<int16>(GlyphPosition + GlyphDimensions);
 	}
 	else
 	{
@@ -162,8 +162,8 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 		// unused glyphs and repack from largest to smallest
 
 		// Define the size if the input glyph
-		pCachedGlyph->m_MinUV = ivec2(0, 0);
-		pCachedGlyph->m_MaxUV = GlyphDimensions;
+		pCachedGlyph->m_MinUV = FVector2<int16>(0, 0);
+		pCachedGlyph->m_MaxUV = FVector2<int16>(GlyphDimensions);
 
 		//m_Bitmap.Save(FStringFormat("c:/glyphcache_pre_%x.bmp", (int32)this));
 
@@ -254,10 +254,10 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 			if (pGlyph == pCurrentCachedGlyph)
 				GlyphBlit(LoadedGlyph, NewBitmap, GlyphPosition);
 			else
-				m_Bitmap.Blit(NewBitmap, pGlyph->m_MinUV, GlyphPosition, GlyphDimensions);
+				m_Bitmap.Blit(NewBitmap, ivec2(pGlyph->m_MinUV), GlyphPosition, GlyphDimensions);
 
-			pGlyph->m_MinUV = GlyphPosition;
-			pGlyph->m_MaxUV = GlyphPosition + GlyphDimensions;
+			pGlyph->m_MinUV = FVector2<int16>(GlyphPosition);
+			pGlyph->m_MaxUV = FVector2<int16>(GlyphPosition + GlyphDimensions);
 		}
 	}
 

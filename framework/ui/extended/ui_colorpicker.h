@@ -8,6 +8,7 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/widgets/ui_window.h>
+#include <framework/ui/widgets/ui_textbox.h>
 #include <framework/graphics/util/color.h>
 
 // ----------------------------------------------------------------
@@ -22,91 +23,109 @@ public:
 	FColorWidget();
 	~FColorWidget() { }
 
+	// Construct
+	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return LayoutSize; }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return ivec2(0); }
+	// Returns the event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
-	// Set color
+	// Set current color
 	void SetColor(const FColor32& Color) { m_Color = Color; }
+	// Returns current color
+	const FColor32& GetColor() const { return m_Color; }
 
 private:
+	// Called when color was changed
+	void OnColorChanged(const FColor32&);
+
+	// Pointer to user interface
+	FUserInterface* m_pUserInterface;
+	// Event handler
+	FWidgetEventHandler m_EventHandler;
+	// Current color
 	FColor32 m_Color;
+	// If true color picker dialog can be opened to change this color
+	bool m_bPickable;
 };
 
 // ----------------------------------------------------------------
-// Class:		FColorPicker_HSL
+// Class:		FColorPickerHSVComponent
 // Description: N/A
 // ----------------------------------------------------------------
-class FColorPicker_HSL : public FWidget
+class FColorPickerHSVComponent : public FWidget
 {
-	F_CLASS_DECLARE(FColorPicker_HSL, FWidget);
+	F_CLASS_DECLARE(FColorPickerHSVComponent, FWidget);
 
 	struct LProgramConstants
 	{
-		vec3 m_HSL;
+		vec3 m_HSV;
 	};
 
 public:
-	FColorPicker_HSL();
-	~FColorPicker_HSL() { }
+	FColorPickerHSVComponent();
+	~FColorPickerHSVComponent() { }
 
+	// Construct
+	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Mouse click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button) { m_bSelecting = true; return true; }
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	// Mouse release event
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button) { m_bSelecting = false; return true; }
+	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
 	// Mouse leave event
 	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&) { m_bSelecting = false; }
 	// Mouse move event
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&) pure;
+	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+
+	virtual void SetHSV(const vec3& HSV);
 
 protected:
-	bool m_bSelecting;
 	FRenderAttrib m_Attrib;
 	FRenderBuffer m_Constants;
+	FStringHash m_Event;
+	vec2 m_HSVCoordinate;
+	bool m_bSelecting;
+
 };
 
 // ----------------------------------------------------------------
-// Class:		FColorPicker_H
+// Class:		FColorPickerHComponent
 // Description: N/A
 // ----------------------------------------------------------------
-class FColorPicker_H : public FColorPicker_HSL
+class FColorPickerHComponent : public FColorPickerHSVComponent
 {
-	F_CLASS_DECLARE(FColorPicker_H, FColorPicker_HSL);
+	F_CLASS_DECLARE(FColorPickerHComponent, FColorPickerHSVComponent);
 
 public:
-	FColorPicker_H();
-	~FColorPicker_H() { }
+	FColorPickerHComponent();
+	~FColorPickerHComponent() { }
 
-	// Mouse move event
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+	virtual void SetHSV(const vec3& HSV);
 
-	//// Calculates the desired size
-	//virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return LayoutSize; }
-	//// Returns the event handler
-	//virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
-
-private:
+	fp32 GetH() const;
 };
 
 // ----------------------------------------------------------------
-// Class:		FColorPicker_SL
+// Class:		FColorPickerSVComponent
 // Description: N/A
 // ----------------------------------------------------------------
-class FColorPicker_SL : public FColorPicker_HSL
+class FColorPickerSVComponent : public FColorPickerHSVComponent
 {
-	F_CLASS_DECLARE(FColorPicker_SL, FColorPicker_HSL);
+	F_CLASS_DECLARE(FColorPickerSVComponent, FColorPickerHSVComponent);
 
 public:
-	FColorPicker_SL();
-	~FColorPicker_SL() { }
+	FColorPickerSVComponent();
+	~FColorPickerSVComponent() { }
 
-	// Mouse move event
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+	virtual void SetHSV(const vec3& HSV);
+
+	vec2 GetSV() const;
 };
 
 // ----------------------------------------------------------------
@@ -121,19 +140,53 @@ public:
 	FColorPicker();
 	~FColorPicker() { }
 
-	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
-	// Move event
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
-	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	// Returns the event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+
+	// Set current color
+	void UpdateColor(const FColor32&, bool bUpdateH = true, bool bUpdateSV = true);
 
 	// Set event to trigger when status is changed
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Returns the picked color
 	const FColor32& GetPickedColor() { return m_Color; }
 
+	// Invoked everytime the color changes
+	FDelegate1<const FColor32&> m_OnColorChanged;
+
 private:
-	FColor32 m_Color;
+	// Changing H value
+	bool Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Changing SV value
+	bool Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Changing R value
+	bool Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Changing G value
+	bool Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Changing B value
+	bool Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Changing hex value
+	bool Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+
+private:
+	// Event handler
+	FWidgetEventHandler m_EventHandler;
+	// Current color widget
+	FSharedPtr<FColorWidget> m_ColorWidget;
+	// Hue picker
+	FSharedPtr<FColorPickerHComponent> m_PickerH;
+	// Saturation and value picker
+	FSharedPtr<FColorPickerSVComponent> m_PickerSV;
+	// R text box
+	FSharedPtr<FTextBox> m_TextBoxR;
+	// G text box
+	FSharedPtr<FTextBox> m_TextBoxG;
+	// B text box
+	FSharedPtr<FTextBox> m_TextBoxB;
+	// Hex text box
+	FSharedPtr<FTextBox> m_TextBoxHex;
+	//
 	FStringHash m_Event;
+	// Current color
+	FColor32 m_Color;
 };

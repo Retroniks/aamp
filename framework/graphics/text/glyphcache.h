@@ -23,7 +23,7 @@ struct FCachedGlyph
 	FCachedGlyph() : m_FrameTouched(0) { }
 
 	// Returns glyph dimension
-	ivec2 GetDimensions() const { return m_MaxUV - m_MinUV; }
+	ivec2 GetDimensions() const { return ivec2(m_MaxUV - m_MinUV); }
 
 	// Top-left texture coordinate
 	FVector2<int16> m_MinUV;

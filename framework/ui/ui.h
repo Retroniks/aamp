@@ -44,9 +44,9 @@ public:
 	void StopTextInput();
 
 	// Lock focus to the specified widget
-	void LockFocus(const FSharedPtr<FWidget>& Widget) { m_LockedFocusWidget = Widget; }
+	void LockFocus(const FSharedPtr<FWidget>& Widget);
 	// Unlock locked focus
-	void UnlockFocus() { m_LockedFocusWidget.Reset(); }
+	void UnlockFocus(const FSharedPtr<FWidget>& Widget);
 
 	// Lock update and rendering mutex. This must be done if you are modifying widget states for other threads
 	void LockMutex() { m_Mutex.Lock(); }

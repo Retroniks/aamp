@@ -209,6 +209,8 @@ public:
 	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_ColorWidget; }
 
 private:
+	// Color changed event
+	bool Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
 
