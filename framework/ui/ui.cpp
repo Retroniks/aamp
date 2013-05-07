@@ -17,7 +17,7 @@ const int UI_THREAD_POOL_SIZE	= 2;
 // Function:	FUserInterface
 // Description: N/A
 // ----------------------------------------------------------------
-FUserInterface::FUserInterface() : m_ThreadPool("UI", UI_THREAD_POOL_SIZE)
+FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 {
 	m_Allocator.Create(F_KIBIBYTES(16));
 

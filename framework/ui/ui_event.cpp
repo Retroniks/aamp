@@ -17,11 +17,11 @@ class FInvokeAsyncEventJob : public FThreadPoolJob
 {
 public:
 	// Construct job
-	FInvokeAsyncEventJob(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event, FWidgetEvent::LDelegate Delegate) : m_pUserInterface(pUI), m_Event(Event), m_Delegate(Delegate) { }
+	FInvokeAsyncEventJob(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event, FWidgetEvent::LDelegate Delegate) : m_pUI(pUI), m_Event(Event), m_Delegate(Delegate) { }
 	// Run job
-	virtual void operator () ()	{ m_Delegate(m_pUserInterface, m_Event); }
+	virtual void operator () ()	{ m_Delegate(m_pUI, m_Event); }
 
-	FUserInterface* m_pUserInterface;
+	FUserInterface* m_pUI;
 	FSharedPtr<FWidgetEvent> m_Event;
 	FWidgetEvent::LDelegate m_Delegate;
 };

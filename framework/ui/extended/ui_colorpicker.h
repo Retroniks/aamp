@@ -40,11 +40,13 @@ public:
 	const FColor32& GetColor() const { return m_Color; }
 
 private:
+	// Async event that opens the color picker window
+	bool Event_OpenColorPicker(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Called when color was changed
 	void OnColorChanged(const FColor32&);
 
 	// Pointer to user interface
-	FUserInterface* m_pUserInterface;
+	FUserInterface* m_pUI;
 	// Event handler
 	FWidgetEventHandler m_EventHandler;
 	// Current color
@@ -79,18 +81,24 @@ public:
 	// Mouse release event
 	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
 	// Mouse leave event
-	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&) { m_bSelecting = false; }
+	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&) { m_bPicking = false; }
 	// Mouse move event
 	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
 
+	// Set HSV color
 	virtual void SetHSV(const vec3& HSV);
 
 protected:
+	// Render attrib
 	FRenderAttrib m_Attrib;
+	// Render constants containing the HSV value
 	FRenderBuffer m_Constants;
+	// Event to trigger when color is changed
 	FStringHash m_Event;
+	// Current HSV coordinate (Hue or Saturation + Value) 
 	vec2 m_HSVCoordinate;
-	bool m_bSelecting;
+	// True if we are picking
+	bool m_bPicking;
 
 };
 
@@ -106,8 +114,9 @@ public:
 	FColorPickerHComponent();
 	~FColorPickerHComponent() { }
 
+	// Set HSV color
 	virtual void SetHSV(const vec3& HSV);
-
+	// Returns Hue color component
 	fp32 GetH() const;
 };
 
@@ -123,8 +132,9 @@ public:
 	FColorPickerSVComponent();
 	~FColorPickerSVComponent() { }
 
+	// Set HSV color
 	virtual void SetHSV(const vec3& HSV);
-
+	// Returns Saturation and Value color components
 	vec2 GetSV() const;
 };
 
@@ -144,10 +154,7 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Set current color
-	void UpdateColor(const FColor32&, bool bUpdateH = true, bool bUpdateSV = true);
-
-	// Set event to trigger when status is changed
-	void SetEvent(const FStringHash& Event) { m_Event = Event; }
+	void SetColor(const FColor32&, bool bUpdateH = true, bool bUpdateSV = true);
 	// Returns the picked color
 	const FColor32& GetPickedColor() { return m_Color; }
 
@@ -185,8 +192,6 @@ private:
 	FSharedPtr<FTextBox> m_TextBoxB;
 	// Hex text box
 	FSharedPtr<FTextBox> m_TextBoxHex;
-	//
-	FStringHash m_Event;
 	// Current color
 	FColor32 m_Color;
 };

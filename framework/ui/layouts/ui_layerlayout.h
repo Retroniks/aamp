@@ -24,9 +24,9 @@ public:
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const;
 
-	// Pushes a new layer to the stack
+	// Pushes a new layer to the stack. [thread-safe]
 	void PushLayer(const FSharedPtr<FWidget>& Widget);
-	// Pops a layer from the stack
+	// Pops a layer from the stack [thread-safe]
 	void PopLayer();
 
 protected:

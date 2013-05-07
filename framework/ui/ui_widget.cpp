@@ -19,8 +19,8 @@ const char* g_ppFlagNames[] = { nullptr };
 // ----------------------------------------------------------------
 FArrangedWidget::FArrangedWidget()
 {
+	m_pUI = nullptr;
 	m_pParent = nullptr;
-	m_pUserInterface = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -43,21 +43,21 @@ void FArrangedWidget::Clear()
 
 	m_Widget.Reset();
 	m_Children.Clear();
+	m_pUI = nullptr;
 	m_pParent = nullptr;
-	m_pUserInterface = nullptr;
 }
 
 // ----------------------------------------------------------------
 // Function:	ArrangeRoot
 // Description: N/A
 // ----------------------------------------------------------------
-void FArrangedWidget::ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
 {
 	Clear();
 
+	m_pUI = pUI;
 	m_Rect = Rect;
 	m_Widget = Root;
-	m_pUserInterface = pUserInterface;
 
 	Root->OnArrange(pStyleSheet, pTextProcessor, *this);
 }
@@ -74,7 +74,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
-		//FMemoryAllocatorLinear& rAllocator = m_pUserInterface->GetAllocator();
+		//FMemoryAllocatorLinear& rAllocator = m_pUI->GetAllocator();
 
 		//if (m_nChildren >= m_nChildrenCapacity)
 		//{
@@ -86,10 +86,10 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 		//}
 
 		FArrangedWidget* pArrangedChild = FNew FArrangedWidget;
+		pArrangedChild->m_pUI = m_pUI;
 		pArrangedChild->m_Rect = AlignedRect;
 		pArrangedChild->m_Widget = Child;
 		pArrangedChild->m_pParent = this;
-		pArrangedChild->m_pUserInterface = m_pUserInterface;
 
 		m_Children.PushBack(pArrangedChild);
 
@@ -103,7 +103,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 // ----------------------------------------------------------------
 bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const
 {
-	return m_pUserInterface->InvokeEvent(NameHash, m_Widget, pEvent);
+	return m_pUI->InvokeEvent(NameHash, m_Widget, pEvent);
 }
 
 // ----------------------------------------------------------------
@@ -175,7 +175,7 @@ FArrangedWidget* FArrangedWidget::FindParent(const FStringHash& Name)
 // ----------------------------------------------------------------
 void FArrangedWidget::InvalidateRect() const
 {
-	m_pUserInterface->InvalidateRect(m_Rect);
+	m_pUI->InvalidateRect(m_Rect);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

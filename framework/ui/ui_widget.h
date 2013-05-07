@@ -39,7 +39,7 @@ public:
 	// Clear
 	void Clear();
 	// Arrange root widget. This will clear the hierarchy
-	void ArrangeRoot(FUserInterface* pUserInterface, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
+	void ArrangeRoot(FUserInterface* pUI, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
 	// Arrange a child
 	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect);
 	// Invoke event
@@ -68,13 +68,13 @@ public:
 	// Returns the actual widget
 	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
 	// Returns the user interface
-	FUserInterface* GetUserInterface() const { return m_pUserInterface; }
+	FUserInterface* GetUserInterface() const { return m_pUI; }
 
 private:
 	// Widget rectangle
 	FCanvasRect m_Rect;
 	// Pointer to user interface
-	FUserInterface* m_pUserInterface;
+	FUserInterface* m_pUI;
 	// This widget
 	FSharedPtr<FWidget> m_Widget;
 	// Parent arranged widget
