@@ -72,6 +72,8 @@ public:
 	FMemoryAllocatorLinear& GetAllocator() { return m_Allocator; }
 	// Returns the thread pool
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
+	// Returns the UI thread handle
+	int GetThreadHandle() const { return m_hThreadHandle; }
 
 private:
 	// Update
@@ -131,6 +133,8 @@ private:
 	FMutexReentrant m_Mutex;
 	// Mouse position
 	ivec2 m_MousePosition;
+	// Thread handle
+	int m_hThreadHandle;
 	// Dirty rect clear counter
 	int m_InvalidatedFrameCounter;
 };

@@ -23,9 +23,9 @@ public:
 	FMutexReentrant();
 	~FMutexReentrant();
 
-	// Lock mutex
+	// Acquire mutex
 	void Lock() const;
-	// Unlock mutex
+	// Release mutex
 	void Unlock() const;
 
 private:
@@ -44,11 +44,11 @@ public:
 	FSpinLock();
 	~FSpinLock();
 
-	// Lock spinlock
+	// Acquire spinlock
 	void Lock() const;
-	// Try to lock spinlock and returns true if succeeded
+	// Try to acquire the spinlock and returns true if succeeded
 	bool TryLock() const;
-	// Unlock spinlock
+	// Release spinlock
 	void Unlock() const;
 
 private:
@@ -118,7 +118,7 @@ private:
 	const T* m_LockType;
 };
 
-// Lock mutex macro
+// Acquire and release a mutex within a scope
 #define F_SCOPE_LOCK_MUTEX(m) FScopeLock<FMutexReentrant> Lock##__LINE__(m)
-// Lock spinlock macro
+// Acquire and release a spinlock within a scope
 #define F_SCOPE_LOCK_SPINLOCK(m) FScopeLock<FSpinLock> Lock##__LINE__(m)

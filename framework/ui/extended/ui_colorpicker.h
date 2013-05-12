@@ -42,6 +42,8 @@ public:
 private:
 	// Async event that opens the color picker window
 	bool Event_OpenColorPicker(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Async event that is called when color picker is closed
+	bool Event_OnCloseColorPicker(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Called when color was changed
 	void OnColorChanged(const FColor32&);
 
@@ -142,9 +144,9 @@ public:
 // Class:		FColorPicker
 // Description: N/A
 // ----------------------------------------------------------------
-class FColorPicker : public FWindow
+class FColorPicker : public FPopupWindow
 {
-	F_CLASS_DECLARE(FColorPicker, FWindow);
+	F_CLASS_DECLARE(FColorPicker, FPopupWindow);
 
 public:
 	FColorPicker();
@@ -159,7 +161,7 @@ public:
 	const FColor32& GetPickedColor() { return m_Color; }
 
 	// Invoked everytime the color changes
-	FDelegate1<const FColor32&> m_OnColorChanged;
+	FDelegate1<const FColor32&> OnColorChanged;
 
 private:
 	// Changing H value

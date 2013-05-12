@@ -87,6 +87,7 @@ FColorWidget::FColorWidget()
 	m_bPickable = true;
 
 	m_EventHandler.Register("FColorWidget:OpenColorPicker", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OpenColorPicker>(this), true);
+	m_EventHandler.Register("FColorWidget:OnCloseColorPicker", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCloseColorPicker>(this));
 }
 
 // ----------------------------------------------------------------
@@ -137,9 +138,22 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface*, const FSharedPtr<FWidg
 	FSharedPtr<FCompoundWidget> Root = m_pUI->GetRootWidget();
 	FSharedPtr<FLayerLayout> Layer = Root->FindChild("MainFrame.LayerLayout");
 
-	ColorPicker->m_OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::OnColorChanged>(this);
 	ColorPicker->SetColor(m_Color);
-	ColorPicker->OpenWindow(Layer, GetThis());
+	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::OnColorChanged>(this);
+	ColorPicker->Open(Layer, GetThis(), true);
+
+	m_pUI->InvokeEvent("FColorWidget:OnCloseColorPicker", GetThis(), nullptr);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnCloseColorPicker
+// Description: N/A
+// ----------------------------------------------------------------
+bool FColorWidget::Event_OnCloseColorPicker(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	F_ASSERT(FSystem::ThreadGetCallingHandle() == m_pUI->GetThreadHandle());
 
 	return true;
 }
@@ -151,6 +165,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface*, const FSharedPtr<FWidg
 void FColorWidget::OnColorChanged(const FColor32& Color)
 {
 	F_ASSERT(m_pUI);
+	F_ASSERT(FSystem::ThreadGetCallingHandle() == m_pUI->GetThreadHandle());
 
 	m_Color = Color;
 	m_pUI->InvokeEvent("FColorWidget:OnColorChanged", GetThis(), nullptr);
@@ -388,8 +403,8 @@ void FColorPicker::SetColor(const FColor32& Color, bool bUpdateH, bool bUpdateSV
 	m_ColorWidget->SetColor(Color);
 
 	// Notify
-	if (m_OnColorChanged)
-		m_OnColorChanged(Color);
+	if (OnColorChanged)
+		OnColorChanged(Color);
 }
 
 // ----------------------------------------------------------------

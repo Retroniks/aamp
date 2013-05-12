@@ -82,6 +82,9 @@ FSystem::FSystem()
 
 	// Create mutex after system initialization
 	m_MessageMutex.Reset(FNew FMutexReentrant);
+
+	// Get main thread handle
+	m_hMainThread = ThreadGetCallingHandle();
 }
 
 // ----------------------------------------------------------------

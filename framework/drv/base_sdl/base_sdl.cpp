@@ -53,10 +53,10 @@ void FSystem::ThreadYield()
 }
 
 // ----------------------------------------------------------------
-// Function:	ThreadGetID
+// Function:	ThreadGetCallingHandle
 // Description: N/A
 // ----------------------------------------------------------------
-int FSystem::ThreadGetID()
+int FSystem::ThreadGetCallingHandle()
 {
 	return SDL_ThreadID();
 }

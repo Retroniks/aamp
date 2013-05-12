@@ -21,6 +21,7 @@ FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 {
 	m_Allocator.Create(F_KIBIBYTES(16));
 
+	m_hThreadHandle = FSystem::ThreadGetCallingHandle();
 	m_pFocusedWidgetArranged = nullptr;
 	m_pHoveredWidgetArranged = nullptr;
 
@@ -171,6 +172,9 @@ bool FUserInterface::InvokeEvent(const FStringHash& NameHash, const FSharedPtr<F
 	FSharedPtr<FWidgetEvent> Event;
 	Event.Reset(pEvent ? pEvent : FNew FWidgetEvent);
 	Event->SetSource(Source);
+
+	// Acquire mutex
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
 
 	// Find the first event handler by searching upwards
 	const FArrangedWidget* pArrangedWidget = FindArrangedWidget(Source);

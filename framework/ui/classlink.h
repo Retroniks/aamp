@@ -7,7 +7,7 @@
 #pragma once
 
 F_CLASS_LINK(FLabel);
-F_CLASS_LINK(FWindow);
+F_CLASS_LINK(FPopupWindow);
 F_CLASS_LINK(FButton);
 F_CLASS_LINK(FTextBox);
 F_CLASS_LINK(FCheckBox);

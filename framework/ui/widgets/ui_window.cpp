@@ -9,13 +9,13 @@
 #include <framework/ui/ui.h>
 #include "ui_window.h"
 
-F_CLASS_REGISTER(FWindow);
+F_CLASS_REGISTER(FPopupWindow);
 
 // ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWindow::Construct(const FPropertyTreeHashKey& Properties)
+bool FPopupWindow::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -29,7 +29,7 @@ bool FWindow::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FPopupWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	if (m_Child)
 	{
@@ -60,36 +60,49 @@ void FWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPro
 }
 
 // ----------------------------------------------------------------
-// Function:	OpenWindow
+// Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-void FWindow::OpenWindow(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative)
+void FPopupWindow::Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative, bool bBlockUntilClose)
 {
 	m_Layer = Layer;
 	m_AlignRelative = AlignRelative;
 	m_OpenTime.Snapshot();
 	Layer->PushLayer(GetThis());
+
+	if (bBlockUntilClose)
+		m_CloseEvent.Wait();
 }
 
 // ----------------------------------------------------------------
-// Function:	CloseWindow
+// Function:	Close
 // Description: N/A
 // ----------------------------------------------------------------
-void FWindow::CloseWindow()
+void FPopupWindow::Close(LReturnCode ReturnCode)
 {
 	FSharedPtr<FLayerLayout> Layer = m_Layer.Lock();
 	if (Layer)
 		Layer->PopLayer();
 
-	OnCloseWindow();
+	m_ReturnCode = ReturnCode;
+	m_CloseEvent.Signal();
 }
 
 // ----------------------------------------------------------------
 // Function:	OnFocus
 // Description: N/A
 // ----------------------------------------------------------------
-void FWindow::OnFocus()
+void FPopupWindow::OnFocus()
 {
 	// This might look odd but when we get here it means that the window content no longer have focus
-	CloseWindow();
+	Close(RETURNCODE_CANCEL);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnRemoved
+// Description: N/A
+// ----------------------------------------------------------------
+void FPopupWindow::OnRemoved(FUserInterface*)
+{
+	Close(RETURNCODE_REMOVED);
 }

@@ -44,7 +44,7 @@ class FWidgetEventHandler : public FClass
 		bool m_bAsync;
 	};
 
-	typedef FMap<uint32, LEventCallback> LEventMap;
+	typedef FMap<uint32, LEventCallback> LEventCallbackMap;
 
 public:
 	// Register an event
@@ -53,5 +53,5 @@ public:
 	bool Invoke(FUserInterface* pUI, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
-	LEventMap m_Events;
+	LEventCallbackMap m_EventCallbacks;
 };

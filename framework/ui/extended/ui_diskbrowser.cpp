@@ -93,7 +93,6 @@ FDiskBrowser::FDiskBrowser()
 	m_pThreadPool = nullptr;
 	m_hListingJob = F_THREADPOOL_INVALID_JOB;
 	m_bNeedRefresh = true;
-	m_ParamsOut.m_Result = RESULT_CANCEL;
 
 	GetFlagsRef().Add(FWidget::FLAG_UPDATE);
 
@@ -128,25 +127,6 @@ void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 	UpdateFromListingResult();
 
 	LSuperClass::OnArrange(pStyleSheet, pTextProcessor, rArrangedWidget);
-}
-
-// ----------------------------------------------------------------
-// Function:	OnCloseWindow
-// Description: N/A
-// ----------------------------------------------------------------
-void FDiskBrowser::OnCloseWindow()
-{
-	// Signal close event to wake thread
-	m_CloseEvent.Signal();
-}
-
-// ----------------------------------------------------------------
-// Function:	OnRemoved
-// Description: N/A
-// ----------------------------------------------------------------
-void FDiskBrowser::OnRemoved(FUserInterface*)
-{
-	CloseWindow();
 }
 
 // ----------------------------------------------------------------
@@ -248,9 +228,8 @@ void FDiskBrowser::UpdateFromListingResult()
 bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
-	m_ParamsOut.m_Result = RESULT_OK;
 
-	CloseWindow();
+	Close(RETURNCODE_OK);
 	return true;
 }
 
@@ -260,7 +239,7 @@ bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	CloseWindow();
+	Close(RETURNCODE_CANCEL);
 	return true;
 }
 
@@ -323,7 +302,7 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-FDiskBrowser::LResult FDiskBrowser::Open(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
+FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
 {
 	F_ASSERT(ParamsIn.m_Layer != nullptr);
 
@@ -333,11 +312,9 @@ FDiskBrowser::LResult FDiskBrowser::Open(FUserInterface* pUI, const LOpenParamsI
 	FileBrowser->m_RootPath.CleanUp();
 	FileBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
 	FileBrowser->m_RelativePath.CleanUp();
-	FileBrowser->OpenWindow(ParamsIn.m_Layer, ParamsIn.m_AlignRelative);
+	FileBrowser->FPopupWindow::Open(ParamsIn.m_Layer, ParamsIn.m_AlignRelative, true);
 
-	// Wait until closed
-	FileBrowser->m_CloseEvent.Wait();
 	rParamsOut = FileBrowser->m_ParamsOut;
 
-	return rParamsOut.m_Result;
+	return FileBrowser->GetReturnCode();
 }

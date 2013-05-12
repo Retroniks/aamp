@@ -32,7 +32,7 @@ public:
 // ----------------------------------------------------------------
 void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEvent::LDelegate& Delegate, bool bAsync)
 {
-	LEventCallback& rEventCallback = m_Events[EventName];
+	LEventCallback& rEventCallback = m_EventCallbacks[EventName];
 	rEventCallback.m_bAsync = bAsync;
 	rEventCallback.m_Delegate = Delegate;
 }
@@ -43,7 +43,7 @@ void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEv
 // ----------------------------------------------------------------
 bool FWidgetEventHandler::Invoke(FUserInterface* pUI, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event)
 {
-	LEventMap::LIterator It = m_Events.Find(EventName);
+	LEventCallbackMap::LIterator It = m_EventCallbacks.Find(EventName);
 	if (It)
 	{
 		if (It->m_bAsync)
@@ -52,6 +52,12 @@ bool FWidgetEventHandler::Invoke(FUserInterface* pUI, const FStringHash& EventNa
 			FThreadPool* pThreadPool = pUI->GetThreadPool();
 			FInvokeAsyncEventJob* pJob = FNew FInvokeAsyncEventJob(pUI, Event, It->m_Delegate);
 			pThreadPool->ScheduleJob(pJob);
+
+			return true;
+		}
+		else if (FSystem::ThreadGetCallingHandle() != pUI->GetThreadHandle())
+		{
+			F_BREAKPOINT;
 		}
 		else
 		{

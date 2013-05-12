@@ -128,7 +128,9 @@ public:
 	// Yield execution of the current thread in favor for other threads
 	static void ThreadYield();
 	// Returns the current thread ID
-	static int ThreadGetID();
+	static int ThreadGetCallingHandle();
+	// Returns true if the calling thread is the main thread
+	static bool ThreadIsMain() { return ThreadGetCallingHandle() == GetInstance().m_hMainThread; }
 
 	// Returns the elapsed time since program start in seconds
 	static fp64 GetTime();
@@ -155,9 +157,10 @@ private:
 	void PlatformFinalize2();
 
 private:
-	FSystemInfo m_SystemInfo;
 	FScopePtr<FMutexReentrant> m_MessageMutex;
 	FArrayPOD<FSubsystem*> m_Subsystems;
+	FSystemInfo m_SystemInfo;
+	int m_hMainThread;
 };
 
 // ----------------------------------------------------------------

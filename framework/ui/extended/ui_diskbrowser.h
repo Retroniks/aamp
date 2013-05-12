@@ -21,9 +21,9 @@ class FThreadPoolJob;
 // Class:		FDiskBrowser
 // Description: N/A
 // ----------------------------------------------------------------
-class FDiskBrowser : public FWindow
+class FDiskBrowser : public FPopupWindow
 {
-	F_CLASS_DECLARE(FDiskBrowser, FWindow);
+	F_CLASS_DECLARE(FDiskBrowser, FPopupWindow);
 
 	struct LListingResult
 	{
@@ -40,20 +40,10 @@ public:
 
 	// Arrange
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
-	// Called when window is closed
-	virtual void OnCloseWindow();
-	// Called when removed from user-interface
-	virtual void OnRemoved(FUserInterface*);
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 public:
-	enum LResult
-	{
-		RESULT_OK,			// OK was pressed
-		RESULT_CANCEL,		// Cancel was pressed
-	};
-
 	struct LOpenParamsIn
 	{
 		// Parent widget
@@ -68,14 +58,12 @@ public:
 
 	struct LOpenParamsOut
 	{
-		// Close result
-		LResult m_Result;
 		// File or directory that was selected
 		FPath m_Path;
 	};
 
 	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
-	static LResult Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
+	static LReturnCode Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
 
 private:
 	// Wait for listing job
@@ -101,8 +89,6 @@ private:
 	FPath m_RootPath;
 	// Current relative path
 	FPath m_RelativePath;
-	// Event signaled when closed
-	FEvent m_CloseEvent;
 	// Path widget
 	FTextBox* m_pPathWidget;
 	// File list widget

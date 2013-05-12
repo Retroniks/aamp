@@ -13,28 +13,39 @@
 class FLayerLayout;
 
 // ----------------------------------------------------------------
-// Class:		FWindow
+// Class:		FPopupWindow
 // Description: N/A
 // ----------------------------------------------------------------
-class FWindow : public FCompoundWidgetSingle
+class FPopupWindow : public FCompoundWidgetSingle
 {
-	F_CLASS_DECLARE(FWindow, FCompoundWidgetSingle);
+	F_CLASS_DECLARE(FPopupWindow, FCompoundWidgetSingle);
 
 public:
+	enum LReturnCode
+	{
+		RETURNCODE_OK,			// Closed with ok
+		RETURNCODE_CANCEL,		// Cancel was pressed
+		RETURNCODE_REMOVED,		// User interfaced was destroyed
+	};
+
+	FPopupWindow() : m_ReturnCode(RETURNCODE_CANCEL) { }
+	~FPopupWindow() { }
+
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange child
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Focus event
 	virtual void OnFocus();
-
-	// Called when window is closed
-	virtual void OnCloseWindow() { }
+	// Called when removed from user-interface
+	virtual void OnRemoved(FUserInterface*);
 
 	// Open window
-	void OpenWindow(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative);
+	void Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative, bool bBlockUntilClose);
 	// Close window
-	void CloseWindow();
+	void Close(LReturnCode ReturnCode);
+	// Returns the return code from Close
+	LReturnCode GetReturnCode() const { return m_ReturnCode; }
 
 private:
 	// Caption text
@@ -45,6 +56,10 @@ private:
 	FSharedPtr<FWidget> m_AlignRelative;
 	// Layer visible in
 	FWeakPtr<FWidget> m_Layer;
+	// Event signaled when closed
+	FEvent m_CloseEvent;
 	// Time when window was opened 
 	FTimestamp m_OpenTime;
+	// Return code given in Close
+	LReturnCode m_ReturnCode;
 };
