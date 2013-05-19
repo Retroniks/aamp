@@ -118,7 +118,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 {
 	uint64 Key = pFont->GetGlyphKey(Char);
 
-	LGlyphMap::LIterator It = m_Glyphs.Find(Key);
+	auto It = m_Glyphs.Find(Key);
 	if (It)
 	{
 		// Cached. Touch and return

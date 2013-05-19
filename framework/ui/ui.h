@@ -21,6 +21,13 @@ class FStyleSheet;
 // ----------------------------------------------------------------
 class FUserInterface
 {
+	struct LQueuedWidgetEvent
+	{
+		FWidgetEvent::LDelegate m_Delegate;
+		FSharedPtr<FWidgetEvent> m_Event;
+		FStringHash m_Name;
+	};
+
 public:
 	FUserInterface();
 	~FUserInterface();
@@ -34,7 +41,7 @@ public:
 	// Invalidate entire screen to force a repaint of everything
 	void InvalidateScreen();
 	// Invoke event
-	bool InvokeEvent(const FStringHash& NameHash, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent);
+	bool InvokeEvent(const FStringHash& EventName, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent);
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
@@ -90,6 +97,10 @@ private:
 	// Notify widgets that they are removed from this user interface
 	void NotifyRemovedRecursively(const FSharedPtr<FWidget>&);
 
+	// TBA
+	bool FireWidgetEvent(const FStringHash& EventName, FWidgetEvent::LDelegate&, const FSharedPtr<FWidgetEvent>& Event);
+	// TBA
+	bool HandleWidgetEvent(const FStringHash& EventName, FWidgetEventDelegate*, const FSharedPtr<FWidgetEvent>& Event);
 	// Handle mouse move event
 	void HandleMouseMove(const FInputState&);
 	// Handle mouse wheel event
@@ -111,6 +122,8 @@ private:
 private:
 	// List of all dirty rectangles
 	FArrayPOD<FCanvasRect> m_InvalidatedRects;
+	// Queued events from other threads
+	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
 	// Focused widget

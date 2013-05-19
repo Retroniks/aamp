@@ -230,6 +230,7 @@ bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
 
 	Close(RETURNCODE_OK);
+
 	return true;
 }
 
@@ -240,6 +241,7 @@ bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 bool FDiskBrowser::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	Close(RETURNCODE_CANCEL);
+
 	return true;
 }
 

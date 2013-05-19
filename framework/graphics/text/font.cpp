@@ -96,7 +96,7 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size)
 	uint32 Key = (m_UniqueId << 16) | Size;
 
 	// Check if font is cached
-	LFontMap::LIterator It = m_FontCache.Find(Key);
+	auto It = m_FontCache.Find(Key);
 	if (It)
 		return *It;
 

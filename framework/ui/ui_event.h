@@ -33,24 +33,28 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FWidgetEventDelegate
+// Description: N/A
+// ----------------------------------------------------------------
+struct FWidgetEventDelegate
+{
+	FWidgetEvent::LDelegate m_Delegate;
+	bool m_bAsync;
+};
+
+// ----------------------------------------------------------------
 // Class:		FWidgetEventHandler
 // Description: N/A
 // ----------------------------------------------------------------
 class FWidgetEventHandler : public FClass
 {
-	struct LEventCallback
-	{
-		FWidgetEvent::LDelegate m_Delegate;
-		bool m_bAsync;
-	};
-
-	typedef FMap<uint32, LEventCallback> LEventCallbackMap;
-
 public:
+	typedef FMap<uint32, FWidgetEventDelegate> LEventCallbackMap;
+
 	// Register an event
 	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&, bool bAsync = false);
-	// Invoke an event
-	bool Invoke(FUserInterface* pUI, const FStringHash& EventName, const FSharedPtr<FWidgetEvent>& Event);
+	//
+	FWidgetEventDelegate* FindDelegate(const FStringHash& EventName);
 
 private:
 	LEventCallbackMap m_EventCallbacks;

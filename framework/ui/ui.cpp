@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/time/timer.h>
 #include <framework/base/debug/profile.h>
 #include <framework/input/inputdrv.h>
 #include "ui_compoundwidget.h"
@@ -12,6 +13,25 @@
 
 const int UI_INVALIDATE_FRAMES	= 3;
 const int UI_THREAD_POOL_SIZE	= 2;
+
+// ----------------------------------------------------------------
+// Class:		FFireAsyncEventJob
+// Description: N/A
+// ----------------------------------------------------------------
+class FFireAsyncEventJob : public FThreadPoolJob
+{
+public:
+	// Construct job
+	FFireAsyncEventJob(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event, FWidgetEvent::LDelegate Delegate) : m_pUI(pUI), m_Event(Event), m_Delegate(Delegate) { }
+	// Run job
+	virtual void operator () ()	{ m_Delegate(m_pUI, m_Event); }
+
+	FUserInterface* m_pUI;
+	FSharedPtr<FWidgetEvent> m_Event;
+	FWidgetEvent::LDelegate m_Delegate;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	FUserInterface
@@ -71,6 +91,15 @@ void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_PROFILER_SCOPE();
+
+	// Fire queued events
+	if (m_QueuedWidgetEvents.GetLength() > 0)
+	{
+		for (int i = 0; i < m_QueuedWidgetEvents.GetLength(); i++)
+			FireWidgetEvent(m_QueuedWidgetEvents[i].m_Name, m_QueuedWidgetEvents[i].m_Delegate, m_QueuedWidgetEvents[i].m_Event);
+
+		m_QueuedWidgetEvents.Clear();
+	}
 
 	if (m_RootWidget)
 	{
@@ -167,7 +196,7 @@ void FUserInterface::InvalidateScreen()
 // Function:	InvokeEvent
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUserInterface::InvokeEvent(const FStringHash& NameHash, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent)
+bool FUserInterface::InvokeEvent(const FStringHash& EventName, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent)
 {
 	FSharedPtr<FWidgetEvent> Event;
 	Event.Reset(pEvent ? pEvent : FNew FWidgetEvent);
@@ -181,18 +210,77 @@ bool FUserInterface::InvokeEvent(const FStringHash& NameHash, const FSharedPtr<F
 	while (pArrangedWidget)
 	{
 		FWidgetEventHandler* pEventHandler = pArrangedWidget->GetWidget()->GetEventHandler();
-
-		if (pEventHandler && pEventHandler->Invoke(this, NameHash, Event))
-			return true; // Successfully invoked the event
+		if (pEventHandler && HandleWidgetEvent(EventName, pEventHandler->FindDelegate(EventName), Event))
+			return true;
 
 		pArrangedWidget = pArrangedWidget->GetParent();
 	}
 
 #ifdef F_CONFIG_DEBUG
-	FTraceMessage("[UI] Unhandled event '%s'\n", NameHash.GetString().GetPtr());
+	FTraceMessage("[UI] Unhandled event '%s'\n", EventName.GetString().GetPtr());
 #endif
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleWidgetEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FUserInterface::HandleWidgetEvent(const FStringHash& EventName, FWidgetEventDelegate* pEventDelegate, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (pEventDelegate)
+	{
+		if (pEventDelegate->m_bAsync)
+		{
+			// Call asynchronous
+			FFireAsyncEventJob* pJob = FNew FFireAsyncEventJob(this, Event, pEventDelegate->m_Delegate);
+			m_ThreadPool.ScheduleJob(pJob);
+
+			return true;
+		}
+		else if (FSystem::ThreadGetCallingHandle() != m_hThreadHandle)
+		{
+			// Called synchronus event from worker thread. Queue for UI thread to fire
+			LQueuedWidgetEvent QueuedEvent;
+			QueuedEvent.m_Delegate = pEventDelegate->m_Delegate;
+			QueuedEvent.m_Event = Event;
+			QueuedEvent.m_Name = EventName;
+			m_QueuedWidgetEvents.PushBack(QueuedEvent);
+
+			return true;
+		}
+		else
+		{
+			return FireWidgetEvent(EventName, pEventDelegate->m_Delegate, Event);
+		}
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	FireWidgetEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FUserInterface::FireWidgetEvent(const FStringHash& EventName, FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
+{
+#ifndef F_CONFIG_RELEASE
+	const fp32 TimeThresholdMsec = 10.0f;
+	FTimer Timer;
+	Timer.Start();
+#endif
+
+	// Call immediately
+	bool bReturnValue = Delegate(this, Event);
+
+#ifndef F_CONFIG_RELEASE
+	const fp32 ElapsedMsec = (fp32)Timer.Stop() * 1000.0f;
+	if (ElapsedMsec > TimeThresholdMsec)
+		FTraceMessage("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", EventName.GetString().GetPtr(), ElapsedMsec);
+#endif
+
+	return bReturnValue;
 }
 
 // ----------------------------------------------------------------

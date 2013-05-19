@@ -61,7 +61,7 @@ void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	int GridWidth = RectWidth / m_nColumns;
 	int GridHeight = RectHeight / m_nRows;
 
-	for (LChildrenMap::LIterator It = m_Children.GetIterator(); It; ++It)
+	for (auto It = m_Children.GetIterator(); It; ++It)
 	{
 		int GridIndex = It.GetKey();
 		int GridX = (GridIndex % m_nColumns) * GridWidth + LayoutRect.GetLeft();

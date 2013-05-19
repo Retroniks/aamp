@@ -35,7 +35,7 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Set current color
-	void SetColor(const FColor32& Color) { m_Color = Color; }
+	void SetColor(const FColor32& Color);
 	// Returns current color
 	const FColor32& GetColor() const { return m_Color; }
 
@@ -43,9 +43,7 @@ private:
 	// Async event that opens the color picker window
 	bool Event_OpenColorPicker(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Async event that is called when color picker is closed
-	bool Event_OnCloseColorPicker(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	// Called when color was changed
-	void OnColorChanged(const FColor32&);
+	bool Event_SetColor(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 	// Pointer to user interface
 	FUserInterface* m_pUI;
@@ -156,7 +154,7 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Set current color
-	void SetColor(const FColor32&, bool bUpdateH = true, bool bUpdateSV = true);
+	void SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH = true, bool bUpdateSV = true);
 	// Returns the picked color
 	const FColor32& GetPickedColor() { return m_Color; }
 
@@ -164,6 +162,10 @@ public:
 	FDelegate1<const FColor32&> OnColorChanged;
 
 private:
+	// Clicking OK
+	bool Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Clicking cancel
+	bool Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Changing H value
 	bool Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Changing SV value

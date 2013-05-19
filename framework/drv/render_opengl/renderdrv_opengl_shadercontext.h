@@ -112,7 +112,7 @@ void FShaderContext_OpenGL::Initialize(FRenderDriver* pDrv)
 // ----------------------------------------------------------------
 void FShaderContext_OpenGL::DeleteShaderPrograms()
 {
-	FMap<uint64, LShader>::LIterator It = m_Shaders.GetIterator();
+	auto It = m_Shaders.GetIterator();
 
 	while (It)
 	{
@@ -168,7 +168,7 @@ FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, i
 {
 	uint64 Key = GetKey(Shader, Variation);
 
-	FMap<uint64, LShader>::LIterator It = m_Shaders.Find(Key);
+	auto It = m_Shaders.Find(Key);
 
 	if (It)
 		return &*It;

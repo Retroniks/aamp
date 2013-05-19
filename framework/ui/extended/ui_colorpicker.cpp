@@ -86,8 +86,8 @@ FColorWidget::FColorWidget()
 	m_Color = F_COLOR_WHITE;
 	m_bPickable = true;
 
+	m_EventHandler.Register("FColorWidget:SetColor", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SetColor>(this));
 	m_EventHandler.Register("FColorWidget:OpenColorPicker", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OpenColorPicker>(this), true);
-	m_EventHandler.Register("FColorWidget:OnCloseColorPicker", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCloseColorPicker>(this));
 }
 
 // ----------------------------------------------------------------
@@ -132,43 +132,52 @@ bool FColorWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FIn
 // Function:	Event_OpenColorPicker
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::Event_OpenColorPicker(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
 	FSharedPtr<FColorPicker> ColorPicker = FClassFactory::Create<FColorPicker>();
-	FSharedPtr<FCompoundWidget> Root = m_pUI->GetRootWidget();
+	FSharedPtr<FCompoundWidget> Root = pUI->GetRootWidget();
 	FSharedPtr<FLayerLayout> Layer = Root->FindChild("MainFrame.LayerLayout");
 
-	ColorPicker->SetColor(m_Color);
-	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::OnColorChanged>(this);
+	FColor32 PreviousColor = m_Color;
+
+	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
+	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
 	ColorPicker->Open(Layer, GetThis(), true);
 
-	m_pUI->InvokeEvent("FColorWidget:OnCloseColorPicker", GetThis(), nullptr);
+	if (ColorPicker->GetReturnCode() != FColorPicker::RETURNCODE_OK)
+		pUI->InvokeEvent("FColorWidget:SetColor", GetThis(), FNew FWidgetEvent_Parameter<FColor32>(PreviousColor) );
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_OnCloseColorPicker
+// Function:	Event_SetColor
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::Event_OnCloseColorPicker(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+bool FColorWidget::Event_SetColor(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	F_ASSERT(FSystem::ThreadGetCallingHandle() == m_pUI->GetThreadHandle());
+	F_ASSERT(FSystem::ThreadGetCallingHandle() == pUI->GetThreadHandle());
+
+	// Set color from event
+	FSharedPtr<FWidgetEvent_Parameter<FColor32>> ColorEvent = Event;
+	SetColor(ColorEvent->GetParameter());
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	OnColorChanged
+// Function:	SetColor
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorWidget::OnColorChanged(const FColor32& Color)
+void FColorWidget::SetColor(const FColor32& Color)
 {
-	F_ASSERT(m_pUI);
-	F_ASSERT(FSystem::ThreadGetCallingHandle() == m_pUI->GetThreadHandle());
+	if (m_Color != Color)
+	{
+		m_Color = Color;
 
-	m_Color = Color;
-	m_pUI->InvokeEvent("FColorWidget:OnColorChanged", GetThis(), nullptr);
+		if (m_pUI)
+			m_pUI->InvokeEvent("FColorWidget:OnColorChanged", GetThis(), nullptr);
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -368,6 +377,8 @@ FColorPicker::FColorPicker()
 	m_TextBoxHex = FindChild("FColorPicker.Hex.TextBox");
 	m_ColorWidget = FindChild("FColorPicker.Color");
 
+	m_EventHandler.Register("FColorPicker:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
+	m_EventHandler.Register("FColorPicker:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
 	m_EventHandler.Register("FColorPicker:OnChangeH", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeH>(this));
 	m_EventHandler.Register("FColorPicker:OnChangeSV", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeSV>(this));
 	m_EventHandler.Register("FColorPicker:OnChangeR", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeR>(this));
@@ -375,36 +386,55 @@ FColorPicker::FColorPicker()
 	m_EventHandler.Register("FColorPicker:OnChangeB", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeB>(this));
 	m_EventHandler.Register("FColorPicker:OnChangeHex", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeHex>(this));
 
-	SetColor(F_COLOR_BLACK);
+	SetColor(F_COLOR_BLACK, RGBToHSV(F_COLOR_BLACK));
 }
 
 // ----------------------------------------------------------------
 // Function:	SetColor
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorPicker::SetColor(const FColor32& Color, bool bUpdateH, bool bUpdateSV)
+void FColorPicker::SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH, bool bUpdateSV)
 {
-	m_Color = Color;
+	m_Color = RGB;
 
 	if (bUpdateH || bUpdateSV)
 	{
-		vec3 HSV = RGBToHSV(Color);
 		if (bUpdateH)
 			m_PickerH->SetHSV(HSV);
 		if (bUpdateSV)
 			m_PickerSV->SetHSV(HSV);
 	}
 
-	m_TextBoxR->SetText(FStringFormat("%i", Color.GetR()));
-	m_TextBoxG->SetText(FStringFormat("%i", Color.GetG()));
-	m_TextBoxB->SetText(FStringFormat("%i", Color.GetB()));
-	m_TextBoxHex->SetText(FStringFormat("%02x%02x%02x", Color.GetR(), Color.GetG(), Color.GetB()));
+	m_TextBoxR->SetText(FStringFormat("%i", RGB.GetR()));
+	m_TextBoxG->SetText(FStringFormat("%i", RGB.GetG()));
+	m_TextBoxB->SetText(FStringFormat("%i", RGB.GetB()));
+	m_TextBoxHex->SetText(FStringFormat("%02x%02x%02x", RGB.GetR(), RGB.GetG(), RGB.GetB()));
 
-	m_ColorWidget->SetColor(Color);
+	m_ColorWidget->SetColor(RGB);
 
 	// Notify
 	if (OnColorChanged)
-		OnColorChanged(Color);
+		OnColorChanged(RGB);
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnOK
+// Description: N/A
+// ----------------------------------------------------------------
+bool FColorPicker::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	FPopupWindow::Close(FPopupWindow::RETURNCODE_OK);
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnCancel
+// Description: N/A
+// ----------------------------------------------------------------
+bool FColorPicker::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	FPopupWindow::Close(FPopupWindow::RETURNCODE_CANCEL);
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -417,8 +447,7 @@ bool FColorPicker::Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEven
 	vec2 SV = m_PickerSV->GetSV();
 	vec3 HSV(H, SV[0], SV[1]);
 
-	FColor32 RGB = HSVToRGB(HSV);
-	SetColor(RGB, false, true);
+	SetColor(HSVToRGB(HSV), HSV, false, true);
 
 	return true;
 }
@@ -433,8 +462,7 @@ bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEve
 	vec2 SV = m_PickerSV->GetSV();
 	vec3 HSV(H, SV[0], SV[1]);
 
-	FColor32 RGB = HSVToRGB(HSV);
-	SetColor(RGB, false, false);
+	SetColor(HSVToRGB(HSV), HSV, false, false);
 
 	return true;
 }
@@ -446,7 +474,7 @@ bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEve
 bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Color.SetR(m_TextBoxR->GetText().ParseInt());
-	SetColor(m_Color);
+	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
 }
@@ -458,7 +486,7 @@ bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEven
 bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Color.SetG(m_TextBoxG->GetText().ParseInt());
-	SetColor(m_Color);
+	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
 }
@@ -470,7 +498,7 @@ bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEven
 bool FColorPicker::Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Color.SetB(m_TextBoxB->GetText().ParseInt());
-	SetColor(m_Color);
+	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
 }
@@ -487,7 +515,11 @@ bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEv
 	{
 		uint32 Color = 0;
 		m_TextBoxHex->GetText().Parse("%x", &Color);
-		SetColor(FColor32((Color << 8) | 0xFF));
+
+		FColor32 RGB((Color << 8) | 0xFF);
+		vec3 HSV = RGBToHSV(RGB);
+
+		SetColor(RGB, HSV);
 	}
 
 	return true;
