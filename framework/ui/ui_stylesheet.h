@@ -145,6 +145,8 @@ public:
 	bool Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader);
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
+	// Paint a brush centered arond the specified position
+	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color = F_COLOR_WHITE) const;
 	// Find a image by name
 	const FUIBrush& FindBrush(const FHashKey& NameHash) const;
 	// Find a style by name

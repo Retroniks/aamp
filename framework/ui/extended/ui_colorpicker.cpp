@@ -9,6 +9,7 @@
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/ui/layouts/ui_layerlayout.h>
 #include <framework/ui/ui_commonevents.h>
+#include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
 #include "ui_colorpicker.h"
 
@@ -219,11 +220,6 @@ void FColorPickerHSVComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* 
 {
 	FCanvasRect RectUV = FCanvasRect::SizeConstruct(1, 1);
 	pCanvas->PaintComplex(Rect, RectUV, &m_Attrib);
-
-	ivec2 PickPosition = Rect.GetTopLeftPosition() + ivec2(m_HSVCoordinate * vec2(Rect.GetDimensions()));
-
-	FCanvasRect PickerRect = FCanvasRect::SizeConstruct(PickPosition - ivec2(4, 4), ivec2(8, 8));
-	pCanvas->PaintRect(PickerRect, F_COLOR_GREY);
 }
 
 // ----------------------------------------------------------------
@@ -304,6 +300,27 @@ FColorPickerHComponent::FColorPickerHComponent()
 }
 
 // ----------------------------------------------------------------
+// Function:	OnPaint
+// Description: N/A
+// ----------------------------------------------------------------
+void FColorPickerHComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+
+	// Paint vertical selector
+	const FHashKey BrushName("FCOLORPICKER.VERTICAL");
+	const FUIBrush& Brush = pStyleSheet->FindBrush(BrushName);
+
+	int BrushHeight = Brush.GetHeight();
+	int RectTop = Rect.GetTop() + FMath::RoundInt(m_HSVCoordinate.y * Rect.GetHeight() - (BrushHeight & ~1) / 2);
+	int RectBottom = RectTop + BrushHeight;
+
+	FCanvasRect BrushRect = FCanvasRect::PositionConstruct(Rect.GetLeft(), RectTop, Rect.GetRight(), RectBottom);
+
+	Brush.Paint(pCanvas, BrushRect);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetHSV
 // Description: N/A
 // ----------------------------------------------------------------
@@ -334,6 +351,19 @@ F_CLASS_REGISTER(FColorPickerSVComponent);
 FColorPickerSVComponent::FColorPickerSVComponent()
 {
 	m_Attrib.SetProgram("gui_colorpicker", 0);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnPaint
+// Description: N/A
+// ----------------------------------------------------------------
+void FColorPickerSVComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+
+	// Paint point selector
+	ivec2 PickPosition = Rect.GetTopLeftPosition() + ivec2(m_HSVCoordinate * vec2(Rect.GetDimensions()));
+	pStyleSheet->PaintBrush(pCanvas, "FCOLORPICKER.POINT", PickPosition);
 }
 
 // ----------------------------------------------------------------

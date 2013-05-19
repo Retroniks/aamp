@@ -114,6 +114,8 @@ public:
 	FColorPickerHComponent();
 	~FColorPickerHComponent() { }
 
+	// Paint
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Set HSV color
 	virtual void SetHSV(const vec3& HSV);
 	// Returns Hue color component
@@ -132,6 +134,8 @@ public:
 	FColorPickerSVComponent();
 	~FColorPickerSVComponent() { }
 
+	// Paint
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Set HSV color
 	virtual void SetHSV(const vec3& HSV);
 	// Returns Saturation and Value color components

@@ -319,6 +319,23 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const F
 }
 
 // ----------------------------------------------------------------
+// Function:	PaintBrush
+// Description: N/A
+// ----------------------------------------------------------------
+void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color) const
+{
+	const FUIBrush& Brush = FindBrush(NameHash);
+
+	// Create a rectangle centered around the position
+	const int BrushWidth = Brush.GetWidth();
+	const int BrushHeight = Brush.GetHeight();
+	FCanvasRect Rect = FCanvasRect::SizeConstruct(Position.x - (BrushWidth & ~1) / 2, Position.y - (BrushHeight & ~1) / 2, BrushWidth, BrushHeight);
+
+	// Paint brush
+	Brush.Paint(pCanvas, Rect, Color);
+}
+
+// ----------------------------------------------------------------
 // Function:	FindBrush
 // Description: N/A
 // ----------------------------------------------------------------
