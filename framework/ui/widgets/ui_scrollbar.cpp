@@ -138,6 +138,8 @@ bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInpu
 			m_bDraggingThumb = true;
 			m_ThumbClickOffset = MousePosition[ScrollDirection] - ThumbRect.GetTopLeftPosition()[ScrollDirection];
 
+			StopScrolling();
+
 			ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
 		}
 		else if (MousePosition[ScrollDirection] < ThumbRect.GetTopLeftPosition()[ScrollDirection])
