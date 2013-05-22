@@ -8,8 +8,10 @@
 #include <framework/base/time/stepinfo.h>
 #include <framework/input/inputdrv.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include "ui_scrollbar.h"
 
+const fp32 SCROLL_SPEED = 50.0f;
 const fp32 SCROLL_DAMPING = 4.0f;
 const fp32 SCROLL_DEADZONE = 0.1f;
 const fp32 SCROLL_ELASTICITY = 2.0f;
@@ -27,6 +29,8 @@ FScrollBar::FScrollBar()
 	m_Speed = 0.0f;
 	m_Error = 0.0f;
 	m_Sensitivity = 3;
+	m_bDraggingThumb = false;
+	m_ThumbClickOffset = 0;
 
 	m_Flags.Add(FLAG_UPDATE);
 }
@@ -54,25 +58,30 @@ bool FScrollBar::Construct(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 void FScrollBar::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
 {
-	// Update error
-	fp32 ErrorInteger;
-	fp32 ErrorFrac = FMath::Frac(m_Error, &ErrorInteger);
+	if (m_Speed != 0.0f || m_Error != 0.0f)
+	{
+		const fp32 dt = StepInfo.GetDeltaTime();
 
-	m_Error -= ErrorInteger;
-	m_Error += FMath::Frac(m_Speed);
+		// Compute how much to move the window
+		const fp32 WindowOffset = SCROLL_SPEED * dt * m_Speed;
 
-	// Set new position
-	SetWindowPosition(m_WindowPosition + (int)m_Speed + (int)ErrorInteger);
+		// Update error
+		fp32 ErrorInteger;
+		fp32 ErrorFrac = FMath::Frac(m_Error, &ErrorInteger);
 
-	// Damping
-	m_Speed -= m_Speed * FMin(1.0f, StepInfo.GetDeltaTime() * SCROLL_DAMPING);
+		m_Error -= ErrorInteger;
+		m_Error += FMath::Frac(WindowOffset);
 
-	// Deadzone
-	if (FMath::Abs(m_Speed) < SCROLL_DEADZONE)
-		StopScrolling();
+		// Set new position
+		SetWindowPosition(m_WindowPosition + int(WindowOffset) + int(ErrorInteger));
 
-	if (m_Speed != 0.0f)
-		ArrangedWidget.InvalidateRect();
+		// Damping
+		m_Speed -= m_Speed * FMin(1.0f, dt * SCROLL_DAMPING);
+
+		// Deadzone
+		if (FMath::Abs(m_Speed) < SCROLL_DEADZONE)
+			StopScrolling();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -86,38 +95,88 @@ bool FScrollBar::OnMouseWheel(const FArrangedWidget&, const FInputState&, int De
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseClick
-// Description: N/A
-// ----------------------------------------------------------------
-bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
-{
-	ivec2 Position = InputState.GetMousePosition();
-	Position -= ArrangedWidget.GetRect().GetTopLeftPosition();
-
-	int WindowPosition = (m_ContentHeight - m_WindowHeight) * Position.y / ArrangedWidget.GetRect().GetHeight();
-
-	SetWindowPosition(WindowPosition);
-
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Function:	OnMouseMove
 // Description: N/A
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
 {
-	if (InputState.IsDown(F_INPUT_MOUSE_0))
+	if (m_bDraggingThumb)
 	{
-		ivec2 Position = InputState.GetMousePosition();
-		Position -= ArrangedWidget.GetRect().GetTopLeftPosition();
+		const FCanvasRect& ArrangedRect = ArrangedWidget.GetRect();
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		const ivec2 LocalMousePosition = MousePosition - ArrangedRect.GetTopLeftPosition();
 
-		int WindowPosition = (m_ContentHeight - m_WindowHeight) * Position.y / ArrangedWidget.GetRect().GetHeight();
+		int WindowPosition = m_ContentHeight * (LocalMousePosition[1] - m_ThumbClickOffset) / ArrangedRect.GetDimensions()[1];
 
 		SetWindowPosition(WindowPosition);
 	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description: N/A
+// ----------------------------------------------------------------
+bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+{
+	if (Button == F_INPUT_MOUSE_0)
+	{
+		F_ASSERT(m_bDraggingThumb == false);
+
+		const FCanvasRect& ArrangedRect = ArrangedWidget.GetRect();
+		const FCanvasRect ThumbRect = GetThumbRect(ArrangedRect);
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		const ivec2 LocalMousePosition = MousePosition - ArrangedRect.GetTopLeftPosition();
+		const int ScrollableHeight = m_ContentHeight - m_WindowHeight;
+
+		int ScrollDirection = 1;
+
+		if (ThumbRect.Overlaps(MousePosition))
+		{
+			// Clicking inside thumb
+			m_bDraggingThumb = true;
+			m_ThumbClickOffset = MousePosition[ScrollDirection] - ThumbRect.GetTopLeftPosition()[ScrollDirection];
+
+			ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
+		}
+		else if (MousePosition[ScrollDirection] < ThumbRect.GetTopLeftPosition()[ScrollDirection])
+		{
+			// Clicking above thumb
+			Scroll(-5);
+		}
+		else
+		{
+			// Clicking below thumb
+			Scroll(5);
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description: N/A
+// ----------------------------------------------------------------
+bool FScrollBar::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+{
+	if (Button == F_INPUT_MOUSE_0)
+	{
+		m_bDraggingThumb = false;
+		ArrangedWidget.GetUserInterface()->UnlockFocus(GetThis());
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseLeave
+// Description: N/A
+// ----------------------------------------------------------------
+void FScrollBar::OnMouseLeave(const FArrangedWidget&, const FInputState&)
+{
+	m_bDraggingThumb = false;
 }
 
 // ----------------------------------------------------------------
@@ -145,6 +204,8 @@ void FScrollBar::Scroll(int Amount)
 void FScrollBar::SetWindowPosition(int WindowPosition)
 {
 	m_WindowPosition = FClamp(WindowPosition, 0, FMax(0, m_ContentHeight - m_WindowHeight));
+
+	//ArrangedWidget.InvalidateRect();
 }
 
 // ----------------------------------------------------------------
@@ -196,17 +257,7 @@ void FScrollBarVertical::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 {
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	int ThumbHeight = Rect.GetHeight();
-	int ThumbPosition = 0;
-
-	if (m_ContentHeight > m_WindowHeight)
-	{
-		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 16);
-		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_ContentHeight - m_WindowHeight);
-	}
-
-	FCanvasRect ThumbRect = FCanvasRect::SizeConstruct(ivec2(Rect.GetWidth(), ThumbHeight));
-	ThumbRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, ThumbPosition);
+	FCanvasRect ThumbRect = GetThumbRect(Rect);
 
 	if (m_Speed > SCROLL_DEADZONE)
 		ThumbRect.MoveTopEdge(FMath::RoundInt(m_Speed*-SCROLL_STICKINESS));
@@ -228,4 +279,25 @@ ivec2 FScrollBarVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, F
 {
 	const FUIBrush& Brush = pStyleSheet->FindBrush("SCROLLBAR.VERTICAL.BACKGROUND");
 	return ivec2(Brush.m_TextureRect.GetWidth(), LayoutSize.y);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetThumbRect
+// Description: N/A
+// ----------------------------------------------------------------
+FCanvasRect FScrollBarVertical::GetThumbRect(const FCanvasRect &Rect) const
+{
+	int ThumbHeight = Rect.GetHeight();
+	int ThumbPosition = 0;
+
+	if (m_ContentHeight > m_WindowHeight)
+	{
+		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 16);
+		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_ContentHeight - m_WindowHeight);
+	}
+
+	FCanvasRect ThumbRect = FCanvasRect::SizeConstruct(ivec2(Rect.GetWidth(), ThumbHeight));
+	ThumbRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, ThumbPosition);
+
+	return ThumbRect;
 }

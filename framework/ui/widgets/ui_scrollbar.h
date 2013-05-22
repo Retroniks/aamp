@@ -26,10 +26,14 @@ public:
 	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Scroll event
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
-	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 	// Move event
 	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+	// Click event
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	// Release event
+	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	// Mouse leave event
+	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
 
 	// Scroll n units
 	void Scroll(int Amount);
@@ -45,19 +49,33 @@ public:
 	float GetScrollSpeed() const { return m_Speed; }
 
 protected:
+	// Returns the rectangle of the thumb
+	virtual FCanvasRect GetThumbRect(const FCanvasRect& ScrollRect) const pure;
+
 	// Set scroll velocity to zero
 	void StopScrolling();
 	// Returns the thumb size
 	int GetThumbSize() const;
 
 protected:
+	// Current scroll speed
 	fp32 m_Speed;
+	// Current error in scroll speed when trucating to integer
 	fp32 m_Error;
 
+	// Scroll sensitivity
 	int m_Sensitivity;
+	// The height within m_ContentHeight that are visible
 	int m_WindowHeight;
+	// The starting position of the window within m_ContentHeight
 	int m_WindowPosition;
+	// Height of content to scroll
 	int m_ContentHeight;
+
+	// True if user click and hold on the thumb
+	bool m_bDraggingThumb;
+	// Offset from thumb where the user clicked. We want to maintain this offset
+	int m_ThumbClickOffset;
 };
 
 // ----------------------------------------------------------------
@@ -73,4 +91,8 @@ public:
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+
+protected:
+	// Returns the rectangle of the thumb
+	virtual FCanvasRect GetThumbRect(const FCanvasRect& ScrollRect) const;
 };
