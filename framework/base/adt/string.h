@@ -243,6 +243,7 @@ public:
 protected:
 	FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>)> m_Array;
 };
+F_ASSERT_STATIC(sizeof FString == 64);
 
 // ----------------------------------------------------------------
 // Function:	ParseEnum

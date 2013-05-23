@@ -38,6 +38,8 @@ private:
 	FInputState m_LocalState;
 };
 
+F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
+
 // ----------------------------------------------------------------
 // Function:	OnSystemUpdate
 // Description: N/A
@@ -93,7 +95,5 @@ int FInputDriver_WinConsole::ReadKey()
 	// No key was pressed, just return 0 and cycle the main loop
 	return 0;
 }
-
-F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
 
 #endif

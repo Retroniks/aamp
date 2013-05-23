@@ -593,7 +593,7 @@ template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::operator = (const FArray<T, TMEMCOPY>& v)
 {
 	Clear();
-	Reserve(v.m_Length);
+	InternalAllocate(v.m_Length);
 
 	m_Length = v.m_Length;
 	ConstructRange(m_pData, 0, m_Length, v.m_pData);

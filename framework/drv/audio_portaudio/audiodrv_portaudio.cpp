@@ -9,7 +9,7 @@
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/adt/array.h>
 #include <framework/base/sys/sys.h>
-#include <framework/base/sys/mutex.h>
+#include <framework/base/conc/mutex.h>
 #include <framework/audio/mixer/mixerdsp.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/audiodrv.h>
@@ -86,9 +86,10 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 	Uninstall();
 
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
-	FDeleteFunction<FVoicePool> Function;
 
-	m_VoicePools.ApplyFunction(Function);
+	for (int i = 0; i < m_VoicePools.GetLength(); i++)
+		FDelete m_VoicePools[i];
+
 	m_VoicePools.Clear();
 }
 

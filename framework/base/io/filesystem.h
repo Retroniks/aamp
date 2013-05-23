@@ -87,7 +87,7 @@ public:
 class FFileCollectTraverse : public FTraverseCallback
 {
 public:
-	FFileCollectTraverse(bool bAbsolutePath) : m_bAbsolutePath(bAbsolutePath) { }
+	FFileCollectTraverse(bool bAbsolutePath, int ReserveNumFiles = 256) : m_bAbsolutePath(bAbsolutePath) { m_Files.Reserve(ReserveNumFiles); }
 
 	void OnTraverseFile(const FPath& ParentDirectory, const char* pName);
 

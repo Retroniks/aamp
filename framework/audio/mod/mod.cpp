@@ -177,10 +177,10 @@ void FMODSong::AllocatePatterns(int n)
 void FMODSong::AllocateInstruments(int n)
 {
 	F_ASSERT(m_pInstruments == nullptr);
-	F_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
+	F_ASSERT(n >= 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_nInstruments = n;
-	m_pInstruments = FNew LInstrument [n];
+	m_pInstruments = n > 0 ? FNew LInstrument [n] : nullptr;
 }
 
 // ----------------------------------------------------------------

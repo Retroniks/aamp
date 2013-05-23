@@ -49,56 +49,69 @@ static void XM_DecompressSample(FMODSong::LSample& rSample)
 // Function:	XM_ComputeEnvelopeTable
 // Description: N/A
 // ----------------------------------------------------------------
-static void XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16& rTableSize, uint8 *&pTable)
+static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16& rTableSize, uint8 *&pTable)
 {
-	int Size = -1;
+	F_ASSERT(nPoints > 1);
 
-	// Find x max
-	for (int i = 0; i < nPoints; i++)
+	if (nPoints > 12)
 	{
-		if (pPoints[i].x > Size)
-			Size = pPoints[i].x;
+		FTraceMessageDebugOnly("XM: Too many envelope points\n");
+		return false;
 	}
 
-	++Size;
+	// Sometimes the first point is at x = 1. I don't know how that could be how that could happen but we snap it to 0
+	pPoints[0].x = 0;
 
-	pTable = FNew uint8 [Size];
-	rTableSize = Size;
-
-	// Linear interpolate y
-	int Point0 = -1;
-	int Point1 = 0;
-	int DeltaX = 1;
-	int StartX = pPoints[0].x;
-
-	// This shouldn't be needed but just to be safe
-	for (int i = 0; i < StartX; i++)
-		pTable[i] = 0;
-
-	for (int i = StartX; i < Size; i++)
+	// Validate: Some XM files have points with non-sense data but still plays well in FT2. We ignore these instruments
+	for (int i = 0; i < nPoints - 1; i++)
 	{
-		Point1 = FMin(Point0 + 1, nPoints - 1);
-
-		if (i >= pPoints[Point1].x)
+		if (pPoints[i + 1].x <= pPoints[i].x)
 		{
-			if (++Point0 == nPoints - 1)
+			FTraceMessageDebugOnly("XM: Invalid envelope point, skipping\n");
+
+			// 'i' was the last valid point
+			nPoints = i + 1;
+			if (nPoints < 2)
+				return false;
+
+			break;
+		}
+	}
+
+	// Allocate table
+	rTableSize = pPoints[nPoints - 1].x + 1;
+	pTable = FNew uint8 [rTableSize];
+
+	// Fill table with linear interpolated data
+	int iPoint0 = 0;
+	int iPoint1 = 1;
+
+	for (int x = 0; x < rTableSize; x++)
+	{
+		if (x >= pPoints[iPoint1].x)
+		{
+			// Advance to next point
+			if (++iPoint0 == nPoints - 1)
 			{
-				pTable[i] = (uint8)pPoints[Point0].y;
+				F_ASSERT(x == rTableSize - 1);
+				pTable[x] = (uint8)pPoints[iPoint0].y;
 				break;
 			}
 
-			Point1 = Point0 + 1;
-			DeltaX = pPoints[Point1].x - pPoints[Point0].x;
-
-			if (DeltaX == 0)
-				continue;
+			iPoint1 = FMin(iPoint0 + 1, nPoints - 1);
 		}
 
-		int y0 = pPoints[Point0].y;
-		int y1 = pPoints[Point1].y;
+		int dx = pPoints[iPoint1].x - pPoints[iPoint0].x;
+		int y0 = pPoints[iPoint0].y;
+		int y1 = pPoints[iPoint1].y;
 
-		pTable[i] = y0 + (y1-y0) * (i-pPoints[Point0].x) / DeltaX;
+		F_ASSERT(dx > 0);
+		F_ASSERT(x >= pPoints[iPoint0].x && x < pPoints[iPoint1].x);
+
+		pTable[x] = y0 + (y1 - y0) * (x - pPoints[iPoint0].x) / dx;
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -169,7 +182,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, 
 
 			if (Instrument >= 0x80)
 			{
-				FTraceMessageDebugOnly("DEBUG: bad instrument number\n");
+				FTraceMessageDebugOnly("XM: Bad instrument number\n");
 				Instrument = -1;
 			}
 
@@ -213,7 +226,10 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 	rStream.ReadLE(NumSamples);
 
 	if (NumSamples > MOD_MAX_SAMPLES)
+	{
+		FTraceMessageDebugOnly("XM: Instrument have too many samples\n");
 		return false;
+	}
 
 	StreamSampleOffset += InstrumentSize;
 
@@ -257,20 +273,15 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 
 		if (rInstrument.m_VibType > 3)
 		{
-			FTraceMessageDebugOnly("DEBUG: invalid instrument vibrato type\n");
+			FTraceMessageDebugOnly("XM: Invalid instrument vibrato type\n");
 			rInstrument.m_VibType = 0;
 		}
 
 		// m_Volume envelope
 		if ((rInstrument.m_VolEnvelopeFlags & MOD_ENVELOPE_ON) && NumVolEnvelopePoints >= 2)
 		{
-			if (NumVolEnvelopePoints > 12)
-			{
-				FTraceMessageDebugOnly("Invalid .xm-file: Too many envelope points\n");
-				//return false;
-			}
-
-			XM_ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints, rInstrument.m_VolEnvelopeTableSize, rInstrument.m_pVolEnvelopeTable);
+			if (!XM_ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints, rInstrument.m_VolEnvelopeTableSize, rInstrument.m_pVolEnvelopeTable))
+				rInstrument.m_bValid = false;
 
 			rInstrument.m_VolSustainPoint = VolEnvelopePoints[rInstrument.m_VolSustainPoint].x;
 			rInstrument.m_VolLoopStart = VolEnvelopePoints[rInstrument.m_VolLoopStart].x;
@@ -282,13 +293,8 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 		// Panning envelope
 		if ((rInstrument.m_PanEnvelopeFlags & MOD_ENVELOPE_ON) && NumPanEnvelopePoints >= 2)
 		{
-			if (NumPanEnvelopePoints > 12)
-			{
-				FTraceMessageDebugOnly("Invalid .xm-file: Too many envelope points\n");
-				//return false;
-			}
-
-			XM_ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints, rInstrument.m_PanEnvelopeTableSize, rInstrument.m_pPanEnvelopeTable);
+			if (!XM_ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints, rInstrument.m_PanEnvelopeTableSize, rInstrument.m_pPanEnvelopeTable))
+				rInstrument.m_bValid = false;
 
 			rInstrument.m_PanSustainPoint = PanEnvelopePoints[rInstrument.m_PanSustainPoint].x;
 			rInstrument.m_PanLoopStart = PanEnvelopePoints[rInstrument.m_PanLoopStart].x;
@@ -424,7 +430,7 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 	if (Version != 0x0104)
 	{
-		FTraceMessageDebugOnly("DEBUG: old unsupported xm format (0x%X)\n", Version);
+		FTraceMessageDebugOnly("XM: Old unsupported xm format (0x%X)\n", Version);
 		return false;
 	}
 
@@ -489,8 +495,10 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 	AllocateInstruments(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
+	{
 		if (!XM_LoadInstrument(rStream, m_pInstruments[i]))
 			return false;
+	}
 
 	// m_Pan positions (not really used)
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)

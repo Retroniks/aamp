@@ -89,7 +89,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 
 		if (Sample.m_Pack != 0)
 		{
-			FTraceMessageDebugOnly("DEBUG: sample packing not implemented");
+			FTraceMessageDebugOnly("S3M: Sample packing not implemented");
 			return false;
 		}
 
@@ -111,7 +111,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 		rSample.AllocateData();
 
 		if (rSample.m_nSamples > 64000)
-			FTraceMessageDebugOnly("DEBUG: sample length > 64000, non-standard S3M\n");
+			FTraceMessageDebugOnly("S3M: Sample length > 64000, non-standard S3M\n");
 
 		// Looping
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_LOOP)
@@ -124,7 +124,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_STEREO)
 		{
-			FTraceMessageDebugOnly("DEBUG: stereo samples not implemented\n");
+			FTraceMessageDebugOnly("S3M: Stereo samples not implemented\n");
 			return false;
 		}
 
@@ -297,15 +297,15 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 		m_FormatFlags |= S3M_FLAG_ST300_VOLUMESLIDES;
 
 	if (Flags & S3M_FLAG_ST2_VIBRATO)
-		FTraceMessageDebugOnly("DEBUG: \"st2vibrato\" not implemented\n");
+		FTraceMessageDebugOnly("S3M: \"st2vibrato\" not implemented\n");
 	if (Flags & S3M_FLAG_ST2_TEMPO)
-		FTraceMessageDebugOnly("DEBUG: \"st2tempo\" not implemented\n");
+		FTraceMessageDebugOnly("S3M: \"st2tempo\" not implemented\n");
 	if (Flags & S3M_FLAG_AMIGA_SLIDES)
-		FTraceMessageDebugOnly("DEBUG: \"amigaslides\" not implemented\n");
+		FTraceMessageDebugOnly("S3M: \"amigaslides\" not implemented\n");
 	if (Flags & S3M_FLAG_AMIGA_LIMITS)
-		FTraceMessageDebugOnly("DEBUG: \"amiga limits\" not implemented\n");
+		FTraceMessageDebugOnly("S3M: \"amiga limits\" not implemented\n");
 	if (Flags & S3M_FLAG_SB_FILTER)
-		FTraceMessageDebugOnly("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
+		FTraceMessageDebugOnly("S3M: \"enable filter/sfx with sb\" not implemented\n");
 
 	// Module parameters
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
@@ -325,7 +325,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 	{
 		if (ChannelSettings[i] >= 16 && ChannelSettings[i] <= 31)
 		{
-			FTraceMessageDebugOnly("DEBUG: adlib instruments not implemented\n");
+			FTraceMessageDebugOnly("S3M: Adlib instruments not implemented\n");
 			return false;
 		}
 
@@ -398,7 +398,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 			return false;
 	}
 
-//	FSystem::Trace("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
+//	FSystem::Trace("S3M: %i unused channels\n", NumChannels - NumUsedChannels);
 
 	// Pan positions
 	for (int i = 0; i < NumChannels; i++)
