@@ -33,10 +33,10 @@ namespace
 #endif
 		const char*		m_pFile;			// Filename in which the allocation was invoked
 		SMemoryBlock*	m_pNext;			// Pointer to next memory block
-		uint32			m_Size	: 24;		// m_Size of allocation
-		uint32			m_Flags : 8;		// Flags
+		uint32			m_Size;				// m_Size of allocation
 		uint16			m_Line;				// Line number in filename
 		uint16			m_HeadGuard;		// Head guard bytes
+		uint8			m_Flags;			// Flags
 	};
 
 	const int 		BLOCK_SIZE			= sizeof SMemoryBlock;
@@ -207,7 +207,7 @@ static void DebugFree(void* pPtr, bool bArray)
 		return;
 	}
 
-	if (bArray != (pBlock->m_Flags&MEMFLAG_ARRAY)!=0)
+	if (bArray != ((pBlock->m_Flags & MEMFLAG_ARRAY) != 0))
 		F_BREAKPOINT; // new/delete [] mismatch
 
 	if (!ValidateBlock(pBlock))
