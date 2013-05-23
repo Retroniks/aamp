@@ -5,7 +5,7 @@
 #include <framework/base/adt/path.h>
 #include <framework/base/adt/string.h>
 #include <framework/base/sys/sys.h>
-#include <framework/base/sys/thread.h>
+#include <framework/base/conc/thread.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod.h>
@@ -17,8 +17,14 @@
 F_CLASS_LINK(FAudioDriver_PortAudio);
 F_CLASS_LINK(FInputDriver_WinConsole);
 
-#define AAMP_VERSION "version 1.0"
+#ifdef F_CPU_FEATURE_64BIT
+#	define AAMP_VERSION "version 1.0.1, 64-bit"
+#else
+#	define AAMP_VERSION "version 1.0.1, 32-bit"
+#endif
+
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
+#define AAMP_DATE __DATE__ " " __TIME__
 
 enum
 {
@@ -60,8 +66,8 @@ public:
 	bool Load(const char* pFilter, bool bRecursive);
 	void Shuffle(bool bPreserveCurrent);
 
-	void MarkAsOK() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_OK; }
-	void MarkAsBroken() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_BROKEN; }
+	void MarkCurrentAsOK() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_OK; }
+	void MarkCurrentAsBroken() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_BROKEN; }
 
 	bool GetFirstSong(FString& rFile);
 	bool GetNextSong(FString& rFile);
@@ -88,8 +94,8 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 {
-	FFileCollectTraverse FileCollector(true);
-	FSystem::DirectoryTraverse(pFilter, bRecursive, &FileCollector);
+	FFileCollectTraverse FileCollector(true, 100000);
+	FFileSystem::Traverse(FPath::FilenameConstruct(pFilter), bRecursive, &FileCollector);
 
 	m_Songs.Reserve(FileCollector.m_Files.GetLength());
 
@@ -309,7 +315,7 @@ bool XMoudlePlayer::Initialize(int nArgs, char** ppArgs)
 			bRecursive = true;
 			break;
 		case OPTION_SAMPLERATE:
-			SampleRate = FMax(8000, FStrToInt(pValue));
+			SampleRate = FMax(8000, FStringTools::ParseInt(pValue));
 			break;
 		case OPTION_SHUFFLE:
 			bShuffleAfterLoad = true;
@@ -379,10 +385,10 @@ bool XMoudlePlayer::TranslateOption(const char* pArg, const char** ppRetValue, i
 
 	while (*pOption)
 	{
-		if (FStrFind(pArg, *pOption) != -1)
+		if (FStringTools::Find(pArg, *pOption) != -1)
 		{
 			*piOption = iOption;
-			*ppRetValue = pArg + FStrLength(*pOption);
+			*ppRetValue = pArg + FStringTools::Length(*pOption);
 			if (**ppRetValue == '=')
 				(*ppRetValue)++;
 			return true;
@@ -422,7 +428,7 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 	//}
 	else if (Char == 'Q')
 	{
-		BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 	}
 }
 
@@ -476,7 +482,7 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 		m_bRenderPlaybackFrame = true;
 
 		// And play
-		m_Playlist.MarkAsOK();
+		m_Playlist.MarkCurrentAsOK();
 		m_Replayer->PlaybackStart(&m_Song, m_bAllowBackwardJumps ? 0 : MOD_FLOWFLAG_NOJUMPBACK);
 
 		return true;
@@ -484,7 +490,7 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 	else
 	{
 		// Broken file
-		m_Playlist.MarkAsBroken();
+		m_Playlist.MarkCurrentAsBroken();
 		return false;
 	}
 }
@@ -548,8 +554,8 @@ void XMoudlePlayer::PrintLayout(bool bEndScreen, bool bNoClear)
 
 	if (bEndScreen)
 	{
-		printf("aamp (An Accurate Module Player), %s, built %s\n", AAMP_VERSION, __DATE__ " " __TIME__);
-		printf("by %s\n\n", AAMP_AUTHOR);
+		printf("aamp (An Accurate Module Player), %s\n", AAMP_VERSION);
+		printf("built %s by %s\n\n", AAMP_DATE, AAMP_AUTHOR);
 	}
 	else
 	{
@@ -614,12 +620,10 @@ void XMoudlePlayer::PrintPlaylist()
 		}
 		else
 		{
-			FString Filename = FPath(Song).GetFile();
+			FString Filename = FPath::FilenameConstruct(Song).GetFilename();
 
 			if (Filename.GetLength() > 16)
-			{
-				Filename = Filename.GetSubString(0, 16);
-			}
+				Filename = Filename.GetSubstring(0, 16);
 
 			print(Filename.GetPtr());
 		}
