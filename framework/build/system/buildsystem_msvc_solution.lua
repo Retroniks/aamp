@@ -104,10 +104,9 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
 	for cid,config in pairs(buildsystem.configs) do
 		for tid,target in pairs(buildsystem.targets) do
-			--local cn = get_config_name( cid, pid, platforms )
-			WriteLine( vcxproj, '    <ProjectConfiguration Include="%s|%s">', config.name, target.name )
-			WriteLine( vcxproj, '      <Configuration>%s</Configuration>', config.name )
-			WriteLine( vcxproj, '      <Platform>%s</Platform>', target.name )
+			WriteLine( vcxproj, '    <ProjectConfiguration Include="%s-%s|Win32">', config.name, target.name )
+			WriteLine( vcxproj, '      <Configuration>%s-%s</Configuration>', config.name, target.name )
+			WriteLine( vcxproj, '      <Platform>Win32</Platform>', target.name )
 			WriteLine( vcxproj, '    </ProjectConfiguration>' )
 		end
 	end
@@ -131,7 +130,7 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 	for cid,config in pairs(buildsystem.configs) do
 		for tid,target in pairs(buildsystem.targets) do
 			--local cn = get_config_name( cid, pid, platforms )
-			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s|%s\'" Label="Configuration">', config.name, target.name )
+			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
 			WriteLine( vcxproj, '    <PlatformToolset>v110</PlatformToolset>' )
 
@@ -157,13 +156,13 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 				local cmd_clean = cmd_base .. " -c"
 				local cmd_rebuild = cmd_base .. " -f"
 
-				WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s|%s\'">', cid, tid )
+				WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'">', cid, tid )
 				WriteLine( vcxproj, '    <NMakeBuildCommandLine>%s</NMakeBuildCommandLine>', cmd_build )
 				WriteLine( vcxproj, '    <NMakeReBuildCommandLine>%s</NMakeReBuildCommandLine>', cmd_rebuild )
 				WriteLine( vcxproj, '    <NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean )
 
 				-- add output info
-				local output = buildinfo["exe_base"] .. config.settings.config_ext .. ".exe"
+				local output = buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
 				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', WinPath(output))
 
 				-- add debug setup
@@ -258,7 +257,6 @@ function GenerateMSVCSolution(name, projects)
 	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
 	WriteLine( sln, '# Visual Studio 2012' )
 	for _, project in pairs( projects ) do
---		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', guid1, proj_name, proj_filename, guid2 )
 		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', guid, project['name'], project['filename'], project['guid'] )
 		WriteLine( sln, 'EndProject' )
 	end
@@ -274,13 +272,9 @@ function GenerateMSVCSolution(name, projects)
 	for _,project in pairs(projects) do
 		for cid,config in pairs(buildsystem.configs) do
 			for tid,target in pairs(buildsystem.targets) do
-				-- map solution config to project config
-				local cn = ""--get_config_name( cid, pid, platforms )
-				WriteLine( sln, '		{%s}.%s|%s.ActiveCfg = %s|%s', project['guid'], config.name, target.name, config.name, target.name )
-				-- should project config be built by solution config?
-			--	print( string.format( '%s, %s, %s: %d', project['name'], cid, pid, InTable( pid, project['platforms'] ) and '1' or '0' ) )
+				WriteLine( sln, '		{%s}.%s|%s.ActiveCfg = %s-%s|Win32', project['guid'], config.name, target.name, config.name, target.name )
 				if project['build'] then --and ( InTable( tid, project['platforms'] ) or tid == 'all' ) then
-					WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s|%s', project['guid'], config.name, target.name, config.name, target.name )
+					WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s-%s|Win32', project['guid'], config.name, target.name, config.name, target.name )
 				end
 			end
 		end

@@ -1,9 +1,9 @@
 Import(PathJoin(_bam_path, "../../bam.lua")) -- abs path hack
 
-BuildUnits()
+BuildSettingsOnly()
 
 local info = {
-	bam = "bam",
+	bam = "../../../tools/bam",
 	build = true,
 	script = "../bam.lua",
 	exe_base = "../testbed",

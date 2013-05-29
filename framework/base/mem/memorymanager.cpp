@@ -227,7 +227,7 @@ static void DebugFree(void* pPtr, bool bArray)
 // ----------------------------------------------------------------
 void* operator new (size_t Size, const char* pFile, int Line)
 {
-	return DebugAlloc(Size, pFile, Line, false);
+	return DebugAlloc((uint)Size, pFile, Line, false);
 }
 
 // ----------------------------------------------------------------
@@ -236,7 +236,7 @@ void* operator new (size_t Size, const char* pFile, int Line)
 // ----------------------------------------------------------------
 void* operator new [] (size_t Size, const char* pFile, int Line)
 {
-	return DebugAlloc(Size, pFile, Line, true);
+	return DebugAlloc((uint)Size, pFile, Line, true);
 }
 
 // ----------------------------------------------------------------

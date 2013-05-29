@@ -8,6 +8,7 @@
 
 #include <framework/base/base.h>
 
+/*
 // ----------------------------------------------------------------
 // Class:		FAtomic16
 // Description: Sequentially consistent 16-bit atomic integer
@@ -59,6 +60,7 @@ public:
 private:
 	LAtomicType m_Value;
 };
+*/
 
 // ----------------------------------------------------------------
 // Class:		FAtomic32

@@ -8,7 +8,7 @@ function Config:Execute()
 	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
 	config.settings.cc.defines:Add("F_NATIVE_RTTI=1")
 
-	if config.settings.cc.exe_c == "cl" then
+	if family == "windows" then
 		config.settings.cc.flags:Add("/MTd")
 		config.settings.cc.flags:Add("/Od")				-- disable optimizations
 		config.settings.cc.flags:Add("/Z7")				-- debug information

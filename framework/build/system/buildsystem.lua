@@ -89,6 +89,29 @@ function BuildPatchList(unit, units)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	BuildSettingsOnly
+-- Description: N/A
+-- -----------------------------------------------------------------
+function BuildSettingsOnly()
+	for _,t in pairs(buildsystem.targets) do
+		target = t
+		target.settings = NewSettings()
+		for _,hook in pairs(target.hooks) do
+			hook:Execute()
+		end
+	end
+
+	for _,c in pairs(buildsystem.configs) do
+		config = c
+		config.settings = NewSettings()
+
+		for _,hook in pairs(config.hooks) do
+			hook:Execute()
+		end
+	end
+end
+
+-- -----------------------------------------------------------------
 -- Function:	BuildUnits
 -- Description: N/A
 -- -----------------------------------------------------------------
