@@ -222,7 +222,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 
 	rStream.ReadLE(InstrumentSize);
 	rStream.Read(InstrumentName, 22);
-	rStream.Seek(F_SEEK_OFFSET, 1);
+	rStream.Seek(F_SEEK_CURRENT, 1);
 	rStream.ReadLE(NumSamples);
 
 	if (NumSamples > MOD_MAX_SAMPLES)
@@ -307,7 +307,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 		XM_Sample* pXMSamples = FNew XM_Sample [NumSamples];
 
 		// Seek to sample data
-		rStream.Seek(F_SEEK_SET, StreamSampleOffset);
+		rStream.Seek(F_SEEK_BEGIN, StreamSampleOffset);
 
 		// Allocate samples
 		rInstrument.AllocateSamples(NumSamples);
@@ -323,7 +323,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 			rStream.ReadLE(pXMSamples[j].m_Flags);
 			rStream.ReadLE(pXMSamples[j].m_Pan);
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
-			rStream.Seek(F_SEEK_OFFSET, 23);
+			rStream.Seek(F_SEEK_CURRENT, 23);
 
 			FMODSong::LSample& rSample = rInstrument.GetSampleRef(j);
 
@@ -391,7 +391,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 	else
 	{
 		rInstrument.m_bValid = false;
-		rStream.Seek(F_SEEK_SET, StreamSampleOffset);
+		rStream.Seek(F_SEEK_BEGIN, StreamSampleOffset);
 	}
 
 	return true;
@@ -435,7 +435,7 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 	}
 
 	// Header
-	rStream.Seek(F_SEEK_SET, 60);
+	rStream.Seek(F_SEEK_BEGIN, 60);
 
 	uint32 MainHeaderSize;
 	uint16 SongLength, RestartPosition;
@@ -478,7 +478,7 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 		return false;
 
 	// Read pattern data
-	rStream.Seek(F_SEEK_SET, 60 + MainHeaderSize);
+	rStream.Seek(F_SEEK_BEGIN, 60 + MainHeaderSize);
 
 	AllocatePatterns( FMax(NumPatterns, NumRealPatterns) );
 

@@ -126,8 +126,10 @@ void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	F_ASSERT(IsReady());
 
-	if (Origin == F_SEEK_SET)
+	if (Origin == F_SEEK_BEGIN)
 		FFileSystem::FileSeekBegin(m_hFile, Offset);
+	else if (Origin == F_SEEK_END)
+		FFileSystem::FileSeekEnd(m_hFile, Offset);
 	else /*if (Origin == S_CURRENT)*/
 		FFileSystem::FileSeekCurrent(m_hFile, Offset);
 }
@@ -257,16 +259,6 @@ bool FFileWriter::Open(const FString& Filename)
 }
 
 // ----------------------------------------------------------------
-// Function:	Write
-// Description: N/A
-// ----------------------------------------------------------------
-fint FFileWriter::Write(const void* pSrc, fint nBytes)
-{
-	F_ASSERT(IsReady());
-	return FFileSystem::FileWrite(m_hFile, pSrc, nBytes);
-}
-
-// ----------------------------------------------------------------
 // Function:	Close
 // Description: N/A
 // ----------------------------------------------------------------
@@ -277,6 +269,42 @@ void FFileWriter::Close()
 		FFileSystem::FileClose(m_hFile);
 		m_hFile = F_FILE_INVALID_HANDLE;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Write
+// Description: N/A
+// ----------------------------------------------------------------
+fint FFileWriter::Write(const void* pSrc, fint nBytes)
+{
+	F_ASSERT(IsReady());
+	return FFileSystem::FileWrite(m_hFile, pSrc, nBytes);
+}
+
+// ----------------------------------------------------------------
+// Function:	Seek
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileWriter::Seek(FSeekOrigin Origin, fint Offset)
+{
+	F_ASSERT(IsReady());
+
+	if (Origin == F_SEEK_BEGIN)
+		FFileSystem::FileSeekBegin(m_hFile, Offset);
+	else if (Origin == F_SEEK_END)
+		FFileSystem::FileSeekEnd(m_hFile, Offset);
+	else /*if (Origin == S_CURRENT)*/
+		FFileSystem::FileSeekCurrent(m_hFile, Offset);
+}
+
+// ----------------------------------------------------------------
+// Function:	Flush
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileWriter::Flush()
+{
+	if (m_hFile != F_FILE_INVALID_HANDLE)
+		FFileSystem::FileFlush(m_hFile);
 }
 
 // ----------------------------------------------------------------
@@ -296,16 +324,6 @@ fint FFileWriter::GetPosition() const
 {
 	F_ASSERT(IsReady());
 	return FFileSystem::FilePosition(m_hFile);
-}
-
-// ----------------------------------------------------------------
-// Function:	Flush
-// Description: N/A
-// ----------------------------------------------------------------
-void FFileWriter::Flush()
-{
-	if (m_hFile != F_FILE_INVALID_HANDLE)
-		FFileSystem::FileFlush(m_hFile);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -118,7 +118,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 		ByteCounts[Byte]++;
 	}
 
-	rIn.Seek(F_SEEK_SET, SavedPos);
+	rIn.Seek(F_SEEK_BEGIN, SavedPos);
 
 	// Create nodes
 	LNodeAllocator NodeAllocator;

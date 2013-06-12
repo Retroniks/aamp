@@ -76,11 +76,11 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 		rStream.ReadLE(Sample.m_LoopStart);
 		rStream.ReadLE(Sample.m_LoopEnd);
 		rStream.ReadLE(Sample.m_Volume);
-		rStream.Seek(F_SEEK_OFFSET, 1);
+		rStream.Seek(F_SEEK_CURRENT, 1);
 		rStream.ReadLE(Sample.m_Pack);
 		rStream.ReadLE(Sample.m_Flags);
 		rStream.ReadLE(Sample.m_C4Freq);
-		rStream.Seek(F_SEEK_OFFSET, 12);
+		rStream.Seek(F_SEEK_CURRENT, 12);
 		rStream.Read(Sample.m_SampleName, 28);
 		rStream.ReadLE(Sample.m_ID);
 
@@ -120,7 +120,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 			rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 
 		// Read sample data
-		rStream.Seek(F_SEEK_SET, (fint(Sample.m_MemSegHigh) << 16 | fint(Sample.m_MemSegLow)) << 4);
+		rStream.Seek(F_SEEK_BEGIN, (fint(Sample.m_MemSegHigh) << 16 | fint(Sample.m_MemSegLow)) << 4);
 
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_STEREO)
 		{
@@ -269,7 +269,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 	if (rStream.ReadLE<uint16>() != 0x101A)
 		return false;
 
-	rStream.Seek(F_SEEK_SET, 0x20);
+	rStream.Seek(F_SEEK_BEGIN, 0x20);
 
 	uint16 NumOrders, NumInstruments, NumPatterns;
 	uint16 Flags, CreatedWith, FileFormatInfo;
@@ -316,7 +316,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 	rStream.ReadLE(InitialSpeed);
 	rStream.ReadLE(InitialBPM);
 	rStream.ReadLE(MasterVolume);
-	rStream.Seek(F_SEEK_SET, 0x40);
+	rStream.Seek(F_SEEK_BEGIN, 0x40);
 	rStream.Read(ChannelSettings, 32);
 
 	int NumChannels = 0;
@@ -379,7 +379,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 	for (int i = 0; i < NumInstruments; i++)
 	{
-		rStream.Seek(F_SEEK_SET, InstrumentPointers[i] * 16);
+		rStream.Seek(F_SEEK_BEGIN, InstrumentPointers[i] * 16);
 
 		if (!S3M_LoadInstrument(rStream, m_pInstruments[i]))
 			return false;
@@ -392,7 +392,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		rStream.Seek(F_SEEK_SET, PatternPointers[i] * 16 + 2);
+		rStream.Seek(F_SEEK_BEGIN, PatternPointers[i] * 16 + 2);
 
 		if (!S3M_LoadPattern(rStream, m_pPatterns[i], ChannelMap, NumChannels, NumUsedChannels))
 			return false;

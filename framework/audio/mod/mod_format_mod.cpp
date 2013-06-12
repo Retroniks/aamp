@@ -129,7 +129,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstru
 	FMODSong::LSample& rSample = rInstrument.GetSampleRef(0);
 
 	// Read
-	rStream.Seek(F_SEEK_OFFSET, 22); // Name
+	rStream.Seek(F_SEEK_CURRENT, 22); // Name
 	rStream.ReadBE(Length);
 	rStream.ReadBE(FineTune);
 	rStream.ReadBE(Volume);
@@ -259,7 +259,7 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 	// Signature
 	char Signature[4] = { 0 };
 
-	rStream.Seek(F_SEEK_SET, 1080);
+	rStream.Seek(F_SEEK_BEGIN, 1080);
 	rStream.Read(Signature, 4);
 
 	if (!MOD_CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
@@ -271,7 +271,7 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 	// Song name
 	char SongName[21] = { 0 };
 
-	rStream.Seek(F_SEEK_SET, 0);
+	rStream.Seek(F_SEEK_BEGIN, 0);
 	rStream.Read(SongName, 20);
 
 	// Read samples

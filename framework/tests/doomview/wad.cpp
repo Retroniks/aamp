@@ -234,7 +234,7 @@ bool DWad::Open(const FString& Filename)
 	FTraceMessage(" * LUMPS    : %i\n", nLumps);
 
 	// Read directory
-	m_File.Seek(F_SEEK_SET, DirectoryOffset);
+	m_File.Seek(F_SEEK_BEGIN, DirectoryOffset);
 	m_Directory.SetLength(nLumps);
 
 	for (int i = 0; i < nLumps; i++)
@@ -305,7 +305,7 @@ void DWad::LoadLump(DWorld* pWorld, int iEntry)
 {
 	const LDirectoryEntry& Entry = m_Directory[iEntry];
 
-	m_File.Seek(F_SEEK_SET, Entry.m_Offset);
+	m_File.Seek(F_SEEK_BEGIN, Entry.m_Offset);
 
 	// VERTEXES
 	if (FStrCompare(Entry.m_pName, "VERTEXES", 8) == 0)
@@ -584,7 +584,7 @@ void DWad::LoadPlayPal()
 
 	uint8 PlayPal[768];
 
-	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+	m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset);
 	m_File.Read(PlayPal, 768);
 
 	m_PlayPal.Reset(FNew FPalette);
@@ -604,7 +604,7 @@ void DWad::LoadColorMap()
 {
 	const LDirectoryEntry* pEntry = FindEntry("COLORMAP");
 
-	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+	m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset);
 	
 	for (int i = 0; i < 32; i++)
 		m_File.Read(m_ColorMap.m_Data[i], 256);
@@ -621,7 +621,7 @@ void DWad::LoadTextureDef(const char* pLumpName)
 		return;
 
 	// Seek to lump data
-	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+	m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset);
 
 	int32 nTextures = m_File.ReadLE<int32>();
 
@@ -640,7 +640,7 @@ void DWad::LoadTextureDef(const char* pLumpName)
 		DWad_TextureDef* pDef = FNew DWad_TextureDef;
 		DStr8 Name;
 
-		m_File.Seek(F_SEEK_SET, Offsets[i]);
+		m_File.Seek(F_SEEK_BEGIN, Offsets[i]);
 		m_File >> Name;
 
 		m_File.ReadLE<int32>(); // 0
@@ -688,7 +688,7 @@ DTexture* DWad::LoadFlat(const FString& Name)
 	if (!pEntry)
 		return 0x0;
 
-	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+	m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset);
 
 	// Flats are always 64x64
 	FBitmap Bitmap;
@@ -698,7 +698,7 @@ DTexture* DWad::LoadFlat(const FString& Name)
 	m_File.Read(Bitmap.GetDataPtr(), 64*64);
 
 	// Restore file pointer
-	m_File.Seek(F_SEEK_SET, SavedPos);
+	m_File.Seek(F_SEEK_BEGIN, SavedPos);
 
 	// Create texture
 	DTexture* pTexture = FNew DTexture;
@@ -747,7 +747,7 @@ DTexture* DWad::LoadWall(const FString& Name)
 	
 		const LDirectoryEntry* pPNameEntry = FindEntry("PNAMES");
 		
-		m_File.Seek(F_SEEK_SET, pPNameEntry->m_Offset + 4 + 8*pPatch->m_iPatch);
+		m_File.Seek(F_SEEK_BEGIN, pPNameEntry->m_Offset + 4 + 8*pPatch->m_iPatch);
 		m_File >> PatchName;
 									   
 		LoadPicture(PatchName, PatchBitmap);
@@ -757,7 +757,7 @@ DTexture* DWad::LoadWall(const FString& Name)
 	//Bitmap.Save(FStringFormat("c:/%s.tga", Name.GetPtr()));
 
 	// Restore file pointer
-	m_File.Seek(F_SEEK_SET, SavedPos);
+	m_File.Seek(F_SEEK_BEGIN, SavedPos);
 
 	// Is this a sky?
 	bool bSky = Name.Find("SKY") != -1;
@@ -786,7 +786,7 @@ void DWad::LoadPicture(const FString& Name, FBitmap& rBitmap)
 	int16 PatchOffsetLeft;
 	int16 PatchOffsetTop;
 
-	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+	m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset);
 	m_File >> PatchWidth >> PatchHeight >> PatchOffsetLeft >> PatchOffsetTop;
 
 	// Read column offsets
@@ -801,7 +801,7 @@ void DWad::LoadPicture(const FString& Name, FBitmap& rBitmap)
 
 	for (int i = 0; i < PatchWidth; i++)
 	{
-		m_File.Seek(F_SEEK_SET, pEntry->m_Offset + ColumnOffsets[i]);
+		m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset + ColumnOffsets[i]);
 
 		uint8 RowStart = 0;
 		uint8 PixelCount;

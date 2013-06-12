@@ -8,6 +8,9 @@
 #include <framework/base/libc.h>
 #include "stream.h"
 
+const int STREAM_BUFFER_SIZE_READ	= F_KIBIBYTES(4);
+const int STREAM_BUFFER_SIZE_WRITE	= F_KIBIBYTES(4);
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FInputStream
 //
@@ -22,7 +25,7 @@ bool FInputStream::IsEOF() const
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// FInputStream
+// FOutputStream
 //
 
 // ----------------------------------------------------------------
@@ -67,10 +70,10 @@ FOutputStream& operator << (FOutputStream& rOut, FInputStream& rIn)
 // Function:	FBlockReader
 // Description: N/A
 // ----------------------------------------------------------------
-FBlockReader::FBlockReader(FInputStream& rStream, int BufferSize) :
-	FInputStreamChain(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
+FBlockReader::FBlockReader(FInputStream& rStream) :
+	FInputStreamChain(rStream),	m_BufferLeft(0)
 {
-	m_pBuffer = FNew int8 [m_BufferSize];
+	m_pBuffer = FNew int8 [STREAM_BUFFER_SIZE_READ];
 	m_pBufferEnd = nullptr;
 }
 
@@ -91,6 +94,7 @@ fint FBlockReader::Read(void* pDest, fint nBytes)
 {
 	if (m_BufferLeft >= nBytes)
 	{
+		// Read is completely buffered
 		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, (int)nBytes);
 		m_BufferLeft -= (int)nBytes;
 		return nBytes;
@@ -98,26 +102,32 @@ fint FBlockReader::Read(void* pDest, fint nBytes)
 
 	if (m_BufferLeft > 0)
 	{
-		// Copy remaining bytes
+		// Read is partly buffered
 		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, m_BufferLeft);
 		nBytes -= m_BufferLeft;
 	}
 
-	int nBytesRead = m_BufferLeft;
-
-	while (nBytes > 0 && !IsEOF())
+	fint nBytesRead = m_BufferLeft;
+	
+	if (nBytes > 0)
 	{
-		// Fill buffer
-		m_BufferLeft = (int)FInputStreamChain::Read(m_pBuffer, m_BufferSize);
-		m_pBufferEnd = m_pBuffer + m_BufferLeft;
+		// Read remaining data from source stream
+		if (nBytes < STREAM_BUFFER_SIZE_READ)
+		{
+			// Fill buffer and read from it
+			m_BufferLeft = (int)FInputStreamChain::Read(m_pBuffer, STREAM_BUFFER_SIZE_READ);
+			m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
-		// Copy
-		int nBytesToCopy = FMin((int)nBytes, m_BufferLeft);
-		FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
+			FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, (int)nBytes);
 
-		nBytes -= nBytesToCopy;
-		nBytesRead += nBytesToCopy;
-		m_BufferLeft -= nBytesToCopy;
+			nBytesRead += nBytes;
+			m_BufferLeft -= (int)nBytes;
+		}
+		else
+		{
+			// Bypass buffering if requested read is larger than the buffer size
+			nBytesRead += FInputStreamChain::Read((int8*)pDest + nBytesRead, nBytes);
+		}
 	}
 
 	return nBytesRead;
@@ -129,10 +139,7 @@ fint FBlockReader::Read(void* pDest, fint nBytes)
 // ----------------------------------------------------------------
 void FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
 {
-	if (Origin == F_SEEK_SET)
-		FInputStreamChain::Seek(F_SEEK_SET, Offset);
-	else /*if (Origin == S_OFFSET)*/
-		FInputStreamChain::Seek(F_SEEK_SET, GetPosition() + Offset);
+	FInputStreamChain::Seek(Origin, Offset);
 
 	// Flush
 	m_BufferLeft = 0;
@@ -164,10 +171,10 @@ fint FBlockReader::GetPosition() const
 // Function:	FBlockWriter
 // Description: N/A
 // ----------------------------------------------------------------
-FBlockWriter::FBlockWriter(FOutputStream& rStream, int BufferSize) :
-	FOutputStreamChain(rStream), m_BufferSize(BufferSize), m_BufferPos(0)
+FBlockWriter::FBlockWriter(FOutputStream& rStream) :
+	FOutputStreamChain(rStream), m_BufferPos(0)
 {
-	m_pBuffer = FNew int8 [m_BufferSize];
+	m_pBuffer = FNew int8 [STREAM_BUFFER_SIZE_WRITE];
 }
 
 // ----------------------------------------------------------------
@@ -187,14 +194,14 @@ FBlockWriter::~FBlockWriter()
 // ----------------------------------------------------------------
 fint FBlockWriter::Write(const void* pSrc, fint nBytes)
 {
-	if (nBytes > m_BufferSize)
+	if (nBytes > STREAM_BUFFER_SIZE_WRITE)
 	{
 		InternalFlush();
 		return FOutputStreamChain::Write(pSrc, nBytes);
 	}
 	else
 	{
-		if (m_BufferPos + nBytes > m_BufferSize)
+		if (m_BufferPos + nBytes > STREAM_BUFFER_SIZE_WRITE)
 			InternalFlush();
 
 		FMemCopy(m_pBuffer + m_BufferPos, pSrc, (int)nBytes);
@@ -443,10 +450,13 @@ void FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	switch (Origin)
 	{
-		case F_SEEK_SET:
+		case F_SEEK_BEGIN:
 			m_Position = Offset;
 			break;
-		case F_SEEK_OFFSET:
+		case F_SEEK_END:
+			m_Position = m_Size + Offset;
+			break;
+		case F_SEEK_CURRENT:
 			m_Position += Offset;
 			break;
 	}

@@ -18,6 +18,8 @@ class FString;
 // ----------------------------------------------------------------
 class FFileReader : public FInputStream
 {
+	F_DISALLOW_COPY_AND_ASSIGN(FFileReader);
+
 public:
 	FFileReader();
 	FFileReader(const char* pFilename);
@@ -25,16 +27,17 @@ public:
 	~FFileReader();
 
 	bool Open(const FString& Filename);
-	fint Read(void* pDest, fint nBytes);
-	void Seek(FSeekOrigin, fint Offset);
 	void Close();
+	
+	virtual fint Read(void* pDest, fint nBytes);
+	virtual void Seek(FSeekOrigin, fint Offset);
 
-	bool IsReady() const;
-	fint GetSize() const;
-	fint GetPosition() const;
-	uint32 GetSourceHash() const { return m_SourceHash; }
-	uint32 GetFormatHash() const { return m_FormatHash; }
-	FStaticString GetDebugName() const;
+	virtual bool IsReady() const;
+	virtual fint GetSize() const;
+	virtual fint GetPosition() const;
+	virtual uint32 GetSourceHash() const { return m_SourceHash; }
+	virtual uint32 GetFormatHash() const { return m_FormatHash; }
+	virtual FStaticString GetDebugName() const;
 
 private:
 	FFileHandle m_hFile;
@@ -68,6 +71,8 @@ private:
 // ----------------------------------------------------------------
 class FFileWriter : public FOutputStream
 {
+	F_DISALLOW_COPY_AND_ASSIGN(FFileWriter);
+
 public:
 	FFileWriter();
 	FFileWriter(const char* pFilename);
@@ -77,11 +82,12 @@ public:
 	bool Open(const FString& Filename);
 	void Close();
 
-	fint Write(const void* pSrc, fint nBytes);
-	void Flush();
+	virtual fint Write(const void* pSrc, fint nBytes);
+	virtual void Seek(FSeekOrigin, fint Offset);
+	virtual void Flush();
 
-	bool IsReady() const;
-	fint GetPosition()	const;
+	virtual bool IsReady() const;
+	virtual fint GetPosition()	const;
 
 private:
 	FFileHandle m_hFile;

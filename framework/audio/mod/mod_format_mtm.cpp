@@ -225,7 +225,7 @@ bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 		rStream.Read(pModuleInfo->m_Comment.GetPtr(), h.m_CommentSize);
 	}
 	else
-		rStream.Seek(F_SEEK_OFFSET, h.m_CommentSize);
+		rStream.Seek(F_SEEK_CURRENT, h.m_CommentSize);
 
 	// Load samples
 	for (int i = 0; i < m_nInstruments; i++)
