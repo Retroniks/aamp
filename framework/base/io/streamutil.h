@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/base.h>
+#include <framework/base/adt/smartptr.h>
 
 class FString;
 class FInputStream;
@@ -28,3 +28,39 @@ public:
 	static void WriteString(FOutputStream&, const FString&);
 	static void WriteNewLine(FOutputStream&);
 };
+
+// ----------------------------------------------------------------
+// Class:		operator >>
+// Description: Serialize with smart pointer to stream
+// ----------------------------------------------------------------
+template <typename T> FInputStream& operator >> (FScopePtr<FInputStream>& s, T& v)
+{
+	return (*s) >> v;
+}
+
+// ----------------------------------------------------------------
+// Class:		operator >>
+// Description: Serialize with smart pointer to stream
+// ----------------------------------------------------------------
+template <typename T> FInputStream& operator >> (FSharedPtr<FInputStream>& s, T& v)
+{
+	return (*s) >> v;
+}
+
+// ----------------------------------------------------------------
+// Class:		operator <<
+// Description: Serialize with smart pointer to stream
+// ----------------------------------------------------------------
+template <typename T> FOutputStream& operator << (FScopePtr<FOutputStream>& s, T& v)
+{
+	return (*s) << v;
+}
+
+// ----------------------------------------------------------------
+// Class:		operator <<
+// Description: Serialize with smart pointer to stream
+// ----------------------------------------------------------------
+template <typename T> FOutputStream& operator << (FSharedPtr<FOutputStream>& s, T& v)
+{
+	return (*s) << v;
+}

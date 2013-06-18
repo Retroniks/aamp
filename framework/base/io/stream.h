@@ -72,7 +72,23 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, uint16& v) { s.ReadLE(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint32& v) { s.ReadLE(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint64& v) { s.ReadLE(v); return s; }
+	template <typename T0, bool T1> friend FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v);
 };
+
+// ----------------------------------------------------------------
+// Function:	operator >>
+// Description: Array serialization
+// ----------------------------------------------------------------
+template <typename T0, bool T1>
+FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v)
+{
+	int Length;
+	s >> Length;
+	v.SetLength(Length);
+	for (int i = 0; i < Length; i++)
+		s >> v[i];
+	return s;
+}
 
 // ----------------------------------------------------------------
 // Class:		FOutputStream
@@ -118,7 +134,23 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, uint64 v) { s.WriteLE(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, const char* v);
 	friend FOutputStream& operator << (FOutputStream& s, FInputStream& s2);
+	template <typename T0, bool T1> friend FOutputStream& operator << (FOutputStream& s, FArray<T0, T1>& v);
+//	template <typename T> friend FOutputStream& operator << (const FScopePtr<FOutputStream>& s, T v) { return *s << v; }
 };
+
+// ----------------------------------------------------------------
+// Function:	operator <<
+// Description: Array serialization
+// ----------------------------------------------------------------
+template <typename T0, bool T1>
+FOutputStream& operator << (FOutputStream& s, FArray<T0, T1>& v)
+{
+	const int Length = v.GetLength();
+	s << Length;
+	for (int i = 0; i < Length; i++)
+		s << v[i];
+	return s;
+}
 
 // ----------------------------------------------------------------
 // Class:		FInputStreamChain
@@ -127,22 +159,22 @@ public:
 class FInputStreamChain : public FInputStream
 {
 public:
-	FInputStreamChain(FInputStream& rSource) : m_rSource(rSource) { }
-	FInputStreamChain(FInputStream* pSource) : m_rSource(*pSource) { }
+	FInputStreamChain(FInputStream& rSource) : m_pSource(&rSource) { }
+	FInputStreamChain(FInputStream* pSource) : m_pSource(pSource) { }
 
-	virtual fint Read(void* pDest, fint nBytes) { return m_rSource.Read(pDest, nBytes); }
-	virtual void Seek(FSeekOrigin Origin, fint Offset) { return m_rSource.Seek(Origin, Offset); }
+	virtual fint Read(void* pDest, fint nBytes) { return m_pSource->Read(pDest, nBytes); }
+	virtual void Seek(FSeekOrigin Origin, fint Offset) { return m_pSource->Seek(Origin, Offset); }
 
-	virtual bool IsEOF() const { return m_rSource.IsEOF(); }
-	virtual bool IsReady() const { return m_rSource.IsReady(); }
-	virtual fint GetSize() const { return m_rSource.GetSize(); }
-	virtual fint GetPosition() const { return m_rSource.GetPosition(); }
-	virtual uint32 GetSourceHash() const { return m_rSource.GetSourceHash(); }
-	virtual uint32 GetFormatHash() const { return m_rSource.GetFormatHash(); }
-	virtual FStaticString GetDebugName() const { return m_rSource.GetDebugName(); }
+	virtual bool IsEOF() const { return m_pSource->IsEOF(); }
+	virtual bool IsReady() const { return m_pSource->IsReady(); }
+	virtual fint GetSize() const { return m_pSource->GetSize(); }
+	virtual fint GetPosition() const { return m_pSource->GetPosition(); }
+	virtual uint32 GetSourceHash() const { return m_pSource->GetSourceHash(); }
+	virtual uint32 GetFormatHash() const { return m_pSource->GetFormatHash(); }
+	virtual FStaticString GetDebugName() const { return m_pSource->GetDebugName(); }
 
 private:
-	FInputStream& m_rSource;
+	FInputStream* m_pSource;
 };
 
 // ----------------------------------------------------------------
@@ -152,17 +184,18 @@ private:
 class FOutputStreamChain : public FOutputStream
 {
 public:
-	FOutputStreamChain(FOutputStream& rDest) : m_rDest(rDest) { }
-	FOutputStreamChain(FOutputStream* pDest) : m_rDest(*pDest) { }
+	FOutputStreamChain(FOutputStream& rDest) : m_pDest(&rDest) { }
+	FOutputStreamChain(FOutputStream* pDest) : m_pDest(pDest) { }
 
-	virtual fint Write(const void* pSrc, fint nBytes) { return m_rDest.Write(pSrc, nBytes); }
-	virtual void Flush() { return m_rDest.Flush(); }
+	virtual fint Write(const void* pSrc, fint nBytes) { return m_pDest->Write(pSrc, nBytes); }
+	virtual void Seek(FSeekOrigin Origin, fint Offset) { return m_pDest->Seek(Origin, Offset); }
+	virtual void Flush() { return m_pDest->Flush(); }
 
-	virtual bool IsReady() const { return m_rDest.IsReady(); }
-	virtual fint GetPosition() const { return m_rDest.GetPosition(); }
+	virtual bool IsReady() const { return m_pDest->IsReady(); }
+	virtual fint GetPosition() const { return m_pDest->GetPosition(); }
 
 private:
-	FOutputStream& m_rDest;
+	FOutputStream* m_pDest;
 };
 
 // ----------------------------------------------------------------
@@ -174,17 +207,8 @@ class FInputSubstream : public FInputStreamChain
 public:
 	FInputSubstream(FInputStream& rSource, fint Offset, fint Length) : FInputStreamChain(rSource), m_Offset(Offset), m_Length(Length) { }
 
-	virtual void Seek(FSeekOrigin Origin, fint Offset)
-	{
-		if (Origin == F_SEEK_BEGIN)
-			return FInputStreamChain::Seek(Origin, m_Offset + Offset);
-		else if (Origin == F_SEEK_END)
-			return FInputStreamChain::Seek(F_SEEK_BEGIN, m_Offset + m_Length + Offset);
-		else
-			return FInputStreamChain::Seek(Origin, Offset);
-
-		F_ASSERT(FInputStreamChain::GetPosition() >= m_Offset && FInputStreamChain::GetPosition() < m_Offset + m_Length);
-	}
+	virtual fint Read(void* pDest, fint nBytes);
+	virtual void Seek(FSeekOrigin Origin, fint Offset);
 
 	fint GetSize() const { return m_Length; }
 	fint GetPosition() const { return FInputStreamChain::GetPosition() - m_Offset; }
@@ -227,6 +251,7 @@ public:
 	~FBlockWriter();
 
 	virtual fint Write(const void* pSrc, fint nBytes);
+	virtual void Seek(FSeekOrigin, fint Offset);
 	virtual void Flush();
 
 	virtual fint GetPosition() const;
@@ -290,6 +315,8 @@ private:
 class FMemoryWriter : public FOutputStream
 {
 public:
+	void Clear() { m_Bytes.Clear(); }
+
 	virtual fint Write(const void* pSrc, fint nBytes);
 	virtual void Flush() { }
 

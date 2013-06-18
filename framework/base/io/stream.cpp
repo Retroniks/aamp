@@ -63,6 +63,35 @@ FOutputStream& operator << (FOutputStream& rOut, FInputStream& rIn)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// FMemoryWriter
+//
+
+// ----------------------------------------------------------------
+// Function:	Read
+// Description: N/A
+// ----------------------------------------------------------------
+fint FInputSubstream::Read(void* pDest, fint nBytes)
+{
+	return 0;//FInputStreamChain::Read();
+}
+
+// ----------------------------------------------------------------
+// Function:	Seek
+// Description: N/A
+// ----------------------------------------------------------------
+void FInputSubstream::Seek(FSeekOrigin Origin, fint Offset)
+{
+	if (Origin == F_SEEK_BEGIN)
+		return FInputStreamChain::Seek(Origin, m_Offset + Offset);
+	else if (Origin == F_SEEK_END)
+		return FInputStreamChain::Seek(F_SEEK_BEGIN, m_Offset + m_Length + Offset);
+	else
+		return FInputStreamChain::Seek(Origin, Offset);
+
+	F_ASSERT(FInputStreamChain::GetPosition() >= m_Offset && FInputStreamChain::GetPosition() < m_Offset + m_Length);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FBlockReader
 //
 
@@ -209,6 +238,17 @@ fint FBlockWriter::Write(const void* pSrc, fint nBytes)
 	}
 
 	return nBytes;
+}
+
+// ----------------------------------------------------------------
+// Function:	Seek
+// Description: N/A
+// ----------------------------------------------------------------
+void FBlockWriter::Seek(FSeekOrigin Origin, fint Offset)
+{
+	InternalFlush();
+
+	FOutputStreamChain::Seek(Origin, Offset);
 }
 
 // ----------------------------------------------------------------
