@@ -142,6 +142,10 @@ public:
 	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
+	// Called when begin dragging
+	virtual FSharedPtr<FWidget> OnDrag() { return FSharedPtr<FWidget>(); }
+	// Called when a dragged widget is being dropped
+	virtual bool OnDrop(const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
 	// Called when widget get focus
 	virtual void OnFocus() { }
 	// Called when widget loses focus

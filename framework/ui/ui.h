@@ -109,6 +109,10 @@ private:
 	void HandleMouseClick(const FInputState&, int Button);
 	// Handle mouse release event
 	void HandleMouseRelease(const FInputState&, int Button);
+	// Handle drag event
+	void HandleDrag(const FInputState&, FStyleSheet*);
+	// Handle drop event
+	void HandleDrop();
 
 	// Returns the hovered widget
 	FSharedPtr<FWidget> FindHoveredWidget();
@@ -132,6 +136,8 @@ private:
 	FWeakPtr<FWidget> m_HoveredWidget;
 	// Locked focus widget
 	FSharedPtr<FWidget> m_LockedFocusWidget;
+	// Widget currently being dragged
+	FSharedPtr<FWidget> m_DragWidget;
 	// Arranged form of focused widget
 	FArrangedWidget* m_pFocusedWidgetArranged;
 	// Arranged form of hovered widget
@@ -146,6 +152,8 @@ private:
 	FMutexReentrant m_Mutex;
 	// Mouse position
 	ivec2 m_MousePosition;
+	// Offset from widget corner
+	ivec2 m_DragClickOffset;
 	// Thread handle
 	int m_hThreadHandle;
 	// Dirty rect clear counter

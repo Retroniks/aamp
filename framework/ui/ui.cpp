@@ -128,6 +128,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 		ivec2 MousePosition = InputState.GetMousePosition();
 		if (MousePosition != m_MousePosition)
 		{
+			HandleDrag(InputState, pStyleSheet);
 			HandleMouseMove(InputState);
 			m_MousePosition = MousePosition;
 		}
@@ -160,9 +161,20 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 {
 	F_PROFILER_SCOPE();
 
-	// Paint arranged widgets
 	pCanvas->PushViewport(Viewport);
+	
+	// Paint arranged widgets
 	PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgetRoot);
+
+	// Paint drop highlights
+	if (m_DragWidget && m_pHoveredWidgetArranged)
+	{
+		const bool bCanDrop = m_HoveredWidget.Lock()->OnDrop(m_DragWidget, true);
+		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
+
+		pCanvas->PaintRect(m_pHoveredWidgetArranged->GetRect(), Color);
+	}
+
 	pCanvas->PopViewport();
 
 	// Clear invalidated rects
@@ -397,6 +409,14 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo
 void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport)
 {
 	m_ArrangedWidgetRoot.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
+
+	if (m_DragWidget)
+	{
+		ivec2 DesiredSize = m_DragWidget->GetDesiredSize(pStyleSheet, pTextProcessor, Viewport.GetDimensions());
+		FCanvasRect Rect = FCanvasRect::SizeConstruct(m_MousePosition - m_DragClickOffset, DesiredSize);
+
+		m_ArrangedWidgetRoot.ArrangeChild(pStyleSheet, pTextProcessor, m_DragWidget, Rect);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -479,7 +499,11 @@ FSharedPtr<FWidget> FUserInterface::GetHoveredWidgetHelper(const FArrangedWidget
 		int nChildren = ArrangedWidget.GetNumChildren();
 		for (int i = nChildren; i--;)
 		{
-			FSharedPtr<FWidget> Widget = GetHoveredWidgetHelper(ArrangedWidget.GetChild(i));
+			const FArrangedWidget& Child = ArrangedWidget.GetChild(i);
+			if (Child.GetWidget() == m_DragWidget)
+				continue;
+
+			FSharedPtr<FWidget> Widget = GetHoveredWidgetHelper(Child);
 			if (Widget)
 				return Widget;
 		}
@@ -496,10 +520,13 @@ FSharedPtr<FWidget> FUserInterface::GetHoveredWidgetHelper(const FArrangedWidget
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseMove(const FInputState& InputState)
 {
-	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
+	if (!m_DragWidget)
 	{
-		if (pW->GetWidget()->OnMouseMove(*pW, InputState))
-			return;
+		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
+		{
+			if (pW->GetWidget()->OnMouseMove(*pW, InputState))
+				return;
+		}
 	}
 }
 
@@ -541,10 +568,48 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Button)
 {
+	HandleDrop();
+
 	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
 		if (pW->GetWidget()->OnMouseRelease(*pW, InputState, Button))
 			return;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleDrag
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pStyleSheet)
+{
+	if (InputState.IsDown(F_INPUT_MOUSE_0) && !m_DragWidget && !m_LockedFocusWidget)
+	{
+		FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
+		if (FocusedWidget)
+		{
+			FCanvasRect Rect = m_pFocusedWidgetArranged->GetRect();
+			Rect += FocusedWidget->GetMargin(pStyleSheet);
+
+			m_DragWidget = FocusedWidget->OnDrag(); 
+			m_DragClickOffset = m_MousePosition - Rect.GetTopLeftPosition();
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleDrop
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleDrop()
+{
+	if (m_DragWidget)
+	{
+		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
+		if (HoveredWidget)
+			HoveredWidget->OnDrop(m_DragWidget, false);
+
+		m_DragWidget.Reset();
 	}
 }
 

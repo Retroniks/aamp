@@ -215,6 +215,8 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		m_ColorPalette[F_UI_COLOR_HIGHLIGHT] = Palette.GetValue("HIGHLIGHT", MissingColor);
 		m_ColorPalette[F_UI_COLOR_SELECTION] = Palette.GetValue("SELECTION", MissingColor);
 		m_ColorPalette[F_UI_COLOR_SELECTION_INACTIVE] = Palette.GetValue("SELECTIONINACTIVE", MissingColor);
+		m_ColorPalette[F_UI_COLOR_DROPTARGET_VALID] = Palette.GetValue("DROPTARGETVALID", MissingColor);
+		m_ColorPalette[F_UI_COLOR_DROPTARGET_INVALID] = Palette.GetValue("DROPTARGETINVALID", MissingColor);
 	}
 
 	// Load typefaces
