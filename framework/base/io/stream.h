@@ -159,6 +159,7 @@ FOutputStream& operator << (FOutputStream& s, FArray<T0, T1>& v)
 class FInputStreamChain : public FInputStream
 {
 public:
+	FInputStreamChain() : m_pSource(nullptr) { }
 	FInputStreamChain(FInputStream& rSource) : m_pSource(&rSource) { }
 	FInputStreamChain(FInputStream* pSource) : m_pSource(pSource) { }
 
@@ -205,17 +206,18 @@ private:
 class FInputSubstream : public FInputStreamChain
 {
 public:
-	FInputSubstream(FInputStream& rSource, fint Offset, fint Length) : FInputStreamChain(rSource), m_Offset(Offset), m_Length(Length) { }
+	FInputSubstream() : m_Offset(0), m_Size(0) { }
+	FInputSubstream(FInputStream& rSource, fint Offset, fint Size) : FInputStreamChain(rSource), m_Offset(Offset), m_Size(Size) { }
 
 	virtual fint Read(void* pDest, fint nBytes);
 	virtual void Seek(FSeekOrigin Origin, fint Offset);
 
-	fint GetSize() const { return m_Length; }
+	fint GetSize() const { return m_Size; }
 	fint GetPosition() const { return FInputStreamChain::GetPosition() - m_Offset; }
 
 private:
 	fint m_Offset;
-	fint m_Length;
+	fint m_Size;
 };
 
 // ----------------------------------------------------------------
@@ -315,18 +317,23 @@ private:
 class FMemoryWriter : public FOutputStream
 {
 public:
-	void Clear() { m_Bytes.Clear(); }
+	FMemoryWriter() : m_Position(0) { }
+	~FMemoryWriter() { }
 
+	void Clear();
+
+	virtual void Seek(FSeekOrigin, fint Offset);
 	virtual fint Write(const void* pSrc, fint nBytes);
 	virtual void Flush() { }
 
 	virtual bool IsReady() const { return true; }
 	virtual fint GetSize() const { return m_Bytes.GetLength(); }
-	virtual fint GetPosition() const { return m_Bytes.GetLength(); }
+	virtual fint GetPosition() const { return m_Position; }
 	virtual const uint8* GetPtr() const { return m_Bytes.GetPtr(); }
 
 private:
 	FArrayPOD<uint8> m_Bytes;
+	int m_Position;
 };
 
 // ----------------------------------------------------------------

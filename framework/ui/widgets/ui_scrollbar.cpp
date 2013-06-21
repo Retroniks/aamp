@@ -13,7 +13,7 @@
 
 const fp32 SCROLL_SPEED = 50.0f;
 const fp32 SCROLL_DAMPING = 4.0f;
-const fp32 SCROLL_DEADZONE = 0.1f;
+const fp32 SCROLL_DEADZONE = 0.5f;
 const fp32 SCROLL_ELASTICITY = 2.0f;
 const fp32 SCROLL_STICKINESS = 0.25f;
 
@@ -64,16 +64,13 @@ void FScrollBar::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo
 
 		// Compute how much to move the window
 		const fp32 WindowOffset = SCROLL_SPEED * dt * m_Speed;
+		const int WindowOffsetInt = FMath::RoundInt(WindowOffset + m_Error);
 
 		// Update error
-		fp32 ErrorInteger;
-		fp32 ErrorFrac = FMath::Frac(m_Error, &ErrorInteger);
-
-		m_Error -= ErrorInteger;
-		m_Error += FMath::Frac(WindowOffset);
+		m_Error += WindowOffset - WindowOffsetInt;
 
 		// Set new position
-		SetWindowPosition(m_WindowPosition + int(WindowOffset) + int(ErrorInteger));
+		SetWindowPosition(m_WindowPosition + WindowOffsetInt);
 
 		// Damping
 		m_Speed -= m_Speed * FMin(1.0f, dt * SCROLL_DAMPING);

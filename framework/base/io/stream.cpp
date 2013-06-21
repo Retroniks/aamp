@@ -84,11 +84,11 @@ void FInputSubstream::Seek(FSeekOrigin Origin, fint Offset)
 	if (Origin == F_SEEK_BEGIN)
 		return FInputStreamChain::Seek(Origin, m_Offset + Offset);
 	else if (Origin == F_SEEK_END)
-		return FInputStreamChain::Seek(F_SEEK_BEGIN, m_Offset + m_Length + Offset);
+		return FInputStreamChain::Seek(F_SEEK_BEGIN, m_Offset + m_Size + Offset);
 	else
 		return FInputStreamChain::Seek(Origin, Offset);
 
-	F_ASSERT(FInputStreamChain::GetPosition() >= m_Offset && FInputStreamChain::GetPosition() < m_Offset + m_Length);
+	F_ASSERT(FInputStreamChain::GetPosition() >= m_Offset && FInputStreamChain::GetPosition() < m_Offset + m_Size);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -509,11 +509,53 @@ void FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 //
 
 // ----------------------------------------------------------------
+// Function:	Clear
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemoryWriter::Clear()
+{
+	m_Position = 0;
+	m_Bytes.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Seek
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemoryWriter::Seek(FSeekOrigin Origin, fint Offset)
+{
+	switch (Origin)
+	{
+	case F_SEEK_BEGIN:
+		m_Position = (int)Offset;
+		break;
+	case F_SEEK_END:
+		m_Position = m_Bytes.GetLength() + (int)Offset;
+		break;
+	case F_SEEK_CURRENT:
+		m_Position += (int)Offset;
+		break;
+	}	
+
+	F_ASSERT(m_Position >= 0 && m_Position <= m_Bytes.GetLength());
+}
+
+// ----------------------------------------------------------------
 // Function:	Write
 // Description: N/A
 // ----------------------------------------------------------------
 fint FMemoryWriter::Write(const void* pSrc, fint nBytes)
 {
-	m_Bytes.Append((uint8*)pSrc, (int)nBytes);
+	if (m_Position < m_Bytes.GetLength())
+	{
+		for (int i = 0; i < nBytes; i++)
+			m_Bytes.InsertAt(m_Position++, ((uint8*)pSrc)[i]);
+	}
+	else
+	{
+		m_Bytes.Append((uint8*)pSrc, (int)nBytes);
+		m_Position += (uint32)nBytes;
+	}
+
 	return nBytes;
 }
