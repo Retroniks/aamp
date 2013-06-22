@@ -13,7 +13,7 @@
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
 {
 	Select(ArrangedWidget.GetUserInterface());
 

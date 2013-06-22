@@ -123,7 +123,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 		}
 
 		m_pHoveredWidgetArranged = m_ArrangedWidgetRoot.Find(NewHoveredWidget);
-		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(m_FocusedWidget.Lock());
+		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(FocusedWidget);
 
 		ivec2 MousePosition = InputState.GetMousePosition();
 		if (MousePosition != m_MousePosition)
@@ -337,7 +337,12 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 
 		// Keyboard event
 		if (ScanCodeEvent.IsKeyboardScanCode() && FocusedWidget)
+		{
 			FocusedWidget->OnKeyboardScanCode(*m_pFocusedWidgetArranged, InputState, InputEvent, ScanCodeEvent);
+
+			if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
+				HandleEscape();
+		}
 	}
 	else if (InputEvent.IsCharEvent() && FocusedWidget)
 		FocusedWidget->OnKeyboardType(*m_pFocusedWidgetArranged, InputState, InputEvent, InputEvent.GetCharEvent().GetCharAsString());
@@ -585,6 +590,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 {
 	if (InputState.IsDown(F_INPUT_MOUSE_0) && !m_DragWidget && !m_LockedFocusWidget)
 	{
+		// Begin drag
 		FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
 		if (FocusedWidget)
 		{
@@ -592,7 +598,16 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			Rect += FocusedWidget->GetMargin(pStyleSheet);
 
 			m_DragWidget = FocusedWidget->OnDrag(); 
-			m_DragClickOffset = m_MousePosition - Rect.GetTopLeftPosition();
+			m_DragClickOffset = m_pFocusedWidgetArranged->GetLocalPosition(m_MousePosition);
+		}
+	}
+	else if (m_DragWidget)
+	{
+		// Dragging
+		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
+		{
+			if (pW->GetWidget()->OnDragOver(*pW))
+				return;
 		}
 	}
 }
@@ -611,6 +626,15 @@ void FUserInterface::HandleDrop()
 
 		m_DragWidget.Reset();
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleEscape
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleEscape()
+{
+	m_DragWidget.Reset();
 }
 
 // ----------------------------------------------------------------

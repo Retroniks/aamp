@@ -113,6 +113,8 @@ private:
 	void HandleDrag(const FInputState&, FStyleSheet*);
 	// Handle drop event
 	void HandleDrop();
+	// Handle ESC key event
+	void HandleEscape();
 
 	// Returns the hovered widget
 	FSharedPtr<FWidget> FindHoveredWidget();

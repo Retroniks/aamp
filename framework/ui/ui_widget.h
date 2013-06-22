@@ -52,6 +52,10 @@ public:
 	const FArrangedWidget* Find(const FSharedPtr<FWidget>&) const;
 	// Returns a pointer to the arranged form of a specific widget
 	FArrangedWidget* FindParent(const FStringHash& Name);
+	// Converts an absolute position to a local position
+	ivec2 GetLocalPosition(const ivec2& Absolute) const { return Absolute - m_Rect.GetTopLeftPosition(); }
+	// Converts a relative position to an absolute position
+	ivec2 GetAbsolutePosition(const ivec2& Local) const { return Local + m_Rect.GetTopLeftPosition(); }
 
 	// Returns the number of children
 	int GetNumChildren() const { return m_Children.GetLength(); }
@@ -144,6 +148,8 @@ public:
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 	// Called when begin dragging
 	virtual FSharedPtr<FWidget> OnDrag() { return FSharedPtr<FWidget>(); }
+	// Called when dragging something over this widget
+	virtual bool OnDragOver(const FArrangedWidget&) { return false; }
 	// Called when a dragged widget is being dropped
 	virtual bool OnDrop(const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
 	// Called when widget get focus

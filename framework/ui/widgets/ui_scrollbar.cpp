@@ -101,7 +101,7 @@ bool FScrollBar::OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInput
 	{
 		const FCanvasRect& ArrangedRect = ArrangedWidget.GetRect();
 		const ivec2 MousePosition = InputState.GetMousePosition();
-		const ivec2 LocalMousePosition = MousePosition - ArrangedRect.GetTopLeftPosition();
+		const ivec2 LocalMousePosition = ArrangedWidget.GetLocalPosition(MousePosition);
 
 		int WindowPosition = m_ContentHeight * (LocalMousePosition[1] - m_ThumbClickOffset) / ArrangedRect.GetDimensions()[1];
 
@@ -124,7 +124,7 @@ bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInpu
 		const FCanvasRect& ArrangedRect = ArrangedWidget.GetRect();
 		const FCanvasRect ThumbRect = GetThumbRect(ArrangedRect);
 		const ivec2 MousePosition = InputState.GetMousePosition();
-		const ivec2 LocalMousePosition = MousePosition - ArrangedRect.GetTopLeftPosition();
+		const ivec2 LocalMousePosition = ArrangedWidget.GetLocalPosition(MousePosition);
 		const int ScrollableHeight = m_ContentHeight - m_WindowHeight;
 
 		int ScrollDirection = 1;
