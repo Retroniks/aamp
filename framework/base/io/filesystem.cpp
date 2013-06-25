@@ -141,10 +141,10 @@ bool FFileSystem::DirectoryExists(const FString& Path)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	OnTraverseFile
+// Function:	OnWalkFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileCollectTraverse::OnTraverseFile(const FPath& ParentDirectory, const char* pName)
+void FFileCollectWalker::OnWalkFile(const FPath& ParentDirectory, const char* pName)
 {
 	if (m_bAbsolutePath)
 	{
@@ -162,17 +162,17 @@ void FFileCollectTraverse::OnTraverseFile(const FPath& ParentDirectory, const ch
 // Function:	Traverse
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileTouchTraverse::Traverse(const class FPath& Path, bool bRecursive)
+void FFileTouchWalker::Traverse(const class FPath& Path, bool bRecursive)
 {
-	FFileTouchTraverse Toucher;
-	FFileSystem::Traverse(Path, bRecursive, &Toucher);
+	FFileTouchWalker Toucher;
+	FFileSystem::Walk(Path, bRecursive, &Toucher);
 }
 
 // ----------------------------------------------------------------
-// Function:	OnTraverseFile
+// Function:	OnWalkFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileTouchTraverse::OnTraverseFile(const FPath& ParentDirectory, const char* pName)
+void FFileTouchWalker::OnWalkFile(const FPath& ParentDirectory, const char* pName)
 {
 	FPath Filename = ParentDirectory;
 	Filename += FPath::FilenameConstruct(pName);

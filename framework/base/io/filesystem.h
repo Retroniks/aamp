@@ -46,8 +46,7 @@ public:
 	static fint FilePosition(FFileHandle hFile);
 
 	// Traverse all files in a directory and subdirectories
-	static bool Traverse(const class FPath&, bool bRecursive, class FTraverseCallback*);
-
+	static bool Walk(const class FPath&, bool bRecursive, class FFileSystemWalker*);
 	// Update timestamp of specified file
 	static void Touch(const FString& Filename);
 	// Copy a file
@@ -65,31 +64,31 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FTraverseCallback
+// Class:		FFileSystemWalker
 // Description: N/A
 // ----------------------------------------------------------------
-class FTraverseCallback
+class FFileSystemWalker
 {
 public:
-	virtual ~FTraverseCallback() { }
-	// Called for each traversed file
-	virtual void OnTraverseFile(const FPath& ParentDirectory, const char* pName) { }
-	// Called for each traversed directory
-	virtual void OnTraverseDirectory(const FPath& ParentDirectory, const char* pName) { }
+	virtual ~FFileSystemWalker() { }
+	// Called for each file	in the walk
+	virtual void OnWalkFile(const FPath& ParentDirectory, const char* pName) { }
+	// Called when stepping in to a directory
+	virtual void OnEnterDirectory(const FPath& ParentDirectory, const char* pName) { }
 	// Called when stepping out of a directory
 	virtual void OnLeaveDirectory() { }
 };
 
 // ----------------------------------------------------------------
-// Class:		FFileCollectTraverse
+// Class:		FFileCollectWalker
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileCollectTraverse : public FTraverseCallback
+class FFileCollectWalker : public FFileSystemWalker
 {
 public:
-	FFileCollectTraverse(bool bAbsolutePath, int ReserveNumFiles = 256) : m_bAbsolutePath(bAbsolutePath) { m_Files.Reserve(ReserveNumFiles); }
+	FFileCollectWalker(bool bAbsolutePath, int ReserveNumFiles = 256) : m_bAbsolutePath(bAbsolutePath) { m_Files.Reserve(ReserveNumFiles); }
 
-	void OnTraverseFile(const FPath& ParentDirectory, const char* pName);
+	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
 
 	FArray<FString> m_Files;
 
@@ -98,13 +97,13 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FFileTouchTraverse
+// Class:		FFileTouchWalker
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileTouchTraverse : public FTraverseCallback
+class FFileTouchWalker : public FFileSystemWalker
 {
 public:
 	static void Traverse(const class FPath&, bool bRecursive);
 
-	void OnTraverseFile(const FPath& ParentDirectory, const char* pName);
+	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
 };

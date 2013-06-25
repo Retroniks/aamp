@@ -14,7 +14,7 @@
 // Class:		FShaderContext_OpenGL
 // Description: OpenGL shader context
 // ----------------------------------------------------------------
-class FShaderContext_OpenGL : public FTraverseCallback
+class FShaderContext_OpenGL : public FFileSystemWalker
 {
 public:
 	enum LSection
@@ -55,7 +55,7 @@ public:
 	LShader* GetShader(int32 Shader, int32 Variation);
 
 private:
-	void OnTraverseFile(const FPath& ParentDirectory, const char* pName);
+	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
 
 	bool LoadShader(const FPath& Filename);
 	void ParseShader(FInputStream&, const FPath&, LShaderContent&, LSection = SECTION_VOID);
@@ -131,7 +131,7 @@ void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
 	FTraceMessage("[OpenGLDrv] Loading shaders from directory... ");
 
-	FFileSystem::Traverse(FPath::DirectoryConstruct(Path), true, this);
+	FFileSystem::Walk(FPath::DirectoryConstruct(Path), true, this);
 
 	FTraceMessage("OK\n");
 }
@@ -177,10 +177,10 @@ FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, i
 }
 
 // ----------------------------------------------------------------
-// Name:		OnTraverseFile
+// Name:		OnWalkFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FShaderContext_OpenGL::OnTraverseFile(const FPath& ParentDirectory, const char* pName)
+void FShaderContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const char* pName)
 {
 	FPath CompletePath = ParentDirectory;
 	CompletePath.SetFilename(pName);

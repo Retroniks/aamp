@@ -41,7 +41,7 @@ struct SSignalHandler
 // Function:	FTraverseDirectory
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallback* pCallback)
+bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FFileSystemWalker* pCallback)
 {
 	DIR* pDir;
 	struct stat Info;
@@ -73,7 +73,7 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallba
 
 		if (S_ISDIR(Info.st_mode))
 		{
-			pCallback->OnTraverseDirectory(Directory, pEntry->d_name);
+			pCallback->OnEnterDirectory(Directory, pEntry->d_name);
 
 			if (bRecursive)
 			{
@@ -90,7 +90,7 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FTraverseCallba
 			pCallback->OnLeaveDirectory();
 		}
 		else
-			pCallback->OnTraverseFile(Directory, pEntry->d_name);
+			pCallback->OnWalkFile(Directory, pEntry->d_name);
 	}
 
 	closedir(pDir);

@@ -276,10 +276,10 @@ void Mutex_Unlock(MutexT hMutex)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	Traverse
+// Function:	Walk
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::Traverse(const FPath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
+bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
 	FPath Path = PathPattern.GetDirectories();
 	FString Pattern = PathPattern.GetFilename();
@@ -298,7 +298,7 @@ bool FFileSystem::Traverse(const FPath& PathPattern, bool bRecursive, FTraverseC
 			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnTraverseFile(Path, File.cFileName);
+			pCallback->OnWalkFile(Path, File.cFileName);
 		}
 		while (FindNextFileA(hHandle, &File));
 
@@ -314,14 +314,14 @@ bool FFileSystem::Traverse(const FPath& PathPattern, bool bRecursive, FTraverseC
 			if (File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnTraverseDirectory(Path, File.cFileName);
+			pCallback->OnEnterDirectory(Path, File.cFileName);
 
 			FPath SubDirectory = FPath::DirectoryConstruct(File.cFileName);
 			FPath NewPathPattern = Path + SubDirectory;
 			NewPathPattern.SetFilename(Pattern);
 
 			if (bRecursive)
-				FFileSystem::Traverse(NewPathPattern, true, pCallback);
+				FFileSystem::Walk(NewPathPattern, true, pCallback);
 
 			pCallback->OnLeaveDirectory();
 		}

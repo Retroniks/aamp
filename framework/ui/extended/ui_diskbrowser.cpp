@@ -25,7 +25,7 @@ const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 // Function:	FFileListingJob
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileListingJob : public FThreadPoolJob, public FTraverseCallback
+class FFileListingJob : public FThreadPoolJob, public FFileSystemWalker
 {
 public:
 	FFileListingJob(const FPath& Path) : m_Path(Path)
@@ -34,15 +34,15 @@ public:
 
 	virtual void operator() ()
 	{
-		FFileSystem::Traverse(m_Path, false, this);
+		FFileSystem::Walk(m_Path, false, this);
 	}
 
-	virtual void OnTraverseFile(const FPath& ParentDirectory, const char* pName)
+	virtual void OnWalkFile(const FPath& ParentDirectory, const char* pName)
 	{
 		m_Files.PushBack(pName);
 	}
 
-	virtual void OnTraverseDirectory(const FPath& ParentDirectory, const char* pName)
+	virtual void OnEnterDirectory(const FPath& ParentDirectory, const char* pName)
 	{
 		m_Subdirectories.PushBack(pName);
 	}

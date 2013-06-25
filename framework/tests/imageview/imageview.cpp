@@ -34,7 +34,7 @@ public:
 	const char* m_pFilename;
 };
 
-class AApplication : public FTraverseCallback
+class AApplication : public FFileSystemWalker
 {
 public:
 	AApplication(const char* pPath)
@@ -92,7 +92,7 @@ public:
 		m_RenderDrv.Destroy();
 	}
 
-	void OnTraverseFile(const FPath& ParentDirectory, const char* pName)
+	void OnWalkFile(const FPath& ParentDirectory, const char* pName)
 	{
 		CString CompletePath = ParentDirectory;
 		CompletePath += pName;
