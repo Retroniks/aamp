@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/input/inputdrv.h>
 #include <framework/ui/widgets/ui_scrollbar.h>
 #include <framework/ui/widgets/ui_selectablewidget.h>
 #include "ui_stacklayout.h"
@@ -116,6 +117,25 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 	// Update scrollbar
 	if (m_ScrollBar)
 		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackLength);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnDragOver
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStackLayout::OnDragOver(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+{
+	const ivec2 LocalPosition = ArrangedWidget.GetLocalPosition(InputState.GetMousePosition());
+	const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 4;
+	const int Max = ArrangedWidget.GetRect().GetHeight() * 3 / 4;
+	const fp32 Sensitivity = 0.05f;
+
+	if (LocalPosition.y < Min)
+		m_ScrollBar->Scroll( (LocalPosition.y - Min) * Sensitivity );
+	else if (LocalPosition.y > Max)
+		m_ScrollBar->Scroll( (LocalPosition.y - Max) * Sensitivity );
+
+	return true;
 }
 
 // ----------------------------------------------------------------

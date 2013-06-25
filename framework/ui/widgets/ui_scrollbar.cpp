@@ -87,7 +87,7 @@ void FScrollBar::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta)
 {
-	Scroll(-Delta);
+	Scroll(fp32(-Delta));
 	return true;
 }
 
@@ -182,18 +182,22 @@ void FScrollBar::OnMouseLeave(const FArrangedWidget&, const FInputState&)
 // Function:	Scroll
 // Description: N/A
 // ----------------------------------------------------------------
-void FScrollBar::Scroll(int Amount)
+void FScrollBar::Scroll(fp32 Amount)
 {
 	// Only scroll if there are something to scroll
-	if (m_ContentHeight > m_WindowHeight)
-	{
-		fp32 Acceleration = fp32(Amount * m_Sensitivity);
+	if (Amount == 0 || m_ContentHeight <= m_WindowHeight)
+		return;
+	if (Amount < 0 && m_WindowPosition <= 0)
+		return;
+	if (Amount > 0 && m_WindowPosition >= m_ContentHeight - m_WindowHeight)
+		return;
 
-		if (FMath::Abs(m_Speed) < SCROLL_DEADZONE || FMath::Sign(m_Speed) == FMath::Sign(Acceleration))
-			m_Speed += Acceleration;
-		else
-			m_Speed *= 0.1f;
-	}
+	const fp32 Acceleration = Amount * m_Sensitivity;
+
+	if (FMath::Abs(m_Speed) < SCROLL_DEADZONE || FMath::Sign(m_Speed) == FMath::Sign(Acceleration))
+		m_Speed += Acceleration;
+	else
+		m_Speed *= 0.1f;
 }
 
 // ----------------------------------------------------------------

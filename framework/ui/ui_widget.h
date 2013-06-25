@@ -149,7 +149,7 @@ public:
 	// Called when begin dragging
 	virtual FSharedPtr<FWidget> OnDrag() { return FSharedPtr<FWidget>(); }
 	// Called when dragging something over this widget
-	virtual bool OnDragOver(const FArrangedWidget&) { return false; }
+	virtual bool OnDragOver(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
 	virtual bool OnDrop(const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
 	// Called when widget get focus

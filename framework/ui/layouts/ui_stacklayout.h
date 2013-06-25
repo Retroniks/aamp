@@ -35,6 +35,8 @@ public:
 	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	// Called when dragging something over this widget
+	virtual bool OnDragOver(const FArrangedWidget&, const FInputState&);
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 	// Calculate desired stack size

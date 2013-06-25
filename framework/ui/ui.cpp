@@ -607,7 +607,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 		// Dragging
 		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 		{
-			if (pW->GetWidget()->OnDragOver(*pW))
+			if (pW->GetWidget()->OnDragOver(*pW, InputState))
 				return;
 		}
 	}

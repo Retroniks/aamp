@@ -36,11 +36,11 @@ public:
 	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
 
 	// Scroll n units
-	void Scroll(int Amount);
+	void Scroll(fp32 Amount);
 	// Set current window and virtual height
 	void SetContentHeight(int WindowHeight, int ContentHeight);
 	// Set scroll sensitivity
-	void SetSensitivity(int Sensitivity) { m_Sensitivity = Sensitivity; }
+	void SetSensitivity(fp32 Sensitivity) { m_Sensitivity = Sensitivity; }
 	// Set the position of the thumb anywhere within the virtual height
 	void SetWindowPosition(int WindowPosition);
 	// Returns the scroll value
@@ -64,7 +64,7 @@ protected:
 	fp32 m_Error;
 
 	// Scroll sensitivity
-	int m_Sensitivity;
+	fp32 m_Sensitivity;
 	// The height within m_ContentHeight that are visible
 	int m_WindowHeight;
 	// The starting position of the window within m_ContentHeight

@@ -29,7 +29,7 @@ public:
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 
 	// Set expanded flag
-	void SetExpanded(bool bExpanded) { m_bExpanded = bExpanded; }
+	void SetExpanded(bool bExpanded);
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed

@@ -12,7 +12,11 @@
 
 F_CLASS_REGISTER(FTreeWidget);
 
-FSharedPtr<FWidget> GetWrappedWidget(const FSharedPtr<FWidget>& Widget)
+// ----------------------------------------------------------------
+// Function:	GetWrappedWidget
+// Description: N/A
+// ----------------------------------------------------------------
+static FSharedPtr<FWidget> GetWrappedWidget(const FSharedPtr<FWidget>& Widget)
 {
 	if (Widget->IsClass<FTreeWidget>())
 		return Widget.DynamicCast<FTreeWidget>()->GetRootWidget();
@@ -40,10 +44,19 @@ void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 // ----------------------------------------------------------------
 bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, int Button)
 {
-	m_bExpanded = !m_bExpanded;
-	m_ChangedTime.Snapshot();
+	SetExpanded(!m_bExpanded);
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetExpanded
+// Description: N/A
+// ----------------------------------------------------------------
+void FTreeWidgetState::SetExpanded(bool bExpanded)
+{
+	m_bExpanded = !m_bExpanded;
+	m_ChangedTime.Snapshot();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
