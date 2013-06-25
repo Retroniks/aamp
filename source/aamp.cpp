@@ -94,8 +94,8 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 {
-	FFileCollectTraverse FileCollector(true, 100000);
-	FFileSystem::Traverse(FPath::FilenameConstruct(pFilter), bRecursive, &FileCollector);
+	FFileCollectWalker FileCollector(true, 100000);
+	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &FileCollector);
 
 	m_Songs.Reserve(FileCollector.m_Files.GetLength());
 
