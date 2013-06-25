@@ -10,6 +10,13 @@
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/layouts/ui_filllayout.h>
 
+enum FWidgetSelectMode
+{
+	F_WIDGET_SELECT_MODE_SET,
+	F_WIDGET_SELECT_MODE_ADD,
+	F_WIDGET_SELECT_MODE_SUB,
+};
+
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_Select
 // Description: N/A
@@ -19,13 +26,17 @@ class FWidgetEvent_Select : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_Select, FWidgetEvent);
 
 public:
-	FWidgetEvent_Select(const FSharedPtr<FWidget>& Widget) : m_Widget(Widget) { }
+	FWidgetEvent_Select(FWidgetSelectMode Mode) : m_Mode(Mode) { }
+	FWidgetEvent_Select(const FSharedPtr<FWidget>& Widget, FWidgetSelectMode Mode) : m_Widget(Widget), m_Mode(Mode) { }
 
+	// Returns the selection mode
+	FWidgetSelectMode GetMode() const { return m_Mode; }
 	// Returns the widget to be selected
 	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
 
 private:
 	FSharedPtr<FWidget> m_Widget;
+	FWidgetSelectMode m_Mode;
 };
 
 // ----------------------------------------------------------------
@@ -48,7 +59,7 @@ public:
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
 	// Selects this widget
-	void Select(FUserInterface*);
+	void Select(FUserInterface*, FWidgetSelectMode Mode);
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
 
@@ -88,21 +99,23 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Set selected widget
-	void Select(const FSharedPtr<FSelectableWidget>& Widget, bool bInvokeEvent);
+	void Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent);
 	// Set selected widget from user data
-	void SelectFromUserData(const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
-	// Returns the currently selected widget
-	FSharedPtr<FSelectableWidget> GetSelected() const { return m_Selected.Lock(); }
+	void SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bInvokeEvent);
+	// Returns the first selected widget
+	FSharedPtr<FSelectableWidget> GetFirstSelected() const;
+	// Returns the all selected widgets
+	FArray<FSharedPtr<FSelectableWidget>> GetAllSelected() const;
 
 private:
 	// Set selected widget from user data. Returns true on success
-	bool SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, bool bInvokeEvent);
+	bool SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bInvokeEvent);
 	// Called when a child widget is selected
 	bool Event_Select(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
 	FArrangedWidget const* m_pArrangedWidget;
-	FWeakPtr<FSelectableWidget> m_Selected;
+	FArray<FWeakPtr<FSelectableWidget>> m_Selected;
 	FWidgetEventHandler m_EventHandler;
 	FStringHash m_SelectEvent;
 };

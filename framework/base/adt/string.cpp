@@ -971,6 +971,24 @@ void FString::Split(FArray<FString>& rSubstrings, char Seperator) const
 }
 
 // ----------------------------------------------------------------
+// Function:	Compare
+// Description: N/A
+// ----------------------------------------------------------------
+int FString::Compare(const FString& Other)
+{
+	return FStringTools::Compare(GetPtr(), Other.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareCaseInsensitive
+// Description: N/A
+// ----------------------------------------------------------------
+int FString::CompareCaseInsensitive(const FString& Other)
+{
+	return FStringTools::CompareCaseInsensitive(GetPtr(), Other.GetPtr());
+}
+
+// ----------------------------------------------------------------
 // Function:	operator >>
 // Description: N/A
 // ----------------------------------------------------------------

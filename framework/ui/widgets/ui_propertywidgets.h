@@ -59,7 +59,7 @@ public:
 	virtual void OnPropertyChanged();
 
 	// Set property
-	void SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type);
+	void SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type, bool bReadOnly, bool bUnknown);
 	// Set constraint
 	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
 	// Calculates the rectangles for the key and value widgets
@@ -89,6 +89,8 @@ protected:
 	FWidgetEventHandler m_EventHandler;
 	// True if read-only
 	bool m_bReadOnly;
+	// True if the value of this property is not the real value
+	bool m_bUnknown;
 };
 
 // ----------------------------------------------------------------

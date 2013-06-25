@@ -134,7 +134,7 @@ bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetE
 			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild - 1).DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI);
+				NewSelected->Select(pUI, F_WIDGET_SELECT_MODE_SET);
 				ScrollToItem(NewSelected);
 			}
 
@@ -161,7 +161,7 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild + 1).DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI);
+				NewSelected->Select(pUI, F_WIDGET_SELECT_MODE_SET);
 				ScrollToItem(NewSelected);
 			}
 

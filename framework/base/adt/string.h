@@ -192,6 +192,11 @@ public:
 	// Return true if the specified index is valid
 	bool IsValidIndex(int Index) const;
 
+	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+	int Compare(const FString& Other);
+	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
+	int CompareCaseInsensitive(const FString& Other);
+
 	// Copies the content of another string to this string
 	void operator = (const FString&);
 	// Returns true if the two strings are equal, otherwise false

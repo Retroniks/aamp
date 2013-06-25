@@ -46,6 +46,8 @@ public:
 	LPropertyIterator RemoveProperty(const LConstPropertyIterator& It) { return m_Properties.Remove(It); }
 	// Remove container
 	void RemoveContainer(LKeyCRef Key);
+	// Remove container
+	LContainerIterator RemoveContainer(const LConstContainerIterator& It) { return m_Containers.Remove(It); }
 	// Removes all container
 	void RemoveAllContainers();
 	// Merge with other

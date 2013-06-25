@@ -14,7 +14,7 @@
 #include "gui_textbox.h"
 #include "gui_skin.h"
 
-#define F_TEMPLATEKEY_KEY			"Key"
+#define F_TEMPLATE_KEY_KEY			"Key"
 #define F_TEMPLATEKEY_VALUE			"Value"
 #define F_TEMPLATEKEY_CONSTRAINT	"Constraint"
 #define F_TEMPLATEKEY_HIDDEN		"bHidden"
@@ -446,7 +446,7 @@ FGUIListViewItemSP FGUIPropertyList::CreatePropertyItem(const FPropertyTreeStrin
 {
 	FString Key;
 
-	bool bValid = Template.GetValue(F_TEMPLATEKEY_KEY, Key);
+	bool bValid = Template.GetValue(F_TEMPLATE_KEY_KEY, Key);
 
 	FGUIListViewItemSP ListItem;
 

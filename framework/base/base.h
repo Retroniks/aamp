@@ -12,6 +12,7 @@
 #define F_BIT(i)								(1 << (i))
 // Make the copy constructor and assignment operator private
 #define F_DISALLOW_COPY_AND_ASSIGN(Class)		private: Class(const Class &) { } void operator = (const Class &) { }
+//#define F_DISALLOW_COPY_AND_ASSIGN(Class)		Class(const Class &) = delete; void operator = (const Class &) = delete;
 // Returns bytes * 1024
 #define F_KIBIBYTES(Bytes)						((Bytes) << 10UL)
 // Returns bytes * 1024 * 1024

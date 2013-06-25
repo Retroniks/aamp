@@ -94,6 +94,9 @@ FPropertyWidget::FPropertyWidget()
 	m_Label->GetFlagsRef().Add(FWidget::FLAG_TEXT_ALIGN_RIGHT);
 
 	m_pPropertyView = nullptr;
+
+	m_bUnknown = false;
+	m_bReadOnly = false;
 }
 
 // ----------------------------------------------------------------
@@ -124,8 +127,21 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 
 	CalculateKeyAndValueRects(pStyleSheet, Rect, KeyRect, ValueRect);
 
-	pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", KeyRect);
-	pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);
+	if (m_bReadOnly)
+	{
+		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.READONLY", KeyRect);
+		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.READONLY", ValueRect);
+	}
+	else if (m_bUnknown)
+	{
+		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.UNKNOWN", KeyRect);
+		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.UNKNOWN", ValueRect);
+	}
+	else
+	{
+		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", KeyRect);
+		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);		
+	}
 }
 
 // ----------------------------------------------------------------
@@ -157,14 +173,19 @@ void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 // Function:	SetProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type)
+void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type, bool bReadOnly, bool bUnknown)
 {
 	m_Key = Key;
 	m_Type = Type;
+	m_bReadOnly = bReadOnly;
 	m_pPropertyView = pPropertyView;
+
 	m_Label->SetText(m_Key);
 
 	OnPropertyChanged();
+
+	// Unknown flag needs to be set after OnPropertyChanged since that call modifies that value
+	m_bUnknown = bUnknown;
 }
 
 // ----------------------------------------------------------------
@@ -173,15 +194,18 @@ void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& K
 // ----------------------------------------------------------------
 void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 {
-	FProperty Property;
-	Property.SetValue(m_Type, Value);
+	if (!m_bReadOnly)
+	{
+		FProperty Property;
+		Property.SetValue(m_Type, Value);
 
-	if (m_Constraint)
-		m_Constraint->ApplyConstraint(Property);
+		if (m_Constraint)
+			m_Constraint->ApplyConstraint(Property);
 
-	m_pPropertyView->SetProperty(m_Key, Property);
+		m_pPropertyView->SetProperty(m_Key, Property);
 
-	OnPropertyChanged();
+		OnPropertyChanged();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -206,6 +230,8 @@ void FPropertyWidget::OnPropertyChanged()
 		m_Label->SetStyle("FPROPERTYWIDGET.KEY.CHANGED");
 	else
 		m_Label->SetStyle("FPROPERTYWIDGET.KEY");
+
+	m_bUnknown = false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -256,6 +282,11 @@ void FPropertyWidgetTextBox::OnPropertyChanged()
 	FPropertyWidget::OnPropertyChanged();
 
 	m_TextBox->SetText(GetPropertyValueAsString());
+
+	if (m_bReadOnly)
+		m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_READONLY);
+	else
+		m_TextBox->GetTextBoxFlagsRef().Remove(FTextBox::TEXTBOXFLAG_READONLY);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

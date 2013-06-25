@@ -120,6 +120,16 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 }
 
 // ----------------------------------------------------------------
+// Function:	OnMouseDblClick
+// Description: N/A
+// ----------------------------------------------------------------
+bool FTreeWidget::OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+{
+	SetExpanded(!IsExpanded());
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
@@ -280,7 +290,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i - 1].DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI);
+				NewSelected->Select(pUI, F_WIDGET_SELECT_MODE_SET);
 				return true;
 			}
 		}
@@ -308,7 +318,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i + 1].DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI);
+				NewSelected->Select(pUI, F_WIDGET_SELECT_MODE_SET);
 				return true;
 			}
 		}
@@ -344,7 +354,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 
 			FSharedPtr<FSelectableWidget> Selectable = Root.DynamicCast<FSelectableWidget>();
 			if (Selectable)
-				Selectable->Select(pUI);
+				Selectable->Select(pUI, F_WIDGET_SELECT_MODE_SET);
 		}
 	}
 

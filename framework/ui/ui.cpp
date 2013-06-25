@@ -336,7 +336,7 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 		}
 
 		// Keyboard event
-		if (ScanCodeEvent.IsKeyboardScanCode() && FocusedWidget)
+		if (ScanCodeEvent.IsKeyboardScanCode() && m_pFocusedWidgetArranged)
 		{
 			FocusedWidget->OnKeyboardScanCode(*m_pFocusedWidgetArranged, InputState, InputEvent, ScanCodeEvent);
 
@@ -344,9 +344,9 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 				HandleEscape();
 		}
 	}
-	else if (InputEvent.IsCharEvent() && FocusedWidget)
+	else if (InputEvent.IsCharEvent() && m_pFocusedWidgetArranged)
 		FocusedWidget->OnKeyboardType(*m_pFocusedWidgetArranged, InputState, InputEvent, InputEvent.GetCharEvent().GetCharAsString());
-	else if (InputEvent.IsTextEvent() && FocusedWidget)
+	else if (InputEvent.IsTextEvent() && m_pFocusedWidgetArranged)
 		FocusedWidget->OnKeyboardType(*m_pFocusedWidgetArranged, InputState, InputEvent, InputEvent.GetTextEvent().GetText());
 }
 
@@ -591,14 +591,15 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 	if (InputState.IsDown(F_INPUT_MOUSE_0) && !m_DragWidget && !m_LockedFocusWidget)
 	{
 		// Begin drag
-		FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
-		if (FocusedWidget)
+		if (m_pHoveredWidgetArranged)
 		{
-			FCanvasRect Rect = m_pFocusedWidgetArranged->GetRect();
-			Rect += FocusedWidget->GetMargin(pStyleSheet);
+			FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
+			
+			FCanvasRect Rect = m_pHoveredWidgetArranged->GetRect();
+			Rect += HoveredWidget->GetMargin(pStyleSheet);
 
-			m_DragWidget = FocusedWidget->OnDrag(); 
-			m_DragClickOffset = m_pFocusedWidgetArranged->GetLocalPosition(m_MousePosition);
+			m_DragWidget = HoveredWidget->OnDrag(); 
+			m_DragClickOffset = m_pHoveredWidgetArranged->GetLocalPosition(m_MousePosition);
 		}
 	}
 	else if (m_DragWidget)
@@ -680,6 +681,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 			FocusedWidget->OnFocusLost();
 
 		m_FocusedWidget = Widget;
+		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(FocusedWidget);
 
 		// Call OnFocus
 		if (Widget)
