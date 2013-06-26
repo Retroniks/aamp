@@ -175,6 +175,12 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		pCanvas->PaintRect(m_pHoveredWidgetArranged->GetRect(), Color);
 	}
 
+	// Debug
+	//if (m_pFocusedWidgetArranged)
+	//{
+	//	pCanvas->PaintInnerMargin(m_pFocusedWidgetArranged->GetRect(), FCanvasMargin(1), FColor32(255, 0, 255, 255));
+	//}
+
 	pCanvas->PopViewport();
 
 	// Clear invalidated rects

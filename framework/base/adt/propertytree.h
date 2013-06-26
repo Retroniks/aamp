@@ -43,11 +43,11 @@ public:
 	// Remove property
 	void RemoveProperty(LKeyCRef Key);
 	// Remove property
-	LPropertyIterator RemoveProperty(const LConstPropertyIterator& It) { return m_Properties.Remove(It); }
+	LPropertyIterator RemoveProperty(const LConstPropertyIterator& It);
 	// Remove container
 	void RemoveContainer(LKeyCRef Key);
 	// Remove container
-	LContainerIterator RemoveContainer(const LConstContainerIterator& It) { return m_Containers.Remove(It); }
+	LContainerIterator RemoveContainer(const LConstContainerIterator& It);
 	// Removes all container
 	void RemoveAllContainers();
 	// Merge with other
@@ -224,13 +224,22 @@ void FPropertyTree<TKEY>::SetContainer(LKeyCRef Key, const FPropertyTree& Contai
 template <typename TKEY>
 void FPropertyTree<TKEY>::RemoveProperty(LKeyCRef Key)
 {
-	LPropertyIterator It = m_Properties.Find(Key);
+	RemoveProperty(m_Properties.Find(Key));
+}
 
+// ----------------------------------------------------------------
+// Function:	RemoveProperty
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKEY>
+typename FPropertyTree<TKEY>::LPropertyIterator FPropertyTree<TKEY>::RemoveProperty(const LConstPropertyIterator& It)
+{
 	if (It)
 	{
 		delete *It;
-		m_Properties.Remove(It);
+		return m_Properties.Remove(It);
 	}
+	return LPropertyIterator();
 }
 
 // ----------------------------------------------------------------
@@ -240,13 +249,22 @@ void FPropertyTree<TKEY>::RemoveProperty(LKeyCRef Key)
 template <typename TKEY>
 void FPropertyTree<TKEY>::RemoveContainer(LKeyCRef Key)
 {
-	LContainerIterator It = m_Containers.Find(Key);
+	ReomveContainer(m_Containers.Find(Key));
+}
 
+// ----------------------------------------------------------------
+// Function:	RemoveContainer
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKEY>
+typename FPropertyTree<TKEY>::LContainerIterator FPropertyTree<TKEY>::RemoveContainer(const LConstContainerIterator& It)
+{
 	if (It)
 	{
 		delete *It;
-		m_Containers.Remove(It);
+		return m_Containers.Remove(It);
 	}
+	return LContainerIterator();
 }
 
 // ----------------------------------------------------------------

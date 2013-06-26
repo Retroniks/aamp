@@ -64,7 +64,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 	if (nChildren > 0)
 	{
 		if (m_ScrollBar)
-			ScrollOffset = -m_ScrollBar->GetScrollValue();
+			ScrollOffset = -m_ScrollBar->GetWindowPosition();
 
 		if (m_StackLayoutFlags.IsSet(STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT))
 		{
@@ -126,8 +126,8 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 bool FStackLayout::OnDragOver(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
 {
 	const ivec2 LocalPosition = ArrangedWidget.GetLocalPosition(InputState.GetMousePosition());
-	const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 4;
-	const int Max = ArrangedWidget.GetRect().GetHeight() * 3 / 4;
+	const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 8;
+	const int Max = ArrangedWidget.GetRect().GetHeight() * 7 / 8;
 	const fp32 Sensitivity = 0.05f;
 
 	if (LocalPosition.y < Min)
@@ -144,6 +144,7 @@ bool FStackLayout::OnDragOver(const FArrangedWidget& ArrangedWidget, const FInpu
 // ----------------------------------------------------------------
 bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
+	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 
 	const int nChildren = GetNumChildren();
@@ -154,7 +155,7 @@ bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetE
 			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild - 1).DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI, F_WIDGET_SELECT_MODE_SET);
+				NewSelected->Select(pUI, SelectEvent->GetMode());
 				ScrollToItem(NewSelected);
 			}
 
@@ -171,6 +172,7 @@ bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetE
 // ----------------------------------------------------------------
 bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
+	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 
 	const int nChildren = GetNumChildren();
@@ -181,7 +183,7 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild + 1).DynamicCast<FSelectableWidget>();
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI, F_WIDGET_SELECT_MODE_SET);
+				NewSelected->Select(pUI, SelectEvent->GetMode());
 				ScrollToItem(NewSelected);
 			}
 
@@ -198,11 +200,35 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 // ----------------------------------------------------------------
 void FStackLayout::ScrollToItem(const FSharedPtr<FWidget>& Item)
 {
-	//const int nChildren = GetNumChildren();
-	//for (int iChild = 0; iChild < nChildren; iChild++)
-	//{
-	//	FSharedPtr<FWidget> Widget = GetChild(iChild);
-	//}
+	/*
+	int AccumulatedHeight = 0;
+
+	const int nChildren = GetNumChildren();
+	for (int iChild = 0; iChild < nChildren; iChild++)
+	{
+		FSharedPtr<FWidget> Child = GetChild(iChild);
+
+		const int ChildHeight = Child->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize, false, true).y;
+		AccumulatedHeight += ChildHeight;
+
+		if (Child == Item)
+		{
+			const int WindowPosition = m_ScrollBar->GetWindowPosition();
+			const int WindowHeight = m_ScrollBar->GetWindowHeight();
+
+			if (AccumulatedHeight < WindowPosition)
+			{
+				m_ScrollBar->SetWindowPosition(AccumulatedHeight);
+			}
+			else if (AccumulatedHeight >= WindowPosition + WindowHeight)
+			{
+				m_ScrollBar->SetWindowPosition(AccumulatedHeight - WindowHeight);
+			}
+
+			return;
+		}
+	}
+	*/
 }
 
 // ----------------------------------------------------------------

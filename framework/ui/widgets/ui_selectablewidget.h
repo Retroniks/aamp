@@ -12,9 +12,9 @@
 
 enum FWidgetSelectMode
 {
-	F_WIDGET_SELECT_MODE_SET,
-	F_WIDGET_SELECT_MODE_ADD,
-	F_WIDGET_SELECT_MODE_SUB,
+	F_WIDGET_SELECT_MODE_SINGLE,
+	F_WIDGET_SELECT_MODE_MULTI,
+	F_WIDGET_SELECT_MODE_RANGE,
 };
 
 // ----------------------------------------------------------------
@@ -50,11 +50,13 @@ class FSelectableWidget : public FWidget
 	friend class FSelectableWidgetGroup;
 
 public:
-	FSelectableWidget() : m_bSelected(false) { }
+	FSelectableWidget() : m_bSelected(false), m_bSelectOnMouseRelease(false) { }
 	~FSelectableWidget() { }
 
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	// Called when a mouse button is released. Returns true if handled otherwise false
+	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
 	// Scancode event
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
@@ -71,11 +73,17 @@ public:
 protected:
 	// Paint selection
 	void PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Use by mouse click and release events
+	void SelectFromMouseEvent(const FArrangedWidget&, const FInputState&);
 	// Sets the selected status flag
 	void SetSelectedFlag(bool bSelected) { m_bSelected = bSelected; }
 
+	// Returns true if multi-select is considered on
+	static bool CheckMultiSelectModifier(const FInputState&, bool bSelectRange);
+
 private:
 	FWeakPtr<FClass> m_UserData;
+	bool m_bSelectOnMouseRelease;
 	bool m_bSelected;
 };
 

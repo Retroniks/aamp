@@ -230,10 +230,10 @@ void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight)
 }		
 
 // ----------------------------------------------------------------
-// Function:	GetScrollValue
+// Function:	GetWindowPosition
 // Description: N/A
 // ----------------------------------------------------------------
-int FScrollBar::GetScrollValue() const
+int FScrollBar::GetWindowPosition() const
 {
 	return FMath::RoundInt(m_WindowPosition + m_Speed*SCROLL_ELASTICITY);
 }

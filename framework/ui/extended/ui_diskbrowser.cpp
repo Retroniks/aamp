@@ -63,7 +63,7 @@ class FFileListWidget : public FIconStringListWidget
 public:
 	virtual bool OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 	{
-		ArrangedWidget.InvokeEvent("FDiskBrowser:OnSelect", FNew FWidgetEvent_Select(GetThis(), F_WIDGET_SELECT_MODE_SET));
+		ArrangedWidget.InvokeEvent("FDiskBrowser:OnSelect", FNew FWidgetEvent_Select(GetThis(), F_WIDGET_SELECT_MODE_SINGLE));
 		return true;
 	}
 
@@ -71,7 +71,7 @@ public:
 	{
 		if (InputState.IsDown(F_INPUT_MOUSE_0))
 		{
-			Select(ArrangedWidget.GetUserInterface(), F_WIDGET_SELECT_MODE_SET);
+			Select(ArrangedWidget.GetUserInterface(), F_WIDGET_SELECT_MODE_SINGLE);
 			return true;
 		}
 		return false;

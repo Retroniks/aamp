@@ -43,8 +43,10 @@ public:
 	void SetSensitivity(fp32 Sensitivity) { m_Sensitivity = Sensitivity; }
 	// Set the position of the thumb anywhere within the virtual height
 	void SetWindowPosition(int WindowPosition);
-	// Returns the scroll value
-	int GetScrollValue() const;
+	// Returns the visible window height
+	int GetWindowHeight() const { return m_WindowHeight; }
+	// Returns the visible window top position
+	int GetWindowPosition() const;
 	// Returns the scoll speed
 	float GetScrollSpeed() const { return m_Speed; }
 

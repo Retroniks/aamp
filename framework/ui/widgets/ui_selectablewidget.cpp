@@ -15,15 +15,22 @@
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
 {
-	const bool bCtrlDown = InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL);
-	FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SET;
+	m_bSelectOnMouseRelease = IsSelected();
 
-	if (bCtrlDown && IsSelected())
-		Mode = F_WIDGET_SELECT_MODE_SUB;
-	else if (bCtrlDown && !IsSelected())
-		Mode = F_WIDGET_SELECT_MODE_ADD;
+	if (!m_bSelectOnMouseRelease)
+		SelectFromMouseEvent(ArrangedWidget, InputState);
 
-	Select(ArrangedWidget.GetUserInterface(), Mode);
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSelectableWidget::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+{
+	if (m_bSelectOnMouseRelease)
+		SelectFromMouseEvent(ArrangedWidget, InputState);
 
 	return false;
 }
@@ -41,20 +48,23 @@ void FSelectableWidget::Select(FUserInterface* pUI, FWidgetSelectMode Mode)
 // Function:	OnKeyboardScanCode
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState&, const FInputEvent&, const FInputEventScanCode& ScanCode)
+void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, const FInputEvent&, const FInputEventScanCode& ScanCode)
 {
-	if (IsSelected() && ScanCode.IsPress())
+	if (ScanCode.IsPress())
 	{
 		FUserInterface* pUI = ArrangedWidget.GetUserInterface();
 
+		const bool bMultiSelect = CheckMultiSelectModifier(InputState, true);
+		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SINGLE;
+
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
-			pUI->InvokeEvent("SelectableWidget:SelectUp", GetThis(), FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectUp", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_DOWN)
-			pUI->InvokeEvent("SelectableWidget:SelectDown", GetThis(), FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectDown", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_LEFT)
-			pUI->InvokeEvent("SelectableWidget:SelectLeft", GetThis(), FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectLeft", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
-			pUI->InvokeEvent("SelectableWidget:SelectRight", GetThis(), FNew FWidgetEvent);
+			pUI->InvokeEvent("SelectableWidget:SelectRight", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
 	}
 }
 
@@ -71,6 +81,39 @@ void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* 
 		pStyleSheet->PaintBrush(pCanvas, "SELECTION.ACTIVE", Rect);
 	else if (bSelected && !bFocus)
 		pStyleSheet->PaintBrush(pCanvas, "SELECTION.INACTIVE", Rect);
+}
+
+// ----------------------------------------------------------------
+// Function:	SelectFromMouseEvent
+// Description: N/A
+// ----------------------------------------------------------------
+void FSelectableWidget::SelectFromMouseEvent(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+{
+	if (CheckMultiSelectModifier(InputState, true))
+	{
+		// Select a range
+		ArrangedWidget.GetUserInterface()->InvokeEvent("SelectableWidget:Select", GetThis(), FNew FWidgetEvent_Select(GetThis(), F_WIDGET_SELECT_MODE_RANGE));
+	}
+	else
+	{
+		// Select single
+		const bool bMultiSelect = CheckMultiSelectModifier(InputState, false);
+		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SINGLE;
+
+		Select(ArrangedWidget.GetUserInterface(), Mode);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CheckMultiSelectModifier
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSelectableWidget::CheckMultiSelectModifier(const FInputState& InputState, bool bSelectRange)
+{
+	if (bSelectRange)
+		return InputState.IsDown(F_INPUT_KEY_LSHIFT) || InputState.IsDown(F_INPUT_KEY_RSHIFT);
+	else
+		return InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -110,7 +153,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 {
 	bool bAnyChanged = false;
 
-	if (Mode == F_WIDGET_SELECT_MODE_SET)
+	if (Mode == F_WIDGET_SELECT_MODE_SINGLE)
 	{
 		// De-select previous
 		for (int i = m_Selected.GetLength(); i--;)
@@ -125,13 +168,13 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 
 	if (Widget)
 	{
-		if (Mode == F_WIDGET_SELECT_MODE_SUB)
+		if (Mode == F_WIDGET_SELECT_MODE_MULTI && Widget->IsSelected())
 		{
 			// Remove from selection
 			m_Selected.Remove(Widget);
 			Widget->SetSelectedFlag(false);
 		}
-		else
+		else if (Mode == F_WIDGET_SELECT_MODE_SINGLE || Mode == F_WIDGET_SELECT_MODE_MULTI && !Widget->IsSelected())
 		{
 			// Add to selection
 			m_Selected.PushBack(Widget);
@@ -166,7 +209,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 void FSelectableWidgetGroup::SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bInvokeEvent)
 {
 	if (!SelectFromUserData(GetThis(), UserData, Mode, bInvokeEvent))
-		Select(FSharedPtr<FSelectableWidget>(), F_WIDGET_SELECT_MODE_SET, bInvokeEvent);
+		Select(FSharedPtr<FSelectableWidget>(), F_WIDGET_SELECT_MODE_SINGLE, bInvokeEvent);
 }
 
 // ----------------------------------------------------------------
