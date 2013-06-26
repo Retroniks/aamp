@@ -538,7 +538,7 @@ void FUserInterface::HandleMouseMove(const FInputState& InputState)
 		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 		{
 			if (pW->GetWidget()->OnMouseMove(*pW, InputState))
-				return;
+				break;
 		}
 	}
 }
@@ -552,7 +552,7 @@ void FUserInterface::HandleMouseWheel(const FInputState& InputState, int Value)
 	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
 		if (pW->GetWidget()->OnMouseWheel(*pW, InputState, Value))
-			return;
+			break;
 	}
 }
 
@@ -568,7 +568,7 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 		{
 			if (pW->GetWidget()->OnMouseClick(*pW, InputState, Button))
-				return;
+				break;
 		}
 
 		SetFocusedWidget(HoveredWidget);
@@ -588,7 +588,7 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
 		if (pW->GetWidget()->OnMouseRelease(*pW, InputState, Button))
-			return;
+			break;
 	}
 }
 
@@ -620,7 +620,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 		{
 			if (pW->GetWidget()->OnDragOver(*pW, InputState))
-				return;
+				break;
 		}
 	}
 }
