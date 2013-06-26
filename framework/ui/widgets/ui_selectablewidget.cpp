@@ -41,7 +41,7 @@ bool FSelectableWidget::OnMouseRelease(const FArrangedWidget& ArrangedWidget, co
 // ----------------------------------------------------------------
 void FSelectableWidget::Select(FUserInterface* pUI, FWidgetSelectMode Mode)
 {
-	pUI->InvokeEvent("SelectableWidget:Select", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
+	pUI->InvokeEvent("SelectableWidget:Select", GetThis(), FNew FWidgetEvent_Select(Mode));
 }
 
 // ----------------------------------------------------------------
@@ -58,13 +58,13 @@ void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SINGLE;
 
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
-			pUI->InvokeEvent("SelectableWidget:SelectUp", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
+			pUI->InvokeEvent("SelectableWidget:SelectUp", GetThis(), FNew FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_DOWN)
-			pUI->InvokeEvent("SelectableWidget:SelectDown", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
+			pUI->InvokeEvent("SelectableWidget:SelectDown", GetThis(), FNew FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_LEFT)
-			pUI->InvokeEvent("SelectableWidget:SelectLeft", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
+			pUI->InvokeEvent("SelectableWidget:SelectLeft", GetThis(), FNew FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
-			pUI->InvokeEvent("SelectableWidget:SelectRight", GetThis(), FNew FWidgetEvent_Select(GetThis(), Mode));
+			pUI->InvokeEvent("SelectableWidget:SelectRight", GetThis(), FNew FWidgetEvent_Select(Mode));
 	}
 }
 
@@ -91,8 +91,11 @@ void FSelectableWidget::SelectFromMouseEvent(const FArrangedWidget& ArrangedWidg
 {
 	if (CheckMultiSelectModifier(InputState, true))
 	{
+		FSharedPtr<FSelectableWidget> From = ArrangedWidget.GetUserInterface()->GetFocusedWidget();
+		FSharedPtr<FSelectableWidget> To = GetThis();
+
 		// Select a range
-		ArrangedWidget.GetUserInterface()->InvokeEvent("SelectableWidget:Select", GetThis(), FNew FWidgetEvent_Select(GetThis(), F_WIDGET_SELECT_MODE_RANGE));
+		ArrangedWidget.GetUserInterface()->InvokeEvent("SelectableWidget:SelectRange", GetThis(), FNew FWidgetEvent_Select(From, To));
 	}
 	else
 	{
@@ -137,10 +140,13 @@ FSelectableWidgetGroup::FSelectableWidgetGroup()
 // ----------------------------------------------------------------
 bool FSelectableWidgetGroup::Construct(const FPropertyTreeHashKey& Properties)
 {
+	const char* ppSelectFlagNames[] = { "multiselect", nullptr };
+
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	m_SelectEvent = Properties.GetValue<FString>("SELECTEVENT", "");
+	Properties.ParseFlags("SELECTFLAGS", ppSelectFlagNames, m_SelectFlags, 0);
 
 	return true;
 }
@@ -164,6 +170,11 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 
 			bAnyChanged = true;
 		}
+	}
+	else if (!m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
+	{
+		// Multi-select is disabled
+		return;
 	}
 
 	if (Widget)
@@ -282,7 +293,7 @@ FArray<FSharedPtr<FSelectableWidget>> FSelectableWidgetGroup::GetAllSelected() c
 bool FSelectableWidgetGroup::Event_Select(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
-	Select(SelectEvent->GetWidget(), SelectEvent->GetMode(), true);
+	Select(SelectEvent->GetSource(), SelectEvent->GetMode(), true);
 
 	return true;
 }

@@ -53,10 +53,11 @@ bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, 
 // Function:	SetExpanded
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidgetState::SetExpanded(bool bExpanded)
+void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 {
 	m_bExpanded = !m_bExpanded;
-	m_ChangedTime.Snapshot();
+	if (bAnimate)
+		m_ChangedTime.Snapshot();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -73,6 +74,7 @@ FTreeWidget::FTreeWidget()
 	m_EventHandler.Register("SelectableWidget:SelectDown", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
 	m_EventHandler.Register("SelectableWidget:SelectLeft", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLeft>(this));
 	m_EventHandler.Register("SelectableWidget:SelectRight", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRight>(this));
+	m_EventHandler.Register("SelectableWidget:SelectRange", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
 }
 
 // ----------------------------------------------------------------
@@ -261,10 +263,10 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFlattenedList
+// Function:	GetFlattenedArray
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidget::GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList)
+void FTreeWidget::GetFlattenedArray(FArray< FSharedPtr<FWidget> >& rList)
 {
 	if (m_RootWidget)
 		rList.PushBack(m_RootWidget);
@@ -276,7 +278,7 @@ void FTreeWidget::GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList)
 			if (m_Children[i]->IsClass<FTreeWidget>())
 			{
 				FSharedPtr<FTreeWidget> TreeWidget = m_Children[i];
-				TreeWidget->GetFlattenedList(rList);
+				TreeWidget->GetFlattenedArray(rList);
 			}
 			else
 				rList.PushBack(m_Children[i]);
@@ -294,7 +296,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 	
 	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
-	GetFlattenedList(FlattenedList);
+	GetFlattenedArray(FlattenedList);
 
 	const int Length = FlattenedList.GetLength();
 	for (int i = 1; i < Length; i++)
@@ -323,7 +325,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 
 	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
-	GetFlattenedList(FlattenedList);
+	GetFlattenedArray(FlattenedList);
 
 	const int Length = FlattenedList.GetLength();
 	for (int i = 0; i < Length - 1; i++)
@@ -398,4 +400,53 @@ bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidge
 	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_SelectRange
+// Description: N/A
+// ----------------------------------------------------------------
+bool FTreeWidget::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
+	FSharedPtr<FWidget> SelectFrom = SelectEvent->GetSelectFrom();
+	FSharedPtr<FWidget> SelectTo = SelectEvent->GetSelectTo();
+
+	FArray<FSharedPtr<FWidget>> FlatArray;
+	GetFlattenedArray(FlatArray);
+
+	// Translate pointers to indices
+	int iSelectFrom = -1;
+	int iSelectTo = -1;
+
+	for (int i = 0; i < FlatArray.GetLength() && (iSelectFrom == -1 || iSelectTo == -1); i++)
+	{
+		if (iSelectFrom == -1 && FlatArray[i] == SelectFrom)
+			iSelectFrom = i;
+		if (iSelectTo == -1 && FlatArray[i] == SelectTo)
+			iSelectTo = i;
+	}
+
+	// If we have two valid indices, select that range
+	if (iSelectFrom >= 0 && iSelectTo >= 0)
+	{
+		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SINGLE;
+
+		const int iMin = FMin(iSelectFrom, iSelectTo);
+		const int iMax = FMax(iSelectFrom, iSelectTo);
+
+		for (int i = iMin; i <= iMax; i++)
+		{
+			FSharedPtr<FSelectableWidget> Selectable = FlatArray[i].DynamicCast<FSelectableWidget>();
+			if (Selectable)
+			{
+				Selectable->Select(pUI, Mode);
+				Mode = F_WIDGET_SELECT_MODE_MULTI;
+			}
+		}
+
+		return true;
+	}
+
+	return false;
 }

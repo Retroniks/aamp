@@ -160,4 +160,6 @@ private:
 	int m_hThreadHandle;
 	// Dirty rect clear counter
 	int m_InvalidatedFrameCounter;
+	// True if drag and drop should can be started
+	bool m_bCanBeginDrag;
 };

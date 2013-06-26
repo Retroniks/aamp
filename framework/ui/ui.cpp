@@ -44,6 +44,8 @@ FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 	m_hThreadHandle = FSystem::ThreadGetCallingHandle();
 	m_pFocusedWidgetArranged = nullptr;
 	m_pHoveredWidgetArranged = nullptr;
+	m_InvalidatedFrameCounter = 0;
+	m_bCanBeginDrag = false;
 
 	InvalidateScreen();
 }
@@ -563,14 +565,16 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 	if (HoveredWidget)
 	{
-		SetFocusedWidget(HoveredWidget);
-
 		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 		{
 			if (pW->GetWidget()->OnMouseClick(*pW, InputState, Button))
 				return;
 		}
+
+		SetFocusedWidget(HoveredWidget);
 	}
+
+	m_bCanBeginDrag = true;
 }
 
 // ----------------------------------------------------------------
@@ -597,7 +601,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 	if (InputState.IsDown(F_INPUT_MOUSE_0) && !m_DragWidget && !m_LockedFocusWidget)
 	{
 		// Begin drag
-		if (m_pHoveredWidgetArranged)
+		if (m_bCanBeginDrag && m_pHoveredWidgetArranged)
 		{
 			FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 			
@@ -607,6 +611,8 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			m_DragWidget = HoveredWidget->OnDrag(); 
 			m_DragClickOffset = m_pHoveredWidgetArranged->GetLocalPosition(m_MousePosition);
 		}
+
+		m_bCanBeginDrag = false;
 	}
 	else if (m_DragWidget)
 	{

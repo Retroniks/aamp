@@ -29,7 +29,7 @@ public:
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 
 	// Set expanded flag
-	void SetExpanded(bool bExpanded);
+	void SetExpanded(bool bExpanded, bool bAnimate = true);
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed
@@ -75,13 +75,13 @@ public:
 	// Set root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 	// Set expanded flag
-	void SetExpanded(bool bExpanded) { m_State->SetExpanded(bExpanded); }
+	void SetExpanded(bool bExpanded, bool bAnimate = true) { m_State->SetExpanded(bExpanded, bAnimate); }
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_State->IsExpanded(); }
 	// Returns the root widget
 	const FSharedPtr<FWidget>& GetRootWidget() const { return m_RootWidget; }
 	// Returns a flattened list of all expanded children
-	void GetFlattenedList(FArray< FSharedPtr<FWidget> >& rList);
+	void GetFlattenedArray(FArray<FSharedPtr<FWidget>>& rList);
 
 private:
 	// Event sent by FSelectableWidget
@@ -92,6 +92,8 @@ private:
 	bool Event_SelectLeft(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
 	bool Event_SelectRight(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Event sent by FSelectableWidget
+	bool Event_SelectRange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	// Event handler

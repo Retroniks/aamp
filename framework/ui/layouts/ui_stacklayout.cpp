@@ -19,6 +19,7 @@ FStackLayout::FStackLayout()
 {
 	m_EventHandler.Register("SelectableWidget:SelectUp", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
 	m_EventHandler.Register("SelectableWidget:SelectDown", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
+	m_EventHandler.Register("SelectableWidget:SelectRange", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
 }
 
 // ----------------------------------------------------------------
@@ -189,6 +190,52 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 
 			return true;
 		}
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_SelectRange
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
+	FSharedPtr<FWidget> SelectFrom = SelectEvent->GetSelectFrom();
+	FSharedPtr<FWidget> SelectTo = SelectEvent->GetSelectTo();
+
+	// Translate pointers to indices
+	int iSelectFrom = -1;
+	int iSelectTo = -1;
+
+	for (int i = 0; i < m_Children.GetLength() && (iSelectFrom == -1 || iSelectTo == -1); i++)
+	{
+		if (iSelectFrom == -1 && m_Children[i] == SelectFrom)
+			iSelectFrom = i;
+		if (iSelectTo == -1 && m_Children[i] == SelectTo)
+			iSelectTo = i;
+	}
+
+	// If we have two valid indices, select that range
+	if (iSelectFrom >= 0 && iSelectTo >= 0)
+	{
+		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SINGLE;
+
+		const int iMin = FMin(iSelectFrom, iSelectTo);
+		const int iMax = FMax(iSelectFrom, iSelectTo);
+
+		for (int i = iMin; i <= iMax; i++)
+		{
+			FSharedPtr<FSelectableWidget> Selectable = m_Children[i].DynamicCast<FSelectableWidget>();
+			if (Selectable)
+			{
+				Selectable->Select(pUI, Mode);
+				Mode = F_WIDGET_SELECT_MODE_MULTI;
+			}
+		}
+
+		return true;
 	}
 
 	return false;

@@ -26,16 +26,19 @@ class FWidgetEvent_Select : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_Select, FWidgetEvent);
 
 public:
-	FWidgetEvent_Select(FWidgetSelectMode Mode) : m_Mode(Mode) { }
-	FWidgetEvent_Select(const FSharedPtr<FWidget>& Widget, FWidgetSelectMode Mode) : m_Widget(Widget), m_Mode(Mode) { }
+	FWidgetEvent_Select(FWidgetSelectMode Mode) : m_Mode(Mode) { F_ASSERT(Mode != F_WIDGET_SELECT_MODE_RANGE); }
+	FWidgetEvent_Select(const FSharedPtr<FWidget>& SelectFrom, const FSharedPtr<FWidget>& SelectTo) : m_SelectFrom(SelectFrom), m_SelectTo(SelectTo), m_Mode(F_WIDGET_SELECT_MODE_RANGE) { }
 
 	// Returns the selection mode
 	FWidgetSelectMode GetMode() const { return m_Mode; }
-	// Returns the widget to be selected
-	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
+	// In a ranged selection this is the start widget
+	FSharedPtr<FWidget> GetSelectFrom() const { F_ASSERT(m_Mode == F_WIDGET_SELECT_MODE_RANGE); return m_SelectFrom; }
+	// In a ranged selection this is the end widget
+	FSharedPtr<FWidget> GetSelectTo() const { F_ASSERT(m_Mode == F_WIDGET_SELECT_MODE_RANGE); return m_SelectTo; }
 
 private:
-	FSharedPtr<FWidget> m_Widget;
+	FSharedPtr<FWidget> m_SelectFrom;
+	FSharedPtr<FWidget> m_SelectTo;
 	FWidgetSelectMode m_Mode;
 };
 
@@ -95,6 +98,11 @@ class FSelectableWidgetGroup : public FFillLayout
 {
 	F_CLASS_DECLARE(FSelectableWidgetGroup, FFillLayout);
 
+	enum LSelectFlags
+	{
+		SELECTFLAG_MULTISELECT = F_BIT(0),	// Can multi-select in this group
+	};
+
 public:
 	FSelectableWidgetGroup();
 	~FSelectableWidgetGroup() { }
@@ -124,6 +132,7 @@ private:
 private:
 	FArrangedWidget const* m_pArrangedWidget;
 	FArray<FWeakPtr<FSelectableWidget>> m_Selected;
+	FFlagField<LSelectFlags> m_SelectFlags;
 	FWidgetEventHandler m_EventHandler;
 	FStringHash m_SelectEvent;
 };
