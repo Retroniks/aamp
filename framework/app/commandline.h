@@ -1,0 +1,79 @@
+// ----------------------------------------------------------------
+// File: commandline.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/base/adt/string.h>
+
+// ----------------------------------------------------------------
+// Class:		FCommandLine
+// Description: 
+//
+//  cmd subcmd arg -s --long-switch --long-switch-with-value=foo
+//
+//  Commands are predefined words that not begin with a '-' symbol.
+//  If the token is not one of the predefined commands it is
+//  considered to be an Argument.
+//				
+//  Switches comes in two forms, short and long. Short switches
+//  always begins with a single '-' and consists of one character.
+//  Long swtiches always begins with '--' and should be at least
+//  two characters long. Both short and long switches can be
+//  associated with a value by appending '=value' to the switch
+//  statement without any spaces.
+//
+// ----------------------------------------------------------------
+class FCommandLine
+{
+	struct LParsedCommand
+	{
+		int m_iDecl;
+		FArray<FStaticString> m_Arguments;
+	};
+
+public:
+	// Command declaration
+	struct LCommandDeclaration
+	{
+		const char* m_pName;
+		const char* m_pHelp;
+	};
+
+	// Switch declaration
+	struct LSwitchDeclaration
+	{
+		bool m_bRequireValue;
+		char m_ShortName; // 0 means no short name is available
+		const char* m_pLongName; // nullptr means no long name is available
+		const char* m_pHelp;
+	};
+
+	// Parse command line
+	bool Parse(int nArgs, const char** ppArgs, const LCommandDeclaration*, int nCommandDecls, const LSwitchDeclaration*, int nSwitchDecls);
+
+	// Returns the number of parsed commands
+	int GetNumCommands() const { return m_Commands.GetLength(); }
+	// Returns an index to a command decl and it's arguments as and out parameter
+	int GetCommand(int iCommand, FArray<FStaticString>& rArguments) const;
+	// Returns true if the specific switch was passed
+	bool GetSwitch(int iSwitchDecl, FString* pValue = nullptr) const;
+	// Returns the arguments that not belong to any command
+	void GetExecutableArguments(FArray<FStaticString>& rArguments) { rArguments = m_ExeArguments; }
+	// Returns the executable path
+	FStaticString GetExecutablePath() const { return m_ExePath; }
+
+	// Utility function for printing error messages
+	void PrintError(const FString& Message);
+
+private:
+	const LCommandDeclaration* m_pCommandDecls;
+	const LSwitchDeclaration* m_pSwitchDecls;
+	FArrayInplacePOD<const LSwitchDeclaration*, 16, true> m_Switches;
+	FArrayInplace<LParsedCommand, 4, true> m_Commands;
+	FArray<FStaticString> m_ExeArguments;
+	FArray<FString> m_SwitchValues;
+	FStaticString m_ExePath;
+};
