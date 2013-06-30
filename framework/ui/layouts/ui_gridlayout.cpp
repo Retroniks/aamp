@@ -78,8 +78,8 @@ void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 // ----------------------------------------------------------------
 ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	FArrayInplacePOD<int, 32> RowHeight;
-	FArrayInplacePOD<int, 32> ColumnWidth;
+	FArrayInplacePOD<int, 32, true> RowHeight;
+	FArrayInplacePOD<int, 32, true> ColumnWidth;
 
 	RowHeight.SetLength(m_nRows);
 	ColumnWidth.SetLength(m_nColumns);

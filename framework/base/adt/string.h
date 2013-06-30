@@ -9,6 +9,7 @@
 #include <stdarg.h> // meh
 #include "array.h"
 
+class FString;
 class FInputStream;
 class FOutputStream;
 
@@ -67,6 +68,11 @@ public:
 	static char* Format(char* pDest, int BufferSize, const char* pFormat, ...);
 	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
 	static char* FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
+
+	// Format a number using a thousands operator, eg 1000000 -> 1 000 000
+	static FString FormatThousands(int64 Number);
+	// Format bytes into kibi, mibi and gibi-bytes
+	static FString FormatSizeAutomatic(uint64 Bytes);
 };
 
 // ----------------------------------------------------------------
@@ -113,6 +119,8 @@ public:
 	FString();
 	// Creates a string from a null terminated char array
 	FString(const char* pString);
+	// Creates a string from a char array with a specified length
+	FString(const char* pString, int Length);
 	// Creates a copy of another string
 	FString(const FString& String);
 	// Creates a copy of another string
@@ -246,7 +254,7 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, const FString& o);
 
 protected:
-	FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>)> m_Array;
+	FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>), true> m_Array;
 };
 F_ASSERT_STATIC(sizeof FString == 64);
 

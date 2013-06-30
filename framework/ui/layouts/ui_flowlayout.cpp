@@ -92,8 +92,8 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	ivec2 LayoutSizeLeft = LayoutSize;
 
 	LChildRectPair ChildRectPair;
-	FArrayInplace<LChildRectPair, 32> LeftAlignedRects(true);
-	FArrayInplace<LChildRectPair, 32> RightAlignedRects(true);
+	FArrayInplace<LChildRectPair, 32, true> LeftAlignedRects;
+	FArrayInplace<LChildRectPair, 32, true> RightAlignedRects;
 
 	for (int i = 0; i < nChildren; i++)
 	{

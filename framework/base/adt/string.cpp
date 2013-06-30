@@ -150,7 +150,7 @@ int FStringTools::Find(const char* pStr, char ToFind)
 	const char* pRes = strchr(pStr, ToFind);
 
 	if (pRes)
-		return int(pStr - pRes);
+		return int(pRes - pStr);
 
 	return -1;
 }
@@ -257,6 +257,48 @@ int FStringTools::Parse(const char* pStr, const char* pFormat, ...)
 int FStringTools::ParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
 {
 	return vsscanf(pStr, pFormat, ArgList);
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatThousands
+// Description: N/A
+// ----------------------------------------------------------------
+FString FStringTools::FormatThousands(int64 Number)
+{
+	const char ThousandsSymbol = ' ';
+	FString Str;
+
+    if (Number < 0) {
+        Str += '-';
+        Str += FStringTools::FormatThousands(-Number);
+        return Str;
+    }
+    if (Number < 1000) {
+        Str.Format("%d", Number);
+        return Str;
+    }
+    Str += FStringTools::FormatThousands(Number / 1000);
+    Str += FStringFormat("%c%03d", ThousandsSymbol, Number % 1000);
+	return Str;
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatSizeAutomatic
+// Description: Format bytes into kibi, mibi and gibi-bytes
+// ----------------------------------------------------------------
+FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
+{
+	const char* ppUnits[] = { "B", "KiB", "MiB", "GiB", nullptr };
+	fp32 Size = fp32(Bytes);
+	int iUnit = 0;
+
+	while (Size > 1024.0f && ppUnits[iUnit + 1] != nullptr)
+	{
+		Size /= 1024.0f;
+		iUnit++;
+	}
+
+	return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -387,7 +429,7 @@ int FStaticString::GetLength() const
 // Function:	FString
 // Description: N/A
 // ----------------------------------------------------------------
-FString::FString() : m_Array(true)
+FString::FString()
 {
 	m_Array.PushBack(0); // Insert trailing zero
 }
@@ -396,7 +438,7 @@ FString::FString() : m_Array(true)
 // Function:	FString
 // Description: N/A
 // ----------------------------------------------------------------
-FString::FString(const char* pString) : m_Array(true)
+FString::FString(const char* pString)
 {
 	m_Array.Append(pString, FStringTools::Length(pString)+1);
 }
@@ -405,7 +447,17 @@ FString::FString(const char* pString) : m_Array(true)
 // Function:	FString
 // Description: N/A
 // ----------------------------------------------------------------
-FString::FString(const FString& String) : m_Array(String.m_Array, true)
+FString::FString(const char* pString, int Length)
+{
+	m_Array.Append(pString, Length);
+	m_Array.PushBack(0); // Insert trailing zero
+}
+
+// ----------------------------------------------------------------
+// Function:	FString
+// Description: N/A
+// ----------------------------------------------------------------
+FString::FString(const FString& String) : m_Array(String.m_Array)
 {
 }
 
@@ -413,7 +465,7 @@ FString::FString(const FString& String) : m_Array(String.m_Array, true)
 // Function:	FString
 // Description: N/A
 // ----------------------------------------------------------------
-FString::FString(const FStaticString& String) : m_Array(true)
+FString::FString(const FStaticString& String)
 {
 	m_Array.Append(String.GetPtr(), String.GetLength()+1);
 }

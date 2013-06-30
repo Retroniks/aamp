@@ -428,8 +428,8 @@ void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return Inter
 // ----------------------------------------------------------------
 int WINAPI WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in LPSTR lpCmdLine, __in int nShowCmd)
 {
-	FArrayInplace<FString, 8> Args(true);
-	FArrayInplace<char*, 8, true> ArgsPtr(true);
+	FArrayInplace<FString, 8, true> Args;
+	FArrayInplacePOD<char*, 8, true> ArgsPtr;
 	{
 		FString ArgString = GetCommandLine();
 		ArgString.Split(Args);

@@ -295,7 +295,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 	
-	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
+	FArrayInplace<FSharedPtr<FWidget>, 128, true> FlattenedList;
 	GetFlattenedArray(FlattenedList);
 
 	const int Length = FlattenedList.GetLength();
@@ -324,7 +324,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
 
-	FArrayInplace<FSharedPtr<FWidget>, 128> FlattenedList(true);
+	FArrayInplace<FSharedPtr<FWidget>, 128, true> FlattenedList;
 	GetFlattenedArray(FlattenedList);
 
 	const int Length = FlattenedList.GetLength();

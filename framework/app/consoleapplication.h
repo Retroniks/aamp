@@ -22,10 +22,10 @@ public:
 	~FConsoleApplication();
 
 	// Main entry
-	int Main(int nArgs, char** ppArgs);
+	int Main(int nArgs, const char** ppArgs);
 
 	// Initialize app
-	virtual bool Initialize(int nArgs, char** ppArgs) { return true; }
+	virtual bool Initialize(int nArgs, const char** ppArgs) { return true; }
 	// Finalize app
 	virtual void Finalize() { }
 	// Called when a input event is received

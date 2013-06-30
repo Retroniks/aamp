@@ -478,7 +478,7 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 	{
 		if (Widget->IsClass<FCompoundWidget>())
 		{
-			FArrayInplace<FSharedPtr<FWidget>, 32> Children(true);
+			FArrayInplace<FSharedPtr<FWidget>, 32, true> Children;
 			Widget->SafeCast<FCompoundWidget>()->GetChildren(Children);
 
 			for (int i = 0; i < Children.GetLength(); i++)

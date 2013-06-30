@@ -28,7 +28,7 @@ FConsoleApplication::~FConsoleApplication()
 // Function:	Main
 // Description: N/A
 // ----------------------------------------------------------------
-int FConsoleApplication::Main(int nArgs, char** ppArgs)
+int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 {
 	FSystem* pSystem = &FSystem::GetInstance();
 

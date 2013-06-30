@@ -54,7 +54,7 @@ public:
 	// Tries to reduce the capacity to avoid wasting storage
 	void OptimizeCapacity();
 	// Find the specified element using linear search. Returns -1 if not found
-	int Find(const T& v);
+	int Find(const T& v) const;
 	// Sort array
 	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
 	// Swap two values in the array
@@ -62,9 +62,11 @@ public:
 
 	// Set array length
 	void SetLength(int Length);
-	// Increment the length of the array by one
+	// Increment length by one and return a reference to the new element
+	T& Increment();
+	// Increment the length of the array
 	void Expand(int n);
-	// Decrement the length of the array by one
+	// Decrement the length of the array
 	void Shrink(int n);
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Capacity);
@@ -399,6 +401,17 @@ void FArray<T, TMEMCOPY>::Expand(int n)
 }
 
 // ----------------------------------------------------------------
+// Function:	Increment
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMEMCOPY>
+T& FArray<T, TMEMCOPY>::Increment()
+{
+	Expand(1);
+	return GetLast();
+}
+
+// ----------------------------------------------------------------
 // Function:	Shrink
 // Description: N/A
 // ----------------------------------------------------------------
@@ -469,7 +482,7 @@ const T& FArray<T, TMEMCOPY>::GetLast() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
-int FArray<T, TMEMCOPY>::Find(const T& v)
+int FArray<T, TMEMCOPY>::Find(const T& v) const
 {
 	for (int i = 0; i < GetLength(); i++)
 		if (m_pData[i] == v)
@@ -818,15 +831,15 @@ public:
 // Class:		FArrayInplace
 // Description: Array using inplace memory (stack)
 // ----------------------------------------------------------------
-template <typename T, int TCAPACITY, bool TMEMCOPY = false>
+template <typename T, int TCAPACITY, bool THEAPGROW, bool TMEMCOPY = false>
 class FArrayInplace : public FArray<T, TMEMCOPY>
 {
 public:
-	FArrayInplace(bool bAllowHeapGrow) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { }
-	FArrayInplace(const FArrayInplace<T, TCAPACITY, TMEMCOPY>& v, bool bAllowHeapGrow) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { *this = v; }
+	FArrayInplace() : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), THEAPGROW) { }
+	FArrayInplace(const FArrayInplace<T, TCAPACITY, THEAPGROW, TMEMCOPY>& v) : FArray<T, TMEMCOPY>(m_StaticData, sizeof(m_StaticData), THEAPGROW) { *this = v; }
 	~FArrayInplace() { FArray<T, TMEMCOPY>::ClearAndDeallocate(); }
 
-	void operator = (const FArrayInplace<T, TCAPACITY, TMEMCOPY>& v) { FArray<T, TMEMCOPY>::operator = (v); }
+	void operator = (const FArrayInplace<T, TCAPACITY, THEAPGROW, TMEMCOPY>& v) { FArray<T, TMEMCOPY>::operator = (v); }
 
 private:
 	uint8 m_StaticData[TCAPACITY * sizeof(T)];
@@ -838,15 +851,15 @@ private:
 // Class:		FArrayInplacePOD
 // Description: POD specialization
 // ----------------------------------------------------------------
-template <typename T, int TCAPACITY>
-class FArrayInplacePOD : public FArrayInplace<T, TCAPACITY, true>
+template <typename T, int TCAPACITY, bool THEAPGROW>
+class FArrayInplacePOD : public FArrayInplace<T, TCAPACITY, THEAPGROW, true>
 {
 public:
-	FArrayInplacePOD(bool bAllowHeapGrow = false) : FArrayInplace<T, TCAPACITY, true>(bAllowHeapGrow) { }
-	FArrayInplacePOD(const FArrayInplacePOD<T, TCAPACITY>& v, bool bAllowHeapGrow = false) : FArrayInplace<T, TCAPACITY, true>(v, bAllowHeapGrow) { }
-	~FArrayInplacePOD() { FArrayInplace<T, TCAPACITY, true>::ClearAndDeallocate(); }
+	FArrayInplacePOD() : FArrayInplace<T, TCAPACITY, THEAPGROW, true>() { }
+	FArrayInplacePOD(const FArrayInplacePOD<T, TCAPACITY, THEAPGROW>& v) : FArrayInplace<T, TCAPACITY, THEAPGROW, true>(v) { }
+	~FArrayInplacePOD() { FArrayInplace<T, TCAPACITY, THEAPGROW, true>::ClearAndDeallocate(); }
 
-	void operator = (const FArrayInplacePOD<T, TCAPACITY>& v) { FArrayInplace<T, TCAPACITY, true>::operator = (v); }
+	void operator = (const FArrayInplacePOD<T, TCAPACITY, THEAPGROW>& v) { FArrayInplace<T, TCAPACITY, THEAPGROW, true>::operator = (v); }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

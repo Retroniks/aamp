@@ -122,7 +122,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 
 	// Create nodes
 	LNodeAllocator NodeAllocator;
-	FArrayInplace<LHuffmanNode*, 256, true> Nodes(false);
+	FArrayInplacePOD<LHuffmanNode*, 256, false> Nodes;
 
 	for (int i = 0; i < 256; i++)
 	{
