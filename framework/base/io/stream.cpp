@@ -29,6 +29,34 @@ bool FInputStream::IsEOF() const
 //
 
 // ----------------------------------------------------------------
+// Function:	Write
+// Description: N/A
+// ----------------------------------------------------------------
+fint FOutputStream::Write(FInputStream& rInputStream, fint nBytes)
+{
+	if (!IsReady() || !rInputStream.IsReady())
+		return 0;
+
+	uint8 Buffer[4096];
+	fint nBytesLeft = nBytes;
+	fint nBytesWritten = 0;
+
+	while (nBytesLeft > 0)
+	{
+		const fint ReadBlockSize = FMin(nBytesLeft, sizeof Buffer);
+		const fint nBytesRead = rInputStream.Read(Buffer, ReadBlockSize);
+
+		if (nBytesRead == 0)
+			break;
+
+		nBytesWritten += Write(Buffer, nBytesRead);
+		nBytesLeft -= nBytesRead;
+	}
+
+	return nBytesWritten;
+}
+
+// ----------------------------------------------------------------
 // Function:	operator <<
 // Description: N/A
 // ----------------------------------------------------------------
@@ -43,22 +71,12 @@ FOutputStream& operator << (FOutputStream& s, const char* v)
 }
 
 // ----------------------------------------------------------------
-// Function:	operator<<
+// Function:	operator <<
 // Description: N/A
 // ----------------------------------------------------------------
 FOutputStream& operator << (FOutputStream& rOut, FInputStream& rIn)
 {
-	if (rOut.IsReady() && rIn.IsReady())
-	{
-		// Byte transfer, insane overhead
-		uint8 Byte;
-		while (!rIn.IsEOF())
-		{
-			rIn >> Byte;
-			rOut << Byte;
-		}
-	}
-
+	rOut.Write(rIn, rIn.GetSize() - rIn.GetPosition());
 	return rOut;
 }
 

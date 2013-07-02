@@ -147,16 +147,6 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclarati
 			const int iCommandDecl = FindCommandDeclIndex(pCmdLineArg, pCommandDecls, nCommandDecls);
 			if (iCommandDecl >= 0)
 			{
-				// Command
-				for (int i = 0; i < m_Commands.GetLength(); i++)
-				{
-					if (m_Commands[i].m_iDecl == iCommandDecl)
-					{
-						PrintError(FStringFormat("command '%s' passed twice", pCmdLineArg));
-						return false;
-					}
-				}
-
 				LParsedCommand& rCommand = m_Commands.Increment();
 				rCommand.m_iDecl = iCommandDecl;
 			}

@@ -119,6 +119,9 @@ public:
 	// Templated write (big endian data)
 	template <typename T> void WriteBE(const T& v) { T c=v; FByteSwapCPUtoBE(c); Write(c); }
 
+	// Write from input stream
+	fint Write(FInputStream& rInputStream, fint nBytes);
+
 	// Support for C++ serialize syntax
 	friend FOutputStream& operator << (FOutputStream& s, bool v) { s.WriteLE(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, char v) { s.WriteLE(v); return s; }
