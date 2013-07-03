@@ -292,7 +292,7 @@ FSharedPtr<FWidget> FWidget::CreateFromFile(const FString& Filename)
 {
 	FPropertyTreeHashKey Properties;
 
-	if (FPropertyUtil::LoadText(Filename, Properties))
+	if (FPropertyUtil::ReadText(Filename, Properties))
 		return CreateFromPropertyTree(Properties);
 
 	return FSharedPtr<FWidget>();

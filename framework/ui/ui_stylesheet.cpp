@@ -196,9 +196,8 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 	const char* ppGlobalStyleFlagNames[] = { "animate" };
 
 	FPropertyTreeHashKey Properties;
-	FBlockFileReader Reader(Filename);
 
-	if (!FPropertyUtil::LoadText(Reader, Properties))
+	if (!FPropertyUtil::ReadText(Filename, Properties))
 		return false;
 
 	m_Styles.Clear();

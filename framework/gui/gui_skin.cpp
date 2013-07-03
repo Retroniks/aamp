@@ -66,7 +66,7 @@ bool FGUISkin::Load(FInputStream& Stream)
 {
 	FPropertyTreeHashKey SkinReg;
 
-	if (!FPropertyUtil::LoadText(Stream, SkinReg))
+	if (!FPropertyUtil::ReadText(Stream, SkinReg))
 		return false;
 
 	FString Icons16Filename;

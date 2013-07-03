@@ -54,7 +54,7 @@ bool FGUIUtil::CreateElementsFromFile(FGUIElement* pRoot, const FString& Filenam
 	FPropertyTreeHashKey Properties;
 	FBlockFileReader Stream(Filename);
 
-	if (FPropertyUtil::LoadText(Stream, Properties))
+	if (FPropertyUtil::ReadText(Stream, Properties))
 	{
 		CreateElements(pRoot, Properties);
 		//SetSize(Root->GetRoot()->GetRootElement()->GetSize());

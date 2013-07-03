@@ -22,9 +22,9 @@ bool FPropertyUtil::LScanner::ParseNext(FInputStream& rStream)
 	m_OutputPrev = m_Output;
 	m_Output.Clear();
 
-	const FString& CommendStart = "/*";
-	const FString& CommendEnd	= "*/";
-	const FString& LineComment	= "//";
+	const FString CommendStart	= "/*";
+	const FString CommendEnd	= "*/";
+	const FString LineComment	= "//";
 
 	do
 	{
@@ -160,10 +160,10 @@ FPropertyUtil::~FPropertyUtil()
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadText_ReportError
+// Function:	ReportError
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::LoadText_ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
+void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
 {
 	FString ErrorString;
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
@@ -172,10 +172,10 @@ void FPropertyUtil::LoadText_ReportError(FInputStream& rStream, const FString& M
 }
 
 // ----------------------------------------------------------------
-// Function:	SaveText_NewLine
+// Function:	WriteNewLine
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
+void FPropertyUtil::WriteNewLine(FOutputStream& rStream, int Indentation)
 {
 	FStreamUtil::WriteNewLine(rStream);
 
@@ -184,10 +184,10 @@ void FPropertyUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadINI
+// Name:		ReadINI
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rProperties)
+bool FPropertyUtil::ReadINI(FInputStream& rStream, FPropertyTreeStringKey& rProperties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -242,10 +242,10 @@ bool FPropertyUtil::LoadINI(FInputStream& rStream, FPropertyTreeStringKey& rProp
 }
 
 // ----------------------------------------------------------------
-// Name:		SaveINI
+// Name:		WriteINI
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey& Properties)
+bool FPropertyUtil::WriteINI(FOutputStream& rStream, const FPropertyTreeStringKey& Properties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -298,43 +298,43 @@ bool FPropertyUtil::SaveINI(FOutputStream& rStream, const FPropertyTreeStringKey
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadBinary
+// Name:		ReadBinary
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::LoadBinary(FInputStream& rStream, FPropertyTreeHashKey& rProperties)
+bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rProperties)
 {
 	if (!rStream.IsReady())
 		return false;
 
 	rProperties.Clear();
 
-	int32 nProperties = rStream.ReadLE<int32>();
-	int32 nContainers = rStream.ReadLE<int32>();
+	const int32 nProperties = rStream.ReadLE<int32>();
+	const int32 nContainers = rStream.ReadLE<int32>();
 
 	for (int i = 0; i < nProperties; i++)
 	{
-		int32 Key = rStream.ReadLE<int32>();
+		const uint32 Key = rStream.ReadLE<int32>();
 
 		FProperty* pProperty = &rProperties.GetProperty(Key);
-		LoadBinaryProperty(rStream, pProperty);
+		WriteBinaryProperty(rStream, pProperty);
 	}
 
 	for (int i = 0; i < nContainers; i++)
 	{
-		int32 Key = rStream.ReadLE<int32>();
+		const uint32 Key = rStream.ReadLE<int32>();
 
 		FPropertyTreeHashKey *pProp = &rProperties.GetContainer(Key);
-		LoadBinary(rStream, *pProp);
+		ReadBinary(rStream, *pProp);
 	}
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Name:		SaveBinary
+// Name:		WriteBinary
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::SaveBinary(FOutputStream& rStream, const FPropertyTreeHashKey& Properties)
+bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyTreeHashKey& Properties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -347,24 +347,24 @@ bool FPropertyUtil::SaveBinary(FOutputStream& rStream, const FPropertyTreeHashKe
 
 	for (PropertyIt = Properties.GetPropertyIterator(); PropertyIt; ++PropertyIt)
 	{
-		rStream.WriteLE<int32>(PropertyIt.GetKey());
-		SaveBinaryProperty(rStream, *PropertyIt);
+		rStream.WriteLE<uint32>(PropertyIt.GetKey());
+		WriteBinaryProperty(rStream, *PropertyIt);
 	}
 
 	for (ContainerIt = Properties.GetContainerIterator(); ContainerIt; ++ContainerIt)
 	{
-		rStream.WriteLE<int32>(ContainerIt.GetKey());
-		SaveBinary(rStream, **ContainerIt);
+		rStream.WriteLE<uint32>(ContainerIt.GetKey());
+		WriteBinary(rStream, **ContainerIt);
 	}
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadBinaryProperty
+// Name:		WriteBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::LoadBinaryProperty(FInputStream& rStream, FProperty* pProperty)
+void FPropertyUtil::WriteBinaryProperty(FInputStream& rStream, FProperty* pProperty)
 {
 	pProperty->m_Type = (FProperty::LType)rStream.ReadLE<int32>();
 
@@ -426,10 +426,10 @@ void FPropertyUtil::LoadBinaryProperty(FInputStream& rStream, FProperty* pProper
 }
 
 // ----------------------------------------------------------------
-// Name:		SaveBinaryProperty
+// Name:		WriteBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* pProperty)
+void FPropertyUtil::WriteBinaryProperty(FOutputStream& rStream, const FProperty* pProperty)
 {
 	FProperty::LType Type = pProperty->GetType();
 
