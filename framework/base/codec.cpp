@@ -31,7 +31,7 @@ void FCodec_RLE::EncodeWriteRun(FOutputStream& rOut, uint8 Byte, uint8 Count)
 // Function:	Encode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut)
+bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -40,7 +40,7 @@ bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut)
 	uint8 PrevByte = 0;
 	uint8 PrevCount = 0;
 
-	while (!rIn.IsEOF())
+	for (int i = 0; i < nBytes; i++)
 	{
 		rIn >> Byte;
 
@@ -63,7 +63,7 @@ bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut)
 // Function:	Decode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut)
+bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -72,7 +72,7 @@ bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut)
 	uint8 Count = 0;
 	uint8 PrevByte = 0;
 
-	while (!rIn.IsEOF())
+	for (int i = 0; i < nBytes; i++)
 	{
 		rIn >> Byte;
 		rOut << Byte;
@@ -105,20 +105,18 @@ bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut)
 // Function:	Encode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
+bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 {
-	fint SavedPos = rIn.GetPosition();
-
 	// Count byte frequencies
 	uint32 ByteCounts[256] = { 0 };
 
-	while (!rIn.IsEOF())
+	for (int i = 0; i < nBytes; i++)
 	{
 		uint8 Byte = rIn.Read<uint8>();
 		ByteCounts[Byte]++;
 	}
 
-	rIn.Seek(F_SEEK_BEGIN, SavedPos);
+	rIn.Seek(F_SEEK_CURRENT, -nBytes);
 
 	// Create nodes
 	LNodeAllocator NodeAllocator;
@@ -163,7 +161,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 	pRoot->WriteTable(BitWriter);
 
 	// Write bitstream
-	while (!rIn.IsEOF())
+	for (int i = 0; i < nBytes; i++)
 	{
 		uint8 Byte = rIn.Read<uint8>();
 		const FString& BitCode = pBitCodes[Byte];
@@ -184,10 +182,10 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 // Function:	Decode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut)
+bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 {
 	FBitReader BitReader(rIn, rIn.Read<uint8>());
-	if (BitReader.IsEOF())
+	if (nBytes == 0)
 		return true;
 
 	LHuffmanNode* pNode;
@@ -196,12 +194,11 @@ bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut)
 	LHuffmanNode Root;
 	Root.ReadTable(BitReader, NodeAllocator);
 
-	do
+	while (BitReader.GetPosition() < nBytes);
 	{
 		for (pNode = &Root; pNode->m_pChilds[0]; pNode = pNode->m_pChilds[BitReader.ReadBit()]);
 		rOut << pNode->m_Byte;
 	}
-	while (!BitReader.IsEOF());
 
 	return true;
 }

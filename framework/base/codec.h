@@ -19,8 +19,8 @@ class FCodec : public FClass
 	F_CLASS_DECLARE(FCodec, FClass);
 
 public:
-	virtual bool Encode(FInputStream&, FOutputStream&) pure;
-	virtual bool Decode(FInputStream&, FOutputStream&) pure;
+	virtual bool Encode(FInputStream&, FOutputStream&, int nBytes) pure;
+	virtual bool Decode(FInputStream&, FOutputStream&, int nBytes) pure;
 };
 
 // ----------------------------------------------------------------
@@ -32,8 +32,8 @@ class FCodec_RLE : public FCodec
 	F_CLASS_DECLARE(FCodec_RLE, FCodec);
 
 public:
-	virtual bool Encode(FInputStream&, FOutputStream&);
-	virtual bool Decode(FInputStream&, FOutputStream&);
+	virtual bool Encode(FInputStream&, FOutputStream&, int nBytes);
+	virtual bool Decode(FInputStream&, FOutputStream&, int nBytes);
 
 private:
 	void EncodeWriteRun(FOutputStream&, uint8 Byte, uint8 Count);
@@ -86,6 +86,6 @@ class FCodec_Huffman : public FCodec
 	};
 
 public:
-	virtual bool Encode(FInputStream&, FOutputStream&);
-	virtual bool Decode(FInputStream&, FOutputStream&);
+	virtual bool Encode(FInputStream&, FOutputStream&, int nBytes);
+	virtual bool Decode(FInputStream&, FOutputStream&, int nBytes);
 };

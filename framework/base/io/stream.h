@@ -279,10 +279,12 @@ public:
 	FBitReader(FInputStream& rStream, uint8 nTrailBits);
 
 	virtual fint Read(void* pDest, fint nBytes);
+
 	int ReadBit();
 	uint8 ReadByte();
 
 	virtual bool IsEOF() const;
+	virtual fint GetPosition() const;
 
 private:
 	uint8 m_Byte;

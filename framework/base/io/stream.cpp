@@ -368,6 +368,15 @@ bool FBitReader::IsEOF() const
 	return FInputStreamChain::IsEOF() && m_iBit >= 8-m_nTrailBits;
 }
 
+// ----------------------------------------------------------------
+// Function:	GetPosition
+// Description: N/A
+// ----------------------------------------------------------------
+fint FBitReader::GetPosition() const
+{
+	return m_iBit >> 3;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FBitWriter
 //

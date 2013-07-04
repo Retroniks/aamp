@@ -75,6 +75,9 @@ public:
 	// Get user data
 	const FWeakPtr<FClass>& GetUserData() const { return m_UserData; }
 
+	// Returns true if multi-select is considered on
+	static bool CheckMultiSelectModifier(const FInputState&, bool bSelectRange);
+
 protected:
 	// Paint selection
 	void PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
@@ -82,9 +85,6 @@ protected:
 	void SelectFromMouseEvent(const FArrangedWidget&, const FInputState&);
 	// Sets the selected status flag
 	void SetSelectedFlag(bool bSelected) { m_bSelected = bSelected; }
-
-	// Returns true if multi-select is considered on
-	static bool CheckMultiSelectModifier(const FInputState&, bool bSelectRange);
 
 private:
 	FWeakPtr<FClass> m_UserData;

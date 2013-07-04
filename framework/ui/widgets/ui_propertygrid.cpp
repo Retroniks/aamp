@@ -16,7 +16,7 @@ const FStringKey F_TEMPLATE_KEY_READONLY	= "bReadOnly";
 
 F_CLASS_REGISTER(FPropertyGrid);
 
-#define TEST_REMOVE_UNCHANGED
+//#define TEST_REMOVE_UNCHANGED
 
 // ----------------------------------------------------------------
 // Function:	FPropertyGrid
