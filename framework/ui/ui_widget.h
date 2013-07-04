@@ -147,7 +147,7 @@ public:
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
 	// Called when begin dragging
-	virtual FSharedPtr<FWidget> OnDrag() { return FSharedPtr<FWidget>(); }
+	virtual FArray<FSharedPtr<FWidget>> OnDrag() { return FArray<FSharedPtr<FWidget>>(); }
 	// Called when dragging something over this widget
 	virtual bool OnDragOver(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped

@@ -51,7 +51,7 @@ class FPropertyUtil
 
 		bool ParseNext(FInputStream&);
 		bool ParseNextLine(FInputStream&);
-		LToken IdentifyToken(bool bIniFile) const;
+		LToken IdentifyToken(bool bINIFile) const;
 
 		int GetLineNumber() const { return m_LineNumber; }
 		const FString& GetOutput() const { return m_Output; }
@@ -76,9 +76,9 @@ public:
 	static void ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut);
 
 	// Read INI text file
-	static bool ReadINI(FInputStream&, FPropertyTreeStringKey&);
+	static bool ReadINI(const FString& Filename, FPropertyTreeStringKey&);
 	// Write INI text file
-	static bool WriteINI(FOutputStream&, const FPropertyTreeStringKey&);
+	static bool WriteINI(const FString& Filename, const FPropertyTreeStringKey&);
 
 	// Read binary property tree
 	static bool ReadBinary(FInputStream&, FPropertyTreeHashKey&);

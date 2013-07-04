@@ -74,8 +74,8 @@ void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget
 // ----------------------------------------------------------------
 void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	bint bFocus = (PaintFlags & PAINTFLAG_FOCUSED);
-	bint bSelected = IsSelected();
+	const bint bFocus = (PaintFlags & PAINTFLAG_FOCUSED);
+	const bint bSelected = IsSelected();
 
 	if (bSelected && bFocus)
 		pStyleSheet->PaintBrush(pCanvas, "SELECTION.ACTIVE", Rect);
@@ -149,6 +149,22 @@ bool FSelectableWidgetGroup::Construct(const FPropertyTreeHashKey& Properties)
 	Properties.ParseFlags("SELECTFLAGS", ppSelectFlagNames, m_SelectFlags, 0);
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnDrag
+// Description: N/A
+// ----------------------------------------------------------------
+FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
+{
+	FArray<FSharedPtr<FWidget>> Dragging;
+	for (int i = 0; i < m_Selected.GetLength(); i++)
+	{
+		FSharedPtr<FWidget> Widget = m_Selected[i].Lock()->OnDragSelectable();
+		if (Widget)
+			Dragging.PushBack(Widget);
+	}
+	return Dragging;
 }
 
 // ----------------------------------------------------------------

@@ -139,7 +139,9 @@ private:
 	// Locked focus widget
 	FSharedPtr<FWidget> m_LockedFocusWidget;
 	// Widget currently being dragged
-	FSharedPtr<FWidget> m_DragWidget;
+	FArray<FSharedPtr<FWidget>> m_DragWidgets;
+	// Offset from widget corner
+	FArray<ivec2> m_DragWidgetOffsets;
 	// Arranged form of focused widget
 	FArrangedWidget* m_pFocusedWidgetArranged;
 	// Arranged form of hovered widget
@@ -154,8 +156,6 @@ private:
 	FMutexReentrant m_Mutex;
 	// Mouse position
 	ivec2 m_MousePosition;
-	// Offset from widget corner
-	ivec2 m_DragClickOffset;
 	// Thread handle
 	int m_hThreadHandle;
 	// Dirty rect clear counter

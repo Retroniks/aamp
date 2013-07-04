@@ -14,7 +14,7 @@
 const fp32 SCROLL_SPEED = 50.0f;
 const fp32 SCROLL_DAMPING = 4.0f;
 const fp32 SCROLL_DEADZONE = 0.5f;
-const fp32 SCROLL_ELASTICITY = 2.0f;
+const fp32 SCROLL_ELASTICITY = 1.5f;
 const fp32 SCROLL_STICKINESS = 0.25f;
 
 // ----------------------------------------------------------------

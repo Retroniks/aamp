@@ -55,7 +55,7 @@ bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, 
 // ----------------------------------------------------------------
 void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 {
-	m_bExpanded = !m_bExpanded;
+	m_bExpanded = bExpanded;
 	if (bAnimate)
 		m_ChangedTime.Snapshot();
 }
@@ -245,7 +245,7 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 
 		if (ChildTree && ChildTree->ExpandTo(Widget))
 		{
-			SetExpanded(true);
+			SetExpanded(true, false);
 			return true;
 		}
 		else
@@ -253,7 +253,7 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 			FSharedPtr<FWidget> Child = GetWrappedWidget(m_Children[i]);
 			if (Child == Widget)
 			{
-				SetExpanded(true);
+				SetExpanded(true, false);
 				return true;
 			}
 		}

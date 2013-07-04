@@ -169,11 +169,13 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	PaintRecursively(pStyleSheet, pCanvas, m_ArrangedWidgetRoot);
 
 	// Paint drop highlights
-	if (m_DragWidget && m_pHoveredWidgetArranged)
+	if (m_DragWidgets.IsNonEmpty() && m_pHoveredWidgetArranged)
 	{
-		const bool bCanDrop = m_HoveredWidget.Lock()->OnDrop(m_DragWidget, true);
-		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
+		bool bCanDrop = true;
+		for (int i = 0; i < m_DragWidgets.GetLength(); i++)
+			bCanDrop &= m_HoveredWidget.Lock()->OnDrop(m_DragWidgets[i], true);
 
+		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
 		pCanvas->PaintRect(m_pHoveredWidgetArranged->GetRect(), Color);
 	}
 
@@ -423,12 +425,12 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor
 {
 	m_ArrangedWidgetRoot.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
 
-	if (m_DragWidget)
+	for (int i = 0; i < m_DragWidgets.GetLength(); i++)
 	{
-		ivec2 DesiredSize = m_DragWidget->GetDesiredSize(pStyleSheet, pTextProcessor, Viewport.GetDimensions());
-		FCanvasRect Rect = FCanvasRect::SizeConstruct(m_MousePosition - m_DragClickOffset, DesiredSize);
+		ivec2 DesiredSize = m_DragWidgets[i]->GetDesiredSize(pStyleSheet, pTextProcessor, Viewport.GetDimensions());
+		FCanvasRect Rect = FCanvasRect::SizeConstruct(m_MousePosition - m_DragWidgetOffsets[i], DesiredSize);
 
-		m_ArrangedWidgetRoot.ArrangeChild(pStyleSheet, pTextProcessor, m_DragWidget, Rect);
+		m_ArrangedWidgetRoot.ArrangeChild(pStyleSheet, pTextProcessor, m_DragWidgets[i], Rect);
 	}
 }
 
@@ -513,7 +515,7 @@ FSharedPtr<FWidget> FUserInterface::GetHoveredWidgetHelper(const FArrangedWidget
 		for (int i = nChildren; i--;)
 		{
 			const FArrangedWidget& Child = ArrangedWidget.GetChild(i);
-			if (Child.GetWidget() == m_DragWidget)
+			if (m_DragWidgets.Find(Child.GetWidget()) != -1)
 				continue;
 
 			FSharedPtr<FWidget> Widget = GetHoveredWidgetHelper(Child);
@@ -533,13 +535,10 @@ FSharedPtr<FWidget> FUserInterface::GetHoveredWidgetHelper(const FArrangedWidget
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseMove(const FInputState& InputState)
 {
-	if (!m_DragWidget)
+	for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 	{
-		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
-		{
-			if (pW->GetWidget()->OnMouseMove(*pW, InputState))
-				break;
-		}
+		if (pW->GetWidget()->OnMouseMove(*pW, InputState))
+			break;
 	}
 }
 
@@ -598,7 +597,7 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 // ----------------------------------------------------------------
 void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pStyleSheet)
 {
-	if (InputState.IsDown(F_INPUT_MOUSE_0) && !m_DragWidget && !m_LockedFocusWidget)
+	if (InputState.IsDown(F_INPUT_MOUSE_0) && m_DragWidgets.IsEmpty() && !m_LockedFocusWidget)
 	{
 		// Begin drag
 		if (m_bCanBeginDrag && m_pHoveredWidgetArranged)
@@ -608,13 +607,29 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			FCanvasRect Rect = m_pHoveredWidgetArranged->GetRect();
 			Rect += HoveredWidget->GetMargin(pStyleSheet);
 
-			m_DragWidget = HoveredWidget->OnDrag(); 
-			m_DragClickOffset = m_pHoveredWidgetArranged->GetLocalPosition(m_MousePosition);
+			// Call OnDrag
+			for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
+			{
+				m_DragWidgets = pW->GetWidget()->OnDrag(); 
+				if (m_DragWidgets.IsNonEmpty())
+					break;
+			}
+
+			// Find offsets used to paint drag widgets
+			m_DragWidgetOffsets.SetLength(m_DragWidgets.GetLength());
+
+			for (int i = 0; i < m_DragWidgets.GetLength(); i++)
+			{
+				const FArrangedWidget* pArrangedWidget = FindArrangedWidget(m_DragWidgets[i]);
+				pArrangedWidget->GetLocalPosition(m_MousePosition);
+
+				m_DragWidgetOffsets[i] = pArrangedWidget->GetLocalPosition(m_MousePosition);
+			}
 		}
 
 		m_bCanBeginDrag = false;
 	}
-	else if (m_DragWidget)
+	else if (m_DragWidgets.IsNonEmpty())
 	{
 		// Dragging
 		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
@@ -631,14 +646,14 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 // ----------------------------------------------------------------
 void FUserInterface::HandleDrop()
 {
-	if (m_DragWidget)
+	for (int i = 0; i < m_DragWidgets.GetLength(); i++)
 	{
 		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 		if (HoveredWidget)
-			HoveredWidget->OnDrop(m_DragWidget, false);
-
-		m_DragWidget.Reset();
+			HoveredWidget->OnDrop(m_DragWidgets[i], false);
 	}
+
+	m_DragWidgets.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -647,7 +662,7 @@ void FUserInterface::HandleDrop()
 // ----------------------------------------------------------------
 void FUserInterface::HandleEscape()
 {
-	m_DragWidget.Reset();
+	m_DragWidgets.Clear();
 }
 
 // ----------------------------------------------------------------

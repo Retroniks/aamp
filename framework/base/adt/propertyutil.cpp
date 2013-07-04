@@ -112,9 +112,9 @@ bool FPropertyUtil::LScanner::ParseNextLine(FInputStream& rStream)
 // Function:	IdentifyToken
 // Description: N/A
 // ----------------------------------------------------------------
-FPropertyUtil::LToken FPropertyUtil::LScanner::IdentifyToken(bool bIniFile) const
+FPropertyUtil::LToken FPropertyUtil::LScanner::IdentifyToken(bool bINIFile) const
 {
-	if (bIniFile)
+	if (bINIFile)
 	{
 		if (m_Output[0] == '=')
 			return T_ASSIGN_OPERATOR;
@@ -187,9 +187,10 @@ void FPropertyUtil::WriteNewLine(FOutputStream& rStream, int Indentation)
 // Name:		ReadINI
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::ReadINI(FInputStream& rStream, FPropertyTreeStringKey& rProperties)
+bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rProperties)
 {
-	if (!rStream.IsReady())
+	FBlockFileReader File(Filename);
+	if (!File.IsReady())
 		return false;
 
 	rProperties.Clear();
@@ -197,13 +198,14 @@ bool FPropertyUtil::ReadINI(FInputStream& rStream, FPropertyTreeStringKey& rProp
 	FPropertyTreeStringKey* pSection = nullptr;
 
 	LScanner Scanner;
+	FString SectionName;
 	LToken Token = T_UNASSIGNED;
 	LToken LastToken = T_UNASSIGNED;
 
 	int LineNumber = 0;
 	int ExpectedTokens = T_IDENTIFIER;
 
-	while (Scanner.ParseNext(rStream))
+	while (Scanner.ParseNext(File))
 	{
 		Token = Scanner.IdentifyToken(true);
 
@@ -214,9 +216,24 @@ bool FPropertyUtil::ReadINI(FInputStream& rStream, FPropertyTreeStringKey& rProp
 				bool bSection = Scanner.GetOutput()[0] == '[';
 				if (bSection)
 				{
-					FString SectionName = Scanner.GetOutput();
-					SectionName.RemoveAll('[');
-					SectionName.RemoveAll(']');
+					// Use entire line as key so we include spaces
+					SectionName = Scanner.GetOutput();
+					Scanner.ParseNextLine(File);
+					if (Scanner.GetOutput().IsNonEmpty())
+					{
+						SectionName += ' ';
+						SectionName += Scanner.GetOutput();
+					}
+
+					if (SectionName.GetLast() != ']')
+					{
+						ReportError(File, "invalid section syntax, last character must be ]", Scanner.GetLineNumber());
+						return false;
+					}
+
+					// Remove section markers
+					SectionName.RemoveAt(0);
+					SectionName.PopBack();
 
 					pSection = &rProperties.GetContainer(SectionName);
 					ExpectedTokens = T_IDENTIFIER;
@@ -228,7 +245,7 @@ bool FPropertyUtil::ReadINI(FInputStream& rStream, FPropertyTreeStringKey& rProp
 			{
 				FPropertyTreeStringKey* pTree = pSection ? pSection : &rProperties;
 		 		FProperty* pProperty = &pTree->GetProperty(Scanner.GetOutputPrev());
-				Scanner.ParseNextLine(rStream);
+				Scanner.ParseNextLine(File);
 				pProperty->SetValue(Scanner.GetOutput());
 				ExpectedTokens = T_IDENTIFIER;
 				break;
@@ -245,9 +262,10 @@ bool FPropertyUtil::ReadINI(FInputStream& rStream, FPropertyTreeStringKey& rProp
 // Name:		WriteINI
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::WriteINI(FOutputStream& rStream, const FPropertyTreeStringKey& Properties)
+bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringKey& Properties)
 {
-	if (!rStream.IsReady())
+	FBlockFileWriter File(Filename);
+	if (!File.IsReady())
 		return false;
 
 	FString Value;
@@ -261,10 +279,10 @@ bool FPropertyUtil::WriteINI(FOutputStream& rStream, const FPropertyTreeStringKe
 			bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
 			F_ASSERT(bValueOK);
 
-			FStreamUtil::WriteString(rStream, PropertyIt.GetKey());
-			FStreamUtil::WriteString(rStream, "=");
-			FStreamUtil::WriteString(rStream, Value);
-			FStreamUtil::WriteNewLine(rStream);
+			FStreamUtil::WriteString(File, PropertyIt.GetKey());
+			FStreamUtil::WriteString(File, "=");
+			FStreamUtil::WriteString(File, Value);
+			FStreamUtil::WriteNewLine(File);
 
 			++PropertyIt;
 		}
@@ -273,7 +291,7 @@ bool FPropertyUtil::WriteINI(FOutputStream& rStream, const FPropertyTreeStringKe
 	// Save containers
 	while (ContainerIt.IsValid())
 	{
-		FStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");
+		FStreamUtil::WriteLine(File, "[" + ContainerIt.GetKey() + "]");
 
 		FPropertyTreeStringKey::LPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
 		while (PropertyIt.IsValid())
@@ -281,15 +299,15 @@ bool FPropertyUtil::WriteINI(FOutputStream& rStream, const FPropertyTreeStringKe
 			bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
 			F_ASSERT(bValueOK);
 
-			FStreamUtil::WriteString(rStream, PropertyIt.GetKey());
-			FStreamUtil::WriteString(rStream, "=");
-			FStreamUtil::WriteString(rStream, Value);
-			FStreamUtil::WriteNewLine(rStream);
+			FStreamUtil::WriteString(File, PropertyIt.GetKey());
+			FStreamUtil::WriteString(File, "=");
+			FStreamUtil::WriteString(File, Value);
+			FStreamUtil::WriteNewLine(File);
 
 			++PropertyIt;
 		}
 
-		FStreamUtil::WriteNewLine(rStream);
+		FStreamUtil::WriteNewLine(File);
 
 		++ContainerIt;
 	}

@@ -62,6 +62,8 @@ public:
 	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
 	// Scancode event
 	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
+	// Called when begin dragging
+	virtual FSharedPtr<FWidget> OnDragSelectable() { return FSharedPtr<FWidget>(); }
 
 	// Selects this widget
 	void Select(FUserInterface*, FWidgetSelectMode Mode);
@@ -111,6 +113,8 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Update
 	virtual void OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo&) { m_pArrangedWidget = &ArrangedWidget; }
+	// Called when begin dragging
+	virtual FArray<FSharedPtr<FWidget>> OnDrag();
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
