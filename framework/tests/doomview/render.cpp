@@ -7,27 +7,27 @@
 
 const fp32 NEARCLIP = 1.0f;
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DRenderContext
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay)
 {
 	m_Heap.Create(F_KIBIBYTES(256));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~DRenderContext
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 DRenderContext::~DRenderContext()
 {
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	BeginFrame
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::BeginFrame(const DRenderView* pView)
 {
 	m_pView = pView;
@@ -42,10 +42,10 @@ void DRenderContext::BeginFrame(const DRenderView* pView)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	EndFrame
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::EndFrame()
 {
 	RenderPlanes();
@@ -55,10 +55,10 @@ void DRenderContext::EndFrame()
 	m_Planes.Clear();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	AddPlaneColumn
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture* pTexture, uint8 LightLevel)
 {
 	F_ASSERT(x >= 0 && x < VP_WIDTH && y0 < y1 && y0 >= 0 && y1 <= VP_HEIGHT);
@@ -100,10 +100,10 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 	pPlane->ExpandColumnSpan(x, y0, y1);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderPlanes
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::RenderPlanes()
 {
 	fp32 Horizon = m_pView->GetShearing() - VP_HEIGHT/2;
@@ -234,10 +234,10 @@ void DRenderContext::RenderPlanes()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderWall
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2& Wp1, fp32 WyTop, fp32 WyBottom, fp32 Tu0, fp32 Tu1, DTexture* pTexture, DTexture* pFloorTexture, DTexture* pCeilingTexture, uint8 LightLevel)
 {
 	// Convensions:
@@ -457,10 +457,10 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderColumn
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture)
 {
 	int ClipUpper = m_Clip[x].m_Upper;
@@ -504,10 +504,10 @@ void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DebugLine
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 {
 	vec3 Vp0 = m_pView->Transform(Wp0);
@@ -531,10 +531,10 @@ void DRenderContext::DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 	m_pDisplay->Line(Sx0, Sy0, Sx1, Sy1, Color);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	DebugVector
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 {
 	vec3 v = Wp1 - Wp0;

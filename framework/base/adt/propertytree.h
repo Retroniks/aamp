@@ -369,9 +369,9 @@ const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainer(LKeyCRef Key) const
 template <typename TKEY>
 FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Path)
 {
-	int iSeparator = Path.Find('/');
+	int iSeparator = Path.Find(':');
 	if (iSeparator >= 0)
-		return GetContainer(Path).GetContainerFromPath(Path.GetSubstring(iSeparator + 1));
+		return GetContainer(Path.GetSubstring(0, iSeparator)).GetContainerFromPath(Path.GetSubstring(iSeparator + 1));
 	else
 		return GetContainer(Path);
 }
@@ -385,7 +385,7 @@ const FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainerFromPath(LKeyCRef Pa
 {
 	int iSeparator = Path.Find(':');
 	if (iSeparator >= 0)
-		return GetContainer(Path).GetContainerFromPath(Path.GetSubstring(iSeparator + 1));
+		return GetContainer(Path.GetSubstring(0, iSeparator)).GetContainerFromPath(Path.GetSubstring(iSeparator + 1));
 	else
 		return GetContainer(Path);
 }

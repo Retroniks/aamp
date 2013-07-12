@@ -4,7 +4,7 @@
 
 using namespace NFramework;
 
-int main(int nArgs, char** ppArgs)
+int FMain(int nArgs, const char** ppArgs)
 {
 	if (nArgs < 3)
 	{

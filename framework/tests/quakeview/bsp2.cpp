@@ -1,10 +1,10 @@
 #include "bsp2.h"
 #include "rasterizer.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Render
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::Render(QRasterizer& Raster, const vec3& ViewPos)
 {
 	Raster.RasterBegin();
@@ -27,10 +27,10 @@ void BSP2World::Render(QRasterizer& Raster, const vec3& ViewPos)
 }
 
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderBackToFront
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::RenderBackToFront(class QRasterizer& Raster, const BSP2Cluster& Cluster, const vec3& ViewPos, int iNode)
 {
 	if (iNode < 0)
@@ -49,10 +49,10 @@ void BSP2World::RenderBackToFront(class QRasterizer& Raster, const BSP2Cluster& 
 	RenderBackToFront(Raster, Cluster, ViewPos, m_Nodes[iNode].m_iChilden[iChild]);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderLeaf
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 {
 	int nLeafFace = pLeaf->m_nLeafFace;
@@ -86,10 +86,10 @@ void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderFace
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::RenderFace(QRasterizer& Raster, const vec3& Normal, uint16* piV, int nV)
 {
 	vec3 v[3];
@@ -106,10 +106,10 @@ void BSP2World::RenderFace(QRasterizer& Raster, const vec3& Normal, uint16* piV,
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FindLeaf
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 const BSP2Leaf* BSP2World::FindLeaf(const vec3& Position) const
 {
 	int32 iNode = 0;

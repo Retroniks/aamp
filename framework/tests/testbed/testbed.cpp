@@ -54,7 +54,7 @@ public:
 	}
 };
 
-int main(int nArgs, char** ppArgs)
+int FMain(int nArgs, const char** ppArgs)
 {
 	FAtomic32 Atomic32(1);
 	FAtomicFlag AtomicFlag;

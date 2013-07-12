@@ -161,7 +161,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 	pRoot->WriteTable(BitWriter);
 
 	// Write bitstream
-	for (int i = 0; i < nBytes; i++)
+	while (nBytes--)
 	{
 		uint8 Byte = rIn.Read<uint8>();
 		const FString& BitCode = pBitCodes[Byte];

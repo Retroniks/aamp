@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/adt/string.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/conc/mutex.h>
 
 class FSystem;
@@ -28,8 +28,8 @@ enum
 // ----------------------------------------------------------------
 struct FSystemInfo
 {
-	// Path to executable
-	FString m_ExePath;
+	// Path to executable directory
+	FPath m_ExeDirectoryPath;
 	// Number of hardware threads
 	int32 m_nHardwareThreads;
 };
@@ -110,7 +110,7 @@ public:
 	// Post a message to all subsystems
 	void BroadcastMessage(const FSystemMessage&);
 	// Retrieve system info
-	const FSystemInfo* GetInfo() const { return &m_SystemInfo; }
+	const FSystemInfo& GetInfo() const { return m_SystemInfo; }
 
 	// Returns the global system instance
 	static FSystem& GetInstance();

@@ -1,17 +1,17 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: vectormath.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include "vectormath.h"
 #include "math.h"
 #include "mat4.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LookAt
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 mat4 FVectorMath::LookAt(const vec3& View, const vec3& Up)
 {
 	vec3 z = View;
@@ -26,10 +26,10 @@ mat4 FVectorMath::LookAt(const vec3& View, const vec3& Up)
 	return M;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LookAt
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 mat4 FVectorMath::LookAt(const vec3& Position, const vec3& View, const vec3& Up)
 {
 	mat4 M = LookAt(View, Up);
@@ -37,10 +37,10 @@ mat4 FVectorMath::LookAt(const vec3& Position, const vec3& View, const vec3& Up)
 	return M;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ProjectionOrtho
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 mat4 FVectorMath::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
 {
 	fp32 invxdelta = 1.0f / (xmax - xmin);
@@ -61,10 +61,10 @@ mat4 FVectorMath::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp
 	return M;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ProjectionPerspective
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 mat4 FVectorMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
 	fp32 f = 1.0f / FMath::Tan(Fov * 0.5f);
@@ -82,10 +82,10 @@ mat4 FVectorMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 F
 	return M;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetCameraVectors
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
 	rUp = ViewMat.GetRow(1);
@@ -93,10 +93,10 @@ void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rR
 	rRight = ViewMat.GetRow(0);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ComputeArealCoordinates
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FVectorMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps)
 {
 	vec2 e10 = p1 - p0;
@@ -120,10 +120,10 @@ bool FVectorMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const 
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ComputeSphericalCoordinate
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 vec3 FVectorMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
 	fp32 SinPhi = FMath::Sin(Phi);
@@ -131,10 +131,10 @@ vec3 FVectorMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi,
 	return vec3(Radius * FMath::Cos(Theta) * SinPhi, Radius * FMath::Cos(Phi), Radius * FMath::Sin(Theta) * SinPhi);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ClosestPointOnLine
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 vec2 FVectorMath::ComputeClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec2& LineEndPoint)
 {
 	vec2 LineDirection = LineEndPoint - LineStartPoint;
@@ -155,10 +155,10 @@ vec2 FVectorMath::ComputeClosestPointOnLine(const vec2& Point, const vec2& LineS
 	return LineStartPoint + LineDirection * t;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ClosestPointOnLine
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 vec3 FVectorMath::ComputeClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec3& LineEndPoint)
 {
 	vec3 LineDirection	= LineEndPoint - LineStartPoint;
@@ -179,10 +179,10 @@ vec3 FVectorMath::ComputeClosestPointOnLine(const vec3& Point, const vec3& LineS
 	return LineStartPoint + LineDirection * t;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	ClosestPointOnPlane
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 vec3 FVectorMath::ComputeClosestPointOnPlane(const vec3& Point, const vec3& PlaneOrigin, const vec3& PlaneNormal)
 {
 	vec3 v = Point - PlaneOrigin;
@@ -194,10 +194,10 @@ vec3 FVectorMath::ComputeClosestPointOnPlane(const vec3& Point, const vec3& Plan
 #ifdef FOOBAR
 
 /*
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RandomSphereCoords
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 vec3 RandomSphereCoords(fp32 Radius)
 {
 	fp32 Phi	= PI * NFoo::Randomfp3232();
@@ -209,10 +209,10 @@ vec3 RandomSphereCoords(fp32 Radius)
 }
 */
 /*
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PointOnLine
 // Description: Check if a point lies on a line
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_LineEndPoint)
 {
 	if (_Point == _LineStartPoint || _Point == _LineEndPoint)
@@ -236,10 +236,10 @@ bool PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_L
 }
 */
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	IsPointInsideTriangle
 // Description: Check if a point lies inside a triangle
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool IsPointInsideTriangle(const vec2& p, const vec2& v0, const vec2& v1, const vec2& v2, fp32 Epsilon)
 {
 	vec2 n, v;
@@ -268,10 +268,10 @@ bool IsPointInsideTriangle(const vec2& p, const vec2& v0, const vec2& v1, const 
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PointInsideTriangle
 // Description: Check if a point lies inside a triangle
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool IsPointInsideTriangle(const vec3& p, const vec3& v0, const vec3& v1, const vec3& v2, const vec3& n, fp32 Epsilon)
 {
 	vec3 v, EdgeNormal;
@@ -297,10 +297,10 @@ bool IsPointInsideTriangle(const vec3& p, const vec3& v0, const vec3& v1, const 
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LineSegmentIntersectionTest
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1, const vec2& e1)
 {
 	fp32 u,n = (e1.y - s1.y)*(e0.x - s0.x) - (e1.x - s1.x)*(e0.y - s0.y);
@@ -321,10 +321,10 @@ bool LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1,
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PointInsidePolygon
 // Description: Check if a point lies inside a polygon
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool PointInsidePolygon(const vec3& _Point, int32 _NumVertices, const vec3 _aVertices[], const vec3& _Normal)
 {
 	if (_NumVertices < 3)
@@ -348,10 +348,10 @@ bool PointInsidePolygon(const vec3& _Point, int32 _NumVertices, const vec3 _aVer
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PointBoxIntersectionTest
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool PointBoxIntersectionTest(const vec3& _Point, const vec3& _BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
 {
 	if (_Point.x > _BoxCenter.x - _BoxWidth  && _Point.x < _BoxCenter.x + _BoxWidth &&
@@ -362,10 +362,10 @@ bool PointBoxIntersectionTest(const vec3& _Point, const vec3& _BoxCenter, fp32 _
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LinePlaneIntersectionTest
 // Description: Check if a line intersects a plane
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _PlaneOrigin, const vec3& _PlaneNormal, vec3& _rIntersectionPoint)
 {
 	fp32 OriginDistance = -_PlaneOrigin.Dot(_PlaneNormal);
@@ -382,10 +382,10 @@ bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEnd
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LinePlaneIntersectionTest
 // Description: Check if a line intersects a plane
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _PlaneOrigin, const vec3& _PlaneNormal, vec3& _rIntersectionPoint, fp32& _rWeight)
 {
 	fp32 OriginDistance = -_PlaneOrigin.Dot(_PlaneNormal);
@@ -415,10 +415,10 @@ bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEnd
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LineTriIntersectionTest
 // Description: Check if a line intersects a triangle
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal)
 {
 	fp32 OriginDistance = -_Normal.Dot(_Vertex0);
@@ -438,10 +438,10 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LineTriIntersectionTest
 // Description: Check if a line intersects a triangle
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _LightDirection, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal)
 {
 	fp32 OriginDistance = -_Normal.Dot(_Vertex0);
@@ -461,11 +461,11 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LineTriIntersectionTest
 // Description: Check if a line intersects a triangle and
 //				returns the intersection point
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal, vec3& _rIntersectionPoint)
 {
 	fp32 OriginDistance = -_Normal.Dot(_Vertex0);
@@ -485,10 +485,10 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LineCubeInsersectionTest
 // Description: Check if a line intersects a cube
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool LineCubeInsersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _CubeCenter, fp32 _CubeSize)
 {
 	if (_LineStartPoint.x < _CubeCenter.x + _CubeSize && _LineStartPoint.x > _CubeCenter.x - _CubeSize &&
@@ -587,10 +587,10 @@ public bool Intersects(Ray ray,  fp32 maxT)
 }
 */
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SphereTriEdgesIntersectionTest
 // Description: Check if a sphere collides with triangle edge
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, vec3& _IntersectionNormal, fp32& _Distance)
 {
 	vec3 IntersectionNormals[3];
@@ -656,10 +656,10 @@ bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadiu
 	return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SphereTriIntersectionTest
 // Description: Check if a sphere collides with a triangle
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool SphereTriIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal, vec3& _IntersectionNormal, fp32& _Distance)
 {
 	fp32 Distance = _Normal.Dot(_SphereCenter) - _Normal.Dot(_Vertex0);
@@ -691,10 +691,10 @@ bool SphereTriIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, co
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SphereBoxIntersectionTest
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool SphereBoxIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
 {
 	fp32 Distance = 0.0f;
@@ -760,19 +760,19 @@ bool SphereBoxIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, co
 	return Distance < _SphereRadius * _SphereRadius;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SphereCubeIntersectionTest
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool SphereCubeIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _CubeCenter, fp32 _CubeSize)
 {
 	return SphereBoxIntersectionTest(_SphereCenter, _SphereRadius, _CubeCenter, _CubeSize, _CubeSize, _CubeSize);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	SphereSphereIntersectionTest
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool SphereSphereIntersectionTest(const vec3& _Sphere1Center, fp32 _Sphere1Radius, const vec3& _Sphere2Center, fp32 _Sphere2Radius)
 {
 	if ((_Sphere1Center - _Sphere2Center).GetLength() < _Sphere1Radius + _Sphere2Radius)
@@ -781,10 +781,10 @@ bool SphereSphereIntersectionTest(const vec3& _Sphere1Center, fp32 _Sphere1Radiu
 		return false;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	BoxFaceIntersectionTest
 // Description: Check if a box collides with a triangle
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool BoxFaceIntersectionTest(const vec3& _BoxCenter, fp32 _BoxXSize, fp32 _BoxYSize, fp32 _BoxZSize, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2)
 {
 	//======================== X-tests ========================

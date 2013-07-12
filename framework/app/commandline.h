@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/string.h>
+#include <framework/base/adt/path.h>
 
 // ----------------------------------------------------------------
 // Class:		FCommandLine
@@ -63,7 +63,7 @@ public:
 	// Returns the arguments that not belong to any command
 	void GetExecutableArguments(FArray<FStaticString>& rArguments) { rArguments = m_ExeArguments; }
 	// Returns the executable path
-	FStaticString GetExecutablePath() const { return m_ExePath; }
+	FPath GetExeDirectoryPath() const { return m_ExeDirectoryPath; }
 
 	// Utility function for printing error messages
 	void PrintError(const FString& Message);
@@ -75,5 +75,5 @@ private:
 	FArrayInplace<LParsedCommand, 4, true> m_Commands;
 	FArray<FStaticString> m_ExeArguments;
 	FArray<FString> m_SwitchValues;
-	FStaticString m_ExePath;
+	FPath m_ExeDirectoryPath;
 };

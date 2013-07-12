@@ -244,3 +244,20 @@ void FSpinLock::Unlock() const
 {
 	m_Lock.Exchange(0);
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	main
+// Description: N/A
+// ----------------------------------------------------------------
+int main(int nArgs, const char** ppArgs)
+{
+	extern int FMain(int nArgs, const char** ppArgs);
+
+	// Update executable path
+	FSystemInfo& rSysInfo = const_cast<FSystemInfo&>(FSystem::GetInstance().GetInfo());
+	rSysInfo.m_ExeDirectoryPath = FPath::FilenameConstruct(ppArgs[0]).GetDirectories();
+
+	return FMain(nArgs, ppArgs);	
+}

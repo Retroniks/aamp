@@ -25,7 +25,7 @@ public:
 	~FApplication();
 
 	// Main entry
-	int Main(int nArgs, char** ppArgs);
+	int Main(int nArgs, const char** ppArgs);
 
 	// Initialize app
 	virtual bool Initialize() { return true; }

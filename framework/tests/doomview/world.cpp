@@ -2,10 +2,10 @@
 #include "display.h"
 #include "world.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Render
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWorld::Render(DRenderContext* pRC)
 {
 	int iRootNode = m_Nodes.GetLength() - 1;
@@ -13,10 +13,10 @@ void DWorld::Render(DRenderContext* pRC)
 	RenderNode(pRC, iRootNode);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderNode
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 {
 	if (!pRC->IsColumnsLeft())
@@ -48,10 +48,10 @@ void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderSubsector
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWorld::RenderSubsector(DRenderContext* pRC, uint16 iSubsector)
 {
 	const DSubsector& Subsector = m_Subsectors[iSubsector];
@@ -71,10 +71,10 @@ void DWorld::RenderSubsector(DRenderContext* pRC, uint16 iSubsector)
 	pRC->m_Stat_SubsectorsRendered++;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderSegment
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWorld::RenderSegment(DRenderContext* pRC, DLineSeg* pSeg)
 {
 	const DVertex& v0 = m_Vertices[pSeg->m_iVertex0];
@@ -119,10 +119,10 @@ void DWorld::RenderSegment(DRenderContext* pRC, DLineSeg* pSeg)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RenderBlueprint
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWorld::RenderBlueprint(DRenderContext* pRC)
 {
 	DDisplay* pDisplay = pRC->GetDisplay();
@@ -156,10 +156,10 @@ void DWorld::RenderBlueprint(DRenderContext* pRC)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	OnLoad
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWorld::OnLoad()
 {
 	// Retrive sector pointer for each Subsector/subsector
@@ -182,10 +182,10 @@ void DWorld::OnLoad()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetSector
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 const DSector* DWorld::GetSector(const vec2& p)
 {
 	int iNode = m_Nodes.GetLength()-1;

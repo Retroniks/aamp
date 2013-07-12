@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: glyphcache.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #include "glyphcache.h"
 #include "font.h"
@@ -10,10 +10,10 @@
 #include <framework/sdk/freetype/include/ft2build.h>
 #include FT_FREETYPE_H
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GlyphCompare
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGlyph1, void* pContext)
 {
 	int32 Area0 = (pGlyph0->m_MaxUV[0] - pGlyph0->m_MinUV[0]) * (pGlyph0->m_MaxUV[1] - pGlyph0->m_MinUV[1]);
@@ -22,10 +22,10 @@ static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGly
 	return Area0 < Area1;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GlyphBlit
 // Description: Blit the glyph bitmap to an image
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Position)
 {
 	const uint8* pSrc = Glyph.m_pBitmap;
@@ -40,28 +40,28 @@ static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Positi
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FGlyphCache
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FGlyphCache::FGlyphCache()
 {
 	m_bStale = true;
 	m_Frame = 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	~FGlyphCache
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FGlyphCache::~FGlyphCache()
 {
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FGlyphCache::Create(int Width, int Height)
 {
 	F_ASSERT(FMath::IsPow2(Width) && FMath::IsPow2(Height));
@@ -74,10 +74,10 @@ void FGlyphCache::Create(int Width, int Height)
 	m_Packer.Reset(FNew FAtlasPacker(m_Bitmap));
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	BuildTexture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FGlyphCache::BuildTexture()
 {
 	if (m_bStale)
@@ -110,10 +110,10 @@ void FGlyphCache::BuildTexture()
 	m_Frame++;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CacheGlyph
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 {
 	uint64 Key = pFont->GetGlyphKey(Char);
@@ -183,10 +183,10 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 	return *pCachedGlyph;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	RepackAllGlyphs
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 {
 	LGlyphMap::LIterator It;

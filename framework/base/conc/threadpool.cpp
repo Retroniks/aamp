@@ -81,7 +81,7 @@ FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
 #endif
 
 	if (nWorkerThreads == F_THREADPOOL_THREADS_AUTODETECT)
-		nWorkerThreads = FSystem::GetInstance().GetInfo()->m_nHardwareThreads;
+		nWorkerThreads = FSystem::GetInstance().GetInfo().m_nHardwareThreads;
 
 	m_bNeedSort = false;
 	m_hNextHandle = 0;

@@ -52,7 +52,7 @@ FApplication::~FApplication()
 // Function:	Main
 // Description: N/A
 // ----------------------------------------------------------------
-int FApplication::Main(int nArgs, char** ppArgs)
+int FApplication::Main(int nArgs, const char** ppArgs)
 {
 	FSystem* pSystem = &FSystem::GetInstance();
 

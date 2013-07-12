@@ -65,7 +65,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclarati
 	m_SwitchValues.Clear();
 
 	// First argument is always the executable name
-	m_ExePath = ppArgs[0];
+	m_ExeDirectoryPath = FPath::FilenameConstruct(ppArgs[0]).GetDirectories();
 
 	// Parse command line
 	FString SwitchName;

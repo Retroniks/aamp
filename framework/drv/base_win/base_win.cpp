@@ -27,8 +27,6 @@
 #undef CreateDirectory
 #undef GetCurrentDirectory
 
-int main(int nArgs, char** ppArgs);
-
 static void SetupSignalCallbacks();
 
 // ----------------------------------------------------------------
@@ -422,27 +420,15 @@ uint32 FAtomicCompareExchange	(uint32& rDst, uint32 Cmp, uint32 Val)	{ return In
 void* FAtomicExchange			(void*& rDst, void* Val)				{ return InterlockedExchangePointer((volatile PVOID*)&rDst, Val); }
 void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return InterlockedCompareExchangePointer((volatile PVOID*)&rDst, Val, Cmp); }
 */
+
 // ----------------------------------------------------------------
 // Function:	WinMain
 // Description: N/A
 // ----------------------------------------------------------------
 int WINAPI WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in LPSTR lpCmdLine, __in int nShowCmd)
 {
-	FArrayInplace<FString, 8, true> Args;
-	FArrayInplacePOD<char*, 8, true> ArgsPtr;
-	{
-		FString ArgString = GetCommandLine();
-		ArgString.Split(Args);
-	}
-
-	for (int i = 0; i < Args.GetLength(); i++)
-		ArgsPtr.PushBack(Args[i].GetPtr());
-
-	// Retrieve system info
-	FSystemInfo* pSysInfo = const_cast<FSystemInfo*>(FSystem::GetInstance().GetInfo());
-	pSysInfo->m_ExePath = FPath::FilenameConstruct(Args[0]).GetDirectories();
-
-	return main(Args.GetLength(), ArgsPtr.GetPtr());
+	extern int main(int nArgs, const char** ppArgs);
+	return main(__argc, (const char**)__argv);
 }
 
 #endif

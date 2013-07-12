@@ -43,10 +43,10 @@ void DecompressVis(uint8* in, uint8* out, int nClusters)
 	} while (out_p - out < row);
 }		 
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Load
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool BSP2World::Load(FInputStream& rStream)
 {
 	BSP2Header Header;
@@ -70,10 +70,10 @@ bool BSP2World::Load(FInputStream& rStream)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Nodes
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_Nodes(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_NODES];
@@ -95,10 +95,10 @@ void BSP2World::LoadLump_Nodes(FInputStream& rStream, const BSP2Header& Header)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Leafs
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_Leafs(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_LEAFS];
@@ -122,10 +122,10 @@ void BSP2World::LoadLump_Leafs(FInputStream& rStream, const BSP2Header& Header)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Edges
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_Edges(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_EDGES];
@@ -142,10 +142,10 @@ void BSP2World::LoadLump_Edges(FInputStream& rStream, const BSP2Header& Header)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Faces
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_Faces(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_FACES];
@@ -170,10 +170,10 @@ void BSP2World::LoadLump_Faces(FInputStream& rStream, const BSP2Header& Header)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Planes
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_Planes(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_PLANES];
@@ -191,10 +191,10 @@ void BSP2World::LoadLump_Planes(FInputStream& rStream, const BSP2Header& Header)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Vertices
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_Vertices(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_VERTICES];
@@ -208,10 +208,10 @@ void BSP2World::LoadLump_Vertices(FInputStream& rStream, const BSP2Header& Heade
 		rStream >> m_Vertices[i];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_FaceEdges
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_FaceEdges(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_FACEEDGETABLE];
@@ -225,10 +225,10 @@ void BSP2World::LoadLump_FaceEdges(FInputStream& rStream, const BSP2Header& Head
 		rStream >> m_iFaceEdges[i];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_LeafFaces
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_LeafFaces(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_LEAFFACETABLE];
@@ -242,10 +242,10 @@ void BSP2World::LoadLump_LeafFaces(FInputStream& rStream, const BSP2Header& Head
 		rStream >> m_iLeafFaces[i];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Visibility
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void BSP2World::LoadLump_Visibility(FInputStream& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_VISIBILITY];

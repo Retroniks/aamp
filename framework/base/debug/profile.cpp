@@ -1,8 +1,8 @@
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // File: profile.cpp
 //
 // Copyright (C) Markus Buretorp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 
 #ifdef F_ENABLE_PROFILE
 
@@ -42,10 +42,10 @@ FProfileMeasureScope::~FProfileMeasureScope()
 	FProfiler::PopScope(FSystem::GetTime() - m_StartTime);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Reset
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FProfiler::Reset()
 {
 	F_ASSERT(ms_RootScope.m_iSuper == -1);
@@ -73,10 +73,10 @@ void FProfiler::Reset()
 		ms_Heap.Create(128*1024);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PushScope
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FProfiler::PushScope(FScope* pScope)
 {
 	F_SCOPE_LOCK_MUTEX(g_ProfileMutex);
@@ -88,10 +88,10 @@ void FProfiler::PushScope(FScope* pScope)
 	ms_AllScopes.PushBack(pScope);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	PopScope
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FProfiler::PopScope(fp64 TimeSec)
 {
 	F_SCOPE_LOCK_MUTEX(g_ProfileMutex);
@@ -101,10 +101,10 @@ void FProfiler::PopScope(fp64 TimeSec)
 	ms_iActiveScope = pActiveScope->m_iSuper;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CompileGraph
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FProfiler::CompileGraph(FScopeGraph& rGraph, bool bCollapse)
 {
 	int nScopes = ms_AllScopes.GetLength();
@@ -119,10 +119,10 @@ void FProfiler::CompileGraph(FScopeGraph& rGraph, bool bCollapse)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TraceScopes
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
@@ -143,19 +143,19 @@ void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	TraceScopes
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FProfiler::TraceScopes()
 {
 	ms_bTrace = true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	CompileTopList
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 {
 	FArrayPOD<FScope*> SortedScopes;
@@ -172,10 +172,10 @@ void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 		ms_TopScopes[i] = *SortedScopes[i];
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetActiveScope
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FScope* FProfiler::GetActiveScope()
 {
 	return ms_AllScopes[ms_iActiveScope];

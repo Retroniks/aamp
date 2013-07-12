@@ -209,10 +209,10 @@ struct DWad_TextureDef
 	int16 m_nPatches;
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Open
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 bool DWad::Open(const FString& Filename)
 {
 	m_bHexen = false;
@@ -255,10 +255,10 @@ bool DWad::Open(const FString& Filename)
 	return true;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	Close
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::Close()
 {
 	m_LoadedTextures.DeleteClear();
@@ -266,10 +266,10 @@ void DWad::Close()
 	m_File.Close();
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadMap
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 {
 	FTraceMessage("Loading Map : %s\n", Name.GetUpperCase().GetPtr());
@@ -297,10 +297,10 @@ FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 	return World;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump(DWorld* pWorld, int iEntry)
 {
 	const LDirectoryEntry& Entry = m_Directory[iEntry];
@@ -345,10 +345,10 @@ void DWad::LoadLump(DWorld* pWorld, int iEntry)
 		LoadLump_Things(pWorld, Entry.m_Size);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Vertices
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_Vertices(DWorld* pWorld, int LumpSize)
 {
 	DWad_Vertex Vertex;
@@ -367,10 +367,10 @@ void DWad::LoadLump_Vertices(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * VERTEXES : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_LineDefs
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_LineDefs(DWorld* pWorld, int LumpSize)
 {
 	DWad_LineDef LineDef;
@@ -391,10 +391,10 @@ void DWad::LoadLump_LineDefs(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * LINEDEFS : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_LineDefs_Hexen
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_LineDefs_Hexen(DWorld* pWorld, int LumpSize)
 {
 	DWad_LineDef_Hexen LineDef;
@@ -415,10 +415,10 @@ void DWad::LoadLump_LineDefs_Hexen(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * LINEDEFS : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_SideDefs
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_SideDefs(DWorld* pWorld, int LumpSize)
 {
 	DWad_SideDef SideDef;
@@ -441,10 +441,10 @@ void DWad::LoadLump_SideDefs(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * SIDEDEFS : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Sectors
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_Sectors(DWorld* pWorld, int LumpSize)
 {
 	DWad_Sector Sector;
@@ -466,10 +466,10 @@ void DWad::LoadLump_Sectors(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * SECTORS  : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Subsectors
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_Subsectors(DWorld* pWorld, int LumpSize)
 {
 	DWad_Subsector Subsector;
@@ -488,10 +488,10 @@ void DWad::LoadLump_Subsectors(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * SSECTORS : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Segments
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_Segments(DWorld* pWorld, int LumpSize)
 {
 	DWad_Segment Segment;
@@ -512,10 +512,10 @@ void DWad::LoadLump_Segments(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * SEGS     : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Nodes
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_Nodes(DWorld* pWorld, int LumpSize)
 {
 	DWad_Node Node;
@@ -538,10 +538,10 @@ void DWad::LoadLump_Nodes(DWorld* pWorld, int LumpSize)
 	FTraceMessage(" * NODES    : %i\n", n);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadLump_Things
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadLump_Things(DWorld* pWorld, int LumpSize)
 {
 	DWad_Thing Thing;
@@ -558,10 +558,10 @@ void DWad::LoadLump_Things(DWorld* pWorld, int LumpSize)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	FindEntry
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 const DWad::LDirectoryEntry* DWad::FindEntry(const FString& Name)
 {
 	for (int i = m_Directory.GetLength(); i--;)
@@ -574,10 +574,10 @@ const DWad::LDirectoryEntry* DWad::FindEntry(const FString& Name)
 	return 0x0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadPlayPal
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadPlayPal()
 {
 	const LDirectoryEntry* pEntry = FindEntry("PLAYPAL");
@@ -596,10 +596,10 @@ void DWad::LoadPlayPal()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadColorMap
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadColorMap()
 {
 	const LDirectoryEntry* pEntry = FindEntry("COLORMAP");
@@ -610,10 +610,10 @@ void DWad::LoadColorMap()
 		m_File.Read(m_ColorMap.m_Data[i], 256);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadTextureDef
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadTextureDef(const char* pLumpName)
 {
 	const LDirectoryEntry* pEntry = FindEntry(pLumpName);
@@ -665,10 +665,10 @@ void DWad::LoadTextureDef(const char* pLumpName)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadFlat
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 DTexture* DWad::LoadFlat(const FString& Name)
 {
 	if (Name == "F_SKY1")
@@ -709,10 +709,10 @@ DTexture* DWad::LoadFlat(const FString& Name)
 	return pTexture;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadWall
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 DTexture* DWad::LoadWall(const FString& Name)
 {
 	if (Name == "-")
@@ -771,10 +771,10 @@ DTexture* DWad::LoadWall(const FString& Name)
 	return pTexture;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	LoadPicture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 void DWad::LoadPicture(const FString& Name, FBitmap& rBitmap)
 {
 	const LDirectoryEntry* pEntry = FindEntry(FString(Name).GetUpperCase());
@@ -827,10 +827,10 @@ void DWad::LoadPicture(const FString& Name, FBitmap& rBitmap)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 // Function:	GetLoadedTexture
 // Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ----------------------------------------------------------------
 const DTexture* DWad::GetLoadedTexture(const FString& Name) const
 {
 	uint32 Key = FHash32(Name.GetUpperCase());
