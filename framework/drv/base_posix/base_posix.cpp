@@ -140,10 +140,10 @@ void FSetCurrentDirectory(const FString& Directory)
 }
 
 // ----------------------------------------------------------------
-// Function:	Touch
+// Function:	FileTouch
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileSystem::Touch(const FString& Filename)
+void FFileSystem::FileTouch(const FString& Filename)
 {
 	utime(Filename.GetPtr(), NULL);
 }

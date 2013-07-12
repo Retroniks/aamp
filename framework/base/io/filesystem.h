@@ -26,6 +26,9 @@ public:
 		FILE_OPEN_WRITE,	// FileOpen file for write
 	};
 
+	// Traverse all files in a directory and subdirectories
+	static bool Walk(const class FPath&, bool bRecursive, class FFileSystemWalker*);
+
 	// Open a file for read/write
 	static FFileHandle FileOpen(const FString& Filename, LFileOpenMode Mode);
 	// Close an opened file
@@ -45,14 +48,15 @@ public:
 	// Returns the current position of the file cursor
 	static fint FilePosition(FFileHandle hFile);
 
-	// Traverse all files in a directory and subdirectories
-	static bool Walk(const class FPath&, bool bRecursive, class FFileSystemWalker*);
 	// Update timestamp of specified file
-	static void Touch(const FString& Filename);
+	static void FileTouch(const FString& Filename);
 	// Copy a file
-	static bool CopyFile(const FString& SourceFile, const FString& DestFile);
+	static bool FileCopy(const FString& SourceFile, const FString& DestFile);
 	// Checks if a file exists
 	static bool FileExist(const FString& Filename);
+	// Returns file timestamp
+	static uint64 FileTimestamp(const FString& Filename);
+	
 	// Checks if a directory exists
 	static bool DirectoryExists(const FString& Path);
 	// Creates a new directory
@@ -60,7 +64,7 @@ public:
 	// Set current working directory
 	static void DirectoryChange(const FString& Path);
 	// Returns the current working directory
-	static FString GetCurrentDirectory();
+	static FString DirectoryGetCurrent();
 };
 
 // ----------------------------------------------------------------

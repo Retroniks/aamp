@@ -292,7 +292,7 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 			m_RelativePath.PopDirectory();
 
 		if (!FFileSystem::DirectoryExists(m_RelativePath))
-			m_RelativePath = FPath::DirectoryConstruct(FFileSystem::GetCurrentDirectory());
+			m_RelativePath = FPath::DirectoryConstruct(FFileSystem::DirectoryGetCurrent());
 
 		ScheduleListingJob();
 	}

@@ -4,18 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <io.h>			// For access().
-#include <sys/types.h>	// For stat().
-#include <sys/stat.h>	// For stat().
 #include <stdio.h>
 #include <framework/base/adt/path.h>
 #include "filesystem.h"
 #include "file.h"
-
-#ifdef F_COMPILER_CL
-#	define access _access
-#	define stat _stat
-#endif
 
 // ----------------------------------------------------------------
 // Function:	FileOpen
@@ -122,22 +114,6 @@ bool FFileSystem::FileExist(const FString& Filename)
 	return FileReader.Open(Filename);
 }
 
-// ----------------------------------------------------------------
-// Function:	DirectoryExists
-// Description: N/A
-// ----------------------------------------------------------------
-bool FFileSystem::DirectoryExists(const FString& Path)
-{
-	if (access(Path.GetPtr(), 0) == 0)
-	{
-		struct stat status;
-		stat(Path.GetPtr(), &status);
-		return (status.st_mode & S_IFDIR) != 0;
-	}
-
-	return false;
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -177,5 +153,5 @@ void FFileTouchWalker::OnWalkFile(const FPath& ParentDirectory, const char* pNam
 	FPath Filename = ParentDirectory;
 	Filename += FPath::FilenameConstruct(pName);
 
-	FFileSystem::Touch(Filename);
+	FFileSystem::FileTouch(Filename);
 }

@@ -332,10 +332,10 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 }
 
 // ----------------------------------------------------------------
-// Function:	CopyFile
+// Function:	FileCopy
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::CopyFile(const FString& SourceFile, const FString& DestFile)
+bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
@@ -359,10 +359,10 @@ void FFileSystem::DirectoryChange(const FString& Path)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetCurrentDirectory
+// Function:	DirectoryGetCurrent
 // Description: N/A
 // ----------------------------------------------------------------
-FString FFileSystem::GetCurrentDirectory()
+FString FFileSystem::DirectoryGetCurrent()
 {
 	char Buffer[256];
 	GetCurrentDirectoryA(sizeof(Buffer), Buffer);
@@ -370,10 +370,20 @@ FString FFileSystem::GetCurrentDirectory()
 }
 
 // ----------------------------------------------------------------
-// Function:	Touch
+// Function:	DirectoryExists
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileSystem::Touch(const FString& Filename)
+bool FFileSystem::DirectoryExists(const FString& Path)
+{
+	DWORD dwAttrib = GetFileAttributes(Path.GetPtr());
+	return (dwAttrib != INVALID_FILE_ATTRIBUTES) && (dwAttrib & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+// ----------------------------------------------------------------
+// Function:	FileTouch
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileSystem::FileTouch(const FString& Filename)
 {
 	HANDLE handle;
 	FILETIME ft;
@@ -395,6 +405,24 @@ void FFileSystem::Touch(const FString& Filename)
 		SetFileTime(handle, (LPFILETIME)NULL, (LPFILETIME)NULL, &ft);
 		CloseHandle(handle);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	FileTimestamp
+// Description: N/A
+// ----------------------------------------------------------------
+uint64 FFileSystem::FileTimestamp(const FString& Filename)
+{
+	HANDLE hFile = CreateFile(Filename.GetPtr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+	if (hFile != INVALID_HANDLE_VALUE)
+	{
+		FILETIME ModifiedTime;
+		GetFileTime(hFile, nullptr, nullptr, &ModifiedTime);
+		CloseHandle(hFile);
+		return ((uint64)ModifiedTime.dwHighDateTime << 32) | (uint64)ModifiedTime.dwLowDateTime;
+	}
+
+	return 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
