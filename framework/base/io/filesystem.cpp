@@ -153,5 +153,5 @@ void FFileTouchWalker::OnWalkFile(const FPath& ParentDirectory, const char* pNam
 	FPath Filename = ParentDirectory;
 	Filename += FPath::FilenameConstruct(pName);
 
-	FFileSystem::FileTouch(Filename);
+	FFileSystem::FileTouch(Filename, false);
 }

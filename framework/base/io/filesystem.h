@@ -49,7 +49,7 @@ public:
 	static fint FilePosition(FFileHandle hFile);
 
 	// Update timestamp of specified file
-	static void FileTouch(const FString& Filename);
+	static void FileTouch(const FString& Filename, bool bAllowCreate);
 	// Copy a file
 	static bool FileCopy(const FString& SourceFile, const FString& DestFile);
 	// Checks if a file exists
