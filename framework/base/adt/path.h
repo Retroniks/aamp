@@ -12,7 +12,7 @@ class FString;
 
 // ----------------------------------------------------------------
 // Class:		FPath
-// Description: Represents a path with or without a filename
+// Description: Represents a path to a file or directory
 // ----------------------------------------------------------------
 class FPath
 {
@@ -27,12 +27,12 @@ public:
 
 	// Make empty
 	void Clear();
-	// Remove redundant ..
+	// Remove redundant .. in path
 	void CleanUp();
 	// Concatenate
 	void Concatenate(const FPath&);
 
-	// Remove trailing directory. Will keep filename
+	// Remove tail directory and keeps the filename
 	void PopDirectory();
 	// Remove directories
 	void StripDirectories();
@@ -48,7 +48,9 @@ public:
 
 	// Returns just the filename
 	FPath GetFilename() const;
-	// Returns all directories
+	// Returns just the tail directory (assumes there is no filename)
+	FPath GetDirectory() const;
+	// Returns all directories in the path
 	FPath GetDirectories() const;
 	// Returns file extension
 	FString GetFileExtension() const;
@@ -63,10 +65,10 @@ public:
 
 	// Returns true if empty
 	bool IsEmpty() const { return m_Path.IsEmpty(); }
-	// Returns true if a filename is present
-	bool IsFilename() const;
-	// Returns true if no filename is present
-	bool IsDirectory() const;
+	// Returns true if this is a path to a file
+	bool IsFilePath() const;
+	// Returns true if this is a path to a directory
+	bool IsDirectoryPath() const;
 
 	// Returns a reference to the internal string representation
 	operator const FString& () const { return GetString(); }

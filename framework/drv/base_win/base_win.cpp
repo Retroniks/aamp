@@ -279,7 +279,7 @@ void Mutex_Unlock(MutexT hMutex)
 // ----------------------------------------------------------------
 bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
-	FPath Path = PathPattern.GetDirectories();
+	FPath DirectoryPath = PathPattern.GetDirectories();
 	FString Pattern = PathPattern.GetFilename();
 
 	if (Pattern.IsEmpty())
@@ -289,14 +289,14 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 	// Find files
 	{
-		HANDLE hHandle = FindFirstFileA((Path.GetString() + Pattern).GetPtr(), &File);
+		HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + Pattern).GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
 			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnWalkFile(Path, File.cFileName);
+			pCallback->OnWalkFile(DirectoryPath, File.cFileName);
 		}
 		while (FindNextFileA(hHandle, &File));
 
@@ -305,23 +305,25 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 	// Find directories
 	{
-		HANDLE hHandle = FindFirstFileA((Path.GetString() + "*.").GetPtr(), &File);
+		HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + "*.").GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
 			if (File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnEnterDirectory(Path, File.cFileName);
+			pCallback->OnEnterDirectory(DirectoryPath, File.cFileName);
 
-			FPath SubDirectory = FPath::DirectoryConstruct(File.cFileName);
-			FPath NewPathPattern = Path + SubDirectory;
+			FPath NewDirectoryPath = DirectoryPath;
+			NewDirectoryPath += FPath::DirectoryConstruct(File.cFileName);
+
+			FPath NewPathPattern = NewDirectoryPath;
 			NewPathPattern.SetFilename(Pattern);
 
 			if (bRecursive)
 				FFileSystem::Walk(NewPathPattern, true, pCallback);
 
-			pCallback->OnLeaveDirectory();
+			pCallback->OnLeaveDirectory(NewDirectoryPath);
 		}
 		while (FindNextFileA(hHandle, &File));
 
@@ -335,9 +337,9 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 // Function:	FileCopy
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
+bool FFileSystem::FileCopy(const FString& SourceFilename, const FString& DestFilename)
 {
-	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
+	return CopyFileA(SourceFilename.GetPtr(), DestFilename.GetPtr(), false) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -347,6 +349,15 @@ bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestFile)
 bool FFileSystem::DirectoryCreate(const FString& Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), nullptr) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	DirectoryDelete
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::DirectoryDelete(const FString& Directory)
+{
+	return RemoveDirectoryA(Directory.GetPtr()) != 0;
 }
 
 // ----------------------------------------------------------------

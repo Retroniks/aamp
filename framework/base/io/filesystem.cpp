@@ -114,6 +114,15 @@ bool FFileSystem::FileExist(const FString& Filename)
 	return FileReader.Open(Filename);
 }
 
+// ----------------------------------------------------------------
+// Function:	FileDelete
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::FileDelete(const FString& Filename)
+{
+	return remove(Filename.GetPtr()) == 0;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -135,10 +144,10 @@ void FFileCollectWalker::OnWalkFile(const FPath& ParentDirectory, const char* pN
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	Traverse
+// Function:	Walk
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileTouchWalker::Traverse(const class FPath& Path, bool bRecursive)
+void FFileTouchWalker::Walk(const class FPath& Path, bool bRecursive)
 {
 	FFileTouchWalker Toucher;
 	FFileSystem::Walk(Path, bRecursive, &Toucher);

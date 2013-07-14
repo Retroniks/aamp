@@ -26,7 +26,7 @@ public:
 		FILE_OPEN_WRITE,	// FileOpen file for write
 	};
 
-	// Traverse all files in a directory and subdirectories
+	// Walk all files in a directory and subdirectories
 	static bool Walk(const class FPath&, bool bRecursive, class FFileSystemWalker*);
 
 	// Open a file for read/write
@@ -48,19 +48,23 @@ public:
 	// Returns the current position of the file cursor
 	static fint FilePosition(FFileHandle hFile);
 
+	// Checks if a file exists
+	static bool FileExist(const FString& Filename);
 	// Update timestamp of specified file
 	static void FileTouch(const FString& Filename, bool bAllowCreate);
 	// Copy a file
-	static bool FileCopy(const FString& SourceFile, const FString& DestFile);
-	// Checks if a file exists
-	static bool FileExist(const FString& Filename);
+	static bool FileCopy(const FString& SourceFilename, const FString& DestFilename);
+	// Delete a file
+	static bool FileDelete(const FString& Filename);
 	// Returns file timestamp
 	static uint64 FileTimestamp(const FString& Filename);
 	
-	// Checks if a directory exists
+	// Check if a directory exists
 	static bool DirectoryExists(const FString& Path);
-	// Creates a new directory
+	// Create a new directory
 	static bool DirectoryCreate(const FString& Directory);
+	// Delete a directory
+	static bool DirectoryDelete(const FString& Directory);
 	// Set current working directory
 	static void DirectoryChange(const FString& Path);
 	// Returns the current working directory
@@ -80,7 +84,7 @@ public:
 	// Called when stepping in to a directory
 	virtual void OnEnterDirectory(const FPath& ParentDirectory, const char* pName) { }
 	// Called when stepping out of a directory
-	virtual void OnLeaveDirectory() { }
+	virtual void OnLeaveDirectory(const FPath& Directory) { }
 };
 
 // ----------------------------------------------------------------
@@ -107,7 +111,7 @@ private:
 class FFileTouchWalker : public FFileSystemWalker
 {
 public:
-	static void Traverse(const class FPath&, bool bRecursive);
+	static void Walk(const class FPath&, bool bRecursive);
 
 	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
 };

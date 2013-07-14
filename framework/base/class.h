@@ -114,18 +114,10 @@ public:
 	FClassFactory();
 	~FClassFactory();
 
-	// Returns a raw pointer to a class created from from hash
-	static FClass* CreateRaw(uint32 Hash);
 	// Returns a raw pointer to a class created from from class name
-	static FClass* CreateRaw(const char* pClassName);
-	// Returns a raw pointer to a class created from from class name
-	static FClass* CreateRaw(const FString& ClassName);
+	static FClass* CreateRaw(const FStringHash& ClassName);
 	// Returns a smart pointer to a class created from from hash
-	static FClassSP Create(uint32 Hash);
-	// Returns a smart pointer to a class created from from class name
-	static FClassSP Create(const char* pClassName);
-	// Returns a smart pointer to a class created from from class name
-	static FClassSP Create(const FString& ClassName);
+	static FClassSP Create(const FStringHash& ClassName);
 	// Returns a smart pointer to a class created from C++ class type
 	template <typename T> static FSharedPtr<T> Create();
 

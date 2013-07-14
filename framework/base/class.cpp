@@ -31,7 +31,7 @@ FClassFactory::~FClassFactory()
 // Function:	CreateRaw
 // Description: N/A
 // ----------------------------------------------------------------
-FClass* FClassFactory::CreateRaw(uint32 Hash)
+FClass* FClassFactory::CreateRaw(const FStringHash& Hash)
 {
 	// FIXME: Linear search is a bad idea
 	for (int i = ms_nClasses; i--;)
@@ -40,34 +40,18 @@ FClass* FClassFactory::CreateRaw(uint32 Hash)
 			return ms_pClasses[i].m_pfnCreate();
 	}
 
-	FTraceMessage("[ClassFactory] Failed to create class 0x%x\n", Hash);
+#ifdef F_CONFIG_DEBUG
+	FTraceMessage("[ClassFactory] Failed to create class '%s'\n", Hash.GetString());
+#endif
 
 	return nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateRaw
-// Description: N/A
-// ----------------------------------------------------------------
-FClass* FClassFactory::CreateRaw(const char* pClassName)
-{
-	return CreateRaw(FHash32(pClassName));
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateRaw
-// Description: N/A
-// ----------------------------------------------------------------
-FClass* FClassFactory::CreateRaw(const FString& ClassName)
-{
-	return CreateRaw(FHash32(ClassName.GetPtr()));
 }
 
 // ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-FClassSP FClassFactory::Create(uint32 Hash)
+FClassSP FClassFactory::Create(const FStringHash& Hash)
 {
 	FClass* pClass = CreateRaw(Hash);
 	FClassSP Class;
@@ -79,24 +63,6 @@ FClassSP FClassFactory::Create(uint32 Hash)
 	}
 
 	return Class;
-}
-
-// ----------------------------------------------------------------
-// Function:	Create
-// Description: N/A
-// ----------------------------------------------------------------
-FClassSP FClassFactory::Create(const char* pClassName)
-{
-	return Create(FHash32(pClassName));
-}
-
-// ----------------------------------------------------------------
-// Function:	Create
-// Description: N/A
-// ----------------------------------------------------------------
-FClassSP FClassFactory::Create(const FString& ClassName)
-{
-	return Create(FHash32(ClassName.GetPtr()));
 }
 
 // ----------------------------------------------------------------
