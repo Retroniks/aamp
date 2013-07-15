@@ -337,9 +337,9 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 // Function:	FileCopy
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileCopy(const FString& SourceFilename, const FString& DestFilename)
+bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestinationFile)
 {
-	return CopyFileA(SourceFilename.GetPtr(), DestFilename.GetPtr(), false) != 0;
+	return CopyFileA(SourceFile.GetPtr(), DestinationFile.GetPtr(), false) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -394,14 +394,14 @@ bool FFileSystem::DirectoryExists(const FString& Path)
 // Function:	FileTouch
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileSystem::FileTouch(const FString& Filename, bool bAllowCreate)
+void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 {
 	HANDLE hFile;
 	FILETIME FileTime;
 	SYSTEMTIME SystemTime;
 
 	hFile = CreateFile(
-		Filename.GetPtr(),
+		File.GetPtr(),
 		GENERIC_READ | GENERIC_WRITE,
 		FILE_SHARE_WRITE | FILE_SHARE_READ | FILE_SHARE_DELETE,
 		NULL,
@@ -422,9 +422,9 @@ void FFileSystem::FileTouch(const FString& Filename, bool bAllowCreate)
 // Function:	FileTimestamp
 // Description: N/A
 // ----------------------------------------------------------------
-uint64 FFileSystem::FileTimestamp(const FString& Filename)
+uint64 FFileSystem::FileTimestamp(const FString& File)
 {
-	HANDLE hFile = CreateFile(Filename.GetPtr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+	HANDLE hFile = CreateFile(File.GetPtr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
 	if (hFile != INVALID_HANDLE_VALUE)
 	{
 		FILETIME ModifiedTime;

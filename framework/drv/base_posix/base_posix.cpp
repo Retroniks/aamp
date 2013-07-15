@@ -102,13 +102,13 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FFileSystemWalk
 // Function:	FFileCopy
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileCopy(const FString& SourceFile, const FString& DestFile)
+bool FFileCopy(const FString& SourceFile, const FString& DestinationFile)
 {
 	// Ugly but I didn't have any time looking for an API function
 	FString cmd = "cp ";
 	cmd += SourceFile;
 	cmd += " ";
-	cmd += DestFile;
+	cmd += DestinationFile;
 
 	return system(cmd.GetPtr()) == 0;
 }

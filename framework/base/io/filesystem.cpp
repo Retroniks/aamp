@@ -108,19 +108,19 @@ fint FFileSystem::FilePosition(FFileHandle hFile)
 // Function:	FileExist
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileExist(const FString& Filename)
+bool FFileSystem::FileExist(const FString& File)
 {
 	FFileReader FileReader;
-	return FileReader.Open(Filename);
+	return FileReader.Open(File);
 }
 
 // ----------------------------------------------------------------
 // Function:	FileDelete
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileDelete(const FString& Filename)
+bool FFileSystem::FileDelete(const FString& File)
 {
-	return remove(Filename.GetPtr()) == 0;
+	return remove(File.GetPtr()) == 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

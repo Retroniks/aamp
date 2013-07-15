@@ -76,6 +76,10 @@ public:
 	void operator += (const FPath& Path) { Concatenate(Path); }
 	// Concatenate
 	FPath operator + (const FPath& Path) const;
+	// Returns true if the two strings are equal, otherwise false
+	bool operator == (const FPath& Path) const { return m_Path == Path.m_Path; }
+	// Returns true if the two strings are non-equal, otherwise false
+	bool operator != (const FPath& Path) const { return m_Path != Path.m_Path; }
 
 private:
 	FPath(const FString& Path) { m_Path = Path; }

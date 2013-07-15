@@ -49,15 +49,15 @@ public:
 	static fint FilePosition(FFileHandle hFile);
 
 	// Checks if a file exists
-	static bool FileExist(const FString& Filename);
+	static bool FileExist(const FString& File);
 	// Update timestamp of specified file
-	static void FileTouch(const FString& Filename, bool bAllowCreate);
+	static void FileTouch(const FString& File, bool bAllowCreate);
 	// Copy a file
-	static bool FileCopy(const FString& SourceFilename, const FString& DestFilename);
+	static bool FileCopy(const FString& SourceFile, const FString& DestinationFile);
 	// Delete a file
-	static bool FileDelete(const FString& Filename);
+	static bool FileDelete(const FString& File);
 	// Returns file timestamp
-	static uint64 FileTimestamp(const FString& Filename);
+	static uint64 FileTimestamp(const FString& File);
 	
 	// Check if a directory exists
 	static bool DirectoryExists(const FString& Path);
