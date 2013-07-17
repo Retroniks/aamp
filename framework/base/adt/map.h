@@ -19,6 +19,7 @@ class FMap
 	{
 	public:
 		LKeyValuePair() { }
+		LKeyValuePair(const TKEY& Key) : m_Key(Key) { }
 		LKeyValuePair(const TKEY& Key, const TVALUE& Value) : m_Key(Key), m_Value(Value) { }
 
 		bool operator <  (const LKeyValuePair& Other) const { return m_Key < Other.m_Key; }
@@ -172,10 +173,9 @@ public:
 	// ----------------------------------------------------------------
 	LIterator Find(const TKEY& Key)
 	{
-		int i;
-
-		if (BinarySearch(Key, i))
-			return LIterator(&m_Array[i], &m_Array.GetLast());
+		int iPosition;
+		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
+			return LIterator(&m_Array[iPosition], &m_Array.GetLast());
 
 		return LIterator();
 	}
@@ -186,10 +186,9 @@ public:
 	// ----------------------------------------------------------------
 	LConstIterator Find(const TKEY& Key) const
 	{
-		int i;
-
-		if (BinarySearch(Key, i))
-			return LConstIterator(&m_Array[i], &m_Array.GetLast());
+		int iPosition;
+		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
+			return LConstIterator(&m_Array[iPosition], &m_Array.GetLast());
 
 		return LConstIterator();
 	}
@@ -200,8 +199,8 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyUsed(const TKEY& Key) const
 	{
-		int i;
-		return BinarySearch(Key, i);
+		int iPosition;
+		return m_Array.BinarySearch(LKeyValuePair(Key), &iPosition);
 	}
 
 	// ----------------------------------------------------------------
@@ -225,12 +224,11 @@ public:
 	// ----------------------------------------------------------------
 	TVALUE& operator [] (const TKEY& Key)
 	{
-		int i;
+		int iPosition;
+		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
+			return m_Array[iPosition].m_Value;
 
-		if (BinarySearch(Key, i))
-			return m_Array[i].m_Value;
-
-		return InsertAt(i, LKeyValuePair(Key, TVALUE()));
+		return InsertAt(iPosition, LKeyValuePair(Key, TVALUE()));
 	}
 
 	// ----------------------------------------------------------------
@@ -239,10 +237,9 @@ public:
 	// ----------------------------------------------------------------
 	const TVALUE& operator [] (const TKEY& Key) const
 	{
-		int i;
-
-		if (BinarySearch(Key, i))
-			return m_Array[i].m_Value;
+		int iPosition;
+		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
+			return m_Array[iPosition].m_Value;
 
 		static TVALUE DummyValue;
 		return DummyValue;
@@ -275,32 +272,6 @@ private:
 	{
 		m_Array.InsertAt(Index, KeyValue);
 		return m_Array[Index].m_Value;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	BinarySearch
-	// Description: N/A
-	// ----------------------------------------------------------------
-	bool BinarySearch(const TKEY& Key, int& rIndex) const
-	{
-		int nSize = m_Array.GetLength();
-		int iHigh = nSize;
-		int iLow = 0;
-		int iMid;
-
-		while (iLow < iHigh)
-		{
-			iMid = (iLow + iHigh) / 2;
-
-			if (m_Array[iMid].m_Key < Key)
-				iLow = iMid + 1;
-			else
-				iHigh = iMid;
-		}
-
-		rIndex = iLow;
-
-		return iLow < nSize && m_Array[iLow].m_Key == Key;
 	}
 
 private:

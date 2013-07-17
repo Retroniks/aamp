@@ -58,7 +58,9 @@ public:
 	// Sort array
 	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
 	// Swap two values in the array
-	F_FORCEINLINE void Swap(int i0, int i1);
+	void Swap(int i0, int i1);
+	// Binary search requires that all elements are sorted!
+	bool BinarySearch(const T& Value, int* piIndex) const;
 
 	// Set array length
 	void SetLength(int Length);
@@ -574,6 +576,34 @@ void FArray<T, TMEMCOPY>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&
 		//QuickSort(iSplit+1, i1);
 		i0 = iSplit+1;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	BinarySearch
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMEMCOPY>
+bool FArray<T, TMEMCOPY>::BinarySearch(const T& Value, int* piIndex) const
+{
+	const int nLength = GetLength();
+	int iHigh = nLength;
+	int iLow = 0;
+	int iMid;
+
+	while (iLow < iHigh)
+	{
+		iMid = (iLow + iHigh) / 2;
+
+		if (m_pData[iMid] < Value)
+			iLow = iMid + 1;
+		else
+			iHigh = iMid;
+	}
+
+	if (piIndex)
+		*piIndex = iLow;
+
+	return iLow < nLength && m_pData[iLow] == Value;
 }
 
 // ----------------------------------------------------------------

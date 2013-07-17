@@ -80,6 +80,10 @@ public:
 	bool operator == (const FPath& Path) const { return m_Path == Path.m_Path; }
 	// Returns true if the two strings are non-equal, otherwise false
 	bool operator != (const FPath& Path) const { return m_Path != Path.m_Path; }
+	// Returns true if the first character that does not match has a lesser value than the argument
+	bool operator < (const FPath& Path) const { return m_Path < Path.m_Path; }
+	// Returns true if the first character that does not match has a greater value than the argument
+	bool operator > (const FPath& Path) const { return m_Path > Path.m_Path; }
 
 private:
 	FPath(const FString& Path) { m_Path = Path; }
