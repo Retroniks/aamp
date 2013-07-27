@@ -137,8 +137,7 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, uint64 v) { s.WriteLE(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, const char* v);
 	friend FOutputStream& operator << (FOutputStream& s, FInputStream& s2);
-	template <typename T0, bool T1> friend FOutputStream& operator << (FOutputStream& s, FArray<T0, T1>& v);
-//	template <typename T> friend FOutputStream& operator << (const FScopePtr<FOutputStream>& s, T v) { return *s << v; }
+	template <typename T0, bool T1> friend FOutputStream& operator << (FOutputStream& s, const FArray<T0, T1>& v);
 };
 
 // ----------------------------------------------------------------
@@ -146,7 +145,7 @@ public:
 // Description: Array serialization
 // ----------------------------------------------------------------
 template <typename T0, bool T1>
-FOutputStream& operator << (FOutputStream& s, FArray<T0, T1>& v)
+FOutputStream& operator << (FOutputStream& s, const FArray<T0, T1>& v)
 {
 	const int Length = v.GetLength();
 	s << Length;

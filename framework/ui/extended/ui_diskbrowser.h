@@ -54,6 +54,8 @@ public:
 		FPath m_RootPath;
 		// Initial path relative to root
 		FPath m_InitialPathRelative;
+		// Only show these file types unless empty
+		FArray<FString> m_ListFileTypes;
 	};
 
 	struct LOpenParamsOut
@@ -89,6 +91,9 @@ private:
 	FPath m_RootPath;
 	// Current relative path
 	FPath m_RelativePath;
+	// Only show these file types unless empty
+	FArray<FString> m_ListFileTypes;
+
 	// Path widget
 	FTextBox* m_pPathWidget;
 	// File list widget

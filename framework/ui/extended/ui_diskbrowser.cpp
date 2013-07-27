@@ -28,7 +28,7 @@ const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 class FFileListingJob : public FThreadPoolJob, public FFileSystemWalker
 {
 public:
-	FFileListingJob(const FPath& Path) : m_Path(Path)
+	FFileListingJob(const FPath& Path, const FArray<FString>& ListFileTypes) : m_Path(Path), m_ListFileTypes(ListFileTypes)
 	{
 	}
 
@@ -39,7 +39,27 @@ public:
 
 	virtual void OnWalkFile(const FPath& ParentDirectory, const char* pName)
 	{
-		m_Files.PushBack(pName);
+		if (m_ListFileTypes.IsNonEmpty())
+		{
+			// Only list files with a type that can be found in m_ListFileTypes
+			FString Name = pName;
+			Name.MakeLowerCase();
+
+			for (int i = 0; i < m_ListFileTypes.GetLength(); i++)
+			{
+				if (Name.Find(m_ListFileTypes[i]) != -1)
+				{
+					// Found
+					m_Files.PushBack(pName);
+					break;
+				}
+			}
+		}
+		else
+		{
+			// List every file
+			m_Files.PushBack(pName);
+		}
 	}
 
 	virtual void OnEnterDirectory(const FPath& ParentDirectory, const char* pName)
@@ -48,6 +68,7 @@ public:
 	}
 
 	FPath m_Path;
+	FArray<FString> m_ListFileTypes;
 	FArray<FString> m_Files;
 	FArray<FString> m_Subdirectories;
 };
@@ -152,7 +173,7 @@ void FDiskBrowser::ScheduleListingJob()
 	FDelegate1<FThreadPoolJob*> FinishedCallback = FDelegate1<FThreadPoolJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(this);
 
 	FPath Path = m_RootPath + m_RelativePath;
-	FFileListingJob* pJob = FNew FFileListingJob(Path.GetDirectories());
+	FFileListingJob* pJob = FNew FFileListingJob(Path.GetDirectories(), m_ListFileTypes);
 	pJob->SetFinishedCallback(FinishedCallback);
 
 	m_hListingJob = m_pThreadPool->ScheduleJob(pJob);
@@ -314,6 +335,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 	FileBrowser->m_RootPath.CleanUp();
 	FileBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
 	FileBrowser->m_RelativePath.CleanUp();
+	FileBrowser->m_ListFileTypes = ParamsIn.m_ListFileTypes;
 	FileBrowser->FPopupWindow::Open(ParamsIn.m_Layer, ParamsIn.m_AlignRelative, true);
 
 	rParamsOut = FileBrowser->m_ParamsOut;

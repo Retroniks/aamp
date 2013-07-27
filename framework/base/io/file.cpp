@@ -73,7 +73,7 @@ bool FFileReader::Open(const FString& Filename)
 
 	// Compute hash values
 	FString Source = Filename;
-	Source.ToLowerCase();
+	Source.MakeLowerCase();
 
 	m_Filename = Filename;
 	m_SourceHash = FHash32(Source);

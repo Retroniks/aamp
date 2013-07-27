@@ -160,9 +160,9 @@ public:
 	// Removes all occurrences of a specified char
 	void RemoveAll(char Char);
 	// Convert string to lowercase
-	void ToLowerCase();
+	void MakeLowerCase();
 	// Convert string to uppercase
-	void ToUpperCase();
+	void MakeUpperCase();
 
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Size);
@@ -352,11 +352,11 @@ public:
 	// Creates a zero-length string
 	FStringLower() { }
 	// Creates a string from a null terminated char array
-	FStringLower(const char* pString) : FString(pString) { this->ToLowerCase(); }
+	FStringLower(const char* pString) : FString(pString) { this->MakeLowerCase(); }
 	// Creates a copy of another string
-	FStringLower(const FString& String) : FString(String) { this->ToLowerCase(); }
+	FStringLower(const FString& String) : FString(String) { this->MakeLowerCase(); }
 	// Creates a copy of another string
-	FStringLower(const FStaticString& String) : FString(String) { this->ToLowerCase(); }
+	FStringLower(const FStaticString& String) : FString(String) { this->MakeLowerCase(); }
 };
 
 // ----------------------------------------------------------------
@@ -369,11 +369,11 @@ public:
 	// Creates a zero-length string
 	FStringUpper() { }
 	// Creates a string from a null terminated char array
-	FStringUpper(const char* pString) : FString(pString) { this->ToUpperCase(); }
+	FStringUpper(const char* pString) : FString(pString) { this->MakeUpperCase(); }
 	// Creates a copy of another string
-	FStringUpper(const FString& String) : FString(String) { this->ToUpperCase(); }
+	FStringUpper(const FString& String) : FString(String) { this->MakeUpperCase(); }
 	// Creates a copy of another string
-	FStringUpper(const FStaticString& String) : FString(String) { this->ToUpperCase(); }
+	FStringUpper(const FStaticString& String) : FString(String) { this->MakeUpperCase(); }
 };
 
 // Easy printf style string construction

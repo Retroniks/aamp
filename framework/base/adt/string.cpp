@@ -743,20 +743,20 @@ void FString::Reserve(int Length)
 }
 
 // ----------------------------------------------------------------
-// Function:	ToLowerCase
+// Function:	MakeLowerCase
 // Description: N/A
 // ----------------------------------------------------------------
-void FString::ToLowerCase()
+void FString::MakeLowerCase()
 {
 	for (int i = m_Array.GetLength(); i--;)
 		m_Array[i] = FStringTools::ToLower(m_Array[i]);
 }
 
 // ----------------------------------------------------------------
-// Function:	ToUpperCase
+// Function:	MakeUpperCase
 // Description: N/A
 // ----------------------------------------------------------------
-void FString::ToUpperCase()
+void FString::MakeUpperCase()
 {
 	for (int i = m_Array.GetLength(); i--;)
 		m_Array[i] = FStringTools::ToUpper(m_Array[i]);
@@ -941,7 +941,7 @@ bool FString::ParseBool() const
 FString FString::GetLowerCase() const
 {
 	FString String = *this;
-	String.ToLowerCase();
+	String.MakeLowerCase();
 	return String;
 }
 
@@ -952,7 +952,7 @@ FString FString::GetLowerCase() const
 FString FString::GetUpperCase() const
 {
 	FString String = *this;
-	String.ToUpperCase();
+	String.MakeUpperCase();
 	return String;
 }
 
