@@ -385,7 +385,11 @@ void FArray<T, TMEMCOPY>::SetLength(int Length)
 	F_ASSERT(Length >= 0);
 
 	if (Length > m_Length)
-		Expand(Length - m_Length);
+	{
+		InternalAllocate(Length);
+		ConstructRange(m_pData, m_Length, Length, T());
+		m_Length = Length;
+	}
 	else if (Length < m_Length)
 		Shrink(m_Length - Length);
 }

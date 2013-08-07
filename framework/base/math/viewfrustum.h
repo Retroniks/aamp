@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: clipvolume.h
+// File: viewfrustum.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -11,10 +11,10 @@
 #include <framework/base/math/plane.h>
 
 // ----------------------------------------------------------------
-// Class:		FClipVolume
-// Description: View clip volume / frustum
+// Class:		FViewFrustum
+// Description: View frustum
 // ----------------------------------------------------------------
-class FClipVolume
+class FViewFrustum
 {
 	enum
 	{
@@ -29,12 +29,12 @@ public:
 		PLANETAG_SIDE
 	};
 
-	FClipVolume();
-	~FClipVolume() {}
+	FViewFrustum();
+	~FViewFrustum() {}
 
 	void Extract(const FMatrix4& VPMat, const vec3& ViewPos, bool bNear = true, bool bFar = true);
 
-	void SetViewPos(const vec3& ViewPos) { m_ViewPos = ViewPos; }
+	void SetViewPos(const vec3& ViewPos) { m_ViewPosition = ViewPos; }
 	void AddPlane(const FPlane& Plane, LPlaneTag);
 	void ClearPlanes();
 
@@ -43,15 +43,15 @@ public:
 	bool OverlapsSphere(const vec3& Center, fp32 Radius) const;
 	bool OverlapsBoundBox(const class FBoundBox& BoundBox) const;
 
-	int GetNumPlanes()									const { return m_nPlanes; }
-	const vec3& GetViewPos()							const { return m_ViewPos; }
-	const FPlane& GetPlane(int i)						const { return m_Planes[i]; }
-	const FPlane& GetPlane(int i, LPlaneTag& rType)		const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
-	const FPlane* GetFarPlane()							const;
-	const FPlane* GetNearPlane()						const;
+	int GetNumPlanes() const { return m_nPlanes; }
+	const vec3& GetViewPosition() const { return m_ViewPosition; }
+	const FPlane& GetPlane(int i) const { return m_Planes[i]; }
+	const FPlane& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
+	const FPlane* GetFarPlane() const;
+	const FPlane* GetNearPlane() const;
 
 private:
-	vec3 m_ViewPos;
+	vec3 m_ViewPosition;
 	uint8 m_nPlanes;
 	FPlane m_Planes[MAX_PLANES];
 	LPlaneTag m_PlaneTypes[MAX_PLANES];
