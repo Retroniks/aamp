@@ -26,6 +26,9 @@ public:
 	// Deallocates array memory
 	~FArray();
 
+	// Initialize array with user allocated memory
+	void ConstructUserMemory(void* pMem, int nBytes, bool bAllowHeapGrow);
+
 	// Insert an element at the specified index
 	void InsertAt(int iIndex, const T& Element);
 	// Insert at the end of the array and returns the index to it
@@ -143,8 +146,8 @@ template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray()
 {
 	m_Length = 0;
-	m_pData = nullptr;
 	m_Capacity = 0;
+	m_pData = nullptr;
 	m_bUserAllocated = false;
 	m_bUserAllowHeapGrow = false;
 }
@@ -178,10 +181,12 @@ template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
 {
 	m_Length = 0;
-	m_Capacity = nBytes / sizeof(T);
-	m_pData = (T*)pMem;
-	m_bUserAllocated = true;
-	m_bUserAllowHeapGrow = bAllowHeapGrow;
+	m_Capacity = 0;
+	m_pData = nullptr;
+	m_bUserAllocated = false;
+	m_bUserAllowHeapGrow = false;
+
+	ConstructUserMemory(pMem, nBytes, bAllowHeapGrow);
 }
 
 // ----------------------------------------------------------------
@@ -192,6 +197,21 @@ template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::~FArray()
 {
 	ClearAndDeallocate();
+}
+
+// ----------------------------------------------------------------
+// Function:	ConstructUserMemory
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMEMCOPY>
+void FArray<T, TMEMCOPY>::ConstructUserMemory(void* pMem, int nBytes, bool bAllowHeapGrow)
+{
+	ClearAndDeallocate();
+
+	m_pData = (T*)pMem;
+	m_Capacity = nBytes / sizeof(T);
+	m_bUserAllocated = true;
+	m_bUserAllowHeapGrow = bAllowHeapGrow;
 }
 
 // ----------------------------------------------------------------
