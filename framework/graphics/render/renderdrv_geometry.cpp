@@ -140,11 +140,7 @@ FRenderGeometry::FRenderGeometry()
 // ----------------------------------------------------------------
 FRenderGeometry::~FRenderGeometry()
 {
-	if (m_bFreeBuffers)
-	{
-		FDelete m_pIB;
-		FDelete m_pVB;
-	}
+	Destroy();
 }
 
 // ----------------------------------------------------------------
@@ -154,6 +150,8 @@ FRenderGeometry::~FRenderGeometry()
 void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
+
+	Destroy();
 
 	m_bFreeBuffers = bFreeBuffers;
 	m_Primitive = Primitive;
@@ -175,6 +173,8 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, FRe
 	F_ASSERT(pIB->m_Type == F_RENDER_BUFFER_INDEX);
 	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
 
+	Destroy();
+
 	m_bFreeBuffers = bFreeBuffers;
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
@@ -184,6 +184,22 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, FRe
 	m_pVB = pVB;
 
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
+}
+
+// ----------------------------------------------------------------
+// Function:	Destroy
+// Description: N/A
+// ----------------------------------------------------------------
+void FRenderGeometry::Destroy()
+{
+	if (m_bFreeBuffers)
+	{
+		FDelete m_pIB;
+		FDelete m_pVB;
+		m_pIB = nullptr;
+		m_pVB = nullptr;
+		m_bFreeBuffers = false;
+	}
 }
 
 // ----------------------------------------------------------------
