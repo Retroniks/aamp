@@ -7,7 +7,7 @@
 #include <framework/base/sys/sys.h>
 #include "threadpool.h"
 
-//#define THREADPOOL_DISABLE 
+#define F_THREADPOOL_DISABLE
 
 // ----------------------------------------------------------------
 // Function:	WorkerThread
@@ -76,7 +76,7 @@ bool FThreadPool::Compare(FThreadPoolJob* const& pJob0, FThreadPoolJob* const& p
 // ----------------------------------------------------------------
 FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
 {
-#ifdef THREADPOOL_DISABLE
+#ifdef F_THREADPOOL_DISABLE
 	nWorkerThreads = 0;
 #endif
 
