@@ -7,7 +7,7 @@
 #include <framework/base/sys/sys.h>
 #include "threadpool.h"
 
-#define F_THREADPOOL_DISABLE
+//#define F_THREADPOOL_DISABLE
 
 // ----------------------------------------------------------------
 // Function:	WorkerThread
