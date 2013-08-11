@@ -57,7 +57,12 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
 
-	int TextStyle = m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE) ? F_TEXTSTYLE_WORDWRAP : F_TEXTSTYLE_ALIGN_V_CENTER;
+	int TextStyle = 0;
+	
+	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
+		TextStyle |= m_TextBoxFlags.IsSet(TEXTBOXFLAG_WORDWRAP) ? F_TEXTSTYLE_WORDWRAP : 0;
+	else
+		TextStyle |= F_TEXTSTYLE_ALIGN_V_CENTER;
 
 	if (m_Flags.IsSet(FLAG_TEXT_ALIGN_CENTER))
 		TextStyle |= F_TEXTSTYLE_ALIGN_H_CENTER;

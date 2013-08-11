@@ -99,7 +99,7 @@ private:
 	// Used by Measure and BuildGeometry
 	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
 	// Build geometry for text editing graphics
-	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
+	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
 
 	FGlyphCache* m_pGlyphCache;
 };

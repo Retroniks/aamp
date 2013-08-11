@@ -21,7 +21,7 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont)
 // Function:	BuildGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, const int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	return InternalProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
 }
@@ -30,7 +30,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 // Function:	InternalProcess
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT2(m_pGlyphCache, "Not initialized properly");
 
@@ -47,6 +47,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 	int PenY = 0;
 	int nLines = 0;
 	int nChars = 0;
+	int CaretX = -1;
 	int TextOffsetH = 0;
 	int iFirstLineGlyphData = 0;
 	int LineMinX = F_INT32_MAX;
@@ -54,6 +55,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 	int TextBlockWidth = 0;
 	uint32 LeftSideGlyph = 0;
 	bool bIgnoreLine = false;
+	bool bPastCaretLine = false;
 
 	const int Length = Text.GetLength();
 	const char* pText = Text.GetPtr();
@@ -61,22 +63,11 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 	for (int i = 0; i <= Length; i++)
 	{
 		const char Char = pText[i];
+		const int PenPosition = nChars;
+		const int PreviousPenX = PenX;
 
 		bool bLineBreak = Char == '\n';
 		bool bTerminator = Char == 0;
-
-		int PenPosition = nChars;
-
-		if (pTextEditParams && pTextGeometry)
-		{
-			BuildTextEditGeometry(TextEditState, FontMetrics, PenX, PenY, PenPosition, bLineBreak, *pTextGeometry);
-			
-			// If the caret is outside the right edge, move everything so to make the caret visible
-			if (pLayoutRect && pTextEditParams->m_CaretPosition == PenPosition && PenX > pLayoutRect->GetWidth())
-			{
-				TextOffsetH -= PenX - pLayoutRect->GetWidth();
-			}
-		}
 
 		switch (Char)
 		{
@@ -120,13 +111,13 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 				LineMinX = FMin(LineMinX, QuadMin.x);
 				LineMaxX = FMax(LineMaxX, QuadMax.x);
 
-				if (pLayoutRect && PenX >= pLayoutRect->GetWidth())
+				if (pLayoutRect && PenX + TextOffsetH >= pLayoutRect->GetWidth())
 				{
-					bool bPastCaret = pTextEditParams == nullptr || PenPosition > pTextEditParams->m_CaretPosition;
+					const bool bCanSkipLine = pTextEditParams == nullptr || bPastCaretLine;
 
 					if (TextStyle & F_TEXTSTYLE_WORDWRAP)
 						bLineBreak = true;
-					else if (bPastCaret && !(TextStyle & (F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER)))
+					else if (bCanSkipLine && !(TextStyle & (F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER)))
 						bIgnoreLine = true;
 				}
 
@@ -134,28 +125,49 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 			}
 		}
 
+		// Increase the number of characters processed
+		nChars++;
+
+		// Build text edit geometry (caret and selection)
+		if (pTextEditParams && pTextGeometry)
+		{
+			BuildTextEditGeometry(TextEditState, FontMetrics, PreviousPenX, PenX, PenY, PenPosition, bLineBreak, *pTextGeometry);
+
+			if (pTextEditParams->m_CaretPosition == PenPosition)
+				CaretX = PenX;
+		}
+
 		// Move the pen to the next line on a line break
 		if (bLineBreak)
 		{
 			PenX = 0;
 			PenY += FontMetrics.m_Height;
-		}
 
-		// Increase the number of characters processed
-		nChars++;
+			// If we have a caret position we are past the caret line
+			if (CaretX != -1)
+				bPastCaretLine = true;
+		}
 
 		// Enter this block on a new line or on the last character
 		if (bLineBreak || bTerminator)
 		{
 			// Calculate the width of this line and update the max width of any line
-			int LineWidth = (LineMaxX > LineMinX) ? (LineMaxX - LineMinX) : 0;
+			const int LineWidth = (LineMaxX > LineMinX) ? (LineMaxX - LineMinX) : 0;
 			TextBlockWidth = FMax(TextBlockWidth, LineWidth);
+
+			// If the caret is outside the right edge, move everything so to make the caret visible
+			if (pLayoutRect && !(TextStyle & F_TEXTSTYLE_WORDWRAP) && CaretX != -1)
+			{
+				const int LayoutWidth = pLayoutRect->GetWidth();
+				if (LineWidth > LayoutWidth)
+					TextOffsetH -= FClamp(CaretX - LayoutWidth/2, 0, LineWidth - LayoutWidth);
+			}
 
 			// Align line horizontally
 			if (pLayoutRect && pTextGeometry)
 			{
+				const int nTextGeometry = pTextGeometry->GetLength();
 				int HorizontalOffset = 0;
-				int nTextGeometry = pTextGeometry->GetLength();
 
 				if (TextStyle & F_TEXTSTYLE_ALIGN_H_CENTER)
 					HorizontalOffset = (pLayoutRect->GetWidth() - LineWidth) / 2 - LineMinX;
@@ -175,6 +187,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 				iFirstLineGlyphData = nTextGeometry;
 			}
 
+			CaretX = -1;
 			LineMinX = F_INT32_MAX;
 			LineMaxX = F_INT32_MIN;
 			LeftSideGlyph = 0;
@@ -187,10 +200,10 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 		}
 	}
 
-	// TODO: Explain this :)
+	// TODO: Explain this
 	int TextBlockHeight = (nLines - 1) * FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
 
-	// Align text piece vertically
+	// Align text piece
 	if (pLayoutRect && pTextGeometry)
 	{
 		int nTextGeometry = pTextGeometry->GetLength();
@@ -226,7 +239,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, i
 // Function:	BuildTextEditGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int PenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry)
+void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry)
 {
 	const FTextEditParams* pTextEditParams = rState.m_pParams;
 
@@ -237,8 +250,8 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 		LTextGeometry& rCaretGeometry = rTextGeometry.GetLast();
 
 		rCaretGeometry.m_Type = GEOMETRY_CARET;
-		rCaretGeometry.m_Min = FVector2<int16>(PenX + 0, PenY - FontMetrics.m_VisualAscender - 2);
-		rCaretGeometry.m_Max = FVector2<int16>(PenX + 1, PenY - FontMetrics.m_Descender);
+		rCaretGeometry.m_Min = FVector2<int16>(LeftPenX + 0, PenY - FontMetrics.m_VisualAscender - 2);
+		rCaretGeometry.m_Max = FVector2<int16>(LeftPenX + 1, PenY - FontMetrics.m_Descender);
 	}
 
 	// Selection
@@ -256,7 +269,7 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 			else
 				rState.m_SelectionState = SELECTION_STARTED;
 
-			rState.m_SelectionStartX = PenX;
+			rState.m_SelectionStartX = LeftPenX;
 		}
 		else if (rState.m_SelectionState == SELECTION_STARTED && (PenPosition == SelectionEnd || bLineBreak))
 		{
@@ -266,7 +279,7 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 
 			rCaretGeometry.m_Type = GEOMETRY_SELECTION;
 			rCaretGeometry.m_Min = FVector2<int16>(rState.m_SelectionStartX, PenY - FontMetrics.m_VisualAscender - 2);
-			rCaretGeometry.m_Max = FVector2<int16>(PenX, PenY - FontMetrics.m_Descender);
+			rCaretGeometry.m_Max = FVector2<int16>(RightPenX, PenY - FontMetrics.m_Descender);
 
 			// If this is a line break continue selection on next line
 			if (bLineBreak && SelectionEnd > PenPosition + 1)
