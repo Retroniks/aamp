@@ -87,14 +87,14 @@ void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const
 {
 	FString TabName = Properties.GetValue<FString>("LAYOUTTABNAME");
 
-	AddTab(TabName, Widget);
+	AddTab(TabName, Widget, false);
 }
 
 // ----------------------------------------------------------------
 // Function:	AddTab
 // Description: N/A
 // ----------------------------------------------------------------
-int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
+int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, bool bHintFlash)
 {
 	LTab Tab;
 	Tab.m_Widget = Widget;
@@ -103,6 +103,9 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget)
 	Tab.m_Button->SetType(FButton::TYPE_TAB);
 	Tab.m_Button->SetEvent("OnClickTab");
 	Tab.m_Button->SetStyle("FTABLAYOUT.TAB");
+
+	if (bHintFlash)
+		Tab.m_Button->HintFlash();
 
 	m_Tabs.PushBack(Tab);
 

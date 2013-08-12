@@ -44,7 +44,7 @@ public:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
 	// Adds a new tab and return its index
-	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget);
+	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, bool bHintFlash);
 	// Returns an index to the active tab
 	int GetActiveTab() const { return m_iActiveTab; }
 

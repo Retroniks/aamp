@@ -32,8 +32,6 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 	if (m_Type == TYPE_TOGGLE)
 		m_Flags.Add(FWidget::FLAG_UPDATE);
 
-	m_ConstructTime.Snapshot();
-
 	return true;
 }
 
@@ -78,20 +76,22 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	{
 		if (m_Status == STATUS_DOWN)
 			pStyleSheet->PaintBrush(pCanvas, "TAB.BUTTON", Rect);
+	}
 
-		// Hint flash
+	// Hint flash
+	{
 		const fp32 HintFlashTime = 0.5f;
-		FTime TimeSinceConstruct = m_ConstructTime;
-		if (TimeSinceConstruct < HintFlashTime)
+		FTime FlashTime = m_FlashTimestamp;
+		if (FlashTime < HintFlashTime)
 		{
-			fp32 x = fp32(TimeSinceConstruct);
+			fp32 x = fp32(FlashTime);
 			fp32 HintAlpha = FMath::Abs(FMath::Sin(F_FP32_PI2 * x / HintFlashTime)) * (1.0f - x);
 			FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.HINT", Rect, Color);
 		}
 	}
-
+		
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FColor32& TextColor = pStyleSheet->GetColor(F_UI_COLOR_TEXT);
 

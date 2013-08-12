@@ -57,6 +57,9 @@ public:
 	// Sets the event to invoke when clicking this button
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 
+	// Trigger a hint flash
+	void HintFlash() { m_FlashTimestamp.Snapshot(); }
+
 	// A delegate that return true if a toggle button is pressed
 	FDelegate0<bool> m_pfnIsTogglePressed;
 
@@ -67,7 +70,7 @@ protected:
 private:
 	FString m_Text;
 	FStringHash m_Event;
-	FTimestamp m_ConstructTime;
+	FTimestamp m_FlashTimestamp;
 
 	LType m_Type;
 	LStatus m_Status;
