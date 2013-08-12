@@ -700,18 +700,18 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 {
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
 
-	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
-	if (FocusedWidget != Widget)
+	FSharedPtr<FWidget> PreviousFocusedWidget = m_FocusedWidget.Lock();
+	if (PreviousFocusedWidget != Widget)
 	{
 		// Call OnFocusLost
-		if (FocusedWidget)
-			FocusedWidget->OnFocusLost();
+		if (PreviousFocusedWidget)
+			PreviousFocusedWidget->OnFocusLost(*m_pFocusedWidgetArranged);
 
 		m_FocusedWidget = Widget;
-		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(FocusedWidget);
+		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(Widget);
 
 		// Call OnFocus
 		if (Widget)
-			Widget->OnFocus();
+			Widget->OnFocus(*m_pFocusedWidgetArranged);
 	}
 }

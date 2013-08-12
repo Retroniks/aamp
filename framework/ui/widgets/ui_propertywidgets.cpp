@@ -162,11 +162,31 @@ ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTex
 // ----------------------------------------------------------------
 void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
+	FTimestamp ExpandTimestamp = FTime::ms_Origin;
+	const bool bExpandedView = GetExpandedView(ExpandTimestamp);
+
+	int KeyWidth = Rect.GetWidth() / 2;
+
+	if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
+	{
+		FTime TimeSinceExpand = ExpandTimestamp;
+		fp32 AnimTime = FMath::SinStep(0.0f, 0.25f, (fp32)TimeSinceExpand);
+
+		if (bExpandedView)
+			KeyWidth = FMath::RoundInt( KeyWidth * (1.0f - AnimTime) );
+		else
+			KeyWidth = FMath::RoundInt( KeyWidth * AnimTime );
+	}
+	else if (bExpandedView)
+	{
+		KeyWidth = 0;
+	}
+
 	rKeyRect = Rect;
-	rKeyRect.MoveRightEdge(-Rect.GetWidth() / 2);
+	rKeyRect.SetWidth(KeyWidth);
 
 	rValueRect = Rect;
-	rValueRect.MoveLeftEdge(Rect.GetWidth() / 2);
+	rValueRect.MoveLeftEdge(rKeyRect.GetWidth());
 }
 
 // ----------------------------------------------------------------
@@ -244,33 +264,22 @@ F_CLASS_REGISTER(FPropertyWidgetTextBox);
 // ----------------------------------------------------------------
 FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 {
-	const FStringHash EventName = "FPropertyWidgetTextBox.TextBox:OnType";
+	const FStringHash TypeEvent = "FPropertyWidgetTextBox.TextBox:OnType";
+	const FStringHash FocusEvent = "FPropertyWidgetTextBox.TextBox:OnFocus";
+	const FStringHash FocusLostEvent = "FPropertyWidgetTextBox.TextBox:OnFocusLost";
 
 	m_TextBox = FClassFactory::Create<FTextBox>();
 	m_TextBox->SetStyle("FPROPERTYWIDGET.VALUE");
-	m_TextBox->SetTypeEvent(EventName);
+	m_TextBox->SetTypeEvent(TypeEvent);
+	m_TextBox->SetFocusEvent(FocusEvent);
+	m_TextBox->SetFocusLostEvent(FocusLostEvent);
 	m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_COMPACT);
 
-	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
-}
+	m_EventHandler.Register(TypeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
+	m_EventHandler.Register(FocusEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocus>(this));
+	m_EventHandler.Register(FocusLostEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocusLost>(this));
 
-// ----------------------------------------------------------------
-// Function:	Event_TextBoxType
-// Description: N/A
-// ----------------------------------------------------------------
-bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
-{
-	FSharedPtr<FWidgetEvent_Input> EventInput = Event;
-	if (EventInput->GetInputEvent().IsScanCodeEvent())
-	{
-		const FInputEventScanCode& ScanCodeEvent = EventInput->GetInputEvent().GetScanCodeEvent();
-		if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ENTER)
-		{
-			SetPropertyValueFromString(m_TextBox->GetText());
-		}
-	}
-
-	return true;
+	m_bExpandedView = false;
 }
 
 // ----------------------------------------------------------------
@@ -287,6 +296,80 @@ void FPropertyWidgetTextBox::OnPropertyChanged()
 		m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_READONLY);
 	else
 		m_TextBox->GetTextBoxFlagsRef().Remove(FTextBox::TEXTBOXFLAG_READONLY);
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_TextBoxType
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FWidgetEvent_Input> EventInput = Event;
+	if (EventInput->GetInputEvent().IsScanCodeEvent())
+	{
+		const FInputEventScanCode& ScanCodeEvent = EventInput->GetInputEvent().GetScanCodeEvent();
+		if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ENTER)
+		{
+			// Enter: Update value and kill focus
+			SetPropertyValueFromString(m_TextBox->GetText());
+			pUI->SetFocusedWidget(FSharedPtr<FWidget>());
+		}
+		else if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
+		{
+			// Esc: Kill focus
+			pUI->SetFocusedWidget(FSharedPtr<FWidget>());
+		}
+	}
+
+	// Expand value view if text is too long
+	const bool bExpand = m_TextBox->GetTextClippedLastPaint();
+	if (!m_bExpandedView && bExpand)
+	{
+		m_bExpandedView = true;
+		m_ExpandTimestamp.Snapshot();
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_TextBoxFocus
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	// Expand value view if text is too long
+	if (m_TextBox->GetTextClippedLastPaint())
+	{
+		m_bExpandedView = true;
+		m_ExpandTimestamp.Snapshot();
+	}
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_TextBoxFocusLost
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	// Contract value view
+	if (m_bExpandedView)
+	{
+		m_bExpandedView = false;
+		m_ExpandTimestamp.Snapshot();
+	}
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetExpandedView
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetTextBox::GetExpandedView(FTimestamp& rTimestamp) const
+{
+	rTimestamp = m_ExpandTimestamp;
+	return m_bExpandedView;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -397,6 +480,8 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+F_CLASS_REGISTER(FPropertyWidgetColor);
 
 // ----------------------------------------------------------------
 // Function:	FPropertyWidgetColor

@@ -61,6 +61,8 @@ public:
 	const FFlagField<LTextBoxFlag>& GetTextBoxFlags() const { return m_TextBoxFlags; }
 	// Returns the text box specific flags
 	FFlagField<LTextBoxFlag>& GetTextBoxFlagsRef() { return m_TextBoxFlags; }
+	// Returns true if the text was clipped to the rectangle during the last paint
+	bool GetTextClippedLastPaint() const { return m_bTextClippedLastPaint; }
 
 protected:
 	// Calculates the desired size
@@ -78,4 +80,5 @@ private:
 	int32 m_SelectionStart;
 
 	bool m_bDoSelect;
+	mutable bool m_bTextClippedLastPaint;
 };

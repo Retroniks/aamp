@@ -9,6 +9,7 @@
 
 const FStringKey F_TEMPLATE_KEY_KEY			= "Key";
 const FStringKey F_TEMPLATE_KEY_VALUE		= "Value";
+const FStringKey F_TEMPLATE_KEY_WIDGET		= "Widget";
 const FStringKey F_TEMPLATE_KEY_CONSTRAINT	= "Constraint";
 const FStringKey F_TEMPLATE_KEY_HIDDEN		= "bHidden";
 const FStringKey F_TEMPLATE_KEY_UNKNOWN		= "bUnknown";
@@ -133,21 +134,29 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 		if (!bHidden)
 		{
 			FSharedPtr<FPropertyWidget> PropertyWidget;
+			FString WidgetType;
 
-			switch (ValueProperty.GetType())
+			if (Template.GetValue(F_TEMPLATE_KEY_WIDGET, WidgetType))
 			{
-			case FProperty::T_BOOL:
-				PropertyWidget = FClassFactory::Create<FPropertyWidgetCheckBox>();
-				break;
-			case FProperty::T_VEC3:
-				PropertyWidget = FClassFactory::Create<FPropertyWidgetColor>();
-				break;
-			case FProperty::T_FLOAT32:
-				PropertyWidget = FClassFactory::Create<FPropertyWidgetFloat>();
-				break;
-			default:
-				PropertyWidget = FClassFactory::Create<FPropertyWidgetTextBox>();
-				break;
+				// Using specified widget class
+				PropertyWidget = FClassFactory::Create("FPropertyWidget" + WidgetType);
+				F_ASSERT(PropertyWidget != nullptr);
+			}
+			else
+			{
+				// Using default widget class
+				switch (ValueProperty.GetType())
+				{
+				case FProperty::T_BOOL:
+					PropertyWidget = FClassFactory::Create<FPropertyWidgetCheckBox>();
+					break;
+				case FProperty::T_FLOAT32:
+					PropertyWidget = FClassFactory::Create<FPropertyWidgetFloat>();
+					break;
+				default:
+					PropertyWidget = FClassFactory::Create<FPropertyWidgetTextBox>();
+					break;
+				}
 			}
 
 			// Create constraint if any

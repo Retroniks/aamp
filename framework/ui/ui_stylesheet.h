@@ -159,7 +159,7 @@ public:
 	// Return a color from the palette
 	const FColor32& GetColor(FUIColorPalette Color) const { return m_ColorPalette[Color]; }
 	// Returns global style flags
-	const FFlagField<FGlobalStyleFlags>& GetFlags() const { return m_Flags; }
+	const FFlagField<FGlobalStyleFlags>& GetFlagField() const { return m_Flags; }
 
 private:
 	// Brush definitions

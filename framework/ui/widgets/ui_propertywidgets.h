@@ -57,6 +57,8 @@ public:
 
 	// Callback when a property is changed
 	virtual void OnPropertyChanged();
+	// Returns true the value widget is expanded across the entire property field
+	virtual bool GetExpandedView(FTimestamp& rTimestamp) const { return false; }
 
 	// Set property
 	void SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type, bool bReadOnly, bool bUnknown);
@@ -135,15 +137,25 @@ public:
 
 	// Returns the text box
 	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_TextBox; }
+	// Returns true the value widget is expanded across the entire property field
+	virtual bool GetExpandedView(FTimestamp& rTimestamp) const;
 
 private:
-	// Text box type event
-	bool Event_TextBoxType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
+	// Text box type event
+	bool Event_TextBoxType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Text box focus event
+	bool Event_TextBoxFocus(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Text box focus lost event
+	bool Event_TextBoxFocusLost(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 	// Editable property value
 	FSharedPtr<FTextBox> m_TextBox;
+	// Timestamp when m_bExpandedView was changed
+	FTimestamp m_ExpandTimestamp;
+	// If true the value widget is expanded across the entire property field
+	bool m_bExpandedView;
 };
 
 // ----------------------------------------------------------------

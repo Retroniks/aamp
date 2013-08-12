@@ -25,6 +25,9 @@ public:
 	// Returns time as a fp64 value
 	operator fp64& () { return m_Time; }
 
+	// Represents the origin of time, a very long time ago
+	static FTime ms_Origin;
+
 private:
 	fp64 m_Time;
 };
@@ -36,8 +39,8 @@ private:
 class FTimestamp
 {
 public:
-	// Construct timestamp from current time
-	FTimestamp() { Snapshot(); }
+	// Construct timestamp from ancient time
+	FTimestamp() { m_Time = FTime::ms_Origin; }
 	// Construct from FTime
 	FTimestamp(FTime Time) : m_Time(Time) { }
 
@@ -49,6 +52,3 @@ public:
 private:
 	FTime m_Time;
 };
-
-// Represents a time a very very long time ago
-const FTime F_TIME_BEGIN(-F_FP64_PMAX);

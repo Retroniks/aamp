@@ -285,6 +285,26 @@ bool FWidget::OnHitTest(const FCanvasRect& Rect, const ivec2& Position)
 }
 
 // ----------------------------------------------------------------
+// Function:	OnFocus
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidget::OnFocus(const FArrangedWidget& ArrangedWidget)
+{
+	if (m_FocusEvent)
+		ArrangedWidget.InvokeEvent(m_FocusEvent, nullptr);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnFocusLost
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidget::OnFocusLost(const FArrangedWidget& ArrangedWidget)
+{
+	if (m_FocusLostEvent)
+		ArrangedWidget.InvokeEvent(m_FocusLostEvent, nullptr);
+}
+
+// ----------------------------------------------------------------
 // Function:	CreateFromFile
 // Description: N/A
 // ----------------------------------------------------------------

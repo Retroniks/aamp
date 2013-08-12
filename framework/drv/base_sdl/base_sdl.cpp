@@ -65,7 +65,7 @@ int FSystem::ThreadGetCallingHandle()
 // Function:	GetTime
 // Description: N/A
 // ----------------------------------------------------------------
-fp64 FSystem::GetTime()
+FTime FSystem::GetTime()
 {
 	fp64 Counter = (fp64)SDL_GetPerformanceCounter();
 	fp64 Frequency = (fp64)SDL_GetPerformanceFrequency();

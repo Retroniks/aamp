@@ -7,6 +7,8 @@
 #include <framework/base/sys/sys.h>
 #include "time.h"
 
+FTime FTime::ms_Origin(-F_FP32_PMAX);
+
 // ----------------------------------------------------------------
 // Function:	Snapshot
 // Description: N/A

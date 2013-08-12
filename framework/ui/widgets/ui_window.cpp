@@ -46,7 +46,7 @@ void FPopupWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			FTime TimeSinceOpen = m_OpenTime;
 
 			// Animate
-			if (TimeSinceOpen < 0.25 && pStyleSheet->GetFlags().IsSet(F_UI_STYLEFLAG_ANIMATE))
+			if (TimeSinceOpen < 0.25 && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 			{
 				fp32 AnimTime = FMath::SinStep(0.0f, 0.25f, (fp32)TimeSinceOpen);
 				//ContentRect.SetWidth( FMath::RoundInt(ContentRect.GetWidth() * AnimTime) );
@@ -92,8 +92,10 @@ void FPopupWindow::Close(LReturnCode ReturnCode)
 // Function:	OnFocus
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::OnFocus()
+void FPopupWindow::OnFocus(const FArrangedWidget& ArrangedWidget)
 {
+	LSuperClass::OnFocus(ArrangedWidget);
+
 	// This might look odd but when we get here it means that the window content no longer have focus
 	Close(RETURNCODE_CANCEL);
 }

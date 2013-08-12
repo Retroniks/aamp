@@ -20,6 +20,7 @@ F_CLASS_REGISTER(FTextBox);
 FTextBox::FTextBox()
 {
 	m_bDoSelect = false;
+	m_bTextClippedLastPaint = false;
 	m_CaretBlinkStart = FSystem::GetTime();
 	m_CaretPosition = 0;
 	m_SelectionStart = 0;
@@ -91,16 +92,19 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 		TextEditParams.m_bPaintCaret = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
 		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CaretPosition;
 		TextEditParams.m_CaretPosition = m_CaretPosition;
-		TextEditParams.m_SelectionPosition = m_SelectionStart;
 		TextEditParams.m_SelectionColor = pStyleSheet->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);
+		TextEditParams.m_SelectionPosition = m_SelectionStart;
 
 		// Caret blink
 		if (TextEditParams.m_bPaintCaret)
 			TextEditParams.m_bPaintCaret &= FMath::Modulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
-		pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
+		ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
 		pCanvas->PopViewport();
+
+		// Keep track of text going outside the rectangle
+		m_bTextClippedLastPaint = TextMeasure.x > TextRect.GetWidth();
 	}
 }
 

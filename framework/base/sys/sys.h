@@ -8,6 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/adt/path.h>
+#include <framework/base/time/time.h>
 #include <framework/base/conc/mutex.h>
 
 class FSystem;
@@ -133,7 +134,7 @@ public:
 	static bool ThreadIsMain() { return ThreadGetCallingHandle() == GetInstance().m_hMainThread; }
 
 	// Returns the elapsed time since program start in seconds
-	static fp64 GetTime();
+	static FTime GetTime();
 	// Returns the local time
 	static int64 GetLocalTime();
 	// Returns the local time

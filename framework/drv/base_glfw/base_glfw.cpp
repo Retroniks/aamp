@@ -65,7 +65,7 @@ int FSystem::ThreadGetCallingHandle()
 // Function:	GetTime
 // Description: N/A
 // ----------------------------------------------------------------
-fp64 FSystem::GetTime()
+FTime FSystem::GetTime()
 {
 	return glfwGetTime();
 }

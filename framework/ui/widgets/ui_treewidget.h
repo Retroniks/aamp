@@ -20,7 +20,7 @@ class FTreeWidgetState : public FWidget
 	F_CLASS_DECLARE(FTreeWidgetState, FWidget);
 
 public:
-	FTreeWidgetState() : m_bExpanded(false), m_ChangedTime(F_TIME_BEGIN) { }
+	FTreeWidgetState() : m_bExpanded(false), m_ChangedTimestamp(FTime::ms_Origin) { }
 	~FTreeWidgetState() { }
 
 	// Paint button
@@ -33,11 +33,11 @@ public:
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed
-	FTime GetTimeSinceStateChange() const { return (FTime)m_ChangedTime; }
+	FTime GetTimeSinceStateChange() const { return (FTime)m_ChangedTimestamp; }
 
 private:
 	bool m_bExpanded;
-	FTimestamp m_ChangedTime;
+	FTimestamp m_ChangedTimestamp;
 };
 
 // ----------------------------------------------------------------

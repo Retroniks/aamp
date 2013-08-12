@@ -36,7 +36,7 @@ public:
 	// Arrange child
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Focus event
-	virtual void OnFocus();
+	virtual void OnFocus(const FArrangedWidget&);
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*);
 

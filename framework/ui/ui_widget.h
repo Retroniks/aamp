@@ -153,9 +153,9 @@ public:
 	// Called when a dragged widget is being dropped
 	virtual bool OnDrop(const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
 	// Called when widget get focus
-	virtual void OnFocus() { }
+	virtual void OnFocus(const FArrangedWidget&);
 	// Called when widget loses focus
-	virtual void OnFocusLost() { }
+	virtual void OnFocusLost(const FArrangedWidget&);
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) { }
 
@@ -167,6 +167,12 @@ public:
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_StyleName = Style; }
+	// Set name
+	void SetName(const FStringHash& Name) { m_Name = Name; }
+	// Set focus event
+	void SetFocusEvent(const FStringHash& Event) { m_FocusEvent = Event; }
+	// Set focus lost event
+	void SetFocusLostEvent(const FStringHash& Event) { m_FocusLostEvent = Event; }
 	// Returns the widgets desired size including the margin
 	ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal = true, bool bCalculateVertical = true) const;
 	// Returns the widget name
@@ -207,4 +213,8 @@ protected:
 	FFlagField<LFlags> m_Flags;
 	// Widget name for identification
 	FStringHash m_Name;
+	// Focus event
+	FStringHash m_FocusEvent;
+	// Focus lost event
+	FStringHash m_FocusLostEvent;
 };

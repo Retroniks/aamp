@@ -57,7 +57,7 @@ void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 {
 	m_bExpanded = bExpanded;
 	if (bAnimate)
-		m_ChangedTime.Snapshot();
+		m_ChangedTimestamp.Snapshot();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -198,7 +198,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize).y;
 
 		// Animate some
-		if (pStyleSheet->GetFlags().IsSet(F_UI_STYLEFLAG_ANIMATE))
+		if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
 			fp32 AnimTime = FMath::SinStep(0.0f, 0.15f, (fp32)TimeSinceChange);
 

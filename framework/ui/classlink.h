@@ -30,5 +30,8 @@ F_CLASS_LINK(FFlowLayoutHorizontal);
 F_CLASS_LINK(FVerticalSplitLayout);
 F_CLASS_LINK(FHorizontalSplitLayout);
 F_CLASS_LINK(FIconStringListWidget);
+F_CLASS_LINK(FPropertyWidgetFloat);
+F_CLASS_LINK(FPropertyWidgetColor);
 F_CLASS_LINK(FPropertyWidgetTextBox);
+F_CLASS_LINK(FPropertyWidgetCheckBox);
 F_CLASS_LINK(FPropertyWidgetConstraint_Clamp);
