@@ -212,6 +212,7 @@ public:
 	F_FORCEINLINE bool 	operator == (const FSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
 	F_FORCEINLINE bool 	operator != (const FSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
 	F_FORCEINLINE operator T* () const { return m_pPtr; }
+	F_FORCEINLINE T* GetPtr () const { return m_pPtr; }
 
 private:
 	template <typename T0, typename T1>	friend FSharedPtr<T0> safe_cast(const FSharedPtr<T1>&);

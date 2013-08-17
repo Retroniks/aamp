@@ -9,6 +9,13 @@
 #include <framework/ui/ui.h>
 #include "ui_selectablewidget.h"
 
+FStringHash FSelectableWidget::m_SelectEvent		= "SelectableWidget:Select";
+FStringHash FSelectableWidget::m_SelectUpEvent		= "SelectableWidget:SelectUp";
+FStringHash FSelectableWidget::m_SelectDownEvent	= "SelectableWidget:SelectDown";
+FStringHash FSelectableWidget::m_SelectLeftEvent	= "SelectableWidget:SelectLeft";
+FStringHash FSelectableWidget::m_SelectRightEvent	= "SelectableWidget:SelectRight";
+FStringHash FSelectableWidget::m_SelectRangeEvent	= "SelectableWidget:SelectRange";
+
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
 // Description: N/A
@@ -41,7 +48,7 @@ bool FSelectableWidget::OnMouseRelease(const FArrangedWidget& ArrangedWidget, co
 // ----------------------------------------------------------------
 void FSelectableWidget::Select(FUserInterface* pUI, FWidgetSelectMode Mode)
 {
-	pUI->InvokeEvent("SelectableWidget:Select", GetThis(), FNew FWidgetEvent_Select(Mode));
+	pUI->InvokeEvent(m_SelectEvent, GetThis(), FNew FWidgetEvent_Select(Mode));
 }
 
 // ----------------------------------------------------------------
@@ -55,16 +62,16 @@ void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget
 		FUserInterface* pUI = ArrangedWidget.GetUserInterface();
 
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, true);
-		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SINGLE;
+		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
 
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
-			pUI->InvokeEvent("SelectableWidget:SelectUp", GetThis(), FNew FWidgetEvent_Select(Mode));
+			pUI->InvokeEvent(m_SelectUpEvent, GetThis(), FNew FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_DOWN)
-			pUI->InvokeEvent("SelectableWidget:SelectDown", GetThis(), FNew FWidgetEvent_Select(Mode));
+			pUI->InvokeEvent(m_SelectDownEvent, GetThis(), FNew FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_LEFT)
-			pUI->InvokeEvent("SelectableWidget:SelectLeft", GetThis(), FNew FWidgetEvent_Select(Mode));
+			pUI->InvokeEvent(m_SelectLeftEvent, GetThis(), FNew FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
-			pUI->InvokeEvent("SelectableWidget:SelectRight", GetThis(), FNew FWidgetEvent_Select(Mode));
+			pUI->InvokeEvent(m_SelectRightEvent, GetThis(), FNew FWidgetEvent_Select(Mode));
 	}
 }
 
@@ -95,15 +102,27 @@ void FSelectableWidget::SelectFromMouseEvent(const FArrangedWidget& ArrangedWidg
 		FSharedPtr<FSelectableWidget> To = GetThis();
 
 		// Select a range
-		ArrangedWidget.GetUserInterface()->InvokeEvent("SelectableWidget:SelectRange", GetThis(), FNew FWidgetEvent_Select(From, To));
+		ArrangedWidget.GetUserInterface()->InvokeEvent(m_SelectRangeEvent, GetThis(), FNew FWidgetEvent_Select(From, To));
 	}
 	else
 	{
 		// Select single
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, false);
-		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SINGLE;
+		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
 
 		Select(ArrangedWidget.GetUserInterface(), Mode);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Select
+// Description: N/A
+// ----------------------------------------------------------------
+void FSelectableWidget::Select(FUserInterface* pUI, FWidget* pWidget, FWidgetSelectMode Mode)
+{
+	if (pWidget->IsClass<FSelectableWidget>())
+	{
+		static_cast<FSelectableWidget*>(pWidget)->Select(pUI, Mode);
 	}
 }
 
@@ -131,7 +150,7 @@ FSelectableWidgetGroup::FSelectableWidgetGroup()
 {
 	m_pArrangedWidget = nullptr;
 	m_Flags.Add(FWidget::FLAG_UPDATE);
-	m_EventHandler.Register("SelectableWidget:Select", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Select>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Select>(this));
 }
 
 // ----------------------------------------------------------------
@@ -173,9 +192,15 @@ FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 // ----------------------------------------------------------------
 void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent)
 {
+	if (Mode == F_WIDGET_SELECT_MODE_MULTI && !m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
+	{
+		// Multi-select is disabled
+		return;
+	}
+
 	bool bAnyChanged = false;
 
-	if (Mode == F_WIDGET_SELECT_MODE_SINGLE)
+	if (Mode == F_WIDGET_SELECT_MODE_SET)
 	{
 		// De-select previous
 		for (int i = m_Selected.GetLength(); i--;)
@@ -187,21 +212,16 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 			bAnyChanged = true;
 		}
 	}
-	else if (!m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
-	{
-		// Multi-select is disabled
-		return;
-	}
 
 	if (Widget)
 	{
-		if (Mode == F_WIDGET_SELECT_MODE_MULTI && Widget->IsSelected())
+		if (Widget->IsSelected() && (Mode == F_WIDGET_SELECT_MODE_MULTI || Mode == F_WIDGET_SELECT_MODE_REMOVE))
 		{
 			// Remove from selection
 			m_Selected.Remove(Widget);
 			Widget->SetSelectedFlag(false);
 		}
-		else if (Mode == F_WIDGET_SELECT_MODE_SINGLE || Mode == F_WIDGET_SELECT_MODE_MULTI && !Widget->IsSelected())
+		else if (!Widget->IsSelected() && Mode == F_WIDGET_SELECT_MODE_MULTI || Mode == F_WIDGET_SELECT_MODE_SET)
 		{
 			// Add to selection
 			m_Selected.PushBack(Widget);
@@ -236,7 +256,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 void FSelectableWidgetGroup::SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bInvokeEvent)
 {
 	if (!SelectFromUserData(GetThis(), UserData, Mode, bInvokeEvent))
-		Select(FSharedPtr<FSelectableWidget>(), F_WIDGET_SELECT_MODE_SINGLE, bInvokeEvent);
+		Select(FSharedPtr<FSelectableWidget>(), F_WIDGET_SELECT_MODE_SET, bInvokeEvent);
 }
 
 // ----------------------------------------------------------------

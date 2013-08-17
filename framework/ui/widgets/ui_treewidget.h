@@ -11,6 +11,8 @@
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
 
+class FTreeWidget;
+
 // ----------------------------------------------------------------
 // Class:		FTreeWidgetState
 // Description: N/A
@@ -20,24 +22,27 @@ class FTreeWidgetState : public FWidget
 	F_CLASS_DECLARE(FTreeWidgetState, FWidget);
 
 public:
-	FTreeWidgetState() : m_bExpanded(false), m_ChangedTimestamp(FTime::ms_Origin) { }
+	FTreeWidgetState() : m_pTreeWidget(nullptr), m_ChangedTimestamp(FTime::ms_Origin), m_bExpanded(false) { }
 	~FTreeWidgetState() { }
-
+	
 	// Paint button
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Click event
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 
+	// Set owner
+	void SetTreeWidget(FTreeWidget* pTreeWidget) { m_pTreeWidget = pTreeWidget; }
 	// Set expanded flag
-	void SetExpanded(bool bExpanded, bool bAnimate = true);
+	void SetExpanded(bool bExpanded, bool bAnimate);
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed
 	FTime GetTimeSinceStateChange() const { return (FTime)m_ChangedTimestamp; }
 
 private:
-	bool m_bExpanded;
+	FTreeWidget* m_pTreeWidget;
 	FTimestamp m_ChangedTimestamp;
+	bool m_bExpanded;
 };
 
 // ----------------------------------------------------------------
@@ -71,11 +76,13 @@ public:
 	void AddChild(const FSharedPtr<FWidget>& Widget);
 	// Expand from root to the specified widget. Returns true if successful
 	bool ExpandTo(const FSharedPtr<FWidget>& Widget);
+	// Deselect all children
+	void DeselectChildren(FUserInterface*);
 
 	// Set root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
 	// Set expanded flag
-	void SetExpanded(bool bExpanded, bool bAnimate = true) { m_State->SetExpanded(bExpanded, bAnimate); }
+	void SetExpanded(bool bExpanded, bool bAnimate) { m_State->SetExpanded(bExpanded, bAnimate); }
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_State->IsExpanded(); }
 	// Returns the root widget

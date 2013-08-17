@@ -42,9 +42,15 @@ void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidgetState::OnMouseClick(const FArrangedWidget&, const FInputState&, int Button)
+bool FTreeWidgetState::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	SetExpanded(!m_bExpanded);
+	SetExpanded(!m_bExpanded, true);
+
+	if (!m_bExpanded)
+	{
+		// Don't keep widgets selected in contracted position
+		m_pTreeWidget->DeselectChildren(ArrangedWidget.GetUserInterface());
+	}
 
 	return true;
 }
@@ -69,12 +75,13 @@ void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 FTreeWidget::FTreeWidget()
 {
 	m_State = FClassFactory::Create<FTreeWidgetState>();
+	m_State->SetTreeWidget(this);
 
-	m_EventHandler.Register("SelectableWidget:SelectUp", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
-	m_EventHandler.Register("SelectableWidget:SelectDown", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
-	m_EventHandler.Register("SelectableWidget:SelectLeft", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLeft>(this));
-	m_EventHandler.Register("SelectableWidget:SelectRight", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRight>(this));
-	m_EventHandler.Register("SelectableWidget:SelectRange", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectLeftEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLeft>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectRightEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRight>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
 }
 
 // ----------------------------------------------------------------
@@ -140,7 +147,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 // ----------------------------------------------------------------
 bool FTreeWidget::OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
 {
-	SetExpanded(!IsExpanded());
+	SetExpanded(!IsExpanded(), true);
 	return true;
 }
 
@@ -263,6 +270,28 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 }
 
 // ----------------------------------------------------------------
+// Function:	DeselectChildren
+// Description: N/A
+// ----------------------------------------------------------------
+void FTreeWidget::DeselectChildren(FUserInterface* pUI)
+{
+	for (int i = 0; i < m_Children.GetLength(); i++)
+	{
+		if (m_Children[i]->IsClass<FTreeWidget>())
+		{
+			// Child is a subtree, recurse into it
+			FTreeWidget* pTreeWidget = safe_cast<FTreeWidget>(m_Children[i].GetPtr());
+			pTreeWidget->DeselectChildren(pUI);
+
+			// Deselect this level widget
+			FSelectableWidget::Select(pUI, pTreeWidget->GetRootWidget(), F_WIDGET_SELECT_MODE_REMOVE);
+		}
+		else
+			FSelectableWidget::Select(pUI, m_Children[i], F_WIDGET_SELECT_MODE_REMOVE);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	GetFlattenedArray
 // Description: N/A
 // ----------------------------------------------------------------
@@ -277,8 +306,8 @@ void FTreeWidget::GetFlattenedArray(FArray< FSharedPtr<FWidget> >& rList)
 		{
 			if (m_Children[i]->IsClass<FTreeWidget>())
 			{
-				FSharedPtr<FTreeWidget> TreeWidget = m_Children[i];
-				TreeWidget->GetFlattenedArray(rList);
+				FTreeWidget* pTreeWidget = safe_cast<FTreeWidget>(m_Children[i].GetPtr());
+				pTreeWidget->GetFlattenedArray(rList);
 			}
 			else
 				rList.PushBack(m_Children[i]);
@@ -360,7 +389,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 	{
 		if (ParentTreeWidget->IsExpanded())
 		{
-			ParentTreeWidget->SetExpanded(false);
+			ParentTreeWidget->SetExpanded(false, true);
 		}
 		else
 		{
@@ -396,7 +425,7 @@ bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidge
 		if (ParentTreeWidget->IsExpanded())
 			Event_SelectDown(pUI, Event);
 		else
-			ParentTreeWidget->SetExpanded(true);
+			ParentTreeWidget->SetExpanded(true, true);
 	}
 
 	return true;
@@ -430,7 +459,7 @@ bool FTreeWidget::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidge
 	// If we have two valid indices, select that range
 	if (iSelectFrom >= 0 && iSelectTo >= 0)
 	{
-		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SINGLE;
+		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SET;
 
 		const int iMin = FMin(iSelectFrom, iSelectTo);
 		const int iMax = FMax(iSelectFrom, iSelectTo);

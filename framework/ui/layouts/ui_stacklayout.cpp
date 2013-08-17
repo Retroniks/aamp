@@ -17,9 +17,9 @@ F_CLASS_REGISTER(FStackLayout);
 // ----------------------------------------------------------------
 FStackLayout::FStackLayout()
 {
-	m_EventHandler.Register("SelectableWidget:SelectUp", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
-	m_EventHandler.Register("SelectableWidget:SelectDown", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
-	m_EventHandler.Register("SelectableWidget:SelectRange", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
 }
 
 // ----------------------------------------------------------------
@@ -220,7 +220,7 @@ bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidg
 	// If we have two valid indices, select that range
 	if (iSelectFrom >= 0 && iSelectTo >= 0)
 	{
-		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SINGLE;
+		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SET;
 
 		const int iMin = FMin(iSelectFrom, iSelectTo);
 		const int iMax = FMax(iSelectFrom, iSelectTo);

@@ -7,6 +7,7 @@
 #include <framework/base/time/timer.h>
 #include <framework/base/debug/profile.h>
 #include <framework/input/inputdrv.h>
+#include "widgets/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
 #include "ui_compoundwidget.h"
 #include "ui_stylesheet.h"
 #include "ui.h"
@@ -127,14 +128,6 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 		m_pHoveredWidgetArranged = m_ArrangedWidgetRoot.Find(NewHoveredWidget);
 		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(FocusedWidget);
 
-		ivec2 MousePosition = InputState.GetMousePosition();
-		if (MousePosition != m_MousePosition)
-		{
-			HandleDrag(InputState, pStyleSheet);
-			HandleMouseMove(InputState);
-			m_MousePosition = MousePosition;
-		}
-
 		if (NewHoveredWidget != PrevHoveredWidget)
 		{
 			m_HoveredWidget = NewHoveredWidget;
@@ -151,6 +144,17 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 				// OnMouseEnter
 				NewHoveredWidget->OnMouseEnter(*m_pHoveredWidgetArranged, InputState);
 			}
+		}
+
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		if (MousePosition != m_MousePosition)
+		{
+			m_MousePosition = MousePosition;
+
+			// OnDrag and OnDrop
+			HandleDrag(InputState, pStyleSheet);
+			// OnMouseMove
+			HandleMouseMove(InputState);
 		}
 	}
 }
@@ -650,7 +654,13 @@ void FUserInterface::HandleDrop()
 	{
 		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 		if (HoveredWidget)
+		{
+			// De-select
+			FSelectableWidget::Select(this, m_DragWidgets[i], F_WIDGET_SELECT_MODE_REMOVE);
+
+			// Drop
 			HoveredWidget->OnDrop(m_DragWidgets[i], false);
+		}
 	}
 
 	m_DragWidgets.Clear();

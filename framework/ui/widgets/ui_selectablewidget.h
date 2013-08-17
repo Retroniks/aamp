@@ -12,9 +12,10 @@
 
 enum FWidgetSelectMode
 {
-	F_WIDGET_SELECT_MODE_SINGLE,
-	F_WIDGET_SELECT_MODE_MULTI,
-	F_WIDGET_SELECT_MODE_RANGE,
+	F_WIDGET_SELECT_MODE_SET,		// Set selection to a single widget
+	F_WIDGET_SELECT_MODE_MULTI,		// Toggles selection state (allows both add and remove)
+	F_WIDGET_SELECT_MODE_RANGE,		// Select a range of widgets (in lists)
+	F_WIDGET_SELECT_MODE_REMOVE,	// Remove from selection group
 };
 
 // ----------------------------------------------------------------
@@ -66,7 +67,7 @@ public:
 	virtual FSharedPtr<FWidget> OnDragSelectable() { return FSharedPtr<FWidget>(); }
 
 	// Selects this widget
-	void Select(FUserInterface*, FWidgetSelectMode Mode);
+	void Select(FUserInterface*, FWidgetSelectMode);
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
 
@@ -75,8 +76,23 @@ public:
 	// Get user data
 	const FWeakPtr<FClass>& GetUserData() const { return m_UserData; }
 
+	// Selects this widget
+	static void Select(FUserInterface*, FWidget*, FWidgetSelectMode);
 	// Returns true if multi-select is considered on
 	static bool CheckMultiSelectModifier(const FInputState&, bool bSelectRange);
+
+	// Select event name
+	static FStringHash m_SelectEvent;
+	// Select up event name
+	static FStringHash m_SelectUpEvent;
+	// Select down event name
+	static FStringHash m_SelectDownEvent;
+	// Select left event name
+	static FStringHash m_SelectLeftEvent;
+	// Select right event name
+	static FStringHash m_SelectRightEvent;
+	// Select range event name
+	static FStringHash m_SelectRangeEvent;
 
 protected:
 	// Paint selection

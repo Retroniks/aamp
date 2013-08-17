@@ -183,7 +183,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 
 		FSharedPtr<FTreeWidget> ChildTree = FClassFactory::Create<FTreeWidget>();
 		ChildTree->SetRootWidget(Label);
-		ChildTree->SetExpanded(true);
+		ChildTree->SetExpanded(true, false);
 
 		m_TreeWidget->AddChild(ChildTree);
 
