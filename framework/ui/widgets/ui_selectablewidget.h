@@ -98,7 +98,7 @@ protected:
 	// Paint selection
 	void PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Use by mouse click and release events
-	void SelectFromMouseEvent(const FArrangedWidget&, const FInputState&);
+	void SelectFromMouseEvent(FUserInterface*, const FInputState&);
 	// Sets the selected status flag
 	void SetSelectedFlag(bool bSelected) { m_bSelected = bSelected; }
 

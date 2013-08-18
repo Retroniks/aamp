@@ -29,7 +29,7 @@ FMatrix4::FMatrix4()
 // ----------------------------------------------------------------
 FMatrix4::FMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
-	LoadEuler(AngleX, AngleY, AngleZ);
+	LoadEulerAngles(AngleX, AngleY, AngleZ);
 }
 
 
@@ -204,10 +204,10 @@ void FMatrix4::LoadIdentity()
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadEuler
+// Function:	LoadEulerAngles
 // Description: N/A
 // ----------------------------------------------------------------
-void FMatrix4::LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+void FMatrix4::LoadEulerAngles(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
 	LoadRotateX(AngleX);
 	RotateY(AngleY);
@@ -573,4 +573,15 @@ FMatrix4 FMatrix4::GetTranspose3x3() const
 	FMatrix4 M = *this;
 	M.Transpose3x3();
 	return M;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetEulerAngles
+// Description: N/A
+// ----------------------------------------------------------------
+void FMatrix4::GetEulerAngles(fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ) const
+{
+	rAngleX = FMath::ArcTan2(m_s[2][1], m_s[2][2]);
+	rAngleY = FMath::ArcTan2(-m_s[2][0], FMath::Sqrt(m_s[2][1]*m_s[2][1] + m_s[2][2]*m_s[2][2]));
+	rAngleZ = FMath::ArcTan2(m_s[1][0], m_s[0][0]);
 }

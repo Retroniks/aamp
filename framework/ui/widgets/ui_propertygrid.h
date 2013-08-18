@@ -21,13 +21,16 @@ class FWidgetEvent_PropertyChanged : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_PropertyChanged, FWidgetEvent);
 
 public:
-	FWidgetEvent_PropertyChanged(const FPropertyTreeStringKey& Properties) : m_pProperties(&Properties) { }
+	FWidgetEvent_PropertyChanged(const FPropertyTreeStringKey& NewProperties, const FStringKey& ChangedKey) : m_pNewProperties(&NewProperties), m_pChangedKey(&ChangedKey) { }
 
 	// Return new properties
-	const FPropertyTreeStringKey& GetProperties() const { return *m_pProperties; }
+	const FPropertyTreeStringKey& GetNewProperties() const { return *m_pNewProperties; }
+	// Return the key of the property that was changed
+	const FStringKey& GetChangedKey() const { return *m_pChangedKey; }
 
 private:
-	const FPropertyTreeStringKey* m_pProperties;
+	FPropertyTreeStringKey const* m_pNewProperties;
+	FStringKey const* m_pChangedKey;
 };
 
 // ----------------------------------------------------------------

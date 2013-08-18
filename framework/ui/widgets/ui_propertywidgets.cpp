@@ -93,7 +93,7 @@ FPropertyWidget::FPropertyWidget()
 	m_Label->SetStyle("FPROPERTYWIDGET.KEY");
 	m_Label->GetFlagsRef().Add(FWidget::FLAG_TEXT_ALIGN_RIGHT);
 
-	m_pPropertyView = nullptr;
+	m_pPropertyGrid = nullptr;
 
 	m_bUnknown = false;
 	m_bReadOnly = false;
@@ -193,14 +193,14 @@ void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 // Function:	SetProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type, bool bReadOnly, bool bUnknown)
+void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown)
 {
 	m_Key = Key;
 	m_Type = Type;
 	m_bReadOnly = bReadOnly;
-	m_pPropertyView = pPropertyView;
+	m_pPropertyGrid = pPropertyGrid;
 
-	m_Label->SetText(m_Key);
+	m_Label->SetText(DisplayName);
 
 	OnPropertyChanged();
 
@@ -222,7 +222,7 @@ void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 		if (m_Constraint)
 			m_Constraint->ApplyConstraint(Property);
 
-		m_pPropertyView->SetProperty(m_Key, Property);
+		m_pPropertyGrid->SetProperty(m_Key, Property);
 
 		OnPropertyChanged();
 	}
@@ -235,7 +235,7 @@ void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 FString FPropertyWidget::GetPropertyValueAsString() const
 {
 	FString Value;
-	bool bValueOK = m_pPropertyView->GetProperty(m_Key).GetValueAsString(Value);
+	bool bValueOK = m_pPropertyGrid->GetProperty(m_Key).GetValueAsString(Value);
 	F_ASSERT(bValueOK);
 	return Value;
 }
@@ -246,7 +246,7 @@ FString FPropertyWidget::GetPropertyValueAsString() const
 // ----------------------------------------------------------------
 void FPropertyWidget::OnPropertyChanged()
 {
-	if (m_pPropertyView->IsPropertyChanged(m_Key))
+	if (m_pPropertyGrid->IsPropertyChanged(m_Key))
 		m_Label->SetStyle("FPROPERTYWIDGET.KEY.CHANGED");
 	else
 		m_Label->SetStyle("FPROPERTYWIDGET.KEY");

@@ -10,10 +10,11 @@
 const FStringKey F_TEMPLATE_KEY_KEY			= "Key";
 const FStringKey F_TEMPLATE_KEY_VALUE		= "Value";
 const FStringKey F_TEMPLATE_KEY_WIDGET		= "Widget";
-const FStringKey F_TEMPLATE_KEY_CONSTRAINT	= "Constraint";
 const FStringKey F_TEMPLATE_KEY_HIDDEN		= "bHidden";
 const FStringKey F_TEMPLATE_KEY_UNKNOWN		= "bUnknown";
 const FStringKey F_TEMPLATE_KEY_READONLY	= "bReadOnly";
+const FStringKey F_TEMPLATE_KEY_CONSTRAINT	= "Constraint";
+const FStringKey F_TEMPLATE_KEY_DISPLAYNAME	= "DisplayName";
 
 F_CLASS_REGISTER(FPropertyGrid);
 
@@ -101,6 +102,7 @@ void FPropertyGrid::SetTemplate(const FPropertyTreeStringKey& Template, const FP
 void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
 {
 	FString Key;
+	FString DisplayName;
 	FSharedPtr<FWidget> Widget;
 
 	const bool bValid = Template.GetValue(F_TEMPLATE_KEY_KEY, Key);
@@ -112,8 +114,14 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 		// Property
 		F_ASSERT(!m_DefaultProperties.IsPropertyKeyUsed(Key));
 
+		// The display name (name shown in the UI) is either the set or we use the key name
+		if (!Template.GetValue(F_TEMPLATE_KEY_DISPLAYNAME, DisplayName))
+			DisplayName = Key;
+
+		// Get value property
 		const FProperty& ValueProperty = Template.GetProperty(F_TEMPLATE_KEY_VALUE);
 
+		// Read flags
 		const bool bHidden = Template.GetValue(F_TEMPLATE_KEY_HIDDEN, false);
 		const bool bUnknown = Template.GetValue(F_TEMPLATE_KEY_UNKNOWN, false);
 		const bool bReadOnly = Template.GetValue(F_TEMPLATE_KEY_READONLY, false);
@@ -169,7 +177,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 					PropertyWidget->SetConstraint(Constraint);
 			}
 
-			PropertyWidget->SetProperty(this, Key, ValueProperty.GetType(), bReadOnly, bUnknown);
+			PropertyWidget->SetProperty(this, Key, DisplayName, ValueProperty.GetType(), bReadOnly, bUnknown);
 
 			rParent->AddChild(PropertyWidget);
 		}
@@ -217,7 +225,7 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 		m_ChangedProperties.SetProperty(Key, Property);
 
 	if (m_pArrangedWidget)
-		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(m_ChangedProperties));
+		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
 }
 
 // ----------------------------------------------------------------
@@ -229,7 +237,7 @@ void FPropertyGrid::ResetProperty(const FString& Key)
 	m_ChangedProperties.RemoveProperty(Key);
 
 	if (m_pArrangedWidget)
-		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(m_ChangedProperties));
+		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, FNew FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
 }
 
 // ----------------------------------------------------------------

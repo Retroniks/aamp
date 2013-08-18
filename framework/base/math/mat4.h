@@ -26,7 +26,7 @@ public:
 
 	void LoadZero();
 	void LoadIdentity();
-	void LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
+	void LoadEulerAngles(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
 	void LoadTranslation(fp32 x, fp32 y, fp32 z);
 	void LoadTranslation(const vec3& v);
 	void LoadRotateX(fp32 Angle);
@@ -54,6 +54,8 @@ public:
 	FMatrix4 GetInverseOrthogonal() const;
 	FMatrix4 GetTranspose() const;
 	FMatrix4 GetTranspose3x3() const;
+
+	void GetEulerAngles(fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ) const;
 
 	F_FORCEINLINE void SetRow(int i, const vec3& v)						{ m_s[0][i] = v.x; m_s[1][i] = v.y; m_s[2][i] = v.z; }
 	F_FORCEINLINE void SetRow(int i, const vec4& v)						{ m_s[0][i] = v.x; m_s[1][i] = v.y; m_s[2][i] = v.z; m_s[3][i] = v.w; }

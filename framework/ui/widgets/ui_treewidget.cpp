@@ -48,7 +48,7 @@ bool FTreeWidgetState::OnMouseClick(const FArrangedWidget& ArrangedWidget, const
 
 	if (!m_bExpanded)
 	{
-		// Don't keep widgets selected in contracted position
+		// Don't keep widgets selected in collapsed position
 		m_pTreeWidget->DeselectChildren(ArrangedWidget.GetUserInterface());
 	}
 

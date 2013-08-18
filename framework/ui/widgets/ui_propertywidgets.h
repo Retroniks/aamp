@@ -61,7 +61,7 @@ public:
 	virtual bool GetExpandedView(FTimestamp& rTimestamp) const { return false; }
 
 	// Set property
-	void SetProperty(FPropertyGrid* pPropertyView, const FString& Key, FProperty::LType Type, bool bReadOnly, bool bUnknown);
+	void SetProperty(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown);
 	// Set constraint
 	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
 	// Calculates the rectangles for the key and value widgets
@@ -78,7 +78,7 @@ public:
 
 protected:
 	// Pointer to the property view this widget belongs to
-	FPropertyGrid* m_pPropertyView;
+	FPropertyGrid* m_pPropertyGrid;
 	// Property key
 	FString m_Key;
 	// Property type
@@ -108,7 +108,7 @@ void FPropertyWidget::SetPropertyValue(const T& Value)
 	if (m_Constraint)
 		m_Constraint->ApplyConstraint(Property);
 
-	m_pPropertyView->SetProperty(m_Key, Property);
+	m_pPropertyGrid->SetProperty(m_Key, Property);
 
 	OnPropertyChanged();
 }
@@ -120,7 +120,7 @@ void FPropertyWidget::SetPropertyValue(const T& Value)
 template <typename T>
 void FPropertyWidget::GetPropertyValue(T& rValue)
 {
-	m_pPropertyView->GetProperty(m_Key).GetValue(rValue);
+	m_pPropertyGrid->GetProperty(m_Key).GetValue(rValue);
 }
 
 // ----------------------------------------------------------------

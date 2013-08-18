@@ -627,7 +627,10 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 				const FArrangedWidget* pArrangedWidget = FindArrangedWidget(m_DragWidgets[i]);
 				pArrangedWidget->GetLocalPosition(m_MousePosition);
 
-				m_DragWidgetOffsets[i] = pArrangedWidget->GetLocalPosition(m_MousePosition);
+				F_ASSERT(pArrangedWidget != nullptr);
+
+				if (pArrangedWidget)
+					m_DragWidgetOffsets[i] = pArrangedWidget->GetLocalPosition(m_MousePosition);
 			}
 		}
 

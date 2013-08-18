@@ -25,7 +25,7 @@ bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, cons
 	m_bSelectOnMouseRelease = IsSelected();
 
 	if (!m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(ArrangedWidget, InputState);
+		SelectFromMouseEvent(ArrangedWidget.GetUserInterface(), InputState);
 
 	return false;
 }
@@ -37,7 +37,7 @@ bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, cons
 bool FSelectableWidget::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
 {
 	if (m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(ArrangedWidget, InputState);
+		SelectFromMouseEvent(ArrangedWidget.GetUserInterface(), InputState);
 
 	return false;
 }
@@ -94,15 +94,15 @@ void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* 
 // Function:	SelectFromMouseEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::SelectFromMouseEvent(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+void FSelectableWidget::SelectFromMouseEvent(FUserInterface* pUI, const FInputState& InputState)
 {
 	if (CheckMultiSelectModifier(InputState, true))
 	{
-		FSharedPtr<FSelectableWidget> From = ArrangedWidget.GetUserInterface()->GetFocusedWidget();
+		FSharedPtr<FSelectableWidget> From = pUI->GetFocusedWidget().DynamicCast<FSelectableWidget>();
 		FSharedPtr<FSelectableWidget> To = GetThis();
 
 		// Select a range
-		ArrangedWidget.GetUserInterface()->InvokeEvent(m_SelectRangeEvent, GetThis(), FNew FWidgetEvent_Select(From, To));
+		pUI->InvokeEvent(m_SelectRangeEvent, GetThis(), FNew FWidgetEvent_Select(From, To));
 	}
 	else
 	{
@@ -110,7 +110,7 @@ void FSelectableWidget::SelectFromMouseEvent(const FArrangedWidget& ArrangedWidg
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, false);
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
 
-		Select(ArrangedWidget.GetUserInterface(), Mode);
+		Select(pUI, Mode);
 	}
 }
 
@@ -179,9 +179,13 @@ FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 	FArray<FSharedPtr<FWidget>> Dragging;
 	for (int i = 0; i < m_Selected.GetLength(); i++)
 	{
-		FSharedPtr<FWidget> Widget = m_Selected[i].Lock()->OnDragSelectable();
-		if (Widget)
-			Dragging.PushBack(Widget);
+		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
+		if (Selectable)
+		{
+			FSharedPtr<FWidget> Widget = Selectable->OnDragSelectable();
+			if (Widget)
+				Dragging.PushBack(Widget);
+		}
 	}
 	return Dragging;
 }
@@ -203,7 +207,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 	if (Mode == F_WIDGET_SELECT_MODE_SET)
 	{
 		// De-select previous
-		for (int i = m_Selected.GetLength(); i--;)
+		while (m_Selected.IsNonEmpty())
 		{
 			FSharedPtr<FSelectableWidget> Selected = m_Selected.PopBack().Lock();
 			if (Selected)
@@ -245,8 +249,14 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 	}
 
 	// Safety check
+#ifdef F_ENABLE_ASSERT
 	for (int i = m_Selected.GetLength(); i--;)
-		F_ASSERT(m_Selected[i].Lock()->IsSelected());
+	{
+		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
+		if (Selectable)
+			F_ASSERT(Selectable->IsSelected());
+	}
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -297,8 +307,12 @@ bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget
 // ----------------------------------------------------------------
 FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 {
-	if (m_Selected.GetLength() > 0)
-		return m_Selected[0].Lock();
+	for (int i = 0; i < m_Selected.GetLength(); i++)
+	{
+		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
+		if (Selectable)
+			return Selectable;
+	}
 
 	return FSharedPtr<FSelectableWidget>();
 }
