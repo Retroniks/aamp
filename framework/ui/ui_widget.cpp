@@ -116,10 +116,10 @@ FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 }
 
 // ----------------------------------------------------------------
-// Function:	Find
+// Function:	FindArrangedForm
 // Description: N/A
 // ----------------------------------------------------------------
-FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
+FArrangedWidget* FArrangedWidget::FindArrangedForm(const FSharedPtr<FWidget>& Widget)
 {
 	if (m_Widget == Widget)
 		return this;
@@ -127,7 +127,7 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 	const int nChildren = GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
 	{
-		FArrangedWidget* pArrangedWidget = GetChild(i).Find(Widget);
+		FArrangedWidget* pArrangedWidget = GetChild(i).FindArrangedForm(Widget);
 		if (pArrangedWidget)
 			return pArrangedWidget;
 	}
@@ -136,10 +136,10 @@ FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget)
 }
 
 // ----------------------------------------------------------------
-// Function:	Find
+// Function:	FindArrangedForm
 // Description: N/A
 // ----------------------------------------------------------------
-const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) const
+const FArrangedWidget* FArrangedWidget::FindArrangedForm(const FSharedPtr<FWidget>& Widget) const
 {
 	if (m_Widget == Widget)
 		return this;
@@ -147,7 +147,7 @@ const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) 
 	const int nChildren = GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
 	{
-		const FArrangedWidget* pArrangedWidget = GetChild(i).Find(Widget);
+		const FArrangedWidget* pArrangedWidget = GetChild(i).FindArrangedForm(Widget);
 		if (pArrangedWidget)
 			return pArrangedWidget;
 	}
@@ -159,7 +159,7 @@ const FArrangedWidget* FArrangedWidget::Find(const FSharedPtr<FWidget>& Widget) 
 // Function:	FindParent
 // Description: N/A
 // ----------------------------------------------------------------
-FArrangedWidget* FArrangedWidget::FindParent(const FStringHash& Name)
+const FArrangedWidget* FArrangedWidget::FindParent(const FStringHash& Name) const
 {
 	if (m_Widget->GetName() == Name)
 		return this;

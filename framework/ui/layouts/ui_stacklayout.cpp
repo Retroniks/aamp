@@ -44,7 +44,7 @@ bool FStackLayout::Construct(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 void FStackLayout::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
 {
-	m_ScrollBar->OnUpdate(*ArrangedWidget.Find(m_ScrollBar), StepInfo);
+	m_ScrollBar->OnUpdate(*ArrangedWidget.FindArrangedForm(m_ScrollBar), StepInfo);
 
 	if (m_ScrollBar->GetScrollSpeed() != 0.0f)
 		ArrangedWidget.InvalidateRect();

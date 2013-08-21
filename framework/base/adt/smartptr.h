@@ -175,6 +175,19 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	SafeCast
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T2>
+	FSharedPtr<T2> SafeCast() const
+	{
+		if (m_pPtr && m_pRefCount)
+			return FSharedPtr<T2>(safe_cast<T2*>(m_pPtr), m_pRefCount);
+		else
+			return FSharedPtr<T2>();
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	StaticCast
 	// Description: N/A
 	// ----------------------------------------------------------------

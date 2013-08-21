@@ -114,7 +114,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 		// Update arranged widgets
 		UpdateRecursively(pStyleSheet, StepInfo, m_ArrangedWidgetRoot);
 
-		// Find the widget hovered by the mouse cursor
+		// FindArrangedForm the widget hovered by the mouse cursor
 		FSharedPtr<FWidget> NewHoveredWidget = FindHoveredWidget();
 		FSharedPtr<FWidget> PrevHoveredWidget = m_HoveredWidget.Lock();
 		FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
@@ -125,8 +125,8 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 			NewHoveredWidget = m_LockedFocusWidget;
 		}
 
-		m_pHoveredWidgetArranged = m_ArrangedWidgetRoot.Find(NewHoveredWidget);
-		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(FocusedWidget);
+		m_pHoveredWidgetArranged = m_ArrangedWidgetRoot.FindArrangedForm(NewHoveredWidget);
+		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.FindArrangedForm(FocusedWidget);
 
 		if (NewHoveredWidget != PrevHoveredWidget)
 		{
@@ -135,7 +135,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 			if (PrevHoveredWidget)
 			{
 				// OnMouseLeave
-				FArrangedWidget* pWidget = m_ArrangedWidgetRoot.Find(PrevHoveredWidget);
+				FArrangedWidget* pWidget = m_ArrangedWidgetRoot.FindArrangedForm(PrevHoveredWidget);
 				if (pWidget)
 					PrevHoveredWidget->OnMouseLeave(*pWidget, InputState);
 			}
@@ -175,9 +175,11 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	// Paint drop highlights
 	if (m_DragWidgets.IsNonEmpty() && m_pHoveredWidgetArranged)
 	{
+		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
+
 		bool bCanDrop = true;
 		for (int i = 0; i < m_DragWidgets.GetLength(); i++)
-			bCanDrop &= m_HoveredWidget.Lock()->OnDrop(m_DragWidgets[i], true);
+			bCanDrop &= HoveredWidget->OnDrop(*m_pHoveredWidgetArranged, m_DragWidgets[i], true);
 
 		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
 		pCanvas->PaintRect(m_pHoveredWidgetArranged->GetRect(), Color);
@@ -619,7 +621,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 					break;
 			}
 
-			// Find offsets used to paint drag widgets
+			// FindArrangedForm offsets used to paint drag widgets
 			m_DragWidgetOffsets.SetLength(m_DragWidgets.GetLength());
 
 			for (int i = 0; i < m_DragWidgets.GetLength(); i++)
@@ -658,11 +660,13 @@ void FUserInterface::HandleDrop()
 		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 		if (HoveredWidget)
 		{
+			F_ASSERT(m_pHoveredWidgetArranged != nullptr);
+
 			// De-select
 			FSelectableWidget::Select(this, m_DragWidgets[i], F_WIDGET_SELECT_MODE_REMOVE);
 
 			// Drop
-			HoveredWidget->OnDrop(m_DragWidgets[i], false);
+			HoveredWidget->OnDrop(*m_pHoveredWidgetArranged, m_DragWidgets[i], false);
 		}
 	}
 
@@ -721,7 +725,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 			PreviousFocusedWidget->OnFocusLost(*m_pFocusedWidgetArranged);
 
 		m_FocusedWidget = Widget;
-		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.Find(Widget);
+		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.FindArrangedForm(Widget);
 
 		// Call OnFocus
 		if (Widget)

@@ -46,17 +46,20 @@ public:
 	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
 	// Invalidate rectangle
 	void InvalidateRect() const;
+
 	// Returns a pointer to the arranged form of a specific widget
-	FArrangedWidget* Find(const FSharedPtr<FWidget>&);
+	FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&);
 	// Returns a pointer to the arranged form of a specific widget
-	const FArrangedWidget* Find(const FSharedPtr<FWidget>&) const;
-	// Returns a pointer to the arranged form of a specific widget
-	FArrangedWidget* FindParent(const FStringHash& Name);
+	const FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&) const;
+	// Search upwards in the tree until a arranged widget of the specified name is found
+	const FArrangedWidget* FindParent(const FStringHash& Name) const;
+	// Search upwards in the tree until a arranged widget of the specified class is found
+	template <typename T> const FArrangedWidget* FindParent() const;
+
 	// Converts an absolute position to a local position
 	ivec2 GetLocalPosition(const ivec2& Absolute) const { return Absolute - m_Rect.GetTopLeftPosition(); }
 	// Converts a relative position to an absolute position
 	ivec2 GetAbsolutePosition(const ivec2& Local) const { return Local + m_Rect.GetTopLeftPosition(); }
-
 	// Returns the number of children
 	int GetNumChildren() const { return m_Children.GetLength(); }
 	// Returns the rectangle used for layout child widgets
@@ -86,6 +89,21 @@ private:
 	// Children
 	FArray<FArrangedWidget*> m_Children;
 };
+
+// ----------------------------------------------------------------
+// Function:	FindParent
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+const FArrangedWidget* FArrangedWidget::FindParent() const
+{
+	if (m_Widget->IsClass<T>())
+		return this;
+	if (m_pParent)
+		return m_pParent->FindParent<T>();
+
+	return nullptr;
+}
 
 // ----------------------------------------------------------------
 // Class:		FWidget
@@ -151,7 +169,7 @@ public:
 	// Called when dragging something over this widget
 	virtual bool OnDragOver(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
-	virtual bool OnDrop(const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
+	virtual bool OnDrop(const FArrangedWidget&, const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
 	// Called when widget get focus
 	virtual void OnFocus(const FArrangedWidget&);
 	// Called when widget loses focus

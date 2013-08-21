@@ -71,7 +71,7 @@ public:
 	// Returns the currently focused arranged widget
 	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_pFocusedWidgetArranged; }
 	// Returns a pointer to the arranged form of a specific widget
-	const FArrangedWidget* FindArrangedWidget(const FSharedPtr<FWidget>& Widget) const { return m_ArrangedWidgetRoot.Find(Widget); }
+	const FArrangedWidget* FindArrangedWidget(const FSharedPtr<FWidget>& Widget) const { return m_ArrangedWidgetRoot.FindArrangedForm(Widget); }
 
 	// Returns the currently hovered widget
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
