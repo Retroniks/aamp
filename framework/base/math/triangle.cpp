@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#if 0
+
 #include "linesegment.h"
 #include "vectormath.h"
 #include "intersect.h"
@@ -260,3 +262,5 @@ bool FTriangle::InsertUnique(FArray<vec3> &v, const vec3& e) const
 	v.PushBack(e);
 	return true;
 }
+
+#endif 0

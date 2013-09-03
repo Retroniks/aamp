@@ -38,12 +38,12 @@ public:
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&);
 
+	// Set the maximum frames-per-second we want the application to run at
+	void SetMaxFPS(int FPS);
 	// Returns the step info structure
 	const FStepInfo& GetStepInfo() const { return m_StepInfo; }
 	// Returns the input state
-	const FInputState& GetInputState() const { return *m_InputState; }
-	// Set the maximum frames-per-second we want the application to run at
-	void SetMaxFPS(int FPS);
+	const FInputState& GetInputState() const;
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
 

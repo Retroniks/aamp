@@ -17,14 +17,21 @@ class FLineSegment
 public:
 	FLineSegment(const vec3& Start, const vec3& End);
 
+	// Returns a position along the line
 	vec3 GetPointAt(fp32 t) const; // t = [0, 1]
+	// Returns the closest point the line to any other point
+	vec3 GetClosestApproach(const vec3& Point) const;
+	// Returns the closest points between two lines
 	void GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3& p1) const;
 
+	// Returns the length of this line segment
 	fp32 GetLength() const { return m_Start.GetDistance(m_End); }
-
+	// Returns the direction of the line
 	const vec3& GetDirection() const { return m_Direction; }
-	const vec3& GetStartPoint() const { return m_Start; }
-	const vec3& GetEndPoint() const { return m_End; }
+	// Returns the start point
+	const vec3& GetStart() const { return m_Start; }
+	// Returns the end point
+	const vec3& GetEnd() const { return m_End; }
 
 private:
 	vec3 m_Direction;

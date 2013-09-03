@@ -18,10 +18,15 @@
 class F_ALIGN(16) FMatrix4
 {
 public:
+	// Construct an uninitialized matrix
 	FMatrix4();
+	// Construct from euler angles
 	FMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
+	// Construct from three column vectors
 	FMatrix4(const vec3& X, const vec3& Y, const vec3& Z);
+	// Construct from four column vectors
 	FMatrix4(const vec4& X, const vec4& Y, const vec4& Z, const vec4& W);
+	// Construct from pointer to 16 floats
 	explicit FMatrix4(const fp32* pMatrix); // explicit for performance reasons
 
 	void LoadZero();

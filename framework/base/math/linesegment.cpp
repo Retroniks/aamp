@@ -14,9 +14,9 @@ FLineSegment::FLineSegment(const vec3& Start, const vec3& End)
 {
 	m_End = End;
 	m_Start = Start;
-	m_Direction = (End - Start);
+	m_Direction = End - Start;
 	m_Length = m_Direction.GetLength();
-	m_Direction *= 1.0f / m_Length;
+	m_Direction /= m_Length;
 }
 
 // ----------------------------------------------------------------
@@ -32,23 +32,40 @@ vec3 FLineSegment::GetPointAt(fp32 t) const
 // Function:	GetClosestApproach
 // Description: N/A
 // ----------------------------------------------------------------
+vec3 FLineSegment::GetClosestApproach(const vec3& Point) const
+{
+	const fp32 t = Dot(m_Direction, Point - m_Start);
+
+	if (t <= 0)
+		return m_Start;
+	if (t >= m_Length)
+		return m_End;
+
+	return GetPointAt(t);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetClosestApproach
+// Description: N/A
+// ----------------------------------------------------------------
 void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3& p1) const
 {
-	vec3 d0 = m_End - m_Start;
-	vec3 d1 = Other.m_End - Other.m_Start;
+	const vec3 d0 = m_End - m_Start;
+	const vec3 d1 = Other.m_End - Other.m_Start;
 
-	fp32 a = Dot(d0, d0);
-	fp32 b = Dot(d0, d1);
-	fp32 c = Dot(d1, d1);
-	fp32 d = Dot(d0, m_Start - Other.m_Start);
-	fp32 e = Dot(d1, m_Start - Other.m_Start);
+	const fp32 a = Dot(d0, d0);
+	const fp32 b = Dot(d0, d1);
+	const fp32 c = Dot(d1, d1);
 
-	fp32 Denomenator = a*c - b*b;
+	const fp32 Denomenator = a*c - b*b;
 
 	if (FMath::Abs(Denomenator) > 1e-5f)
 	{
-		fp32 s = FClamp01((b*e - c*d) / Denomenator);
-		fp32 t = FClamp01((a*e - b*d) / Denomenator);
+		const fp32 DenomenatorRcp = 1.0f / Denomenator;
+		const fp32 d = Dot(d0, m_Start - Other.m_Start);
+		const fp32 e = Dot(d1, m_Start - Other.m_Start);
+		const fp32 s = FClamp01((b*e - c*d) * DenomenatorRcp);
+		const fp32 t = FClamp01((a*e - b*d) * DenomenatorRcp);
 
 		p0 = GetPointAt(s);
 		p1 = Other.GetPointAt(t);

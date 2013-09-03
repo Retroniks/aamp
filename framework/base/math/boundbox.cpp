@@ -146,6 +146,7 @@ bool FBoundBox::OverlapsPoint(const vec3& Point) const
 	        Point.z >= m_Min.z && Point.z < m_Max.z;
 }
 
+#if 0
 // ----------------------------------------------------------------
 // Function:	OverlapsTriangle
 // Description: N/A
@@ -306,6 +307,7 @@ bool FBoundBox::OverlapsTriangle(const FTriangle& Triangle) const
 
 	return false;
 }
+#endif
 
 // ----------------------------------------------------------------
 // Function:	OverlapsBoundBox

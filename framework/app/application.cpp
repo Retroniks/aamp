@@ -127,3 +127,13 @@ void FApplication::SetMaxFPS(int FPS)
 	else
 		m_DesiredFrameTime = 0;
 }
+
+// ----------------------------------------------------------------
+// Function:	GetInputState
+// Description: N/A
+// ----------------------------------------------------------------
+const FInputState& FApplication::GetInputState() const
+{
+	F_ASSERT(m_InputState != nullptr);
+	return *m_InputState;
+}

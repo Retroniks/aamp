@@ -89,35 +89,6 @@ FPlane::EObjectClassification FPlane::Classify(const vec3& Point) const
 // Function:	Classify
 // Description: N/A
 // ----------------------------------------------------------------
-FPlane::EObjectClassification FPlane::Classify(const FTriangle& Triangle) const
-{
-	int nPositive = 0;
-	int nNegative = 0;
-
-	for (int i = 0; i < 3; i++)
-	{
-		EObjectClassification Class = Classify(Triangle.GetVertex(i));
-
-		if (Class == CLASS_INFRONT)
-			nPositive++;
-		else if (Class == CLASS_BEHIND)
-			nNegative++;
-	}
-
-	if (nPositive > 0 && nNegative == 0)
-		return CLASS_INFRONT;
-	else if (nPositive == 0 && nNegative > 0)
-		return CLASS_BEHIND;
-	else if (nPositive == 0 && nNegative == 0)
-		return CLASS_INFRONT;
-	else
-		return CLASS_CUTS;
-}
-
-// ----------------------------------------------------------------
-// Function:	Classify
-// Description: N/A
-// ----------------------------------------------------------------
 FPlane::EObjectClassification FPlane::Classify(const FBoundBox& BoundBox) const
 {
 	vec3 v[8];

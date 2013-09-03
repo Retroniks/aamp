@@ -5,70 +5,87 @@
 // ----------------------------------------------------------------
 
 #include "vectormath.h"
+#include "linesegment.h"
+#include "boundbox.h"
+#include "sphere.h"
+#include "plane.h"
 #include "math.h"
 #include "mat4.h"
 
 // ----------------------------------------------------------------
-// Function:	LookAt
+// Function:	GetCameraVectors
 // Description: N/A
 // ----------------------------------------------------------------
-mat4 FVectorMath::LookAt(const vec3& View, const vec3& Up)
+void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
-	vec3 z = View;
-	vec3 x = Cross(z, Up); x.Normalize();
-	vec3 y = Cross(x, z);
+	rUp = ViewMat.GetRow(1);
+	rFwd = -ViewMat.GetRow(2);
+	rRight = ViewMat.GetRow(0);
+}
+
+
+// ----------------------------------------------------------------
+// Function:	ConstructLookAtMatrix
+// Description: N/A
+// ----------------------------------------------------------------
+mat4 FVectorMath::ConstructLookAtMatrix(const vec3& View, const vec3& Up)
+{
+	const vec3 z = View;
+	const vec3 x = Normalize(Cross(z, Up));
+	const vec3 y = Cross(x, z);
 
 	mat4 M;
 	M.LoadIdentity();
 	M.SetRow(0, x);
 	M.SetRow(1, y);
 	M.SetRow(2, -z);
+
 	return M;
 }
 
 // ----------------------------------------------------------------
-// Function:	LookAt
+// Function:	ConstructLookAtMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-mat4 FVectorMath::LookAt(const vec3& Position, const vec3& View, const vec3& Up)
+mat4 FVectorMath::ConstructLookAtMatrix(const vec3& Position, const vec3& View, const vec3& Up)
 {
-	mat4 M = LookAt(View, Up);
+	mat4 M = ConstructLookAtMatrix(View, Up);
 	M.Translate(-Position);
 	return M;
 }
 
 // ----------------------------------------------------------------
-// Function:	ProjectionOrtho
+// Function:	ConstructProjectionOrthographicMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-mat4 FVectorMath::ProjectionOrtho(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
+mat4 FVectorMath::ConstructProjectionOrthographicMatrix(fp32 XMin, fp32 XMax, fp32 YMin, fp32 YMax, fp32 ZMin, fp32 ZMax)
 {
-	fp32 invxdelta = 1.0f / (xmax - xmin);
-	fp32 invydelta = 1.0f / (ymax - ymin);
-	fp32 invzdelta = 1.0f / (zmax - zmin);
+	const fp32 DeltaXRcp = 1.0f / (XMax - XMin);
+	const fp32 DeltaYRcp = 1.0f / (YMax - YMin);
+	const fp32 DeltaZRcp = 1.0f / (ZMax - ZMin);
 
 	mat4 M;
 	FMemZero(&M, sizeof(M));
 
-	M[0][0] = 2*invxdelta;
-	M[1][1] = 2*invydelta;
-	M[2][2] = -2*invzdelta;
+	M[0][0] = 2*DeltaXRcp;
+	M[1][1] = 2*DeltaYRcp;
+	M[2][2] = -2*DeltaZRcp;
 	M[3][3] = 1.0f;
-	M[3][0] = -(xmax + xmin) * invxdelta;
-	M[3][1] = -(ymax + ymin) * invydelta;
-	M[3][2] = -(zmax + zmin) * invzdelta;
+	M[3][0] = -(XMax + XMin) * DeltaXRcp;
+	M[3][1] = -(YMax + YMin) * DeltaYRcp;
+	M[3][2] = -(ZMax + ZMin) * DeltaZRcp;
 
 	return M;
 }
 
 // ----------------------------------------------------------------
-// Function:	ProjectionPerspective
+// Function:	ConstructProjectionPerspectiveMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-mat4 FVectorMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
+mat4 FVectorMath::ConstructProjectionPerspectiveMatrix(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	fp32 f = 1.0f / FMath::Tan(Fov * 0.5f);
-	fp32 d = 1.0f / (Near - Far);
+	const fp32 f = 1.0f / FMath::Tan(Fov * 0.5f);
+	const fp32 d = 1.0f / (Near - Far);
 
 	mat4 M;
 	FMemZero(&M, sizeof(M));
@@ -83,32 +100,21 @@ mat4 FVectorMath::ProjectionPerspective(fp32 Fov, fp32 Aspect, fp32 Near, fp32 F
 }
 
 // ----------------------------------------------------------------
-// Function:	GetCameraVectors
-// Description: N/A
-// ----------------------------------------------------------------
-void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
-{
-	rUp = ViewMat.GetRow(1);
-	rFwd = -ViewMat.GetRow(2);
-	rRight = ViewMat.GetRow(0);
-}
-
-// ----------------------------------------------------------------
 // Function:	ComputeArealCoordinates
 // Description: N/A
 // ----------------------------------------------------------------
 bool FVectorMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps)
 {
-	vec2 e10 = p1 - p0;
-	vec2 e20 = p2 - p0;
+	const vec2 e10 = p1 - p0;
+	const vec2 e20 = p2 - p0;
 
-	fp32 i = (e10.y * e20.x - e10.x * e20.y);
-	fp32 j = (e20.y * e10.x - e20.x * e10.y);
+	const fp32 i = (e10.y * e20.x - e10.x * e20.y);
+	const fp32 j = (e20.y * e10.x - e20.x * e10.y);
 
 	if (i == 0 || j == 0)
 		return false;
 
-	vec2 v = p - p0;
+	const vec2 v = p - p0;
 
 	w1 = (v.y * e20.x - v.x * e20.y) / i;
 	w2 = (v.y * e10.x - v.x * e10.y) / j;
@@ -126,68 +132,81 @@ bool FVectorMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const 
 // ----------------------------------------------------------------
 vec3 FVectorMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
-	fp32 SinPhi = FMath::Sin(Phi);
-
+	const fp32 SinPhi = FMath::Sin(Phi);
 	return vec3(Radius * FMath::Cos(Theta) * SinPhi, Radius * FMath::Cos(Phi), Radius * FMath::Sin(Theta) * SinPhi);
 }
 
 // ----------------------------------------------------------------
-// Function:	ClosestPointOnLine
+// Function:	IntersectLinePlane
 // Description: N/A
 // ----------------------------------------------------------------
-vec2 FVectorMath::ComputeClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec2& LineEndPoint)
+bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane& Plane, FLineIntersection& rIntersection)
 {
-	vec2 LineDirection = LineEndPoint - LineStartPoint;
-	vec2 Vector1 = Point - LineStartPoint;
+	const vec4& p = Plane;
 
-	fp32 LineLength = LineDirection.GetLength();
+	// If both ends are on the same side, not intersecting
+	fp32 a = Dot(p, vec4(Line.GetStart(), 1.0f)) * Dot(p, vec4(Line.GetEnd(), 1.0f));
+	if (a > 0.0f)
+		return false;
 
-	LineDirection.Normalize();
+	vec3 Direction = Line.GetEnd() - Line.GetStart();
+	fp32 Numerator = -Dot(p, vec4(Line.GetStart(), 1));
+	fp32 Denominator = Dot(p, vec4(Direction, 0));
+	fp32 t = Numerator / Denominator;
 
-	fp32 t = Dot(LineDirection, Vector1);
+	rIntersection.m_Distance = t;
+	rIntersection.m_Position = Line.GetStart() + t * Direction;
 
-	if (t <= 0)
-		return LineStartPoint;
-
-	if (t >= LineLength)
-		return LineEndPoint;
-
-	return LineStartPoint + LineDirection * t;
+	return t >= 0.0f && t < Line.GetLength();
 }
 
 // ----------------------------------------------------------------
-// Function:	ClosestPointOnLine
+// Function:	IntersectLineSphere
 // Description: N/A
 // ----------------------------------------------------------------
-vec3 FVectorMath::ComputeClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec3& LineEndPoint)
+bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& Sphere, FLineIntersection& rIntersection)
 {
-	vec3 LineDirection	= LineEndPoint - LineStartPoint;
-	vec3 Vector1		= Point - LineStartPoint;
+	fp32 r = Sphere.GetRadius();
+	vec3 Dist = Line.GetStart() - Sphere.GetPosition();
 
-	fp32 LineLength = LineDirection.GetLength();
+	float B = Dot(Dist, Line.GetDirection());
+	float C = Dot(Dist, Dist) - r*r;
+	float D = B*B - C;
 
-	LineDirection.Normalize();
+	if (D > 0.0f)
+	{
+		fp32 t = -B - FMath::Sqrt(D);
+		rIntersection.m_Distance = t;
+		rIntersection.m_Position = Line.GetStart() + t * Line.GetDirection();
+		return t >= 0.0f && t < Line.GetLength();
+	}
 
-	fp32 t = Dot(LineDirection, Vector1);
-
-	if (t <= 0)
-		return LineStartPoint;
-
-	if (t >= LineLength)
-		return LineEndPoint;
-
-	return LineStartPoint + LineDirection * t;
+	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	ClosestPointOnPlane
+// Function:	IntersectLineBoundBox
 // Description: N/A
 // ----------------------------------------------------------------
-vec3 FVectorMath::ComputeClosestPointOnPlane(const vec3& Point, const vec3& PlaneOrigin, const vec3& PlaneNormal)
+bool FVectorMath::IntersectLineBoundBox(const FLineSegment& Line, const FBoundBox& BoundBox, FLineIntersection& rIntersection)
 {
-	vec3 v = Point - PlaneOrigin;
+	const vec3& DirectionRcp = 1.0f / Line.GetDirection();
 
-	return PlaneOrigin + v - ProjectVector(v, PlaneNormal);
+	vec3 a = BoundBox.GetMin() - Line.GetStart();
+	vec3 b = BoundBox.GetMax() - Line.GetStart();
+
+	a.ComponentMult(DirectionRcp);
+	b.ComponentMult(DirectionRcp);
+
+	const fp32 t0 = FMax(FMax(FMin(a.x, b.x), FMin(a.y, b.y)), FMin(a.z, b.z));
+	const fp32 t1 = FMin(FMin(FMax(a.x, b.x), FMax(a.y, b.y)), FMax(a.z, b.z));
+
+	if (t1 < 0.0f || t0 > t1)
+		return false;
+
+	rIntersection.m_Distance = t0;
+
+	return true;
 }
 
 // Old stuff saved for reference

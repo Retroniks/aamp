@@ -16,8 +16,11 @@
 class FBoundBox
 {
 public:
+	// Construct invalid bound box
 	FBoundBox();
+	// Construct from point cloud
 	FBoundBox(const vec3* pP, int nP);
+	// Construct from min and max points
 	FBoundBox(const vec3& Min, const vec3& Max);
 
 	// Make the rect invalid by settings min and max to inf and -inf respectively
@@ -37,8 +40,6 @@ public:
 	bool OverlapsPoint(const vec3& Point) const;
 	// Returns true if this box overlaps the specified triangle
 	bool OverlapsTriangle(const class FTriangle& Triangle) const;
-	// Returns true if this box overlaps the specified ray
-	bool OverlapsRay(const class FLineSegment& Ray) const;
 	// Returns true if this box overlaps the specified sphere
 	bool OverlapsSphere(const class FSphere&) const;
 	// Returns true if this box overlaps the specified box
@@ -52,6 +53,8 @@ public:
 	// Transform corner vertices and set this box to be the bounds of the transformed vertices
 	FBoundBox Transform(const mat4&) const;
 
+	// Returns true if the volume is above zero
+	bool IsValid() const { vec3 d = m_Max - m_Min; return d.x > 0.0f && d.y > 0.0f && d.z > 0.0f; }
 	// Returns the eight corner vertices
 	void GetCorners(vec3 pPoints[8]) const;
 	// Returns the center point

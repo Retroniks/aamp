@@ -126,17 +126,22 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // ----------------------------------------------------------------
 bool FStackLayout::OnDragOver(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
 {
-	const ivec2 LocalPosition = ArrangedWidget.GetLocalPosition(InputState.GetMousePosition());
-	const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 8;
-	const int Max = ArrangedWidget.GetRect().GetHeight() * 7 / 8;
-	const fp32 Sensitivity = 0.05f;
+	if (m_ScrollBar)
+	{
+		const ivec2 LocalPosition = ArrangedWidget.GetLocalPosition(InputState.GetMousePosition());
+		const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 8;
+		const int Max = ArrangedWidget.GetRect().GetHeight() * 7 / 8;
+		const fp32 Sensitivity = 0.05f;
 
-	if (LocalPosition.y < Min)
-		m_ScrollBar->Scroll( (LocalPosition.y - Min) * Sensitivity );
-	else if (LocalPosition.y > Max)
-		m_ScrollBar->Scroll( (LocalPosition.y - Max) * Sensitivity );
+		if (LocalPosition.y < Min)
+			m_ScrollBar->Scroll( (LocalPosition.y - Min) * Sensitivity );
+		else if (LocalPosition.y > Max)
+			m_ScrollBar->Scroll( (LocalPosition.y - Max) * Sensitivity );
 
-	return true;
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

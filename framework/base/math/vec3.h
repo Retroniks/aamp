@@ -44,8 +44,11 @@ public:
 	friend FVector3 operator * (const FVector3& a, const T& b)				{ return FVector3(a.x * b, a.y * b, a.z * b); }
 	friend FVector3 operator * (const T& b, const FVector3& a)				{ return FVector3(a.x * b, a.y * b, a.z * b); }
 	friend FVector3 operator / (const FVector3& a, const T& b)				{ return FVector3(a.x / b, a.y / b, a.z / b); }
+	friend FVector3 operator / (const T& b, const FVector3& a)				{ return FVector3(b / a.x, b / a.y, b / a.z); }
 	friend FInputStream& operator >> (FInputStream& s, FVector3& v)			{ return s >> v.x >> v.y >> v.z; }
 	friend FOutputStream& operator << (FOutputStream& s, const FVector3& v)	{ return s << v.x << v.y << v.z; }
+
+	void ComponentMult(const FVector3& a)									{ x *= a.x; y *= a.y; z *= a.z; }
 
 	T GetLength()													const	{ return (T)FMath::Sqrt(x * x + y * y + z * z); }
 	T GetLengthSqr()												const	{ return x * x + y * y + z * z; }

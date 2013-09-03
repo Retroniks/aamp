@@ -6,6 +6,10 @@
 
 #pragma once
 
+// TODO: This is old stuff not currently being used anywhere / 2013-08-31
+
+#if 0
+
 #include <framework/base/adt/array.h>
 #include "plane.h"
 
@@ -40,3 +44,5 @@ private:
 	vec3			m_EdgeNormals[3];
 	FPlane			m_Plane;
 };
+
+#endif

@@ -91,9 +91,9 @@ public:
 	// ----------------------------------------------------------------
 	// Trigonometry
 
-	// Returns both sine and cosine of x radians in one operation
+	// Returns both sine and cosine of x, expressed in radians
 	static void SinCos(fp32, fp32& rSin, fp32& rCos);
-	// Returns both sine and cosine of x radians in one operation
+	// Returns both sine and cosine of x, expressed in radians
 	static void SinCos(fp64, fp64& rSin, fp64& rCos);
 
 	// Returns the sine of x, expressed in radians

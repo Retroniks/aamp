@@ -15,16 +15,17 @@
 class FSphere
 {
 public:
-	FSphere() { }
+	// Constructs a infinite small sphere
+	FSphere() : m_Radius(0.0) { }
+	// Constructs a sphere with a given position and size
 	FSphere(const vec3& Position, fp32 Radius) : m_Position(Position), m_Radius(Radius) { }
 
-	void		SetPosition(const vec3& Position)			{ m_Position = Position; }
-	void		Displace(const vec3& Direction)				{ m_Position += Direction; }
-
-	const vec3&	GetPosition()						const	{ return m_Position; }
-	fp32		GetRadius()							const	{ return m_Radius; }
+	// Returns the position of the sphere
+	const vec3&	GetPosition() const { return m_Position; }
+	// Returns the radius of the sphere
+	fp32 GetRadius() const { return m_Radius; }
 
 private:
-	vec3		m_Position;
-	fp32		m_Radius;
+	vec3 m_Position;
+	fp32 m_Radius;
 };

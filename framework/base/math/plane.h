@@ -44,13 +44,11 @@ public:
 	FPlane(const vec3& v0, const vec3& v1, const vec3& v2);
 
 	// Classify another plane
-	LPlaneClassification Classify(const FPlane& Plane) const;
+	LPlaneClassification Classify(const FPlane&) const;
 	// Classify a point
 	EObjectClassification Classify(const vec3& Point) const;
-	// Classify a triangle
-	EObjectClassification Classify(const class FTriangle& Triangle) const;
 	// Classify a bounding box
-	EObjectClassification Classify(const class FBoundBox& BoundBox) const;
+	EObjectClassification Classify(const class FBoundBox&) const;
 
 	// Flip normal
 	void Flip();

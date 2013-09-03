@@ -17,7 +17,7 @@ struct FMargin
 {
 	enum LUnit
 	{
-		UNIT_POINT,	// "25pt"
+		UNIT_POINT,		// "25pt"
 		UNIT_PERCENT,	// "25%"
 	};
 

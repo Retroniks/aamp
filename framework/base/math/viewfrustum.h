@@ -32,26 +32,40 @@ public:
 	FViewFrustum();
 	~FViewFrustum() {}
 
-	void Extract(const FMatrix4& VPMat, const vec3& ViewPos, bool bNear = true, bool bFar = true);
+	// Extract frustum from a view-projection matrix and a view origin
+	void Extract(const mat4& VPMat, const vec3& ViewOrigin, bool bNear = true, bool bFar = true);
 
-	void SetViewPos(const vec3& ViewPos) { m_ViewPosition = ViewPos; }
+	// Set view origin
+	void SetViewOrigin(const vec3& ViewOrigin) { m_ViewOrigin = ViewOrigin; }
+	// Add a plane
 	void AddPlane(const FPlane& Plane, LPlaneTag);
+	// Clear all planes
 	void ClearPlanes();
 
+	// Returns true if the specified point is inside the frustum
 	bool OverlapsPoint(const vec3& Point) const;
+	// Returns true if the specified point cloud is partly inside the frustum
 	bool OverlapsPointCloud(const vec3* pPoints, int nPoints) const;
+	// Returns true if the specified sphere is partly inside the frustum
 	bool OverlapsSphere(const vec3& Center, fp32 Radius) const;
+	// Returns true if the specified AABB is partly inside the frustum
 	bool OverlapsBoundBox(const class FBoundBox& BoundBox) const;
 
+	// Returns the number of planes
 	int GetNumPlanes() const { return m_nPlanes; }
-	const vec3& GetViewPosition() const { return m_ViewPosition; }
+	// Returns the view origin
+	const vec3& GetViewOrigin() const { return m_ViewOrigin; }
+	// Returns the plane with the specified index
 	const FPlane& GetPlane(int i) const { return m_Planes[i]; }
+	// Returns the plane and plane tag with the specified index
 	const FPlane& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
+	// Returns the far plane or null if not found
 	const FPlane* GetFarPlane() const;
+	// Returns the near plane or null if not found
 	const FPlane* GetNearPlane() const;
 
 private:
-	vec3 m_ViewPosition;
+	vec3 m_ViewOrigin;
 	uint8 m_nPlanes;
 	FPlane m_Planes[MAX_PLANES];
 	LPlaneTag m_PlaneTypes[MAX_PLANES];
