@@ -21,10 +21,10 @@ F_CLASS_REGISTER(FColorWidget);
 // ----------------------------------------------------------------
 static FColor32 HSVToRGB(const vec3& HSV)
 {
-    fp32 R = FClamp01( FMath::Abs(HSV[0] * 6 - 3) - 1 );
-    fp32 G = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 2) );
-    fp32 B = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 4) );
-    vec3 Hue(R, G, B);
+    const fp32 R = FClamp01( FMath::Abs(HSV[0] * 6 - 3) - 1 );
+    const fp32 G = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 2) );
+    const fp32 B = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 4) );
+    const vec3 Hue(R, G, B);
 
 	return ((Hue - vec3(1)) * HSV[1] + vec3(1)) * HSV[2];
 }
@@ -35,13 +35,14 @@ static FColor32 HSVToRGB(const vec3& HSV)
 // ----------------------------------------------------------------
 static vec3 RGBToHSV(const FColor32& Color)
 { 
+	const fp32 R = Color.GetRedF32();
+	const fp32 G = Color.GetGreenF32();
+	const fp32 B = Color.GetBlueF32();
+	const fp32 Min = FMin(R, G, B);
+	const fp32 Max = FMax(R, G, B);
+	const fp32 Chroma = Max - Min;
+
 	vec3 HSV;
-	fp32 R = Color.GetRf();
-	fp32 G = Color.GetGf();
-	fp32 B = Color.GetBf();
-	fp32 Min = FMin(R, G, B);
-	fp32 Max = FMax(R, G, B);
-	fp32 Chroma = Max - Min;
 
 	if (Chroma > 0.0f)
 	{
@@ -435,10 +436,10 @@ void FColorPicker::SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH,
 			m_PickerSV->SetHSV(HSV);
 	}
 
-	m_TextBoxR->SetText(FStringFormat("%i", RGB.GetR()));
-	m_TextBoxG->SetText(FStringFormat("%i", RGB.GetG()));
-	m_TextBoxB->SetText(FStringFormat("%i", RGB.GetB()));
-	m_TextBoxHex->SetText(FStringFormat("%02x%02x%02x", RGB.GetR(), RGB.GetG(), RGB.GetB()));
+	m_TextBoxR->SetText(FStringFormat("%i", RGB.GetRedI8()));
+	m_TextBoxG->SetText(FStringFormat("%i", RGB.GetGreenI8()));
+	m_TextBoxB->SetText(FStringFormat("%i", RGB.GetBlueI8()));
+	m_TextBoxHex->SetText(FStringFormat("%02x%02x%02x", RGB.GetRedI8(), RGB.GetGreenI8(), RGB.GetBlueI8()));
 
 	m_ColorWidget->SetColor(RGB);
 
@@ -503,7 +504,7 @@ bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEve
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetR(m_TextBoxR->GetText().ParseInt());
+	m_Color.SetRedI8(m_TextBoxR->GetText().ParseInt());
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
@@ -515,7 +516,7 @@ bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetG(m_TextBoxG->GetText().ParseInt());
+	m_Color.SetGreenI8(m_TextBoxG->GetText().ParseInt());
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
@@ -527,7 +528,7 @@ bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetB(m_TextBoxB->GetText().ParseInt());
+	m_Color.SetBlueI8(m_TextBoxB->GetText().ParseInt());
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;

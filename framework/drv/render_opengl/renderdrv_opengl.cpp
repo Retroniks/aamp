@@ -787,7 +787,7 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 				FRenderCommand_Clear* pCommandData = (FRenderCommand_Clear*)pCommand;
 				uint8 ClearFlags = pCommandData->m_ClearFlags;
 				if (ClearFlags & F_RENDER_CLEARFLAG_COLOR)
-					glClearColor(pCommandData->m_Color.GetRf(), pCommandData->m_Color.GetGf(), pCommandData->m_Color.GetBf(), pCommandData->m_Color.GetAf());
+					glClearColor(pCommandData->m_Color.GetRedF32(), pCommandData->m_Color.GetGreenF32(), pCommandData->m_Color.GetBlueF32(), pCommandData->m_Color.GetAlphaF32());
 				if (ClearFlags & F_RENDER_CLEARFLAG_DEPTH)
 					glClearDepth(pCommandData->m_Depth);
 				if (ClearFlags & F_RENDER_CLEARFLAG_STENCIL)

@@ -111,7 +111,7 @@ public:
 	// Post a message to all subsystems
 	void BroadcastMessage(const FSystemMessage&);
 	// Retrieve system info
-	const FSystemInfo& GetInfo() const { return m_SystemInfo; }
+	const FSystemInfo& GetInfo() const { return *m_SystemInfo; }
 
 	// Returns the global system instance
 	static FSystem& GetInstance();
@@ -152,6 +152,8 @@ private:
 	void PlatformInitialize();
 	// Initializes target platform, called after PlatformInitialize
 	void PlatformInitialize2();
+	// Initializes target platform, called after PlatformInitialize3
+	void PlatformInitialize3();
 	// Finalizes target platform
 	void PlatformFinalize();
 	// Finalizes target platform, called after PlatformFinalize
@@ -159,8 +161,8 @@ private:
 
 private:
 	FScopePtr<FMutexReentrant> m_MessageMutex;
+	FScopePtr<FSystemInfo> m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
-	FSystemInfo m_SystemInfo;
 	int m_hMainThread;
 };
 

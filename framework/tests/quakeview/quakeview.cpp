@@ -32,7 +32,7 @@ void main()
 	Display.Open(640, 480);
 
 	mat4 M;
-	M.LoadRotateX(-F_FP32_PIHALF);
+	M.ConstructRotationX(-F_FP32_PIHALF);
 
 	vec3 Pos = M*vec3(128, -320, 32);
 

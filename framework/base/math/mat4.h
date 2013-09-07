@@ -13,39 +13,49 @@
 
 // ----------------------------------------------------------------
 // Class:		FMatrix4
-// Description: 4x4 matrix
+// Description: 4x4 matrix stored as column major
 // ----------------------------------------------------------------
 class F_ALIGN(16) FMatrix4
 {
 public:
 	// Construct an uninitialized matrix
 	FMatrix4();
-	// Construct from euler angles
-	FMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
 	// Construct from three column vectors
 	FMatrix4(const vec3& X, const vec3& Y, const vec3& Z);
 	// Construct from four column vectors
 	FMatrix4(const vec4& X, const vec4& Y, const vec4& Z, const vec4& W);
-	// Construct from pointer to 16 floats
-	explicit FMatrix4(const fp32* pMatrix); // explicit for performance reasons
+	// Construct from pointer to 16 floats in column order
+	explicit FMatrix4(const fp32* pMatrix);
 
-	void LoadZero();
-	void LoadIdentity();
-	void LoadEulerAngles(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
-	void LoadTranslation(fp32 x, fp32 y, fp32 z);
-	void LoadTranslation(const vec3& v);
-	void LoadRotateX(fp32 Angle);
-	void LoadRotateY(fp32 Angle);
-	void LoadRotateZ(fp32 Angle);
-	void LoadScale(fp32 x, fp32 y, fp32 z);
+	// Set all elements to zero
+	void ConstructZero();
+	// Construct identity matrix
+	void ConstructIdentity();
+	// Construct a scaling matrix
+	void ConstructScaling(const vec3& Scaling);
+	// Construct a rotation matrix around the X-axis
+	void ConstructRotationX(fp32 Angle);
+	// Construct a rotation matrix around the Y-axis
+	void ConstructRotationY(fp32 Angle);
+	// Construct a rotation matrix around the Z-axis
+	void ConstructRotationZ(fp32 Angle);
+	// Construct a rotation matrix around all three axies in that order
+	void ConstructRotationXYZ(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
+	// Construct a translation matrix
+	void ConstructTranslation(const vec3& Translation);
 
-	void Translate(fp32 x, fp32 y, fp32 z);
-	void Translate(const vec3& v);
+	// Performs T*M where T is a translation matrix and M is this
+	void Translate(const vec3& Translation);
+	// Performs R*M where R is a rotation matrix around X and M is this
 	void RotateX(fp32 Angle);
+	// Performs R*M where R is a rotation matrix around Y and M is this
 	void RotateY(fp32 Angle);
+	// Performs R*M where R is a rotation matrix around Z and M is this
 	void RotateZ(fp32 Angle);
+	// Performs R*M where R is a rotation matrix and M is this
 	void Rotate(const vec3& Origin, const vec3& Axis, fp32 Angle);
-	void Scale(fp32 x, fp32 y, fp32 z);
+	// Performs S*M where S is a scaling matrix and M is this
+	void Scale(const vec3& Scaling);
 
 	vec3 Multiply3x3(const vec3& v) const;
 	vec3 Multiply3x3Transpose(const vec3& v) const;
@@ -62,39 +72,72 @@ public:
 
 	void GetEulerAngles(fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ) const;
 
-	F_FORCEINLINE void SetRow(int i, const vec3& v)						{ m_s[0][i] = v.x; m_s[1][i] = v.y; m_s[2][i] = v.z; }
-	F_FORCEINLINE void SetRow(int i, const vec4& v)						{ m_s[0][i] = v.x; m_s[1][i] = v.y; m_s[2][i] = v.z; m_s[3][i] = v.w; }
-	F_FORCEINLINE void SetColumn(int i, const vec3& v)					{ m_s[i][0] = v.x; m_s[i][1] = v.y; m_s[i][2] = v.z; }
-	F_FORCEINLINE void SetColumn(int i, const vec4& v)					{ m_s[i][0] = v.x; m_s[i][1] = v.y; m_s[i][2] = v.z; m_s[i][3] = v.w; }
-	F_FORCEINLINE void SetXAxis(const vec3& v)							{ SetColumn(0, v); }
-	F_FORCEINLINE void SetYAxis(const vec3& v)							{ SetColumn(1, v); }
-	F_FORCEINLINE void SetZAxis(const vec3& v)							{ SetColumn(2, v); }
-	F_FORCEINLINE void SetTranslation(const vec3& v)					{ SetColumn(3, v); }
-	F_FORCEINLINE vec3 GetRow(int i)							const	{ return vec3(m_s[0][i], m_s[1][i], m_s[2][i]); }
-	F_FORCEINLINE vec3 GetColumn(int i)							const	{ return vec3(m_s[i][0], m_s[i][1], m_s[i][2]); }
-	F_FORCEINLINE vec3 GetXAxis()								const	{ return GetColumn(0); }
-	F_FORCEINLINE vec3 GetYAxis()								const	{ return GetColumn(1); }
-	F_FORCEINLINE vec3 GetZAxis()								const	{ return GetColumn(2); }
-	F_FORCEINLINE vec3 GetTranslation()							const	{ return GetColumn(3); }
-	F_FORCEINLINE fp32* GetPtr()										{ return &m_s[0][0]; }
-	F_FORCEINLINE const fp32* GetPtr()							const	{ return &m_s[0][0]; }
+	// Set xyz in the specified row
+	F_FORCEINLINE void SetRowV3(int i, const vec3& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; }
+	// Set xyzw in the specified row
+	F_FORCEINLINE void SetRowV4(int i, const vec4& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; m_c[3][i] = v.w; }
+	// Set xyz in the specified column
+	F_FORCEINLINE void SetColumnV3(int i, const vec3& v) { m_c[i][0] = v.x; m_c[i][1] = v.y; m_c[i][2] = v.z; }
+	// Set xyzw in the specified column
+	F_FORCEINLINE void SetColumnV4(int i, const vec4& v) { m_c[i][0] = v.x; m_c[i][1] = v.y; m_c[i][2] = v.z; m_c[i][3] = v.w; }
+	// Set X-axis in a transformation matrix
+	F_FORCEINLINE void SetXAxis(const vec3& v) { SetColumnV3(0, v); }
+	// Set Y-axis in a transformation matrix
+	F_FORCEINLINE void SetYAxis(const vec3& v) { SetColumnV3(1, v); }
+	// Set Z-axis in a transformation matrix
+	F_FORCEINLINE void SetZAxis(const vec3& v) { SetColumnV3(2, v); }
+	// Set translation in a transformation matrix
+	F_FORCEINLINE void SetTranslation(const vec3& v) { SetColumnV3(3, v); }
 
-	F_FORCEINLINE fp32* operator [] (int i)								{ return m_s[i]; }
-	F_FORCEINLINE const fp32* operator [] (int i)				const	{ return m_s[i]; }
+	// Returns a 3-dimensional vector of the specified row
+	F_FORCEINLINE vec3 GetRowV3(int i) const { return vec3(m_c[0][i], m_c[1][i], m_c[2][i]); }
+	// Returns a 4-dimensional vector of the specified row
+	F_FORCEINLINE vec4 GetRowV4(int i) const { return vec4(m_c[0][i], m_c[1][i], m_c[2][i], m_c[3][i]); }
+	// Returns a 3-dimensional vector of the specified column
+	F_FORCEINLINE vec3 GetColumnV3(int i) const { return vec3(m_c[i][0], m_c[i][1], m_c[i][2]); }
+	// Returns a 4-dimensional vector of the specified column
+	F_FORCEINLINE vec4 GetColumnV4(int i) const { return vec4(m_c[i][0], m_c[i][1], m_c[i][2], m_c[i][3]); }
+	// Returns the X axis of a transformation matrix
+	F_FORCEINLINE vec3 GetXAxis() const { return GetColumnV3(0); }
+	// Returns the Y axis of a transformation matrix
+	F_FORCEINLINE vec3 GetYAxis() const { return GetColumnV3(1); }
+	// Returns the Z axis of a transformation matrix
+	F_FORCEINLINE vec3 GetZAxis() const { return GetColumnV3(2); }
+	// Returns the translation of a transformation matrix
+	F_FORCEINLINE vec3 GetTranslation() const { return GetColumnV3(3); }
+	// Returns a pointer all 16 floats in column order
+	F_FORCEINLINE fp32* GetPtr() { return &m_c[0][0]; }
+	// Returns a const pointer all 16 floats in column order
+	F_FORCEINLINE const fp32* GetPtr() const { return &m_c[0][0]; }
+
+	// Returns a pointer to a row specified by the an index
+	F_FORCEINLINE fp32* operator [] (int i) { return m_c[i]; }
+	// Returns a const pointer to a row specified by the an index
+	F_FORCEINLINE const fp32* operator [] (int i) const { return m_c[i]; }
+
+	// Vector multiplication M*v with v.w = 1 and returns the result
 	vec3 operator * (const vec3& v) const;
+	// Vector multiplication M*v and returns the result
 	vec4 operator * (const vec4& v) const;
-	FMatrix4 operator * (const FMatrix4& m) const;
-	void operator *= (const FMatrix4& m);
+	// Vector multiplication v*M with v.w = 1 and returns the result
 	friend vec3 operator * (const vec3& v, const FMatrix4& m);
+	// Vector multiplication v*M and returns the result
 	friend vec4 operator * (const vec4& v, const FMatrix4& m);
+	// Matrix multiplication M*M and returns the result
+	FMatrix4 operator * (const FMatrix4& m) const;
+	// Matrix multiplication M = M*N
+	void operator *= (const FMatrix4& m);
 
+	// Identity matrix
 	static FMatrix4 ms_Identity;
 
 private:
 	union
 	{
-		fp32 m_s[4][4];	// Scalars
-		v128 m_v[4];	// Vectors
+		// 4 columns of 4 floats
+		fp32 m_c[4][4];
+		// 4 columns of v128
+		v128 m_c128[4];
 	};
 };
 

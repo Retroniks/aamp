@@ -18,9 +18,9 @@
 // ----------------------------------------------------------------
 void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
-	rUp = ViewMat.GetRow(1);
-	rFwd = -ViewMat.GetRow(2);
-	rRight = ViewMat.GetRow(0);
+	rUp = ViewMat.GetRowV3(1);
+	rFwd = -ViewMat.GetRowV3(2);
+	rRight = ViewMat.GetRowV3(0);
 }
 
 
@@ -35,10 +35,10 @@ mat4 FVectorMath::ConstructLookAtMatrix(const vec3& View, const vec3& Up)
 	const vec3 y = Cross(x, z);
 
 	mat4 M;
-	M.LoadIdentity();
-	M.SetRow(0, x);
-	M.SetRow(1, y);
-	M.SetRow(2, -z);
+	M.ConstructIdentity();
+	M.SetRowV3(0, x);
+	M.SetRowV3(1, y);
+	M.SetRowV3(2, -z);
 
 	return M;
 }

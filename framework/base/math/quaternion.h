@@ -66,14 +66,16 @@ public:
 
 	void Build(const vec3& Axis, fp32 Angle)
 	{
-		fp32 a = Angle * 0.5f;
-		fp32 sina = FMath::Sin(a);
-		fp32 cosa = FMath::Cos(a);
+		fp32 HalfAngle = Angle * 0.5f;
+		fp32 Sin;
+		fp32 Cos;
 
-		x = Axis.x * sina;
-		y = Axis.y * sina;
-		z = Axis.z * sina;
-		w = cosa;
+		FMath::SinCos(HalfAngle, Sin, Cos);
+
+		x = Axis.x * Sin;
+		y = Axis.y * Sin;
+		z = Axis.z * Sin;
+		w = Cos;
 	}
 
 	void LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)

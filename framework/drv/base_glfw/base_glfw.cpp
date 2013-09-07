@@ -19,9 +19,16 @@ void FSystem::PlatformInitialize()
 {
 	// Initialize glfw
 	glfwInit();
+}
 
+// ----------------------------------------------------------------
+// Function:	PlatformInitialize2
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformInitialize2()
+{
 	// Retrieve system info
-	m_SystemInfo.m_nHardwareThreads = glfwGetNumberOfProcessors();
+	m_SystemInfo->m_nHardwareThreads = glfwGetNumberOfProcessors();
 }
 
 // ----------------------------------------------------------------

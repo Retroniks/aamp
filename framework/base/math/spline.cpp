@@ -19,11 +19,11 @@ vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& 
 	);
 
 	mat4 M;
-	M.LoadIdentity();
-	M.SetRow(0, StartPos);
-	M.SetRow(1, EndPos);
-	M.SetRow(2, StartVel);
-	M.SetRow(3, EndVel);
+	M.ConstructIdentity();
+	M.SetRowV3(0, StartPos);
+	M.SetRowV3(1, EndPos);
+	M.SetRowV3(2, StartVel);
+	M.SetRowV3(3, EndVel);
 	M = Hermite * M;
 
 	vec3 TimeVector(Time*Time*Time, Time*Time, Time);

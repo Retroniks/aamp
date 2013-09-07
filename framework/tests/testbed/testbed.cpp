@@ -7,6 +7,7 @@
 #include <framework/base/conc/atomic.h>
 #include <framework/base/conc/threadpool.h>
 #include <framework/base/math/math.h>
+#include <framework/base/math/mat4.h>
 #include <framework/base/time/timer.h>
 #include <memory>
 
@@ -56,6 +57,13 @@ public:
 
 int FMain(int nArgs, const char** ppArgs)
 {
+	FMatrix4 M;
+	M.ConstructTranslation(10, 20, 30);
+
+	vec4 r0 = M.GetRowV4(0);
+	vec4 c0 = M.GetColumnV4(0);
+	fp32* k = M.GetPtr();
+
 	FAtomic32 Atomic32(1);
 	FAtomicFlag AtomicFlag;
 
@@ -70,4 +78,6 @@ int FMain(int nArgs, const char** ppArgs)
 
 	F_VERIFY(A.GetHardReferenceCount() == 1);
 	F_VERIFY(B.GetHardReferenceCount() == 1);
+
+	return 0;
 }

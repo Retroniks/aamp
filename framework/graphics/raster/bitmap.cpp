@@ -270,20 +270,20 @@ void FBitmap::SetPixel(int x, int y, const FColor32& Color)
 
 	if (m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8)
 	{
-		*pDest = Color.GetR();
+		*pDest = Color.GetRedI8();
 	}
 	else if (m_Format == FMT_RGB8)
 	{
-		*pDest++ = Color.GetR();
-		*pDest++ = Color.GetG();
-		*pDest = Color.GetB();
+		*pDest++ = Color.GetRedI8();
+		*pDest++ = Color.GetGreenI8();
+		*pDest = Color.GetBlueI8();
 	}
 	else if (m_Format == FMT_RGBA8)
 	{
-		*pDest++ = Color.GetR();
-		*pDest++ = Color.GetG();
-		*pDest++ = Color.GetB();
-		*pDest = Color.GetA();
+		*pDest++ = Color.GetRedI8();
+		*pDest++ = Color.GetGreenI8();
+		*pDest++ = Color.GetBlueI8();
+		*pDest = Color.GetAlphaI8();
 	}
 }
 
@@ -332,10 +332,10 @@ FColor32 FBitmap::GetPixel(int x, int y) const
 
 	if (m_Format == FMT_GREY8)
 	{
-		Color.SetR(*pSrc);
-		Color.SetG(*pSrc);
-		Color.SetB(*pSrc);
-		Color.SetA(255);
+		Color.SetRedI8(*pSrc);
+		Color.SetGreenI8(*pSrc);
+		Color.SetBlueI8(*pSrc);
+		Color.SetAlphaI8(255);
 	}
 	else if (m_Format == FMT_PALETTE8)
 	{
@@ -343,17 +343,17 @@ FColor32 FBitmap::GetPixel(int x, int y) const
 	}
 	else if (m_Format == FMT_RGB8)
 	{
-		Color.SetR(*pSrc++);
-		Color.SetG(*pSrc++);
-		Color.SetB(*pSrc);
-		Color.SetA(255);
+		Color.SetRedI8(*pSrc++);
+		Color.SetGreenI8(*pSrc++);
+		Color.SetBlueI8(*pSrc);
+		Color.SetAlphaI8(255);
 	}
 	else if (m_Format == FMT_RGBA8)
 	{
-		Color.SetR(*pSrc++);
-		Color.SetG(*pSrc++);
-		Color.SetB(*pSrc++);
-		Color.SetA(*pSrc);
+		Color.SetRedI8(*pSrc++);
+		Color.SetGreenI8(*pSrc++);
+		Color.SetBlueI8(*pSrc++);
+		Color.SetAlphaI8(*pSrc);
 	}
 
 	return Color;
@@ -504,8 +504,8 @@ void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 
 					RepeatPosition(nx, ny);
 
-					v.x += (fp32)GetPixel(nx, ny).GetR() * dx[j][i];
-					v.y += (fp32)GetPixel(nx, ny).GetR() * dy[j][i];
+					v.x += (fp32)GetPixel(nx, ny).GetRedI8() * dx[j][i];
+					v.y += (fp32)GetPixel(nx, ny).GetRedI8() * dy[j][i];
 				}
 
 			v.z = Slope;

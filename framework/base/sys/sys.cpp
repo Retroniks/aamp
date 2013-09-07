@@ -73,18 +73,26 @@ FSubsystem::~FSubsystem()
 // ----------------------------------------------------------------
 FSystem::FSystem()
 {
-	// Initialize target system
+	// First attempt to initialize target platform
 	PlatformInitialize();
-	PlatformInitialize2();
 
-	// Initialize memory manager
+	// Setup heap
 	NMemoryManager::Initialize();
+
+	// Alloc system info struct from heap so we can destruct in order
+	m_SystemInfo.Reset(FNew FSystemInfo);
+
+	// Get main thread handle
+	m_hMainThread = ThreadGetCallingHandle();
 
 	// Create mutex after system initialization
 	m_MessageMutex.Reset(FNew FMutexReentrant);
 
-	// Get main thread handle
-	m_hMainThread = ThreadGetCallingHandle();
+	// Second attempt to initialize target platform, we can now do memory heap allocations
+	PlatformInitialize2();
+
+	// Third attempt to initialize target platform
+	PlatformInitialize3();
 }
 
 // ----------------------------------------------------------------
@@ -95,8 +103,9 @@ FSystem::~FSystem()
 {
 	F_ASSERT(m_Subsystems.GetLength() == 0);
 
-	m_Subsystems.ClearAndDeallocate();
 	m_MessageMutex.Reset();
+	m_SystemInfo.Reset();
+	m_Subsystems.ClearAndDeallocate();
 
 	NMemoryManager::DumpAllocations();
 	NMemoryManager::Finalize();

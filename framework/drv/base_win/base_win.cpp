@@ -151,10 +151,10 @@ void FSystem::StackTraceFree(FStackTrace& StackTrace)
 }
 
 // ----------------------------------------------------------------
-// Function:	PlatformInitialize2
+// Function:	PlatformInitialize3
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::PlatformInitialize2()
+void FSystem::PlatformInitialize3()
 {
 	SetupSignalCallbacks();
 }

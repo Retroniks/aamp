@@ -190,5 +190,5 @@ const FMatrix4& FCamera::GetViewMatrix()
 // ----------------------------------------------------------------
 vec3 FCamera::GetRight()
 {
-	return GetViewMatrix().GetRow(0);
+	return GetViewMatrix().GetRowV3(0);
 }

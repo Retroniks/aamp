@@ -17,47 +17,47 @@ template <typename T>
 class FVector3
 {
 public:
-	F_FORCEINLINE FVector3()												{ x = y = z = 0; }
-	F_FORCEINLINE FVector3(T a, T b, T c)									{ x = a; y = b; z = c; }
-	F_FORCEINLINE FVector3(const FVector3& a)								{ x = a.x; y = a.y; z = a.z; }
-	F_FORCEINLINE explicit FVector3(T a)									{ x = a; y = a; z = a; }
-	F_FORCEINLINE explicit FVector3(T* p)									{ x = *p++; y = *p++; z = *p; }
-	template <class T2> explicit FVector3(const FVector3<T2>& a)			{ x = (T)a.x; y = (T)a.y; z = (T)a.z; }
+	F_FORCEINLINE FVector3() { x = y = z = 0; }
+	F_FORCEINLINE FVector3(T a, T b, T c) { x = a; y = b; z = c; }
+	F_FORCEINLINE FVector3(const FVector3& a) { x = a.x; y = a.y; z = a.z; }
+	F_FORCEINLINE explicit FVector3(T a) { x = a; y = a; z = a; }
+	F_FORCEINLINE explicit FVector3(T* p) { x = *p++; y = *p++; z = *p; }
+	template <class T2> explicit FVector3(const FVector3<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; }
 
-	F_FORCEINLINE bool operator == (const FVector3& a)				const	{ return (x == a.x && y == a.y && z == a.z); }
-	F_FORCEINLINE bool operator != (const FVector3& a)				const	{ return (x != a.x || y != a.y || z != a.z); }
-	F_FORCEINLINE void operator += (const FVector3& a)						{ x += a.x; y += a.y; z += a.z; }
-	F_FORCEINLINE void operator -= (const FVector3& a)						{ x -= a.x; y -= a.y; z -= a.z; }
-	F_FORCEINLINE void operator *= (T a)									{ x *= a; y *= a; z *= a; }
-	F_FORCEINLINE void operator /= (T a)									{ T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; }
-	F_FORCEINLINE const FVector3& operator =  (const FVector3& a)			{ x = a.x; y = a.y; z = a.z; return *this; }
+	F_FORCEINLINE bool operator == (const FVector3& a) const { return (x == a.x && y == a.y && z == a.z); }
+	F_FORCEINLINE bool operator != (const FVector3& a) const { return (x != a.x || y != a.y || z != a.z); }
+	F_FORCEINLINE void operator += (const FVector3& a) { x += a.x; y += a.y; z += a.z; }
+	F_FORCEINLINE void operator -= (const FVector3& a) { x -= a.x; y -= a.y; z -= a.z; }
+	F_FORCEINLINE void operator *= (T a) { x *= a; y *= a; z *= a; }
+	F_FORCEINLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; }
+	F_FORCEINLINE const FVector3& operator =  (const FVector3& a) { x = a.x; y = a.y; z = a.z; return *this; }
 
-	F_FORCEINLINE T& operator [] (int i)									{ F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
-	F_FORCEINLINE const T& operator [] (int i)						const	{ F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
 
-	FVector3 operator - ()											const	{ return FVector3(-x, -y, -z); }
-	FVector3 operator + (const FVector3& a)							const	{ return FVector3(x + a.x, y + a.y, z + a.z); }
-	FVector3 operator - (const FVector3& a)							const	{ return FVector3(x - a.x, y - a.y, z - a.z); }
-	FVector3 operator * (const FVector3& a)							const	{ return FVector3(x * a.x, y - a.y, z * a.z); }
-	FVector3 operator / (const FVector3& a)							const	{ return FVector3(x / a.x, y / a.y, z / a.z); }
+	FVector3 operator - () const { return FVector3(-x, -y, -z); }
+	FVector3 operator + (const FVector3& a) const { return FVector3(x + a.x, y + a.y, z + a.z); }
+	FVector3 operator - (const FVector3& a) const { return FVector3(x - a.x, y - a.y, z - a.z); }
+	FVector3 operator * (const FVector3& a) const { return FVector3(x * a.x, y - a.y, z * a.z); }
+	FVector3 operator / (const FVector3& a) const { return FVector3(x / a.x, y / a.y, z / a.z); }
 
-	friend FVector3 operator * (const FVector3& a, const T& b)				{ return FVector3(a.x * b, a.y * b, a.z * b); }
-	friend FVector3 operator * (const T& b, const FVector3& a)				{ return FVector3(a.x * b, a.y * b, a.z * b); }
-	friend FVector3 operator / (const FVector3& a, const T& b)				{ return FVector3(a.x / b, a.y / b, a.z / b); }
-	friend FVector3 operator / (const T& b, const FVector3& a)				{ return FVector3(b / a.x, b / a.y, b / a.z); }
-	friend FInputStream& operator >> (FInputStream& s, FVector3& v)			{ return s >> v.x >> v.y >> v.z; }
+	friend FVector3 operator * (const FVector3& a, const T& b) { return FVector3(a.x * b, a.y * b, a.z * b); }
+	friend FVector3 operator * (const T& b, const FVector3& a) { return FVector3(a.x * b, a.y * b, a.z * b); }
+	friend FVector3 operator / (const FVector3& a, const T& b) { return FVector3(a.x / b, a.y / b, a.z / b); }
+	friend FVector3 operator / (const T& b, const FVector3& a) { return FVector3(b / a.x, b / a.y, b / a.z); }
+	friend FInputStream& operator >> (FInputStream& s, FVector3& v) { return s >> v.x >> v.y >> v.z; }
 	friend FOutputStream& operator << (FOutputStream& s, const FVector3& v)	{ return s << v.x << v.y << v.z; }
 
-	void ComponentMult(const FVector3& a)									{ x *= a.x; y *= a.y; z *= a.z; }
+	void ComponentMult(const FVector3& a) { x *= a.x; y *= a.y; z *= a.z; }
 
-	T GetLength()													const	{ return (T)FMath::Sqrt(x * x + y * y + z * z); }
-	T GetLengthSqr()												const	{ return x * x + y * y + z * z; }
-	T GetDistance(const FVector3& Other)							const	{ return (*this - Other).GetLength(); }
-	T GetDistanceSqr(const FVector3& Other)							const	{ return (*this - Other).GetLengthSqr(); }
+	T GetLength() const	{ return (T)FMath::Sqrt(x * x + y * y + z * z); }
+	T GetLengthSqr() const	{ return x * x + y * y + z * z; }
+	T GetDistance(const FVector3& Other) const	{ return (*this - Other).GetLength(); }
+	T GetDistanceSqr(const FVector3& Other) const	{ return (*this - Other).GetLengthSqr(); }
 	void Normalize();
 	void NormalizeSafe();
 
-	bool IsNormalized()												const	{ return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
+	bool IsNormalized() const { return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
 
 public:
 	T x,y,z;

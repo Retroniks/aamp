@@ -136,7 +136,7 @@ bool CSWRenderer::Init()
 {
 	SetPerspectiveProjection(1, 1024, 90);
 
-	m_ModelViewMatrix.LoadIdentity();
+	m_ModelViewMatrix.ConstructIdentity();
 
 	return true;
 }
@@ -1103,7 +1103,7 @@ int main()
 		FrameTime = Timer.GetElapsedSeconds_fp32();
 		Mesh.Animate(FrameTime);
 
-		Renderer.m_ModelViewMatrix.LoadIdentity();
+		Renderer.m_ModelViewMatrix.ConstructIdentity();
 //		Renderer.m_ModelViewMatrix.RotateX(0.3f * FrameTime);
 		Renderer.m_ModelViewMatrix.RotateY(0.4f * FrameTime);
 //		Renderer.m_ModelViewMatrix.RotateZ(0.5f * FrameTime);
