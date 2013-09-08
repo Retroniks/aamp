@@ -57,20 +57,28 @@ public:
 	// Performs S*M where S is a scaling matrix and M is this
 	void Scale(const vec3& Scaling);
 
-	vec3 Multiply3x3(const vec3& v) const;
-	vec3 Multiply3x3Transpose(const vec3& v) const;
+	// Vector multiplication M*v where M is upper left 3x3 of this
+	vec3 VectorMultiply3x3(const vec3& v) const;
+	// Vector multiplication v*M where M is upper left 3x3 of this
+	vec3 VectorMultiply3x3Transpose(const vec3& v) const;
 
+	// Inverse and returns true if successful
 	bool Inverse();
+	// Inverse an orthagonal matrix and returns true if successful (faster than Inverse)
 	void InverseOrthogonal();
+	// Transpose entire matrix
 	void Transpose();
+	// Transpose upper left 3x3 matrix
 	void Transpose3x3();
 
+	// Returns the inverse
 	FMatrix4 GetInverse() const;
+	// Returns the inverse of an orthagonal matrix
 	FMatrix4 GetInverseOrthogonal() const;
+	// Returns the transpose
 	FMatrix4 GetTranspose() const;
+	// Returns the transpose of upper left 3x3
 	FMatrix4 GetTranspose3x3() const;
-
-	void GetEulerAngles(fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ) const;
 
 	// Set xyz in the specified row
 	F_FORCEINLINE void SetRowV3(int i, const vec3& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; }

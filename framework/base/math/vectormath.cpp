@@ -23,6 +23,16 @@ void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rR
 	rRight = ViewMat.GetRowV3(0);
 }
 
+// ----------------------------------------------------------------
+// Function:	GetMatrixEulerAngles
+// Description: N/A
+// ----------------------------------------------------------------
+void FVectorMath::GetMatrixEulerAngles(const FMatrix4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ)
+{
+	rAngleX = FMath::ArcTan2(Mat[2][1], Mat[2][2]);
+	rAngleY = FMath::ArcTan2(-Mat[2][0], FMath::Sqrt(Mat[2][1]*Mat[2][1] + Mat[2][2]*Mat[2][2]));
+	rAngleZ = FMath::ArcTan2(Mat[1][0], Mat[0][0]);
+}
 
 // ----------------------------------------------------------------
 // Function:	ConstructLookAtMatrix

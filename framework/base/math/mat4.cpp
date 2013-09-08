@@ -150,10 +150,10 @@ void FMatrix4::operator *= (const FMatrix4& M)
 }
 
 // ----------------------------------------------------------------
-// Function:	Multiply3x3
+// Function:	VectorMultiply3x3
 // Description: N/A
 // ----------------------------------------------------------------
-vec3 FMatrix4::Multiply3x3(const vec3& v) const
+vec3 FMatrix4::VectorMultiply3x3(const vec3& v) const
 {
 	return vec3(v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0],
 	            v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1],
@@ -161,10 +161,10 @@ vec3 FMatrix4::Multiply3x3(const vec3& v) const
 }
 
 // ----------------------------------------------------------------
-// Function:	Multiply3x3Transpose
+// Function:	VectorMultiply3x3Transpose
 // Description: N/A
 // ----------------------------------------------------------------
-vec3 FMatrix4::Multiply3x3Transpose(const vec3& v) const
+vec3 FMatrix4::VectorMultiply3x3Transpose(const vec3& v) const
 {
 	return vec3(v.x*m_c[0][0] + v.y*m_c[0][1] + v.z*m_c[0][2],
 	            v.x*m_c[1][0] + v.y*m_c[1][1] + v.z*m_c[1][2],
@@ -499,7 +499,7 @@ FMatrix4 FMatrix4::GetInverse() const
 {
 	FMatrix4 M = *this;
 
-	bool bInverted = M.Inverse();
+	const bool bInverted = M.Inverse();
 	F_ASSERT2(bInverted, "Matrix not invertible")
 
 	return M;
@@ -544,15 +544,4 @@ FMatrix4 FMatrix4::GetTranspose3x3() const
 	FMatrix4 M = *this;
 	M.Transpose3x3();
 	return M;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetEulerAngles
-// Description: N/A
-// ----------------------------------------------------------------
-void FMatrix4::GetEulerAngles(fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ) const
-{
-	rAngleX = FMath::ArcTan2(m_c[2][1], m_c[2][2]);
-	rAngleY = FMath::ArcTan2(-m_c[2][0], FMath::Sqrt(m_c[2][1]*m_c[2][1] + m_c[2][2]*m_c[2][2]));
-	rAngleZ = FMath::ArcTan2(m_c[1][0], m_c[0][0]);
 }
