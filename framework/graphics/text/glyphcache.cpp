@@ -174,7 +174,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 			F_BREAKPOINT;
 		}
 
-		// Update broken pointer
+		// Update stale pointer
 		pCachedGlyph = &m_Glyphs[Key];
 
 		//m_Bitmap.Save(FStringFormat("c:/glyphcache_post_%x.bmp", (int32)this));

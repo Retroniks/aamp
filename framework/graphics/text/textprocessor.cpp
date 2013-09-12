@@ -50,8 +50,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	int CaretX = -1;
 	int TextOffsetH = 0;
 	int iFirstLineGlyphData = 0;
-	int LineMinX = F_INT32_MAX;
-	int LineMaxX = F_INT32_MIN;
+	int LineWidth = 0;
 	int TextBlockWidth = 0;
 	uint32 LeftSideGlyph = 0;
 	bool bIgnoreLine = false;
@@ -108,8 +107,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 				}
 
 				PenX += CachedGlyph.m_AdvanceX;
-				LineMinX = FMin(LineMinX, QuadMin.x);
-				LineMaxX = FMax(LineMaxX, QuadMax.x);
+				LineWidth = FMax(LineWidth, QuadMax.x);
 
 				if (pLayoutRect && PenX + TextOffsetH >= pLayoutRect->GetWidth())
 				{
@@ -152,7 +150,6 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 		if (bLineBreak || bTerminator)
 		{
 			// Calculate the width of this line and update the max width of any line
-			const int LineWidth = (LineMaxX > LineMinX) ? (LineMaxX - LineMinX) : 0;
 			TextBlockWidth = FMax(TextBlockWidth, LineWidth);
 
 			// If the caret is outside the right edge, move everything so to make the caret visible
@@ -170,9 +167,9 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 				int HorizontalOffset = 0;
 
 				if (TextStyle & F_TEXTSTYLE_ALIGN_H_CENTER)
-					HorizontalOffset = (pLayoutRect->GetWidth() - LineWidth) / 2 - LineMinX;
+					HorizontalOffset = (pLayoutRect->GetWidth() - LineWidth) / 2;
 				else if (TextStyle & F_TEXTSTYLE_ALIGN_H_RIGHT)
-					HorizontalOffset = pLayoutRect->GetWidth() - LineWidth - LineMinX;
+					HorizontalOffset = pLayoutRect->GetWidth() - LineWidth;
 
 				if (HorizontalOffset)
 				{
@@ -188,8 +185,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 			}
 
 			CaretX = -1;
-			LineMinX = F_INT32_MAX;
-			LineMaxX = F_INT32_MIN;
+			LineWidth = 0;
 			LeftSideGlyph = 0;
 			bIgnoreLine = false;
 			nLines++;
