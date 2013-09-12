@@ -43,6 +43,9 @@ public:
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
+	// Create all child widgets
+	void CreateLayout(const FPropertyTreeHashKey& Layout);
+
 public:
 	struct LOpenParamsIn
 	{

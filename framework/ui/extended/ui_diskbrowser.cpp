@@ -116,19 +116,6 @@ FDiskBrowser::FDiskBrowser()
 	m_bNeedRefresh = true;
 
 	GetFlagsRef().Add(FWidget::FLAG_UPDATE);
-
-	// Create widgets
-	SetChild( CreateFromFile("d:/code/jmbtech2/source/code/framework/ui/extended/ui_diskbrowser.ui") );
-
-	// Find widgets
-	m_pPathWidget = FindChild("FDiskBrowser.Path")->SafeCast<FTextBox>();
-	m_pFileListWidget = FindChild("FDiskBrowser.FileList")->SafeCast<FListView>();
-
-	// Register events
-	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
-	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
-	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
-	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
 }
 
 // ----------------------------------------------------------------
@@ -148,6 +135,26 @@ void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 	UpdateFromListingResult();
 
 	LSuperClass::OnArrange(pStyleSheet, pTextProcessor, rArrangedWidget);
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateLayout
+// Description: N/A
+// ----------------------------------------------------------------
+void FDiskBrowser::CreateLayout(const FPropertyTreeHashKey& Layout)
+{
+	// Create widgets
+	SetChild( CreateFromLayout(Layout) );
+
+	// Find widgets
+	m_pPathWidget = FindChild("FDiskBrowser.Path")->SafeCast<FTextBox>();
+	m_pFileListWidget = FindChild("FDiskBrowser.FileList")->SafeCast<FListView>();
+
+	// Register events
+	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
+	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
+	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
+	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
 }
 
 // ----------------------------------------------------------------
@@ -330,15 +337,16 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 	F_ASSERT(ParamsIn.m_Layer != nullptr);
 
 	// Create file browser object
-	FSharedPtr<FDiskBrowser> FileBrowser = FClassFactory::Create<FDiskBrowser>();
-	FileBrowser->m_RootPath = ParamsIn.m_RootPath;
-	FileBrowser->m_RootPath.CleanUp();
-	FileBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
-	FileBrowser->m_RelativePath.CleanUp();
-	FileBrowser->m_ListFileTypes = ParamsIn.m_ListFileTypes;
-	FileBrowser->FPopupWindow::Open(ParamsIn.m_Layer, ParamsIn.m_AlignRelative, true);
+	FSharedPtr<FDiskBrowser> DiskBrowser = FClassFactory::Create<FDiskBrowser>();
+	DiskBrowser->CreateLayout(pUI->GetLayout("ui_diskbrowser"));
+	DiskBrowser->m_RootPath = ParamsIn.m_RootPath;
+	DiskBrowser->m_RootPath.CleanUp();
+	DiskBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
+	DiskBrowser->m_RelativePath.CleanUp();
+	DiskBrowser->m_ListFileTypes = ParamsIn.m_ListFileTypes;
+	DiskBrowser->FPopupWindow::Open(ParamsIn.m_Layer, ParamsIn.m_AlignRelative, true);
 
-	rParamsOut = FileBrowser->m_ParamsOut;
+	rParamsOut = DiskBrowser->m_ParamsOut;
 
-	return FileBrowser->GetReturnCode();
+	return DiskBrowser->GetReturnCode();
 }

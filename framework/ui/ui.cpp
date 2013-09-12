@@ -6,6 +6,7 @@
 
 #include <framework/base/time/timer.h>
 #include <framework/base/debug/profile.h>
+#include <framework/base/adt/propertyutil.h>
 #include <framework/input/inputdrv.h>
 #include "widgets/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
 #include "ui_compoundwidget.h"
@@ -380,6 +381,40 @@ void FUserInterface::StartTextInput()
 // ----------------------------------------------------------------
 void FUserInterface::StopTextInput()
 {
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadLayout
+// Description: N/A
+// ----------------------------------------------------------------
+bool FUserInterface::LoadLayout(const FString& Filename)
+{
+	FPropertyTreeHashKey Properties;
+
+	if (FPropertyUtil::ReadText(Filename, Properties))
+	{
+		FPath Path = FPath::FilenameConstruct(Filename);
+		FStringHash Key = Path.GetFilenameWithoutExtension();
+
+		F_ASSERT(!m_Layouts.IsKeyUsed(Key));
+
+		m_Layouts[Key] = Properties;
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetLayout
+// Description: N/A
+// ----------------------------------------------------------------
+const FPropertyTreeHashKey& FUserInterface::GetLayout(const FStringHash& Name)
+{
+	auto It = m_Layouts.Find(Name);
+	F_ASSERT2(It, "Layout was not found");
+	return *It;
 }
 
 // ----------------------------------------------------------------

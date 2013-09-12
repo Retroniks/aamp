@@ -7,10 +7,9 @@
 #pragma once
 
 #include <framework/base/adt/flagfield.h>
+#include <framework/ui/widgets/ui_scrollbar.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
-
-class FScrollBar;
 
 // ----------------------------------------------------------------
 // Class:		FStackLayout

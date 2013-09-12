@@ -6,6 +6,7 @@
 
 #pragma once
 
+F_CLASS_LINK(FMenuButton);
 F_CLASS_LINK(FLabel);
 F_CLASS_LINK(FPopupWindow);
 F_CLASS_LINK(FButton);

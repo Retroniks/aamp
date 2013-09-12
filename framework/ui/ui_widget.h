@@ -212,9 +212,9 @@ public:
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;
 
 	// Create widgets from a markup file
-	static FSharedPtr<FWidget> CreateFromFile(const FString& Filename);
+	static FSharedPtr<FWidget> CreateFromLayoutFile(const FString& Filename);
 	// Create widgets from markup properties
-	static FSharedPtr<FWidget> CreateFromPropertyTree(const FPropertyTreeHashKey& PropertyTree);
+	static FSharedPtr<FWidget> CreateFromLayout(const FPropertyTreeHashKey& PropertyTree);
 
 protected:
 	// Called when the FClass is instanced

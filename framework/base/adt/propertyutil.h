@@ -339,7 +339,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 					if (!DoJoin(RegStack, ValueData))
 					{
 						// Report error
-						FString Error = FStringFormat("join: '%s' not found", ValueData.GetPtr());
+						FString Error = FStringFormat("inherit: '%s' not found", ValueData.GetPtr());
 						ReportError(File, Error, Scanner.GetLineNumber());
 					}
 				}
@@ -348,7 +348,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 					if (!DoJoinFile(*RegStack.GetLast(), ValueData, pContext))
 					{
 						// Report error
-						FString Error = FStringFormat("joinfile: '%s' not found", ValueData.GetPtr());
+						FString Error = FStringFormat("inheritfile: '%s' not found", ValueData.GetPtr());
 						ReportError(File, Error, Scanner.GetLineNumber());
 					}
 				}

@@ -48,8 +48,8 @@ public:
 	LReturnCode GetReturnCode() const { return m_ReturnCode; }
 
 private:
-	// Caption text
-	FSharedPtr<FLabel> m_Caption;
+	//// Caption text
+	//FSharedPtr<FLabel> m_Caption;
 	// Window content
 	FSharedPtr<FWidget> m_Content;
 	// Align relative to this widget

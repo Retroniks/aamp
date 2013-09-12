@@ -142,6 +142,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 
 	FColor32 PreviousColor = m_Color;
 
+	ColorPicker->CreateLayout(pUI->GetLayout("ui_colorpicker"));
 	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
 	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
 	ColorPicker->Open(Layer, GetThis(), true);
@@ -393,12 +394,12 @@ vec2 FColorPickerSVComponent::GetSV() const
 F_CLASS_REGISTER(FColorPicker);
 
 // ----------------------------------------------------------------
-// Function:	FColorPicker
+// Function:	CreateLayout
 // Description: N/A
 // ----------------------------------------------------------------
-FColorPicker::FColorPicker()
+void FColorPicker::CreateLayout(const FPropertyTreeHashKey& Layout)
 {
-	SetChild( CreateFromFile("d:/code/jmbtech2/source/code/framework/ui/extended/ui_colorpicker.ui") );
+	SetChild( CreateFromLayout(Layout) );
 
 	m_PickerH = FindChild("FColorPicker.H");
 	m_PickerSV = FindChild("FColorPicker.SV");

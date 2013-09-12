@@ -21,7 +21,7 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 		FPropertyTreeHashKey::LConstContainerIterator It = Properties.GetContainerIterator();
 		while (It)
 		{
-			FSharedPtr<FWidget> Widget = FWidget::CreateFromPropertyTree(**It);
+			FSharedPtr<FWidget> Widget = FWidget::CreateFromLayout(**It);
 
 			if (Widget)
 				AddChildFromProperties(Widget, **It);

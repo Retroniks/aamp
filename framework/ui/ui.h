@@ -50,6 +50,11 @@ public:
 	// Stop text input
 	void StopTextInput();
 
+	// Load a layout file
+	bool LoadLayout(const FString& Filename);
+	//
+	const FPropertyTreeHashKey& GetLayout(const FStringHash& Name);
+
 	// Lock focus to the specified widget
 	void LockFocus(const FSharedPtr<FWidget>& Widget);
 	// Unlock locked focus
@@ -126,6 +131,8 @@ private:
 	bool IsRectInvalidiated(const FCanvasRect&);
 
 private:
+	// Loaded layouts
+	FMap<FStringHash, FPropertyTreeHashKey> m_Layouts;
 	// List of all dirty rectangles
 	FArrayPOD<FCanvasRect> m_InvalidatedRects;
 	// Queued events from other threads

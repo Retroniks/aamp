@@ -305,44 +305,6 @@ void FWidget::OnFocusLost(const FArrangedWidget& ArrangedWidget)
 }
 
 // ----------------------------------------------------------------
-// Function:	CreateFromFile
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::CreateFromFile(const FString& Filename)
-{
-	FPropertyTreeHashKey Properties;
-
-	if (FPropertyUtil::ReadText(Filename, Properties))
-		return CreateFromPropertyTree(Properties);
-
-	return FSharedPtr<FWidget>();
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateFromPropertyTree
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::CreateFromPropertyTree(const FPropertyTreeHashKey& Properties)
-{
-	FString ClassName;
-	FSharedPtr<FWidget> Widget;
-
-	if (Properties.GetValue("CLASSNAME", ClassName))
-	{
-		// Create class
-		Widget = FClassFactory::Create(ClassName);
-
-		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
-
-		// Construct widget
-		if (!Widget->Construct(Properties))
-			Widget.Reset(); // Failed
-	}
-
-	return Widget;
-}
-
-// ----------------------------------------------------------------
 // Function:	InvokeEvent
 // Description: N/A
 // ----------------------------------------------------------------
@@ -435,4 +397,49 @@ const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const
 {
 	return Rect - GetPadding(pStyleSheet);
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateFromLayoutFile
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
+{
+	FPropertyTreeHashKey Properties;
+
+	if (FPropertyUtil::ReadText(Filename, Properties))
+	{
+		F_ASSERT(FSystem::ThreadIsMain());
+
+		// Create widgets
+		FSharedPtr<FWidget> Widget = CreateFromLayout(Properties);
+
+		return Widget;
+	}
+
+	return FSharedPtr<FWidget>();
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateFromLayout
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyTreeHashKey& Properties)
+{
+	FString ClassName;
+	FSharedPtr<FWidget> Widget;
+
+	if (Properties.GetValue("CLASSNAME", ClassName))
+	{
+		// Create class
+		Widget = FClassFactory::Create(ClassName);
+
+		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
+
+		// Construct widget
+		if (!Widget->Construct(Properties))
+			Widget.Reset(); // Failed
+	}
+
+	return Widget;
 }

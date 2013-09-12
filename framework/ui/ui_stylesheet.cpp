@@ -223,7 +223,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		const FPropertyTreeHashKey& FontProperties = Properties.GetContainer("FONTS");
 		FPropertyTreeHashKey::LConstContainerIterator It = FontProperties.GetContainerIterator();
 
-		while (It)
+		for (; It; ++It)
 		{
 			uint32 HashKey = It.GetKey();
 
@@ -240,8 +240,6 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 				continue;
 
 			m_Fonts[HashKey] = TypeFace->GetFont(Size);
-
-			++It;
 		}
 	}
 
