@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/ui/widgets/ui_window.h>
 #include <framework/ui/widgets/ui_label.h>
 
 // ----------------------------------------------------------------
@@ -33,6 +32,6 @@ public:
 	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
 
 private:
-	FSharedPtr<FPopupWindow> m_Window;
+	FStringHash m_MenuLayout;
 	bool m_bClicked;
 };

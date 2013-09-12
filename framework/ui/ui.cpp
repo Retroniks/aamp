@@ -410,7 +410,7 @@ bool FUserInterface::LoadLayout(const FString& Filename)
 // Function:	GetLayout
 // Description: N/A
 // ----------------------------------------------------------------
-const FPropertyTreeHashKey& FUserInterface::GetLayout(const FStringHash& Name)
+const FPropertyTreeHashKey& FUserInterface::GetLayout(const FStringHash& Name) const
 {
 	auto It = m_Layouts.Find(Name);
 	F_ASSERT2(It, "Layout was not found");

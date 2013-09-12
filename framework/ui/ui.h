@@ -52,8 +52,8 @@ public:
 
 	// Load a layout file
 	bool LoadLayout(const FString& Filename);
-	//
-	const FPropertyTreeHashKey& GetLayout(const FStringHash& Name);
+	// Returns a loaded layout
+	const FPropertyTreeHashKey& GetLayout(const FStringHash& Name) const;
 
 	// Lock focus to the specified widget
 	void LockFocus(const FSharedPtr<FWidget>& Widget);

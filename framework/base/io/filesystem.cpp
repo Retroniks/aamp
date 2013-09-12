@@ -131,7 +131,7 @@ bool FFileSystem::FileDelete(const FString& File)
 // ----------------------------------------------------------------
 void FFileCollectWalker::OnWalkFile(const FPath& ParentDirectory, const char* pName)
 {
-	if (m_bAbsolutePath)
+	if (m_bCollectWithPath)
 	{
 		FPath Path = ParentDirectory;
 		Path += FPath::FilenameConstruct(pName);

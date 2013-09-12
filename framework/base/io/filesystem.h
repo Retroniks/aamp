@@ -94,14 +94,18 @@ public:
 class FFileCollectWalker : public FFileSystemWalker
 {
 public:
-	FFileCollectWalker(bool bAbsolutePath, int ReserveNumFiles = 256) : m_bAbsolutePath(bAbsolutePath) { m_Files.Reserve(ReserveNumFiles); }
+	FFileCollectWalker(bool bCollectWithPath, int ReserveNumFiles = 256) : m_bCollectWithPath(bCollectWithPath) { m_Files.Reserve(ReserveNumFiles); }
 
 	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
 
-	FArray<FString> m_Files;
+	// Returns the number of files collected
+	int GetNumFiles() const { return m_Files.GetLength(); }
+	// Returns a collected file by index
+	const FString& GetFile(int iFile) const { return m_Files[iFile]; }
 
 private:
-	bool m_bAbsolutePath;
+	FArray<FString> m_Files;
+	bool m_bCollectWithPath;
 };
 
 // ----------------------------------------------------------------

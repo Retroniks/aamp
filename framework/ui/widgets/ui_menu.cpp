@@ -6,7 +6,9 @@
 
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/layouts/ui_layerlayout.h>
+#include <framework/ui/widgets/ui_window.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include "ui_menu.h"
 
 F_CLASS_REGISTER(FMenuButton);
@@ -20,9 +22,8 @@ bool FMenuButton::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	FString MenuFile;
-	
-	if (Properties.GetValue("MENUFILE", MenuFile))
+	m_MenuLayout = Properties.GetValue<FString>("MENU");
+
 	{
 		//FPath MenuFileFull = FWidget::GetLastCreateFromFilePath() + FPath::FilenameConstruct(MenuFile);
 
@@ -69,9 +70,14 @@ bool FMenuButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInp
 	const FArrangedWidget* pLayerArranged = ArrangedWidget.FindParent<FLayerLayout>();
 	if (pLayerArranged)
 	{
+		const FUserInterface* pUI = ArrangedWidget.GetUserInterface();
+
 		FSharedPtr<FLayerLayout> Layer = pLayerArranged->GetWidget();
 		//Layer->PushLayer(m_Menu);
-		m_Window->Open(Layer, GetThis(), false);
+
+		FSharedPtr<FPopupWindow> Window = FClassFactory::Create<FPopupWindow>();
+		Window->SetChild( FWidget::CreateFromLayout(pUI->GetLayout(m_MenuLayout)) );
+		Window->Open(Layer, GetThis(), false);
 	}
 
 	m_bClicked = true;
