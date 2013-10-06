@@ -186,7 +186,12 @@ fint FBlockReader::Read(void* pDest, fint nBytes)
 // ----------------------------------------------------------------
 void FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
 {
-	FInputStreamChain::Seek(Origin, Offset);
+	if (Origin == F_SEEK_BEGIN)
+		FInputStreamChain::Seek(F_SEEK_BEGIN, Offset);
+	else if (Origin == F_SEEK_END)
+		FInputStreamChain::Seek(F_SEEK_END, Offset);
+	else /*if (Origin == F_SEEK_CURRENT)*/
+		FInputStreamChain::Seek(F_SEEK_BEGIN, GetPosition() + Offset);
 
 	// Flush
 	m_BufferLeft = 0;
