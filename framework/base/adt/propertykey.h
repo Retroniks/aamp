@@ -18,7 +18,6 @@ class FHashKey
 public:
 	F_FORCEINLINE FHashKey() : m_Hash(F_HASH32_EMPTYSTRING) { }
 	F_FORCEINLINE FHashKey(uint32 Hash) : m_Hash(Hash) { }
-	F_FORCEINLINE FHashKey(const char* pStr);
 	F_FORCEINLINE FHashKey(const FString& Str);
 	template <int N> F_FORCEINLINE FHashKey(const char (&Str)[N]);
 
@@ -53,26 +52,13 @@ FHashKey::FHashKey(const FString& Str)
 // Function:	FHashKey
 // Description: N/A
 // ----------------------------------------------------------------
-FHashKey::FHashKey(const char* pStr)
-{
-	FString StrUpper = FString(pStr).GetUpperCase();
-	m_Hash = FHash32(StrUpper);
-#ifdef F_CONFIG_DEBUG
-	m_String = StrUpper;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	FHashKey
-// Description: N/A
-// ----------------------------------------------------------------
 template <int N>
 FHashKey::FHashKey(const char (&Str)[N])
 {
 #ifdef F_ENABLE_ASSERT
 	// Make sure keys have correct casing
 	for (int i = 0; i < N; i++)
-		F_ASSERT2(!FIsLower(Str[i]), "Keys must be in uppercase");
+		F_ASSERT2(!FStringTools::IsLower(Str[i]), "Keys must be in uppercase");
 #endif
 
 	m_Hash = FHash32(Str);
