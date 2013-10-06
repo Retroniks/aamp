@@ -97,11 +97,11 @@ bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 	FFileCollectWalker FileCollector(true, 100000);
 	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &FileCollector);
 
-	m_Songs.Reserve(FileCollector.m_Files.GetLength());
+	m_Songs.Reserve(FileCollector.GetNumFiles());
 
-	for (int i = FileCollector.m_Files.GetLength(); i--;)
+	for (int i = FileCollector.GetNumFiles(); i--;)
 	{
-		const FString& File = FileCollector.m_Files[i].GetLowerCase();
+		const FString& File = FileCollector.GetFile(i).GetLowerCase();
 		FString FileLowerCase = File.GetLowerCase();
 
 		if (FileLowerCase.EndsWith(".xm") ||
