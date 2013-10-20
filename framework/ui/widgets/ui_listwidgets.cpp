@@ -29,7 +29,7 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 
 	FCanvasRect TextRect = ContentRect;
 	TextRect.MoveLeftEdge(Brush.GetWidth() + 4);
-	pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), F_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
 
 	PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
 }

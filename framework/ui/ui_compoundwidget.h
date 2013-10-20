@@ -20,7 +20,7 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Adds a child widget
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) pure;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const pure;
 
@@ -68,7 +68,7 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
 
 	// Adds a child at the end
-	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
+	void AddChild(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
 	// Removes the child with the specified index
 	void RemoveChild(int iChild) { m_Children.RemoveAt(iChild); }
 	// Removes all children
@@ -97,7 +97,7 @@ class FCompoundWidgetMapped : public FCompoundWidget
 public:
 	// Adds a child
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
-	// Returns all children
+	// Returns all child widgets
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
 
 protected:

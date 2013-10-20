@@ -6,7 +6,33 @@
 
 #pragma once
 
-#include <framework/ui/ui_compoundwidget.h>
+#include <framework/ui/layouts/ui_filllayout.h>
+
+// ----------------------------------------------------------------
+// Class:		FLayerLayout
+// Description: N/A
+// ----------------------------------------------------------------
+class FLayer : public FFillLayout
+{
+	friend class FLayerLayout;
+
+public:
+	enum LSizeRule
+	{
+		SIZERULE_FULLSCREEN,
+		SIZERULE_DESIRED
+	};
+
+	// Changes color for fading
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Reverts color change
+	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+
+private:
+	FSharedPtr<FWidget> m_AlignRelative;
+	LSizeRule m_SizeRule;
+	FTimestamp m_AddedTime;
+};
 
 // ----------------------------------------------------------------
 // Class:		FLayerLayout
@@ -24,10 +50,10 @@ public:
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const;
 
-	// Pushes a new layer to the stack. [thread-safe]
-	void PushLayer(const FSharedPtr<FWidget>& Widget);
-	// Pops a layer from the stack [thread-safe]
-	void PopLayer();
+	// Adds a new layer to the stack and returns a handle to it [thread-safe]
+	FSharedPtr<FLayer> AddLayer(const FSharedPtr<FWidget>& Widget, const FSharedPtr<FWidget>& AlignRelative, FLayer::LSizeRule SizeRule, bool bAnimate);
+	// Removes the layer with the specified handle [thread-safe]
+	bool RemoveLayer(const FSharedPtr<FLayer>&);
 
 protected:
 	// Calculates the desired size
@@ -35,7 +61,7 @@ protected:
 
 private:
 	// Layer array
-	FArray< FSharedPtr<FWidget> > m_Layers;
+	FArray<FSharedPtr<FLayer>> m_Layers;
 	// Layers are usually access from multiple thread so we need to lock
 	FMutexReentrant m_Mutex;
 };

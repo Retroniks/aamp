@@ -51,8 +51,6 @@ public:
 	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Arrange tree
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
-	// Dummy implementation
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Return m_TreeWidget
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Calculates the desired size

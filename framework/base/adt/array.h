@@ -67,8 +67,6 @@ public:
 
 	// Set array length
 	void SetLength(int Length);
-	// Increment length by one and return a reference to the new element
-	T& Increment();
 	// Increment the length of the array
 	void Expand(int n);
 	// Decrement the length of the array
@@ -424,17 +422,6 @@ void FArray<T, TMEMCOPY>::Expand(int n)
 	F_ASSERT(n > 0);
 	InternalExpand(n);
 	ConstructRange(m_pData, m_Length - n, m_Length, T());
-}
-
-// ----------------------------------------------------------------
-// Function:	Increment
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T, bool TMEMCOPY>
-T& FArray<T, TMEMCOPY>::Increment()
-{
-	Expand(1);
-	return GetLast();
 }
 
 // ----------------------------------------------------------------

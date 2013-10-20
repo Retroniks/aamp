@@ -17,23 +17,16 @@ class FTextProcessor;
 
 typedef FSharedPtr<FTexture> FTextureSP;
 
-// Color palette
-enum FUIColorPalette
-{
-	F_UI_COLOR_TEXT,
-	F_UI_COLOR_HIGHLIGHT,
-	F_UI_COLOR_SELECTION,
-	F_UI_COLOR_SELECTION_INACTIVE,
-	F_UI_COLOR_DROPTARGET_VALID,
-	F_UI_COLOR_DROPTARGET_INVALID,
-	F_UI_MAX_COLORS,
-};
-
 // Global style flags
 enum FGlobalStyleFlags
 {
 	F_UI_STYLEFLAG_ANIMATE	= F_BIT(0), // Animations is allowed
 };
+
+extern const FHashKey F_UI_COLOR_SELECTION;
+extern const FHashKey F_UI_COLOR_SELECTION_INACTIVE;
+extern const FHashKey F_UI_COLOR_DROPTARGET_VALID;
+extern const FHashKey F_UI_COLOR_DROPTARGET_INVALID;
 
 // ----------------------------------------------------------------
 // Class:		FUIBrush
@@ -115,6 +108,8 @@ struct FStyle
 	FHashKey m_BrushName;
 	// Shadow brush name hash
 	FHashKey m_ShadowBrushName;
+	// Text color
+	FHashKey m_TextColor;
 	// The empty space around this widgets
 	FCanvasMargin m_Margin;
 	// The filled space between the margin and padding
@@ -157,7 +152,7 @@ public:
 	// Returns a specific font
 	FFont* GetFont(const FStyle& Style) const;
 	// Return a color from the palette
-	const FColor32& GetColor(FUIColorPalette Color) const { return m_ColorPalette[Color]; }
+	const FColor32& GetColor(const FHashKey& Name) const { return m_ColorPalette[Name]; }
 	// Returns global style flags
 	const FFlagField<FGlobalStyleFlags>& GetFlagField() const { return m_Flags; }
 
@@ -166,12 +161,12 @@ private:
 	FMap<uint32, FUIBrush> m_Brushes;
 	// All image definitions
 	FMap<uint32, FStyle> m_Styles;
-	// Skin texture
-	FTexture m_Texture;
+	// Color palette
+	FMap<uint32, FColor32> m_ColorPalette;
 	// Type faces
 	FMap<uint32, FSharedPtr<FFont> > m_Fonts;
-	// Color palette
-	FColor32 m_ColorPalette[F_UI_MAX_COLORS];
+	// Skin texture
+	FTexture m_Texture;
 	// Style flags
 	FFlagField<FGlobalStyleFlags> m_Flags;
 };

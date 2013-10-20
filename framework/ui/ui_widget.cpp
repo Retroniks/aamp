@@ -85,7 +85,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 		//	m_ppChildren = ppNewChildren;
 		//}
 
-		FArrangedWidget* pArrangedChild = FNew FArrangedWidget;
+		FArrangedWidget* pArrangedChild = FNew FArrangedWidget; // TODO: FIX!!!
 		pArrangedChild->m_pUI = m_pUI;
 		pArrangedChild->m_Rect = AlignedRect;
 		pArrangedChild->m_Widget = Child;
@@ -204,7 +204,7 @@ void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
 {
 	LSuperClass::ClassConstruct(This);
 
-	SetStyle(GetClassName());
+	SetStyle(FString(GetClassName()));
 }
 
 // ----------------------------------------------------------------
@@ -217,9 +217,9 @@ bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 
 	m_Name = Properties.GetValue<FString>("NAME", "");
 
-	FString StyleName;
-	if (Properties.GetValue("STYLE", StyleName))
-		m_StyleName = StyleName;
+	FString Style;
+	if (Properties.GetValue("STYLE", Style))
+		m_DefaultStyleName = Style;
 
 	return true;
 }
@@ -285,23 +285,24 @@ bool FWidget::OnHitTest(const FCanvasRect& Rect, const ivec2& Position)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnFocus
+// Function:	OnFocusChanged
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::OnFocus(const FArrangedWidget& ArrangedWidget)
+void FWidget::OnFocusChanged(const FArrangedWidget& ArrangedWidget, bool bHaveFocus)
 {
-	if (m_FocusEvent)
+	if (bHaveFocus && m_FocusEvent)
 		ArrangedWidget.InvokeEvent(m_FocusEvent, nullptr);
+	else if (!bHaveFocus && m_FocusLostEvent)
+		ArrangedWidget.InvokeEvent(m_FocusLostEvent, nullptr);
 }
 
 // ----------------------------------------------------------------
-// Function:	OnFocusLost
+// Function:	GetStyle
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::OnFocusLost(const FArrangedWidget& ArrangedWidget)
+const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 {
-	if (m_FocusLostEvent)
-		ArrangedWidget.InvokeEvent(m_FocusLostEvent, nullptr);
+	return m_CachedStyle.Get(pStyleSheet, m_DefaultStyleName);
 }
 
 // ----------------------------------------------------------------
@@ -329,7 +330,7 @@ ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 // ----------------------------------------------------------------
 ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal, bool bCalculateVertical) const
 {
-	F_ASSERT2(bCalculateHorizontal || bCalculateVertical, "Non-sense");
+	F_ASSERT2(bCalculateHorizontal || bCalculateVertical, "Nonsense");
 
 	const FStyle& Style = GetStyle(pStyleSheet);
 
@@ -379,15 +380,6 @@ const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	return Style.m_Padding;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetStyle
-// Description: N/A
-// ----------------------------------------------------------------
-const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
-{
-	return m_CachedStyle.Get(pStyleSheet, m_StyleName);
 }
 
 // ----------------------------------------------------------------
@@ -442,4 +434,13 @@ FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyTreeHashKey& Proper
 	}
 
 	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetTextColor
+// Description: N/A
+// ----------------------------------------------------------------
+const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
+{
+	return pStyleSheet->GetColor(GetStyle(pStyleSheet).m_TextColor);
 }

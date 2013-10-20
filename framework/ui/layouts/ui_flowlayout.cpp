@@ -5,73 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_stylesheet.h>
-#include <framework/ui/ui_compoundwidget.h>
+#include "ui_flowlayout.h"
 
-// ----------------------------------------------------------------
-// Class:		FFlowLayout
-// Description: N/A
-// ----------------------------------------------------------------
-class FFlowLayout : public FCompoundWidgetLinear
-{
-	F_CLASS_DECLARE(FFlowLayout, FCompoundWidgetLinear);
-
-	struct LChildRectPair
-	{
-		FCanvasRect m_Rect;
-		int m_iChild;
-	};
-
-public:
-	enum LDirection
-	{
-		DIRECTION_HORIZONTAL,
-		DIRECTION_VERTICAL,
-	};
-
-	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
-	// Calculate desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
-
-private:
-	// Arrange a sequence of left-aligned children
-	void ArrangeSequenceLeftAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceHeight);
-	// Arrange a sequence of right-aligned children
-	void ArrangeSequenceRightAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceHeight);
-	// Arrange a sequence of top-aligned children
-	void ArrangeSequenceTopAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceWidth);
-	// Arrange a sequence of bottom-aligned children
-	void ArrangeSequenceBottomAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceWidth);
-
-protected:
-	// The direction we are arranging along
-	LDirection m_ArrangeDirection;
-};
-
-// ----------------------------------------------------------------
-// Class:		FFlowLayoutVertical
-// Description: N/A
-// ----------------------------------------------------------------
-class FFlowLayoutVertical : public FFlowLayout
-{
-	F_CLASS_DECLARE(FFlowLayoutVertical, FFlowLayout);
-
-public:
-	FFlowLayoutVertical() { m_ArrangeDirection = DIRECTION_VERTICAL; }
-};
 F_CLASS_REGISTER(FFlowLayoutVertical);
-
-// ----------------------------------------------------------------
-// Class:		FFlowLayoutHorizontal
-// Description: N/A
-// ----------------------------------------------------------------
-class FFlowLayoutHorizontal : public FFlowLayout
-{
-	F_CLASS_DECLARE(FFlowLayoutHorizontal, FFlowLayout);
-
-public:
-	FFlowLayoutHorizontal() { m_ArrangeDirection = DIRECTION_HORIZONTAL; }
-};
 F_CLASS_REGISTER(FFlowLayoutHorizontal);
 
 // ----------------------------------------------------------------

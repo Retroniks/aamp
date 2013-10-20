@@ -14,6 +14,11 @@ static const char* g_SizeRuleEnumStr[] = { "fill", "auto", "auto_vertical", "aut
 static const char* g_VerticalAlignmentEnumStr[] = { "above", "top", "center", "bottom", "below", nullptr };
 static const char* g_HorizontalAlignmentEnumStr[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 
+const FHashKey F_UI_COLOR_SELECTION = "SELECTION";
+const FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
+const FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGET_VALID";
+const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGET_INVALID";
+
 // ----------------------------------------------------------------
 // Function:	Paint
 // Description: N/A
@@ -149,6 +154,7 @@ FStyle::FStyle()
 {
 	m_SizeRule = SIZERULE_FILL;
 	m_FontName = "DEFAULT";
+	m_TextColor = "TEXTDEFAULT";
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
@@ -179,6 +185,7 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 	m_FontName = Properties.GetValue<FString>("FONT", "DEFAULT");
 	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
 	m_ShadowBrushName = Properties.GetValue<FString>("SHADOWBRUSH", "");
+	m_TextColor = Properties.GetValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment);
@@ -208,14 +215,13 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 	// Load color palette
 	{
 		const FPropertyTreeHashKey& Palette = Properties.GetContainer("PALETTE");
-		const ivec4 MissingColor(255, 0, 255);
+		vec4 Color;
 
-		m_ColorPalette[F_UI_COLOR_TEXT] = Palette.GetValue("TEXT", MissingColor);
-		m_ColorPalette[F_UI_COLOR_HIGHLIGHT] = Palette.GetValue("HIGHLIGHT", MissingColor);
-		m_ColorPalette[F_UI_COLOR_SELECTION] = Palette.GetValue("SELECTION", MissingColor);
-		m_ColorPalette[F_UI_COLOR_SELECTION_INACTIVE] = Palette.GetValue("SELECTIONINACTIVE", MissingColor);
-		m_ColorPalette[F_UI_COLOR_DROPTARGET_VALID] = Palette.GetValue("DROPTARGETVALID", MissingColor);
-		m_ColorPalette[F_UI_COLOR_DROPTARGET_INVALID] = Palette.GetValue("DROPTARGETINVALID", MissingColor);
+		for (auto It = Palette.GetPropertyIterator(); It; ++It)
+		{
+			(*It)->GetValue(Color);
+			m_ColorPalette[It.GetKey()] = Color;
+		}
 	}
 
 	// Load typefaces

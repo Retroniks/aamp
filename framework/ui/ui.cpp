@@ -186,10 +186,10 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		pCanvas->PaintRect(m_pHoveredWidgetArranged->GetRect(), Color);
 	}
 
-	// Debug
-	//if (m_pFocusedWidgetArranged)
+	//// Debug
+	//if (m_pHoveredWidgetArranged)
 	//{
-	//	pCanvas->PaintInnerMargin(m_pFocusedWidgetArranged->GetRect(), FCanvasMargin(1), FColor32(255, 0, 255, 255));
+	//	pCanvas->PaintInnerMargin(m_pHoveredWidgetArranged->GetRect(), FCanvasMargin(1), FColor32(255, 0, 255, 255));
 	//}
 
 	pCanvas->PopViewport();
@@ -453,7 +453,7 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, const FStepInfo
 	else if (pWidget->GetFlags().IsSet(FWidget::FLAG_UPDATE))
 		pWidget->OnUpdate(ArrangedWidget, StepInfo);
 
-	int nChildren = ArrangedWidget.GetNumChildren();
+	const int nChildren = ArrangedWidget.GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
 		UpdateRecursively(pStyleSheet, StepInfo, ArrangedWidget.GetChild(i));
 }
@@ -507,6 +507,7 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas
 		for (int i = 0; i < nChildren; i++)
 			PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
 
+		pWidget->OnPostPaintChildren(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
 		pCanvas->PopViewport();
 	}
 }
@@ -755,15 +756,37 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 	FSharedPtr<FWidget> PreviousFocusedWidget = m_FocusedWidget.Lock();
 	if (PreviousFocusedWidget != Widget)
 	{
-		// Call OnFocusLost
-		if (PreviousFocusedWidget)
-			PreviousFocusedWidget->OnFocusLost(*m_pFocusedWidgetArranged);
+		FArrangedWidget* pPreviousFocusedWidgetArranged = m_pFocusedWidgetArranged;
 
 		m_FocusedWidget = Widget;
 		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.FindArrangedForm(Widget);
 
+		// Call OnFocusChanged for previous focused widget
+		if (pPreviousFocusedWidgetArranged)
+		{
+			PreviousFocusedWidget->OnFocusChanged(*pPreviousFocusedWidgetArranged, false);
+		
+			// Call OnChildFocusChanged
+			const FArrangedWidget* pParent = pPreviousFocusedWidgetArranged->GetParent();
+			while (pParent)
+			{
+				pParent->GetWidget()->OnChildFocusChanged(*pParent, *pPreviousFocusedWidgetArranged, false);
+				pParent = pParent->GetParent();
+			}
+		}
+
 		// Call OnFocus
-		if (Widget)
-			Widget->OnFocus(*m_pFocusedWidgetArranged);
+		if (m_pFocusedWidgetArranged)
+		{
+			Widget->OnFocusChanged(*m_pFocusedWidgetArranged, true);
+
+			// Call OnChildFocusChanged
+			const FArrangedWidget* pParent = m_pFocusedWidgetArranged->GetParent();
+			while (pParent)
+			{
+				pParent->GetWidget()->OnChildFocusChanged(*pParent, *m_pFocusedWidgetArranged, true);
+				pParent = pParent->GetParent();
+			}
+		}
 	}
 }

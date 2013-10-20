@@ -48,10 +48,8 @@ public:
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
-	// Not used but is a pure function
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
-	// Not used but is a pure function
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const { }
+	// Returns all child widgets
+	virtual void GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 

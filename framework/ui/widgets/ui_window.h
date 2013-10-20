@@ -10,6 +10,7 @@
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/widgets/ui_label.h>
 
+class FLayer;
 class FLayerLayout;
 
 // ----------------------------------------------------------------
@@ -28,20 +29,20 @@ public:
 		RETURNCODE_REMOVED,		// User interfaced was destroyed
 	};
 
-	FPopupWindow() : m_ReturnCode(RETURNCODE_CANCEL) { }
-	~FPopupWindow() { }
+	FPopupWindow();
+	~FPopupWindow();
 
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Arrange child
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Focus event
-	virtual void OnFocus(const FArrangedWidget&);
+	virtual void OnFocusChanged(const FArrangedWidget&, bool bHaveFocus);
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*);
 
 	// Open window
-	void Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative, bool bBlockUntilClose);
+	void Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative, bool bBlockUntilClose, bool bAnimate);
 	// Close window
 	void Close(LReturnCode ReturnCode);
 	// Returns the return code from Close
@@ -54,8 +55,10 @@ private:
 	FSharedPtr<FWidget> m_Content;
 	// Align relative to this widget
 	FSharedPtr<FWidget> m_AlignRelative;
-	// Layer visible in
-	FWeakPtr<FWidget> m_Layer;
+	// Layer layout
+	FWeakPtr<FWidget> m_LayerLayout;
+	// Layer
+	FSharedPtr<FLayer> m_Layer;
 	// Event signaled when closed
 	FEvent m_CloseEvent;
 	// Time when window was opened 

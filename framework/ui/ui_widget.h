@@ -144,6 +144,8 @@ public:
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) { }
 	// Paint this widget
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Called after all children have been painted
+	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const { }
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed
@@ -170,13 +172,15 @@ public:
 	virtual bool OnDragOver(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
 	virtual bool OnDrop(const FArrangedWidget&, const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
-	// Called when widget get focus
-	virtual void OnFocus(const FArrangedWidget&);
-	// Called when widget loses focus
-	virtual void OnFocusLost(const FArrangedWidget&);
+	// Called when this widget changes focus state
+	virtual void OnFocusChanged(const FArrangedWidget&, bool bHaveFocus);
+	// Called when a child widget changes focus state
+	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedWidget, const FArrangedWidget& ArrangedChild, bool bHaveFocus) { }
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) { }
 
+	// Returns the current widget style
+	virtual const FStyle& GetStyle(const FStyleSheet*) const;
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
@@ -184,7 +188,7 @@ public:
 	bool InvokeEvent(FUserInterface* pUI, const FStringHash& NameHash, FWidgetEvent* pEvent);
 
 	// Set widget style
-	void SetStyle(const FHashKey& Style) { m_StyleName = Style; }
+	void SetStyle(const FHashKey& Style) { m_DefaultStyleName = Style; }
 	// Set name
 	void SetName(const FStringHash& Name) { m_Name = Name; }
 	// Set focus event
@@ -201,8 +205,6 @@ public:
 	const FCanvasMargin& GetBorder(const FStyleSheet*) const;
 	// Returns the padding that defines the empty space from the border to the first child widget
 	const FCanvasMargin& GetPadding(const FStyleSheet*) const;
-	// Returns the style
-	const FStyle& GetStyle(const FStyleSheet*) const;
 	// Returns the flag field
 	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
@@ -222,11 +224,14 @@ protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
+	// Returns the text color from the style
+	const FColor32& GetTextColor(const FStyleSheet* pStyleSheet) const;
+
 protected:
 	// Cached pointer to the widgets style
 	FCachedStyle m_CachedStyle;
-	// Style name hash
-	FHashKey m_StyleName;
+	// Default style name hash
+	FHashKey m_DefaultStyleName;
 	// Generic flags
 	FFlagField<LFlags> m_Flags;
 	// Widget name for identification

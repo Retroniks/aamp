@@ -147,7 +147,8 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclarati
 			const int iCommandDecl = FindCommandDeclIndex(pCmdLineArg, pCommandDecls, nCommandDecls);
 			if (iCommandDecl >= 0)
 			{
-				LParsedCommand& rCommand = m_Commands.Increment();
+				m_Commands.Expand(1);
+				LParsedCommand& rCommand = m_Commands.GetLast();
 				rCommand.m_iDecl = iCommandDecl;
 			}
 			else

@@ -27,19 +27,13 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint list view
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
-	////
-	//virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
-	////
-	//virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
-	////
-	//virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
-	// 
+	// Called when the mouse wheel moves. Returns true if handled otherwise false
 	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
 
 	// Clear all items from the list
 	void ClearList() { m_StackLayout->RemoveAllChildren(); }
 	// Adds an item to the end of the list
-	void AddListItem(const FSharedPtr<FWidget>& Widget) { m_StackLayout->AddChildFromProperties(Widget); }
+	void AddListItem(const FSharedPtr<FWidget>& Widget) { m_StackLayout->AddChild(Widget); }
 	// Removes the item with the specified index
 	void RemoveListItem(int iItem) { m_StackLayout->RemoveChild(iItem); }
 	// Returns the number of items in the list

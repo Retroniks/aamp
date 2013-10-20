@@ -111,7 +111,7 @@ void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* 
 	CalculateKeyAndValueRects(pStyleSheet, rArrangedWidget.GetRect(), KeyRect, ValueRect);
 
 	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Label, KeyRect);
-	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor,GetValueWidget(), ValueRect);
+	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetValueWidget(), ValueRect);
 }
 
 // ----------------------------------------------------------------
@@ -154,6 +154,17 @@ ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTex
 	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 
 	return ivec2(LayoutSize.x, FMax(NameDesiredSize.y, ValueDesiredSize.y));
+}
+
+// ----------------------------------------------------------------
+// Function:	GetChildren
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidget::GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const
+{
+	rChildren.Clear();
+	rChildren.PushBack(m_Label);
+	rChildren.PushBack(GetValueWidget());
 }
 
 // ----------------------------------------------------------------

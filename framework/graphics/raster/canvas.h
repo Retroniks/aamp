@@ -40,14 +40,19 @@ class FCanvas
 public:
 	virtual ~FCanvas() { }
 
-	// Pushes a layer to the stack
+	// Push layer
 	virtual void PushLayer(FCanvasLayer) pure;
-	// Pops a layer from the stack
+	// Pop layer
 	virtual void PopLayer() pure;
 
-	// Pushes a viewport intersected with the previous on the stack
+	// Push color multiplied with the top of the stack
+	virtual void PushColor(const FColor32&) pure;
+	// Pops color
+	virtual void PopColor() pure;
+
+	// Push viewport intersected with the top of the stack
 	virtual void PushViewport(const FCanvasRect&) pure;
-	// Pops a viewport from the stack
+	// Pop viewport
 	virtual void PopViewport() pure;
 
 	// Paints text in the input rectangle with the specified text style

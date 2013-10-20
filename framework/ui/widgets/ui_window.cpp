@@ -12,6 +12,23 @@
 F_CLASS_REGISTER(FPopupWindow);
 
 // ----------------------------------------------------------------
+// Function:	FPopupWindow
+// Description: N/A
+// ----------------------------------------------------------------
+FPopupWindow::FPopupWindow()
+{
+	m_ReturnCode = RETURNCODE_CANCEL;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FPopupWindow
+// Description: N/A
+// ----------------------------------------------------------------
+FPopupWindow::~FPopupWindow()
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
@@ -38,7 +55,7 @@ void FPopupWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 		if (pAlignRelative)
 		{
-			const FStyle& Style = GetStyle(pStyleSheet);
+			const FStyle& Style = m_Child->GetStyle(pStyleSheet);
 			const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
 			ivec2 DesiredSize = m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
@@ -46,9 +63,9 @@ void FPopupWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			FTime TimeSinceOpen = m_OpenTime;
 
 			// Animate
-			if (TimeSinceOpen < 0.25 && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
+			if (TimeSinceOpen < 0.2 && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 			{
-				fp32 AnimTime = FMath::SinStep(0.0f, 0.25f, (fp32)TimeSinceOpen);
+				fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceOpen);
 				//ContentRect.SetWidth( FMath::RoundInt(ContentRect.GetWidth() * AnimTime) );
 				ContentRect.SetHeight( FMath::RoundInt(ContentRect.GetHeight() * AnimTime) );
 			}
@@ -63,12 +80,15 @@ void FPopupWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative, bool bBlockUntilClose)
+void FPopupWindow::Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative, bool bBlockUntilClose, bool bAnimate)
 {
-	m_Layer = Layer;
+	m_LayerLayout = Layer;
 	m_AlignRelative = AlignRelative;
-	m_OpenTime.Snapshot();
-	Layer->PushLayer(GetThis());
+
+	if (bAnimate)
+		m_OpenTime.Snapshot();
+
+	m_Layer = Layer->AddLayer(GetThis(), FSharedPtr<FWidget>(), FLayer::SIZERULE_FULLSCREEN, false);
 
 	if (bBlockUntilClose)
 		m_CloseEvent.Wait();
@@ -80,21 +100,24 @@ void FPopupWindow::Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<
 // ----------------------------------------------------------------
 void FPopupWindow::Close(LReturnCode ReturnCode)
 {
-	FSharedPtr<FLayerLayout> Layer = m_Layer.Lock();
+	FSharedPtr<FLayerLayout> Layer = m_LayerLayout.Lock();
 	if (Layer)
-		Layer->PopLayer();
+	{
+		Layer->RemoveLayer(m_Layer);
+		m_Layer.Reset();;
+	}
 
 	m_ReturnCode = ReturnCode;
 	m_CloseEvent.Signal();
 }
 
 // ----------------------------------------------------------------
-// Function:	OnFocus
+// Function:	OnFocusChanged
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::OnFocus(const FArrangedWidget& ArrangedWidget)
+void FPopupWindow::OnFocusChanged(const FArrangedWidget& ArrangedWidget, bool bHaveFocus)
 {
-	LSuperClass::OnFocus(ArrangedWidget);
+	LSuperClass::OnFocusChanged(ArrangedWidget, bHaveFocus);
 
 	// This might look odd but when we get here it means that the window content no longer have focus
 	Close(RETURNCODE_CANCEL);

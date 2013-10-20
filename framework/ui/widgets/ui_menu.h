@@ -6,32 +6,108 @@
 
 #pragma once
 
+#include <framework/ui/layouts/ui_flowlayout.h>
 #include <framework/ui/widgets/ui_label.h>
 
+class FCheckBox;
+class FMenu;
+
 // ----------------------------------------------------------------
-// Class:		FMenuButton
+// Class:		FMenuItem
 // Description: N/A
 // ----------------------------------------------------------------
-class FMenuButton : public FLabel
+class FMenuItem : public FFlowLayoutHorizontal
 {
-	F_CLASS_DECLARE(FMenuButton, FLabel);
+	F_CLASS_DECLARE(FMenuItem, FFlowLayoutHorizontal);
 
 public:
-	FMenuButton() : m_bClicked(false) { }
-	~FMenuButton() { }
+	FMenuItem() : m_bChildHovered(false) { }
+
+	// Construct menu item
+	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Paint menu item
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Needed for updating focus
+	virtual void OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo);
+
+private:
+	bool m_bChildHovered;
+};
+
+// ----------------------------------------------------------------
+// Class:		FMenuItemCheckBox
+// Description: N/A
+// ----------------------------------------------------------------
+class FMenuItemCheckBox : public FMenuItem
+{
+	F_CLASS_DECLARE(FMenuItem, FMenuItem);
+
+public:
+	// Construct menu item
+	virtual bool Construct(const FPropertyTreeHashKey&);
+};
+
+// ----------------------------------------------------------------
+// Class:		FMenuBarItem
+// Description: N/A
+// ----------------------------------------------------------------
+class FMenuBarItem : public FLabel
+{
+	F_CLASS_DECLARE(FMenuBarItem, FLabel);
+
+public:
+	FMenuBarItem();
+	~FMenuBarItem() { }
 
 	// Construct menu
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Paint menu
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Called when the mouse position enters this widget
+	virtual void OnMouseEnter(const FArrangedWidget&, const FInputState&);
 	// Called when the mouse position leaves this widget
 	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
-	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+
+	// Returns the current widget style
+	virtual const FStyle& GetStyle(const FStyleSheet*) const;
+
+	// TBA
+	void SetMenuOpen(bool bOpen) { m_bMenuOpen = bOpen; }
 
 private:
 	FStringHash m_MenuLayout;
-	bool m_bClicked;
+	FHashKey m_HoveredStyleName;
+	FHashKey m_MenuOpenStyleName;
+
+	bool m_bHovered;
+	bool m_bMenuOpen;
+};
+
+// ----------------------------------------------------------------
+// Class:		FMenuBar
+// Description: N/A
+// ----------------------------------------------------------------
+class FMenuBar : public FFlowLayoutHorizontal
+{
+	F_CLASS_DECLARE(FMenuBar, FFlowLayoutHorizontal);
+
+public:
+	FMenuBar();
+	~FMenuBar() { }
+
+	// Returns the UI event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+
+private:
+	bool Event_OnClickMenu(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnHoverMenu(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+
+	void OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& MenuBarItem, const FStringHash& MenuName, bool bAnimate);
+	void CloseMenu();
+
+private:
+	FWidgetEventHandler m_EventHandler;
+	FSharedPtr<FMenu> m_Menu;
 };

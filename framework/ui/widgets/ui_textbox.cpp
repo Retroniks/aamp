@@ -100,7 +100,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 			TextEditParams.m_bPaintCaret &= FMath::Modulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
-		ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT), TextStyle, &TextEditParams);
+		ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), TextStyle, &TextEditParams);
 		pCanvas->PopViewport();
 
 		// Keep track of text going outside the rectangle

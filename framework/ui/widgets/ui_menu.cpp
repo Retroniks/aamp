@@ -6,30 +6,135 @@
 
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/layouts/ui_layerlayout.h>
+#include <framework/ui/layouts/ui_filllayout.h>
+#include <framework/ui/widgets/ui_checkbox.h>
 #include <framework/ui/widgets/ui_window.h>
+#include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
 #include "ui_menu.h"
 
-F_CLASS_REGISTER(FMenuButton);
+const FStringHash MenuBarItemClickEvent = "FMenuBarItem:OnClick";
+const FStringHash MenuBarItemHoverEvent = "FMenuBarItem:OnHover";
+
+F_CLASS_REGISTER(FMenuBar);
+F_CLASS_REGISTER(FMenuBarItem);
+F_CLASS_REGISTER(FMenuItem);
+F_CLASS_REGISTER(FMenuItemCheckBox);
+
+// ----------------------------------------------------------------
+// Class:		FMenu
+// Description: N/A
+// ----------------------------------------------------------------
+class FMenu : public FFillLayout
+{
+	F_CLASS_DECLARE(FMenu, FFillLayout);
+
+public:
+	FMenu() { }
+	~FMenu() { Close(); }
+
+	// Called when this widget changes focus state
+	virtual void OnFocusChanged(const FArrangedWidget&, bool bHaveFocus);
+	// Called when a child widget changes focus state
+	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedWidget, const FArrangedWidget& ArrangedChild, bool bHaveFocus);
+
+	// Open popup menu
+	void Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, bool bAnimate, const FSharedPtr<FMenuBarItem>& MenuBarItem = FSharedPtr<FMenuBarItem>());
+	// Close popup menu
+	void Close();
+	// Returns true if open
+	bool IsOpen() const { return m_LayerLayout != nullptr; }
+
+private:
+	FSharedPtr<FMenuBarItem> m_MenuBarItem;
+	FSharedPtr<FLayerLayout> m_LayerLayout;
+	FSharedPtr<FLayer> m_Layer;
+};
+
+F_CLASS_REGISTER(FMenu);
+
+// ----------------------------------------------------------------
+// Function:	OnFocusChanged
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenu::OnFocusChanged(const FArrangedWidget& ArrangedWidget, bool bHaveFocus)
+{
+	const FSharedPtr<FWidget> FocusedWidget = ArrangedWidget.GetUserInterface()->GetFocusedWidget();
+	if (!ArrangedWidget.FindArrangedForm(FocusedWidget))
+		Close();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnChildFocusChanged
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenu::OnChildFocusChanged(const FArrangedWidget& ArrangedWidget, const FArrangedWidget& ArrangedChild, bool bHaveFocus)
+{
+	const FSharedPtr<FWidget> FocusedWidget = ArrangedWidget.GetUserInterface()->GetFocusedWidget();
+	if (!ArrangedWidget.FindArrangedForm(FocusedWidget))
+		Close();
+}
+
+// ----------------------------------------------------------------
+// Function:	Open
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, bool bAnimate, const FSharedPtr<FMenuBarItem>& MenuBarItem)
+{
+	Close();
+
+	m_LayerLayout = LayerLayout;
+	m_Layer = m_LayerLayout->AddLayer(GetThis(), AlignRelative, FLayer::SIZERULE_DESIRED, bAnimate);
+
+	if (MenuBarItem)
+	{
+		m_MenuBarItem = MenuBarItem;
+		m_MenuBarItem->SetMenuOpen(true);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Close
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenu::Close()
+{
+	if (m_LayerLayout)
+	{
+		m_LayerLayout->RemoveLayer(m_Layer);
+		m_LayerLayout.Reset();
+		m_Layer.Reset();
+
+		if (m_MenuBarItem)
+		{
+			m_MenuBarItem->SetMenuOpen(false);
+			m_MenuBarItem.Reset();
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuButton::Construct(const FPropertyTreeHashKey& Properties)
+bool FMenuItem::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_MenuLayout = Properties.GetValue<FString>("MENU");
+	FString Text;
+	Properties.GetValue("TEXT", Text);
 
-	{
-		//FPath MenuFileFull = FWidget::GetLastCreateFromFilePath() + FPath::FilenameConstruct(MenuFile);
+	FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
+	Label->SetStyle("FMENUITEM.LABEL");
+	Label->SetText(Text);
 
-		//m_Window = FClassFactory::Create<FPopupWindow>();
-		//m_Window->SetChild( FWidget::CreateFromFile(MenuFileFull) );
-	}
+	FFlowLayoutHorizontal::AddChild(Label);
+
+	GetFlagsRef().Add(FWidget::FLAG_UPDATE);
 
 	return true;
 }
@@ -38,58 +143,222 @@ bool FMenuButton::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnPaint
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenuButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FMenuItem::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	if (m_bClicked)
+	if ((PaintFlags & PAINTFLAG_HOVERED) || m_bChildHovered)
 	{
-		pStyleSheet->PaintBrush(pCanvas, "MENUBUTTON.CLICKED", Rect);
-	}
-	else if (PaintFlags & FWidget::PAINTFLAG_HOVERED)
-	{
-		pStyleSheet->PaintBrush(pCanvas, "MENUBUTTON.HOVERED", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 	}
 
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 }
 
 // ----------------------------------------------------------------
+// Function:	OnUpdate
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenuItem::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
+{
+	// TODO: Temp solution. This should ideally be event driven
+	const FSharedPtr<FWidget> HoveredWidget = ArrangedWidget.GetUserInterface()->GetHoveredWidget();
+	const bool bChildHovered = ArrangedWidget.FindArrangedForm(HoveredWidget) != nullptr;
+
+	if (bChildHovered != m_bChildHovered)
+	{
+		ArrangedWidget.InvalidateRect();
+		m_bChildHovered = bChildHovered;
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuItemCheckBox::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	FSharedPtr<FCheckBox> CheckBox = FClassFactory::Create<FCheckBox>();
+	CheckBox->SetStyle("FMENUITEMCHECKBOX.CHECKBOX");
+	AddChild(CheckBox);
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	FMenuBarItem
+// Description: N/A
+// ----------------------------------------------------------------
+FMenuBarItem::FMenuBarItem()
+{
+	m_bHovered = false;
+	m_bMenuOpen = false;
+
+	m_HoveredStyleName = "FMENUBARITEM:HOVERED";
+	m_MenuOpenStyleName = "FMENUBARITEM:MENUOPEN";
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuBarItem::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	FString Style;
+
+	if (Properties.GetValue("HOVEREDSTYLE", Style))
+		m_HoveredStyleName = Style;
+	if (Properties.GetValue("CLICKEDSTYLE", Style))
+		m_MenuOpenStyleName = Style;
+
+	m_MenuLayout = Properties.GetValue<FString>("MENU");
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnPaint
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenuBarItem::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseEnter
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenuBarItem::OnMouseEnter(const FArrangedWidget& ArrangedWidget, const FInputState&)
+{
+	FWidgetEvent* pEvent = FNew FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
+	ArrangedWidget.InvokeEvent(MenuBarItemHoverEvent, pEvent);
+
+	m_bHovered = true;
+}
+
+// ----------------------------------------------------------------
 // Function:	OnMouseLeave
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenuButton::OnMouseLeave(const FArrangedWidget&, const FInputState&)
+void FMenuBarItem::OnMouseLeave(const FArrangedWidget&, const FInputState&)
 {
-	m_bClicked = false;
+	m_bHovered = false;
 }
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FMenuBarItem::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	const FArrangedWidget* pLayerArranged = ArrangedWidget.FindParent<FLayerLayout>();
-	if (pLayerArranged)
+	if (Button == 0)
 	{
-		const FUserInterface* pUI = ArrangedWidget.GetUserInterface();
-
-		FSharedPtr<FLayerLayout> Layer = pLayerArranged->GetWidget();
-		//Layer->PushLayer(m_Menu);
-
-		FSharedPtr<FPopupWindow> Window = FClassFactory::Create<FPopupWindow>();
-		Window->SetChild( FWidget::CreateFromLayout(pUI->GetLayout(m_MenuLayout)) );
-		Window->Open(Layer, GetThis(), false);
+		FWidgetEvent* pEvent = FNew FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
+		ArrangedWidget.InvokeEvent(MenuBarItemClickEvent, pEvent);
 	}
 
-	m_bClicked = true;
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseRelease
+// Function:	GetStyle
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuButton::OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button)
+const FStyle& FMenuBarItem::GetStyle(const FStyleSheet* pStyleSheet) const
 {
-	m_bClicked = false;
+	if (m_bMenuOpen)
+		return m_CachedStyle.Get(pStyleSheet, m_MenuOpenStyleName);
+	else if (m_bHovered)
+		return m_CachedStyle.Get(pStyleSheet, m_HoveredStyleName);
+	else
+		return m_CachedStyle.Get(pStyleSheet, m_DefaultStyleName);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	FMenuBar
+// Description: N/A
+// ----------------------------------------------------------------
+FMenuBar::FMenuBar()
+{
+	m_EventHandler.Register(MenuBarItemClickEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnClickMenu>(this));
+	m_EventHandler.Register(MenuBarItemHoverEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnHoverMenu>(this));
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnClickMenu
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuBar::Event_OnClickMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FSharedPtr<FWidgetEvent_Parameter<FStringHash>> EventParameter = Event;
+	const FStringHash& MenuName = EventParameter->GetParameter();
+
+	OpenMenu(pUI, Event->GetSource(), MenuName, true);
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnHoverMenu
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuBar::Event_OnHoverMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (m_Menu && m_Menu->IsOpen())
+	{
+		const FSharedPtr<FWidgetEvent_Parameter<FStringHash>> EventParameter = Event;
+		const FStringHash& MenuName = EventParameter->GetParameter();
+
+		if (MenuName != m_Menu->GetName())
+			OpenMenu(pUI, Event->GetSource(), MenuName, true);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OpenMenu
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenuBar::OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& MenuBarItem, const FStringHash& MenuName, bool bAnimate)
+{
+	// Close old menu first
+	CloseMenu();
+
+	const FArrangedWidget* pArrangedWidget = pUI->FindArrangedWidget(GetThis());
+	const FArrangedWidget* pLayerArranged = pArrangedWidget->FindParent<FLayerLayout>();
+
+	FSharedPtr<FLayerLayout> Layer = pLayerArranged->GetWidget();
+
+	// Create and open menu
+	m_Menu = FWidget::CreateFromLayout(pUI->GetLayout(MenuName));
+	m_Menu->SetName(MenuName);
+	m_Menu->Open(Layer, MenuBarItem, bAnimate, MenuBarItem);
+
+	// Move focus to the menu
+	pUI->SetFocusedWidget(m_Menu);
+}
+
+// ----------------------------------------------------------------
+// Function:	CloseMenu
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenuBar::CloseMenu()
+{
+	if (m_Menu)
+	{
+		m_Menu->Close();
+		m_Menu.Reset();
+	}
 }

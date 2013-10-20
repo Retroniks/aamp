@@ -93,7 +93,7 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	}
 		
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FColor32& TextColor = pStyleSheet->GetColor(F_UI_COLOR_TEXT);
+	const FColor32& TextColor = GetTextColor(pStyleSheet);
 
 	pCanvas->PaintText(Rect + TextOffset, m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 }

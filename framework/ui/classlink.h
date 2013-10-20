@@ -6,7 +6,11 @@
 
 #pragma once
 
-F_CLASS_LINK(FMenuButton);
+F_CLASS_LINK(FMenuBar);
+F_CLASS_LINK(FMenuBarItem);
+F_CLASS_LINK(FMenuItem);
+F_CLASS_LINK(FMenuItemCheckBox);
+F_CLASS_LINK(FMenu);
 F_CLASS_LINK(FLabel);
 F_CLASS_LINK(FPopupWindow);
 F_CLASS_LINK(FButton);

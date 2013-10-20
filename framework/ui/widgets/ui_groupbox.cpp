@@ -32,7 +32,7 @@ void FGroupBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 {
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 
-	pCanvas->PaintText(Rect, m_Caption, pFont, pStyleSheet->GetColor(F_UI_COLOR_TEXT));
+	pCanvas->PaintText(Rect, m_Caption, pFont, GetTextColor(pStyleSheet));
 }
 
 // ----------------------------------------------------------------
