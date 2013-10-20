@@ -35,12 +35,30 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FMenuItemButton
+// Description: N/A
+// ----------------------------------------------------------------
+class FMenuItemButton : public FMenuItem
+{
+	F_CLASS_DECLARE(FMenuItemButton, FMenuItem);
+
+public:
+	// Construct menu item
+	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Called when a mouse button is clicked. Returns true if handled otherwise false
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+
+private:
+	FStringHash m_Event;
+};
+
+// ----------------------------------------------------------------
 // Class:		FMenuItemCheckBox
 // Description: N/A
 // ----------------------------------------------------------------
 class FMenuItemCheckBox : public FMenuItem
 {
-	F_CLASS_DECLARE(FMenuItem, FMenuItem);
+	F_CLASS_DECLARE(FMenuItemCheckBox, FMenuItem);
 
 public:
 	// Construct menu item

@@ -32,8 +32,10 @@ public:
 	void RemoveAll() { m_Flags = (T)0; }
 	// Toggle 
 	void Toggle(T Flags) { m_Flags = T(m_Flags ^ Flags); }
-	// Returns true if any of the the specified flags are set
+	// Returns true if the specified (or any of if many) flag is set
 	bool IsSet(T Flags) const { return (m_Flags & Flags) != 0; }
+	// Returns true if any of the the specified flags are set
+	bool IsAnySet(int Flags) const { return (m_Flags & Flags) != 0; }
 	// Returns true if all of the the specified flags are set
 	bool IsAllSet(T Flags) const { return (m_Flags & Flags) == Flags; }
 

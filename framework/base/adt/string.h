@@ -296,7 +296,10 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 		// Get flag sign
 		char Op = StrLower[iChar++];
 		if (Op != '-' && Op != '+')
+		{
+			F_ASSERT(false);
 			return false;
+		}
 
 		// Get flag string
 		FlagStr.Clear();

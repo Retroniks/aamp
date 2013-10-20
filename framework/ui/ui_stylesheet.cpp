@@ -10,9 +10,10 @@
 #include <framework/graphics/raster/bitmap.h>
 #include "ui_stylesheet.h"
 
-static const char* g_SizeRuleEnumStr[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
-static const char* g_VerticalAlignmentEnumStr[] = { "above", "top", "center", "bottom", "below", nullptr };
-static const char* g_HorizontalAlignmentEnumStr[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
+static const char* SizeRuleEnumStr[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
+static const char* AnimationFlagStr[] = { "fade", "width", "height", nullptr };
+static const char* VerticalAlignmentEnumStr[] = { "above", "top", "center", "bottom", "below", nullptr };
+static const char* HorizontalAlignmentEnumStr[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 
 const FHashKey F_UI_COLOR_SELECTION = "SELECTION";
 const FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
@@ -153,6 +154,7 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 FStyle::FStyle()
 {
 	m_SizeRule = SIZERULE_FILL;
+	m_Animation = ANIMATION_NONE;
 	m_FontName = "DEFAULT";
 	m_TextColor = "TEXTDEFAULT";
 	m_FixedWidth = 0;
@@ -177,19 +179,21 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 {
 	const FCanvasMargin DefaultMargin;
 
+	Properties.ParseFlags("ANIMATION", AnimationFlagStr, m_Animation);
+	
 	m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin);
 	m_Border = FPropertyUtil::ParseMargin(Properties, FHashKey("BORDER"), DefaultMargin);
 	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
 
-	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_SizeRuleEnumStr, m_SizeRule);
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleEnumStr, m_SizeRule);
 	m_FontName = Properties.GetValue<FString>("FONT", "DEFAULT");
 	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
 	m_ShadowBrushName = Properties.GetValue<FString>("SHADOWBRUSH", "");
 	m_TextColor = Properties.GetValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_VerticalAlignmentEnumStr, m_VerticalAlignment);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_HorizontalAlignmentEnumStr, m_HorizontalAlignment);
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentEnumStr, m_VerticalAlignment);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentEnumStr, m_HorizontalAlignment);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -200,7 +204,7 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
-	const char* ppGlobalStyleFlagNames[] = { "animate" };
+	const char* ppGlobalStyleFlagNames[] = { "animate", nullptr };
 
 	FPropertyTreeHashKey Properties;
 

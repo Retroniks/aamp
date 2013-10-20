@@ -96,6 +96,14 @@ struct FStyle
 		SIZERULE_AUTO_HORIZONTAL,			// Use the widgets desired size for horizontal size and fill vertical space
 	};
 
+	enum LAnimation
+	{
+		ANIMATION_NONE		= 0,			// No animation
+		ANIMATION_FADE		= F_BIT(0),		// Fade in and out
+		ANIMATION_WIDTH		= F_BIT(1),		// Alter width
+		ANIMATION_HEIGHT	= F_BIT(2),		// Alter height
+	};
+
 	FStyle();
 	~FStyle();
 
@@ -122,6 +130,8 @@ struct FStyle
 	FRectHorizontalAlign m_HorizontalAlignment;
 	// Size rule
 	LSizeRule m_SizeRule;
+	// Animation
+	FFlagField<LAnimation> m_Animation;
 	// Fixed width. Only valid if > 0
 	int16 m_FixedWidth;
 	// Fixed height. Only valid if > 0

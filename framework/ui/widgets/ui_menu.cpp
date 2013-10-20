@@ -19,7 +19,7 @@ const FStringHash MenuBarItemHoverEvent = "FMenuBarItem:OnHover";
 
 F_CLASS_REGISTER(FMenuBar);
 F_CLASS_REGISTER(FMenuBarItem);
-F_CLASS_REGISTER(FMenuItem);
+F_CLASS_REGISTER(FMenuItemButton);
 F_CLASS_REGISTER(FMenuItemCheckBox);
 
 // ----------------------------------------------------------------
@@ -168,6 +168,33 @@ void FMenuItem::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo&
 		ArrangedWidget.InvalidateRect();
 		m_bChildHovered = bChildHovered;
 	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuItemButton::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	m_Event = Properties.GetValue<FString>("EVENT", "");
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuItemButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+{
+	ArrangedWidget.InvokeEvent(m_Event, nullptr);
+//	Close();
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
