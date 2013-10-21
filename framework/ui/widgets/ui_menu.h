@@ -79,8 +79,6 @@ public:
 
 	// Construct menu
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Paint menu
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Called when the mouse position enters this widget
 	virtual void OnMouseEnter(const FArrangedWidget&, const FInputState&);
 	// Called when the mouse position leaves this widget

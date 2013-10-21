@@ -23,6 +23,9 @@ public:
 		SIZERULE_DESIRED
 	};
 
+	FLayer();
+	~FLayer() { }
+
 	// Changes color for fading
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Reverts color change

@@ -227,7 +227,7 @@ FMenuBarItem::FMenuBarItem()
 	m_bMenuOpen = false;
 
 	m_HoveredStyleName = "FMENUBARITEM:HOVERED";
-	m_MenuOpenStyleName = "FMENUBARITEM:MENUOPEN";
+	m_MenuOpenStyleName = "FMENUBARITEM:OPEN";
 }
 
 // ----------------------------------------------------------------
@@ -249,15 +249,6 @@ bool FMenuBarItem::Construct(const FPropertyTreeHashKey& Properties)
 	m_MenuLayout = Properties.GetValue<FString>("MENU");
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	OnPaint
-// Description: N/A
-// ----------------------------------------------------------------
-void FMenuBarItem::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
-{
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 }
 
 // ----------------------------------------------------------------

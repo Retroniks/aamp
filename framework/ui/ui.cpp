@@ -492,14 +492,17 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas
 
 	if (IsRectInvalidiated(ArrangedWidget.GetRect()))
 	{
-		int PaintFlags = 0;
+		const bool bNoClip = pWidget->GetFlags().IsSet(FWidget::FLAG_NO_CLIP);
 
+		int PaintFlags = 0;
 		if (m_FocusedWidget.Lock() == pWidget)
 			PaintFlags |= FWidget::PAINTFLAG_FOCUSED;
 		if (m_HoveredWidget.Lock() == pWidget)
 			PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 
-		pCanvas->PushViewport(WidgetRect);
+		if (!bNoClip)
+			pCanvas->PushViewport(WidgetRect);
+
 		pWidget->OnPaint(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
 
 		// Paint children
@@ -508,6 +511,8 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FCanvas* pCanvas
 			PaintRecursively(pStyleSheet, pCanvas, ArrangedWidget.GetChild(i));
 
 		pWidget->OnPostPaintChildren(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
+
+		if (!bNoClip)
 		pCanvas->PopViewport();
 	}
 }
