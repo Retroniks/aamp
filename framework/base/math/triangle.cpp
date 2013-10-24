@@ -263,4 +263,4 @@ bool FTriangle::InsertUnique(FArray<vec3> &v, const vec3& e) const
 	return true;
 }
 
-#endif 0
+#endif

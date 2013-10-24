@@ -12,6 +12,23 @@
 // Bob Jenkins's one-at-a-time hash
 uint32 FHash32(const class FString&);
 
+F_FORCEINLINE uint32 FHash32Internal(const char (&Str)[2])
+{
+	// Single character
+	uint32 Hash = Str[0];
+	Hash += (Hash << 10);
+	Hash ^= (Hash >> 6);
+	return Hash;
+}
+template <int N>
+F_FORCEINLINE uint32 FHash32Internal(const char (&Str)[N])
+{
+	typedef const char (&LTruncatedString)[N-1];
+	uint32 Hash = FHash32Internal((LTruncatedString)Str) + Str[N-2];
+	Hash += (Hash << 10);
+	Hash ^= (Hash >> 6);
+	return Hash;
+}
 // Compile-time implementation
 F_FORCEINLINE uint32 FHash32(const char (&Str)[1])
 {
@@ -28,23 +45,6 @@ F_FORCEINLINE uint32 FHash32(const char (&Str)[N])
 	Hash += (Hash << 3);
 	Hash ^= (Hash >> 11);
 	Hash += (Hash << 15);
-	return Hash;
-}
-template <int  N>
-F_FORCEINLINE uint32 FHash32Internal(const char (&Str)[N])
-{
-	typedef const char (&LTruncatedString)[N-1];
-	uint32 Hash = FHash32Internal((LTruncatedString)Str) + Str[N-2];
-	Hash += (Hash << 10);
-	Hash ^= (Hash >> 6);
-	return Hash;
-}
-F_FORCEINLINE uint32 FHash32Internal(const char (&Str)[2])
-{
-	// Single character
-	uint32 Hash = Str[0];
-	Hash += (Hash << 10);
-	Hash ^= (Hash >> 6);
 	return Hash;
 }
 

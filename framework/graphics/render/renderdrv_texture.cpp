@@ -109,7 +109,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 // ----------------------------------------------------------------
 void FTexture::Destroy()
 {
-	FDelete [] m_pLocalData.Exchange(nullptr);
+	FDelete [] (uint8*)m_pLocalData.Exchange(nullptr);
 
 	if (m_pResource)
 	{

@@ -22,7 +22,7 @@ Import(PathJoin(buildsystem.path, "../drivers/driver_gcc.lua"))
 function AddUnit(path)
 	local name = PathFilename(path)
 	local unit = NewUnit(name, PathJoin(_bam_path, path)) -- abs path hack
-	
+
 	Unit = unit
 	table.insert(buildsystem.unitstack, unit)
 	Import(PathJoin(unit.path, "build.lua"))
@@ -56,6 +56,8 @@ function IntermediateOutput_Obj(settings, input)
 
 	-- remove leading ../
 	path = string.gsub(Path(path), "%../", "")
+	-- remove leading /
+	path = string.gsub(Path(path), "%/", "")
 
 	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
 end

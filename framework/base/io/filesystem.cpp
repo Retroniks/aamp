@@ -73,8 +73,11 @@ void FFileSystem::FileFlush(FFileHandle hFile)
 // ----------------------------------------------------------------
 bool FFileSystem::FileSeekBegin(FFileHandle hFile, fint Offset)
 {
-	// _FILE_OFFSET_BITS=64 on linux
+#if defined F_COMPILER_CL
 	return _fseeki64((FILE*)hFile, Offset, SEEK_SET) == 0;
+#else
+	return fseek((FILE*)hFile, Offset, SEEK_SET) == 0;
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -83,7 +86,11 @@ bool FFileSystem::FileSeekBegin(FFileHandle hFile, fint Offset)
 // ----------------------------------------------------------------
 bool FFileSystem::FileSeekEnd(FFileHandle hFile, fint Offset)
 {
+#if defined F_COMPILER_CL
 	return _fseeki64((FILE*)hFile, Offset, SEEK_END) == 0;
+#else
+	return fseek((FILE*)hFile, Offset, SEEK_END) == 0;
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -92,7 +99,11 @@ bool FFileSystem::FileSeekEnd(FFileHandle hFile, fint Offset)
 // ----------------------------------------------------------------
 bool FFileSystem::FileSeekCurrent(FFileHandle hFile, fint Offset)
 {
+#if defined F_COMPILER_CL
 	return _fseeki64((FILE*)hFile, Offset, SEEK_CUR) == 0;
+#else
+	return fseek((FILE*)hFile, Offset, SEEK_CUR) == 0;
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -101,7 +112,11 @@ bool FFileSystem::FileSeekCurrent(FFileHandle hFile, fint Offset)
 // ----------------------------------------------------------------
 fint FFileSystem::FilePosition(FFileHandle hFile)
 {
+#if defined F_COMPILER_CL
 	return _ftelli64((FILE*)hFile);
+#else
+	return ftell((FILE*)hFile);
+#endif
 }
 
 // ----------------------------------------------------------------

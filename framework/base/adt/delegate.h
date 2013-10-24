@@ -21,7 +21,7 @@ class FDelegate0
 
 public:
 	// Construct empty delegate
-	LThisClass() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
+	FDelegate0() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
 	TRETURN operator () ()
 	{
@@ -99,7 +99,7 @@ class FDelegate1
 
 public:
 	// Construct empty delegate
-	LThisClass() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
+	FDelegate1() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
 	TRETURN operator () (TPARAM0 Param0)
 	{
@@ -177,7 +177,7 @@ class FDelegate2
 
 public:
 	// Construct empty delegate
-	LThisClass() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
+	FDelegate2() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
 	TRETURN operator () (TPARAM0 Param0, TPARAM1 Param1)
 	{
@@ -255,7 +255,7 @@ public:
 	template <typename T>
 	static FDelegate1<T*> Delete()
 	{
-		return FDelegate1<T*>::StaticConstruct<DeleteWrapper>();
+		return FDelegate1<T*>::StaticConstruct();
 	}
 
 	// Calls a delegate for each element in an array

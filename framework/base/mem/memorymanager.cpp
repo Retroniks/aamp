@@ -39,7 +39,7 @@ namespace
 		uint8			m_Flags;			// Flags
 	};
 
-	const int 		BLOCK_SIZE			= sizeof SMemoryBlock;
+	const int 		BLOCK_SIZE			= sizeof(SMemoryBlock);
 	const int 		GUARD_PATTERN		= 0xBABE;
 	const int 		GUARD_SIZE			= 2;
 
@@ -243,7 +243,7 @@ void* operator new [] (size_t Size, const char* pFile, int Line)
 // Function:	delete
 // Description: N/A
 // ----------------------------------------------------------------
-void operator delete (void* pPtr)
+void operator delete (void* pPtr) noexcept
 {
 	DebugFree(pPtr, false);
 }
@@ -252,7 +252,7 @@ void operator delete (void* pPtr)
 // Function:	delete []
 // Description: N/A
 // ----------------------------------------------------------------
-void operator delete []	(void* pPtr)
+void operator delete []	(void* pPtr) noexcept
 {
 	DebugFree(pPtr, true);
 }
@@ -263,7 +263,7 @@ void operator delete []	(void* pPtr)
 // ----------------------------------------------------------------
 void NMemoryManager::Initialize()
 {
-	g_pMemMutex = FPlacementNew (malloc(sizeof FMutexReentrant)) FMutexReentrant;
+	g_pMemMutex = FPlacementNew (malloc(sizeof(FMutexReentrant))) FMutexReentrant;
 
 //	int nBytes = 40*1024*1024;
 //	void *pBlock = malloc(nBytes);

@@ -7,4 +7,5 @@ AddConfig("analyze", "build/configs/config_analyze.lua")
 
 AddTarget("win32", "build/targets/target_win32.lua")
 AddTarget("win64", "build/targets/target_win64.lua")
+AddTarget("linux", "build/targets/target_linux.lua")
 --AddTarget("android", "build/targets/target_android.lua")

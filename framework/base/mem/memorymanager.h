@@ -16,8 +16,8 @@
 void* operator new				(size_t Size, const char* pFile, int Line);
 void* operator new []			(size_t Size, const char* pFile, int Line);
 
-void operator delete			(void* pPtr);
-void operator delete []			(void* pPtr);
+void operator delete			(void* pPtr) noexcept;
+void operator delete []			(void* pPtr) noexcept;
 
 #undef							new
 #undef							delete

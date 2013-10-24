@@ -186,7 +186,7 @@ void FPath::SetFileExtension(const FString& Ext)
 FPath FPath::GetFilename() const
 {
 	if (IsDirectoryPath())
-		return "";
+		return FilenameConstruct("");
 
 	int i0 = m_Path.FindReverse('/');
 	int i1 = m_Path.GetLength();
@@ -248,7 +248,7 @@ FPath FPath::GetDirectories() const
 	int i = m_Path.FindReverse('/');
 
 	if (i == -1)
-		return "";
+		return DirectoryConstruct("");
 
 	return m_Path.GetSubstring(0, i+1);
 }

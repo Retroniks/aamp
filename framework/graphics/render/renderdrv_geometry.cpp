@@ -68,7 +68,7 @@ void FRenderBuffer::Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int 
 void FRenderBuffer::Destroy()
 {
 	if (m_PendingUpdate.m_bNeedFree)
-		FDelete [] m_PendingUpdate.m_pLocalData.Exchange(nullptr);
+		FDelete [] (uint8*)m_PendingUpdate.m_pLocalData.Exchange(nullptr);
 
 	if (m_pResource)
 		m_pResource->OnDestroy();
@@ -115,7 +115,7 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 
 	void* pOldPendingData = m_PendingUpdate.m_pLocalData.Exchange(pLocalData);
 	if (bOldPendingDataNeedFree)
-		delete [] pOldPendingData;
+		delete [] (uint8*)pOldPendingData;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

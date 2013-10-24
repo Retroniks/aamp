@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <stdlib.h>
 #include <sdk/tlsf/tlsf.h>
 #include "allocator_tlsf.h"
 

@@ -24,6 +24,9 @@
 #	include <unistd.h>
 #	include <netdb.h>
 #	include <netinet/in.h>
+
+#	define SOCKET_ERROR -1
+#	define INVALID_SOCKET -1
 #endif
 
 F_CLASS_REGISTER_EX(FNetDriver, "NetDrv");
@@ -38,13 +41,17 @@ static sockaddr Net_TypeConvert(const FNetAddress4& Addr)
 	FByteSwapCPUtoBE(Port);
 
 	sockaddr_in SockAddr;
-	FMemZero(&SockAddr, sizeof sockaddr_in);
+	FMemZero(&SockAddr, sizeof(sockaddr_in));
 	SockAddr.sin_family = AF_INET;
 	SockAddr.sin_port = Port;
+#if defined F_COMPILER_CL
 	SockAddr.sin_addr.S_un.S_un_b.s_b1 = Addr.GetAddressByte(0);
 	SockAddr.sin_addr.S_un.S_un_b.s_b2 = Addr.GetAddressByte(1);
 	SockAddr.sin_addr.S_un.S_un_b.s_b3 = Addr.GetAddressByte(2);
 	SockAddr.sin_addr.S_un.S_un_b.s_b4 = Addr.GetAddressByte(3);
+#else
+	F_BREAKPOINT;
+#endif
 
 	return *((sockaddr*)&SockAddr);
 }
@@ -59,13 +66,18 @@ static FNetAddress4 Net_TypeConvert(sockaddr SockAddr)
 
 	uint16 Port = SockAddrIn.sin_port;
 	FByteSwapBEtoCPU(Port);
-	
+
+#if defined F_COMPILER_CL
 	FNetAddress4 Addr(
 		SockAddrIn.sin_addr.S_un.S_un_b.s_b1,
 		SockAddrIn.sin_addr.S_un.S_un_b.s_b2,
 		SockAddrIn.sin_addr.S_un.S_un_b.s_b3,
 		SockAddrIn.sin_addr.S_un.S_un_b.s_b4,
 		Port);
+#else
+	FNetAddress4 Addr;
+	F_BREAKPOINT;
+#endif
 
 	return Addr;
 }
@@ -302,7 +314,7 @@ bool FNetSocketTCP::Bind(const FNetAddress4& Address)
 {
 	F_ASSERT(m_hSocket != INVALID_SOCKET);
 	sockaddr SockAddr = Net_TypeConvert(Address);
-	return NET_CHECKERROR( bind(m_hSocket, (sockaddr*)&SockAddr, sizeof sockaddr) );
+	return NET_CHECKERROR( bind(m_hSocket, (sockaddr*)&SockAddr, sizeof(sockaddr)) );
 }
 
 // ----------------------------------------------------------------
@@ -313,7 +325,7 @@ bool FNetSocketTCP::Connect(const FNetAddress4& Address)
 {
 	F_ASSERT(m_hSocket != INVALID_SOCKET);
 	sockaddr SockAddr = Net_TypeConvert(Address);
-	return NET_CHECKERROR( connect(m_hSocket, (sockaddr*)&SockAddr, sizeof sockaddr) );
+	return NET_CHECKERROR( connect(m_hSocket, (sockaddr*)&SockAddr, sizeof(sockaddr)) );
 }
 
 // ----------------------------------------------------------------

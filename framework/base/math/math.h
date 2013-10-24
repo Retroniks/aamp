@@ -172,7 +172,7 @@ T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static T FMath::Step(T Edge, T Value)
+T FMath::Step(T Edge, T Value)
 {
 	return Value >= Edge ? T(1) : T(0);
 }
@@ -182,7 +182,7 @@ static T FMath::Step(T Edge, T Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static T FMath::SinStep(T Min, T Max, T Value)
+T FMath::SinStep(T Min, T Max, T Value)
 {
 	if (Value <= Min)
 		return T(0);

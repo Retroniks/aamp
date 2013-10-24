@@ -194,7 +194,7 @@ bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 	LHuffmanNode Root;
 	Root.ReadTable(BitReader, NodeAllocator);
 
-	while (BitReader.GetPosition() < nBytes);
+	while (BitReader.GetPosition() < nBytes)
 	{
 		for (pNode = &Root; pNode->m_pChilds[0]; pNode = pNode->m_pChilds[BitReader.ReadBit()]);
 		rOut << pNode->m_Byte;

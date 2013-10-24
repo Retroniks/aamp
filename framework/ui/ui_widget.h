@@ -14,7 +14,6 @@
 #include "ui_common.h"
 
 class FString;
-class FWidget;
 class FStepInfo;
 class FTextProcessor;
 class FUserInterface;
@@ -24,86 +23,7 @@ class FInputEvent;
 class FInputEventScanCode;
 class FWidgetEventHandler;
 class FWidgetEvent;
-
-// ----------------------------------------------------------------
-// Class:		FArrangedWidget
-// Description: Arranged widget is a widget associated with a
-//				position, size and a parent/child hierarchy
-// ----------------------------------------------------------------
-class FArrangedWidget
-{
-public:
-	FArrangedWidget();
-	~FArrangedWidget();
-
-	// Clear
-	void Clear();
-	// Arrange root widget. This will clear the hierarchy
-	void ArrangeRoot(FUserInterface* pUI, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
-	// Arrange a child
-	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect);
-	// Invoke event
-	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
-	// Invalidate rectangle
-	void InvalidateRect() const;
-
-	// Returns a pointer to the arranged form of a specific widget
-	FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&);
-	// Returns a pointer to the arranged form of a specific widget
-	const FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&) const;
-	// Search upwards in the tree until a arranged widget of the specified name is found
-	const FArrangedWidget* FindParent(const FStringHash& Name) const;
-	// Search upwards in the tree until a arranged widget of the specified class is found
-	template <typename T> const FArrangedWidget* FindParent() const;
-
-	// Converts an absolute position to a local position
-	ivec2 GetLocalPosition(const ivec2& Absolute) const { return Absolute - m_Rect.GetTopLeftPosition(); }
-	// Converts a relative position to an absolute position
-	ivec2 GetAbsolutePosition(const ivec2& Local) const { return Local + m_Rect.GetTopLeftPosition(); }
-	// Returns the number of children
-	int GetNumChildren() const { return m_Children.GetLength(); }
-	// Returns the rectangle used for layout child widgets
-	FCanvasRect GetLayoutRect(const FStyleSheet*) const;
-	// Returns the widgets arranged rectangle (not including margin)
-	const FCanvasRect& GetRect() const { return m_Rect; }
-	// Returns a specific child
-	FArrangedWidget& GetChild (int iChild) { return *m_Children[iChild]; }
-	// Returns a specific child
-	const FArrangedWidget& GetChild(int iChild) const { return *m_Children[iChild]; }
-	// Returns the parent. Will return NULL if this is the root widget
-	const FArrangedWidget* GetParent() const { return m_pParent; }
-	// Returns the actual widget
-	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
-	// Returns the user interface
-	FUserInterface* GetUserInterface() const { return m_pUI; }
-
-private:
-	// Widget rectangle
-	FCanvasRect m_Rect;
-	// Pointer to user interface
-	FUserInterface* m_pUI;
-	// This widget
-	FSharedPtr<FWidget> m_Widget;
-	// Parent arranged widget
-	FArrangedWidget* m_pParent;
-	// Children
-	FArray<FArrangedWidget*> m_Children;
-};
-
-// ----------------------------------------------------------------
-// Function:	FindParent
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-const FArrangedWidget* FArrangedWidget::FindParent() const
-{
-	if (m_Widget->IsClass<T>())
-		return this;
-	if (m_pParent)
-		return m_pParent->FindParent<T>();
-
-	return nullptr;
-}
+class FArrangedWidget;
 
 // ----------------------------------------------------------------
 // Class:		FWidget
@@ -242,3 +162,83 @@ protected:
 	// Focus lost event
 	FStringHash m_FocusLostEvent;
 };
+
+// ----------------------------------------------------------------
+// Class:		FArrangedWidget
+// Description: Arranged widget is a widget associated with a
+//				position, size and a parent/child hierarchy
+// ----------------------------------------------------------------
+class FArrangedWidget
+{
+public:
+	FArrangedWidget();
+	~FArrangedWidget();
+
+	// Clear
+	void Clear();
+	// Arrange root widget. This will clear the hierarchy
+	void ArrangeRoot(FUserInterface* pUI, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
+	// Arrange a child
+	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect);
+	// Invoke event
+	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
+	// Invalidate rectangle
+	void InvalidateRect() const;
+
+	// Returns a pointer to the arranged form of a specific widget
+	FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&);
+	// Returns a pointer to the arranged form of a specific widget
+	const FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&) const;
+	// Search upwards in the tree until a arranged widget of the specified name is found
+	const FArrangedWidget* FindParent(const FStringHash& Name) const;
+	// Search upwards in the tree until a arranged widget of the specified class is found
+	template <typename T> const FArrangedWidget* FindParent() const;
+
+	// Converts an absolute position to a local position
+	ivec2 GetLocalPosition(const ivec2& Absolute) const { return Absolute - m_Rect.GetTopLeftPosition(); }
+	// Converts a relative position to an absolute position
+	ivec2 GetAbsolutePosition(const ivec2& Local) const { return Local + m_Rect.GetTopLeftPosition(); }
+	// Returns the number of children
+	int GetNumChildren() const { return m_Children.GetLength(); }
+	// Returns the rectangle used for layout child widgets
+	FCanvasRect GetLayoutRect(const FStyleSheet*) const;
+	// Returns the widgets arranged rectangle (not including margin)
+	const FCanvasRect& GetRect() const { return m_Rect; }
+	// Returns a specific child
+	FArrangedWidget& GetChild (int iChild) { return *m_Children[iChild]; }
+	// Returns a specific child
+	const FArrangedWidget& GetChild(int iChild) const { return *m_Children[iChild]; }
+	// Returns the parent. Will return NULL if this is the root widget
+	const FArrangedWidget* GetParent() const { return m_pParent; }
+	// Returns the actual widget
+	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
+	// Returns the user interface
+	FUserInterface* GetUserInterface() const { return m_pUI; }
+
+private:
+	// Widget rectangle
+	FCanvasRect m_Rect;
+	// Pointer to user interface
+	FUserInterface* m_pUI;
+	// This widget
+	FSharedPtr<FWidget> m_Widget;
+	// Parent arranged widget
+	FArrangedWidget* m_pParent;
+	// Children
+	FArray<FArrangedWidget*> m_Children;
+};
+
+// ----------------------------------------------------------------
+// Function:	FindParent
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+const FArrangedWidget* FArrangedWidget::FindParent() const
+{
+	if (m_Widget->IsClass<T>())
+		return this;
+	if (m_pParent)
+		return m_pParent->FindParent<T>();
+
+	return nullptr;
+}

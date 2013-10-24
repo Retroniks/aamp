@@ -317,7 +317,7 @@ void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Va
 	int bLessThanHalf = Value < F_INPUT_VALUE_HALF;
 	int bLessThanHalfOld = ValueOld < F_INPUT_VALUE_HALF;
 
-	if (bLessThanHalfOld && !bLessThanHalf || ForcePressOrRelease & F_INPUT_FLAG_PRESS)
+	if ((bLessThanHalfOld && !bLessThanHalf) || (ForcePressOrRelease & F_INPUT_FLAG_PRESS))
 	{
 		// Press
 		m_ScanCodeState[ScanCode][iDevice] |= KEYSTATE_DOWN;
@@ -327,7 +327,7 @@ void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Va
 		Event.ConstructScanCodeEvent(iDevice, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_VALUECHANGED);
 		AddEvent(Event);
 	}
-	else if (!bLessThanHalfOld && bLessThanHalf || ForcePressOrRelease & F_INPUT_FLAG_RELEASE)
+	else if ((!bLessThanHalfOld && bLessThanHalf) || (ForcePressOrRelease & F_INPUT_FLAG_RELEASE))
 	{
 		// Release
 		m_ScanCodeState[ScanCode][iDevice] &= ~KEYSTATE_DOWN;
@@ -485,8 +485,8 @@ void FInputEventScanCode::Construct(FInputScanCode ScanCode, uint16 Value, uint8
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsMouseScanCode() const
 {
-	return	m_ScanCode >= F_INPUT_SCANCODE_MOUSE_START &&
-			m_ScanCode < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
+	return	int(m_ScanCode) >= F_INPUT_SCANCODE_MOUSE_START &&
+			int(m_ScanCode) < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
 }
 
 // ----------------------------------------------------------------
@@ -495,8 +495,8 @@ bool FInputEventScanCode::IsMouseScanCode() const
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsJoystickScanCode() const
 {
-	return	m_ScanCode >= F_INPUT_SCANCODE_JOYSTICK_START &&
-			m_ScanCode < F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
+	return	int(m_ScanCode) >= F_INPUT_SCANCODE_JOYSTICK_START &&
+			int(m_ScanCode) < F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
 }
 
 // ----------------------------------------------------------------
@@ -505,8 +505,8 @@ bool FInputEventScanCode::IsJoystickScanCode() const
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsKeyboardScanCode() const
 {
-	return	m_ScanCode >= F_INPUT_SCANCODE_KEYBOARD_START &&
-			m_ScanCode < F_INPUT_SCANCODE_KEYBOARD_START + F_INPUT_SCANCODE_KEYBOARD_NUM;
+	return	int(m_ScanCode) >= F_INPUT_SCANCODE_KEYBOARD_START &&
+			int(m_ScanCode) < F_INPUT_SCANCODE_KEYBOARD_START + F_INPUT_SCANCODE_KEYBOARD_NUM;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

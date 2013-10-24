@@ -254,7 +254,9 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 	{
 		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
 		if (Selectable)
+		{
 			F_ASSERT(Selectable->IsSelected());
+		}
 	}
 #endif
 }

@@ -833,7 +833,7 @@ void FRenderDriver_OpenGL::Command_RenderGeometry(const FRenderGeometry* pGeomet
 
 		ReplicateAttrib(pGeometry, pAttrib);
 
-		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(pGeometry->m_pIB->m_ByteOffset + pGeometry->m_iFirst*2));
+		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(pint)(pGeometry->m_pIB->m_ByteOffset + pGeometry->m_iFirst*2));	
 	}
 	else
 	{
@@ -881,7 +881,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 #ifdef F_CONFIG_DEBUG
 		if (!bForce && !pShader)
 		{
-			FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_Program.GetString());
+			FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_Program.GetString().GetPtr());
 			return;
 		}
 #endif
@@ -1061,7 +1061,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 
 			if (VertexAttrib > 0 && (VertexAttribUsageMask & (1<<i)))
 			{
-				int Offset = (VertexAttrib) & 0xFFFFFF;
+				pint Offset = (VertexAttrib) & 0xFFFFFF;
 				int nComp = (VertexAttrib >> 24) & 0xF;
 				int Type = (VertexAttrib >> 28) & 0xF;
 
@@ -1410,7 +1410,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 	}
 
 	if (pLocalData && (pBuffer->m_PendingUpdate.m_bNeedFree))
-		FDelete [] pLocalData;
+		FDelete [] (uint8*)pLocalData;
 }
 
 // ----------------------------------------------------------------
@@ -1425,7 +1425,7 @@ void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 	{
 		FDelete pTexture->m_pResource;
 		pTexture->m_pResource = FNew FRenderGL_Texture(pTexture, pData);
-		FDelete [] pData;
+		FDelete [] (uint8*)pData;
 	}
 }
 

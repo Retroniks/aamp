@@ -84,7 +84,7 @@ ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	RowHeight.SetLength(m_nRows);
 	ColumnWidth.SetLength(m_nColumns);
 
-	for (LChildrenMap::LConstIterator It = m_Children.GetIterator(); It; ++It)
+	for (auto It = m_Children.GetIterator(); It; ++It)
 	{
 		const FWidget* pChild = *It;
 

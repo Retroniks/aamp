@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#if defined F_COMPILER_CL
+
 #include <intrin.h>
 #include <framework/base/base.h>
 
@@ -19,3 +21,5 @@ uint32 FByteSwap32(uint32 Value) 									{ return _byteswap_ulong(Value); }
 uint64 FByteSwap64(uint64 Value) 									{ return _byteswap_uint64(Value); }
 uint32 FBitScanForward32(uint32 Mask) 								{ unsigned long i; _BitScanForward(&i, Mask); return i; }
 uint32 FBitScanReverse32(uint32 Mask) 								{ unsigned long i; _BitScanReverse(&i, Mask); return i; }
+
+#endif

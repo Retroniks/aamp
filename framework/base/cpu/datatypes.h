@@ -23,14 +23,7 @@
 	typedef unsigned __int16	      			uint16;
 	typedef unsigned __int32           			uint32;
 	typedef unsigned __int64		  			uint64;
-#	ifdef _WIN64
-		typedef uint64	 						puint;
-		typedef int64							pint;
-#	else
-		typedef uint32	 						puint;
-		typedef int32							pint;
-#	endif
-#elif defined F_COMPILER_GCC
+#elif defined F_COMPILER_GCC || defined F_COMPILER_CLANG
 #	include <cstdint>
 
 	typedef int8_t             					int8;
@@ -41,10 +34,16 @@
 	typedef uint16_t      						uint16;
 	typedef uint32_t           					uint32;
 	typedef uint64_t	  						uint64;
-	typedef unsigned int 						puint;
-	typedef signed int	 						pint;
 #else
 #	error "Unsupported compiler"
+#endif
+
+#if defined F_CPU_FEATURE_64BIT
+	typedef uint64	 							puint;
+	typedef int64								pint;
+#else
+	typedef uint32	 							puint;
+	typedef int32								pint;
 #endif
 
 typedef unsigned int            				uint;
@@ -54,7 +53,7 @@ typedef float									fp32;
 typedef double									fp64;
 
 #if defined F_PLATFORM_LINUX
-	typedef unsigned int						size_t;		// STD C++ type
+	typedef unsigned long						size_t;		// STD C++ type
 #elif defined F_PLATFORM_OSX
 	typedef unsigned long						size_t;		// STD C++ type
 #endif
