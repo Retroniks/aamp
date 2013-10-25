@@ -26,15 +26,11 @@
 #if defined F_COMPILER_GCC
 #	define F_FORCEINLINE						inline __attribute__((always_inline))
 #	define F_NEVERINLINE						__attribute__((noinline))
-#elif defined F_COMPILER_CL
-#	define F_FORCEINLINE						__forceinline
-#	define F_NEVERINLINE						__declspec(noinline)
-#endif
-
-#if defined F_COMPILER_GCC
 #	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
 #	define F_RESTRICT							__restrict__
 #elif defined F_COMPILER_CL
+#	define F_FORCEINLINE						__forceinline
+#	define F_NEVERINLINE						__declspec(noinline)
 #	define F_ALIGN(Align)						__declspec(align(Align))
 #	define F_RESTRICT							__restrict
 #else

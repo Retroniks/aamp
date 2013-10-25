@@ -277,7 +277,7 @@ int FPath::GetNumDirectories() const
 // ----------------------------------------------------------------
 bool FPath::IsFilePath() const
 {
-	return !IsDirectoryPath();
+	return !EndsWithSlash() || m_Path.IsEmpty();
 }
 
 // ----------------------------------------------------------------
