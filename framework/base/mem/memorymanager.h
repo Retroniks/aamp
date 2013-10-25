@@ -10,14 +10,20 @@
 
 #ifdef F_ENABLE_MEMDEBUG
 
+#if defined F_COMPILER_CLANG
+#	define F_NEW_DELETE_NOEXCEPT noexcept
+#else
+#	define F_NEW_DELETE_NOEXCEPT
+#endif
+
 //inline void* operator new		(size_t Size)	{ F_BREAKPOINT; return nullptr; } // !!! Use 'FNew' not 'new' !!!
 //inline void* operator new []	(size_t Size)	{ F_BREAKPOINT; return nullptr; } // !!! Use 'FNew' not 'new' !!!
 
-void* operator new				(size_t Size, const char* pFile, int Line) throw();
-void* operator new []			(size_t Size, const char* pFile, int Line) throw();
+void* operator new				(size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT;
+void* operator new []			(size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT;
 
-void operator delete			(void* pPtr);
-void operator delete []			(void* pPtr);
+void operator delete			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
+void operator delete []			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
 
 #undef							new
 #undef							delete

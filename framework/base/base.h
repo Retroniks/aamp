@@ -23,7 +23,7 @@
 #define F_FOURCC(a,b,c,d)						(((a)<<24)|((b)<<16)|((c)<<8)|(d))
 
 // Compiler specifics
-#if defined F_COMPILER_GCC
+#if defined F_COMPILER_GCC || defined F_COMPILER_CLANG
 #	define F_FORCEINLINE						inline __attribute__((always_inline))
 #	define F_NEVERINLINE						__attribute__((noinline))
 #	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))

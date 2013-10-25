@@ -10,7 +10,7 @@
 
 #if defined F_COMPILER_CL
 #	include "cpu_cl.h"
-#elif defined F_COMPILER_GCC
+#elif defined F_COMPILER_GCC || defined F_COMPILER_CLANG
 #	include "cpu_gcc.h"
 #else
 #	error "Unsupported compiler"

@@ -255,7 +255,7 @@ public:
 	template <typename T>
 	static FDelegate1<T*> Delete()
 	{
-		return FDelegate1<T*>::StaticConstruct<DeleteWrapper>();
+		return FDelegate1<T*>::template StaticConstruct<DeleteWrapper>();
 	}
 
 	// Calls a delegate for each element in an array

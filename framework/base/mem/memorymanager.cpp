@@ -225,7 +225,7 @@ static void DebugFree(void* pPtr, bool bArray)
 // Function:	new
 // Description: N/A
 // ----------------------------------------------------------------
-void* operator new (size_t Size, const char* pFile, int Line) throw()
+void* operator new (size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT
 {
 	return DebugAlloc((uint)Size, pFile, Line, false);
 }
@@ -234,7 +234,7 @@ void* operator new (size_t Size, const char* pFile, int Line) throw()
 // Function:	new []
 // Description: N/A
 // ----------------------------------------------------------------
-void* operator new [] (size_t Size, const char* pFile, int Line) throw()
+void* operator new [] (size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT
 {
 	return DebugAlloc((uint)Size, pFile, Line, true);
 }
@@ -243,7 +243,7 @@ void* operator new [] (size_t Size, const char* pFile, int Line) throw()
 // Function:	delete
 // Description: N/A
 // ----------------------------------------------------------------
-void operator delete (void* pPtr)
+void operator delete (void* pPtr) F_NEW_DELETE_NOEXCEPT
 {
 	DebugFree(pPtr, false);
 }
@@ -252,7 +252,7 @@ void operator delete (void* pPtr)
 // Function:	delete []
 // Description: N/A
 // ----------------------------------------------------------------
-void operator delete []	(void* pPtr)
+void operator delete []	(void* pPtr) F_NEW_DELETE_NOEXCEPT
 {
 	DebugFree(pPtr, true);
 }
