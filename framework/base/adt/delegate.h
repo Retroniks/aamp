@@ -23,7 +23,7 @@ public:
 	// Construct empty delegate
 	FDelegate0() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
-	TRETURN operator () ()
+	TRETURN operator () () const
 	{
 		F_ASSERT2(m_pfnInvoke, "Delegate not constructed");
 		return (*m_pfnInvoke)(this);
@@ -60,18 +60,18 @@ public:
 
 private:
 	template <TRETURN (*TFUNCTION)()>
-	static TRETURN StaticInvoke(LThisClass* pDelegate)
+	static TRETURN StaticInvoke(const LThisClass* pDelegate)
 	{
 		return TFUNCTION();
 	}
 	template <class T, TRETURN (T::*TFUNCTION)()>
-	static TRETURN MemberInvoke(LThisClass* pDelegate)
+	static TRETURN MemberInvoke(const LThisClass* pDelegate)
 	{
 		T* p = static_cast<T*>(pDelegate->m_pObject);
 		return (p->*TFUNCTION)();
 	}
 	template <class T, TRETURN (T::*TFUNCTION)()>
-	static TRETURN MemberInvokeSP(LThisClass* pDelegate)
+	static TRETURN MemberInvokeSP(const LThisClass* pDelegate)
 	{
 		FSharedPtr<T> Object = pDelegate->m_Object.Lock();
 		if (Object)
@@ -85,7 +85,7 @@ private:
 	// Smart-pointer to object instance
 	FWeakPtr<FClass> m_Object;
 	// Pointer to invoke function
-	TRETURN (*m_pfnInvoke)(LThisClass*);
+	TRETURN (*m_pfnInvoke)(const LThisClass*);
 };
 
 // ----------------------------------------------------------------
@@ -101,7 +101,7 @@ public:
 	// Construct empty delegate
 	FDelegate1() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
-	TRETURN operator () (TPARAM0 Param0)
+	TRETURN operator () (TPARAM0 Param0) const
 	{
 		F_ASSERT2(m_pfnInvoke, "Delegate not constructed");
 		return (*m_pfnInvoke)(this, Param0);
@@ -138,18 +138,18 @@ public:
 
 private:
 	template <TRETURN (*TFUNCTION)(TPARAM0)>
-	static TRETURN StaticInvoke(LThisClass* pDelegate, TPARAM0 Param0)
+	static TRETURN StaticInvoke(const LThisClass* pDelegate, TPARAM0 Param0)
 	{
 		return TFUNCTION(Param0);
 	}
 	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
-	static TRETURN MemberInvoke(LThisClass* pDelegate, TPARAM0 Param0)
+	static TRETURN MemberInvoke(const LThisClass* pDelegate, TPARAM0 Param0)
 	{
 		T* p = static_cast<T*>(pDelegate->m_pObject);
 		return (p->*TFUNCTION)(Param0);
 	}
 	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
-	static TRETURN MemberInvokeSP(LThisClass* pDelegate, TPARAM0 Param0)
+	static TRETURN MemberInvokeSP(const LThisClass* pDelegate, TPARAM0 Param0)
 	{
 		FSharedPtr<T> Object = pDelegate->m_Object.Lock();
 		if (Object)
@@ -163,7 +163,7 @@ private:
 	// Smart-pointer to object instance
 	FWeakPtr<FClass> m_Object;
 	// Pointer to invoke function
-	TRETURN (*m_pfnInvoke)(LThisClass*, TPARAM0);
+	TRETURN (*m_pfnInvoke)(const LThisClass*, TPARAM0);
 };
 
 // ----------------------------------------------------------------
@@ -179,7 +179,7 @@ public:
 	// Construct empty delegate
 	FDelegate2() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
-	TRETURN operator () (TPARAM0 Param0, TPARAM1 Param1)
+	TRETURN operator () (TPARAM0 Param0, TPARAM1 Param1) const
 	{
 		F_ASSERT2(m_pfnInvoke, "Delegate not constructed");
 		return (*m_pfnInvoke)(this, Param0, Param1);
@@ -216,18 +216,18 @@ public:
 
 private:
 	template <TRETURN (*TFUNCTION)(TPARAM0, TPARAM1)>
-	static TRETURN StaticInvoke(LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
+	static TRETURN StaticInvoke(const LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
 	{
 		return TFUNCTION(Param0, Param1);
 	}
 	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
-	static TRETURN MemberInvoke(LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
+	static TRETURN MemberInvoke(const LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
 	{
 		T* p = static_cast<T*>(pDelegate->m_pObject);
 		return (p->*TFUNCTION)(Param0, Param1);
 	}
 	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
-	static TRETURN MemberInvokeSP(LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
+	static TRETURN MemberInvokeSP(const LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
 	{
 		FSharedPtr<T> Object = pDelegate->m_Object.Lock();
 		if (Object)
@@ -241,7 +241,7 @@ private:
 	// Smart-pointer to FClass instance
 	FWeakPtr<FClass> m_Object;
 	// Pointer to invoke function
-	TRETURN (*m_pfnInvoke)(LThisClass*, TPARAM0, TPARAM1);
+	TRETURN (*m_pfnInvoke)(const LThisClass*, TPARAM0, TPARAM1);
 };
 
 // ----------------------------------------------------------------
@@ -260,11 +260,11 @@ public:
 
 	// Calls a delegate for each element in an array
 	template <typename T, bool TMEMCOPY, typename T2>
-	static void ForEach(FArray<T, TMEMCOPY>& rArray, FDelegate1<T2>& rDelegate)
+	static void ForEach(FArray<T, TMEMCOPY>& rArray, const FDelegate1<T2>& Delegate)
 	{
 		const int nLength = rArray.GetLength();
 		for (int i = 0; i < nLength; i++)
-			rDelegate(rArray[i]);
+			Delegate(rArray[i]);
 	}
 
 private:

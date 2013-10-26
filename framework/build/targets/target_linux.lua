@@ -1,5 +1,5 @@
 function Target.Execute()
-	clang = false;
+	clang = false
 
 	if clang then
 		SetDriversClang(target.settings)
