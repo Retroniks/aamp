@@ -14,35 +14,112 @@
 #include <sys/stat.h>
 #include <sys/signal.h>
 
-#include <framework/base/signal.h>
-#include <framework/base/system.h>
+#include <framework/base/libc.h>
 #include <framework/base/adt/path.h>
+#include <framework/base/sys/sys.h>
 #include <framework/base/io/filesystem.h>
 
-FSignal0 g_AbortSignal;
-
-struct SSignalHandler
-{
-	static void AbortSignalCallback(int)
-	{
-		g_AbortSignal();
-		exit(1);
-	}
-
-	SSignalHandler()
-	{
-		signal(SIGHUP, AbortSignalCallback);
-		signal(SIGINT, AbortSignalCallback);
-		signal(SIGKILL, AbortSignalCallback);
-	}
-} g_SignalHandler;
+static void SetupSignalCallbacks();
 
 // ----------------------------------------------------------------
-// Function:	FTraverseDirectory
+// Function:	SignalCallback_Break
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FFileSystemWalker* pCallback)
+static void SignalCallback_Break(int)
 {
+	// Reset
+	SetupSignalCallbacks();
+
+	// Signal
+	FSystem::GetInstance().BroadcastMessage(F_SYSTEM_MSG_BREAK);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetupSignalCallbacks
+// Description: N/A
+// ----------------------------------------------------------------
+static void SetupSignalCallbacks()
+{
+	signal(SIGHUP, SignalCallback_Break);
+	signal(SIGINT, SignalCallback_Break);
+	signal(SIGKILL, SignalCallback_Break);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	Trace
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::Trace(const char* pMsg)
+{
+	printf("%s", pMsg);
+}
+
+// ----------------------------------------------------------------
+// Function:	ClipboardSetText
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::ClipboardSetText(const FString& Text)
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	ClipboardGetText
+// Description: N/A
+// ----------------------------------------------------------------
+FString FSystem::ClipboardGetText()
+{
+	return "";
+}
+
+// ----------------------------------------------------------------
+// Function:	CaptureStackTrace
+// Description: N/A
+// ----------------------------------------------------------------
+FStackTrace FSystem::StackTraceCapture()
+{
+	FStackTrace StackTrace;
+	return StackTrace;
+}
+
+// ----------------------------------------------------------------
+// Function:	FreeStackTrace
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::StackTraceFree(FStackTrace& StackTrace)
+{
+	free(StackTrace.m_pFrames);
+	StackTrace.m_pFrames = nullptr;
+	StackTrace.m_nFrames = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	PlatformInitialize3
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformInitialize3()
+{
+	SetupSignalCallbacks();
+}
+
+// ----------------------------------------------------------------
+// Function:	PlatformFinalize2
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformFinalize2()
+{
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	Walk
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
+{
+	/*
 	DIR* pDir;
 	struct stat Info;
 	struct dirent* pEntry;
@@ -96,13 +173,17 @@ bool FTraverseDirectory(const FPath& Directory, bool bRecursive, FFileSystemWalk
 	closedir(pDir);
 
 	return true;
+	*/
+	FSystem::Trace(__FUNCTION__);
+	F_BREAKPOINT;
+	return false;
 }
 
 // ----------------------------------------------------------------
 // Function:	FFileCopy
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileCopy(const FString& SourceFile, const FString& DestinationFile)
+bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestinationFile)
 {
 	// Ugly but I didn't have any time looking for an API function
 	FString cmd = "cp ";
@@ -114,10 +195,10 @@ bool FFileCopy(const FString& SourceFile, const FString& DestinationFile)
 }
 
 // ----------------------------------------------------------------
-// Function:	FCreateDirectory
+// Function:	DirectoryCreate
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCreateDirectory(const FString& Directory)
+bool FFileSystem::DirectoryCreate(const FString& Directory)
 {
 	// Ugly but I didn't have any time looking for an API function
 	FString cmd = "mkdir ";
@@ -127,51 +208,71 @@ bool FCreateDirectory(const FString& Directory)
 }
 
 // ----------------------------------------------------------------
-// Function:	FSetCurrentDirectory
+// Function:	DirectoryDelete
 // Description: N/A
 // ----------------------------------------------------------------
-void FSetCurrentDirectory(const FString& Directory)
+bool FFileSystem::DirectoryDelete(const FString& Directory)
+{
+	FSystem::Trace(__FUNCTION__);
+	F_BREAKPOINT;
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	DirectoryChange
+// Description: N/A
+// ----------------------------------------------------------------
+void FFileSystem::DirectoryChange(const FString& Path)
 {
 	// Ugly but I didn't have any time looking for an API function
 	FString cmd = "chdir ";
-	cmd += Directory;
+	cmd += Path;
 
 	int ret = system(cmd.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	DirectoryGetCurrent
+// Description: N/A
+// ----------------------------------------------------------------
+FString FFileSystem::DirectoryGetCurrent()
+{
+	FSystem::Trace(__FUNCTION__);
+	F_BREAKPOINT;
+	return "";
+}
+
+// ----------------------------------------------------------------
+// Function:	DirectoryExists
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::DirectoryExists(const FString& Path)
+{
+	FSystem::Trace(__FUNCTION__);
+	F_BREAKPOINT;
+	return false;
 }
 
 // ----------------------------------------------------------------
 // Function:	FileTouch
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileSystem::FileTouch(const FString& Filename)
+void FFileSystem::FileTouch(const FString& Filename, bool bAllowCreate)
 {
-	utime(Filename.GetPtr(), NULL);
+	FSystem::Trace(__FUNCTION__);
+	F_BREAKPOINT;
+	//utime(Filename.GetPtr(), NULL);
 }
 
 // ----------------------------------------------------------------
-// Function:	Trace
+// Function:	FileTimestamp
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::Trace(const char* pMsg)
+uint64 FFileSystem::FileTimestamp(const FString& File)
 {
-	printf("%s", pMsg);
-}
-
-// ----------------------------------------------------------------
-// Function:	FSystemInitilize
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystemInitilize()
-{
-//	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
-}
-
-// ----------------------------------------------------------------
-// Function:	FSystemFinalize
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystemFinalize()
-{
+	FSystem::Trace(__FUNCTION__);
+	F_BREAKPOINT;
+	return 0;
 }
 
 #endif

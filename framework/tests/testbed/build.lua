@@ -1,5 +1,4 @@
 Unit:Using("../../app")
-Unit:Using("../../base")
 Unit:Using("../../drv/input_winconsole")
 
 function Unit:Init()

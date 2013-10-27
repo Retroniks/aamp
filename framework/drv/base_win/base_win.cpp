@@ -52,6 +52,25 @@ static void SetupSignalCallbacks()
 	signal(SIGBREAK, SignalCallback_Break);
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	PlatformInitialize3
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformInitialize3()
+{
+	SetupSignalCallbacks();
+}
+
+// ----------------------------------------------------------------
+// Function:	PlatformFinalize2
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformFinalize2()
+{
+}
+
 // ----------------------------------------------------------------
 // Function:	Trace
 // Description: N/A
@@ -148,23 +167,6 @@ void FSystem::StackTraceFree(FStackTrace& StackTrace)
 	free(StackTrace.m_pFrames);
 	StackTrace.m_pFrames = nullptr;
 	StackTrace.m_nFrames = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	PlatformInitialize3
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::PlatformInitialize3()
-{
-	SetupSignalCallbacks();
-}
-
-// ----------------------------------------------------------------
-// Function:	PlatformFinalize2
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::PlatformFinalize2()
-{
 }
 
 //// ----------------------------------------------------------------

@@ -1,5 +1,5 @@
 function Target.Execute()
-	clang = false
+	clang = true
 
 	if clang then
 		SetDriversClang(target.settings)
@@ -35,8 +35,4 @@ function Target.Execute()
 	 	target.settings.cc.flags:Add("-Wno-switch")
 		target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
 	end
-
-	-- libs
-	target.settings.link.libs:Add("pthread")
-	target.settings.link.libs:Add("X11")
 end

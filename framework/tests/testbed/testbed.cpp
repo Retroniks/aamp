@@ -58,7 +58,7 @@ public:
 int FMain(int nArgs, const char** ppArgs)
 {
 	FMatrix4 M;
-	M.ConstructTranslation(10, 20, 30);
+	M.ConstructTranslation(vec3(10, 20, 30));
 
 	vec4 r0 = M.GetRowV4(0);
 	vec4 c0 = M.GetColumnV4(0);

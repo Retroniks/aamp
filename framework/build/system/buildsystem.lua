@@ -5,6 +5,16 @@ function ModulePath()
 	return ""
 end
 
+function ripairs(t)
+  local function ripairs_it(t,i)
+    i=i-1
+    local v=t[i]
+    if v==nil then return v end
+    return i,v
+  end
+  return ripairs_it, t, #t+1
+end
+
 buildsystem = {}
 buildsystem.path = ModulePath()
 buildsystem.framework_path = PathJoin(buildsystem.path, "../../");
@@ -33,7 +43,7 @@ function AddUnit(path)
 end
 
 function AddUnitsInDir(path)
-	for _,path in pairs(CollectDirs(path .. "/")) do
+	for _,path in ipairs(CollectDirs(path .. "/")) do
 		if Exist(PathJoin(path, "build.lua")) then
 			AddUnit(path)
 		end
@@ -77,11 +87,11 @@ end
 
 function BuildPatchList(unit, units)
 	local list = {}
-	for _,inc in pairs(unit.using_table) do
+	for _,inc in ipairs(unit.using_table) do
 		local other_unit = units[inc]
 		local sublist = BuildPatchList(other_unit, units)
 		table.insert(sublist, inc)
-		for _,dep in pairs(sublist) do
+		for _,dep in ipairs(sublist) do
 			if not table.contains(list, dep) then
 				table.insert(list, dep)
 			end
@@ -95,19 +105,19 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSettingsOnly()
-	for _,t in pairs(buildsystem.targets) do
+	for _,t in ipairs(buildsystem.targets) do
 		target = t
 		target.settings = NewSettings()
-		for _,hook in pairs(target.hooks) do
+		for _,hook in ipairs(target.hooks) do
 			hook:Execute()
 		end
 	end
 
-	for _,c in pairs(buildsystem.configs) do
+	for _,c in ipairs(buildsystem.configs) do
 		config = c
 		config.settings = NewSettings()
 
-		for _,hook in pairs(config.hooks) do
+		for _,hook in ipairs(config.hooks) do
 			hook:Execute()
 		end
 	end
@@ -122,7 +132,7 @@ function BuildUnits()
 	if ScriptArgs["target"] then
 		table.insert(target_names, ScriptArgs["target"])
 	else
-		for _,t in pairs(buildsystem.targets) do
+		for _,t in ipairs(buildsystem.targets) do
 			table.insert(target_names, t.name)
 		end
 	end
@@ -131,7 +141,7 @@ function BuildUnits()
 	if ScriptArgs["config"] then
 		table.insert(config_names, ScriptArgs["config"])
 	else
-		for _,c in pairs(buildsystem.configs) do
+		for _,c in ipairs(buildsystem.configs) do
 			table.insert(config_names, c.name)
 		end
 	end
@@ -144,20 +154,20 @@ function BuildUnits()
 	settings.link.Output = IntermediateOutput
 	settings.dll.Output = IntermediateOutput
 
-	for _,t in pairs(target_names) do
+	for _,t in ipairs(target_names) do
 		target = buildsystem.targets[t]
 		target.settings = settings:Copy()
-		for _,hook in pairs(target.hooks) do
+		for _,hook in ipairs(target.hooks) do
 			hook:Execute()
 		end
 
-		for _,c in pairs(config_names) do
+		for _,c in ipairs(config_names) do
 			config = buildsystem.configs[c]
 			config.outdir = ".bam/" .. config.name .. "/" .. target.name
 			config.settings = target.settings:Copy()
 			config.settings.link.libpath:Add(config.outdir)
 
-			for _,hook in pairs(config.hooks) do
+			for _,hook in ipairs(config.hooks) do
 				hook:Execute()
 			end
 
@@ -172,22 +182,22 @@ function BuildUnits()
 				if false then
 					print("Unit " .. name)
 					print("\tuses")
-					for _,u in pairs(unit.using_table) do
+					for _,u in ipairs(unit.using_table) do
 						print("\t\t" .. u)
 					end
 					print("\twill link")
-					for _,u in pairs(patch_list) do
+					for _,u in ipairs(patch_list) do
 						print("\t\t" .. u)
 					end
 					print(" ")
 				end
 
-				for _,inc in pairs(patch_list) do
+				for _,inc in ripairs(patch_list) do
 					local other_unit = buildsystem.units[inc]
 					other_unit:Patch(unit.settings)
 				end
 				unit:Patch(unit.settings)
-				for _,inc in pairs(unit.usingheaders_table) do
+				for _,inc in ipairs(unit.usingheaders_table) do
 					local other_unit = buildsystem.units[inc]
 					other_unit:PatchHeaders(unit.settings)
 				end
