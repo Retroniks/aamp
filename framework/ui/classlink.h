@@ -10,6 +10,7 @@ F_CLASS_LINK(FMenuBar);
 F_CLASS_LINK(FMenuBarItem);
 F_CLASS_LINK(FMenuItemButton);
 F_CLASS_LINK(FMenuItemCheckBox);
+F_CLASS_LINK(FMenuItemSeparator);
 F_CLASS_LINK(FMenu);
 F_CLASS_LINK(FLabel);
 F_CLASS_LINK(FPopupWindow);

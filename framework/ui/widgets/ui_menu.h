@@ -21,16 +21,19 @@ class FMenuItem : public FFlowLayoutHorizontal
 	F_CLASS_DECLARE(FMenuItem, FFlowLayoutHorizontal);
 
 public:
-	FMenuItem() : m_bChildHovered(false) { }
+	FMenuItem();
+	~FMenuItem() { }
 
 	// Construct menu item
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Paint menu item
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Needed for updating focus
 	virtual void OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo);
+	// Returns the current widget style
+	virtual const FStyle& GetStyle(const FStyleSheet*) const;
 
 private:
+	FHashKey m_HoveredStyleName;
+	bool m_bHovered;
 	bool m_bChildHovered;
 };
 
@@ -66,6 +69,27 @@ public:
 };
 
 // ----------------------------------------------------------------
+// Class:		FMenuItemSeparator
+// Description: N/A
+// ----------------------------------------------------------------
+class FMenuItemSeparator : public FWidget
+{
+	F_CLASS_DECLARE(FMenuItemSeparator, FWidget);
+
+public:
+	// Construct
+	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Paint
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+
+private:
+	// Calculates the desired size
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+
+	const FUIBrush* m_pBrush;
+};
+
+// ----------------------------------------------------------------
 // Class:		FMenuBarItem
 // Description: N/A
 // ----------------------------------------------------------------
@@ -85,7 +109,6 @@ public:
 	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
-
 	// Returns the current widget style
 	virtual const FStyle& GetStyle(const FStyleSheet*) const;
 
@@ -95,7 +118,7 @@ public:
 private:
 	FStringHash m_MenuLayout;
 	FHashKey m_HoveredStyleName;
-	FHashKey m_MenuOpenStyleName;
+	FHashKey m_ClickedStyleName;
 
 	bool m_bHovered;
 	bool m_bMenuOpen;

@@ -21,6 +21,7 @@ F_CLASS_REGISTER(FMenuBar);
 F_CLASS_REGISTER(FMenuBarItem);
 F_CLASS_REGISTER(FMenuItemButton);
 F_CLASS_REGISTER(FMenuItemCheckBox);
+F_CLASS_REGISTER(FMenuItemSeparator);
 
 // ----------------------------------------------------------------
 // Class:		FMenu
@@ -44,12 +45,12 @@ public:
 	// Close popup menu
 	void Close();
 	// Returns true if open
-	bool IsOpen() const { return m_LayerLayout != nullptr; }
+	bool IsOpen() const { return m_LayerLayout.Lock() != nullptr; }
 
 private:
-	FSharedPtr<FMenuBarItem> m_MenuBarItem;
-	FSharedPtr<FLayerLayout> m_LayerLayout;
-	FSharedPtr<FLayer> m_Layer;
+	FWeakPtr<FMenuBarItem> m_MenuBarItem;
+	FWeakPtr<FLayerLayout> m_LayerLayout;
+	FWeakPtr<FLayer> m_Layer;
 };
 
 F_CLASS_REGISTER(FMenu);
@@ -85,12 +86,12 @@ void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 	Close();
 
 	m_LayerLayout = LayerLayout;
-	m_Layer = m_LayerLayout->AddLayer(GetThis(), AlignRelative, FLayer::SIZERULE_DESIRED, bAnimate);
+	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, FLayer::SIZERULE_DESIRED, bAnimate);
 
 	if (MenuBarItem)
 	{
 		m_MenuBarItem = MenuBarItem;
-		m_MenuBarItem->SetMenuOpen(true);
+		MenuBarItem->SetMenuOpen(true);
 	}
 }
 
@@ -100,21 +101,34 @@ void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 // ----------------------------------------------------------------
 void FMenu::Close()
 {
-	if (m_LayerLayout)
+	FSharedPtr<FLayerLayout> LayerLayout = m_LayerLayout.Lock();
+	if (LayerLayout)
 	{
-		m_LayerLayout->RemoveLayer(m_Layer);
-		m_LayerLayout.Reset();
+		LayerLayout->RemoveLayer(m_Layer.Lock());
+		LayerLayout.Reset();
 		m_Layer.Reset();
 
-		if (m_MenuBarItem)
+		FSharedPtr<FMenuBarItem> MenuBarItem = m_MenuBarItem.Lock();
+		if (MenuBarItem)
 		{
-			m_MenuBarItem->SetMenuOpen(false);
-			m_MenuBarItem.Reset();
+			MenuBarItem->SetMenuOpen(false);
+			MenuBarItem.Reset();
 		}
 	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	FMenuItem
+// Description: N/A
+// ----------------------------------------------------------------
+FMenuItem::FMenuItem()
+{
+	m_bHovered = false;
+	m_bChildHovered = false;
+	m_HoveredStyleName = "FMENUITEM:HOVERED";
+}
 
 // ----------------------------------------------------------------
 // Function:	Construct
@@ -128,6 +142,10 @@ bool FMenuItem::Construct(const FPropertyTreeHashKey& Properties)
 	FString Text;
 	Properties.GetValue("TEXT", Text);
 
+	FString Style;
+	if (Properties.GetValue("HOVEREDSTYLE", Style))
+		m_HoveredStyleName = Style;
+
 	FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
 	Label->SetStyle("FMENUITEM.LABEL");
 	Label->SetText(Text);
@@ -140,20 +158,6 @@ bool FMenuItem::Construct(const FPropertyTreeHashKey& Properties)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
-// Description: N/A
-// ----------------------------------------------------------------
-void FMenuItem::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
-{
-	if ((PaintFlags & PAINTFLAG_HOVERED) || m_bChildHovered)
-	{
-		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
-	}
-
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
-}
-
-// ----------------------------------------------------------------
 // Function:	OnUpdate
 // Description: N/A
 // ----------------------------------------------------------------
@@ -161,13 +165,27 @@ void FMenuItem::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo&
 {
 	// TODO: Temp solution. This should ideally be event driven
 	const FSharedPtr<FWidget> HoveredWidget = ArrangedWidget.GetUserInterface()->GetHoveredWidget();
+	const bool bHovered = HoveredWidget.GetPtr() == GetThis().GetPtr();
 	const bool bChildHovered = ArrangedWidget.FindArrangedForm(HoveredWidget) != nullptr;
 
-	if (bChildHovered != m_bChildHovered)
+	if (bHovered != m_bHovered && bChildHovered != m_bChildHovered)
 	{
-		ArrangedWidget.InvalidateRect();
+		m_bHovered = bHovered;
 		m_bChildHovered = bChildHovered;
+		ArrangedWidget.InvalidateRect();
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetStyle
+// Description: N/A
+// ----------------------------------------------------------------
+const FStyle& FMenuItem::GetStyle(const FStyleSheet* pStyleSheet) const
+{
+	if (m_bHovered || m_bChildHovered)
+		return m_CachedStyle.Get(pStyleSheet, m_HoveredStyleName);
+	else
+		return m_CachedStyle.Get(pStyleSheet, m_DefaultStyleName);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -218,6 +236,40 @@ bool FMenuItemCheckBox::Construct(const FPropertyTreeHashKey& Properties)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuItemSeparator::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnPaint
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenuItemSeparator::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+
+	pStyleSheet->PaintBrush(pCanvas, "MENU.SEPARATOR", Rect);
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FMenuItemSeparator::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	return pStyleSheet->FindBrush("MENU.SEPARATOR").GetDimensions();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Function:	FMenuBarItem
 // Description: N/A
 // ----------------------------------------------------------------
@@ -227,7 +279,7 @@ FMenuBarItem::FMenuBarItem()
 	m_bMenuOpen = false;
 
 	m_HoveredStyleName = "FMENUBARITEM:HOVERED";
-	m_MenuOpenStyleName = "FMENUBARITEM:OPEN";
+	m_ClickedStyleName = "FMENUBARITEM:OPEN";
 }
 
 // ----------------------------------------------------------------
@@ -244,7 +296,7 @@ bool FMenuBarItem::Construct(const FPropertyTreeHashKey& Properties)
 	if (Properties.GetValue("HOVEREDSTYLE", Style))
 		m_HoveredStyleName = Style;
 	if (Properties.GetValue("CLICKEDSTYLE", Style))
-		m_MenuOpenStyleName = Style;
+		m_ClickedStyleName = Style;
 
 	m_MenuLayout = Properties.GetValue<FString>("MENU");
 
@@ -294,7 +346,7 @@ bool FMenuBarItem::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FIn
 const FStyle& FMenuBarItem::GetStyle(const FStyleSheet* pStyleSheet) const
 {
 	if (m_bMenuOpen)
-		return m_CachedStyle.Get(pStyleSheet, m_MenuOpenStyleName);
+		return m_CachedStyle.Get(pStyleSheet, m_ClickedStyleName);
 	else if (m_bHovered)
 		return m_CachedStyle.Get(pStyleSheet, m_HoveredStyleName);
 	else
