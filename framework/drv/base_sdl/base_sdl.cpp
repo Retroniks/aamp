@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: sys_sdl.cpp
+// File: base_sdl.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -8,8 +8,8 @@
 
 #include <sdk/sdl/include/SDL.h>
 #include <framework/base/sys/sys.h>
-#include <framework/base/sys/mutex.h>
-#include <framework/base/sys/thread.h>
+#include <framework/base/conc/mutex.h>
+#include <framework/base/conc/thread.h>
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
@@ -21,7 +21,7 @@ void FSystem::PlatformInitialize()
 	SDL_Init(SDL_INIT_TIMER | SDL_INIT_JOYSTICK);
 
 	// Retrieve system info
-	m_SystemInfo.m_nHardwareThreads = SDL_GetCPUCount();
+	m_SystemInfo->m_nHardwareThreads = SDL_GetCPUCount();
 }
 
 // ----------------------------------------------------------------

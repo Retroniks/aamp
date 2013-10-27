@@ -67,7 +67,7 @@ function IntermediateOutput_Obj(settings, input)
 	-- remove leading ../
 	path = string.gsub(Path(path), "%../", "")
 	-- remove leading /
-	path = string.gsub(Path(path), "%/", "")
+--	path = string.gsub(Path(path), "%/", "")
 
 	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
 end
