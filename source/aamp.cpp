@@ -15,7 +15,11 @@
 #include <framework/app/consoleapplication.h>
 
 F_CLASS_LINK(FAudioDriver_PortAudio);
-F_CLASS_LINK(FInputDriver_WinConsole);
+
+#ifdef F_PLATFORM_WINDOWS
+	F_CLASS_LINK(FInputDriver_WinConsole);
+#else
+#endif
 
 #ifdef F_CPU_FEATURE_64BIT
 #	define AAMP_VERSION "version 1.0.1, 64-bit"
