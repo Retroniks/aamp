@@ -8,6 +8,8 @@ end
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)
 
-	settings.link.libs:Add("winmm")
-	settings.link.libs:Add("shell32")
+	if family == "windows" then
+		settings.link.libs:Add("winmm")
+		settings.link.libs:Add("shell32")
+	end
 end

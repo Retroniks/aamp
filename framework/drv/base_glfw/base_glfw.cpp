@@ -112,7 +112,6 @@ FThread::FThread() : m_bTerminate(false)
 {
 	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
 	m_pPrivateData = FPlacementNew (m_PrivateStorage) FThreadPrivateData;
-	F_ASSERT(m_pPrivateData != nullptr);
 	m_pPrivateData->m_pThread = this;
 }
 
@@ -143,8 +142,8 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 // ----------------------------------------------------------------
 void FThread::Wait()
 {
-	if (m_pPrivateData->m_hThread >= 0)
-		glfwWaitThread(m_pPrivateData->m_hThread, GLFW_WAIT);
+	F_ASSERT(m_pPrivateData->m_hThread != -1);
+	glfwWaitThread(m_pPrivateData->m_hThread, GLFW_WAIT);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

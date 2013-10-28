@@ -19,7 +19,14 @@ void FSystem::PlatformInitialize()
 {
 	// Initialize SDL
 	SDL_Init(SDL_INIT_TIMER | SDL_INIT_JOYSTICK);
+}
 
+// ----------------------------------------------------------------
+// Function:	PlatformInitialize2
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformInitialize2()
+{
 	// Retrieve system info
 	m_SystemInfo->m_nHardwareThreads = SDL_GetCPUCount();
 }
@@ -126,7 +133,7 @@ FThread::~FThread()
 // ----------------------------------------------------------------
 void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 {
-	F_ASSERT(m_pPrivateData->m_hThread != nullptr);
+	F_ASSERT(m_pPrivateData->m_hThread == nullptr);
 	m_pPrivateData->m_pfnFunc = pfnFunc;
 	m_pPrivateData->m_pUserData = pUserData;
 	m_pPrivateData->m_hThread = SDL_CreateThread(SDLThreadMain, pName, m_pPrivateData);

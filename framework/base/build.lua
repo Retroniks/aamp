@@ -1,11 +1,10 @@
-
 Unit:Using("../sdk/tlsf")
---Unit:Using("../drv/base_sdl")
-Unit:Using("../drv/base_glfw")
 
 if family == "windows" then
+	Unit:Using("../drv/base_glfw")
 	Unit:Using("../drv/base_win")
 else
+	Unit:Using("../drv/base_sdl")
 	Unit:Using("../drv/base_posix")
 end
 

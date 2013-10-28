@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/conc/atomic.h>
 
 // ----------------------------------------------------------------
 // Class:		FThread

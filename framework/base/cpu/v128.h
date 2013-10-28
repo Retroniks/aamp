@@ -9,8 +9,8 @@
 #include <framework/base/base.h>
 #include <framework/base/math/math.h>
 
-#ifndef F_CONFIG_DEBUG // To minimize the compile times in debug
-#	ifdef F_CPU_ARCH_X86
+#if !defined F_CONFIG_DEBUG // To minimize the compile times in debug
+#	if defined F_CPU_ARCH_X86 && defined F_COMPILER_CL
 #		define SIMD_SSE 3
 #	endif
 #endif
