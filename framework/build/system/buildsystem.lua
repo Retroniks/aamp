@@ -105,7 +105,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSettingsOnly()
-	for _,t in ipairs(buildsystem.targets) do
+	for _,t in pairs(buildsystem.targets) do
 		target = t
 		target.settings = NewSettings()
 		for _,hook in ipairs(target.hooks) do
@@ -113,7 +113,7 @@ function BuildSettingsOnly()
 		end
 	end
 
-	for _,c in ipairs(buildsystem.configs) do
+	for _,c in pairs(buildsystem.configs) do
 		config = c
 		config.settings = NewSettings()
 
@@ -132,7 +132,7 @@ function BuildUnits()
 	if ScriptArgs["target"] then
 		table.insert(target_names, ScriptArgs["target"])
 	else
-		for _,t in ipairs(buildsystem.targets) do
+		for _,t in pairs(buildsystem.targets) do
 			table.insert(target_names, t.name)
 		end
 	end
@@ -141,7 +141,7 @@ function BuildUnits()
 	if ScriptArgs["config"] then
 		table.insert(config_names, ScriptArgs["config"])
 	else
-		for _,c in ipairs(buildsystem.configs) do
+		for _,c in pairs(buildsystem.configs) do
 			table.insert(config_names, c.name)
 		end
 	end
@@ -197,7 +197,7 @@ function BuildUnits()
 					other_unit:Patch(unit.settings)
 				end
 				unit:Patch(unit.settings)
-				for _,inc in ipairs(unit.usingheaders_table) do
+				for _,inc in pairs(unit.usingheaders_table) do
 					local other_unit = buildsystem.units[inc]
 					other_unit:PatchHeaders(unit.settings)
 				end

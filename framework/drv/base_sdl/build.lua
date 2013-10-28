@@ -1,4 +1,4 @@
-Unit:Using("../../sdk/sdl")
+Unit:Using("../../sdk/sdl2")
 
 function Unit:PatchHeaders(settings)
 	settings.cc.includes:Add(PathJoin(self.path, "../../."))

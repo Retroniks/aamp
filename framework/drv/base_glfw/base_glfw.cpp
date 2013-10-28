@@ -144,6 +144,17 @@ void FThread::Wait()
 {
 	F_ASSERT(m_pPrivateData->m_hThread != -1);
 	glfwWaitThread(m_pPrivateData->m_hThread, GLFW_WAIT);
+	glfwDestroyThread(m_pPrivateData->m_hThread);
+	m_pPrivateData->m_hThread = -1;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsCreated
+// Description: N/A
+// ----------------------------------------------------------------
+bool FThread::IsCreated() const
+{
+	return m_pPrivateData->m_hThread != -1;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

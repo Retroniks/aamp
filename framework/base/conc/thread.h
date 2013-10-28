@@ -28,9 +28,11 @@ public:
 	// Waits for thread to exit
 	void Wait();
 	// Sets the terminate flag and calls Wait
-	void Terminate() { m_bTerminate = true; Wait(); }
+	void Terminate();
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
+	// Returns true if created
+	bool IsCreated() const;
 
 private:
 	FAtomicFlag m_bTerminate;

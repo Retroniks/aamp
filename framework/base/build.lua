@@ -1,7 +1,7 @@
 Unit:Using("../sdk/tlsf")
 
 if family == "windows" then
-	Unit:Using("../drv/base_glfw")
+	Unit:Using("../drv/base_sdl")
 	Unit:Using("../drv/base_win")
 else
 	Unit:Using("../drv/base_sdl")
@@ -18,6 +18,8 @@ function Unit:Patch(settings)
 end
 
 function Unit:PatchHeaders(settings)
+	self:DefaultPatchHeaders(settings)
+
 	settings.cc.includes:Add(PathJoin(self.path, "../../."))
 	settings.cc.includes:Add(PathJoin(self.path, "../."))
 end

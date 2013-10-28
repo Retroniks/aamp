@@ -6,7 +6,7 @@
 
 #ifdef F_PLATFORM_SDL
 
-#include <sdk/sdl/include/SDL.h>
+#include <SDL2/SDL.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
 #include <framework/base/conc/thread.h>
@@ -147,6 +147,16 @@ void FThread::Wait()
 {
 	F_ASSERT(m_pPrivateData->m_hThread != nullptr);
 	SDL_WaitThread(m_pPrivateData->m_hThread, nullptr);
+	m_pPrivateData->m_hThread = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsCreated
+// Description: N/A
+// ----------------------------------------------------------------
+bool FThread::IsCreated() const
+{
+	return m_pPrivateData->m_hThread != nullptr;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
