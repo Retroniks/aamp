@@ -144,16 +144,16 @@ bool FFileSystem::FileDelete(const FString& File)
 // Function:	OnWalkFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileCollectWalker::OnWalkFile(const FPath& ParentDirectory, const char* pName)
+void FFileCollectWalker::OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
 {
 	if (m_bCollectWithPath)
 	{
 		FPath Path = ParentDirectory;
-		Path += FPath::FilenameConstruct(pName);
+		Path += Name;
 		m_Files.PushBack(Path);
 	}
 	else
-		m_Files.PushBack(pName);
+		m_Files.PushBack(Name);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -172,10 +172,10 @@ void FFileTouchWalker::Walk(const class FPath& Path, bool bRecursive)
 // Function:	OnWalkFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileTouchWalker::OnWalkFile(const FPath& ParentDirectory, const char* pName)
+void FFileTouchWalker::OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
 {
 	FPath Filename = ParentDirectory;
-	Filename += FPath::FilenameConstruct(pName);
+	Filename += Name;
 
 	FFileSystem::FileTouch(Filename, false);
 }

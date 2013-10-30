@@ -55,7 +55,7 @@ public:
 	LShader* GetShader(int32 Shader, int32 Variation);
 
 private:
-	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name);
 
 	bool LoadShader(const FPath& Filename);
 	void ParseShader(FInputStream&, const FPath&, LShaderContent&, LSection = SECTION_VOID);
@@ -180,10 +180,10 @@ FShaderContext_OpenGL::LShader* FShaderContext_OpenGL::GetShader(int32 Shader, i
 // Name:		OnWalkFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FShaderContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const char* pName)
+void FShaderContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
 {
 	FPath CompletePath = ParentDirectory;
-	CompletePath.SetFilename(pName);
+	CompletePath += Name;
 
 	if (CompletePath.GetFileExtension() != "glsl")
 		return;
@@ -196,7 +196,7 @@ void FShaderContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const char*
 	}
 	else
 	{
-		FTraceMessage("[OpenGLDrv] Failed to load shader '%s'\n", pName);
+		FTraceMessage("[OpenGLDrv] Failed to load shader '%s'\n", Name.GetPtr());
 		F_BREAKPOINT;
 	}
 }

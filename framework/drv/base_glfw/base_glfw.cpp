@@ -149,12 +149,15 @@ void FThread::Wait()
 }
 
 // ----------------------------------------------------------------
-// Function:	IsCreated
+// Function:	Terminate
 // Description: N/A
 // ----------------------------------------------------------------
-bool FThread::IsCreated() const
+void FThread::Terminate()
 {
-	return m_pPrivateData->m_hThread != -1;
+	m_bTerminate = true;
+
+	if (m_pPrivateData->m_hThread != -1)
+		Wait();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

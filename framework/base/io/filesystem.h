@@ -80,11 +80,11 @@ class FFileSystemWalker
 public:
 	virtual ~FFileSystemWalker() { }
 	// Called for each file	in the walk
-	virtual void OnWalkFile(const FPath& ParentDirectory, const char* pName) { }
+	virtual void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) { }
 	// Called when stepping in to a directory
-	virtual void OnEnterDirectory(const FPath& ParentDirectory, const char* pName) { }
+	virtual void OnEnterDirectory(const FPath& ParentDirectory, const FPath& Name) { }
 	// Called when stepping out of a directory
-	virtual void OnLeaveDirectory(const FPath& Directory) { }
+	virtual void OnLeaveDirectory(const FPath& ParentDirectory, const FPath& Name) { }
 };
 
 // ----------------------------------------------------------------
@@ -96,7 +96,7 @@ class FFileCollectWalker : public FFileSystemWalker
 public:
 	FFileCollectWalker(bool bCollectWithPath, int ReserveNumFiles = 256) : m_bCollectWithPath(bCollectWithPath) { m_Files.Reserve(ReserveNumFiles); }
 
-	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name);
 
 	// Returns the number of files collected
 	int GetNumFiles() const { return m_Files.GetLength(); }
@@ -117,5 +117,5 @@ class FFileTouchWalker : public FFileSystemWalker
 public:
 	static void Walk(const class FPath&, bool bRecursive);
 
-	void OnWalkFile(const FPath& ParentDirectory, const char* pName);
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name);
 };

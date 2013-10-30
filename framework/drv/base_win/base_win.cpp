@@ -81,6 +81,7 @@ void FSystem::Trace(const char* pMsg)
 	OutputDebugStringA(pMsg);
 }
 
+#if !defined F_PLATFORM_SDL
 // ----------------------------------------------------------------
 // Function:	ClipboardSetText
 // Description: N/A
@@ -122,6 +123,7 @@ FString FSystem::ClipboardGetText()
 
 	return Text;
 }
+#endif
 
 // ----------------------------------------------------------------
 // Function:	CaptureStackTrace
@@ -298,7 +300,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnWalkFile(DirectoryPath, File.cFileName);
+			pCallback->OnWalkFile(DirectoryPath, FPath::FilenameConstruct(File.cFileName));
 		}
 		while (FindNextFileA(hHandle, &File));
 

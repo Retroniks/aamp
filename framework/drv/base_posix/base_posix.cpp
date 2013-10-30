@@ -7,9 +7,12 @@
 
 #if defined F_PLATFORM_LINUX || defined F_PLATFORM_OSX
 
-#include <unistd.h>
 #include <cstdio>
 #include <cstdlib>
+#include <fcntl.h>
+#include <utime.h>
+#include <errno.h>
+#include <unistd.h>
 #include <dirent.h>
 #include <sys/stat.h>
 #include <sys/signal.h>
@@ -74,23 +77,6 @@ void FSystem::Trace(const char* pMsg)
 }
 
 // ----------------------------------------------------------------
-// Function:	ClipboardSetText
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::ClipboardSetText(const FString& Text)
-{
-}
-
-// ----------------------------------------------------------------
-// Function:	ClipboardGetText
-// Description: N/A
-// ----------------------------------------------------------------
-FString FSystem::ClipboardGetText()
-{
-	return "";
-}
-
-// ----------------------------------------------------------------
 // Function:	CaptureStackTrace
 // Description: N/A
 // ----------------------------------------------------------------
@@ -119,64 +105,65 @@ void FSystem::StackTraceFree(FStackTrace& StackTrace)
 // ----------------------------------------------------------------
 bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
-	/*
-	DIR* pDir;
-	struct stat Info;
-	struct dirent* pEntry;
-
-	FString Path;
+	FPath DirectoryPath = PathPattern.GetDirectories();
+	FString Pattern = PathPattern.GetFilename();
 	FString StatPath;
 
-	if (Directory.IsEmpty())
-		Path = "./";
-	else
-		Path = Directory.GetDirectories();
+	if (Pattern.IsEmpty())
+		Pattern = "*.*";
 
-	pDir = opendir(Path.GetPtr());
+	FArrayInplace<FPath, 16, true> Directories;
 
-	if (pDir == nullptr)
-		return false;
-
-	while ((pEntry = readdir(pDir)) != nullptr)
+	// Walk files and find directories
 	{
-		if (pEntry->d_name[0] == '.')
-			continue;
+		DIR* hDir = opendir(DirectoryPath.GetPtr());
+		if (hDir == nullptr)
+			return false;
 
-		StatPath.Clear();
-		StatPath += Path;
-		StatPath += pEntry->d_name;
+		struct stat Info;
+		struct dirent* pEntry;
 
-		stat(StatPath.GetPtr(), &Info);
-
-		if (S_ISDIR(Info.st_mode))
+		while ((pEntry = readdir(hDir)) != nullptr)
 		{
-			pCallback->OnEnterDirectory(Directory, pEntry->d_name);
+			if (pEntry->d_name[0] == '.')
+				continue;
 
-			if (bRecursive)
+			StatPath.Clear();
+			StatPath += DirectoryPath;
+			StatPath += pEntry->d_name;
+
+			stat(StatPath.GetPtr(), &Info);
+
+			if (S_ISDIR(Info.st_mode))
 			{
-				FString SubDirectory;
-				SubDirectory += pEntry->d_name;
-				SubDirectory += "/";
-
-				FPath NewDirectory = Directory;
-				NewDirectory.Concatenate(SubDirectory);
-
-				FTraverseDirectory(NewDirectory, true, pCallback);
+				Directories.PushBack(FPath::DirectoryConstruct(pEntry->d_name));
 			}
-
-			pCallback->OnLeaveDirectory();
+			else
+			{
+				pCallback->OnWalkFile(DirectoryPath, FPath::FilenameConstruct(pEntry->d_name));
+			}
 		}
-		else
-			pCallback->OnWalkFile(Directory, pEntry->d_name);
+
+		closedir(hDir);
 	}
 
-	closedir(pDir);
+	// Walk directories
+	for (int i = 0; i < Directories.GetLength(); i++)
+	{
+		pCallback->OnEnterDirectory(DirectoryPath, Directories[i]);
+
+		if (bRecursive)
+		{
+			FPath NewPathPattern = DirectoryPath;
+			NewPathPattern += Directories[i];
+			NewPathPattern.SetFilename(Pattern);
+			FFileSystem::Walk(NewPathPattern, true, pCallback);
+		}
+
+		pCallback->OnLeaveDirectory(DirectoryPath, Directories[i]);
+	}
 
 	return true;
-	*/
-	FSystem::Trace(__FUNCTION__);
-	F_BREAKPOINT;
-	return false;
 }
 
 // ----------------------------------------------------------------
@@ -185,13 +172,33 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 // ----------------------------------------------------------------
 bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestinationFile)
 {
-	// Ugly but I didn't have any time looking for an API function
-	FString cmd = "cp ";
-	cmd += SourceFile;
-	cmd += " ";
-	cmd += DestinationFile;
+	// Open source file
+    const int source = open(SourceFile.GetPtr(), O_RDONLY, 0);
+    if (source == -1)
+    	return false;
 
-	return system(cmd.GetPtr()) == 0;
+	// Open destination file
+    const int dest = open(DestinationFile.GetPtr(), O_WRONLY | O_CREAT | O_TRUNC, 0777);
+    if (dest == -1)
+	{
+		close(source);
+    	return false;
+	}
+
+	// Copy
+	int BUFFER_SIZE = 8192;
+	char buf[BUFFER_SIZE];
+	size_t size;
+
+    while ((size = read(source, buf, BUFFER_SIZE)) > 0) {
+        write(dest, buf, size);
+    }
+
+	// Close
+    close(source);
+    close(dest);
+
+    return true;
 }
 
 // ----------------------------------------------------------------
@@ -200,11 +207,7 @@ bool FFileSystem::FileCopy(const FString& SourceFile, const FString& Destination
 // ----------------------------------------------------------------
 bool FFileSystem::DirectoryCreate(const FString& Directory)
 {
-	// Ugly but I didn't have any time looking for an API function
-	FString cmd = "mkdir ";
-	cmd += Directory;
-
-	return system(cmd.GetPtr()) == 0;
+	return mkdir(Directory.GetPtr(), 0777) == 0;
 }
 
 // ----------------------------------------------------------------
@@ -213,9 +216,7 @@ bool FFileSystem::DirectoryCreate(const FString& Directory)
 // ----------------------------------------------------------------
 bool FFileSystem::DirectoryDelete(const FString& Directory)
 {
-	FSystem::Trace(__FUNCTION__);
-	F_BREAKPOINT;
-	return false;
+	return rmdir(Directory.GetPtr()) == 0;
 }
 
 // ----------------------------------------------------------------
@@ -224,11 +225,7 @@ bool FFileSystem::DirectoryDelete(const FString& Directory)
 // ----------------------------------------------------------------
 void FFileSystem::DirectoryChange(const FString& Path)
 {
-	// Ugly but I didn't have any time looking for an API function
-	FString cmd = "chdir ";
-	cmd += Path;
-
-	int ret = system(cmd.GetPtr());
+	F_VERIFY( chdir(Path.GetPtr()) == 0 );
 }
 
 // ----------------------------------------------------------------
@@ -237,9 +234,9 @@ void FFileSystem::DirectoryChange(const FString& Path)
 // ----------------------------------------------------------------
 FString FFileSystem::DirectoryGetCurrent()
 {
-	FSystem::Trace(__FUNCTION__);
-	F_BREAKPOINT;
-	return "";
+	char cwd[1024];
+	F_VERIFY( getcwd(cwd, sizeof(cwd)) != nullptr );
+	return FString(cwd);
 }
 
 // ----------------------------------------------------------------
@@ -248,20 +245,19 @@ FString FFileSystem::DirectoryGetCurrent()
 // ----------------------------------------------------------------
 bool FFileSystem::DirectoryExists(const FString& Path)
 {
-	FSystem::Trace(__FUNCTION__);
-	F_BREAKPOINT;
-	return false;
+	struct stat s;
+	return stat(Path.GetPtr(), &s) == 0 && S_ISDIR(s.st_mode);
 }
 
 // ----------------------------------------------------------------
 // Function:	FileTouch
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileSystem::FileTouch(const FString& Filename, bool bAllowCreate)
+void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 {
-	FSystem::Trace(__FUNCTION__);
-	F_BREAKPOINT;
-	//utime(Filename.GetPtr(), NULL);
+	int ErrorCode = utime(File.GetPtr(), NULL);
+	if (ErrorCode == ENOENT && bAllowCreate)
+		fclose(fopen(File.GetPtr(), "w"));
 }
 
 // ----------------------------------------------------------------
@@ -270,8 +266,9 @@ void FFileSystem::FileTouch(const FString& Filename, bool bAllowCreate)
 // ----------------------------------------------------------------
 uint64 FFileSystem::FileTimestamp(const FString& File)
 {
-	FSystem::Trace(__FUNCTION__);
-	F_BREAKPOINT;
+	struct stat s;
+	if (stat(File.GetPtr(), &s) == 0)
+		return s.st_mtime;
 	return 0;
 }
 

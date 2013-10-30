@@ -10,7 +10,7 @@
 
 #define F_MEMORY_SAVE_STACKTRACE()	0	// Very slow
 
-#ifdef F_ENABLE_MEMDEBUG
+#if defined F_ENABLE_MEMDEBUG
 
 using namespace NMemoryManager;
 

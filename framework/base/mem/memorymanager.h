@@ -8,7 +8,7 @@
 
 #include <new>
 
-#ifdef F_ENABLE_MEMDEBUG
+#if defined F_ENABLE_MEMDEBUG
 
 #if defined F_COMPILER_CLANG
 #	define F_NEW_DELETE_NOEXCEPT noexcept

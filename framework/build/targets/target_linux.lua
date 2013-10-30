@@ -2,14 +2,16 @@ function Target.Execute()
 	clang = true
 
 	if clang then
-		SetDriversClang(target.settings)
+		SetDriversClangMod(target.settings)
 	else
-		SetDriversGCC(target.settings)
+		SetDriversGCCMod(target.settings)
 	end
 
 	target.settings.cc.flags_cxx:Add("-std=c++0x")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
 	target.settings.cc.flags:Add("-Wfatal-errors")
+	target.settings.cc.flags:Add("-Wall")
+	target.settings.cc.flags:Add("-Wno-reorder")
 	
 	--defines
 	target.settings.cc.defines:Add("F_PLATFORM_LINUX=1")

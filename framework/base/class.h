@@ -200,7 +200,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)																\
 	FClass* FClassCreate_##Class() { return FNew Class; }									\
-	void FClassReference_##Class() { Class* pInstance = nullptr; }							\
+	void FClassReference_##Class() { Class* pInstance = nullptr; (void)pInstance; }			\
 	struct FClassRegister_##Class															\
 	{																						\
 		FClassRegister_##Class()															\
@@ -212,7 +212,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Register a class in the factory, extended version
 #define F_CLASS_REGISTER_EX(Class, Tag)														\
 	FClass* FClassCreate_##Class() { return FNew Class; }									\
-	void FClassReference_##Class() { Class* pInstance = nullptr; }							\
+	void FClassReference_##Class() { Class* pInstance = nullptr; (void)pInstance; }			\
 	struct FClassRegister_##Class															\
 	{																						\
 		FClassRegister_##Class()															\

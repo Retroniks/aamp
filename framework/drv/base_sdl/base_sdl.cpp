@@ -79,6 +79,24 @@ FTime FSystem::GetTime()
 	return Counter / Frequency;
 }
 
+// ----------------------------------------------------------------
+// Function:	ClipboardSetText
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::ClipboardSetText(const FString& Text)
+{
+	SDL_SetClipboardText(Text.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	ClipboardGetText
+// Description: N/A
+// ----------------------------------------------------------------
+FString FSystem::ClipboardGetText()
+{
+	return SDL_GetClipboardText();
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -151,12 +169,15 @@ void FThread::Wait()
 }
 
 // ----------------------------------------------------------------
-// Function:	IsCreated
+// Function:	Terminate
 // Description: N/A
 // ----------------------------------------------------------------
-bool FThread::IsCreated() const
+void FThread::Terminate()
 {
-	return m_pPrivateData->m_hThread != nullptr;
+	m_bTerminate = true;
+
+	if (m_pPrivateData->m_hThread != nullptr)
+		Wait();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

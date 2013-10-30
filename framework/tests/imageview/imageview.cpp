@@ -92,7 +92,7 @@ public:
 		m_RenderDrv.Destroy();
 	}
 
-	void OnWalkFile(const FPath& ParentDirectory, const char* pName)
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
 	{
 		CString CompletePath = ParentDirectory;
 		CompletePath += pName;

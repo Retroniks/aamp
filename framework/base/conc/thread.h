@@ -31,8 +31,6 @@ public:
 	void Terminate();
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
-	// Returns true if created
-	bool IsCreated() const;
 
 private:
 	FAtomicFlag m_bTerminate;
