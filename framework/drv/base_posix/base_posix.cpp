@@ -76,6 +76,25 @@ void FSystem::Trace(const char* pMsg)
 	printf("%s", pMsg);
 }
 
+#if !defined F_PLATFORM_SDL
+// ----------------------------------------------------------------
+// Function:	ClipboardSetText
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::ClipboardSetText(const FString& Text)
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	ClipboardGetText
+// Description: N/A
+// ----------------------------------------------------------------
+FString FSystem::ClipboardGetText()
+{
+	return "";
+}
+#endif
+
 // ----------------------------------------------------------------
 // Function:	CaptureStackTrace
 // Description: N/A
