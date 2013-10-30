@@ -6,7 +6,7 @@ function Using(self, other_unit)
 end
 
 function UsingHeaders(self, other_unit)
-	table.insert(self.usingheaders_table, other_unit)
+	table.insert(self.usingheaders_table, PathFilename(other_unit))
 end
 
 function DefaultInit(self)

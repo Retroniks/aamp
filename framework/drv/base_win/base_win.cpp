@@ -316,18 +316,19 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			if (File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnEnterDirectory(DirectoryPath, File.cFileName);
+			FPath Directory = FPath::DirectoryConstruct(File.cFileName);
 
-			FPath NewDirectoryPath = DirectoryPath;
-			NewDirectoryPath += FPath::DirectoryConstruct(File.cFileName);
-
-			FPath NewPathPattern = NewDirectoryPath;
-			NewPathPattern.SetFilename(Pattern);
+			pCallback->OnEnterDirectory(DirectoryPath, Directory);
 
 			if (bRecursive)
+			{
+				FPath NewPathPattern = DirectoryPath;
+				NewPathPattern += Directory;
+				NewPathPattern.SetFilename(Pattern);
 				FFileSystem::Walk(NewPathPattern, true, pCallback);
+			}
 
-			pCallback->OnLeaveDirectory(NewDirectoryPath);
+			pCallback->OnLeaveDirectory(DirectoryPath, Directory);
 		}
 		while (FindNextFileA(hHandle, &File));
 
