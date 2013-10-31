@@ -8,6 +8,7 @@
 #	define F_RENDER_OPENGL_ES2 // OpenGL ES 2.0
 #endif
 
+#include <stdlib.h>
 #include <sdk/glew/glew.h>
 #include <framework/graphics/render/renderdrv.h>
 #include "renderdrv_opengl_shadercontext_impl.h"

@@ -52,23 +52,18 @@ static int OnContextDestroy()
 // ----------------------------------------------------------------
 bool FRenderDriver_OpenGL_GLFW::Install(int Width, int Height, int Flags, const char* pName)
 {
-	const bool bDebugContext = F_CONFIG_DEBUG ? true : false;
+#if defined F_CONFIG_DEBUG
+	m_bDebugContext = true;
+#endif
 
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
 	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
-	if (bDebugContext)
-		glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
+	glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 
-	if (Flags & F_RENDER_FLAG_MSAA_X1)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 1);
-	else if (Flags & F_RENDER_FLAG_MSAA_X2)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 2);
-	else if (Flags & F_RENDER_FLAG_MSAA_X4)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 4);
-	else
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
+	if (m_bDebugContext)
+		glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & F_RENDER_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{

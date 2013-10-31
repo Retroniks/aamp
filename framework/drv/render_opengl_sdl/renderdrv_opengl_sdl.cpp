@@ -59,7 +59,9 @@ static int OnContextDestroy()
 // ----------------------------------------------------------------
 bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const char* pName)
 {
-	const bool bDebugContext = F_CONFIG_DEBUG ? true : false;
+#if defined F_CONFIG_DEBUG
+	m_bDebugContext = true;
+#endif
 
 	m_pWindow = SDL_CreateWindow(pName, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Width, Height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 	if (m_pWindow == nullptr)
@@ -68,40 +70,21 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 		return false;
 	}
 
+	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
+	if (m_bDebugContext)
+		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG; 
+
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
+
 	m_pGLContext = SDL_GL_CreateContext(m_pWindow);
 	if (m_pGLContext == nullptr)
 	{
 		FTraceMessage("[OpenGLDrv] Context creation failed\n");
 		return false;
 	}
-
-	/*
-	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
-	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
-	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
-	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
-	if (bDebugContext)
-		glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
-
-	if (Flags & F_RENDER_FLAG_MSAA_X1)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 1);
-	else if (Flags & F_RENDER_FLAG_MSAA_X2)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 2);
-	else if (Flags & F_RENDER_FLAG_MSAA_X4)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 4);
-	else
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
-
-	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & F_RENDER_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
-	{
-		FTraceMessage("[OpenGLDrv] Context creation failed\n");
-		return false;
-	}
-
-	glfwSetWindowTitle(pName);
-	glfwSetWindowSizeCallback(::OnContextResize);
-	glfwSetWindowCloseCallback(::OnContextDestroy);
-	*/
 
 	return FRenderDriver_OpenGL::Install(Width, Height, Flags, pName);
 }

@@ -16,5 +16,7 @@ function Config:Execute()
 		config.settings.cc.flags:Add("/RTC1")			-- enable run-time checks
 
 		config.settings.link.flags:Add("/DEBUG")
+	else
+		config.settings.cc.flags:Add("-g")				-- debug information
 	end
 end
