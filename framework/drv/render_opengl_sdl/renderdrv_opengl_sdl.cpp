@@ -74,8 +74,8 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 	if (m_bDebugContext)
 		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG; 
 
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 4);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
 
@@ -120,6 +120,7 @@ void FRenderDriver_OpenGL_SDL::PageFlip()
 		switch (Event.type)
 		{
 		case SDL_QUIT:
+		case SDL_APP_TERMINATING:
 			OnContextDestroy();
 			break;
 		}

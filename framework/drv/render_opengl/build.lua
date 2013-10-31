@@ -1,4 +1,3 @@
-Unit:Using("../../sdk/glew")
 Unit:Using("../../graphics")
 
 function Unit:Patch(settings)

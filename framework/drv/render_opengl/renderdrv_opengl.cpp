@@ -9,7 +9,9 @@
 #endif
 
 #include <stdlib.h>
-#include <sdk/glew/glew.h>
+#include "gl_core_4_4.h"
+
+//#include <sdk/glew/glew.h>
 #include <framework/graphics/render/renderdrv.h>
 #include "renderdrv_opengl_shadercontext_impl.h"
 #include "renderdrv_opengl.h"
@@ -419,14 +421,14 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 FRenderDriver_OpenGL* FRenderDriver_OpenGL::ms_pInstance = nullptr;
 
-static void __stdcall GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
+static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
 	const char* pSeverity;
-	if (severity == GL_DEBUG_SEVERITY_HIGH_AMD)
+	if (severity == GL_DEBUG_SEVERITY_HIGH)
 		pSeverity = "HIGH";
-	else if (severity == GL_DEBUG_SEVERITY_MEDIUM_AMD)
+	else if (severity == GL_DEBUG_SEVERITY_MEDIUM)
 		pSeverity = "MEDIUM";
-	else if (severity == GL_DEBUG_SEVERITY_LOW_AMD)
+	else if (severity == GL_DEBUG_SEVERITY_LOW)
 		pSeverity = "LOW";
 
 	FTraceMessage("[OpenGLDrv] Debug message (%s) '%s'\n", pSeverity, message);
@@ -465,12 +467,17 @@ FRenderDriver_OpenGL::~FRenderDriver_OpenGL()
 // ----------------------------------------------------------------
 bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char* pName)
 {
-
 	m_BackbufferWidth = Width;
 	m_BackbufferHeight = Height;
 	m_pRenderTarget = nullptr;
 
-	if (glewInit() != GLEW_OK)
+	//if (glewInit() != GLEW_OK)
+	//{
+	//	FTraceMessage("[OpenGLDrv] GLEW initialization failed\n");
+	//	return false;
+	//}
+
+	if (ogl_LoadFunctions() == ogl_LOAD_FAILED)
 	{
 		FTraceMessage("[OpenGLDrv] GLEW initialization failed\n");
 		return false;
@@ -493,11 +500,11 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	FTraceMessage("[OpenGLDrv] GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Enable debug output
-	if (m_bDebugContext && GLEW_ARB_debug_output)
+	if (m_bDebugContext)
 	{
-		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS_ARB);
-		glDebugMessageCallbackARB(GL_DebugMessage, nullptr);
-		glDebugMessageControlARB(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM_ARB, 0, nullptr, GL_TRUE);
+		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+		glDebugMessageCallback(GL_DebugMessage, nullptr);
+		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM, 0, nullptr, GL_TRUE);
 	}
 
 	// Initialize
@@ -516,8 +523,6 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 
 	glEnable(GL_DEPTH_TEST);
 
-	// Hints
-	glHint(GL_GENERATE_MIPMAP_HINT, GL_NICEST);
 
 	// Set default states
 	ReplicateAttrib(nullptr, &m_CachedState, true);
@@ -1344,9 +1349,8 @@ int FRenderDriver_OpenGL::GetFeature(FRenderFeature Cap)
 			return 0;
 #else
 		case F_RENDER_FEATURE_PROGRAM_GEOMETRY:
-			return GLEW_ARB_geometry_shader4;
 		case F_RENDER_FEATURE_PROGRAM_TESSELLATION:
-			return GLEW_ARB_tessellation_shader;
+			return 1;
 #endif
 		case F_RENDER_FEATURE_ALIGNMENT_INDEXBUFFER:
 			return 32;
