@@ -471,15 +471,9 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	m_BackbufferHeight = Height;
 	m_pRenderTarget = nullptr;
 
-	//if (glewInit() != GLEW_OK)
-	//{
-	//	FTraceMessage("[OpenGLDrv] GLEW initialization failed\n");
-	//	return false;
-	//}
-
 	if (ogl_LoadFunctions() == ogl_LOAD_FAILED)
 	{
-		FTraceMessage("[OpenGLDrv] GLEW initialization failed\n");
+		FTraceMessage("[OpenGLDrv] Loading core function pointers failed\n");
 		return false;
 	}
 
@@ -508,21 +502,13 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	}
 
 	// Initialize
-	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-	glClearDepth(1);
-	glClearStencil(0);
-
-	glDepthMask(1);
-	glColorMask(1,1,1,1);
-	glStencilMask(~0);
-
-	glReadBuffer(GL_BACK);
-	glDrawBuffer(GL_BACK);
+	glEnable(GL_DEPTH_TEST);
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-	glEnable(GL_DEPTH_TEST);
-
+	GLuint hGlobalVAO;
+	glGenVertexArrays(1, &hGlobalVAO);
+	glBindVertexArray(hGlobalVAO);
 
 	// Set default states
 	ReplicateAttrib(nullptr, &m_CachedState, true);

@@ -126,6 +126,7 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 // ----------------------------------------------------------------
 FRenderGeometry::FRenderGeometry()
 {
+	m_pResource = nullptr;
 	m_pIB = nullptr;
 	m_pVB = nullptr;
 	m_Stride = 0;

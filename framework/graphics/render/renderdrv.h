@@ -521,6 +521,7 @@ public:
 	const FRenderBuffer* GetVertexBuffer() const { return m_pVB; }
 
 public:
+	FRenderBackendResource* m_pResource;
 	FRenderPrimitive m_Primitive;
 
 	FRenderBuffer* m_pIB; // Index buffer
