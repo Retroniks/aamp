@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_PLATFORM_GLFW
-
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
@@ -248,5 +246,3 @@ void FCondition::Broadcast()
 {
 	glfwBroadcastCond(m_hHandle);
 }
-
-#endif

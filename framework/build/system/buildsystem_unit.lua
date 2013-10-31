@@ -1,5 +1,15 @@
 Import(PathJoin(ModulePath(), "buildsystem_batch.lua"))
 
+function IsUsing(self, other_unit)
+	for name,unit in pairs(buildsystem.units) do
+		if name == other_unit then
+			return true
+		end
+	end
+
+	return false
+end
+
 function Using(self, other_unit)
 	table.insert(self.using_table, PathFilename(other_unit))
 	AddUnit(PathJoin(self.path, other_unit))
@@ -67,6 +77,7 @@ function NewUnit(name, path)
 	unit.batchbuild = not true
 
 	unit.using_table = {}
+	unit.IsUsing = IsUsing
 	unit.Using = Using
 	unit.usingheaders_table = {}
 	unit.UsingHeaders = UsingHeaders

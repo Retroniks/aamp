@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_PLATFORM_SDL
-
 #include <SDL2/SDL.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
@@ -265,5 +263,3 @@ void FCondition::Broadcast()
 {
 	SDL_CondBroadcast((SDL_cond*)m_hHandle);
 }
-
-#endif

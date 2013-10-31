@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_PLATFORM_GLFW
-
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/libc.h>
 #include <framework/base/adt/string.h>
@@ -42,7 +40,7 @@ private:
 	FInputState m_LocalState;
 };
 
-F_CLASS_REGISTER_EX(FInputDriver_GLFW, "GLFWInputDrv");
+F_CLASS_REGISTER_EX(FInputDriver_GLFW, "InputDrv");
 
 FInputDriver_GLFW* FInputDriver_GLFW::ms_pThis = nullptr;
 
@@ -278,5 +276,3 @@ void FInputDriver_GLFW::HideSystemMouseCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
 }
-
-#endif

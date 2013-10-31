@@ -8,98 +8,10 @@
 #	define F_RENDER_OPENGL_ES2 // OpenGL ES 2.0
 #endif
 
-#include <cstdlib>
-
 #include <sdk/glew/glew.h>
-#include <sdk/glfw/include/GL/glfw.h>
-
-#include <framework/base/debug/profile.h>
 #include <framework/graphics/render/renderdrv.h>
-#include <framework/graphics/raster/bitmap.h>
-
-#include "renderdrv_opengl_shadercontext.h"
-
-// ----------------------------------------------------------------
-// Class:		FRenderDriver_OpenGL
-// Description: OpenGL implementation
-// ----------------------------------------------------------------
-class FRenderDriver_OpenGL : public FRenderDriver
-{
-	F_CLASS_DECLARE(FRenderDriver_OpenGL, FRenderDriver);
-
-public:
-	FRenderDriver_OpenGL();
-	~FRenderDriver_OpenGL();
-
-	virtual bool Install(int Width, int Height, int Flags, const char* pName);
-	virtual void Uninstall();
-
-	virtual void LoadPrograms(const FString& Path);
-	virtual void ReloadPrograms();
-
-	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags);
-	virtual void PageFlip();
-
-	virtual int GetFeature(FRenderFeature);
-	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual FRenderDeviceVendor GetVendor() const { return m_Vendor; };
-	virtual const FRenderDriverStats& GetInfo() const { return m_Stat; }
-
-	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
-
-	void Command_Clear(int ClearFlags);
-	void Command_SetRenderTarget(FRenderCommand_Target*);
-	void Command_RenderGeometry(const FRenderGeometry*, const FRenderAttrib*);
-
-	void OnContextResize(const ivec2& Size);
-	void OnContextDestroy();
-
-	void AddToDeleteQueue(FRenderBackendResource*);
-	void ProcessDeleteQueue();
-
-	static int TranslateUsage(FRenderDriverUsage);
-	static int TranslateDataType(FRenderDriverDataType);
-	static int TranslateClearFlags(int);
-	static int TranslateStencilOp(FRenderDriverStencilOp);
-	static int TranslateStencilTest(FRenderTest);
-	static int TranslateTexFormat(FRenderTextureFormat);
-	static int TranslateTexClamp(FRenderTextureClamp);
-	static int TranslateTexture(FRenderTextureType);
-	static int TranslatePrimitive(FRenderPrimitive);
-	static int TranslateBufferType(FRenderBufferType);
-
-	static FRenderDriver_OpenGL* ms_pInstance;
-
-private:
-	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, bool bForce = false);
-
-	void RefreshBuffer(FRenderBuffer*);
-	void RefreshTexture(FTexture*);
-	void RefreshRenderTarget(FRenderTarget*);
-
-private:
-	FArray<FRenderBackendResource*> m_DeleteQueue;
-
-	FShaderContext_OpenGL m_ShaderContext;
-	FShaderContext_OpenGL::LShader* m_pLastShader;
-
-	FRenderDeviceVendor m_Vendor;
-	FRenderDriverStats m_Stat;
-	FRenderAttrib m_CachedState;
-	FRenderTarget* m_pRenderTarget;
-
-	GLint m_UniformBufferAlignment;
-
-	ivec2 m_ViewportPos;
-	ivec2 m_ViewportDim;
-
-	int32 m_BackbufferWidth;
-	int32 m_BackbufferHeight;
-
-	int32 m_RenderTargetHeight;
-};
-
-F_CLASS_REGISTER_EX(FRenderDriver_OpenGL, "OpenGLDrv");
+#include "renderdrv_opengl_shadercontext_impl.h"
+#include "renderdrv_opengl.h"
 
 // ----------------------------------------------------------------
 // Class:		FRenderGL_Resource
@@ -394,28 +306,6 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Function:	OnContextResize
-// Description: GLFW callback
-// ----------------------------------------------------------------
-static void OnContextResize(int w, int h)
-{
-	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
-	pDrv->OnContextResize(ivec2(w, h));
-}
-
-// ----------------------------------------------------------------
-// Function:	OnContextDestroy
-// Description: GLFW callback
-// ----------------------------------------------------------------
-static int OnContextDestroy()
-{
-	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
-	pDrv->OnContextDestroy();
-
-	return 0;
-}
-
-// ----------------------------------------------------------------
 // Function:	ReplicateZTest
 // Description: N/A
 // ----------------------------------------------------------------
@@ -528,7 +418,7 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 FRenderDriver_OpenGL* FRenderDriver_OpenGL::ms_pInstance = nullptr;
 
-static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
+static void __stdcall GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
 {
 	const char* pSeverity;
 	if (severity == GL_DEBUG_SEVERITY_HIGH_AMD)
@@ -549,8 +439,12 @@ FRenderDriver_OpenGL::FRenderDriver_OpenGL()
 {
 	m_Stat.Reset();
 
-	m_pLastShader = nullptr;
 	ms_pInstance = this;
+	m_pLastShader = nullptr;
+	m_BackbufferWidth = 0;
+	m_BackbufferHeight = 0;
+	m_RenderTargetHeight = 0;
+	m_bDebugContext = false;
 }
 
 // ----------------------------------------------------------------
@@ -570,41 +464,10 @@ FRenderDriver_OpenGL::~FRenderDriver_OpenGL()
 // ----------------------------------------------------------------
 bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char* pName)
 {
-#ifdef F_CONFIG_RELEASE
-	bool bDebugContext = false;
-#else
-	bool bDebugContext = true;
-#endif
-
-	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
-	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
-	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
-	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
-	if (bDebugContext)
-		glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
-
-	if (Flags & F_RENDER_FLAG_MSAA_X1)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 1);
-	else if (Flags & F_RENDER_FLAG_MSAA_X2)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 2);
-	else if (Flags & F_RENDER_FLAG_MSAA_X4)
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 4);
-	else
-		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
-
-	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & F_RENDER_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
-	{
-		FTraceMessage("[OpenGLDrv] Context creation failed\n");
-		return false;
-	}
 
 	m_BackbufferWidth = Width;
 	m_BackbufferHeight = Height;
 	m_pRenderTarget = nullptr;
-
-	glfwSetWindowTitle(pName);
-	glfwSetWindowSizeCallback(::OnContextResize);
-	glfwSetWindowCloseCallback(::OnContextDestroy);
 
 	if (glewInit() != GLEW_OK)
 	{
@@ -629,7 +492,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	FTraceMessage("[OpenGLDrv] GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Enable debug output
-	if (bDebugContext && GLEW_ARB_debug_output)
+	if (m_bDebugContext && GLEW_ARB_debug_output)
 	{
 		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS_ARB);
 		glDebugMessageCallbackARB(GL_DebugMessage, nullptr);
@@ -676,8 +539,6 @@ void FRenderDriver_OpenGL::Uninstall()
 	ProcessDeleteQueue();
 
 	m_ShaderContext.UnloadShaders();
-
-	glfwCloseWindow();
 }
 
 // ----------------------------------------------------------------
@@ -686,10 +547,6 @@ void FRenderDriver_OpenGL::Uninstall()
 // ----------------------------------------------------------------
 void FRenderDriver_OpenGL::PageFlip()
 {
-	F_PROFILER_SCOPE();
-
-	glfwSwapBuffers();
-
 	m_Stat.Reset();
 
 	ProcessDeleteQueue();
