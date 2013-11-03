@@ -27,9 +27,12 @@ public:
 	// Construct menu item
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Needed for updating focus
-	virtual void OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo);
+	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Returns the current widget style
 	virtual const FStyle& GetStyle(const FStyleSheet*) const;
+
+	// Close parent menu
+	void CloseMenu(const FArrangedWidget&);
 
 private:
 	FHashKey m_HoveredStyleName;

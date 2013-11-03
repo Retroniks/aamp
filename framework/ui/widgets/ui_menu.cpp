@@ -104,8 +104,8 @@ void FMenu::Close()
 	FSharedPtr<FLayerLayout> LayerLayout = m_LayerLayout.Lock();
 	if (LayerLayout)
 	{
-		LayerLayout->RemoveLayer(m_Layer.Lock());
-		LayerLayout.Reset();
+		F_VERIFY( LayerLayout->RemoveLayer(m_Layer.Lock()) );
+		m_LayerLayout.Reset();
 		m_Layer.Reset();
 
 		FSharedPtr<FMenuBarItem> MenuBarItem = m_MenuBarItem.Lock();
@@ -188,6 +188,19 @@ const FStyle& FMenuItem::GetStyle(const FStyleSheet* pStyleSheet) const
 		return m_CachedStyle.Get(pStyleSheet, m_DefaultStyleName);
 }
 
+// ----------------------------------------------------------------
+// Function:	CloseMenu
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenuItem::CloseMenu(const FArrangedWidget& ArrangedWidget)
+{
+	const FArrangedWidget* pArrangedMenu = ArrangedWidget.FindParent<FMenu>();
+	F_ASSERT(pArrangedMenu != nullptr);
+
+	FSharedPtr<FMenu> Menu = pArrangedMenu->GetWidget();
+	Menu->Close();
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -211,7 +224,9 @@ bool FMenuItemButton::Construct(const FPropertyTreeHashKey& Properties)
 bool FMenuItemButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
 	ArrangedWidget.InvokeEvent(m_Event, nullptr);
-//	Close();
+
+	CloseMenu(ArrangedWidget);
+
 	return true;
 }
 
