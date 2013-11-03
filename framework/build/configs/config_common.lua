@@ -8,10 +8,5 @@ function Config:Execute()
 		config.settings.cc.flags:Add("/fp:fast")		-- fast floating point
 
 		config.settings.lib.flags:Add("/ignore:4221")	-- disable 'no public symbols found'
-
-		config.settings.link.flags:Add("/ignore:4221")	-- disable 'no public symbols found'
-		config.settings.link.libs:Add("ole32")
-		config.settings.link.libs:Add("gdi32")
-		config.settings.link.libs:Add("user32")
 	end
 end
