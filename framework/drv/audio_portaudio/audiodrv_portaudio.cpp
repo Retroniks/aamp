@@ -61,9 +61,9 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 // Function:	PortAudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pData)
+static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pData)
 {
-	static_cast<FAudioDriver_PortAudio*>(pData)->MixerCallback((int16*)pOutputBuffer, Frames);
+	static_cast<FAudioDriver_PortAudio*>(pData)->MixerCallback((int16*)pOutputBuffer, nFrames);
 	return 0;
 }
 
@@ -131,8 +131,13 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	StreamParams.device = Pa_GetDefaultOutputDevice();
 	StreamParams.channelCount = GetNumChannels();
 	StreamParams.sampleFormat = paInt16;
-	StreamParams.suggestedLatency = 100.0 / 1000.0;
 	StreamParams.hostApiSpecificStreamInfo = nullptr;
+
+#ifdef F_PLATFORM_WINDOWS
+	StreamParams.suggestedLatency = PaTime(2 * nSamples) / PaTime(SampleRate);
+#else
+	StreamParams.suggestedLatency = PaTime(30 * nSamples) / PaTime(SampleRate);
+#endif
 
 	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, SampleRate, nFrames, 0, PortAudioCallback, this);
 
@@ -142,11 +147,10 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 		return false;
 	}
 
+#ifdef F_CONFIG_DEBUG
 	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
-
-#ifdef F_CONFIG_DEBUG
 	FTraceMessage("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 #endif
 
