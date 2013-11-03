@@ -66,6 +66,8 @@ class FMenuItemCheckBox : public FMenuItem
 public:
 	// Construct menu item
 	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Called when a mouse button is clicked. Returns true if handled otherwise false
+	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
 };
 
 // ----------------------------------------------------------------

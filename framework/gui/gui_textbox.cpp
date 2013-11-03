@@ -170,7 +170,7 @@ void FGUITextBox::OnKeyboardScanCode(const FInputState&, const FInputEvent& Even
 				m_SelectionPos = m_CursorPos = i0;
 				break;
 			}
-			case F_INPUT_KEY_ENTER:
+			case F_INPUT_KEY_RETURN:
 				break;
 			case F_INPUT_KEY_LEFT:
 				SetCursorPos(m_CursorPos - 1);

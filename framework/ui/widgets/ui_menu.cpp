@@ -233,6 +233,19 @@ bool FMenuItemCheckBox::Construct(const FPropertyTreeHashKey& Properties)
 	return true;
 }
 
+// ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuItemCheckBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+{
+	FSharedPtr<FWidget> CheckBox = GetChild(1);
+	const FArrangedWidget* pArrangedCheckBox = ArrangedWidget.FindArrangedForm(CheckBox);
+	F_ASSERT(pArrangedCheckBox != nullptr);
+
+	return GetChild(1)->OnMouseClick(*pArrangedCheckBox, InputState, Button);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------

@@ -311,7 +311,7 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 {
 	const FInputEvent& InputEvent = Event.DynamicCast<FWidgetEvent_Input>()->GetInputEvent();
 
-	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_ENTER)
+	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
 	{
 		m_RelativePath = FPath::DirectoryConstruct(m_pPathWidget->GetText());
 		m_RelativePath.CleanUp();

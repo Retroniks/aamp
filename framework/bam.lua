@@ -1,3 +1,18 @@
+PlatformLib = {
+	SDL = 0;
+	GLFW = 1;
+}
+
+local framework_platformlib = PlatformLib.GLFW
+
+function PreferFrameworkPlatformLib(lib)
+	framework_platformlib = lib
+end
+
+function IsPreferredFrameworkPlatformLib(lib)
+	return lib == framework_platformlib
+end
+
 Import(PathJoin(PathDir(ModuleFilename()), "build/system/buildsystem.lua"))
 
 AddConfig("debug", "build/configs/config_debug.lua")

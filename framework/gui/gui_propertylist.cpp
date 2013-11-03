@@ -226,7 +226,7 @@ public:
 		AcquireSelection();
 		ConfirmSelection();
 
-		if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_ENTER)
+		if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
 		{
 			if (m_bAnythingTyped)
 				UpdateProperty();

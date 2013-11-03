@@ -7,7 +7,10 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengl.h>
 #include <framework/base/debug/profile.h>
+#include <framework/drv/input_sdl/inputdrv_sdl.h>
 #include <framework/drv/render_opengl/renderdrv_opengl.h>
+
+F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
 
 // ----------------------------------------------------------------
 // Class:		FRenderDriver_OpenGL_SDL
@@ -24,34 +27,14 @@ public:
 	virtual void Uninstall();
 	virtual void PageFlip();
 
+	void PollEvents();
+
 private:
 	SDL_Window* m_pWindow;
 	SDL_GLContext m_pGLContext;
 };
 
 F_CLASS_REGISTER_EX(FRenderDriver_OpenGL_SDL, "OpenGLDrv");
-
-// ----------------------------------------------------------------
-// Function:	OnContextResize
-// Description: GLFW callback
-// ----------------------------------------------------------------
-static void OnContextResize(int w, int h)
-{
-	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
-	pDrv->OnContextResize(ivec2(w, h));
-}
-
-// ----------------------------------------------------------------
-// Function:	OnContextDestroy
-// Description: GLFW callback
-// ----------------------------------------------------------------
-static int OnContextDestroy()
-{
-	FRenderDriver_OpenGL* pDrv = FRenderDriver_OpenGL::ms_pInstance;
-	pDrv->OnContextDestroy();
-
-	return 0;
-}
 
 // ----------------------------------------------------------------
 // Function:	Install
@@ -114,17 +97,43 @@ void FRenderDriver_OpenGL_SDL::PageFlip()
 
 	SDL_GL_SwapWindow(m_pWindow);
 
+	PollEvents();
+
+	FRenderDriver_OpenGL::PageFlip();
+}
+
+// ----------------------------------------------------------------
+// Function:	PollEvents
+// Description: N/A
+// ----------------------------------------------------------------
+void FRenderDriver_OpenGL_SDL::PollEvents()
+{
+	FInputDriver_SDL* pInputDrv = m_pSystem->FindSubsystem<FInputDriver_SDL>();
 	SDL_Event Event;
-    while (SDL_PollEvent(&Event))
+
+	while (SDL_PollEvent(&Event))
 	{
 		switch (Event.type)
 		{
-		case SDL_QUIT:
-		case SDL_APP_TERMINATING:
-			OnContextDestroy();
-			break;
+			case SDL_QUIT:
+			case SDL_APP_TERMINATING:
+				OnContextDestroy();
+				break;
+			case SDL_WINDOWEVENT:
+				switch (Event.window.event)
+				{
+					case SDL_WINDOWEVENT_CLOSE:
+						OnContextDestroy();
+						break;
+					case SDL_WINDOWEVENT_RESIZED:
+						OnContextResize(ivec2(Event.window.data1, Event.window.data2));
+						break;
+				}
+				break;
+			default:
+				// Feed input driver
+				pInputDrv->HandleSDLEvent(Event);
+				break;
 		}
 	}
-
-	FRenderDriver_OpenGL::PageFlip();
 }

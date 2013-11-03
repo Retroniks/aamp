@@ -61,9 +61,9 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 
 	FTimer FrameLimiterTimer;
 	FInputEvent Event;
-	FInputDriver* pInputDrv = pSystem->GetSubsystem<FInputDriver>();
+	FInputDriver* pInputDrv = pSystem->FindSubsystem<FInputDriver>();
 
-	m_InputState = pInputDrv->CreateState();
+	m_InputState = pInputDrv->GetState();
 	m_StepInfo.Reset();
 
 	// Main loop

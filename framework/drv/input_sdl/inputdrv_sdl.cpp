@@ -4,40 +4,185 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <sdk/glfw/include/GL/glfw.h>
-#include <framework/base/libc.h>
-#include <framework/base/adt/string.h>
+#include <SDL2/SDL.h>
 #include <framework/base/time/stepinfo.h>
-#include <framework/input/inputdrv.h>
-
-// ----------------------------------------------------------------
-// Class:		FInputDriver_SDL
-// Description: N/A
-// ----------------------------------------------------------------
-class FInputDriver_SDL : public FInputDriver
-{
-	F_CLASS_DECLARE(FInputDriver_SDL, FInputDriver);
-
-public:
-	~FInputDriver_SDL() { Uninstall(); }
-
-	virtual bool Install() { return true; }
-	virtual void Uninstall() { }
-
-	virtual void StartTextInput() { }
-	virtual void StopTextInput() { }
-
-	virtual void ShowSystemMouseCursor() { }
-	virtual void HideSystemMouseCursor() { }
-
-	virtual void OnSystemUpdate(const FStepInfo&) { }
-
-	FInputState& GetLocalState() { return m_LocalState; }
-
-	static FInputDriver_SDL* ms_pThis;
-
-private:
-	FInputState m_LocalState;
-};
+#include "inputdrv_sdl.h"
 
 F_CLASS_REGISTER_EX(FInputDriver_SDL, "InputDrv");
+
+// ----------------------------------------------------------------
+// Function:	TranslateScanCode
+// Description: N/A
+// ----------------------------------------------------------------
+static int TranslateScanCode(SDL_Scancode Scancode)
+{
+	switch (Scancode)
+	{
+		case SDL_SCANCODE_0:			return F_INPUT_KEY_0;
+		case SDL_SCANCODE_1:			return F_INPUT_KEY_1;
+		case SDL_SCANCODE_2:			return F_INPUT_KEY_2;
+		case SDL_SCANCODE_3:			return F_INPUT_KEY_3;
+		case SDL_SCANCODE_4:			return F_INPUT_KEY_4;
+		case SDL_SCANCODE_5:			return F_INPUT_KEY_5;
+		case SDL_SCANCODE_6:			return F_INPUT_KEY_6;
+		case SDL_SCANCODE_7:			return F_INPUT_KEY_7;
+		case SDL_SCANCODE_8:			return F_INPUT_KEY_8;
+		case SDL_SCANCODE_9:			return F_INPUT_KEY_9;
+		case SDL_SCANCODE_A:			return F_INPUT_KEY_A;
+		case SDL_SCANCODE_B:			return F_INPUT_KEY_B;
+		case SDL_SCANCODE_C:			return F_INPUT_KEY_C;
+		case SDL_SCANCODE_D:			return F_INPUT_KEY_D;
+		case SDL_SCANCODE_E:			return F_INPUT_KEY_E;
+		case SDL_SCANCODE_F:			return F_INPUT_KEY_F;
+		case SDL_SCANCODE_G:			return F_INPUT_KEY_G;
+		case SDL_SCANCODE_H:			return F_INPUT_KEY_H;
+		case SDL_SCANCODE_I:			return F_INPUT_KEY_I;
+		case SDL_SCANCODE_J:			return F_INPUT_KEY_J;
+		case SDL_SCANCODE_K:			return F_INPUT_KEY_K;
+		case SDL_SCANCODE_L:			return F_INPUT_KEY_L;
+		case SDL_SCANCODE_M:			return F_INPUT_KEY_M;
+		case SDL_SCANCODE_N:			return F_INPUT_KEY_N;
+		case SDL_SCANCODE_O:			return F_INPUT_KEY_O;
+		case SDL_SCANCODE_P:			return F_INPUT_KEY_P;
+		case SDL_SCANCODE_Q:			return F_INPUT_KEY_Q;
+		case SDL_SCANCODE_R:			return F_INPUT_KEY_R;
+		case SDL_SCANCODE_S:			return F_INPUT_KEY_S;
+		case SDL_SCANCODE_T:			return F_INPUT_KEY_T;
+		case SDL_SCANCODE_U:			return F_INPUT_KEY_U;
+		case SDL_SCANCODE_V:			return F_INPUT_KEY_V;
+		case SDL_SCANCODE_W:			return F_INPUT_KEY_W;
+		case SDL_SCANCODE_X:			return F_INPUT_KEY_X;
+		case SDL_SCANCODE_Y:			return F_INPUT_KEY_Y;
+		case SDL_SCANCODE_Z:			return F_INPUT_KEY_Z;
+		case SDL_SCANCODE_SPACE:		return F_INPUT_KEY_SPACE;
+		case SDL_SCANCODE_ESCAPE:		return F_INPUT_KEY_ESC;
+		case SDL_SCANCODE_F1:			return F_INPUT_KEY_F1;
+		case SDL_SCANCODE_F2:			return F_INPUT_KEY_F2;
+		case SDL_SCANCODE_F3:			return F_INPUT_KEY_F3;
+		case SDL_SCANCODE_F4:			return F_INPUT_KEY_F4;
+		case SDL_SCANCODE_F5:			return F_INPUT_KEY_F5;
+		case SDL_SCANCODE_F6:			return F_INPUT_KEY_F6;
+		case SDL_SCANCODE_F7:			return F_INPUT_KEY_F7;
+		case SDL_SCANCODE_F8:			return F_INPUT_KEY_F8;
+		case SDL_SCANCODE_F9:			return F_INPUT_KEY_F9;
+		case SDL_SCANCODE_F10:			return F_INPUT_KEY_F10;
+		case SDL_SCANCODE_F11:			return F_INPUT_KEY_F11;
+		case SDL_SCANCODE_F12:			return F_INPUT_KEY_F12;
+		case SDL_SCANCODE_UP:			return F_INPUT_KEY_UP;
+		case SDL_SCANCODE_DOWN:			return F_INPUT_KEY_DOWN;
+		case SDL_SCANCODE_LEFT:			return F_INPUT_KEY_LEFT;
+		case SDL_SCANCODE_RIGHT:		return F_INPUT_KEY_RIGHT;
+		case SDL_SCANCODE_LSHIFT:		return F_INPUT_KEY_LSHIFT;
+		case SDL_SCANCODE_RSHIFT:		return F_INPUT_KEY_RSHIFT;
+		case SDL_SCANCODE_LCTRL:		return F_INPUT_KEY_LCTRL;
+		case SDL_SCANCODE_RCTRL:		return F_INPUT_KEY_RCTRL;
+		case SDL_SCANCODE_LALT:			return F_INPUT_KEY_LALT;
+		case SDL_SCANCODE_RALT:			return F_INPUT_KEY_RALT;
+		case SDL_SCANCODE_TAB:			return F_INPUT_KEY_TAB;
+		case SDL_SCANCODE_RETURN:		return F_INPUT_KEY_RETURN;
+		case SDL_SCANCODE_BACKSPACE:	return F_INPUT_KEY_BACKSPACE;
+		case SDL_SCANCODE_INSERT:		return F_INPUT_KEY_INSERT;
+		case SDL_SCANCODE_DELETE:		return F_INPUT_KEY_DELETE;
+		case SDL_SCANCODE_PAGEUP:		return F_INPUT_KEY_PAGEUP;
+		case SDL_SCANCODE_PAGEDOWN:		return F_INPUT_KEY_PAGEDOWN;
+		case SDL_SCANCODE_HOME:			return F_INPUT_KEY_HOME;
+		case SDL_SCANCODE_END:			return F_INPUT_KEY_END;
+		default:						return -1;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ShowSystemMouseCursor
+// Description: N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::ShowSystemMouseCursor()
+{
+	SDL_ShowCursor(1);
+}
+
+// ----------------------------------------------------------------
+// Function:	HideSystemMouseCursor
+// Description: N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::HideSystemMouseCursor()
+{
+	SDL_ShowCursor(0);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnSystemUpdate
+// Description: N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::OnSystemUpdate(const FStepInfo& StepInfo)
+{
+	m_State->Tick(StepInfo);
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleSDLEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
+{
+	FInputEvent InputEvent;
+
+	switch (Event.type)
+	{
+		case SDL_TEXTINPUT:
+			InputEvent.ConstructTextEvent(0, Event.text.text);
+			m_State->AddEvent(InputEvent);
+			return true;
+		case SDL_KEYUP:
+		case SDL_KEYDOWN:
+		{
+			int ScanCode = TranslateScanCode(Event.key.keysym.scancode);
+			if (ScanCode != -1)
+			{
+				if (Event.type == SDL_KEYDOWN)
+				{
+					m_State->UpdateScanCode(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE);
+
+					if (Event.key.repeat)
+					{
+						FInputEvent Event;
+						Event.ConstructScanCodeEvent(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
+						m_State->AddEvent(Event);
+					}
+				}
+				else if (Event.type == SDL_KEYUP)
+					m_State->UpdateScanCode(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ZERO);
+			}
+			return true;
+		}
+		case SDL_MOUSEMOTION:
+			m_State->UpdateMouse(Event.motion.which, ivec2(Event.motion.x, Event.motion.y), ivec2(Event.motion.xrel, Event.motion.yrel));
+			return true;
+		case SDL_MOUSEWHEEL:
+			if (Event.wheel.y > 0)
+			{
+				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Event.wheel.y, F_INPUT_FLAG_PRESS);
+				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
+			}
+			else if (Event.wheel.y < 0)
+			{
+				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Event.wheel.y, F_INPUT_FLAG_PRESS);
+				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
+			}
+			return true;
+		case SDL_MOUSEBUTTONUP:
+		case SDL_MOUSEBUTTONDOWN:
+		{
+			// Swap middle button (scroll) and right button
+			uint8 Button = Event.button.button;
+			if (Button == 2 || Button == 3)
+				Button ^= 1;
+
+			uint16 Value = Event.type == SDL_MOUSEBUTTONDOWN ? F_INPUT_VALUE_ONE : F_INPUT_VALUE_ZERO;
+			m_State->UpdateScanCode(Event.button.which,	FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value);
+			
+			return true;
+		}
+	}
+
+	return false;
+}

@@ -33,7 +33,8 @@ FPath::FPath(const FString& String, bool bIsFilename)
 	else if (!bIsFilename && !IsDirectoryPath())
 		m_Path += '/';
 
-	F_ASSERT(bIsFilename == IsFilePath());
+	if (m_Path.IsNonEmpty())
+		F_ASSERT(bIsFilename == IsFilePath());
 }
 
 // ----------------------------------------------------------------
@@ -69,9 +70,7 @@ void FPath::CleanUp()
 void FPath::Concatenate(const FPath& Path)
 {
 	F_ASSERT(IsDirectoryPath());
-
-	if (Path.BeginsWithSlash())
-		m_Path.PopBack();
+	F_ASSERT(!Path.BeginsWithSlash());
 
 	m_Path += Path;
 }
@@ -277,7 +276,7 @@ int FPath::GetNumDirectories() const
 // ----------------------------------------------------------------
 bool FPath::IsFilePath() const
 {
-	return !EndsWithSlash() || m_Path.IsEmpty();
+	return !EndsWithSlash() && !m_Path.IsEmpty();
 }
 
 // ----------------------------------------------------------------

@@ -32,12 +32,7 @@ public:
 
 	virtual void OnSystemUpdate(const FStepInfo&);
 
-	FInputState& GetLocalState() { return m_LocalState; }
-
 	static FInputDriver_GLFW* ms_pThis;
-
-private:
-	FInputState m_LocalState;
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_GLFW, "InputDrv");
@@ -112,7 +107,7 @@ static int TranslateKey(int Key)
 	case GLFW_KEY_LALT:			return F_INPUT_KEY_LALT;
 	case GLFW_KEY_RALT:			return F_INPUT_KEY_RALT;
 	case GLFW_KEY_TAB:			return F_INPUT_KEY_TAB;
-	case GLFW_KEY_ENTER:		return F_INPUT_KEY_ENTER;
+	case GLFW_KEY_ENTER:		return F_INPUT_KEY_RETURN;
 	case GLFW_KEY_BACKSPACE:	return F_INPUT_KEY_BACKSPACE;
 	case GLFW_KEY_INSERT:		return F_INPUT_KEY_INSERT;
 	case GLFW_KEY_DEL:			return F_INPUT_KEY_DELETE;
@@ -127,12 +122,12 @@ static int TranslateKey(int Key)
 
 static void MouseButtonCallback(int Button, int Action)
 {
-	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
+	FInputState* pState = FInputDriver_GLFW::ms_pThis->GetState();
 
 	if (Action == GLFW_PRESS)
-		rLocalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ONE);
+		pState->UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ONE);
 	else if (Action == GLFW_RELEASE)
-		rLocalState.UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ZERO);
+		pState->UpdateScanCode(0, FInputScanCode(F_INPUT_MOUSE_0 + Button), F_INPUT_VALUE_ZERO);
 }
 
 static void MouseWheelCallback(int Pos)
@@ -141,26 +136,26 @@ static void MouseWheelCallback(int Pos)
 	int Delta = Pos - LastPos;
 	LastPos = Pos;
 
-	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
+	FInputState* pState = FInputDriver_GLFW::ms_pThis->GetState();
 
 	if (Delta > 0)
 	{
-		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_PRESS);
-		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
+		pState->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Delta, F_INPUT_FLAG_PRESS);
+		pState->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
 	}
 	else if (Delta < 0)
 	{
-		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_PRESS);
-		rLocalState.UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
+		pState->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Delta, F_INPUT_FLAG_PRESS);
+		pState->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
 	}
 }
 
 static void KeyCallback(int Key, int Action)
 {
-	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
+	FInputState* pState = FInputDriver_GLFW::ms_pThis->GetState();
 
 	if (Action == GLFW_RELEASE && Key < 128)
-		rLocalState.RepeatStop(0, 0);
+		pState->RepeatStop(0, 0);
 
 	int TranslatedKey = TranslateKey(Key);
 	if (TranslatedKey < 0)
@@ -170,31 +165,31 @@ static void KeyCallback(int Key, int Action)
 
 	if (Action == GLFW_PRESS)
 	{
-		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ONE);
-		rLocalState.RepeatStart(0, ScanCode);
+		pState->UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ONE);
+		pState->RepeatStart(0, ScanCode);
 	}
 	else if (Action == GLFW_RELEASE)
 	{
-		rLocalState.UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ZERO);
-		rLocalState.RepeatStop(0, ScanCode);
+		pState->UpdateScanCode(0, ScanCode, F_INPUT_VALUE_ZERO);
+		pState->RepeatStop(0, ScanCode);
 	}
 }
 
 void CharCallback(int Char, int Action)
 {
-	FInputState& rLocalState = FInputDriver_GLFW::ms_pThis->GetLocalState();
+	FInputState* pState = FInputDriver_GLFW::ms_pThis->GetState();
 
 	if (Action == GLFW_PRESS)
 	{
 		FInputEvent Event;
-		Event.ConstructCharEvent(0, Char);
+		Event.ConstructTextEvent(0, Char);
 
-		rLocalState.AddEvent(Event);
-		rLocalState.RepeatStart(0, Char);
+		pState->AddEvent(Event);
+		pState->RepeatStart(0, Char);
 	}
 	else if (Action == GLFW_RELEASE)
 	{
-		rLocalState.RepeatStop(0, 0);
+		pState->RepeatStop(0, 0);
 	}
 }
 
@@ -229,37 +224,6 @@ void FInputDriver_GLFW::Uninstall()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnSystemUpdate
-// Description: N/A
-// ----------------------------------------------------------------
-void FInputDriver_GLFW::OnSystemUpdate(const FStepInfo& StepInfo)
-{
-	// Get mouse position
-	ivec2 MousePosition;
-	glfwGetMousePos(&MousePosition.x, &MousePosition.y);
-
-	static ivec2 LastMousePosition = MousePosition;
-	ivec2 MouseMovement = MousePosition - LastMousePosition;
-
-	m_LocalState.UpdateMouse(0, MousePosition, MouseMovement);
-
-	for (int i = m_States.GetLength(); i--;)
-	{
-		FSharedPtr<FInputState> State = m_States[i].Lock();
-
-		if (State)
-			*State = m_LocalState;
-		else
-			m_States.RemoveAt(i);
-	}
-
-	m_LocalState.ClearEvents();
-	m_LocalState.Tick(StepInfo);
-
-	LastMousePosition = MousePosition;
-}
-
-// ----------------------------------------------------------------
 // Function:	ShowSystemMouseCursor
 // Description: N/A
 // ----------------------------------------------------------------
@@ -275,4 +239,23 @@ void FInputDriver_GLFW::ShowSystemMouseCursor()
 void FInputDriver_GLFW::HideSystemMouseCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnSystemUpdate
+// Description: N/A
+// ----------------------------------------------------------------
+void FInputDriver_GLFW::OnSystemUpdate(const FStepInfo& StepInfo)
+{
+	// Get mouse position
+	ivec2 MousePosition;
+	glfwGetMousePos(&MousePosition.x, &MousePosition.y);
+
+	static ivec2 LastMousePosition = MousePosition;
+	ivec2 MouseMovement = MousePosition - LastMousePosition;
+
+	m_State->UpdateMouse(0, MousePosition, MouseMovement);
+	m_State->Tick(StepInfo);
+
+	LastMousePosition = MousePosition;
 }

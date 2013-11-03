@@ -149,7 +149,7 @@ enum FInputScanCode
 	F_INPUT_KEY_LALT,
 	F_INPUT_KEY_RALT,
 	F_INPUT_KEY_TAB,
-	F_INPUT_KEY_ENTER,
+	F_INPUT_KEY_RETURN,
 	F_INPUT_KEY_BACKSPACE,
 	F_INPUT_KEY_INSERT,
 	F_INPUT_KEY_DELETE,
@@ -175,8 +175,7 @@ enum FInputFlag
 enum FInputEventType
 {
 	F_INPUT_EVENTTYPE_SCANCODE,						// Scancode event
-	F_INPUT_EVENTTYPE_CHAR,							// Single character
-	F_INPUT_EVENTTYPE_TEXT,							// Multiple characters. Emiited between StartTextInput and EndTextInput calls
+	F_INPUT_EVENTTYPE_TEXT,							// One or multiple characters
 };
 
 // ----------------------------------------------------------------
@@ -219,31 +218,14 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FInputEventChar
-// Description: N/A
-// ----------------------------------------------------------------
-class FInputEventChar
-{
-public:
-	// Construct event
-	void Construct(char Char) { m_Char = Char; }
-
-	// Returns the actual character
-	char GetChar() const { return m_Char; }
-	// Returns the actual character as a string
-	FString GetCharAsString() const;
-
-private:
-	char m_Char;
-};
-
-// ----------------------------------------------------------------
 // Class:		FInputEventText
 // Description: N/A
 // ----------------------------------------------------------------
 class FInputEventText
 {
 public:
+	// Construct event
+	void Construct(const char Char);
 	// Construct event
 	void Construct(const char* pText);
 
@@ -263,8 +245,8 @@ class FInputEvent
 public:
 	// Construct scan code event
 	void ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, uint16 Value, uint8 Flags);
-	// Construct char event
-	void ConstructCharEvent(int iDevice, char Char);
+	// Constrcut text event
+	void ConstructTextEvent(int iDevice, const char Char);
 	// Constrcut text event
 	void ConstructTextEvent(int iDevice, const char* pText);
 
@@ -273,15 +255,11 @@ public:
 
 	// Returns true if this is a scan code event
 	bool IsScanCodeEvent() const { return m_Type == F_INPUT_EVENTTYPE_SCANCODE; }
-	// Returns true if this is a single character event
-	bool IsCharEvent() const { return m_Type == F_INPUT_EVENTTYPE_CHAR; }
 	// Returns true if this is a text event
 	bool IsTextEvent() const { return m_Type == F_INPUT_EVENTTYPE_TEXT; }
 
 	// Return the scan code event
 	const FInputEventScanCode& GetScanCodeEvent() const;
-	// Return the character event
-	const FInputEventChar& GetCharEvent() const;
 	// Return the text event
 	const FInputEventText& GetTextEvent() const;
 
@@ -292,7 +270,6 @@ private:
 	union
 	{
 		FInputEventScanCode m_ScanCodeEvent;
-		FInputEventChar m_CharEvent;
 		FInputEventText m_TextEvent;
 	};
 };
@@ -374,9 +351,9 @@ private:
 	LRepeatState m_RepeatChar;
 	LRepeatState m_RepeatScanCode;
 
-	uint32 m_FrameIndex;
+	uint32 m_Frame;
 
-	uint32 m_ScanCodeFrameIndex[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	uint32 m_ScanCodeFrame[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	uint16 m_ScanCodeValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	uint8 m_ScanCodeState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 };
@@ -390,6 +367,9 @@ class FInputDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FInputDriver, FDeviceDriver);
 
 public:
+	FInputDriver();
+	~FInputDriver();
+
 	// Install driver
 	virtual bool Install() pure;
 	// Uninstall driver
@@ -405,8 +385,8 @@ public:
 	// Hides the operating system mouse cursor
 	virtual void HideSystemMouseCursor() { }
 
-	// Creates a new input state
-	FSharedPtr<FInputState> CreateState();
+	// Returns the input state object
+	FSharedPtr<FInputState> GetState() { return m_State; }
 
 	// Translate scan code to string
 	static FString TranslateScanCodeToName(FInputScanCode);
@@ -414,5 +394,5 @@ public:
 	static FInputScanCode TranslateNameToScanCode(const FString&);
 
 protected:
-	FArray< FWeakPtr<FInputState> > m_States;
+	FSharedPtr<FInputState> m_State;
 };

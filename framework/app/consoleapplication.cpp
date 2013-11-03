@@ -40,7 +40,7 @@ int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 	FInputEvent Event;
 	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
 
-	m_InputState = InputDrv->CreateState();
+	m_InputState = InputDrv->GetState();
 
 	// Main loop
 	while (!m_bTerminate)

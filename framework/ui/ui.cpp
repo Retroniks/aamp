@@ -361,8 +361,6 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 				HandleEscape();
 		}
 	}
-	else if (InputEvent.IsCharEvent() && m_pFocusedWidgetArranged)
-		FocusedWidget->OnKeyboardType(*m_pFocusedWidgetArranged, InputState, InputEvent, InputEvent.GetCharEvent().GetCharAsString());
 	else if (InputEvent.IsTextEvent() && m_pFocusedWidgetArranged)
 		FocusedWidget->OnKeyboardType(*m_pFocusedWidgetArranged, InputState, InputEvent, InputEvent.GetTextEvent().GetText());
 }

@@ -319,7 +319,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 	if (EventInput->GetInputEvent().IsScanCodeEvent())
 	{
 		const FInputEventScanCode& ScanCodeEvent = EventInput->GetInputEvent().GetScanCodeEvent();
-		if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ENTER)
+		if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_RETURN)
 		{
 			// Enter: Update value and kill focus
 			SetPropertyValueFromString(m_TextBox->GetText());

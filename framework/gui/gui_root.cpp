@@ -42,8 +42,8 @@ bool FGUIRoot::Initialize(const ivec2& Size)
 	F_ASSERT(GetThis());
 
 	FSystem& rSystem = FSystem::GetInstance();
-	FInputDriver* pInputDrv = rSystem.GetSubsystem<FInputDriver>();
-	FRenderDriver* pRenderDrv = rSystem.GetSubsystem<FRenderDriver>();
+	FInputDriver* pInputDrv = rSystem.FindSubsystem<FInputDriver>();
+	FRenderDriver* pRenderDrv = rSystem.FindSubsystem<FRenderDriver>();
 
 	m_pRoot = this;
 

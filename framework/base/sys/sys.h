@@ -104,7 +104,7 @@ public:
 	// Remove subsystem instance
 	void RemoveSubsystem(FSubsystem*);
 	// Returns a pointer to the subsystem of the specified type
-	template <typename T> T* GetSubsystem();
+	template <typename T> T* FindSubsystem();
 	// Update all subsystems
 	void Update(const FStepInfo&);
 
@@ -167,11 +167,11 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Function:	GetSubsystem
+// Function:	FindSubsystem
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T* FSystem::GetSubsystem()
+T* FSystem::FindSubsystem()
 {
 	for (int i = m_Subsystems.GetLength(); i--;)
 	{

@@ -182,7 +182,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 				m_SelectionStart = m_CaretPosition = i0;
 			}
 			break;
-		case F_INPUT_KEY_ENTER:
+		case F_INPUT_KEY_RETURN:
 			if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
 			{
 				InsertText("\n");
