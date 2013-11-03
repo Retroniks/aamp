@@ -19,6 +19,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #ifdef F_PLATFORM_WINDOWS
 	F_CLASS_LINK(FInputDriver_WinConsole);
 #else
+	F_CLASS_LINK(FInputDriver_NixConsole);
 #endif
 
 #ifdef F_CPU_FEATURE_64BIT
