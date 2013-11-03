@@ -411,7 +411,7 @@ bool XMoudlePlayer::TranslateOption(const char* pArg, const char** ppRetValue, i
 // ----------------------------------------------------------------
 void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent& Event)
 {
-	char Char = Event.GetCharEvent().GetChar();
+	char Char = Event.GetTextEvent().GetText()[0];
 
 	if (Char == 'N')
 	{
