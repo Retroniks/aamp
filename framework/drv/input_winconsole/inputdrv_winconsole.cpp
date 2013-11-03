@@ -33,9 +33,6 @@ public:
 	virtual void OnSystemUpdate(const FStepInfo&);
 
 	int ReadKey();
-
-private:
-	FInputState m_LocalState;
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
@@ -46,27 +43,16 @@ F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
 // ----------------------------------------------------------------
 void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 {
-	int Key = ReadKey();
+	m_State->ClearEvents();
+	m_State->Tick(StepInfo);
 
+	const int Key = ReadKey();
 	if (FStringTools::IsGraph(Key))
 	{
 		FInputEvent Event;
-		Event.ConstructCharEvent(0, (char)Key);
-		m_LocalState.AddEvent(Event);
+		Event.ConstructTextEvent(0, (char)Key);
+		m_State->AddEvent(Event);
 	}
-
-	for (int i = m_States.GetLength(); i--;)
-	{
-		FSharedPtr<FInputState> State = m_States[i].Lock();
-
-		if (State)
-			*State = m_LocalState;
-		else
-			m_States.RemoveAt(i);
-	}
-
-	m_LocalState.ClearEvents();
-	m_LocalState.Tick(StepInfo);
 }
 
 // ----------------------------------------------------------------

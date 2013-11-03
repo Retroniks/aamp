@@ -3,7 +3,7 @@ PlatformLib = {
 	GLFW = 1;
 }
 
-local framework_platformlib = PlatformLib.GLFW
+local framework_platformlib = PlatformLib.SDL
 
 function PreferFrameworkPlatformLib(lib)
 	framework_platformlib = lib
