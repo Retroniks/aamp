@@ -7,6 +7,7 @@
 
 #if defined F_PLATFORM_LINUX || defined F_PLATFORM_OSX
 
+#include <glob.h>
 #include <cstdio>
 #include <cstdlib>
 #include <fcntl.h>
@@ -45,7 +46,7 @@ static void SetupSignalCallbacks()
 {
 	signal(SIGHUP, SignalCallback_Break);
 	signal(SIGINT, SignalCallback_Break);
-	signal(SIGKILL, SignalCallback_Break);
+	signal(SIGTERM, SignalCallback_Break);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -125,22 +126,39 @@ void FSystem::StackTraceFree(FStackTrace& StackTrace)
 bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
 	FPath DirectoryPath = PathPattern.GetDirectories();
-	FString Pattern = PathPattern.GetFilename();
-	FString StatPath;
+	FPath Pattern = PathPattern.GetFilename();
 
-	if (Pattern.IsEmpty())
-		Pattern = "*.*";
+	struct stat Stat;
+	struct dirent* pEntry;
 
-	FArrayInplace<FPath, 16, true> Directories;
-
-	// Walk files and find directories
+	// Walk files
 	{
-		DIR* hDir = opendir(DirectoryPath.GetPtr());
+		glob_t GlobResult;
+		glob(PathPattern.GetPtr(), GLOB_TILDE, 0, &GlobResult);
+
+		for (int i = 0; i < GlobResult.gl_pathc; i++)
+		{
+			const char* pEntry = GlobResult.gl_pathv[i];
+
+			stat(pEntry, &Stat);
+
+			if (!S_ISDIR(Stat.st_mode))
+			{
+				FPath Filename = FPath::FilenameConstruct(pEntry).GetFilename();
+				pCallback->OnWalkFile(DirectoryPath, Filename);
+			}
+		}
+
+		globfree(&GlobResult);
+	}
+
+	// Walk directories
+	{
+		DIR* hDir = opendir(DirectoryPath.IsEmpty() ? "." : DirectoryPath.GetPtr());
 		if (hDir == nullptr)
 			return false;
 
-		struct stat Info;
-		struct dirent* pEntry;
+		FString StatPath;
 
 		while ((pEntry = readdir(hDir)) != nullptr)
 		{
@@ -151,35 +169,26 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			StatPath += DirectoryPath;
 			StatPath += pEntry->d_name;
 
-			stat(StatPath.GetPtr(), &Info);
+			stat(StatPath.GetPtr(), &Stat);
 
-			if (S_ISDIR(Info.st_mode))
+			if (S_ISDIR(Stat.st_mode))
 			{
-				Directories.PushBack(FPath::DirectoryConstruct(pEntry->d_name));
-			}
-			else
-			{
-				pCallback->OnWalkFile(DirectoryPath, FPath::FilenameConstruct(pEntry->d_name));
+				FPath Directory = FPath::DirectoryConstruct(pEntry->d_name);
+
+				pCallback->OnEnterDirectory(DirectoryPath, Directory);
+
+				if (bRecursive)
+				{
+					FPath NewPathPattern = FPath::DirectoryConstruct(StatPath);
+					NewPathPattern.SetFilename(Pattern);
+					FFileSystem::Walk(NewPathPattern, true, pCallback);
+				}
+
+				pCallback->OnLeaveDirectory(DirectoryPath, Directory);
 			}
 		}
 
-		closedir(hDir);
-	}
-
-	// Walk directories
-	for (int i = 0; i < Directories.GetLength(); i++)
-	{
-		pCallback->OnEnterDirectory(DirectoryPath, Directories[i]);
-
-		if (bRecursive)
-		{
-			FPath NewPathPattern = DirectoryPath;
-			NewPathPattern += Directories[i];
-			NewPathPattern.SetFilename(Pattern);
-			FFileSystem::Walk(NewPathPattern, true, pCallback);
-		}
-
-		pCallback->OnLeaveDirectory(DirectoryPath, Directories[i]);
+		closedir(hDir);		
 	}
 
 	return true;

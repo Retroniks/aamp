@@ -14,6 +14,10 @@
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/audiodrv.h>
 
+#ifdef F_PLATFORM_LINUX
+#	include <sdk/portaudio/pa_linux_alsa.h>
+#endif
+
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_PortAudio
 // Description: N/A
@@ -122,7 +126,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 		return false;
 	}
 
-	// Install Stream
+	// Open Stream
 	PaStreamParameters StreamParams;
 
 	const int32 nFrames = 128;
@@ -147,7 +151,13 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 		return false;
 	}
 
+#ifdef F_PLATFORM_LINUX
+	// Enable ALSA real-time scheduling
+	PaAlsa_EnableRealtimeScheduling(m_pStream, true);
+#endif
+
 #ifdef F_CONFIG_DEBUG
+	// Print stream information
 	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );

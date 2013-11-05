@@ -64,15 +64,18 @@ public:
 	static int Parse(const char* pStr, const char* pFormat, ...);
 	// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments
 	static int ParseArgList(const char* pStr, const char* pFormat, va_list ArgList);
+
 	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
 	static char* Format(char* pDest, int BufferSize, const char* pFormat, ...);
 	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
 	static char* FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
-
 	// Format a number using a thousands operator, eg 1000000 -> 1 000 000
 	static FString FormatThousands(int64 Number);
 	// Format bytes into kibi, mibi and gibi-bytes
 	static FString FormatSizeAutomatic(uint64 Bytes);
+
+	// Returns true if the string matches the pattern consisting of *?
+	static bool MatchWildcards(const char* pString, const char* pPattern);
 };
 
 // ----------------------------------------------------------------

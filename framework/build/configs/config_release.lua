@@ -20,5 +20,7 @@ function Config:Execute()
 
 		config.settings.cc.flags:Add("/Z7")
 		config.settings.link.flags:Add("/DEBUG")
+	else
+		config.settings.cc.flags:Add("-O3")
 	end
 end

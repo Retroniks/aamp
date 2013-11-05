@@ -301,6 +301,46 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 	return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
 }
 
+// ----------------------------------------------------------------
+// Function:	MatchWildcards
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
+{
+	// http://www.codeproject.com/Articles/188256/A-Simple-Wildcard-Matching-Function
+
+	const char *mp;
+	const char *cp = NULL;
+ 
+	while (*pString) 
+	{
+		if (*pPattern == '*') 
+		{
+			if (!*++pPattern) 
+				return true;
+			mp = pPattern;
+			cp = pString + 1;
+		} 
+		else if (*pPattern == '?' || *pPattern == *pString)
+		{
+			pPattern++;
+			pString++;
+		}
+		else if (!cp)
+			return false;
+		else 
+		{
+			pPattern = mp;
+			pString = cp++;
+		}
+	}
+ 
+	while (*pPattern == '*')
+		pPattern++;
+ 
+	return !*pPattern;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
