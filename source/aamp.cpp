@@ -412,17 +412,17 @@ bool XMoudlePlayer::TranslateOption(const char* pArg, const char** ppRetValue, i
 // ----------------------------------------------------------------
 void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent& Event)
 {
-	char Char = Event.GetTextEvent().GetText()[0];
+	const char Char = FStringTools::ToLower( Event.GetTextEvent().GetText()[0] );
 
-	if (Char == 'N')
+	if (Char == 'n')
 	{
 		PlayNextSong();
 	}
-	else if (Char == 'P')
+	else if (Char == 'p')
 	{
 		PlayPreviousSong();
 	}
-	else if (Char == 'S')
+	else if (Char == 's')
 	{
 		m_Playlist.Shuffle(true);
 		PrintPlaylist();
@@ -431,7 +431,7 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 	//{
 	//	m_Replayer->PlaybackPause();
 	//}
-	else if (Char == 'Q')
+	else if (Char == 'q')
 	{
 		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 	}
@@ -651,10 +651,14 @@ void XMoudlePlayer::PrintPlayback()
 	const int nFracValues = 3;
 
 	const FTerminalUtil::LColor FractionToColor[nFracValues] = { FTerminalUtil::COLOR_WHITE, FTerminalUtil::COLOR_DWHITE, FTerminalUtil::COLOR_GRAY };
+
+#ifdef F_PLATFORM_WINDOWS
 	const uint8 FractionToChar[nFracValues] = { 0xB1, 0xB1, 0xB1 }; // Extended ASCII
+#else
+	const uint8 FractionToChar[nFracValues] = { '+', '+', '+' }; // Normal ASCII
+#endif
 
 	int nTracks = m_Song.GetNumTracks();
-	int nTracksMin16 = FMin(16, nTracks);
 
 	if (m_bRenderPlaybackFrame)
 	{
