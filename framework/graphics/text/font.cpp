@@ -23,7 +23,7 @@ struct FFreeTypeInitializer
 public:
 	FFreeTypeInitializer()
 	{
-		F_VERIFY( FT_Init_FreeType(&g_FTLibrary) );
+		F_VERIFY( FT_Init_FreeType(&g_FTLibrary) == 0 );
 	}
 	~FFreeTypeInitializer()
 	{
