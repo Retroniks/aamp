@@ -246,8 +246,7 @@ void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 FString FPropertyWidget::GetPropertyValueAsString() const
 {
 	FString Value;
-	bool bValueOK = m_pPropertyGrid->GetProperty(m_Key).GetValueAsString(Value);
-	F_ASSERT(bValueOK);
+	F_VERIFY( m_pPropertyGrid->GetProperty(m_Key).GetValueAsString(Value) );
 	return Value;
 }
 

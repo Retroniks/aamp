@@ -300,8 +300,7 @@ public:
 
 	void CheckStatus()
 	{
-		int Status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-		F_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE);
+		F_VERIFY( glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE );
 	}
 
 	GLuint m_hFramebufferGL;
@@ -423,7 +422,7 @@ FRenderDriver_OpenGL* FRenderDriver_OpenGL::ms_pInstance = nullptr;
 
 static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
-	const char* pSeverity;
+	const char* pSeverity = "<?>";
 	if (severity == GL_DEBUG_SEVERITY_HIGH)
 		pSeverity = "HIGH";
 	else if (severity == GL_DEBUG_SEVERITY_MEDIUM)

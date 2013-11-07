@@ -142,9 +142,9 @@ public:
 	operator vec3 () const { return vec3(GetRedF32(), GetGreenF32(), GetBlueF32()); }
 
 public:
-	uint8 m_B;
-	uint8 m_G;
 	uint8 m_R;
+	uint8 m_G;
+	uint8 m_B;
 	uint8 m_A;
 };
 

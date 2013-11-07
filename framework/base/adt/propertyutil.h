@@ -264,7 +264,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 	LScanner Scanner;
 
 	FString LastIdentifier;
-	FProperty::LType LastType;
+	FProperty::LType LastType = FProperty::T_UNASSIGNED;
 	FArray<FPropertyTree<T>*> RegStack;
 
 	LToken Token = T_UNASSIGNED;
@@ -442,8 +442,7 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Co
 		FString ValueStr;
 		const FProperty* pProperty = *PropertyIt;
 		const char* pTypeStr = pProperty->GetTypeAsString();
-		bool bValueOK = pProperty->GetValueAsString(ValueStr);
-		F_ASSERT(bValueOK);
+		F_VERIFY( pProperty->GetValueAsString(ValueStr) );
 
 		WriteNewLine(rStream, Indentation);
 		FStreamUtil::WriteString(rStream, pTypeStr);

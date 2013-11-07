@@ -33,8 +33,11 @@ FPath::FPath(const FString& String, bool bIsFilename)
 	else if (!bIsFilename && !IsDirectoryPath())
 		m_Path += '/';
 
+	// Just to verify
 	if (m_Path.IsNonEmpty())
+	{
 		F_ASSERT(bIsFilename == IsFilePath());
+	}
 }
 
 // ----------------------------------------------------------------

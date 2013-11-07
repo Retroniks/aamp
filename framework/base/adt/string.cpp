@@ -309,7 +309,7 @@ bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
 {
 	// http://www.codeproject.com/Articles/188256/A-Simple-Wildcard-Matching-Function
 
-	const char *mp;
+	const char *mp = NULL;
 	const char *cp = NULL;
  
 	while (*pString) 

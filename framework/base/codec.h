@@ -55,8 +55,8 @@ class FCodec_Huffman : public FCodec
 	// ----------------------------------------------------------------
 	struct LHuffmanNode
 	{
-		LHuffmanNode() : m_Byte(0), m_Count(0) { m_pChilds[0] = m_pChilds[1] = nullptr; }
-		LHuffmanNode(uint8 Byte, uint32 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = nullptr; }
+		LHuffmanNode() : m_Count(0), m_Byte(0) { m_pChilds[0] = m_pChilds[1] = nullptr; }
+		LHuffmanNode(uint8 Byte, uint32 Count) : m_Count(Count), m_Byte(Byte) { m_pChilds[0] = m_pChilds[1] = nullptr; }
 
 		void ReadTable(FBitReader&, LNodeAllocator&);
 		void WriteTable(FBitWriter&) const;

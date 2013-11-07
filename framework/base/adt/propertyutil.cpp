@@ -202,7 +202,6 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 	LToken Token = T_UNASSIGNED;
 	LToken LastToken = T_UNASSIGNED;
 
-	int LineNumber = 0;
 	int ExpectedTokens = T_IDENTIFIER;
 
 	while (Scanner.ParseNext(File))
@@ -276,8 +275,7 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringK
 		FPropertyTreeStringKey::LConstPropertyIterator PropertyIt = Properties.GetPropertyIterator();
 		while (PropertyIt.IsValid())
 		{
-			bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
-			F_ASSERT(bValueOK);
+			F_VERIFY( (*PropertyIt)->GetValueAsString(Value) );
 
 			FStreamUtil::WriteString(File, PropertyIt.GetKey());
 			FStreamUtil::WriteString(File, "=");
@@ -296,8 +294,7 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringK
 		FPropertyTreeStringKey::LPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
 		while (PropertyIt.IsValid())
 		{
-			bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
-			F_ASSERT(bValueOK);
+			F_VERIFY( (*PropertyIt)->GetValueAsString(Value) );
 
 			FStreamUtil::WriteString(File, PropertyIt.GetKey());
 			FStreamUtil::WriteString(File, "=");

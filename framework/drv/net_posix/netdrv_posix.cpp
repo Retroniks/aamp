@@ -131,8 +131,7 @@ FNetAddress4::FNetAddress4(uint8 Addr0, uint8 Addr1, uint8 Addr2, uint8 Addr3, u
 // ----------------------------------------------------------------
 FNetAddress4::FNetAddress4(const FString& Hostname, uint16 Port)
 {
-	bool bSuccess = Set(Hostname, Port);
-	F_ASSERT(bSuccess);
+	F_VERIFY( Set(Hostname, Port) );
 }
 
 // ----------------------------------------------------------------

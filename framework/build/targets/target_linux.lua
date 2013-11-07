@@ -5,13 +5,15 @@ function Target.Execute()
 		SetDriversClangMod(target.settings)
 	else
 		SetDriversGCCMod(target.settings)
+
+		target.settings.cc.flags:Add("-Wno-parentheses");
 	end
 
-	target.settings.cc.flags_cxx:Add("-std=c++0x")
+	target.settings.cc.flags_cxx:Add("-std=c++11")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
-	target.settings.cc.flags:Add("-Wfatal-errors")
+	--target.settings.cc.flags:Add("-Werror")
+	--target.settings.cc.flags:Add("-Wfatal-errors")
 	target.settings.cc.flags:Add("-Wall")
-	target.settings.cc.flags:Add("-Wno-reorder")
 	
 	--defines
 	target.settings.cc.defines:Add("F_PLATFORM_LINUX=1")

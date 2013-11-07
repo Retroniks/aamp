@@ -36,7 +36,7 @@ private:
 class FCachedDesiredSize
 {
 public:
-	FCachedDesiredSize() : m_bDirty(true), m_pStyle(nullptr) { }
+	FCachedDesiredSize() : m_pStyle(nullptr), m_bDirty(true) { }
 
 	// Assigns a new size and clear dirty flag
 	void Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize) { m_pStyle = pStyleSheet; m_DesiredSize = DesiredSize; m_bDirty = false; }

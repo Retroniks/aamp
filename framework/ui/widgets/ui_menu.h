@@ -90,8 +90,6 @@ public:
 private:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
-
-	const FUIBrush* m_pBrush;
 };
 
 // ----------------------------------------------------------------

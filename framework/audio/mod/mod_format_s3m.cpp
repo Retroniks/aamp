@@ -287,8 +287,8 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 	if (NumOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS || NumInstruments > MOD_MAX_INSTRUMENTS)
 		return false;
 
-	uint16 Tracker = CreatedWith >> 12;
-	uint16 Version = CreatedWith & 0xFFF;
+//	uint16 Tracker = CreatedWith >> 12;
+//	uint16 Version = CreatedWith & 0xFFF;
 
 	// Check flags
 	m_FormatFlags = Flags;

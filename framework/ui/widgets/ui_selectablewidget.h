@@ -54,7 +54,7 @@ class FSelectableWidget : public FWidget
 	friend class FSelectableWidgetGroup;
 
 public:
-	FSelectableWidget() : m_bSelected(false), m_bSelectOnMouseRelease(false) { }
+	FSelectableWidget() : m_bSelectOnMouseRelease(false), m_bSelected(false) { }
 	~FSelectableWidget() { }
 
 	// Click event

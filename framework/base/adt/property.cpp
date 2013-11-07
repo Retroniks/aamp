@@ -25,7 +25,7 @@ static const char* g_pTypeNames[FProperty::T_MAX_TYPES] = {
 // Function:	FProperty
 // Description: N/A
 // ----------------------------------------------------------------
-FProperty::FProperty() : m_Type(T_UNASSIGNED), m_Value_pString(nullptr)
+FProperty::FProperty() : m_Value_pString(nullptr), m_Type(T_UNASSIGNED)
 {
 }
 
@@ -33,7 +33,7 @@ FProperty::FProperty() : m_Type(T_UNASSIGNED), m_Value_pString(nullptr)
 // Function:	FProperty
 // Description: N/A
 // ----------------------------------------------------------------
-FProperty::FProperty(const FProperty& Other) : m_Type(T_UNASSIGNED), m_Value_pString(nullptr)
+FProperty::FProperty(const FProperty& Other) : m_Value_pString(nullptr), m_Type(T_UNASSIGNED)
 {
 	*this = Other;
 }

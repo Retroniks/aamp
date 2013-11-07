@@ -325,7 +325,7 @@ public:
 		if (VolumeColumn > 0)
 			SetVolume(VolumeColumn - 1);
 
-		switch (m_Note.m_Effect)
+		switch (Effect)
 		{
 			case 0x0:
 				break;

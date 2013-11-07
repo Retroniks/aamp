@@ -23,8 +23,7 @@ struct FFreeTypeInitializer
 public:
 	FFreeTypeInitializer()
 	{
-		int Error = FT_Init_FreeType(&g_FTLibrary);
-		F_ASSERT2(!Error, "FreeType initialization failed");
+		F_VERIFY( FT_Init_FreeType(&g_FTLibrary) );
 	}
 	~FFreeTypeInitializer()
 	{

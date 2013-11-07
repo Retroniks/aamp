@@ -498,10 +498,7 @@ void FMatrix4::Transpose3x3()
 FMatrix4 FMatrix4::GetInverse() const
 {
 	FMatrix4 M = *this;
-
-	const bool bInverted = M.Inverse();
-	F_ASSERT2(bInverted, "Matrix not invertible")
-
+	F_VERIFY( M.Inverse() );
 	return M;
 }
 

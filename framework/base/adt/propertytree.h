@@ -478,7 +478,7 @@ TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key) const
 		return Value;
 
 	F_ASSERT2(false, "FPropertyTree::GetValue failed. The specified key was not found.");
-	return Value;
+	return TVALUE();
 }
 
 // ----------------------------------------------------------------
@@ -495,8 +495,7 @@ TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key, const TVALUE& DefaultValue) c
 	if (It && (*It)->GetValue(Value))
 		return Value;
 
-	Value = DefaultValue;
-	return Value;
+	return DefaultValue;
 }
 
 // ----------------------------------------------------------------
