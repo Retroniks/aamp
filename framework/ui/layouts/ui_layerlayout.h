@@ -55,8 +55,10 @@ public:
 
 	// Adds a new layer to the stack and returns a handle to it [thread-safe]
 	FSharedPtr<FLayer> AddLayer(const FSharedPtr<FWidget>& Widget, const FSharedPtr<FWidget>& AlignRelative, FLayer::LSizeRule SizeRule, bool bAnimate);
-	// Removes the layer with the specified handle [thread-safe]
+	// Removes the specified layer [thread-safe]
 	bool RemoveLayer(const FSharedPtr<FLayer>&);
+	// Returns true if the specified layer is the last [thread-safe]
+	bool IsLastLayer(const FSharedPtr<FLayer>&) const;
 
 protected:
 	// Calculates the desired size

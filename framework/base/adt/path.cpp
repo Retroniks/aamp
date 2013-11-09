@@ -58,11 +58,8 @@ void FPath::CleanUp()
 	int FindPosition;
 	while ((FindPosition = m_Path.Find("/..")) > 0)
 	{
-		int RemoveFrom = FMax(0, m_Path.FindReverse('/', FindPosition - 1));
-		int RemoveCount = FindPosition - RemoveFrom + 3;
-
-		while (RemoveCount-- > 0)
-			m_Path.RemoveAt(RemoveFrom);
+		int RemoveFrom = m_Path.FindReverse('/', FindPosition - 1) + 1;
+		m_Path.RemoveRange(RemoveFrom, FindPosition + 4);
 	}
 }
 

@@ -172,7 +172,7 @@ private:
 	// All image definitions
 	FMap<uint32, FStyle> m_Styles;
 	// Color palette
-	FMap<uint32, FColor32> m_ColorPalette;
+	FMap<FHashKey, FColor32> m_ColorPalette;
 	// Type faces
 	FMap<uint32, FSharedPtr<FFont> > m_Fonts;
 	// Skin texture

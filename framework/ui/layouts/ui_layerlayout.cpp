@@ -167,3 +167,16 @@ bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	return m_Layers.Remove(Layer);
 }
+
+// ----------------------------------------------------------------
+// Function:	IsLastLayer
+// Description: N/A
+// ----------------------------------------------------------------
+bool FLayerLayout::IsLastLayer(const FSharedPtr<FLayer>& Layer) const
+{
+	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	if (m_Layers.IsNonEmpty())
+		return m_Layers.GetLast() == Layer;
+	else
+		return false;
+}

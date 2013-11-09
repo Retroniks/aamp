@@ -401,8 +401,6 @@ FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
 
 	if (FPropertyUtil::ReadText(Filename, Properties))
 	{
-		F_ASSERT(FSystem::ThreadIsMain());
-
 		// Create widgets
 		FSharedPtr<FWidget> Widget = CreateFromLayout(Properties);
 

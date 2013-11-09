@@ -102,7 +102,7 @@ void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 void FMenu::Close()
 {
 	FSharedPtr<FLayerLayout> LayerLayout = m_LayerLayout.Lock();
-	if (LayerLayout)
+	if (LayerLayout && LayerLayout->IsLastLayer(m_Layer.Lock()))
 	{
 		F_VERIFY( LayerLayout->RemoveLayer(m_Layer.Lock()) );
 		m_LayerLayout.Reset();
@@ -225,7 +225,7 @@ bool FMenuItemButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const 
 {
 	ArrangedWidget.InvokeEvent(m_Event, nullptr);
 
-	CloseMenu(ArrangedWidget);
+	//CloseMenu(ArrangedWidget);
 
 	return true;
 }

@@ -219,11 +219,11 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 	// Load color palette
 	{
 		const FPropertyTreeHashKey& Palette = Properties.GetContainer("PALETTE");
-		vec4 Color;
+		ivec4 Color;
 
 		for (auto It = Palette.GetPropertyIterator(); It; ++It)
 		{
-			(*It)->GetValue(Color);
+			F_VERIFY( (*It)->GetValue(Color) );
 			m_ColorPalette[It.GetKey()] = Color;
 		}
 	}

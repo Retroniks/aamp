@@ -73,6 +73,8 @@ public:
 	FSharedPtr<FWidget> GetRootWidget() const { return m_RootWidget; }
 	// Returns the currently focused widget
 	FSharedPtr<FWidget> GetFocusedWidget() const { return m_FocusedWidget.Lock(); }
+	// Returns the previous focused widget
+	FSharedPtr<FWidget> GetPreviousFocusedWidget() const { return m_PreviousFocusedWidget.Lock(); }
 	// Returns the currently focused arranged widget
 	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_pFocusedWidgetArranged; }
 	// Returns a pointer to the arranged form of a specific widget
@@ -141,6 +143,8 @@ private:
 	FSharedPtr<FWidget> m_RootWidget;
 	// Focused widget
 	FWeakPtr<FWidget> m_FocusedWidget;
+	// Focused widget
+	FWeakPtr<FWidget> m_PreviousFocusedWidget;
 	// Hovered widget
 	FWeakPtr<FWidget> m_HoveredWidget;
 	// Locked focus widget

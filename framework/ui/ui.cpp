@@ -609,13 +609,13 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 	if (HoveredWidget)
 	{
+		SetFocusedWidget(HoveredWidget);
+
 		for (const FArrangedWidget* pW = m_pHoveredWidgetArranged; pW; pW = pW->GetParent())
 		{
 			if (pW->GetWidget()->OnMouseClick(*pW, InputState, Button))
 				break;
 		}
-
-		SetFocusedWidget(HoveredWidget);
 	}
 
 	m_bCanBeginDrag = true;
@@ -761,6 +761,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 	{
 		FArrangedWidget* pPreviousFocusedWidgetArranged = m_pFocusedWidgetArranged;
 
+		m_PreviousFocusedWidget = m_FocusedWidget;
 		m_FocusedWidget = Widget;
 		m_pFocusedWidgetArranged = m_ArrangedWidgetRoot.FindArrangedForm(Widget);
 
