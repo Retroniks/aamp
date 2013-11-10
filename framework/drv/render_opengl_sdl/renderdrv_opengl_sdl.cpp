@@ -65,7 +65,7 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 	m_pGLContext = SDL_GL_CreateContext(m_pWindow);
 	if (m_pGLContext == nullptr)
 	{
-		FTraceMessage("[OpenGLDrv] Context creation failed\n");
+		FTraceMessage("[OpenGLDrv] Context creation failed with error message '%s'\n", SDL_GetError());
 		return false;
 	}
 

@@ -131,6 +131,7 @@ FThread::FThread() : m_bTerminate(false)
 {
 	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
 	m_pPrivateData = FPlacementNew (m_PrivateStorage) FThreadPrivateData;
+	F_ASSUME(m_pPrivateData != nullptr);
 	m_pPrivateData->m_pThread = this;
 }
 

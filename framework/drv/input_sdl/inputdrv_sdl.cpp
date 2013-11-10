@@ -144,9 +144,8 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 
 					if (Event.key.repeat)
 					{
-						FInputEvent Event;
-						Event.ConstructScanCodeEvent(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
-						m_State->AddEvent(Event);
+						InputEvent.ConstructScanCodeEvent(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
+						m_State->AddEvent(InputEvent);
 					}
 				}
 				else if (Event.type == SDL_KEYUP)

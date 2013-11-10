@@ -502,6 +502,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 
 	// Initialize
 	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 

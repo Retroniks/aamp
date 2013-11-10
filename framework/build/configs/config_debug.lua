@@ -10,7 +10,7 @@ function Config:Execute()
 	if family == "windows" then
 		config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
 
-		config.settings.cc.flags:Add("/MTd")
+		config.settings.cc.flags:Add("/MT")
 		config.settings.cc.flags:Add("/Od")				-- disable optimizations
 		config.settings.cc.flags:Add("/Z7")				-- debug information
 		config.settings.cc.flags:Add("/RTC1")			-- enable run-time checks

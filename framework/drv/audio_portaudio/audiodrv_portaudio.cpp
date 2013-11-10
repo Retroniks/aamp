@@ -119,7 +119,6 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
-
 	if (Status != paNoError)
 	{
 		FTraceMessage("[PortAudioDrv] Pa_Initialize failed with error '%s'\n", Pa_GetErrorText(Status));
@@ -127,24 +126,24 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	}
 
 	// Open Stream
-	PaStreamParameters StreamParams;
-
 	const int32 nFrames = 128;
 	const int32 nSamples = nFrames * GetNumChannels();
 
+	PaStreamParameters StreamParams;
 	StreamParams.device = Pa_GetDefaultOutputDevice();
 	StreamParams.channelCount = GetNumChannels();
 	StreamParams.sampleFormat = paInt16;
 	StreamParams.hostApiSpecificStreamInfo = nullptr;
 
+	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
+
 #ifdef F_PLATFORM_WINDOWS
-	StreamParams.suggestedLatency = PaTime(2 * nSamples) / PaTime(SampleRate);
+	StreamParams.suggestedLatency = 16.0f / 1000.0f;
 #else
-	StreamParams.suggestedLatency = PaTime(30 * nSamples) / PaTime(SampleRate);
+	StreamParams.suggestedLatency = pDeviceInfo->defaultHighOutputLatency;
 #endif
 
 	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, SampleRate, nFrames, 0, PortAudioCallback, this);
-
 	if (Status != paNoError)
 	{
 		FTraceMessage("[PortAudioDrv] Pa_OpenStream failed with error '%s'\n", Pa_GetErrorText(Status));
@@ -160,7 +159,6 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	// Print stream information
 	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
-	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 	FTraceMessage("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 #endif
 

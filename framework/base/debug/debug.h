@@ -15,24 +15,31 @@
 #	error "F_BREAKPOINT not defined for this compiler"
 #endif
 
+// Assume
+#ifdef F_COMPILER_CL
+#	define F_ASSUME(p)				__assume(p)
+#else
+#	define F_ASSUME(p)				do { if (!(p)) __builtin_unreachable(); } while (false)
+#endif
+
 // Assert
 void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
 
 #ifdef F_ENABLE_ASSERT
-#	define F_ASSERT(p)				if(p) {} else { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
-#	define F_ASSERT2(p, m)			if(p) {} else { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
-#	define F_VERIFY(p)				if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
+#	define F_ASSERT(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; } } while (false)
+#	define F_ASSERT2(p, m)			do { if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; } } while (false)
+#	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; } } while (false)
 #	define F_VERIFY_EMBED(p)		( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), F_BREAKPOINT, false) )
 #else
-#	define F_ASSERT(p)				{;}
-#	define F_ASSERT2(p, m)			{;}
+#	define F_ASSERT(p)				F_ASSUME(p)
+#	define F_ASSERT2(p, m)			F_ASSUME(p)
 #	define F_VERIFY(p)				(void)(p)
 #	define F_VERIFY_EMBED(p)		(p)
 #endif
 
 #define F_ASSERT_STATIC(p)			static_assert(p, #p) //typedef int _staticassert_test[p?1:-1]
-#define F_ASSERT_ONCE(p)			if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT(p); } }
-#define F_ASSERT2_ONCE(p, m)		if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT2(p, Mess); } }
+//#define F_ASSERT_ONCE(p)			if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT(p); } }
+//#define F_ASSERT2_ONCE(p, m)		if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT2(p, Mess); } }
 
 // Unused
 #define F_UNUSED(p)					(void)(p)
