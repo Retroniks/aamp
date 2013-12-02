@@ -6,6 +6,7 @@
 #include <framework/base/adt/string.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/thread.h>
+#include <framework/app/commandline.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod.h>
@@ -23,35 +24,57 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #endif
 
 #ifdef F_CPU_FEATURE_64BIT
-#	define AAMP_VERSION "version 1.0.1, 64-bit"
+#	define AAMP_ARCH "x86-64"
 #else
-#	define AAMP_VERSION "version 1.0.1, 32-bit"
+#	define AAMP_ARCH "x86"
 #endif
 
+#define AAMP_VERSION "version 1.0.2, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
 enum
 {
-	OPTION_RECURSIVE,
-	OPTION_SAMPLERATE,
-	OPTION_SHUFFLE,
-	OPTION_ALLOWBACKWARDJUMPS,
-	OPTION_FT2,
+	SWITCH_RECURSIVE,
+	SWITCH_SAMPLERATE,
+	SWITCH_SHUFFLE,
+	SWITCH_ALLOWBACKWARDJUMPS,
 };
 
-const char* g_pOptions[] =
+const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	"-r",				"Collect files recursively",
-	"-m",				"Set mixing sample rate (default -m=44100)",
-	"-s",				"Shuffle playlist after load",
-	"-j",				"Allow backward jumps (possibly endless loops)",
-//	"--ft2",			"Use FastTracker 2 emulation for .MOD files",
-	0x0
+	{ false, 'r', nullptr,	"Collect files recursively" },
+	{ true,  'm', nullptr,	"Set mixing sample rate (default 44100)" },
+	{ false, 's', "shuffle",	"Shuffle playlist after load" },
+	{ false, 'j', nullptr,	"Allow backward jumps (possibly endless loops)" },
+};
+
+const FCommandLine::LDeclaration g_CommandLineDecl =
+{
+	nullptr, 0,
+	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
 
 inline void print(const char Char) { fputc(Char, stdout); }
 inline void print(const char* pString) { fputs(pString, stdout); }
+
+class FModuleCollectWalker : public FFileCollectWalker
+{
+public:
+	FModuleCollectWalker() : FFileCollectWalker(true, 512) { }
+
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
+	{
+		const FString FileExt = Name.GetFileExtension().GetLowerCase();
+		if (FileExt == "xm" ||
+			FileExt == "s3m" ||
+			FileExt == "mtm" ||
+			FileExt == "mod")
+		{
+			FFileCollectWalker::OnWalkFile(ParentDirectory, Name);
+		}
+	}
+};
 
 // ----------------------------------------------------------------
 // Class:		XModulePlaylist
@@ -99,22 +122,13 @@ private:
 // ----------------------------------------------------------------
 bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 {
-	FFileCollectWalker FileCollector(true, 100000);
-	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &FileCollector);
+	FModuleCollectWalker ModuleCollector;
+	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
 
-	m_Songs.Reserve(FileCollector.GetNumFiles());
+	m_Songs.Reserve(m_Songs.GetLength() + ModuleCollector.GetNumFiles());
 
-	for (int i = FileCollector.GetNumFiles(); i--;)
-	{
-		const FString& File = FileCollector.GetFile(i).GetLowerCase();
-		FString FileLowerCase = File.GetLowerCase();
-
-		if (FileLowerCase.EndsWith(".xm") ||
-			FileLowerCase.EndsWith(".s3m") ||
-			FileLowerCase.EndsWith(".mtm") ||
-			FileLowerCase.EndsWith(".mod"))
-			m_Songs.PushBack(File);
-	}
+	for (int i = ModuleCollector.GetNumFiles(); i--;)
+		m_Songs.PushBack(ModuleCollector.GetFile(i));
 
 	int nSongs = m_Songs.GetLength();
 
@@ -236,14 +250,14 @@ public:
 	void PlayNextSong();
 	void PlayPreviousSong();
 
-	void PrintLayout(bool bEndScreen, bool bNoClear = false);
+	void PrintHeader(bool bEndScreen, bool bClearScreen);
 	void PrintPlaylist();
 	void PrintPlayback();
 
 private:
-	bool TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const;
 	static void RenderingThreadMain(FThread*, void*);
 
+	FCommandLine m_CommandLine;
 	XModulePlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
@@ -267,78 +281,57 @@ private:
 // ----------------------------------------------------------------
 bool XMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 {
-	if (nArgs < 2)
+	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
+
+	FArray<FStaticString> Arguments;
+	m_CommandLine.GetExecutableArguments(Arguments);
+
+	if (!bParseSuccessful || Arguments.GetLength() < 1)
 	{
-		PrintLayout(true, true);
+		if (bParseSuccessful)
+			PrintHeader(true, false);
+		else
+			print("\n");
 
-		print("Usage: aamp <options> <file selection>\n\n");
+		print("Usage: aamp [<switches>] <file selection>\n\n");
 		print("File Formats:\n");
-		print("  *.XM          - FastTracker 2 module\n");
-		print("  *.S3M         - Scream Tracker 3 module\n");
-		print("  *.MTM         - Multi Track module\n");
-		print("  *.MOD         - Protracker module\n\n");
+		printf("  %-30sFastTracker 2 module\n",		"*.XM");
+		printf("  %-30sScream Tracker 3 module\n",	"*.S3M");
+		printf("  %-30sMulti Track module\n",		"*.MTM");
+		printf("  %-30sProtracker module\n\n",		"*.MOD");
 
-		print("Options:\n");
-
-		const char** pOptions = g_pOptions;
-
-		while (*pOptions)
-		{
-			FTerminalUtil::SetCursorColumn(2);
-			printf("%s", *pOptions++);
-			FTerminalUtil::SetCursorColumn(16);
-			printf("- %s\n", *pOptions++);
-		}
+		m_CommandLine.PrintHelp();
 
 		return false;
 	}
 
-	PrintLayout(true, true);
-	printf("Loading..");
+	PrintHeader(true, false);
+	printf("Loading...");
 
-	// Parse command line
+	// Handle switches
+	m_bAllowBackwardJumps = m_CommandLine.GetSwitch(SWITCH_ALLOWBACKWARDJUMPS);
+
 	int SampleRate = 44100;
-	bool bRecursive = false;
-	bool bShuffleAfterLoad = false;
-
-	m_bAllowBackwardJumps = false;
-
-	for (int i = 1; i < nArgs - 1; i++)
+	if (m_CommandLine.GetSwitch(SWITCH_SAMPLERATE))
 	{
-		const char* pValue = 0x0;
-		int iOption;
-
-		if (!TranslateOption(ppArgs[i], &pValue, &iOption))
-		{
-			print("\rSyntax error in command line, exiting\n");
-			return false;
-		}
-
-		switch (iOption)
-		{
-		case OPTION_RECURSIVE:
-			bRecursive = true;
-			break;
-		case OPTION_SAMPLERATE:
-			SampleRate = FMax(8000, FStringTools::ParseInt(pValue));
-			break;
-		case OPTION_SHUFFLE:
-			bShuffleAfterLoad = true;
-			break;
-		case OPTION_ALLOWBACKWARDJUMPS:
-			m_bAllowBackwardJumps = true;
-			break;
-		}
+		FString SampleRateString;
+		m_CommandLine.GetSwitch(SWITCH_SAMPLERATE, &SampleRateString);
+		SampleRate = FClamp(SampleRateString.ParseInt(), 8000, 48000);
 	}
 
-	// Load playlist
-	if (!m_Playlist.Load(ppArgs[nArgs - 1], bRecursive))
+	// Load playlist from all file filters
+	for (int i = 0; i < Arguments.GetLength(); i++)
+		m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
+
+	// Exit if there are not files to play
+	if (m_Playlist.IsEmpty())
 	{
 		print("\rNo files selected, exiting\n");
 		return false;
 	}
 
-	if (bShuffleAfterLoad)
+	// Shuffle
+	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
 		m_Playlist.Shuffle(false);
 
 	// Create audio device
@@ -374,36 +367,9 @@ void XMoudlePlayer::Finalize()
 	// Destroy audio driver
 	m_AudioDriver.Reset();
 
-	PrintLayout(true);
+	PrintHeader(true, true);
 
 	FTerminalUtil::Reset();
-}
-
-// ----------------------------------------------------------------
-// Function:	TranslateOption
-// Description: N/A
-// ----------------------------------------------------------------
-bool XMoudlePlayer::TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const
-{
-	const char** pOption = g_pOptions;
-	int iOption = 0;
-
-	while (*pOption)
-	{
-		if (FStringTools::Find(pArg, *pOption) != -1)
-		{
-			*piOption = iOption;
-			*ppRetValue = pArg + FStringTools::Length(*pOption);
-			if (**ppRetValue == '=')
-				(*ppRetValue)++;
-			return true;
-		}
-
-		iOption++;
-		pOption += 2;
-	}
-
-	return false;
 }
 
 // ----------------------------------------------------------------
@@ -470,6 +436,9 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 	// Need to lock so we don't change m_Song during rendering
 	F_SCOPE_LOCK_MUTEX(m_RenderingMutex);
 
+	int16 a = 0x8001;
+	a -= 0x8000;
+
 	m_Replayer->PlaybackStop();
 
 	FBlockFileReader Reader(File);
@@ -480,9 +449,9 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 		// Clear cached volumes
 		FMemFill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
 		FMemFill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
-		
+
 		// Clear screen
-		PrintLayout(false);
+		PrintHeader(false, true);
 		PrintPlaylist();
 		m_bRenderPlaybackFrame = true;
 
@@ -541,14 +510,14 @@ void XMoudlePlayer::PlayPreviousSong()
 }
 
 // ----------------------------------------------------------------
-// Function:	PrintLayout
+// Function:	PrintHeader
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::PrintLayout(bool bEndScreen, bool bNoClear)
+void XMoudlePlayer::PrintHeader(bool bEndScreen, bool bClearScreen)
 {
 	F_SCOPE_LOCK_MUTEX(m_RenderingMutex);
 
-	if (!bNoClear)
+	if (bClearScreen)
 	{
 		FTerminalUtil::Clear();
 		FTerminalUtil::HideCursor();
