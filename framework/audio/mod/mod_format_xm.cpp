@@ -364,8 +364,12 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 					rSample.m_nSamples = pXMSamples[j].m_DataLength;
 					rSample.AllocateData();
 
-					for (uint32 i = 0; i < rSample.m_nSamples; i++)
-						rSample.m_pData[i] = rStream.ReadLE<int8>() << 8;
+					const int nRead = (int)rStream.Read(rSample.m_pData, rSample.m_nSamples);
+					FMemZero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
+
+					// Convert to int16
+					for (uint i = rSample.m_nSamples; i--;)
+						rSample.m_pData[i] = ((int8*)rSample.m_pData)[i] << 8;
 				}
 				else
 				{
@@ -373,8 +377,12 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 					rSample.m_nSamples = pXMSamples[j].m_DataLength >> 1;
 					rSample.AllocateData();
 
+					const int nRead = (int)rStream.Read(rSample.m_pData, 2 * rSample.m_nSamples);
+					FMemZero(rSample.m_pData + nRead, 2 * rSample.m_nSamples - nRead);
+
+					// Byte swap
 					for (uint32 i = 0; i < rSample.m_nSamples; i++)
-						rSample.m_pData[i] = rStream.ReadLE<int16>();
+						FByteSwapLEtoCPU(rSample.m_pData[i]);
 
 					// Fix loop points in 16 bit
 					rSample.m_LoopStart >>= 1;
@@ -500,7 +508,7 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 			return false;
 	}
 
-	// m_Pan positions (not really used)
+	// Pan positions (not really used)
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		m_InitialPan[i] = 128;
 

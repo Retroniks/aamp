@@ -131,14 +131,22 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_16BIT)
 		{
 			// 16-bit sample data
+			rStream.Read(rSample.m_pData, 2 * rSample.m_nSamples);
+
 			for (uint i = 0; i < rSample.m_nSamples; i++)
-				rSample.m_pData[i] = rStream.ReadLE<uint16>() - 0x8000;
+			{
+				FByteSwapLEtoCPU(rSample.m_pData[i]);
+				rSample.m_pData[i] -= 0x8000;
+			}
 		}
 		else
 		{
-			// 8-bit sample data
-			for (uint i = 0; i < rSample.m_nSamples; i++)
-				rSample.m_pData[i] = (rStream.Read<uint8>() - 0x80) << 8;
+			// 8-bit unsigned sample data
+			rStream.Read(rSample.m_pData, rSample.m_nSamples);
+
+			// Convert to signed int16
+			for (uint i = rSample.m_nSamples; i--;)
+				rSample.m_pData[i] = (((uint8*)rSample.m_pData)[i] - 0x80) << 8;
 		}
 	}
 	else

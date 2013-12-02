@@ -340,14 +340,13 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 		rSample.AllocateData();
 
-		// Read
-		int8 Data;
+		// Read data
+		const int nRead = (int)rStream.Read(rSample.m_pData, rSample.m_nSamples);
+		FMemZero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
 
-		for (uint j = 0; j < rSample.m_nSamples; j++)
-		{
-			rStream.Read(&Data, 1);
-			rSample.m_pData[j] = Data << 8;
-		}
+		// Convert to int16
+		for (uint i = rSample.m_nSamples; i--;)
+			rSample.m_pData[i] = ((int8*)rSample.m_pData)[i] << 8;
 	}
 
 	// Set channel panning
