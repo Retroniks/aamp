@@ -436,9 +436,6 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 	// Need to lock so we don't change m_Song during rendering
 	F_SCOPE_LOCK_MUTEX(m_RenderingMutex);
 
-	int16 a = 0x8001;
-	a -= 0x8000;
-
 	m_Replayer->PlaybackStop();
 
 	FBlockFileReader Reader(File);
