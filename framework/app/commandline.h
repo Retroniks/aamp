@@ -45,14 +45,23 @@ public:
 	// Switch declaration
 	struct LSwitchDeclaration
 	{
-		bool m_bRequireValue;
+		bool m_bRequiresValue;
 		char m_ShortName; // 0 means no short name is available
 		const char* m_pLongName; // nullptr means no long name is available
 		const char* m_pHelp;
 	};
 
+	// Command line declaration
+	struct LDeclaration
+	{
+		const LCommandDeclaration* m_pCommandDecls;
+		int m_nCommandDecls;
+		const LSwitchDeclaration* m_pSwitchDecls;
+		int m_nSwitchDecls;
+	};
+
 	// Parse command line
-	bool Parse(int nArgs, const char** ppArgs, const LCommandDeclaration*, int nCommandDecls, const LSwitchDeclaration*, int nSwitchDecls);
+	bool Parse(int nArgs, const char** ppArgs, const LDeclaration&);
 
 	// Returns the number of parsed commands
 	int GetNumCommands() const { return m_Commands.GetLength(); }
@@ -67,10 +76,11 @@ public:
 
 	// Utility function for printing error messages
 	void PrintError(const FString& Message);
+	// Utility function to print help about commands and switches
+	void PrintHelp();
 
 private:
-	const LCommandDeclaration* m_pCommandDecls;
-	const LSwitchDeclaration* m_pSwitchDecls;
+	LDeclaration const* m_pDecl;
 	FArrayInplacePOD<const LSwitchDeclaration*, 16, true> m_Switches;
 	FArrayInplace<LParsedCommand, 4, true> m_Commands;
 	FArray<FStaticString> m_ExeArguments;

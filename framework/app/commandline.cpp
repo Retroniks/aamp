@@ -29,7 +29,7 @@ static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(const FStaticStrin
 {
 	for (int i = 0; i < nDecls; i++)
 	{
-		if (LongName == pDecls[i].m_pLongName)
+		if (pDecls[i].m_pLongName && LongName == pDecls[i].m_pLongName)
 			return pDecls + i;
 	}
 
@@ -55,11 +55,9 @@ static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(char ShortName, co
 // Function:	Parse
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclaration* pCommandDecls, int nCommandDecls, const LSwitchDeclaration* pSwitcheDecls, int nSwitchDecls)
+bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Decl)
 {
-	m_pCommandDecls = pCommandDecls;
-	m_pSwitchDecls = pSwitcheDecls;
-
+	m_pDecl = &Decl;
 	m_Commands.Clear();
 	m_Switches.Clear();
 	m_SwitchValues.Clear();
@@ -104,7 +102,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclarati
 					return false;
 				}
 
-				pSwitchDecl = FindSwitchDecl(SwitchName.GetPtr() + 2, pSwitcheDecls, nSwitchDecls);
+				pSwitchDecl = FindSwitchDecl(SwitchName.GetPtr() + 2, m_pDecl->m_pSwitchDecls, m_pDecl->m_nSwitchDecls);
 			}
 			// Short switch
 			else
@@ -115,7 +113,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclarati
 					return false;
 				}
 
-				pSwitchDecl = FindSwitchDecl(SwitchName[1], pSwitcheDecls, nSwitchDecls);
+				pSwitchDecl = FindSwitchDecl(SwitchName[1], m_pDecl->m_pSwitchDecls, m_pDecl->m_nSwitchDecls);
 			}
 
 			// Check for unknown switch
@@ -132,7 +130,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclarati
 				return false;
 			}
 
-			if (!bValuePassed && pSwitchDecl->m_bRequireValue)
+			if (!bValuePassed && pSwitchDecl->m_bRequiresValue)
 			{
 				PrintError(FStringFormat("switch '-%c' or '--%s' requires a value", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName));
 				return false;
@@ -144,7 +142,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LCommandDeclarati
 		// Command or Argument
 		else
 		{
-			const int iCommandDecl = FindCommandDeclIndex(pCmdLineArg, pCommandDecls, nCommandDecls);
+			const int iCommandDecl = FindCommandDeclIndex(pCmdLineArg, m_pDecl->m_pCommandDecls, m_pDecl->m_nCommandDecls);
 			if (iCommandDecl >= 0)
 			{
 				m_Commands.Expand(1);
@@ -186,7 +184,7 @@ int FCommandLine::GetCommand(int iCommand, FArray<FStaticString>& rArguments) co
 // ----------------------------------------------------------------
 bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 {
-	const int iSwitch = m_Switches.Find(m_pSwitchDecls + iSwitchDecl);
+	const int iSwitch = m_Switches.Find(m_pDecl->m_pSwitchDecls + iSwitchDecl);
 
 	if (iSwitch != -1 && pValue != nullptr)
 		*pValue = m_SwitchValues[iSwitch];
@@ -201,4 +199,53 @@ bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 void FCommandLine::PrintError(const FString& Message)
 {
 	FTraceMessage("error: %s\n", Message.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	PrintHelp
+// Description: N/A
+// ----------------------------------------------------------------
+void FCommandLine::PrintHelp()
+{
+	FString Desc;
+
+	if (m_pDecl->m_nCommandDecls > 0)
+	{
+		FTraceMessage("Commands:\n");
+
+		for (int i = 0; i < m_pDecl->m_nCommandDecls; i++)
+		{
+			const LCommandDeclaration& Command = m_pDecl->m_pCommandDecls[i];
+
+			FTraceMessage("  %-30s%s\n", Command.m_pName, Command.m_pHelp);
+		}
+	}
+
+	if (m_pDecl->m_nSwitchDecls > 0)
+	{
+		if (m_pDecl->m_nCommandDecls > 0)
+			FTraceMessage("\n");
+
+		FTraceMessage("Switches:\n");
+
+		for (int i = 0; i < m_pDecl->m_nSwitchDecls; i++)
+		{
+			const LSwitchDeclaration& Switch = m_pDecl->m_pSwitchDecls[i];
+
+			if (Switch.m_bRequiresValue)
+				Desc = FStringFormat("-%c=<val>", Switch.m_ShortName);
+			else
+				Desc = FStringFormat("-%c", Switch.m_ShortName);
+
+			if (Switch.m_pLongName)
+			{
+				if (Switch.m_bRequiresValue)
+					Desc += FStringFormat(" or --%s=<val>", Switch.m_pLongName);
+				else
+					Desc += FStringFormat(" or --%s", Switch.m_pLongName);
+			}
+
+			FTraceMessage("  %-30s%s\n", Desc.GetPtr(), Switch.m_pHelp);
+		}
+	}
 }
