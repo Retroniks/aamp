@@ -132,7 +132,8 @@ void FRenderDriver_OpenGL_SDL::PollEvents()
 				break;
 			default:
 				// Feed input driver
-				pInputDrv->HandleSDLEvent(Event);
+				if (pInputDrv)
+					pInputDrv->HandleSDLEvent(Event);
 				break;
 		}
 	}
