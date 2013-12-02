@@ -137,43 +137,45 @@ FBlockReader::~FBlockReader()
 // Function:	Read
 // Description: N/A
 // ----------------------------------------------------------------
-fint FBlockReader::Read(void* pDest, fint nBytes)
+fint FBlockReader::Read(void* pDest, fint nBytesToRead)
 {
-	if (m_BufferLeft >= nBytes)
+	if (m_BufferLeft >= nBytesToRead)
 	{
 		// Read is completely buffered
-		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, (int)nBytes);
-		m_BufferLeft -= (int)nBytes;
-		return nBytes;
+		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, (int)nBytesToRead);
+		m_BufferLeft -= (int)nBytesToRead;
+		return nBytesToRead;
 	}
+
+	fint nBytesRead = m_BufferLeft;
 
 	if (m_BufferLeft > 0)
 	{
 		// Read is partly buffered
 		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, m_BufferLeft);
-		nBytes -= m_BufferLeft;
+		nBytesToRead -= m_BufferLeft;
+		m_BufferLeft = 0;
 	}
 
-	fint nBytesRead = m_BufferLeft;
-	
-	if (nBytes > 0)
+	if (nBytesToRead > 0)
 	{
 		// Read remaining data from source stream
-		if (nBytes < STREAM_BUFFER_SIZE_READ)
+		if (nBytesToRead < STREAM_BUFFER_SIZE_READ)
 		{
 			// Fill buffer and read from it
 			m_BufferLeft = (int)FInputStreamChain::Read(m_pBuffer, STREAM_BUFFER_SIZE_READ);
 			m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
-			FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, (int)nBytes);
+			const int nBytesToCopy = FMin(m_BufferLeft, (int)nBytesToRead);
+			FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
 
-			nBytesRead += nBytes;
-			m_BufferLeft -= (int)nBytes;
+			nBytesRead += nBytesToCopy;
+			m_BufferLeft -= nBytesToCopy;
 		}
 		else
 		{
 			// Bypass buffering if requested read is larger than the buffer size
-			nBytesRead += FInputStreamChain::Read((int8*)pDest + nBytesRead, nBytes);
+			nBytesRead += FInputStreamChain::Read((int8*)pDest + nBytesRead, nBytesToRead);
 		}
 	}
 
