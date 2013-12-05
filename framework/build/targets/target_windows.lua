@@ -3,6 +3,8 @@ local function Stringify(x)
 end
 
 function ExecuteWindowsTarget(target, x86_64)
+	SetDriversCLMod(target.settings)
+
 	local systemroot = os.getenv("SystemRoot")
 	local vscomntools = os.getenv("VS110COMNTOOLS")
 	local vcpath = "%VS110COMNTOOLS%/../../vc/"

@@ -4,7 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <sdk/stb_image/stb_image.c>
+#define STBI_HEADER_FILE_ONLY
+#include <sdk/stb_image/stb_image.cpp>
 #include <framework/base/libc.h>
 #include <framework/base/io/file.h>
 #include <framework/base/hash.h>

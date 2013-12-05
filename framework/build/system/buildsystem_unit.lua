@@ -34,6 +34,9 @@ function DefaultPatch(self, settings)
 	end
 end
 
+function DefaultPatchLocal(self, settings)
+end
+
 function DefaultBuild(self)
 	local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
@@ -89,6 +92,8 @@ function NewUnit(name, path)
 	unit.DefaultPatchHeaders = DefaultPatchHeaders
 	unit.Patch = DefaultPatch
 	unit.DefaultPatch = DefaultPatch
+	unit.PatchLocal = DefaultPatchLocal
+	unit.DefaultPatchLocal = DefaultPatchLocal
 	unit.Build = DefaultBuild
 	unit.DefaultBuild = DefaultBuild
 

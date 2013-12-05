@@ -3,10 +3,9 @@ ImportConfig("config_common.lua")
 function Config:Execute()
 	config.settings.cc.defines:Add("F_CONFIG_RELEASE=1")
 
-	local ltcg = false
+	local ltcg = true
 
 	if family == "windows" then
-		config.settings.cc.flags:Add("/MT")
 		config.settings.cc.flags:Add("/O2")			-- maximize speed
 		config.settings.cc.flags:Add("/GR-")		-- disable rtti
 		config.settings.cc.flags:Add("/GS-")		-- disable security checks
@@ -18,8 +17,9 @@ function Config:Execute()
 			config.settings.link.flags:Add("/LTCG")	-- link-time code generation
 		end
 
-		config.settings.cc.flags:Add("/Z7")
-		config.settings.link.flags:Add("/DEBUG")
+		--config.settings.cc.flags:Add("/Z7")
+		--config.settings.link.flags:Add("/DEBUG")
+		config.settings.link.flags:Add("/OPT:REF")
 	else
 		config.settings.cc.flags:Add("-O3")
 	end

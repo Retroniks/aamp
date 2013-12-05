@@ -23,11 +23,14 @@ buildsystem.configs = {}
 buildsystem.units = {}
 buildsystem.unitstack = {}
 
+Import(PathJoin(buildsystem.path, "buildsystem_util.lua"))
 Import(PathJoin(buildsystem.path, "buildsystem_unit.lua"))
 Import(PathJoin(buildsystem.path, "buildsystem_config.lua"))
 Import(PathJoin(buildsystem.path, "buildsystem_target.lua"))
 Import(PathJoin(buildsystem.path, "buildsystem_msvc_solution.lua"))
+Import(PathJoin(buildsystem.path, "../drivers/driver_cl.lua"))
 Import(PathJoin(buildsystem.path, "../drivers/driver_gcc.lua"))
+Import(PathJoin(buildsystem.path, "../drivers/driver_clang.lua"))
 
 function AddUnit(path)
 	local name = PathFilename(path)
@@ -197,6 +200,7 @@ function BuildUnits()
 					other_unit:Patch(unit.settings)
 				end
 				unit:Patch(unit.settings)
+				unit:PatchLocal(unit.settings)
 				for _,inc in pairs(unit.usingheaders_table) do
 					local other_unit = buildsystem.units[inc]
 					other_unit:PatchHeaders(unit.settings)
