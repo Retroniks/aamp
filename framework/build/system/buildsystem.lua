@@ -201,10 +201,6 @@ function BuildUnits()
 				end
 				unit:Patch(unit.settings)
 				unit:PatchLocal(unit.settings)
-				for _,inc in pairs(unit.usingheaders_table) do
-					local other_unit = buildsystem.units[inc]
-					other_unit:PatchHeaders(unit.settings)
-				end
 			end
 
 			for name,unit in pairs(buildsystem.units) do

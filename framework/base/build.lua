@@ -13,10 +13,6 @@ function Unit:Patch(settings)
 		settings.link.libs:Add("atomic")
 		settings.link.libs:Add("pthread")
 	end
-end
-
-function Unit:PatchHeaders(settings)
-	self:DefaultPatchHeaders(settings)
 
 	settings.cc.includes:Add(PathJoin(self.path, "../../."))
 	settings.cc.includes:Add(PathJoin(self.path, "../."))

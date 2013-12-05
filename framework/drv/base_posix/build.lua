@@ -4,7 +4,9 @@ else
 	Unit:Using("../base_sdl")
 end
 
-function Unit:PatchHeaders(settings)
+function Unit:Patch(settings)
+	self:DefaultPatch(settings)
+
 	settings.cc.includes:Add(PathJoin(self.path, "../../."))
 	settings.cc.includes:Add(PathJoin(self.path, "../../../."))
 end

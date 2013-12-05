@@ -15,20 +15,11 @@ function Using(self, other_unit)
 	AddUnit(PathJoin(self.path, other_unit))
 end
 
-function UsingHeaders(self, other_unit)
-	table.insert(self.usingheaders_table, PathFilename(other_unit))
-end
-
 function DefaultInit(self)
 	self.static_library = true
 end
 
-function DefaultPatchHeaders(self, settings)
-end
-
 function DefaultPatch(self, settings)
-	self:PatchHeaders(settings)
-
 	if self.shared_library or self.static_library then
 		settings.link.libs:Add(self.targetname .. settings.config_ext)
 	end
@@ -82,14 +73,10 @@ function NewUnit(name, path)
 	unit.using_table = {}
 	unit.IsUsing = IsUsing
 	unit.Using = Using
-	unit.usingheaders_table = {}
-	unit.UsingHeaders = UsingHeaders
 	unit.settings = {}
 
 	unit.Init = DefaultInit
 	unit.DefaultInit = DefaultInit
-	unit.PatchHeaders = DefaultPatchHeaders
-	unit.DefaultPatchHeaders = DefaultPatchHeaders
 	unit.Patch = DefaultPatch
 	unit.DefaultPatch = DefaultPatch
 	unit.PatchLocal = DefaultPatchLocal

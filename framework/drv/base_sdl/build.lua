@@ -1,10 +1,5 @@
 Unit:Using("../../sdk/sdl2")
 
-function Unit:PatchHeaders(settings)
-	settings.cc.includes:Add(PathJoin(self.path, "../../."))
-	settings.cc.includes:Add(PathJoin(self.path, "../../../."))
-end
-
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)
 
@@ -12,4 +7,7 @@ function Unit:Patch(settings)
 		settings.link.libs:Add("winmm")
 		settings.link.libs:Add("shell32")
 	end
+
+	settings.cc.includes:Add(PathJoin(self.path, "../../."))
+	settings.cc.includes:Add(PathJoin(self.path, "../../../."))
 end
