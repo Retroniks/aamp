@@ -11,3 +11,11 @@ function Unit:Init()
 	self.executable = true
 	self.postcopy = ""
 end
+
+function Unit:Patch()
+	self:DefaultPatch()
+
+	if settings.compiler_family == "cl" then
+		settings.link.flags:Add("/subsystem:console")
+	end
+end
