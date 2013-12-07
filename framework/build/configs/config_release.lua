@@ -5,7 +5,7 @@ function Config:Execute()
 
 	local ltcg = true
 
-	if family == "windows" then
+	if settings.compiler_family == "cl" then
 		config.settings.cc.flags:Add("/O2")			-- maximize speed
 		config.settings.cc.flags:Add("/GR-")		-- disable rtti
 		config.settings.cc.flags:Add("/GS-")		-- disable security checks

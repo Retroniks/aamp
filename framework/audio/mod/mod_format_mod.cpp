@@ -345,8 +345,8 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 		FMemZero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
 
 		// Convert to int16
-		for (uint i = rSample.m_nSamples; i--;)
-			rSample.m_pData[i] = ((int8*)rSample.m_pData)[i] << 8;
+		for (uint j = rSample.m_nSamples; j--;)
+			rSample.m_pData[j] = ((int8*)rSample.m_pData)[j] << 8;
 	}
 
 	// Set channel panning

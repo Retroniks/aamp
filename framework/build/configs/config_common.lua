@@ -1,5 +1,5 @@
 function Config:Execute()
-	if family == "windows" then
+	if config.settings.compiler_family == "cl" then
 		config.settings.cc.flags:Add("/MT")
 		config.settings.cc.flags:Add("/Oi")				-- enable intrinsic
 		config.settings.cc.flags:Add("/W3")				-- warning level
