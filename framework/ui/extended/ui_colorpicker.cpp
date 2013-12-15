@@ -145,7 +145,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 	ColorPicker->CreateLayout(pUI->GetLayout("ui_colorpicker"));
 	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
 	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
-	ColorPicker->Open(Layer, GetThis(), true, true);
+	ColorPicker->Open(Layer, GetThis(), FLayer::SIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
 	if (ColorPicker->GetReturnCode() != FColorPicker::RETURNCODE_OK)
 		pUI->InvokeEvent("FColorWidget:SetColor", GetThis(), FNew FWidgetEvent_Parameter<FColor32>(PreviousColor) );

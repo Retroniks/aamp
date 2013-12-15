@@ -17,10 +17,17 @@ class FLayer : public FFillLayout
 	friend class FLayerLayout;
 
 public:
-	enum LSizeRule
+	enum LLayerSizeRule
 	{
-		SIZERULE_FULLSCREEN,
-		SIZERULE_DESIRED
+		SIZERULE_FILL,				// Layer fills entire space
+		SIZERULE_DESIRED,			// Use the widgets desired size
+	};
+
+	enum LLayerFlags
+	{
+		FLAG_MODAL			= F_BIT(0),
+		FLAG_ANIMATE		= F_BIT(1),
+		FLAG_DIM_BACKGROUND = F_BIT(2),
 	};
 
 	FLayer();
@@ -28,12 +35,18 @@ public:
 
 	// Changes color for fading
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Arrange child
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Reverts color change
 	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 
 private:
+	// Utility function to animate and align the arranged rectangle
+	void AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect);
+
 	FSharedPtr<FWidget> m_AlignRelative;
-	LSizeRule m_SizeRule;
+	FFlagField<LLayerFlags> m_LayerFlags;
+	LLayerSizeRule m_SizeRule;
 	FTimestamp m_AddedTime;
 };
 
@@ -54,7 +67,7 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const;
 
 	// Adds a new layer to the stack and returns a handle to it [thread-safe]
-	FSharedPtr<FLayer> AddLayer(const FSharedPtr<FWidget>& Widget, const FSharedPtr<FWidget>& AlignRelative, FLayer::LSizeRule SizeRule, bool bAnimate);
+	FSharedPtr<FLayer> AddLayer(const FSharedPtr<FWidget>& Widget, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags);
 	// Removes the specified layer [thread-safe]
 	bool RemoveLayer(const FSharedPtr<FLayer>&);
 	// Returns true if the specified layer is the last [thread-safe]

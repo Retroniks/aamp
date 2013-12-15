@@ -43,52 +43,15 @@ bool FPopupWindow::Construct(const FPropertyTreeHashKey& Properties)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
-// Description: N/A
-// ----------------------------------------------------------------
-void FPopupWindow::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
-{
-	if (m_Child)
-	{
-		const FUserInterface* pUI = rArrangedWidget.GetUserInterface();
-		const FArrangedWidget* pAlignRelative = pUI->FindArrangedWidget(m_AlignRelative);
-
-		if (pAlignRelative)
-		{
-			const FStyle& Style = m_Child->GetStyle(pStyleSheet);
-			const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
-
-			ivec2 DesiredSize = m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
-			FCanvasRect ContentRect = FCanvasRect::SizeConstruct(DesiredSize);
-			FTime TimeSinceOpen = m_OpenTime;
-
-			// Animate
-			if (TimeSinceOpen < 0.2 && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
-			{
-				fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceOpen);
-				//ContentRect.SetWidth( FMath::RoundInt(ContentRect.GetWidth() * AnimTime) );
-				ContentRect.SetHeight( FMath::RoundInt(ContentRect.GetHeight() * AnimTime) );
-			}
-
-			ContentRect.Align(pAlignRelative->GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
-			rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, ContentRect);
-		}
-	}
-}
-
-// ----------------------------------------------------------------
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::Open(const FSharedPtr<FLayerLayout>& Layer, const FSharedPtr<FWidget>& AlignRelative, bool bBlockUntilClose, bool bAnimate)
+void FPopupWindow::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlockUntilClose)
 {
-	m_LayerLayout = Layer;
+	m_LayerLayout = LayerLayout;
 	m_AlignRelative = AlignRelative;
 
-	if (bAnimate)
-		m_OpenTime.Snapshot();
-
-	m_Layer = Layer->AddLayer(GetThis(), FSharedPtr<FWidget>(), FLayer::SIZERULE_FULLSCREEN, false);
+	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, SizeRule, LayerFlags);
 
 	if (bBlockUntilClose)
 		m_CloseEvent.Wait();
@@ -104,7 +67,7 @@ void FPopupWindow::Close(LReturnCode ReturnCode)
 	if (Layer)
 	{
 		Layer->RemoveLayer(m_Layer);
-		m_Layer.Reset();;
+		m_Layer.Reset();
 	}
 
 	m_ReturnCode = ReturnCode;

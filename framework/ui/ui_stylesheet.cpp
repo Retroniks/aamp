@@ -17,8 +17,8 @@ static const char* HorizontalAlignmentEnumStr[] = { "left_of", "left", "center",
 
 const FHashKey F_UI_COLOR_SELECTION = "SELECTION";
 const FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
-const FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGET_VALID";
-const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGET_INVALID";
+const FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
+const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 
 // ----------------------------------------------------------------
 // Function:	Paint

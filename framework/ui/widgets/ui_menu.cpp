@@ -86,7 +86,7 @@ void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 	Close();
 
 	m_LayerLayout = LayerLayout;
-	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, FLayer::SIZERULE_DESIRED, bAnimate);
+	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, FLayer::SIZERULE_DESIRED, bAnimate ? FLayer::FLAG_ANIMATE : 0);
 
 	if (MenuBarItem)
 	{
@@ -225,7 +225,7 @@ bool FMenuItemButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const 
 {
 	ArrangedWidget.InvokeEvent(m_Event, nullptr);
 
-	//CloseMenu(ArrangedWidget);
+	CloseMenu(ArrangedWidget);
 
 	return true;
 }
