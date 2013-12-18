@@ -57,11 +57,11 @@ void FShaderContext_OpenGL::DeleteShaderPrograms()
 // ----------------------------------------------------------------
 void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
-	FTraceMessage("[OpenGLDrv] Loading shaders from directory... ");
+	FLog::Print("[OpenGLDrv] Loading shaders from directory... ");
 
 	FFileSystem::Walk(FPath::DirectoryConstruct(Path), true, this);
 
-	FTraceMessage("OK\n");
+	FLog::Print("OK\n");
 }
 
 // ----------------------------------------------------------------
@@ -124,7 +124,7 @@ void FShaderContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const FPath
 	}
 	else
 	{
-		FTraceMessage("[OpenGLDrv] Failed to load shader '%s'\n", Name.GetPtr());
+		FLog::Print("[OpenGLDrv] Failed to load shader '%s'\n", Name.GetPtr());
 		F_BREAKPOINT;
 	}
 }
@@ -140,7 +140,7 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 
 	if (!File.Open(Filename))
 	{
-		FTraceMessage("[OpenGLDrv] '%s' not found\n", Filename.GetString().GetPtr());
+		FLog::Print("[OpenGLDrv] '%s' not found\n", Filename.GetString().GetPtr());
 		return false;
 	}
 
@@ -375,7 +375,7 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 			glGetProgramInfoLog(hProgram, LogLength, nullptr, pLog);
 			glDeleteProgram(hProgram);
 
-			FTraceMessage("[OpenGLDrv] Shader link error: %s\n", pLog);
+			FLog::Print("[OpenGLDrv] Shader link error: %s\n", pLog);
 
 			F_SAFEARRAYDELETE(pLog);
 
@@ -422,7 +422,7 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 
 			if (!FileStream.Open(NewPath))
 			{
-				FTraceMessage("  error: include file '%s' not found.\n", Filename.GetPtr());
+				FLog::Print("  error: include file '%s' not found.\n", Filename.GetPtr());
 				F_ASSERT(false);
 				continue;
 			}
@@ -501,7 +501,7 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 
 		glGetShaderInfoLog(hProgram, LogLength, nullptr, pLog);
 
-		FTraceMessage("[OpenGLDrv] Shader compilation error: %s\n", pLog);
+		FLog::Print("[OpenGLDrv] Shader compilation error: %s\n", pLog);
 		F_SAFEARRAYDELETE(pLog);
 	}
 

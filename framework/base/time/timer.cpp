@@ -92,5 +92,5 @@ FScopeTimer::~FScopeTimer()
 	FTime ElapsedTime = FTimer::Stop();
 
 	if (ElapsedTime > m_Threshold)
-		FTraceMessage("%s: %.04f ms\n", m_pName, fp32(ElapsedTime*1000.0));
+		FLog::Print("%s: %.04f ms\n", m_pName, fp32(ElapsedTime*1000.0));
 }

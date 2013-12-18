@@ -104,7 +104,7 @@ void FGlyphCache::BuildTexture()
 
 		//m_Bitmap.Save(FStringFormat("c:/glyphcache_%x.tga", (int32)this));
 
-		//FTraceMessage("[FGlyphCache] Font cache texture rebuilt\n");
+		//FLog::Print("[FGlyphCache] Font cache texture rebuilt\n");
 	}
 
 	m_Frame++;
@@ -170,7 +170,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 		// Repack
 		if (!RepackAllGlyphs(Key, LoadedGlyph))
 		{
-			FTraceMessage("[FGlyphCache] Cache is full\n");
+			FLog::Print("[FGlyphCache] Cache is full\n");
 			F_BREAKPOINT;
 		}
 

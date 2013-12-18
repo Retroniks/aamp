@@ -226,12 +226,12 @@ bool DWad::Open(const FString& Filename)
 	if (FStrCompare(pType, "IWAD", 4))
 		return false;
 
-	FTraceMessage("Parsing IWAD: %s\n", Filename.GetUpperCase().GetPtr());
+	FLog::Print("Parsing IWAD: %s\n", Filename.GetUpperCase().GetPtr());
 
 	int32 nLumps = m_File.ReadLE<int32>();
 	int32 DirectoryOffset = m_File.ReadLE<int32>();
 
-	FTraceMessage(" * LUMPS    : %i\n", nLumps);
+	FLog::Print(" * LUMPS    : %i\n", nLumps);
 
 	// Read directory
 	m_File.Seek(F_SEEK_BEGIN, DirectoryOffset);
@@ -272,7 +272,7 @@ void DWad::Close()
 // ----------------------------------------------------------------
 FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 {
-	FTraceMessage("Loading Map : %s\n", Name.GetUpperCase().GetPtr());
+	FLog::Print("Loading Map : %s\n", Name.GetUpperCase().GetPtr());
 
 	int iStartEntry;
 	int nEntries = m_Directory.GetLength();
@@ -364,7 +364,7 @@ void DWad::LoadLump_Vertices(DWorld* pWorld, int LumpSize)
 		pWorld->m_Vertices[i].y = (fp32)Vertex.m_Y;
 	}
 																   
-	FTraceMessage(" * VERTEXES : %i\n", n);
+	FLog::Print(" * VERTEXES : %i\n", n);
 }
 
 // ----------------------------------------------------------------
@@ -388,7 +388,7 @@ void DWad::LoadLump_LineDefs(DWorld* pWorld, int LumpSize)
 		pWorld->m_Lines[i].m_iSides[1] = LineDef.m_iSideLeft;
 	}
 
-	FTraceMessage(" * LINEDEFS : %i\n", n);
+	FLog::Print(" * LINEDEFS : %i\n", n);
 }
 
 // ----------------------------------------------------------------
@@ -412,7 +412,7 @@ void DWad::LoadLump_LineDefs_Hexen(DWorld* pWorld, int LumpSize)
 		pWorld->m_Lines[i].m_iSides[1] = LineDef.m_iSideLeft;
 	}
 
-	FTraceMessage(" * LINEDEFS : %i\n", n);
+	FLog::Print(" * LINEDEFS : %i\n", n);
 }
 
 // ----------------------------------------------------------------
@@ -438,7 +438,7 @@ void DWad::LoadLump_SideDefs(DWorld* pWorld, int LumpSize)
 		pWorld->m_Sides[i].m_pTextureMiddle = LoadWall(SideDef.m_TextureMiddle);
 	}
 
-	FTraceMessage(" * SIDEDEFS : %i\n", n);
+	FLog::Print(" * SIDEDEFS : %i\n", n);
 }
 
 // ----------------------------------------------------------------
@@ -463,7 +463,7 @@ void DWad::LoadLump_Sectors(DWorld* pWorld, int LumpSize)
 		pWorld->m_Sectors[i].m_pTextureCeiling = LoadFlat(Sector.m_CeilingTexture); 
 	}
 
-	FTraceMessage(" * SECTORS  : %i\n", n);
+	FLog::Print(" * SECTORS  : %i\n", n);
 }
 
 // ----------------------------------------------------------------
@@ -485,7 +485,7 @@ void DWad::LoadLump_Subsectors(DWorld* pWorld, int LumpSize)
 		pWorld->m_Subsectors[i].m_iFirstSeg = Subsector.m_iFirstSeg;
 	}
 
-	FTraceMessage(" * SSECTORS : %i\n", n);
+	FLog::Print(" * SSECTORS : %i\n", n);
 }
 
 // ----------------------------------------------------------------
@@ -509,7 +509,7 @@ void DWad::LoadLump_Segments(DWorld* pWorld, int LumpSize)
 		pWorld->m_Segs[i].m_Side = Segment.m_iSide;
 	}
 
-	FTraceMessage(" * SEGS     : %i\n", n);
+	FLog::Print(" * SEGS     : %i\n", n);
 }
 
 // ----------------------------------------------------------------
@@ -535,7 +535,7 @@ void DWad::LoadLump_Nodes(DWorld* pWorld, int LumpSize)
 		pWorld->m_Nodes[i].m_iRightChild = Node.m_iRightChild;
 	}
 
-	FTraceMessage(" * NODES    : %i\n", n);
+	FLog::Print(" * NODES    : %i\n", n);
 }
 
 // ----------------------------------------------------------------

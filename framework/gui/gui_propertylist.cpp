@@ -35,12 +35,12 @@ public:
 	{
 		if (!Template.IsPropertyKeyUsed("ConstraintMin"))
 		{
-			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
+			FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
 			return false;
 		}
 		if (!Template.IsPropertyKeyUsed("ConstraintMax"))
 		{
-			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
+			FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
 			return false;
 		}
 
@@ -49,7 +49,7 @@ public:
 
 		if (PropertyType != m_Min.GetType() || PropertyType != m_Max.GetType())
 		{
-			FTraceMessage("FGUIPropertyConstraint_Clamp: 'ConstraintMin' and 'ConstraintMax' must match the value type\n");
+			FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMin' and 'ConstraintMax' must match the value type\n");
 			return false;
 		}
 

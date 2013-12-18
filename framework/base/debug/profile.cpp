@@ -127,11 +127,11 @@ void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
 	for (int i = 0; i < CurrentIndent; i++)
-		FTraceMessage(" ");
+		FLog::Print(" ");
 
 	FScope* pScope = ms_AllScopes[iScope];
 
-	FTraceMessage("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
+	FLog::Print("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
 	NewIndent += 2;
 
 	int nSubScopes = rGraph[iScope].m_iSubScopes.GetLength();

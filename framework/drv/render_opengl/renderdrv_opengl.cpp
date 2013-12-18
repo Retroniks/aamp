@@ -430,7 +430,7 @@ static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLen
 	else if (severity == GL_DEBUG_SEVERITY_LOW)
 		pSeverity = "LOW";
 
-	FTraceMessage("[OpenGLDrv] Debug message (%s) '%s'\n", pSeverity, message);
+	FLog::Print("[OpenGLDrv] Debug message (%s) '%s'\n", pSeverity, message);
 }
 
 // ----------------------------------------------------------------
@@ -472,7 +472,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 
 	if (ogl_LoadFunctions() == ogl_LOAD_FAILED)
 	{
-		FTraceMessage("[OpenGLDrv] Loading core function pointers failed\n");
+		FLog::Print("[OpenGLDrv] Loading core function pointers failed\n");
 		return false;
 	}
 
@@ -488,9 +488,9 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	else
 		m_Vendor = F_RENDER_VENDOR_UNKNOWN;
 
-	FTraceMessage("[OpenGLDrv] GL_VENDOR: %s\n", pVendorString);
-	FTraceMessage("[OpenGLDrv] GL_VERSION: %s\n", glGetString(GL_VERSION));
-	FTraceMessage("[OpenGLDrv] GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+	FLog::Print("[OpenGLDrv] GL_VENDOR: %s\n", pVendorString);
+	FLog::Print("[OpenGLDrv] GL_VERSION: %s\n", glGetString(GL_VERSION));
+	FLog::Print("[OpenGLDrv] GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Enable debug output
 	if (m_bDebugContext)
@@ -730,7 +730,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 #ifdef F_CONFIG_DEBUG
 		if (!bForce && !pShader)
 		{
-			FTraceMessage("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_Program.GetString().GetPtr());
+			FLog::Print("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_Program.GetString().GetPtr());
 			return;
 		}
 #endif

@@ -55,7 +55,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 
 	if (nPoints > 12)
 	{
-		FTraceMessageDebugOnly("XM: Too many envelope points\n");
+		FLog::Warning("XM: Too many envelope points\n");
 		return false;
 	}
 
@@ -67,7 +67,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 	{
 		if (pPoints[i + 1].x <= pPoints[i].x)
 		{
-			FTraceMessageDebugOnly("XM: Invalid envelope point, skipping\n");
+			FLog::Warning("XM: Invalid envelope point, skipping\n");
 
 			// 'i' was the last valid point
 			nPoints = i + 1;
@@ -182,7 +182,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, 
 
 			if (Instrument >= 0x80)
 			{
-				FTraceMessageDebugOnly("XM: Bad instrument number\n");
+				FLog::Warning("XM: Bad instrument number\n");
 				Instrument = -1;
 			}
 
@@ -227,7 +227,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 
 	if (NumSamples > MOD_MAX_SAMPLES)
 	{
-		FTraceMessageDebugOnly("XM: Instrument have too many samples\n");
+		FLog::Warning("XM: Instrument have too many samples\n");
 		return false;
 	}
 
@@ -273,7 +273,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 
 		if (rInstrument.m_VibType > 3)
 		{
-			FTraceMessageDebugOnly("XM: Invalid instrument vibrato type\n");
+			FLog::Warning("XM: Invalid instrument vibrato type\n");
 			rInstrument.m_VibType = 0;
 		}
 
@@ -438,7 +438,7 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 	if (Version != 0x0104)
 	{
-		FTraceMessageDebugOnly("XM: Old unsupported xm format (0x%X)\n", Version);
+		FLog::Warning("XM: Old unsupported xm format (0x%X)\n", Version);
 		return false;
 	}
 

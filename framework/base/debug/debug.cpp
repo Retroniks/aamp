@@ -15,5 +15,5 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 	if (pMessage == nullptr)
 		pMessage = "No message";
 
-	FTraceMessage("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
+	FLog::Print("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }

@@ -83,17 +83,9 @@ const uint16	F_UINT16_MAX					= 0xFFFF;
 const uint32	F_UINT32_MAX					= 0xFFFFFFFF;
 const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
 
-
-void FTraceMessage(const char* pFormat, ...);
-
-#ifdef F_CONFIG_DEBUG
-#	define FTraceMessageDebugOnly FTraceMessage
-#else
-	inline void FTraceMessageDebugOnly(const char*, ...) { }
-#endif
-
 // Common includes
 #include "base_functions.h"
 #include "mem/memorymanager.h"
+#include "tracelog.h"
 
 #define F_FRAMEWORK_INCLUDED

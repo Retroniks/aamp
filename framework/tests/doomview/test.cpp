@@ -84,7 +84,7 @@ int main()
 	const fp32 LookSpeed(20.0f);
 	const fp32 LookDamping(10.0f);
 
-	FTraceMessage("\n\n");
+	FLog::Print("\n\n");
 
 	do
 	{
@@ -167,7 +167,7 @@ int main()
 
 		{
 			fp32 t = (fp32)TimerFPS.Reset();
-			FTraceMessage("FPS: %.0f (%.1f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
+			FLog::Print("FPS: %.0f (%.1f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
 		}
 	}
 	while (!IsKeyDown('P'));

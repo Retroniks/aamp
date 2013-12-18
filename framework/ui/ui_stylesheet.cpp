@@ -281,7 +281,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 				if (!Packer.Pack(BrushDimensions, BrushPosition))
 				{
-					FTraceMessage("[FStyleSheet] UI brush image does not fit in the brush atlas\n");
+					FLog::Print("[FStyleSheet] UI brush image does not fit in the brush atlas\n");
 					continue;
 				}
 

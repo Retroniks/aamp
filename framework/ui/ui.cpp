@@ -246,7 +246,7 @@ bool FUserInterface::InvokeEvent(const FStringHash& EventName, const FSharedPtr<
 	}
 
 #ifdef F_CONFIG_DEBUG
-	FTraceMessage("[UI] Unhandled event '%s'\n", EventName.GetString().GetPtr());
+	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetString().GetPtr());
 #endif
 
 	return false;
@@ -306,7 +306,7 @@ bool FUserInterface::FireWidgetEvent(const FStringHash& EventName, FWidgetEvent:
 #ifndef F_CONFIG_RELEASE
 	const fp32 ElapsedMsec = (fp32)Timer.Stop() * 1000.0f;
 	if (ElapsedMsec > TimeThresholdMsec)
-		FTraceMessage("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", EventName.GetString().GetPtr(), ElapsedMsec);
+		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", EventName.GetString().GetPtr(), ElapsedMsec);
 #endif
 
 	return bReturnValue;

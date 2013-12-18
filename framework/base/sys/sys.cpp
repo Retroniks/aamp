@@ -7,7 +7,6 @@
 #include <ctime>
 #include <framework/base/io/file.h>
 #include <framework/base/adt/path.h>
-#include <framework/base/tracelog.h>
 #include "sys.h"
 
 F_ASSERT_STATIC(sizeof(fp32) == 4);

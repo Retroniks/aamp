@@ -45,5 +45,5 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 #define F_UNUSED(p)					(void)(p)
 
 // Run-time errors
-#define F_ERROR_OUTOFMEMORY			{ FTraceMessage("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }
-#define F_ERROR_NOTIMPLEMENTED		{ FTraceMessage("HALT: '%s' not implemented\n", __FUNCTION__); F_BREAKPOINT; }
+#define F_ERROR_OUTOFMEMORY			{ FLog::Print("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }
+#define F_ERROR_NOTIMPLEMENTED		{ FLog::Print("HALT: '%s' not implemented\n", __FUNCTION__); F_BREAKPOINT; }

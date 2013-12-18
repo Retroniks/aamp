@@ -49,7 +49,7 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 	m_pWindow = SDL_CreateWindow(pName, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Width, Height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 	if (m_pWindow == nullptr)
 	{
-		FTraceMessage("[OpenGLDrv] Window creation failed\n");
+		FLog::Print("[OpenGLDrv] Window creation failed\n");
 		return false;
 	}
 
@@ -65,7 +65,7 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 	m_pGLContext = SDL_GL_CreateContext(m_pWindow);
 	if (m_pGLContext == nullptr)
 	{
-		FTraceMessage("[OpenGLDrv] Context creation failed with error message '%s'\n", SDL_GetError());
+		FLog::Print("[OpenGLDrv] Context creation failed with error message '%s'\n", SDL_GetError());
 		return false;
 	}
 

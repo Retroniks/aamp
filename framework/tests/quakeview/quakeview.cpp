@@ -100,7 +100,7 @@ void main()
 		{
 			dt = (fp32)TimerFPS.Reset();
 			fp32 pdt = (fp32)TimerPFPS.Reset();
-			FTraceMessage("FPS: %.0f (%.1f ms), PFPS: %.0f         \r", 1.0f/dt, dt*1000, 1.0f/pdt);
+			FLog::Print("FPS: %.0f (%.1f ms), PFPS: %.0f         \r", 1.0f/dt, dt*1000, 1.0f/pdt);
 		}
 	}
 

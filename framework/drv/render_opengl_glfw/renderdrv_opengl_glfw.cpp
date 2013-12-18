@@ -67,7 +67,7 @@ bool FRenderDriver_OpenGL_GLFW::Install(int Width, int Height, int Flags, const 
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & F_RENDER_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
-		FTraceMessage("[OpenGLDrv] Context creation failed\n");
+		FLog::Print("[OpenGLDrv] Context creation failed\n");
 		return false;
 	}
 

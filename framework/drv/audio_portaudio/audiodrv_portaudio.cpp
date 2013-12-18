@@ -114,14 +114,14 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 #endif
 
 #ifdef F_CONFIG_DEBUG
-	FTraceMessage("[PortAudioDrv] Using '%s'\n", Pa_GetVersionText());
+	FLog::Print("[PortAudioDrv] Using '%s'\n", Pa_GetVersionText());
 #endif
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
 	if (Status != paNoError)
 	{
-		FTraceMessage("[PortAudioDrv] Pa_Initialize failed with error '%s'\n", Pa_GetErrorText(Status));
+		FLog::Print("[PortAudioDrv] Pa_Initialize failed with error '%s'\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -146,7 +146,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, SampleRate, nFrames, 0, PortAudioCallback, this);
 	if (Status != paNoError)
 	{
-		FTraceMessage("[PortAudioDrv] Pa_OpenStream failed with error '%s'\n", Pa_GetErrorText(Status));
+		FLog::Print("[PortAudioDrv] Pa_OpenStream failed with error '%s'\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -159,7 +159,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 	// Print stream information
 	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
-	FTraceMessage("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
+	FLog::Print("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 #endif
 
 	// Initialize Mixer

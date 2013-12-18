@@ -341,7 +341,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 			}
 
 			if (!bFlagFound)
-				FTraceMessageDebugOnly("[FPropertyTree] '%s' is not a valid flag\n", FlagStr.GetPtr());
+				FLog::Warning("FPropertyTree: '%s' is not a valid flag\n", FlagStr.GetPtr());
 		}
 	}
 

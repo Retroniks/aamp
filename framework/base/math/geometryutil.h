@@ -49,7 +49,7 @@ vec3 FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, const LVe
 
 	if (c.x == 0 && c.y == 0 && c.z == 0)
 	{
-		FTraceMessage("[GeometryUtil] Zero-length face normal detected\n");
+		FLog::Print("[GeometryUtil] Zero-length face normal detected\n");
 		return c;
 	}
 
@@ -116,7 +116,7 @@ void FGeometryUtil<T>::PolygonClip(const LVec4& ClipPlane, const LVec3* pVertice
 	//if (rPolygonNeg.GetLength() < 3)
 	//	rPolygonNeg.Invalidate();
 
-#ifndef F_CONFIG_RELEASE
+#ifdef F_ENABLE_ASSERT
 //		F_ASSERT(rPolygonPos.GetLength() == 0 || rPolygonPos.GetLength() > 2);
 //		F_ASSERT(rPolygonNeg.GetLength() == 0 || rPolygonNeg.GetLength() > 2);
 

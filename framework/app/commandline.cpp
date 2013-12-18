@@ -198,7 +198,7 @@ bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 // ----------------------------------------------------------------
 void FCommandLine::PrintError(const FString& Message)
 {
-	FTraceMessage("error: %s\n", Message.GetPtr());
+	FLog::Print("error: %s\n", Message.GetPtr());
 }
 
 // ----------------------------------------------------------------
@@ -211,22 +211,22 @@ void FCommandLine::PrintHelp()
 
 	if (m_pDecl->m_nCommandDecls > 0)
 	{
-		FTraceMessage("Commands:\n");
+		FLog::Print("Commands:\n");
 
 		for (int i = 0; i < m_pDecl->m_nCommandDecls; i++)
 		{
 			const LCommandDeclaration& Command = m_pDecl->m_pCommandDecls[i];
 
-			FTraceMessage("  %-30s%s\n", Command.m_pName, Command.m_pHelp);
+			FLog::Print("  %-30s%s\n", Command.m_pName, Command.m_pHelp);
 		}
 	}
 
 	if (m_pDecl->m_nSwitchDecls > 0)
 	{
 		if (m_pDecl->m_nCommandDecls > 0)
-			FTraceMessage("\n");
+			FLog::Print("\n");
 
-		FTraceMessage("Switches:\n");
+		FLog::Print("Switches:\n");
 
 		for (int i = 0; i < m_pDecl->m_nSwitchDecls; i++)
 		{
@@ -245,7 +245,7 @@ void FCommandLine::PrintHelp()
 					Desc += FStringFormat(" or --%s", Switch.m_pLongName);
 			}
 
-			FTraceMessage("  %-30s%s\n", Desc.GetPtr(), Switch.m_pHelp);
+			FLog::Print("  %-30s%s\n", Desc.GetPtr(), Switch.m_pHelp);
 		}
 	}
 }

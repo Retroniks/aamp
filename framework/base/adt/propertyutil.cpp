@@ -168,7 +168,7 @@ void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int L
 	FString ErrorString;
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
 
-	FTraceMessage(ErrorString.GetPtr());
+	FLog::Error(ErrorString.GetPtr());
 }
 
 // ----------------------------------------------------------------

@@ -4,20 +4,19 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/tracelog.h>
 #include <framework/base/io/file.h>
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/debug/profile.h>
 #include "application.h"
 
 // ----------------------------------------------------------------
-// Class:		FTraceLogFile
+// Class:		FFileLogger
 // Description: N/A
 // ----------------------------------------------------------------
-class FTraceLogFile : public FTraceLog::FTraceCallback
+class FFileLogger : public FLog::LCallback
 {
 public:
-	FTraceLogFile() { m_File.Open("applog.txt"); }
+	FFileLogger() { m_File.Open("applog.txt"); }
 	void OnTrace(const char* pStr) { m_File.Write(pStr, FStringTools::Length(pStr)); m_File.Flush(); }
 
 private:
@@ -33,7 +32,7 @@ FApplication::FApplication()
 	m_DesiredFrameTime = 0.0f;
 	m_bTerminate = false;
 
-	FTraceLog::Attach(FSharedPtr<FTraceLog::FTraceCallback>(FNew FTraceLogFile));
+//	FLog::AddCallback(FSharedPtr<FLog::LCallback>(FNew FFileLogger));
 
 #ifdef F_ENABLE_PROFILE
 	FProfiler::Reset();
