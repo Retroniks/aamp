@@ -86,6 +86,6 @@ const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
 // Common includes
 #include "base_functions.h"
 #include "mem/memorymanager.h"
-#include "tracelog.h"
+#include "log.h"
 
 #define F_FRAMEWORK_INCLUDED
