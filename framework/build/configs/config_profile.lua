@@ -6,7 +6,7 @@ function Config:Execute()
 	config.settings.cc.defines:Add("F_CONFIG_RELEASE=1")
 	config.settings.cc.defines:Add("F_ENABLE_PROFILE=1")
 
-	if settings.compiler_family == "cl" then
+	if settings.compiler == "cl" then
 		config.settings.cc.flags:Add("/MT")
 		config.settings.cc.flags:Add("/O2")			-- maximize speed
 		config.settings.cc.flags:Add("/GR-")		-- disable rtti

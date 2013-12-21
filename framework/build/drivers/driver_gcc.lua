@@ -1,4 +1,5 @@
-function DriverClangMod_Link(label, output, inputs, settings)
+
+function DriverGCCMod_Link(label, output, inputs, settings)
 	local e = settings.link.exe .. " -o " .. output
 	local e = e .. " " .. settings.link.inputflags .. " " .. TableToString(inputs, '', ' ') 
 	local e = e .. TableToString(settings.link.extrafiles, '', ' ')
@@ -10,12 +11,12 @@ function DriverClangMod_Link(label, output, inputs, settings)
 	AddJob(output, label, e)
 end
 
-function SetDriversClangMod(settings)
-	SetDriversClang(settings)
+function SetDriversGCCMod(settings)
+	SetDriversGCC(settings)
 
 	if settings.link then
-		settings.link.Driver = DriverClangMod_Link
+		settings.link.Driver = DriverGCCMod_Link
 	end
 
-	rawset(settings, "compiler", "clang")
+	rawset(settings, "compiler", "gcc")
 end
