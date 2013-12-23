@@ -159,13 +159,13 @@ FSelectableWidgetGroup::FSelectableWidgetGroup()
 // ----------------------------------------------------------------
 bool FSelectableWidgetGroup::Construct(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppSelectFlagNames[] = { "multiselect", nullptr };
+	const char* ppSelectFlagStrings[] = { "multiselect", nullptr };
 
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	m_SelectEvent = Properties.GetValue<FString>("SELECTEVENT", "");
-	Properties.ParseFlags("SELECTFLAGS", ppSelectFlagNames, m_SelectFlags, 0);
+	Properties.ParseFlags("SELECTFLAGS", ppSelectFlagStrings, m_SelectFlags, 0);
 
 	return true;
 }

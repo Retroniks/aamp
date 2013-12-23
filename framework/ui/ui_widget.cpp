@@ -11,8 +11,6 @@
 #include "ui_event.h"
 #include "ui.h"
 
-const char* g_ppFlagNames[] = { nullptr };
-
 // ----------------------------------------------------------------
 // Function:	FArrangedWidget
 // Description: N/A
@@ -213,7 +211,8 @@ void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
 // ----------------------------------------------------------------
 bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
 {
-	Properties.ParseFlags("FLAGS", g_ppFlagNames, m_Flags);
+	const char* ppFlagStrings[] = { nullptr };
+	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
 
 	m_Name = Properties.GetValue<FString>("NAME", "");
 

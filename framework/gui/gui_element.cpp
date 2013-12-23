@@ -48,7 +48,7 @@ void FGUIElement::OnCreate(FGUIRoot* pRoot)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = {
+	const char* ppFlagStrings[] = {
 		"alwaysontop", "alwaysonbottom",
 		"anchortop", "anchorleft",
 		"anchorright", "anchorbottom",
@@ -63,7 +63,7 @@ void FGUIElement::OnProperties(const FPropertyTreeHashKey& Properties)
 	Properties.GetValue("MARGIN", m_Padding);
 	Properties.GetValue("PERCENTUALSIZE", m_PercentualSize);
 	Properties.GetValue("PERCENTUALPOSITION", m_PercentualPosition);
-	Properties.ParseFlags("FLAGS", ppFlagTbl, m_Styles);
+	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Styles);
 
 	if (Properties.GetValue("POSITION", Position))
 		SetPosition(Position);

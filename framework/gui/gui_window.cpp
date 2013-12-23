@@ -132,14 +132,14 @@ void FGUIWindow::OnCreate(FGUIRoot* pRoot)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FGUIWindow::OnProperties(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = { "centered", "movable", "resizable", nullptr };
+	const char* ppFlagStrings[] = { "centered", "movable", "resizable", nullptr };
 
 	FGUIElement::OnProperties(Properties);
 
 	Properties.GetValue("CAPTION", m_Caption);
 	Properties.GetValue("MARGIN", m_Padding);
 	Properties.GetValue("MINSIZE", m_MinSize);
-	Properties.ParseFlags("FLAGS", ppFlagTbl, m_Styles, STYLE_EXTENDED_BIT);
+	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Styles, STYLE_EXTENDED_BIT);
 
 	if (HasStyle(STYLE_CENTERED))
 	{

@@ -31,6 +31,8 @@ public:
 	void CleanUp();
 	// Concatenate
 	void Concatenate(const FPath&);
+	// Replaces a sub path with another path and returns true if successfull
+	bool Replace(const FPath& OldPath, const FPath& NewPath);
 
 	// Remove tail directory and keeps the filename
 	void PopDirectory();
@@ -60,7 +62,7 @@ public:
 	int GetNumDirectories() const;
 	// Returns a pointer to the internal string representation
 	const char* GetPtr() const { return m_Path.GetPtr(); }
-	// Returns a reference to the internal string representation
+	// Returns a const reference to the internal string representation
 	const FString& GetString() const { return m_Path; }
 
 	// Returns true if empty

@@ -31,9 +31,8 @@ bool FStackLayout::Construct(const FPropertyTreeHashKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	const char* ppFlagNames[] = { "assume_same_height", nullptr };
-
-	Properties.ParseFlags("STACKLAYOUTFLAGS", ppFlagNames, m_StackLayoutFlags);
+	const char* ppFlagStrings[] = { "assume_same_height", nullptr };
+	Properties.ParseFlags("STACKLAYOUTFLAGS", ppFlagStrings, m_StackLayoutFlags);
 
 	return true;
 }

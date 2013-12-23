@@ -76,6 +76,15 @@ void FPath::Concatenate(const FPath& Path)
 }
 
 // ----------------------------------------------------------------
+// Function:	Replace
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPath::Replace(const FPath& OldPath, const FPath& NewPath)
+{
+	return m_Path.Replace(OldPath, NewPath);
+}
+
+// ----------------------------------------------------------------
 // Function:	StripDirectories
 // Description: N/A
 // ----------------------------------------------------------------
@@ -166,15 +175,14 @@ void FPath::SetFilename(const FString& Filename)
 void FPath::SetFileExtension(const FString& Ext)
 {
 	F_ASSERT(Ext.GetLength() > 0);
+	F_ASSERT2(Ext[0] != '.', "Do not include . in file extension");
 
 	if (IsDirectoryPath())
 		return;
 
 	StripFileExtension();
 
-	if (Ext.GetLength() > 0 && Ext[0] != '.')
-		m_Path += ".";
-
+	m_Path += ".";
 	m_Path += Ext;
 }
 

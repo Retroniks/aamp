@@ -32,12 +32,11 @@ FTextBox::FTextBox()
 // ----------------------------------------------------------------
 bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
 {
-	const char* ppFlagTbl[] = { "readonly", "multiline", "compact", nullptr };
-
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	Properties.ParseFlags("TEXTBOXFLAGS", ppFlagTbl, m_TextBoxFlags);
+	const char* ppTextBoxFlagStrings[] = { "readonly", "multiline", "compact", nullptr };
+	Properties.ParseFlags("TEXTBOXFLAGS", ppTextBoxFlagStrings, m_TextBoxFlags);
 
 	m_Text = Properties.GetValue<FString>("TEXT", "");
 	m_TypeEvent = Properties.GetValue<FString>("TYPEEVENT", "");
