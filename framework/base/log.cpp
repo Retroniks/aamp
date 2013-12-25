@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: tracelog.cpp
+// File: log.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -10,8 +10,8 @@
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
 
-static FMutexReentrant g_LogMutex;
-static FArray<FLog::LCallback*> g_TraceCallbacks;
+static FMutexReentrant s_LogMutex;
+static FArray<FLog::LCallback*> s_LogCallbacks;
 
 // ----------------------------------------------------------------
 // Function:	AddCallback
@@ -19,8 +19,8 @@ static FArray<FLog::LCallback*> g_TraceCallbacks;
 // ----------------------------------------------------------------
 void FLog::AddCallback(LCallback* pCallback)
 {
-	F_SCOPE_LOCK_MUTEX(g_LogMutex);
-	g_TraceCallbacks.PushBack(pCallback);
+	F_SCOPE_LOCK_MUTEX(s_LogMutex);
+	s_LogCallbacks.PushBack(pCallback);
 }
 
 // ----------------------------------------------------------------
@@ -29,8 +29,8 @@ void FLog::AddCallback(LCallback* pCallback)
 // ----------------------------------------------------------------
 void FLog::RemoveCallback(LCallback* pCallback)
 {
-	F_SCOPE_LOCK_MUTEX(g_LogMutex);
-	g_TraceCallbacks.RemoveSwap(pCallback);
+	F_SCOPE_LOCK_MUTEX(s_LogMutex);
+	s_LogCallbacks.RemoveSwap(pCallback);
 }
 
 // ----------------------------------------------------------------
@@ -39,20 +39,8 @@ void FLog::RemoveCallback(LCallback* pCallback)
 // ----------------------------------------------------------------
 void FLog::RemoveAllCallbacks()
 {
-	F_SCOPE_LOCK_MUTEX(g_LogMutex);
-	g_TraceCallbacks.ClearAndDeallocate();
-}
-
-// ----------------------------------------------------------------
-// Function:	OnTrace
-// Description: N/A
-// ----------------------------------------------------------------
-void FLog::OnTrace(const char* pMsg)
-{
-	F_SCOPE_LOCK_MUTEX(g_LogMutex);
-
-	for (int i = g_TraceCallbacks.GetLength(); i--;)
-		g_TraceCallbacks[i]->OnTrace(pMsg);
+	F_SCOPE_LOCK_MUTEX(s_LogMutex);
+	s_LogCallbacks.ClearAndDeallocate();
 }
 
 // ----------------------------------------------------------------
@@ -63,7 +51,7 @@ void FLog::Print(const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	Print(nullptr, pFormat, ArgList);
+	InternalPrint(nullptr, pFormat, ArgList, &LCallback::OnPrint);
 	va_end(ArgList);
 }
 
@@ -75,7 +63,7 @@ void FLog::Info(const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	Print("[INFO] ", pFormat, ArgList);
+	InternalPrint("[INFO] ", pFormat, ArgList, &LCallback::OnPrint);
 	va_end(ArgList);
 }
 
@@ -87,7 +75,7 @@ void FLog::DebugInfo(const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	Print("[DEBUG] ", pFormat, ArgList);
+	InternalPrint("[DEBUG] ", pFormat, ArgList, &LCallback::OnPrint);
 	va_end(ArgList);
 }
 
@@ -99,7 +87,7 @@ void FLog::Warning(const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	Print("[WARNING] ", pFormat, ArgList);
+	InternalPrint("[WARNING] ", pFormat, ArgList, &LCallback::OnWarning);
 	va_end(ArgList);
 }
 
@@ -111,19 +99,19 @@ void FLog::Error(const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	Print("[ERROR] ", pFormat, ArgList);
+	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError);
 	va_end(ArgList);
 
 	F_BREAKPOINT;
 }
 
 // ----------------------------------------------------------------
-// Function:	Print
+// Function:	InternalPrint
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::Print(const char* pPrefix, const char* pFormat, va_list ArgList)
+void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, void (LCallback::*pfnCallback)(const char*))
 {
-	F_SCOPE_LOCK_MUTEX(g_LogMutex);
+	F_SCOPE_LOCK_MUTEX(s_LogMutex);
 
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
@@ -146,6 +134,6 @@ void FLog::Print(const char* pPrefix, const char* pFormat, va_list ArgList)
 	// Print
 	FSystem::Trace(pBuffer);
 
-	for (int i = g_TraceCallbacks.GetLength(); i--;)
-		g_TraceCallbacks[i]->OnTrace(pBuffer);
+	for (int i = s_LogCallbacks.GetLength(); i--;)
+		(s_LogCallbacks[i]->*pfnCallback)(pBuffer);
 }

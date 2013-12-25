@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: tracelog.h
+// File: log.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -19,27 +19,27 @@ public:
 	{
 	public:
 		virtual ~LCallback() { }
-		virtual void OnTrace(const char*) pure;
-		//virtual void OnWarning(const char*) pure;
+		virtual void OnPrint(const char*) { }
+		virtual void OnWarning(const char*) { }
+		virtual void OnError(const char*) { }
 	};
 
-	// TBA
+	// Log text
 	static void Print(const char* pFormat, ...);
-	// TBA
+	// Log info
 	static void Info(const char* pFormat, ...);
-	// TBA
+	// Log info in debug builds
 	static void DebugInfo(const char* pFormat, ...);
-	// TBA
+	// Log warning
 	static void Warning(const char* pFormat, ...);
-	// TBA
+	// Log error
 	static void Error(const char* pFormat, ...);
 
 	static void AddCallback(LCallback*);
 	static void RemoveCallback(LCallback*);
 	static void RemoveAllCallbacks();
-	static void OnTrace(const char*);
 
 private:
 	// TBA
-	static void Print(const char* pPrefix, const char* pFormat, va_list ArgList);
+	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, void (LCallback::*pfnCallback)(const char*));
 };

@@ -17,7 +17,7 @@ class FFileLogger : public FLog::LCallback
 {
 public:
 	FFileLogger() { m_File.Open("applog.txt"); }
-	void OnTrace(const char* pStr) { m_File.Write(pStr, FStringTools::Length(pStr)); m_File.Flush(); }
+	void OnPrint(const char* pStr) { m_File.Write(pStr, FStringTools::Length(pStr)); m_File.Flush(); }
 
 private:
 	FFileWriter m_File;
