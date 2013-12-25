@@ -12,8 +12,8 @@ function Unit:Init()
 	self.postcopy = ""
 end
 
-function Unit:Patch()
-	self:DefaultPatch()
+function Unit:Patch(settings)
+	self:DefaultPatch(settings)
 
 	if settings.compiler == "cl" then
 		settings.link.flags:Add("/subsystem:console")
