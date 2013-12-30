@@ -37,7 +37,7 @@ FArrangedWidget::~FArrangedWidget()
 void FArrangedWidget::Clear()
 {
 	for (int i = 0; i < m_Children.GetLength(); i++)
-		FDelete m_Children[i];
+		delete m_Children[i];
 
 	m_Widget.Reset();
 	m_Children.Clear();
@@ -83,7 +83,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 		//	m_ppChildren = ppNewChildren;
 		//}
 
-		FArrangedWidget* pArrangedChild = FNew FArrangedWidget; // TODO: FIX!!!
+		FArrangedWidget* pArrangedChild = new FArrangedWidget; // TODO: FIX!!!
 		pArrangedChild->m_pUI = m_pUI;
 		pArrangedChild->m_Rect = AlignedRect;
 		pArrangedChild->m_Widget = Child;

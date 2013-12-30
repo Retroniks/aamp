@@ -84,7 +84,7 @@ bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 
 	int nBytes = m_Width * m_Height * m_BytesPerPixel;
 
-	m_pData = FNew uint8 [nBytes];
+	m_pData = new uint8 [nBytes];
 
 	if (pData)
 		FMemCopy(m_pData, pData, nBytes);

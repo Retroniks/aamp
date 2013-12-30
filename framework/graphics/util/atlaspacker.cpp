@@ -72,14 +72,14 @@ bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 		if (dh >= dw)
 		{
 			// Horizontal split
-			m_pChilds[0] = FNew FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y),				ivec2(m_RectSize.x, RectSize.y)					);
-			m_pChilds[1] = FNew FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y + RectSize.y),	ivec2(m_RectSize.x, m_RectSize.y - RectSize.y)	);
+			m_pChilds[0] = new FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y),				ivec2(m_RectSize.x, RectSize.y)					);
+			m_pChilds[1] = new FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y + RectSize.y),	ivec2(m_RectSize.x, m_RectSize.y - RectSize.y)	);
 		}
 		else
 		{
 			// Vertical split
-			m_pChilds[0] = FNew FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y),				ivec2(RectSize.x, m_RectSize.y)					);
-			m_pChilds[1] = FNew FAtlasPacker(ivec2(m_RectPos.x + RectSize.x, m_RectPos.y),	ivec2(m_RectSize.x - RectSize.x, m_RectSize.y)	);
+			m_pChilds[0] = new FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y),				ivec2(RectSize.x, m_RectSize.y)					);
+			m_pChilds[1] = new FAtlasPacker(ivec2(m_RectPos.x + RectSize.x, m_RectPos.y),	ivec2(m_RectSize.x - RectSize.x, m_RectSize.y)	);
 		}
 
 		return m_pChilds[0]->Pack(RectSize, rRectPos);

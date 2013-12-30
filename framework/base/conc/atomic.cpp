@@ -19,7 +19,7 @@
 template <typename T> void ConstructAtomicObject(T& rValue)
 {
 	F_ASSERT_STATIC(sizeof(T) == sizeof(std::atomic<T>));
-	std::atomic<T>* pAtomic = FPlacementNew (&rValue) std::atomic<T>;
+	std::atomic<T>* pAtomic = FPlacementNew<std::atomic<T>>(&rValue);
 	F_ASSERT(pAtomic != nullptr && pAtomic->is_lock_free());
 	F_UNUSED(pAtomic);
 }

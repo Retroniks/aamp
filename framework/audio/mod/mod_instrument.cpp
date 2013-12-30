@@ -78,7 +78,7 @@ bool FMODSong::LSample::AllocateData()
 
 	const int Padding = 1;
 
-	m_pData = FNew int16 [m_nSamples + Padding];
+	m_pData = new int16 [m_nSamples + Padding];
 
 	return m_pData != nullptr;
 }
@@ -147,7 +147,7 @@ void FMODSong::LInstrument::AllocateSamples(int n)
 	F_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
 
 	m_nSamples = n;
-	m_pSamples = FNew LSample [n];
+	m_pSamples = new LSample [n];
 }
 
 // ----------------------------------------------------------------

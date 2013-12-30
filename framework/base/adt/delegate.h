@@ -251,7 +251,7 @@ private:
 class FDelegateUtil
 {
 public:
-	// Returns a delegate that calls FDelete to free memory
+	// Returns a delegate that calls delete to free memory
 	template <typename T>
 	static FDelegate1<T*> Delete()
 	{
@@ -268,6 +268,6 @@ public:
 	}
 
 private:
-	// Wrapper function for FDelete
-	template <typename T> static void DeleteWrapper(T* pPtr) { FDelete pPtr; }
+	// Wrapper function for delete
+	template <typename T> static void DeleteWrapper(T* pPtr) { delete pPtr; }
 };

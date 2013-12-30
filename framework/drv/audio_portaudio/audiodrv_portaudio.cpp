@@ -92,7 +92,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
 
 	for (int i = 0; i < m_VoicePools.GetLength(); i++)
-		FDelete m_VoicePools[i];
+		delete m_VoicePools[i];
 
 	m_VoicePools.Clear();
 }
@@ -190,7 +190,7 @@ void FAudioDriver_PortAudio::Uninstall()
 // ----------------------------------------------------------------
 FVoicePool* FAudioDriver_PortAudio::CreateVoicePool(int nChannels)
 {
-	FVoicePool* pVoicePool = FNew FVoicePool(nChannels);
+	FVoicePool* pVoicePool = new FVoicePool(nChannels);
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
 	
 	m_VoicePools.PushBack(pVoicePool);
@@ -210,7 +210,7 @@ bool FAudioDriver_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 	{
 		F_SCOPE_LOCK_MUTEX(m_Mutex);
 
-		FDelete pVoicePool;
+		delete pVoicePool;
 		m_VoicePools.RemoveAtSwap(i);
 
 		return true;

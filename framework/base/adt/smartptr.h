@@ -63,7 +63,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(FNew FReferenceCount)
+	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount)
 	{
 		F_ASSERT(p != nullptr);
 		m_pRefCount->IncrementHard();

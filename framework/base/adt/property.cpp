@@ -218,7 +218,7 @@ void FProperty::SetValue(const char* pValue)
 
 	int Length = FStringTools::Length(pValue)+1;
 
-	m_Value_pString = FNew char [Length];
+	m_Value_pString = new char [Length];
 	FStringTools::Copy(m_Value_pString, pValue, Length);
 
 	m_Type = T_STRING;

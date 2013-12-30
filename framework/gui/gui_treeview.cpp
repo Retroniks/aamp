@@ -109,7 +109,7 @@ void FGUITreeViewItem::OnPaint(FCanvas* pCanvas)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FGUITreeViewItem::TryDragAndDrop(FDragAndDropSP& rDragAndDrop)
 {
-	rDragAndDrop.Reset(FNew FGUIDragAndDrop_TreeViewItem(GetThisWeak()));
+	rDragAndDrop.Reset(new FGUIDragAndDrop_TreeViewItem(GetThisWeak()));
 	return true;
 }
 
@@ -188,7 +188,7 @@ void FGUITreeView::OnCreate(FGUIRoot* pRoot)
 	FGUIElement::OnCreate(pRoot);
 
 	// Create listview
-	m_ListView.Reset(FNew FGUIListView);
+	m_ListView.Reset(new FGUIListView);
 	AddChild(m_ListView);
 }
 
@@ -205,8 +205,8 @@ void FGUITreeView::OnProperties(const FPropertyTreeHashKey& Properties)
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->m_Signal_OnSelect.AddListener(FNew FSignalFunction1<FGUISelectEvent>(m_Signal_OnSelect));
-	m_ListView->m_Signal_OnDeselect.AddListener(FNew FSignalFunction1<FGUISelectEvent>(m_Signal_OnDeselect));
+	m_ListView->m_Signal_OnSelect.AddListener(new FSignalFunction1<FGUISelectEvent>(m_Signal_OnSelect));
+	m_ListView->m_Signal_OnDeselect.AddListener(new FSignalFunction1<FGUISelectEvent>(m_Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

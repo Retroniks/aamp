@@ -79,13 +79,13 @@ FSystem::FSystem()
 	NMemoryManager::Initialize();
 
 	// Alloc system info struct from heap so we can destruct in order
-	m_SystemInfo.Reset(FNew FSystemInfo);
+	m_SystemInfo.Reset(new FSystemInfo);
 
 	// Get main thread handle
 	m_hMainThread = ThreadGetCallingHandle();
 
 	// Create mutex after system initialization
-	m_MessageMutex.Reset(FNew FMutexReentrant);
+	m_MessageMutex.Reset(new FMutexReentrant);
 
 	// Second attempt to initialize target platform, we can now do memory heap allocations
 	PlatformInitialize2();

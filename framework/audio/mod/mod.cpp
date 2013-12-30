@@ -47,7 +47,7 @@ void FMODSong::LPattern::Allocate(int nNotes)
 	m_nNotes = nNotes;
 
 	if (nNotes > 0)
-		m_pNotes = FNew LNote [nNotes];
+		m_pNotes = new LNote [nNotes];
 }
 
 // ----------------------------------------------------------------
@@ -167,7 +167,7 @@ void FMODSong::AllocatePatterns(int n)
 	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 
 	m_nPatterns = n;
-	m_pPatterns = FNew LPattern [n];
+	m_pPatterns = new LPattern [n];
 }
 
 // ----------------------------------------------------------------
@@ -180,7 +180,7 @@ void FMODSong::AllocateInstruments(int n)
 	F_ASSERT(n >= 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_nInstruments = n;
-	m_pInstruments = n > 0 ? FNew LInstrument [n] : nullptr;
+	m_pInstruments = n > 0 ? new LInstrument [n] : nullptr;
 }
 
 // ----------------------------------------------------------------

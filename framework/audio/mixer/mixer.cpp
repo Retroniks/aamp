@@ -394,7 +394,7 @@ FVoicePool::FVoicePool(int nVoices)
 {
 	F_ASSERT(nVoices > 0);
 
-	m_pVoices = FNew FVoice [nVoices];
+	m_pVoices = new FVoice [nVoices];
 	m_nVoices = nVoices;
 	m_Gain = 0;
 }

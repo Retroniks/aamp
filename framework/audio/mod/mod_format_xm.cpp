@@ -80,7 +80,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 
 	// Allocate table
 	rTableSize = pPoints[nPoints - 1].x + 1;
-	pTable = FNew uint8 [rTableSize];
+	pTable = new uint8 [rTableSize];
 
 	// Fill table with linear interpolated data
 	int iPoint0 = 0;
@@ -304,7 +304,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 			rInstrument.m_PanEnvelopeFlags = 0;
 
 		// Load samples
-		XM_Sample* pXMSamples = FNew XM_Sample [NumSamples];
+		XM_Sample* pXMSamples = new XM_Sample [NumSamples];
 
 		// Seek to sample data
 		rStream.Seek(F_SEEK_BEGIN, StreamSampleOffset);

@@ -19,8 +19,8 @@
 #	define GetHardReferenceCount use_count
 #endif
 
-FSharedPtr<int> A(FNew int);
-FSharedPtr<int> B(FNew int);
+FSharedPtr<int> A(new int);
+FSharedPtr<int> B(new int);
 
 class XSmartPtrTest : public FThreadPoolJob
 {
@@ -42,7 +42,7 @@ public:
 
 			C = D;
 			C = C;
-//			A.Reset(FNew int);
+//			A.Reset(new int);
 
 			//if ( !(i & 15) )
 			//	A.Reset();
@@ -50,7 +50,7 @@ public:
 			//FSharedPtr<int> E = A;
 
 			//if ( !(i & 31) )
-			//	A.Reset(FNew int);
+			//	A.Reset(new int);
  		}
 	}
 };
@@ -70,10 +70,10 @@ int FMain(int nArgs, const char** ppArgs)
 	FScopeTimer t("Test", 0.0f);
 	FThreadPool ThreadPool("Test", 4);
 
-	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
-	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
-	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
-	ThreadPool.ScheduleJob(FNew XSmartPtrTest);
+	ThreadPool.ScheduleJob(new XSmartPtrTest);
+	ThreadPool.ScheduleJob(new XSmartPtrTest);
+	ThreadPool.ScheduleJob(new XSmartPtrTest);
+	ThreadPool.ScheduleJob(new XSmartPtrTest);
 	ThreadPool.WaitAllJobs();
 
 	F_VERIFY(A.GetHardReferenceCount() == 1);

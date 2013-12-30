@@ -120,7 +120,7 @@ void FInputSubstream::Seek(FSeekOrigin Origin, fint Offset)
 FBlockReader::FBlockReader(FInputStream& rStream) :
 	FInputStreamChain(rStream),	m_BufferLeft(0)
 {
-	m_pBuffer = FNew int8 [STREAM_BUFFER_SIZE_READ];
+	m_pBuffer = new int8 [STREAM_BUFFER_SIZE_READ];
 	m_pBufferEnd = nullptr;
 }
 
@@ -228,7 +228,7 @@ fint FBlockReader::GetPosition() const
 FBlockWriter::FBlockWriter(FOutputStream& rStream) :
 	FOutputStreamChain(rStream), m_BufferPos(0)
 {
-	m_pBuffer = FNew int8 [STREAM_BUFFER_SIZE_WRITE];
+	m_pBuffer = new int8 [STREAM_BUFFER_SIZE_WRITE];
 }
 
 // ----------------------------------------------------------------

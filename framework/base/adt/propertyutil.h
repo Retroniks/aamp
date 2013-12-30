@@ -325,7 +325,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 				if (LastToken == T_IDENTIFIER)
 				{
-					FProperty* pProperty = FNew FProperty;
+					FProperty* pProperty = new FProperty;
 					RegStack.GetLast()->SetProperty(LastIdentifier, pProperty);
 
 					if (!pProperty->SetValue(LastType, ValueData))
@@ -367,7 +367,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 					Key = T::GenerateSequential(ms_SequentialKey++);
 				}
 
-				FPropertyTree<T>* pSubContainer = FNew FPropertyTree<T>;
+				FPropertyTree<T>* pSubContainer = new FPropertyTree<T>;
 				RegStack.GetLast()->SetContainer(Key, pSubContainer);
 				RegStack.PushBack(pSubContainer);
 

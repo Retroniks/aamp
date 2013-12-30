@@ -51,7 +51,7 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 				pJob->m_FinishedCallback(pJob);
 
 			// Delete
-			FDelete pJob;
+			delete pJob;
 
 			pThreadPool->m_JobQueueMutex.Lock();
 			pThreadContext->m_hRunningJob = F_THREADPOOL_INVALID_JOB;
@@ -99,7 +99,7 @@ FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
 			FStringTools::Format(ThreadName, sizeof(ThreadName), "%s Worker Thread %i", pName, i);
 
 			m_Threads[i].m_pThreadPool = this;
-			m_Threads[i].m_Thread.Reset(FNew FThread);
+			m_Threads[i].m_Thread.Reset(new FThread);
 			m_Threads[i].m_Thread->Create(ThreadName, WorkerThread, &m_Threads[i]);
 		}
 	}
@@ -118,7 +118,7 @@ FThreadPool::~FThreadPool()
 
 	// Delete any remaining jobs
 	for (int i = m_JobQueue.GetLength(); i--;)
-		FDelete m_JobQueue[i];
+		delete m_JobQueue[i];
 
 	m_JobQueue.Clear();
 	m_JobQueueMutex.Unlock();
@@ -149,7 +149,7 @@ int32 FThreadPool::ScheduleJob(FThreadPoolJob* pJob)
 		(*pJob)();
 		if (pJob->m_FinishedCallback)
 			pJob->m_FinishedCallback(pJob);
-		FDelete pJob;
+		delete pJob;
 		return F_THREADPOOL_INVALID_JOB;
 	}
 

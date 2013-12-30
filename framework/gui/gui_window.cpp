@@ -23,7 +23,7 @@ FGUIElementLook* FGUIWindowLook_Standard::Create(const FGUISkin* pSkin)
 
 	if (!Look)
 	{
-		Look.Reset(FNew FGUIWindowLook_Standard);
+		Look.Reset(new FGUIWindowLook_Standard);
 
 		const FPropertyTreeHashKey& Properties = pSkin->GetElementProperties("WINDOW");
 

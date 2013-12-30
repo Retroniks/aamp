@@ -113,7 +113,7 @@ struct FThreadImpl
 FThread::FThread() : m_bTerminate(false)
 {
 	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_ImplData));
-	FPlacementNew (m_ImplData) FThreadImpl;
+	FPlacementNew<FThreadImpl>(m_ImplData);
 }
 
 // ----------------------------------------------------------------
@@ -170,7 +170,7 @@ struct FMutexReentrantImpl
 FMutexReentrant::FMutexReentrant()
 {
 	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
-	FPlacementNew (m_ImplData) FMutexReentrantImpl;
+	FPlacementNew<FMutexReentrantImpl>(m_ImplData);
 }
 
 // ----------------------------------------------------------------
@@ -186,7 +186,7 @@ FMutexReentrant::~FMutexReentrant()
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock()
+void FMutexReentrant::Lock() const
 {
 	GetImpl()->m_Mutex.lock();
 }
@@ -195,7 +195,7 @@ void FMutexReentrant::Lock()
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock()
+void FMutexReentrant::Unlock() const
 {
 	GetImpl()->m_Mutex.unlock();
 }
@@ -214,7 +214,7 @@ struct FConditionImpl
 FCondition::FCondition()
 {
 	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_ImplData));
-	FPlacementNew (m_ImplData) FConditionImpl;
+	FPlacementNew<FConditionImpl>(m_ImplData);
 }
 
 // ----------------------------------------------------------------
@@ -230,18 +230,18 @@ FCondition::~FCondition()
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(FMutexReentrant& rMutex)
+void FCondition::Wait(const FMutexReentrant& Mutex)
 {
-	GetImpl()->m_Cond.wait(rMutex.GetImpl()->m_Mutex);
+	GetImpl()->m_Cond.wait(Mutex.GetImpl()->m_Mutex);
 }
 
 // ----------------------------------------------------------------
 // Function:	WaitTimeout
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::WaitTimeout(FMutexReentrant& rMutex, int TimeoutMsec)
+void FCondition::WaitTimeout(const FMutexReentrant& Mutex, int TimeoutMsec)
 {
-	GetImpl()->m_Cond.wait_for(rMutex.GetImpl()->m_Mutex, std::chrono::milliseconds(TimeoutMsec));
+	GetImpl()->m_Cond.wait_for(Mutex.GetImpl()->m_Mutex, std::chrono::milliseconds(TimeoutMsec));
 }
 
 // ----------------------------------------------------------------

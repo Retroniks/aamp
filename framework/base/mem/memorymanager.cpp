@@ -8,6 +8,8 @@
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
 
+#undef new
+
 #define F_MEMORY_SAVE_STACKTRACE()	0	// Very slow
 
 #if defined F_ENABLE_MEMDEBUG
@@ -225,6 +227,24 @@ static void DebugFree(void* pPtr, bool bArray)
 // Function:	new
 // Description: N/A
 // ----------------------------------------------------------------
+void* operator new (size_t Size) F_NEW_DELETE_NOEXCEPT
+{
+	return DebugAlloc((uint)Size, "N/A", 0, false);
+}
+
+// ----------------------------------------------------------------
+// Function:	new []
+// Description: N/A
+// ----------------------------------------------------------------
+void* operator new [] (size_t Size) F_NEW_DELETE_NOEXCEPT
+{
+	return DebugAlloc((uint)Size, "N/A", 0, true);
+}
+
+// ----------------------------------------------------------------
+// Function:	new
+// Description: N/A
+// ----------------------------------------------------------------
 void* operator new (size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT
 {
 	return DebugAlloc((uint)Size, pFile, Line, false);
@@ -263,7 +283,7 @@ void operator delete []	(void* pPtr) F_NEW_DELETE_NOEXCEPT
 // ----------------------------------------------------------------
 void NMemoryManager::Initialize()
 {
-	g_pMemMutex = FPlacementNew (malloc(sizeof(FMutexReentrant))) FMutexReentrant;
+	g_pMemMutex = FPlacementNew<FMutexReentrant>(malloc(sizeof(FMutexReentrant)));
 
 //	int nBytes = 40*1024*1024;
 //	void *pBlock = malloc(nBytes);

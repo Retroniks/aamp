@@ -24,12 +24,12 @@ public:
 	~FMutexReentrant();
 
 	// Acquire mutex
-	void Lock();
+	void Lock() const;
 	// Release mutex
-	void Unlock();
+	void Unlock() const;
 
 private:
-	struct FMutexReentrantImpl* GetImpl() { return (FMutexReentrantImpl*)m_ImplData; }
+	struct FMutexReentrantImpl* GetImpl() const { return (FMutexReentrantImpl*)m_ImplData; }
 	uint8 m_ImplData[16];
 };
 
@@ -69,9 +69,9 @@ public:
 	~FCondition();
 
 	// Blocks calling thread until condition variable is woken. Input mutex must not be locked
-	void Wait(FMutexReentrant&);
+	void Wait(const FMutexReentrant&);
 	// Blocks calling thread until condition variable is woken or after the specified timeout. Input mutex must not be locked
-	void WaitTimeout(FMutexReentrant&, int TimeoutMsec);
+	void WaitTimeout(const FMutexReentrant&, int TimeoutMsec);
 	// Notify one waiting thread
 	void Signal();
 	// Notify all waiting thread
@@ -114,12 +114,12 @@ class FScopeLock
 	F_DISALLOW_COPY_AND_ASSIGN(FScopeLock);
 
 public:
-	F_FORCEINLINE FScopeLock(T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }
-	F_FORCEINLINE FScopeLock(T* LockType) : m_LockType(LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE FScopeLock(const T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE FScopeLock(const T* LockType) : m_LockType(LockType) { m_LockType->Lock(); }
 	F_FORCEINLINE ~FScopeLock() { m_LockType->Unlock(); }
 
 private:
-	T* m_LockType;
+	const T* m_LockType;
 };
 
 // Acquire and release a mutex within a scope

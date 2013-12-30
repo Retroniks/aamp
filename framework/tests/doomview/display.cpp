@@ -14,7 +14,7 @@ DDisplay::~DDisplay()
 void DDisplay::Open(int Width, int Height)
 {
 	ptc_open("DOOM Technology Test", Width, Height);
-	m_pPixels = FNew uint32 [Width * Height];
+	m_pPixels = new uint32 [Width * Height];
 	m_Width = Width;
 	m_Height = Height;
 }

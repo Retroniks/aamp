@@ -347,7 +347,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 		return false;
 
 	// Read pattern orders
-	uint8* pOrders = FNew uint8 [NumOrders];
+	uint8* pOrders = new uint8 [NumOrders];
 	rStream.Read(pOrders, NumOrders);
 
 	int NumRealOrders = 0;

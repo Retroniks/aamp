@@ -68,7 +68,7 @@ void FRenderBuffer::Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int 
 void FRenderBuffer::Destroy()
 {
 	if (m_PendingUpdate.m_bNeedFree)
-		FDelete [] (uint8*)m_PendingUpdate.m_pLocalData.Exchange(nullptr);
+		delete [] (uint8*)m_PendingUpdate.m_pLocalData.Exchange(nullptr);
 
 	if (m_pResource)
 		m_pResource->OnDestroy();
@@ -96,7 +96,7 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 
 	if (LocalDataUsage == F_RENDER_LOCALDATA_NEED_COPY)
 	{
-		void* pLocalDataCopy = FNew uint8 [ByteWidth];
+		void* pLocalDataCopy = new uint8 [ByteWidth];
 		FMemCopy(pLocalDataCopy, pLocalData, ByteWidth);
 		pLocalData = pLocalDataCopy;
 		m_PendingUpdate.m_bNeedFree = true;
@@ -195,8 +195,8 @@ void FRenderGeometry::Destroy()
 {
 	if (m_bFreeBuffers)
 	{
-		FDelete m_pIB;
-		FDelete m_pVB;
+		delete m_pIB;
+		delete m_pVB;
 		m_pIB = nullptr;
 		m_pVB = nullptr;
 		m_bFreeBuffers = false;

@@ -595,7 +595,7 @@ const FInputEventText& FInputEvent::GetTextEvent() const
 // ----------------------------------------------------------------
 FInputDriver::FInputDriver()
 {
-	m_State.Reset(FNew FInputState);
+	m_State.Reset(new FInputState);
 }
 
 // ----------------------------------------------------------------

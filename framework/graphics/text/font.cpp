@@ -62,7 +62,7 @@ FTypeFace::~FTypeFace()
 	if (m_pPrivateData)
 	{
 		FT_Done_Face(m_pPrivateData->m_FTFace);
-		FDelete m_pPrivateData;
+		delete m_pPrivateData;
 	}
 }
 
@@ -77,7 +77,7 @@ bool FTypeFace::Load(FInputStream& rStream)
 	if (!rStream.IsReady())
 		return false;
 
-	m_pPrivateData = FNew FTypeFacePrivateData;
+	m_pPrivateData = new FTypeFacePrivateData;
 	m_pPrivateData->m_Data << rStream;
 
 	if (FT_New_Memory_Face(g_FTLibrary, m_pPrivateData->m_Data.GetPtr(), (FT_Long)m_pPrivateData->m_Data.GetSize(), 0, &m_pPrivateData->m_FTFace))
@@ -100,7 +100,7 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size)
 		return *It;
 
 	// Add to the cache
-	FSharedPtr<FFont> Font(FNew FFont(GetThis(), Size));
+	FSharedPtr<FFont> Font(new FFont(GetThis(), Size));
 	//m_FontCache[Key] = Font; // Disabled until circular dependency is fixed
 	return Font;
 }

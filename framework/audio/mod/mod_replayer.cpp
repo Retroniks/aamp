@@ -141,17 +141,17 @@ void FMODReplayer::AllocateTracks()
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pSong->m_Emulation == MOD_EMULATION_PT)
-			m_Tracks[i] = FNew FMODTrack_ProTracker;
+			m_Tracks[i] = new FMODTrack_ProTracker;
 #endif
 
 #ifdef MODULE_S3M
 		if (m_pSong->m_Emulation == MOD_EMULATION_ST3)
-			m_Tracks[i] = FNew FMODTrack_ScreamTracker3;
+			m_Tracks[i] = new FMODTrack_ScreamTracker3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
 		if (m_pSong->m_Emulation == MOD_EMULATION_FT2)
-			m_Tracks[i] = FNew FMODTrack_FastTracker2;
+			m_Tracks[i] = new FMODTrack_FastTracker2;
 #endif
 
 		F_ASSERT(m_Tracks[i] != nullptr);

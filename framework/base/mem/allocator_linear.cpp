@@ -35,7 +35,7 @@ FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 // ----------------------------------------------------------------
 void FMemoryAllocatorLinear::Create(int Size, int DefaultAlignment)
 {
-	Create(Size, FNew uint8 [Size], DefaultAlignment);
+	Create(Size, new uint8 [Size], DefaultAlignment);
 
 	m_bUserStorage = false;
 }

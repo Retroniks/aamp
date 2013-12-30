@@ -286,7 +286,7 @@ FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 	if (iStartEntry == nEntries)
 		return FSharedPtr<DWorld>();
 
-	FSharedPtr<DWorld> World(FNew DWorld);
+	FSharedPtr<DWorld> World(new DWorld);
 
 	for (int iEntry = iStartEntry; iEntry < iStartEntry + 10; iEntry++)
 		LoadLump(World, iEntry);
@@ -587,7 +587,7 @@ void DWad::LoadPlayPal()
 	m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset);
 	m_File.Read(PlayPal, 768);
 
-	m_PlayPal.Reset(FNew FPalette);
+	m_PlayPal.Reset(new FPalette);
 
 	for (int i = 0; i < 256; i++)
 	{
@@ -637,7 +637,7 @@ void DWad::LoadTextureDef(const char* pLumpName)
 
 	for (int i = 0; i < nTextures; i++)
 	{
-		DWad_TextureDef* pDef = FNew DWad_TextureDef;
+		DWad_TextureDef* pDef = new DWad_TextureDef;
 		DStr8 Name;
 
 		m_File.Seek(F_SEEK_BEGIN, Offsets[i]);
@@ -701,7 +701,7 @@ DTexture* DWad::LoadFlat(const FString& Name)
 	m_File.Seek(F_SEEK_BEGIN, SavedPos);
 
 	// Create texture
-	DTexture* pTexture = FNew DTexture;
+	DTexture* pTexture = new DTexture;
 	pTexture->Create(Bitmap, false, false);
 
 	m_LoadedTextures[Key] = pTexture;
@@ -763,7 +763,7 @@ DTexture* DWad::LoadWall(const FString& Name)
 	bool bSky = Name.Find("SKY") != -1;
 
 	// Create texture
-	DTexture* pTexture = FNew DTexture;
+	DTexture* pTexture = new DTexture;
 	pTexture->Create(Bitmap, bSky, !bSky);
 
 	m_LoadedTextures[Key] = pTexture;

@@ -138,7 +138,7 @@ private:
 template <typename T>
 FSharedPtr<T> FClassFactory::Create()
 {
-	FClass* pClass = FNew T;
+	FClass* pClass = new T;
 	FClassSP Class(pClass);
 	Class->ClassConstruct(Class);
 	return Class.StaticCast<T>();
@@ -199,7 +199,7 @@ FSharedPtr<T> FClassFactory::Create()
 
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)																\
-	FClass* FClassCreate_##Class() { return FNew Class; }									\
+	FClass* FClassCreate_##Class() { return new Class; }									\
 	void FClassReference_##Class() { Class* pInstance = nullptr; (void)pInstance; }			\
 	struct FClassRegister_##Class															\
 	{																						\
@@ -211,7 +211,7 @@ FSharedPtr<T> FClassFactory::Create()
 
 // Register a class in the factory, extended version
 #define F_CLASS_REGISTER_EX(Class, Tag)														\
-	FClass* FClassCreate_##Class() { return FNew Class; }									\
+	FClass* FClassCreate_##Class() { return new Class; }									\
 	void FClassReference_##Class() { Class* pInstance = nullptr; (void)pInstance; }			\
 	struct FClassRegister_##Class															\
 	{																						\

@@ -524,7 +524,7 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPr
 	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
-		FPropertyTreeHashKey *pPC = FNew FPropertyTreeHashKey;
+		FPropertyTreeHashKey *pPC = new FPropertyTreeHashKey;
 		rOut.SetContainer(ContainerIt.GetKey(), pPC);
 
 		ConvertStringToHashKey(**ContainerIt, *pPC);
@@ -557,7 +557,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FProp
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());
 
-		FPropertyTreeStringKey* pPC = FNew FPropertyTreeStringKey;
+		FPropertyTreeStringKey* pPC = new FPropertyTreeStringKey;
 		rOut.SetContainer(Key, pPC);
 
 		ConvertHashToStringKey(**ContainerIt, *pPC);

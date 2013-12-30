@@ -370,7 +370,7 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 
 		if (!Status && LogLength > 0)
 		{
-			char* pLog = FNew char [LogLength + 1];
+			char* pLog = new char [LogLength + 1];
 
 			glGetProgramInfoLog(hProgram, LogLength, nullptr, pLog);
 			glDeleteProgram(hProgram);
@@ -497,7 +497,7 @@ bool FShaderContext_OpenGL::CompileProgram(int hProgram)
 
 	if (!Status && LogLength > 0)
 	{
-		char* pLog = FNew char [LogLength + 1];
+		char* pLog = new char [LogLength + 1];
 
 		glGetShaderInfoLog(hProgram, LogLength, nullptr, pLog);
 

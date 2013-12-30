@@ -337,7 +337,7 @@ bool FMenuBarItem::Construct(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 void FMenuBarItem::OnMouseEnter(const FArrangedWidget& ArrangedWidget, const FInputState&)
 {
-	FWidgetEvent* pEvent = FNew FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
+	FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
 	ArrangedWidget.InvokeEvent(MenuBarItemHoverEvent, pEvent);
 
 	m_bHovered = true;
@@ -360,7 +360,7 @@ bool FMenuBarItem::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FIn
 {
 	if (Button == 0)
 	{
-		FWidgetEvent* pEvent = FNew FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
+		FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
 		ArrangedWidget.InvokeEvent(MenuBarItemClickEvent, pEvent);
 	}
 

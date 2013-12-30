@@ -164,7 +164,7 @@ FArray<T, TMEMCOPY>::FArray(const FArray<T, TMEMCOPY>& v)
 
 	if (m_Capacity > 0)
 	{
-		m_pData	= (T*)FNew int8 [sizeof(T) * m_Capacity];
+		m_pData	= (T*)new int8 [sizeof(T) * m_Capacity];
 		ConstructRange(m_pData, 0, m_Length, v.m_pData);
 	}
 	else
@@ -727,7 +727,7 @@ void FArray<T, TMEMCOPY>::InternalAllocate(int Capacity, bool bAllocShrink)
 
 	if (m_pData)
 	{
-		T* pData = (T*)FNew int8 [sizeof(T) * m_Capacity];
+		T* pData = (T*)new int8 [sizeof(T) * m_Capacity];
 
 		for (int i = 0; i < m_Length; i++)
 			Construct(pData, i, m_pData[i]);
@@ -742,7 +742,7 @@ void FArray<T, TMEMCOPY>::InternalAllocate(int Capacity, bool bAllocShrink)
 		m_pData = pData;
 	}
 	else
-		m_pData = (T*)FNew int8 [sizeof(T) * m_Capacity];
+		m_pData = (T*)new int8 [sizeof(T) * m_Capacity];
 }
 
 // ----------------------------------------------------------------
@@ -769,7 +769,7 @@ void FArray<T, TMEMCOPY>::Construct(T* pPtr, int iIndex, const T& Value)
 	}
 	else
 	{
-		FPlacementNew (pPtr+iIndex) T(Value);
+		FPlacementNew(pPtr+iIndex, Value);
 	}
 }
 
@@ -937,7 +937,7 @@ public:
 		F_SAFEARRAYDELETE(m_pData);
 
 		m_Length = Length;
-		m_pData = FNew T [Length];
+		m_pData = new T [Length];
 	}
 
 	F_FORCEINLINE T* GetPtr()							{ return m_pData; }

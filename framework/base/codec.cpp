@@ -151,7 +151,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 
 	// Build table bitcodes
 	FString EmptyStr;
-	FString* pBitCodes = FNew FString [256];
+	FString* pBitCodes = new FString [256];
 
 	LHuffmanNode* pRoot = Nodes[0];
 	pRoot->BuildTableBitCodes(pBitCodes, EmptyStr);
@@ -173,7 +173,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 
 	BitWriter.Flush(rOut, true);
 
-	FDeleteArray pBitCodes;
+	delete [] pBitCodes;
 
 	return true;
 }

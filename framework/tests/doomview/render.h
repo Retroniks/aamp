@@ -109,7 +109,7 @@ public:
 
 	~DTexture()
 	{
-		FDeleteArray m_pData;
+		delete [] m_pData;
 	}
 
 	void Create(const FBitmap& Bitmap, bool bSky, bool bFlip)
@@ -119,7 +119,7 @@ public:
 		m_Height = Bitmap.GetHeight();
 		m_WidthBit = FMath::Log2((uint32)m_Width);
 		m_HeightBit = FMath::Log2((uint32)m_Height);
-		m_pData = FNew uint8 [m_Width * m_Height];
+		m_pData = new uint8 [m_Width * m_Height];
 
 		if (bFlip)
 		{

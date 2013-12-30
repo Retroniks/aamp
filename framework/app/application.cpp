@@ -32,7 +32,7 @@ FApplication::FApplication()
 	m_DesiredFrameTime = 0.0f;
 	m_bTerminate = false;
 
-//	FLog::AddCallback(FSharedPtr<FLog::LCallback>(FNew FFileLogger));
+//	FLog::AddCallback(FSharedPtr<FLog::LCallback>(new FFileLogger));
 
 #ifdef F_ENABLE_PROFILE
 	FProfiler::Reset();

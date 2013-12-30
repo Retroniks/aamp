@@ -254,7 +254,7 @@ public:
 	// ----------------------------------------------------------------
 	FList()
 	{
-		m_pFirstNode	= FNew LNode(0,0);
+		m_pFirstNode	= new LNode(0,0);
 		m_pLastNode		= m_pFirstNode;
 		m_ItemCount		= 0;
 	}
@@ -265,7 +265,7 @@ public:
 	// ----------------------------------------------------------------
 	FList(const Iterator& Iterator)
 	{
-		m_pFirstNode	= FNew LNode(-1,0,0);
+		m_pFirstNode	= new LNode(-1,0,0);
 		m_pLastNode		= m_pFirstNode;
 		m_ItemCount		= 0;
 
@@ -279,7 +279,7 @@ public:
 	// ----------------------------------------------------------------
 	FList(const FList<T> &List)
 	{
-		m_pFirstNode	= FNew LNode(-1,0,0);
+		m_pFirstNode	= new LNode(-1,0,0);
 		m_pLastNode		= m_pFirstNode;
 		m_ItemCount		= 0;
 
@@ -305,7 +305,7 @@ public:
 	// ----------------------------------------------------------------
 	LIterator Insert(const Iterator& Iterator, const T& Item)
 	{
-		LNode* pNode = FNew LNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
+		LNode* pNode = new LNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
 
 		if (Iterator.m_pCurrentNode == m_pFirstNode)
 			m_pFirstNode = Iterator.m_pCurrentNode->m_pPrevNode;

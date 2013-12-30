@@ -6,7 +6,7 @@
 
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/sys/sys.h>
-#include <framework/base/conc/mutex.h>
+#include <framework/base/conc/mutex.h>					5
 #include <framework/base/conc/thread.h>
 
 // ----------------------------------------------------------------
@@ -109,7 +109,7 @@ static void GLFWThreadMain(void* pData)
 FThread::FThread() : m_bTerminate(false)
 {
 	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_ImplData));
-	FPlacementNew (m_ImplData) FThreadImpl;
+	FPlacementNew<FThreadImpl>(m_ImplData);
 	GetImpl()->m_pThread = this;
 }
 
@@ -173,7 +173,7 @@ struct FMutexReentrantImpl
 FMutexReentrant::FMutexReentrant()
 {
 	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
-	FPlacementNew (m_ImplData) FMutexReentrantImpl;
+	FPlacementNew<FMutexReentrantImpl>(m_ImplData);
 	GetImpl()->m_hMutex = glfwCreateMutex();
 	F_ASSERT(GetImpl()->m_hMutex != 0);
 }
@@ -192,7 +192,7 @@ FMutexReentrant::~FMutexReentrant()
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock()
+void FMutexReentrant::Lock() const
 {
 	glfwLockMutex(GetImpl()->m_hMutex);
 }
@@ -201,7 +201,7 @@ void FMutexReentrant::Lock()
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock()
+void FMutexReentrant::Unlock() const
 {
 	glfwUnlockMutex(GetImpl()->m_hMutex);
 }
@@ -220,7 +220,7 @@ struct FConditionImpl
 FCondition::FCondition()
 {
 	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_ImplData));
-	FPlacementNew (m_ImplData) FConditionImpl;
+	FPlacementNew<FConditionImpl>(m_ImplData);
 	GetImpl()->m_hCond = glfwCreateCond();
 }
 
@@ -238,18 +238,18 @@ FCondition::~FCondition()
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(FMutexReentrant& rMutex)
+void FCondition::Wait(const FMutexReentrant& Mutex)
 {
-	glfwWaitCond(GetImpl()->m_hCond, rMutex.GetImpl()->m_hMutex, GLFW_INFINITY);
+	glfwWaitCond(GetImpl()->m_hCond, Mutex.GetImpl()->m_hMutex, GLFW_INFINITY);
 }
 
 // ----------------------------------------------------------------
 // Function:	WaitTimeout
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::WaitTimeout(FMutexReentrant& rMutex, int TimeoutMsec)
+void FCondition::WaitTimeout(const FMutexReentrant& Mutex, int TimeoutMsec)
 {
-	glfwWaitCond(GetImpl()->m_hCond, rMutex.GetImpl()->m_hMutex, TimeoutMsec * 0.001);
+	glfwWaitCond(GetImpl()->m_hCond, Mutex.GetImpl()->m_hMutex, TimeoutMsec * 0.001);
 }
 
 // ----------------------------------------------------------------

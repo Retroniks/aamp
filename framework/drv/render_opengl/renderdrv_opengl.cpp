@@ -1242,7 +1242,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 
 	if (!pBuffer->m_pReferenceBuffer && !pBuffer->m_pResource)
 	{
-		pBuffer->m_pResource = FNew FRenderGL_Buffer(pBuffer, pLocalData);
+		pBuffer->m_pResource = new FRenderGL_Buffer(pBuffer, pLocalData);
 	}
 	else if (pLocalData)
 	{
@@ -1259,7 +1259,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FRenderBuffer* pBuffer)
 	}
 
 	if (pLocalData && (pBuffer->m_PendingUpdate.m_bNeedFree))
-		FDelete [] (uint8*)pLocalData;
+		delete [] (uint8*)pLocalData;
 }
 
 // ----------------------------------------------------------------
@@ -1272,9 +1272,9 @@ void FRenderDriver_OpenGL::RefreshTexture(FTexture* pTexture)
 
 	if ((pData || !pTexture->m_pResource) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{
-		FDelete pTexture->m_pResource;
-		pTexture->m_pResource = FNew FRenderGL_Texture(pTexture, pData);
-		FDelete [] (uint8*)pData;
+		delete pTexture->m_pResource;
+		pTexture->m_pResource = new FRenderGL_Texture(pTexture, pData);
+		delete [] (uint8*)pData;
 	}
 }
 
@@ -1292,7 +1292,7 @@ void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 		for (int i = pRenderTarget->GetNumColorAttachments(); i--;)
 			RefreshTexture(pRenderTarget->m_ColorAttachments[i]);
 
-		pRenderTarget->m_pResource = FNew FRenderGL_FBO(pRenderTarget);
+		pRenderTarget->m_pResource = new FRenderGL_FBO(pRenderTarget);
 	}
 }
 
@@ -1316,7 +1316,7 @@ void FRenderDriver_OpenGL::ProcessDeleteQueue()
 {
 	// FIXME: Needs lock
 	for (int i = m_DeleteQueue.GetLength(); i--;)
-		FDelete m_DeleteQueue[i];
+		delete m_DeleteQueue[i];
 
 	m_DeleteQueue.Clear();
 }

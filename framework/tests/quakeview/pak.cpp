@@ -74,7 +74,7 @@ bool PAK::GetFile(const FString& Filename, FSharedPtr<FInputStream>& rStream)
 	if (It)
 	{
 		m_SourceFile.Seek(F_SEEK_BEGIN, It->m_Offset);
-		rStream.Reset(FNew FInputSubstream(m_SourceFile, It->m_Offset, It->m_Length));
+		rStream.Reset(new FInputSubstream(m_SourceFile, It->m_Offset, It->m_Length));
 		return true;
 	}
 

@@ -9,41 +9,43 @@
 #include <new>
 
 #if defined F_ENABLE_MEMDEBUG
+#	if defined F_COMPILER_CLANG
+#		define F_NEW_DELETE_NOEXCEPT noexcept
+#	else
+#		define F_NEW_DELETE_NOEXCEPT
+#	endif
 
-#if defined F_COMPILER_CLANG
-#	define F_NEW_DELETE_NOEXCEPT noexcept
+	void* operator new				(size_t Size);
+	void* operator new []			(size_t Size);
+	void* operator new				(size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT;
+	void* operator new []			(size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT;
+	void operator delete			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
+	void operator delete []			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
+
+#	define F_DEBUG_NEW				new (__FILE__, __LINE__)
+#	define new						F_DEBUG_NEW
 #else
-#	define F_NEW_DELETE_NOEXCEPT
+#	define F_DEBUG_NEW				new
 #endif
 
-//inline void* operator new		(size_t Size)	{ F_BREAKPOINT; return nullptr; } // !!! Use 'FNew' not 'new' !!!
-//inline void* operator new []	(size_t Size)	{ F_BREAKPOINT; return nullptr; } // !!! Use 'FNew' not 'new' !!!
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere)
+{
+#	undef new
+	return new (pWhere) T;
+#	define new F_DEBUG_NEW
+}
 
-void* operator new				(size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT;
-void* operator new []			(size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT;
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere, T DefaultValue)
+{
+#	undef new
+	return new (pWhere) T(DefaultValue);
+#	define new F_DEBUG_NEW
+}
 
-void operator delete			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
-void operator delete []			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
-
-#undef							new
-#undef							delete
-
-#define FNew					new (__FILE__, __LINE__)
-#define FPlacementNew			new
-#define FDelete					delete
-#define FDeleteArray			delete []
-
-#else
-
-#define FNew					new
-#define FPlacementNew			new
-#define FDelete					delete
-#define FDeleteArray			delete []
-
-#endif
-
-#define F_SAFEDELETE(p)			{ FDelete p; p = nullptr; }
-#define F_SAFEARRAYDELETE(p)	{ FDelete [] p; p = nullptr; }
+#define F_SAFEDELETE(p)			{ delete p; p = nullptr; }
+#define F_SAFEARRAYDELETE(p)	{ delete [] p; p = nullptr; }
 
 namespace NMemoryManager
 {

@@ -30,7 +30,7 @@ FGUIElementLook* FGUIButtonLook_Standard::Create(const FGUISkin* pSkin)
 		Properties.GetValue("BUTTONUP", ButtonUpRect);
 		Properties.GetValue("BUTTONDOWN", ButtonDownRect);
 
-		Look.Reset(FNew FGUIButtonLook_Standard);
+		Look.Reset(new FGUIButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, Margin);
 		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, Margin);
 	}
@@ -84,7 +84,7 @@ FGUIElementLook* FGUIButtonLook_Toggle::Create(const FGUISkin* pSkin)
 		Properties.GetValue("BUTTONUP", ButtonUpRect);
 		Properties.GetValue("BUTTONDOWN", ButtonDownRect);
 
-		Look.Reset(FNew FGUIButtonLook_Toggle);
+		Look.Reset(new FGUIButtonLook_Toggle);
 		Look->m_SkinPart_ButtonUp = FGUISkinPart(ButtonUpRect, Margin);
 		Look->m_SkinPart_ButtonDown = FGUISkinPart(ButtonDownRect, Margin);
 	}
@@ -135,7 +135,7 @@ FGUIElementLook* FGUIButtonLook_Tab::Create(const FGUISkin* pSkin)
 		Properties.GetValue("ACTIVE", ActiveRect);
 		Properties.GetValue("INACTIVE", InactiveRect);
 
-		Look.Reset(FNew FGUIButtonLook_Standard);
+		Look.Reset(new FGUIButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = FGUISkinPart(InactiveRect, Margin);
 		Look->m_SkinPart_ButtonDown = FGUISkinPart(ActiveRect, Margin);
 	}

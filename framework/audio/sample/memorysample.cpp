@@ -106,13 +106,13 @@ bool CMemorySample::LoadWAV(FInputStream& rStream)
 
 	if (Header.Channels == 1)
 	{
-		m_pData[0] = FNew int16 [m_DataLength + 1];
+		m_pData[0] = new int16 [m_DataLength + 1];
 		m_pData[1] = nullptr;
 	}
 	else if (Header.Channels == 2)
 	{
-		m_pData[0] = FNew int16 [m_DataLength + 1];
-		m_pData[1] = FNew int16 [m_DataLength + 1];
+		m_pData[0] = new int16 [m_DataLength + 1];
+		m_pData[1] = new int16 [m_DataLength + 1];
 	}
 	else
 		return false;
@@ -123,7 +123,7 @@ bool CMemorySample::LoadWAV(FInputStream& rStream)
 	if (Header.FmtSpecific == 8)
 	{
 		// 8-bit data
-		uint8* pData = FNew uint8 [Header.DataLength];
+		uint8* pData = new uint8 [Header.DataLength];
 		rStream.Read(pData, Header.DataLength);
 
 		if (m_pData[1]) // If Stereo
@@ -145,7 +145,7 @@ bool CMemorySample::LoadWAV(FInputStream& rStream)
 	else if (Header.FmtSpecific == 16)
 	{
 		// 16-bit data
-		int16* pData = FNew int16 [Header.DataLength];
+		int16* pData = new int16 [Header.DataLength];
 		rStream.Read(pData, Header.DataLength);
 
 		if (m_pData[1]) // If Stereo
@@ -201,18 +201,18 @@ bool CMemorySample::LoadOGG(const int8* pFilename)
 
 	if (pInfo->channels == 1)
 	{
-		m_pData[0] = FNew int16 [m_DataLength + 1];
+		m_pData[0] = new int16 [m_DataLength + 1];
 	}
 	else if (pInfo->channels == 2)
 	{
-		m_pData[0] = FNew int16 [m_DataLength + 1];
-		m_pData[1] = FNew int16 [m_DataLength + 1];
+		m_pData[0] = new int16 [m_DataLength + 1];
+		m_pData[1] = new int16 [m_DataLength + 1];
 	}
 	else
 		return false;
 
 	// Data
-	int16 *pTempData = FNew int16 [NumSamples];
+	int16 *pTempData = new int16 [NumSamples];
 	int8 *pDst = (int8*)pTempData;
 	int32 BytesRemaining = NumBytes;
 

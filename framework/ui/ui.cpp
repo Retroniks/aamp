@@ -228,7 +228,7 @@ void FUserInterface::InvalidateScreen()
 bool FUserInterface::InvokeEvent(const FStringHash& EventName, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent)
 {
 	FSharedPtr<FWidgetEvent> Event;
-	Event.Reset(pEvent ? pEvent : FNew FWidgetEvent);
+	Event.Reset(pEvent ? pEvent : new FWidgetEvent);
 	Event->SetSource(Source);
 
 	// Acquire mutex
@@ -263,7 +263,7 @@ bool FUserInterface::HandleWidgetEvent(const FStringHash& EventName, FWidgetEven
 		if (pEventDelegate->m_bAsync)
 		{
 			// Call asynchronous
-			FFireAsyncEventJob* pJob = FNew FFireAsyncEventJob(this, Event, pEventDelegate->m_Delegate);
+			FFireAsyncEventJob* pJob = new FFireAsyncEventJob(this, Event, pEventDelegate->m_Delegate);
 			m_ThreadPool.ScheduleJob(pJob);
 
 			return true;

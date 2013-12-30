@@ -134,7 +134,7 @@ bool FTabLayout::Event_ClickTab(FUserInterface* pUI, const FSharedPtr<FWidgetEve
 
 	UpdateButtonStatus();
 
-	InvokeEvent(pUI, "TabLayout:OnChangeTab", FNew FWidgetEvent_Parameter<int>(m_iActiveTab));
+	InvokeEvent(pUI, "TabLayout:OnChangeTab", new FWidgetEvent_Parameter<int>(m_iActiveTab));
 
 	return true;
 }

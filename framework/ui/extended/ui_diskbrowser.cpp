@@ -84,7 +84,7 @@ class FFileListWidget : public FIconStringListWidget
 public:
 	virtual bool OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 	{
-		ArrangedWidget.InvokeEvent("FDiskBrowser:OnSelect", FNew FWidgetEvent_Select(F_WIDGET_SELECT_MODE_SET));
+		ArrangedWidget.InvokeEvent("FDiskBrowser:OnSelect", new FWidgetEvent_Select(F_WIDGET_SELECT_MODE_SET));
 		return true;
 	}
 
@@ -180,7 +180,7 @@ void FDiskBrowser::ScheduleListingJob()
 	FDelegate1<FThreadPoolJob*> FinishedCallback = FDelegate1<FThreadPoolJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(this);
 
 	FPath Path = m_RootPath + m_RelativePath;
-	FFileListingJob* pJob = FNew FFileListingJob(Path.GetDirectories(), m_ListFileTypes);
+	FFileListingJob* pJob = new FFileListingJob(Path.GetDirectories(), m_ListFileTypes);
 	pJob->SetFinishedCallback(FinishedCallback);
 
 	m_hListingJob = m_pThreadPool->ScheduleJob(pJob);

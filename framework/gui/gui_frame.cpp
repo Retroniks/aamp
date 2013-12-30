@@ -29,7 +29,7 @@ FGUIElementLook* FGUIFrameLook_Default::Create(const FGUISkin* pSkin)
 		Properties.GetValue("MARGIN", Margin);
 		Properties.GetValue("FRAME", FrameRect);
 
-		Look.Reset(FNew FGUIFrameLook_Default);
+		Look.Reset(new FGUIFrameLook_Default);
 		Look->m_SkinPart = FGUISkinPart(FrameRect, Margin);
 	}
 
@@ -65,7 +65,7 @@ FGUIElementLook* FGUIFrameLook_Fold::Create(const FGUISkin* pSkin)
 		Properties.GetValue("MARGIN", Margin);
 		Properties.GetValue("FRAME", FrameRect);
 
-		Look.Reset(FNew FGUIFrameLook_Fold);
+		Look.Reset(new FGUIFrameLook_Fold);
 		Look->m_SkinPart = FGUISkinPart(FrameRect, Margin);
 	}
 
@@ -120,8 +120,8 @@ void FGUIFrame::OnProperties(const FPropertyTreeHashKey& Properties)
 	if (HasStyle(STYLE_FOLDABLE))
 	{
 		FString Title;
-		FSharedPtr<FGUIButton> Button(FNew FGUIButton(FGUIButton::TYPE_TOGGLE));
-		FFunction1<FGUIButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<FGUIFrame, FGUIButtonEvent_Click>(this, &FGUIFrame::OnClickTabButton);
+		FSharedPtr<FGUIButton> Button(new FGUIButton(FGUIButton::TYPE_TOGGLE));
+		FFunction1<FGUIButtonEvent_Click> *pClickFunction = new FMemberFunction1<FGUIFrame, FGUIButtonEvent_Click>(this, &FGUIFrame::OnClickTabButton);
 
 		Properties.GetValue("TITLE", Title);
 		Properties.GetValue("FOLDDOWNHEIGHT", m_FoldDownHeight);
@@ -175,8 +175,8 @@ int FGUIFrame::AddTab(const FString& Text)
 {
 	F_ASSERT(!HasStyle(STYLE_FOLDABLE));
 
-	FSharedPtr<FGUIButton> Button(FNew FGUIButton(FGUIButton::TYPE_TAB));
-	FSharedPtr<FGUIElement> Frame(FNew FGUIElementContainer);
+	FSharedPtr<FGUIButton> Button(new FGUIButton(FGUIButton::TYPE_TAB));
+	FSharedPtr<FGUIElement> Frame(new FGUIElementContainer);
 	FFunction1<FGUIButtonEvent_Click> *pClickFunction = F_NEW_MEMBER_FUNCTION_1(OnClickTabButton, FGUIButtonEvent_Click);
 
 	if (HasStyle(STYLE_TAB_OUTSIDE))

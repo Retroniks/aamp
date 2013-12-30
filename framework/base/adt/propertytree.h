@@ -186,7 +186,7 @@ void FPropertyTree<TKEY>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 template <typename TKEY>
 void FPropertyTree<TKEY>::SetProperty(LKeyCRef Key, const FProperty& Property)
 {
-	SetProperty(Key, FNew FProperty(Property));
+	SetProperty(Key, new FProperty(Property));
 }
 
 // ----------------------------------------------------------------
@@ -214,7 +214,7 @@ void FPropertyTree<TKEY>::SetContainer(LKeyCRef Key, FPropertyTree* pContainer)
 template <typename TKEY>
 void FPropertyTree<TKEY>::SetContainer(LKeyCRef Key, const FPropertyTree& Container)
 {
-	SetContainer(Key, FNew FPropertyTree<TKEY>(Container));
+	SetContainer(Key, new FPropertyTree<TKEY>(Container));
 }
 
 // ----------------------------------------------------------------
@@ -311,7 +311,7 @@ FProperty& FPropertyTree<TKEY>::GetProperty(LKeyCRef Key)
 	if (It)
 		return **It;
 
-	FProperty* pEmptyProperty = FNew FProperty;
+	FProperty* pEmptyProperty = new FProperty;
 	SetProperty(Key, pEmptyProperty);
 	return *pEmptyProperty;
 }
@@ -342,7 +342,7 @@ FPropertyTree<TKEY>& FPropertyTree<TKEY>::GetContainer(LKeyCRef Key)
 	if (It)
 		return **It;
 
-	FPropertyTree<TKEY> *pEmptyContainer = FNew FPropertyTree<TKEY>;
+	FPropertyTree<TKEY> *pEmptyContainer = new FPropertyTree<TKEY>;
 	SetContainer(Key, pEmptyContainer);
 	return *pEmptyContainer;
 }
@@ -404,7 +404,7 @@ void FPropertyTree<TKEY>::operator = (const FPropertyTree<TKEY> &Other)
 
 	while (PropertyIt)
 	{
-		FProperty* pPropertyCopy = FNew FProperty(**PropertyIt);
+		FProperty* pPropertyCopy = new FProperty(**PropertyIt);
 		SetProperty(PropertyIt.GetKey(), pPropertyCopy);
 		++PropertyIt;
 	}
@@ -414,7 +414,7 @@ void FPropertyTree<TKEY>::operator = (const FPropertyTree<TKEY> &Other)
 
 	while (ContainerIt)
 	{
-		FPropertyTree<TKEY>* pContainerCopy = FNew FPropertyTree<TKEY>(**ContainerIt);
+		FPropertyTree<TKEY>* pContainerCopy = new FPropertyTree<TKEY>(**ContainerIt);
 		SetContainer(ContainerIt.GetKey(), pContainerCopy);
 		++ContainerIt;
 	}
@@ -428,7 +428,7 @@ template <typename TKEY>
 template <typename TVALUE>
 void FPropertyTree<TKEY>::SetValue(LKeyCRef Key, const TVALUE& rValue)
 {
-	FProperty* pProperty = FNew FProperty;
+	FProperty* pProperty = new FProperty;
 	pProperty->SetValue(rValue);
 	SetProperty(Key, pProperty);
 }
@@ -600,7 +600,7 @@ void FPropertyTree<TKEY>::Join(const FPropertyTree<TKEY>& Other)
 			if (IsContainerKeyUsed(Key))
 				GetContainer(Key).Join(**It);
 			else
-				SetContainer(Key, FNew FPropertyTree<TKEY>(**It));
+				SetContainer(Key, new FPropertyTree<TKEY>(**It));
 
 			++It;
 		}

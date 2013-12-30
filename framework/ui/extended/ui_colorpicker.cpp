@@ -148,7 +148,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 	ColorPicker->Open(Layer, GetThis(), FLayer::SIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
 	if (ColorPicker->GetReturnCode() != FColorPicker::RETURNCODE_OK)
-		pUI->InvokeEvent("FColorWidget:SetColor", GetThis(), FNew FWidgetEvent_Parameter<FColor32>(PreviousColor) );
+		pUI->InvokeEvent("FColorWidget:SetColor", GetThis(), new FWidgetEvent_Parameter<FColor32>(PreviousColor) );
 
 	return true;
 }

@@ -143,7 +143,7 @@ public:
 
 		GetPropertyValue(bChecked);
 
-		m_CheckBox = FSharedPtr<FGUICheckBox>(FNew FGUICheckBox);
+		m_CheckBox = FSharedPtr<FGUICheckBox>(new FGUICheckBox);
 		m_CheckBox->m_Signal_OnChange.AddListener(F_NEW_MEMBER_FUNCTION_1(OnCheckBoxChange, bool));
 		m_CheckBox->m_Signal_OnFocusChanged.AddListener(F_NEW_MEMBER_FUNCTION_1(OnChildFocusChanged, FGUIFocusEvent));
 		m_CheckBox->SetChecked(bChecked);
@@ -198,7 +198,7 @@ public:
 	{
 		FGUIPropertyItem::OnCreate(pRoot);
 
-		m_TextBox = FSharedPtr<FGUITextBox>(FNew FGUITextBox);
+		m_TextBox = FSharedPtr<FGUITextBox>(new FGUITextBox);
 		m_TextBox->SetText(GetPropertyValueAsString());
 		m_TextBox->SetReadOnly(IsReadOnly());
 		m_TextBox->SetEmbeddedMode(true);
@@ -387,7 +387,7 @@ void FGUIPropertyList::OnCreate(FGUIRoot* pRoot)
 	m_SkinPart_Cell = FGUISkinPart(CellRect, CellMargin);
 
 	// Create listview
-	m_ListView.Reset(FNew FGUIListView);
+	m_ListView.Reset(new FGUIListView);
 	AddChild(m_ListView);
 }
 
@@ -455,7 +455,7 @@ FGUIListViewItemSP FGUIPropertyList::CreatePropertyItem(const FPropertyTreeStrin
 
  	if (!Template.IsPropertyKeyUsed(F_TEMPLATEKEY_VALUE))
 	{
-		ListItem.Reset(FNew FGUICategoryItem(this, Key));
+		ListItem.Reset(new FGUICategoryItem(this, Key));
 	}
 	else
 	{
@@ -475,13 +475,13 @@ FGUIListViewItemSP FGUIPropertyList::CreatePropertyItem(const FPropertyTreeStrin
 			switch (ValueProperty.GetType())
 			{
 			case FProperty::T_BOOL:
-				PropertyItem.Reset(FNew FGUIPropertyItem_CheckBox);
+				PropertyItem.Reset(new FGUIPropertyItem_CheckBox);
 				break;
 			case FProperty::T_FLOAT32:
-				PropertyItem.Reset(FNew FGUIPropertyItem_Slider);
+				PropertyItem.Reset(new FGUIPropertyItem_Slider);
 				break;
 			default:
-				PropertyItem.Reset(FNew FGUIPropertyItem_TextBox);
+				PropertyItem.Reset(new FGUIPropertyItem_TextBox);
 				break;
 			}
 

@@ -52,13 +52,13 @@ bool CStreamSample::Load(FInputStream& rStream)
 
 	if (Header.Channels == 1)
 	{
-		m_pData[0] = FNew int16 [EBufferSize + 1];
+		m_pData[0] = new int16 [EBufferSize + 1];
 	}
 	else if (Header.Channels == 2)
 	{
-		m_pData[0] = FNew int16 [EBufferSize + 1];
-		m_pData[1] = FNew int16 [EBufferSize + 1];
-		m_pTempBuffer = FNew int16 [EBufferSize];
+		m_pData[0] = new int16 [EBufferSize + 1];
+		m_pData[1] = new int16 [EBufferSize + 1];
+		m_pTempBuffer = new int16 [EBufferSize];
 	}
 	else
 		return false;

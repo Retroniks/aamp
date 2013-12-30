@@ -89,7 +89,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 	if (pData)
 	{
 		int nBytes = Width * Height * FRenderDriver::GetFormatTexelSize(Format);
-		pDataCopy = FNew uint8 [nBytes];
+		pDataCopy = new uint8 [nBytes];
 		FMemCopy(pDataCopy, pData, nBytes);
 	}
 
@@ -109,7 +109,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 // ----------------------------------------------------------------
 void FTexture::Destroy()
 {
-	FDelete [] (uint8*)m_pLocalData.Exchange(nullptr);
+	delete [] (uint8*)m_pLocalData.Exchange(nullptr);
 
 	if (m_pResource)
 	{

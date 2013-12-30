@@ -213,8 +213,8 @@ void FGUIListView::OnCreate(FGUIRoot* pRoot)
 	m_SkinPart = FGUISkinPart(Coords, Margin);
 
 	// Create sub-elements
-	m_ItemLayer.Reset(FNew FGUIElement);
-	m_ScrollElement.Reset(FNew FGUIScrollBarVertical);
+	m_ItemLayer.Reset(new FGUIElement);
+	m_ScrollElement.Reset(new FGUIScrollBarVertical);
 
 	AddChild(m_ItemLayer);
 	AddChild(m_ScrollElement);

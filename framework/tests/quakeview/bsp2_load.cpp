@@ -252,7 +252,7 @@ void BSP2World::LoadLump_Visibility(FInputStream& rStream, const BSP2Header& Hea
 
 	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
 
-	uint8* pVis = FNew uint8 [Lump.m_Length];
+	uint8* pVis = new uint8 [Lump.m_Length];
 	rStream.Read(pVis, Lump.m_Length);
 
 	FMemoryReader VisReader(pVis, Lump.m_Length);
@@ -268,5 +268,5 @@ void BSP2World::LoadLump_Visibility(FInputStream& rStream, const BSP2Header& Hea
 		DecompressVis(pVis + PVSOffset, m_Clusters[i].m_PVS, nCluster);
 	}
 
-	FDelete [] pVis;
+	delete [] pVis;
 }

@@ -71,7 +71,7 @@ void FGlyphCache::Create(int Width, int Height)
 	m_Bitmap.ClearToBlack();
 
 	// Create packer
-	m_Packer.Reset(FNew FAtlasPacker(m_Bitmap));
+	m_Packer.Reset(new FAtlasPacker(m_Bitmap));
 }
 
 // ----------------------------------------------------------------
@@ -217,7 +217,7 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	NewBitmap.Create(m_Bitmap.GetFormat(), m_Bitmap.GetWidth(), m_Bitmap.GetHeight());
 	NewBitmap.ClearToBlack();
 
-	m_Packer.Reset(FNew FAtlasPacker(NewBitmap));
+	m_Packer.Reset(new FAtlasPacker(NewBitmap));
 
 	// Try packing all sorted glyphs, begin with the largest
 	FArrayPOD<ivec2> GlyphPositions;

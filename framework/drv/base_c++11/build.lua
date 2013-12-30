@@ -10,8 +10,7 @@ function Unit:Patch(settings)
 
 	settings.cc.includes:Add(PathJoin(self.path, "../../."))
 	settings.cc.includes:Add(PathJoin(self.path, "../../../."))
-end
 
---function Unit:PatchLocal(settings)
---	settings.cc.defines:Remove("F_ENABLE_MEMDEBUG=1")
---end
+	-- Memory debug doesn't work with std::
+	settings.cc.defines:Remove("F_ENABLE_MEMDEBUG=1")
+end
