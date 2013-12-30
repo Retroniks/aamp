@@ -92,6 +92,17 @@ static int TranslateScanCode(SDL_Scancode Scancode)
 }
 
 // ----------------------------------------------------------------
+// Function:	Install
+// Description: N/A
+// ----------------------------------------------------------------
+bool FInputDriver_SDL::Install()
+{
+	SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	ShowSystemMouseCursor
 // Description: N/A
 // ----------------------------------------------------------------

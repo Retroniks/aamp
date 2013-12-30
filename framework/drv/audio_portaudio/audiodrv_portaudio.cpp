@@ -65,9 +65,10 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 // Function:	PortAudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pData)
+static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pUserData)
 {
-	static_cast<FAudioDriver_PortAudio*>(pData)->MixerCallback((int16*)pOutputBuffer, nFrames);
+	FAudioDriver_PortAudio* pAudioDrv = (FAudioDriver_PortAudio*)pUserData;
+	pAudioDrv->MixerCallback((int16*)pOutputBuffer, nFrames);
 	return 0;
 }
 
@@ -318,29 +319,6 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 
 	// Fill output buffer
 #ifdef MIXER_DSP
-	/*
-	if (g_pGlobalPostEffect)
-	{
-	if (g_StreamFormat.m_NumChannels == 1)
-	{
-	for (int i = 0; i < nSamples; i++)
-	{
-	g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i]);
-	*pOutput++ = (int16)FClamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
-	}
-	}
-	else
-	{
-	for (int i = 0; i < nSamples; i += 2)
-	{
-	g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
-	*pOutput++ = (int16)FClamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
-	*pOutput++ = (int16)FClamp(pMixBuffer[i+1] >> VolumeReduction, ClipMin, ClipMax);
-	}
-	}
-	}
-	else
-	*/
 	for (int i = 0; i < nSamples; i++)
 		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> VolumeReduction, ClipMin, ClipMax);
 #else

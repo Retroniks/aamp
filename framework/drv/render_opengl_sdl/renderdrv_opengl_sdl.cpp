@@ -42,6 +42,8 @@ F_CLASS_REGISTER_EX(FRenderDriver_OpenGL_SDL, "OpenGLDrv");
 // ----------------------------------------------------------------
 bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const char* pName)
 {
+	SDL_Init(SDL_INIT_VIDEO);
+
 #if defined F_CONFIG_DEBUG
 	m_bDebugContext = true;
 #endif

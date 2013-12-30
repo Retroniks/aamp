@@ -16,7 +16,7 @@
 void FSystem::PlatformInitialize()
 {
 	// Initialize SDL
-	SDL_Init(SDL_INIT_TIMER | SDL_INIT_JOYSTICK);
+	SDL_Init(0);
 }
 
 // ----------------------------------------------------------------

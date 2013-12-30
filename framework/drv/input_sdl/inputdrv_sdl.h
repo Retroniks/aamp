@@ -17,7 +17,7 @@ class FInputDriver_SDL : public FInputDriver
 public:
 	~FInputDriver_SDL() { Uninstall(); }
 
-	virtual bool Install() { return true; }
+	virtual bool Install();
 	virtual void Uninstall() { }
 
 	virtual void StartTextInput() { }
