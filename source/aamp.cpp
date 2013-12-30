@@ -342,7 +342,7 @@ bool XMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
-	m_Replayer.Reset(FNew FMODReplayer(m_AudioDriver));
+	m_Replayer.Reset(new FMODReplayer(m_AudioDriver));
 
 	// Play first song
 	PlayFirstSong();
