@@ -1,4 +1,6 @@
-if IsPreferredFrameworkPlatformLib(PlatformLib.GLFW) then
+if IsPreferredFrameworkPlatformLib("c++11") then
+	Unit:Using("../base_c++11")
+elseif IsPreferredFrameworkPlatformLib("glfw") then
 	Unit:Using("../base_glfw")
 else
 	Unit:Using("../base_sdl")

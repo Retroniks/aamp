@@ -61,7 +61,7 @@ void FSystem::ThreadYield()
 // Function:	ThreadGetCallingHandle
 // Description: N/A
 // ----------------------------------------------------------------
-int FSystem::ThreadGetCallingHandle()
+int64 FSystem::ThreadGetCallingHandle()
 {
 	return glfwGetThreadID();
 }
@@ -78,13 +78,13 @@ FTime FSystem::GetTime()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Class:		FThreadPrivateData
+// Class:		FThreadImpl
 // Description: N/A
 // ----------------------------------------------------------------
-struct FThreadPrivateData
+struct FThreadImpl
 {
-	FThreadPrivateData() : m_hThread(-1) { }
-	~FThreadPrivateData() { }
+	FThreadImpl() : m_hThread(-1) { }
+	~FThreadImpl() { }
 
 	GLFWthread m_hThread;
 	FThread::LThreadFunc m_pfnFunc;
@@ -98,7 +98,7 @@ struct FThreadPrivateData
 // ----------------------------------------------------------------
 static void GLFWThreadMain(void* pData)
 {
-	FThreadPrivateData* pThreadData = (FThreadPrivateData*)pData;
+	FThreadImpl* pThreadData = (FThreadImpl*)pData;
 	pThreadData->m_pfnFunc(pThreadData->m_pThread, pThreadData->m_pUserData);
 }
 
@@ -108,9 +108,9 @@ static void GLFWThreadMain(void* pData)
 // ----------------------------------------------------------------
 FThread::FThread() : m_bTerminate(false)
 {
-	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
-	m_pPrivateData = FPlacementNew (m_PrivateStorage) FThreadPrivateData;
-	m_pPrivateData->m_pThread = this;
+	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FThreadImpl;
+	GetImpl()->m_pThread = this;
 }
 
 // ----------------------------------------------------------------
@@ -120,6 +120,7 @@ FThread::FThread() : m_bTerminate(false)
 FThread::~FThread()
 {
 	Terminate();
+	GetImpl()->~FThreadImpl();
 }
 
 // ----------------------------------------------------------------
@@ -128,10 +129,10 @@ FThread::~FThread()
 // ----------------------------------------------------------------
 void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 {
-	F_ASSERT(m_pPrivateData->m_hThread == -1);
-	m_pPrivateData->m_pfnFunc = pfnFunc;
-	m_pPrivateData->m_pUserData = pUserData;
-	m_pPrivateData->m_hThread = glfwCreateThread(GLFWThreadMain, m_pPrivateData);
+	F_ASSERT(GetImpl()->m_hThread == -1);
+	GetImpl()->m_pfnFunc = pfnFunc;
+	GetImpl()->m_pUserData = pUserData;
+	GetImpl()->m_hThread = glfwCreateThread(GLFWThreadMain, GetImpl());
 }
 
 // ----------------------------------------------------------------
@@ -140,10 +141,10 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 // ----------------------------------------------------------------
 void FThread::Wait()
 {
-	F_ASSERT(m_pPrivateData->m_hThread != -1);
-	glfwWaitThread(m_pPrivateData->m_hThread, GLFW_WAIT);
-	glfwDestroyThread(m_pPrivateData->m_hThread);
-	m_pPrivateData->m_hThread = -1;
+	F_ASSERT(GetImpl()->m_hThread != -1);
+	glfwWaitThread(GetImpl()->m_hThread, GLFW_WAIT);
+	glfwDestroyThread(GetImpl()->m_hThread);
+	GetImpl()->m_hThread = -1;
 }
 
 // ----------------------------------------------------------------
@@ -154,11 +155,16 @@ void FThread::Terminate()
 {
 	m_bTerminate = true;
 
-	if (m_pPrivateData->m_hThread != -1)
+	if (GetImpl()->m_hThread != -1)
 		Wait();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct FMutexReentrantImpl
+{
+	GLFWmutex m_hMutex;
+};
 
 // ----------------------------------------------------------------
 // Function:	FMutexReentrant
@@ -166,8 +172,10 @@ void FThread::Terminate()
 // ----------------------------------------------------------------
 FMutexReentrant::FMutexReentrant()
 {
-	m_hHandle = glfwCreateMutex();
-	F_ASSERT(m_hHandle != 0);
+	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FMutexReentrantImpl;
+	GetImpl()->m_hMutex = glfwCreateMutex();
+	F_ASSERT(GetImpl()->m_hMutex != 0);
 }
 
 // ----------------------------------------------------------------
@@ -176,31 +184,34 @@ FMutexReentrant::FMutexReentrant()
 // ----------------------------------------------------------------
 FMutexReentrant::~FMutexReentrant()
 {
-	glfwDestroyMutex(m_hHandle);
-	m_hHandle = 0;
+	glfwDestroyMutex(GetImpl()->m_hMutex);
+	GetImpl()->~FMutexReentrantImpl();
 }
 
 // ----------------------------------------------------------------
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock() const
+void FMutexReentrant::Lock()
 {
-	if (m_hHandle)
-		glfwLockMutex(m_hHandle);
+	glfwLockMutex(GetImpl()->m_hMutex);
 }
 
 // ----------------------------------------------------------------
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock() const
+void FMutexReentrant::Unlock()
 {
-	if (m_hHandle)
-		glfwUnlockMutex(m_hHandle);
+	glfwUnlockMutex(GetImpl()->m_hMutex);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct FConditionImpl
+{
+	GLFWmutex m_hCond;
+};
 
 // ----------------------------------------------------------------
 // Function:	FCondition
@@ -208,7 +219,9 @@ void FMutexReentrant::Unlock() const
 // ----------------------------------------------------------------
 FCondition::FCondition()
 {
-	m_hHandle = glfwCreateCond();
+	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FConditionImpl;
+	GetImpl()->m_hCond = glfwCreateCond();
 }
 
 // ----------------------------------------------------------------
@@ -217,16 +230,26 @@ FCondition::FCondition()
 // ----------------------------------------------------------------
 FCondition::~FCondition()
 {
-	glfwDestroyCond(m_hHandle);
+	glfwDestroyCond(GetImpl()->m_hCond);
+	GetImpl()->~FConditionImpl();
 }
 
 // ----------------------------------------------------------------
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(const FMutexReentrant& Mutex)
+void FCondition::Wait(FMutexReentrant& rMutex)
 {
-	glfwWaitCond(m_hHandle, Mutex.m_hHandle, GLFW_INFINITY);
+	glfwWaitCond(GetImpl()->m_hCond, rMutex.GetImpl()->m_hMutex, GLFW_INFINITY);
+}
+
+// ----------------------------------------------------------------
+// Function:	WaitTimeout
+// Description: N/A
+// ----------------------------------------------------------------
+void FCondition::WaitTimeout(FMutexReentrant& rMutex, int TimeoutMsec)
+{
+	glfwWaitCond(GetImpl()->m_hCond, rMutex.GetImpl()->m_hMutex, TimeoutMsec * 0.001);
 }
 
 // ----------------------------------------------------------------
@@ -235,7 +258,7 @@ void FCondition::Wait(const FMutexReentrant& Mutex)
 // ----------------------------------------------------------------
 void FCondition::Signal()
 {
-	glfwSignalCond(m_hHandle);
+	glfwSignalCond(GetImpl()->m_hCond);
 }
 
 // ----------------------------------------------------------------
@@ -244,5 +267,5 @@ void FCondition::Signal()
 // ----------------------------------------------------------------
 void FCondition::Broadcast()
 {
-	glfwBroadcastCond(m_hHandle);
+	glfwBroadcastCond(GetImpl()->m_hCond);
 }

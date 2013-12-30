@@ -37,10 +37,6 @@
 #	error "Unsupported compiler"
 #endif
 
-#if defined F_COMPILER_CL
-#	pragma warning(disable : 4018)				// signed/unsigned mismatch
-#endif
-
 // Includes
 #include "cpu/cpu.h"
 #include "debug/debug.h"

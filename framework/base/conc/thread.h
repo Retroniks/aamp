@@ -33,7 +33,8 @@ public:
 	bool IsTerminating() const { return m_bTerminate; }
 
 private:
+	struct FThreadImpl* GetImpl() { return (FThreadImpl*)m_ImplData; }
+	uint8 m_ImplData[64];
+
 	FAtomicFlag m_bTerminate;
-	struct FThreadPrivateData* m_pPrivateData;
-	uint8 m_PrivateStorage[64];
 };

@@ -1,9 +1,4 @@
-PlatformLib = {
-	SDL = 0;
-	GLFW = 1;
-}
-
-local framework_platformlib = PlatformLib.SDL
+local framework_platformlib = "sdl"
 
 function PreferFrameworkPlatformLib(lib)
 	framework_platformlib = lib

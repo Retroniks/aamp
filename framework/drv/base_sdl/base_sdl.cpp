@@ -1,13 +1,18 @@
 // ----------------------------------------------------------------
-// File: base_sdl.cpp
+// File: base_c++11.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <mutex>
+#include <thread>
+#include <condition_variable>
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
 #include <framework/base/conc/thread.h>
+
+//#undef new
+//#undef delete
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
@@ -15,8 +20,6 @@
 // ----------------------------------------------------------------
 void FSystem::PlatformInitialize()
 {
-	// Initialize SDL
-	SDL_Init(SDL_INIT_TIMER | SDL_INIT_JOYSTICK);
 }
 
 // ----------------------------------------------------------------
@@ -26,7 +29,7 @@ void FSystem::PlatformInitialize()
 void FSystem::PlatformInitialize2()
 {
 	// Retrieve system info
-	m_SystemInfo->m_nHardwareThreads = SDL_GetCPUCount();
+	m_SystemInfo->m_nHardwareThreads = std::thread::hardware_concurrency();
 }
 
 // ----------------------------------------------------------------
@@ -35,8 +38,6 @@ void FSystem::PlatformInitialize2()
 // ----------------------------------------------------------------
 void FSystem::PlatformFinalize()
 {
-	// Terminate SDL
-	SDL_Quit();
 }
 
 // ----------------------------------------------------------------
@@ -45,7 +46,7 @@ void FSystem::PlatformFinalize()
 // ----------------------------------------------------------------
 void FSystem::ThreadSleep(fp32 Seconds)
 {
-	SDL_Delay(Uint32(Seconds * 1000.0f));
+	std::this_thread::sleep_for(std::chrono::microseconds(long(Seconds * 1000000.0f)));
 }
 
 // ----------------------------------------------------------------
@@ -54,16 +55,16 @@ void FSystem::ThreadSleep(fp32 Seconds)
 // ----------------------------------------------------------------
 void FSystem::ThreadYield()
 {
-	SDL_Delay(0);
+	std::this_thread::yield();
 }
 
 // ----------------------------------------------------------------
 // Function:	ThreadGetCallingHandle
 // Description: N/A
 // ----------------------------------------------------------------
-int FSystem::ThreadGetCallingHandle()
+int64 FSystem::ThreadGetCallingHandle()
 {
-	return SDL_ThreadID();
+	return std::this_thread::get_id().hash();
 }
 
 // ----------------------------------------------------------------
@@ -72,9 +73,7 @@ int FSystem::ThreadGetCallingHandle()
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
-	fp64 Counter = (fp64)SDL_GetPerformanceCounter();
-	fp64 Frequency = (fp64)SDL_GetPerformanceFrequency();
-	return Counter / Frequency;
+	return (fp64)std::chrono::high_resolution_clock::now().time_since_epoch().count() / 10000000.0;
 }
 
 // ----------------------------------------------------------------
@@ -83,7 +82,7 @@ FTime FSystem::GetTime()
 // ----------------------------------------------------------------
 void FSystem::ClipboardSetText(const FString& Text)
 {
-	SDL_SetClipboardText(Text.GetPtr());
+	F_BREAKPOINT;
 }
 
 // ----------------------------------------------------------------
@@ -92,36 +91,20 @@ void FSystem::ClipboardSetText(const FString& Text)
 // ----------------------------------------------------------------
 FString FSystem::ClipboardGetText()
 {
-	return SDL_GetClipboardText();
+	F_BREAKPOINT;
+	return "";
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Class:		FThreadPrivateData
+// Class:		FThreadImpl
 // Description: N/A
 // ----------------------------------------------------------------
-struct FThreadPrivateData
+struct FThreadImpl
 {
-	FThreadPrivateData() : m_hThread(nullptr) { }
-	~FThreadPrivateData() { }
-
-	SDL_Thread* m_hThread;
-	FThread::LThreadFunc m_pfnFunc;
-	FThread* m_pThread;
-	void* m_pUserData;
+	std::thread m_StdThread;
 };
-
-// ----------------------------------------------------------------
-// Function:	SDLThreadMain
-// Description: N/A
-// ----------------------------------------------------------------
-static int SDLThreadMain(void* pData)
-{
-	FThreadPrivateData* pThreadData = (FThreadPrivateData*)pData;
-	pThreadData->m_pfnFunc(pThreadData->m_pThread, pThreadData->m_pUserData);
-	return 0;
-}
 
 // ----------------------------------------------------------------
 // Function:	FThread
@@ -129,10 +112,8 @@ static int SDLThreadMain(void* pData)
 // ----------------------------------------------------------------
 FThread::FThread() : m_bTerminate(false)
 {
-	F_ASSERT(sizeof(FThreadPrivateData) < sizeof(FThread::m_PrivateStorage));
-	m_pPrivateData = FPlacementNew (m_PrivateStorage) FThreadPrivateData;
-	F_ASSUME(m_pPrivateData != nullptr);
-	m_pPrivateData->m_pThread = this;
+	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FThreadImpl;
 }
 
 // ----------------------------------------------------------------
@@ -142,6 +123,7 @@ FThread::FThread() : m_bTerminate(false)
 FThread::~FThread()
 {
 	Terminate();
+	GetImpl()->~FThreadImpl();
 }
 
 // ----------------------------------------------------------------
@@ -150,10 +132,7 @@ FThread::~FThread()
 // ----------------------------------------------------------------
 void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 {
-	F_ASSERT(m_pPrivateData->m_hThread == nullptr);
-	m_pPrivateData->m_pfnFunc = pfnFunc;
-	m_pPrivateData->m_pUserData = pUserData;
-	m_pPrivateData->m_hThread = SDL_CreateThread(SDLThreadMain, pName, m_pPrivateData);
+	GetImpl()->m_StdThread = std::thread(pfnFunc, this, pUserData);
 }
 
 // ----------------------------------------------------------------
@@ -162,9 +141,8 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 // ----------------------------------------------------------------
 void FThread::Wait()
 {
-	F_ASSERT(m_pPrivateData->m_hThread != nullptr);
-	SDL_WaitThread(m_pPrivateData->m_hThread, nullptr);
-	m_pPrivateData->m_hThread = nullptr;
+	if (GetImpl()->m_StdThread.joinable())
+		GetImpl()->m_StdThread.join();
 }
 
 // ----------------------------------------------------------------
@@ -175,11 +153,15 @@ void FThread::Terminate()
 {
 	m_bTerminate = true;
 
-	if (m_pPrivateData->m_hThread != nullptr)
-		Wait();
+	Wait();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct FMutexReentrantImpl
+{
+	std::recursive_mutex m_Mutex;
+};
 
 // ----------------------------------------------------------------
 // Function:	FMutexReentrant
@@ -187,7 +169,8 @@ void FThread::Terminate()
 // ----------------------------------------------------------------
 FMutexReentrant::FMutexReentrant()
 {
-	m_hHandle = SDL_CreateMutex();
+	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FMutexReentrantImpl;
 }
 
 // ----------------------------------------------------------------
@@ -196,29 +179,33 @@ FMutexReentrant::FMutexReentrant()
 // ----------------------------------------------------------------
 FMutexReentrant::~FMutexReentrant()
 {
-	SDL_DestroyMutex((SDL_mutex*)m_hHandle);
-	m_hHandle = nullptr;
+	GetImpl()->~FMutexReentrantImpl();
 }
 
 // ----------------------------------------------------------------
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock() const
+void FMutexReentrant::Lock()
 {
-	SDL_LockMutex((SDL_mutex*)m_hHandle);
+	GetImpl()->m_Mutex.lock();
 }
 
 // ----------------------------------------------------------------
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock() const
+void FMutexReentrant::Unlock()
 {
-	SDL_UnlockMutex((SDL_mutex*)m_hHandle);
+	GetImpl()->m_Mutex.unlock();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct FConditionImpl
+{
+	std::condition_variable_any m_Cond;
+};
 
 // ----------------------------------------------------------------
 // Function:	FCondition
@@ -226,7 +213,8 @@ void FMutexReentrant::Unlock() const
 // ----------------------------------------------------------------
 FCondition::FCondition()
 {
-	m_hHandle = SDL_CreateCond();
+	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FConditionImpl;
 }
 
 // ----------------------------------------------------------------
@@ -235,16 +223,25 @@ FCondition::FCondition()
 // ----------------------------------------------------------------
 FCondition::~FCondition()
 {
-	SDL_DestroyCond((SDL_cond*)m_hHandle);
+	GetImpl()->~FConditionImpl();
 }
 
 // ----------------------------------------------------------------
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(const FMutexReentrant& Mutex)
+void FCondition::Wait(FMutexReentrant& rMutex)
 {
-	SDL_CondWait((SDL_cond*)m_hHandle, (SDL_mutex*)Mutex.m_hHandle);
+	GetImpl()->m_Cond.wait(rMutex.GetImpl()->m_Mutex);
+}
+
+// ----------------------------------------------------------------
+// Function:	WaitTimeout
+// Description: N/A
+// ----------------------------------------------------------------
+void FCondition::WaitTimeout(FMutexReentrant& rMutex, int TimeoutMsec)
+{
+	GetImpl()->m_Cond.wait_for(rMutex.GetImpl()->m_Mutex, std::chrono::milliseconds(TimeoutMsec));
 }
 
 // ----------------------------------------------------------------
@@ -253,7 +250,7 @@ void FCondition::Wait(const FMutexReentrant& Mutex)
 // ----------------------------------------------------------------
 void FCondition::Signal()
 {
-	SDL_CondSignal((SDL_cond*)m_hHandle);
+	GetImpl()->m_Cond.notify_one();
 }
 
 // ----------------------------------------------------------------
@@ -262,5 +259,5 @@ void FCondition::Signal()
 // ----------------------------------------------------------------
 void FCondition::Broadcast()
 {
-	SDL_CondBroadcast((SDL_cond*)m_hHandle);
+	GetImpl()->m_Cond.notify_all();
 }

@@ -129,7 +129,7 @@ public:
 	// Yield execution of the current thread in favor for other threads
 	static void ThreadYield();
 	// Returns the current thread ID
-	static int ThreadGetCallingHandle();
+	static int64 ThreadGetCallingHandle();
 	// Returns true if the calling thread is the main thread
 	static bool ThreadIsMain() { return ThreadGetCallingHandle() == GetInstance().m_hMainThread; }
 
@@ -163,7 +163,7 @@ private:
 	FScopePtr<FMutexReentrant> m_MessageMutex;
 	FScopePtr<FSystemInfo> m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
-	int m_hMainThread;
+	int64 m_hMainThread;
 };
 
 // ----------------------------------------------------------------

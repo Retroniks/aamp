@@ -6,8 +6,8 @@ function Config:Execute()
 
 	if config.settings.compiler == "cl" then
 		config.settings.cc.flags:Add("/O2")			-- maximize speed
-		config.settings.cc.flags:Add("/GR-")		-- disable rtti
-		config.settings.cc.flags:Add("/GS-")		-- disable security checks
+		config.settings.cc.flags:Add("/GR-")			-- disable rtti
+		config.settings.cc.flags:Add("/GS-")			-- disable security checks
 		config.settings.cc.flags:Add("/d2Zi+")		-- debug optimized builds
 
 		config.settings.cc.flags:Add("/Z7")

@@ -1,0 +1,263 @@
+// ----------------------------------------------------------------
+// File: base_c++11.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <mutex>
+#include <thread>
+#include <condition_variable>
+#include <framework/base/sys/sys.h>
+#include <framework/base/conc/mutex.h>
+#include <framework/base/conc/thread.h>
+
+//#undef new
+//#undef delete
+
+// ----------------------------------------------------------------
+// Function:	PlatformInitialize
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformInitialize()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	PlatformInitialize2
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformInitialize2()
+{
+	// Retrieve system info
+	m_SystemInfo->m_nHardwareThreads = std::thread::hardware_concurrency();
+}
+
+// ----------------------------------------------------------------
+// Function:	PlatformFinalize
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::PlatformFinalize()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	ThreadSleep
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::ThreadSleep(fp32 Seconds)
+{
+	std::this_thread::sleep_for(std::chrono::microseconds(long(Seconds * 1000000.0f)));
+}
+
+// ----------------------------------------------------------------
+// Function:	ThreadYield
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::ThreadYield()
+{
+	std::this_thread::yield();
+}
+
+// ----------------------------------------------------------------
+// Function:	ThreadGetCallingHandle
+// Description: N/A
+// ----------------------------------------------------------------
+int64 FSystem::ThreadGetCallingHandle()
+{
+	return std::this_thread::get_id().hash();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetTime
+// Description: N/A
+// ----------------------------------------------------------------
+FTime FSystem::GetTime()
+{
+	return (fp64)std::chrono::high_resolution_clock::now().time_since_epoch().count() / 10000000.0;
+}
+
+// ----------------------------------------------------------------
+// Function:	ClipboardSetText
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::ClipboardSetText(const FString& Text)
+{
+	F_BREAKPOINT;
+}
+
+// ----------------------------------------------------------------
+// Function:	ClipboardGetText
+// Description: N/A
+// ----------------------------------------------------------------
+FString FSystem::ClipboardGetText()
+{
+	F_BREAKPOINT;
+	return "";
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Class:		FThreadImpl
+// Description: N/A
+// ----------------------------------------------------------------
+struct FThreadImpl
+{
+	std::thread m_StdThread;
+};
+
+// ----------------------------------------------------------------
+// Function:	FThread
+// Description: N/A
+// ----------------------------------------------------------------
+FThread::FThread() : m_bTerminate(false)
+{
+	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FThreadImpl;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FThread
+// Description: N/A
+// ----------------------------------------------------------------
+FThread::~FThread()
+{
+	Terminate();
+	GetImpl()->~FThreadImpl();
+}
+
+// ----------------------------------------------------------------
+// Function:	Create
+// Description: N/A
+// ----------------------------------------------------------------
+void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
+{
+	GetImpl()->m_StdThread = std::thread(pfnFunc, this, pUserData);
+}
+
+// ----------------------------------------------------------------
+// Function:	Wait
+// Description: N/A
+// ----------------------------------------------------------------
+void FThread::Wait()
+{
+	if (GetImpl()->m_StdThread.joinable())
+		GetImpl()->m_StdThread.join();
+}
+
+// ----------------------------------------------------------------
+// Function:	Terminate
+// Description: N/A
+// ----------------------------------------------------------------
+void FThread::Terminate()
+{
+	m_bTerminate = true;
+
+	Wait();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct FMutexReentrantImpl
+{
+	std::recursive_mutex m_Mutex;
+};
+
+// ----------------------------------------------------------------
+// Function:	FMutexReentrant
+// Description: N/A
+// ----------------------------------------------------------------
+FMutexReentrant::FMutexReentrant()
+{
+	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FMutexReentrantImpl;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FMutexReentrant
+// Description: N/A
+// ----------------------------------------------------------------
+FMutexReentrant::~FMutexReentrant()
+{
+	GetImpl()->~FMutexReentrantImpl();
+}
+
+// ----------------------------------------------------------------
+// Function:	Lock
+// Description: N/A
+// ----------------------------------------------------------------
+void FMutexReentrant::Lock()
+{
+	GetImpl()->m_Mutex.lock();
+}
+
+// ----------------------------------------------------------------
+// Function:	Unlock
+// Description: N/A
+// ----------------------------------------------------------------
+void FMutexReentrant::Unlock()
+{
+	GetImpl()->m_Mutex.unlock();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct FConditionImpl
+{
+	std::condition_variable_any m_Cond;
+};
+
+// ----------------------------------------------------------------
+// Function:	FCondition
+// Description: N/A
+// ----------------------------------------------------------------
+FCondition::FCondition()
+{
+	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_ImplData));
+	FPlacementNew (m_ImplData) FConditionImpl;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FCondition
+// Description: N/A
+// ----------------------------------------------------------------
+FCondition::~FCondition()
+{
+	GetImpl()->~FConditionImpl();
+}
+
+// ----------------------------------------------------------------
+// Function:	Wait
+// Description: N/A
+// ----------------------------------------------------------------
+void FCondition::Wait(FMutexReentrant& rMutex)
+{
+	GetImpl()->m_Cond.wait(rMutex.GetImpl()->m_Mutex);
+}
+
+// ----------------------------------------------------------------
+// Function:	WaitTimeout
+// Description: N/A
+// ----------------------------------------------------------------
+void FCondition::WaitTimeout(FMutexReentrant& rMutex, int TimeoutMsec)
+{
+	GetImpl()->m_Cond.wait_for(rMutex.GetImpl()->m_Mutex, std::chrono::milliseconds(TimeoutMsec));
+}
+
+// ----------------------------------------------------------------
+// Function:	Signal
+// Description: N/A
+// ----------------------------------------------------------------
+void FCondition::Signal()
+{
+	GetImpl()->m_Cond.notify_one();
+}
+
+// ----------------------------------------------------------------
+// Function:	Broadcast
+// Description: N/A
+// ----------------------------------------------------------------
+void FCondition::Broadcast()
+{
+	GetImpl()->m_Cond.notify_all();
+}
