@@ -36,17 +36,15 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 enum
 {
 	SWITCH_RECURSIVE,
-	SWITCH_SAMPLERATE,
 	SWITCH_SHUFFLE,
 	SWITCH_ALLOWBACKWARDJUMPS,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ false, 'r', nullptr,	"Collect files recursively" },
-	{ true,  'm', nullptr,	"Set mixing sample rate (default 44100)" },
+	{ false, 'r', nullptr,		"Collect files recursively" },
 	{ false, 's', "shuffle",	"Shuffle playlist after load" },
-	{ false, 'j', nullptr,	"Allow backward jumps (possibly endless loops)" },
+	{ false, 'j', nullptr,		"Allow backward jumps (possibly endless loops)" },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -311,14 +309,6 @@ bool XMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	// Handle switches
 	m_bAllowBackwardJumps = m_CommandLine.GetSwitch(SWITCH_ALLOWBACKWARDJUMPS);
 
-	int SampleRate = 44100;
-	if (m_CommandLine.GetSwitch(SWITCH_SAMPLERATE))
-	{
-		FString SampleRateString;
-		m_CommandLine.GetSwitch(SWITCH_SAMPLERATE, &SampleRateString);
-		SampleRate = FClamp(SampleRateString.ParseInt(), 8000, 48000);
-	}
-
 	// Load playlist from all file filters
 	for (int i = 0; i < Arguments.GetLength(); i++)
 		m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
@@ -336,7 +326,7 @@ bool XMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 
 	// Create audio device
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SampleRate))
+	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO))
 	{
 		print("\rFailed to initialize audio device, exiting\n");
 		return false;
