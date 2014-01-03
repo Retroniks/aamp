@@ -24,7 +24,7 @@ public:
 	FAudioDriver_SDL();
 	virtual ~FAudioDriver_SDL();
 
-	virtual bool Install(FAudioFormat Format, int SampleRate);
+	virtual bool Install(FAudioFormat Format);
 	virtual void Uninstall();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
@@ -92,17 +92,17 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_SDL::Install(FAudioFormat Format, int SampleRate)
+bool FAudioDriver_SDL::Install(FAudioFormat Format)
 {
 	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
 
 	m_pMusic = nullptr;
 	m_Format = Format;
-	m_SampleRate = SampleRate;
+	m_SampleRate = 44100;
 
 	SDL_AudioSpec AudioSpecDesired;
 	SDL_AudioSpec AudioSpecObtained;
-	AudioSpecDesired.freq = SampleRate;
+	AudioSpecDesired.freq = m_SampleRate;
 	AudioSpecDesired.format = AUDIO_S16;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = GetNumChannels();

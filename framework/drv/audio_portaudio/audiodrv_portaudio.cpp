@@ -14,7 +14,9 @@
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/audiodrv.h>
 
-#ifdef F_PLATFORM_LINUX
+#if defined F_PLATFORM_WINDOWS
+#	include <sdk/portaudio/pa_win_wasapi.h>
+#elif defined F_PLATFORM_LINUX
 #	include <sdk/portaudio/pa_linux_alsa.h>
 #endif
 
@@ -30,7 +32,7 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Install(FAudioFormat Format, int SampleRate);
+	virtual bool Install(FAudioFormat Format);
 	virtual void Uninstall();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
@@ -102,13 +104,12 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
+bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 {
 	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
 
 	m_pMusic = nullptr;
 	m_Format = Format;
-	m_SampleRate = SampleRate;
 
 #ifdef MIXER_DSP
 //	g_pGlobalPostEffect = nullptr;
@@ -138,13 +139,15 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SampleRate)
 
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
 
+	m_SampleRate = (int32)pDeviceInfo->defaultSampleRate;
+
 #ifdef F_PLATFORM_WINDOWS
-	StreamParams.suggestedLatency = 16.0f / 1000.0f;
+	StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
 #else
 	StreamParams.suggestedLatency = pDeviceInfo->defaultHighOutputLatency;
 #endif
 
-	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, SampleRate, nFrames, 0, PortAudioCallback, this);
+	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, m_SampleRate, nFrames, paClipOff | paDitherOff, PortAudioCallback, this);
 	if (Status != paNoError)
 	{
 		FLog::Print("[PortAudioDrv] Pa_OpenStream failed with error '%s'\n", Pa_GetErrorText(Status));

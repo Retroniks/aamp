@@ -61,7 +61,7 @@ class FAudioDriver : public FDeviceDriver
 
 public:
 	// Install driver
-	virtual bool Install(FAudioFormat Format, int SampleRate) pure;
+	virtual bool Install(FAudioFormat Format) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
 
