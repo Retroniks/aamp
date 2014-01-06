@@ -42,9 +42,9 @@ enum
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ false, 'r', nullptr,		"Collect files recursively" },
-	{ false, 's', "shuffle",	"Shuffle playlist after load" },
-	{ false, 'j', nullptr,		"Allow backward jumps (possibly endless loops)" },
+	{ false, 'r', nullptr,	"Collect files recursively" },
+	{ false, 's', nullptr,	"Shuffle playlist after load" },
+	{ false, 'j', nullptr,	"Allow backward jumps (possibly endless loops)" },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
