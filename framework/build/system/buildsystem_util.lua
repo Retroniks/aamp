@@ -9,3 +9,15 @@ SettingUtil.DisableWarnings = function(settings)
 		settings.cc.flags:Add("-w")
 	end
 end
+
+-- -----------------------------------------------------------------
+-- Function:	SplitString
+-- Description: N/A
+-- -----------------------------------------------------------------
+function SplitString(s, delimiter)
+    result = {};
+    for match in (s..delimiter):gmatch("(.-)"..delimiter) do
+        table.insert(result, match);
+    end
+    return result;
+end

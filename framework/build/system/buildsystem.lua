@@ -133,7 +133,10 @@ end
 function BuildUnits()
 	local target_names = {}
 	if ScriptArgs["target"] then
-		table.insert(target_names, ScriptArgs["target"])
+		local split_targets = SplitString(ScriptArgs["target"], ",")
+		for _,v in ipairs(split_targets) do
+			table.insert(target_names, v)
+		end
 	else
 		for _,t in pairs(buildsystem.targets) do
 			table.insert(target_names, t.name)
@@ -142,7 +145,10 @@ function BuildUnits()
 
 	local config_names = {}
 	if ScriptArgs["config"] then
-		table.insert(config_names, ScriptArgs["config"])
+		local split_configs = SplitString(ScriptArgs["config"], ",")
+		for _,v in ipairs(split_configs) do
+			table.insert(config_names, v)
+		end
 	else
 		for _,c in pairs(buildsystem.configs) do
 			table.insert(config_names, c.name)
