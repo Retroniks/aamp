@@ -87,7 +87,7 @@ public:
 	// Returns the thread pool
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
 	// Returns the UI thread handle
-	int GetThreadHandle() const { return m_hThreadHandle; }
+	int64 GetThreadHandle() const { return m_hThreadHandle; }
 
 private:
 	// Update
@@ -168,7 +168,7 @@ private:
 	// Mouse position
 	ivec2 m_MousePosition;
 	// Thread handle
-	int m_hThreadHandle;
+	int64 m_hThreadHandle;
 	// Dirty rect clear counter
 	int m_InvalidatedFrameCounter;
 	// True if drag and drop should can be started

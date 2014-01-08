@@ -37,7 +37,7 @@ F_FORCEINLINE T* FPlacementNew(void* pWhere)
 }
 
 template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere, T DefaultValue)
+F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 {
 #	undef new
 	return new (pWhere) T(DefaultValue);
