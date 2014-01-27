@@ -147,6 +147,9 @@ public:
 	// Get clipboard text
 	static FString ClipboardGetText();
 
+	// Returns true if a debugger is present
+	static bool IsDebuggerPresent();
+
 private:
 	// Initializes target platform
 	void PlatformInitialize();

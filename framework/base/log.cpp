@@ -102,7 +102,8 @@ void FLog::Error(const char* pFormat, ...)
 	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError);
 	va_end(ArgList);
 
-	F_BREAKPOINT;
+	if (FSystem::IsDebuggerPresent())
+		F_BREAKPOINT;
 }
 
 // ----------------------------------------------------------------

@@ -171,6 +171,15 @@ void FSystem::StackTraceFree(FStackTrace& StackTrace)
 	StackTrace.m_nFrames = 0;
 }
 
+// ----------------------------------------------------------------
+// Function:	IsDebuggerPresent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSystem::IsDebuggerPresent()
+{
+	return ::IsDebuggerPresent() != 0;
+}
+
 //// ----------------------------------------------------------------
 //// Function:	OS_Sleep
 //// Description: N/A
