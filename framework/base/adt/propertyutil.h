@@ -106,7 +106,7 @@ private:
 	static void WriteNewLine(FOutputStream&, int Indentation = 0);
 	static void ReportError(FInputStream&, const FString&, int LineNumber);
 
-	static void WriteBinaryProperty(FInputStream&, FProperty*);
+	static void ReadBinaryProperty(FInputStream&, FProperty*);
 	static void WriteBinaryProperty(FOutputStream&, const FProperty*);
 
 	static uint32 ms_SequentialKey;

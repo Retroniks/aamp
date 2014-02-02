@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/adt/string.h>
+#include <framework/base/io/filesystem.h>
 #include "path.h"
 
 // ----------------------------------------------------------------
@@ -55,12 +56,18 @@ void FPath::Clear()
 // ----------------------------------------------------------------
 void FPath::CleanUp()
 {
+	// Remove ../ if we can
 	int FindPosition;
 	while ((FindPosition = m_Path.Find("/..")) > 0)
 	{
-		int RemoveFrom = m_Path.FindReverse('/', FindPosition - 1) + 1;
+		const int RemoveFrom = m_Path.FindReverse('/', FindPosition - 1) + 1;
 		m_Path.RemoveRange(RemoveFrom, FindPosition + 4);
 	}
+
+	// Remove /./
+	m_Path.Replace("/./", "");
+	if (m_Path.BeginsWith("./"))
+		m_Path.RemoveRange(0, 2);
 }
 
 // ----------------------------------------------------------------
@@ -145,7 +152,7 @@ void FPath::PopDirectory()
 	int Last = m_Path.FindReverse('/');
 	int First = m_Path.FindReverse('/', Last - 1);
 
-	if (Last != -1)
+	if (Last != F_STRING_INVALID_POSITION)
 	{
 		First++;
 
@@ -240,7 +247,7 @@ FString FPath::GetFileExtension() const
 		return "";
 
 	int Pos = m_Path.FindReverse('.');
-	if (Pos == -1)
+	if (Pos == F_STRING_INVALID_POSITION)
 		return "";
 
 	return FString(m_Path.GetPtr() + Pos + 1);
@@ -254,7 +261,7 @@ FPath FPath::GetDirectories() const
 {
 	int i = m_Path.FindReverse('/');
 
-	if (i == -1)
+	if (i == F_STRING_INVALID_POSITION)
 		return DirectoryConstruct("");
 
 	return m_Path.GetSubstring(0, i+1);
@@ -323,4 +330,24 @@ FPath FPath::operator + (const FPath& Path) const
 	FPath Full = *this;
 	Full.Concatenate(Path);
 	return Full;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateDirectoriesOnDisk
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPath::CreateDirectoriesOnDisk()
+{
+	if (FFileSystem::DirectoryExists(GetDirectories()))
+		return true;
+
+	int iPosition = -1;
+	while ((iPosition = m_Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+	{
+		const FString Directories = m_Path.GetSubstring(0, iPosition);
+		if (!FFileSystem::DirectoryExists(Directories) && !FFileSystem::DirectoryCreate(Directories))
+			return false;
+	}
+
+	return true;
 }

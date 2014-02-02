@@ -48,6 +48,9 @@ public:
 	// Replace file extension
 	void SetFileExtension(const FString&);
 
+	// Create all directores on disk
+	bool CreateDirectoriesOnDisk();
+
 	// Returns just the filename
 	FPath GetFilename() const;
 	// Returns just the tail directory (assumes there is no filename)

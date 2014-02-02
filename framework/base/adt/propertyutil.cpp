@@ -331,7 +331,7 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rPro
 		const uint32 Key = rStream.ReadLE<int32>();
 
 		FProperty* pProperty = &rProperties.GetProperty(Key);
-		WriteBinaryProperty(rStream, pProperty);
+		ReadBinaryProperty(rStream, pProperty);
 	}
 
 	for (int i = 0; i < nContainers; i++)
@@ -376,10 +376,10 @@ bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyTreeHashK
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteBinaryProperty
+// Name:		ReadBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteBinaryProperty(FInputStream& rStream, FProperty* pProperty)
+void FPropertyUtil::ReadBinaryProperty(FInputStream& rStream, FProperty* pProperty)
 {
 	pProperty->m_Type = (FProperty::LType)rStream.ReadLE<int32>();
 

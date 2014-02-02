@@ -152,7 +152,7 @@ int FStringTools::Find(const char* pStr, char ToFind)
 	if (pRes)
 		return int(pRes - pStr);
 
-	return -1;
+	return F_STRING_INVALID_POSITION;
 }
 
 // ----------------------------------------------------------------
@@ -166,7 +166,7 @@ int FStringTools::Find(const char* pStr, const char* pToFind)
 	if (pRes)
 		return int(pStr - pRes);
 
-	return -1;
+	return F_STRING_INVALID_POSITION;
 }
 
 // ----------------------------------------------------------------
@@ -859,7 +859,7 @@ int FString::Find(char Char, int Start) const
 				return i;
 	}
 
-	return -1;
+	return F_STRING_INVALID_POSITION;
 }
 
 // ----------------------------------------------------------------
@@ -878,7 +878,7 @@ int FString::FindReverse(char Char, int Start) const
 				return i;
 	}
 
-	return -1;
+	return F_STRING_INVALID_POSITION;
 }
 
 // ----------------------------------------------------------------
@@ -902,7 +902,7 @@ int FString::Find(const FString& String, int Start) const
 			return i;
 	}
 
-	return -1;
+	return F_STRING_INVALID_POSITION;
 }
 
 // ----------------------------------------------------------------

@@ -13,6 +13,11 @@ class FString;
 class FInputStream;
 class FOutputStream;
 
+enum
+{
+	F_STRING_INVALID_POSITION = -1
+};
+
 // ----------------------------------------------------------------
 // Class:		FStringTools
 // Description: N/A
@@ -46,9 +51,9 @@ public:
 	static void Copy(char* pDest, const char* pSrc, int BufferSize);
 	// Concatenate c-string pStc to pDest
 	static void Concat(char* pDest, const char* pSrc, int BufferSize);
-	// Returns the position of the specified character if found, otherwise -1
+	// Returns the position of the specified character if found, otherwise F_STRING_INVALID_POSITION
 	static int Find(const char* pStr, char ToFind);
-	// Returns the position of the specified sub-string if found, otherwise -1
+	// Returns the position of the specified sub-string if found, otherwise F_STRING_INVALID_POSITION
 	static int Find(const char* pStr, const char* pToFind);
 	// Returns the length of the string
 	static int Length(const char* pSrc);
@@ -150,11 +155,11 @@ public:
 	// Parse string using scanf syntax
 	void Parse(const char* pFormat, ...) const;
 
-	// Find the specified char, returns -1 if not found
+	// Find the specified char, returns F_STRING_INVALID_POSITION if not found
 	int Find(char Char, int Start = 0) const;
-	// Find the specified substring, returns -1 if not found
+	// Find the specified substring, returns F_STRING_INVALID_POSITION if not found
 	int Find(const FString& String, int Start = 0) const;
-	// Find the specified char beginning from the end, returns -1 if not found
+	// Find the specified char beginning from the end, returns F_STRING_INVALID_POSITION if not found
 	int FindReverse(char Char, int Start = -1) const;
 	// Replace the specified substring with a new one
 	bool Replace(const FString& Replace, const FString& With);
@@ -237,7 +242,7 @@ public:
 	F_FORCEINLINE char& operator [] (int i) { return m_Array[i]; }
 
 	// Returns the number of characters in this string
-	F_FORCEINLINE int GetLength() const { return m_Array.GetLength()-1; }
+	F_FORCEINLINE int GetLength() const { return m_Array.GetLength() - 1; }
 	// Returns the first character in the string
 	F_FORCEINLINE char& GetFirst() { return m_Array.GetFirst(); }
 	// Returns the last character in the string
@@ -245,7 +250,7 @@ public:
 	// Returns the first character in the string
 	F_FORCEINLINE const char& GetFirst() const { return m_Array.GetFirst(); }
 	// Returns the last character in the string
-	F_FORCEINLINE const char& GetLast() const { return m_Array[GetLength()-1]; }
+	F_FORCEINLINE const char& GetLast() const { return m_Array[GetLength() - 1]; }
 	// Returns the pointer to the content of the string
 	F_FORCEINLINE const char* GetPtr() const { return m_Array.GetPtr(); }
 	// Returns the pointer to the content of the string
