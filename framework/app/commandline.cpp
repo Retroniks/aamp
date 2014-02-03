@@ -198,7 +198,7 @@ bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 // ----------------------------------------------------------------
 void FCommandLine::PrintError(const FString& Message)
 {
-	FLog::Print("error: %s\n", Message.GetPtr());
+	FLog::Print("ERROR: %s\n", Message.GetPtr());
 }
 
 // ----------------------------------------------------------------
