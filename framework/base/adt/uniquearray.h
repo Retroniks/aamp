@@ -29,6 +29,8 @@ public:
 	// Returns true if the specified element exists in this set
 	bool Exists(const T& Elem) { return m_Array.BinarySearch(Elem, nullptr); }
 
+	// Returns a reference to the i'th element
+	F_FORCEINLINE T& operator [] (int i) { return m_Array[i]; }
 	// Returns a const reference to the i'th element
 	F_FORCEINLINE const T& operator [] (int i) const { return m_Array[i]; }
 	// Copies the content of another set structure
