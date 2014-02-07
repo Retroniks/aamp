@@ -92,7 +92,7 @@ public:
 	// Called when dragging something over this widget
 	virtual bool OnDragOver(const FArrangedWidget&, const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
-	virtual bool OnDrop(const FArrangedWidget&, const FSharedPtr<FWidget>&, bool bTestCanDrop) { return false; }
+	virtual bool OnDrop(const FArrangedWidget&, const FSharedPtr<FWidget>&, const ivec2& DropPosition, bool bTestCanDrop) { return false; }
 	// Called when this widget changes focus state
 	virtual void OnFocusChanged(const FArrangedWidget&, bool bHaveFocus);
 	// Called when a child widget changes focus state

@@ -177,10 +177,11 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	if (m_DragWidgets.IsNonEmpty() && m_pHoveredWidgetArranged)
 	{
 		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
-
+		const ivec2 DropPosition = m_pHoveredWidgetArranged->GetLocalPosition(m_MousePosition);
 		bool bCanDrop = true;
+
 		for (int i = 0; i < m_DragWidgets.GetLength(); i++)
-			bCanDrop &= HoveredWidget->OnDrop(*m_pHoveredWidgetArranged, m_DragWidgets[i], true);
+			bCanDrop &= HoveredWidget->OnDrop(*m_pHoveredWidgetArranged, m_DragWidgets[i], DropPosition, true);
 
 		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
 		pCanvas->PaintRect(m_pHoveredWidgetArranged->GetRect(), Color);
@@ -705,7 +706,8 @@ void FUserInterface::HandleDrop()
 			FSelectableWidget::Select(this, m_DragWidgets[i], F_WIDGET_SELECT_MODE_REMOVE);
 
 			// Drop
-			HoveredWidget->OnDrop(*m_pHoveredWidgetArranged, m_DragWidgets[i], false);
+			const ivec2 DropPosition = m_pHoveredWidgetArranged->GetLocalPosition(m_MousePosition);
+			HoveredWidget->OnDrop(*m_pHoveredWidgetArranged, m_DragWidgets[i], DropPosition, false);
 		}
 	}
 
