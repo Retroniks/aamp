@@ -245,6 +245,71 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FMulticastDelegateBase
+// Description: Base class of all multi-case delegates
+// ----------------------------------------------------------------
+template <typename T>
+class FMulticastDelegateBase
+{
+public:
+	void operator += (const T& Delegate)
+	{
+		m_Delegates.PushBack(Delegate);
+	}
+	void operator -= (const T& Delegate)
+	{
+		m_Delegates.Remove(Delegate);
+	}
+
+protected:
+	FArray<T> m_Delegates;
+};
+
+// ----------------------------------------------------------------
+// Class:		FMulticastDelegate0
+// Description: Array of delegates
+// ----------------------------------------------------------------
+class FMulticastDelegate0 : public FMulticastDelegateBase<FDelegate0<void>>
+{
+public:
+	void operator () () const
+	{
+		for (int i = 0; i < m_Delegates.GetLength(); i++)
+			m_Delegates[i]();
+	}
+};
+
+// ----------------------------------------------------------------
+// Class:		FMulticastDelegate1
+// Description: Array of delegates
+// ----------------------------------------------------------------
+template <typename TPARAM0>
+class FMulticastDelegate1 : public FMulticastDelegateBase<FDelegate1<TPARAM0, void>>
+{
+public:
+	void operator () (TPARAM0 Param0) const
+	{
+		for (int i = 0; i < m_Delegates.GetLength(); i++)
+			m_Delegates[i](Param0);
+	}
+};
+
+// ----------------------------------------------------------------
+// Class:		FMulticastDelegate2
+// Description: Array of delegates
+// ----------------------------------------------------------------
+template <typename TPARAM0, typename TPARAM1>
+class FMulticastDelegate2 : public FMulticastDelegateBase<FDelegate2<TPARAM0, TPARAM1, void>>
+{
+public:
+	void operator () (TPARAM0 Param0, TPARAM1 Param1) const
+	{
+		for (int i = 0; i < m_Delegates.GetLength(); i++)
+			m_Delegates[i](Param0, Param1);
+	}
+};
+
+// ----------------------------------------------------------------
 // Class:		FDelegateUtil
 // Description: N/A
 // ----------------------------------------------------------------
