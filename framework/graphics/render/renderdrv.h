@@ -247,12 +247,12 @@ enum FRenderBufferType
 	F_RENDER_BUFFER_CONSTANT												// Program constant buffer
 };
 
-// How to treat local (system memory) data after uploaded to render backend
+// How to treat local data (system memory) after uploaded to render device
 enum FRenderLocalDataUsage
 {
-	F_RENDER_LOCALDATA_IS_STATIC,
-	F_RENDER_LOCALDATA_NEED_COPY,
-	F_RENDER_LOCALDATA_NEED_FREE,
+	F_RENDER_LOCALDATA_STATIC,												// Data is considered static and available through the entire program
+	F_RENDER_LOCALDATA_COPY,												// Copy data before using it (scoped heap allocation)
+	F_RENDER_LOCALDATA_FREE,												// Free data when done (heap allocation without an associated free)
 };
 
 // Commands

@@ -92,16 +92,16 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 
 	F_ASSERT2(ByteOffset >= 0 && ByteOffset+ByteWidth <= m_ByteWidth, "Out of bounds");
 
-	bool bOldPendingDataNeedFree = m_PendingUpdate.m_bNeedFree;
+	const bool bOldPendingDataNeedFree = m_PendingUpdate.m_bNeedFree;
 
-	if (LocalDataUsage == F_RENDER_LOCALDATA_NEED_COPY)
+	if (LocalDataUsage == F_RENDER_LOCALDATA_COPY)
 	{
 		void* pLocalDataCopy = new uint8 [ByteWidth];
 		FMemCopy(pLocalDataCopy, pLocalData, ByteWidth);
 		pLocalData = pLocalDataCopy;
 		m_PendingUpdate.m_bNeedFree = true;
 	}
-	else if (LocalDataUsage == F_RENDER_LOCALDATA_NEED_FREE)
+	else if (LocalDataUsage == F_RENDER_LOCALDATA_FREE)
 	{
 		m_PendingUpdate.m_bNeedFree = true;
 	}

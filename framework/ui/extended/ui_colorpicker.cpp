@@ -285,7 +285,7 @@ void FColorPickerHSVComponent::SetHSV(const vec3& HSV)
 {
 	LProgramConstants Constants;
 	Constants.m_HSV = HSV;
-	m_Constants.Update(F_RENDER_LOCALDATA_NEED_COPY, &Constants);
+	m_Constants.Update(F_RENDER_LOCALDATA_COPY, &Constants);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
