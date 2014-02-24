@@ -27,9 +27,6 @@ F_CLASS_REGISTER(FPropertyGrid);
 FPropertyGrid::FPropertyGrid()
 {
 	m_TreeWidget = FClassFactory::Create<FTreeWidget>();
-	m_pArrangedWidget = nullptr;
-
-	m_Flags.Add(FLAG_UPDATE);
 }
 
 // ----------------------------------------------------------------
@@ -44,15 +41,6 @@ bool FPropertyGrid::Construct(const FPropertyTreeHashKey& Properties)
 	m_ChangeEvent = Properties.GetValue<FString>("CHANGEEVENT", "");
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	OnUpdate
-// Description: N/A
-// ----------------------------------------------------------------
-void FPropertyGrid::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo&)
-{
-	m_pArrangedWidget = &ArrangedWidget;
 }
 
 // ----------------------------------------------------------------
@@ -224,8 +212,7 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 #endif
 		m_ChangedProperties.SetProperty(Key, Property);
 
-	if (m_pArrangedWidget)
-		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, new FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
+	m_ArrangedWidget->InvokeEvent(m_ChangeEvent, new FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
 }
 
 // ----------------------------------------------------------------
@@ -236,8 +223,7 @@ void FPropertyGrid::ResetProperty(const FString& Key)
 {
 	m_ChangedProperties.RemoveProperty(Key);
 
-	if (m_pArrangedWidget)
-		m_pArrangedWidget->InvokeEvent(m_ChangeEvent, new FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
+	m_ArrangedWidget->InvokeEvent(m_ChangeEvent, new FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
 }
 
 // ----------------------------------------------------------------

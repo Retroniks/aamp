@@ -41,8 +41,6 @@ public:
 // ----------------------------------------------------------------
 FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 {
-	m_Allocator.Create(F_KIBIBYTES(16));
-
 	m_hThreadHandle = FSystem::ThreadGetCallingHandle();
 	m_pFocusedWidgetArranged = nullptr;
 	m_pHoveredWidgetArranged = nullptr;
@@ -107,8 +105,6 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 
 	if (m_RootWidget)
 	{
-		m_Allocator.Rewind();
-
 		// Arrange widgets recursively
 		ArrangeRecursively(pStyleSheet, pTextProcessor, Viewport);
 
@@ -771,7 +767,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 		if (pPreviousFocusedWidgetArranged)
 		{
 			PreviousFocusedWidget->OnFocusChanged(*pPreviousFocusedWidgetArranged, false);
-		
+
 			// Call OnChildFocusChanged
 			const FArrangedWidget* pParent = pPreviousFocusedWidgetArranged->GetParent();
 			while (pParent)

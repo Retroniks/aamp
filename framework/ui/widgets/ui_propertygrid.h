@@ -47,8 +47,6 @@ public:
 
 	// Construct property grid
 	bool Construct(const FPropertyTreeHashKey& Properties);
-	// Update
-	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
 	// Arrange tree
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Return m_TreeWidget
@@ -81,8 +79,6 @@ private:
 	FPropertyTreeStringKey m_ChangedProperties;
 	// Tree widget
 	FSharedPtr<FTreeWidget> m_TreeWidget;	
-	// Pointer to the arranged widget
-	FArrangedWidget const* m_pArrangedWidget;
 	// Event to trigger when a property is changed
 	FStringHash m_ChangeEvent;
 };

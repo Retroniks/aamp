@@ -27,7 +27,6 @@ FArrangedWidget::FArrangedWidget()
 // ----------------------------------------------------------------
 FArrangedWidget::~FArrangedWidget()
 {
-	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -37,12 +36,12 @@ FArrangedWidget::~FArrangedWidget()
 void FArrangedWidget::Clear()
 {
 	for (int i = 0; i < m_Children.GetLength(); i++)
-		delete m_Children[i];
+		m_Children[i]->Clear();
 
-	m_Widget.Reset();
-	m_Children.Clear();
 	m_pUI = nullptr;
 	m_pParent = nullptr;
+	m_Widget.Reset();
+	m_Children.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -72,26 +71,16 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
-		//FMemoryAllocatorLinear& rAllocator = m_pUI->GetAllocator();
+		const FSharedPtr<FArrangedWidget>& ArrangedChild = Child->GetArrangedWidget();
+		ArrangedChild->Clear();
+		ArrangedChild->m_pUI = m_pUI;
+		ArrangedChild->m_Rect = AlignedRect;
+		ArrangedChild->m_Widget = Child;
+		ArrangedChild->m_pParent = this;
 
-		//if (m_nChildren >= m_nChildrenCapacity)
-		//{
-		//	// Allocate room for children
-		//	m_nChildrenCapacity = (uint16)FMath::RoundNextPow2(FMax(8, m_nChildren + 1));
-		//	FArrangedWidget** ppNewChildren = (FArrangedWidget**)rAllocator.Alloc(m_nChildrenCapacity * sizeof(FArrangedWidget*));
-		//	FMemCopy(ppNewChildren, m_ppChildren, m_nChildren * sizeof(FArrangedWidget*));
-		//	m_ppChildren = ppNewChildren;
-		//}
+		m_Children.PushBack(ArrangedChild);
 
-		FArrangedWidget* pArrangedChild = new FArrangedWidget; // TODO: FIX!!!
-		pArrangedChild->m_pUI = m_pUI;
-		pArrangedChild->m_Rect = AlignedRect;
-		pArrangedChild->m_Widget = Child;
-		pArrangedChild->m_pParent = this;
-
-		m_Children.PushBack(pArrangedChild);
-
-		Child->OnArrange(pStyleSheet, pTextProcessor, *pArrangedChild);
+		Child->OnArrange(pStyleSheet, pTextProcessor, *ArrangedChild);
 	}
 }
 
@@ -101,7 +90,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 // ----------------------------------------------------------------
 bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const
 {
-	return m_pUI->InvokeEvent(NameHash, m_Widget, pEvent);
+	return m_pUI->InvokeEvent(NameHash, GetWidget(), pEvent);
 }
 
 // ----------------------------------------------------------------
@@ -110,7 +99,7 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 // ----------------------------------------------------------------
 FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 {
-	return m_Widget->GetContentRect(pStyleSheet, m_Rect);
+	return GetWidget()->GetContentRect(pStyleSheet, m_Rect);
 }
 
 // ----------------------------------------------------------------
@@ -159,7 +148,7 @@ const FArrangedWidget* FArrangedWidget::FindArrangedForm(const FSharedPtr<FWidge
 // ----------------------------------------------------------------
 const FArrangedWidget* FArrangedWidget::FindParent(const FStringHash& Name) const
 {
-	if (m_Widget->GetName() == Name)
+	if (GetWidget()->GetName() == Name)
 		return this;
 	if (m_pParent)
 		return m_pParent->FindParent(Name);
@@ -440,4 +429,16 @@ FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyTreeHashKey& Proper
 const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
 {
 	return pStyleSheet->GetColor(GetStyle(pStyleSheet).m_TextColor);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetArrangedWidget
+// Description: N/A
+// ----------------------------------------------------------------
+const FSharedPtr<FArrangedWidget>& FWidget::GetArrangedWidget()
+{
+	if (m_ArrangedWidget == nullptr)
+		m_ArrangedWidget.Reset(new FArrangedWidget);
+
+	return m_ArrangedWidget;
 }

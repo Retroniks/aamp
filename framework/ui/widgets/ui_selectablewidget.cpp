@@ -148,8 +148,6 @@ F_CLASS_REGISTER(FSelectableWidgetGroup);
 // ----------------------------------------------------------------
 FSelectableWidgetGroup::FSelectableWidgetGroup()
 {
-	m_pArrangedWidget = nullptr;
-	m_Flags.Add(FWidget::FLAG_UPDATE);
 	m_EventHandler.Register(FSelectableWidget::m_SelectEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Select>(this));
 }
 
@@ -196,6 +194,8 @@ FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 // ----------------------------------------------------------------
 void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent)
 {
+	FUserInterface* pUI = m_ArrangedWidget->GetUserInterface();
+	
 	if (Mode == F_WIDGET_SELECT_MODE_MULTI && !m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
 	{
 		// Multi-select is disabled
@@ -232,19 +232,15 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 			Widget->SetSelectedFlag(true);
 		}
 
-		if (m_pArrangedWidget)
-		{
-			FUserInterface* pUI = m_pArrangedWidget->GetUserInterface();
+		if (pUI)
 			pUI->SetFocusedWidget(Widget);
-		}
 
 		bAnyChanged = true;
 	}
 
 	// Event
-	if (bAnyChanged && bInvokeEvent && m_SelectEvent && m_pArrangedWidget)
+	if (bAnyChanged && bInvokeEvent && m_SelectEvent && pUI)
 	{
-		FUserInterface* pUI = m_pArrangedWidget->GetUserInterface();
 		pUI->InvokeEvent(m_SelectEvent, Widget, new FWidgetEvent);
 	}
 

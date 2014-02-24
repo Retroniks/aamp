@@ -58,12 +58,16 @@ namespace
 // ----------------------------------------------------------------
 static void PrintStackTrace(const FStackTrace& StackTrace)
 {
-	FLog::Print("    Stack Trace:\n");
+	FString Str;
+	FSystem::Trace("    Stack Trace:\n");
 
 	for (int i = 0; i < StackTrace.m_nFrames; i++)
-		FLog::Print("    %i: %s\n", StackTrace.m_nFrames - i - 1, StackTrace.m_pFrames[i].m_Name);
+	{
+		Str.Format("    %i: %s\n", StackTrace.m_nFrames - i - 1, StackTrace.m_pFrames[i].m_Name);
+		FSystem::Trace(Str.GetPtr());
+	}
 
-	FLog::Print("\n");
+	FSystem::Trace("\n");
 }
 
 // ----------------------------------------------------------------
@@ -113,7 +117,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pBlock->m_HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		FLog::Print("HALT: Memory overrun detected\n");
+		FLog::Error("Memory overrun detected\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -124,7 +128,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		FLog::Print("HALT: Memory overrun detected\n");
+		FLog::Error("Memory overrun detected\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -327,7 +331,7 @@ int NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		FStringTools::Format(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
-		FLog::Print(Buffer);
+		FSystem::Trace(Buffer);
 #if F_MEMORY_SAVE_STACKTRACE()
 		PrintStackTrace(pCurrentBlock->m_StackTrace);
 #endif
@@ -339,7 +343,7 @@ int NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		FStringTools::Format(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		FLog::Print(Buffer);
+		FSystem::Trace(Buffer);
 	}
 
 	return TotalLeakedBytes;

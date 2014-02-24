@@ -8,7 +8,6 @@
 
 #include <framework/base/conc/mutex.h>
 #include <framework/base/conc/threadpool.h>
-#include <framework/base/mem/allocator_linear.h>
 #include <framework/graphics/raster/canvas.h>
 #include "ui_event.h"
 
@@ -82,8 +81,6 @@ public:
 
 	// Returns the currently hovered widget
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
-	// Returns allocator used to allocate memory for arranged widgets
-	FMemoryAllocatorLinear& GetAllocator() { return m_Allocator; }
 	// Returns the thread pool
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
 	// Returns the UI thread handle
@@ -159,8 +156,6 @@ private:
 	FArrangedWidget* m_pHoveredWidgetArranged;
 	// Arranged widget structure
 	FArrangedWidget m_ArrangedWidgetRoot;
-	// Memory allocator for allocation of arranged widgets
-	FMemoryAllocatorLinear m_Allocator;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Lock for thread safe handling of widgets

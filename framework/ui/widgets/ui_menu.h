@@ -9,8 +9,8 @@
 #include <framework/ui/layouts/ui_flowlayout.h>
 #include <framework/ui/widgets/ui_label.h>
 
-class FCheckBox;
 class FMenu;
+class FCheckBox;
 
 // ----------------------------------------------------------------
 // Class:		FMenuItem
@@ -32,7 +32,7 @@ public:
 	virtual const FStyle& GetStyle(const FStyleSheet*) const;
 
 	// Close parent menu
-	void CloseMenu(const FArrangedWidget&);
+	bool CloseMenu(const FArrangedWidget&);
 
 private:
 	FHashKey m_HoveredStyleName;
@@ -147,7 +147,7 @@ private:
 	bool Event_OnHoverMenu(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 	void OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& MenuBarItem, const FStringHash& MenuName, bool bAnimate);
-	void CloseMenu();
+	bool CloseMenu();
 
 private:
 	FWidgetEventHandler m_EventHandler;

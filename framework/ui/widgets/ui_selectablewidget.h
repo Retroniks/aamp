@@ -127,8 +127,6 @@ public:
 
 	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Update
-	virtual void OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo&) { m_pArrangedWidget = &ArrangedWidget; }
 	// Called when begin dragging
 	virtual FArray<FSharedPtr<FWidget>> OnDrag();
 	// Returns the event handler
@@ -150,7 +148,6 @@ private:
 	bool Event_Select(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event);
 
 private:
-	FArrangedWidget const* m_pArrangedWidget;
 	FArray<FWeakPtr<FSelectableWidget>> m_Selected;
 	FFlagField<LSelectFlags> m_SelectFlags;
 	FWidgetEventHandler m_EventHandler;

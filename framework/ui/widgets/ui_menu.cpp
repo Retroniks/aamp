@@ -41,9 +41,9 @@ public:
 	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedWidget, const FArrangedWidget& ArrangedChild, bool bHaveFocus);
 
 	// Open popup menu
-	void Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, bool bAnimate, const FSharedPtr<FMenuBarItem>& MenuBarItem = FSharedPtr<FMenuBarItem>());
+	bool Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, bool bAnimate, const FSharedPtr<FMenuBarItem>& MenuBarItem = FSharedPtr<FMenuBarItem>());
 	// Close popup menu
-	void Close();
+	bool Close();
 	// Returns true if open
 	bool IsOpen() const { return m_LayerLayout.Lock() != nullptr; }
 
@@ -81,7 +81,7 @@ void FMenu::OnChildFocusChanged(const FArrangedWidget& ArrangedWidget, const FAr
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, bool bAnimate, const FSharedPtr<FMenuBarItem>& MenuBarItem)
+bool FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, bool bAnimate, const FSharedPtr<FMenuBarItem>& MenuBarItem)
 {
 	Close();
 
@@ -93,13 +93,15 @@ void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 		m_MenuBarItem = MenuBarItem;
 		MenuBarItem->SetMenuOpen(true);
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Function:	Close
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenu::Close()
+bool FMenu::Close()
 {
 	FSharedPtr<FLayerLayout> LayerLayout = m_LayerLayout.Lock();
 	if (LayerLayout && LayerLayout->IsLastLayer(m_Layer.Lock()))
@@ -114,7 +116,11 @@ void FMenu::Close()
 			MenuBarItem->SetMenuOpen(false);
 			MenuBarItem.Reset();
 		}
+
+		return true;
 	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -192,13 +198,13 @@ const FStyle& FMenuItem::GetStyle(const FStyleSheet* pStyleSheet) const
 // Function:	CloseMenu
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenuItem::CloseMenu(const FArrangedWidget& ArrangedWidget)
+bool FMenuItem::CloseMenu(const FArrangedWidget& ArrangedWidget)
 {
 	const FArrangedWidget* pArrangedMenu = ArrangedWidget.FindParent<FMenu>();
 	F_ASSERT(pArrangedMenu != nullptr);
 
 	FSharedPtr<FMenu> Menu = pArrangedMenu->GetWidget();
-	Menu->Close();
+	return Menu->Close();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -223,9 +229,9 @@ bool FMenuItemButton::Construct(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 bool FMenuItemButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
 {
-	ArrangedWidget.InvokeEvent(m_Event, nullptr);
+	F_VERIFY( CloseMenu(ArrangedWidget) );
 
-	CloseMenu(ArrangedWidget);
+	ArrangedWidget.InvokeEvent(m_Event, nullptr);
 
 	return true;
 }
@@ -452,11 +458,14 @@ void FMenuBar::OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& Men
 // Function:	CloseMenu
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenuBar::CloseMenu()
+bool FMenuBar::CloseMenu()
 {
 	if (m_Menu)
 	{
-		m_Menu->Close();
+		const bool bClosed = m_Menu->Close();
 		m_Menu.Reset();
+		return bClosed;
 	}
+
+	return false;
 }
