@@ -76,33 +76,33 @@ FTime FSystem::GetTime()
 	return (fp64)std::chrono::high_resolution_clock::now().time_since_epoch().count() / 10000000.0;
 }
 
-// ----------------------------------------------------------------
-// Function:	ClipboardSetText
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::ClipboardSetText(const FString& Text)
-{
-	F_BREAKPOINT;
-}
-
-// ----------------------------------------------------------------
-// Function:	ClipboardGetText
-// Description: N/A
-// ----------------------------------------------------------------
-FString FSystem::ClipboardGetText()
-{
-	F_BREAKPOINT;
-	return "";
-}
-
-// ----------------------------------------------------------------
-// Function:	IsDebuggerPresent
-// Description: N/A
-// ----------------------------------------------------------------
-bool FSystem::IsDebuggerPresent()
-{
-	return false;
-}
+//// ----------------------------------------------------------------
+//// Function:	ClipboardSetText
+//// Description: N/A
+//// ----------------------------------------------------------------
+//void FSystem::ClipboardSetText(const FString& Text)
+//{
+//	F_BREAKPOINT;
+//}
+//
+//// ----------------------------------------------------------------
+//// Function:	ClipboardGetText
+//// Description: N/A
+//// ----------------------------------------------------------------
+//FString FSystem::ClipboardGetText()
+//{
+//	F_BREAKPOINT;
+//	return "";
+//}
+//
+//// ----------------------------------------------------------------
+//// Function:	IsDebuggerPresent
+//// Description: N/A
+//// ----------------------------------------------------------------
+//bool FSystem::IsDebuggerPresent()
+//{
+//	return false;
+//}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

@@ -8,8 +8,6 @@
 
 #include <framework/base/math/vec2.h>
 
-class FBitmap;
-
 // ----------------------------------------------------------------
 // Class:		FAtlasPacker
 // Description: Texture Atlas Packer
@@ -17,13 +15,17 @@ class FBitmap;
 class FAtlasPacker
 {
 public:
-	FAtlasPacker(const FBitmap&);
+	FAtlasPacker(const ivec2& RectSize);
 	FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize);
 	~FAtlasPacker();
 
+	// Pack the input rectangle and return it's position. Returns true if successful
 	bool Pack(const ivec2& RectSize, ivec2& rRectPos);
+	// Returns the rectangle dimensions
+	const ivec2& GetDimensions() const { return m_RectSize; }
 
 private:
+	// Returns true if this is a leaf node
 	bool IsLeaf() const { return m_pChilds[0] == nullptr && m_pChilds[1] == nullptr; }
 
 	bool m_bOccupied;

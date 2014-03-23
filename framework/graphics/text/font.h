@@ -93,9 +93,7 @@ class FTypeFace : public FClass
 {
 	F_CLASS_DECLARE(FTypeFace, FClass);
 
-	// Not nice but these classes are so nested together because of freetype
-	friend class FFont;
-
+	friend class FFont; // Not nice but these classes are so nested together because of freetype
 	typedef FMap< uint32, FSharedPtr<FFont> > LFontMap;
 
 public:

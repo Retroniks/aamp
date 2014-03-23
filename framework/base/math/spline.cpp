@@ -49,7 +49,7 @@ void FSplineRN::AddNode(const vec3& Position)
 	if (m_Nodes.IsNonEmpty())
 	{
 		LNode& rLast = m_Nodes.GetLast();
-		rLast.m_Distance = rLast.m_Position.GetDistance(Position);
+		rLast.m_Distance = rLast.m_Position.GetDistanceTo(Position);
 		m_MaxDistance += rLast.m_Distance;
 	}
 

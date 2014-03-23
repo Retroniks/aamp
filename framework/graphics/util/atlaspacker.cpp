@@ -4,20 +4,21 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/raster/bitmap.h>
 #include "atlaspacker.h"
 
 // ----------------------------------------------------------------
 // Function:	FAtlasPacker
 // Description: N/A
 // ----------------------------------------------------------------
-FAtlasPacker::FAtlasPacker(const FBitmap& Bitmap)
+FAtlasPacker::FAtlasPacker(const ivec2& RectSize)
 {
-	m_bOccupied		= false;
-	m_RectPos		= ivec2(0, 0);
-	m_RectSize		= Bitmap.GetDimensions();
-	m_pChilds[0]	= nullptr;
-	m_pChilds[1]	= nullptr;
+	F_ASSERT(RectSize.x >= 0 && RectSize.y >= 0);
+
+	m_bOccupied = false;
+	m_RectPos = ivec2(0, 0);
+	m_RectSize = RectSize;
+	m_pChilds[0] = nullptr;
+	m_pChilds[1] = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -28,11 +29,11 @@ FAtlasPacker::FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize)
 {
 	F_ASSERT(RectPos.x >= 0 && RectPos.y >= 0 && RectSize.x >= 0 && RectSize.y >= 0);
 
-	m_bOccupied		= false;
-	m_RectPos		= RectPos;
-	m_RectSize		= RectSize;
-	m_pChilds[0]	= nullptr;
-	m_pChilds[1]	= nullptr;
+	m_bOccupied = false;
+	m_RectPos = RectPos;
+	m_RectSize = RectSize;
+	m_pChilds[0] = nullptr;
+	m_pChilds[1] = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -66,8 +67,8 @@ bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 		}
 
 		// Decide which way to split
-		int dw = m_RectSize.x - RectSize.x;
-		int dh = m_RectSize.y - RectSize.y;
+		const int dw = m_RectSize.x - RectSize.x;
+		const int dh = m_RectSize.y - RectSize.y;
 
 		if (dh >= dw)
 		{

@@ -55,6 +55,11 @@ public:
 		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
 		return Delegate;
 	}
+	// Compare for equality
+	bool operator == (const LThisClass& Other) const
+	{
+		return m_pObject == Other.m_pObject && m_Object == Other.m_Object && m_pfnInvoke == Other.m_pfnInvoke;
+	}
 	// Returns true if constructed, otherwise false
 	operator bool () const { return m_pfnInvoke != nullptr; }
 
@@ -133,6 +138,11 @@ public:
 		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
 		return Delegate;
 	}
+	// Compare for equality
+	bool operator == (const LThisClass& Other) const
+	{
+		return m_pObject == Other.m_pObject && m_Object == Other.m_Object && m_pfnInvoke == Other.m_pfnInvoke;
+	}
 	// Returns true if constructed, otherwise false
 	operator bool () const { return m_pfnInvoke != nullptr; }
 
@@ -210,6 +220,11 @@ public:
 		Delegate.m_Object = Object;
 		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
 		return Delegate;
+	}
+	// Compare for equality
+	bool operator == (const LThisClass& Other) const
+	{
+		return m_pObject == Other.m_pObject && m_Object == Other.m_Object && m_pfnInvoke == Other.m_pfnInvoke;
 	}
 	// Returns true if constructed, otherwise false
 	operator bool () const { return m_pfnInvoke != nullptr; }

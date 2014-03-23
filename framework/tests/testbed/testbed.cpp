@@ -8,6 +8,7 @@
 #include <framework/base/conc/threadpool.h>
 #include <framework/base/math/math.h>
 #include <framework/base/math/mat4.h>
+#include <framework/base/math/interval.h>
 #include <framework/base/time/timer.h>
 #include <memory>
 
@@ -57,6 +58,25 @@ public:
 
 int FMain(int nArgs, const char** ppArgs)
 {
+	FInterval<fp32> IntervalA(0, 1);
+	FInterval<fp32> IntervalB(1, 3);
+	FInterval<fp32> IntervalC(2.5f, 5.0f);
+	FInterval<fp32> IntervalD(-2, 2);
+
+	F_VERIFY( !IntervalA.Overlaps(IntervalB) );
+	F_VERIFY( !IntervalB.Overlaps(IntervalA) );
+
+	F_VERIFY( IntervalB.Overlaps(IntervalC) );
+	F_VERIFY( IntervalC.Overlaps(IntervalB) );
+
+	F_VERIFY( !IntervalC.Overlaps(IntervalD) );
+	F_VERIFY( !IntervalD.Overlaps(IntervalC) );
+
+	F_VERIFY( IntervalD.Overlaps(IntervalA) );
+	F_VERIFY( IntervalD.Overlaps(IntervalB) );
+	F_VERIFY( IntervalA.Overlaps(IntervalD) );
+	F_VERIFY( IntervalB.Overlaps(IntervalD) );
+
 	FMatrix4 M;
 	M.ConstructTranslation(vec3(10, 20, 30));
 

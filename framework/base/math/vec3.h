@@ -52,8 +52,8 @@ public:
 
 	T GetLength() const	{ return (T)FMath::Sqrt(x * x + y * y + z * z); }
 	T GetLengthSqr() const	{ return x * x + y * y + z * z; }
-	T GetDistance(const FVector3& Other) const	{ return (*this - Other).GetLength(); }
-	T GetDistanceSqr(const FVector3& Other) const	{ return (*this - Other).GetLengthSqr(); }
+	T GetDistanceTo(const FVector3& Other) const { return (*this - Other).GetLength(); }
+	T GetDistanceToSqr(const FVector3& Other) const	{ return (*this - Other).GetLengthSqr(); }
 	void Normalize();
 	void NormalizeSafe();
 

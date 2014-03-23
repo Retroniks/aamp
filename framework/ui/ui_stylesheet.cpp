@@ -260,7 +260,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		FBitmap PackedBitmap;
 		PackedBitmap.Create(FBitmap::FMT_RGBA8, 512, 512);
 
-		FAtlasPacker Packer(PackedBitmap);
+		FAtlasPacker Packer(PackedBitmap.GetDimensions());
 
 		const FPropertyTreeHashKey& Brushes = Properties.GetContainer("BRUSHES");
 		for (FPropertyTreeHashKey::LConstContainerIterator It = Brushes.GetContainerIterator(); It; ++It)

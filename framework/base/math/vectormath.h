@@ -8,6 +8,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
+#include "interval.h"
 #include "vec2.h"
 #include "vec3.h"
 #include "mat4.h"
@@ -58,11 +59,17 @@ public:
 	static bool IntersectLineSphere(const class FLineSegment&, const class FSphere&, FLineIntersection&);
 	// Computes the intersection of a line and an axis-alined bounding box, returns true if hit otherwise false
 	static bool IntersectLineBoundBox(const class FLineSegment&, const class FBoundBox&, FLineIntersection&);
+	// Returns true if the two 2D convex polygons are overlapping
+	template <typename T> static bool IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int nVerticesA, const FVector2<T>* pVerticesB, int nVerticesB, T Epsilon = 0);
 
 	// Returns the angle between two 2-dimensional vectors
 	template <typename T> static F_FORCEINLINE T GetAngle(const FVector2<T>& u, const FVector2<T>& v);
 	// Returns the angle between two 3-dimensional vectors
 	template <typename T> static F_FORCEINLINE T GetAngle(const FVector3<T>& u, const FVector3<T>& v);
+
+private:
+	// Helper function for IntersectPolygonPolygon2D
+	template <typename T> static FInterval<T> ProjectPolygon2D(const FVector2<T>* pVertices, int nVertices, const FVector2<T>& Axis);
 };
 
 // ----------------------------------------------------------------
@@ -83,4 +90,64 @@ template <typename T>
 T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 {
 	return FMath::ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
+}
+
+// ----------------------------------------------------------------
+// Function:	IntersectPolygonPolygon2D
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+bool FVectorMath::IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int nVerticesA, const FVector2<T>* pVerticesB, int nVerticesB, T Epsilon)
+{
+	struct LPolygon
+	{
+		const FVector2<T>* m_pVertices;
+		int m_nVertices;
+	} aPolygons[2] = {
+		{ pVerticesA, nVerticesA },
+		{ pVerticesB, nVerticesB }
+	};
+
+	for (int iPolygon = 0; iPolygon < 2; iPolygon++)
+	{
+		const LPolygon& Polygon = aPolygons[iPolygon];
+
+		for (int iVertex = 0; iVertex < Polygon.m_nVertices; iVertex++)
+		{
+			const FVector2<T>& v0 = Polygon.m_pVertices[iVertex];
+			const FVector2<T>& v1 = Polygon.m_pVertices[(iVertex == Polygon.m_nVertices - 1) ? 0 : (iVertex + 1)];
+			const FVector2<T> Edge = v1 - v0;
+			const FVector2<T> Axis = FVector2<T>(-Edge.y, Edge.x);
+
+			FInterval<T> ProjectionA = ProjectPolygon2D<T>(pVerticesA, nVerticesA, Axis);
+			FInterval<T> ProjectionB = ProjectPolygon2D<T>(pVerticesB, nVerticesB, Axis);
+
+			if (!ProjectionA.Overlaps(ProjectionB, Epsilon))
+				return false;
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ProjectPolygon2D
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FInterval<T> FVectorMath::ProjectPolygon2D(const FVector2<T>* pVertices, int nVertices, const FVector2<T>& Axis)
+{
+	T Min = Dot(Axis, pVertices[0]);
+	T Max = Min;
+
+	for (int i = 1; i < nVertices; i++)
+	{
+		const T Projection = Dot(Axis, pVertices[i]);
+		if (Projection < Min)
+			Min = Projection;
+		else if (Projection > Max)
+			Max = Projection;
+	}
+
+	return FInterval<T>(Min, Max);
 }

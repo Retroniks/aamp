@@ -1,5 +1,3 @@
-Unit:Using("../../sdk/sdl2")
-
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)
 
