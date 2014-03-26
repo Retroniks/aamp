@@ -14,7 +14,7 @@
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::Initialize(FMODSong* pSong, FVoice* pChannel, int DefaultPan)
+void FMODTrack::Initialize(const FMODSong* pSong, FVoice* pChannel, int DefaultPan)
 {
 	m_pSong = pSong;
 	m_pMixerVoice = pChannel;

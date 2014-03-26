@@ -131,10 +131,10 @@ void FRenderAttrib::SetProgramConstants(int iBinding, FRenderBuffer* pBuffer)
 // Function:	SetTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetTexture(int iBinding, FTexture* pTexture)
+void FRenderAttrib::SetTexture(int iBinding, const FTexture* pTexture)
 {
 	F_ASSERT(iBinding >= 0 && iBinding < F_RENDER_MAX_TEXTUREBINDINGS);
-	m_pTextures[iBinding] = pTexture;
+	m_pTextures[iBinding] = const_cast<FTexture*>(pTexture);
 }
 
 // ----------------------------------------------------------------

@@ -85,7 +85,7 @@ void FRenderBuffer::Destroy()
 // Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalData, int ByteOffset, int ByteWidth)
+void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset, int ByteWidth)
 {
 	if (ByteWidth < 0)
 		ByteWidth = m_ByteWidth;
@@ -113,9 +113,9 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalDat
 	m_PendingUpdate.m_ByteWidth = ByteWidth;
 	m_PendingUpdate.m_ByteOffset = ByteOffset;
 
-	void* pOldPendingData = m_PendingUpdate.m_pLocalData.Exchange(pLocalData);
+	const void* pOldPendingData = m_PendingUpdate.m_pLocalData.Exchange(const_cast<void*>(pLocalData));
 	if (bOldPendingDataNeedFree)
-		delete [] (uint8*)pOldPendingData;
+		delete [] (const uint8*)pOldPendingData;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

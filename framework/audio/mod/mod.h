@@ -145,9 +145,10 @@ public:
 		void					DestroySamples();
 
 		LSample&				GetSampleRef(int i)											{ return m_pSamples[i]; }
-		LSample*				GetSamplePtr(int i)											{ return &m_pSamples[i]; }
-		LSample*				GetSampleForNote(int Note)									{ return &m_pSamples[m_SampleTable[Note]]; }
-		int						GetNumSamples()												{ return m_nSamples; }
+		const LSample&			GetSampleRef(int i)									const	{ return m_pSamples[i]; }
+		const LSample*			GetSamplePtr(int i)									const	{ return &m_pSamples[i]; }
+		const LSample*			GetSampleForNote(int Note)							const	{ return &m_pSamples[m_SampleTable[Note]]; }
+		int						GetNumSamples()										const	{ return m_nSamples; }
 		bool					IsValidSample(int i)								const	{ return i >= 0 && i < m_nSamples; }
 		bool					HasVolumeEnvelope()									const	{ return m_VolEnvelopeFlags & MOD_ENVELOPE_ON; }
 		bool					HasPanningEnvelope()								const	{ return m_PanEnvelopeFlags & MOD_ENVELOPE_ON; }
@@ -201,7 +202,7 @@ public:
 	int							GetInitialBPM()										const	{ return m_InitialBPM; }
 	int							GetInitialSpeed()									const	{ return m_InitialSpeed; }
 	int							GetEmulation()										const	{ return m_Emulation; }
-	LInstrument&				GetInstrumentRef(int i)										{ return m_pInstruments[i]; }
+	const LInstrument&			GetInstrumentRef(int i)								const	{ return m_pInstruments[i]; }
 
 private:
 	void						Prepare();

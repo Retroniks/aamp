@@ -244,7 +244,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 			if (!(*It)->GetValue("SIZE", Size))
 				continue;
 
-			FSharedPtr<FTypeFace> TypeFace = pfnTypeFaceLoader(TypeFaceFilename);
+			auto TypeFace = pfnTypeFaceLoader(TypeFaceFilename);
 			if (!TypeFace)
 				continue;
 

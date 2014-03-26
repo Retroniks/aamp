@@ -929,7 +929,8 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 	{
 		if (m_CachedState.m_pTextures[i] != pAttrib->m_pTextures[i] || bForce)
 		{
-			FTexture* pTexture = m_CachedState.m_pTextures[i] = pAttrib->m_pTextures[i];
+			FTexture* pTexture = pAttrib->m_pTextures[i];
+			m_CachedState.m_pTextures[i] = pTexture;
 
 			glActiveTexture(GL_TEXTURE0 + i);
 

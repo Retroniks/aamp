@@ -83,7 +83,7 @@ void FRenderTarget::AttachTexture(const FSharedPtr<FTexture>& Texture)
 // ----------------------------------------------------------------
 void FRenderTarget::AttachTexture(FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int TextureFlags)
 {
-	FTextureSP Texture(new FTexture);
+	FSharedPtr<FTexture> Texture(new FTexture);
 	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Clamp, TextureFlags);
 	AttachTexture(Texture);
 }

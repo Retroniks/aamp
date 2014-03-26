@@ -103,10 +103,10 @@ public:
 	// Load from stream
 	bool Load(FInputStream&);
 	// Returns a specific font from this typeface
-	FSharedPtr<FFont> GetFont(int Size);
+	FSharedPtr<FFont> GetFont(int Size) const;
 
 private:
-	LFontMap m_FontCache;
+	mutable LFontMap m_FontCache;
 	struct FTypeFacePrivateData* m_pPrivateData;
 	static uint16 ms_NextUniqueId;
 	uint16 m_UniqueId;

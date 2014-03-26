@@ -30,7 +30,7 @@ public:
 	virtual int					ComputeChannelVolume() const								pure;
 	virtual int					ComputeChannelPan() const									pure;
 
-	void						Initialize(FMODSong* pModule, FVoice* pVoice, int DefaultPan);
+	void						Initialize(const FMODSong* pModule, FVoice* pVoice, int DefaultPan);
 	void						StopVoice();
 
 	void						FlagMixerChange(int b)										{ m_MixerChanges |= b; }
@@ -53,12 +53,12 @@ protected:
 protected:
 	bool						m_bMuted;
 
-	FMODSong*					m_pSong;					// Pointer to song
+	const FMODSong*				m_pSong;					// Pointer to song
 	uint8						m_MixerChanges;				// Mixer changes made in a tick (period, volume, pan)
 
 	FMODSong::LNote				m_Note;						// Current note
-	FMODSong::LSample*			m_pSample;					// Active sample
-	FMODSong::LInstrument*		m_pInstrument;				// Active instrument
+	const FMODSong::LSample*	m_pSample;					// Active sample
+	const FMODSong::LInstrument*m_pInstrument;				// Active instrument
 	uint8						m_PrevEffect;
 	uint8						m_PrevEffectParam;
 	int16						m_iInstrument;				// Last instrument number

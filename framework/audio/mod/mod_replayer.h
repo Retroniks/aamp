@@ -20,7 +20,7 @@ class FMODFlow
 	friend class FMODReplayer;
 
 public:
-	void		Reset(FMODSong*, int Flags);
+	void		Reset(const FMODSong*, int Flags);
 	void		TickPre();
 	void		TickPost();
 
@@ -51,7 +51,7 @@ public:
 	bool		IsPatternDelay() const					{ return m_PatternDelay > 0; }
 
 private:
-	FMODSong*	m_pSong;
+	const FMODSong* m_pSong;
 
 	int			m_Flags;
 
@@ -91,7 +91,7 @@ public:
 	void			Lock() { m_Mutex.Lock(); }
 	void			Unlock() { m_Mutex.Unlock(); }
 
-	void			PlaybackStart(FMODSong*, int FlowFlags = 0);
+	void			PlaybackStart(const FMODSong*, int FlowFlags = 0);
 	void			PlaybackStop();
 	void			PlaybackPause();
 
@@ -123,10 +123,10 @@ private:
 
 private:
 	FMODFlow		m_Flow;
-	FMODSong*		m_pSong;					// Current module
 	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
+	const FMODSong*	m_pSong;					// Current module
 
-	FMutexReentrant			m_Mutex;					// Noo!
+	FMutexReentrant	m_Mutex;					// Noo!
 
 	FVoicePool*		m_pMixer;
 	FAudioDriver* 	m_pAudioDriver;

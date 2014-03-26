@@ -474,7 +474,7 @@ public:
 	// Destroy buffer
 	void Destroy();
 	// Update buffer from system memory data
-	void Update(FRenderLocalDataUsage LocalDataUsage, void* pLocalData, int ByteOffset = 0, int ByteWidth = -1);
+	void Update(FRenderLocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset = 0, int ByteWidth = -1);
 
 public:
 	FRenderBackendResource* m_pResource;
@@ -607,7 +607,7 @@ public:
 	// Set program constants
 	void SetProgramConstants(int iBinding, FRenderBuffer*);
 	// Set texture
-	void SetTexture(int iBinding, FTexture*);
+	void SetTexture(int iBinding, const FTexture*);
 	// Sets depth-test mode
 	void SetZTest(FRenderTest ZTest) { m_ZTest = ZTest; }
 	// Sets face culling mode
@@ -720,8 +720,3 @@ public:
 	// Returns the number of bytes per texel of specific color format
 	static int GetFormatTexelSize(FRenderTextureFormat);
 };
-
-typedef FWeakPtr<FTexture> FTextureWP;
-typedef FSharedPtr<FTexture> FTextureSP;
-typedef FWeakPtr<FRenderTarget> FRenderTargetWP;
-typedef FSharedPtr<FRenderTarget> FRenderTargetSP;

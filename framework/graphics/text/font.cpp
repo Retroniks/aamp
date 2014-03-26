@@ -90,7 +90,7 @@ bool FTypeFace::Load(FInputStream& rStream)
 // Function:	GetFont
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FFont> FTypeFace::GetFont(int Size)
+FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
 {
 	uint32 Key = (m_UniqueId << 16) | Size;
 

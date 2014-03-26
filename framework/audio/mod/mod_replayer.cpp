@@ -16,7 +16,7 @@
 // Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::Reset(FMODSong* pSong, int Flags)
+void FMODFlow::Reset(const FMODSong* pSong, int Flags)
 {
 	m_Row = 0;
 	m_Tick = 0;
@@ -197,7 +197,7 @@ void FMODReplayer::ReleaseInternalChannels()
 // Function:	PlaybackStart
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::PlaybackStart(FMODSong* pSong, int FlowFlags)
+void FMODReplayer::PlaybackStart(const FMODSong* pSong, int FlowFlags)
 {
 	F_SCOPE_LOCK_MUTEX(m_Mutex);
 
