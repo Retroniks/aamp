@@ -47,7 +47,7 @@ namespace
 
 	SMemoryBlock*	g_pFirst			= nullptr;
 	SMemoryStats	g_MemoryStats;
-	FMutexReentrant*g_pMemMutex;
+	FMutex*g_pMemMutex;
 }
 
 //tlsf_pool g_hPool;
@@ -144,7 +144,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 {
 	F_ASSERT(Size > 0);
 
-	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -196,7 +196,7 @@ static void DebugFree(void* pPtr, bool bArray)
 	if (pPtr == nullptr)
 		return;
 
-	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
 
 	SMemoryBlock* pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -287,7 +287,7 @@ void operator delete []	(void* pPtr) F_NEW_DELETE_NOEXCEPT
 // ----------------------------------------------------------------
 void NMemoryManager::Initialize()
 {
-	g_pMemMutex = FPlacementNew<FMutexReentrant>(malloc(sizeof(FMutexReentrant)));
+	g_pMemMutex = FPlacementNew<FMutex>(malloc(sizeof(FMutex)));
 
 //	int nBytes = 40*1024*1024;
 //	void *pBlock = malloc(nBytes);
@@ -300,7 +300,7 @@ void NMemoryManager::Initialize()
 // ----------------------------------------------------------------
 void NMemoryManager::Finalize()
 {
-	g_pMemMutex->~FMutexReentrant();
+	g_pMemMutex->~FMutex();
 	free(g_pMemMutex);
 	g_pMemMutex = nullptr;
 }
@@ -320,7 +320,7 @@ void NMemoryManager::GetMemoryStats(SMemoryStats& rStats)
 // ----------------------------------------------------------------
 int NMemoryManager::DumpAllocations()
 {
-	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -355,7 +355,7 @@ int NMemoryManager::DumpAllocations()
 // ----------------------------------------------------------------
 bool NMemoryManager::ValidateMemory()
 {
-	F_SCOPE_LOCK_MUTEX(g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
 
 	SMemoryBlock* pCurrentBlock = g_pFirst;
 

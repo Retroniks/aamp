@@ -7,6 +7,7 @@
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widgets/ui_label.h>
 #include <framework/ui/widgets/ui_button.h>
+#include <framework/input/inputdrv.h>
 #include "ui_tablayout.h"
 
 F_CLASS_REGISTER(FTabLayout);
@@ -17,7 +18,7 @@ F_CLASS_REGISTER(FTabLayout);
 // ----------------------------------------------------------------
 FTabLayout::FTabLayout()
 {
-	m_iActiveTab = 0;
+	m_iActiveTab = -1;
 	m_BackgroundWidget = FClassFactory::Create<FWidget>();
 	m_BackgroundWidget ->SetStyle("FTABLAYOUT.TABBACKGROUND");
 }
@@ -105,13 +106,41 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 	Tab.m_Button->SetStyle("FTABLAYOUT.TAB");
 
 	if (bHintFlash)
-		Tab.m_Button->HintFlash();
+		Tab.m_Button->BeginHintFlash();
 
 	m_Tabs.PushBack(Tab);
 
-	UpdateButtonStatus();
+	if (m_iActiveTab == -1)
+		SetActiveTab(0);
 
 	return m_Tabs.GetLength() - 1;
+}
+
+// ----------------------------------------------------------------
+// Function:	RemoveTab
+// Description: N/A
+// ----------------------------------------------------------------
+bool FTabLayout::RemoveTab(int iTab)
+{
+	if (!m_Tabs.IsValidIndex(iTab))
+		return false;
+
+	m_Tabs.RemoveAt(iTab);
+
+	if (m_iActiveTab >= iTab)
+		SetActiveTab(m_iActiveTab - 1);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetActiveTab
+// Description: N/A
+// ----------------------------------------------------------------
+void FTabLayout::SetActiveTab(int iTab)
+{
+	m_iActiveTab = iTab;
+	UpdateButtonStatus();
 }
 
 // ----------------------------------------------------------------
@@ -120,21 +149,31 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 // ----------------------------------------------------------------
 bool FTabLayout::Event_ClickTab(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
+	const FSharedPtr<FWidgetEvent_Click> ClickEvent = Event;
 	const FSharedPtr<FButton>& Source = Event->GetSource();
 	const int nTabs = m_Tabs.GetLength();
+	const int Button = ClickEvent->GetButton();
+
+	int iClickedTab = -1;
 
 	for (int iTab = 0; iTab < nTabs; iTab++)
 	{
 		if (m_Tabs[iTab].m_Button == Source)
 		{
-			m_iActiveTab = iTab;
+			iClickedTab = iTab;
 			break;
 		}
 	}
 
-	UpdateButtonStatus();
-
-	InvokeEvent(pUI, "TabLayout:OnChangeTab", new FWidgetEvent_Parameter<int>(m_iActiveTab));
+	if (Button == F_INPUT_MOUSE_0)
+	{
+		SetActiveTab(iClickedTab);
+		InvokeEvent(pUI, "TabLayout:OnChangeTab", new FWidgetEvent_Parameters2<int, FSharedPtr<FButton>>(iClickedTab, Source));
+	}
+	else if (Button == F_INPUT_MOUSE_2)
+	{
+		InvokeEvent(pUI, "TabLayout:OnCloseTab", new FWidgetEvent_Parameters2<int, FSharedPtr<FButton>>(iClickedTab, Source));
+	}
 
 	return true;
 }

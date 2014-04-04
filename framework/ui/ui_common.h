@@ -36,12 +36,12 @@ private:
 class FCachedDesiredSize
 {
 public:
-	FCachedDesiredSize() : m_pStyle(nullptr), m_bDirty(true) { }
+	FCachedDesiredSize() : m_pStyleSheet(nullptr), m_bDirty(true) { }
 
 	// Assigns a new size and clear dirty flag
-	void Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize) { m_pStyle = pStyleSheet; m_DesiredSize = DesiredSize; m_bDirty = false; }
+	void Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize);
 	// Returns true if the current desired size is out-of-date
-	bool IsDirty(const FStyleSheet* pStyleSheet) const { return m_bDirty || m_pStyle != pStyleSheet; }
+	bool IsDirty(const FStyleSheet* pStyleSheet) const;
 	// Sets the dirty flag
 	void MarkDirty() { m_bDirty = true; }
 
@@ -49,7 +49,7 @@ public:
 	operator const ivec2& () const { return m_DesiredSize; }
 
 private:
-	const FStyleSheet* m_pStyle;
+	const FStyleSheet* m_pStyleSheet;
 	ivec2 m_DesiredSize;
 	bool m_bDirty;
 };

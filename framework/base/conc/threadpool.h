@@ -100,7 +100,7 @@ private:
 
 	FCondition m_JobConsumed;
 	FCondition m_JobQueueNotEmpty;
-	FMutexReentrant m_JobQueueMutex;
+	FMutex m_JobQueueMutex;
 
 	int32 m_hNextHandle;
 

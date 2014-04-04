@@ -45,7 +45,7 @@ private:
 	FArrayPOD<FVoicePool*>	m_VoicePools;
 	FVoiceMixer m_Mixer;
 	FMusic* m_pMusic;
-	FMutexReentrant m_Mutex;
+	FMutex m_Mutex;
 
 	int32 m_SampleRate;
 	FAudioFormat m_Format;
@@ -80,7 +80,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 {
 	Uninstall();
 
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	for (int i = 0; i < m_VoicePools.GetLength(); i++)
 		delete m_VoicePools[i];
@@ -143,7 +143,7 @@ void FAudioDriver_SDL::Uninstall()
 FVoicePool* FAudioDriver_SDL::CreateVoicePool(int nChannels)
 {
 	FVoicePool* pVoicePool = new FVoicePool(nChannels);
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 	
 	m_VoicePools.PushBack(pVoicePool);
 
@@ -160,7 +160,7 @@ bool FAudioDriver_SDL::DestroyVoicePool(FVoicePool* pVoicePool)
 
 	if (i > -1)
 	{
-		F_SCOPE_LOCK_MUTEX(m_Mutex);
+		F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 		delete pVoicePool;
 		m_VoicePools.RemoveAtSwap(i);

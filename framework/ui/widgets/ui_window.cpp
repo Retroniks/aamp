@@ -9,15 +9,13 @@
 #include <framework/ui/ui.h>
 #include "ui_window.h"
 
-F_CLASS_REGISTER(FPopupWindow);
-
 // ----------------------------------------------------------------
 // Function:	FPopupWindow
 // Description: N/A
 // ----------------------------------------------------------------
 FPopupWindow::FPopupWindow()
 {
-	m_ReturnCode = RETURNCODE_CANCEL;
+	m_ReturnCode = RETURNCODE_DISMISS;
 }
 
 // ----------------------------------------------------------------
@@ -43,25 +41,27 @@ bool FPopupWindow::Construct(const FPropertyTreeHashKey& Properties)
 }
 
 // ----------------------------------------------------------------
-// Function:	Open
+// Function:	OpenWindow
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlockUntilClose)
+void FPopupWindow::OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking)
 {
+	CreateContent(pUI);
+
 	m_LayerLayout = LayerLayout;
 	m_AlignRelative = AlignRelative;
 
 	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, SizeRule, LayerFlags);
 
-	if (bBlockUntilClose)
+	if (bBlocking)
 		m_CloseEvent.Wait();
 }
 
 // ----------------------------------------------------------------
-// Function:	Close
+// Function:	CloseWindow
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::Close(LReturnCode ReturnCode)
+void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 {
 	FSharedPtr<FLayerLayout> Layer = m_LayerLayout.Lock();
 	if (Layer)
@@ -83,7 +83,7 @@ void FPopupWindow::OnFocusChanged(const FArrangedWidget& ArrangedWidget, bool bH
 	LSuperClass::OnFocusChanged(ArrangedWidget, bHaveFocus);
 
 	// This might look odd but when we get here it means that the window content no longer have focus
-	Close(RETURNCODE_CANCEL);
+	CloseWindow(RETURNCODE_DISMISS);
 }
 
 // ----------------------------------------------------------------
@@ -92,5 +92,5 @@ void FPopupWindow::OnFocusChanged(const FArrangedWidget& ArrangedWidget, bool bH
 // ----------------------------------------------------------------
 void FPopupWindow::OnRemoved(FUserInterface*)
 {
-	Close(RETURNCODE_REMOVED);
+	CloseWindow(RETURNCODE_REMOVED);
 }

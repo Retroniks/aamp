@@ -142,10 +142,10 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 
 	FColor32 PreviousColor = m_Color;
 
-	ColorPicker->CreateLayout(pUI->GetLayout("ui_colorpicker"));
+	ColorPicker->CreateContent(pUI);
 	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
 	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
-	ColorPicker->Open(Layer, GetThis(), FLayer::SIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
+	ColorPicker->OpenWindow(pUI, Layer, GetThis(), FLayer::SIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
 	if (ColorPicker->GetReturnCode() != FColorPicker::RETURNCODE_OK)
 		pUI->InvokeEvent("FColorWidget:SetColor", GetThis(), new FWidgetEvent_Parameter<FColor32>(PreviousColor) );
@@ -394,11 +394,16 @@ vec2 FColorPickerSVComponent::GetSV() const
 F_CLASS_REGISTER(FColorPicker);
 
 // ----------------------------------------------------------------
-// Function:	CreateLayout
+// Function:	CreateContent
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorPicker::CreateLayout(const FPropertyTreeHashKey& Layout)
+void FColorPicker::CreateContent(FUserInterface* pUI)
 {
+	if (m_Child)
+		return;
+
+	const auto& Layout = pUI->GetLayout("ui_colorpicker");
+
 	SetChild( CreateFromLayout(Layout) );
 
 	m_PickerH = FindChild("FColorPicker.H");
@@ -455,7 +460,7 @@ void FColorPicker::SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH,
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	FPopupWindow::Close(FPopupWindow::RETURNCODE_OK);
+	FPopupWindow::CloseWindow(FPopupWindow::RETURNCODE_OK);
 	return true;
 }
 
@@ -465,7 +470,7 @@ bool FColorPicker::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	FPopupWindow::Close(FPopupWindow::RETURNCODE_CANCEL);
+	FPopupWindow::CloseWindow(FPopupWindow::RETURNCODE_DISMISS);
 	return true;
 }
 

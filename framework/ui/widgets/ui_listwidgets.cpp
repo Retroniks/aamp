@@ -43,7 +43,7 @@ ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont);
+		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
 
 		const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
 		DesiredSize.x += Brush.GetWidth() + 4;

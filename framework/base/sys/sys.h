@@ -163,7 +163,7 @@ private:
 	void PlatformFinalize2();
 
 private:
-	FScopePtr<FMutexReentrant> m_MessageMutex;
+	FScopePtr<FMutex> m_MessageMutex;
 	FScopePtr<FSystemInfo> m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
 	int64 m_hMainThread;

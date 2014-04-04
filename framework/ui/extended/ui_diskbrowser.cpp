@@ -114,8 +114,6 @@ FDiskBrowser::FDiskBrowser()
 	m_pThreadPool = nullptr;
 	m_hListingJob = F_THREADPOOL_INVALID_JOB;
 	m_bNeedRefresh = true;
-
-	GetFlagsRef().Add(FWidget::FLAG_UPDATE);
 }
 
 // ----------------------------------------------------------------
@@ -138,11 +136,16 @@ void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 }
 
 // ----------------------------------------------------------------
-// Function:	CreateLayout
+// Function:	CreateContent
 // Description: N/A
 // ----------------------------------------------------------------
-void FDiskBrowser::CreateLayout(const FPropertyTreeHashKey& Layout)
+void FDiskBrowser::CreateContent(FUserInterface* pUI)
 {
+	if (m_Child)
+		return;
+
+	const auto& Layout = pUI->GetLayout("ui_diskbrowser");
+
 	// Create widgets
 	SetChild( CreateFromLayout(Layout) );
 
@@ -192,7 +195,7 @@ void FDiskBrowser::ScheduleListingJob()
 // ----------------------------------------------------------------
 void FDiskBrowser::OnListingFinished(FThreadPoolJob* pJob)
 {
-	F_SCOPE_LOCK_MUTEX(m_ListingMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_ListingMutex);
 
 	FFileListingJob* pListJob = (FFileListingJob*)pJob;
 	m_ListingResult.m_Subdirectories = pListJob->m_Subdirectories;
@@ -206,7 +209,7 @@ void FDiskBrowser::OnListingFinished(FThreadPoolJob* pJob)
 // ----------------------------------------------------------------
 void FDiskBrowser::UpdateFromListingResult()
 {
-	F_SCOPE_LOCK_MUTEX(m_ListingMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_ListingMutex);
 
 	if (!m_ListingResult.m_bFresh)
 		return;
@@ -257,7 +260,7 @@ bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
 
-	Close(RETURNCODE_OK);
+	CloseWindow(RETURNCODE_OK);
 
 	return true;
 }
@@ -268,7 +271,7 @@ bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	Close(RETURNCODE_CANCEL);
+	CloseWindow(RETURNCODE_DISMISS);
 
 	return true;
 }
@@ -338,13 +341,12 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 
 	// Create file browser object
 	FSharedPtr<FDiskBrowser> DiskBrowser = FClassFactory::Create<FDiskBrowser>();
-	DiskBrowser->CreateLayout(pUI->GetLayout("ui_diskbrowser"));
 	DiskBrowser->m_RootPath = ParamsIn.m_RootPath;
 	DiskBrowser->m_RootPath.CleanUp();
 	DiskBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
 	DiskBrowser->m_RelativePath.CleanUp();
 	DiskBrowser->m_ListFileTypes = ParamsIn.m_ListFileTypes;
-	DiskBrowser->FPopupWindow::Open(ParamsIn.m_Layer, ParamsIn.m_AlignRelative, FLayer::SIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
+	DiskBrowser->OpenWindow(pUI, ParamsIn.m_Layer, ParamsIn.m_AlignRelative, FLayer::SIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
 
 	rParamsOut = DiskBrowser->m_ParamsOut;
 

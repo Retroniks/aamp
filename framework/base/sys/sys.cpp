@@ -85,7 +85,7 @@ FSystem::FSystem()
 	m_hMainThread = ThreadGetCallingHandle();
 
 	// Create mutex after system initialization
-	m_MessageMutex.Reset(new FMutexReentrant);
+	m_MessageMutex.Reset(new FMutex);
 
 	// Second attempt to initialize target platform, we can now do memory heap allocations
 	PlatformInitialize2();
@@ -138,7 +138,7 @@ void FSystem::RemoveSubsystem(FSubsystem* pSubsystem)
 // ----------------------------------------------------------------
 void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
-	F_SCOPE_LOCK_MUTEX(*m_MessageMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, *m_MessageMutex);
 
 	for (int i = 0; i < m_Subsystems.GetLength(); i++)
 		m_Subsystems[i]->OnSystemMessage(Msg);

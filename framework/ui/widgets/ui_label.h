@@ -31,6 +31,8 @@ public:
 protected:
 	// Calculates the labels desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	// Returns the text style
+	int GetTextStyle(const FStyleSheet*) const;
 
 private:
 	FString m_Text;

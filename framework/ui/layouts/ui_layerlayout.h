@@ -81,5 +81,5 @@ private:
 	// Layer array
 	FArray<FSharedPtr<FLayer>> m_Layers;
 	// Layers are usually access from multiple thread so we need to lock
-	FMutexReentrant m_Mutex;
+	FMutex m_Mutex;
 };

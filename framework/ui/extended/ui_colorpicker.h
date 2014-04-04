@@ -151,11 +151,11 @@ class FColorPicker : public FPopupWindow
 	F_CLASS_DECLARE(FColorPicker, FPopupWindow);
 
 public:
+	// Create all child widgets
+	virtual void CreateContent(FUserInterface* pUI);
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
-	// Create all child widgets
-	void CreateLayout(const FPropertyTreeHashKey& Layout);
 	// Set current color
 	void SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH = true, bool bUpdateSV = true);
 	// Returns the picked color

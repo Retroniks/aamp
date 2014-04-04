@@ -57,17 +57,6 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
 
-	int TextStyle = 0;
-	
-	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
-		TextStyle |= m_TextBoxFlags.IsSet(TEXTBOXFLAG_WORDWRAP) ? F_TEXTSTYLE_WORDWRAP : 0;
-	else
-		TextStyle |= F_TEXTSTYLE_ALIGN_V_CENTER;
-
-	if (m_Flags.IsSet(FLAG_TEXT_ALIGN_CENTER))
-		TextStyle |= F_TEXTSTYLE_ALIGN_H_CENTER;
-	else if (m_Flags.IsSet(FLAG_TEXT_ALIGN_RIGHT))
-		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
 
 	FCanvasRect TextRect = Rect;
 
@@ -99,7 +88,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 			TextEditParams.m_bPaintCaret &= FMath::Modulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
-		ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), TextStyle, &TextEditParams);
+		ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet), &TextEditParams);
 		pCanvas->PopViewport();
 
 		// Keep track of text going outside the rectangle
@@ -245,10 +234,12 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 // ----------------------------------------------------------------
 ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
+	const int TextStyle = GetTextStyle(pStyleSheet);
+
+	if (m_CachedDesiredSize.IsDirty(pStyleSheet) || (TextStyle & F_TEXTSTYLE_WORDWRAP))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont);
+		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, TextStyle, &LayoutSize);
 
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 		{
@@ -338,4 +329,27 @@ FString FTextBox::GetSelectedText() const
 	int i0 = FMin(m_CaretPosition, m_SelectionStart);
 	int i1 = FMax(m_CaretPosition, m_SelectionStart);
 	return m_Text.GetSubstring(i0, i1);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetTextStyle
+// Description: N/A
+// ----------------------------------------------------------------
+int FTextBox::GetTextStyle(const FStyleSheet* pStyleSheet) const
+{
+	const FStyle& Style = GetStyle(pStyleSheet);
+
+	int TextStyle = 0;
+	
+	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
+		TextStyle |= Style.m_TextStyle.IsSet(FStyle::TEXTSTYLE_WORDWRAP) ? F_TEXTSTYLE_WORDWRAP : 0;
+	else
+		TextStyle |= F_TEXTSTYLE_ALIGN_V_CENTER;
+
+	if (Style.m_TextStyle.IsSet(FStyle::TEXTSTYLE_ALIGN_CENTER))
+		TextStyle |= F_TEXTSTYLE_ALIGN_H_CENTER;
+	else if (Style.m_TextStyle.IsSet(FStyle::TEXTSTYLE_ALIGN_RIGHT))
+		TextStyle |= F_TEXTSTYLE_ALIGN_H_RIGHT;
+
+	return TextStyle;
 }

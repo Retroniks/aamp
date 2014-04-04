@@ -10,18 +10,18 @@
 #include <framework/base/conc/atomic.h>
 
 // ----------------------------------------------------------------
-// Class:		FMutexReentrant
-// Description: N/A
+// Class:		FMutex
+// Description: Reentrant mutex
 // ----------------------------------------------------------------
-class FMutexReentrant
+class FMutex
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FMutexReentrant);
+	F_DISALLOW_COPY_AND_ASSIGN(FMutex);
 
 	friend class FCondition;
 
 public:
-	FMutexReentrant();
-	~FMutexReentrant();
+	FMutex();
+	~FMutex();
 
 	// Acquire mutex
 	void Lock() const;
@@ -69,9 +69,9 @@ public:
 	~FCondition();
 
 	// Blocks calling thread until condition variable is woken. Input mutex must not be locked
-	void Wait(const FMutexReentrant&);
+	void Wait(const FMutex&);
 	// Blocks calling thread until condition variable is woken or after the specified timeout. Input mutex must not be locked
-	void WaitTimeout(const FMutexReentrant&, int TimeoutMsec);
+	void WaitTimeout(const FMutex&, int TimeoutMsec);
 	// Notify one waiting thread
 	void Signal();
 	// Notify all waiting thread
@@ -101,28 +101,26 @@ public:
 
 private:
 	FCondition m_Condition;
-	FMutexReentrant m_Mutex;
+	FMutex m_Mutex;
 };
 
 // ----------------------------------------------------------------
-// Class:		FScopeLock
+// Class:		FCriticalSectionScope
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-class FScopeLock
+class FCriticalSectionScope
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FScopeLock);
+	F_DISALLOW_COPY_AND_ASSIGN(FCriticalSectionScope);
 
 public:
-	F_FORCEINLINE FScopeLock(const T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }
-	F_FORCEINLINE FScopeLock(const T* LockType) : m_LockType(LockType) { m_LockType->Lock(); }
-	F_FORCEINLINE ~FScopeLock() { m_LockType->Unlock(); }
+	F_FORCEINLINE FCriticalSectionScope(const T& LockType) : m_LockType(&LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE FCriticalSectionScope(const T* LockType) : m_LockType(LockType) { m_LockType->Lock(); }
+	F_FORCEINLINE ~FCriticalSectionScope() { m_LockType->Unlock(); }
 
 private:
 	const T* m_LockType;
 };
 
-// Acquire and release a mutex within a scope
-#define F_SCOPE_LOCK_MUTEX(m) FScopeLock<FMutexReentrant> Lock##__LINE__(m)
-// Acquire and release a spinlock within a scope
-#define F_SCOPE_LOCK_SPINLOCK(m) FScopeLock<FSpinLock> Lock##__LINE__(m)
+// Acquire and release within a scope
+#define F_CRITICAL_SECTION_SCOPE(Type, Object) FCriticalSectionScope<Type> CriticalSectionScope##__LINE__(Object)

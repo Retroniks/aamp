@@ -72,8 +72,8 @@ int64 FSystem::ThreadGetCallingHandle()
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
-	fp64 Counter = (fp64)SDL_GetPerformanceCounter();
-	fp64 Frequency = (fp64)SDL_GetPerformanceFrequency();
+	const fp64 Counter = (fp64)SDL_GetPerformanceCounter();
+	const fp64 Frequency = (fp64)SDL_GetPerformanceFrequency();
 	return Counter / Frequency;
 }
 
@@ -187,10 +187,10 @@ struct FMutexReentrantImpl
 };
 
 // ----------------------------------------------------------------
-// Function:	FMutexReentrant
+// Function:	FMutex
 // Description: N/A
 // ----------------------------------------------------------------
-FMutexReentrant::FMutexReentrant()
+FMutex::FMutex()
 {
 	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
 	FPlacementNew<FMutexReentrantImpl>(m_ImplData);
@@ -198,10 +198,10 @@ FMutexReentrant::FMutexReentrant()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FMutexReentrant
+// Function:	~FMutex
 // Description: N/A
 // ----------------------------------------------------------------
-FMutexReentrant::~FMutexReentrant()
+FMutex::~FMutex()
 {
 	SDL_DestroyMutex(GetImpl()->m_pMutex);
 	GetImpl()->~FMutexReentrantImpl();
@@ -211,7 +211,7 @@ FMutexReentrant::~FMutexReentrant()
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock() const
+void FMutex::Lock() const
 {
 	SDL_LockMutex(GetImpl()->m_pMutex);
 }
@@ -220,7 +220,7 @@ void FMutexReentrant::Lock() const
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock() const
+void FMutex::Unlock() const
 {
 	SDL_UnlockMutex(GetImpl()->m_pMutex);
 }
@@ -257,7 +257,7 @@ FCondition::~FCondition()
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(const FMutexReentrant& Mutex)
+void FCondition::Wait(const FMutex& Mutex)
 {
 	SDL_CondWait(GetImpl()->m_pCond, Mutex.GetImpl()->m_pMutex);
 }
@@ -266,7 +266,7 @@ void FCondition::Wait(const FMutexReentrant& Mutex)
 // Function:	WaitTimeout
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::WaitTimeout(const FMutexReentrant& Mutex, int TimeoutMsec)
+void FCondition::WaitTimeout(const FMutex& Mutex, int TimeoutMsec)
 {
 	SDL_CondWaitTimeout(GetImpl()->m_pCond, Mutex.GetImpl()->m_pMutex, TimeoutMsec);
 }

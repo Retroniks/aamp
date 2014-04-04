@@ -56,9 +56,11 @@ public:
 	void SetStatus(LStatus Status) { m_Status = Status; }
 	// Sets the event to invoke when clicking this button
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
+	// Returns the button text
+	const FString& GetText() const { return m_Text; }
 
-	// Trigger a hint flash
-	void HintFlash() { m_FlashTimestamp.Snapshot(); }
+	// Begin hint flashing
+	void BeginHintFlash() { m_FlashTimestamp.Snapshot(); }
 
 	// A delegate that return true if a toggle button is pressed
 	FDelegate0<bool> m_pfnIsTogglePressed;

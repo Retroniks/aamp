@@ -10,10 +10,11 @@
 #include <framework/graphics/raster/bitmap.h>
 #include "ui_stylesheet.h"
 
-static const char* SizeRuleEnumStrings[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
-static const char* AnimationFlagStrings[] = { "fade", "width", "height", nullptr };
-static const char* VerticalAlignmentEnumStrings[] = { "above", "top", "center", "bottom", "below", nullptr };
-static const char* HorizontalAlignmentEnumStrings[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
+static const char* g_aSizeRuleEnumStrings[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
+static const char* g_aAnimationFlagStrings[] = { "fade", "width", "height", nullptr };
+static const char* g_aTextStyleFlagStrings[] = { "align_center", "align_right", "wordwrap" };
+static const char* g_aVerticalAlignmentEnumStrings[] = { "above", "top", "center", "bottom", "below", nullptr };
+static const char* g_aHorizontalAlignmentEnumStrings[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 
 const FHashKey F_UI_COLOR_SELECTION = "SELECTION";
 const FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
@@ -154,13 +155,16 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 FStyle::FStyle()
 {
 	m_SizeRule = SIZERULE_FILL;
-	m_Animation = ANIMATION_NONE;
 	m_FontName = "DEFAULT";
 	m_TextColor = "TEXTDEFAULT";
-	m_FixedWidth = 0;
-	m_FixedHeight = 0;
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
 	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
+	m_FixedWidth = 0;
+	m_FixedHeight = 0;
+	m_MinWidth = 0;
+	m_MinHeight = 0;
+	m_MaxWidth = F_UINT16_MAX;
+	m_MaxHeight = F_UINT16_MAX;
 }
 
 // ----------------------------------------------------------------
@@ -179,21 +183,26 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 {
 	const FCanvasMargin DefaultMargin;
 
-	Properties.ParseFlags("ANIMATION", AnimationFlagStrings, m_Animation);
+	Properties.ParseFlags("ANIMATION", g_aAnimationFlagStrings, m_Animation);
+	Properties.ParseFlags("TEXTSTYLE", g_aTextStyleFlagStrings, m_TextStyle);
 	
 	m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin);
 	m_Border = FPropertyUtil::ParseMargin(Properties, FHashKey("BORDER"), DefaultMargin);
 	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
 
-	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SizeRuleEnumStrings, m_SizeRule);
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_aSizeRuleEnumStrings, m_SizeRule);
 	m_FontName = Properties.GetValue<FString>("FONT", "DEFAULT");
 	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
 	m_ShadowBrushName = Properties.GetValue<FString>("SHADOWBRUSH", "");
 	m_TextColor = Properties.GetValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, m_VerticalAlignment);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, m_HorizontalAlignment);
 	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VerticalAlignmentEnumStrings, m_VerticalAlignment);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HorizontalAlignmentEnumStrings, m_HorizontalAlignment);
+	m_MinWidth = Properties.GetValue("MINWIDTH", 0);
+	m_MinHeight = Properties.GetValue("MINHEIGHT", 0);
+	m_MaxWidth = Properties.GetValue("MAXWIDTH", (int)F_UINT16_MAX);
+	m_MaxHeight = Properties.GetValue("MAXHEIGHT", (int)F_UINT16_MAX);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -286,7 +295,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 				BrushBitmap.Blit(PackedBitmap, ivec2(0, 0), BrushPosition, BrushDimensions);
 
-				Brush.m_Type = BrushProperties.ParseEnum<FUIBrush::LDrawType>("TYPE", ppBrushTypeTable, FUIBrush::F_UI_BRUSHTYPE_BOX);
+				Brush.m_Type = BrushProperties.ParseEnum<FUIBrush::LBrushType>("TYPE", ppBrushTypeTable, FUIBrush::F_UI_BRUSHTYPE_BOX);
 				Brush.m_pTexture = &m_Texture;
 				Brush.m_Color = BrushProperties.GetValue<vec4>("COLOR", vec4(1.0f));
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);

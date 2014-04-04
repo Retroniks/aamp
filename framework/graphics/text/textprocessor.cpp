@@ -12,9 +12,15 @@
 // Function:	Measure
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont)
+ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextStyle, const ivec2* pLayoutSize)
 {
-	return InternalProcess(Text, pFont, 0, nullptr, nullptr, nullptr);
+	if (pLayoutSize)
+	{
+		FRect<int> LayoutRect = FRect<int>::SizeConstruct(*pLayoutSize);
+		return InternalProcess(Text, pFont, TextStyle, &LayoutRect, nullptr, nullptr);
+	}
+	else
+		return InternalProcess(Text, pFont, TextStyle, nullptr, nullptr, nullptr);
 }
 
 // ----------------------------------------------------------------
@@ -227,6 +233,9 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	}
 
 	TextBlockHeight = nLines * FontMetrics.m_Height;
+
+	if (pLayoutRect && (TextStyle & F_TEXTSTYLE_WORDWRAP))
+		F_ASSERT(TextBlockWidth <= pLayoutRect->GetWidth());
 
 	return ivec2(TextBlockWidth, TextBlockHeight);
 }

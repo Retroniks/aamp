@@ -22,3 +22,23 @@ const FStyle& FCachedStyle::Get(const FStyleSheet* pStyleSheet, const FHashKey& 
 
 	return *m_pStyle;
 }
+
+// ----------------------------------------------------------------
+// Function:	Refresh
+// Description: N/A
+// ----------------------------------------------------------------
+void FCachedDesiredSize::Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize)
+{
+	m_pStyleSheet = pStyleSheet;
+	m_DesiredSize = DesiredSize;
+	m_bDirty = false;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsDirty
+// Description: N/A
+// ----------------------------------------------------------------
+bool FCachedDesiredSize::IsDirty(const FStyleSheet* pStyleSheet) const
+{
+	return m_bDirty || m_pStyleSheet != pStyleSheet;
+}

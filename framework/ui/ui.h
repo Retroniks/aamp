@@ -136,6 +136,8 @@ private:
 	FArrayPOD<FCanvasRect> m_InvalidatedRects;
 	// Queued events from other threads
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
+	// Mutex for the queue aboive
+	FMutex m_QueuedWidgetEventsMutex;
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
 	// Focused widget
@@ -159,7 +161,7 @@ private:
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Lock for thread safe handling of widgets
-	FMutexReentrant m_Mutex;
+	FMutex m_Mutex;
 	// Mouse position
 	ivec2 m_MousePosition;
 	// Thread handle

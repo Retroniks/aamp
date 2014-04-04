@@ -35,18 +35,6 @@ class FDiskBrowser : public FPopupWindow
 	};
 
 public:
-	FDiskBrowser();
-	~FDiskBrowser() { }
-
-	// Arrange
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
-	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
-
-	// Create all child widgets
-	void CreateLayout(const FPropertyTreeHashKey& Layout);
-
-public:
 	struct LOpenParamsIn
 	{
 		// Parent widget
@@ -67,10 +55,20 @@ public:
 		FPath m_Path;
 	};
 
+	FDiskBrowser();
+	~FDiskBrowser() { }
+
 	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
 	static LReturnCode Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
+	// Returns the event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 private:
+	// Arrange
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	// Create content layout
+	virtual void CreateContent(FUserInterface*);
+
 	// Wait for listing job
 	void WaitListingJob();
 	// Schedule a new listing job
@@ -107,7 +105,7 @@ private:
 	FWidgetEventHandler m_EventHandler;
 	
 	// Mutex for listing job
-	FMutexReentrant m_ListingMutex;
+	FMutex m_ListingMutex;
 	// Result from last listing
 	LListingResult m_ListingResult;
 	// Current listing job

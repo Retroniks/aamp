@@ -36,7 +36,7 @@ class FUIBrush
 {
 public:
 	// Brush type
-	enum LDrawType
+	enum LBrushType
 	{
 		F_UI_BRUSHTYPE_TILE,		// Tile the entire texture inside of the input rectangle
 		F_UI_BRUSHTYPE_CENTER,		// Center the unscaled texture in the input rectangle
@@ -71,7 +71,7 @@ private:
 
 public:
 	// Brush type
-	LDrawType m_Type;
+	LBrushType m_Type;
 	// Texture
 	FTexture* m_pTexture;
 	// Texture coordinates
@@ -98,10 +98,16 @@ struct FStyle
 
 	enum LAnimation
 	{
-		ANIMATION_NONE		= 0,			// No animation
 		ANIMATION_FADE		= F_BIT(0),		// Fade in and out
 		ANIMATION_WIDTH		= F_BIT(1),		// Alter width
 		ANIMATION_HEIGHT	= F_BIT(2),		// Alter height
+	};
+
+	enum LTextStyle							// Generic flags that may or may not used for text content
+	{
+		TEXTSTYLE_ALIGN_CENTER	= F_BIT(0),	
+		TEXTSTYLE_ALIGN_RIGHT	= F_BIT(1),
+		TEXTSTYLE_WORDWRAP		= F_BIT(2),
 	};
 
 	FStyle();
@@ -130,12 +136,22 @@ struct FStyle
 	FRectHorizontalAlign m_HorizontalAlignment;
 	// Size rule
 	LSizeRule m_SizeRule;
+	// Text style
+	FFlagField<LTextStyle> m_TextStyle;
 	// Animation
 	FFlagField<LAnimation> m_Animation;
 	// Fixed width. Only valid if > 0
-	int16 m_FixedWidth;
+	uint16 m_FixedWidth;
 	// Fixed height. Only valid if > 0
-	int16 m_FixedHeight;
+	uint16 m_FixedHeight;
+	// Min width
+	uint16 m_MinWidth;
+	// Min height
+	uint16 m_MinHeight;
+	// Max width
+	uint16 m_MaxWidth;
+	// Max height
+	uint16 m_MaxHeight;
 };
 
 // ----------------------------------------------------------------

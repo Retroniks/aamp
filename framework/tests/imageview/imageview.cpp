@@ -29,7 +29,7 @@ public:
 	}
 
 	FBitmap m_Bitmap;
-	FMutexReentrant m_Mutex;
+	FMutex m_Mutex;
 	FThread m_Thread;
 	const char* m_pFilename;
 };

@@ -22,8 +22,7 @@ public:
 	{
 		TEXTBOXFLAG_READONLY	= F_BIT(0),		// Text can not be edited
 		TEXTBOXFLAG_MULTILINE	= F_BIT(1),		// Allows editing of multiple lines
-		TEXTBOXFLAG_WORDWRAP	= F_BIT(2),		// Wordwrap for multilines textboxes
-		TEXTBOXFLAG_COMPACT		= F_BIT(3),		// Skip painting any border
+		TEXTBOXFLAG_COMPACT		= F_BIT(2),		// Do not paint borders
 	};
 
 	FTextBox();
@@ -67,6 +66,8 @@ public:
 protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	// Returns the text style
+	int GetTextStyle(const FStyleSheet*) const;
 
 private:
 	FString m_Text;

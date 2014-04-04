@@ -91,7 +91,7 @@ public:
 	void Initialize(FGlyphCache* pGlyphCache) { m_pGlyphCache = pGlyphCache; }
 
 	// Returns the dimensions of the specified text string with the specified font and flags
-	ivec2 Measure(const FString& Text, const FFont*);
+	ivec2 Measure(const FString& Text, const FFont*, int TextStyle, const ivec2* pLayoutSize = nullptr);
 	// Build glyph geometry of the specified text string with the specified font and flags
 	ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
 

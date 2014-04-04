@@ -45,6 +45,10 @@ public:
 
 	// Adds a new tab and return its index
 	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, bool bHintFlash);
+	// Remove tab by index
+	bool RemoveTab(int iTab);
+	// Set active tab index
+	void SetActiveTab(int iTab);
 	// Returns an index to the active tab
 	int GetActiveTab() const { return m_iActiveTab; }
 

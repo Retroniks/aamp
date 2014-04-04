@@ -81,12 +81,13 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	// Hint flash
 	{
 		const fp32 HintFlashTime = 0.5f;
-		FTime FlashTime = m_FlashTimestamp;
+		const FTime FlashTime = m_FlashTimestamp;
+
 		if (FlashTime < HintFlashTime)
 		{
-			fp32 x = fp32(FlashTime);
-			fp32 HintAlpha = FMath::Abs(FMath::Sin(F_FP32_PI2 * x / HintFlashTime)) * (1.0f - x);
-			FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
+			const fp32 NormalizedTime = fp32(FlashTime) / HintFlashTime;
+			const fp32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
+			const FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.HINT", Rect, Color);
 		}
@@ -107,14 +108,16 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 	switch (m_Type)
 	{
 		case TYPE_STANDARD:
-			m_Status = STATUS_DOWN;
+			if (Button == 0)
+				m_Status = STATUS_DOWN;
 			break;
 		case TYPE_TOGGLE:
-			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(true));
+			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 		case TYPE_TAB:
-			m_Status = STATUS_DOWN;
-			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(true));
+			if (Button == 0)
+				m_Status = STATUS_DOWN;
+			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 	}
 
@@ -134,7 +137,7 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 	case TYPE_STANDARD:
 		if (m_Status == STATUS_DOWN)
 		{
-			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(false));
+			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(false, Button));
 			m_Status = STATUS_UP;
 		}
 		break;
@@ -171,7 +174,7 @@ ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont);
+		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, 0);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, Measure);
 	}

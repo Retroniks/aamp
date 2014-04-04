@@ -80,7 +80,7 @@ void FUserInterface::Clear()
 // ----------------------------------------------------------------
 void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	Update(pStyleSheet, &pCanvas->GetTextProcessor(), Viewport, InputState, StepInfo);
 	Paint(pStyleSheet, pCanvas, Viewport);
@@ -95,6 +95,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 	F_PROFILER_SCOPE();
 
 	// Fire queued events
+	m_QueuedWidgetEventsMutex.Lock();
 	if (m_QueuedWidgetEvents.GetLength() > 0)
 	{
 		for (int i = 0; i < m_QueuedWidgetEvents.GetLength(); i++)
@@ -102,6 +103,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 
 		m_QueuedWidgetEvents.Clear();
 	}
+	m_QueuedWidgetEventsMutex.Unlock();
 
 	if (m_RootWidget)
 	{
@@ -229,7 +231,7 @@ bool FUserInterface::InvokeEvent(const FStringHash& EventName, const FSharedPtr<
 	Event->SetSource(Source);
 
 	// Acquire mutex
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	// Find the first event handler by searching upwards
 	const FArrangedWidget* pArrangedWidget = FindArrangedWidget(Source);
@@ -267,6 +269,8 @@ bool FUserInterface::HandleWidgetEvent(const FStringHash& EventName, FWidgetEven
 		}
 		else if (FSystem::ThreadGetCallingHandle() != m_hThreadHandle)
 		{
+			F_CRITICAL_SECTION_SCOPE(FMutex, m_QueuedWidgetEventsMutex);
+
 			// Called synchronus event from worker thread. Queue for UI thread to fire
 			LQueuedWidgetEvent QueuedEvent;
 			QueuedEvent.m_Delegate = pEventDelegate->m_Delegate;
@@ -315,7 +319,7 @@ bool FUserInterface::FireWidgetEvent(const FStringHash& EventName, FWidgetEvent:
 // ----------------------------------------------------------------
 void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
 
@@ -741,7 +745,7 @@ bool FUserInterface::IsRectInvalidiated(const FCanvasRect& Rect)
 // ----------------------------------------------------------------
 void FUserInterface::SetRootWidget(const FSharedPtr<FWidget>& Widget)
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	m_RootWidget = Widget;
 }
@@ -752,7 +756,7 @@ void FUserInterface::SetRootWidget(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	FSharedPtr<FWidget> PreviousFocusedWidget = m_FocusedWidget.Lock();
 	if (PreviousFocusedWidget != Widget)

@@ -167,10 +167,10 @@ struct FMutexReentrantImpl
 };
 
 // ----------------------------------------------------------------
-// Function:	FMutexReentrant
+// Function:	FMutex
 // Description: N/A
 // ----------------------------------------------------------------
-FMutexReentrant::FMutexReentrant()
+FMutex::FMutex()
 {
 	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
 	FPlacementNew<FMutexReentrantImpl>(m_ImplData);
@@ -179,10 +179,10 @@ FMutexReentrant::FMutexReentrant()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FMutexReentrant
+// Function:	~FMutex
 // Description: N/A
 // ----------------------------------------------------------------
-FMutexReentrant::~FMutexReentrant()
+FMutex::~FMutex()
 {
 	glfwDestroyMutex(GetImpl()->m_hMutex);
 	GetImpl()->~FMutexReentrantImpl();
@@ -192,7 +192,7 @@ FMutexReentrant::~FMutexReentrant()
 // Function:	Lock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Lock() const
+void FMutex::Lock() const
 {
 	glfwLockMutex(GetImpl()->m_hMutex);
 }
@@ -201,7 +201,7 @@ void FMutexReentrant::Lock() const
 // Function:	Unlock
 // Description: N/A
 // ----------------------------------------------------------------
-void FMutexReentrant::Unlock() const
+void FMutex::Unlock() const
 {
 	glfwUnlockMutex(GetImpl()->m_hMutex);
 }
@@ -238,7 +238,7 @@ FCondition::~FCondition()
 // Function:	Wait
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::Wait(const FMutexReentrant& Mutex)
+void FCondition::Wait(const FMutex& Mutex)
 {
 	glfwWaitCond(GetImpl()->m_hCond, Mutex.GetImpl()->m_hMutex, GLFW_INFINITY);
 }
@@ -247,7 +247,7 @@ void FCondition::Wait(const FMutexReentrant& Mutex)
 // Function:	WaitTimeout
 // Description: N/A
 // ----------------------------------------------------------------
-void FCondition::WaitTimeout(const FMutexReentrant& Mutex, int TimeoutMsec)
+void FCondition::WaitTimeout(const FMutex& Mutex, int TimeoutMsec)
 {
 	glfwWaitCond(GetImpl()->m_hCond, Mutex.GetImpl()->m_hMutex, TimeoutMsec * 0.001);
 }

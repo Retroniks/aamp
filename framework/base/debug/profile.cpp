@@ -19,7 +19,7 @@ FMemoryAllocatorLinear	FProfiler::ms_Heap;
 FArrayPOD<FScope>		FProfiler::ms_TopScopes;
 FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
 
-static FMutexReentrant			g_ProfileMutex;
+static FMutex			g_ProfileMutex;
 
 struct FScopeLink
 {
@@ -79,7 +79,7 @@ void FProfiler::Reset()
 // ----------------------------------------------------------------
 void FProfiler::PushScope(FScope* pScope)
 {
-	F_SCOPE_LOCK_MUTEX(g_ProfileMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, g_ProfileMutex);
 
 	pScope->m_Time = 0.0f;
 	pScope->m_iSuper = ms_iActiveScope;
@@ -94,7 +94,7 @@ void FProfiler::PushScope(FScope* pScope)
 // ----------------------------------------------------------------
 void FProfiler::PopScope(fp64 TimeSec)
 {
-	F_SCOPE_LOCK_MUTEX(g_ProfileMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, g_ProfileMutex);
 
 	FScope* pActiveScope = GetActiveScope();
 	pActiveScope->m_Time += TimeSec;

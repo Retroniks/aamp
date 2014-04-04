@@ -10,7 +10,7 @@
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
 
-static FMutexReentrant s_LogMutex;
+static FMutex s_LogMutex;
 static FArray<FLog::LCallback*> s_LogCallbacks;
 
 // ----------------------------------------------------------------
@@ -19,7 +19,7 @@ static FArray<FLog::LCallback*> s_LogCallbacks;
 // ----------------------------------------------------------------
 void FLog::AddCallback(LCallback* pCallback)
 {
-	F_SCOPE_LOCK_MUTEX(s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
 	s_LogCallbacks.PushBack(pCallback);
 }
 
@@ -29,7 +29,7 @@ void FLog::AddCallback(LCallback* pCallback)
 // ----------------------------------------------------------------
 void FLog::RemoveCallback(LCallback* pCallback)
 {
-	F_SCOPE_LOCK_MUTEX(s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
 	s_LogCallbacks.RemoveSwap(pCallback);
 }
 
@@ -39,7 +39,7 @@ void FLog::RemoveCallback(LCallback* pCallback)
 // ----------------------------------------------------------------
 void FLog::RemoveAllCallbacks()
 {
-	F_SCOPE_LOCK_MUTEX(s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
 	s_LogCallbacks.ClearAndDeallocate();
 }
 
@@ -112,7 +112,7 @@ void FLog::Error(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, void (LCallback::*pfnCallback)(const char*))
 {
-	F_SCOPE_LOCK_MUTEX(s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
 
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];

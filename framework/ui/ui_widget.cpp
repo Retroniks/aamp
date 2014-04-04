@@ -326,7 +326,11 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 
 	if (Style.m_FixedWidth <= 0 && bCalculateHorizontal || Style.m_FixedHeight <= 0 && bCalculateVertical)
 	{
-		Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		ivec2 LayoutSizeReal;
+		LayoutSizeReal.x = FMin(LayoutSize.x, Style.m_MaxWidth);
+		LayoutSizeReal.y = FMin(LayoutSize.y, Style.m_MaxHeight);
+
+		Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSizeReal);
 		Size += GetPadding(pStyleSheet);
 		Size += GetBorder(pStyleSheet);
 	}
@@ -335,6 +339,8 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 	if (Style.m_FixedHeight > 0)
 		Size.y = Style.m_FixedHeight;
 
+	Size.x = FClamp(Size.x, Style.m_MinWidth, Style.m_MaxWidth);
+	Size.y = FClamp(Size.y, Style.m_MinHeight, Style.m_MaxHeight);
 	Size += GetMargin(pStyleSheet);
 
 	return Size;

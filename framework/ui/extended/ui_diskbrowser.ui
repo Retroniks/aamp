@@ -1,5 +1,6 @@
 string ClassName "FVerticalSplitLayout"
 string SplitPosition "second"
+string Style "FDiskBrowser.Content"
 
 child
 {

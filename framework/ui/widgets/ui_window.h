@@ -25,8 +25,8 @@ class FPopupWindow : public FFillLayout
 public:
 	enum LReturnCode
 	{
-		RETURNCODE_OK,			// Closed with ok
-		RETURNCODE_CANCEL,		// Cancel was pressed
+		RETURNCODE_OK,			// Closed successfully
+		RETURNCODE_DISMISS,		// Window was dismissed by the user
 		RETURNCODE_REMOVED,		// User interfaced was destroyed
 	};
 
@@ -40,14 +40,17 @@ public:
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*);
 
-	// Open window
-	void Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlockUntilClose);
-	// Close window
-	void Close(LReturnCode ReturnCode);
-	// Returns the return code from Close
+	// OpenWindow window
+	void OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking);
+	// CloseWindow window
+	void CloseWindow(LReturnCode ReturnCode);
+	// Returns the return code from CloseWindow
 	LReturnCode GetReturnCode() const { return m_ReturnCode; }
 
 private:
+	// Create content layout
+	virtual void CreateContent(FUserInterface*) pure;
+
 	// Window content
 	FSharedPtr<FWidget> m_Content;
 	// Align relative to this widget
@@ -58,6 +61,6 @@ private:
 	FSharedPtr<FLayer> m_Layer;
 	// Event signaled when closed
 	FEvent m_CloseEvent;
-	// Return code given in Close
+	// Return code given in CloseWindow
 	LReturnCode m_ReturnCode;
 };

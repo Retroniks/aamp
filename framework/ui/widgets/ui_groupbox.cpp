@@ -62,7 +62,7 @@ ivec2 FGroupBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 	if (Child)
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 CaptionSize = pTextProcessor->Measure(m_Caption, pFont);
+		ivec2 CaptionSize = pTextProcessor->Measure(m_Caption, pFont, 0);
 		ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 		DesiredSize.x = FMax(DesiredSize.x, CaptionSize.x);
 		DesiredSize.y += pFont->GetMetrics().m_Height;

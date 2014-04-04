@@ -105,10 +105,6 @@ public:
 		FLAG_UPDATE				= F_BIT(0),	// Update this widget
 		FLAG_UPDATE_IN_FOCUS	= F_BIT(1),	// Update this widget only if it's in focus
 		FLAG_NO_CLIP			= F_BIT(2), // Skip bounds clipping when painting
-
-		// TODO: Move to style sheet
-		FLAG_TEXT_ALIGN_CENTER	= F_BIT(2),	// Generic flag that the widget may or may not use to align any text content
-		FLAG_TEXT_ALIGN_RIGHT	= F_BIT(3),	// ^^^
 	};
 
 	enum LPaintFlags

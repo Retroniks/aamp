@@ -65,7 +65,7 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 		ivec2 BrushDimensions = Brush.GetDimensions();
 
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 TextDimensions = pTextProcessor->Measure(m_Text, pFont);
+		ivec2 TextDimensions = pTextProcessor->Measure(m_Text, pFont, 0, &LayoutSize);
 
 		ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x + CHECKBOX_TEXTSPACING + 1, FMax(BrushDimensions.y, TextDimensions.y));
 

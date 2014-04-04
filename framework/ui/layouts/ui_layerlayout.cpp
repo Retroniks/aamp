@@ -122,7 +122,7 @@ void FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* p
 // ----------------------------------------------------------------
 void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
@@ -159,7 +159,7 @@ void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, con
 // ----------------------------------------------------------------
 void FLayerLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 	for (int i = 0; i < m_Layers.GetLength(); i++)
 		rArray.PushBack(m_Layers[i]);
 }
@@ -180,7 +180,7 @@ ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPr
 FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags)
 {
 	F_ASSERT(Widget != nullptr);
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	FSharedPtr<FLayer> Layer = FClassFactory::Create<FLayer>();
 	Layer->SetChild(Widget);
@@ -200,7 +200,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 // ----------------------------------------------------------------
 bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 	return m_Layers.Remove(Layer);
 }
 
@@ -210,7 +210,7 @@ bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 // ----------------------------------------------------------------
 bool FLayerLayout::IsLastLayer(const FSharedPtr<FLayer>& Layer) const
 {
-	F_SCOPE_LOCK_MUTEX(m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 	if (m_Layers.IsNonEmpty())
 		return m_Layers.GetLast() == Layer;
 	else
