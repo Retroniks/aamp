@@ -116,7 +116,7 @@ void FGlyphCache::BuildTexture()
 // ----------------------------------------------------------------
 const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 {
-	uint64 Key = pFont->GetGlyphKey(Char);
+	const uint64 Key = pFont->GetGlyphKey(Char);
 
 	auto It = m_Glyphs.Find(Key);
 	if (It)

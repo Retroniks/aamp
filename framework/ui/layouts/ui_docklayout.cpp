@@ -19,11 +19,11 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
-	int nChildren = m_Children.GetLength();
+	const int nChildren = m_Children.GetLength();
 	for (int i = 0; i < nChildren; i++)
 	{
 		const FSharedPtr<FWidget>& Child = m_Children[i];
-		LDock Dock = m_ChildrenDock[i];
+		const LDock Dock = m_ChildrenDock[i];
 		ivec2 DesiredSize;
 
 		ChildRect = LayoutRect;

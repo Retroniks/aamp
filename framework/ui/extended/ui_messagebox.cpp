@@ -20,7 +20,10 @@ int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 	MessageBox->ApplyParams(Params);
 	MessageBox->OpenWindow(pUI, Params.m_LayerLayout, FSharedPtr<FWidget>(), FLayer::SIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
 
-	return MessageBox->m_iSelectedOption;
+	if (MessageBox->GetReturnCode() == FPopupWindow::RETURNCODE_OK)
+		return MessageBox->m_iSelectedOption;
+	else
+		return -1;
 }
 
 // ----------------------------------------------------------------

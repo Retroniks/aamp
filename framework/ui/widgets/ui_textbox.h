@@ -9,6 +9,8 @@
 #include <framework/base/adt/string.h>
 #include <framework/ui/ui_widget.h>
 
+class FUIBrush;
+
 // ----------------------------------------------------------------
 // Class:		FTextBox
 // Description: N/A
@@ -66,6 +68,8 @@ public:
 protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	// Returns the inner rectangle holding the text
+	FCanvasRect GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const;
 	// Returns the text style
 	int GetTextStyle(const FStyleSheet*) const;
 

@@ -55,20 +55,14 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
+	const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
 
-
-	FCanvasRect TextRect = Rect;
-
-	// Paint box
+	// Paint border
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 	{
-		Brush.Paint(pCanvas, Rect);
-		TextRect -= Brush.m_TextureMargin;
+		BorderBrush.Paint(pCanvas, Rect);
 	}
-	else
-		TextRect -= FCanvasMargin(Brush.m_TextureMargin.m_Left, 0, Brush.m_TextureMargin.m_Right, 0);
-
+	
 	// Paint highlight
 	if (bFocused)
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
@@ -76,6 +70,8 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	// Paint text
 	if (m_Text.GetLength() > 0 || (PaintFlags & PAINTFLAG_FOCUSED))
 	{
+		const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
+
 		FTextEditParams TextEditParams;
 		TextEditParams.m_bPaintCaret = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
 		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CaretPosition;
@@ -238,14 +234,15 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet) || (TextStyle & F_TEXTSTYLE_WORDWRAP))
 	{
+		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FCanvasRect LayoutRect = FCanvasRect::SizeConstruct(LayoutSize);
+		const FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, LayoutRect);
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, TextStyle, &LayoutSize);
+
+		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, TextStyle, &TextRect.GetDimensions());
 
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
-		{
-			const FUIBrush& Brush = pStyleSheet->FindBrush("TEXTBOX");
-			Measure += Brush.m_TextureMargin;
-		}
+			Measure += BorderBrush.m_TextureMargin;
 
 		const int MinWidth = 70;
 		m_CachedDesiredSize.Refresh(pStyleSheet, ivec2(FMax(MinWidth, Measure.x), Measure.y));
@@ -332,6 +329,22 @@ FString FTextBox::GetSelectedText() const
 }
 
 // ----------------------------------------------------------------
+// Function:	GetTextRect
+// Description: N/A
+// ----------------------------------------------------------------
+FCanvasRect FTextBox::GetTextRect(const FStyleSheet* pStyleSheet, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const
+{
+	FCanvasRect TextRect = Rect;
+
+	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
+		TextRect -= pBorderBrush->m_TextureMargin;
+	else
+		TextRect -= FCanvasMargin(pBorderBrush->m_TextureMargin.m_Left, 0, pBorderBrush->m_TextureMargin.m_Right, 0);
+
+	return TextRect;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetTextStyle
 // Description: N/A
 // ----------------------------------------------------------------
@@ -340,7 +353,7 @@ int FTextBox::GetTextStyle(const FStyleSheet* pStyleSheet) const
 	const FStyle& Style = GetStyle(pStyleSheet);
 
 	int TextStyle = 0;
-	
+
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
 		TextStyle |= Style.m_TextStyle.IsSet(FStyle::TEXTSTYLE_WORDWRAP) ? F_TEXTSTYLE_WORDWRAP : 0;
 	else

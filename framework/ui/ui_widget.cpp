@@ -326,9 +326,11 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 
 	if (Style.m_FixedWidth <= 0 && bCalculateHorizontal || Style.m_FixedHeight <= 0 && bCalculateVertical)
 	{
-		ivec2 LayoutSizeReal;
-		LayoutSizeReal.x = FMin(LayoutSize.x, Style.m_MaxWidth);
-		LayoutSizeReal.y = FMin(LayoutSize.y, Style.m_MaxHeight);
+		ivec2 LayoutSizeReal = LayoutSize;
+		LayoutSizeReal -= GetMargin(pStyleSheet);
+		LayoutSizeReal -= GetPadding(pStyleSheet);
+		LayoutSizeReal.x = FMin(LayoutSizeReal.x, Style.m_MaxWidth);
+		LayoutSizeReal.y = FMin(LayoutSizeReal.y, Style.m_MaxHeight);
 
 		Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSizeReal);
 		Size += GetPadding(pStyleSheet);
@@ -397,7 +399,6 @@ FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
 	{
 		// Create widgets
 		FSharedPtr<FWidget> Widget = CreateFromLayout(Properties);
-
 		return Widget;
 	}
 

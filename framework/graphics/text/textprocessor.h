@@ -100,6 +100,10 @@ private:
 	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
 	// Build geometry for text editing graphics
 	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
+	// Returns true if a line break is needed
+	bool NeedLineBreak(const FFont*, const char* pRemainingGlyphCodes, int RemainingLayoutWidth);
+	// Returns true if the glyph can be followed by a line break
+	bool IsLineBreakGlyph(uint32 Glyph) const;
 
 	FGlyphCache* m_pGlyphCache;
 };

@@ -205,10 +205,10 @@ FRect<T> operator + (const FRect<T>& Rect, const FMargin<T>& Margin)
 template <typename T>
 FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 {
-	FRect<T> NewRect = Rect;
+	const T Width = Rect.GetWidth();
+	const T Height = Rect.GetHeight();
 
-	T Width = Rect.GetWidth();
-	T Height = Rect.GetHeight();
+	FRect<T> NewRect = Rect;
 
 	T HorizontalMargin[2] = { 0, 0 };
 	HorizontalMargin[Margin.m_LeftUnit] += Margin.m_Left;
@@ -310,6 +310,45 @@ FVector2<T> operator + (const FVector2<T>& Size, const FMargin<T>& Margin)
 		NewSize.y += Size.y * Margin.m_Bottom / T(100);
 	else
 		NewSize.y += Margin.m_Bottom;
+
+	return NewSize;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator -
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FVector2<T> operator - (const FVector2<T>& Size, const FMargin<T>& Margin)
+{
+	FVector2<T> NewSize = Size;
+
+	// Left
+	if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
+		NewSize.x -= Size.x * Margin.m_Left / T(100);
+	else
+		NewSize.x -= Margin.m_Left;
+
+	// Right
+	if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
+		NewSize.x -= Size.x * Margin.m_Right / T(100);
+	else
+		NewSize.x -= Margin.m_Right;
+
+	// Top
+	if (Margin.m_TopUnit == FMargin<T>::UNIT_PERCENT)
+		NewSize.y -= Size.y * Margin.m_Top / T(100);
+	else
+		NewSize.y -= Margin.m_Top;
+
+	// Bottom
+	if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
+		NewSize.y -= Size.y * Margin.m_Bottom / T(100);
+	else
+		NewSize.y -= Margin.m_Bottom;
+
+	NewSize.x = FMax<T>(NewSize.x, 0);
+	NewSize.y = FMax<T>(NewSize.y, 0);
 
 	return NewSize;
 }

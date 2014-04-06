@@ -68,8 +68,8 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 		if (m_StackLayoutFlags.IsSet(STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT))
 		{
-			int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
-			int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;
+			const int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+			const int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;
 
 			int PositionOffset = ScrollOffset % ChildHeight;
 			int iStart = -ScrollOffset / ChildHeight;
@@ -100,13 +100,13 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 			for (int i = 0; i < nChildren; i++)
 			{
-				int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize, false, true).y;
-				int PositionOffset = ScrollOffset + StackLength;
+				const int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize, false, true).y;
+				const int PositionOffset = ScrollOffset + StackLength;
 
 				StackLength += ChildHeight;
 				RemainingLayoutSize.y -= ChildHeight;
 
-				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
+				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(RemainingLayoutSize.x, ChildHeight));
 
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
 				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
@@ -294,8 +294,8 @@ ivec2 FStackLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPr
 	const int nChildren = m_Children.GetLength();
 	for (int i = 0; i < nChildren; i++)
 	{
-		FWidget* pChild = m_Children[i];
-		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize);
+		const FWidget* pChild = m_Children[i];
+		const ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize);
 
 		RemainingLayoutSize.y -= ChildDesiredSize.y;
 		DesiredSize.x = FMax(DesiredSize.x, ChildDesiredSize.x);
