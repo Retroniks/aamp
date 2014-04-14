@@ -40,9 +40,9 @@ void FVectorMath::GetMatrixEulerAngles(const FMatrix4& Mat, fp32& rAngleX, fp32&
 // ----------------------------------------------------------------
 mat4 FVectorMath::ConstructLookAtMatrix(const vec3& View, const vec3& Up)
 {
-	const vec3 z = View;
-	const vec3 x = Normalize(Cross(z, Up));
-	const vec3 y = Cross(x, z);
+	const vec3& z = View;
+	const vec3 x = Normalize(Cross(View, Up));
+	const vec3 y = Cross(x, View);
 
 	mat4 M;
 	M.ConstructIdentity();
@@ -65,10 +65,10 @@ mat4 FVectorMath::ConstructLookAtMatrix(const vec3& Position, const vec3& View, 
 }
 
 // ----------------------------------------------------------------
-// Function:	ConstructProjectionOrthographicMatrix
+// Function:	ConstructOrthographicProjectionMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-mat4 FVectorMath::ConstructProjectionOrthographicMatrix(fp32 XMin, fp32 XMax, fp32 YMin, fp32 YMax, fp32 ZMin, fp32 ZMax)
+mat4 FVectorMath::ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp32 YMin, fp32 YMax, fp32 ZMin, fp32 ZMax)
 {
 	const fp32 DeltaXRcp = 1.0f / (XMax - XMin);
 	const fp32 DeltaYRcp = 1.0f / (YMax - YMin);
@@ -89,12 +89,12 @@ mat4 FVectorMath::ConstructProjectionOrthographicMatrix(fp32 XMin, fp32 XMax, fp
 }
 
 // ----------------------------------------------------------------
-// Function:	ConstructProjectionPerspectiveMatrix
+// Function:	ConstructPerspectiveProjectionMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-mat4 FVectorMath::ConstructProjectionPerspectiveMatrix(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
+mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	const fp32 f = 1.0f / FMath::Tan(Fov * 0.5f);
+	const fp32 f = 1.0f / FMath::Tan(FOV * 0.5f);
 	const fp32 d = 1.0f / (Near - Far);
 
 	mat4 M;

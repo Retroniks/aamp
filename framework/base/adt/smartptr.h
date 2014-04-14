@@ -371,15 +371,12 @@ public:
 	}
 
 	F_FORCEINLINE bool 	operator <  (const FWeakPtr<T>& o) const { return m_pPtr < o.m_pPtr; }
-	F_FORCEINLINE bool	operator == (const FWeakPtr<T>& o) const { return m_pPtr == o.m_pPtr && !IsExpired(); }
-	F_FORCEINLINE bool	operator != (const FWeakPtr<T>& o) const { return m_pPtr != o.m_pPtr ||  IsExpired(); }
-	F_FORCEINLINE bool	operator == (const FSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr && !IsExpired(); }
-	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr ||  IsExpired(); }
+	F_FORCEINLINE bool	operator == (const FWeakPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
+	F_FORCEINLINE bool	operator != (const FWeakPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
+	F_FORCEINLINE bool	operator == (const FSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
+	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
 
 private:
-	// Returns true if pointer is expired
-	bool IsExpired() const { return m_pRefCount ? m_pRefCount->GetHardCount() == 0 : true; }
-
 	T* m_pPtr;
 	FReferenceCount* m_pRefCount;
 };
