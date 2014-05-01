@@ -298,7 +298,10 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 		iUnit++;
 	}
 
-	return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
+	if (iUnit == 0)
+		return FStringFormat("%i %s", (int)Bytes, ppUnits[iUnit]);
+	else
+		return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
 }
 
 // ----------------------------------------------------------------
