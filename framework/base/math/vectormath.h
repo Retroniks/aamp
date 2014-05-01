@@ -49,9 +49,9 @@ public:
 	static mat4 ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp32 Near, fp32 Far);
 
 	// Computes the areal or barycentric coordinates within a triangle where w0 + w1 + w2 == 1
-	static bool ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps = 0);
+	template <typename T> static bool ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<T>& p1, const FVector2<T>& p2, const FVector2<T>& p, T& w0, T& w1, T& w2, T eps = 0);
 	// Converts spherical coordinates to cartesian coordinates
-	static vec3 ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta);
+	template <typename T> static FVector3<T> ComputeCartesianFromSphericalCoordinate(T Radius, T Phi, T Theta);
 
 	// Computes the intersection of a line and a plane, returns true if hit otherwise false
 	static bool IntersectLinePlane(const class FLineSegment&, const class FPlane&, FLineIntersection&);
@@ -71,6 +71,45 @@ private:
 	// Helper function for IntersectPolygonPolygon2D
 	template <typename T> static FInterval<T> ProjectPolygon2D(const FVector2<T>* pVertices, int nVertices, const FVector2<T>& Axis);
 };
+
+// ----------------------------------------------------------------
+// Function:	ComputeArealCoordinates
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T> 
+bool FVectorMath::ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<T>& p1, const FVector2<T>& p2, const FVector2<T>& p, T& w0, T& w1, T& w2, T eps)
+{
+	const FVector2<T> e10 = p1 - p0;
+	const FVector2<T> e20 = p2 - p0;
+
+	const T i = (e10.y * e20.x - e10.x * e20.y);
+	const T j = (e20.y * e10.x - e20.x * e10.y);
+
+	if (i == 0 || j == 0)
+		return false;
+
+	const FVector2<T> v = p - p0;
+
+	w1 = (v.y * e20.x - v.x * e20.y) / i;
+	w2 = (v.y * e10.x - v.x * e10.y) / j;
+	w0 = T(1.0) - w1 - w2;
+
+	if (w0 < eps || w1 < eps || w2 < eps)
+		return false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ComputeSphericalCoordinate
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T> 
+FVector3<T> FVectorMath::ComputeCartesianFromSphericalCoordinate(T Radius, T Phi, T Theta)
+{
+	const T SinPhi = FMath::Sin(Phi);
+	return FVector3<T>(Radius * FMath::Cos(Theta) * SinPhi, Radius * FMath::Cos(Phi), Radius * FMath::Sin(Theta) * SinPhi);
+}
 
 // ----------------------------------------------------------------
 // Function:	GetAngle

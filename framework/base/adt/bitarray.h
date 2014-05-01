@@ -21,7 +21,7 @@ public:
 	FBitArray(uint nBits);
 	// Construct from another bit array
 	FBitArray(const FBitArray&);
-	//  Deconstruct
+	// Deconstruct
 	~FBitArray();
 
 	// Clear all bits to 0

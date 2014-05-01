@@ -110,43 +110,6 @@ mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp
 }
 
 // ----------------------------------------------------------------
-// Function:	ComputeArealCoordinates
-// Description: N/A
-// ----------------------------------------------------------------
-bool FVectorMath::ComputeArealCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps)
-{
-	const vec2 e10 = p1 - p0;
-	const vec2 e20 = p2 - p0;
-
-	const fp32 i = (e10.y * e20.x - e10.x * e20.y);
-	const fp32 j = (e20.y * e10.x - e20.x * e10.y);
-
-	if (i == 0 || j == 0)
-		return false;
-
-	const vec2 v = p - p0;
-
-	w1 = (v.y * e20.x - v.x * e20.y) / i;
-	w2 = (v.y * e10.x - v.x * e10.y) / j;
-	w0 = 1.0f - w1 - w2;
-
-	if (w0 < eps || w1 < eps || w2 < eps)
-		return false;
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	ComputeSphericalCoordinate
-// Description: N/A
-// ----------------------------------------------------------------
-vec3 FVectorMath::ComputeCartesianFromSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
-{
-	const fp32 SinPhi = FMath::Sin(Phi);
-	return vec3(Radius * FMath::Cos(Theta) * SinPhi, Radius * FMath::Cos(Phi), Radius * FMath::Sin(Theta) * SinPhi);
-}
-
-// ----------------------------------------------------------------
 // Function:	IntersectLinePlane
 // Description: N/A
 // ----------------------------------------------------------------
