@@ -54,7 +54,7 @@ public:
 	void Flip();
 
 	// Returns normal
-	vec3 GetNormal() const { return m_PlaneCoeff.GetVec3(); }
+	vec3 GetNormal() const { return m_PlaneCoeff.GetXYZ(); }
 	// Returns the distance to the origin
 	fp32 GetDistance() const { return m_PlaneCoeff.w; }
 	// Returns the distance to the specified point

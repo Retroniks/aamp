@@ -506,7 +506,7 @@ public:
 	void Create(FRenderPrimitive, FRenderBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
 	void Create(FRenderPrimitive, FRenderBuffer* pVB, FRenderBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
-	//
+	// Destroy geometry
 	void Destroy();
 	// Declare vertex attribute properties
 	void DeclareVertexAttrib(FRenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
@@ -519,6 +519,8 @@ public:
 	const FRenderBuffer* GetIndexBuffer() const { return m_pIB; }
 	// Returns pointer to vertex buffer
 	const FRenderBuffer* GetVertexBuffer() const { return m_pVB; }
+	// Returns true if this geometry structure is empty
+	bool IsEmpty() const { return m_nCount == 0; }
 
 public:
 	FRenderBackendResource* m_pResource;

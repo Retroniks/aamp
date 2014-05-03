@@ -129,7 +129,10 @@ FRenderGeometry::FRenderGeometry()
 	m_pResource = nullptr;
 	m_pIB = nullptr;
 	m_pVB = nullptr;
+	m_iFirst = 0;
+	m_nCount = 0;
 	m_Stride = 0;
+	m_Primitive = F_RENDER_PRIMITIVE_TRIANGLE_LIST;
 	m_bFreeBuffers = false;
 
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
