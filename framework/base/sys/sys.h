@@ -24,7 +24,7 @@ enum
 };
 
 // ----------------------------------------------------------------
-// Class:		FSystemInfo
+// Struct:		FSystemInfo
 // Description: N/A
 // ----------------------------------------------------------------
 struct FSystemInfo
@@ -33,6 +33,20 @@ struct FSystemInfo
 	FPath m_ExeDirectoryPath;
 	// Number of hardware threads
 	int32 m_nHardwareThreads;
+};
+
+// ----------------------------------------------------------------
+// Struct:		FSystemInfo
+// Description: N/A
+// ----------------------------------------------------------------
+struct FProcessInfo
+{
+	FProcessInfo() : m_CPUUsage(-1), m_MemoryUsageKB(-1) { }
+
+	// Process CPU usage estimate in percent
+	int m_CPUUsage;
+	// Process memory usage in kibibytes
+	int m_MemoryUsageKB;
 };
 
 // ----------------------------------------------------------------
@@ -112,6 +126,8 @@ public:
 	void BroadcastMessage(const FSystemMessage&);
 	// Retrieve system info
 	const FSystemInfo& GetInfo() const { return *m_SystemInfo; }
+	// Retrieve process info
+	static FProcessInfo GetProcessInfo();
 
 	// Returns the global system instance
 	static FSystem& GetInstance();

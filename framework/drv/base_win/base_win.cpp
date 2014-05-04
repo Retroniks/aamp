@@ -22,10 +22,12 @@
 #include <signal.h>
 #include <windows.h>
 #include <dbghelp.h>
+#include <Psapi.h>
 #undef Yield
 #undef CopyFile
 #undef CreateDirectory
 #undef GetCurrentDirectory
+#include "win_cpuusage.h"
 
 static void SetupSignalCallbacks();
 
@@ -169,6 +171,26 @@ void FSystem::StackTraceFree(FStackTrace& StackTrace)
 	free(StackTrace.m_pFrames);
 	StackTrace.m_pFrames = nullptr;
 	StackTrace.m_nFrames = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetProcessInfo
+// Description: N/A
+// ----------------------------------------------------------------
+FProcessInfo FSystem::GetProcessInfo()
+{
+	FProcessInfo ProcessInfo;
+
+	// Retrieve CPU usage
+	static FCPUUsage CPUUsage;
+	ProcessInfo.m_CPUUsage = CPUUsage.GetUsage();
+
+	// Retrieve memory usage
+	PROCESS_MEMORY_COUNTERS ProcessMemoryCounters;
+	if (GetProcessMemoryInfo(GetCurrentProcess(), &ProcessMemoryCounters, sizeof(PROCESS_MEMORY_COUNTERS)))
+		ProcessInfo.m_MemoryUsageKB = int(ProcessMemoryCounters.WorkingSetSize / 1024);
+
+	return ProcessInfo;
 }
 
 // ----------------------------------------------------------------
