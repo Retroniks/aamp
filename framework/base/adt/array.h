@@ -9,6 +9,11 @@
 #include <framework/base/libc.h>
 #include <framework/base/math/math.h>
 
+enum
+{
+	F_ARRAY_INVALID_POSITION = -1
+};
+
 // ----------------------------------------------------------------
 // Class:		FArray
 // Description: Generic array class
@@ -56,7 +61,7 @@ public:
 
 	// Tries to reduce the capacity to avoid wasting storage
 	void OptimizeCapacity();
-	// Find the specified element using linear search. Returns -1 if not found
+	// Find the specified element using linear search. Returns F_ARRAY_INVALID_POSITION if not found
 	int Find(const T& v) const;
 	// Sort array
 	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
@@ -501,7 +506,7 @@ int FArray<T, TMEMCOPY>::Find(const T& v) const
 		if (m_pData[i] == v)
 			return i;
 
-	return -1;
+	return F_ARRAY_INVALID_POSITION;
 }
 
 // ----------------------------------------------------------------

@@ -20,7 +20,7 @@ public:
 	void Clear() { m_Array.Clear(); }
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Capacity) { m_Array.Reserve(Capacity); }
-	// Insert element if not found
+	// Insert element and returns true if successfull or false if already existing
 	bool Insert(const T& Elem);
 	// Remove element
 	bool Remove(const T& Elem);
