@@ -417,7 +417,7 @@ void FBitmap::SetPalette(const FSharedPtr<FPalette>& Palette)
 // Function:	GenerateMipmap
 // Description: Simple box filter in linear color space
 // ----------------------------------------------------------------
-void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel)
+void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel) const
 {
 	const fp32 Gamma = 2.2f;
 
@@ -427,11 +427,11 @@ void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel)
 		return;
 	}
 
-	int MipWidth = FMax(1, m_Width >> MipLevel);
-	int MipHeight = FMax(1, m_Height >> MipLevel);
-	int KernelW = m_Width / MipWidth;
-	int KernelH = m_Height / MipHeight;
-	fp32 Weight = 1.0f / (KernelW*KernelH);
+	const int MipWidth = FMax(1, m_Width >> MipLevel);
+	const int MipHeight = FMax(1, m_Height >> MipLevel);
+	const int KernelW = m_Width / MipWidth;
+	const int KernelH = m_Height / MipHeight;
+	const fp32 Weight = 1.0f / (KernelW*KernelH);
 
 	rDest.Create(m_Format, MipWidth, MipHeight);
 

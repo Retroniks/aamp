@@ -483,7 +483,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 		m_Vendor = F_RENDER_VENDOR_NVIDIA;
 	else if (FStringTools::Find(pVendorString, "Intel") != -1)
 		m_Vendor = F_RENDER_VENDOR_INTEL;
-	else if (FStringTools::Find(pVendorString, "ATI") != -1)
+	else if (FStringTools::Find(pVendorString, "ATI") != -1 || FStringTools::Find(pVendorString, "AMD") != -1)
 		m_Vendor = F_RENDER_VENDOR_ATI;
 	else
 		m_Vendor = F_RENDER_VENDOR_UNKNOWN;
@@ -506,6 +506,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
+	// Create a global VAO and bind it
 	GLuint hGlobalVAO;
 	glGenVertexArrays(1, &hGlobalVAO);
 	glBindVertexArray(hGlobalVAO);

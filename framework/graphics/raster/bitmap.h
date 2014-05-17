@@ -97,21 +97,21 @@ public:
 	void ApplyFilter(const LFilter& Filter);
 	void ApplyFilter(const LFilter& Filter, FBitmap& rOutput);
 
-	void GenerateMipmap(FBitmap& rDest, int MipLevel);
+	void GenerateMipmap(FBitmap& rDest, int MipLevel) const;
 	void GenerateNormalMap(FBitmap& rDest, fp32 Slope = 255.0f);
 
 	bool IsValid() const;
-	int GetPitch() const			{ return m_Width; }
-	int GetWidth() const			{ return m_Width; }
-	int GetHeight() const			{ return m_Height; }
-	int GetBitsPerPixel() const		{ return m_BytesPerPixel << 3; }
-	int GetBytesPerPixel() const	{ return m_BytesPerPixel; }
-	int GetDataSize() const			{ return m_Width * m_Height * m_BytesPerPixel; }
-	ivec2 GetDimensions() const		{ return ivec2(m_Width, m_Height); }
-	uint8* GetDataPtr()				{ return m_pData; }
-	const uint8* GetDataPtr() const	{ return m_pData; }
-	FPaletteSP GetPalette() const	{ return m_Palette; }
-	LFormat GetFormat() const		{ return m_Format; }
+	int GetPitch() const { return m_Width; }
+	int GetWidth() const { return m_Width; }
+	int GetHeight() const { return m_Height; }
+	int GetBitsPerPixel() const { return m_BytesPerPixel << 3; }
+	int GetBytesPerPixel() const { return m_BytesPerPixel; }
+	int GetDataSize() const { return m_Width * m_Height * m_BytesPerPixel; }
+	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
+	uint8* GetDataPtr() { return m_pData; }
+	const uint8* GetDataPtr() const { return m_pData; }
+	FPaletteSP GetPalette() const { return m_Palette; }
+	LFormat GetFormat() const { return m_Format; }
 
 	void operator = (const FBitmap&);
 

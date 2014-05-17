@@ -182,7 +182,7 @@ public:
 	FSharedPtr<T2> SafeCast() const
 	{
 		if (m_pPtr && m_pRefCount)
-			return FSharedPtr<T2>(safe_cast<T2*>(m_pPtr), m_pRefCount);
+			return FSharedPtr<T2>(safe_cast<T2>(m_pPtr), m_pRefCount);
 		else
 			return FSharedPtr<T2>();
 	}

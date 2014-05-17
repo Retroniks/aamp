@@ -48,7 +48,7 @@ public:
 	// Replace file extension
 	void SetFileExtension(const FString&);
 
-	// Create all directores on disk
+	// Create all directores in the path on disk
 	bool CreateDirectoriesOnDisk();
 
 	// Returns just the filename
