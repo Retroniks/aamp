@@ -135,24 +135,6 @@ void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 }
 
 // ----------------------------------------------------------------
-// Function:	IsReady
-// Description: N/A
-// ----------------------------------------------------------------
-bool FFileReader::IsReady() const
-{
-	return m_hFile != F_FILE_INVALID_HANDLE;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetSize
-// Description: N/A
-// ----------------------------------------------------------------
-fint FFileReader::GetSize() const
-{
-	return m_Size;
-}
-
-// ----------------------------------------------------------------
 // Function:	GetPosition
 // Description: N/A
 // ----------------------------------------------------------------
@@ -160,15 +142,6 @@ fint FFileReader::GetPosition() const
 {
 	F_ASSERT(IsReady());
 	return FFileSystem::FilePosition(m_hFile);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetDebugName
-// Description: N/A
-// ----------------------------------------------------------------
-FStaticString FFileReader::GetDebugName() const
-{
-	return m_Filename.GetPtr();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

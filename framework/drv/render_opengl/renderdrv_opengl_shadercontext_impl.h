@@ -57,11 +57,9 @@ void FShaderContext_OpenGL::DeleteShaderPrograms()
 // ----------------------------------------------------------------
 void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 {
-	FLog::Print("[OpenGLDrv] Loading shaders from directory... ");
+	FLog::Print("[OpenGLDrv] Loading shaders from '%s'\n", Path.GetPtr());
 
 	FFileSystem::Walk(FPath::DirectoryConstruct(Path), true, this);
-
-	FLog::Print("OK\n");
 }
 
 // ----------------------------------------------------------------
@@ -113,7 +111,7 @@ void FShaderContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const FPath
 	FPath CompletePath = ParentDirectory;
 	CompletePath += Name;
 
-	if (CompletePath.GetFileExtension() != "glsl")
+	if (CompletePath.GetFileExtension() != "fshader")
 		return;
 
 	if (LoadShader(CompletePath))
@@ -422,7 +420,7 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 
 			if (!FileStream.Open(NewPath))
 			{
-				FLog::Print("  error: include file '%s' not found.\n", Filename.GetPtr());
+				FLog::Print("  error: include file '%s' in '%s' not found.\n", Filename.GetPtr(), rStream.GetDebugName());
 				F_ASSERT(false);
 				continue;
 			}

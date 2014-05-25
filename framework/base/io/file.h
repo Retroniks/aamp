@@ -32,19 +32,18 @@ public:
 	virtual fint Read(void* pDest, fint nBytes);
 	virtual void Seek(FSeekOrigin, fint Offset);
 
-	virtual bool IsReady() const;
-	virtual fint GetSize() const;
+	virtual bool IsReady() const { return m_hFile != F_FILE_INVALID_HANDLE; }
+	virtual fint GetSize() const { return m_Size; }
 	virtual fint GetPosition() const;
 	virtual uint32 GetSourceHash() const { return m_SourceHash; }
 	virtual uint32 GetFormatHash() const { return m_FormatHash; }
-	virtual FStaticString GetDebugName() const;
+	virtual FStaticString GetDebugName() const { return m_Filename.GetPtr(); }
 
 private:
 	FFileHandle m_hFile;
 	fint m_Size;
 	uint32 m_SourceHash;
 	uint32 m_FormatHash;
-
 	FString m_Filename;
 };
 
