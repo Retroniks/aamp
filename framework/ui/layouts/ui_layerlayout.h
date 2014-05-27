@@ -19,8 +19,8 @@ class FLayer : public FFillLayout
 public:
 	enum LLayerSizeRule
 	{
-		SIZERULE_FILL,				// Layer fills entire space
-		SIZERULE_DESIRED,			// Use the widgets desired size
+		LAYERSIZERULE_FILL,				// Layer fills entire space
+		LAYERSIZERULE_DESIRED,			// Use the widgets desired size
 	};
 
 	enum LLayerFlags
@@ -46,7 +46,7 @@ private:
 
 	FSharedPtr<FWidget> m_AlignRelative;
 	FFlagField<LLayerFlags> m_LayerFlags;
-	LLayerSizeRule m_SizeRule;
+	LLayerSizeRule m_LayerSizeRule;
 	FTimestamp m_AddedTime;
 };
 

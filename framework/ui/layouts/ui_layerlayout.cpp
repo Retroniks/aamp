@@ -55,9 +55,9 @@ void FLayer::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProc
 	{
 		FCanvasRect LayerRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
-		if (m_SizeRule == FStyle::SIZERULE_AUTO && m_LayerFlags.IsSet(FLAG_MODAL))
+		if (m_LayerSizeRule == LAYERSIZERULE_DESIRED && m_LayerFlags.IsSet(FLAG_MODAL))
 		{
-			// SIZERULE_AUTO && FLAG_MODAL
+			// LAYERSIZERULE_DESIRED && FLAG_MODAL
 			const ivec2 DesiredSize = m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayerRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
 
@@ -132,9 +132,9 @@ void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 		FCanvasRect LayerRect = LayoutRect;
 
-		if (Layer->m_SizeRule == FStyle::SIZERULE_AUTO && !Layer->m_LayerFlags.IsSet(FLayer::FLAG_MODAL))
+		if (Layer->m_LayerSizeRule == FLayer::LAYERSIZERULE_DESIRED && !Layer->m_LayerFlags.IsSet(FLayer::FLAG_MODAL))
 		{
-			// SIZERULE_AUTO && !FLAG_MODAL
+			// LAYERSIZERULE_DESIRED && !FLAG_MODAL
 			const ivec2 DesiredSize = Layer->GetChild()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
 			Layer->AnimateAndAlignRect(rArrangedWidget.GetUserInterface(), pStyleSheet, LayerRect);
@@ -150,7 +150,7 @@ void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // ----------------------------------------------------------------
 void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
 {
-	AddLayer(Widget, FSharedPtr<FWidget>(), FLayer::SIZERULE_FILL, 0);
+	AddLayer(Widget, FSharedPtr<FWidget>(), FLayer::LAYERSIZERULE_FILL, 0);
 }
 
 // ----------------------------------------------------------------
@@ -184,7 +184,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 
 	FSharedPtr<FLayer> Layer = FClassFactory::Create<FLayer>();
 	Layer->SetChild(Widget);
-	Layer->m_SizeRule = SizeRule;
+	Layer->m_LayerSizeRule = SizeRule;
 	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
 	Layer->m_AlignRelative = AlignRelative;
 	Layer->m_AddedTime.Snapshot();

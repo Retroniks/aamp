@@ -420,7 +420,7 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 
 			if (!FileStream.Open(NewPath))
 			{
-				FLog::Print("  error: include file '%s' in '%s' not found.\n", Filename.GetPtr(), rStream.GetDebugName());
+				FLog::Print("  error: include file '%s' in '%s' not found.\n", Filename.GetPtr(), rStream.GetDebugName().GetPtr());
 				F_ASSERT(false);
 				continue;
 			}

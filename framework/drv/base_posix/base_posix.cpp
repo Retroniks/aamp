@@ -118,6 +118,19 @@ void FSystem::StackTraceFree(FStackTrace& StackTrace)
 }
 
 // ----------------------------------------------------------------
+// Function:	GetProcessInfo
+// Description: N/A
+// ----------------------------------------------------------------
+FProcessInfo FSystem::GetProcessInfo()
+{
+	FProcessInfo ProcessInfo;
+	ProcessInfo.m_CPUUsage = 0;
+	ProcessInfo.m_MemoryUsageKB = 0;
+
+	return ProcessInfo;
+}
+
+// ----------------------------------------------------------------
 // Function:	IsDebuggerPresent
 // Description: N/A
 // ----------------------------------------------------------------

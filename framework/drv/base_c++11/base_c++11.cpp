@@ -64,7 +64,8 @@ void FSystem::ThreadYield()
 // ----------------------------------------------------------------
 int64 FSystem::ThreadGetCallingHandle()
 {
-	return std::this_thread::get_id().hash();
+	return std::hash<std::thread::id>()(std::this_thread::get_id());
+	//return std::this_thread::get_id().hash();
 }
 
 // ----------------------------------------------------------------

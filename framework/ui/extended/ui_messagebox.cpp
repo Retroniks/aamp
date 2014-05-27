@@ -18,7 +18,7 @@ int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 	FSharedPtr<FMessageBox> MessageBox = FClassFactory::Create<FMessageBox>();
 	MessageBox->CreateContent(pUI);
 	MessageBox->ApplyParams(Params);
-	MessageBox->OpenWindow(pUI, Params.m_LayerLayout, FSharedPtr<FWidget>(), FLayer::SIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
+	MessageBox->OpenWindow(pUI, Params.m_LayerLayout, FSharedPtr<FWidget>(), FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
 
 	if (MessageBox->GetReturnCode() == FPopupWindow::RETURNCODE_OK)
 		return MessageBox->m_iSelectedOption;

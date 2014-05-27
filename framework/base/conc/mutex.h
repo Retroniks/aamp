@@ -30,7 +30,7 @@ public:
 
 private:
 	struct FMutexReentrantImpl* GetImpl() const { return (FMutexReentrantImpl*)m_ImplData; }
-	uint8 m_ImplData[16];
+	uint8 m_ImplData[48];
 };
 
 // ----------------------------------------------------------------
@@ -79,7 +79,7 @@ public:
 
 private:
 	struct FConditionImpl* GetImpl() { return (FConditionImpl*)m_ImplData; }
-	uint8 m_ImplData[32];
+	uint8 m_ImplData[96];
 };
 
 // ----------------------------------------------------------------

@@ -346,7 +346,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 	DiskBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
 	DiskBrowser->m_RelativePath.CleanUp();
 	DiskBrowser->m_ListFileTypes = ParamsIn.m_ListFileTypes;
-	DiskBrowser->OpenWindow(pUI, ParamsIn.m_Layer, ParamsIn.m_AlignRelative, FLayer::SIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
+	DiskBrowser->OpenWindow(pUI, ParamsIn.m_Layer, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
 
 	rParamsOut = DiskBrowser->m_ParamsOut;
 

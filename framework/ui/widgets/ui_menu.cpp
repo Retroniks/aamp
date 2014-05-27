@@ -86,7 +86,7 @@ bool FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 	Close();
 
 	m_LayerLayout = LayerLayout;
-	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, FLayer::SIZERULE_DESIRED, bAnimate ? FLayer::FLAG_ANIMATE : 0);
+	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, FLayer::LAYERSIZERULE_DESIRED, bAnimate ? FLayer::FLAG_ANIMATE : 0);
 
 	if (MenuBarItem)
 	{

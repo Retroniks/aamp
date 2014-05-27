@@ -53,7 +53,7 @@ template <typename T>
 T* FMemoryAllocatorTLSF::New(int Alignment)
 {
 	void* pMem = Alloc(sizeof(T), Alignment);
-	return FPlacementNew (pMem) T;
+	return FPlacementNew<T>(pMem);
 }
 
 // ----------------------------------------------------------------

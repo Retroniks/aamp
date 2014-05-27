@@ -276,8 +276,9 @@ public:
 		m_Delegates.Remove(Delegate);
 	}
 
-protected:
+public:
 	FArray<T> m_Delegates;
+	int apa;
 };
 
 // ----------------------------------------------------------------
@@ -289,8 +290,8 @@ class FMulticastDelegate0 : public FMulticastDelegateBase<FDelegate0<void>>
 public:
 	void operator () () const
 	{
-		for (int i = 0; i < m_Delegates.GetLength(); i++)
-			m_Delegates[i]();
+		for (int i = 0; i < this->m_Delegates.GetLength(); i++)
+			this->m_Delegates[i]();
 	}
 };
 
@@ -304,8 +305,8 @@ class FMulticastDelegate1 : public FMulticastDelegateBase<FDelegate1<TPARAM0, vo
 public:
 	void operator () (TPARAM0 Param0) const
 	{
-		for (int i = 0; i < m_Delegates.GetLength(); i++)
-			m_Delegates[i](Param0);
+		for (int i = 0; i < this->m_Delegates.GetLength(); i++)
+			this->m_Delegates[i](Param0);
 	}
 };
 
@@ -319,8 +320,8 @@ class FMulticastDelegate2 : public FMulticastDelegateBase<FDelegate2<TPARAM0, TP
 public:
 	void operator () (TPARAM0 Param0, TPARAM1 Param1) const
 	{
-		for (int i = 0; i < m_Delegates.GetLength(); i++)
-			m_Delegates[i](Param0, Param1);
+		for (int i = 0; i < this->m_Delegates.GetLength(); i++)
+			this->m_Delegates[i](Param0, Param1);
 	}
 };
 

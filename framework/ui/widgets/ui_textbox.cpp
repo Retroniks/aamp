@@ -238,8 +238,9 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 		const FCanvasRect LayoutRect = FCanvasRect::SizeConstruct(LayoutSize);
 		const FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, LayoutRect);
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		const ivec2 TextRectDimensions = TextRect.GetDimensions();
 
-		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, TextStyle, &TextRect.GetDimensions());
+		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, TextStyle, &TextRectDimensions);
 
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 			Measure += BorderBrush.m_TextureMargin;

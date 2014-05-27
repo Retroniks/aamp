@@ -96,7 +96,6 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 				const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode);
 
 				// Construct glyph quad
-				const int AdvanceX = GlyphData.m_AdvanceX;
 				const int Kerning = PreviousGlyphCode ? pFont->GetKerning(PreviousGlyphCode, GlyphCode) : 0;
 				const ivec2 QuadMin = ivec2(PenX + Kerning, PenY) + ivec2(GlyphData.m_Offset);
 				const ivec2 QuadMax = QuadMin + ivec2(GlyphData.m_MaxUV - GlyphData.m_MinUV);
@@ -315,9 +314,6 @@ bool FTextProcessor::NeedLineBreak(const FFont* pFont, const char* pRemainingGly
 	while (*pRemainingGlyphCodes)
 	{
 		const uint32 GlyphCode = *pRemainingGlyphCodes++;
-
-		bool bLineBreak = GlyphCode == '\n';
-		bool bTerminator = GlyphCode == 0;
 
 		switch (GlyphCode)
 		{
