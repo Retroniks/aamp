@@ -55,6 +55,7 @@ FBitmap::FBitmap()
 // ----------------------------------------------------------------
 FBitmap::FBitmap(const FBitmap& Bitmap)
 {
+	m_pData = nullptr;
 	*this = Bitmap;
 }
 
@@ -93,10 +94,10 @@ bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 }
 
 // ----------------------------------------------------------------
-// Function:	Load
+// Function:	Read
 // Description: N/A
 // ----------------------------------------------------------------
-bool FBitmap::Load(FInputStream& rStream)
+bool FBitmap::Read(FInputStream& rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -130,24 +131,24 @@ bool FBitmap::Load(FInputStream& rStream)
 }
 
 // ----------------------------------------------------------------
-// Function:	Load
+// Function:	Read
 // Description: N/A
 // ----------------------------------------------------------------
-bool FBitmap::Load(const FString& Filename)
+bool FBitmap::Read(const FString& Filename)
 {
 	FBlockFileReader Reader(Filename);
-	return Load(Reader);
+	return Read(Reader);
 }
 
 // ----------------------------------------------------------------
-// Function:	Save
+// Function:	Write
 // Description: N/A
 // ----------------------------------------------------------------
-bool FBitmap::Save(const FString& Filename) const
+bool FBitmap::Write(const FString& Filename) const
 {
-	FString LowerFilename = Filename.GetLowerCase();
-	bool bTGA = LowerFilename.EndsWith(".tga");
-	bool bBMP = LowerFilename.EndsWith(".bmp");
+	const FString LowerFilename = Filename.GetLowerCase();
+	const bool bTGA = LowerFilename.EndsWith(".tga");
+	const bool bBMP = LowerFilename.EndsWith(".bmp");
 
 	if (bTGA || bBMP)
 	{
@@ -162,7 +163,7 @@ bool FBitmap::Save(const FString& Filename) const
 					Final.SetPixel(x, y, GetPixel(x, y));
 			}
 
-			return Final.Save(Filename);
+			return Final.Write(Filename);
 		}
 
 		int StbiFmt;
@@ -455,7 +456,7 @@ void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel) const
 			Color *= Weight;
 			Color.GammaCorrection(1.0f / Gamma);
 
-			rDest.SetPixel(x, y, Color);
+			rDest.SetPixel(x, y, FColor32(Color));
 		}
 	}
 }
@@ -467,10 +468,14 @@ void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel) const
 void FBitmap::operator = (const FBitmap& Bitmap)
 {
 	Destroy();
-	Create(Bitmap.GetFormat(), Bitmap.GetWidth(), Bitmap.GetHeight());
-	SetPalette(Bitmap.GetPalette());
 
-	FMemCopy(m_pData, Bitmap.GetDataPtr(), Bitmap.GetDataSize());
+	if (Bitmap.GetDataPtr())
+	{
+		Create(Bitmap.GetFormat(), Bitmap.GetWidth(), Bitmap.GetHeight());
+		SetPalette(Bitmap.GetPalette());
+
+		FMemCopy(m_pData, Bitmap.GetDataPtr(), Bitmap.GetDataSize());
+	}
 }
 
 // ----------------------------------------------------------------

@@ -24,7 +24,7 @@ public:
 
 		m_Mutex.Lock();
 		m_Bitmap.Destroy();
-		m_Bitmap.Load(Stream);
+		m_Bitmap.Read(Stream);
 		m_Mutex.Unlock();
 	}
 

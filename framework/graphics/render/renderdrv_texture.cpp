@@ -70,7 +70,7 @@ bool FTexture::Create(const FString& Filename, FRenderTextureFilter Filter, FRen
 	FBitmap Bitmap;
 	FBlockFileReader Reader(Filename);
 
-	if (Bitmap.Load(Reader))
+	if (Bitmap.Read(Reader))
 		return Create(Bitmap, Filter, Clamp);
 
 	return false;

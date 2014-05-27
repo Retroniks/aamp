@@ -74,9 +74,9 @@ public:
 	bool Create(LFormat Format, int Width, int Height, void* pData = nullptr);
 	void Destroy();
 
-	bool Load(FInputStream&);
-	bool Load(const FString& Filename);
-	bool Save(const FString& Filename) const;
+	bool Read(FInputStream&);
+	bool Read(const FString& Filename);
+	bool Write(const FString& Filename) const;
 
 	void ClearToBlack();
 	void ClearToColor(const FColor32& Color);

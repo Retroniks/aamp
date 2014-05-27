@@ -236,8 +236,14 @@ public:
 	FColor128f operator - (const FColor128f& c) const { return FColor128f(m_R-c.m_R, m_G-c.m_G, m_B-c.m_B, m_A-c.m_A); }
 	// operator *
 	FColor128f operator * (const FColor128f& c) const { return FColor128f(m_R*c.m_R, m_G*c.m_G, m_B*c.m_B, m_A*c.m_A); }
+	// operator *
+	FColor128f operator * (fp32 s) const { return FColor128f(m_R*s, m_G*s, m_B*s, m_A*s); }
+	// operator /
+	FColor128f operator / (fp32 s) const { return FColor128f(m_R/s, m_G/s, m_B/s, m_A/s); }
 	// operator *=
 	void operator *= (fp32 s) { m_R *= s; m_G *= s; m_B *= s; m_A *= s; }
+	// operator /=
+	void operator /= (fp32 s) { m_R /= s; m_G /= s; m_B /= s; m_A /= s; }
 	// operator *=
 	void operator *= (const FColor128f& c) { m_R *= c.m_R; m_G *= c.m_G; m_B *= c.m_B; m_A *= c.m_A; }
 	// operator +=
@@ -250,9 +256,11 @@ public:
 	bool operator != (const FColor128f& c) const { return !(*this == c); }
 
 	// Returns a vec4 with RGBA values
-	operator vec4 () const { return vec4(GetRedF32(), GetGreenF32(), GetBlueF32(), GetAlphaF32()); }
+	operator vec4 () const { return vec4(m_R, m_G, m_B, m_A); }
 	// Returns a vec3 with RGB values
-	operator vec3 () const { return vec3(GetRedF32(), GetGreenF32(), GetBlueF32()); }
+	operator vec3 () const { return vec3(m_R, m_G, m_B); }
+	// Returns a FColor32
+	operator FColor32 () const { return FColor32(m_R, m_G, m_B, m_A); }
 
 public:
 	fp32 m_R;

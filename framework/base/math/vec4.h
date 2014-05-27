@@ -72,6 +72,7 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, FVector4& v) { return s >> v.x >> v.y >> v.z >> v.w; }
 	friend FOutputStream& operator << (FOutputStream& s, const FVector4& v) { return s << v.x << v.y << v.z << v.w; }
 
+	void SetXYZ(const FVector3<T>& xyz) { x = xyz.x; y = xyz.y; z = xyz.z; }
 	FVector3<T> GetXYZ() const { return FVector3<T>(x, y, z); }
 	T GetLength() const { return (T)FSquareRoot(x * x + y * y + z * z + w * w); }
 	T GetLengthSqr() const { return x * x + y * y + z * z + w * w; }
