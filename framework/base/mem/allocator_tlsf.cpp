@@ -38,7 +38,7 @@ void FMemoryAllocatorTLSF::Create(int Size, void* pStorage, int DefaultAlignment
 	if (!pStorage)
 		pStorage = m_pSystemStorage = malloc(Size);
 
-	m_hPool = tlsf_create(pStorage, Size);
+	m_hPool = tlsf_create_with_pool(pStorage, Size);
 	m_DefaultAlignment = DefaultAlignment;
 }
 
@@ -48,7 +48,7 @@ void FMemoryAllocatorTLSF::Create(int Size, void* pStorage, int DefaultAlignment
 // ----------------------------------------------------------------
 bool FMemoryAllocatorTLSF::CheckHeap()
 {
-	return !tlsf_check_heap(m_hPool);
+	return !tlsf_check(m_hPool);
 }
 
 // ----------------------------------------------------------------
