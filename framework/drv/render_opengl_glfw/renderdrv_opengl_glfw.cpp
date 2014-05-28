@@ -58,7 +58,7 @@ bool FRenderDriver_OpenGL_GLFW::Install(int Width, int Height, int Flags, const 
 
 	glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 4);
-	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 4);
+	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
 	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 1);
 	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
