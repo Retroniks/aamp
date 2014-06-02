@@ -47,14 +47,14 @@ public:
 	void AddToDeleteQueue(FRenderBackendResource*);
 	void ProcessDeleteQueue();
 
-	static int TranslateUsage(FRenderDriverUsage);
-	static int TranslateDataType(FRenderDriverDataType);
+	static int TranslateUsage(FRenderUsage);
+	static int TranslateDataType(FRenderDataType);
 	static int TranslateClearFlags(int);
-	static int TranslateStencilOp(FRenderDriverStencilOp);
+	static int TranslateStencilOp(FRenderStencilOp);
 	static int TranslateStencilTest(FRenderTest);
-	static int TranslateTexFormat(FRenderTextureFormat);
-	static int TranslateTexClamp(FRenderTextureClamp);
-	static int TranslateTexture(FRenderTextureType);
+	static int TranslateTextureFormat(FRenderTextureFormat);
+	static int TranslateTextureClamp(FRenderTextureClamp);
+	static int TranslateTextureType(FRenderTextureType);
 	static int TranslatePrimitive(FRenderPrimitive);
 	static int TranslateBufferType(FRenderBufferType);
 

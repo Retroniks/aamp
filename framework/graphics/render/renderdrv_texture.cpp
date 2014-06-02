@@ -22,6 +22,8 @@ static FRenderTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 			return F_RENDER_TEXTURE_FMT_RGB8;
 		case FBitmap::FMT_RGBA8:
 			return F_RENDER_TEXTURE_FMT_RGBA8;
+		case FBitmap::FMT_RGB32F:
+			return F_RENDER_TEXTURE_FMT_RGB16F;
 	}
 
 	F_BREAKPOINT;
@@ -88,7 +90,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 
 	if (pData)
 	{
-		int nBytes = Width * Height * FRenderDriver::GetFormatTexelSize(Format);
+		const int nBytes = Width * Height * FRenderDriver::GetFormatBytesPerPixel(Format);
 		pDataCopy = new uint8 [nBytes];
 		FMemCopy(pDataCopy, pData, nBytes);
 	}

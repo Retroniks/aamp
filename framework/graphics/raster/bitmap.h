@@ -59,10 +59,11 @@ public:
 	enum LFormat
 	{
 		FMT_UNASSIGNED,
-		FMT_GREY8,			// 8-bit
-		FMT_PALETTE8,		// 8-bit
-		FMT_RGB8,			// 24-bit
-		FMT_RGBA8,			// 32-bit
+		FMT_GREY8,				// 8-bit
+		FMT_PALETTE8,			// 8-bit
+		FMT_RGB8,				// 24-bit
+		FMT_RGBA8,				// 32-bit
+		FMT_RGB32F,				// 96-bit float - limited support
 		MAX_FORMATS
 	};
 
@@ -71,57 +72,92 @@ public:
 	FBitmap(const FBitmap&);
 	~FBitmap();
 
+	// Create bitmap
 	bool Create(LFormat Format, int Width, int Height, void* pData = nullptr);
+	// Destroy bitmap
 	void Destroy();
 
+	// Read from input stream
 	bool Read(FInputStream&);
+	// Read from file
 	bool Read(const FString& Filename);
+	// Write to file
 	bool Write(const FString& Filename) const;
 
+	// Clear all pixels to 0
 	void ClearToBlack();
+	// Clear all pixels to the given color
 	void ClearToColor(const FColor32& Color);
-
+	// Blit sub-rectangle to another bitmap
 	void Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size);
 
-	void SetRawData(uint8* pData);
+	// Set palette to use with the format FMT_PALETTE8
 	void SetPalette(const FPaletteSP&);
+	// Set pixel color. Coordinate must be inside the bitmap boundaries
 	void SetPixel(int x, int y, const FColor32& Color);
+	// Set pixel color. Will handle coordinates outside the bitmap boundaries
 	void SetPixelSafe(int x, int y, const FColor32& Color);
+	// Set 8-bit pixel value. Coordinate must be inside the bitmap boundaries
 	void SetPixel8(int x, int y, uint8 Color);
+	// Set 8-bit pixel value. Will handle coordinates outside the bitmap boundaries
 	void SetPixel8Safe(int x, int y, uint8 Color);
+	// Set pixel color for float formats. Coordinate must be inside the bitmap boundaries
+	void SetPixelF(int x, int y, const FColor128f& Color);
+	// Set pixel color for float formats. Will handle coordinates outside the bitmap boundaries
+	void SetPixelFSafe(int x, int y, const FColor128f& Color);
+	// Returns the 8-bit value at the given pixel coordinate
 	uint8 GetPixel8(int x, int y) const;
+	// Returns the 32-bit color at the given pixel coordinate
 	FColor32 GetPixel(int x, int y) const;
-	FColor32 GetPixelSafe(int x, int y) const;
-	FColor32 MakeColor(int r, int g, int b, int a = 255);
+	// Returns the 127-bit float color at the given pixel coordinate
+	FColor128f GetPixelF(int x, int y) const;
 
+	// TBA
 	void ApplyFilter(const LFilter& Filter);
+	// TBA
 	void ApplyFilter(const LFilter& Filter, FBitmap& rOutput);
 
+	// Generate mipmap
 	void GenerateMipmap(FBitmap& rDest, int MipLevel) const;
+	// Generate normal map
 	void GenerateNormalMap(FBitmap& rDest, fp32 Slope = 255.0f);
 
+	// Returns true if the bitmap is valid/created
 	bool IsValid() const;
-	int GetPitch() const { return m_Width; }
+	// Returns byte pitch of a horizontal row
+	int GetPitch() const { return m_Pitch; }
+	// Return width
 	int GetWidth() const { return m_Width; }
+	// Return height
 	int GetHeight() const { return m_Height; }
+	// Return bits per pixel of the selected format
 	int GetBitsPerPixel() const { return m_BytesPerPixel << 3; }
+	// Return bytes per pixel of the selected format
 	int GetBytesPerPixel() const { return m_BytesPerPixel; }
-	int GetDataSize() const { return m_Width * m_Height * m_BytesPerPixel; }
+	// Return width and height as a pair
 	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
-	uint8* GetDataPtr() { return m_pData; }
-	const uint8* GetDataPtr() const { return m_pData; }
+	// Returns the total data size
+	int GetDataSize() const { return m_Height * m_Pitch; }
+	// Returns the raw pointer to bitmap data
+	void* GetDataPtr() { return m_pData; }
+	// Returns the raw pointer to bitmap data
+	const void* GetDataPtr() const { return m_pData; }
+	// Return palette
 	FPaletteSP GetPalette() const { return m_Palette; }
+	// Return format
 	LFormat GetFormat() const { return m_Format; }
 
+	// Copy bitmap operator
 	void operator = (const FBitmap&);
 
 private:
 	void RepeatPosition(int& rX, int& rY);
 
 	FPaletteSP m_Palette;
-	uint8* m_pData;
-	int16 m_Width;
-	int16 m_Height;
+	void* m_pData;
+	int32 m_Width;
+	int32 m_Height;
+	int32 m_Pitch;
 	uint8 m_BytesPerPixel;
 	LFormat m_Format : 8;
 };

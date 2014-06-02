@@ -88,9 +88,10 @@ enum FRenderTextureFormat
 	F_RENDER_TEXTURE_FMT_SRGB8_A8,											// Integer format
 	F_RENDER_TEXTURE_FMT_R16F,												// Float format
 	F_RENDER_TEXTURE_FMT_R32F,												// Float format
+	F_RENDER_TEXTURE_FMT_RGB16F,											// Float format
 	F_RENDER_TEXTURE_FMT_RGBA16F,											// Float format
-	F_RENDER_TEXTURE_FMT_RGBA32F,											// Float format
-
+	F_RENDER_TEXTURE_FMT_R11F_G11F_B10F,									// Float format
+	
 	F_RENDER_TEXTURE_FMT_Z16 = R_RENDER_ZFMT_BIT,							// 16-bit depth
 	F_RENDER_TEXTURE_FMT_Z24,												// 24-bit depth
 	F_RENDER_TEXTURE_FMT_Z32,												// 32-bit depth
@@ -151,7 +152,7 @@ enum FRenderTest
 };
 
 // Stencil operations
-enum FRenderDriverStencilOp
+enum FRenderStencilOp
 {
 	F_RENDER_STENCILOP_ZERO,
 	F_RENDER_STENCILOP_KEEP,
@@ -164,7 +165,7 @@ enum FRenderDriverStencilOp
 };
 
 // Blend operations
-enum FRenderDriverBlend
+enum FRenderBlendOp
 {
 	F_RENDER_BLEND_ZERO,
 	F_RENDER_BLEND_ONE,
@@ -179,7 +180,7 @@ enum FRenderDriverBlend
 };
 
 // Blend modes
-enum FRenderDriverBlendMode
+enum FRenderBlendMode
 {
 	F_RENDER_BLENDMODE_REPLACE,												// sc
 	F_RENDER_BLENDMODE_ADD,													// sc + dc
@@ -191,7 +192,7 @@ enum FRenderDriverBlendMode
 };
 
 // Data types
-enum FRenderDriverDataType
+enum FRenderDataType
 {
 	F_RENDER_DATATYPE_INT8,
 	F_RENDER_DATATYPE_INT16,
@@ -203,14 +204,14 @@ enum FRenderDriverDataType
 };
 
 // Buffer usage
-enum FRenderDriverUsage
+enum FRenderUsage
 {
 	F_RENDER_USAGE_STATIC,													// Static usage. Fill once render many
 	F_RENDER_USAGE_DYNAMIC													// Dynamic usage. Fill many render many
 };
 
 // Vertex attributes
-enum FRenderDriverVertexAttrib
+enum FRenderVertexAttrib
 {
 	F_RENDER_VATTRIB_POSITION,												// "VPosition"
 	F_RENDER_VATTRIB_NORMAL,												// "VNormal"
@@ -222,7 +223,7 @@ enum FRenderDriverVertexAttrib
 };
 
 // Vertex attributes bits
-enum FRenderDriverVertexAttribBit
+enum FRenderVertexAttribBit
 {
 	F_RENDER_VATTRIB_BIT_POSITION			= F_BIT(0),
 	F_RENDER_VATTRIB_BIT_NORMAL				= F_BIT(1),
@@ -256,7 +257,7 @@ enum FRenderLocalDataUsage
 };
 
 // Commands
-enum FRenderDriverCommand
+enum FRenderCommandType
 {
 	F_RENDER_COMMAND_CHAIN,													// Chain of commands
 	F_RENDER_COMMAND_CLEAR,													// Clear buffers
@@ -288,7 +289,7 @@ struct FRenderCommand
 	// Attributes, can be null
 	FRenderAttrib const* m_pAttrib;
 	// Command id
-	FRenderDriverCommand m_Type : 4;
+	FRenderCommandType m_Type : 4;
 };
 
 // ----------------------------------------------------------------
@@ -468,7 +469,7 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRenderBufferType Type, FRenderDriverUsage Usage, int ByteWidth);
+	void Create(FRenderBufferType Type, FRenderUsage Usage, int ByteWidth);
 	// Create a reference to a larger buffer
 	void Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer
@@ -483,7 +484,7 @@ public:
 	// Used to update buffer content
 	LPendingUpdate m_PendingUpdate;
 
-	FRenderDriverUsage m_Usage;
+	FRenderUsage m_Usage;
 	FRenderBufferType m_Type;
 
 	int32 m_ByteOffset;
@@ -509,7 +510,7 @@ public:
 	// Destroy geometry
 	void Destroy();
 	// Declare vertex attribute properties
-	void DeclareVertexAttrib(FRenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDriverDataType = F_RENDER_DATATYPE_FLOAT32);
+	void DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDataType = F_RENDER_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
 	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
@@ -615,7 +616,7 @@ public:
 	// Sets face culling mode
 	void SetFaceCull(FRenderFaceCull FaceCull) { m_FaceCull = FaceCull; }
 	// Sets blend mode
-	void SetBlendMode(FRenderDriverBlendMode BlendMode) { m_BlendMode = BlendMode;}
+	void SetBlendMode(FRenderBlendMode BlendMode) { m_BlendMode = BlendMode;}
 	// Sets raster mode
 	void SetRasterMode(FRenderRasterMode RasterMode) { m_RasterMode = RasterMode;}
 	// Sets depth offset values (0 - 15)
@@ -635,11 +636,11 @@ public:
 	// Sets stencil test mode for front faces
 	void SetStencilTestFront(FRenderTest Test, int Ref, int Mask);
 	// Sets stencil operation for both back and front faces
-	void SetStencilOp(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
+	void SetStencilOp(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
 	// Sets stencil operator for back faces
-	void SetStencilOpBack(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
+	void SetStencilOpBack(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
 	// Sets stencil operator for front faces
-	void SetStencilOpFront(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass);
+	void SetStencilOpFront(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
 	// Set scissor rectangle
 	void SetScissorRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
@@ -720,5 +721,5 @@ public:
 	virtual const FRenderDriverStats& GetInfo() const pure;
 
 	// Returns the number of bytes per texel of specific color format
-	static int GetFormatTexelSize(FRenderTextureFormat);
+	static int GetFormatBytesPerPixel(FRenderTextureFormat);
 };

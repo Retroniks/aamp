@@ -82,7 +82,7 @@ void FRenderAttrib::SetStencilTestFront(FRenderTest Test, int Ref, int Mask)
 // Function:	SetStencilOp
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilOp(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass)
+void FRenderAttrib::SetStencilOp(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass)
 {
 	SetStencilOpBack(StencilFail, ZFail, ZPass);
 	SetStencilOpFront(StencilFail, ZFail, ZPass);
@@ -92,7 +92,7 @@ void FRenderAttrib::SetStencilOp(FRenderDriverStencilOp StencilFail, FRenderDriv
 // Function:	SetStencilOpBack
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilOpBack(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass)
+void FRenderAttrib::SetStencilOpBack(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass)
 {
 	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -101,7 +101,7 @@ void FRenderAttrib::SetStencilOpBack(FRenderDriverStencilOp StencilFail, FRender
 // Function:	SetStencilOpFront
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilOpFront(FRenderDriverStencilOp StencilFail, FRenderDriverStencilOp ZFail, FRenderDriverStencilOp ZPass)
+void FRenderAttrib::SetStencilOpFront(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass)
 {
 	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -176,23 +176,24 @@ void FRenderAttrib::ClearTextures()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	GetFormatTexelSize
+// Function:	GetFormatBytesPerPixel
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver::GetFormatTexelSize(FRenderTextureFormat Fmt)
+int FRenderDriver::GetFormatBytesPerPixel(FRenderTextureFormat Fmt)
 {
 	switch (Fmt)
 	{
-		case F_RENDER_TEXTURE_FMT_R8:			return 1;
-		case F_RENDER_TEXTURE_FMT_RGB8:		return 3;
-		case F_RENDER_TEXTURE_FMT_RGBA8:		return 4;
-		case F_RENDER_TEXTURE_FMT_RGB10_A2:	return 4;
-		case F_RENDER_TEXTURE_FMT_SRGB8:		return 3;
-		case F_RENDER_TEXTURE_FMT_SRGB8_A8:	return 4;
-		case F_RENDER_TEXTURE_FMT_R16F:		return 2;
-		case F_RENDER_TEXTURE_FMT_R32F:		return 4;
-		case F_RENDER_TEXTURE_FMT_RGBA16F:	return 4*2;
-		case F_RENDER_TEXTURE_FMT_RGBA32F:	return 4*4;
+		case F_RENDER_TEXTURE_FMT_R8:				return 1;
+		case F_RENDER_TEXTURE_FMT_RGB8:				return 3;
+		case F_RENDER_TEXTURE_FMT_RGBA8:			return 4;
+		case F_RENDER_TEXTURE_FMT_RGB10_A2:			return 4;
+		case F_RENDER_TEXTURE_FMT_SRGB8:			return 3;
+		case F_RENDER_TEXTURE_FMT_SRGB8_A8:			return 4;
+		case F_RENDER_TEXTURE_FMT_R16F:				return 4;
+		case F_RENDER_TEXTURE_FMT_R32F:				return 4;
+		case F_RENDER_TEXTURE_FMT_RGB16F:			return 3*4;
+		case F_RENDER_TEXTURE_FMT_RGBA16F:			return 4*4;
+		case F_RENDER_TEXTURE_FMT_R11F_G11F_B10F:	return 3*4;
 	}
 
 	F_BREAKPOINT;

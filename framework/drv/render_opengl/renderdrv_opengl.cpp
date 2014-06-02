@@ -88,17 +88,16 @@ public:
 	{
 		F_ASSERT(pTexture != nullptr);
 
-		int TexFlags = pTexture->m_Flags;
-
 		glGenTextures(1, &m_hTextureGL);
 		glBindTexture(GL_TEXTURE_2D, m_hTextureGL);
 
 		SetGLClamp(pTexture->m_Clamp);
 		SetGLFilter(pTexture->m_Filter);
 
-		GLenum TypeGL = GetGLType(pTexture->m_Format);
-		GLenum FormatGL = GetGLFormat(pTexture->m_Format);
-		GLint InternalFormatGL = FRenderDriver_OpenGL::TranslateTexFormat(pTexture->m_Format);
+		const int TexFlags = pTexture->m_Flags;
+		const GLenum TypeGL = GetGLType(pTexture->m_Format);
+		const GLenum FormatGL = GetGLFormat(pTexture->m_Format);
+		const GLint InternalFormatGL = FRenderDriver_OpenGL::TranslateTextureFormat(pTexture->m_Format);
 
 		glTexImage2D(GL_TEXTURE_2D, 0, InternalFormatGL, pTexture->m_Width, pTexture->m_Height, 0, FormatGL, TypeGL, pTextureData);
 
@@ -108,10 +107,6 @@ public:
 			//glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
-		}
-		else
-		{
-			F_ASSERT(!(TexFlags & F_RENDER_TEXTURE_FLAG_SHADOWMAP));
 		}
 
 		if (pTexture->HasMipmapFilter())
@@ -179,6 +174,9 @@ public:
 		{
 			case F_RENDER_TEXTURE_FMT_R16F:
 			case F_RENDER_TEXTURE_FMT_R32F:
+			case F_RENDER_TEXTURE_FMT_RGB16F:
+			case F_RENDER_TEXTURE_FMT_RGBA16F:
+			case F_RENDER_TEXTURE_FMT_R11F_G11F_B10F:
 				return GL_FLOAT;
 
 			case F_RENDER_TEXTURE_FMT_Z24_S8:
@@ -200,12 +198,13 @@ public:
 
 			case F_RENDER_TEXTURE_FMT_RGB8:
 			case F_RENDER_TEXTURE_FMT_SRGB8:
+			case F_RENDER_TEXTURE_FMT_RGB16F:
+			case F_RENDER_TEXTURE_FMT_R11F_G11F_B10F:
 				return GL_RGB;
 
 			case F_RENDER_TEXTURE_FMT_RGBA8:
 			case F_RENDER_TEXTURE_FMT_RGB10_A2:
 			case F_RENDER_TEXTURE_FMT_RGBA16F:
-			case F_RENDER_TEXTURE_FMT_RGBA32F:
 			case F_RENDER_TEXTURE_FMT_SRGB8_A8:
 				return GL_RGBA;
 
@@ -860,9 +859,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			int ZFail = (m_CachedState.m_StencilOpBack >> 4)  & 0xF;
 			int ZPass = (m_CachedState.m_StencilOpBack >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(FRenderDriverStencilOp(StencilFail));
-			ZFail = TranslateStencilOp(FRenderDriverStencilOp(ZFail));
-			ZPass = TranslateStencilOp(FRenderDriverStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(FRenderStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(FRenderStencilOp(ZFail));
+			ZPass = TranslateStencilOp(FRenderStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
@@ -875,9 +874,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			int ZFail = (m_CachedState.m_StencilOpFront >> 4)  & 0xF;
 			int ZPass = (m_CachedState.m_StencilOpFront >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(FRenderDriverStencilOp(StencilFail));
-			ZFail = TranslateStencilOp(FRenderDriverStencilOp(ZFail));
-			ZPass = TranslateStencilOp(FRenderDriverStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(FRenderStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(FRenderStencilOp(ZFail));
+			ZPass = TranslateStencilOp(FRenderStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
 		}
@@ -915,7 +914,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 				int nComp = (VertexAttrib >> 24) & 0xF;
 				int Type = (VertexAttrib >> 28) & 0xF;
 
-				Type = TranslateDataType((FRenderDriverDataType)Type);
+				Type = TranslateDataType((FRenderDataType)Type);
 				Offset += pGeometry->GetVertexBuffer()->m_ByteOffset;
 
 				glEnableVertexAttribArray(i);
@@ -1018,7 +1017,7 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 // Function:	TranslateUsage
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateUsage(FRenderDriverUsage VBType)
+int FRenderDriver_OpenGL::TranslateUsage(FRenderUsage VBType)
 {
 	switch (VBType)
 	{
@@ -1034,7 +1033,7 @@ int FRenderDriver_OpenGL::TranslateUsage(FRenderDriverUsage VBType)
 // Function:	TranslateDataType
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateDataType(FRenderDriverDataType DataType)
+int FRenderDriver_OpenGL::TranslateDataType(FRenderDataType DataType)
 {
 	switch (DataType)
 	{
@@ -1073,7 +1072,7 @@ int FRenderDriver_OpenGL::TranslateClearFlags(int ClearFlags)
 // Function:	TranslateStencilOp
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateStencilOp(FRenderDriverStencilOp StencilOp)
+int FRenderDriver_OpenGL::TranslateStencilOp(FRenderStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{
@@ -1113,28 +1112,29 @@ int FRenderDriver_OpenGL::TranslateStencilTest(FRenderTest StencilTest)
 }
 
 // ----------------------------------------------------------------
-// Function:	TranslateTexFormat
+// Function:	TranslateTextureFormat
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateTexFormat(FRenderTextureFormat FmtColor)
+int FRenderDriver_OpenGL::TranslateTextureFormat(FRenderTextureFormat FmtColor)
 {
 	switch (FmtColor)
 	{
-		case F_RENDER_TEXTURE_FMT_R8:		return GL_R8;
-		case F_RENDER_TEXTURE_FMT_RGB8:		return GL_RGB8;
-		case F_RENDER_TEXTURE_FMT_RGBA8:	return GL_RGBA8;
-		case F_RENDER_TEXTURE_FMT_RGB10_A2:	return GL_RGB10_A2;
-		case F_RENDER_TEXTURE_FMT_SRGB8:	return GL_SRGB8;
-		case F_RENDER_TEXTURE_FMT_SRGB8_A8:	return GL_SRGB8_ALPHA8;
-		case F_RENDER_TEXTURE_FMT_R16F:		return GL_R16F;
-		case F_RENDER_TEXTURE_FMT_R32F:		return GL_R32F;
-		case F_RENDER_TEXTURE_FMT_RGBA16F:	return GL_RGBA16F;
-		case F_RENDER_TEXTURE_FMT_RGBA32F:	return GL_RGBA32F;
+		case F_RENDER_TEXTURE_FMT_R8:				return GL_R8;
+		case F_RENDER_TEXTURE_FMT_RGB8:				return GL_RGB8;
+		case F_RENDER_TEXTURE_FMT_RGBA8:			return GL_RGBA8;
+		case F_RENDER_TEXTURE_FMT_RGB10_A2:			return GL_RGB10_A2;
+		case F_RENDER_TEXTURE_FMT_SRGB8:			return GL_SRGB8;
+		case F_RENDER_TEXTURE_FMT_SRGB8_A8:			return GL_SRGB8_ALPHA8;
+		case F_RENDER_TEXTURE_FMT_R16F:				return GL_R16F;
+		case F_RENDER_TEXTURE_FMT_R32F:				return GL_R32F;
+		case F_RENDER_TEXTURE_FMT_RGB16F:			return GL_RGB16F;
+		case F_RENDER_TEXTURE_FMT_RGBA16F:			return GL_RGBA16F;
+		case F_RENDER_TEXTURE_FMT_R11F_G11F_B10F:	return GL_R11F_G11F_B10F;
 
-		case F_RENDER_TEXTURE_FMT_Z16:		return GL_DEPTH_COMPONENT16;
-		case F_RENDER_TEXTURE_FMT_Z24:		return GL_DEPTH_COMPONENT24;
-		case F_RENDER_TEXTURE_FMT_Z32:		return GL_DEPTH_COMPONENT32;
-		case F_RENDER_TEXTURE_FMT_Z24_S8:	return GL_DEPTH24_STENCIL8;
+		case F_RENDER_TEXTURE_FMT_Z16:				return GL_DEPTH_COMPONENT16;
+		case F_RENDER_TEXTURE_FMT_Z24:				return GL_DEPTH_COMPONENT24;
+		case F_RENDER_TEXTURE_FMT_Z32:				return GL_DEPTH_COMPONENT32;
+		case F_RENDER_TEXTURE_FMT_Z24_S8:			return GL_DEPTH24_STENCIL8;
 	}
 
 	F_BREAKPOINT;
@@ -1142,10 +1142,10 @@ int FRenderDriver_OpenGL::TranslateTexFormat(FRenderTextureFormat FmtColor)
 }
 
 // ----------------------------------------------------------------
-// Function:	TranslateTexClamp
+// Function:	TranslateTextureClamp
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateTexClamp(FRenderTextureClamp TexClamp)
+int FRenderDriver_OpenGL::TranslateTextureClamp(FRenderTextureClamp TexClamp)
 {
 	switch (TexClamp)
 	{
@@ -1158,10 +1158,10 @@ int FRenderDriver_OpenGL::TranslateTexClamp(FRenderTextureClamp TexClamp)
 }
 
 // ----------------------------------------------------------------
-// Function:	TranslateTexture
+// Function:	TranslateTextureType
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateTexture(FRenderTextureType Tex)
+int FRenderDriver_OpenGL::TranslateTextureType(FRenderTextureType Tex)
 {
 	switch (Tex)
 	{

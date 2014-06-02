@@ -34,7 +34,7 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Create(FRenderBufferType Type, FRenderDriverUsage Usage, int ByteWidth)
+void FRenderBuffer::Create(FRenderBufferType Type, FRenderUsage Usage, int ByteWidth)
 {
 	Destroy();
 
@@ -210,7 +210,7 @@ void FRenderGeometry::Destroy()
 // Function:	DeclareVertexAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderGeometry::DeclareVertexAttrib(FRenderDriverVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDriverDataType Type)
+void FRenderGeometry::DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 

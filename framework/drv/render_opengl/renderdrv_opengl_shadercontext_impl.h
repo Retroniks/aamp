@@ -6,6 +6,8 @@
 
 #include "renderdrv_opengl_shadercontext.h"
 
+#define F_ENABLE_RELOAD_SHADERS
+
 // ----------------------------------------------------------------
 // Name:		FShaderContext_OpenGL
 // Description: N/A
@@ -68,7 +70,7 @@ void FShaderContext_OpenGL::LoadShaders(const FString& Path)
 // ----------------------------------------------------------------
 void FShaderContext_OpenGL::ReloadShaders()
 {
-#ifndef F_CONFIG_RELEASE
+#ifdef F_ENABLE_RELOAD_SHADERS
 	DeleteShaderPrograms();
 
 	for (int i = 0; i < m_ShaderFilenames.GetLength(); i++)
@@ -116,7 +118,7 @@ void FShaderContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const FPath
 
 	if (LoadShader(CompletePath))
 	{
-#ifndef F_CONFIG_RELEASE
+#ifdef F_ENABLE_RELOAD_SHADERS
 		m_ShaderFilenames.PushBack(CompletePath);
 #endif
 	}

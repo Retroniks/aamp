@@ -187,7 +187,7 @@ void FGUISkin::PaintIcon32(FCanvas* pCanvas, const ivec2& Position, int iIcon) c
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUISkin::Paint(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, FRenderDriverBlendMode BlendMode) const
+void FGUISkin::Paint(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, FRenderBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -201,7 +201,7 @@ void FGUISkin::Paint(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Po
 // Function:	PaintTileH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanvasRect& Rect, FRenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanvasRect& Rect, FRenderBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -245,7 +245,7 @@ void FGUISkin::PaintTileH(FCanvas* pCanvas, const FGUISkinPart& Part, const FCan
 // Function:	PaintTileV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, int h, FRenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec2& Position, int h, FRenderBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -288,7 +288,7 @@ void FGUISkin::PaintTileV(FCanvas* pCanvas, const FGUISkinPart& Part, const ivec
 // Function:	PaintTile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanvasRect& Rect, FRenderDriverBlendMode BlendMode) const
+void FGUISkin::PaintTile(FCanvas* pCanvas, const FGUISkinPart& Part, const FCanvasRect& Rect, FRenderBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;

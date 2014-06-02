@@ -945,12 +945,12 @@ public:
 		m_pData = new T [Length];
 	}
 
-	F_FORCEINLINE T* GetPtr()							{ return m_pData; }
-	F_FORCEINLINE int GetLength() const					{ return m_Length; }
-	F_FORCEINLINE const T* GetPtr() const				{ return m_pData; }
-	F_FORCEINLINE T& operator [] (int i)				{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE const T& operator [] (int i) const	{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE bool IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Length; }
+	F_FORCEINLINE T* GetPtr() { return m_pData; }
+	F_FORCEINLINE int GetLength() const { return m_Length; }
+	F_FORCEINLINE const T* GetPtr() const { return m_pData; }
+	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Length; }
 
 private:
 	FFixedArray(const FFixedArray<T>& v) { }

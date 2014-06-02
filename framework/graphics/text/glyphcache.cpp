@@ -29,7 +29,7 @@ static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGly
 static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Position)
 {
 	const uint8* pSrc = Glyph.m_pBitmap;
-	uint8* pDst = rBitmap.GetDataPtr() + Position.y*rBitmap.GetWidth() + Position.x;
+	uint8* pDst = (uint8*)rBitmap.GetDataPtr() + Position.y*rBitmap.GetWidth() + Position.x;
 
 	for (int y = 0; y < Glyph.m_Height; y++)
 	{
@@ -94,8 +94,7 @@ void FGlyphCache::BuildTexture()
 		{
 			for (int x = Width; x--;)
 			{
-				int Alpha = m_Bitmap.GetDataPtr()[y * Width + x];
-
+				const int Alpha = m_Bitmap.GetPixel8(x, y);
 				BitmapRGBA.SetPixel(x, y, FColor32(255, 255, 255, Alpha));
 			}
 		}

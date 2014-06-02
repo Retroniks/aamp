@@ -11,7 +11,7 @@
 // Function:	PaintInnerMargin
 // Description: N/A
 // ----------------------------------------------------------------
-void FCanvas::PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32& Color, FRenderDriverBlendMode BlendMode)
+void FCanvas::PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32& Color, FRenderBlendMode BlendMode)
 {
 	const ivec2& Min = Rect.GetTopLeftPosition();
 	const ivec2& Max = Rect.GetBottomRightPosition();
@@ -26,7 +26,7 @@ void FCanvas::PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Mar
 // Function:	PaintTextureStretched
 // Description: N/A
 // ----------------------------------------------------------------
-void FCanvas::PaintTextureStretched(const FCanvasRect& Rect, FTexture* pTexture, const FColor32& Color, FRenderDriverBlendMode BlendMode)
+void FCanvas::PaintTextureStretched(const FCanvasRect& Rect, FTexture* pTexture, const FColor32& Color, FRenderBlendMode BlendMode)
 {
 	FCanvasRect UvRect(0, 0, pTexture->GetWidth(), pTexture->GetHeight());
 	PaintTextureStretched(Rect, UvRect, pTexture, Color, BlendMode);

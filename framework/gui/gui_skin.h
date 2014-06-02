@@ -94,10 +94,10 @@ public:
 	void PaintIcon16(FCanvas*, const ivec2& Position, int iIcon) const;
 	void PaintIcon32(FCanvas*, const ivec2& Position, int iIcon) const;
 
-	void Paint(FCanvas*, const FGUISkinPart&, const ivec2& Position, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void PaintTile(FCanvas*, const FGUISkinPart&, const FGUIRect&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void PaintTileH(FCanvas*, const FGUISkinPart&, const FGUIRect&, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
-	void PaintTileV(FCanvas*, const FGUISkinPart&, const ivec2& Position, int Height, FRenderDriverBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void Paint(FCanvas*, const FGUISkinPart&, const ivec2& Position, FRenderBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void PaintTile(FCanvas*, const FGUISkinPart&, const FGUIRect&, FRenderBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void PaintTileH(FCanvas*, const FGUISkinPart&, const FGUIRect&, FRenderBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
+	void PaintTileV(FCanvas*, const FGUISkinPart&, const ivec2& Position, int Height, FRenderBlendMode = F_RENDER_BLENDMODE_ALPHABLEND) const;
 
 	//FFont* GetFont(FGUIFont Font);
 	int GetFontSize() const { return m_FontSize; }

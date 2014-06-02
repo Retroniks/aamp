@@ -14,7 +14,7 @@
 #include <framework/graphics/util/color.h>
 #include "bitmap.h"
 
-static int8 g_pFormatToBPP[FBitmap::MAX_FORMATS] = { 0, 1, 1, 3, 4 };
+static int8 g_pFormatToBPP[FBitmap::MAX_FORMATS] = { 0, 1, 1, 3, 4, 12 };
 
 static uint32 g_Hash_BMP = FHash32("bmp");
 static uint32 g_Hash_TGA = FHash32("tga");
@@ -43,7 +43,9 @@ FBitmap::LFilter::LFilter()
 // ----------------------------------------------------------------
 FBitmap::FBitmap()
 {
-	m_Width = m_Height = 0;
+	m_Width = 0;
+	m_Height = 0;
+	m_Pitch = 0;
 	m_BytesPerPixel = 0;
 	m_Format = FMT_UNASSIGNED;
 	m_pData = nullptr;
@@ -82,9 +84,9 @@ bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 	m_Height = Height;
 	m_Format = Format;
 	m_BytesPerPixel = g_pFormatToBPP[Format];
+	m_Pitch = m_Width * m_BytesPerPixel;
 
-	int nBytes = m_Width * m_Height * m_BytesPerPixel;
-
+	const int nBytes = m_Width * m_Height * m_BytesPerPixel;
 	m_pData = new uint8 [nBytes];
 
 	if (pData)
@@ -190,7 +192,9 @@ bool FBitmap::Write(const FString& Filename) const
 // ----------------------------------------------------------------
 void FBitmap::Destroy()
 {
-	m_Width = m_Height = 0;
+	m_Width = 0;
+	m_Height = 0;
+	m_Pitch = 0;
 	m_BytesPerPixel = 0;
 	m_Format = FMT_UNASSIGNED;
 	m_Palette.Reset();
@@ -227,17 +231,13 @@ void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 	F_ASSERT(Size.x > 0 && Size.y > 0);
 
 	// Adjust source rectangle
-	ivec2 SrcAdjust(SrcPos.x < 0 ? -SrcPos.x : 0,
-					SrcPos.y < 0 ? -SrcPos.y : 0);
-
+	const ivec2 SrcAdjust(SrcPos.x < 0 ? -SrcPos.x : 0, SrcPos.y < 0 ? -SrcPos.y : 0);
 	SrcPos += SrcAdjust;
 	DstPos += SrcAdjust;
 	Size -= SrcAdjust;
 
 	// Adjust destination rectangle
-	ivec2 DstAdjust(DstPos.x < 0 ? -DstPos.x : 0,
-					DstPos.y < 0 ? -DstPos.y : 0);
-
+	const ivec2 DstAdjust(DstPos.x < 0 ? -DstPos.x : 0, DstPos.y < 0 ? -DstPos.y : 0);
 	SrcPos += DstAdjust;
 	DstPos += DstAdjust;
 	Size -= DstAdjust;
@@ -246,17 +246,17 @@ void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 	Size.x = FMin(Size.x, m_Width - SrcPos.x, rDstBitmap.m_Width - DstPos.x);
 	Size.y = FMin(Size.y, m_Height - SrcPos.y, rDstBitmap.m_Height - DstPos.y);
 
-	int ByteWidth = Size.x * m_BytesPerPixel;
-	int SrcByteWidth = m_Width * m_BytesPerPixel;
-	int DstByteWidth = rDstBitmap.m_Width * m_BytesPerPixel;
-	uint8* pSrc = m_pData + SrcPos.y*SrcByteWidth + SrcPos.x*m_BytesPerPixel;
-	uint8* pDst = rDstBitmap.m_pData + DstPos.y*DstByteWidth + DstPos.x*m_BytesPerPixel;
+	const int ByteWidth = Size.x * m_BytesPerPixel;
+	const int SrcPitch = GetPitch();
+	const int DstPitch = rDstBitmap.GetPitch();
+	uint8* pSrc = (uint8*)m_pData + SrcPos.y*SrcPitch + SrcPos.x*m_BytesPerPixel;
+	uint8* pDst = (uint8*)rDstBitmap.m_pData + DstPos.y*DstPitch + DstPos.x*m_BytesPerPixel;
 
 	for (int i = Size.y; i--;)
 	{
 		FMemCopy(pDst, pSrc, ByteWidth);
-		pSrc += SrcByteWidth;
-		pDst += DstByteWidth;
+		pSrc += SrcPitch;
+		pDst += DstPitch;
 	}
 }
 
@@ -268,7 +268,7 @@ void FBitmap::SetPixel(int x, int y, const FColor32& Color)
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
-	uint8* pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
+	uint8* pDest = (uint8*)m_pData + m_BytesPerPixel * (y * m_Width + x);
 
 	if (m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8)
 	{
@@ -287,6 +287,8 @@ void FBitmap::SetPixel(int x, int y, const FColor32& Color)
 		*pDest++ = Color.GetBlueI8();
 		*pDest = Color.GetAlphaI8();
 	}
+	else
+		F_BREAKPOINT; // Unsupported format
 }
 
 // ----------------------------------------------------------------
@@ -305,9 +307,10 @@ void FBitmap::SetPixelSafe(int x, int y, const FColor32& Color)
 // ----------------------------------------------------------------
 void FBitmap::SetPixel8(int x, int y, uint8 Color)
 {
+	F_ASSERT(m_BytesPerPixel == 1);
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
-	uint8* pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
+	uint8* pDest = (uint8*)m_pData + y * m_Width + x;
 	*pDest = Color;
 }
 
@@ -322,6 +325,49 @@ void FBitmap::SetPixel8Safe(int x, int y, uint8 Color)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetPixelF
+// Description: N/A
+// ----------------------------------------------------------------
+void FBitmap::SetPixelF(int x, int y, const FColor128f& Color)
+{
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+
+	fp32* pDest = reinterpret_cast<fp32*>((uint8*)m_pData + m_BytesPerPixel * (y * m_Width + x));
+
+	if (m_Format == FMT_RGB32F)
+	{
+		*pDest++ = Color.GetRedF32();
+		*pDest++ = Color.GetGreenF32();
+		*pDest = Color.GetBlueF32();
+	}
+	else
+		F_BREAKPOINT; // Unsupported format
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPixelFSafe
+// Description: N/A
+// ----------------------------------------------------------------
+void FBitmap::SetPixelFSafe(int x, int y, const FColor128f& Color)
+{
+	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
+		SetPixelF(x, y, Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPixel8
+// Description: N/A
+// ----------------------------------------------------------------
+uint8 FBitmap::GetPixel8(int x, int y) const
+{
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(m_BytesPerPixel == 1);
+
+	uint8* pSrc = (uint8*)m_pData + y * m_Width + x;
+	return *pSrc;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetPixel
 // Description: N/A
 // ----------------------------------------------------------------
@@ -330,7 +376,7 @@ FColor32 FBitmap::GetPixel(int x, int y) const
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	FColor32 Color;
-	uint8* pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
+	uint8* pSrc = (uint8*)m_pData + m_BytesPerPixel * (y * m_Width + x);
 
 	if (m_Format == FMT_GREY8)
 	{
@@ -357,33 +403,34 @@ FColor32 FBitmap::GetPixel(int x, int y) const
 		Color.SetBlueI8(*pSrc++);
 		Color.SetAlphaI8(*pSrc);
 	}
+	else
+		F_BREAKPOINT; // Unsupported format
 
 	return Color;
 }
 
 // ----------------------------------------------------------------
-// Function:	GetPixel8
+// Function:	GetPixelF
 // Description: N/A
 // ----------------------------------------------------------------
-uint8 FBitmap::GetPixel8(int x, int y) const
+FColor128f FBitmap::GetPixelF(int x, int y) const
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
-	F_ASSERT(m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8);
 
-	uint8* pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
-	return *pSrc;
-}
+	FColor128f Color;
+	fp32* pSrc = reinterpret_cast<fp32*>((uint8*)m_pData + m_BytesPerPixel * (y * m_Width + x));
 
-// ----------------------------------------------------------------
-// Function:	GetPixelSafe
-// Description: N/A
-// ----------------------------------------------------------------
-FColor32 FBitmap::GetPixelSafe(int x, int y) const
-{
-	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
-		return GetPixel(x, y);
+	if (m_Format == FMT_RGB32F)
+	{
+		Color.SetRedF32(*pSrc++);
+		Color.SetGreenF32(*pSrc++);
+		Color.SetBlueF32(*pSrc);
+		Color.SetAlphaF32(1.0f);
+	}
+	else
+		F_BREAKPOINT; // Unsupported format
 
-	return F_COLOR_BLACK;
+	return Color;
 }
 
 // ----------------------------------------------------------------
@@ -393,16 +440,6 @@ FColor32 FBitmap::GetPixelSafe(int x, int y) const
 bool FBitmap::IsValid() const
 {
 	return m_Width > 0 && m_Height > 0 && m_pData != nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetRawData
-// Description: N/A
-// ----------------------------------------------------------------
-void FBitmap::SetRawData(uint8* pData)
-{
-	F_ASSERT(m_pData != nullptr && pData != nullptr);
-	FMemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
 }
 
 // ----------------------------------------------------------------
