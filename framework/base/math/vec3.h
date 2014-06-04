@@ -58,6 +58,7 @@ public:
 	void NormalizeSafe();
 
 	bool IsNormalized() const { return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
+	bool IsOrthogonal(const FVector3& v) const { return FMath::Abs(Dot(*this, v)) < 0.001f; }
 
 public:
 	T x,y,z;
@@ -119,6 +120,17 @@ F_FORCEINLINE FVector3<T> NormalizeSafe(const FVector3<T>& v)
 	FVector3<T> Copy(v);
 	Copy.NormalizeSafe();
 	return Copy;
+}
+
+// ----------------------------------------------------------------
+// Function:	OrthoNormalize
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FVector3<T> OrthoNormalize(const FVector3<T>& Input, const FVector3<T>& Reference)
+{
+	// Gram-Schmidt orthogonalization
+	return NormalizeSafe(Input - Reference * Dot(Input, Reference));
 }
 
 // ----------------------------------------------------------------
