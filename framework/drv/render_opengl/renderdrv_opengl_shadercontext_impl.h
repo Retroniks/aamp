@@ -219,9 +219,9 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 	FString GeometryProgramSource;
 	FString FragmentProgramSource;
 
-	bool bVertexProgramPresent = ShaderContent.m_VertexProgramSource.GetLength() > 0;
-	bool bGeometryProgramPresent = ShaderContent.m_GeometryProgramSource.GetLength() > 0;
-	bool bFragmentProgramPresent = ShaderContent.m_FragmentProgramSource.GetLength() > 0;
+	const bool bVertexProgramPresent = ShaderContent.m_VertexProgramSource.GetLength() > 0;
+	const bool bGeometryProgramPresent = ShaderContent.m_GeometryProgramSource.GetLength() > 0;
+	const bool bFragmentProgramPresent = ShaderContent.m_FragmentProgramSource.GetLength() > 0;
 
 	if (bVertexProgramPresent)
 	{
@@ -400,12 +400,15 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 	FString Line;
 	LSection Section = InitialSection;
 
+	int LineNumber = 1;
+	bool bInsertLineNumberHint = false;
 	bool bGeometryProgramPresent = false;
 
 	// Read file
 	while (!rStream.IsEOF())
 	{
 		FStreamUtil::ReadLine(rStream, Line);
+		LineNumber++;
 
 		// #include
 		if (Line.BeginsWith("#include "))
@@ -428,6 +431,8 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 			}
 
 			ParseShader(FileStream, Path, rOutput, Section);
+
+			bInsertLineNumberHint = true;
 		}
 		// Setup
 		else if (Line == "#setup")
@@ -438,22 +443,26 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 		else if (Line == "#allprogram")
 		{
 			Section = SECTION_ALLPROGRAM;
+			bInsertLineNumberHint = true;
 		}
 		// Vertex Shader
 		else if (Line == "#vertexprogram")
 		{
 			Section = SECTION_VERTEXPROGRAM;
+			bInsertLineNumberHint = true;
 		}
 		// Vertex Shader
 		else if (Line == "#geometryprogram")
 		{
 			Section = SECTION_GEOMETRYPROGRAM;
+			bInsertLineNumberHint = true;
 			bGeometryProgramPresent = true;
 		}
 		// Fragment Shader
 		else if (Line == "#fragmentprogram")
 		{
 			Section = SECTION_FRAGMENTPROGRAM;
+			bInsertLineNumberHint = true;
 		}
 		else if (Section == SECTION_SETUP)
 		{
@@ -463,18 +472,26 @@ void FShaderContext_OpenGL::ParseShader(FInputStream& rStream, const FPath& Path
 		{
 			Line += '\n';
 
-			if (Section == SECTION_ALLPROGRAM)
-			{
+			if (Section == SECTION_VERTEXPROGRAM || Section == SECTION_ALLPROGRAM)
 				rOutput.m_VertexProgramSource += Line;
+			if (Section == SECTION_GEOMETRYPROGRAM || Section == SECTION_ALLPROGRAM)
 				rOutput.m_GeometryProgramSource += Line;
+			if (Section == SECTION_FRAGMENTPROGRAM || Section == SECTION_ALLPROGRAM)
 				rOutput.m_FragmentProgramSource += Line;
-			}
-			else if (Section == SECTION_VERTEXPROGRAM)
-				rOutput.m_VertexProgramSource += Line;
-			else if (Section == SECTION_GEOMETRYPROGRAM)
-				rOutput.m_GeometryProgramSource += Line;
-			else if (Section == SECTION_FRAGMENTPROGRAM)
-				rOutput.m_FragmentProgramSource += Line;
+		}
+
+		// Line number hinting
+		if (bInsertLineNumberHint)
+		{
+			const FString LinePreprocess = FStringFormat("#line %i", LineNumber);
+			if (Section == SECTION_VERTEXPROGRAM || Section == SECTION_ALLPROGRAM)
+				rOutput.m_VertexProgramSource += LinePreprocess;
+			if (Section == SECTION_GEOMETRYPROGRAM || Section == SECTION_ALLPROGRAM)
+				rOutput.m_GeometryProgramSource += LinePreprocess;
+			if (Section == SECTION_FRAGMENTPROGRAM || Section == SECTION_ALLPROGRAM)
+				rOutput.m_FragmentProgramSource += LinePreprocess;
+
+			bInsertLineNumberHint = false;
 		}
 	}
 
