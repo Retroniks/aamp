@@ -36,6 +36,8 @@ public:
 	F_FORCEINLINE explicit FVector4(T* p) { x = *p++; y = *p++; z = *p++; w = *p; }
 	// Constrcut from a 3-dimensional vector and a scalar
 	F_FORCEINLINE explicit FVector4(const FVector3<T>& xyz, T w = 1) { x = xyz.x; y = xyz.y; z = xyz.z; this->w = w; }
+	// Construct from a plane of another type
+	template <class T2> explicit FVector4(const FVector4<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; w = (T)a.w; }
 
 	// operator -
 	F_FORCEINLINE FVector4 operator - () const { return FVector4(-x, -y, -z, -w); }

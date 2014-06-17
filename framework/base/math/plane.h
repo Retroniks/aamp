@@ -61,6 +61,8 @@ public:
 	fp32 GetDistance(const vec3& Point) const { return Dot(m_PlaneCoeff, vec4(Point)); }
 	// Returns the closest point on this plane to the specified point
 	vec3 GetClosestPoint(const vec3& Point) const;
+	// Returns the plane coefficients
+	vec4 GetCoefficients() const { return m_PlaneCoeff; }
 
 	// Returns the plane coefficients
 	operator vec4& () { return m_PlaneCoeff; }
