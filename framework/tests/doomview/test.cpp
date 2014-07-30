@@ -9,7 +9,6 @@
 #include <framework/base/math/vec4.h>
 #include <framework/base/math/plane.h>
 #include <framework/base/math/linesegment.h>
-#include <framework/base/math/intersect.h>
 #include <framework/base/sys/sys.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/bitmap.h>
@@ -53,12 +52,12 @@ bool IsKeyDown(int Key)
 	return (GetAsyncKeyState(Key) & 0x8000) != 0;
 }
 
-int main()
+int FMain(int, const char**)
 {
 	DWad Wad;
-	Wad.Open("hexen.wad");
+	Wad.Open("heretic.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
+	FSharedPtr<DWorld> World = Wad.LoadMap("E1M1");
 	if (!World)
 		return 1;
 
@@ -166,8 +165,8 @@ int main()
 		dT = fp32(TimerRFPS.Reset());
 
 		{
-			fp32 t = (fp32)TimerFPS.Reset();
-			FLog::Print("FPS: %.0f (%.1f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
+			fp32 t = (fp32)TimerFPS.GetTime();
+			FLog::Print("PFPS: %.0f (%f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
 		}
 	}
 	while (!IsKeyDown('P'));

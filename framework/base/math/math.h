@@ -61,8 +61,10 @@ public:
 	static fp32 Pow(fp32, fp32);
 	// x^y
 	static fp64 Pow(fp64, fp64);
+	// 1/x
+	template <typename T> static F_FORCEINLINE T Rcp(T v) { return T(1) / v; }
 	// Square
-	template <typename T> static F_FORCEINLINE T Square(T v) { return v*v; }
+	template <typename T> static F_FORCEINLINE T Square(T v) { return v * v; }
 	// Square root
 	static fp32 Sqrt(fp32);
 	// Square root

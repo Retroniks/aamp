@@ -267,7 +267,7 @@ bool FColorPickerHSVComponent::OnMouseMove(const FArrangedWidget& ArrangedWidget
 		const FCanvasRect& Rect = ArrangedWidget.GetRect();
 
 		ivec2 MousePosition = InputState.GetMousePosition();
-		MousePosition = MousePosition.Clamp(Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition());
+		ivec2::Clamp(MousePosition, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition());
 		
 		m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 

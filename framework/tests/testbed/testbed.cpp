@@ -58,6 +58,10 @@ public:
 
 int FMain(int nArgs, const char** ppArgs)
 {
+	vec4 a;
+	vec4 b;
+	vec4::Dot(a, b);
+
 	FInterval<fp32> IntervalA(0, 1);
 	FInterval<fp32> IntervalB(1, 3);
 	FInterval<fp32> IntervalC(2.5f, 5.0f);

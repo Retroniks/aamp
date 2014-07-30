@@ -13,6 +13,7 @@
 // Class:		FPlane
 // Description: N/A
 // ----------------------------------------------------------------
+template <typename T>
 class FPlane
 {
 public:
@@ -23,60 +24,65 @@ public:
 		PLANECLASS_CUTS,
 	};
 
-	enum EObjectClassification
+	enum LObjectClassification
 	{
+		CLASS_COPLANAR,
 		CLASS_INFRONT,
 		CLASS_BEHIND,
-		CLASS_INSIDE,
-		CLASS_OUTSIDE,
 		CLASS_CUTS
 	};
 
-	// Construct invalid plane
+	// Construct an invalid plane
 	FPlane() { }
 	// Construct a copy
-	FPlane(const vec4& Plane) : m_PlaneCoeff(Plane) { }
+	FPlane(const FVector4<T>& Coefficients) : m_Coefficients(Coefficients) { }
 	// Construct from coefficients
-	FPlane(fp32 a, fp32 b, fp32 c, fp32 d);
+	FPlane(T a, T b, T c, T d);
 	// Construct from point and normal
-	FPlane(const vec3& Point, const vec3& Normal);
+	FPlane(const FVector3<T>& Point, const FVector3<T>& Normal);
 	// Construct from three points
-	FPlane(const vec3& v0, const vec3& v1, const vec3& v2);
+	FPlane(const FVector3<T>& v0, const FVector3<T>& v1, const FVector3<T>& v2);
 
 	// Classify another plane
 	LPlaneClassification Classify(const FPlane&) const;
 	// Classify a point
-	EObjectClassification Classify(const vec3& Point) const;
+	LObjectClassification Classify(const FVector3<T>& Point) const;
 	// Classify a bounding box
-	EObjectClassification Classify(const class FBoundBox&) const;
+	LObjectClassification Classify(const class FBoundBox&) const;
+	// Classify a set of points
+	LObjectClassification Classify(const FVector3<T>* pVertices, int nVertices, T EpsilonCoplanar, T EpsilonCut) const;
 
 	// Flip normal
 	void Flip();
 
+	// Set plane coefficients
+	void SetCoefficients(const FVector4<T>& Coefficients) { m_Coefficients = Coefficients; }
+	// Returns the plane coefficients
+	const FVector4<T>& GetCoefficients() const { return m_Coefficients; }
 	// Returns normal
-	vec3 GetNormal() const { return m_PlaneCoeff.GetXYZ(); }
-	// Returns the distance to the origin
-	fp32 GetDistance() const { return m_PlaneCoeff.w; }
-	// Returns the distance to the specified point
-	fp32 GetDistance(const vec3& Point) const { return Dot(m_PlaneCoeff, vec4(Point)); }
+	FVector3<T> GetNormal() const { return m_Coefficients.GetXYZ(); }
 	// Returns the closest point on this plane to the specified point
-	vec3 GetClosestPoint(const vec3& Point) const;
-	// Returns the plane coefficients
-	vec4 GetCoefficients() const { return m_PlaneCoeff; }
+	FVector3<T> GetClosestPoint(const FVector3<T>& Point) const;
+	// Returns the distance to the origin
+	T GetDistance() const { return m_Coefficients.w; }
+	// Returns the distance to the specified point
+	T GetDistance(const FVector3<T>& Point) const { return FVector4<T>::Dot(m_Coefficients, FVector4<T>(Point)); }
 
 	// Returns the plane coefficients
-	operator vec4& () { return m_PlaneCoeff; }
+	operator FVector4<T>& () { return m_Coefficients; }
 	// Returns the plane coefficients
-	operator const vec4& () const { return m_PlaneCoeff; }
+	operator const FVector4<T>& () const { return m_Coefficients; }
 	// Returns one of the plane coefficients
-	fp32 operator [] (int i) const { return m_PlaneCoeff[i]; }
+	T operator [] (int i) const { return m_Coefficients[i]; }
 	// Returns one of the plane coefficients
-	fp32& operator [] (int i) { return m_PlaneCoeff[i]; }
+	T& operator [] (int i) { return m_Coefficients[i]; }
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FPlane& p) { return s >> p.m_PlaneCoeff; }
+	friend FInputStream& operator >> (FInputStream& s, FPlane& p) { return s >> p.m_Coefficients; }
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FPlane& p) { return s << p.m_PlaneCoeff; }
+	friend FOutputStream& operator << (FOutputStream& s, const FPlane& p) { return s << p.m_Coefficients; }
 
-public:
-	vec4 m_PlaneCoeff;
+private:
+	FVector4<T> m_Coefficients;
 };
+
+#include "plane.inl"

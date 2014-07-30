@@ -34,7 +34,7 @@ void DWorld::RenderNode(DRenderContext* pRC, uint16 iNode)
 
 	vec2 ViewPos = pRC->GetView()->GetPosition2D();
 
-	if (Dot(Node.m_LineNormal, ViewPos - Node.m_LinePos) > 0)
+	if (vec2::Dot(Node.m_LineNormal, ViewPos - Node.m_LinePos) > 0)
 	{
 		// Right side
 		RenderNode(pRC, Node.m_iRightChild);
@@ -193,7 +193,7 @@ const DSector* DWorld::GetSector(const vec2& p)
 	while (!(iNode & 0x8000))
 	{
 		const DNode& Node = m_Nodes[iNode];
-		if (Dot(Node.m_LineNormal, p - Node.m_LinePos) > 0)
+		if (vec2::Dot(Node.m_LineNormal, p - Node.m_LinePos) > 0)
 			iNode = Node.m_iRightChild;
 		else
 			iNode = Node.m_iLeftChild;

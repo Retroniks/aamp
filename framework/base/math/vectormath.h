@@ -13,6 +13,8 @@
 #include "vec3.h"
 #include "mat4.h"
 
+template <typename T> class FPlane;
+
 // ----------------------------------------------------------------
 // Class:		FLineIntersection
 // Description: N/A
@@ -54,7 +56,7 @@ public:
 	template <typename T> static FVector3<T> ComputeCartesianFromSphericalCoordinate(T Radius, T Phi, T Theta);
 
 	// Computes the intersection of a line and a plane, returns true if hit otherwise false
-	static bool IntersectLinePlane(const class FLineSegment&, const class FPlane&, FLineIntersection&);
+	static bool IntersectLinePlane(const class FLineSegment&, const FPlane<fp32>&, FLineIntersection&);
 	// Computes the intersection of a line and a sphere, returns true if hit otherwise false
 	static bool IntersectLineSphere(const class FLineSegment&, const class FSphere&, FLineIntersection&);
 	// Computes the intersection of a line and an axis-alined bounding box, returns true if hit otherwise false
@@ -118,7 +120,7 @@ FVector3<T> FVectorMath::ComputeCartesianFromSphericalCoordinate(T Radius, T Phi
 template <typename T>
 T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 {
-	return FMath::ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
+	return FMath::ArcCos(FVector3<T>::Dot(u, v) / (u.GetLength() * v.GetLength()));
 }
 
 // ----------------------------------------------------------------
@@ -128,7 +130,7 @@ T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 template <typename T>
 T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 {
-	return FMath::ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
+	return FMath::ArcCos(FVector3<T>::Dot(u, v) / (u.GetLength() * v.GetLength()));
 }
 
 // ----------------------------------------------------------------
@@ -176,12 +178,12 @@ bool FVectorMath::IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int n
 template <typename T>
 FInterval<T> FVectorMath::ProjectPolygon2D(const FVector2<T>* pVertices, int nVertices, const FVector2<T>& Axis)
 {
-	T Min = Dot(Axis, pVertices[0]);
+	T Min = FVector2<T>::Dot(Axis, pVertices[0]);
 	T Max = Min;
 
 	for (int i = 1; i < nVertices; i++)
 	{
-		const T Projection = Dot(Axis, pVertices[i]);
+		const T Projection = FVector2<T>::Dot(Axis, pVertices[i]);
 		if (Projection < Min)
 			Min = Projection;
 		else if (Projection > Max)

@@ -41,8 +41,8 @@ void FVectorMath::GetMatrixEulerAngles(const FMatrix4& Mat, fp32& rAngleX, fp32&
 mat4 FVectorMath::ConstructLookAtMatrix(const vec3& View, const vec3& Up)
 {
 	const vec3& z = View;
-	const vec3 x = Normalize(Cross(View, Up));
-	const vec3 y = Cross(x, View);
+	const vec3 x = vec3::Normalize(vec3::Cross(View, Up));
+	const vec3 y = vec3::Cross(x, View);
 
 	mat4 M;
 	M.ConstructIdentity();
@@ -113,19 +113,19 @@ mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp
 // Function:	IntersectLinePlane
 // Description: N/A
 // ----------------------------------------------------------------
-bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane& Plane, FLineIntersection& rIntersection)
+bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane<fp32>& Plane, FLineIntersection& rIntersection)
 {
 	const vec4& p = Plane;
 
 	// If both ends are on the same side, not intersecting
-	fp32 a = Dot(p, vec4(Line.GetStart(), 1.0f)) * Dot(p, vec4(Line.GetEnd(), 1.0f));
+	const fp32 a = vec4::Dot(p, vec4(Line.GetStart(), 1.0f)) * vec4::Dot(p, vec4(Line.GetEnd(), 1.0f));
 	if (a > 0.0f)
 		return false;
 
-	vec3 Direction = Line.GetEnd() - Line.GetStart();
-	fp32 Numerator = -Dot(p, vec4(Line.GetStart(), 1));
-	fp32 Denominator = Dot(p, vec4(Direction, 0));
-	fp32 t = Numerator / Denominator;
+	const vec3 Direction = Line.GetEnd() - Line.GetStart();
+	const fp32 Numerator = -vec4::Dot(p, vec4(Line.GetStart(), 1));
+	const fp32 Denominator = vec4::Dot(p, vec4(Direction, 0));
+	const fp32 t = Numerator / Denominator;
 
 	rIntersection.m_Distance = t;
 	rIntersection.m_Position = Line.GetStart() + t * Direction;
@@ -139,12 +139,12 @@ bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane& Pla
 // ----------------------------------------------------------------
 bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& Sphere, FLineIntersection& rIntersection)
 {
-	fp32 r = Sphere.GetRadius();
-	vec3 Dist = Line.GetStart() - Sphere.GetPosition();
+	const fp32 r = Sphere.GetRadius();
+	const vec3 Dist = Line.GetStart() - Sphere.GetPosition();
 
-	float B = Dot(Dist, Line.GetDirection());
-	float C = Dot(Dist, Dist) - r*r;
-	float D = B*B - C;
+	const fp32 B = vec3::Dot(Dist, Line.GetDirection());
+	const fp32 C = vec3::Dot(Dist, Dist) - r*r;
+	const fp32 D = B*B - C;
 
 	if (D > 0.0f)
 	{
@@ -163,13 +163,13 @@ bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& S
 // ----------------------------------------------------------------
 bool FVectorMath::IntersectLineBoundBox(const FLineSegment& Line, const FBoundBox& BoundBox, FLineIntersection& rIntersection)
 {
-	const vec3& DirectionRcp = 1.0f / Line.GetDirection();
+	const vec3& DirectionRcp = Line.GetDirection().GetReciprocal();
 
 	vec3 a = BoundBox.GetMin() - Line.GetStart();
 	vec3 b = BoundBox.GetMax() - Line.GetStart();
 
-	a.ComponentMult(DirectionRcp);
-	b.ComponentMult(DirectionRcp);
+	a.ComponentMultiply(DirectionRcp);
+	b.ComponentMultiply(DirectionRcp);
 
 	const fp32 t0 = FMax(FMax(FMin(a.x, b.x), FMin(a.y, b.y)), FMin(a.z, b.z));
 	const fp32 t1 = FMin(FMin(FMax(a.x, b.x), FMax(a.y, b.y)), FMax(a.z, b.z));

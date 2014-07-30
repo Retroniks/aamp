@@ -1,4 +1,5 @@
 #include <framework/base/hash.h>
+#include <framework/base/adt/string.h>
 #include "wad.h"
 
 const int DWAD_MAXPATCHES = 64;
@@ -223,7 +224,7 @@ bool DWad::Open(const FString& Filename)
 	// Check WAD type
 	char pType[4];
 	m_File.Read(pType, 4);
-	if (FStrCompare(pType, "IWAD", 4))
+	if (FStringTools::Compare(pType, "IWAD", 4))
 		return false;
 
 	FLog::Print("Parsing IWAD: %s\n", Filename.GetUpperCase().GetPtr());
@@ -243,7 +244,7 @@ bool DWad::Open(const FString& Filename)
 		m_Directory[i].m_Size = m_File.ReadLE<int32>();
 		m_File.Read(m_Directory[i].m_pName, 8);
 
-		if (!m_bHexen && FStrCompare(m_Directory[i].m_pName, "BEHAVIOR", 8) == 0)
+		if (!m_bHexen && FStringTools::Compare(m_Directory[i].m_pName, "BEHAVIOR", 8) == 0)
 			m_bHexen = true;
 	}
 
@@ -279,7 +280,7 @@ FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 
 	for (iStartEntry = 0; iStartEntry < nEntries; iStartEntry++)
 	{
-		if (FStrCompare(m_Directory[iStartEntry].m_pName, Name.GetPtr(), 8) == 0)
+		if (FStringTools::Compare(m_Directory[iStartEntry].m_pName, Name.GetPtr(), 8) == 0)
 			break;
 	}
 
@@ -308,11 +309,11 @@ void DWad::LoadLump(DWorld* pWorld, int iEntry)
 	m_File.Seek(F_SEEK_BEGIN, Entry.m_Offset);
 
 	// VERTEXES
-	if (FStrCompare(Entry.m_pName, "VERTEXES", 8) == 0)
+	if (FStringTools::Compare(Entry.m_pName, "VERTEXES", 8) == 0)
 		LoadLump_Vertices(pWorld, Entry.m_Size);
 	
 	// LINEDEFS
-	else if (FStrCompare(Entry.m_pName, "LINEDEFS", 8) == 0)
+	else if (FStringTools::Compare(Entry.m_pName, "LINEDEFS", 8) == 0)
 	{
 		if (m_bHexen)
 			LoadLump_LineDefs_Hexen(pWorld, Entry.m_Size);
@@ -321,27 +322,27 @@ void DWad::LoadLump(DWorld* pWorld, int iEntry)
 	}
 
 	// SIDEDEFS
-	else if (FStrCompare(Entry.m_pName, "SIDEDEFS", 8) == 0)
+	else if (FStringTools::Compare(Entry.m_pName, "SIDEDEFS", 8) == 0)
 		LoadLump_SideDefs(pWorld, Entry.m_Size);
 
 	// SECTORS
-	else if (FStrCompare(Entry.m_pName, "SECTORS", 8) == 0)
+	else if (FStringTools::Compare(Entry.m_pName, "SECTORS", 8) == 0)
 		LoadLump_Sectors(pWorld, Entry.m_Size);
 
 	// SSECTOR
-	else if (FStrCompare(Entry.m_pName, "SSECTORS", 8) == 0)
+	else if (FStringTools::Compare(Entry.m_pName, "SSECTORS", 8) == 0)
 		LoadLump_Subsectors(pWorld, Entry.m_Size);
 
 	// SEGS
-	else if (FStrCompare(Entry.m_pName, "SEGS", 8) == 0)
+	else if (FStringTools::Compare(Entry.m_pName, "SEGS", 8) == 0)
 		LoadLump_Segments(pWorld, Entry.m_Size);
 
 	// NODES
-	else if (FStrCompare(Entry.m_pName, "NODES", 8) == 0)
+	else if (FStringTools::Compare(Entry.m_pName, "NODES", 8) == 0)
 		LoadLump_Nodes(pWorld, Entry.m_Size);
 
 	// THINGS
-	else if (FStrCompare(Entry.m_pName, "THINGS", 8) == 0)
+	else if (FStringTools::Compare(Entry.m_pName, "THINGS", 8) == 0)
 		LoadLump_Things(pWorld, Entry.m_Size);
 }
 
@@ -567,7 +568,7 @@ const DWad::LDirectoryEntry* DWad::FindEntry(const FString& Name)
 	for (int i = m_Directory.GetLength(); i--;)
 	{
 		const LDirectoryEntry& Entry = m_Directory[i];
-		if (FStrCompare(Entry.m_pName, Name.GetPtr(), 8) == 0)
+		if (FStringTools::Compare(Entry.m_pName, Name.GetPtr(), 8) == 0)
 			return &Entry;
 	}
 
@@ -592,7 +593,7 @@ void DWad::LoadPlayPal()
 	for (int i = 0; i < 256; i++)
 	{
 		int j = i*3;
-		m_PlayPal->m_Data[i] = FColor32(PlayPal[j], PlayPal[j+1], PlayPal[j+2]);
+		m_PlayPal->m_Data[i] = FColor32(PlayPal[j+2], PlayPal[j+1], PlayPal[j]);
 	}
 }
 

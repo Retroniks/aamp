@@ -1,3 +1,4 @@
+#include <framework/base/libc.h>
 #include <framework/base/math/math.h>
 #include "tinyptc/tinyptc.h"
 #include "display.h"
@@ -27,7 +28,7 @@ void DDisplay::Close()
 
 void DDisplay::Clear()
 {
-	FMemFill(m_pPixels, m_Width*m_Height*4, 0);
+	FMemZero(m_pPixels, m_Width*m_Height*4);
 }
 
 void DDisplay::PageFlip()

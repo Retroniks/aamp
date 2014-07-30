@@ -138,9 +138,7 @@ function BuildUnits()
 			table.insert(target_names, v)
 		end
 	else
-		for _,t in pairs(buildsystem.targets) do
-			table.insert(target_names, t.name)
-		end
+		print("buildsys: no targets provided. syntax: target=<name>[,<name2>,...]")
 	end
 
 	local config_names = {}
@@ -150,9 +148,7 @@ function BuildUnits()
 			table.insert(config_names, v)
 		end
 	else
-		for _,c in pairs(buildsystem.configs) do
-			table.insert(config_names, c.name)
-		end
+		print("buildsys: no configs provided. syntax: config=<name>[,<name2>,...]")
 	end
 
 	local settings = NewSettings()

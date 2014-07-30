@@ -13,7 +13,7 @@ const fp32 NEARCLIP = 1.0f;
 // ----------------------------------------------------------------
 DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay)
 {
-	m_Heap.Create(F_KIBIBYTES(256));
+	m_Heap.Create(F_KIBIBYTES(512));
 }
 
 // ----------------------------------------------------------------
@@ -361,8 +361,8 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 		YBottom -= PxLeft * YBottomGrad;
 		PxLeft = 0;
 	}
-	if (PxRight > VP_WIDTH)
-		PxRight = VP_WIDTH;
+	if (PxRight > VP_WIDTH - 1)
+		PxRight = VP_WIDTH - 1;
 
 	int SxLeft = int(PxLeft);
 	int SxRight = int(PxRight);
@@ -541,12 +541,12 @@ void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 	vec3 n0, n1;
 
 	if (FMath::Abs(v.y) > FMath::Abs(v.x))
-		n0 = Cross(v, vec3(1, 0, 0));
+		n0 = vec3::Cross(v, vec3(1, 0, 0));
 	else
-		n0 = Cross(v, vec3(0, 1, 0));
+		n0 = vec3::Cross(v, vec3(0, 1, 0));
 
 	n0.Normalize();
-	n1 = Cross(v, n0);
+	n1 = vec3::Cross(v, n0);
 	n0 *= v.GetLength();
 
 	DebugLine(Wp0, Wp1, Color);

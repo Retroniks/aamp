@@ -38,7 +38,7 @@ public:
 	// Set view origin
 	void SetViewOrigin(const vec3& ViewOrigin) { m_ViewOrigin = ViewOrigin; }
 	// Add a plane
-	void AddPlane(const FPlane& Plane, LPlaneTag);
+	void AddPlane(const FPlane<fp32>& Plane, LPlaneTag);
 	// Clear all planes
 	void ClearPlanes();
 
@@ -56,17 +56,17 @@ public:
 	// Returns the view origin
 	const vec3& GetViewOrigin() const { return m_ViewOrigin; }
 	// Returns the plane with the specified index
-	const FPlane& GetPlane(int i) const { return m_Planes[i]; }
+	const FPlane<fp32>& GetPlane(int i) const { return m_Planes[i]; }
 	// Returns the plane and plane tag with the specified index
-	const FPlane& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
+	const FPlane<fp32>& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
 	// Returns the far plane or null if not found
-	const FPlane* GetFarPlane() const;
+	const FPlane<fp32>* GetFarPlane() const;
 	// Returns the near plane or null if not found
-	const FPlane* GetNearPlane() const;
+	const FPlane<fp32>* GetNearPlane() const;
 
 private:
 	vec3 m_ViewOrigin;
 	uint8 m_nPlanes;
-	FPlane m_Planes[MAX_PLANES];
+	FPlane<fp32> m_Planes[MAX_PLANES];
 	LPlaneTag m_PlaneTypes[MAX_PLANES];
 };

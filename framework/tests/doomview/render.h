@@ -5,6 +5,7 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/math.h>
+#include <framework/base/mem/allocator_linear.h>
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/util/color.h>
 

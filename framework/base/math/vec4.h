@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/libc.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/cpu/v128.h>
 #include <framework/base/cpu/v128util.h>
@@ -14,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FVector4
-// Description: N/A
+// Description: 4-dimensional cartesian vector
 // ----------------------------------------------------------------
 template <typename T>
 class F_ALIGN(16) FVector4
@@ -22,66 +21,80 @@ class F_ALIGN(16) FVector4
 public:
 	// Construct a zero vector
 	F_FORCEINLINE FVector4() { x = y = z = w = 0;  }
-	// Construct from a scalar setting all components this value
-	F_FORCEINLINE FVector4(T a) { x = a; y = a; z = a; w = a; }
-	// Construct from a SIMD vector
-	F_FORCEINLINE FVector4(v128 a) { v = a; }
-	// Construct a copy of another vector
-	F_FORCEINLINE FVector4(const FVector4& a) { x = a.x; y = a.y; z = a.z; w = a.w; }
-	// Construct from three scalars representing x, y, z
+	// Construct from three scalars representing x, y, z and w is set to 1
 	F_FORCEINLINE FVector4(T a, T b, T c) { x = a; y = b; z = c; w = 1; }
 	// Construct from four scalars representing x, y, z, w
 	F_FORCEINLINE FVector4(T a, T b, T c, T d) { x = a; y = b; z = c; w = d; }
+	// Construct from a SIMD vector
+	F_FORCEINLINE FVector4(v128 a) { v = a; }
+	// Construct a copy of another vector
+	F_FORCEINLINE FVector4(const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; }
+	// Construct from a scalar representing all componenets
+	F_FORCEINLINE explicit FVector4(T a) { x = a; y = a; z = a; w = a; }
 	// Construct from a pointer to four scalars
 	F_FORCEINLINE explicit FVector4(T* p) { x = *p++; y = *p++; z = *p++; w = *p; }
-	// Constrcut from a 3-dimensional vector and a scalar
+	// Constrcut from a 3-dimensional vector representing x, y, z and a scalar representing w
 	F_FORCEINLINE explicit FVector4(const FVector3<T>& xyz, T w = 1) { x = xyz.x; y = xyz.y; z = xyz.z; this->w = w; }
-	// Construct from a plane of another type
+	// Typecast a vector of another type
 	template <class T2> explicit FVector4(const FVector4<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; w = (T)a.w; }
 
 	// operator -
-	F_FORCEINLINE FVector4 operator - () const { return FVector4(-x, -y, -z, -w); }
+	F_FORCEINLINE FVector4<T> operator - () const { return FVector4(-x, -y, -z, -w); }
 	// operator +
-	F_FORCEINLINE FVector4 operator + (const FVector4& a) const { return FVector4(x + a.x, y + a.y, z + a.z, w + a.w); }
-	// operator +
-	F_FORCEINLINE FVector4 operator - (const FVector4& a) const { return FVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
+	F_FORCEINLINE FVector4<T> operator + (const FVector4<T>& a) const { return FVector4(x + a.x, y + a.y, z + a.z, w + a.w); }
+	// operator -
+	F_FORCEINLINE FVector4<T> operator - (const FVector4<T>& a) const { return FVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
 	// operator *
-	F_FORCEINLINE FVector4 operator * (const FVector4& a) const { return FVector4(x * a.x, y - a.y, z * a.z, w * a.w); }
+	F_FORCEINLINE FVector4<T> operator * (const FVector4<T>& a) const { return FVector4(x * a.x, y - a.y, z * a.z, w * a.w); }
 	// operator /
-	F_FORCEINLINE FVector4 operator / (const FVector4& a) const { return FVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
+	F_FORCEINLINE FVector4<T> operator / (const FVector4<T>& a) const { return FVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
 	// operator +=
-	F_FORCEINLINE void operator += (const FVector4& a) { x += a.x; y += a.y; z += a.z; w += a.w; }
+	F_FORCEINLINE void operator += (const FVector4<T>& a) { x += a.x; y += a.y; z += a.z; w += a.w; }
 	// operator -=
-	F_FORCEINLINE void operator -= (const FVector4& a) { x -= a.x; y -= a.y; z -= a.z; w -= a.w; }
+	F_FORCEINLINE void operator -= (const FVector4<T>& a) { x -= a.x; y -= a.y; z -= a.z; w -= a.w; }
 	// operator *=
 	F_FORCEINLINE void operator *= (T a) { x *= a; y *= a; z *= a; w *= a; }
 	// operator /=
 	F_FORCEINLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; w *= Rcp; }
 	// operator ==
-	F_FORCEINLINE bool operator == (const FVector4& a) const { return (x == a.x && y == a.y && z == a.z && w == a.w); }
+	F_FORCEINLINE bool operator == (const FVector4<T>& a) const { return (x == a.x && y == a.y && z == a.z && w == a.w); }
 	// operator !=
-	F_FORCEINLINE bool operator != (const FVector4& a) const { return (x != a.x || y != a.y || z != a.z || w != a.w); }
+	F_FORCEINLINE bool operator != (const FVector4<T>& a) const { return (x != a.x || y != a.y || z != a.z || w != a.w); }
 	// operator =
-	F_FORCEINLINE const FVector4& operator = (const FVector4& a) { x = a.x; y = a.y; z = a.z; w = a.w; return *this; }
+	F_FORCEINLINE const FVector4<T>& operator = (const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; return *this; }
 	// operator []
 	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
 	// operator []
 	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+	// operator *
+	friend FVector4<T> operator * (const FVector4<T>& a, const T& b) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+	// operator *
+	friend FVector4<T> operator * (const T& b, const FVector4<T>& a) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+	// operator /
+	friend FVector4<T> operator / (const FVector4<T>& a, const T& b) { return FVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
+	// Deserialize
+	friend FInputStream& operator >> (FInputStream& s, FVector4<T>& v) { return s >> v.x >> v.y >> v.z >> v.w; }
+	// Serialize
+	friend FOutputStream& operator << (FOutputStream& s, const FVector4<T>& v) { return s << v.x << v.y << v.z << v.w; }
 
-	friend FVector4 operator * (const FVector4& a, const T& b) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
-	friend FVector4 operator * (const T& b, const FVector4& a) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
-	friend FVector4 operator / (const FVector4& a, const T& b) { return FVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
-	friend FInputStream& operator >> (FInputStream& s, FVector4& v) { return s >> v.x >> v.y >> v.z >> v.w; }
-	friend FOutputStream& operator << (FOutputStream& s, const FVector4& v) { return s << v.x << v.y << v.z << v.w; }
-
+	// Set the xyz components
 	void SetXYZ(const FVector3<T>& xyz) { x = xyz.x; y = xyz.y; z = xyz.z; }
+	// Returns the xyz components
 	FVector3<T> GetXYZ() const { return FVector3<T>(x, y, z); }
-	T GetLength() const { return (T)FSquareRoot(x * x + y * y + z * z + w * w); }
-	T GetLengthSqr() const { return x * x + y * y + z * z + w * w; }
-	void Normalize();
-	inline void NormalizeW();
-																		  
-	bool IsNormalized() const { return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
+
+	// Normalize xyz
+	void NormalizeXYZ();
+	// Divide by w
+	void NormalizeW();
+
+	// Returns the dot product
+	static T Dot(const FVector4<T>& a, const FVector4<T>& b);
+	// Clamp all components to the specified min and max values
+	static FVector4<T> Clamp(FVector4<T>& rValue, const FVector4<T>& Min, const FVector4<T>& Max);
+	// Returns the normalized xyz input vector
+	static FVector4<T> NormalizeXYZ(const FVector4<T>& v);
+	// Returns the input vector divided by w
+	static FVector4<T> NormalizeW(const FVector4<T>& v);
 
 public:
 	union
@@ -95,16 +108,16 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Function:	Normalize
+// Function:	NormalizeXYZ
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVector4<T>::Normalize()
+void FVector4<T>::NormalizeXYZ()
 {
-	T Length = (T)FMath::Sqrt(x * x + y * y + z * z);
+	const T Length = (T)FMath::Sqrt(x * x + y * y + z * z);
 	F_ASSERT(Length > 0);
 
-	T LengthRcp = 1 / Length;
+	const T LengthRcp = FMath::Rcp(Length);
 	x *= LengthRcp;
 	y *= LengthRcp;
 	z *= LengthRcp;
@@ -119,7 +132,7 @@ void FVector4<T>::NormalizeW()
 {
 	F_ASSERT(w != 0);
 
-	T WRcp = 1 / w;
+	const T WRcp = FMath::Rcp(w);
 	x *= WRcp;
 	y *= WRcp;
 	z *= WRcp;
@@ -131,21 +144,9 @@ void FVector4<T>::NormalizeW()
 // Description: N/A
 // ----------------------------------------------------------------
 template <>
-F_FORCEINLINE void FVector4<fp32>::NormalizeW()
+inline void FVector4<fp32>::NormalizeW()
 {
 	v = v128_NormalizeW(v);
-}
-
-// ----------------------------------------------------------------
-// Function:	Normalize
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-F_FORCEINLINE FVector4<T> Normalize(const FVector4<T> &v)
-{
-	FVector4<T> Copy(v);
-	Copy.Normalize();
-	return Copy;
 }
 
 // ----------------------------------------------------------------
@@ -153,9 +154,41 @@ F_FORCEINLINE FVector4<T> Normalize(const FVector4<T> &v)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_FORCEINLINE T Dot(const FVector4<T> &a, const FVector4<T> &b)
+T FVector4<T>::Dot(const FVector4<T>& a, const FVector4<T>& b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+}
+
+//// ----------------------------------------------------------------
+//// Function:	Dot
+//// Description: N/A
+//// ----------------------------------------------------------------
+//template <>
+//inline fp32 FVector4<fp32>::Dot(const FVector4<fp32>& a, const FVector4<fp32>& b)
+//{
+//	return v128_Extract(v128_Dot4(a.v, b.v), 0);
+//}
+
+// ----------------------------------------------------------------
+// Function:	Clamp
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FVector4<T> FVector4<T>::Clamp(FVector4<T>& rValue, const FVector4<T>& Min, const FVector4<T>& Max)
+{
+	return FVector4<T>(FClamp(rValue.x, Min.x, Max.x), FClamp(rValue.y, Min.y, Max.y), FClamp(rValue.z, Min.z, Max.z), FClamp(rValue.w, Min.w, Max.w));
+}
+
+// ----------------------------------------------------------------
+// Function:	NormalizeXYZ
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FVector4<T> NormalizeXYZ(const FVector4<T>& v)
+{
+	FVector4<T> Copy(v);
+	Copy.NormalizeXYZ();
+	return Copy;
 }
 
 // Type definitions

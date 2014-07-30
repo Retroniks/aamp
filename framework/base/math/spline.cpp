@@ -69,7 +69,7 @@ void FSplineRN::AddEnd()
 	{
 		for (int i = 1; i< nNodes - 1; i++)
 		{
-			m_Nodes[i].m_Velocity = NormalizeSafe(m_Nodes[i+1].m_Position - m_Nodes[i].m_Position) - NormalizeSafe(m_Nodes[i-1].m_Position - m_Nodes[i].m_Position);
+			m_Nodes[i].m_Velocity = vec3::NormalizeSafe(m_Nodes[i+1].m_Position - m_Nodes[i].m_Position) - vec3::NormalizeSafe(m_Nodes[i-1].m_Position - m_Nodes[i].m_Position);
 			m_Nodes[i].m_Velocity.NormalizeSafe();
 		}
 
@@ -121,7 +121,7 @@ void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 	{
 		const fp32 Epsilon = 1e-4f;
 		vec3 Position2 = GetPositionOnCubic(m_Nodes[iNode].m_Position, StartVel, m_Nodes[iNode+1].m_Position, EndVel, t+Epsilon);
-		*pTangent = Normalize(*pPosition - Position2);
+		*pTangent = vec3::Normalize(*pPosition - Position2);
 	}
 }
 
