@@ -37,7 +37,7 @@ public:
 	// operator -
 	FVector3<T> operator - (const FVector3<T>& a) const { return FVector3(x - a.x, y - a.y, z - a.z); }
 	// operator *
-	FVector3<T> operator * (const FVector3<T>& a) const { return FVector3(x * a.x, y - a.y, z * a.z); }
+	FVector3<T> operator * (const FVector3<T>& a) const { return FVector3(x * a.x, y * a.y, z * a.z); }
 	// operator /
 	FVector3<T> operator / (const FVector3<T>& a) const { return FVector3(x / a.x, y / a.y, z / a.z); }
 	// operator +=

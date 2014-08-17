@@ -68,10 +68,6 @@ public:
 	// Returns the distance to the specified point
 	T GetDistance(const FVector3<T>& Point) const { return FVector4<T>::Dot(m_Coefficients, FVector4<T>(Point)); }
 
-	// Returns the plane coefficients
-	operator FVector4<T>& () { return m_Coefficients; }
-	// Returns the plane coefficients
-	operator const FVector4<T>& () const { return m_Coefficients; }
 	// Returns one of the plane coefficients
 	T operator [] (int i) const { return m_Coefficients[i]; }
 	// Returns one of the plane coefficients

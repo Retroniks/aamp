@@ -10,6 +10,7 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
+#include <framework/base/math/plane.h>
 
 // ----------------------------------------------------------------
 // Class:		FGeometryUtil
@@ -22,6 +23,7 @@ class FGeometryUtil
 	typedef FVector4<T> LVec4;
 	typedef FArray<LVec3> LVec3Array;
 	typedef FArray<LVec4> LVec4Array;
+	typedef FPlane<T> LPlane;
 
 	enum
 	{
@@ -30,7 +32,7 @@ class FGeometryUtil
 
 public:
 	// Clip a convex polygon against a plane and returns the polygon in front and behind of it
-	static void PolygonClip(const LVec4& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon = 1e-8);
+	static void PolygonClip(const LPlane& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon = 1e-8);
 	// Returns the normal of the plane defined by three points
 	static vec3 PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2);
 
@@ -61,19 +63,21 @@ vec3 FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, const LVe
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FGeometryUtil<T>::PolygonClip(const LVec4& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon)
+void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon)
 {
 	F_ASSERT2(nVertices > 2 && nVertices < CLIP_MAXVERTICES, "Too few/many vertices in convex polygon input");
+
+	const LVec4& ClipPlaneCoff = ClipPlane.GetCoefficients();
 
 	rPolygonPos.Clear();
 	rPolygonNeg.Clear();
 
 	T pVertexDist[CLIP_MAXVERTICES];
-	LVec3 ClipPlaneNormal(ClipPlane.x, ClipPlane.y, ClipPlane.z);
+	LVec3 ClipPlaneNormal(ClipPlaneCoff.x, ClipPlaneCoff.y, ClipPlaneCoff.z);
 	LVec3 EpsilonClip = ClipPlaneNormal * Epsilon;
 
 	for (int i = 0; i < nVertices; i++)
-		pVertexDist[i] = LVec4::Dot(ClipPlane, LVec4(pVertices[i]));
+		pVertexDist[i] = LVec4::Dot(ClipPlaneCoff, LVec4(pVertices[i]));
 
 	// Clip edges
 	for (int i = 0; i < nVertices; i++)
@@ -102,8 +106,8 @@ void FGeometryUtil<T>::PolygonClip(const LVec4& ClipPlane, const LVec3* pVertice
 				AddPolygonVertex(rPolygonNeg, pVertices[i0]);
 
 			const LVec3 Edge = pVertices[i1] - pVertices[i0];
-			const T Numerator = -LVec4::Dot(ClipPlane, LVec4(pVertices[i0]));
-			const T Denominator =  LVec4::Dot(ClipPlane, LVec4(Edge, 0));
+			const T Numerator = -LVec4::Dot(ClipPlaneCoff, LVec4(pVertices[i0]));
+			const T Denominator =  LVec4::Dot(ClipPlaneCoff, LVec4(Edge, 0));
 			const LVec3 p = pVertices[i0] + Edge * Numerator / Denominator;
 
 			AddPolygonVertex(rPolygonPos, p + EpsilonClip);
@@ -121,9 +125,9 @@ void FGeometryUtil<T>::PolygonClip(const LVec4& ClipPlane, const LVec3* pVertice
 //		F_ASSERT(rPolygonNeg.GetLength() == 0 || rPolygonNeg.GetLength() > 2);
 
 	for (int i = rPolygonPos.GetLength(); i--;)
-		F_ASSERT(LVec4::Dot(ClipPlane, LVec4(rPolygonPos[i])) >= 0);
+		F_ASSERT(LVec4::Dot(ClipPlaneCoff, LVec4(rPolygonPos[i])) >= 0);
 	for (int i = rPolygonNeg.GetLength(); i--;)
-		F_ASSERT(LVec4::Dot(ClipPlane, LVec4(rPolygonNeg[i])) < 0);
+		F_ASSERT(LVec4::Dot(ClipPlaneCoff, LVec4(rPolygonNeg[i])) < 0);
 #endif
 }
 

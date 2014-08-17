@@ -45,7 +45,7 @@ public:
 	// operator -
 	F_FORCEINLINE FVector4<T> operator - (const FVector4<T>& a) const { return FVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
 	// operator *
-	F_FORCEINLINE FVector4<T> operator * (const FVector4<T>& a) const { return FVector4(x * a.x, y - a.y, z * a.z, w * a.w); }
+	F_FORCEINLINE FVector4<T> operator * (const FVector4<T>& a) const { return FVector4(x * a.x, y * a.y, z * a.z, w * a.w); }
 	// operator /
 	F_FORCEINLINE FVector4<T> operator / (const FVector4<T>& a) const { return FVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
 	// operator +=

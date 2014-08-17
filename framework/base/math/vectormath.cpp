@@ -115,7 +115,7 @@ mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp
 // ----------------------------------------------------------------
 bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane<fp32>& Plane, FLineIntersection& rIntersection)
 {
-	const vec4& p = Plane;
+	const vec4& p = Plane.GetCoefficients();
 
 	// If both ends are on the same side, not intersecting
 	const fp32 a = vec4::Dot(p, vec4(Line.GetStart(), 1.0f)) * vec4::Dot(p, vec4(Line.GetEnd(), 1.0f));
