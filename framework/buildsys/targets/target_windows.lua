@@ -6,8 +6,8 @@ function ExecuteWindowsTarget(target, x86_64)
 	SetDriversCLMod(target.settings)
 
 	local systemroot = os.getenv("SystemRoot")
-	local vscomntools = os.getenv("VS110COMNTOOLS")
-	local vcpath = "%VS110COMNTOOLS%/../../vc/"
+	local vscomntools = os.getenv("VS120COMNTOOLS")
+	local vcpath = "%VS120COMNTOOLS%/../../vc/"
 	local toolchain = vcpath
 
 	local modified_path = string.format("PATH=%s/System32/;%s/SysWow64;%s../../VC/bin/;%s../ide;%sbin;%s;%s../../;", systemroot, systemroot, vscomntools, vscomntools, vscomntools, vscomntools, vscomntools);

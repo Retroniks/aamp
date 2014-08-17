@@ -9,7 +9,7 @@ function Config:Execute()
 		config.settings.cc.flags:Add("/O2")			-- maximize speed
 		config.settings.cc.flags:Add("/GR-")		-- disable rtti
 		config.settings.cc.flags:Add("/GS-")		-- disable security checks
-		config.settings.cc.flags:Add("/d2Zi+")		-- debug optimized builds
+		config.settings.cc.flags:Add("/Zo")			-- debug optimized builds
 
 		config.settings.cc.flags:Add("/Z7")
 		config.settings.link.flags:Add("/DEBUG")

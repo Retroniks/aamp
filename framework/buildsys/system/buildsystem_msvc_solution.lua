@@ -100,7 +100,7 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 	files = TableFlatten(files)
 
 	WriteLine( vcxproj, '<?xml version="1.0" encoding="utf-8"?>' )
-	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
+	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
 	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
 	for cid,config in pairs(buildsystem.configs) do
 		for tid,target in pairs(buildsystem.targets) do
@@ -132,7 +132,7 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 			--local cn = get_config_name( cid, pid, platforms )
 			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
-			WriteLine( vcxproj, '    <PlatformToolset>v110</PlatformToolset>' )
+			WriteLine( vcxproj, '    <PlatformToolset>v120</PlatformToolset>' )
 
 			local outdir = "test"--MakeOutDir( projectConfig.name, pid, project.subplatform, cid )
 			--WriteLine( vcxproj, '    <OutDir>$(ProjectDir)%s/%s</OutDir>', "relative_root", outdir )
@@ -255,7 +255,9 @@ function GenerateMSVCSolution(name, projects)
 	print("Generating MSVC solution: " .. filename)
 
 	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
-	WriteLine( sln, '# Visual Studio 2012' )
+	WriteLine( sln, '# Visual Studio 2013' )
+	WriteLine( sln, 'VisualStudioVersion = 12.0.30723.0' )
+	WriteLine( sln, 'MinimumVisualStudioVersion = 10.0.40219.1' )
 	for _, project in pairs( projects ) do
 		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', guid, project['name'], project['filename'], project['guid'] )
 		WriteLine( sln, 'EndProject' )
