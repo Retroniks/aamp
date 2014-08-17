@@ -29,7 +29,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #	define AAMP_ARCH "x86"
 #endif
 
-#define AAMP_VERSION "version 1.0.2, " AAMP_ARCH
+#define AAMP_VERSION "version 1.0.3, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
@@ -423,7 +423,6 @@ void XMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 // ----------------------------------------------------------------
 bool XMoudlePlayer::PlaySong(const FString& File)
 {
-	// Need to lock so we don't change m_Song during rendering
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
 	m_Replayer->PlaybackStop();
@@ -462,6 +461,8 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 // ----------------------------------------------------------------
 void XMoudlePlayer::PlayFirstSong()
 {
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+
 	FString File;
 
 	// Get next file until a song is loaded correctly
@@ -474,6 +475,8 @@ void XMoudlePlayer::PlayFirstSong()
 // ----------------------------------------------------------------
 void XMoudlePlayer::PlayNextSong()
 {
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+
 	FString File;
 
 	// Get next file until a song is loaded correctly
@@ -490,6 +493,8 @@ void XMoudlePlayer::PlayNextSong()
 // ----------------------------------------------------------------
 void XMoudlePlayer::PlayPreviousSong()
 {
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+
 	FString File;
 
 	// Get previous file until a song is loaded correctly
