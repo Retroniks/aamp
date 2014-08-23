@@ -435,6 +435,9 @@ public:
 	// Returns true if texture has bilinear filtering enabled
 	inline bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
+	//
+	vec3 ReadPixel(fp32 u, fp32 v) const;
+
 public:
 	FAtomicPointer m_pLocalData;
 	FRenderBackendResource* m_pResource;

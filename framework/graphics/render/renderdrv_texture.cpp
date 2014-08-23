@@ -119,3 +119,20 @@ void FTexture::Destroy()
 		m_pResource = nullptr;
 	}
 }
+
+// ----------------------------------------------------------------
+// Function:	ReadPixel
+// Description: N/A
+// ----------------------------------------------------------------
+vec3 FTexture::ReadPixel(fp32 u, fp32 v) const
+{
+	F_ASSERT(m_pLocalData != nullptr);
+	F_ASSERT(m_Format == F_RENDER_TEXTURE_FMT_RGBA8);
+
+	const uint x = FClamp(int(u * m_Width + 0.5f), 0, m_Width - 1);
+	const uint y = FClamp(int(v * m_Height + 0.5f), 0, m_Height - 1);
+	const uint8* pTexels = (uint8*)m_pLocalData.Load();
+	pTexels += 4 * (y*m_Height + x);
+
+	return vec3(pTexels[0], pTexels[1], pTexels[2]) * (1.0f / 255.0f);
+}

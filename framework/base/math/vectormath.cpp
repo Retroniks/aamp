@@ -164,13 +164,8 @@ bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& S
 bool FVectorMath::IntersectLineBoundBox(const FLineSegment& Line, const FBoundBox& BoundBox, FLineIntersection& rIntersection)
 {
 	const vec3& DirectionRcp = Line.GetDirection().GetReciprocal();
-
-	vec3 a = BoundBox.GetMin() - Line.GetStart();
-	vec3 b = BoundBox.GetMax() - Line.GetStart();
-
-	a.ComponentMultiply(DirectionRcp);
-	b.ComponentMultiply(DirectionRcp);
-
+	const vec3 a = (BoundBox.GetMin() - Line.GetStart()) * DirectionRcp;
+	const vec3 b = (BoundBox.GetMax() - Line.GetStart()) * DirectionRcp;
 	const fp32 t0 = FMax(FMax(FMin(a.x, b.x), FMin(a.y, b.y)), FMin(a.z, b.z));
 	const fp32 t1 = FMin(FMin(FMax(a.x, b.x), FMax(a.y, b.y)), FMax(a.z, b.z));
 

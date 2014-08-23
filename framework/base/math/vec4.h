@@ -53,6 +53,8 @@ public:
 	// operator -=
 	F_FORCEINLINE void operator -= (const FVector4<T>& a) { x -= a.x; y -= a.y; z -= a.z; w -= a.w; }
 	// operator *=
+	F_FORCEINLINE void operator *= (const FVector4<T>& a) { x *= a.x; y *= a.y; z *= a.z; w *= a.w; }
+	// operator *=
 	F_FORCEINLINE void operator *= (T a) { x *= a; y *= a; z *= a; w *= a; }
 	// operator /=
 	F_FORCEINLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; w *= Rcp; }

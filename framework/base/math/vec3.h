@@ -45,6 +45,8 @@ public:
 	// operator -=
 	F_FORCEINLINE void operator -= (const FVector3<T>& a) { x -= a.x; y -= a.y; z -= a.z; }
 	// operator *=
+	F_FORCEINLINE void operator *= (const FVector3<T>& a) { x *= a.x; y *= a.y; z *= a.z; }
+	// operator *=
 	F_FORCEINLINE void operator *= (T a) { x *= a; y *= a; z *= a; }
 	// operator /=
 	F_FORCEINLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; }
@@ -84,8 +86,6 @@ public:
 	// Returns true if this vector is considered orthagonal to the other given vector
 	bool IsOrthogonal(const FVector3<T>& v) const { return FMath::Abs(Dot(*this, v)) < 0.001f; }
 
-	// Component-wise multiplication
-	void ComponentMultiply(const FVector3<T>& a) { x *= a.x; y *= a.y; z *= a.z; }
 	// Normalize 
 	void Normalize();
 	// Normalize with zero-length safe check
