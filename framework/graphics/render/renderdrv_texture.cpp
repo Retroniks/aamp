@@ -121,10 +121,10 @@ void FTexture::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Function:	ReadPixel
+// Function:	FetchTexel
 // Description: N/A
 // ----------------------------------------------------------------
-vec3 FTexture::ReadPixel(fp32 u, fp32 v) const
+vec3 FTexture::FetchTexel(fp32 u, fp32 v) const
 {
 	F_ASSERT(m_pLocalData != nullptr);
 	F_ASSERT(m_Format == F_RENDER_TEXTURE_FMT_RGBA8);
