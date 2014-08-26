@@ -225,14 +225,14 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 
 	if (bVertexProgramPresent)
 	{
-		VertexProgramSource += "#version 150\n";
+		VertexProgramSource += "#version 420\n";
 		VertexProgramSource += "#define VERTEXPROGRAM\n";
 		VertexProgramSource += "layout(std140) uniform;\n";
 		VertexProgramSource += "precision highp float;\n";
 	}
 	if (bGeometryProgramPresent)
 	{
-		GeometryProgramSource += "#version 150\n";
+		GeometryProgramSource += "#version 420\n";
 		GeometryProgramSource += "#extension GL_EXT_geometry_shader4 : enable\n";
 		GeometryProgramSource += "#define GEOMETRYPROGRAM\n";
 		GeometryProgramSource += "layout(std140) uniform;\n";
@@ -240,7 +240,7 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 	}
 	if (bFragmentProgramPresent)
 	{
-		FragmentProgramSource += "#version 150\n";
+		FragmentProgramSource += "#version 420\n";
 		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
 		FragmentProgramSource += "layout(std140) uniform;\n";
 		FragmentProgramSource += "precision highp float;\n";
@@ -584,15 +584,6 @@ void FShaderContext_OpenGL::SetupShaderProgram(LShader& rShader, const LShaderCo
 			FStringTools::Parse(Line.GetPtr(), "%*s %s %i", pName, &iOutput);
 
 			glBindFragDataLocation(hProgram, iOutput, pName);
-		}
-		else if (Line.BeginsWith("bind_uniform"))
-		{
-			int iBindingPoint = 0;
-			FStringTools::Parse(Line.GetPtr(), "%*s %s %i", pName, &iBindingPoint);
-
-			int iBlock = glGetUniformBlockIndex(hProgram, pName);
-			if (iBlock != GL_INVALID_INDEX)
-				glUniformBlockBinding(hProgram, iBlock, iBindingPoint);
 		}
 	}
 }

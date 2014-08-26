@@ -39,7 +39,7 @@ enum FRenderFeature
 	F_RENDER_FEATURE_ALIGNMENT_INDEXBUFFER,									// All index buffers must be aligned to this value
 	F_RENDER_FEATURE_ALIGNMENT_VERTEXBUFFER,								// All vertex buffers must be aligned to this value
 	F_RENDER_FEATURE_ALIGNMENT_CONSTANTBUFFER,								// All constant buffers must be aligned to this value
-	F_RENDER_FEATURE_HARDWARE_PCF,											// Suppors hardware shadow map PCF
+	F_RENDER_FEATURE_HARDWARE_PCF,											// Supports hardware shadow map PCF
 };
 
 // Device vendor
@@ -245,7 +245,8 @@ enum FRenderBufferType
 	F_RENDER_BUFFER_UNASSIGNED,												// Used for initialization only
 	F_RENDER_BUFFER_INDEX,													// Index buffer
 	F_RENDER_BUFFER_VERTEX,													// Vertex buffer
-	F_RENDER_BUFFER_CONSTANT												// Program constant buffer
+	F_RENDER_BUFFER_CONSTANT,												// Program constants
+	F_RENDER_BUFFER_STORAGE													// Program storage
 };
 
 // How to treat local data (system memory) after uploaded to render device
@@ -434,9 +435,6 @@ public:
 	inline bool HasMipmapFilter() const { return (m_Filter & F_RENDER_MIPMAP_BIT) != 0; }
 	// Returns true if texture has bilinear filtering enabled
 	inline bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
-
-	// For fetching texels on the CPU. This can only be used when this texture haven't been used for rendering otherwise the data isn't available to the CPU
-	vec3 FetchTexel(fp32 u, fp32 v) const;
 
 public:
 	FAtomicPointer m_pLocalData;
