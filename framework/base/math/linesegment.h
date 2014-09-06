@@ -25,7 +25,7 @@ public:
 	void GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3& p1) const;
 
 	// Returns the length of this line segment
-	fp32 GetLength() const { return m_Start.GetDistanceTo(m_End); }
+	fp32 GetLength() const { return m_Length; }
 	// Returns the direction of the line
 	const vec3& GetDirection() const { return m_Direction; }
 	// Returns the start point

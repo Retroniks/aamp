@@ -91,6 +91,10 @@ public:
 
 	// Returns the dot product
 	static T Dot(const FVector4<T>& a, const FVector4<T>& b);
+	// Returns the dot product of the x,y,z components only
+	static T Dot3(const FVector4<T>& a, const FVector3<T>& b);
+	// Returns the dot product of the x,y,z components only
+	static T Dot3(const FVector4<T>& a, const FVector4<T>& b);
 	// Clamp all components to the specified min and max values
 	static FVector4<T> Clamp(FVector4<T>& rValue, const FVector4<T>& Min, const FVector4<T>& Max);
 	// Returns the normalized xyz input vector
@@ -159,6 +163,26 @@ template <typename T>
 T FVector4<T>::Dot(const FVector4<T>& a, const FVector4<T>& b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+}
+
+// ----------------------------------------------------------------
+// Function:	Dot3
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+T FVector4<T>::Dot3(const FVector4<T>& a, const FVector3<T>& b)
+{
+	return a.x*b.x + a.y*b.y + a.z*b.z;
+}
+
+// ----------------------------------------------------------------
+// Function:	Dot3
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+T FVector4<T>::Dot3(const FVector4<T>& a, const FVector4<T>& b)
+{
+	return a.x*b.x + a.y*b.y + a.z*b.z;
 }
 
 //// ----------------------------------------------------------------

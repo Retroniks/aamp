@@ -123,8 +123,8 @@ bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane<fp32
 		return false;
 
 	const vec3 Direction = Line.GetEnd() - Line.GetStart();
-	const fp32 Numerator = -vec4::Dot(p, vec4(Line.GetStart(), 1));
-	const fp32 Denominator = vec4::Dot(p, vec4(Direction, 0));
+	const fp32 Numerator = -vec4::Dot(p, vec4(Line.GetStart(), 1.0f));
+	const fp32 Denominator = vec4::Dot3(p, Direction);
 	const fp32 t = Numerator / Denominator;
 
 	rIntersection.m_Distance = t;
