@@ -34,16 +34,16 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FScopeTimer
+// Class:		FScopeLogTimer
 // Description: N/A
 // ----------------------------------------------------------------
-class FScopeTimer : public FTimer
+class FScopeLogTimer : public FTimer
 {
 public:
-	FScopeTimer(const char* pName, FTime Threshold);
-	~FScopeTimer();
+	FScopeLogTimer(const char* pConstructText, const char* pDestructText, FTime Threshold = 0.0);
+	~FScopeLogTimer();
 
 private:
-	const char* m_pName;
+	const char* m_pDestructText;
 	FTime m_Threshold;
 };

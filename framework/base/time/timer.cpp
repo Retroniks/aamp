@@ -75,22 +75,27 @@ FTime FTimer::GetTime() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FScopeTimer
+// Function:	FScopeLogTimer
 // Description: N/A
 // ----------------------------------------------------------------
-FScopeTimer::FScopeTimer(const char* pName, FTime Threshold) : m_pName(pName), m_Threshold(Threshold)
+FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestructText, FTime Threshold) : m_pDestructText(pDestructText), m_Threshold(Threshold)
 {
+	if (pConstructText && *pConstructText != 0)
+		FLog::Print(pConstructText);
+
 	FTimer::Start();
 }
 
 // ----------------------------------------------------------------
-// Function:	~FScopeTimer
+// Function:	~FScopeLogTimer
 // Description: N/A
 // ----------------------------------------------------------------
-FScopeTimer::~FScopeTimer()
+FScopeLogTimer::~FScopeLogTimer()
 {
-	FTime ElapsedTime = FTimer::Stop();
-
+	const FTime ElapsedTime = FTimer::Stop();
 	if (ElapsedTime > m_Threshold)
-		FLog::Print("%s: %.04f ms\n", m_pName, fp32(ElapsedTime*1000.0));
+	{
+		const FString TimeStr = FStringTools::FormatTimeAutomatic(ElapsedTime);
+		FLog::Print(m_pDestructText, TimeStr.GetPtr());
+	}
 }

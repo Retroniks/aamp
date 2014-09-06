@@ -91,7 +91,7 @@ int FMain(int nArgs, const char** ppArgs)
 	FAtomic32 Atomic32(1);
 	FAtomicFlag AtomicFlag;
 
-	FScopeTimer t("Test", 0.0f);
+	FScopeLogTimer t("", "Test", 0.0f);
 	FThreadPool ThreadPool("Test", 4);
 
 	ThreadPool.ScheduleJob(new XSmartPtrTest);
