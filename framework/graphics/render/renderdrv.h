@@ -436,6 +436,9 @@ public:
 	// Returns true if texture has bilinear filtering enabled
 	inline bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
+	// For fetching a texel on the CPU. This will not work if the texture have been used for rendering
+	vec3 FetchTexel(fp32 u, fp32 v) const;
+
 public:
 	FAtomicPointer m_pLocalData;
 	FRenderBackendResource* m_pResource;
