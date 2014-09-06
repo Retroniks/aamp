@@ -9,6 +9,7 @@
 #include <stdarg.h> // meh
 #include "array.h"
 
+class FTime;
 class FString;
 class FInputStream;
 class FOutputStream;
@@ -76,8 +77,10 @@ public:
 	static char* FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
 	// Format a number using a thousands operator, eg 1000000 -> 1 000 000
 	static FString FormatThousands(int64 Number);
-	// Format bytes into kibi, mibi and gibi-bytes
+	// Format byte size into a human readable format
 	static FString FormatSizeAutomatic(uint64 Bytes);
+	// Format elapsed time into a human readable format
+	static FString FormatTimeAutomatic(const FTime& ElapsedTime);
 
 	// Returns true if the string matches the pattern consisting of *?
 	static bool MatchWildcards(const char* pString, const char* pPattern);

@@ -10,6 +10,7 @@
 #include <string.h>
 #include <framework/base/libc.h>
 #include <framework/base/io/stream.h>
+#include <framework/base/time/time.h>
 #include "string.h"
 
 #ifdef F_COMPILER_CL
@@ -302,6 +303,34 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 		return FStringFormat("%i %s", (int)Bytes, ppUnits[iUnit]);
 	else
 		return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatTimeAutomatic
+// Description: N/A
+// ----------------------------------------------------------------
+FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
+{
+	if (ElapsedTime < 1.0)
+	{
+		// Miliseconds
+		return FStringFormat("%i milliseconds", int(ElapsedTime * 1000.0 + 0.5));
+	}
+	else if (ElapsedTime < 60.0)
+	{
+		// Seconds
+		return FStringFormat("%.02f seconds", fp32(ElapsedTime));
+	}
+	else if (ElapsedTime < 3600.0)
+	{
+		// Minutes
+		return FStringFormat("%i minutes %i seconds", int(ElapsedTime) / 60, int(ElapsedTime) % 60);
+	}
+	else
+	{
+		// Hours
+		return FStringFormat("%i hours %i minutes %i seconds", int(ElapsedTime) / 3600, int(ElapsedTime) / 60 % 60, int(ElapsedTime) % 60);
+	}
 }
 
 // ----------------------------------------------------------------
