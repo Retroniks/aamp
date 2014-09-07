@@ -9,8 +9,8 @@
 
 // The following code uses std::atomic in a way it never was meant to.
 // The reason why is that we don't want to include <atomic> in any header file
-// as it really decreases compilation times. Asserts are added to catch any
-// cases were this hack will fail.
+// as it really slows down compilation times. Asserts are added to catch any
+// cases were this hack would fail.
 
 // ----------------------------------------------------------------
 // Function:	ConstructAtomicObject

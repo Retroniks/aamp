@@ -8,6 +8,7 @@
 
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/adt/smartptr.h>
+#include <framework/base/log/filelogger.h>
 #include <framework/input/inputdrv.h>
 
 class FStepInfo;
@@ -48,8 +49,11 @@ public:
 	bool IsTerminating() const { return m_bTerminate; }
 
 private:
+	void CreateFileLogger(const char* pExePath);
+
 	FSharedPtr<FInputState> m_InputState;
 	FAtomicFlag m_bTerminate;
+	FFileLogger m_FileLogger;
 	FStepInfo m_StepInfo;
 	fp32 m_DesiredFrameTime;
 };

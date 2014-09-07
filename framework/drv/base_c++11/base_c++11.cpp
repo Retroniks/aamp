@@ -59,10 +59,10 @@ void FSystem::ThreadYield()
 }
 
 // ----------------------------------------------------------------
-// Function:	ThreadGetCallingHandle
+// Function:	GetCallingThreadID
 // Description: N/A
 // ----------------------------------------------------------------
-int64 FSystem::ThreadGetCallingHandle()
+FThreadID FSystem::GetCallingThreadID()
 {
 	return std::hash<std::thread::id>()(std::this_thread::get_id());
 	//return std::this_thread::get_id().hash();

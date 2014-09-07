@@ -85,10 +85,10 @@ void FSystem::Trace(const char* pMsg)
 
 #if !defined F_PLATFORM_SDL
 // ----------------------------------------------------------------
-// Function:	ClipboardSetText
+// Function:	SetClipboardText
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::ClipboardSetText(const FString& Text)
+void FSystem::SetClipboardText(const FString& Text)
 {
 	HWND hWnd = GetTopWindow(GetDesktopWindow());
 	if (OpenClipboard(hWnd))
@@ -107,10 +107,10 @@ void FSystem::ClipboardSetText(const FString& Text)
 }
 
 // ----------------------------------------------------------------
-// Function:	ClipboardGetText
+// Function:	GetClipboardText
 // Description: N/A
 // ----------------------------------------------------------------
-FString FSystem::ClipboardGetText()
+FString FSystem::GetClipboardText()
 {
 	FString Text;
 

@@ -187,20 +187,20 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 		case F_INPUT_KEY_C:
 			if (InputState.IsDown(F_INPUT_KEY_LCTRL))
 			{
-				FSystem::ClipboardSetText(GetSelectedText());
+				FSystem::SetClipboardText(GetSelectedText());
 			}
 			break;
 		case F_INPUT_KEY_X:
 			if (InputState.IsDown(F_INPUT_KEY_LCTRL))
 			{
-				FSystem::ClipboardSetText(GetSelectedText());
+				FSystem::SetClipboardText(GetSelectedText());
 				EraseSelection();
 			}
 			break;
 		case F_INPUT_KEY_V:
 			if (InputState.IsDown(F_INPUT_KEY_LCTRL))
 			{
-				InsertText(FSystem::ClipboardGetText());
+				InsertText(FSystem::GetClipboardText());
 			}
 			break;
 		}

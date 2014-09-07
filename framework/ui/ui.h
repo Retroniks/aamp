@@ -83,8 +83,8 @@ public:
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
 	// Returns the thread pool
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
-	// Returns the UI thread handle
-	int64 GetThreadHandle() const { return m_hThreadHandle; }
+	// Returns the UI thread id
+	FThreadID GetThreadID() const { return m_ThreadID; }
 
 private:
 	// Update
@@ -164,8 +164,8 @@ private:
 	FMutex m_Mutex;
 	// Mouse position
 	ivec2 m_MousePosition;
-	// Thread handle
-	int64 m_hThreadHandle;
+	// Thread ID
+	FThreadID m_ThreadID;
 	// Dirty rect clear counter
 	int m_InvalidatedFrameCounter;
 	// True if drag and drop should can be started

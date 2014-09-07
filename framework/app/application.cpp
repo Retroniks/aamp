@@ -4,24 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/file.h>
+#include <framework/base/adt/path.h>
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/debug/profile.h>
 #include "application.h"
-
-// ----------------------------------------------------------------
-// Class:		FFileLogger
-// Description: N/A
-// ----------------------------------------------------------------
-class FFileLogger : public FLog::LCallback
-{
-public:
-	FFileLogger() { m_File.Open("applog.txt"); }
-	void OnPrint(const char* pStr) { m_File.Write(pStr, FStringTools::Length(pStr)); m_File.Flush(); }
-
-private:
-	FFileWriter m_File;
-};
 
 // ----------------------------------------------------------------
 // Function:	FApplication
@@ -31,8 +17,6 @@ FApplication::FApplication()
 {
 	m_DesiredFrameTime = 0.0f;
 	m_bTerminate = false;
-
-//	FLog::AddCallback(FSharedPtr<FLog::LCallback>(new FFileLogger));
 
 #ifdef F_ENABLE_PROFILE
 	FProfiler::Reset();
@@ -45,6 +29,7 @@ FApplication::FApplication()
 // ----------------------------------------------------------------
 FApplication::~FApplication()
 {
+	FLog::RemoveCallback(&m_FileLogger);
 }
 
 // ----------------------------------------------------------------
@@ -53,11 +38,12 @@ FApplication::~FApplication()
 // ----------------------------------------------------------------
 int FApplication::Main(int nArgs, const char** ppArgs)
 {
-	FSystem* pSystem = &FSystem::GetInstance();
+	CreateFileLogger(ppArgs[0]);
 
 	if (!Initialize())
 		return 1;
 
+	FSystem* pSystem = &FSystem::GetInstance();
 	FTimer FrameLimiterTimer;
 	FInputEvent Event;
 	FInputDriver* pInputDrv = pSystem->FindSubsystem<FInputDriver>();
@@ -135,4 +121,18 @@ const FInputState& FApplication::GetInputState() const
 {
 	F_ASSERT(m_InputState != nullptr);
 	return *m_InputState;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateFileLogger
+// Description: N/A
+// ----------------------------------------------------------------
+void FApplication::CreateFileLogger(const char* pExePath)
+{
+	FPath LogPath = FPath::FilenameConstruct(pExePath);
+	LogPath.StripDirectories();
+	LogPath.SetFileExtension("log");
+
+	F_VERIFY(m_FileLogger.Open(LogPath));
+	FLog::AddCallback(&m_FileLogger);
 }

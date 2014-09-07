@@ -82,7 +82,7 @@ FSystem::FSystem()
 	m_SystemInfo.Reset(new FSystemInfo);
 
 	// Get main thread handle
-	m_hMainThread = ThreadGetCallingHandle();
+	m_MainThreadID = GetCallingThreadID();
 
 	// Create mutex after system initialization
 	m_MessageMutex.Reset(new FMutex);

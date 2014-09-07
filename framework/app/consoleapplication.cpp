@@ -30,13 +30,12 @@ FConsoleApplication::~FConsoleApplication()
 // ----------------------------------------------------------------
 int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 {
-	FSystem* pSystem = &FSystem::GetInstance();
-
 	if (!Initialize(nArgs, ppArgs))
 		return 1;
 
-	FStepInfo StepInfo;
+	FSystem* pSystem = &FSystem::GetInstance();
 
+	FStepInfo StepInfo;
 	FInputEvent Event;
 	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
 

@@ -57,3 +57,5 @@ typedef double									fp64;
 #elif defined F_PLATFORM_OSX
 	typedef unsigned long						size_t;		// STD C++ type
 #endif
+
+typedef uint64									FThreadID;

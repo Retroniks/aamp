@@ -41,7 +41,7 @@ public:
 // ----------------------------------------------------------------
 FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 {
-	m_hThreadHandle = FSystem::ThreadGetCallingHandle();
+	m_ThreadID = FSystem::GetCallingThreadID();
 	m_pFocusedWidgetArranged = nullptr;
 	m_pHoveredWidgetArranged = nullptr;
 	m_InvalidatedFrameCounter = 0;
@@ -267,7 +267,7 @@ bool FUserInterface::HandleWidgetEvent(const FStringHash& EventName, FWidgetEven
 
 			return true;
 		}
-		else if (FSystem::ThreadGetCallingHandle() != m_hThreadHandle)
+		else if (FSystem::GetCallingThreadID() != m_ThreadID)
 		{
 			F_CRITICAL_SECTION_SCOPE(FMutex, m_QueuedWidgetEventsMutex);
 

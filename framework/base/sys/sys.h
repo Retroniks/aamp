@@ -145,9 +145,9 @@ public:
 	// Yield execution of the current thread in favor for other threads
 	static void ThreadYield();
 	// Returns the current thread ID
-	static int64 ThreadGetCallingHandle();
+	static FThreadID GetCallingThreadID();
 	// Returns true if the calling thread is the main thread
-	static bool ThreadIsMain() { return ThreadGetCallingHandle() == GetInstance().m_hMainThread; }
+	static bool IsMainThread() { return GetCallingThreadID() == GetInstance().m_MainThreadID; }
 
 	// Returns the elapsed time since program start in seconds
 	static FTime GetTime();
@@ -159,9 +159,9 @@ public:
 	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);
 
 	// Set clipboard text
-	static void ClipboardSetText(const FString&);
+	static void SetClipboardText(const FString&);
 	// Get clipboard text
-	static FString ClipboardGetText();
+	static FString GetClipboardText();
 
 	// Returns true if a debugger is present
 	static bool IsDebuggerPresent();
@@ -182,7 +182,7 @@ private:
 	FScopePtr<FMutex> m_MessageMutex;
 	FScopePtr<FSystemInfo> m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
-	int64 m_hMainThread;
+	FThreadID m_MainThreadID;
 };
 
 // ----------------------------------------------------------------

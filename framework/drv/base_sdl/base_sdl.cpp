@@ -58,10 +58,10 @@ void FSystem::ThreadYield()
 }
 
 // ----------------------------------------------------------------
-// Function:	ThreadGetCallingHandle
+// Function:	GetCallingThreadID
 // Description: N/A
 // ----------------------------------------------------------------
-int64 FSystem::ThreadGetCallingHandle()
+FThreadID FSystem::GetCallingThreadID()
 {
 	return SDL_ThreadID();
 }
@@ -78,19 +78,19 @@ FTime FSystem::GetTime()
 }
 
 // ----------------------------------------------------------------
-// Function:	ClipboardSetText
+// Function:	SetClipboardText
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::ClipboardSetText(const FString& Text)
+void FSystem::SetClipboardText(const FString& Text)
 {
 	SDL_SetClipboardText(Text.GetPtr());
 }
 
 // ----------------------------------------------------------------
-// Function:	ClipboardGetText
+// Function:	GetClipboardText
 // Description: N/A
 // ----------------------------------------------------------------
-FString FSystem::ClipboardGetText()
+FString FSystem::GetClipboardText()
 {
 	return SDL_GetClipboardText();
 }
