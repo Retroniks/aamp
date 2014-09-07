@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/base.h>
+#include <framework/base/adt/string.h>
 
 // ----------------------------------------------------------------
 // Class:		FThreadLogger
@@ -34,9 +34,9 @@ public:
 	// Returns only logged errors
 	const FArray<FString>& GetErrors() const { return m_Errors; }
 
-	virtual bool OnInfo(FThreadID ThreadID, const char*);
-	virtual bool OnWarning(FThreadID ThreadID, const char*);
-	virtual bool OnError(FThreadID ThreadID, const char*);
+	virtual bool OnInfo(const char*);
+	virtual bool OnWarning(const char*);
+	virtual bool OnError(const char*);
 
 private:
 	FThreadID m_ThreadID;

@@ -7,7 +7,6 @@
 #include <framework/base/adt/string.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/mutex.h>
-#include <framework/base/conc/thread.h>
 
 static FMutex s_LogMutex;
 static FArray<FLog::LCallback*> s_LogCallbacks;
@@ -111,7 +110,7 @@ void FLog::Error(const char* pFormat, ...)
 // Function:	InternalPrint
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(FThreadID, const char*))
+void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*))
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
 
@@ -136,11 +135,9 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 	// Print
 	if (s_LogCallbacks.IsNonEmpty())
 	{
-		const int64 ThreadID = FSystem::GetCallingThreadID();
-
 		for (int i = s_LogCallbacks.GetLength(); i--;)
 		{
-			if (!(s_LogCallbacks[i]->*pfnCallback)(ThreadID, pBuffer))
+			if (!(s_LogCallbacks[i]->*pfnCallback)(pBuffer))
 				return;
 		}
 	}

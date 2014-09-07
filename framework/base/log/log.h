@@ -21,10 +21,10 @@ public:
 	{
 	public:
 		virtual ~LCallback() { }
-		virtual bool OnPrint(FThreadID, const char*) { return true; }
-		virtual bool OnInfo(FThreadID, const char*) { return true; }
-		virtual bool OnWarning(FThreadID, const char*) { return true; }
-		virtual bool OnError(FThreadID, const char*) { return true; }
+		virtual bool OnPrint(const char*) { return true; }
+		virtual bool OnInfo(const char*) { return true; }
+		virtual bool OnWarning(const char*) { return true; }
+		virtual bool OnError(const char*) { return true; }
 	};
 
 	// Log text
@@ -43,5 +43,5 @@ public:
 	static void RemoveAllCallbacks();
 
 private:
-	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(FThreadID, const char*));
+	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*));
 };
