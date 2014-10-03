@@ -259,28 +259,28 @@ bool FProperty::SetValue(LType Type, const FString& String)
 			break;
 		case T_VEC2:
 		{
-			float k[2] = { 0.0f };
+			fp32 k[2] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr, "%g,%g", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
-			float k[3] = { 0.0f };
+			fp32 k[3] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr, "%g,%g,%g", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
-			float k[4] = { 0.0f };
+			fp32 k[4] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr, "%g,%g,%g,%g", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
 		}
 		case T_MAT4:
 		{
-			float k[16] = { 0.0f };
+			fp32 k[16] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr,
 				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
 				&k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],

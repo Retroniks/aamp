@@ -26,7 +26,7 @@ public:
 
 	// Returns the length of this line segment
 	fp32 GetLength() const { return m_Length; }
-	// Returns the direction of the line
+	// Returns the normalized direction of the line
 	const vec3& GetDirection() const { return m_Direction; }
 	// Returns the start point
 	const vec3& GetStart() const { return m_Start; }

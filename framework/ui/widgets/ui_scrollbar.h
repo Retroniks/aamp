@@ -48,7 +48,7 @@ public:
 	// Returns the visible window top position
 	int GetWindowPosition() const;
 	// Returns the scoll speed
-	float GetScrollSpeed() const { return m_Speed; }
+	fp32 GetScrollSpeed() const { return m_Speed; }
 
 protected:
 	// Returns the rectangle of the thumb
