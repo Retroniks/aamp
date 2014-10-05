@@ -53,6 +53,8 @@ public:
 	{
 		// File or directory that was selected
 		FPath m_Path;
+		// File or directory that was selected, relative to root input path
+		FPath m_RelativePath;
 	};
 
 	FDiskBrowser();

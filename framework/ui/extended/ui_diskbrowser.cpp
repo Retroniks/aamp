@@ -259,6 +259,7 @@ void FDiskBrowser::UpdateFromListingResult()
 bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
+	m_ParamsOut.m_RelativePath = m_RelativePath;
 
 	CloseWindow(RETURNCODE_OK);
 
