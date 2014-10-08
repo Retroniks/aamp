@@ -857,23 +857,6 @@ void FArray<T, TMEMCOPY>::Copy(T& rDst, const T& rSrc)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Class:		FArrayPOD
-// Description: POD specialization
-// ----------------------------------------------------------------
-template <typename T>
-class FArrayPOD : public FArray<T, true>
-{
-public:
-	FArrayPOD() { }
-	FArrayPOD(const FArrayPOD<T>& v) : FArray<T, true>(v) { }
-	~FArrayPOD() { FArray<T, true>::ClearAndDeallocate(); }
-
-	void operator = (const FArrayPOD<T>& v) { FArray<T, true>::operator = (v); }
-};
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
 // Class:		FArrayInplace
 // Description: Array using inplace memory (stack)
 // ----------------------------------------------------------------
@@ -891,22 +874,9 @@ private:
 	uint8 m_StaticData[TCAPACITY * sizeof(T)];
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Class:		FArrayInplacePOD
-// Description: POD specialization
-// ----------------------------------------------------------------
-template <typename T, int TCAPACITY, bool THEAPGROW>
-class FArrayInplacePOD : public FArrayInplace<T, TCAPACITY, THEAPGROW, true>
-{
-public:
-	FArrayInplacePOD() : FArrayInplace<T, TCAPACITY, THEAPGROW, true>() { }
-	FArrayInplacePOD(const FArrayInplacePOD<T, TCAPACITY, THEAPGROW>& v) : FArrayInplace<T, TCAPACITY, THEAPGROW, true>(v) { }
-	~FArrayInplacePOD() { FArrayInplace<T, TCAPACITY, THEAPGROW, true>::ClearAndDeallocate(); }
-
-	void operator = (const FArrayInplacePOD<T, TCAPACITY, THEAPGROW>& v) { FArrayInplace<T, TCAPACITY, THEAPGROW, true>::operator = (v); }
-};
+// Define POD variations
+template <typename T> using FArrayPOD = FArray<T, true>;
+template <typename T, int TCAPACITY, bool THEAPGROW> using FArrayInplacePOD = FArrayInplace<T, TCAPACITY, THEAPGROW, true>;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
