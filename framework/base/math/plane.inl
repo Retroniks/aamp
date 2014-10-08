@@ -128,12 +128,12 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>*
 {
 	// Get min/max distance to the plane
 	int nPositive = 0;
-	fp64 MaxDPos = 0.0;
-	fp64 MaxDNeg = 0.0;
+	T MaxDPos = 0.0;
+	T MaxDNeg = 0.0;
 
 	for (int i = 0; i < nVertices; i++)
 	{
-		const fp64 d = GetDistance(pVertices[i]);
+		const T d = GetDistance(pVertices[i]);
 
 		if (d >= 0.0)
 			nPositive++;
