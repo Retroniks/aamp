@@ -11,7 +11,7 @@
 
 #if !defined F_CONFIG_DEBUG // To minimize the compile times in debug
 #	if defined F_CPU_ARCH_X86 && defined F_COMPILER_CL
-#		define SIMD_SSE 3
+#		define SIMD_SSE 4
 #	endif
 #endif
 
