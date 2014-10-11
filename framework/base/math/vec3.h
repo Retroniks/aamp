@@ -84,7 +84,7 @@ public:
 	// Returns true if this vector is considered normalized
 	bool IsNormalized() const { return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
 	// Returns true if this vector is considered orthagonal to the other given vector
-	bool IsOrthogonal(const FVector3<T>& v) const { return FMath::Abs(Dot(*this, v)) < 0.001f; }
+	bool IsOrthogonal(const FVector3<T>& v) const { return FMath::Abs(Dot3(*this, v)) < 0.001f; }
 
 	// Normalize 
 	void Normalize();
@@ -92,7 +92,7 @@ public:
 	void NormalizeSafe();
 
 	// Returns the dot product
-	F_FORCEINLINE static T Dot(const FVector3<T>& a, const FVector3<T>& b);
+	F_FORCEINLINE static T Dot3(const FVector3<T>& a, const FVector3<T>& b);
 	// Returns the cross product
 	F_FORCEINLINE static FVector3<T> Cross(const FVector3<T>& a, const FVector3<T>& b);
 	// Returns a vector with all its components clamped to the given min and max values
@@ -148,11 +148,11 @@ void FVector3<T>::NormalizeSafe()
 }
 
 // ----------------------------------------------------------------
-// Function:	Dot
+// Function:	Dot3
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FVector3<T>::Dot(const FVector3<T>& a, const FVector3<T>& b)
+T FVector3<T>::Dot3(const FVector3<T>& a, const FVector3<T>& b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z;
 }
@@ -209,7 +209,7 @@ template <typename T>
 FVector3<T> FVector3<T>::OrthoNormalize(const FVector3<T>& Input, const FVector3<T>& Reference)
 {
 	// Gram-Schmidt orthogonalization
-	return NormalizeSafe(Input - Reference * FVector3<T>::Dot(Input, Reference));
+	return NormalizeSafe(Input - Reference * FVector3<T>::Dot3(Input, Reference));
 }
 
 // ----------------------------------------------------------------
@@ -219,7 +219,7 @@ FVector3<T> FVector3<T>::OrthoNormalize(const FVector3<T>& Input, const FVector3
 template <typename T>
 FVector3<T> FVector3<T>::Reflect(const FVector3<T>& Input, const FVector3<T>& Normal)
 {
-	return Input - 2 * Normal * FVector3<T>::Dot(Input, Normal);
+	return Input - 2 * Normal * FVector3<T>::Dot3(Input, Normal);
 }
 
 // ----------------------------------------------------------------
@@ -230,7 +230,7 @@ template <typename T>
 FVector3<T> FVector3<T>::ProjectOnVector(const FVector3<T>& Input, const FVector3<T>& Vector)
 {
 	F_ASSERT2(Vector.IsNormalized(), "Vector not normalized");
-	return Input * FVector3<T>::Dot(Input, Vector);
+	return Input * FVector3<T>::Dot3(Input, Vector);
 }
 
 // ----------------------------------------------------------------
@@ -240,7 +240,7 @@ FVector3<T> FVector3<T>::ProjectOnVector(const FVector3<T>& Input, const FVector
 template <typename T>
 FVector3<T> FVector3<T>::ProjectOnPlane(const FVector3<T>& Input, const FVector3<T>& Normal)
 {
-	return Input - Normal * FVector3<T>::Dot(Input, Normal);
+	return Input - Normal * FVector3<T>::Dot3(Input, Normal);
 }
 
 // Type definitions

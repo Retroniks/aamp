@@ -120,7 +120,7 @@ FVector3<T> FVectorMath::ComputeCartesianFromSphericalCoordinate(T Radius, T Phi
 template <typename T>
 T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 {
-	return FMath::ArcCos(FVector3<T>::Dot(u, v) / (u.GetLength() * v.GetLength()));
+	return FMath::ArcCos(FVector3<T>::Dot3(u, v) / (u.GetLength() * v.GetLength()));
 }
 
 // ----------------------------------------------------------------
@@ -130,7 +130,7 @@ T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 template <typename T>
 T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 {
-	return FMath::ArcCos(FVector3<T>::Dot(u, v) / (u.GetLength() * v.GetLength()));
+	return FMath::ArcCos(FVector3<T>::Dot3(u, v) / (u.GetLength() * v.GetLength()));
 }
 
 // ----------------------------------------------------------------

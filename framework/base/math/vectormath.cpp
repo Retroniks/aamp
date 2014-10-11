@@ -118,12 +118,12 @@ bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane<fp32
 	const vec4& p = Plane.GetCoefficients();
 
 	// If both ends are on the same side, not intersecting
-	const fp32 a = vec4::Dot(p, vec4(Line.GetStart(), 1.0f)) * vec4::Dot(p, vec4(Line.GetEnd(), 1.0f));
+	const fp32 a = vec4::Dot4(p, vec4(Line.GetStart(), 1.0f)) * vec4::Dot4(p, vec4(Line.GetEnd(), 1.0f));
 	if (a > 0.0f)
 		return false;
 
 	const vec3 Direction = Line.GetEnd() - Line.GetStart();
-	const fp32 Numerator = -vec4::Dot(p, vec4(Line.GetStart(), 1.0f));
+	const fp32 Numerator = -vec4::Dot4(p, vec4(Line.GetStart(), 1.0f));
 	const fp32 Denominator = vec4::Dot3(p, Direction);
 	const fp32 t = Numerator / Denominator;
 
@@ -142,8 +142,8 @@ bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& S
 	const fp32 r = Sphere.GetRadius();
 	const vec3 Dist = Line.GetStart() - Sphere.GetPosition();
 
-	const fp32 B = vec3::Dot(Dist, Line.GetDirection());
-	const fp32 C = vec3::Dot(Dist, Dist) - r*r;
+	const fp32 B = vec3::Dot3(Dist, Line.GetDirection());
+	const fp32 C = vec3::Dot3(Dist, Dist) - r*r;
 	const fp32 D = B*B - C;
 
 	if (D > 0.0f)
@@ -213,10 +213,10 @@ bool PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_L
 	u.Normalize();
 	v.Normalize();
 
-	if (u.Dot(LineVector) < 1.0f - EPSILON)
+	if (u.Dot4(LineVector) < 1.0f - EPSILON)
 		return false;
 
-	if (v.Dot(-LineVector) < 1.0f - EPSILON)
+	if (v.Dot4(-LineVector) < 1.0f - EPSILON)
 		return false;
 
 	return true;
@@ -325,10 +325,10 @@ bool PointInsidePolygon(const vec3& _Point, int32 _NumVertices, const vec3 _aVer
 		V1			= _Point - _aVertices[i];
 		V2			= _Point - _aVertices[(i + 1) % _NumVertices];
 
-		if (LineDir.Dot(V1) * LineDir.Dot(V2) > 0)
+		if (LineDir.Dot3(V1) * LineDir.Dot3(V2) > 0)
 			continue;
 
-		if (V1.Dot(CrossProduct(_Normal, LineDir)) < 0)
+		if (V1.Dot3(CrossProduct(_Normal, LineDir)) < 0)
 			return false;
 	}
 
@@ -355,14 +355,14 @@ bool PointBoxIntersectionTest(const vec3& _Point, const vec3& _BoxCenter, fp32 _
 // ----------------------------------------------------------------
 bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _PlaneOrigin, const vec3& _PlaneNormal, vec3& _rIntersectionPoint)
 {
-	fp32 OriginDistance = -_PlaneOrigin.Dot(_PlaneNormal);
+	fp32 OriginDistance = -_PlaneOrigin.Dot3(_PlaneNormal);
 
-	if ((_PlaneNormal.Dot(_LineStartPoint) + OriginDistance) * (_PlaneNormal.Dot(_LineEndPoint) + OriginDistance) >= 0)
+	if ((_PlaneNormal.Dot3(_LineStartPoint) + OriginDistance) * (_PlaneNormal.Dot3(_LineEndPoint) + OriginDistance) >= 0)
 		return false;
 
 	vec3 Direction		= (_LineEndPoint - _LineStartPoint).Normalize();
-	fp32 Numerator		= -_PlaneNormal.Dot(_LineStartPoint) - OriginDistance;
-	fp32 Denominator	=  _PlaneNormal.Dot(Direction);
+	fp32 Numerator		= -_PlaneNormal.Dot3(_LineStartPoint) - OriginDistance;
+	fp32 Denominator	=  _PlaneNormal.Dot3(Direction);
 
 	Denominator == 0.0f ? _rIntersectionPoint = _LineStartPoint : _rIntersectionPoint = _LineStartPoint + Direction * (Numerator / Denominator);
 
@@ -375,16 +375,16 @@ bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEnd
 // ----------------------------------------------------------------
 bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _PlaneOrigin, const vec3& _PlaneNormal, vec3& _rIntersectionPoint, fp32& _rWeight)
 {
-	fp32 OriginDistance = -_PlaneOrigin.Dot(_PlaneNormal);
+	fp32 OriginDistance = -_PlaneOrigin.Dot3(_PlaneNormal);
 
-	if ((_PlaneNormal.Dot(_LineStartPoint) + OriginDistance) * (_PlaneNormal.Dot(_LineEndPoint) + OriginDistance) >= 0)
+	if ((_PlaneNormal.Dot3(_LineStartPoint) + OriginDistance) * (_PlaneNormal.Dot3(_LineEndPoint) + OriginDistance) >= 0)
 		return false;
 
 	vec3 Direction		= _LineEndPoint - _LineStartPoint;
 	fp32 InvLength		=  1.0f / Direction.GetLength();
 	Direction			*= InvLength;
-	fp32 Numerator		= -_PlaneNormal.Dot(_LineStartPoint) - OriginDistance;
-	fp32 Denominator	=  _PlaneNormal.Dot(Direction);
+	fp32 Numerator		= -_PlaneNormal.Dot3(_LineStartPoint) - OriginDistance;
+	fp32 Denominator	=  _PlaneNormal.Dot3(Direction);
 
 	if (Denominator == 0.0f)
 	{
@@ -408,14 +408,14 @@ bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEnd
 // ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal)
 {
-	fp32 OriginDistance = -_Normal.Dot(_Vertex0);
+	fp32 OriginDistance = -_Normal.Dot3(_Vertex0);
 
-	if ((_Normal.Dot(_LineStartPoint) + OriginDistance) * (_Normal.Dot(_LineEndPoint) + OriginDistance) >= 0)
+	if ((_Normal.Dot3(_LineStartPoint) + OriginDistance) * (_Normal.Dot3(_LineEndPoint) + OriginDistance) >= 0)
 		return false;
 
 	vec3 Point,  LineDirection = (_LineEndPoint - _LineStartPoint).Normalize();
-	fp32 Numerator   = -_Normal.Dot(_LineStartPoint) - OriginDistance;
-	fp32 Denominator =  _Normal.Dot(LineDirection);
+	fp32 Numerator   = -_Normal.Dot3(_LineStartPoint) - OriginDistance;
+	fp32 Denominator =  _Normal.Dot3(LineDirection);
 
 	Denominator == 0.0f ? Point = _LineStartPoint : Point = _LineStartPoint + LineDirection * (Numerator / Denominator);
 
@@ -431,14 +431,14 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 // ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _LightDirection, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal)
 {
-	fp32 OriginDistance = -_Normal.Dot(_Vertex0);
+	fp32 OriginDistance = -_Normal.Dot3(_Vertex0);
 
-	if ((_Normal.Dot(_LineStartPoint) + OriginDistance) * (_Normal.Dot(_LineEndPoint) + OriginDistance) >= 0)
+	if ((_Normal.Dot3(_LineStartPoint) + OriginDistance) * (_Normal.Dot3(_LineEndPoint) + OriginDistance) >= 0)
 		return false;
 
 	vec3 Point;
-	fp32 Numerator   = -_Normal.Dot(_LineStartPoint) - OriginDistance;
-	fp32 Denominator =  _Normal.Dot(_LightDirection);
+	fp32 Numerator   = -_Normal.Dot3(_LineStartPoint) - OriginDistance;
+	fp32 Denominator =  _Normal.Dot3(_LightDirection);
 
 	Denominator == 0.0f ? Point = _LineStartPoint : Point = _LineStartPoint + _LightDirection * (Numerator / Denominator);
 
@@ -455,14 +455,14 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 // ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal, vec3& _rIntersectionPoint)
 {
-	fp32 OriginDistance = -_Normal.Dot(_Vertex0);
+	fp32 OriginDistance = -_Normal.Dot3(_Vertex0);
 
-	if ((_Normal.Dot(_LineStartPoint) + OriginDistance) * (_Normal.Dot(_LineEndPoint) + OriginDistance) >= 0)
+	if ((_Normal.Dot3(_LineStartPoint) + OriginDistance) * (_Normal.Dot3(_LineEndPoint) + OriginDistance) >= 0)
 		return false;
 
 	vec3 LineDirection = (_LineEndPoint - _LineStartPoint).Normalize();
-	fp32 Numerator   = -_Normal.Dot(_LineStartPoint) - OriginDistance;
-	fp32 Denominator =  _Normal.Dot(LineDirection);
+	fp32 Numerator   = -_Normal.Dot3(_LineStartPoint) - OriginDistance;
+	fp32 Denominator =  _Normal.Dot3(LineDirection);
 
 	Denominator == 0.0f ? _rIntersectionPoint = _LineStartPoint : _rIntersectionPoint = _LineStartPoint + LineDirection * (Numerator / Denominator);
 
@@ -649,7 +649,7 @@ bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadiu
 // ----------------------------------------------------------------
 bool SphereTriIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal, vec3& _IntersectionNormal, fp32& _Distance)
 {
-	fp32 Distance = _Normal.Dot(_SphereCenter) - _Normal.Dot(_Vertex0);
+	fp32 Distance = _Normal.Dot3(_SphereCenter) - _Normal.Dot3(_Vertex0);
 
 	if (FMath::Abs(Distance) >= _SphereRadius)
 	{
@@ -878,7 +878,7 @@ bool BoxFaceIntersectionTest(const vec3& _BoxCenter, fp32 _BoxXSize, fp32 _BoxYS
 
 	// 2. Plane Intersection?
 	vec3 Normal = CrossProduct(e0, e1);
-	fp32 D = -Normal.Dot(v0);  // Plane eq: normal.x + d = 0
+	fp32 D = -Normal.Dot3(v0);  // Plane eq: normal.x + d = 0
 
 	vec3 VMin, VMax;
 
@@ -915,10 +915,10 @@ bool BoxFaceIntersectionTest(const vec3& _BoxCenter, fp32 _BoxXSize, fp32 _BoxYS
 		VMax.z = -_BoxZSize;
 	}
 
-	if (Normal.Dot(VMin) + D > 0.0f)
+	if (Normal.Dot3(VMin) + D > 0.0f)
 		return false;
 
-	if (Normal.Dot(VMax) + D >= 0.0f)
+	if (Normal.Dot3(VMax) + D >= 0.0f)
 		return true;
 
 	return false;

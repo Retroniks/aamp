@@ -92,7 +92,7 @@ public:
 	F_FORCEINLINE void NormalizeW();
 
 	// Returns the dot product
-	F_FORCEINLINE static T Dot(const FVector4<T>& a, const FVector4<T>& b);
+	F_FORCEINLINE static T Dot4(const FVector4<T>& a, const FVector4<T>& b);
 	// Returns the dot product of the x,y,z components only
 	F_FORCEINLINE static T Dot3(const FVector4<T>& a, const FVector3<T>& b);
 	// Returns the dot product of the x,y,z components only
@@ -148,11 +148,11 @@ void FVector4<T>::NormalizeW()
 }
 
 // ----------------------------------------------------------------
-// Function:	Dot
+// Function:	Dot4
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FVector4<T>::Dot(const FVector4<T>& a, const FVector4<T>& b)
+T FVector4<T>::Dot4(const FVector4<T>& a, const FVector4<T>& b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
 }

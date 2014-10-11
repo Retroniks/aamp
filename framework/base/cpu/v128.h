@@ -1163,12 +1163,12 @@ F_FORCEINLINE v128 v128_Load_i32(int32 x, int32 y, int32 z, int32 w)
 #endif
 }
 
-F_FORCEINLINE v128 v128_Load(fp32* p)
+F_FORCEINLINE v128 v128_Load(const fp32* p)
 {
 #if defined SIMD_ALTIVEC
 	return vec_ld(0, p);
 #elif defined SIMD_SPU
-	vector fp32 r = *(vector fp32*) p;
+	vector fp32 r = *(const vector fp32*) p;
 	return r;
 #elif defined SIMD_SSE
 	return _mm_load_ps(p);

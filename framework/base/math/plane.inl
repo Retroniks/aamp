@@ -27,7 +27,7 @@ FPlane<T>::FPlane(const FVector3<T>& Point, const FVector3<T>& Normal)
 	m_Coefficients.x = Normal.x;
 	m_Coefficients.y = Normal.y;
 	m_Coefficients.z = Normal.z;
-	m_Coefficients.w = -FVector3<T>::Dot(Normal, Point);
+	m_Coefficients.w = -FVector3<T>::Dot3(Normal, Point);
 }
 
 // ----------------------------------------------------------------
@@ -42,7 +42,7 @@ FPlane<T>::FPlane(const FVector3<T>& v0, const FVector3<T>& v1, const FVector3<T
 	m_Coefficients.x = n.x;
 	m_Coefficients.y = n.y;
 	m_Coefficients.z = n.z;
-	m_Coefficients.w = -FVector3<T>::Dot(n, v0);
+	m_Coefficients.w = -FVector3<T>::Dot3(n, v0);
 }
 
 // ----------------------------------------------------------------

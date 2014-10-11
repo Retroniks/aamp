@@ -77,7 +77,7 @@ void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertic
 	LVec3 EpsilonClip = ClipPlaneNormal * Epsilon;
 
 	for (int i = 0; i < nVertices; i++)
-		pVertexDist[i] = LVec4::Dot(ClipPlaneCoff, LVec4(pVertices[i]));
+		pVertexDist[i] = LVec4::Dot4(ClipPlaneCoff, LVec4(pVertices[i]));
 
 	// Clip edges
 	for (int i = 0; i < nVertices; i++)
@@ -106,8 +106,8 @@ void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertic
 				AddPolygonVertex(rPolygonNeg, pVertices[i0]);
 
 			const LVec3 Edge = pVertices[i1] - pVertices[i0];
-			const T Numerator = -LVec4::Dot(ClipPlaneCoff, LVec4(pVertices[i0]));
-			const T Denominator =  LVec4::Dot(ClipPlaneCoff, LVec4(Edge, 0));
+			const T Numerator = -LVec4::Dot4(ClipPlaneCoff, LVec4(pVertices[i0]));
+			const T Denominator =  LVec4::Dot4(ClipPlaneCoff, LVec4(Edge, 0));
 			const LVec3 p = pVertices[i0] + Edge * Numerator / Denominator;
 
 			AddPolygonVertex(rPolygonPos, p + EpsilonClip);
@@ -125,9 +125,9 @@ void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertic
 //		F_ASSERT(rPolygonNeg.GetLength() == 0 || rPolygonNeg.GetLength() > 2);
 
 	for (int i = rPolygonPos.GetLength(); i--;)
-		F_ASSERT(LVec4::Dot(ClipPlaneCoff, LVec4(rPolygonPos[i])) >= 0);
+		F_ASSERT(LVec4::Dot4(ClipPlaneCoff, LVec4(rPolygonPos[i])) >= 0);
 	for (int i = rPolygonNeg.GetLength(); i--;)
-		F_ASSERT(LVec4::Dot(ClipPlaneCoff, LVec4(rPolygonNeg[i])) < 0);
+		F_ASSERT(LVec4::Dot4(ClipPlaneCoff, LVec4(rPolygonNeg[i])) < 0);
 #endif
 }
 

@@ -41,6 +41,8 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 //#define F_ASSERT_ONCE(p)			if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT(p); } }
 //#define F_ASSERT2_ONCE(p, m)		if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT2(p, Mess); } }
 
+#define F_ASSERT_ALIGNED_16(p)		F_ASSERT2((pint(p) & 15) == 0, #p " is not 16-byte aligned")
+
 // Unused
 #define F_UNUSED(p)					(void)(p)
 

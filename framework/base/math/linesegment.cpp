@@ -34,7 +34,7 @@ vec3 FLineSegment::GetPointAt(fp32 t) const
 // ----------------------------------------------------------------
 vec3 FLineSegment::GetClosestApproach(const vec3& Point) const
 {
-	const fp32 t = vec3::Dot(m_Direction, Point - m_Start);
+	const fp32 t = vec3::Dot3(m_Direction, Point - m_Start);
 
 	if (t <= 0)
 		return m_Start;
@@ -53,17 +53,17 @@ void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3&
 	const vec3 d0 = m_End - m_Start;
 	const vec3 d1 = Other.m_End - Other.m_Start;
 
-	const fp32 a = vec3::Dot(d0, d0);
-	const fp32 b = vec3::Dot(d0, d1);
-	const fp32 c = vec3::Dot(d1, d1);
+	const fp32 a = vec3::Dot3(d0, d0);
+	const fp32 b = vec3::Dot3(d0, d1);
+	const fp32 c = vec3::Dot3(d1, d1);
 
 	const fp32 Denomenator = a*c - b*b;
 
 	if (FMath::Abs(Denomenator) > 1e-5f)
 	{
 		const fp32 DenomenatorRcp = 1.0f / Denomenator;
-		const fp32 d = vec3::Dot(d0, m_Start - Other.m_Start);
-		const fp32 e = vec3::Dot(d1, m_Start - Other.m_Start);
+		const fp32 d = vec3::Dot3(d0, m_Start - Other.m_Start);
+		const fp32 e = vec3::Dot3(d1, m_Start - Other.m_Start);
 		const fp32 s = FClamp01((b*e - c*d) * DenomenatorRcp);
 		const fp32 t = FClamp01((a*e - b*d) * DenomenatorRcp);
 

@@ -14,7 +14,7 @@
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-class FPlane
+class F_ALIGN(16) FPlane
 {
 public:
 	enum LPlaneClassification
@@ -58,7 +58,7 @@ public:
 	// Set plane coefficients
 	void SetCoefficients(const FVector4<T>& Coefficients) { m_Coefficients = Coefficients; }
 	// Returns the plane coefficients
-	const FVector4<T>& GetCoefficients() const { return m_Coefficients; }
+	F_FORCEINLINE const FVector4<T>& GetCoefficients() const { return m_Coefficients; }
 	// Returns normal
 	FVector3<T> GetNormal() const { return m_Coefficients.GetXYZ(); }
 	// Returns the closest point on this plane to the specified point
@@ -66,7 +66,7 @@ public:
 	// Returns the distance to the origin
 	T GetDistance() const { return m_Coefficients.w; }
 	// Returns the distance to the specified point
-	T GetDistance(const FVector3<T>& Point) const { return FVector4<T>::Dot(m_Coefficients, FVector4<T>(Point)); }
+	T GetDistance(const FVector3<T>& Point) const { return FVector4<T>::Dot4(m_Coefficients, FVector4<T>(Point)); }
 
 	// Returns one of the plane coefficients
 	T operator [] (int i) const { return m_Coefficients[i]; }
