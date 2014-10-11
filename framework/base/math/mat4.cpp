@@ -443,9 +443,9 @@ void FMatrix4::InverseOrthogonal()
 {
 	vec3 Translation = GetTranslation();
 	vec3 NewTranslation(
-	    -vec3::Dot3(Translation, GetColumnV3(0)),
-	    -vec3::Dot3(Translation, GetColumnV3(1)),
-	    -vec3::Dot3(Translation, GetColumnV3(2)));
+	    -vec3::Dot(Translation, GetColumnV3(0)),
+	    -vec3::Dot(Translation, GetColumnV3(1)),
+	    -vec3::Dot(Translation, GetColumnV3(2)));
 
 	Transpose3x3();
 	SetTranslation(NewTranslation);
