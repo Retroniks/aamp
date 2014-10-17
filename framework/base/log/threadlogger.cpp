@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#pragma once
-
 #include <framework/base/sys/sys.h>
 #include "threadlogger.h"
 

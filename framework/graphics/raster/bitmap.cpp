@@ -198,7 +198,8 @@ void FBitmap::Destroy()
 	m_BytesPerPixel = 0;
 	m_Format = FMT_UNASSIGNED;
 	m_Palette.Reset();
-	F_SAFEARRAYDELETE(m_pData);
+	delete [] (uint8*)m_pData;
+	m_pData = nullptr;
 }
 
 // ----------------------------------------------------------------
