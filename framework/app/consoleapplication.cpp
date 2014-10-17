@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/time/stepinfo.h>
+#include <framework/input/inputdrv.h>
 #include "consoleapplication.h"
 
 // ----------------------------------------------------------------

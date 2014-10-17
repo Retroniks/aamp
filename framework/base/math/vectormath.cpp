@@ -13,6 +13,18 @@
 #include "mat4.h"
 
 // ----------------------------------------------------------------
+// Function:	GetAnyOrthogonalVector
+// Description: N/A
+// ----------------------------------------------------------------
+vec3 FVectorMath::GetAnyOrthogonalVector(const vec3& In)
+{
+	if (FMath::Abs(In.y) > FMath::Abs(In.x))
+		return vec3::Cross(In, vec3(1, 0, 0));
+	else
+		return vec3::Cross(In, vec3(0, 1, 0));
+}
+
+// ----------------------------------------------------------------
 // Function:	GetCameraVectors
 // Description: N/A
 // ----------------------------------------------------------------

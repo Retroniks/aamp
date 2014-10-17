@@ -9,9 +9,12 @@
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/base/log/filelogger.h>
-#include <framework/input/inputdrv.h>
+#include <framework/base/sys/sys.h>
 
 class FStepInfo;
+class FInputEvent;
+class FInputState;
+class FInputDriver;
 
 // ----------------------------------------------------------------
 // Class:		FApplication

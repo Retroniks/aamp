@@ -7,6 +7,7 @@
 #include <framework/base/adt/path.h>
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/debug/profile.h>
+#include <framework/input/inputdrv.h>
 #include "application.h"
 
 // ----------------------------------------------------------------

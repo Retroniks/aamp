@@ -7,7 +7,11 @@
 #pragma once
 
 #include <framework/base/adt/smartptr.h>
-#include <framework/input/inputdrv.h>
+#include <framework/base/sys/sys.h>
+
+class FInputEvent;
+class FInputState;
+class FInputDriver;
 
 // ----------------------------------------------------------------
 // Class:		FConsoleApplication

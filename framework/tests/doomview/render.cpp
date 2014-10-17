@@ -538,15 +538,9 @@ void DRenderContext::DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 {
 	vec3 v = Wp1 - Wp0;
-	vec3 n0, n1;
+	vec3 n0 = vec3::Normalize(FVectorMath::GetAnyOrthogonalVector(v));
+	vec3 n1 = vec3::Cross(v, n0);
 
-	if (FMath::Abs(v.y) > FMath::Abs(v.x))
-		n0 = vec3::Cross(v, vec3(1, 0, 0));
-	else
-		n0 = vec3::Cross(v, vec3(0, 1, 0));
-
-	n0.Normalize();
-	n1 = vec3::Cross(v, n0);
 	n0 *= v.GetLength();
 
 	DebugLine(Wp0, Wp1, Color);

@@ -12,96 +12,26 @@
 #include <framework/base/time/timer.h>
 #include <memory>
 
-#if 0
-#	define FSharedPtr std::shared_ptr
-#	define FWeakPtr std::weak_ptr
-#	define Reset reset
-#	define Lock lock
-#	define GetHardReferenceCount use_count
-#endif
-
-FSharedPtr<int> A(new int);
-FSharedPtr<int> B(new int);
-
-class XSmartPtrTest : public FThreadPoolJob
-{
-public:
-	void operator() ()
-	{
-		for (int i = 0; i < 1000000; i++)
-		{
-			FWeakPtr<int> C = A; 
-			FWeakPtr<int> D = B; 
-			FSharedPtr<int> E = C.Lock(); 
-			FSharedPtr<int> F = D.Lock();
-
-			E = F;
-			F.Reset();
-			E = C.Lock();
-			F = B;
-			B = F;
-
-			C = D;
-			C = C;
-//			A.Reset(new int);
-
-			//if ( !(i & 15) )
-			//	A.Reset();
-
-			//FSharedPtr<int> E = A;
-
-			//if ( !(i & 31) )
-			//	A.Reset(new int);
- 		}
-	}
-};
-
 int FMain(int nArgs, const char** ppArgs)
 {
-	vec4 a;
-	vec4 b;
-	vec4::Dot(a, b);
+	FScopeLogTimer t("", "Elapsed Time: %s\n", 0.0f);
 
-	FInterval<fp32> IntervalA(0, 1);
-	FInterval<fp32> IntervalB(1, 3);
-	FInterval<fp32> IntervalC(2.5f, 5.0f);
-	FInterval<fp32> IntervalD(-2, 2);
+	vec4 v(1, 2, 3, 4);
+	vec4 a(0, 0, 0, 0);
 
-	F_VERIFY( !IntervalA.Overlaps(IntervalB) );
-	F_VERIFY( !IntervalB.Overlaps(IntervalA) );
+	for (int i = 0; i < 300000000; i++)
+	{
+		//v.Normalize3();
+		//v.NormalizeW();
+		//a += v * a;
 
-	F_VERIFY( IntervalB.Overlaps(IntervalC) );
-	F_VERIFY( IntervalC.Overlaps(IntervalB) );
+		//v = v128_Normalize3(v);
+		//v = v128_NormalizeW(v);
+		//a = v128_Add(a, v128_Mul(v, a));
 
-	F_VERIFY( !IntervalC.Overlaps(IntervalD) );
-	F_VERIFY( !IntervalD.Overlaps(IntervalC) );
+		a.x += vec4::Dot4(a, v);
+		a.y += vec4::Dot4(a, v);
+	}
 
-	F_VERIFY( IntervalD.Overlaps(IntervalA) );
-	F_VERIFY( IntervalD.Overlaps(IntervalB) );
-	F_VERIFY( IntervalA.Overlaps(IntervalD) );
-	F_VERIFY( IntervalB.Overlaps(IntervalD) );
-
-	FMatrix4 M;
-	M.ConstructTranslation(vec3(10, 20, 30));
-
-	vec4 r0 = M.GetRowV4(0);
-	vec4 c0 = M.GetColumnV4(0);
-	fp32* k = M.GetPtr();
-
-	FAtomic32 Atomic32(1);
-	FAtomicFlag AtomicFlag;
-
-	FScopeLogTimer t("", "Test", 0.0f);
-	FThreadPool ThreadPool("Test", 4);
-
-	ThreadPool.ScheduleJob(new XSmartPtrTest);
-	ThreadPool.ScheduleJob(new XSmartPtrTest);
-	ThreadPool.ScheduleJob(new XSmartPtrTest);
-	ThreadPool.ScheduleJob(new XSmartPtrTest);
-	ThreadPool.WaitAllJobs();
-
-	F_VERIFY(A.GetHardReferenceCount() == 1);
-	F_VERIFY(B.GetHardReferenceCount() == 1);
-
-	return 0;
+	return a.x > a.y ? 1 : 0;
 }

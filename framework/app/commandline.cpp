@@ -207,8 +207,9 @@ void FCommandLine::PrintError(const FString& Message)
 // ----------------------------------------------------------------
 void FCommandLine::PrintHelp()
 {
-	FString Desc;
+	FString DescriptionString;
 
+	// Print command help
 	if (m_pDecl->m_nCommandDecls > 0)
 	{
 		FLog::Print("Commands:\n");
@@ -221,6 +222,7 @@ void FCommandLine::PrintHelp()
 		}
 	}
 
+	// Print switch help
 	if (m_pDecl->m_nSwitchDecls > 0)
 	{
 		if (m_pDecl->m_nCommandDecls > 0)
@@ -232,20 +234,28 @@ void FCommandLine::PrintHelp()
 		{
 			const LSwitchDeclaration& Switch = m_pDecl->m_pSwitchDecls[i];
 
-			if (Switch.m_bRequiresValue)
-				Desc = FStringFormat("-%c=<val>", Switch.m_ShortName);
-			else
-				Desc = FStringFormat("-%c", Switch.m_ShortName);
+			DescriptionString.Clear();
+
+			if (Switch.m_ShortName)
+			{
+				if (Switch.m_bRequiresValue)
+					DescriptionString += FStringFormat("-%c=<val>", Switch.m_ShortName);
+				else
+					DescriptionString += FStringFormat("-%c", Switch.m_ShortName);
+			}
 
 			if (Switch.m_pLongName)
 			{
+				if (Switch.m_ShortName)
+					DescriptionString += " or ";
+
 				if (Switch.m_bRequiresValue)
-					Desc += FStringFormat(" or --%s=<val>", Switch.m_pLongName);
+					DescriptionString += FStringFormat("--%s=<val>", Switch.m_pLongName);
 				else
-					Desc += FStringFormat(" or --%s", Switch.m_pLongName);
+					DescriptionString += FStringFormat("--%s", Switch.m_pLongName);
 			}
 
-			FLog::Print("  %-30s%s\n", Desc.GetPtr(), Switch.m_pHelp);
+			FLog::Print("  %-30s%s\n", DescriptionString.GetPtr(), Switch.m_pHelp);
 		}
 	}
 }

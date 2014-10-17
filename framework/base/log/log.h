@@ -45,3 +45,17 @@ public:
 private:
 	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*));
 };
+
+// ----------------------------------------------------------------
+// Class:		FScopeLog
+// Description: N/A
+// ----------------------------------------------------------------
+class FScopeLog
+{
+public:
+	FScopeLog(FLog::LCallback* pCallback) : m_pCallback(pCallback) { FLog::AddCallback(m_pCallback);  }
+	~FScopeLog() { FLog::RemoveCallback(m_pCallback); }
+
+private:
+	FLog::LCallback* m_pCallback;
+};
