@@ -150,6 +150,9 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 	FPath DirectoryPath = PathPattern.GetDirectories();
 	FPath Pattern = PathPattern.GetFilename();
 
+	if (Pattern.IsEmpty())
+		Pattern.SetFilename("*");
+
 	struct stat Stat;
 	struct dirent* pEntry;
 
