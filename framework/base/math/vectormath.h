@@ -36,7 +36,7 @@ struct FLineIntersection
 class FVectorMath
 {
 public:
-	// Returns a vector that is orthogonal to the input vector
+	// Returns a vector that is orthogonal to the input vector. Note that the length will be different
 	static vec3 GetAnyOrthogonalVector(const vec3& In);
 	// Returns the world-space forward, right, and up vectors from a view matrix
 	static void GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);

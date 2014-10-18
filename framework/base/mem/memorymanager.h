@@ -33,10 +33,10 @@
 // alloca
 #if defined F_COMPILER_CL
 	extern "C" void* _alloca(size_t);
-#	define FAllocStack(Type, Num) (Type*)_alloca((Num) * sizeof(Type))
+#	define FAllocStack(Type, Num) (Type*)_alloca(FAlignUp((Num) * sizeof(Type), 16))
 #else
 	extern "C" void* alloca(size_t);
-#	define FAllocStack(Type, Num) (Type*)alloca((Num) * sizeof(Type))
+#	define FAllocStack(Type, Num) (Type*)alloca(FAlignUp((Num) * sizeof(Type), 16))
 #endif
 
 
