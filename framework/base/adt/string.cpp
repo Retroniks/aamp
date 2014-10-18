@@ -341,8 +341,8 @@ bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
 {
 	// http://www.codeproject.com/Articles/188256/A-Simple-Wildcard-Matching-Function
 
-	const char *mp = NULL;
-	const char *cp = NULL;
+	const char *mp = nullptr;
+	const char *cp = nullptr;
  
 	while (*pString) 
 	{

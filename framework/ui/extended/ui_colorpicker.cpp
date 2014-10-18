@@ -238,7 +238,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FArrangedWidget& ArrangedWidge
 	m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
 	ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
-	ArrangedWidget.InvokeEvent(m_Event, NULL);
+	ArrangedWidget.InvokeEvent(m_Event, nullptr);
 
 	return true;
 }
@@ -271,7 +271,7 @@ bool FColorPickerHSVComponent::OnMouseMove(const FArrangedWidget& ArrangedWidget
 		
 		m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
-		ArrangedWidget.InvokeEvent(m_Event, NULL);
+		ArrangedWidget.InvokeEvent(m_Event, nullptr);
 	}
 
 	return true;

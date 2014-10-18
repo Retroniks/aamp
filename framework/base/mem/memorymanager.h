@@ -6,7 +6,9 @@
 
 #pragma once
 
-#include <new>
+#ifndef F_NEW_INCLUDED
+	inline void* operator new (size_t Size, void* pPtr) { return pPtr; }
+#endif
 
 #if defined F_ENABLE_MEMDEBUG
 #	if defined F_COMPILER_CLANG
@@ -27,6 +29,16 @@
 #else
 #	define F_DEBUG_NEW				new
 #endif
+
+// alloca
+#if defined F_COMPILER_CL
+	extern "C" void* _alloca(size_t);
+#	define FAllocStack(Type, Num) (Type*)_alloca((Num) * sizeof(Type))
+#else
+	extern "C" void* alloca(size_t);
+#	define FAllocStack(Type, Num) (Type*)alloca((Num) * sizeof(Type))
+#endif
+
 
 template <typename T>
 F_FORCEINLINE T* FPlacementNew(void* pWhere)
