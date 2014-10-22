@@ -47,7 +47,7 @@ public:
 	// Returns the hash value of the class name
 	static uint32 GetClassNameHashStatic()
 	{
-		static uint32 Hash = FHash32("FClass");
+		static FStringHash Hash("FClass");
 		return Hash;
 	}
 
@@ -156,7 +156,7 @@ FSharedPtr<T> FClassFactory::Create()
 		virtual uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
 		static uint32 GetClassNameHashStatic()												\
 		{																					\
-			static uint32 Hash = FHash32(#Class);											\
+			static FStringHash Hash(#Class);												\
 			return Hash;																	\
 		}																					\
 		virtual bool IsClass(uint32 OtherClassHash) const									\
@@ -180,7 +180,7 @@ FSharedPtr<T> FClassFactory::Create()
 		virtual uint32 GetClassNameHash() const { return Class::GetClassNameHashStatic(); }	\
 		static uint32 GetClassNameHashStatic()												\
 		{																					\
-			static uint32 Hash = FHash32(#Class);											\
+			static FStringHash Hash(#Class);												\
 			return Hash;																	\
 		}																					\
 		virtual bool IsClass(uint32 OtherClassHash) const									\
