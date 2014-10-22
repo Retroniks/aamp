@@ -236,23 +236,23 @@ void FCommandLine::PrintHelp()
 
 			DescriptionString.Clear();
 
-			if (Switch.m_ShortName)
-			{
-				if (Switch.m_bRequiresValue)
-					DescriptionString += FStringFormat("-%c=<val>", Switch.m_ShortName);
-				else
-					DescriptionString += FStringFormat("-%c", Switch.m_ShortName);
-			}
-
 			if (Switch.m_pLongName)
 			{
-				if (Switch.m_ShortName)
-					DescriptionString += " or ";
-
 				if (Switch.m_bRequiresValue)
 					DescriptionString += FStringFormat("--%s=<val>", Switch.m_pLongName);
 				else
 					DescriptionString += FStringFormat("--%s", Switch.m_pLongName);
+			}
+
+			if (Switch.m_ShortName)
+			{
+				if (Switch.m_pLongName)
+					DescriptionString += ", ";
+
+				if (Switch.m_bRequiresValue && !Switch.m_pLongName)
+					DescriptionString += FStringFormat("-%c=<val>", Switch.m_ShortName);
+				else
+					DescriptionString += FStringFormat("-%c", Switch.m_ShortName);
 			}
 
 			FLog::Print("  %-30s%s\n", DescriptionString.GetPtr(), Switch.m_pHelp);
