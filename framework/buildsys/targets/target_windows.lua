@@ -50,7 +50,7 @@ function ExecuteWindowsTarget(target, x86_64)
 		target.settings.cc.defines:Add("F_CPU_ARCH_X86_64=1")
 		target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 	else
-		rawset(target.settings, "target_64bit", true)
+		rawset(target.settings, "target_64bit", false)
 		target.settings.config_ext = "32"
 		target.settings.cc.flags:Add("/arch:SSE2")	-- SSE required for fast int-float conversions
 		target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
