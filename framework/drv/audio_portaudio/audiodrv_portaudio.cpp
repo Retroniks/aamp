@@ -142,7 +142,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	m_SampleRate = (int32)pDeviceInfo->defaultSampleRate;
 
 #ifdef F_PLATFORM_WINDOWS
-	StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
+	StreamParams.suggestedLatency = 30.0 / 1000.0;//pDeviceInfo->defaultLowOutputLatency;
 #else
 	StreamParams.suggestedLatency = pDeviceInfo->defaultHighOutputLatency;
 #endif
@@ -159,14 +159,12 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	PaAlsa_EnableRealtimeScheduling(m_pStream, true);
 #endif
 
-#ifdef F_CONFIG_DEBUG
 	// Print stream information
 	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	FLog::Print("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency\n", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
-#endif
 
-	// Initialize Mixer
+	// Initialize mixer
 	m_Mixer.Init(nSamples, m_SampleRate);
 
 	// Start stream
