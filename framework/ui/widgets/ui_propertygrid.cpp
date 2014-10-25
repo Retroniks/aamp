@@ -21,6 +21,32 @@ F_CLASS_REGISTER(FPropertyGrid);
 //#define TEST_REMOVE_UNCHANGED
 
 // ----------------------------------------------------------------
+// Function:	GetDisplayNameFromKey
+// Description: N/A
+// ----------------------------------------------------------------
+static FString GetDisplayNameFromKey(const FString& Key)
+{
+	const int nKeyLength = Key.GetLength();
+
+	bool bWasUpper = true;
+	FString DisplayName;
+	DisplayName.Reserve(nKeyLength);
+
+	for (int i = 0; i < nKeyLength; i++)
+	{
+		const bool bUpper = FStringTools::IsUpper(Key[i]);
+
+		if (bUpper && !bWasUpper)
+			DisplayName += ' ';
+
+		DisplayName += Key[i];
+		bWasUpper = bUpper;
+	}
+
+	return DisplayName;
+}
+
+// ----------------------------------------------------------------
 // Function:	FPropertyGrid
 // Description: N/A
 // ----------------------------------------------------------------
@@ -104,7 +130,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 
 		// The display name (name shown in the UI) is either the set or we use the key name
 		if (!Template.GetValue(F_TEMPLATE_KEY_DISPLAYNAME, DisplayName))
-			DisplayName = Key;
+			DisplayName = GetDisplayNameFromKey(Key);
 
 		// Get value property
 		const FProperty& ValueProperty = Template.GetProperty(F_TEMPLATE_KEY_VALUE);
