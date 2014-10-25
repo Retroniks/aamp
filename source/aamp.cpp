@@ -7,6 +7,7 @@
 #include <framework/base/sys/sys.h>
 #include <framework/base/conc/thread.h>
 #include <framework/app/commandline.h>
+#include <framework/input/inputdrv.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod.h>
