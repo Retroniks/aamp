@@ -1,19 +1,19 @@
 string ClassName "FFlowLayoutHorizontal"
 string Style "FColorPicker.Content"
 
-child
+struct
 {
 	string ClassName "FFlowLayoutHorizontal"
 	string Style "FColorPicker.HSVPanel"
 
-	child
+	struct
 	{
 		string ClassName "FColorPickerHComponent"
 		string ChangeEvent "FColorPicker:OnChangeH"
 		string Style "FColorPicker.H.Color"
 		string Name "FColorPicker.H"
 	}
-	child
+	struct
 	{
 		string ClassName "FColorPickerSVComponent"
 		string ChangeEvent "FColorPicker:OnChangeSV"
@@ -22,11 +22,11 @@ child
 	}
 }
 
-child
+struct
 {
 	string ClassName "FFlowLayoutVertical"
 
-	child
+	struct
 	{
 		string ClassName "FColorWidget"
 		string Style "FColorPicker.Color"
@@ -34,17 +34,17 @@ child
 		bool Pickable "false"
 	}
 
-	child
+	struct
 	{
 		string ClassName "FFlowLayoutHorizontal"
 
-		child
+		struct
 		{
 			string ClassName "FLabel"
 			string Style "FColorPicker.R.Label"
 			string Text "Red:"
 		}
-		child
+		struct
 		{
 			string ClassName "FTextBox"
 			string TypeEvent "FColorPicker:OnChangeR"
@@ -52,17 +52,17 @@ child
 			string Name "FColorPicker.R.TextBox"
 		}
 	}
-	child
+	struct
 	{
 		string ClassName "FFlowLayoutHorizontal"
 
-		child
+		struct
 		{
 			string ClassName "FLabel"
 			string Style "FColorPicker.G.Label"
 			string Text "Green:"
 		}
-		child
+		struct
 		{
 			string ClassName "FTextBox"
 			string TypeEvent "FColorPicker:OnChangeG"
@@ -70,17 +70,17 @@ child
 			string Name "FColorPicker.G.TextBox"
 		}
 	}
-	child
+	struct
 	{
 		string ClassName "FFlowLayoutHorizontal"
 
-		child
+		struct
 		{
 			string ClassName "FLabel"
 			string Style "FColorPicker.B.Label"
 			string Text "Blue:"
 		}
-		child
+		struct
 		{
 			string ClassName "FTextBox"
 			string TypeEvent "FColorPicker:OnChangeB"
@@ -88,17 +88,17 @@ child
 			string Name "FColorPicker.B.TextBox"
 		}
 	}
-	child
+	struct
 	{
 		string ClassName "FFlowLayoutHorizontal"
 
-		child
+		struct
 		{
 			string ClassName "FLabel"
 			string Style "FColorPicker.Hex.Label"
 			string Text "Hex:"
 		}
-		child
+		struct
 		{
 			string ClassName "FTextBox"
 			string TypeEvent "FColorPicker:OnChangeHex"
@@ -106,19 +106,19 @@ child
 			string Name "FColorPicker.Hex.TextBox"
 		}
 	}
-	child
+	struct
 	{
 		string ClassName "FFlowLayoutHorizontal"
 		string Style "FColorPicker.ButtonPanel"
 
-		child
+		struct
 		{
 			string ClassName "FButton"
 			string Event "FColorPicker:OnOK"
 			string Style "FColorPicker.OK"
 			string Text "OK"
 		}
-		child
+		struct
 		{
 			string ClassName "FButton"
 			string Event "FColorPicker:OnCancel"

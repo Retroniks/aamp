@@ -2,12 +2,12 @@ string ClassName "FVerticalSplitLayout"
 string SplitPosition "second"
 string Style "FDiskBrowser.Content"
 
-child
+struct
 {
 	string ClassName "FSelectableWidgetGroup"
 	string Name "FDiskBrowser.SelectionGroup"
 
-	child
+	struct
 	{
 		string ClassName "FListView"
 		string Style "FDiskBrowser.FileList"
@@ -15,30 +15,30 @@ child
 	}
 }
 
-child
+struct
 {
 	string ClassName "FHorizontalSplitLayout"
 	string SplitPosition "second"
 
-	child
+	struct
 	{
 		string ClassName "FTextBox"
 		string TypeEvent "FDiskBrowser:OnTypePath"
 		string Style "FDiskBrowser.Path"
 		string Name "FDiskBrowser.Path"
 	}
-	child
+	struct
 	{
 		string ClassName "FFlowLayoutHorizontal"
 
-		child
+		struct
 		{
 			string ClassName "FButton"
 			string Event "FDiskBrowser:OnOK"
 			string Style "FDiskBrowser.OK"
 			string Text "OK"
 		}
-		child
+		struct
 		{
 			string ClassName "FButton"
 			string Event "FDiskBrowser:OnCancel"

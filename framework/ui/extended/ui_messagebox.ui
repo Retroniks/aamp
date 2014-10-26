@@ -1,0 +1,15 @@
+string ClassName "FVerticalSplitLayout"
+string SplitPosition "second"
+
+struct
+{
+	string ClassName "FLabel"
+	string Style "FMessageBox.Message"
+	string Name "FMessageBox.Message"
+}
+
+struct
+{
+	string ClassName "FFlowLayoutHorizontal"
+	string Name "FMessageBox.ButtonLayout"
+}
