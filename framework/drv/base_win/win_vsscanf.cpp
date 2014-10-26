@@ -67,7 +67,7 @@ iii.  Distribution Restrictions.  You may not:
 *
 *******************************************************************************/
 
-#ifdef F_PLATFORM_WINDOWS
+#if 0 //defined F_PLATFORM_WINDOWS
 
 #define ALLOW_RANGE /* allow "%[a-z]"-style scansets */
 

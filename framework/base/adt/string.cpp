@@ -18,7 +18,6 @@
 #	define vsnprintf vsprintf_s
 #	define stricmp _stricmp
 #	define strnicmp _strnicmp
-	int vsscanf(const char* str, const char* format, va_list arglist);
 #else
 #	define stricmp strcasecmp
 #	define strnicmp strncasecmp

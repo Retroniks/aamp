@@ -445,11 +445,11 @@ void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 		FILE_ATTRIBUTE_NORMAL,
 		NULL);
 
-	if(hFile != INVALID_HANDLE_VALUE)
+	if (hFile != INVALID_HANDLE_VALUE)
 	{
 		GetSystemTime(&SystemTime);
-		SystemTimeToFileTime(&SystemTime, &FileTime);
-		SetFileTime(hFile, (LPFILETIME)NULL, (LPFILETIME)NULL, &FileTime);
+		if (SystemTimeToFileTime(&SystemTime, &FileTime))
+			SetFileTime(hFile, (LPFILETIME)NULL, (LPFILETIME)NULL, &FileTime);
 		CloseHandle(hFile);
 	}
 }
