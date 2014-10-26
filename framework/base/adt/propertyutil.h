@@ -25,16 +25,17 @@ class FPropertyUtil
 {
 	enum LToken
 	{
-		T_IDENTIFIER			= F_BIT(0),
-		T_PROPERTY_TYPE			= F_BIT(1),
-		T_PROPERTY_VALUE		= F_BIT(2),
-		T_CURLYBRACKET_BEGIN	= F_BIT(3),
-		T_CURLYBRACKET_END		= F_BIT(4),
-		T_ASSIGN_OPERATOR		= F_BIT(5),
-		T_CHILD					= F_BIT(6),
-		T_INHERIT				= F_BIT(7),
-		T_INHERIT_FILE			= F_BIT(8),
-		T_UNASSIGNED			= F_BIT(9)
+		T_CURLYBRACKET_BEGIN	= F_BIT(0),
+		T_CURLYBRACKET_END		= F_BIT(1),
+		T_ARRAY_BEGIN			= F_BIT(2),
+		T_ARRAY_END				= F_BIT(3),
+		T_ASSIGN_OPERATOR		= F_BIT(4),
+		T_IDENTIFIER			= F_BIT(5),
+		T_DATATYPE				= F_BIT(6),
+		T_VALUE					= F_BIT(7),
+		T_STRUCT				= F_BIT(8),
+		T_JOIN					= F_BIT(9),
+		T_UNASSIGNED			= F_BIT(10)
 	};
 
 	struct LLoadContext
@@ -214,8 +215,8 @@ bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString
 		if (Stack[i]->IsContainerKeyUsed(Key))
 		{
 			const FPropertyTree<T>& Super = Stack[i]->GetContainer(Key);
-			Stack.GetLast()->Join(Super);
-	
+				Stack.GetLast()->Join(Super);
+
 			return true;
 		}
 	}
@@ -229,18 +230,18 @@ bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString
 // ----------------------------------------------------------------
 template <typename T>
 bool FPropertyUtil::DoJoinFile(FPropertyTree<T>& rProperties, const FString& Filename, LLoadContext* pContext)
-{
+	{
 	// Join child from other registry file
 	FString JoinFilename = pContext->m_Path + Filename;
 
 	if (FFileSystem::FileExist(JoinFilename))
-	{
+			{
 		FPropertyTree<T> Super;
 		if (ReadText(JoinFilename, Super, pContext))
 			rProperties.Join(Super);
 
-		return true;
-	}
+				return true;
+			}
 
 	return false;
 }
@@ -270,7 +271,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 	LToken Token = T_UNASSIGNED;
 	LToken LastToken = T_UNASSIGNED;
 
-	int ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE;
+	int ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN;
 
 	rProperties.Clear();
 	RegStack.PushBack(&rProperties);
@@ -288,7 +289,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 		switch (Token)
 		{
-			case T_CHILD:
+			case T_STRUCT:
 			{
 				ExpectedTokens = T_IDENTIFIER | T_CURLYBRACKET_BEGIN;
 				LastIdentifier = Scanner.GetOutput();
@@ -297,12 +298,30 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 			case T_IDENTIFIER:
 			{
-				ExpectedTokens = T_PROPERTY_VALUE | T_CURLYBRACKET_BEGIN;
+				if (LastToken == T_JOIN)
+				{
+					const FString& IdentifierString = Scanner.GetOutput();
+
+					if (!DoJoin(RegStack, IdentifierString))
+					{
+						FString Error = FStringFormat("inherit: '%s' file not found", IdentifierString.GetPtr());
+						ReportError(File, Error, Scanner.GetLineNumber());
+					}
+				
+					ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
+				}
+				else if (LastToken == T_DATATYPE)
+					ExpectedTokens = T_VALUE;
+				else if (LastToken == T_STRUCT)
+					ExpectedTokens = T_CURLYBRACKET_BEGIN;
+				else
+					F_ASSERT(false);
+
 				LastIdentifier = Scanner.GetOutput();
 				break;
 			}
 
-			case T_PROPERTY_TYPE:
+			case T_DATATYPE:
 			{
 				ExpectedTokens = T_IDENTIFIER;
 				LastType = FProperty::GetTypeFromString(Scanner.GetOutput());
@@ -316,9 +335,9 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 				break;
 			}
 
-			case T_PROPERTY_VALUE:
+			case T_VALUE:
 			{
-				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE | T_CURLYBRACKET_END;
+				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				FString ValueData = Scanner.GetOutput();
 				ValueData.RemoveAll('"');
@@ -334,21 +353,11 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 						ReportError(File, Error, Scanner.GetLineNumber());
 					}
 				}
-				else if (LastToken == T_INHERIT)
-				{
-					if (!DoJoin(RegStack, ValueData))
-					{
-						// Report error
-						FString Error = FStringFormat("inherit: '%s' not found", ValueData.GetPtr());
-						ReportError(File, Error, Scanner.GetLineNumber());
-					}
-				}
-				else if (LastToken == T_INHERIT_FILE)
+				else if (LastToken == T_JOIN)
 				{
 					if (!DoJoinFile(*RegStack.GetLast(), ValueData, pContext))
 					{
-						// Report error
-						FString Error = FStringFormat("inheritfile: '%s' not found", ValueData.GetPtr());
+						FString Error = FStringFormat("inherit: file '%s' not found", ValueData.GetPtr());
 						ReportError(File, Error, Scanner.GetLineNumber());
 					}
 				}
@@ -357,11 +366,11 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 			case T_CURLYBRACKET_BEGIN:
 			{
-				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE | T_CURLYBRACKET_END;
+				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				T Key(LastIdentifier);
 
-				if (LastToken == T_CHILD)
+				if (LastToken == T_STRUCT)
 				{
 					// If a key wasn't specified generate a key that is guaranteed to be sorted
 					Key = T::GenerateSequential(ms_SequentialKey++);
@@ -376,7 +385,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 			case T_CURLYBRACKET_END:
 			{
-				ExpectedTokens = T_CHILD | T_PROPERTY_TYPE | T_INHERIT | T_INHERIT_FILE | T_CURLYBRACKET_END;
+				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				if (RegStack.GetLength() <= 1)
 				{
@@ -388,10 +397,9 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 				break;
 			}
 
-			case T_INHERIT:
-			case T_INHERIT_FILE:
+			case T_JOIN:
 			{
-				ExpectedTokens = T_PROPERTY_VALUE;
+				ExpectedTokens = T_VALUE | T_IDENTIFIER;
 				break;
 			}
 
@@ -466,7 +474,7 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Co
 	while (ContainerIt)
 	{
 		WriteNewLine(rStream, Indentation);
-		FStreamUtil::WriteString(rStream, "child " + ContainerIt.GetKey());
+		FStreamUtil::WriteString(rStream, "struct " + ContainerIt.GetKey());
 		WriteNewLine(rStream, Indentation);
 		FStreamUtil::WriteString(rStream, "{");
 

@@ -125,18 +125,20 @@ FPropertyUtil::LToken FPropertyUtil::LScanner::IdentifyToken(bool bINIFile) cons
 		return T_CURLYBRACKET_BEGIN;
 	if (m_Output[0] == '}')
 		return T_CURLYBRACKET_END;
+	if (m_Output[0] == '[')
+		return T_ARRAY_BEGIN;
+	if (m_Output[0] == ']')
+		return T_ARRAY_END;
 	if (m_Output[0] == '=')
 		return T_ASSIGN_OPERATOR;
 	if (m_Output[0] == '"')
-		return T_PROPERTY_VALUE;
-	if (m_Output == "child")
-		return T_CHILD;
-	if (m_Output == "inherit")
-		return T_INHERIT;
-	if (m_Output == "inheritfile")
-		return T_INHERIT_FILE;
+		return T_VALUE;
+	if (m_Output == "struct")
+		return T_STRUCT;
+	if (m_Output == "join")
+		return T_JOIN;
 	if (FProperty::GetTypeFromString(m_Output) != FProperty::T_UNASSIGNED)
-		return T_PROPERTY_TYPE;
+		return T_DATATYPE;
 
 	return T_IDENTIFIER;
 }
