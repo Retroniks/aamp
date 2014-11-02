@@ -8,30 +8,29 @@
 #include <framework/base/conc/threadpool.h>
 #include <framework/base/math/math.h>
 #include <framework/base/math/mat4.h>
+#include <framework/base/math/vec2.h>
 #include <framework/base/math/interval.h>
 #include <framework/base/time/timer.h>
-#include <memory>
 
 int FMain(int nArgs, const char** ppArgs)
 {
-	FScopeLogTimer t("", "Elapsed Time: %s\n", 0.0f);
+	const vec2 basis0 = vec2::Normalize(vec2( 1, 1));
+	const vec2 basis1 = vec2::Normalize(vec2(-1, 1));
+	const vec2 normal = vec2(0, 1);
 
-	vec4 v(1, 2, 3, 4);
-	vec4 a(0, 0, 0, 0);
+	// encode
+	const vec2 encodeDir = vec2::Normalize(vec2(0.5123f, 1));
+	const fp32 encodeWeight0 = FMath::Square(vec2::Dot(basis0, encodeDir));
+	const fp32 encodeWeight1 = FMath::Square(vec2::Dot(basis1, encodeDir));
+	const fp32 encodedValue = 666.0f;// vec2::Dot(normal, encodeDir);
+	const fp32 encoded0 = 11;// encodedValue * encodeWeight0;
+	const fp32 encoded1 = 11;// encodedValue * encodeWeight1;
 
-	for (int i = 0; i < 300000000; i++)
-	{
-		//v.Normalize3();
-		//v.NormalizeW();
-		//a += v * a;
+	// decode
+	const vec2 decodeDir = encodeDir;//vec2::Normalize(vec2(1.0f, 1));
+	const fp32 decodeWeight0 = FMath::Square(vec2::Dot(basis0, decodeDir));
+	const fp32 decodeWeight1 = FMath::Square(vec2::Dot(basis1, decodeDir));
+	const fp32 decodedValue = encoded0*decodeWeight0 + encoded1*decodeWeight1;
 
-		//v = v128_Normalize3(v);
-		//v = v128_NormalizeW(v);
-		//a = v128_Add(a, v128_Mul(v, a));
-
-		a.x += vec4::Dot4(a, v);
-		a.y += vec4::Dot4(a, v);
-	}
-
-	return a.x > a.y ? 1 : 0;
+	return 0;
 }

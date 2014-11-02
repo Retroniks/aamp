@@ -15,7 +15,7 @@
 class FTextBox;
 class FListView;
 class FThreadPool;
-class FThreadPoolJob;
+class FJob;
 
 // ----------------------------------------------------------------
 // Class:		FDiskBrowser
@@ -76,7 +76,7 @@ private:
 	// Schedule a new listing job
 	void ScheduleListingJob();
 	// Callback when listing is finished
-	void OnListingFinished(FThreadPoolJob* pJob);
+	void OnListingFinished(FJob* pJob);
 	// Builds item list from listing result
 	void UpdateFromListingResult();
 

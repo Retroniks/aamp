@@ -20,7 +20,7 @@ const int UI_THREAD_POOL_SIZE	= 2;
 // Class:		FFireAsyncEventJob
 // Description: N/A
 // ----------------------------------------------------------------
-class FFireAsyncEventJob : public FThreadPoolJob
+class FFireAsyncEventJob : public FJob
 {
 public:
 	// Construct job

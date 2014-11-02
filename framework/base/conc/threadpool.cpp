@@ -36,7 +36,7 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 		}
 
 		// Fetch next job from queue
-		FThreadPoolJob* pJob = pThreadPool->FetchNext();
+		FJob* pJob = pThreadPool->FetchNext();
 
 		if (pJob)
 		{
@@ -65,7 +65,7 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 // Function:	Compare
 // Description: N/A
 // ----------------------------------------------------------------
-bool FThreadPool::Compare(FThreadPoolJob* const& pJob0, FThreadPoolJob* const& pJob1, void*)
+bool FThreadPool::Compare(FJob* const& pJob0, FJob* const& pJob1, void*)
 {
 	return pJob0->m_Priority < pJob1->m_Priority;
 }
@@ -139,7 +139,7 @@ FThreadPool::~FThreadPool()
 // Function:	ScheduleJob
 // Description: N/A
 // ----------------------------------------------------------------
-int32 FThreadPool::ScheduleJob(FThreadPoolJob* pJob)
+int32 FThreadPool::ScheduleJob(FJob* pJob)
 {
 	F_ASSERT(pJob != nullptr);
 
@@ -194,13 +194,15 @@ void FThreadPool::WaitJob(int32 hJob)
 }
 
 // ----------------------------------------------------------------
-// Function:	WaitJobs
+// Function:	WaitJobList
 // Description: N/A
 // ----------------------------------------------------------------
-void FThreadPool::WaitJobs(int32* phJobs, int nJobs)
+void FThreadPool::WaitJobList(FJobList& rJobList)
 {
-	for (int i = 0; i < nJobs; i++)
-		WaitJob(phJobs[i]);
+	for (int i = 0; i < rJobList.m_nJobs; i++)
+		WaitJob(rJobList.m_pJobs[i]);
+
+	rJobList.m_nJobs = 0;
 }
 
 // ----------------------------------------------------------------
@@ -277,7 +279,7 @@ bool FThreadPool::IsConsumed(int32 hJob)
 // Function:	FetchNext
 // Description: N/A
 // ----------------------------------------------------------------
-FThreadPoolJob* FThreadPool::FetchNext()
+FJob* FThreadPool::FetchNext()
 {
 	F_ASSERT(m_JobQueue.IsNonEmpty());
 
@@ -287,7 +289,7 @@ FThreadPoolJob* FThreadPool::FetchNext()
 		m_bNeedSort = false;
 	}
 
-	FThreadPoolJob* pJob = m_JobQueue.GetLast();
+	FJob* pJob = m_JobQueue.GetLast();
 	m_JobQueue.PopBack();
 	return pJob;
 }

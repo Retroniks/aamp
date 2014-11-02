@@ -13,7 +13,7 @@
 
 const int MAX_PRECACHE = 8;
 
-class ABitmapPrecacheJob : public FThreadPoolJob
+class ABitmapPrecacheJob : public FJob
 {
 public:
 	ABitmapPrecacheJob() : m_pFilename(0x0) { }

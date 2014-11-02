@@ -25,7 +25,7 @@ const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 // Function:	FFileListingJob
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileListingJob : public FThreadPoolJob, public FFileSystemWalker
+class FFileListingJob : public FJob, public FFileSystemWalker
 {
 public:
 	FFileListingJob(const FPath& Path, const FArray<FString>& ListFileTypes) : m_Path(Path), m_ListFileTypes(ListFileTypes)
@@ -180,7 +180,7 @@ void FDiskBrowser::ScheduleListingJob()
 
 	WaitListingJob();
 
-	FDelegate1<FThreadPoolJob*> FinishedCallback = FDelegate1<FThreadPoolJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(this);
+	FDelegate1<FJob*> FinishedCallback = FDelegate1<FJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(this);
 
 	FPath Path = m_RootPath + m_RelativePath;
 	FFileListingJob* pJob = new FFileListingJob(Path.GetDirectories(), m_ListFileTypes);
@@ -193,7 +193,7 @@ void FDiskBrowser::ScheduleListingJob()
 // Function:	OnListingFinished
 // Description: N/A
 // ----------------------------------------------------------------
-void FDiskBrowser::OnListingFinished(FThreadPoolJob* pJob)
+void FDiskBrowser::OnListingFinished(FJob* pJob)
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_ListingMutex);
 
