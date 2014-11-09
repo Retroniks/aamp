@@ -157,20 +157,22 @@ int32 FThreadPool::ScheduleJob(FJob* pJob)
 	m_JobQueueMutex.Lock();
 
 	// Assign job handle
-	pJob->m_hJob = m_hNextHandle++;
+	const int32 hJob = m_hNextHandle++;
+	pJob->m_hJob = hJob;
 
 	// Only flag for sorting if really needed
 	if (!m_bNeedSort && m_JobQueue.GetLength() > 0 && m_JobQueue.GetLast()->m_Priority > pJob->m_Priority)
 		m_bNeedSort = true;
 
-	// Add job definition
+	// Add job to queue
 	m_JobQueue.PushBack(pJob);
+	pJob = nullptr;
 
 	// Unlock and signal
 	m_JobQueueMutex.Unlock();
 	m_JobQueueNotEmpty.Signal();
 
-	return pJob->m_hJob;
+	return hJob;
 }
 
 // ----------------------------------------------------------------
