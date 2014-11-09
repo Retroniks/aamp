@@ -14,6 +14,31 @@
 
 int FMain(int nArgs, const char** ppArgs)
 {
+	const int n = 2;
+	const fp32 r = 0.75f;
+	fp32 a = 1.0f;
+	fp32 b[n];
+	for (int i = 0; i < n; i++)
+		b[i] = 1.0f;
+
+	while (a > 0.1f)
+	{
+		for (int i = 0; i < n; i++)
+		{
+			b[i] += a * r;
+		}
+		a = 0.0f;
+
+		for (int i = 0; i < n; i++)
+		{
+			a += b[i] * r;
+			b[i] = 0.0f;
+		}
+
+		FLog::Print("%f\n", a);
+	}
+
+	/*
 	const vec2 basis0 = vec2::Normalize(vec2( 1, 1));
 	const vec2 basis1 = vec2::Normalize(vec2(-1, 1));
 	const vec2 normal = vec2(0, 1);
@@ -31,6 +56,7 @@ int FMain(int nArgs, const char** ppArgs)
 	const fp32 decodeWeight0 = FMath::Square(vec2::Dot(basis0, decodeDir));
 	const fp32 decodeWeight1 = FMath::Square(vec2::Dot(basis1, decodeDir));
 	const fp32 decodedValue = encoded0*decodeWeight0 + encoded1*decodeWeight1;
+	*/
 
 	return 0;
 }

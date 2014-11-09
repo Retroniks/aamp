@@ -15,6 +15,14 @@
 class FMath
 {
 public:
+	// TODO: Replace with static constexp when supported
+	static const fp32 PI;
+	static const fp64 PI_FP64;
+	static const fp32 PI_TWO;
+	static const fp64 PI_TWO_FP64;
+	static const fp32 PI_HALF;
+	static const fp64 PI_HALF_FP64;
+
 	// Absolute value
 	static int Abs(int);
 	// Absolute value
@@ -192,7 +200,7 @@ T FMath::SinStep(T Min, T Max, T Value)
 		return T(1);
 
 	T t = (Value - Min) / (Max - Min);
-	return Sin(T(F_FP64_PIHALF) * t);
+	return Sin(T(FMath::PI_HALF_FP64) * t);
 }
 
 // ----------------------------------------------------------------

@@ -7,6 +7,13 @@
 #include <cmath>
 #include "math.h"
 
+const fp32 FMath::PI = 3.1415926535897932384626433832795f;
+const fp64 FMath::PI_FP64 = 3.1415926535897932384626433832795;
+const fp32 FMath::PI_TWO = 6.2831853071795864769252867665590f;
+const fp64 FMath::PI_TWO_FP64 = 6.2831853071795864769252867665590;
+const fp32 FMath::PI_HALF = 1.5707963267948966192313216916398f;
+const fp64 FMath::PI_HALF_FP64 = 1.5707963267948966192313216916398;
+
 // ----------------------------------------------------------------
 // Function:	Abs
 // Description: N/A
