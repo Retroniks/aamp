@@ -23,13 +23,14 @@
 #endif
 
 // Assert
+bool FAssertDebuggerPresent();
 void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
 
 #ifdef F_ENABLE_ASSERT
-#	define F_ASSERT(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; } } while (false)
-#	define F_ASSERT2(p, m)			do { if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; } } while (false)
-#	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; } } while (false)
-#	define F_VERIFY_EMBED(p)		( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), F_BREAKPOINT, false) )
+#	define F_ASSERT(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
+#	define F_ASSERT2(p, m)			do { if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
+#	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
+#	define F_VERIFY_EMBED(p)		( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), FAssertDebuggerPresent() ? F_BREAKPOINT : 0, false) )
 #else
 #	define F_ASSERT(p)				F_ASSUME(p)
 #	define F_ASSERT2(p, m)			F_ASSUME(p)

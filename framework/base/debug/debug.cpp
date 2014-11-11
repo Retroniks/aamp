@@ -5,6 +5,16 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/base.h>
+#include <framework/base/sys/sys.h>
+
+// ----------------------------------------------------------------
+// Function:	FAssertDebuggerPresent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FAssertDebuggerPresent()
+{
+	return FSystem::IsDebuggerPresent();
+}
 
 // ----------------------------------------------------------------
 // Function:	FAssertHandler
@@ -15,5 +25,5 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 	if (pMessage == nullptr)
 		pMessage = "No message";
 
-	FLog::Print("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
+	FLog::Warning("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }
