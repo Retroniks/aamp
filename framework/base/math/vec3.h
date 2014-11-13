@@ -69,7 +69,7 @@ public:
 	// Deserialize
 	F_FORCEINLINE friend FInputStream& operator >> (FInputStream& s, FVector3<T>& v) { return s >> v.x >> v.y >> v.z; }
 	// Serialize
-	F_FORCEINLINE friend FOutputStream& operator << (FOutputStream& s, const FVector3<T>& v)	{ return s << v.x << v.y << v.z; }
+	F_FORCEINLINE friend FOutputStream& operator << (FOutputStream& s, const FVector3<T>& v) { return s << v.x << v.y << v.z; }
 
 	// Returns the length/magnitude of this vector
 	T GetLength() const	{ return (T)FMath::Sqrt(x * x + y * y + z * z); }

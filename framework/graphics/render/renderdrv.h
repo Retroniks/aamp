@@ -432,10 +432,14 @@ public:
 	// Returns true if this is a depth texture
 	bool IsDepthTexture() const { return (m_Format & R_RENDER_ZFMT_BIT) != 0; }
 	// Returns true if texture has mipmap filtering enabled
-	inline bool HasMipmapFilter() const { return (m_Filter & F_RENDER_MIPMAP_BIT) != 0; }
+	bool HasMipmapFilter() const { return (m_Filter & F_RENDER_MIPMAP_BIT) != 0; }
 	// Returns true if texture has bilinear filtering enabled
-	inline bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
+	bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
+	// Sets the linear average color
+	void SetLinearAverage(const FColor128f& LinearAverage) { m_LinearAverage = LinearAverage; }
+	// Returns the linear average color (if calculated)
+	FColor128f GetLinearAverage() const { return m_LinearAverage; }
 	// For fetching a texel on the CPU. This will not work if the texture have been used for rendering
 	vec3 FetchTexel(fp32 u, fp32 v) const;
 
@@ -443,6 +447,7 @@ public:
 	FAtomicPointer m_pLocalData;
 	FRenderBackendResource* m_pResource;
 
+	FColor128f m_LinearAverage;
 	int16 m_Width;
 	int16 m_Height;
 	int16 m_Flags;

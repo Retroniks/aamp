@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/io/stream.h>
 #include <framework/base/math/vec4.h>
 
 #define F_COLOR_I2F(x) ((x)*(1.0f/255.0f))
@@ -141,6 +142,11 @@ public:
 	// Returns a vec3 with RGB values
 	operator vec3 () const { return vec3(GetRedF32(), GetGreenF32(), GetBlueF32()); }
 
+	// Deserialize
+	friend FInputStream& operator >> (FInputStream& s, FColor32& c) { return s >> c.m_R >> c.m_G >> c.m_B >> c.m_A; }
+	// Serialize
+	friend FOutputStream& operator << (FOutputStream& s, const FColor32& c) { return s << c.m_R << c.m_G << c.m_B << c.m_A; }
+
 public:
 	uint8 m_R;
 	uint8 m_G;
@@ -261,6 +267,11 @@ public:
 	operator vec3 () const { return vec3(m_R, m_G, m_B); }
 	// Returns a FColor32
 	operator FColor32 () const { return FColor32(m_R, m_G, m_B, m_A); }
+
+	// Deserialize
+	friend FInputStream& operator >> (FInputStream& s, FColor128f& c) { return s >> c.m_R >> c.m_G >> c.m_B >> c.m_A; }
+	// Serialize
+	friend FOutputStream& operator << (FOutputStream& s, const FColor128f& c) { return s << c.m_R << c.m_G << c.m_B << c.m_A; }
 
 public:
 	fp32 m_R;
