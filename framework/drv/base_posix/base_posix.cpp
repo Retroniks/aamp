@@ -74,7 +74,7 @@ void FSystem::PlatformFinalize2()
 // ----------------------------------------------------------------
 void FSystem::Trace(const char* pMsg)
 {
-	printf("%s", pMsg);
+	fputs(pMsg, stdout);
 }
 
 #if !defined F_PLATFORM_SDL

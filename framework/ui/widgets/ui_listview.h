@@ -32,13 +32,15 @@ public:
 
 	// Clear all items from the list
 	void ClearList() { m_StackLayout->RemoveAllChildren(); }
-	// Adds an item to the end of the list
+	// Add an item to the end of the list
 	void AddListItem(const FSharedPtr<FWidget>& Widget) { m_StackLayout->AddChild(Widget); }
-	// Removes the item with the specified index
+	// Remove item and returns true if successfull
+	bool RemoveListItem(const FSharedPtr<FWidget>& Widget) { return m_StackLayout->RemoveChild(Widget); }
+	// Remove item with the specified index
 	void RemoveListItem(int iItem) { m_StackLayout->RemoveChild(iItem); }
-	// Returns the number of items in the list
+	// Return the number of items in the list
 	int GetNumListItems() const { return m_StackLayout->GetNumChildren(); }
-	// Returns a list item by index
+	// Return a list item by index
 	FSharedPtr<FWidget> GetListItem(int iIndex) { return m_StackLayout->GetChild(iIndex); }
 
 private:

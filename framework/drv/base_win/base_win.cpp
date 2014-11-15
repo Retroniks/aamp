@@ -79,7 +79,7 @@ void FSystem::PlatformFinalize2()
 // ----------------------------------------------------------------
 void FSystem::Trace(const char* pMsg)
 {
-	printf(pMsg);
+	fputs(pMsg, stdout);
 	OutputDebugStringA(pMsg);
 }
 

@@ -67,15 +67,17 @@ public:
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
 
-	// Adds a child at the end
+	// Add a child at the end
 	void AddChild(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
-	// Removes the child with the specified index
+	// Remove child and returns true if successfull
+	bool RemoveChild(const FSharedPtr<FWidget>& Widget) { return m_Children.Remove(Widget); }
+	// Remove child with the specified index
 	void RemoveChild(int iChild) { m_Children.RemoveAt(iChild); }
-	// Removes all children
+	// Remove all children
 	void RemoveAllChildren() { m_Children.Clear(); }
-	// Returns the number of children
+	// Return the number of children
 	int GetNumChildren() const { return m_Children.GetLength(); }
-	// Returns a child from index
+	// Return child with the specified index
 	FSharedPtr<FWidget> GetChild(int iIndex) const { return m_Children[iIndex]; }
 
 protected:
