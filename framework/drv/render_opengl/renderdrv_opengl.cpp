@@ -618,8 +618,8 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 		if (pCommand->m_Viewport && pCommand->m_Viewport != Viewport)
 		{
 			Viewport = pCommand->m_Viewport;
-			ivec2 ViewportPos(Viewport >> 48, (Viewport >> 32) & 0xffff);
-			ivec2 ViewportDim((Viewport >> 16) & 0xffff, Viewport & 0xffff);
+			const ivec2 ViewportPos(Viewport >> 48, (Viewport >> 32) & 0xffff);
+			const ivec2 ViewportDim((Viewport >> 16) & 0xffff, Viewport & 0xffff);
 			SetViewport(ViewportPos, ViewportDim);
 		}
 
@@ -935,14 +935,10 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 			glActiveTexture(GL_TEXTURE0 + i);
 
 			if (pTexture)
-			{
 				RefreshTexture(pTexture);
 
-				if (pTexture->m_pResource)
-					glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pResource)->m_hTextureGL);
-				else
-					glBindTexture(GL_TEXTURE_2D, 0);
-			}
+			if (pTexture && pTexture->m_pResource)
+				glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pResource)->m_hTextureGL);
 			else
 				glBindTexture(GL_TEXTURE_2D, 0);
 		}
@@ -1289,6 +1285,9 @@ void FRenderDriver_OpenGL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 {
 	if (!pRenderTarget->m_pResource)
 	{
+		glActiveTexture(GL_TEXTURE0);
+		m_CachedState.m_pTextures[0] = nullptr;
+
 		if (pRenderTarget->m_DepthAttachment)
 			RefreshTexture(pRenderTarget->m_DepthAttachment);
 
