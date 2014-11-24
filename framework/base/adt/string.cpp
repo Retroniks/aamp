@@ -218,23 +218,22 @@ int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1, i
 // Function:	Format
 // Description: N/A
 // ----------------------------------------------------------------
-char* FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
+int FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	vsnprintf(pDest, BufferSize, pFormat, ArgList);
+	const int nWritten = vsnprintf(pDest, BufferSize, pFormat, ArgList);
 	va_end(ArgList);
-	return pDest;
+	return nWritten;
 }
 
 // ----------------------------------------------------------------
 // Function:	FormatArgList
 // Description: N/A
 // ----------------------------------------------------------------
-char* FStringTools::FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
+int FStringTools::FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
 {
-	vsnprintf(pDest, BufferSize, pFormat, ArgList);
-	return pDest;
+	return vsnprintf(pDest, BufferSize, pFormat, ArgList);
 }
 
 // ----------------------------------------------------------------
@@ -943,23 +942,15 @@ int FString::Find(const FString& String, int Start) const
 bool FString::Replace(const FString& Replace, const FString& With)
 {
 	bool bReplaced = false;
+	int Position = 0;
 
-	for (;;)
+	while ((Position = Find(Replace, Position)) != F_STRING_INVALID_POSITION)
 	{
-		int Pos = Find(Replace);
-
-		if (Pos == -1)
-			return bReplaced;
-
-		m_Array.PopBack();
-
 		for (int i = 0; i < Replace.GetLength(); i++)
-			m_Array.RemoveAt(Pos);
+			m_Array.RemoveAt(Position);
 
 		for (int i = 0; i < With.GetLength(); i++)
-			m_Array.InsertAt(Pos++, With[i]);
-
-		m_Array.PushBack(0);
+			m_Array.InsertAt(Position++, With[i]);
 
 		bReplaced = true;
 	}

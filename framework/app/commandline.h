@@ -74,8 +74,6 @@ public:
 	// Returns the executable path
 	FPath GetExeDirectoryPath() const { return m_ExeDirectoryPath; }
 
-	// Utility function for printing error messages
-	void PrintError(const FString& Message);
 	// Utility function to print help about commands and switches
 	void PrintHelp();
 

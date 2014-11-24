@@ -45,13 +45,13 @@ void FMODSong::LSample::Prepare()
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
-			FLog::Warning("Invalid loop points, disable looping\n");
+			FLog::Warning("Invalid loop points, disable looping");
 			m_PlayMode = MOD_PLAYMODE_NORMAL;
 		}
 
 		if (m_LoopEnd > m_nSamples)
 		{
-			FLog::Warning("'loop end' out of range\n");
+			FLog::Warning("'loop end' out of range");
 			m_LoopEnd = m_nSamples;
 		}
 	}

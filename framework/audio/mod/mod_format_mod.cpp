@@ -208,7 +208,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 				if (NoteNumber == -1)
 				{
 					// FIXME: no note found
-					FLog::Warning("MOD: No matching note found for period '%d'\n", Period);
+					FLog::Warning("MOD: No matching note found for period '%d'", Period);
 					return false;
 				}
 				else

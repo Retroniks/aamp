@@ -111,7 +111,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 		rSample.AllocateData();
 
 		if (rSample.m_nSamples > 64000)
-			FLog::Warning("S3M: Sample length > 64000, non-standard S3M\n");
+			FLog::Warning("S3M: Sample length > 64000, non-standard S3M");
 
 		// Looping
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_LOOP)
@@ -124,7 +124,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_STEREO)
 		{
-			FLog::Warning("S3M: Stereo samples not implemented\n");
+			FLog::Warning("S3M: Stereo samples not implemented");
 			return false;
 		}
 
@@ -305,15 +305,15 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 		m_FormatFlags |= S3M_FLAG_ST300_VOLUMESLIDES;
 
 	if (Flags & S3M_FLAG_ST2_VIBRATO)
-		FLog::Warning("S3M: \"st2vibrato\" not implemented\n");
+		FLog::Warning("S3M: \"st2vibrato\" not implemented");
 	if (Flags & S3M_FLAG_ST2_TEMPO)
-		FLog::Warning("S3M: \"st2tempo\" not implemented\n");
+		FLog::Warning("S3M: \"st2tempo\" not implemented");
 	if (Flags & S3M_FLAG_AMIGA_SLIDES)
-		FLog::Warning("S3M: \"amigaslides\" not implemented\n");
+		FLog::Warning("S3M: \"amigaslides\" not implemented");
 	if (Flags & S3M_FLAG_AMIGA_LIMITS)
-		FLog::Warning("S3M: \"amiga limits\" not implemented\n");
+		FLog::Warning("S3M: \"amiga limits\" not implemented");
 	if (Flags & S3M_FLAG_SB_FILTER)
-		FLog::Warning("S3M: \"enable filter/sfx with sb\" not implemented\n");
+		FLog::Warning("S3M: \"enable filter/sfx with sb\" not implemented");
 
 	// Module parameters
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
@@ -333,7 +333,7 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 	{
 		if (ChannelSettings[i] >= 16 && ChannelSettings[i] <= 31)
 		{
-			FLog::Warning("S3M: Adlib instruments not implemented\n");
+			FLog::Warning("S3M: Adlib instruments not implemented");
 			return false;
 		}
 

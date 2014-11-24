@@ -49,7 +49,7 @@ void FLog::Print(const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint(nullptr, pFormat, ArgList, &LCallback::OnPrint);
+	InternalPrint(nullptr, pFormat, ArgList, &LCallback::OnPrint, false);
 	va_end(ArgList);
 }
 
@@ -59,9 +59,11 @@ void FLog::Print(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::Info(const char* pFormat, ...)
 {
+	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[INFO] ", pFormat, ArgList, &LCallback::OnInfo);
+	InternalPrint("[INFO] ", pFormat, ArgList, &LCallback::OnInfo, true);
 	va_end(ArgList);
 }
 
@@ -71,10 +73,12 @@ void FLog::Info(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::DebugInfo(const char* pFormat, ...)
 {
+	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+
 #ifdef F_CONFIG_DEBUG
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[DEBUG] ", pFormat, ArgList, &LCallback::OnInfo);
+	InternalPrint("[DEBUG] ", pFormat, ArgList, &LCallback::OnInfo, true);
 	va_end(ArgList);
 #endif
 }
@@ -85,9 +89,11 @@ void FLog::DebugInfo(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::Warning(const char* pFormat, ...)
 {
+	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+	
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[WARNING] ", pFormat, ArgList, &LCallback::OnWarning);
+	InternalPrint("[WARNING] ", pFormat, ArgList, &LCallback::OnWarning, true);
 	va_end(ArgList);
 }
 
@@ -97,9 +103,11 @@ void FLog::Warning(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::Error(const char* pFormat, ...)
 {
+	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+	
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError);
+	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError, true);
 	va_end(ArgList);
 
 	if (FSystem::IsDebuggerPresent())
@@ -110,11 +118,14 @@ void FLog::Error(const char* pFormat, ...)
 // Function:	InternalPrint
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*))
+void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*), bool bAppendNewline)
 {
+	const int BufferSize = 4096;
+	const int nPostfixLength = bAppendNewline ? 1 : 0;
+	int nCharsWritten = 0;
+
 	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
 
-	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
 
 	// Make empty string
@@ -125,11 +136,19 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 	{
 		const int nPrefixLength = FStringTools::Length(pPrefix);
 		FStringTools::Concat(pBuffer, pPrefix, BufferSize);
-		FStringTools::FormatArgList(pBuffer + nPrefixLength, BufferSize - nPrefixLength, pFormat, ArgList);
+		nCharsWritten += FStringTools::FormatArgList(pBuffer + nPrefixLength, BufferSize - nPrefixLength - nPostfixLength, pFormat, ArgList);
+		nCharsWritten += nPrefixLength;
 	}
 	else
 	{
-		FStringTools::FormatArgList(pBuffer, BufferSize, pFormat, ArgList);
+		nCharsWritten += FStringTools::FormatArgList(pBuffer, BufferSize - nPostfixLength, pFormat, ArgList);
+	}
+
+	// Append newline
+	if (bAppendNewline)
+	{
+		pBuffer[nCharsWritten++] = '\n';
+		pBuffer[nCharsWritten] = 0;
 	}
 
 	// Print

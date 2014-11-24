@@ -71,10 +71,10 @@ public:
 	// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments
 	static int ParseArgList(const char* pStr, const char* pFormat, va_list ArgList);
 
-	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
-	static char* Format(char* pDest, int BufferSize, const char* pFormat, ...);
-	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies
-	static char* FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
+	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies and returns the number of chars writtern
+	static int Format(char* pDest, int BufferSize, const char* pFormat, ...);
+	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies and returns the number of chars writtern
+	static int FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
 	// Format a number using a thousands operator, eg 1000000 -> 1 000 000
 	static FString FormatThousands(int64 Number);
 	// Format byte size into a human readable format
@@ -349,7 +349,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 			}
 
 			if (!bFlagFound)
-				FLog::Warning("FPropertyTree: '%s' is not a valid flag\n", FlagStr.GetPtr());
+				FLog::Warning("FPropertyTree: '%s' is not a valid flag", FlagStr.GetPtr());
 		}
 	}
 

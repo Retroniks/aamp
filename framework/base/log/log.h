@@ -43,7 +43,7 @@ public:
 	static void RemoveAllCallbacks();
 
 private:
-	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*));
+	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*), bool bAppendNewline);
 };
 
 // ----------------------------------------------------------------

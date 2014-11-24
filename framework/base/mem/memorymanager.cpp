@@ -117,7 +117,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pBlock->m_HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		FLog::Error("Memory overrun detected\n");
+		FLog::Error("Memory overrun detected");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -128,7 +128,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		FLog::Error("Memory overrun detected\n");
+		FLog::Error("Memory overrun detected");
 		F_BREAKPOINT;
 		return false;
 	}

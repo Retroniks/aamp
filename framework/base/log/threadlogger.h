@@ -27,12 +27,16 @@ public:
 
 	// Clear logs
 	void Clear();
-	// Returns the enitre log
+    // Return the enitre log
 	const FString& GetLog() const { return m_Log; }
-	// Returns only logged warnings
+	// Return logged warnings
 	const FArray<FString>& GetWarnings() const { return m_Warnings; }
-	// Returns only logged errors
+	// Return logged errors
 	const FArray<FString>& GetErrors() const { return m_Errors; }
+	// Return number of logged warnings
+	int GetNumWarnings() const { return m_Warnings.GetLength(); }
+	// Return number of logged errors
+	int GetNumErrors() const { return m_Errors.GetLength(); }
 
 	virtual bool OnInfo(const char*);
 	virtual bool OnWarning(const char*);

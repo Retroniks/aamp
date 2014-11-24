@@ -167,10 +167,7 @@ FPropertyUtil::~FPropertyUtil()
 // ----------------------------------------------------------------
 void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
 {
-	FString ErrorString;
-	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
-
-	FLog::Error(ErrorString.GetPtr());
+	FLog::Error("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
 }
 
 // ----------------------------------------------------------------

@@ -41,7 +41,7 @@ FClass* FClassFactory::CreateRaw(const FStringHash& Hash)
 	}
 
 #ifdef F_CONFIG_DEBUG
-	FLog::Warning("Failed to create class '%s'\n", Hash.GetString().GetPtr());
+	FLog::Error("Failed to create class '%s'", Hash.GetString().GetPtr());
 #endif
 
 	return nullptr;

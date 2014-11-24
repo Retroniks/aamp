@@ -98,7 +98,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 			{
 				if (SwitchName.GetLength() < 4)
 				{
-					PrintError(FStringFormat("'%s' is not a valid switch syntax", pCmdLineArg));
+					FLog::Error("'%s' is not a valid switch syntax", pCmdLineArg);
 					return false;
 				}
 
@@ -109,7 +109,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 			{
 				if (SwitchName.GetLength() != 2)
 				{
-					PrintError(FStringFormat("'%s' is not a valid switch syntax", pCmdLineArg));
+					FLog::Error("'%s' is not a valid switch syntax", pCmdLineArg);
 					return false;
 				}
 
@@ -119,20 +119,20 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 			// Check for unknown switch
 			if (!pSwitchDecl)
 			{
-				PrintError(FStringFormat("'%s' is not a valid switch", pCmdLineArg));
+				FLog::Error("'%s' is not a valid switch", pCmdLineArg);
 				return false;
 			}
 
 			// Check for duplicate switches
 			if (m_Switches.Find(pSwitchDecl) != -1)
 			{
-				PrintError(FStringFormat("switch '-%c' or '--%s' passed twice", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName));
+				FLog::Error("switch '-%c' or '--%s' passed twice", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName);
 				return false;
 			}
 
 			if (!bValuePassed && pSwitchDecl->m_bRequiresValue)
 			{
-				PrintError(FStringFormat("switch '-%c' or '--%s' requires a value", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName));
+				FLog::Error("switch '-%c' or '--%s' requires a value", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName);
 				return false;
 			}
 
@@ -190,15 +190,6 @@ bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 		*pValue = m_SwitchValues[iSwitch];
 
 	return iSwitch != -1;
-}
-
-// ----------------------------------------------------------------
-// Function:	PrintError
-// Description: N/A
-// ----------------------------------------------------------------
-void FCommandLine::PrintError(const FString& Message)
-{
-	FLog::Print("ERROR: %s\n", Message.GetPtr());
 }
 
 // ----------------------------------------------------------------

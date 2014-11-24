@@ -23,7 +23,7 @@ bool FAssertDebuggerPresent()
 void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line)
 {
 	if (pMessage == nullptr)
-		pMessage = "No message";
+		pMessage = "";
 
-	FLog::Warning("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
+	FLog::Warning("%s(%d) : Assertion '%s' failed in '%s' with message '%s'", pFile, Line, pStatement, pFunc, pMessage);
 }
