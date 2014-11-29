@@ -40,3 +40,4 @@ F_CLASS_LINK(FPropertyWidgetColor);
 F_CLASS_LINK(FPropertyWidgetTextBox);
 F_CLASS_LINK(FPropertyWidgetCheckBox);
 F_CLASS_LINK(FPropertyWidgetConstraint_Clamp);
+F_CLASS_LINK(FSeparatorVertical);
