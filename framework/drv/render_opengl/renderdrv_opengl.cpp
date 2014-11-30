@@ -512,7 +512,7 @@ bool FRenderDriver_OpenGL::Install(int Width, int Height, int Flags, const char*
 
 	// Set default states
 	ReplicateAttrib(nullptr, &m_CachedState, true);
-	SetViewport(ivec2(0, 0), ivec2(Width, Height));
+	SetViewport(ivec2(0, 0), ivec2(Width, Height), true);
 
 	// Get capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
@@ -617,10 +617,9 @@ void FRenderDriver_OpenGL::Submit(const FRenderCommand* const* ppCommands, int n
 		// Update viewport if necessary
 		if (pCommand->m_Viewport && pCommand->m_Viewport != Viewport)
 		{
-			Viewport = pCommand->m_Viewport;
-			const ivec2 ViewportPos(Viewport >> 48, (Viewport >> 32) & 0xffff);
-			const ivec2 ViewportDim((Viewport >> 16) & 0xffff, Viewport & 0xffff);
-			SetViewport(ViewportPos, ViewportDim);
+			const ivec2 ViewportPos(pCommand->m_ViewportX, pCommand->m_ViewportY);
+			const ivec2 ViewportDim(pCommand->m_ViewportW, pCommand->m_ViewportH);
+			SetViewport(ViewportPos, ViewportDim, pCommand->m_ViewportOriginTopLeft != 0);
 		}
 
 		switch (pCommand->m_Type)
@@ -949,12 +948,14 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 // Function:	SetViewport
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
+void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft)
 {
-	int RenderTargetHeight = m_pRenderTarget ? m_RenderTargetHeight : m_BackbufferHeight;
+	const int RenderTargetHeight = m_pRenderTarget ? m_RenderTargetHeight : m_BackbufferHeight;
 
-	//glViewport(Position.x, Position.y, Dimensions.x, Dimensions.y);
-	glViewport(Position.x, RenderTargetHeight-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
+	if (bOriginTopLeft)
+		glViewport(Position.x, RenderTargetHeight-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
+	else
+		glViewport(Position.x, Position.y, Dimensions.x, Dimensions.y);
 
 	m_ViewportPos = Position;
 	m_ViewportDim = Dimensions;

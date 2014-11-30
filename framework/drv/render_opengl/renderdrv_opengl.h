@@ -35,7 +35,7 @@ public:
 	virtual FRenderDeviceVendor GetVendor() const { return m_Vendor; };
 	virtual const FRenderDriverStats& GetInfo() const { return m_Stat; }
 
-	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
+	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Command_Clear(int ClearFlags);
 	void Command_SetRenderTarget(FRenderCommand_Target*);

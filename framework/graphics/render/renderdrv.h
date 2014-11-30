@@ -283,12 +283,24 @@ struct FRenderCommand
 	void SetPriority(int32 Priority) { m_Priority = Priority; }
 	void SetAttrib(FRenderAttrib* pAttrib) { m_pAttrib = pAttrib; }
 
-	// <x,y,w,h> 16-bit each
-	uint64 m_Viewport;
-	// Priority
-	int32 m_Priority;
 	// Attributes, can be null
 	FRenderAttrib const* m_pAttrib;
+	// Viewport <x,y,w,h> 15-bit each, 4-bits for flags
+	union
+	{
+		uint64 m_Viewport;
+		struct
+		{
+			uint32 m_ViewportX : 15;
+			uint32 m_ViewportY : 15;
+			uint32 m_ViewportW : 15;
+			uint32 m_ViewportH : 15;
+			uint32 m_ViewportOriginTopLeft : 1;
+			uint32 m_ViewportUnsued : 3;
+		};
+	};
+	// Priority
+	int32 m_Priority;
 	// Command id
 	FRenderCommandType m_Type : 4;
 };
