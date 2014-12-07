@@ -1348,7 +1348,7 @@ int FRenderDriver_OpenGL::GetFeature(FRenderFeature Cap)
 		case F_RENDER_FEATURE_ALIGNMENT_CONSTANTBUFFER:
 			return m_UniformBufferAlignment;
 		case F_RENDER_FEATURE_HARDWARE_PCF:
-			return m_Vendor == F_RENDER_VENDOR_NVIDIA;
+			return m_Vendor == F_RENDER_VENDOR_NVIDIA || m_Vendor == F_RENDER_VENDOR_INTEL;
 		default:
 			F_BREAKPOINT;
 	}
