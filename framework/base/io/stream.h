@@ -72,23 +72,7 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, uint16& v) { s.ReadLE(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint32& v) { s.ReadLE(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint64& v) { s.ReadLE(v); return s; }
-	template <typename T0, bool T1> friend FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v);
 };
-
-// ----------------------------------------------------------------
-// Function:	operator >>
-// Description: Array serialization
-// ----------------------------------------------------------------
-template <typename T0, bool T1>
-FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v)
-{
-	int Length;
-	s >> Length;
-	v.SetLength(Length);
-	for (int i = 0; i < Length; i++)
-		s >> v[i];
-	return s;
-}
 
 // ----------------------------------------------------------------
 // Class:		FOutputStream
@@ -137,22 +121,7 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, uint64 v) { s.WriteLE(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, const char* v);
 	friend FOutputStream& operator << (FOutputStream& s, FInputStream& s2);
-	template <typename T0, bool T1> friend FOutputStream& operator << (FOutputStream& s, const FArray<T0, T1>& v);
 };
-
-// ----------------------------------------------------------------
-// Function:	operator <<
-// Description: Array serialization
-// ----------------------------------------------------------------
-template <typename T0, bool T1>
-FOutputStream& operator << (FOutputStream& s, const FArray<T0, T1>& v)
-{
-	const int Length = v.GetLength();
-	s << Length;
-	for (int i = 0; i < Length; i++)
-		s << v[i];
-	return s;
-}
 
 // ----------------------------------------------------------------
 // Class:		FInputStreamChain

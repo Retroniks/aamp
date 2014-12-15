@@ -10,7 +10,7 @@
 const uint32 F_HASH32_EMPTYSTRING = FHash32("");
 
 // ----------------------------------------------------------------
-// Function:	FHash32_
+// Function:	FHash32
 // Description: Bob Jenkins's one-at-a-time hash
 // ----------------------------------------------------------------
 uint32 FHash32(const FString& Str)

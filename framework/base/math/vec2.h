@@ -65,10 +65,11 @@ public:
 	F_FORCEINLINE friend FVector2<T> operator * (const T& b, const FVector2<T>& a) { return FVector2(a.x * b, a.y * b); }
 	// operator /
 	F_FORCEINLINE friend FVector2<T> operator / (const FVector2<T>& a, const T& b) { return FVector2(a.x / b, a.y / b); }
+	
 	// Deserialize
-	F_FORCEINLINE friend FInputStream& operator >> (FInputStream& s, FVector2<T>& v) { return s >> v.x >> v.y; }
+	friend FInputStream& operator >> (FInputStream& s, FVector2<T>& v) { return s >> v.x >> v.y; }
 	// Serialize
-	F_FORCEINLINE friend FOutputStream& operator << (FOutputStream& s, const FVector2<T>& v) { return s << v.x << v.y; }
+	friend FOutputStream& operator << (FOutputStream& s, const FVector2<T>& v) { return s << v.x << v.y; }
 
 	// Returns the length/magnitude of this vector
 	T GetLength() const { return (T)FMath::Sqrt(x * x + y * y); }

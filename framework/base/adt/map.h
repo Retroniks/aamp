@@ -8,6 +8,28 @@
 
 #include "array.h"
 
+class FInputStream;
+class FOutputStream;
+
+// ----------------------------------------------------------------
+// Class:		FKeyValuePair
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKEY, typename TVALUE>
+class FKeyValuePair
+{
+public:
+	FKeyValuePair() { }
+	FKeyValuePair(const TKEY& Key) : m_Key(Key) { }
+	FKeyValuePair(const TKEY& Key, const TVALUE& Value) : m_Key(Key), m_Value(Value) { }
+
+	bool operator <  (const FKeyValuePair& Other) const { return m_Key < Other.m_Key; }
+	bool operator == (const FKeyValuePair& Other) const { return m_Key == Other.m_Key; }
+
+	TKEY m_Key;
+	TVALUE m_Value;
+};
+
 // ----------------------------------------------------------------
 // Class:		FMap
 // Description: Map container
@@ -15,19 +37,7 @@
 template <typename TKEY, typename TVALUE>
 class FMap
 {
-	class LKeyValuePair
-	{
-	public:
-		LKeyValuePair() { }
-		LKeyValuePair(const TKEY& Key) : m_Key(Key) { }
-		LKeyValuePair(const TKEY& Key, const TVALUE& Value) : m_Key(Key), m_Value(Value) { }
-
-		bool operator <  (const LKeyValuePair& Other) const { return m_Key < Other.m_Key; }
-		bool operator == (const LKeyValuePair& Other) const { return m_Key == Other.m_Key; }
-
-		TKEY m_Key;
-		TVALUE m_Value;
-	};
+	typedef FKeyValuePair<TKEY, TVALUE> LKeyValuePair;
 
 public:
 	// Iterator
@@ -262,6 +272,11 @@ public:
 	{
 		return m_Array.IsEmpty();
 	}
+
+	// Deserialize
+	template <typename T0, typename T1> friend FInputStream& operator >> (FInputStream& s, FMap<T0, T1>& v);
+	// Serialize
+	template <typename T0, typename T1> friend FOutputStream& operator << (FOutputStream& s, const FMap<T0, T1>& v);
 
 private:
 	// ----------------------------------------------------------------
