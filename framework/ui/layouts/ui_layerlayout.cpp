@@ -216,3 +216,20 @@ bool FLayerLayout::IsLastLayer(const FSharedPtr<FLayer>& Layer) const
 	else
 		return false;
 }
+
+// ----------------------------------------------------------------
+// Function:	FindParentLayerLayout
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FLayerLayout> FLayerLayout::FindParentLayerLayout(FUserInterface* pUI, const FSharedPtr<FWidget>& Widget)
+{
+	pUI->LockMutex();
+
+	const FArrangedWidget* pArrangedWidget = pUI->FindArrangedWidget(Widget);
+	const FArrangedWidget* pLayerArranged = pArrangedWidget->FindParent<FLayerLayout>();
+	FSharedPtr<FLayerLayout>Layer = pLayerArranged->GetWidget();
+
+	pUI->UnlockMutex();
+
+	return Layer;
+}

@@ -440,10 +440,7 @@ void FMenuBar::OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& Men
 	// Close old menu first
 	CloseMenu();
 
-	const FArrangedWidget* pArrangedWidget = pUI->FindArrangedWidget(GetThis());
-	const FArrangedWidget* pLayerArranged = pArrangedWidget->FindParent<FLayerLayout>();
-
-	FSharedPtr<FLayerLayout> Layer = pLayerArranged->GetWidget();
+	FSharedPtr<FLayerLayout> Layer = FLayerLayout::FindParentLayerLayout(pUI, GetThis());
 
 	// Create and open menu
 	m_Menu = FWidget::CreateFromLayout(pUI->GetLayout(MenuName));

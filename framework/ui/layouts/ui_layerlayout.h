@@ -73,6 +73,9 @@ public:
 	// Returns true if the specified layer is the last [thread-safe]
 	bool IsLastLayer(const FSharedPtr<FLayer>&) const;
 
+	// Utility function for finding the first parent layer to a widget
+	static FSharedPtr<FLayerLayout> FindParentLayerLayout(FUserInterface*, const FSharedPtr<FWidget>&);
+
 protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
