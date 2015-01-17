@@ -95,10 +95,15 @@ bool FVectorMath::ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<
 	const FVector2<T> v = p - p0;
 
 	w1 = (v.y * e20.x - v.x * e20.y) / i;
-	w2 = (v.y * e10.x - v.x * e10.y) / j;
-	w0 = T(1.0) - w1 - w2;
+	if (w1 < eps)
+		return false;
 
-	if (w0 < eps || w1 < eps || w2 < eps)
+	w2 = (v.y * e10.x - v.x * e10.y) / j;
+	if (w2 < eps)
+		return false;
+
+	w0 = T(1.0) - w1 - w2;
+	if (w0 < eps)
 		return false;
 
 	return true;
@@ -162,8 +167,8 @@ bool FVectorMath::IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int n
 			const FVector2<T> Edge = v1 - v0;
 			const FVector2<T> Axis = FVector2<T>(-Edge.y, Edge.x);
 
-			FInterval<T> ProjectionA = ProjectPolygon2D<T>(pVerticesA, nVerticesA, Axis);
-			FInterval<T> ProjectionB = ProjectPolygon2D<T>(pVerticesB, nVerticesB, Axis);
+			const FInterval<T> ProjectionA = ProjectPolygon2D<T>(pVerticesA, nVerticesA, Axis);
+			const FInterval<T> ProjectionB = ProjectPolygon2D<T>(pVerticesB, nVerticesB, Axis);
 
 			if (!ProjectionA.Overlaps(ProjectionB, Epsilon))
 				return false;

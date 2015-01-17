@@ -41,7 +41,7 @@ vec3 FLineSegment::GetClosestApproach(const vec3& Point) const
 	if (t >= m_Length)
 		return m_End;
 
-	return GetPointAt(t);
+	return m_Start + t * m_Direction;
 }
 
 // ----------------------------------------------------------------
