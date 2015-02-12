@@ -28,7 +28,7 @@ public:
 	// Paint button
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 
 	// Set owner
 	void SetTreeWidget(FTreeWidget* pTreeWidget) { m_pTreeWidget = pTreeWidget; }
@@ -60,7 +60,7 @@ public:
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button);
+	virtual bool OnMouseDblClick(const FInputState& InputState, int Button);
 	// Adds a child widget
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&);
 	// Returns all children

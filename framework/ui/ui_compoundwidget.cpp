@@ -126,6 +126,6 @@ void FCompoundWidgetMapped::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) c
 	rArray.Clear();
 	rArray.Reserve(m_Children.GetLength());
 
-	for (LChildrenMap::LConstIterator It = m_Children.GetIterator(); It; ++It)
+	for (auto It = m_Children.GetIterator(); It; ++It)
 		rArray.PushBack(*It);
 }

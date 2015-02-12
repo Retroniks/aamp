@@ -20,7 +20,7 @@ class FLayerLayout;
 // ----------------------------------------------------------------
 class FPopupWindow : public FFillLayout
 {
-	F_CLASS_DECLARE(FPopupWindow, FCompoundWidgetSingle);
+	F_CLASS_DECLARE(FPopupWindow, FFillLayout);
 
 public:
 	enum LReturnCode
@@ -33,28 +33,24 @@ public:
 	FPopupWindow();
 	~FPopupWindow();
 
-	// Construct button
+	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Focus event
-	virtual void OnFocusChanged(const FArrangedWidget&, bool bHaveFocus);
+	virtual void OnFocusChanged(bool bHaveFocus);
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*);
 
-	// OpenWindow window
+	// Open window
 	void OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking);
-	// CloseWindow window
+	// Close window
 	void CloseWindow(LReturnCode ReturnCode);
 	// Returns the return code from CloseWindow
 	LReturnCode GetReturnCode() const { return m_ReturnCode; }
 
 private:
 	// Create content layout
-	virtual void CreateContent(FUserInterface*) pure;
+	virtual void CreateContent(FUserInterface*) { }
 
-	// Window content
-	FSharedPtr<FWidget> m_Content;
-	// Align relative to this widget
-	FSharedPtr<FWidget> m_AlignRelative;
 	// Layer layout
 	FWeakPtr<FWidget> m_LayerLayout;
 	// Layer

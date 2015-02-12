@@ -34,7 +34,7 @@ class FArrangedWidget;
 class FArrangedWidget
 {
 public:
-	FArrangedWidget();
+	FArrangedWidget(const FSharedPtr<FWidget>&);
 	~FArrangedWidget();
 
 	// Clear
@@ -48,12 +48,8 @@ public:
 	// Invalidate rectangle
 	void InvalidateRect() const;
 
-	// Returns a pointer to the arranged form of a specific widget
-	FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&);
-	// Returns a pointer to the arranged form of a specific widget
-	const FArrangedWidget* FindArrangedForm(const FSharedPtr<FWidget>&) const;
 	// Search upwards in the tree until a arranged widget of the specified name is found
-	const FArrangedWidget* FindParent(const FStringHash& Name) const;
+	FSharedPtr<FArrangedWidget> FindParent(const FStringHash& Name) const;
 	// Search upwards in the tree until a arranged widget of the specified class is found
 	template <typename T> const FArrangedWidget* FindParent() const;
 
@@ -77,11 +73,13 @@ public:
 	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
 	// Returns the user interface
 	FUserInterface* GetUserInterface() const { return m_pUI; }
+	// Returns true if widget is currently arranged in a user interface
+	bool IsArranged() const { return m_pUI != nullptr; }
 
 private:
 	// Widget rectangle
 	FCanvasRect m_Rect;
-	// Pointer to user interface
+	// User interface arranged in
 	FUserInterface* m_pUI;
 	// This widget
 	FSharedPtr<FWidget> m_Widget;
@@ -98,6 +96,8 @@ private:
 class FWidget : public FClass
 {
 	F_CLASS_DECLARE(FWidget, FClass);
+
+	friend class FArrangedWidget;
 
 public:
 	enum LFlags
@@ -122,7 +122,7 @@ public:
 	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect);
 
 	// Update
-	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&) { }
+	virtual void OnUpdate(const FStepInfo&) { }
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) { }
 	// Paint this widget
@@ -132,33 +132,37 @@ public:
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
 	// Called when text is typed
-	virtual void OnKeyboardType(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FString&) { }
+	virtual void OnKeyboardType(const FInputState&, const FInputEvent&, const FString&) { }
 	// Called when a key is pressed which is not considered as text input
-	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
+	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
 	// Called when the mouse position enters this widget
-	virtual void OnMouseEnter(const FArrangedWidget&, const FInputState&) { }
+	virtual void OnMouseEnter(const FInputState&) { }
 	// Called when the mouse position leaves this widget
-	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&) { }
+	virtual void OnMouseLeave(const FInputState&) { }
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseClick(const FInputState&, int Button) { return false; }
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button) { return OnMouseClick(ArrangedWidget, InputState, Button); }
+	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) { return OnMouseClick(InputState, Button); }
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button) { return false; }
+	virtual bool OnMouseRelease(const FInputState&, int Button) { return false; }
 	// Called when the mouse moves. Returns true if handled otherwise false
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&) { return false; }
+	virtual bool OnMouseMove(const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta) { return false; }
+	virtual bool OnMouseWheel(const FInputState&, int Delta) { return false; }
 	// Called when begin dragging
 	virtual FArray<FSharedPtr<FWidget>> OnDrag() { return FArray<FSharedPtr<FWidget>>(); }
 	// Called when dragging something over this widget
-	virtual bool OnDragOver(const FArrangedWidget&, const FInputState&) { return false; }
+	virtual bool OnDragOver(const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
-	virtual bool OnDrop(const FArrangedWidget&, const FSharedPtr<FWidget>&, const ivec2& DropPosition, bool bTestCanDrop) { return false; }
+	virtual bool OnDrop(const FSharedPtr<FWidget>&, const ivec2& DropPosition, bool bTestCanDrop) { return false; }
+	//virtual void OnFocus();
+	//virtual void OnFocusLost(const FArrangedWidget& );
+	//virtual void OnChildFocus
+
 	// Called when this widget changes focus state
-	virtual void OnFocusChanged(const FArrangedWidget&, bool bHaveFocus);
+	virtual void OnFocusChanged(bool bHaveFocus);
 	// Called when a child widget changes focus state
-	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedWidget, const FArrangedWidget& ArrangedChild, bool bHaveFocus) { }
+	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedChild, bool bHaveFocus) { }
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) { }
 
@@ -192,8 +196,8 @@ public:
 	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
 	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
-	// Returns the arranged form
-	const FSharedPtr<FArrangedWidget>& GetArrangedWidget();
+	// Returns the arranged widget if currently is arranged
+	FSharedPtr<FArrangedWidget> GetArranged() const;
 
 	// Returns the input rectangle but with padding subtracted
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;

@@ -6,7 +6,6 @@
 
 #include <framework/ui/layouts/ui_layerlayout.h>
 #include <framework/ui/ui_stylesheet.h>
-#include <framework/ui/ui.h>
 #include "ui_window.h"
 
 // ----------------------------------------------------------------
@@ -49,8 +48,6 @@ void FPopupWindow::OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout
 	CreateContent(pUI);
 
 	m_LayerLayout = LayerLayout;
-	m_AlignRelative = AlignRelative;
-
 	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, SizeRule, LayerFlags);
 
 	if (bBlocking)
@@ -67,6 +64,7 @@ void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 	if (Layer)
 	{
 		Layer->RemoveLayer(m_Layer);
+		m_LayerLayout.Reset();
 		m_Layer.Reset();
 	}
 
@@ -78,9 +76,9 @@ void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 // Function:	OnFocusChanged
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::OnFocusChanged(const FArrangedWidget& ArrangedWidget, bool bHaveFocus)
+void FPopupWindow::OnFocusChanged(bool bHaveFocus)
 {
-	LSuperClass::OnFocusChanged(ArrangedWidget, bHaveFocus);
+	LSuperClass::OnFocusChanged(bHaveFocus);
 
 	// This might look odd but when we get here it means that the window content no longer have focus
 	CloseWindow(RETURNCODE_DISMISS);

@@ -56,7 +56,7 @@ bool FScrollBar::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnUpdate
 // Description: N/A
 // ----------------------------------------------------------------
-void FScrollBar::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
+void FScrollBar::OnUpdate(const FStepInfo& StepInfo)
 {
 	if (m_Speed != 0.0f || m_Error != 0.0f)
 	{
@@ -85,7 +85,7 @@ void FScrollBar::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo
 // Function:	OnMouseWheel
 // Description: N/A
 // ----------------------------------------------------------------
-bool FScrollBar::OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta)
+bool FScrollBar::OnMouseWheel(const FInputState&, int Delta)
 {
 	Scroll(fp32(-Delta));
 	return true;
@@ -95,10 +95,11 @@ bool FScrollBar::OnMouseWheel(const FArrangedWidget&, const FInputState&, int De
 // Function:	OnMouseMove
 // Description: N/A
 // ----------------------------------------------------------------
-bool FScrollBar::OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+bool FScrollBar::OnMouseMove(const FInputState& InputState)
 {
 	if (m_bDraggingThumb)
 	{
+		const FArrangedWidget& ArrangedWidget = *GetArranged();
 		const FCanvasRect& ArrangedRect = ArrangedWidget.GetRect();
 		const ivec2 MousePosition = InputState.GetMousePosition();
 		const ivec2 LocalMousePosition = ArrangedWidget.GetLocalPosition(MousePosition);
@@ -115,13 +116,13 @@ bool FScrollBar::OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInput
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+bool FScrollBar::OnMouseClick(const FInputState& InputState, int Button)
 {
 	if (Button == F_INPUT_MOUSE_0)
 	{
 		F_ASSERT(m_bDraggingThumb == false);
 
-		const FCanvasRect& ArrangedRect = ArrangedWidget.GetRect();
+		const FCanvasRect& ArrangedRect = GetArranged()->GetRect();
 		const FCanvasRect ThumbRect = GetThumbRect(ArrangedRect);
 		const ivec2 MousePosition = InputState.GetMousePosition();
 
@@ -135,7 +136,7 @@ bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInpu
 
 			StopScrolling();
 
-			ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
+			GetArranged()->GetUserInterface()->LockFocus(GetThis());
 		}
 		else if (MousePosition[ScrollDirection] < ThumbRect.GetTopLeftPosition()[ScrollDirection])
 		{
@@ -156,12 +157,12 @@ bool FScrollBar::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInpu
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FScrollBar::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FScrollBar::OnMouseRelease(const FInputState&, int Button)
 {
 	if (Button == F_INPUT_MOUSE_0)
 	{
 		m_bDraggingThumb = false;
-		ArrangedWidget.GetUserInterface()->UnlockFocus(GetThis());
+		GetArranged()->GetUserInterface()->UnlockFocus(GetThis());
 	}
 
 	return true;
@@ -171,7 +172,7 @@ bool FScrollBar::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FIn
 // Function:	OnMouseLeave
 // Description: N/A
 // ----------------------------------------------------------------
-void FScrollBar::OnMouseLeave(const FArrangedWidget&, const FInputState&)
+void FScrollBar::OnMouseLeave(const FInputState&)
 {
 	m_bDraggingThumb = false;
 }

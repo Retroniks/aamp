@@ -96,7 +96,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTextBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FTextBox::OnMouseClick(const FInputState&, int Button)
 {
 	m_CaretBlinkStart = FSystem::GetTime();
 	return true;
@@ -106,7 +106,7 @@ bool FTextBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputS
 // Function:	OnKeyboardType
 // Description: N/A
 // ----------------------------------------------------------------
-void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInputState&, const FInputEvent& Event, const FString& Text)
+void FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text)
 {
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
@@ -117,7 +117,7 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 	InsertText(Text);
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
+	GetArranged()->InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
 	m_CaretBlinkStart = FSystem::GetTime();
 }
@@ -126,7 +126,7 @@ void FTextBox::OnKeyboardType(const FArrangedWidget& ArrangedWidget, const FInpu
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
+void FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		return;
@@ -219,7 +219,7 @@ void FTextBox::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const F
 	}
 
 	// Invoke event
-	ArrangedWidget.InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
+	GetArranged()->InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
 	m_CaretBlinkStart = FSystem::GetTime();
 }

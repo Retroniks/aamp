@@ -22,6 +22,21 @@ const FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
 const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 
 // ----------------------------------------------------------------
+// Function:	Load
+// Description: N/A
+// ----------------------------------------------------------------
+void FUIBrush::Load(const FPropertyTreeHashKey& Properties)
+{
+	const char* ppBrushTypeTable[] = { "unscaled", "tile", "box", "outerborder", nullptr };
+
+	m_Type = Properties.ParseEnum<FUIBrush::LType>("TYPE", ppBrushTypeTable, FUIBrush::TYPE_BOX);
+	m_Color = Properties.GetValue<vec4>("COLOR", vec4(1.0f));
+	m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, F_RECT_VALIGN_TOP);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, F_RECT_HALIGN_LEFT);
+}
+
+// ----------------------------------------------------------------
 // Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
@@ -32,17 +47,17 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 
 	switch (m_Type)
 	{
-	case F_UI_BRUSHTYPE_TILE:
-		PaintTypeTile(pCanvas, Rect, Color);
+	case TYPE_UNSCALED:
+		PaintUnscaled(pCanvas, Rect, Color);
 		break;
-	case F_UI_BRUSHTYPE_CENTER:
-		PaintTypeCenter(pCanvas, Rect, Color);
+	case TYPE_TILE:
+		PaintTile(pCanvas, Rect, Color);
 		break;
-	case F_UI_BRUSHTYPE_BOX:
-		PaintTypeBox(pCanvas, Rect, Color);
+	case TYPE_BOX:
+		PaintBox(pCanvas, Rect, Color);
 		break;
-	case F_UI_BRUSHTYPE_OUTERBORDER:
-		PaintTypeOuterBorder(pCanvas, Rect, Color);
+	case TYPE_OUTERBORDER:
+		PaintOuterBorder(pCanvas, Rect, Color);
 		break;
 	default:
 		F_BREAKPOINT;
@@ -50,40 +65,40 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintTypeTile
+// Function:	PaintTile
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintTypeTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	pCanvas->PaintTextureTiled(Rect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintTypeCenter
+// Function:	PaintUnscaled
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintTypeCenter(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect AlignedRect = m_TextureRect;
-	AlignedRect.Align(Rect, F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
+	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
 
 	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect, m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintTypeBox
+// Function:	PaintBox
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintTypeBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	PaintBoxInternal(pCanvas, Rect, Color, true);
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintTypeOuterBorder
+// Function:	PaintOuterBorder
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintTypeOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	PaintBoxInternal(pCanvas, Rect + m_TextureMargin, Color, false);
 }
@@ -96,18 +111,18 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 {
 	FRenderBlendMode BlendMode = F_RENDER_BLENDMODE_ALPHABLEND;
 
-	int x = Rect.GetTopLeftPosition().x;
-	int y = Rect.GetTopLeftPosition().y;
-	int w = Rect.GetWidth();
-	int h = Rect.GetHeight();
-	int u0 = m_TextureRect.GetLeft();
-	int u1 = m_TextureRect.GetRight();
-	int v0 = m_TextureRect.GetTop();
-	int v1 = m_TextureRect.GetBottom();
-	int TopM = m_TextureMargin.m_Top;
-	int LeftM = m_TextureMargin.m_Left;
-	int RightM = m_TextureMargin.m_Right;
-	int BottomM = m_TextureMargin.m_Bottom;
+	const int x = Rect.GetTopLeftPosition().x;
+	const int y = Rect.GetTopLeftPosition().y;
+	const int w = Rect.GetWidth();
+	const int h = Rect.GetHeight();
+	const int u0 = m_TextureRect.GetLeft();
+	const int u1 = m_TextureRect.GetRight();
+	const int v0 = m_TextureRect.GetTop();
+	const int v1 = m_TextureRect.GetBottom();
+	const int TopM = m_TextureMargin.m_Top;
+	const int LeftM = m_TextureMargin.m_Left;
+	const int RightM = m_TextureMargin.m_Right;
+	const int BottomM = m_TextureMargin.m_Bottom;
 
 	FColor32 CombinedColor = m_Color * Color;
 
@@ -123,8 +138,8 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 
 	// Strech horizontal sides
 	{
-		int Start = x + LeftM;
-		int Width = w - LeftM - RightM;
+		const int Start = x + LeftM;
+		const int Width = w - LeftM - RightM;
 
 		pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + LeftM, v0, u1 - RightM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
 		pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + LeftM, v1 - BottomM, u1 - RightM, v1), m_pTexture, CombinedColor, BlendMode);
@@ -132,8 +147,8 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 
 	// Strech vertical sides
 	{
-		int Start = y + TopM;
-		int Height = h - TopM - BottomM;
+		const int Start = y + TopM;
+		const int Height = h - TopM - BottomM;
 
 		pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + TopM, u0 + LeftM, v1 - BottomM), m_pTexture, CombinedColor);
 		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - RightM, v0 + TopM, u1, v1 - BottomM), m_pTexture, CombinedColor);
@@ -263,8 +278,6 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 	// Load brushes
 	{
-		const char* ppBrushTypeTable[] = { "tile", "center", "box", "outerborder", nullptr };
-
 		FBitmap BrushBitmap;
 		FBitmap PackedBitmap;
 		PackedBitmap.Create(FBitmap::FMT_RGBA8, 512, 512);
@@ -284,8 +297,8 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 			// Load brush image
 			if (pfnBitmapLoader(BitmapFile, BrushBitmap))
 			{
+				const ivec2 BrushDimensions = BrushBitmap.GetDimensions();
 				ivec2 BrushPosition;
-				ivec2 BrushDimensions = BrushBitmap.GetDimensions();
 
 				if (!Packer.Pack(BrushDimensions, BrushPosition))
 				{
@@ -295,17 +308,15 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 				BrushBitmap.Blit(PackedBitmap, ivec2(0, 0), BrushPosition, BrushDimensions);
 
-				Brush.m_Type = BrushProperties.ParseEnum<FUIBrush::LBrushType>("TYPE", ppBrushTypeTable, FUIBrush::F_UI_BRUSHTYPE_BOX);
+				Brush.Load(BrushProperties);
 				Brush.m_pTexture = &m_Texture;
-				Brush.m_Color = BrushProperties.GetValue<vec4>("COLOR", vec4(1.0f));
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);
-				Brush.m_TextureMargin = FPropertyUtil::ParseMargin(BrushProperties, FHashKey("MARGIN"), FCanvasMargin(0));
 
 				m_Brushes[It.GetKey()] = Brush;
 			}
 		}
 
-		//PackedBitmap.Save("ui_texture.bmp");
+		//PackedBitmap.Write("ui_texture.bmp");
 
 		// Create texture with all packed brushes
 		m_Texture.Create(PackedBitmap, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);

@@ -35,11 +35,11 @@ public:
 	// Paint text box
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Type event
-	virtual void OnKeyboardType(const FArrangedWidget&, const FInputState&, const FInputEvent& Event, const FString& Text);
+	virtual void OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text);
 	// Scancode event
-	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
+	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 
 	// Set text
 	void SetText(const FString&);

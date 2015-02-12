@@ -6,11 +6,41 @@
 
 #pragma once
 
+#include <framework/ui/layouts/ui_filllayout.h>
 #include <framework/ui/layouts/ui_flowlayout.h>
 #include <framework/ui/widgets/ui_label.h>
 
-class FMenu;
-class FCheckBox;
+// ----------------------------------------------------------------
+// Class:		FMenu
+// Description: N/A
+// ----------------------------------------------------------------
+class FMenu : public FFillLayout
+{
+	F_CLASS_DECLARE(FMenu, FFillLayout);
+
+public:
+	FMenu();
+	~FMenu();
+
+	// Called when this widget changes focus state
+	virtual void OnFocusChanged(bool bHaveFocus);
+	// Called when a child widget changes focus state
+	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedChild, bool bHaveFocus);
+
+	// Open popup menu
+	void Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative);
+	// Close popup menu
+	bool Close();
+	// Returns true if open
+	bool IsOpen() const { return m_Layer.Lock() != nullptr; }
+
+	// Create a new menu instance
+	static FSharedPtr<FMenu> New(FUserInterface*, const FStringHash& MenuName);
+
+private:
+	FWeakPtr<FLayerLayout> m_LayerLayout;
+	FWeakPtr<FLayer> m_Layer;
+};
 
 // ----------------------------------------------------------------
 // Class:		FMenuItem
@@ -26,8 +56,10 @@ public:
 
 	// Construct menu item
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Needed for updating focus
-	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
+	// Called when the mouse moves. Returns true if handled otherwise false
+	virtual bool OnMouseMove(const FInputState&);
+	// Called when the mouse position leaves this widget
+	virtual void OnMouseLeave(const FInputState&);
 	// Returns the current widget style
 	virtual const FStyle& GetStyle(const FStyleSheet*) const;
 
@@ -37,7 +69,6 @@ public:
 private:
 	FHashKey m_HoveredStyleName;
 	bool m_bHovered;
-	bool m_bChildHovered;
 };
 
 // ----------------------------------------------------------------
@@ -52,7 +83,7 @@ public:
 	// Construct menu item
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 
 private:
 	FStringHash m_Event;
@@ -70,7 +101,7 @@ public:
 	// Construct menu item
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 };
 
 // ----------------------------------------------------------------
@@ -107,24 +138,28 @@ public:
 	// Construct menu
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Called when the mouse position enters this widget
-	virtual void OnMouseEnter(const FArrangedWidget&, const FInputState&);
+	virtual void OnMouseEnter(const FInputState&);
 	// Called when the mouse position leaves this widget
-	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
+	virtual void OnMouseLeave(const FInputState&);
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Returns the current widget style
 	virtual const FStyle& GetStyle(const FStyleSheet*) const;
 
-	// TBA
-	void SetMenuOpen(bool bOpen) { m_bMenuOpen = bOpen; }
+	// Open menu
+	void OpenMenu(FUserInterface*);
+	// Close menu
+	void CloseMenu();
+	// Returns true if the menu is open
+	bool IsMenuOpen() const;
 
 private:
 	FStringHash m_MenuLayout;
 	FHashKey m_HoveredStyleName;
 	FHashKey m_ClickedStyleName;
+	FWeakPtr<FMenu> m_OpenMenu;
 
 	bool m_bHovered;
-	bool m_bMenuOpen;
 };
 
 // ----------------------------------------------------------------
@@ -146,10 +181,10 @@ private:
 	bool Event_OnClickMenu(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnHoverMenu(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
-	void OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& MenuBarItem, const FStringHash& MenuName, bool bAnimate);
-	bool CloseMenu();
+	void OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& MenuBarItem);
+	void CloseMenu();
 
 private:
 	FWidgetEventHandler m_EventHandler;
-	FSharedPtr<FMenu> m_Menu;
+	FSharedPtr<FMenuBarItem> m_MenuBarItem;
 };

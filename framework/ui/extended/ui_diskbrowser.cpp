@@ -82,25 +82,26 @@ class FFileListWidget : public FIconStringListWidget
 	F_CLASS_DECLARE(FFileListWidget, FIconStringListWidget);
 
 public:
-	virtual bool OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+	virtual bool OnMouseRelease(const FInputState&, int Button)
 	{
-		ArrangedWidget.InvokeEvent("FDiskBrowser:OnSelect", new FWidgetEvent_Select(F_WIDGET_SELECT_MODE_SET));
+		GetArranged()->InvokeEvent("FDiskBrowser:OnSelect", new FWidgetEvent_Select(F_WIDGET_SELECT_MODE_SET));
 		return true;
 	}
 
-	virtual bool OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+	virtual bool OnMouseMove(const FInputState& InputState)
 	{
 		if (InputState.IsDown(F_INPUT_MOUSE_0))
 		{
-			Select(ArrangedWidget.GetUserInterface(), F_WIDGET_SELECT_MODE_SET);
+			Select(GetArranged()->GetUserInterface(), F_WIDGET_SELECT_MODE_SET);
 			return true;
 		}
+
 		return false;
 	}
 
-	virtual bool OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+	virtual bool OnMouseDblClick(const FInputState& InputState, int Button)
 	{
-		ArrangedWidget.InvokeEvent("FDiskBrowser:OnOK", nullptr);
+		GetArranged()->InvokeEvent("FDiskBrowser:OnOK", nullptr);
 		return true;
 	}
 };
@@ -114,6 +115,36 @@ FDiskBrowser::FDiskBrowser()
 	m_pThreadPool = nullptr;
 	m_hListingJob = F_THREADPOOL_INVALID_JOB;
 	m_bNeedRefresh = true;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FDiskBrowser
+// Description: N/A
+// ----------------------------------------------------------------
+FDiskBrowser::~FDiskBrowser()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::Construct(const FPropertyTreeHashKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	// Find widgets
+	m_pPathWidget = FindChild("FDiskBrowser.Path")->SafeCast<FTextBox>();
+	m_pFileListWidget = FindChild("FDiskBrowser.FileList")->SafeCast<FListView>();
+
+	// Register events
+	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
+	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
+	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
+	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -133,31 +164,6 @@ void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 	UpdateFromListingResult();
 
 	LSuperClass::OnArrange(pStyleSheet, pTextProcessor, rArrangedWidget);
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateContent
-// Description: N/A
-// ----------------------------------------------------------------
-void FDiskBrowser::CreateContent(FUserInterface* pUI)
-{
-	if (m_Child)
-		return;
-
-	const auto& Layout = pUI->GetLayout("ui_diskbrowser");
-
-	// Create widgets
-	SetChild( CreateFromLayout(Layout) );
-
-	// Find widgets
-	m_pPathWidget = FindChild("FDiskBrowser.Path")->SafeCast<FTextBox>();
-	m_pFileListWidget = FindChild("FDiskBrowser.FileList")->SafeCast<FListView>();
-
-	// Register events
-	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
-	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
-	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
-	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
 }
 
 // ----------------------------------------------------------------
@@ -340,8 +346,9 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 {
 	F_ASSERT(ParamsIn.m_Layer != nullptr);
 
-	// Create file browser object
-	FSharedPtr<FDiskBrowser> DiskBrowser = FClassFactory::Create<FDiskBrowser>();
+	const auto& Layout = pUI->GetLayout("ui_diskbrowser");
+
+	FSharedPtr<FDiskBrowser> DiskBrowser = CreateFromLayout(Layout);
 	DiskBrowser->m_RootPath = ParamsIn.m_RootPath;
 	DiskBrowser->m_RootPath.CleanUp();
 	DiskBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;

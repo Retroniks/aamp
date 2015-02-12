@@ -35,7 +35,7 @@ public:
 	// Paint check box
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 

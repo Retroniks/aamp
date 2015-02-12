@@ -35,28 +35,30 @@ extern const FHashKey F_UI_COLOR_DROPTARGET_INVALID;
 class FUIBrush
 {
 public:
-	// Brush type
-	enum LBrushType
+	enum LType
 	{
-		F_UI_BRUSHTYPE_TILE,		// Tile the entire texture inside of the input rectangle
-		F_UI_BRUSHTYPE_CENTER,		// Center the unscaled texture in the input rectangle
-		F_UI_BRUSHTYPE_BOX,			// A 3x3 box where the sides and the middle stretch based on the margin
-		F_UI_BRUSHTYPE_OUTERBORDER,	// A 3x3 border outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
+		TYPE_UNSCALED,			// Unscaled texture aligned in the input rectangle
+		TYPE_TILE,			// Tile the entire texture inside of the input rectangle
+		TYPE_BOX,			// A 3x3 box where the sides and the middle stretch based on the margin
+		TYPE_OUTERBORDER,	// A 3x3 border outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
 	};
 
 	FUIBrush() : m_pTexture(nullptr) { }
 	~FUIBrush() { }
 
+	// Load
+	void Load(const FPropertyTreeHashKey&);
+
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
-	// Paint as F_UI_BRUSHTYPE_TILE
-	void PaintTypeTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as F_UI_BRUSHTYPE_CENTER
-	void PaintTypeCenter(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as F_UI_BRUSHTYPE_BOX
-	void PaintTypeBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as F_UI_BRUSHTYPE_OUTERBORDER
-	void PaintTypeOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_UNSCALED
+	void PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_TILE
+	void PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_BOX
+	void PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_OUTERBORDER
+	void PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
 	// Returns the texture width
 	int GetWidth() const { return m_TextureRect.GetWidth(); }
@@ -71,7 +73,7 @@ private:
 
 public:
 	// Brush type
-	LBrushType m_Type;
+	LType m_Type;
 	// Texture
 	FTexture* m_pTexture;
 	// Texture coordinates
@@ -80,6 +82,10 @@ public:
 	FCanvasMargin m_TextureMargin;
 	// Mul color
 	FColor32 m_Color;
+	// Vertical alignment
+	FRectVerticalAlign m_VerticalAlignment;
+	// Horizontal alignment
+	FRectHorizontalAlign m_HorizontalAlignment;
 };
 
 // ----------------------------------------------------------------

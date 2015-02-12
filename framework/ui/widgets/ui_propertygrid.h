@@ -6,11 +6,11 @@
 
 #pragma once
 
+#include <framework/ui/ui_event.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/widgets/ui_treewidget.h>
-#include <framework/ui/ui_event.h>
 
-class FPropertyWidget;
+class FTreeWidget;
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_PropertyChanged
@@ -43,7 +43,7 @@ class FPropertyGrid : public FCompoundWidget
 
 public:
 	FPropertyGrid();
-	~FPropertyGrid() { }
+	~FPropertyGrid();
 
 	// Construct property grid
 	bool Construct(const FPropertyTreeHashKey& Properties);
@@ -52,7 +52,7 @@ public:
 	// Return m_TreeWidget
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return m_TreeWidget->CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSize); }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
 	// Clear
 	void Clear();

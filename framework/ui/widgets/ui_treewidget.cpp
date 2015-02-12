@@ -42,14 +42,14 @@ void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidgetState::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FTreeWidgetState::OnMouseClick(const FInputState&, int Button)
 {
 	SetExpanded(!m_bExpanded, true);
 
 	if (!m_bExpanded)
 	{
 		// Don't keep widgets selected in collapsed position
-		m_pTreeWidget->DeselectChildren(ArrangedWidget.GetUserInterface());
+		m_pTreeWidget->DeselectChildren(GetArranged()->GetUserInterface());
 	}
 
 	return true;
@@ -145,7 +145,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 // Function:	OnMouseDblClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::OnMouseDblClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+bool FTreeWidget::OnMouseDblClick(const FInputState& InputState, int Button)
 {
 	SetExpanded(!IsExpanded(), true);
 	return true;
@@ -379,7 +379,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 // ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FArrangedWidget* pSelected = pUI->FindArrangedWidget(Event->GetSource());
+	const FArrangedWidget* pSelected = Event->GetSource()->GetArranged();
 	const FArrangedWidget* pParent = pSelected->GetParent();
 
 	FSharedPtr<FTreeWidget> ParentTreeWidget = pParent->GetWidget().DynamicCast<FTreeWidget>();
@@ -414,7 +414,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 // ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FArrangedWidget* pSelected = pUI->FindArrangedWidget(Event->GetSource());
+	const FArrangedWidget* pSelected = Event->GetSource()->GetArranged();
 	const FArrangedWidget* pParent = pSelected->GetParent();
 
 	FSharedPtr<FTreeWidget> ParentTreeWidget = pParent->GetWidget().DynamicCast<FTreeWidget>();

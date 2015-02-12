@@ -71,13 +71,11 @@ public:
 	// Returns the root widget
 	FSharedPtr<FWidget> GetRootWidget() const { return m_RootWidget; }
 	// Returns the currently focused widget
-	FSharedPtr<FWidget> GetFocusedWidget() const { return m_FocusedWidget.Lock(); }
+	FSharedPtr<FWidget> GetFocusedWidget() const;
 	// Returns the previous focused widget
 	FSharedPtr<FWidget> GetPreviousFocusedWidget() const { return m_PreviousFocusedWidget.Lock(); }
 	// Returns the currently focused arranged widget
-	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_pFocusedWidgetArranged; }
-	// Returns a pointer to the arranged form of a specific widget
-	const FArrangedWidget* FindArrangedWidget(const FSharedPtr<FWidget>& Widget) const { return m_ArrangedWidgetRoot.FindArrangedForm(Widget); }
+	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_FocusedWidgetArranged; }
 
 	// Returns the currently hovered widget
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
@@ -123,7 +121,7 @@ private:
 	// Returns the hovered widget
 	FSharedPtr<FWidget> FindHoveredWidget();
 	// Recursive helper function
-	FSharedPtr<FWidget> GetHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget);
+	FSharedPtr<FWidget> FindHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget);
 
 private:
 	// Returns true if the 
@@ -138,8 +136,6 @@ private:
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
 	// Mutex for the queue aboive
 	FMutex m_QueuedWidgetEventsMutex;
-	// Root widget
-	FSharedPtr<FWidget> m_RootWidget;
 	// Focused widget
 	FWeakPtr<FWidget> m_FocusedWidget;
 	// Focused widget
@@ -148,16 +144,18 @@ private:
 	FWeakPtr<FWidget> m_HoveredWidget;
 	// Locked focus widget
 	FSharedPtr<FWidget> m_LockedFocusWidget;
-	// Widget currently being dragged
+	// Widgets currently being dragged
 	FArray<FSharedPtr<FWidget>> m_DragWidgets;
 	// Offset from widget corner
 	FArray<ivec2> m_DragWidgetOffsets;
-	// Arranged form of focused widget
-	FArrangedWidget* m_pFocusedWidgetArranged;
-	// Arranged form of hovered widget
-	FArrangedWidget* m_pHoveredWidgetArranged;
+	// Root widget
+	FSharedPtr<FWidget> m_RootWidget;
 	// Arranged widget structure
-	FArrangedWidget m_ArrangedWidgetRoot;
+	FSharedPtr<FArrangedWidget> m_RootWidgetArranged;
+	// Arranged form of focused widget
+	FSharedPtr<FArrangedWidget> m_FocusedWidgetArranged;
+	// Arranged form of hovered widget
+	FSharedPtr<FArrangedWidget> m_HoveredWidgetArranged;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Lock for thread safe handling of widgets

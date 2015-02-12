@@ -41,12 +41,12 @@ bool FStackLayout::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnUpdate
 // Description: N/A
 // ----------------------------------------------------------------
-void FStackLayout::OnUpdate(const FArrangedWidget& ArrangedWidget, const FStepInfo& StepInfo)
+void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 {
-	m_ScrollBar->OnUpdate(*ArrangedWidget.FindArrangedForm(m_ScrollBar), StepInfo);
+	m_ScrollBar->OnUpdate(StepInfo);
 
 	if (m_ScrollBar->GetScrollSpeed() != 0.0f)
-		ArrangedWidget.InvalidateRect();
+		GetArranged()->InvalidateRect();
 }
 
 // ----------------------------------------------------------------
@@ -123,10 +123,11 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // Function:	OnDragOver
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::OnDragOver(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+bool FStackLayout::OnDragOver(const FInputState& InputState)
 {
 	if (m_ScrollBar)
 	{
+		const FArrangedWidget& ArrangedWidget = *GetArranged();
 		const ivec2 LocalPosition = ArrangedWidget.GetLocalPosition(InputState.GetMousePosition());
 		const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 8;
 		const int Max = ArrangedWidget.GetRect().GetHeight() * 7 / 8;

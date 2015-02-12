@@ -58,19 +58,19 @@ public:
 	};
 
 	FDiskBrowser();
-	~FDiskBrowser() { }
+	~FDiskBrowser();
 
 	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
 	static LReturnCode Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
+
+	// Construct
+	virtual bool Construct(const FPropertyTreeHashKey&);
+	// Arrange
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 private:
-	// Arrange
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
-	// Create content layout
-	virtual void CreateContent(FUserInterface*);
-
 	// Wait for listing job
 	void WaitListingJob();
 	// Schedule a new listing job

@@ -119,11 +119,11 @@ void FColorWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FColorWidget::OnMouseClick(const FInputState&, int Button)
 {
 	if (m_bPickable)
 	{
-		m_pUI = ArrangedWidget.GetUserInterface();
+		m_pUI = GetArranged()->GetUserInterface();
 		m_pUI->InvokeEvent("FColorWidget:OpenColorPicker", GetThis(), nullptr);
 	}
 
@@ -136,13 +136,12 @@ bool FColorWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FIn
 // ----------------------------------------------------------------
 bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
+	const FColor32 PreviousColor = m_Color;
+
 	FSharedPtr<FLayerLayout> Layer = FLayerLayout::FindParentLayerLayout(pUI, GetThis());
-	FSharedPtr<FColorPicker> ColorPicker = FClassFactory::Create<FColorPicker>();
+	FSharedPtr<FColorPicker> ColorPicker = FColorPicker::New(pUI);
 	FSharedPtr<FCompoundWidget> Root = pUI->GetRootWidget();
 
-	FColor32 PreviousColor = m_Color;
-
-	ColorPicker->CreateContent(pUI);
 	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
 	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
 	ColorPicker->OpenWindow(pUI, Layer, GetThis(), FLayer::LAYERSIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
@@ -228,8 +227,9 @@ void FColorPickerHSVComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* 
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int Button)
 {
+	const FArrangedWidget& ArrangedWidget = *GetArranged();
 	const FCanvasRect& Rect = ArrangedWidget.GetRect();
 
 	ivec2 MousePosition = InputState.GetMousePosition();
@@ -247,11 +247,11 @@ bool FColorPickerHSVComponent::OnMouseClick(const FArrangedWidget& ArrangedWidge
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int Button)
 {
 	m_bPicking = false;
 
-	ArrangedWidget.GetUserInterface()->UnlockFocus(GetThis());
+	GetArranged()->GetUserInterface()->UnlockFocus(GetThis());
 
 	return true;
 }
@@ -260,10 +260,11 @@ bool FColorPickerHSVComponent::OnMouseRelease(const FArrangedWidget& ArrangedWid
 // Function:	OnMouseMove
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::OnMouseMove(const FArrangedWidget& ArrangedWidget, const FInputState& InputState)
+bool FColorPickerHSVComponent::OnMouseMove(const FInputState& InputState)
 {
 	if (m_bPicking)
 	{
+		const FArrangedWidget& ArrangedWidget = *GetArranged();
 		const FCanvasRect& Rect = ArrangedWidget.GetRect();
 
 		ivec2 MousePosition = InputState.GetMousePosition();
@@ -313,11 +314,11 @@ void FColorPickerHComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pC
 	const FHashKey BrushName("FCOLORPICKER.VERTICAL");
 	const FUIBrush& Brush = pStyleSheet->FindBrush(BrushName);
 
-	int BrushHeight = Brush.GetHeight();
-	int RectTop = Rect.GetTop() + FMath::RoundInt(m_HSVCoordinate.y * Rect.GetHeight() - (BrushHeight & ~1) / 2);
-	int RectBottom = RectTop + BrushHeight;
+	const int BrushHeight = Brush.GetHeight();
+	const int RectTop = Rect.GetTop() + FMath::RoundInt(m_HSVCoordinate.y * Rect.GetHeight() - (BrushHeight & ~1) / 2);
+	const int RectBottom = RectTop + BrushHeight;
 
-	FCanvasRect BrushRect = FCanvasRect::PositionConstruct(Rect.GetLeft(), RectTop, Rect.GetRight(), RectBottom);
+	const FCanvasRect BrushRect = FCanvasRect::PositionConstruct(Rect.GetLeft(), RectTop, Rect.GetRight(), RectBottom);
 
 	Brush.Paint(pCanvas, BrushRect);
 }
@@ -394,17 +395,13 @@ vec2 FColorPickerSVComponent::GetSV() const
 F_CLASS_REGISTER(FColorPicker);
 
 // ----------------------------------------------------------------
-// Function:	CreateContent
+// Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorPicker::CreateContent(FUserInterface* pUI)
+bool FColorPicker::Construct(const FPropertyTreeHashKey& Properties)
 {
-	if (m_Child)
-		return;
-
-	const auto& Layout = pUI->GetLayout("ui_colorpicker");
-
-	SetChild( CreateFromLayout(Layout) );
+	if (!LSuperClass::Construct(Properties))
+		return false;
 
 	m_PickerH = FindChild("FColorPicker.H");
 	m_PickerSV = FindChild("FColorPicker.SV");
@@ -424,6 +421,8 @@ void FColorPicker::CreateContent(FUserInterface* pUI)
 	m_EventHandler.Register("FColorPicker:OnChangeHex", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeHex>(this));
 
 	SetColor(F_COLOR_BLACK, RGBToHSV(F_COLOR_BLACK));
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -480,9 +479,9 @@ bool FColorPicker::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	fp32 H = m_PickerH->GetH();
-	vec2 SV = m_PickerSV->GetSV();
-	vec3 HSV(H, SV[0], SV[1]);
+	const fp32 H = m_PickerH->GetH();
+	const vec2 SV = m_PickerSV->GetSV();
+	const vec3 HSV(H, SV[0], SV[1]);
 
 	SetColor(HSVToRGB(HSV), HSV, false, true);
 
@@ -495,9 +494,9 @@ bool FColorPicker::Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	fp32 H = m_PickerH->GetH();
-	vec2 SV = m_PickerSV->GetSV();
-	vec3 HSV(H, SV[0], SV[1]);
+	const fp32 H = m_PickerH->GetH();
+	const vec2 SV = m_PickerSV->GetSV();
+	const vec3 HSV(H, SV[0], SV[1]);
 
 	SetColor(HSVToRGB(HSV), HSV, false, false);
 
@@ -560,4 +559,14 @@ bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEv
 	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	New
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FColorPicker> FColorPicker::New(FUserInterface* pUI)
+{
+	const auto& Layout = pUI->GetLayout("ui_colorpicker");
+	return CreateFromLayout(Layout);
 }

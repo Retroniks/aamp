@@ -58,11 +58,11 @@ public:
 	~FSelectableWidget() { }
 
 	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button);
 	// Scancode event
-	virtual void OnKeyboardScanCode(const FArrangedWidget&, const FInputState&, const FInputEvent&, const FInputEventScanCode&);
+	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	// Called when begin dragging
 	virtual FSharedPtr<FWidget> OnDragSelectable() { return FSharedPtr<FWidget>(); }
 

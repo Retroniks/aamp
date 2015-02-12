@@ -73,7 +73,7 @@ ivec2 FListView::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 // Function:	OnMouseWheel
 // Description: N/A
 // ----------------------------------------------------------------
-bool FListView::OnMouseWheel(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Delta)
+bool FListView::OnMouseWheel(const FInputState& InputState, int Delta)
 {
-	return m_VerticalScrollBar->OnMouseWheel(ArrangedWidget, InputState, Delta);
+	return m_VerticalScrollBar->OnMouseWheel(InputState, Delta);
 }

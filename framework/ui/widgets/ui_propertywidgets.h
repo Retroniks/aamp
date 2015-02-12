@@ -7,11 +7,13 @@
 #pragma once
 
 #include <framework/ui/ui_compoundwidget.h>
-#include <framework/ui/widgets/ui_label.h>
-#include <framework/ui/widgets/ui_textbox.h>
-#include <framework/ui/widgets/ui_checkbox.h>
-#include <framework/ui/extended/ui_colorpicker.h>
 #include "ui_propertygrid.h"
+
+class FLabel;
+class FTextBox;
+class FCheckBox;
+class FComboBox;
+class FColorWidget;
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetConstraint
@@ -131,10 +133,10 @@ class FPropertyWidgetTextBox : public FPropertyWidget
 
 public:
 	FPropertyWidgetTextBox();
-	~FPropertyWidgetTextBox() { }
+	~FPropertyWidgetTextBox();
 
 	// Returns the text box
-	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_TextBox; }
+	virtual FSharedPtr<FWidget> GetValueWidget() const;
 	// Returns true the value widget is expanded across the entire property field
 	virtual bool GetExpandedView(FTimestamp& rTimestamp) const;
 
@@ -168,11 +170,11 @@ public:
 	FPropertyWidgetFloat() : m_bLocked(false) { }
 
 	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Release event
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button);
 	// Move event
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+	virtual bool OnMouseMove(const FInputState&);
 
 private:
 	bool m_bLocked;
@@ -188,10 +190,10 @@ class FPropertyWidgetCheckBox : public FPropertyWidget
 
 public:
 	FPropertyWidgetCheckBox();
-	~FPropertyWidgetCheckBox() { }
+	~FPropertyWidgetCheckBox();
 
 	// Returns the check box
-	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_CheckBox; }
+	virtual FSharedPtr<FWidget> GetValueWidget() const;
 
 private:
 	// Check box change event
@@ -204,6 +206,29 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FPropertyWidgetComboBox
+// Description: N/A
+// ----------------------------------------------------------------
+class FPropertyWidgetComboBox : public FPropertyWidget
+{
+	F_CLASS_DECLARE(FPropertyWidgetComboBox, FPropertyWidget);
+
+public:
+	FPropertyWidgetComboBox();
+	~FPropertyWidgetComboBox();
+
+	// Returns the check box
+	virtual FSharedPtr<FWidget> GetValueWidget() const;
+
+private:
+	// Callback when a property is changed
+	void OnPropertyChanged();
+
+	// Editable property value
+	FSharedPtr<FComboBox> m_ComboBox;
+};
+
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetColor
 // Description: N/A
 // ----------------------------------------------------------------
@@ -213,12 +238,12 @@ class FPropertyWidgetColor : public FPropertyWidget
 
 public:
 	FPropertyWidgetColor();
-	~FPropertyWidgetColor() { }
+	~FPropertyWidgetColor();
 
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Returns the check box
-	virtual FSharedPtr<FWidget> GetValueWidget() const { return m_ColorWidget; }
+	virtual FSharedPtr<FWidget> GetValueWidget() const;
 
 private:
 	// Color changed event

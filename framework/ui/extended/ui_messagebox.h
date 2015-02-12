@@ -40,8 +40,6 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 private:
-	// Create content layout
-	virtual void CreateContent(FUserInterface*);
 	// Add buttons
 	void ApplyParams(const FMessageBoxParams&);
 	// When clicking on one of the option buttons

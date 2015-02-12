@@ -38,15 +38,15 @@ public:
 	// Construct button
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Update toggle button status
-	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
+	virtual void OnUpdate(const FStepInfo&);
 	// Paint button
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Mouse click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Mouse release event
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button);
 	// Mouse leave event
-	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
+	virtual void OnMouseLeave(const FInputState&);
 
 	// Set button text
 	void SetText(const FString& Text);
@@ -58,6 +58,8 @@ public:
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Returns the button text
 	const FString& GetText() const { return m_Text; }
+	// Retruns the button status
+	LStatus GetStatus() const { return m_Status; }
 
 	// Begin hint flashing
 	void BeginHintFlash() { m_FlashTimestamp.Snapshot(); }

@@ -79,14 +79,14 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCheckBox::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FCheckBox::OnMouseClick(const FInputState&, int Button)
 {
 	if (m_Status == STATUS_CHECKED)
 		m_Status = STATUS_UNCHECKED;
 	else
 		m_Status = STATUS_CHECKED;
 
-	ArrangedWidget.InvokeEvent(m_Event, new LEventClass(m_Status));
+	GetArranged()->InvokeEvent(m_Event, new LEventClass(m_Status));
 
 	return true;
 }

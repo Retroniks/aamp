@@ -1,49 +1,54 @@
-string ClassName "FVerticalSplitLayout"
-string SplitPosition "second"
-string Style "FDiskBrowser.Content"
+string ClassName "FDiskBrowser"
 
 struct
 {
-	string ClassName "FSelectableWidgetGroup"
-	string Name "FDiskBrowser.SelectionGroup"
-
-	struct
-	{
-		string ClassName "FListView"
-		string Style "FDiskBrowser.FileList"
-		string Name "FDiskBrowser.FileList"
-	}
-}
-
-struct
-{
-	string ClassName "FHorizontalSplitLayout"
+	string ClassName "FVerticalSplitLayout"
 	string SplitPosition "second"
+	string Style "FDiskBrowser.Content"
 
 	struct
 	{
-		string ClassName "FTextBox"
-		string TypeEvent "FDiskBrowser:OnTypePath"
-		string Style "FDiskBrowser.Path"
-		string Name "FDiskBrowser.Path"
-	}
-	struct
-	{
-		string ClassName "FFlowLayoutHorizontal"
+		string ClassName "FSelectableWidgetGroup"
+		string Name "FDiskBrowser.SelectionGroup"
 
 		struct
 		{
-			string ClassName "FButton"
-			string Event "FDiskBrowser:OnOK"
-			string Style "FDiskBrowser.OK"
-			string Text "OK"
+			string ClassName "FListView"
+			string Style "FDiskBrowser.FileList"
+			string Name "FDiskBrowser.FileList"
+		}
+	}
+
+	struct
+	{
+		string ClassName "FHorizontalSplitLayout"
+		string SplitPosition "second"
+
+		struct
+		{
+			string ClassName "FTextBox"
+			string TypeEvent "FDiskBrowser:OnTypePath"
+			string Style "FDiskBrowser.Path"
+			string Name "FDiskBrowser.Path"
 		}
 		struct
 		{
-			string ClassName "FButton"
-			string Event "FDiskBrowser:OnCancel"
-			string Style "FDiskBrowser.Cancel"
-			string Text "Cancel"
+			string ClassName "FFlowLayoutHorizontal"
+
+			struct
+			{
+				string ClassName "FButton"
+				string Event "FDiskBrowser:OnOK"
+				string Style "FDiskBrowser.OK"
+				string Text "OK"
+			}
+			struct
+			{
+				string ClassName "FButton"
+				string Event "FDiskBrowser:OnCancel"
+				string Style "FDiskBrowser.Cancel"
+				string Text "Cancel"
+			}
 		}
 	}
 }

@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/ui/widgets/ui_label.h>
 #include "ui_propertygrid.h"
 #include "ui_propertywidgets.h"
 
@@ -53,6 +54,14 @@ static FString GetDisplayNameFromKey(const FString& Key)
 FPropertyGrid::FPropertyGrid()
 {
 	m_TreeWidget = FClassFactory::Create<FTreeWidget>();
+}
+
+// ----------------------------------------------------------------
+// Function:	~FPropertyGrid
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyGrid::~FPropertyGrid()
+{
 }
 
 // ----------------------------------------------------------------
@@ -184,7 +193,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 			// Create constraint if any
 			if (Template.IsPropertyKeyUsed(F_TEMPLATE_KEY_CONSTRAINT))
 			{
-				FString ClassName = "FPropertyWidgetConstraint_" + Template.GetValue<FString>(F_TEMPLATE_KEY_CONSTRAINT);
+				const FString ClassName = "FPropertyWidgetConstraint_" + Template.GetValue<FString>(F_TEMPLATE_KEY_CONSTRAINT);
 				FSharedPtr<FPropertyWidgetConstraint> Constraint = FClassFactory::Create(ClassName);
 
 				if (Constraint && Constraint->Construct(Template))
@@ -221,6 +230,15 @@ void FPropertyGrid::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 {
 	rChildren.Clear();
 	rChildren.PushBack(m_TreeWidget);
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FPropertyGrid::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	return m_TreeWidget->CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 }
 
 // ----------------------------------------------------------------

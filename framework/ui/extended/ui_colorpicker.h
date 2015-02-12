@@ -28,7 +28,7 @@ public:
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return ivec2(0); }
 	// Returns the event handler
@@ -77,13 +77,13 @@ public:
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Mouse click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Mouse release event
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button);
 	// Mouse leave event
-	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&) { m_bPicking = false; }
+	virtual void OnMouseLeave(const FInputState&) { m_bPicking = false; }
 	// Mouse move event
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+	virtual bool OnMouseMove(const FInputState&);
 
 	// Set HSV color
 	virtual void SetHSV(const vec3& HSV);
@@ -151,8 +151,8 @@ class FColorPicker : public FPopupWindow
 	F_CLASS_DECLARE(FColorPicker, FPopupWindow);
 
 public:
-	// Create all child widgets
-	virtual void CreateContent(FUserInterface* pUI);
+	// Construct
+	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
@@ -163,6 +163,9 @@ public:
 
 	// Invoked everytime the color changes
 	FDelegate1<const FColor32&> OnColorChanged;
+
+	// Create a new color picker instance
+	static FSharedPtr<FColorPicker> New(FUserInterface*);
 
 private:
 	// Clicking OK

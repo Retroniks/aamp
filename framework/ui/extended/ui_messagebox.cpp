@@ -9,14 +9,17 @@
 #include <framework/ui/ui.h>
 #include "ui_messagebox.h"
 
+F_CLASS_REGISTER(FMessageBox);
+
 // ----------------------------------------------------------------
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
 int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 {
-	FSharedPtr<FMessageBox> MessageBox = FClassFactory::Create<FMessageBox>();
-	MessageBox->CreateContent(pUI);
+	const auto& Layout = pUI->GetLayout("ui_messagebox");
+
+	FSharedPtr<FMessageBox> MessageBox = CreateFromLayout(Layout);
 	MessageBox->ApplyParams(Params);
 	MessageBox->OpenWindow(pUI, Params.m_LayerLayout, FSharedPtr<FWidget>(), FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
 
@@ -24,19 +27,6 @@ int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 		return MessageBox->m_iSelectedOption;
 	else
 		return -1;
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateContent
-// Description: N/A
-// ----------------------------------------------------------------
-void FMessageBox::CreateContent(FUserInterface* pUI)
-{
-	if (!m_Child)
-	{
-		const auto& Layout = pUI->GetLayout("ui_messagebox");
-		SetChild( CreateFromLayout(Layout) );
-	}
 }
 
 // ----------------------------------------------------------------
@@ -56,7 +46,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 	for (int i = 0; i < nButtons; i++)
 	{
 		// Generate a unique event name
-		FStringHash EventName = FStringFormat("FMessageBox.Button%i", i);
+		const FStringHash EventName = FStringFormat("FMessageBox.Button%i", i);
 
 		// Create button
 		FSharedPtr<FButton> Button = FClassFactory::Create<FButton>();

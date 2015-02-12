@@ -28,7 +28,7 @@ public:
 	// Paint list view
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
+	virtual bool OnMouseWheel(const FInputState&, int Delta);
 
 	// Clear all items from the list
 	void ClearList() { m_StackLayout->RemoveAllChildren(); }

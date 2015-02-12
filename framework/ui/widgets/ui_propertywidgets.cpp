@@ -7,6 +7,11 @@
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>
+#include <framework/ui/widgets/ui_label.h>
+#include <framework/ui/widgets/ui_textbox.h>
+#include <framework/ui/widgets/ui_checkbox.h>
+#include <framework/ui/widgets/ui_combobox.h>
+#include <framework/ui/extended/ui_colorpicker.h>
 #include <framework/input/inputdrv.h>
 #include "ui_propertywidgets.h"
 
@@ -292,6 +297,23 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 }
 
 // ----------------------------------------------------------------
+// Function:	~FPropertyWidgetTextBox
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetTextBox::~FPropertyWidgetTextBox()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	GetValueWidget
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FPropertyWidgetTextBox::GetValueWidget() const
+{
+	return m_TextBox;
+}
+
+// ----------------------------------------------------------------
 // Function:	OnPropertyChanged
 // Description: N/A
 // ----------------------------------------------------------------
@@ -389,9 +411,9 @@ F_CLASS_REGISTER(FPropertyWidgetFloat);
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetFloat::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FPropertyWidgetFloat::OnMouseClick(const FInputState&, int Button)
 {
-	ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
+	GetArranged()->GetUserInterface()->LockFocus(GetThis());
 	m_bLocked = true;
 
 	return true;
@@ -401,9 +423,9 @@ bool FPropertyWidgetFloat::OnMouseClick(const FArrangedWidget& ArrangedWidget, c
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetFloat::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FPropertyWidgetFloat::OnMouseRelease(const FInputState&, int Button)
 {
-	ArrangedWidget.GetUserInterface()->UnlockFocus(GetThis());
+	GetArranged()->GetUserInterface()->UnlockFocus(GetThis());
 	m_bLocked = false;
 
 	return true;
@@ -413,7 +435,7 @@ bool FPropertyWidgetFloat::OnMouseRelease(const FArrangedWidget& ArrangedWidget,
 // Function:	OnMouseMove
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetFloat::OnMouseMove(const FArrangedWidget&, const FInputState& InputState)
+bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 {
 	if (!m_bLocked)
 		return true;
@@ -454,6 +476,23 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 }
 
 // ----------------------------------------------------------------
+// Function:	~FPropertyWidgetCheckBox
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetCheckBox::~FPropertyWidgetCheckBox()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	GetValueWidget
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FPropertyWidgetCheckBox::GetValueWidget() const
+{
+	return m_CheckBox;
+}
+
+// ----------------------------------------------------------------
 // Function:	Event_CheckBoxChange
 // Description: N/A
 // ----------------------------------------------------------------
@@ -490,6 +529,55 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+F_CLASS_REGISTER(FPropertyWidgetComboBox);
+
+// ----------------------------------------------------------------
+// Function:	FPropertyWidgetComboBox
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetComboBox::FPropertyWidgetComboBox()
+{
+	const FStringHash EventName = "FPropertyWidgetComboBox.ComboBox:OnChanged";
+
+	m_ComboBox = FClassFactory::Create<FComboBox>();
+	m_ComboBox->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_ComboBox->SetEvent(EventName);
+
+	//m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
+}
+
+// ----------------------------------------------------------------
+// Function:	~FPropertyWidgetComboBox
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetComboBox::~FPropertyWidgetComboBox()
+{
+
+}
+
+// ----------------------------------------------------------------
+// Function:	GetValueWidget
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FPropertyWidgetComboBox::GetValueWidget() const
+{
+	return m_ComboBox;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnPropertyChanged
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetComboBox::OnPropertyChanged()
+{
+	FString Value;
+	GetPropertyValue(Value);
+
+	m_ComboBox->SetText(Value);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 F_CLASS_REGISTER(FPropertyWidgetColor);
 
 // ----------------------------------------------------------------
@@ -502,6 +590,23 @@ FPropertyWidgetColor::FPropertyWidgetColor()
 	m_ColorWidget->SetStyle("FPROPERTYWIDGET.VALUE");
 
 	m_EventHandler.Register("FColorWidget:OnColorChanged", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnColorChanged>(this));
+}
+
+// ----------------------------------------------------------------
+// Function:	~FPropertyWidgetColor
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetColor::~FPropertyWidgetColor()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	GetValueWidget
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FPropertyWidgetColor::GetValueWidget() const
+{
+	return m_ColorWidget;
 }
 
 // ----------------------------------------------------------------

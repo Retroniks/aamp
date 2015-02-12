@@ -39,7 +39,7 @@ bool FButton::Construct(const FPropertyTreeHashKey& Properties)
 // Function:	OnUpdate
 // Description: N/A
 // ----------------------------------------------------------------
-void FButton::OnUpdate(const FArrangedWidget&, const FStepInfo&)
+void FButton::OnUpdate(const FStepInfo&)
 {
 	if (m_Type != TYPE_TOGGLE)
 	{
@@ -103,8 +103,10 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FButton::OnMouseClick(const FInputState&, int Button)
 {
+	const FArrangedWidget& ArrangedWidget = *GetArranged();
+
 	switch (m_Type)
 	{
 		case TYPE_STANDARD:
@@ -130,8 +132,10 @@ bool FButton::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputSt
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState&, int Button)
+bool FButton::OnMouseRelease(const FInputState&, int Button)
 {
+	const FArrangedWidget& ArrangedWidget = *GetArranged();
+
 	switch (m_Type)
 	{
 	case TYPE_STANDARD:
@@ -156,12 +160,12 @@ bool FButton::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInput
 // Function:	OnMouseLeave
 // Description: N/A
 // ----------------------------------------------------------------
-void FButton::OnMouseLeave(const FArrangedWidget& ArrangedWidget, const FInputState&)
+void FButton::OnMouseLeave(const FInputState&)
 {
 	if (m_Type == TYPE_STANDARD)
 	{
 		m_Status = STATUS_UP;
-		ArrangedWidget.InvalidateRect();
+		GetArranged()->InvalidateRect();
 	}
 }
 
@@ -174,7 +178,7 @@ ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, 0);
+		const ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, 0);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, Measure);
 	}

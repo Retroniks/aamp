@@ -20,12 +20,12 @@ FStringHash FSelectableWidget::m_SelectRangeEvent	= "SelectableWidget:SelectRang
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 {
 	m_bSelectOnMouseRelease = IsSelected();
 
 	if (!m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(ArrangedWidget.GetUserInterface(), InputState);
+		SelectFromMouseEvent(GetArranged()->GetUserInterface(), InputState);
 
 	return false;
 }
@@ -34,10 +34,10 @@ bool FSelectableWidget::OnMouseClick(const FArrangedWidget& ArrangedWidget, cons
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidget::OnMouseRelease(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, int Button)
+bool FSelectableWidget::OnMouseRelease(const FInputState& InputState, int Button)
 {
 	if (m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(ArrangedWidget.GetUserInterface(), InputState);
+		SelectFromMouseEvent(GetArranged()->GetUserInterface(), InputState);
 
 	return false;
 }
@@ -55,11 +55,11 @@ void FSelectableWidget::Select(FUserInterface* pUI, FWidgetSelectMode Mode)
 // Function:	OnKeyboardScanCode
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::OnKeyboardScanCode(const FArrangedWidget& ArrangedWidget, const FInputState& InputState, const FInputEvent&, const FInputEventScanCode& ScanCode)
+void FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent&, const FInputEventScanCode& ScanCode)
 {
 	if (ScanCode.IsPress())
 	{
-		FUserInterface* pUI = ArrangedWidget.GetUserInterface();
+		FUserInterface* pUI = GetArranged()->GetUserInterface();
 
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, true);
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;

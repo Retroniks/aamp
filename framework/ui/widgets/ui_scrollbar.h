@@ -23,17 +23,17 @@ public:
 	// Construct scroll bar
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Update smooth scrolling
-	virtual void OnUpdate(const FArrangedWidget&, const FStepInfo&);
+	virtual void OnUpdate(const FStepInfo&);
 	// Scroll event
-	virtual bool OnMouseWheel(const FArrangedWidget&, const FInputState&, int Delta);
+	virtual bool OnMouseWheel(const FInputState&, int Delta);
 	// Move event
-	virtual bool OnMouseMove(const FArrangedWidget&, const FInputState&);
+	virtual bool OnMouseMove(const FInputState&);
 	// Click event
-	virtual bool OnMouseClick(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Release event
-	virtual bool OnMouseRelease(const FArrangedWidget&, const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button);
 	// Mouse leave event
-	virtual void OnMouseLeave(const FArrangedWidget&, const FInputState&);
+	virtual void OnMouseLeave(const FInputState&);
 
 	// Scroll n units
 	void Scroll(fp32 Amount);
