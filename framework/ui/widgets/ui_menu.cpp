@@ -39,24 +39,26 @@ FMenu::~FMenu()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnFocusChanged
+// Function:	OnFocusLost
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenu::OnFocusChanged(bool bHaveFocus)
+void FMenu::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
-	const FSharedPtr<FWidget> FocusedWidget = GetArranged()->GetUserInterface()->GetFocusedWidget();
-	if (FocusedWidget && !FocusedWidget->GetArranged())
+	LSuperClass::OnFocusLost(FocusedWidget);
+
+	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
 // ----------------------------------------------------------------
-// Function:	OnChildFocusChanged
+// Function:	OnChildFocusLost
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenu::OnChildFocusChanged(const FArrangedWidget& ArrangedChild, bool bHaveFocus)
+void FMenu::OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
-	const FSharedPtr<FWidget> FocusedWidget = GetArranged()->GetUserInterface()->GetFocusedWidget();
-	if (FocusedWidget && !FocusedWidget->GetArranged())
+	LSuperClass::OnChildFocusLost(FocusedWidget);
+
+	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
@@ -112,6 +114,14 @@ FMenuItem::FMenuItem()
 {
 	m_bHovered = false;
 	m_HoveredStyleName = "FMENUITEM:HOVERED";
+}
+
+// ----------------------------------------------------------------
+// Function:	~FMenuItem
+// Description: N/A
+// ----------------------------------------------------------------
+FMenuItem::~FMenuItem()
+{
 }
 
 // ----------------------------------------------------------------
@@ -176,12 +186,9 @@ const FStyle& FMenuItem::GetStyle(const FStyleSheet* pStyleSheet) const
 // Function:	CloseMenu
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItem::CloseMenu(const FArrangedWidget& ArrangedWidget)
+bool FMenuItem::CloseMenu()
 {
-	const FArrangedWidget* pArrangedMenu = ArrangedWidget.FindParent<FMenu>();
-	F_ASSERT(pArrangedMenu != nullptr);
-
-	FSharedPtr<FMenu> Menu = pArrangedMenu->GetWidget();
+	auto Menu = GetArranged().FindParent<FMenu>();
 	return Menu->Close();
 }
 
@@ -207,11 +214,9 @@ bool FMenuItemButton::Construct(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 bool FMenuItemButton::OnMouseClick(const FInputState&, int Button)
 {
-	const FArrangedWidget& ArrangedWidget = *GetArranged();
+	F_VERIFY( CloseMenu() );
 
-	F_VERIFY(CloseMenu(ArrangedWidget));
-
-	ArrangedWidget.InvokeEvent(m_Event, nullptr);
+	InvokeEvent(m_Event, nullptr);
 
 	return true;
 }
@@ -319,7 +324,7 @@ bool FMenuBarItem::Construct(const FPropertyTreeHashKey& Properties)
 void FMenuBarItem::OnMouseEnter(const FInputState&)
 {
 	FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
-	GetArranged()->InvokeEvent(MenuBarItemHoverEvent, pEvent);
+	InvokeEvent(MenuBarItemHoverEvent, pEvent);
 
 	m_bHovered = true;
 }
@@ -342,7 +347,7 @@ bool FMenuBarItem::OnMouseClick(const FInputState&, int Button)
 	if (Button == 0)
 	{
 		FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
-		GetArranged()->InvokeEvent(MenuBarItemClickEvent, pEvent);
+		InvokeEvent(MenuBarItemClickEvent, pEvent);
 	}
 
 	return true;

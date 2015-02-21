@@ -22,10 +22,10 @@ public:
 	FMenu();
 	~FMenu();
 
-	// Called when this widget changes focus state
-	virtual void OnFocusChanged(bool bHaveFocus);
-	// Called when a child widget changes focus state
-	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedChild, bool bHaveFocus);
+	// Called when this widget loses focus
+	virtual void OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
+	// Called when no child widget no longer have focus
+	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
 
 	// Open popup menu
 	void Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative);
@@ -52,7 +52,7 @@ class FMenuItem : public FFlowLayoutHorizontal
 
 public:
 	FMenuItem();
-	~FMenuItem() { }
+	~FMenuItem();
 
 	// Construct menu item
 	virtual bool Construct(const FPropertyTreeHashKey&);
@@ -64,7 +64,7 @@ public:
 	virtual const FStyle& GetStyle(const FStyleSheet*) const;
 
 	// Close parent menu
-	bool CloseMenu(const FArrangedWidget&);
+	bool CloseMenu();
 
 private:
 	FHashKey m_HoveredStyleName;

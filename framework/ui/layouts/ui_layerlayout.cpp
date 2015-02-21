@@ -108,9 +108,8 @@ void FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* p
 	// Align
 	if (m_AlignRelative)
 	{
-		const FArrangedWidget* pAlignRelative = m_AlignRelative->GetArranged();
-		F_ASSERT(pAlignRelative != nullptr);
-		LayerRect.Align(pAlignRelative->GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
+		const FArrangedWidget& AlignRelative = m_AlignRelative->GetArranged();
+		LayerRect.Align(AlignRelative.GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
 	}
 }
 
@@ -225,9 +224,8 @@ FSharedPtr<FLayerLayout> FLayerLayout::FindParentLayerLayout(FUserInterface* pUI
 {
 	pUI->LockMutex();
 
-	const FArrangedWidget* pArrangedWidget = Widget->GetArranged();
-	const FArrangedWidget* pLayerArranged = pArrangedWidget->FindParent<FLayerLayout>();
-	FSharedPtr<FLayerLayout>Layer = pLayerArranged->GetWidget();
+	const auto& ArrangedWidget = Widget->GetArranged();
+	const auto Layer = ArrangedWidget.FindParent<FLayerLayout>();
 
 	pUI->UnlockMutex();
 

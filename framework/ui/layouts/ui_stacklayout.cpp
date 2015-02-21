@@ -46,7 +46,7 @@ void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 	m_ScrollBar->OnUpdate(StepInfo);
 
 	if (m_ScrollBar->GetScrollSpeed() != 0.0f)
-		GetArranged()->InvalidateRect();
+		InvalidateRect();
 }
 
 // ----------------------------------------------------------------
@@ -127,7 +127,7 @@ bool FStackLayout::OnDragOver(const FInputState& InputState)
 {
 	if (m_ScrollBar)
 	{
-		const FArrangedWidget& ArrangedWidget = *GetArranged();
+		const FArrangedWidget& ArrangedWidget = GetArranged();
 		const ivec2 LocalPosition = ArrangedWidget.GetLocalPosition(InputState.GetMousePosition());
 		const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 8;
 		const int Max = ArrangedWidget.GetRect().GetHeight() * 7 / 8;

@@ -86,7 +86,7 @@ bool FCheckBox::OnMouseClick(const FInputState&, int Button)
 	else
 		m_Status = STATUS_CHECKED;
 
-	GetArranged()->InvokeEvent(m_Event, new LEventClass(m_Status));
+	InvokeEvent(m_Event, new LEventClass(m_Status));
 
 	return true;
 }

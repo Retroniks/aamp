@@ -73,18 +73,6 @@ void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnFocusChanged
-// Description: N/A
-// ----------------------------------------------------------------
-void FPopupWindow::OnFocusChanged(bool bHaveFocus)
-{
-	LSuperClass::OnFocusChanged(bHaveFocus);
-
-	// This might look odd but when we get here it means that the window content no longer have focus
-	CloseWindow(RETURNCODE_DISMISS);
-}
-
-// ----------------------------------------------------------------
 // Function:	OnRemoved
 // Description: N/A
 // ----------------------------------------------------------------

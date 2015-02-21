@@ -71,11 +71,9 @@ public:
 	// Returns the root widget
 	FSharedPtr<FWidget> GetRootWidget() const { return m_RootWidget; }
 	// Returns the currently focused widget
-	FSharedPtr<FWidget> GetFocusedWidget() const;
+	FSharedPtr<FWidget> GetFocusedWidget() const { return m_FocusedWidget.Lock(); }
 	// Returns the previous focused widget
 	FSharedPtr<FWidget> GetPreviousFocusedWidget() const { return m_PreviousFocusedWidget.Lock(); }
-	// Returns the currently focused arranged widget
-	const FArrangedWidget* GetFocusedArrangedWidget() const { return m_FocusedWidgetArranged; }
 
 	// Returns the currently hovered widget
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
@@ -91,11 +89,11 @@ private:
 	void Paint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport);
 
 	// Update widgets
-	void UpdateRecursively(FStyleSheet*, const FStepInfo&, const FArrangedWidget&);
+	void UpdateRecursively(FStyleSheet*, FWidget*, const FStepInfo&);
 	// Arrange widgets recursively
 	void ArrangeRecursively(FStyleSheet*, FTextProcessor*, const FCanvasRect& Viewport);
 	// Paint widgets recursively
-	void PaintRecursively(FStyleSheet*, FCanvas*, const FArrangedWidget&);
+	void PaintRecursively(FStyleSheet*, FWidget*, FCanvas*);
 	// Notify widgets that they are removed from this user interface
 	void NotifyRemovedRecursively(const FSharedPtr<FWidget>&);
 
@@ -111,6 +109,8 @@ private:
 	void HandleMouseClick(const FInputState&, int Button);
 	// Handle mouse release event
 	void HandleMouseRelease(const FInputState&, int Button);
+	// Handle mouse enter/leave event
+	void HandleMouseEnterAndLeave(const FInputState&, const FSharedPtr<FWidget>& OldHoveredWidget, const FSharedPtr<FWidget>& NewHoveredWidget);
 	// Handle drag event
 	void HandleDrag(const FInputState&, FStyleSheet*);
 	// Handle drop event
@@ -121,7 +121,7 @@ private:
 	// Returns the hovered widget
 	FSharedPtr<FWidget> FindHoveredWidget();
 	// Recursive helper function
-	FSharedPtr<FWidget> FindHoveredWidgetHelper(const FArrangedWidget& ArrangedWidget);
+	FSharedPtr<FWidget> FindHoveredWidgetHelper(const FWidget*);
 
 private:
 	// Returns true if the 
@@ -150,12 +150,6 @@ private:
 	FArray<ivec2> m_DragWidgetOffsets;
 	// Root widget
 	FSharedPtr<FWidget> m_RootWidget;
-	// Arranged widget structure
-	FSharedPtr<FArrangedWidget> m_RootWidgetArranged;
-	// Arranged form of focused widget
-	FSharedPtr<FArrangedWidget> m_FocusedWidgetArranged;
-	// Arranged form of hovered widget
-	FSharedPtr<FArrangedWidget> m_HoveredWidgetArranged;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Lock for thread safe handling of widgets

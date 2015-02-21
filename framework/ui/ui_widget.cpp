@@ -15,11 +15,8 @@
 // Function:	FArrangedWidget
 // Description: N/A
 // ----------------------------------------------------------------
-FArrangedWidget::FArrangedWidget(const FSharedPtr<FWidget>& Widget)
+FArrangedWidget::FArrangedWidget(FWidget* pWidget) : m_pWidget(pWidget), m_pUI(nullptr)
 {
-	m_pUI = nullptr;
-	m_pParent = nullptr;
-	m_Widget = Widget;
 }
 
 // ----------------------------------------------------------------
@@ -38,11 +35,10 @@ FArrangedWidget::~FArrangedWidget()
 void FArrangedWidget::Clear()
 {
 	for (int i = 0; i < m_Children.GetLength(); i++)
-		m_Children[i]->Clear();
+		m_Children[i]->m_ArrangedWidget.Clear();
 
 	m_pUI = nullptr;
-	m_pParent = nullptr;
-	m_Widget.Reset();
+	m_Parent.Reset();
 	m_Children.Clear();
 }
 
@@ -56,7 +52,6 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 
 	m_pUI = pUI;
 	m_Rect = Rect;
-	m_Widget = Root;
 
 	Root->OnArrange(pStyleSheet, pTextProcessor, *this);
 }
@@ -73,26 +68,16 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
-		const FSharedPtr<FArrangedWidget>& ArrangedChild = Child->m_ArrangedWidget;
-		ArrangedChild->Clear();
-		ArrangedChild->m_pUI = m_pUI;
-		ArrangedChild->m_Rect = AlignedRect;
-		ArrangedChild->m_Widget = Child;
-		ArrangedChild->m_pParent = this;
+		FArrangedWidget& rArrangedChild = Child->m_ArrangedWidget;
+		rArrangedChild.Clear();
+		rArrangedChild.m_pUI = m_pUI;
+		rArrangedChild.m_Rect = AlignedRect;
+		rArrangedChild.m_Parent = m_pWidget->GetThisWeak();
 
-		m_Children.PushBack(ArrangedChild);
+		m_Children.PushBack(Child);
 
-		Child->OnArrange(pStyleSheet, pTextProcessor, *ArrangedChild);
+		Child->OnArrange(pStyleSheet, pTextProcessor, rArrangedChild);
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	InvokeEvent
-// Description: N/A
-// ----------------------------------------------------------------
-bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const
-{
-	return m_pUI->InvokeEvent(NameHash, GetWidget(), pEvent);
 }
 
 // ----------------------------------------------------------------
@@ -101,30 +86,58 @@ bool FArrangedWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEv
 // ----------------------------------------------------------------
 FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 {
-	return GetWidget()->GetContentRect(pStyleSheet, m_Rect);
+	return m_pWidget->GetContentRect(pStyleSheet, m_Rect);
+}
+
+// ----------------------------------------------------------------
+// Function:	FindChild
+// Description: N/A
+// ----------------------------------------------------------------
+bool FArrangedWidget::FindChild(const FWidget* pWidget) const
+{
+	if (m_pWidget == pWidget)
+		return true;
+
+	const int nChildren = m_Children.GetLength();
+	for (int i = 0; i < nChildren; i++)
+	{
+		if (m_Children[i]->GetArranged().FindChild(pWidget))
+			return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
 // Function:	FindParent
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FArrangedWidget> FArrangedWidget::FindParent(const FStringHash& Name) const
+bool FArrangedWidget::FindParent(const FWidget* pWidget) const
 {
-	if (m_Widget->GetName() == Name)
-		return m_Widget->GetArranged();
-	if (m_pParent)
-		return m_pParent->FindParent(Name);
+	if (m_pWidget == pWidget)
+		return true;
 
-	return FSharedPtr<FArrangedWidget>();
+	const auto Parent = m_Parent.Lock();
+	if (Parent)
+		return Parent->GetArranged().FindParent(pWidget);
+
+	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	InvalidateRect
+// Function:	FindParent
 // Description: N/A
 // ----------------------------------------------------------------
-void FArrangedWidget::InvalidateRect() const
+FSharedPtr<FWidget> FArrangedWidget::FindParent(const FStringHash& Name) const
 {
-	m_pUI->InvalidateRect(m_Rect);
+	if (m_pWidget->GetName() == Name)
+		return m_pWidget->GetThis();
+
+	const auto Parent = m_Parent.Lock();
+	if (Parent)
+		return Parent->GetArranged().FindParent(Name);
+
+	return FSharedPtr<FWidget>();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -133,7 +146,7 @@ void FArrangedWidget::InvalidateRect() const
 // Function:	FWidget
 // Description: N/A
 // ----------------------------------------------------------------
-FWidget::FWidget()
+FWidget::FWidget() : m_ArrangedWidget(this)
 {
 }
 
@@ -154,8 +167,6 @@ void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
 	LSuperClass::ClassConstruct(This);
 
 	SetStyle(FString(GetClassName()));
-
-	m_ArrangedWidget.Reset(new FArrangedWidget(GetThis()));
 }
 
 // ----------------------------------------------------------------
@@ -231,21 +242,29 @@ void FWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 // Function:	OnHitTest
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWidget::OnHitTest(const FCanvasRect& Rect, const ivec2& Position)
+bool FWidget::OnHitTest(const ivec2& Position) const
 {
-	return Rect.Overlaps(Position);
+	return GetArranged().GetRect().Overlaps(Position);
 }
 
 // ----------------------------------------------------------------
-// Function:	OnFocusChanged
+// Function:	OnFocus
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::OnFocusChanged(bool bHaveFocus)
+void FWidget::OnFocus()
 {
-	if (bHaveFocus && m_FocusEvent)
-		GetArranged()->InvokeEvent(m_FocusEvent, nullptr);
-	else if (!bHaveFocus && m_FocusLostEvent)
-		GetArranged()->InvokeEvent(m_FocusLostEvent, nullptr);
+	if (m_FocusEvent)
+		InvokeEvent(m_FocusEvent, nullptr);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnFocusLost
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidget::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
+{
+	if (m_FocusLostEvent)
+		InvokeEvent(m_FocusLostEvent, nullptr);
 }
 
 // ----------------------------------------------------------------
@@ -255,6 +274,28 @@ void FWidget::OnFocusChanged(bool bHaveFocus)
 const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 {
 	return m_CachedStyle.Get(pStyleSheet, m_DefaultStyleName);
+}
+
+// ----------------------------------------------------------------
+// Function:	InvokeEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent)
+{
+	F_ASSERT(IsArranged());
+	return InvokeEvent(GetArranged().GetUserInterface(), NameHash, pEvent);
+}
+
+// ----------------------------------------------------------------
+// Function:	InvalidateRect
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidget::InvalidateRect() const
+{
+	if (IsArranged())
+	{
+		m_ArrangedWidget.GetUserInterface()->InvalidateRect(m_ArrangedWidget.GetRect());
+	}
 }
 
 // ----------------------------------------------------------------
@@ -406,10 +447,18 @@ const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
 // Function:	GetArranged
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FArrangedWidget> FWidget::GetArranged() const
+FArrangedWidget& FWidget::GetArranged()
 {
-	if (m_ArrangedWidget->IsArranged())
-		return m_ArrangedWidget;
-	else
-		return FSharedPtr<FArrangedWidget>();
+	F_ASSERT(m_ArrangedWidget.IsArranged());
+	return m_ArrangedWidget;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetArranged
+// Description: N/A
+// ----------------------------------------------------------------
+const FArrangedWidget& FWidget::GetArranged() const
+{
+	F_ASSERT(m_ArrangedWidget.IsArranged());
+	return m_ArrangedWidget;
 }

@@ -13,18 +13,18 @@
 #include <framework/graphics/raster/canvas.h>
 #include "ui_common.h"
 
-class FString;
-class FStepInfo;
-class FTextProcessor;
-class FUserInterface;
-class FStyleSheet;
-class FInputState;
+class FArrangedWidget;
 class FInputEvent;
 class FInputEventScanCode;
-class FWidgetEventHandler;
-class FWidgetEvent;
+class FInputState;
+class FStepInfo;
+class FString;
+class FStyleSheet;
+class FTextProcessor;
+class FUserInterface;
 class FWidget;
-class FArrangedWidget;
+class FWidgetEvent;
+class FWidgetEventHandler;
 
 // ----------------------------------------------------------------
 // Class:		FArrangedWidget
@@ -34,7 +34,7 @@ class FArrangedWidget;
 class FArrangedWidget
 {
 public:
-	FArrangedWidget(const FSharedPtr<FWidget>&);
+	FArrangedWidget(FWidget*);
 	~FArrangedWidget();
 
 	// Clear
@@ -43,15 +43,15 @@ public:
 	void ArrangeRoot(FUserInterface* pUI, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
 	// Arrange a child
 	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect);
-	// Invoke event
-	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent) const;
-	// Invalidate rectangle
-	void InvalidateRect() const;
 
+	// Returns true if the widgets if found by searching downwards
+	bool FindChild(const FWidget*) const;
+	// Returns true if the widgets if found by searching upwards
+	bool FindParent(const FWidget*) const;
 	// Search upwards in the tree until a arranged widget of the specified name is found
-	FSharedPtr<FArrangedWidget> FindParent(const FStringHash& Name) const;
+	FSharedPtr<FWidget> FindParent(const FStringHash& Name) const;
 	// Search upwards in the tree until a arranged widget of the specified class is found
-	template <typename T> const FArrangedWidget* FindParent() const;
+	template <typename T> FSharedPtr<T> FindParent() const;
 
 	// Converts an absolute position to a local position
 	ivec2 GetLocalPosition(const ivec2& Absolute) const { return Absolute - m_Rect.GetTopLeftPosition(); }
@@ -63,30 +63,25 @@ public:
 	FCanvasRect GetLayoutRect(const FStyleSheet*) const;
 	// Returns the widgets arranged rectangle (not including margin)
 	const FCanvasRect& GetRect() const { return m_Rect; }
-	// Returns a specific child
-	FArrangedWidget& GetChild (int iChild) { return *m_Children[iChild]; }
-	// Returns a specific child
-	const FArrangedWidget& GetChild(int iChild) const { return *m_Children[iChild]; }
 	// Returns the parent. Will return NULL if this is the root widget
-	const FArrangedWidget* GetParent() const { return m_pParent; }
-	// Returns the actual widget
-	FSharedPtr<FWidget> GetWidget() const { return m_Widget; }
+	FWeakPtr<FWidget> GetParent() const { return m_Parent; }
+	// Returns a specific child
+	FSharedPtr<FWidget> GetChild(int iChild) const { return m_Children[iChild]; }
 	// Returns the user interface
 	FUserInterface* GetUserInterface() const { return m_pUI; }
-	// Returns true if widget is currently arranged in a user interface
+	// Returns true if widget currently is arranged in a user interface
 	bool IsArranged() const { return m_pUI != nullptr; }
 
 private:
+	FWidget* m_pWidget;
 	// Widget rectangle
 	FCanvasRect m_Rect;
 	// User interface arranged in
 	FUserInterface* m_pUI;
-	// This widget
-	FSharedPtr<FWidget> m_Widget;
-	// Parent arranged widget
-	FArrangedWidget* m_pParent;
+	// Parent
+	FWeakPtr<FWidget> m_Parent;
 	// Children
-	FArray<FSharedPtr<FArrangedWidget>> m_Children;
+	FArray<FSharedPtr<FWidget>> m_Children;
 };
 
 // ----------------------------------------------------------------
@@ -97,6 +92,7 @@ class FWidget : public FClass
 {
 	F_CLASS_DECLARE(FWidget, FClass);
 
+	friend class FUserInterface;
 	friend class FArrangedWidget;
 
 public:
@@ -130,7 +126,7 @@ public:
 	// Called after all children have been painted
 	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const { }
 	// Returns true if the widget consider itself hit, otherwise false
-	virtual bool OnHitTest(const FCanvasRect& Rect, const ivec2& Local);
+	virtual bool OnHitTest(const ivec2& Position) const;
 	// Called when text is typed
 	virtual void OnKeyboardType(const FInputState&, const FInputEvent&, const FString&) { }
 	// Called when a key is pressed which is not considered as text input
@@ -155,14 +151,14 @@ public:
 	virtual bool OnDragOver(const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
 	virtual bool OnDrop(const FSharedPtr<FWidget>&, const ivec2& DropPosition, bool bTestCanDrop) { return false; }
-	//virtual void OnFocus();
-	//virtual void OnFocusLost(const FArrangedWidget& );
-	//virtual void OnChildFocus
-
-	// Called when this widget changes focus state
-	virtual void OnFocusChanged(bool bHaveFocus);
-	// Called when a child widget changes focus state
-	virtual void OnChildFocusChanged(const FArrangedWidget& ArrangedChild, bool bHaveFocus) { }
+	// Called when this widget gains focus
+	virtual void OnFocus();
+	// Called when this widget loses focus
+	virtual void OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
+	// Called when a child widget gains focus
+	virtual void OnChildFocus(const FSharedPtr<FWidget>& ChildWidget) { }
+	// Called when no child widget no longer have focus
+	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget) { }
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) { }
 
@@ -172,7 +168,11 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
 	// Invoke event
+	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent);
+	// Invoke event
 	bool InvokeEvent(FUserInterface* pUI, const FStringHash& NameHash, FWidgetEvent* pEvent);
+	// Invalidate rectangle
+	void InvalidateRect() const;
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_DefaultStyleName = Style; }
@@ -196,8 +196,12 @@ public:
 	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
 	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
-	// Returns the arranged widget if currently is arranged
-	FSharedPtr<FArrangedWidget> GetArranged() const;
+	// Returns true if widget currently is arranged in a user interface
+	bool IsArranged() const { return m_ArrangedWidget.IsArranged();  }
+	// Returns the arranged widget
+	FArrangedWidget& GetArranged();
+	// Returns the arranged widget
+	const FArrangedWidget& GetArranged() const;
 
 	// Returns the input rectangle but with padding subtracted
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;
@@ -217,20 +221,22 @@ protected:
 	const FColor32& GetTextColor(const FStyleSheet* pStyleSheet) const;
 
 protected:
-	// Arranged form
-	FSharedPtr<FArrangedWidget> m_ArrangedWidget;
-	// Cached pointer to the widgets style
-	FCachedStyle m_CachedStyle;
 	// Default style name hash
 	FHashKey m_DefaultStyleName;
+	// Cached pointer to the widgets style
+	FCachedStyle m_CachedStyle;
 	// Generic flags
 	FFlagField<LFlags> m_Flags;
+
+private:
 	// Widget name for identification
 	FStringHash m_Name;
 	// Focus event
 	FStringHash m_FocusEvent;
 	// Focus lost event
 	FStringHash m_FocusLostEvent;
+	// Arranged form
+	FArrangedWidget m_ArrangedWidget;
 };
 
 // ----------------------------------------------------------------
@@ -238,12 +244,14 @@ protected:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-const FArrangedWidget* FArrangedWidget::FindParent() const
+FSharedPtr<T> FArrangedWidget::FindParent() const
 {
-	if (m_Widget->IsClass<T>())
-		return this;
-	if (m_pParent)
-		return m_pParent->FindParent<T>();
+	if (m_pWidget->IsClass<T>())
+		return m_pWidget->GetThis();
 
-	return nullptr;
+	const auto Parent = m_Parent.Lock();
+	if (Parent)
+		return Parent->GetArranged().FindParent<T>();
+
+	return FSharedPtr<T>();
 }

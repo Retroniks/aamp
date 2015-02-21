@@ -105,8 +105,6 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 // ----------------------------------------------------------------
 bool FButton::OnMouseClick(const FInputState&, int Button)
 {
-	const FArrangedWidget& ArrangedWidget = *GetArranged();
-
 	switch (m_Type)
 	{
 		case TYPE_STANDARD:
@@ -114,16 +112,16 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 				m_Status = STATUS_DOWN;
 			break;
 		case TYPE_TOGGLE:
-			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
+			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 		case TYPE_TAB:
 			if (Button == 0)
 				m_Status = STATUS_DOWN;
-			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
+			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 	}
 
-	ArrangedWidget.InvalidateRect();
+	InvalidateRect();
 
 	return true;
 }
@@ -134,14 +132,12 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 // ----------------------------------------------------------------
 bool FButton::OnMouseRelease(const FInputState&, int Button)
 {
-	const FArrangedWidget& ArrangedWidget = *GetArranged();
-
 	switch (m_Type)
 	{
 	case TYPE_STANDARD:
 		if (m_Status == STATUS_DOWN)
 		{
-			ArrangedWidget.InvokeEvent(m_Event, new FWidgetEvent_Click(false, Button));
+			InvokeEvent(m_Event, new FWidgetEvent_Click(false, Button));
 			m_Status = STATUS_UP;
 		}
 		break;
@@ -151,7 +147,7 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 		break;
 	}
 
-	ArrangedWidget.InvalidateRect();
+	InvalidateRect();
 
 	return true;
 }
@@ -165,7 +161,8 @@ void FButton::OnMouseLeave(const FInputState&)
 	if (m_Type == TYPE_STANDARD)
 	{
 		m_Status = STATUS_UP;
-		GetArranged()->InvalidateRect();
+
+		InvalidateRect();
 	}
 }
 

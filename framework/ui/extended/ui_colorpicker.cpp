@@ -123,7 +123,7 @@ bool FColorWidget::OnMouseClick(const FInputState&, int Button)
 {
 	if (m_bPickable)
 	{
-		m_pUI = GetArranged()->GetUserInterface();
+		m_pUI = GetArranged().GetUserInterface();
 		m_pUI->InvokeEvent("FColorWidget:OpenColorPicker", GetThis(), nullptr);
 	}
 
@@ -229,7 +229,7 @@ void FColorPickerHSVComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* 
 // ----------------------------------------------------------------
 bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int Button)
 {
-	const FArrangedWidget& ArrangedWidget = *GetArranged();
+	const FArrangedWidget& ArrangedWidget = GetArranged();
 	const FCanvasRect& Rect = ArrangedWidget.GetRect();
 
 	ivec2 MousePosition = InputState.GetMousePosition();
@@ -238,7 +238,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int B
 	m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
 	ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
-	ArrangedWidget.InvokeEvent(m_Event, nullptr);
+	InvokeEvent(m_Event, nullptr);
 
 	return true;
 }
@@ -251,7 +251,7 @@ bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int Button)
 {
 	m_bPicking = false;
 
-	GetArranged()->GetUserInterface()->UnlockFocus(GetThis());
+	GetArranged().GetUserInterface()->UnlockFocus(GetThis());
 
 	return true;
 }
@@ -264,7 +264,7 @@ bool FColorPickerHSVComponent::OnMouseMove(const FInputState& InputState)
 {
 	if (m_bPicking)
 	{
-		const FArrangedWidget& ArrangedWidget = *GetArranged();
+		const FArrangedWidget& ArrangedWidget = GetArranged();
 		const FCanvasRect& Rect = ArrangedWidget.GetRect();
 
 		ivec2 MousePosition = InputState.GetMousePosition();
@@ -272,7 +272,7 @@ bool FColorPickerHSVComponent::OnMouseMove(const FInputState& InputState)
 		
 		m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
-		ArrangedWidget.InvokeEvent(m_Event, nullptr);
+		InvokeEvent(m_Event, nullptr);
 	}
 
 	return true;

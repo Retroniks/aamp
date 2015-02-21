@@ -35,8 +35,6 @@ public:
 
 	// Construct
 	virtual bool Construct(const FPropertyTreeHashKey&);
-	// Focus event
-	virtual void OnFocusChanged(bool bHaveFocus);
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*);
 
