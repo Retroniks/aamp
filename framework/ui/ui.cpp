@@ -782,11 +782,14 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 			PreviousFocusedWidget->OnFocusLost(Widget);
 
 			// Call OnChildFocusLost
-			FSharedPtr<FWidget> Parent = PreviousFocusedWidget->GetArranged().GetParent().Lock();
-			while (Parent && !Parent->GetArranged().FindChild(Widget))
+			if (PreviousFocusedWidget->IsArranged())
 			{
-				Parent->OnChildFocusLost(Widget);
-				Parent = Parent->GetArranged().GetParent().Lock();
+				FSharedPtr<FWidget> Parent = PreviousFocusedWidget->GetArranged().GetParent().Lock();
+				while (Parent && !Parent->GetArranged().FindChild(Widget))
+				{
+					Parent->OnChildFocusLost(Widget);
+					Parent = Parent->GetArranged().GetParent().Lock();
+				}
 			}
 		}
 
