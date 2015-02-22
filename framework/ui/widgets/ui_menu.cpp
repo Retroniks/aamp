@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/ui/layouts/ui_layerlayout.h>
 #include <framework/ui/widgets/ui_checkbox.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_stylesheet.h>
@@ -380,9 +379,6 @@ void FMenuBarItem::OpenMenu(FUserInterface* pUI)
 	// Open menu
 	FSharedPtr<FMenu> Menu = FMenu::New(pUI, m_MenuLayout);
 	Menu->Open(Layer, GetThis());
-
-	// Move focus to the menu
-	pUI->SetFocusedWidget(Menu);
 
 	// Save a weak reference to the menu
 	m_OpenMenu = Menu;

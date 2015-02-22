@@ -202,6 +202,8 @@ public:
 	FArrangedWidget& GetArranged();
 	// Returns the arranged widget
 	const FArrangedWidget& GetArranged() const;
+	// Returns the user interface
+	FUserInterface* GetUserInterface() const;
 
 	// Returns the input rectangle but with padding subtracted
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;

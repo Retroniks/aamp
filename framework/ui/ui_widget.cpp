@@ -283,7 +283,7 @@ const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 bool FWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent)
 {
 	F_ASSERT(IsArranged());
-	return InvokeEvent(GetArranged().GetUserInterface(), NameHash, pEvent);
+	return InvokeEvent(GetUserInterface(), NameHash, pEvent);
 }
 
 // ----------------------------------------------------------------
@@ -461,4 +461,14 @@ const FArrangedWidget& FWidget::GetArranged() const
 {
 	F_ASSERT(m_ArrangedWidget.IsArranged());
 	return m_ArrangedWidget;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetUserInterface
+// Description: N/A
+// ----------------------------------------------------------------
+FUserInterface* FWidget::GetUserInterface() const
+{
+	F_ASSERT(IsArranged());
+	return m_ArrangedWidget.GetUserInterface();
 }

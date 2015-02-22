@@ -123,7 +123,7 @@ bool FColorWidget::OnMouseClick(const FInputState&, int Button)
 {
 	if (m_bPickable)
 	{
-		m_pUI = GetArranged().GetUserInterface();
+		m_pUI = GetUserInterface();
 		m_pUI->InvokeEvent("FColorWidget:OpenColorPicker", GetThis(), nullptr);
 	}
 
@@ -251,7 +251,7 @@ bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int Button)
 {
 	m_bPicking = false;
 
-	GetArranged().GetUserInterface()->UnlockFocus(GetThis());
+	GetUserInterface()->UnlockFocus(GetThis());
 
 	return true;
 }

@@ -92,7 +92,7 @@ public:
 	{
 		if (InputState.IsDown(F_INPUT_MOUSE_0))
 		{
-			Select(GetArranged().GetUserInterface(), F_WIDGET_SELECT_MODE_SET);
+			Select(GetUserInterface(), F_WIDGET_SELECT_MODE_SET);
 			return true;
 		}
 

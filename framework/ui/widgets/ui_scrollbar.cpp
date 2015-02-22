@@ -136,7 +136,7 @@ bool FScrollBar::OnMouseClick(const FInputState& InputState, int Button)
 
 			StopScrolling();
 
-			GetArranged().GetUserInterface()->LockFocus(GetThis());
+			GetUserInterface()->LockFocus(GetThis());
 		}
 		else if (MousePosition[ScrollDirection] < ThumbRect.GetTopLeftPosition()[ScrollDirection])
 		{
@@ -162,7 +162,7 @@ bool FScrollBar::OnMouseRelease(const FInputState&, int Button)
 	if (Button == F_INPUT_MOUSE_0)
 	{
 		m_bDraggingThumb = false;
-		GetArranged().GetUserInterface()->UnlockFocus(GetThis());
+		GetUserInterface()->UnlockFocus(GetThis());
 	}
 
 	return true;

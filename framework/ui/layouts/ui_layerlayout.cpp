@@ -190,6 +190,10 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 
 	m_Layers.PushBack(Layer);
 
+	// Move focus to the new layer
+	if (IsArranged())
+		GetUserInterface()->SetFocusedWidget(Widget);
+
 	return Layer;
 }
 

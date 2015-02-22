@@ -413,7 +413,7 @@ F_CLASS_REGISTER(FPropertyWidgetFloat);
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseClick(const FInputState&, int Button)
 {
-	GetArranged().GetUserInterface()->LockFocus(GetThis());
+	GetUserInterface()->LockFocus(GetThis());
 	m_bLocked = true;
 
 	return true;
@@ -425,7 +425,7 @@ bool FPropertyWidgetFloat::OnMouseClick(const FInputState&, int Button)
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseRelease(const FInputState&, int Button)
 {
-	GetArranged().GetUserInterface()->UnlockFocus(GetThis());
+	GetUserInterface()->UnlockFocus(GetThis());
 	m_bLocked = false;
 
 	return true;

@@ -25,7 +25,7 @@ bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 	m_bSelectOnMouseRelease = IsSelected();
 
 	if (!m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(GetArranged().GetUserInterface(), InputState);
+		SelectFromMouseEvent(GetUserInterface(), InputState);
 
 	return false;
 }
@@ -37,7 +37,7 @@ bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 bool FSelectableWidget::OnMouseRelease(const FInputState& InputState, int Button)
 {
 	if (m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(GetArranged().GetUserInterface(), InputState);
+		SelectFromMouseEvent(GetUserInterface(), InputState);
 
 	return false;
 }
@@ -59,7 +59,7 @@ void FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 {
 	if (ScanCode.IsPress())
 	{
-		FUserInterface* pUI = GetArranged().GetUserInterface();
+		FUserInterface* pUI = GetUserInterface();
 
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, true);
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
@@ -194,7 +194,7 @@ FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 // ----------------------------------------------------------------
 void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent)
 {
-	FUserInterface* pUI = GetArranged().GetUserInterface();
+	FUserInterface* pUI = GetUserInterface();
 	
 	if (Mode == F_WIDGET_SELECT_MODE_MULTI && !m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
 	{

@@ -49,7 +49,7 @@ bool FTreeWidgetState::OnMouseClick(const FInputState&, int Button)
 	if (!m_bExpanded)
 	{
 		// Don't keep widgets selected in collapsed position
-		m_pTreeWidget->DeselectChildren(GetArranged().GetUserInterface());
+		m_pTreeWidget->DeselectChildren(GetUserInterface());
 	}
 
 	return true;
