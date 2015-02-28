@@ -40,14 +40,14 @@
 		</Expand>
 	</Type>
 	<Type Name="FProperty">
-		<DisplayString Condition="m_Type == FProperty::T_BOOL">{{T_BOOL=({m_Value_Bool})}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_INT32">{{T_INT32={m_Value_Int}}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_FLOAT32">{{T_FLOAT32={m_Value_Float}}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_VEC2">{{T_VEC2=({m_Value_Vec2[0]}, {m_Value_Vec2[1]})}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_VEC3">{{T_VEC3=({m_Value_Vec3[0]}, {m_Value_Vec3[1]}, {m_Value_Vec3[2]})}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_VEC4">{{T_VEC4=({m_Value_Vec4[0]}, {m_Value_Vec4[1]}, {m_Value_Vec4[2]}, {m_Value_Vec4[3]})}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_MAT4">{{T_MAT4=(...)}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_STRING">{{T_STRING={m_Value_pString,s}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_BOOL">{{{m_Value_Bool})}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_INT32">{{{m_Value_Int}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_FLOAT32">{{{m_Value_Float}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_VEC2">{{{m_Value_Vec2[0]}, {m_Value_Vec2[1]}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_VEC3">{{{m_Value_Vec3[0]}, {m_Value_Vec3[1]}, {m_Value_Vec3[2]}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_VEC4">{{{m_Value_Vec4[0]}, {m_Value_Vec4[1]}, {m_Value_Vec4[2]}, {m_Value_Vec4[3]}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_MAT4">{{...}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_STRING">{{{m_Value_pString,s}}}</DisplayString>
 		<StringView>m_Value_pString,s</StringView>
 		<Expand>
 			<Item Name="[Type]">m_Type</Item>
