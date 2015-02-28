@@ -21,11 +21,68 @@
 		</Expand>
 	</Type>
 	<Type Name="FPath">
-		<DisplayString>{m_Path.m_Array.m_pData,s}</DisplayString>
+		<DisplayString>{{{m_Path.m_Array.m_pData,s}}}</DisplayString>
 		<StringView>m_Path.m_Array.m_pData,s</StringView>
 	</Type>
 	<Type Name="FString">
-		<DisplayString>{m_Array.m_pData,s}</DisplayString>
+		<DisplayString>{{{m_Array.m_pData,s}}}</DisplayString>
 		<StringView>m_Array.m_pData,s</StringView>
+	</Type>
+	<Type Name="FHashKey">
+		<DisplayString>{m_String}</DisplayString>
+		<StringView>m_String.m_Array.m_pData,s</StringView>
+	</Type>
+	<Type Name="FKeyValuePair&lt;*&gt;">
+		<DisplayString>{{Key={m_Key,na}, Value={m_Value,na}}}</DisplayString>
+		<Expand>
+			<Item Name="[Key]">m_Key</Item>
+			<Item Name="[Value]">m_Value</Item>
+		</Expand>
+	</Type>
+	<Type Name="FProperty">
+		<DisplayString Condition="m_Type == FProperty::T_BOOL">{{T_BOOL=({m_Value_Bool})}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_INT32">{{T_INT32={m_Value_Int}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_FLOAT32">{{T_FLOAT32={m_Value_Float}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_VEC2">{{T_VEC2=({m_Value_Vec2[0]}, {m_Value_Vec2[1]})}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_VEC3">{{T_VEC3=({m_Value_Vec3[0]}, {m_Value_Vec3[1]}, {m_Value_Vec3[2]})}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_VEC4">{{T_VEC4=({m_Value_Vec4[0]}, {m_Value_Vec4[1]}, {m_Value_Vec4[2]}, {m_Value_Vec4[3]})}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_MAT4">{{T_MAT4=(...)}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_STRING">{{T_STRING={m_Value_pString,s}}}</DisplayString>
+		<StringView>m_Value_pString,s</StringView>
+		<Expand>
+			<Item Name="[Type]">m_Type</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_BOOL">m_Value_Bool</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_INT32">m_Value_Int</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_FLOAT32">m_Value_Float</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_VEC2">(float*)m_Value_Vec2,2na</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_VEC3">(float*)m_Value_Vec3,3na</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_VEC4">(float*)m_Value_Vec4,4na</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_MAT4">(float*)m_Value_Mat4,4na</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_MAT4">(float*)m_Value_Mat4+4,4na</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_MAT4">(float*)m_Value_Mat4+8,4na</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_MAT4">(float*)m_Value_Mat4+12,4na</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_STRING">m_Value_pString,s</Item>
+		</Expand>
+	</Type>
+	<Type Name="FPropertyNode&lt;*&gt;">
+		<DisplayString Condition="m_pContainer != 0">{m_pContainer,na}</DisplayString>
+		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength == 0">{m_pProperty,na} </DisplayString>
+		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength > 0">{m_pProperty,[m_nArrayLength]na} </DisplayString>
+		<Expand>
+			<ExpandedItem Condition="m_pContainer != 0">m_pContainer</ExpandedItem>
+			<ExpandedItem Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength == 0">m_pProperty</ExpandedItem>
+			<ArrayItems Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength > 0">
+				<Size>m_nArrayLength</Size>
+				<ValuePointer>m_pProperty</ValuePointer>
+			</ArrayItems>
+		</Expand>	</Type>
+	<Type Name="FPropertyTree&lt;*&gt;">
+		<DisplayString>{{Nodes={m_Nodes.m_Array.m_Length}}</DisplayString>
+		<Expand>
+			<ArrayItems>
+				<Size>m_Nodes.m_Array.m_Length</Size>
+				<ValuePointer>m_Nodes.m_Array.m_pData</ValuePointer>
+			</ArrayItems>
+		</Expand>
 	</Type>
 </AutoVisualizer>
