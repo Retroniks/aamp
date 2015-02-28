@@ -76,9 +76,9 @@ public:
 	// Convert hash keys to string keys
 	static void ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut);
 
-	// Read INI text file
+	// Read INI configuration files
 	static bool ReadINI(const FString& Filename, FPropertyTreeStringKey&);
-	// Write INI text file
+	// Write INI configuration files
 	static bool WriteINI(const FString& Filename, const FPropertyTreeStringKey&);
 
 	// Read binary property tree
@@ -100,15 +100,18 @@ public:
 	template <typename T, typename T2> static FMargin<T2> ParseMargin(const FPropertyTree<T>&, const T& Key, const FMargin<T2>& Default);
 
 private:
+	// Helper functions for read/write to text files
 	template <typename T> static bool WriteText(FOutputStream&, const FPropertyTree<T>&, int Indentation);
 	template <typename T> static bool DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString& Key);
 	template <typename T> static bool DoJoinFile(FPropertyTree<T>&, const FString& Filename, LLoadContext* pContext);
 
+	// Helper functions for read/write to binary files
+	static void ReadBinaryProperty(FInputStream&, FProperty&);
+	static void WriteBinaryProperty(FOutputStream&, const FProperty&);
+
+	// Generic helper functions
 	static void WriteNewLine(FOutputStream&, int Indentation = 0);
 	static void ReportError(FInputStream&, const FString&, int LineNumber);
-
-	static void ReadBinaryProperty(FInputStream&, FProperty*);
-	static void WriteBinaryProperty(FOutputStream&, const FProperty*);
 
 	static uint32 ms_SequentialKey;
 };
@@ -136,7 +139,7 @@ T2 FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, co
 template <typename T, typename T2>
 FRect<T2> FPropertyUtil::ParseRect(const FPropertyTree<T>& Properties, const T& Key, const FRect<T2>& Default)
 {
-	if (Properties.IsPropertyKeyUsed(Key))
+	if (Properties.IsProperty(Key))
 	{
 		const FProperty& Property = Properties.GetProperty(Key);
 
@@ -160,7 +163,7 @@ FRect<T2> FPropertyUtil::ParseRect(const FPropertyTree<T>& Properties, const T& 
 template <typename T, typename T2>
 FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyTree<T>& Properties, const T& Key, const FMargin<T2>& Default)
 {
-	if (Properties.IsPropertyKeyUsed(Key))
+	if (Properties.IsProperty(Key))
 	{
 		const FProperty& Property = Properties.GetProperty(Key);
 
@@ -212,10 +215,11 @@ bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString
 {
 	for (int i = Stack.GetLength() - 2; i >= 0; i--)
 	{
-		if (Stack[i]->IsContainerKeyUsed(Key))
+		const auto pNode = Stack[i]->GetNode(Key);
+		if (Stack[i]->IsContainer(Key))
 		{
 			const FPropertyTree<T>& Super = Stack[i]->GetContainer(Key);
-				Stack.GetLast()->Join(Super);
+			Stack.GetLast()->Join(Super);
 
 			return true;
 		}
@@ -230,18 +234,18 @@ bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString
 // ----------------------------------------------------------------
 template <typename T>
 bool FPropertyUtil::DoJoinFile(FPropertyTree<T>& rProperties, const FString& Filename, LLoadContext* pContext)
-	{
+{
 	// Join child from other registry file
 	FString JoinFilename = pContext->m_Path + Filename;
 
 	if (FFileSystem::FileExist(JoinFilename))
-			{
-		FPropertyTree<T> Super;
-		if (ReadText(JoinFilename, Super, pContext))
-			rProperties.Join(Super);
+	{
+		FPropertyTree<T> ParentProperties;
+		if (ReadText(JoinFilename, ParentProperties, pContext))
+			rProperties.Join(ParentProperties);
 
-				return true;
-			}
+		return true;
+	}
 
 	return false;
 }
@@ -262,19 +266,20 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 		pContext = &Context;
 	pContext->m_Path = FPath::FilenameConstruct(Filename).GetDirectories();
 
-	LScanner Scanner;
-
-	FString LastIdentifier;
-	FProperty::LType LastType = FProperty::T_UNASSIGNED;
-	FArray<FPropertyTree<T>*> RegStack;
-
 	LToken Token = T_UNASSIGNED;
 	LToken LastToken = T_UNASSIGNED;
+	LScanner Scanner;
+	FString ValueData;
+	FString LastIdentifier;
+	FProperty::LType LastType = FProperty::T_UNASSIGNED;
+	FArray<FProperty> PendingPropertyArray;
+	FArray<FPropertyTree<T>*> Stack;
 
 	int ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN;
+	bool bPropertyArrayDeclaration = false;
 
 	rProperties.Clear();
-	RegStack.PushBack(&rProperties);
+	Stack.PushBack(&rProperties);
 
 	while (Scanner.ParseNext(File))
 	{
@@ -282,7 +287,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 		if (!(ExpectedTokens & Token))
 		{
-			FString Error = FStringFormat("unexpected token '%s': expected 0x%X, got 0x%X", Scanner.GetOutput().GetPtr(), ExpectedTokens, Token);
+			const FString Error = FStringFormat("unexpected token '%s': expected 0x%X, got 0x%X", Scanner.GetOutput().GetPtr(), ExpectedTokens, Token);
 			ReportError(File, Error, Scanner.GetLineNumber());
 			return false;
 		}
@@ -302,16 +307,16 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 				{
 					const FString& IdentifierString = Scanner.GetOutput();
 
-					if (!DoJoin(RegStack, IdentifierString))
+					if (!DoJoin(Stack, IdentifierString))
 					{
-						FString Error = FStringFormat("inherit: '%s' file not found", IdentifierString.GetPtr());
+						const FString Error = FStringFormat("inherit: '%s' file not found", IdentifierString.GetPtr());
 						ReportError(File, Error, Scanner.GetLineNumber());
 					}
 				
 					ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
 				}
 				else if (LastToken == T_DATATYPE)
-					ExpectedTokens = T_VALUE;
+					ExpectedTokens = T_VALUE | T_ARRAY_BEGIN;
 				else if (LastToken == T_STRUCT)
 					ExpectedTokens = T_CURLYBRACKET_BEGIN;
 				else
@@ -327,8 +332,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 				LastType = FProperty::GetTypeFromString(Scanner.GetOutput());
 				if (LastType == FProperty::T_UNASSIGNED)
 				{
-					FString Error;
-					Error.Format("unknown type '%s' used", Scanner.GetOutput().GetPtr());
+					const FString Error = FStringFormat("unknown type '%s' used", Scanner.GetOutput().GetPtr());
 					ReportError(File, Error, Scanner.GetLineNumber());
 					return false;
 				}
@@ -337,27 +341,37 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 			case T_VALUE:
 			{
-				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
-
-				FString ValueData = Scanner.GetOutput();
+				ValueData = Scanner.GetOutput();
 				ValueData.RemoveAll('"');
 
+				if (bPropertyArrayDeclaration)
+					ExpectedTokens = T_VALUE | T_ARRAY_END;
+				else
+					ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
+
+				if (bPropertyArrayDeclaration)
+				{
+					// We are currently building a property array so just append this property
+					FProperty Property;
+					Property.SetValue(LastType, ValueData);
+					PendingPropertyArray.PushBack(Property);
+				}
 				if (LastToken == T_IDENTIFIER)
 				{
-					FProperty* pProperty = new FProperty;
-					RegStack.GetLast()->SetProperty(LastIdentifier, pProperty);
+					// Last token was an identifier which was the key declaration for this single property
+					FProperty& rProperty = Stack.GetLast()->GetProperty(LastIdentifier);
 
-					if (!pProperty->SetValue(LastType, ValueData))
+					if (!rProperty.SetValue(LastType, ValueData))
 					{
-						FString Error = FStringFormat("property value '%s' is erroneous", ValueData.GetPtr());
+						const FString Error = FStringFormat("property value '%s' is erroneous", ValueData.GetPtr());
 						ReportError(File, Error, Scanner.GetLineNumber());
 					}
 				}
 				else if (LastToken == T_JOIN)
 				{
-					if (!DoJoinFile(*RegStack.GetLast(), ValueData, pContext))
+					if (!DoJoinFile(*Stack.GetLast(), ValueData, pContext))
 					{
-						FString Error = FStringFormat("inherit: file '%s' not found", ValueData.GetPtr());
+						const FString Error = FStringFormat("inherit: file '%s' not found", ValueData.GetPtr());
 						ReportError(File, Error, Scanner.GetLineNumber());
 					}
 				}
@@ -377,8 +391,8 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 				}
 
 				FPropertyTree<T>* pSubContainer = new FPropertyTree<T>;
-				RegStack.GetLast()->SetContainer(Key, pSubContainer);
-				RegStack.PushBack(pSubContainer);
+				Stack.GetLast()->SetContainer(Key, pSubContainer);
+				Stack.PushBack(pSubContainer);
 
 				break;
 			}
@@ -387,13 +401,44 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 			{
 				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
 
-				if (RegStack.GetLength() <= 1)
+				if (Stack.GetLength() <= 1)
 				{
 					ReportError(File, "too many '}'?", Scanner.GetLineNumber());
 					return false;
 				}
 
-				RegStack.PopBack();
+				Stack.PopBack();
+				break;
+			}
+
+			case T_ARRAY_BEGIN:
+			{
+				// Start property array declaration
+				F_ASSERT(!bPropertyArrayDeclaration);
+				bPropertyArrayDeclaration = true;
+				ExpectedTokens = T_VALUE | T_ARRAY_END;
+				break;
+			}
+
+			case T_ARRAY_END:
+			{
+				// Finish property array declaration
+				F_ASSERT(bPropertyArrayDeclaration);
+				bPropertyArrayDeclaration = false;
+				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
+
+				// Make a copy of all properties in the array
+				const int nProperties = PendingPropertyArray.GetLength();
+				FProperty* pProperties = new FProperty [nProperties];
+				for (int i = 0; i < nProperties; i++)
+					pProperties[i] = PendingPropertyArray[i];
+
+				// Set array
+				Stack.GetLast()->SetPropertyArray(LastIdentifier, pProperties, nProperties);
+
+				// Clear for next declaration
+				PendingPropertyArray.Clear();
+
 				break;
 			}
 
@@ -410,7 +455,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 		LastToken = Token;
 	}
 
-	if (RegStack.GetLength() > 1)
+	if (Stack.GetLength() > 1)
 	{
 		ReportError(File, "unexpected end of file. missing '}'?", Scanner.GetLineNumber());
 		return false;
@@ -426,7 +471,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 template <typename T>
 bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyTree<T>& Container, int Indentation)
 {
-	FFileWriter File(Filename);
+	FBlockFileWriter File(Filename);
 	return WriteText(File, Container, Indentation);
 }
 
@@ -440,50 +485,70 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Co
 	if (!rStream.IsReady())
 		return false;
 
+	FString ValueStr;
 	bool bExtraNewline = false;
 
 	// Write properties
-	typename FPropertyTree<T>::LConstPropertyIterator PropertyIt = Container.GetPropertyIterator();
-
-	while (PropertyIt)
+	for (auto It = Container.GetIterator(); It; ++It)
 	{
-		FString ValueStr;
-		const FProperty* pProperty = *PropertyIt;
-		const char* pTypeStr = pProperty->GetTypeAsString();
-		F_VERIFY( pProperty->GetValueAsString(ValueStr) );
+		if (It->IsProperty())
+		{
+			const FProperty& Property = It->GetProperty();
+			const char* pTypeStr = Property.GetTypeAsString();
+			F_VERIFY(Property.GetValueAsString(ValueStr));
 
-		WriteNewLine(rStream, Indentation);
-		FStreamUtil::WriteString(rStream, pTypeStr);
-		FStreamUtil::WriteString(rStream, " ");
-		FStreamUtil::WriteString(rStream, PropertyIt.GetKey());
-		FStreamUtil::WriteString(rStream, " \"");
-		FStreamUtil::WriteString(rStream, ValueStr);
-		FStreamUtil::WriteString(rStream, "\"");
+			WriteNewLine(rStream, Indentation);
+			FStreamUtil::WriteString(rStream, pTypeStr);
+			FStreamUtil::WriteString(rStream, " ");
+			FStreamUtil::WriteString(rStream, It.GetKey());
+			FStreamUtil::WriteString(rStream, " \"");
+			FStreamUtil::WriteString(rStream, ValueStr);
+			FStreamUtil::WriteString(rStream, "\"");
 
-		++PropertyIt;
+			bExtraNewline = true;
+		}
+		else if (It->IsPropertyArray())
+		{
+			const FProperty* pProperties = It->GetPropertyArray();
+			const int nProperties = It->GetArrayLength();
+			const char* pTypeStr = pProperties[0].GetTypeAsString();
 
-		bExtraNewline = true;
+			WriteNewLine(rStream, Indentation);
+			FStreamUtil::WriteString(rStream, pTypeStr);
+			FStreamUtil::WriteString(rStream, " ");
+			FStreamUtil::WriteString(rStream, It.GetKey());
+			FStreamUtil::WriteString(rStream, " [ ");
+
+			for (int i = 0; i < nProperties; i++)
+			{
+				F_VERIFY(pProperties[i].GetValueAsString(ValueStr));
+				FStreamUtil::WriteString(rStream, "\"");
+				FStreamUtil::WriteString(rStream, ValueStr);
+				FStreamUtil::WriteString(rStream, "\" ");
+			}
+
+			FStreamUtil::WriteString(rStream, "]");
+		}
 	}
 
 	// Write containers
-	typename FPropertyTree<T>::LConstContainerIterator ContainerIt = Container.GetContainerIterator();
-
 	if (bExtraNewline && Container.GetNumContainers() > 0)
 		FStreamUtil::WriteNewLine(rStream);
 
-	while (ContainerIt)
+	for (auto It = Container.GetIterator(); It; ++It)
 	{
-		WriteNewLine(rStream, Indentation);
-		FStreamUtil::WriteString(rStream, "struct " + ContainerIt.GetKey());
-		WriteNewLine(rStream, Indentation);
-		FStreamUtil::WriteString(rStream, "{");
+		if (It->IsContainer())
+		{
+			WriteNewLine(rStream, Indentation);
+			FStreamUtil::WriteString(rStream, "struct " + It.GetKey());
+			WriteNewLine(rStream, Indentation);
+			FStreamUtil::WriteString(rStream, "{");
 
-		WriteText(rStream, **ContainerIt, Indentation + 1);
+			WriteText(rStream, It->GetContainer(), Indentation + 1);
 
-		WriteNewLine(rStream, Indentation);
-		FStreamUtil::WriteString(rStream, "}");
-
-		++ContainerIt;
+			WriteNewLine(rStream, Indentation);
+			FStreamUtil::WriteString(rStream, "}");
+		}
 	}
 
 	return true;

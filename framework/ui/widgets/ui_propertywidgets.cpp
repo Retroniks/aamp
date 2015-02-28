@@ -26,12 +26,12 @@ class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
 public:
 	virtual bool Construct(const FPropertyTreeStringKey& Template)
 	{
-		if (!Template.IsPropertyKeyUsed("CONSTRAINTMIN"))
+		if (!Template.IsProperty("CONSTRAINTMIN"))
 		{
 			FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
 			return false;
 		}
-		if (!Template.IsPropertyKeyUsed("CONSTRAINTMAX"))
+		if (!Template.IsProperty("CONSTRAINTMAX"))
 		{
 			FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
 			return false;

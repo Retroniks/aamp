@@ -18,15 +18,16 @@ bool FCompoundWidget::Construct(const FPropertyTreeHashKey& Properties)
 
 	// Create children
 	{
-		FPropertyTreeHashKey::LConstContainerIterator It = Properties.GetContainerIterator();
-		while (It)
+		for (auto It = Properties.GetIterator(); It; ++It)
 		{
-			FSharedPtr<FWidget> Widget = FWidget::CreateFromLayout(**It);
+			if (It->IsContainer())
+			{
+				const auto& Container = It->GetContainer();
+				auto Widget = FWidget::CreateFromLayout(Container);
 
-			if (Widget)
-				AddChildFromProperties(Widget, **It);
-
-			++It;
+				if (Widget)
+					AddChildFromProperties(Widget, Container);
+			}
 		}
 	}
 

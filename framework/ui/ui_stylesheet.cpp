@@ -244,9 +244,11 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		const FPropertyTreeHashKey& Palette = Properties.GetContainer("PALETTE");
 		ivec4 Color;
 
-		for (auto It = Palette.GetPropertyIterator(); It; ++It)
+		for (auto It = Palette.GetIterator(); It; ++It)
 		{
-			F_VERIFY( (*It)->GetValue(Color) );
+			F_ASSERT(It->IsProperty());
+			const auto& Property = It->GetProperty();
+			F_VERIFY(Property.GetValue(Color));
 			m_ColorPalette[It.GetKey()] = Color;
 		}
 	}
@@ -254,25 +256,25 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 	// Load typefaces
 	{
 		const FPropertyTreeHashKey& FontProperties = Properties.GetContainer("FONTS");
-		FPropertyTreeHashKey::LConstContainerIterator It = FontProperties.GetContainerIterator();
 
-		for (; It; ++It)
+		for (auto It = FontProperties.GetIterator(); It; ++It)
 		{
-			uint32 HashKey = It.GetKey();
+			F_ASSERT(It->IsContainer());
+			const auto& Container = It->GetContainer();
 
 			FString TypeFaceFilename;
-			if (!(*It)->GetValue("FILENAME", TypeFaceFilename))
+			if (!Container.GetValue("FILENAME", TypeFaceFilename))
 				continue;
 
 			int Size;
-			if (!(*It)->GetValue("SIZE", Size))
+			if (!Container.GetValue("SIZE", Size))
 				continue;
 
 			auto TypeFace = pfnTypeFaceLoader(TypeFaceFilename);
 			if (!TypeFace)
 				continue;
 
-			m_Fonts[HashKey] = TypeFace->GetFont(Size);
+			m_Fonts[It.GetKey()] = TypeFace->GetFont(Size);
 		}
 	}
 
@@ -285,9 +287,11 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		FAtlasPacker Packer(PackedBitmap.GetDimensions());
 
 		const FPropertyTreeHashKey& Brushes = Properties.GetContainer("BRUSHES");
-		for (FPropertyTreeHashKey::LConstContainerIterator It = Brushes.GetContainerIterator(); It; ++It)
+		for (auto It = Brushes.GetIterator(); It; ++It)
 		{
-			const FPropertyTreeHashKey& BrushProperties = **It;
+			F_ASSERT(It->IsContainer());
+
+			const FPropertyTreeHashKey& BrushProperties = It->GetContainer();
 
 			FUIBrush Brush;
 			FString BitmapFile;
@@ -325,10 +329,12 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 	// Load styles
 	{
 		const FPropertyTreeHashKey& Styles = Properties.GetContainer("STYLES");
-		for (FPropertyTreeHashKey::LConstContainerIterator It = Styles.GetContainerIterator(); It; ++It)
+		for (auto It = Styles.GetIterator(); It; ++It)
 		{
+			F_ASSERT(It->IsContainer());
+
 			FStyle Style;
-			Style.Load(**It);
+			Style.Load(It->GetContainer());
 
 			m_Styles[It.GetKey()] = Style;
 		}

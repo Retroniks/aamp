@@ -42,13 +42,8 @@ void FShaderContext_OpenGL::Initialize(FRenderDriver* pDrv)
 // ----------------------------------------------------------------
 void FShaderContext_OpenGL::DeleteShaderPrograms()
 {
-	auto It = m_Shaders.GetIterator();
-
-	while (It)
-	{
+	for (auto It = m_Shaders.GetIterator(); It; ++It)
 		glDeleteProgram(It->m_hProgram);
-		++It;
-	}
 
 	m_Shaders.Clear();
 }

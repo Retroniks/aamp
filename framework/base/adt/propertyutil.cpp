@@ -162,24 +162,63 @@ FPropertyUtil::~FPropertyUtil()
 }
 
 // ----------------------------------------------------------------
-// Function:	ReportError
+// Function:	ConvertStringToHashKey
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
+void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTreeHashKey& rOut)
 {
-	FLog::Error("%s(%i) : error : %s", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
+	rOut.Clear();
+
+	for (auto It = In.GetIterator(); It; ++It)
+	{
+		if (It->IsPropertyArray())
+		{
+			const auto nProperties = It->GetArrayLength();
+			const auto pProperties = It->GetPropertyArray();
+			auto pPropertiesCopy = new FProperty[nProperties];
+
+			for (int i = 0; i < nProperties; i++)
+				pPropertiesCopy[i] = pProperties[i];
+
+			rOut.SetPropertyArray(It.GetKey(), pPropertiesCopy, nProperties);
+		}
+		else if (It->IsProperty())
+			rOut.SetProperty(It.GetKey(), It->GetProperty());
+		else if (It->IsContainer())
+			ConvertStringToHashKey(It->GetContainer(), rOut.GetContainer(It.GetKey()));
+	}
 }
 
 // ----------------------------------------------------------------
-// Function:	WriteNewLine
+// Name:		ConvertHashToStringKey
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteNewLine(FOutputStream& rStream, int Indentation)
+void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut)
 {
-	FStreamUtil::WriteNewLine(rStream);
+	rOut.Clear();
 
-	for (int i = 0; i < Indentation; i++)
-		FStreamUtil::WriteString(rStream, "\t");
+	FString Key;
+
+	for (auto It = In.GetIterator(); It; ++It)
+	{
+		Key.Format("%x", (uint)It.GetKey());
+
+		if (It->IsPropertyArray())
+		{
+			const auto nProperties = It->GetArrayLength();
+			const auto pProperties = It->GetPropertyArray();
+			auto pPropertiesCopy = new FProperty[nProperties];
+
+			for (int i = 0; i < nProperties; i++)
+				pPropertiesCopy[i] = pProperties[i];
+
+			rOut.SetPropertyArray(Key, pPropertiesCopy, nProperties);
+		}
+		else if (It->IsProperty())
+			rOut.SetProperty(Key, It->GetProperty());
+		else if (It->IsContainer())
+			ConvertHashToStringKey(It->GetContainer(), rOut.GetContainer(Key));
+	}
 }
 
 // ----------------------------------------------------------------
@@ -241,10 +280,10 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 
 			case T_ASSIGN_OPERATOR:
 			{
-				FPropertyTreeStringKey* pTree = pSection ? pSection : &rProperties;
-		 		FProperty* pProperty = &pTree->GetProperty(Scanner.GetOutputPrev());
+				FPropertyTreeStringKey* pContainer = pSection ? pSection : &rProperties;
+		 		FProperty& rProperty = pContainer->GetProperty(Scanner.GetOutputPrev());
 				Scanner.ParseNextLine(File);
-				pProperty->SetValue(Scanner.GetOutput());
+				rProperty.SetValue(Scanner.GetOutput());
 				ExpectedTokens = T_IDENTIFIER;
 				break;
 			}
@@ -262,50 +301,44 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringKey& Properties)
 {
+	const auto WriteProperty = [](FBlockFileWriter& rFile, const FPropertyTreeStringKey::LConstNodeIterator& It)
+	{
+		if (It->IsProperty())
+		{
+			FString Value;
+			F_VERIFY(It->GetProperty().GetValueAsString(Value));
+
+			FStreamUtil::WriteString(rFile, It.GetKey());
+			FStreamUtil::WriteString(rFile, "=");
+			FStreamUtil::WriteString(rFile, Value);
+			FStreamUtil::WriteNewLine(rFile);
+		}
+		else if (It->IsPropertyArray())
+		{
+			F_BREAKPOINT; // Not supported
+		}
+	};
+
 	FBlockFileWriter File(Filename);
 	if (!File.IsReady())
 		return false;
 
-	FString Value;
-	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = Properties.GetContainerIterator();
-
 	// Save root properties
-	{
-		FPropertyTreeStringKey::LConstPropertyIterator PropertyIt = Properties.GetPropertyIterator();
-		while (PropertyIt.IsValid())
-		{
-			F_VERIFY( (*PropertyIt)->GetValueAsString(Value) );
-
-			FStreamUtil::WriteString(File, PropertyIt.GetKey());
-			FStreamUtil::WriteString(File, "=");
-			FStreamUtil::WriteString(File, Value);
-			FStreamUtil::WriteNewLine(File);
-
-			++PropertyIt;
-		}
-	}
+	for (auto It = Properties.GetIterator(); It; ++It)
+		WriteProperty(File, It);
 
 	// Save containers
-	while (ContainerIt.IsValid())
+	for (auto It = Properties.GetIterator(); It; ++It)
 	{
-		FStreamUtil::WriteLine(File, "[" + ContainerIt.GetKey() + "]");
-
-		FPropertyTreeStringKey::LPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
-		while (PropertyIt.IsValid())
+		if (It->IsContainer())
 		{
-			F_VERIFY( (*PropertyIt)->GetValueAsString(Value) );
+			FStreamUtil::WriteLine(File, "[" + It.GetKey() + "]");
 
-			FStreamUtil::WriteString(File, PropertyIt.GetKey());
-			FStreamUtil::WriteString(File, "=");
-			FStreamUtil::WriteString(File, Value);
+			for (auto PropertyIt = It->GetContainer().GetIterator(); PropertyIt; ++PropertyIt)
+				WriteProperty(File, PropertyIt);
+
 			FStreamUtil::WriteNewLine(File);
-
-			++PropertyIt;
 		}
-
-		FStreamUtil::WriteNewLine(File);
-
-		++ContainerIt;
 	}
 
 	return true;
@@ -322,23 +355,38 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rPro
 
 	rProperties.Clear();
 
+	// Read number of properties and containers
 	const int32 nProperties = rStream.ReadLE<int32>();
 	const int32 nContainers = rStream.ReadLE<int32>();
 
+	// Read properties and property arrays
 	for (int i = 0; i < nProperties; i++)
 	{
 		const uint32 Key = rStream.ReadLE<int32>();
+		const uint32 nArrayLength = rStream.ReadLE<int32>();
 
-		FProperty* pProperty = &rProperties.GetProperty(Key);
-		ReadBinaryProperty(rStream, pProperty);
+		if (nArrayLength == 0)
+		{
+			FProperty& rProperty = rProperties.GetProperty(Key);
+			ReadBinaryProperty(rStream, rProperty);
+		}
+		else
+		{
+			FProperty* pPropertyArray = new FProperty [nArrayLength];
+			for (int i = 0; i < nArrayLength; i++)
+				ReadBinaryProperty(rStream, pPropertyArray[i]);
+
+			rProperties.SetPropertyArray(Key, pPropertyArray, nArrayLength);
+		}
 	}
 
+	// Read subcontainers
 	for (int i = 0; i < nContainers; i++)
 	{
 		const uint32 Key = rStream.ReadLE<int32>();
 
-		FPropertyTreeHashKey *pProp = &rProperties.GetContainer(Key);
-		ReadBinary(rStream, *pProp);
+		FPropertyTreeHashKey &rContainer = rProperties.GetContainer(Key);
+		ReadBinary(rStream, rContainer);
 	}
 
 	return true;
@@ -353,22 +401,46 @@ bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyTreeHashK
 	if (!rStream.IsReady())
 		return false;
 
-	FPropertyTreeHashKey::LConstPropertyIterator PropertyIt;
-	FPropertyTreeHashKey::LConstContainerIterator ContainerIt;
+	const int nNodes = Properties.GetNumNodes();
+	const int nContainers = Properties.GetNumContainers();
 
-	rStream.Write<int32>(Properties.GetNumProperties());
-	rStream.Write<int32>(Properties.GetNumContainers());
+	// Write number of properties and containers
+	rStream.Write<int32>(nNodes - nContainers);
+	rStream.Write<int32>(nContainers);
 
-	for (PropertyIt = Properties.GetPropertyIterator(); PropertyIt; ++PropertyIt)
+	// Write properties and property arrays
+	for (auto It = Properties.GetIterator(); It; ++It)
 	{
-		rStream.WriteLE<uint32>(PropertyIt.GetKey());
-		WriteBinaryProperty(rStream, *PropertyIt);
+		if (It->IsContainer())
+			continue;
+
+		rStream.WriteLE<uint32>(It.GetKey());
+
+		if (It->IsProperty())
+		{
+			rStream.WriteLE<uint32>(0); // 0 as count means that this is not an array
+			WriteBinaryProperty(rStream, It->GetProperty());
+		}
+		else if (It->IsPropertyArray())
+		{
+			const auto nProperties = It->GetArrayLength();
+			const auto pProperties = It->GetPropertyArray();
+
+			rStream.WriteLE<uint32>(nProperties);
+
+			for (int i = 0; i < nProperties; i++)
+				WriteBinaryProperty(rStream, pProperties[i]);
+		}
 	}
 
-	for (ContainerIt = Properties.GetContainerIterator(); ContainerIt; ++ContainerIt)
+	// Write subcontainers
+	for (auto It = Properties.GetIterator(); It; ++It)
 	{
-		rStream.WriteLE<uint32>(ContainerIt.GetKey());
-		WriteBinary(rStream, **ContainerIt);
+		if (It->IsContainer())
+		{
+			rStream.WriteLE<uint32>(It.GetKey());
+			WriteBinary(rStream, It->GetContainer());
+		}
 	}
 
 	return true;
@@ -378,64 +450,64 @@ bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyTreeHashK
 // Name:		ReadBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ReadBinaryProperty(FInputStream& rStream, FProperty* pProperty)
+void FPropertyUtil::ReadBinaryProperty(FInputStream& rStream, FProperty& rProperty)
 {
-	pProperty->m_Type = (FProperty::LType)rStream.ReadLE<int32>();
+	rProperty.m_Type = (FProperty::LType)rStream.ReadLE<int32>();
 
-	switch (pProperty->m_Type)
+	switch (rProperty.m_Type)
 	{
-		case FProperty::T_BOOL:
-			pProperty->m_Value_Bool = rStream.ReadLE<int8>() != 0;
-			break;
-		case FProperty::T_INT32:
-			pProperty->m_Value_Int = rStream.ReadLE<int32>();
-			break;
-		case FProperty::T_FLOAT32:
-			rStream.ReadLE<fp32>(pProperty->m_Value_Float);
-			break;
-		case FProperty::T_VEC2:
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec2[0]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec2[1]);
-			break;
-		case FProperty::T_VEC3:
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[0]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[1]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[2]);
-			break;
-		case FProperty::T_VEC4:
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[0]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[1]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[2]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[3]);
-			break;
-		case FProperty::T_MAT4:
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[0]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[1]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[2]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[3]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[4]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[5]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[6]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[7]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[8]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[9]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[10]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[11]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[12]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[13]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[14]);
-			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[15]);
-			break;
-		case FProperty::T_STRING:
-		{
-			FString String;
-			String.SetLength(rStream.ReadLE<int32>());
-			rStream.Read(String.GetPtr(), String.GetLength());
-			pProperty->SetValue(String);
-			break;
-		}
-		default:
-			F_BREAKPOINT;
+	case FProperty::T_BOOL:
+		rProperty.m_Value_Bool = rStream.ReadLE<int8>() != 0;
+		break;
+	case FProperty::T_INT32:
+		rProperty.m_Value_Int = rStream.ReadLE<int32>();
+		break;
+	case FProperty::T_FLOAT32:
+		rStream.ReadLE<fp32>(rProperty.m_Value_Float);
+		break;
+	case FProperty::T_VEC2:
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec2[0]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec2[1]);
+		break;
+	case FProperty::T_VEC3:
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec3[0]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec3[1]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec3[2]);
+		break;
+	case FProperty::T_VEC4:
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[0]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[1]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[2]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[3]);
+		break;
+	case FProperty::T_MAT4:
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[0]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[1]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[2]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[3]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[4]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[5]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[6]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[7]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[8]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[9]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[10]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[11]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[12]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[13]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[14]);
+		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[15]);
+		break;
+	case FProperty::T_STRING:
+	{
+		FString String;
+		String.SetLength(rStream.ReadLE<int32>());
+		rStream.Read(String.GetPtr(), String.GetLength());
+		rProperty.SetValue(String);
+		break;
+	}
+	default:
+		F_BREAKPOINT;
 	}
 }
 
@@ -443,124 +515,85 @@ void FPropertyUtil::ReadBinaryProperty(FInputStream& rStream, FProperty* pProper
 // Name:		WriteBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteBinaryProperty(FOutputStream& rStream, const FProperty* pProperty)
+void FPropertyUtil::WriteBinaryProperty(FOutputStream& rStream, const FProperty& Property)
 {
-	FProperty::LType Type = pProperty->GetType();
+	FProperty::LType Type = Property.GetType();
 
 	rStream.WriteLE<int32>(Type);
 
 	switch (Type)
 	{
-		case FProperty::T_BOOL:
-			rStream.WriteLE<int8>(pProperty->m_Value_Bool);
-			break;
-		case FProperty::T_INT32:
-			rStream.WriteLE<int32>(pProperty->m_Value_Int);
-			break;
-		case FProperty::T_FLOAT32:
-			rStream.WriteLE<fp32>(pProperty->m_Value_Float);
-			break;
-		case FProperty::T_VEC2:
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec2[0]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec2[1]);
-			break;
-		case FProperty::T_VEC3:
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec3[0]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec3[1]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec3[2]);
-			break;
-		case FProperty::T_VEC4:
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec4[0]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec4[1]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec4[2]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Vec4[3]);
-			break;
-		case FProperty::T_MAT4:
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[0]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[1]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[2]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[3]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[4]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[5]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[6]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[7]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[8]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[9]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[10]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[11]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[12]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[13]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[14]);
-			rStream.WriteLE<fp32>(pProperty->m_Value_Mat4[15]);
-			break;
-		case FProperty::T_STRING:
-		{
-			int Len = FStringTools::Length(pProperty->m_Value_pString);
-			rStream.WriteLE<int32>(Len);
-			rStream.Write(pProperty->m_Value_pString, Len);
-			break;
-		}
-		default:
-			F_BREAKPOINT;
+	case FProperty::T_BOOL:
+		rStream.WriteLE<int8>(Property.m_Value_Bool);
+		break;
+	case FProperty::T_INT32:
+		rStream.WriteLE<int32>(Property.m_Value_Int);
+		break;
+	case FProperty::T_FLOAT32:
+		rStream.WriteLE<fp32>(Property.m_Value_Float);
+		break;
+	case FProperty::T_VEC2:
+		rStream.WriteLE<fp32>(Property.m_Value_Vec2[0]);
+		rStream.WriteLE<fp32>(Property.m_Value_Vec2[1]);
+		break;
+	case FProperty::T_VEC3:
+		rStream.WriteLE<fp32>(Property.m_Value_Vec3[0]);
+		rStream.WriteLE<fp32>(Property.m_Value_Vec3[1]);
+		rStream.WriteLE<fp32>(Property.m_Value_Vec3[2]);
+		break;
+	case FProperty::T_VEC4:
+		rStream.WriteLE<fp32>(Property.m_Value_Vec4[0]);
+		rStream.WriteLE<fp32>(Property.m_Value_Vec4[1]);
+		rStream.WriteLE<fp32>(Property.m_Value_Vec4[2]);
+		rStream.WriteLE<fp32>(Property.m_Value_Vec4[3]);
+		break;
+	case FProperty::T_MAT4:
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[0]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[1]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[2]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[3]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[4]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[5]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[6]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[7]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[8]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[9]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[10]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[11]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[12]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[13]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[14]);
+		rStream.WriteLE<fp32>(Property.m_Value_Mat4[15]);
+		break;
+	case FProperty::T_STRING:
+	{
+		int Len = FStringTools::Length(Property.m_Value_pString);
+		rStream.WriteLE<int32>(Len);
+		rStream.Write(Property.m_Value_pString, Len);
+		break;
+	}
+	default:
+		F_BREAKPOINT;
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	ConvertStringToHashKey
+// Function:	ReportError
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTreeHashKey& rOut)
+void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
 {
-	rOut.Clear();
-
-	FPropertyTreeStringKey::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
-	while (PropertyIt)
-	{
-		rOut.SetProperty(PropertyIt.GetKey(), **PropertyIt);
-		++PropertyIt;
-	}
-
-	FPropertyTreeStringKey::LConstContainerIterator ContainerIt = In.GetContainerIterator();
-	while (ContainerIt)
-	{
-		FPropertyTreeHashKey *pPC = new FPropertyTreeHashKey;
-		rOut.SetContainer(ContainerIt.GetKey(), pPC);
-
-		ConvertStringToHashKey(**ContainerIt, *pPC);
-
-		++ContainerIt;
-	}
+	FLog::Error("%s(%i) : error : %s", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
 }
 
 // ----------------------------------------------------------------
-// Name:		ConvertHashToStringKey
+// Function:	WriteNewLine
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut)
+void FPropertyUtil::WriteNewLine(FOutputStream& rStream, int Indentation)
 {
-	rOut.Clear();
+	FStreamUtil::WriteNewLine(rStream);
 
-	FString Key;
-
-	FPropertyTreeHashKey::LConstPropertyIterator PropertyIt = In.GetPropertyIterator();
-	while (PropertyIt)
-	{
-		Key.Format("%x", (int)PropertyIt.GetKey());
-
-		rOut.SetProperty(Key, **PropertyIt);
-		++PropertyIt;
-	}
-
-	FPropertyTreeHashKey::LConstContainerIterator ContainerIt = In.GetContainerIterator();
-	while (ContainerIt)
-	{
-		Key.Format("%x", (int)ContainerIt.GetKey());
-
-		FPropertyTreeStringKey* pPC = new FPropertyTreeStringKey;
-		rOut.SetContainer(Key, pPC);
-
-		ConvertHashToStringKey(**ContainerIt, *pPC);
-
-		++ContainerIt;
-	}
+	for (int i = 0; i < Indentation; i++)
+		FStreamUtil::WriteString(rStream, "\t");
 }

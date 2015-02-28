@@ -108,13 +108,12 @@ void FPropertyGrid::SetTemplate(const FPropertyTreeStringKey& Template, const FP
 	m_DefaultProperties.Clear();
 	m_ChangedProperties = ChangedProperties;
 
-	FPropertyTreeStringKey::LConstContainerIterator It = Template.GetContainerIterator();
 	FSharedPtr<FTreeWidget> Parent = m_TreeWidget;
 
-	while (It)
+	for (auto It = Template.GetIterator(); It; ++It)
 	{
-		AddPropertyWidgetFromTemplate(**It, Parent);
-		++It;
+		if (It->IsContainer())
+			AddPropertyWidgetFromTemplate(It->GetContainer(), Parent);
 	}
 }
 
@@ -132,10 +131,10 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 	if (!bValid)
 		return;
 
-	if (Template.IsPropertyKeyUsed(F_TEMPLATE_KEY_VALUE))
+	if (Template.IsProperty(F_TEMPLATE_KEY_VALUE))
 	{
 		// Property
-		F_ASSERT(!m_DefaultProperties.IsPropertyKeyUsed(Key));
+		F_ASSERT(!m_DefaultProperties.IsKeyUsed(Key));
 
 		// The display name (name shown in the UI) is either the set or we use the key name
 		if (!Template.GetValue(F_TEMPLATE_KEY_DISPLAYNAME, DisplayName))
@@ -154,12 +153,12 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 
 		// If unknown we use template value
 		if (bUnknown)
-			m_ChangedProperties.RemoveProperty(Key);
+			m_ChangedProperties.Remove(Key);
 
 #ifdef TEST_REMOVE_UNCHANGED
 		// Remove from changed properties if value is equal
-		if (m_ChangedProperties.IsPropertyKeyUsed(Key) && m_ChangedProperties.GetProperty(Key) == ValueProperty)
-			m_ChangedProperties.RemoveProperty(Key);
+		if (m_ChangedProperties.IsProperty(Key) && m_ChangedProperties.GetProperty(Key) == ValueProperty)
+			m_ChangedProperties.Remove(Key);
 #endif
 
 		if (!bHidden)
@@ -191,7 +190,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 			}
 
 			// Create constraint if any
-			if (Template.IsPropertyKeyUsed(F_TEMPLATE_KEY_CONSTRAINT))
+			if (Template.IsProperty(F_TEMPLATE_KEY_CONSTRAINT))
 			{
 				const FString ClassName = "FPropertyWidgetConstraint_" + Template.GetValue<FString>(F_TEMPLATE_KEY_CONSTRAINT);
 				FSharedPtr<FPropertyWidgetConstraint> Constraint = FClassFactory::Create(ClassName);
@@ -265,7 +264,7 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 // ----------------------------------------------------------------
 void FPropertyGrid::ResetProperty(const FString& Key)
 {
-	m_ChangedProperties.RemoveProperty(Key);
+	m_ChangedProperties.Remove(Key);
 
 	InvokeEvent(m_ChangeEvent, new FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
 }
@@ -276,10 +275,10 @@ void FPropertyGrid::ResetProperty(const FString& Key)
 // ----------------------------------------------------------------
 const FProperty& FPropertyGrid::GetProperty(const FString& Key)
 {
-	if (m_ChangedProperties.IsPropertyKeyUsed(Key))
+	if (m_ChangedProperties.IsProperty(Key))
 		return m_ChangedProperties.GetProperty(Key);
 
-	F_ASSERT(m_DefaultProperties.IsPropertyKeyUsed(Key));
+	F_ASSERT(m_DefaultProperties.IsProperty(Key));
 	return m_DefaultProperties.GetProperty(Key);
 }
 
@@ -289,5 +288,5 @@ const FProperty& FPropertyGrid::GetProperty(const FString& Key)
 // ----------------------------------------------------------------
 bool FPropertyGrid::IsPropertyChanged(const FString& Key) const
 {
-	return m_ChangedProperties.IsPropertyKeyUsed(Key);
+	return m_ChangedProperties.IsProperty(Key);
 }

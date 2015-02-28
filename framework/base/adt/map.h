@@ -55,13 +55,13 @@ public:
 			++m_pCurrent;
 		}
 
-		F_FORCEINLINE TVALUE& operator * ()
+		F_FORCEINLINE TVALUE& operator * () const
 		{
 			F_ASSERT(IsValid());
 			return m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE TVALUE* operator -> ()
+		F_FORCEINLINE TVALUE* operator -> () const
 		{
 			F_ASSERT(IsValid());
 			return &m_pCurrent->m_Value;
