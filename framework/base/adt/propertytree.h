@@ -205,6 +205,8 @@ public:
 	template <typename TVALUE> TVALUE GetValue(LKeyCRef Key) const;
 	// Returns a property value, if not found the supplied default value will be returned
 	template <typename TVALUE> TVALUE GetValue(LKeyCRef Key, const TVALUE& DefaultValue) const;
+	// Get a property array value and returns true on success
+	template <typename TVALUE> bool GetArrayValues(LKeyCRef Key, FArray<TVALUE>& rArrayValues) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	template <typename TVALUE> bool ParseFlags(LKeyCRef Key, const char** ppTbl, TVALUE& rValue, int BaseBit = 0) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
@@ -695,6 +697,36 @@ TVALUE FPropertyTree<TKEY>::GetValue(LKeyCRef Key, const TVALUE& DefaultValue) c
 		return Value;
 
 	return DefaultValue;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetArrayValues
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKEY>
+template <typename TVALUE>
+bool FPropertyTree<TKEY>::GetArrayValues(LKeyCRef Key, FArray<TVALUE>& rArrayValues) const
+{
+	rArrayValues.Clear();
+
+	auto It = m_Nodes.Find(Key);
+	if (It && It->IsPropertyArray())
+	{
+		const auto pPropertyArray = It->GetPropertyArray();
+		const auto nArrayLength = It->GetArrayLength();
+
+		rArrayValues.SetLength(nArrayLength);
+
+		for (int i = 0; i < nArrayLength; i++)
+		{
+			if (!pPropertyArray[i].GetValue(rArrayValues[i]))
+				return false;
+		}
+
+		return true;
+	}
+	return false;
+
 }
 
 // ----------------------------------------------------------------
