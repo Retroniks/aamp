@@ -48,7 +48,7 @@ bool FSelectableWidget::OnMouseRelease(const FInputState& InputState, int Button
 // ----------------------------------------------------------------
 void FSelectableWidget::Select(FUserInterface* pUI, FWidgetSelectMode Mode)
 {
-	pUI->InvokeEvent(m_SelectEvent, GetThis(), new FWidgetEvent_Select(Mode));
+	InvokeEvent(m_SelectEvent, new FWidgetEvent_Select(Mode));
 }
 
 // ----------------------------------------------------------------
@@ -65,13 +65,13 @@ void FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
 
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
-			pUI->InvokeEvent(m_SelectUpEvent, GetThis(), new FWidgetEvent_Select(Mode));
+			InvokeEvent(m_SelectUpEvent, new FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_DOWN)
-			pUI->InvokeEvent(m_SelectDownEvent, GetThis(), new FWidgetEvent_Select(Mode));
+			InvokeEvent(m_SelectDownEvent, new FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_LEFT)
-			pUI->InvokeEvent(m_SelectLeftEvent, GetThis(), new FWidgetEvent_Select(Mode));
+			InvokeEvent(m_SelectLeftEvent, new FWidgetEvent_Select(Mode));
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
-			pUI->InvokeEvent(m_SelectRightEvent, GetThis(), new FWidgetEvent_Select(Mode));
+			InvokeEvent(m_SelectRightEvent, new FWidgetEvent_Select(Mode));
 	}
 }
 
@@ -102,7 +102,7 @@ void FSelectableWidget::SelectFromMouseEvent(FUserInterface* pUI, const FInputSt
 		FSharedPtr<FSelectableWidget> To = GetThis();
 
 		// Select a range
-		pUI->InvokeEvent(m_SelectRangeEvent, GetThis(), new FWidgetEvent_Select(From, To));
+		InvokeEvent(m_SelectRangeEvent, new FWidgetEvent_Select(From, To));
 	}
 	else
 	{
@@ -241,7 +241,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 	// Event
 	if (bAnyChanged && bInvokeEvent && m_SelectEvent && pUI)
 	{
-		pUI->InvokeEvent(m_SelectEvent, Widget, new FWidgetEvent);
+		Widget->InvokeEvent(m_SelectEvent, new FWidgetEvent);
 	}
 
 	// Safety check

@@ -23,12 +23,18 @@ class FWidgetEvent : public FClass
 public:
 	typedef FDelegate2<FUserInterface*, const FSharedPtr<FWidgetEvent>&, bool> LDelegate;
 
+	// Set event name
+	void SetName(const FStringHash& Name) { m_Name = Name; }
+	// Returns the event name
+	const FStringHash& GetName() const { return m_Name; }
+
 	// Set event source
 	void SetSource(const FSharedPtr<FWidget>& Source) { m_Source = Source; }
 	// Returns the widget that emitted this event
 	const FSharedPtr<FWidget>& GetSource() const { return m_Source; }
 
 private:
+	FStringHash m_Name;
 	FSharedPtr<FWidget> m_Source;
 };
 
@@ -51,11 +57,14 @@ class FWidgetEventHandler : public FClass
 public:
 	typedef FMap<uint32, FWidgetEventDelegate> LEventCallbackMap;
 
-	// Register an event
+	// Listen to an event
 	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&, bool bAsync = false);
-	//
+	// Listen to all events
+	void RegisterAll(const FWidgetEvent::LDelegate&);
+	// Returns a matching delegate to an event name
 	FWidgetEventDelegate* FindDelegate(const FStringHash& EventName);
 
 private:
 	LEventCallbackMap m_EventCallbacks;
+	FWidgetEventDelegate m_GlobalDelegate;
 };

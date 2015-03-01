@@ -46,8 +46,6 @@ public:
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
 	// Paint frame
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
-	// Returns the widget used for editing or displaying the property value
-	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 	// Returns all child widgets
@@ -55,10 +53,14 @@ public:
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
+	// Initialize widget
+	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&) { return true; }
 	// Callback when a property is changed
 	virtual void OnPropertyChanged();
 	// Returns true the value widget is expanded across the entire property field
 	virtual bool GetExpandedView(FTimestamp& rTimestamp) const { return false; }
+	// Returns the widget used for editing or displaying the property value
+	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 
 	// Set property
 	void SetProperty(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown);
@@ -217,6 +219,8 @@ public:
 	FPropertyWidgetComboBox();
 	~FPropertyWidgetComboBox();
 
+	// Initialize widget
+	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&);
 	// Returns the check box
 	virtual FSharedPtr<FWidget> GetValueWidget() const;
 

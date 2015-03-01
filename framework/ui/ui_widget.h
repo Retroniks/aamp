@@ -168,9 +168,9 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
 	// Invoke event
-	bool InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent);
+	bool InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent);
 	// Invoke event
-	bool InvokeEvent(FUserInterface* pUI, const FStringHash& NameHash, FWidgetEvent* pEvent);
+	bool InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWidgetEvent* pEvent);
 	// Invalidate rectangle
 	void InvalidateRect() const;
 

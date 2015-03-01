@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/widgets/ui_menu.h>
 #include <framework/ui/layouts/ui_stacklayout.h>
@@ -19,8 +20,8 @@ bool FComboBox::Construct(const FPropertyTreeHashKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
-	
-	SetText("<ComboBox>");
+
+	Properties.GetArrayValues("VALUES", m_Values);
 
 	return true;
 }
@@ -31,11 +32,13 @@ bool FComboBox::Construct(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 bool FComboBox::OnMouseClick(const FInputState& InputState, int Button)
 {
-	FButton::OnMouseClick(InputState, Button);
+	LSuperClass::OnMouseClick(InputState, Button);
 
-	auto Menu = CreateMenu();
-	auto LayerLayout = GetArranged().FindParent<FLayerLayout>();
-	Menu->Open(LayerLayout, GetThis());
+	const auto LayerLayout = GetArranged().FindParent<FLayerLayout>();
+
+	m_Menu = CreateMenu();
+	m_Menu->SetEventReceiver(GetThis());
+	m_Menu->Open(LayerLayout, GetThis());
 
 	return true;
 }
@@ -48,10 +51,32 @@ void FComboBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 {
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	if (GetStatus() == FButton::STATUS_DOWN)
-		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect + ivec2(1, 1));
+	ivec2 TextOffset;
+
+	if (m_Menu && m_Menu->IsOpen())
+	{
+		pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
+		TextOffset = ivec2(1, 1);
+	}
 	else
-		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
+
+	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FColor32& TextColor = GetTextColor(pStyleSheet);
+
+	pCanvas->PaintText(Rect + TextOffset, m_Values[m_iValue], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+
+	pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect + TextOffset);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetValue
+// Description: N/A
+// ----------------------------------------------------------------
+void FComboBox::SetValue(const int iValue)
+{
+	F_ASSERT(m_Values.IsValidIndex(iValue));
+	m_iValue = iValue;
 }
 
 // ----------------------------------------------------------------
@@ -62,13 +87,14 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 {
 	FSharedPtr<FStackLayout> StackLayout = FClassFactory::Create<FStackLayout>();
 
-	for (int i = 0; i < 10; i++)
+	for (int i = 0; i < m_Values.GetLength(); i++)
 	{
 		FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
-		Label->SetText("Item");
+		Label->SetText(m_Values[i]);
 
 		FSharedPtr<FMenuItemButton> Button = FClassFactory::Create<FMenuItemButton>();
 		Button->AddChild(Label);
+		Button->SetEvent("Test");
 		StackLayout->AddChild(Button);
 	}
 
@@ -76,4 +102,21 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 	Menu->SetChild(StackLayout);
 
 	return Menu;
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
+	{
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		const ivec2 Measure = pTextProcessor->Measure(m_Values[m_iValue], pFont, 0);
+
+		m_CachedDesiredSize.Refresh(pStyleSheet, Measure);
+	}
+
+	return m_CachedDesiredSize;
 }

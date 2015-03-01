@@ -280,10 +280,30 @@ const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 // Function:	InvokeEvent
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWidget::InvokeEvent(const FStringHash& NameHash, FWidgetEvent* pEvent)
+bool FWidget::InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent)
 {
 	F_ASSERT(IsArranged());
-	return InvokeEvent(GetUserInterface(), NameHash, pEvent);
+	return InvokeEvent(GetUserInterface(), EventName, pEvent);
+}
+
+// ----------------------------------------------------------------
+// Function:	InvokeEvent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWidgetEvent* pEvent)
+{
+	F_ASSERT(pEvent != nullptr);
+
+	if (EventName != F_HASH32_EMPTYSTRING)
+	{
+		FSharedPtr<FWidgetEvent> Event(pEvent);
+		Event->SetName(EventName);
+		Event->SetSource(GetThis());
+
+		return pUI->InvokeEvent(Event);
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -296,15 +316,6 @@ void FWidget::InvalidateRect() const
 	{
 		m_ArrangedWidget.GetUserInterface()->InvalidateRect(m_ArrangedWidget.GetRect());
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	InvokeEvent
-// Description: N/A
-// ----------------------------------------------------------------
-bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& NameHash, FWidgetEvent* pEvent)
-{
-	return pUI->InvokeEvent(NameHash, GetThis(), pEvent);
 }
 
 // ----------------------------------------------------------------

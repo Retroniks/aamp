@@ -26,6 +26,7 @@ F_CLASS_REGISTER(FMenuItemSeparator);
 // ----------------------------------------------------------------
 FMenu::FMenu()
 {
+	m_EventHandler.RegisterAll(FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnAny>(this));
 }
 
 // ----------------------------------------------------------------
@@ -86,6 +87,31 @@ bool FMenu::Close()
 		m_LayerLayout.Reset();
 		m_Layer.Reset();
 
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetEventReceiver
+// Description: N/A
+// ----------------------------------------------------------------
+void FMenu::SetEventReceiver(const FWeakPtr<FWidget>& EventReciever)
+{
+	m_EventReceiver = EventReciever;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnAny
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenu::Event_OnAny(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	auto EventReceiver = m_EventReceiver.Lock();
+	if (EventReceiver)
+	{
+		//EventReceiver->InvokeEvent(Event->GetName());
 		return true;
 	}
 
@@ -215,7 +241,7 @@ bool FMenuItemButton::OnMouseClick(const FInputState&, int Button)
 {
 	F_VERIFY( CloseMenu() );
 
-	InvokeEvent(m_Event, nullptr);
+	InvokeEvent(m_Event, new FWidgetEvent);
 
 	return true;
 }

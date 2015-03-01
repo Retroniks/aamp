@@ -24,7 +24,6 @@ class FUserInterface
 	{
 		FWidgetEvent::LDelegate m_Delegate;
 		FSharedPtr<FWidgetEvent> m_Event;
-		FStringHash m_Name;
 	};
 
 public:
@@ -40,7 +39,7 @@ public:
 	// Invalidate entire screen to force a repaint of everything
 	void InvalidateScreen();
 	// Invoke event
-	bool InvokeEvent(const FStringHash& EventName, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent);
+	bool InvokeEvent(const FSharedPtr<FWidgetEvent>& Event);
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
@@ -97,10 +96,10 @@ private:
 	// Notify widgets that they are removed from this user interface
 	void NotifyRemovedRecursively(const FSharedPtr<FWidget>&);
 
-	// TBA
-	bool FireWidgetEvent(const FStringHash& EventName, FWidgetEvent::LDelegate&, const FSharedPtr<FWidgetEvent>& Event);
-	// TBA
-	bool HandleWidgetEvent(const FStringHash& EventName, FWidgetEventDelegate*, const FSharedPtr<FWidgetEvent>& Event);
+	// Calls event delegate function
+	bool FireWidgetEvent(FWidgetEvent::LDelegate&, const FSharedPtr<FWidgetEvent>& Event);
+	// Call or queue an event
+	bool HandleWidgetEvent(FWidgetEventDelegate*, const FSharedPtr<FWidgetEvent>& Event);
 	// Handle mouse move event
 	void HandleMouseMove(const FInputState&);
 	// Handle mouse wheel event

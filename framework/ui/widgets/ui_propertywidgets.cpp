@@ -26,25 +26,19 @@ class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
 public:
 	virtual bool Construct(const FPropertyTreeStringKey& Template)
 	{
-		if (!Template.IsProperty("CONSTRAINTMIN"))
+		if (!Template.IsProperty("MIN"))
 		{
-			FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMin' key is missing from clamp property constraint\n");
+			FLog::Print("FGUIPropertyConstraint_Clamp: 'MIN' key is missing from clamp property constraint\n");
 			return false;
 		}
-		if (!Template.IsProperty("CONSTRAINTMAX"))
+		if (!Template.IsProperty("MAX"))
 		{
-			FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMax' key is missing from clamp property constraint\n");
+			FLog::Print("FGUIPropertyConstraint_Clamp: 'MAX' key is missing from clamp property constraint\n");
 			return false;
 		}
 
-		m_Min = Template.GetProperty("CONSTRAINTMIN");
-		m_Max = Template.GetProperty("CONSTRAINTMAX");
-
-		//if (PropertyType != m_Min.GetType() || PropertyType != m_Max.GetType())
-		//{
-		//	FLog::Print("FGUIPropertyConstraint_Clamp: 'ConstraintMin' and 'ConstraintMax' must match the value type\n");
-		//	return false;
-		//}
+		m_Min = Template.GetProperty("MIN");
+		m_Max = Template.GetProperty("MAX");
 
 		return true;
 	}
@@ -541,7 +535,7 @@ FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 
 	m_ComboBox = FClassFactory::Create<FComboBox>();
 	m_ComboBox->SetStyle("FPROPERTYWIDGET.VALUE");
-	m_ComboBox->SetEvent(EventName);
+//	m_ComboBox->SetEvent(EventName);
 
 	//m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
@@ -552,7 +546,22 @@ FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 // ----------------------------------------------------------------
 FPropertyWidgetComboBox::~FPropertyWidgetComboBox()
 {
+}
 
+// ----------------------------------------------------------------
+// Function:	SetWidgetProperties
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyTreeStringKey& Propeties)
+{
+	FArray<FString> Values;
+
+	if (!Propeties.GetArrayValues("VALUES", Values))
+		return false;
+
+	m_ComboBox->SetValues(Values);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -570,10 +579,10 @@ FSharedPtr<FWidget> FPropertyWidgetComboBox::GetValueWidget() const
 // ----------------------------------------------------------------
 void FPropertyWidgetComboBox::OnPropertyChanged()
 {
-	FString Value;
-	GetPropertyValue(Value);
+	int iValue;
+	GetPropertyValue(iValue);
 
-	m_ComboBox->SetText(Value);
+	m_ComboBox->SetValue(iValue);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

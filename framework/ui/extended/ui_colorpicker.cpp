@@ -84,7 +84,6 @@ static vec3 RGBToHSV(const FColor32& Color)
 // ----------------------------------------------------------------
 FColorWidget::FColorWidget()
 {
-	m_pUI = nullptr;
 	m_Color = F_COLOR_WHITE;
 	m_bPickable = true;
 
@@ -122,10 +121,7 @@ void FColorWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 bool FColorWidget::OnMouseClick(const FInputState&, int Button)
 {
 	if (m_bPickable)
-	{
-		m_pUI = GetUserInterface();
-		m_pUI->InvokeEvent("FColorWidget:OpenColorPicker", GetThis(), nullptr);
-	}
+		InvokeEvent("FColorWidget:OpenColorPicker", new FWidgetEvent);
 
 	return true;
 }
@@ -147,7 +143,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 	ColorPicker->OpenWindow(pUI, Layer, GetThis(), FLayer::LAYERSIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
 	if (ColorPicker->GetReturnCode() != FColorPicker::RETURNCODE_OK)
-		pUI->InvokeEvent("FColorWidget:SetColor", GetThis(), new FWidgetEvent_Parameter<FColor32>(PreviousColor) );
+		InvokeEvent("FColorWidget:SetColor", new FWidgetEvent_Parameter<FColor32>(PreviousColor) );
 
 	return true;
 }
@@ -177,8 +173,8 @@ void FColorWidget::SetColor(const FColor32& Color)
 	{
 		m_Color = Color;
 
-		if (m_pUI)
-			m_pUI->InvokeEvent("FColorWidget:OnColorChanged", GetThis(), nullptr);
+		if (IsArranged())
+			InvokeEvent("FColorWidget:OnColorChanged", new FWidgetEvent);
 	}
 }
 
@@ -238,7 +234,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int B
 	m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
 	ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
-	InvokeEvent(m_Event, nullptr);
+	InvokeEvent(m_Event, new FWidgetEvent);
 
 	return true;
 }
@@ -272,7 +268,7 @@ bool FColorPickerHSVComponent::OnMouseMove(const FInputState& InputState)
 		
 		m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
-		InvokeEvent(m_Event, nullptr);
+		InvokeEvent(m_Event, new FWidgetEvent);
 	}
 
 	return true;

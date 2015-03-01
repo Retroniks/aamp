@@ -8,14 +8,16 @@
 #include "ui_propertygrid.h"
 #include "ui_propertywidgets.h"
 
-const FStringKey F_TEMPLATE_KEY_KEY			= "Key";
-const FStringKey F_TEMPLATE_KEY_VALUE		= "Value";
-const FStringKey F_TEMPLATE_KEY_WIDGET		= "Widget";
-const FStringKey F_TEMPLATE_KEY_HIDDEN		= "bHidden";
-const FStringKey F_TEMPLATE_KEY_UNKNOWN		= "bUnknown";
-const FStringKey F_TEMPLATE_KEY_READONLY	= "bReadOnly";
-const FStringKey F_TEMPLATE_KEY_CONSTRAINT	= "Constraint";
-const FStringKey F_TEMPLATE_KEY_DISPLAYNAME	= "DisplayName";
+const FStringKey F_TEMPLATE_KEY_KEY = "Key";
+const FStringKey F_TEMPLATE_KEY_VALUE = "Value";
+const FStringKey F_TEMPLATE_KEY_WIDGET = "Widget";
+const FStringKey F_TEMPLATE_KEY_WIDGET_TYPE = "Type";
+const FStringKey F_TEMPLATE_KEY_HIDDEN = "bHidden";
+const FStringKey F_TEMPLATE_KEY_UNKNOWN = "bUnknown";
+const FStringKey F_TEMPLATE_KEY_READONLY = "bReadOnly";
+const FStringKey F_TEMPLATE_KEY_DISPLAYNAME = "DisplayName";
+const FStringKey F_TEMPLATE_KEY_CONSTRAINT = "Constraint";
+const FStringKey F_TEMPLATE_KEY_CONSTRAINT_TYPE = "Type";
 
 F_CLASS_REGISTER(FPropertyGrid);
 
@@ -164,17 +166,24 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 		if (!bHidden)
 		{
 			FSharedPtr<FPropertyWidget> PropertyWidget;
-			FString WidgetType;
 
-			if (Template.GetValue(F_TEMPLATE_KEY_WIDGET, WidgetType))
+			if (Template.IsContainer(F_TEMPLATE_KEY_WIDGET))
 			{
-				// Using specified widget class
+				const auto& WidgetProperties = Template.GetContainer(F_TEMPLATE_KEY_WIDGET);
+
+				FString WidgetType;
+				F_VERIFY(WidgetProperties.GetValue(F_TEMPLATE_KEY_WIDGET_TYPE, WidgetType));
+
+				// Create custom widget class
 				PropertyWidget = FClassFactory::Create("FPropertyWidget" + WidgetType);
 				F_ASSERT(PropertyWidget != nullptr);
+
+				// Initialize widget
+				PropertyWidget->SetWidgetProperties(WidgetProperties);
 			}
 			else
 			{
-				// Using default widget class
+				// Create a default widget class
 				switch (ValueProperty.GetType())
 				{
 				case FProperty::T_BOOL:
@@ -190,12 +199,17 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 			}
 
 			// Create constraint if any
-			if (Template.IsProperty(F_TEMPLATE_KEY_CONSTRAINT))
+			if (Template.IsContainer(F_TEMPLATE_KEY_CONSTRAINT))
 			{
-				const FString ClassName = "FPropertyWidgetConstraint_" + Template.GetValue<FString>(F_TEMPLATE_KEY_CONSTRAINT);
+				const auto& ConstraintProperties = Template.GetContainer(F_TEMPLATE_KEY_CONSTRAINT);
+
+				FString ConstraintType;
+				F_VERIFY(ConstraintProperties.GetValue(F_TEMPLATE_KEY_CONSTRAINT_TYPE, ConstraintType));
+
+				const FString ClassName = "FPropertyWidgetConstraint_" + ConstraintType;
 				FSharedPtr<FPropertyWidgetConstraint> Constraint = FClassFactory::Create(ClassName);
 
-				if (Constraint && Constraint->Construct(Template))
+				if (Constraint && Constraint->Construct(ConstraintProperties))
 					PropertyWidget->SetConstraint(Constraint);
 			}
 
@@ -246,7 +260,7 @@ ivec2 FPropertyGrid::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextP
 // ----------------------------------------------------------------
 void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 {
-	F_ASSERT2(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
+	F_ASSERT2(Property.GetType() == GetProperty(Key).GetType(), "ConstraintType mismatch");
 
 #ifdef TEST_REMOVE_UNCHANGED
 	if (m_DefaultProperties.GetProperty(Key) == Property)

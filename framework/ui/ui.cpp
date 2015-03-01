@@ -94,7 +94,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 	if (m_QueuedWidgetEvents.GetLength() > 0)
 	{
 		for (int i = 0; i < m_QueuedWidgetEvents.GetLength(); i++)
-			FireWidgetEvent(m_QueuedWidgetEvents[i].m_Name, m_QueuedWidgetEvents[i].m_Delegate, m_QueuedWidgetEvents[i].m_Event);
+			FireWidgetEvent(m_QueuedWidgetEvents[i].m_Delegate, m_QueuedWidgetEvents[i].m_Event);
 
 		m_QueuedWidgetEvents.Clear();
 	}
@@ -205,21 +205,22 @@ void FUserInterface::InvalidateScreen()
 // Function:	InvokeEvent
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUserInterface::InvokeEvent(const FStringHash& EventName, const FSharedPtr<FWidget>& Source, FWidgetEvent* pEvent)
+bool FUserInterface::InvokeEvent(const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FWidgetEvent> Event;
-	Event.Reset(pEvent ? pEvent : new FWidgetEvent);
-	Event->SetSource(Source);
+	F_ASSERT2(Event->GetName() != F_HASH32_EMPTYSTRING, "Event is missing a name");
+	F_ASSERT2(Event->GetSource() != nullptr, "Event is missing a source");
+
+	const FStringHash& EventName = Event->GetName();
 
 	// Acquire mutex
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	// Find the first event handler by searching upwards
-	FSharedPtr<FWidget> Widget = Source;
+	FSharedPtr<FWidget> Widget = Event->GetSource();
 	while (Widget)
 	{
 		FWidgetEventHandler* pEventHandler = Widget->GetEventHandler();
-		if (pEventHandler && HandleWidgetEvent(EventName, pEventHandler->FindDelegate(EventName), Event))
+		if (pEventHandler && HandleWidgetEvent(pEventHandler->FindDelegate(EventName), Event))
 			return true;
 
 		Widget = Widget->GetArranged().GetParent().Lock();
@@ -236,7 +237,7 @@ bool FUserInterface::InvokeEvent(const FStringHash& EventName, const FSharedPtr<
 // Function:	HandleWidgetEvent
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUserInterface::HandleWidgetEvent(const FStringHash& EventName, FWidgetEventDelegate* pEventDelegate, const FSharedPtr<FWidgetEvent>& Event)
+bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, const FSharedPtr<FWidgetEvent>& Event)
 {
 	if (pEventDelegate)
 	{
@@ -256,14 +257,13 @@ bool FUserInterface::HandleWidgetEvent(const FStringHash& EventName, FWidgetEven
 			LQueuedWidgetEvent QueuedEvent;
 			QueuedEvent.m_Delegate = pEventDelegate->m_Delegate;
 			QueuedEvent.m_Event = Event;
-			QueuedEvent.m_Name = EventName;
 			m_QueuedWidgetEvents.PushBack(QueuedEvent);
 
 			return true;
 		}
 		else
 		{
-			return FireWidgetEvent(EventName, pEventDelegate->m_Delegate, Event);
+			return FireWidgetEvent(pEventDelegate->m_Delegate, Event);
 		}
 	}
 
@@ -274,7 +274,7 @@ bool FUserInterface::HandleWidgetEvent(const FStringHash& EventName, FWidgetEven
 // Function:	FireWidgetEvent
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUserInterface::FireWidgetEvent(const FStringHash& EventName, FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
+bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
 {
 #ifndef F_CONFIG_RELEASE
 	const fp32 TimeThresholdMsec = 10.0f;
@@ -288,7 +288,7 @@ bool FUserInterface::FireWidgetEvent(const FStringHash& EventName, FWidgetEvent:
 #ifndef F_CONFIG_RELEASE
 	const fp32 ElapsedMsec = (fp32)Timer.Stop() * 1000.0f;
 	if (ElapsedMsec > TimeThresholdMsec)
-		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", EventName.GetString().GetPtr(), ElapsedMsec);
+		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetString().GetPtr(), ElapsedMsec);
 #endif
 
 	return bReturnValue;

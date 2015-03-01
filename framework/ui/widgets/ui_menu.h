@@ -28,6 +28,8 @@ public:
 	virtual void OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
 	// Called when no child widget no longer have focus
 	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
+	// Returns the UI event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
 	// Open popup menu
 	void Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative);
@@ -35,11 +37,18 @@ public:
 	bool Close();
 	// Returns true if open
 	bool IsOpen() const { return m_Layer.Lock() != nullptr; }
+	// Set widget that will receive all events
+	void SetEventReceiver(const FWeakPtr<FWidget>&);
 
 	// Create a new menu instance
 	static FSharedPtr<FMenu> New(FUserInterface*, const FStringHash& MenuName);
 
 private:
+	// Redirects all events to owner widget
+	bool Event_OnAny(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+
+	FWidgetEventHandler m_EventHandler;
+	FWeakPtr<FWidget> m_EventReceiver;
 	FWeakPtr<FLayerLayout> m_LayerLayout;
 	FWeakPtr<FLayer> m_Layer;
 };
@@ -86,6 +95,9 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button);
+
+	// Sets the event to invoke when clicking this button
+	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 
 private:
 	FStringHash m_Event;

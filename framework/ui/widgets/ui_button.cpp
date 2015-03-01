@@ -65,12 +65,12 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	if (m_Type == TYPE_STANDARD || m_Type == TYPE_TOGGLE)
 	{
 		if (m_Status == STATUS_DOWN)
+		{
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
+			TextOffset = ivec2(1, 1);
+		}
 		else
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
-
-		if (m_Status == STATUS_DOWN)
-			TextOffset = ivec2(1);
 	}
 	else if (m_Type == TYPE_TAB)
 	{

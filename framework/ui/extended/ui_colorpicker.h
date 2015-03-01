@@ -45,8 +45,6 @@ private:
 	// Async event that is called when color picker is closed
 	bool Event_SetColor(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
-	// Pointer to user interface
-	FUserInterface* m_pUI;
 	// Event handler
 	FWidgetEventHandler m_EventHandler;
 	// Current color
