@@ -111,7 +111,7 @@ bool FMenu::Event_OnAny(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Eve
 	auto EventReceiver = m_EventReceiver.Lock();
 	if (EventReceiver)
 	{
-		//EventReceiver->InvokeEvent(Event->GetName());
+		GetUserInterface()->InvokeEvent(EventReceiver, Event);
 		return true;
 	}
 

@@ -300,7 +300,7 @@ bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWi
 		Event->SetName(EventName);
 		Event->SetSource(GetThis());
 
-		return pUI->InvokeEvent(Event);
+		return pUI->InvokeEvent(GetThis(), Event);
 	}
 
 	return false;

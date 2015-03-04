@@ -57,6 +57,8 @@ class FWidgetEventHandler : public FClass
 public:
 	typedef FMap<uint32, FWidgetEventDelegate> LEventCallbackMap;
 
+	// Clear all registered events
+	void Clear();
 	// Listen to an event
 	void Register(const FStringHash& EventName, const FWidgetEvent::LDelegate&, bool bAsync = false);
 	// Listen to all events

@@ -25,22 +25,38 @@ public:
 	virtual bool OnMouseClick(const FInputState&, int Button);
 	// Paint combo box
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Returns the event handler
+	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
 
-	// TBA
-	void SetValue(const int iValue);
+	// Sets the event to invoke when changing the value
+	void SetEvent(const FStringHash& Event) { m_Event = Event; }
+	// Set selected dropdown value index
+	void SetSelected(const int iValue);
 	// Set dropdown values
-	void SetValues(const FArray<FString>& Values) { m_Values = Values; }
+	void SetDropDownValues(const FArray<FString>& Values) { m_Values = Values; }
+
+	// Returns the index to the selected value or -1 for a user-entered value
+	int GetSelected() const { return m_iSelected; }
 
 private:
 	// Calculates the buttons desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+
+	// Set value event
+	bool Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Create menu for selecting item
 	FSharedPtr<FMenu> CreateMenu();
+	// Generates an event name from an menu item index
+	FStringHash GetMenuItemEventName(int iItem);
 
 private:
-	FArray<FString> m_Values;
-	FSharedPtr<FMenu> m_Menu;
-	int m_iValue;
-
 	mutable FCachedDesiredSize m_CachedDesiredSize;
+
+	FWidgetEventHandler m_EventHandler;
+	FSharedPtr<FMenu> m_Menu;
+	FArray<FString> m_Values;
+	FStringHash m_Event;
+
+	// Index to the selected value or -1 for a user-entered value
+	int m_iSelected;
 };

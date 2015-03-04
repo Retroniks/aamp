@@ -205,10 +205,10 @@ void FUserInterface::InvalidateScreen()
 // Function:	InvokeEvent
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUserInterface::InvokeEvent(const FSharedPtr<FWidgetEvent>& Event)
+bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event)
 {
-	F_ASSERT2(Event->GetName() != F_HASH32_EMPTYSTRING, "Event is missing a name");
-	F_ASSERT2(Event->GetSource() != nullptr, "Event is missing a source");
+	F_ASSERT2(Event->GetName() != F_HASH32_EMPTYSTRING, "No event name set");
+	F_ASSERT2(Event->GetSource() != nullptr, "No event source set");
 
 	const FStringHash& EventName = Event->GetName();
 
@@ -216,7 +216,7 @@ bool FUserInterface::InvokeEvent(const FSharedPtr<FWidgetEvent>& Event)
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	// Find the first event handler by searching upwards
-	FSharedPtr<FWidget> Widget = Event->GetSource();
+	FSharedPtr<FWidget> Widget = Target;
 	while (Widget)
 	{
 		FWidgetEventHandler* pEventHandler = Widget->GetEventHandler();

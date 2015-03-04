@@ -487,18 +487,6 @@ FSharedPtr<FWidget> FPropertyWidgetCheckBox::GetValueWidget() const
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_CheckBoxChange
-// Description: N/A
-// ----------------------------------------------------------------
-bool FPropertyWidgetCheckBox::Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
-{
-	FSharedPtr<FCheckBox::LEventClass> EventCheckBox = Event;
-	bool bChecked = EventCheckBox->GetParameter() == FCheckBox::STATUS_CHECKED;
-	SetPropertyValue(bChecked);
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Function:	OnPropertyChanged
 // Description: N/A
 // ----------------------------------------------------------------
@@ -521,6 +509,18 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 	}
 }
 
+// ----------------------------------------------------------------
+// Function:	Event_CheckBoxChange
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetCheckBox::Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FSharedPtr<FCheckBox::LEventClass> EventCheckBox = Event;
+	const bool bChecked = EventCheckBox->GetParameter() == FCheckBox::STATUS_CHECKED;
+	SetPropertyValue(bChecked);
+	return true;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 F_CLASS_REGISTER(FPropertyWidgetComboBox);
@@ -535,9 +535,9 @@ FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 
 	m_ComboBox = FClassFactory::Create<FComboBox>();
 	m_ComboBox->SetStyle("FPROPERTYWIDGET.VALUE");
-//	m_ComboBox->SetEvent(EventName);
+	m_ComboBox->SetEvent(EventName);
 
-	//m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
+	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ComboValueChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -559,7 +559,7 @@ bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyTreeStringKey& 
 	if (!Propeties.GetArrayValues("VALUES", Values))
 		return false;
 
-	m_ComboBox->SetValues(Values);
+	m_ComboBox->SetDropDownValues(Values);
 
 	return true;
 }
@@ -582,7 +582,17 @@ void FPropertyWidgetComboBox::OnPropertyChanged()
 	int iValue;
 	GetPropertyValue(iValue);
 
-	m_ComboBox->SetValue(iValue);
+	m_ComboBox->SetSelected(iValue);
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_ComboValueChanged
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetComboBox::Event_ComboValueChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	SetPropertyValue(m_ComboBox->GetSelected());
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -624,22 +634,8 @@ FSharedPtr<FWidget> FPropertyWidgetColor::GetValueWidget() const
 // ----------------------------------------------------------------
 ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+	const ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 	return ivec2(LayoutSize.x, NameDesiredSize.y);
-}
-
-// ----------------------------------------------------------------
-// Function:	Event_OnColorChanged
-// Description: N/A
-// ----------------------------------------------------------------
-bool FPropertyWidgetColor::Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
-{
-	FSharedPtr<FColorWidget> ColorWidget = Event->GetSource();
-	const FColor32& Color = ColorWidget->GetColor();
-
-	SetPropertyValue(vec3(Color));
-
-	return true;
 }
 
 // ----------------------------------------------------------------
@@ -654,4 +650,18 @@ void FPropertyWidgetColor::OnPropertyChanged()
 	GetPropertyValue(Color);
 
 	m_ColorWidget->SetColor(Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnColorChanged
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetColor::Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FSharedPtr<FColorWidget> ColorWidget = Event->GetSource();
+	const FColor32& Color = ColorWidget->GetColor();
+
+	SetPropertyValue(vec3(Color));
+
+	return true;
 }

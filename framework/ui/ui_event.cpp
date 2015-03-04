@@ -9,6 +9,16 @@
 #include "ui.h"
 
 // ----------------------------------------------------------------
+// Function:	Clear
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidgetEventHandler::Clear()
+{
+	m_GlobalDelegate = FWidgetEventDelegate();
+	m_EventCallbacks.Clear();
+}
+
+// ----------------------------------------------------------------
 // Function:	Register
 // Description: N/A
 // ----------------------------------------------------------------

@@ -198,10 +198,10 @@ public:
 	virtual FSharedPtr<FWidget> GetValueWidget() const;
 
 private:
-	// Check box change event
-	bool Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
+	// Check box change event
+	bool Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 	// Editable property value
 	FSharedPtr<FCheckBox> m_CheckBox;
@@ -227,6 +227,8 @@ public:
 private:
 	// Callback when a property is changed
 	void OnPropertyChanged();
+	// Combo box value changed event
+	bool Event_ComboValueChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 	// Editable property value
 	FSharedPtr<FComboBox> m_ComboBox;
@@ -250,10 +252,10 @@ public:
 	virtual FSharedPtr<FWidget> GetValueWidget() const;
 
 private:
-	// Color changed event
-	bool Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Callback when a property is changed
 	void OnPropertyChanged();
+	// Color changed event
+	bool Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 	// Editable property value
 	FSharedPtr<FColorWidget> m_ColorWidget;

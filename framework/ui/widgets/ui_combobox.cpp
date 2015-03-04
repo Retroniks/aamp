@@ -23,6 +23,8 @@ bool FComboBox::Construct(const FPropertyTreeHashKey& Properties)
 
 	Properties.GetArrayValues("VALUES", m_Values);
 
+	m_Event = Properties.GetValue<FString>("EVENT", "");
+
 	return true;
 }
 
@@ -64,44 +66,19 @@ void FComboBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FColor32& TextColor = GetTextColor(pStyleSheet);
 
-	pCanvas->PaintText(Rect + TextOffset, m_Values[m_iValue], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(Rect + TextOffset, m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 
 	pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect + TextOffset);
 }
 
 // ----------------------------------------------------------------
-// Function:	SetValue
+// Function:	SetSelected
 // Description: N/A
 // ----------------------------------------------------------------
-void FComboBox::SetValue(const int iValue)
+void FComboBox::SetSelected(const int iValue)
 {
 	F_ASSERT(m_Values.IsValidIndex(iValue));
-	m_iValue = iValue;
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateMenu
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FMenu> FComboBox::CreateMenu()
-{
-	FSharedPtr<FStackLayout> StackLayout = FClassFactory::Create<FStackLayout>();
-
-	for (int i = 0; i < m_Values.GetLength(); i++)
-	{
-		FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
-		Label->SetText(m_Values[i]);
-
-		FSharedPtr<FMenuItemButton> Button = FClassFactory::Create<FMenuItemButton>();
-		Button->AddChild(Label);
-		Button->SetEvent("Test");
-		StackLayout->AddChild(Button);
-	}
-
-	FSharedPtr<FMenu> Menu = FClassFactory::Create<FMenu>();
-	Menu->SetChild(StackLayout);
-
-	return Menu;
+	m_iSelected = iValue;
 }
 
 // ----------------------------------------------------------------
@@ -113,10 +90,77 @@ ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const ivec2 Measure = pTextProcessor->Measure(m_Values[m_iValue], pFont, 0);
+		const ivec2 Measure = pTextProcessor->Measure(m_Values[m_iSelected], pFont, 0);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, Measure);
 	}
 
 	return m_CachedDesiredSize;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_SetValue
+// Description: N/A
+// ----------------------------------------------------------------
+bool FComboBox::Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	F_ASSERT(Event->GetSource()->IsClass<FMenuItemButton>());
+
+	for (int iValue = 0; iValue < m_Values.GetLength(); iValue++)
+	{
+		if (Event->GetName() == GetMenuItemEventName(iValue))
+		{
+			SetSelected(iValue);
+
+			if (IsArranged())
+				InvokeEvent(m_Event, new FWidgetEvent);
+
+			break;
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateMenu
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FMenu> FComboBox::CreateMenu()
+{
+	m_EventHandler.Clear();
+
+	// Create stack layout forming the menu
+	auto StackLayout = FClassFactory::Create<FStackLayout>();
+
+	for (int iValue = 0; iValue < m_Values.GetLength(); iValue++)
+	{
+		const FStringHash EventName = GetMenuItemEventName(iValue);
+
+		// Create menu item widgets
+		auto Label = FClassFactory::Create<FLabel>();
+		Label->SetText(m_Values[iValue]);
+
+		auto Button = FClassFactory::Create<FMenuItemButton>();
+		Button->AddChild(Label);
+		Button->SetEvent(EventName);
+		StackLayout->AddChild(Button);
+
+		// Register click event
+		m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SetValue>(this));
+	}
+
+	auto Menu = FClassFactory::Create<FMenu>();
+	Menu->SetChild(StackLayout);
+
+	return Menu;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetMenuItemEventName
+// Description: N/A
+// ----------------------------------------------------------------
+FStringHash FComboBox::GetMenuItemEventName(int iItem)
+{
+	return FStringFormat("FComboBox:SelectMenuItem_%iValue", iItem);
 }

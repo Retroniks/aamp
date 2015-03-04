@@ -39,7 +39,7 @@ public:
 	// Invalidate entire screen to force a repaint of everything
 	void InvalidateScreen();
 	// Invoke event
-	bool InvokeEvent(const FSharedPtr<FWidgetEvent>& Event);
+	bool InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event);
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
