@@ -36,5 +36,6 @@ protected:
 private:
 	FString m_Text;
 	FHashKey m_IconName;
+
 	mutable FCachedDesiredSize m_CachedDesiredSize;
 };

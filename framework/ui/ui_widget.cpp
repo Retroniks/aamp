@@ -254,7 +254,7 @@ bool FWidget::OnHitTest(const ivec2& Position) const
 void FWidget::OnFocus()
 {
 	if (m_FocusEvent)
-		InvokeEvent(m_FocusEvent, nullptr);
+		InvokeEvent(m_FocusEvent, new FWidgetEvent);
 }
 
 // ----------------------------------------------------------------
@@ -264,7 +264,7 @@ void FWidget::OnFocus()
 void FWidget::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
 	if (m_FocusLostEvent)
-		InvokeEvent(m_FocusLostEvent, nullptr);
+		InvokeEvent(m_FocusLostEvent, new FWidgetEvent);
 }
 
 // ----------------------------------------------------------------

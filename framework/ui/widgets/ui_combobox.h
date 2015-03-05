@@ -50,8 +50,6 @@ private:
 	FStringHash GetMenuItemEventName(int iItem);
 
 private:
-	mutable FCachedDesiredSize m_CachedDesiredSize;
-
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<FMenu> m_Menu;
 	FArray<FString> m_Values;
@@ -59,4 +57,6 @@ private:
 
 	// Index to the selected value or -1 for a user-entered value
 	int m_iSelected;
+
+	mutable FCachedDesiredSize m_CachedDesiredSize;
 };

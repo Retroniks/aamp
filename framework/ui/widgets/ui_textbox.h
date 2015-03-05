@@ -77,7 +77,6 @@ private:
 	FString m_Text;
 	FStringHash m_TypeEvent;
 	FFlagField<LTextBoxFlag> m_TextBoxFlags;
-	mutable FCachedDesiredSize m_CachedDesiredSize;
 
 	fp64 m_CaretBlinkStart;
 
@@ -85,5 +84,7 @@ private:
 	int32 m_SelectionStart;
 
 	bool m_bDoSelect;
+
 	mutable bool m_bTextClippedLastPaint;
+	mutable FCachedDesiredSize m_CachedDesiredSize;
 };

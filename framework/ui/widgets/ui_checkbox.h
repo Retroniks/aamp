@@ -52,5 +52,6 @@ private:
 	LStatus m_Status;
 	FString m_Text;
 	FStringHash m_Event;
+	
 	mutable FCachedDesiredSize m_CachedDesiredSize;
 };

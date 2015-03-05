@@ -36,5 +36,6 @@ protected:
 
 private:
 	FString m_Text;
+
 	mutable FCachedDesiredSize m_CachedDesiredSize;
 };
