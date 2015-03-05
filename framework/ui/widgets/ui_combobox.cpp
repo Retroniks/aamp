@@ -13,6 +13,23 @@
 F_CLASS_REGISTER(FComboBox);
 
 // ----------------------------------------------------------------
+// Function:	FComboBox
+// Description: N/A
+// ----------------------------------------------------------------
+FComboBox::FComboBox()
+{
+	m_iSelected = -1;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FComboBox
+// Description: N/A
+// ----------------------------------------------------------------
+FComboBox::~FComboBox()
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
@@ -66,7 +83,8 @@ void FComboBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FColor32& TextColor = GetTextColor(pStyleSheet);
 
-	pCanvas->PaintText(Rect + TextOffset, m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	if (m_Values.IsValidIndex(m_iSelected))
+		pCanvas->PaintText(Rect + TextOffset, m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 
 	pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect + TextOffset);
 }
@@ -90,7 +108,10 @@ ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const ivec2 Measure = pTextProcessor->Measure(m_Values[m_iSelected], pFont, 0);
+		const ivec2 Measure = ivec2(0, 0);
+		
+		if (m_Values.IsValidIndex(m_iSelected))
+			pTextProcessor->Measure(m_Values[m_iSelected], pFont, 0);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, Measure);
 	}

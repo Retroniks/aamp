@@ -19,6 +19,9 @@ class FComboBox : public FWidget
 	F_CLASS_DECLARE(FComboBox, FWidget);
 
 public:
+	FComboBox();
+	~FComboBox();
+
 	// Construct combo box
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Mouse click event
