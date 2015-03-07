@@ -21,11 +21,11 @@
 		</Expand>
 	</Type>
 	<Type Name="FPath">
-		<DisplayString>{{{m_Path.m_Array.m_pData,s}}}</DisplayString>
+		<DisplayString>{m_Path.m_Array.m_pData,s}</DisplayString>
 		<StringView>m_Path.m_Array.m_pData,s</StringView>
 	</Type>
 	<Type Name="FString">
-		<DisplayString>{{{m_Array.m_pData,s}}}</DisplayString>
+		<DisplayString>{m_Array.m_pData,s}</DisplayString>
 		<StringView>m_Array.m_pData,s</StringView>
 	</Type>
 	<Type Name="FHashKey">
@@ -66,8 +66,8 @@
 	</Type>
 	<Type Name="FPropertyNode&lt;*&gt;">
 		<DisplayString Condition="m_pContainer != 0">{m_pContainer,na}</DisplayString>
-		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength == 0">{m_pProperty,na} </DisplayString>
-		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength > 0">{m_pProperty,[m_nArrayLength]na} </DisplayString>
+		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength == 0">{m_pProperty,na}</DisplayString>
+		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength > 0">{m_pProperty,[m_nArrayLength]na}</DisplayString>
 		<Expand>
 			<ExpandedItem Condition="m_pContainer != 0">m_pContainer</ExpandedItem>
 			<ExpandedItem Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength == 0">m_pProperty</ExpandedItem>
@@ -83,6 +83,27 @@
 				<Size>m_Nodes.m_Array.m_Length</Size>
 				<ValuePointer>m_Nodes.m_Array.m_pData</ValuePointer>
 			</ArrayItems>
+		</Expand>
+	</Type>
+	<Type Name="FAtomic32">
+		<DisplayString>{m_Value}</DisplayString>
+	</Type>
+	<Type Name="FWeakPtr&lt;*&gt;">
+		<DisplayString Condition="m_pRefCount == 0">nullptr</DisplayString>
+		<DisplayString Condition="m_pRefCount != 0">{m_pPtr,na}</DisplayString>
+		<Expand>
+			<Item Name="[Object]" Condition="m_pRefCount != 0">m_pPtr,na</Item>
+			<Item Name="[Hard Count]" Condition="m_pRefCount != 0">m_pRefCount->m_Hard.m_Value</Item>
+			<Item Name="[Weak Count]" Condition="m_pRefCount != 0">m_pRefCount->m_Weak.m_Value</Item>
+		</Expand>
+	</Type>
+	<Type Name="FSharedPtr&lt;*&gt;">
+		<DisplayString Condition="m_pRefCount == 0">nullptr</DisplayString>
+		<DisplayString Condition="m_pRefCount != 0">{m_pPtr,na}</DisplayString>
+		<Expand>
+			<Item Name="[Object]" Condition="m_pRefCount != 0">m_pPtr,na</Item>
+			<Item Name="[Hard Count]" Condition="m_pRefCount != 0">m_pRefCount->m_Hard.m_Value</Item>
+			<Item Name="[Weak Count]" Condition="m_pRefCount != 0">m_pRefCount->m_Weak.m_Value</Item>
 		</Expand>
 	</Type>
 </AutoVisualizer>
