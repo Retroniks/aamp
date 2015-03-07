@@ -100,6 +100,16 @@ void FComboBox::SetSelected(const int iValue)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetSelected
+// Description: N/A
+// ----------------------------------------------------------------
+void FComboBox::SetSelected(const FString& Value)
+{
+	m_iSelected = m_Values.Find(Value);
+	F_ASSERT(m_iSelected != F_ARRAY_INVALID_POSITION);
+}
+
+// ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------

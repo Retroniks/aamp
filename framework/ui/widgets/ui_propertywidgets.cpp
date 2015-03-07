@@ -579,10 +579,20 @@ FSharedPtr<FWidget> FPropertyWidgetComboBox::GetValueWidget() const
 // ----------------------------------------------------------------
 void FPropertyWidgetComboBox::OnPropertyChanged()
 {
-	int iValue;
-	GetPropertyValue(iValue);
-
-	m_ComboBox->SetSelected(iValue);
+	if (m_Type == FProperty::T_STRING)
+	{
+		FString Value;
+		GetPropertyValue(Value);
+		m_ComboBox->SetSelected(Value);
+	}
+	else if (m_Type == FProperty::T_INT32)
+	{
+		int iValue;
+		GetPropertyValue(iValue);
+		m_ComboBox->SetSelected(iValue);
+	}
+	else
+		F_ASSERT2(false, "Unsupported property value for combobox widget, must be either int or string.");
 }
 
 // ----------------------------------------------------------------
@@ -591,7 +601,13 @@ void FPropertyWidgetComboBox::OnPropertyChanged()
 // ----------------------------------------------------------------
 bool FPropertyWidgetComboBox::Event_ComboValueChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	SetPropertyValue(m_ComboBox->GetSelected());
+	if (m_Type == FProperty::T_STRING)
+		SetPropertyValue(m_ComboBox->GetSelectedValue());
+	else if (m_Type == FProperty::T_INT32)
+		SetPropertyValue(m_ComboBox->GetSelectedIndex());
+	else
+		F_ASSERT2(false, "Unsupported property value for combobox widget, must be either int or string.");
+
 	return true;
 }
 

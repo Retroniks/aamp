@@ -89,6 +89,8 @@ public:
 	const FSharedPtr<FWidget>& GetRootWidget() const { return m_RootWidget; }
 	// Returns a flattened list of all expanded children
 	void GetFlattenedArray(FArray<FSharedPtr<FWidget>>& rList);
+	// Returns the number of children
+	int GetNumChildren() const { return m_Children.GetLength(); }
 
 private:
 	// Event sent by FSelectableWidget

@@ -35,11 +35,15 @@ public:
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Set selected dropdown value index
 	void SetSelected(const int iValue);
+	// Set selected dropdown value. Must be one of the values previously set with SetDropDownValues
+	void SetSelected(const FString& Value);
 	// Set dropdown values
 	void SetDropDownValues(const FArray<FString>& Values) { m_Values = Values; }
 
 	// Returns the index to the selected value or -1 for a user-entered value
-	int GetSelected() const { return m_iSelected; }
+	int GetSelectedIndex() const { return m_iSelected; }
+	// Returns the selected value
+	const FString& GetSelectedValue() const { return m_Values[m_iSelected]; }
 
 private:
 	// Calculates the buttons desired size
