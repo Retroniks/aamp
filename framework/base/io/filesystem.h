@@ -56,6 +56,8 @@ public:
 	static bool FileCopy(const FString& SourceFile, const FString& DestinationFile);
 	// Delete a file
 	static bool FileDelete(const FString& File);
+	// Rename a file. If the new file already exists it will be overwritten
+	static bool FileRename(const FString& OldFile, const FString& NewFile);
 	// Returns file timestamp
 	static uint64 FileTimestamp(const FString& File);
 	

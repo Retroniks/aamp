@@ -138,6 +138,16 @@ bool FFileSystem::FileDelete(const FString& File)
 	return remove(File.GetPtr()) == 0;
 }
 
+// ----------------------------------------------------------------
+// Function:	FileRename
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFileSystem::FileRename(const FString& OldFile, const FString& NewFile)
+{
+	FileDelete(NewFile);
+	return rename(OldFile.GetPtr(), NewFile.GetPtr()) == 0;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
