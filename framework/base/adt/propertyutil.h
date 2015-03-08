@@ -215,7 +215,6 @@ bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString
 {
 	for (int i = Stack.GetLength() - 2; i >= 0; i--)
 	{
-		const auto pNode = Stack[i]->GetNode(Key);
 		if (Stack[i]->IsContainer(Key))
 		{
 			const FPropertyTree<T>& Super = Stack[i]->GetContainer(Key);

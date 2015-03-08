@@ -59,8 +59,6 @@ void FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 {
 	if (ScanCode.IsPress())
 	{
-		FUserInterface* pUI = GetUserInterface();
-
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, true);
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
 

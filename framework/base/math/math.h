@@ -216,7 +216,7 @@ T FMath::BoingStep(T Min, T Max, T Value)
 		return T(1);
 
 	T t = (Value - Min) / (Max - Min);
-	return Sin((t * (T)F_FP64_PI * ((T)0.2 + (T)2.5 * t * t * t)) * FPow((T)1 - t, (T)2.2) + t) * ((T)1 + ((T)1.2 * ((T)1 - t)));
+	return Sin((t * (T)FMath::PI * ((T)0.2 + (T)2.5 * t * t * t)) * FPow((T)1 - t, (T)2.2) + t) * ((T)1 + ((T)1.2 * ((T)1 - t)));
 }
 
 // ----------------------------------------------------------------

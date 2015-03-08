@@ -417,7 +417,6 @@ bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidge
 {
 	const FArrangedWidget& SelectedArranged = Event->GetSource()->GetArranged();
 	const FSharedPtr<FWidget> Parent = SelectedArranged.GetParent().Lock();
-	const FArrangedWidget& ParentArranged = Parent->GetArranged();
 
 	FSharedPtr<FTreeWidget> ParentTreeWidget = Parent.DynamicCast<FTreeWidget>();
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
