@@ -51,7 +51,7 @@ public:
 	bool EnclosesBoundBox(const FBoundBox& BoundBox) const;
 
 	// Transform corner vertices and set this box to be the bounds of the transformed vertices
-	FBoundBox Transform(const mat4&) const;
+	FBoundBox GetTransformed(const mat4&) const;
 
 	// Returns true if the volume is above zero
 	bool IsValid() const { vec3 d = m_Max - m_Min; return d.x > 0.0f && d.y > 0.0f && d.z > 0.0f; }

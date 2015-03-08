@@ -294,6 +294,7 @@ public:
 	~FMemoryWriter() { }
 
 	void Clear();
+	void Reserve(int Size);
 
 	virtual void Seek(FSeekOrigin, fint Offset);
 	virtual fint Write(const void* pSrc, fint nBytes);

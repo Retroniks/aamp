@@ -386,10 +386,10 @@ void FBoundBox::GetCorners(vec3 pPoints[8]) const
 }
 
 // ----------------------------------------------------------------
-// Function:	Transform
+// Function:	GetTransformed
 // Description: N/A
 // ----------------------------------------------------------------
-FBoundBox FBoundBox::Transform(const FMatrix4& M) const
+FBoundBox FBoundBox::GetTransformed(const FMatrix4& M) const
 {
 	vec3 pP[8];
 
