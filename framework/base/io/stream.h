@@ -53,7 +53,7 @@ public:
 	// Templated read (big endian data)
 	template <typename T> T ReadBE() { T v; ReadBE(v); return v; }
 	// Templated read
-	template <typename T> void Read(T& v) { Read(&v, sizeof(T)); }
+	template <typename T> void Read(T& v) { F_VERIFY(Read(&v, sizeof(T)) == sizeof(T)); }
 	// Templated read (little endian data)
 	template <typename T> void ReadLE(T& v) { Read(v); FByteSwapLEtoCPU(v); }
 	// Templated read (big endian data)
@@ -97,7 +97,7 @@ public:
 	virtual fint GetPosition() const pure;
 
 	// Templated write
-	template <typename T> void Write(const T& v) { Write(&v, sizeof(T)); }
+	template <typename T> void Write(const T& v) { F_VERIFY(Write(&v, sizeof(T)) == sizeof(T)); }
 	// Templated write (little endian data)
 	template <typename T> void WriteLE(const T& v) { T c=v; FByteSwapCPUtoLE(c); Write(c); }
 	// Templated write (big endian data)
