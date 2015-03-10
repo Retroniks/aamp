@@ -1,0 +1,5 @@
+# Generated from .hgignore by hg-gui
+
+
+.hgignore
+workspace/*
