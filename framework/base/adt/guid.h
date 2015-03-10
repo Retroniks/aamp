@@ -34,8 +34,8 @@ public:
 	void operator = (const FGuid64& Guid) { m_Value64 = Guid.m_Value64; }
 	bool operator == (const FGuid64& Guid) { return m_Value64 == Guid.m_Value64; }
 
-	friend FInputStream& operator >> (FInputStream& s, FGuid64& o)			{ return s >> o.m_Value64; }
-	friend FOutputStream& operator << (FOutputStream& s, const FGuid64& o)	{ return s << o.m_Value64; }
+	friend FInputStream& operator >> (FInputStream& s, FGuid64& o) { return s >> o.m_Value64; }
+	friend FOutputStream& operator << (FOutputStream& s, const FGuid64& o) { return s << o.m_Value64; }
 
 private:
 	uint64 m_Value64;
