@@ -373,8 +373,8 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rPro
 		else
 		{
 			FProperty* pPropertyArray = new FProperty [nArrayLength];
-			for (int i = 0; i < nArrayLength; i++)
-				ReadBinaryProperty(rStream, pPropertyArray[i]);
+			for (int j = 0; j < nArrayLength; j++)
+				ReadBinaryProperty(rStream, pPropertyArray[j]);
 
 			rProperties.SetPropertyArray(Key, pPropertyArray, nArrayLength);
 		}
