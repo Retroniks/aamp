@@ -7,8 +7,8 @@
 #ifdef F_AUDIODRIVER_PORTAUDIO
 
 #include <sdk/portaudio/portaudio.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/containers/array.h>
-#include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/audio/mixer/mixerdsp.h>
 #include <framework/audio/mixer/mixer.h>
@@ -310,7 +310,7 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 	FVoicePool** ppVoicePools = m_VoicePools.GetPtr();
 
 	// Make silence
-	FMemZero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
+	FMemory::Zero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voice pools
 	m_Mutex.Lock();
