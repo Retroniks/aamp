@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/adt/string.h>
+#include <framework/base/containers/string.h>
 #include <framework/base/io/filesystem.h>
 #include "path.h"
 

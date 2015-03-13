@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/flagfield.h>
+#include <framework/base/containers/flagfield.h>
 #include <framework/ui/ui_compoundwidget.h>
 
 // ----------------------------------------------------------------

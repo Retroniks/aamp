@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/adt/flagfield.h>
-#include <framework/base/adt/propertytree.h>
+#include <framework/base/containers/flagfield.h>
+#include <framework/base/containers/propertytree.h>
 #include <framework/base/math/vec2.h>
 #include <framework/graphics/raster/canvas.h>
 #include "ui_common.h"

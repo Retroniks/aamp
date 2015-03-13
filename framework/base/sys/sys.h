@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/adt/path.h>
+#include <framework/base/containers/path.h>
 #include <framework/base/time/time.h>
 #include <framework/base/concurrency/mutex.h>
 

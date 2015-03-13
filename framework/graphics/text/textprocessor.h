@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/array.h>
+#include <framework/base/containers/array.h>
 #include <framework/base/math/rect.h>
 #include <framework/graphics/util/color.h>
 

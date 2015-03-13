@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/adt/propertyutil.h>
+#include <framework/base/containers/propertyutil.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/ui/layouts/ui_layerlayout.h>

@@ -1,9 +1,9 @@
 #include <framework/base/base.h>
 #include <framework/base/random.h>
-#include <framework/base/adt/map.h>
-#include <framework/base/adt/path.h>
-#include <framework/base/adt/string.h>
-#include <framework/base/adt/delegate.h>
+#include <framework/base/containers/map.h>
+#include <framework/base/containers/path.h>
+#include <framework/base/containers/string.h>
+#include <framework/base/containers/delegate.h>
 #include <framework/base/concurrency/atomic.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/base/math/math.h>

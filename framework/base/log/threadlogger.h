@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/string.h>
+#include <framework/base/containers/string.h>
 
 // ----------------------------------------------------------------
 // Class:		FThreadLogger

@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/base/adt/map.h>
-#include <framework/base/adt/delegate.h>
-#include <framework/base/adt/propertykey.h>
+#include <framework/base/containers/map.h>
+#include <framework/base/containers/delegate.h>
+#include <framework/base/containers/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>
 #include "ui_widget.h"

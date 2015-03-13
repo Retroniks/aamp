@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/adt/map.h>
+#include <framework/base/containers/map.h>
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/render/renderdrv.h>
 #include <framework/graphics/util/atlaspacker.h>

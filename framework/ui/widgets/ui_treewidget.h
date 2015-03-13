@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/time/time.h>
-#include <framework/base/adt/uniquearray.h>
+#include <framework/base/containers/uniquearray.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
 

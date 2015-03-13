@@ -1,5 +1,5 @@
 #include <framework/base/hash.h>
-#include <framework/base/adt/string.h>
+#include <framework/base/containers/string.h>
 #include "wad.h"
 
 const int DWAD_MAXPATCHES = 64;

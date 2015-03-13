@@ -11,7 +11,7 @@
 #include <cstdlib>
 
 #include <framework/base/libc.h>
-#include <framework/base/adt/path.h>
+#include <framework/base/containers/path.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/io/filesystem.h>
 

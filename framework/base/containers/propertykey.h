@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/hash.h>
-#include <framework/base/adt/string.h>
+#include <framework/base/containers/string.h>
 
 // ----------------------------------------------------------------
 // Class:		FHashKey

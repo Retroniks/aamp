@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/libc.h>
-#include <framework/base/adt/string.h>
+#include <framework/base/containers/string.h>
 #include <framework/base/sys/sys.h>
 #include <framework/net/netdrv.h>
 

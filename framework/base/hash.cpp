@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/adt/string.h>
+#include <framework/base/containers/string.h>
 #include "hash.h"
 
 const uint32 F_HASH32_EMPTYSTRING = FHash32("");

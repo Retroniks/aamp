@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <sdk/sdl2/SDL.h>
-#include <framework/base/adt/array.h>
+#include <framework/base/containers/array.h>
 #include <framework/base/sys/sys.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/audio/mixer/mixerdsp.h>

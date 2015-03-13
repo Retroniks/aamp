@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/adt/propertyutil.h>
+#include <framework/base/containers/propertyutil.h>
 #include "ui_compoundwidget.h"
 #include "ui_stylesheet.h"
 #include "ui_widget.h"

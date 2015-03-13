@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "io/stream.h"
-#include "adt/array.h"
+#include <framework/base/io/stream.h>
+#include <framework/base/containers/array.h>
 #include "class.h"
 
 // ----------------------------------------------------------------

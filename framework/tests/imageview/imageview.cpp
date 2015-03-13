@@ -1,8 +1,8 @@
 #include <cstdio>
 #include <framework/base/random.h>
 #include <framework/base/io/file.h>
-#include <framework/base/adt/array.h>
-#include <framework/base/adt/path.h>
+#include <framework/base/containers/array.h>
+#include <framework/base/containers/path.h>
 #include <framework/app/application.h>
 #include <framework/base/sys/threadpool.h>
 #include <framework/input/inputdrv.h>
