@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/drv/drv.h>
+#include <framework/base/types/smartptr.h>
 #include <framework/base/containers/array.h>
-#include <framework/base/containers/smartptr.h>
 #include <framework/base/math/vec2.h>
 
 class FString;

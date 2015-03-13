@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/time/time.h>
+#include <framework/base/types/delegate.h>
 #include <framework/base/containers/string.h>
-#include <framework/base/containers/delegate.h>
 #include <framework/ui/ui_widget.h>
 
 // ----------------------------------------------------------------

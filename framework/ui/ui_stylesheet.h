@@ -6,8 +6,8 @@
 
 #pragma once
 
+#include <framework/base/types/delegate.h>
 #include <framework/base/containers/map.h>
-#include <framework/base/containers/delegate.h>
 #include <framework/base/containers/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>

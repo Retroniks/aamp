@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/containers/delegate.h>
+#include <framework/base/types/delegate.h>
 #include "ui_compoundwidget.h"
 
 // ----------------------------------------------------------------

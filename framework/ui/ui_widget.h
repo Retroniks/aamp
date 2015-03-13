@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/containers/flagfield.h>
+#include <framework/base/types/flagfield.h>
 #include <framework/base/containers/propertytree.h>
 #include <framework/base/math/vec2.h>
 #include <framework/graphics/raster/canvas.h>
