@@ -1,5 +1,4 @@
 #include <cstdio>
-#include <framework/base/libc.h>
 #include <framework/base/stream/file.h>
 #include <framework/base/system/system.h>
 #include <framework/base/random/random.h>
@@ -134,7 +133,7 @@ bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 	m_OrderTable.SetLength(nSongs);
 	m_LoadStatus.SetLength(nSongs);
 
-	FMemZero(m_LoadStatus.GetPtr(), sizeof(int8)*nSongs);
+	FMemory::Zero(m_LoadStatus.GetPtr(), sizeof(int8)*nSongs);
 
 	for (int i = 0; i < nSongs; i++)
 		m_OrderTable[i] = i;
@@ -434,8 +433,8 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 	if (m_Song.Load(Reader, &m_Info))
 	{
 		// Clear cached volumes
-		FMemFill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
-		FMemFill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
+		FMemory::Fill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
+		FMemory::Fill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
 
 		// Clear screen
 		PrintHeader(false, true);
