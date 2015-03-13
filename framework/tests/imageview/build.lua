@@ -2,7 +2,7 @@ Unit:Using("../../app")
 Unit:Using("../../base")
 Unit:Using("../../terminal")
 Unit:Using("../../graphics")
-Unit:Using("../../drv/input_winconsole")
+Unit:Using("../../driver/input_winconsole")
 
 function Unit:Init()
 	self.static_library = false

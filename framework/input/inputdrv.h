@@ -6,10 +6,10 @@
 
 #pragma once
 
-#include <framework/drv/drv.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/containers/array.h>
 #include <framework/base/math/vec2.h>
+#include <framework/driver/devicedriver.h>
 
 class FString;
 class FStepInfo;

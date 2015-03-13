@@ -8,8 +8,8 @@
 #include <SDL2/SDL_opengl.h>
 #include <framework/base/debug/profile.h>
 #include <framework/base/system/system.h>
-#include <framework/drv/input_sdl/inputdrv_sdl.h>
-#include <framework/drv/render_opengl/renderdrv_opengl.h>
+#include <framework/driver/input_sdl/inputdrv_sdl.h>
+#include <framework/driver/render_opengl/renderdrv_opengl.h>
 
 F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
 

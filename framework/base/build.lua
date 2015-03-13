@@ -1,9 +1,9 @@
 Unit:Using("../sdk/tlsf")
 
 if family == "windows" then
-	Unit:Using("../drv/base_win")
+	Unit:Using("../driver/base_win")
 else
-	Unit:Using("../drv/base_posix")
+	Unit:Using("../driver/base_posix")
 end
 
 function Unit:Patch(settings)

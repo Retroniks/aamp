@@ -1,5 +1,5 @@
 Unit:Using("../../app")
-Unit:Using("../../drv/input_winconsole")
+Unit:Using("../../driver/input_winconsole")
 
 function Unit:Init()
 	self.static_library = false
