@@ -1,5 +1,5 @@
 #include <cmath>
-#include <framework/base/random.h>
+#include <framework/base/random/random.h>
 #include "display.h"
 #include "render.h"
 

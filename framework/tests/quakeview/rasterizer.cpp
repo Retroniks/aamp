@@ -1,6 +1,6 @@
 #include <cmath>
 #include <framework/base/cpu/v128util.h>
-#include <framework/base/random.h>
+#include <framework/base/random/random.h>
 #include "rasterizer.h"
 
 uint32 Color;

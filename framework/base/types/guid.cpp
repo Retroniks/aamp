@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/sys/sys.h>
-#include <framework/base/random.h>
+#include <framework/base/random/random.h>
 #include "guid.h"
 
 // ----------------------------------------------------------------

@@ -8,7 +8,7 @@
 
 #ifdef MODULE_S3M
 
-#include <framework/base/random.h>
+#include <framework/base/random/random.h>
 #include "mod_tables.h"
 #include "mod_track.h"
 

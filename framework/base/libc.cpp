@@ -11,8 +11,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "random.h"
-#include "string.h"
+#include <framework/base/random/random.h>
+#include <framework/base/containers/string.h>
 #include "libc.h"
 
 // ----------------------------------------------------------------
