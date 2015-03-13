@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/system/sys.h>
+#include <framework/base/system/system.h>
 #include "threadpool.h"
 
 //#define F_THREADPOOL_DISABLE

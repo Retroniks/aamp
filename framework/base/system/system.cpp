@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: sys.cpp
+// File: system.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,7 +7,8 @@
 #include <ctime>
 #include <framework/base/stream/file.h>
 #include <framework/base/containers/path.h>
-#include "sys.h"
+#include "subsystem.h"
+#include "system.h"
 
 F_ASSERT_STATIC(sizeof(fp32) == 4);
 F_ASSERT_STATIC(sizeof(fp64) == 8);

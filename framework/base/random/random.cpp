@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <base/system/sys.h>
+#include <base/system/system.h>
 #include "random.h"
 
 namespace

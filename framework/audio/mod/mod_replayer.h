@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/concurrency/mutex.h>
 #include <framework/audio/audiodrv.h>
 #include "mod.h"
 
@@ -126,7 +127,7 @@ private:
 	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 	const FMODSong*	m_pSong;					// Current module
 
-	FMutex	m_Mutex;					// Noo!
+	FMutex			m_Mutex;					// Noo!
 
 	FVoicePool*		m_pMixer;
 	FAudioDriver* 	m_pAudioDriver;

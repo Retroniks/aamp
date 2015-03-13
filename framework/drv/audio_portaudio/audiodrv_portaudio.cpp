@@ -8,7 +8,7 @@
 
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/containers/array.h>
-#include <framework/base/system/sys.h>
+#include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/audio/mixer/mixerdsp.h>
 #include <framework/audio/mixer/mixer.h>

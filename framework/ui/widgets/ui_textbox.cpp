@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/system/system.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui.h>

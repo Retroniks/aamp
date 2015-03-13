@@ -6,6 +6,7 @@
 
 #include <framework/base/containers/path.h>
 #include <framework/base/time/stepinfo.h>
+#include <framework/base/system/system.h>
 #include <framework/base/debug/profile.h>
 #include <framework/input/inputdrv.h>
 #include "application.h"

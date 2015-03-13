@@ -9,7 +9,7 @@
 #include <framework/base/math/vec4.h>
 #include <framework/base/math/plane.h>
 #include <framework/base/math/linesegment.h>
-#include <framework/base/system/sys.h>
+#include <framework/base/system/system.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/bitmap.h>
 #include "display.h"

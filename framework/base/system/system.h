@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: sys.h
+// File: system.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -63,29 +63,6 @@ public:
 	int32 m_Type;
 	// Message parameters
 	int32 m_Param[3];
-};
-
-// ----------------------------------------------------------------
-// Class:		FSubsystem
-// Description:	Subsystem base class
-// ----------------------------------------------------------------
-class FSubsystem : public FClass
-{
-	F_CLASS_DECLARE(FSubsystem, FClass);
-
-public:
-	FSubsystem();
-	~FSubsystem();
-
-	// System message
-	virtual void OnSystemMessage(const FSystemMessage&) pure;
-	// Update frame
-	virtual void OnSystemUpdate(const FStepInfo&) { }
-	// Returns the system instance
-	FSystem& GetSystem() { return *m_pSystem; }
-
-protected:
-	FSystem* const m_pSystem;
 };
 
 // ----------------------------------------------------------------

@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <sdk/glfw/include/GL/glfw.h>
-#include <framework/base/system/sys.h>
+#include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/thread.h>
 

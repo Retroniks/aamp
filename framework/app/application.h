@@ -9,7 +9,7 @@
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/log/filelogger.h>
-#include <framework/base/system/sys.h>
+#include <framework/base/system/subsystem.h>
 
 class FStepInfo;
 class FInputEvent;

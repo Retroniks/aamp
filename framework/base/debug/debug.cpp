@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/base.h>
-#include <framework/base/system/sys.h>
+#include <framework/base/system/system.h>
 
 // ----------------------------------------------------------------
 // Function:	FAssertDebuggerPresent

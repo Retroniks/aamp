@@ -7,6 +7,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengl.h>
 #include <framework/base/debug/profile.h>
+#include <framework/base/system/system.h>
 #include <framework/drv/input_sdl/inputdrv_sdl.h>
 #include <framework/drv/render_opengl/renderdrv_opengl.h>
 

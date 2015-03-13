@@ -1,0 +1,36 @@
+// ----------------------------------------------------------------
+// File: subsystem.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/base/class.h>
+
+class FSystem;
+class FSystemMessage;
+class FStepInfo;
+
+// ----------------------------------------------------------------
+// Class:		FSubsystem
+// Description:	Subsystem base class
+// ----------------------------------------------------------------
+class FSubsystem : public FClass
+{
+	F_CLASS_DECLARE(FSubsystem, FClass);
+
+public:
+	FSubsystem();
+	~FSubsystem();
+
+	// System message
+	virtual void OnSystemMessage(const FSystemMessage&) pure;
+	// Update frame
+	virtual void OnSystemUpdate(const FStepInfo&) { }
+	// Returns the system instance
+	FSystem& GetSystem() { return *m_pSystem; }
+
+protected:
+	FSystem* const m_pSystem;
+};

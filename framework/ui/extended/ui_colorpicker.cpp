@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/system/system.h>
 #include <framework/base/containers/propertyutil.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/bitmap.h>

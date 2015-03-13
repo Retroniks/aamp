@@ -12,6 +12,7 @@
 #include "gl_core_4_4.h"
 
 //#include <sdk/glew/glew.h>
+#include <framework/base/system/system.h>
 #include <framework/graphics/render/renderdrv.h>
 #include "renderdrv_opengl_shadercontext_impl.h"
 #include "renderdrv_opengl.h"
