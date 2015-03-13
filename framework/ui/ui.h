@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <framework/base/conc/mutex.h>
-#include <framework/base/conc/threadpool.h>
+#include <framework/base/concurrency/mutex.h>
+#include <framework/base/concurrency/threadpool.h>
 #include <framework/graphics/raster/canvas.h>
 #include "ui_event.h"
 

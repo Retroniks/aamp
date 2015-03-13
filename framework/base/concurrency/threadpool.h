@@ -9,8 +9,8 @@
 #include <framework/base/adt/array.h>
 #include <framework/base/adt/smartptr.h>
 #include <framework/base/adt/delegate.h>
-#include <framework/base/conc/thread.h>
-#include <framework/base/conc/mutex.h>
+#include <framework/base/concurrency/thread.h>
+#include <framework/base/concurrency/mutex.h>
 
 enum
 {

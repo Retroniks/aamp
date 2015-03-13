@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/conc/atomic.h>
+#include <framework/base/concurrency/atomic.h>
 
 // ----------------------------------------------------------------
 // Class:		FMutex
