@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/hash.h>
+#include <framework/base/hash/stringhash.h>
 #include <framework/base/types/sharedptr.h>
 
 class FClass;

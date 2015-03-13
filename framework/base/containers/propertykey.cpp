@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/hash.h>
+#include <framework/base/hash/hash.h>
 #include "propertykey.h"
 
 /*

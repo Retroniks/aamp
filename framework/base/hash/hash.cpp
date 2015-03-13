@@ -7,19 +7,17 @@
 #include <framework/base/containers/string.h>
 #include "hash.h"
 
-const uint32 F_HASH32_EMPTYSTRING = FHash32("");
-
 // ----------------------------------------------------------------
 // Function:	FHash32
-// Description: Bob Jenkins's one-at-a-time hash
+// Description: N/A
 // ----------------------------------------------------------------
-uint32 FHash32(const FString& Str)
+uint32 FHash32(const void* pData, int nBytes)
 {
-	int StrLen = Str.GetLength();
+	const uint8* pBytes = (const uint8*)pData;
 	uint32 Hash = 0;
-	for(int i = 0; i < StrLen; ++i)
+	for (int i = 0; i < nBytes; ++i)
 	{
-		Hash += Str[i];
+		Hash += pBytes[i];
 		Hash += (Hash << 10);
 		Hash ^= (Hash >> 6);
 	}
@@ -27,4 +25,13 @@ uint32 FHash32(const FString& Str)
 	Hash ^= (Hash >> 11);
 	Hash += (Hash << 15);
 	return Hash;
+}
+
+// ----------------------------------------------------------------
+// Function:	FHash32
+// Description: Bob Jenkins's one-at-a-time hash
+// ----------------------------------------------------------------
+uint32 FHash32(const FString& Str)
+{
+	return FHash32(Str.GetPtr(), Str.GetLength());
 }

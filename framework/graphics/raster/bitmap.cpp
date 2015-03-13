@@ -7,8 +7,8 @@
 #define STBI_HEADER_FILE_ONLY
 #include <sdk/stb_image/stb_image.cpp>
 #include <framework/base/libc.h>
+#include <framework/base/hash/hash.h>
 #include <framework/base/stream/file.h>
-#include <framework/base/hash.h>
 #include <framework/base/containers/string.h>
 #include <framework/base/stream/stream.h>
 #include <framework/graphics/util/color.h>
