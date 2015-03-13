@@ -9,7 +9,7 @@
 #ifdef F_ENABLE_PROFILE
 
 #include <framework/base/containers/array.h>
-#include <framework/base/mem/allocator_linear.h>
+#include <framework/base/memory/allocator_linear.h>
 
 // ----------------------------------------------------------------
 // Class:		FScope
