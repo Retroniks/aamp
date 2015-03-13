@@ -9,7 +9,7 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/mat4.h>
-#include <framework/base/types/smartptr.h>
+#include <framework/base/types/sharedptr.h>
 #include <framework/graphics/util/color.h>
 #include <framework/drv/drv.h>
 

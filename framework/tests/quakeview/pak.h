@@ -2,7 +2,7 @@
 
 #include <framework/base/io/file.h>
 #include <framework/base/containers/map.h>
-#include <framework/base/containers/smartptr.h>
+#include <framework/base/containers/sharedptr.h>
 
 struct PAKHeader
 {

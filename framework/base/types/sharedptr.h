@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: smartptr.h
+// File: sharedptr.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,38 +7,9 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/concurrency/atomic.h>
+#include "refcount.h"
 
 template <class T> class FWeakPtr;
-
-// ----------------------------------------------------------------
-// Class:		FReferenceCount
-// Description: N/A
-// ----------------------------------------------------------------
-class FReferenceCount
-{
-public:
-	FReferenceCount() : m_Hard(0), m_Weak(0) { }
-
-	// Increments weak reference count and returns the new value
-	F_FORCEINLINE int32 IncrementWeak() { return ++m_Weak; }
-	// Increments hard reference count and returns the new value
-	F_FORCEINLINE int32 IncrementHard() { return ++m_Hard; }
-	// Decrements weak reference count and returns the new value
-	F_FORCEINLINE int32 DecrementWeak() { F_ASSERT(m_Weak > 0); return --m_Weak; }
-	// Decrements hard reference count and returns the new value
-	F_FORCEINLINE int32 DecrementHard() { F_ASSERT(m_Hard > 0); return --m_Hard; }
-	// Returns the number of weak references
-	F_FORCEINLINE int32 GetWeakCount() { return m_Weak; }
-	// Returns the number of hard references
-	F_FORCEINLINE int32 GetHardCount() { return m_Hard; }
-
-private:
-	// Hard reference count
-	FAtomic32 m_Hard;
-	// Weak reference count
-	FAtomic32 m_Weak;
-};
 
 // ----------------------------------------------------------------
 // Class:		FSharedPtr
@@ -379,35 +350,6 @@ public:
 private:
 	T* m_pPtr;
 	FReferenceCount* m_pRefCount;
-};
-
-// ----------------------------------------------------------------
-// Class:		FScopePtr
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-class FScopePtr
-{
-public:
-	FScopePtr() : m_pPtr(nullptr) { }
-	FScopePtr(T* p) : m_pPtr(p) { }
-	~FScopePtr() { delete m_pPtr; }
-
-	void Reset(T* p = nullptr) { delete m_pPtr; m_pPtr = p; }
-
-	F_FORCEINLINE T& operator * () { return *m_pPtr; }
-	F_FORCEINLINE T* operator -> () { return m_pPtr; }
-	F_FORCEINLINE const T* operator -> () const { return m_pPtr; }
-	F_FORCEINLINE const T& operator * () const { return *m_pPtr; }
-
-	F_FORCEINLINE operator T* () { return m_pPtr; }
-	F_FORCEINLINE operator const T* () const { return m_pPtr; }
-
-private:
-	FScopePtr(const FScopePtr<T>&) { }
-	FScopePtr<T>& operator = (const FScopePtr<T>& w) { return *this; }
-
-	T* m_pPtr;
 };
 
 // ----------------------------------------------------------------

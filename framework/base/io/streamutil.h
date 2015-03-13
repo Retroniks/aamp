@@ -6,7 +6,8 @@
 
 #pragma once
 
-#include <framework/base/types/smartptr.h>
+#include <framework/base/types/scopeptr.h>
+#include <framework/base/types/sharedptr.h>
 
 class FString;
 class FInputStream;

@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/time/stepinfo.h>
-#include <framework/base/types/smartptr.h>
+#include <framework/base/types/sharedptr.h>
 #include <framework/base/log/filelogger.h>
 #include <framework/base/sys/sys.h>
 

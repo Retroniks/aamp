@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/types/smartptr.h>
+#include <framework/base/types/sharedptr.h>
 #include <framework/base/sys/sys.h>
 
 class FInputEvent;
