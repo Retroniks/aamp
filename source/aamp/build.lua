@@ -2,9 +2,9 @@ Unit:Using("../framework/app")
 Unit:Using("../framework/base")
 Unit:Using("../framework/audio")
 Unit:Using("../framework/terminal")
-Unit:Using("../framework/drv/audio_portaudio")
-Unit:Using("../framework/drv/input_winconsole")
-Unit:Using("../framework/drv/input_nixconsole")
+Unit:Using("../framework/driver/audio_portaudio")
+Unit:Using("../framework/driver/input_winconsole")
+Unit:Using("../framework/driver/input_nixconsole")
 
 function Unit:Init()
 	self.static_library = false

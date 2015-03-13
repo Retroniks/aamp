@@ -1,11 +1,11 @@
 #include <cstdio>
 #include <framework/base/libc.h>
-#include <framework/base/random.h>
-#include <framework/base/io/file.h>
-#include <framework/base/adt/path.h>
-#include <framework/base/adt/string.h>
-#include <framework/base/sys/sys.h>
-#include <framework/base/conc/thread.h>
+#include <framework/base/stream/file.h>
+#include <framework/base/system/system.h>
+#include <framework/base/random/random.h>
+#include <framework/base/containers/path.h>
+#include <framework/base/containers/string.h>
+#include <framework/base/concurrency/thread.h>
 #include <framework/app/commandline.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/audiodrv.h>
