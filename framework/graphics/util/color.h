@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/io/stream.h>
+#include <framework/base/stream/stream.h>
 #include <framework/base/math/vec4.h>
 
 #define F_COLOR_I2F(x) ((x)*(1.0f/255.0f))

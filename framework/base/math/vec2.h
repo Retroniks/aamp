@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/io/stream.h> // TODO: move all serialize functions to a seperate file
+#include <framework/base/stream/stream.h> // TODO: move all serialize functions to a seperate file
 
 // ----------------------------------------------------------------
 // Class:		FVector2

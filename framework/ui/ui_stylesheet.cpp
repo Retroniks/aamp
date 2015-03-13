@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/file.h>
+#include <framework/base/stream/file.h>
 #include <framework/base/containers/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include <framework/graphics/raster/bitmap.h>

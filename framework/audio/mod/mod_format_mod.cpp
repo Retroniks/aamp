@@ -7,7 +7,7 @@
 #ifdef MODULE_MOD
 
 #include <framework/base/math/math.h>
-#include <framework/base/io/stream.h>
+#include <framework/base/stream/stream.h>
 #include <framework/base/containers/string.h>
 #include <framework/audio/audiodrv.h>
 #include "mod_fasttracker2.h"

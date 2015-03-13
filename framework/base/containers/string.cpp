@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <framework/base/libc.h>
-#include <framework/base/io/stream.h>
+#include <framework/base/stream/stream.h>
 #include <framework/base/time/time.h>
 #include "string.h"
 

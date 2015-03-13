@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/io/stream.h>
+#include <framework/base/stream/stream.h>
 
 // ----------------------------------------------------------------
 // Class:		FFlagField

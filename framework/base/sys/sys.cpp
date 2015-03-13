@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <ctime>
-#include <framework/base/io/file.h>
+#include <framework/base/stream/file.h>
 #include <framework/base/containers/path.h>
 #include "sys.h"
 

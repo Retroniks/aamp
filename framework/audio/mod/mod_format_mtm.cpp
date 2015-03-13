@@ -8,7 +8,7 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/containers/array.h>
-#include <framework/base/io/stream.h>
+#include <framework/base/stream/stream.h>
 #include <framework/base/containers/string.h>
 #include <framework/audio/audiodrv.h>
 #include "mod_protracker.h"

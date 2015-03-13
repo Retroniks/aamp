@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/libc.h>
-#include <framework/base/io/stream.h>
+#include <framework/base/stream/stream.h>
 
 struct SWavHeader
 {

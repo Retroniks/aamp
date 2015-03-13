@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/base.h>
-#include <framework/base/io/file.h>
+#include <framework/base/stream/file.h>
 #include "propertyutil.h"
 
 uint32 FPropertyUtil::ms_SequentialKey = 0;

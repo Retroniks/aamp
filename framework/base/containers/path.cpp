@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/containers/string.h>
-#include <framework/base/io/filesystem.h>
+#include <framework/base/stream/filesystem.h>
 #include "path.h"
 
 // ----------------------------------------------------------------

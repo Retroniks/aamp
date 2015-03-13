@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/hash.h>
-#include <framework/base/io/stream.h>
+#include <framework/base/stream/stream.h>
 #include "mod.h"
 
 // ----------------------------------------------------------------
