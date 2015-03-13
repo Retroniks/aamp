@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/sharedptr.h>
-#include <framework/base/sys/sys.h>
+#include <framework/base/system/sys.h>
 
 class FInputEvent;
 class FInputState;

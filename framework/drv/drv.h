@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/sys/sys.h>
+#include <framework/base/system/sys.h>
 
 // ----------------------------------------------------------------
 // Class:		FDeviceDriver
