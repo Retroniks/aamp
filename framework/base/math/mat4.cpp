@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/libc.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/cpu/v128util.h>
 #include "quaternion.h"
 #include "mat4.h"
@@ -177,7 +177,7 @@ vec3 FMatrix4::VectorMultiply3x3Transpose(const vec3& v) const
 // ----------------------------------------------------------------
 void FMatrix4::ConstructZero()
 {
-	FMemZero(m_c, sizeof(m_c));
+	FMemory::Zero(m_c, sizeof(m_c));
 }
 
 // ----------------------------------------------------------------

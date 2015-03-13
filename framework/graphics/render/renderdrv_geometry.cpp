@@ -97,7 +97,7 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, const void* pLo
 	if (LocalDataUsage == F_RENDER_LOCALDATA_COPY)
 	{
 		void* pLocalDataCopy = new uint8 [ByteWidth];
-		FMemCopy(pLocalDataCopy, pLocalData, ByteWidth);
+		FMemory::Copy(pLocalDataCopy, pLocalData, ByteWidth);
 		pLocalData = pLocalDataCopy;
 		m_PendingUpdate.m_bNeedFree = true;
 	}
@@ -135,7 +135,7 @@ FRenderGeometry::FRenderGeometry()
 	m_Primitive = F_RENDER_PRIMITIVE_TRIANGLE_LIST;
 	m_bFreeBuffers = false;
 
-	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
+	FMemory::Zero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
 // ----------------------------------------------------------------
@@ -165,7 +165,7 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, boo
 	m_pIB = nullptr;
 	m_pVB = pVB;
 
-	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
+	FMemory::Zero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
 // ----------------------------------------------------------------
@@ -187,7 +187,7 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, FRe
 	m_pIB = pIB;
 	m_pVB = pVB;
 
-	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
+	FMemory::Zero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
 // ----------------------------------------------------------------

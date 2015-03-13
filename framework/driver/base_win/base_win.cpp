@@ -10,10 +10,10 @@
 #include <cstdio>
 #include <cstdlib>
 
-#include <framework/base/libc.h>
-#include <framework/base/containers/path.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/system/system.h>
 #include <framework/base/stream/filesystem.h>
+#include <framework/base/containers/path.h>
 
 // Feel the pain of including windows.h, ARGH
 #define WIN32_LEAN_AND_MEAN
@@ -153,7 +153,7 @@ FStackTrace FSystem::StackTraceCapture()
 		FStackTrace::LFrame& rFrame = StackTrace.m_pFrames[i];
 
 		SymFromAddr(Process, (DWORD64)(pStack[i]), 0, pSymbol);
-		FMemCopy(rFrame.m_Name, pSymbol->Name, pSymbol->NameLen);
+		FMemory::Copy(rFrame.m_Name, pSymbol->Name, pSymbol->NameLen);
 		rFrame.m_Name[pSymbol->NameLen] = 0;
 	}
 

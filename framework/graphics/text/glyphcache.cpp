@@ -33,7 +33,7 @@ static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Positi
 
 	for (int y = 0; y < Glyph.m_Height; y++)
 	{
-		FMemCopy(pDst, pSrc, Glyph.m_Width);
+		FMemory::Copy(pDst, pSrc, Glyph.m_Width);
 
 		pSrc += Glyph.m_Pitch;
 		pDst += rBitmap.GetPitch();

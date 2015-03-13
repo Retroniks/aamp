@@ -113,7 +113,7 @@ void CStreamSample::FillFirstHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			FMemZero(m_pTempBuffer, m_BufferFillBytes);
+			FMemory::Zero(m_pTempBuffer, m_BufferFillBytes);
 			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 
@@ -132,7 +132,7 @@ void CStreamSample::FillFirstHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			FMemZero(pBuffer + BytesRead, 2 * m_BufferFillBytes - BytesRead);
+			FMemory::Zero(pBuffer + BytesRead, 2 * m_BufferFillBytes - BytesRead);
 			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 	}
@@ -151,7 +151,7 @@ void CStreamSample::FillSecondHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			FMemZero(m_pTempBuffer, m_BufferFillBytes);
+			FMemory::Zero(m_pTempBuffer, m_BufferFillBytes);
 			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 
@@ -172,7 +172,7 @@ void CStreamSample::FillSecondHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			FMemZero(pBuffer + BytesRead, m_BufferFillBytes - BytesRead);
+			FMemory::Zero(pBuffer + BytesRead, m_BufferFillBytes - BytesRead);
 			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 	}

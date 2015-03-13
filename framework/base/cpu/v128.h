@@ -50,8 +50,6 @@
 // ----------------------------------------------------------------
 // C emulation for non-supported architectures
 #else
-#	include <framework/base/libc.h>
-
 	typedef union
 	{
 		fp32	f32[4];

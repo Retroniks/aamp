@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/libc.h>
 #include <framework/base/math/math.h>
 #include <framework/base/math/vectormath.h>
 #include "camera.h"

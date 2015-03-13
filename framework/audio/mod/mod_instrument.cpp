@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/libc.h>
+#include <framework/base/memory/memory.h>
 #include <framework/audio/audiodrv.h>
 #include "mod.h"
 
@@ -108,7 +108,7 @@ FMODSong::LInstrument::LInstrument()
 	m_VolEnvelopeTableSize = 0;
 	m_PanEnvelopeTableSize = 0;
 
-	FMemZero(m_SampleTable, sizeof(m_SampleTable));
+	FMemory::Zero(m_SampleTable, sizeof(m_SampleTable));
 }
 
 // ----------------------------------------------------------------

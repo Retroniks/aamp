@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/libc.h>
 #include "interval.h"
 #include "vec2.h"
 #include "vec3.h"

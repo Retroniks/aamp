@@ -87,7 +87,7 @@ mat4 FVectorMath::ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp
 	const fp32 DeltaZRcp = 1.0f / (ZMax - ZMin);
 
 	mat4 M;
-	FMemZero(&M, sizeof(M));
+	FMemory::Zero(&M, sizeof(M));
 
 	M[0][0] = 2*DeltaXRcp;
 	M[1][1] = 2*DeltaYRcp;
@@ -110,7 +110,7 @@ mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp
 	const fp32 d = 1.0f / (Near - Far);
 
 	mat4 M;
-	FMemZero(&M, sizeof(M));
+	FMemory::Zero(&M, sizeof(M));
 
 	M[0][0] = f / Aspect;
 	M[1][1] = f;

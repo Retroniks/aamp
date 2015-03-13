@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/libc.h>
 #include "math.h"
 #include "vec3.h"
 #include "mat4.h"

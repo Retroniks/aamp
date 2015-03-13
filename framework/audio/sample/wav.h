@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/libc.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/stream/stream.h>
 
 struct SWavHeader

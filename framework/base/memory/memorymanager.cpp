@@ -168,7 +168,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 #endif
 
 	// Initialize memory
-	FMemFill(pPtr + BLOCK_SIZE, Size, 0xCC);
+	FMemory::Fill(pPtr + BLOCK_SIZE, Size, 0xCC);
 
 	// Initialize guards
 	pBlock->m_HeadGuard = GUARD_PATTERN;
@@ -222,7 +222,7 @@ static void DebugFree(void* pPtr, bool bArray)
 	g_MemoryStats.m_HeapSize -= pBlock->m_Size;
 	g_MemoryStats.m_nAllocations--;
 
-	FMemFill(pPtr, pBlock->m_Size, 0xFE);
+	FMemory::Fill(pPtr, pBlock->m_Size, 0xFE);
 	free(pBlock);
 	//tlsf_free(g_hPool, pBlock);
 }

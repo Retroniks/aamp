@@ -148,9 +148,9 @@ FInputScanCodeName g_ScanCodeTable[] =
 // ----------------------------------------------------------------
 FInputState::FInputState()
 {
-	FMemZero(m_ScanCodeFrame, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeFrame[0][0]));
-	FMemZero(m_ScanCodeState, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeState[0][0]));
-	FMemZero(m_ScanCodeValue, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeValue[0][0]));
+	FMemory::Zero(m_ScanCodeFrame, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeFrame[0][0]));
+	FMemory::Zero(m_ScanCodeState, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeState[0][0]));
+	FMemory::Zero(m_ScanCodeValue, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeValue[0][0]));
 
 	m_Frame = 0;
 }
@@ -529,7 +529,7 @@ void FInputEventText::Construct(const char* pText)
 {
 	F_ASSERT(FStringTools::Length(pText) < F_INPUT_MAX_TEXT_LENGTH - 1);
 
-	FMemCopy(m_Text, pText, FStringTools::Length(pText) + 1);
+	FMemory::Copy(m_Text, pText, FStringTools::Length(pText) + 1);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

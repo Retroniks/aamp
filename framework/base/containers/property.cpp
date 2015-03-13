@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/libc.h>
 #include <framework/base/math/mat4.h>
+#include <framework/base/memory/memory.h>
 #include "property.h"
 
 // Names of all types in EValueType. Must match!
@@ -202,7 +202,7 @@ void FProperty::SetValue(const FMatrix4& Value)
 {
 	Clear();
 
-	FMemCopy(m_Value_Mat4, Value.GetPtr(), sizeof(m_Value_Mat4));
+	FMemory::Copy(m_Value_Mat4, Value.GetPtr(), sizeof(m_Value_Mat4));
 	m_Type = T_MAT4;
 }
 

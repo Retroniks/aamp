@@ -158,7 +158,7 @@ bool CMemorySample::LoadWAV(FInputStream& rStream)
 		}
 		else
 		{
-			FMemCopy(m_pData[0], pData, Header.DataLength);
+			FMemory::Copy(m_pData[0], pData, Header.DataLength);
 		}
 
 		F_SAFEARRAYDELETE(pData);

@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <framework/base/libc.h>
 #include <framework/base/math/math.h>
+#include <framework/base/memory/memory.h>
 
 enum
 {
@@ -807,7 +807,7 @@ void FArray<T, TMEMCOPY>::ConstructRange(T* pPtr, int iStart, int iEnd, const T*
 {
 	if (TMEMCOPY)
 	{
-		FMemCopy(pPtr+iStart, pValues, sizeof(T)*(iEnd-iStart));
+		FMemory::Copy(pPtr + iStart, pValues, sizeof(T)*(iEnd - iStart));
 	}
 	else
 	{

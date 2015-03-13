@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/hash/hash.h>
-#include <framework/base/libc.h>
+#include <framework/base/memory/memory.h>
 #include "stream.h"
 
 const int STREAM_BUFFER_SIZE_READ	= F_KIBIBYTES(4);
@@ -142,7 +142,7 @@ fint FBlockReader::Read(void* pDest, fint nBytesToRead)
 	if (m_BufferLeft >= nBytesToRead)
 	{
 		// Read is completely buffered
-		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, (int)nBytesToRead);
+		FMemory::Copy(pDest, m_pBufferEnd - m_BufferLeft, (int)nBytesToRead);
 		m_BufferLeft -= (int)nBytesToRead;
 		return nBytesToRead;
 	}
@@ -152,7 +152,7 @@ fint FBlockReader::Read(void* pDest, fint nBytesToRead)
 	if (m_BufferLeft > 0)
 	{
 		// Read is partly buffered
-		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, m_BufferLeft);
+		FMemory::Copy(pDest, m_pBufferEnd - m_BufferLeft, m_BufferLeft);
 		nBytesToRead -= m_BufferLeft;
 		m_BufferLeft = 0;
 	}
@@ -167,7 +167,7 @@ fint FBlockReader::Read(void* pDest, fint nBytesToRead)
 			m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
 			const int nBytesToCopy = FMin(m_BufferLeft, (int)nBytesToRead);
-			FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
+			FMemory::Copy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
 
 			nBytesRead += nBytesToCopy;
 			m_BufferLeft -= nBytesToCopy;
@@ -258,7 +258,7 @@ fint FBlockWriter::Write(const void* pSrc, fint nBytes)
 		if (m_BufferPos + nBytes > STREAM_BUFFER_SIZE_WRITE)
 			InternalFlush();
 
-		FMemCopy(m_pBuffer + m_BufferPos, pSrc, (int)nBytes);
+		FMemory::Copy(m_pBuffer + m_BufferPos, pSrc, (int)nBytes);
 		m_BufferPos += (int)nBytes;
 	}
 
@@ -510,7 +510,7 @@ fint FMemoryReader::Read(void* pDest, fint nBytes)
 	if (nBytes > Left)
 		nBytes = Left;
 
-	FMemCopy(pDest, m_pData + m_Position, (int)nBytes);
+	FMemory::Copy(pDest, m_pData + m_Position, (int)nBytes);
 	m_Position += nBytes;
 
 	return nBytes;

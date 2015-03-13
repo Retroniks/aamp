@@ -342,7 +342,7 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 		// Read data
 		const int nRead = (int)rStream.Read(rSample.m_pData, rSample.m_nSamples);
-		FMemZero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
+		FMemory::Zero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
 
 		// Convert to int16
 		for (uint j = rSample.m_nSamples; j--;)

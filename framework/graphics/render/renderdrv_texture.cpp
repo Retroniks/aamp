@@ -92,7 +92,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 	{
 		const int nBytes = Width * Height * FRenderDriver::GetFormatBytesPerPixel(Format);
 		pDataCopy = new uint8 [nBytes];
-		FMemCopy(pDataCopy, pData, nBytes);
+		FMemory::Copy(pDataCopy, pData, nBytes);
 	}
 
 	m_Width = Width;

@@ -6,7 +6,7 @@
 
 #ifdef MODULE_MTM
 
-#include <framework/base/libc.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/containers/array.h>
 #include <framework/base/stream/stream.h>
 #include <framework/base/containers/string.h>
@@ -55,7 +55,7 @@ struct MTM_Track
 static bool MTM_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstrument, bool& rb16Bit)
 {
 	MTM_Sample s;
-	FMemZero(&s, sizeof(s));
+	FMemory::Zero(&s, sizeof(s));
 
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
@@ -159,7 +159,7 @@ bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 		return false;
 
 	MTM_Header h;
-	FMemZero(&h, sizeof(h));
+	FMemory::Zero(&h, sizeof(h));
 
 	// Read header
 	rStream.Read(h.m_ID, 3);
@@ -203,7 +203,7 @@ bool FMODSong::LoadMTM(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 	// Tracks
 	FFixedArray<MTM_Track> Tracks(h.m_NumTracks + 1);
-	FMemZero(&Tracks[0], sizeof(MTM_Track)); // Track 0 is the empty track
+	FMemory::Zero(&Tracks[0], sizeof(MTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetLength(); i++)
 		for (int j = 0; j < 64; j++)

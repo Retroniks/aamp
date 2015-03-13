@@ -365,7 +365,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 					rSample.AllocateData();
 
 					const int nRead = (int)rStream.Read(rSample.m_pData, rSample.m_nSamples);
-					FMemZero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
+					FMemory::Zero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
 
 					// Convert to int16
 					for (uint i = rSample.m_nSamples; i--;)
@@ -378,7 +378,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 					rSample.AllocateData();
 
 					const int nRead = (int)rStream.Read(rSample.m_pData, 2 * rSample.m_nSamples);
-					FMemZero(rSample.m_pData + nRead, 2 * rSample.m_nSamples - nRead);
+					FMemory::Zero(rSample.m_pData + nRead, 2 * rSample.m_nSamples - nRead);
 
 					// Byte swap
 					for (uint32 i = 0; i < rSample.m_nSamples; i++)

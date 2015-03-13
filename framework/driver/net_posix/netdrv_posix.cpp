@@ -4,9 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/libc.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/system/system.h>
+#include <framework/base/containers/string.h>
 #include <framework/network/netdrv.h>
 
 #ifdef F_PLATFORM_WINDOWS
@@ -41,7 +41,7 @@ static sockaddr Net_TypeConvert(const FNetAddress4& Addr)
 	FByteSwapCPUtoBE(Port);
 
 	sockaddr_in SockAddr;
-	FMemZero(&SockAddr, sizeof(sockaddr_in));
+	FMemory::Zero(&SockAddr, sizeof(sockaddr_in));
 	SockAddr.sin_family = AF_INET;
 	SockAddr.sin_port = Port;
 #if defined F_COMPILER_CL
@@ -181,7 +181,7 @@ bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
 
 	if (pAddr && pAddr->h_length > 0)
 	{
-		FMemCopy(m_Address, pAddr->h_addr, 4);
+		FMemory::Copy(m_Address, pAddr->h_addr, 4);
 		m_Port = Port;
 		return true;
 	}

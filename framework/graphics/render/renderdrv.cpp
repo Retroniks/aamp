@@ -46,8 +46,8 @@ void FRenderAttrib::SetDefault()
 	m_bStencil = false;
 	m_VertexAttribUsageMask = 0xFF;
 
-	FMemZero(m_pTextures, sizeof(m_pTextures));
-	FMemZero(m_pProgramConstants, sizeof(m_pProgramConstants));
+	FMemory::Zero(m_pTextures, sizeof(m_pTextures));
+	FMemory::Zero(m_pProgramConstants, sizeof(m_pProgramConstants));
 }
 
 // ----------------------------------------------------------------

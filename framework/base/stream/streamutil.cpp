@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/libc.h>
 #include <framework/base/containers/string.h>
 #include "stream.h"
 #include "streamutil.h"

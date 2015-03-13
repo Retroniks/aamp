@@ -6,11 +6,10 @@
 
 #define STBI_HEADER_FILE_ONLY
 #include <sdk/stb_image/stb_image.cpp>
-#include <framework/base/libc.h>
 #include <framework/base/hash/hash.h>
 #include <framework/base/stream/file.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/containers/string.h>
-#include <framework/base/stream/stream.h>
 #include <framework/graphics/util/color.h>
 #include "bitmap.h"
 
@@ -28,7 +27,7 @@ static uint32 g_Hash_JPEG = FHash32("jpeg");
 // ----------------------------------------------------------------
 FBitmap::LFilter::LFilter()
 {
-	FMemZero(m_pKernel, sizeof(m_pKernel));
+	FMemory::Zero(m_pKernel, sizeof(m_pKernel));
 
 	m_Scale = 1.0f;
 	m_Offset = 0.0f;
@@ -90,7 +89,7 @@ bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 	m_pData = new uint8 [nBytes];
 
 	if (pData)
-		FMemCopy(m_pData, pData, nBytes);
+		FMemory::Copy(m_pData, pData, nBytes);
 
 	return true;
 }
@@ -121,7 +120,7 @@ bool FBitmap::Read(FInputStream& rStream)
 		{
 			Create(FMT_RGBA8, Width, Height);
 
-			FMemCopy(m_pData, pBitmapData, m_Width * m_Height * m_BytesPerPixel);
+			FMemory::Copy(m_pData, pBitmapData, m_Width * m_Height * m_BytesPerPixel);
 
 			stbi_image_free(pBitmapData);
 
@@ -208,7 +207,7 @@ void FBitmap::Destroy()
 // ----------------------------------------------------------------
 void FBitmap::ClearToBlack()
 {
-	FMemZero(m_pData, m_Width*m_Height*m_BytesPerPixel);
+	FMemory::Zero(m_pData, m_Width*m_Height*m_BytesPerPixel);
 }
 
 // ----------------------------------------------------------------
@@ -255,7 +254,7 @@ void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 
 	for (int i = Size.y; i--;)
 	{
-		FMemCopy(pDst, pSrc, ByteWidth);
+		FMemory::Copy(pDst, pSrc, ByteWidth);
 		pSrc += SrcPitch;
 		pDst += DstPitch;
 	}
@@ -512,7 +511,7 @@ void FBitmap::operator = (const FBitmap& Bitmap)
 		Create(Bitmap.GetFormat(), Bitmap.GetWidth(), Bitmap.GetHeight());
 		SetPalette(Bitmap.GetPalette());
 
-		FMemCopy(m_pData, Bitmap.GetDataPtr(), Bitmap.GetDataSize());
+		FMemory::Copy(m_pData, Bitmap.GetDataPtr(), Bitmap.GetDataSize());
 	}
 }
 

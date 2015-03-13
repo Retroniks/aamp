@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/libc.h>
+#include <framework/base/memory/memory.h>
 #include "bitarray.h"
 
 // ----------------------------------------------------------------
@@ -55,7 +55,7 @@ void FBitArray::Clear()
 	F_ASSERT(m_pBuffer != nullptr);
 
 	const int nBytes = GetNumBytesFromBits(m_nBits);
-	FMemZero(m_pBuffer, nBytes);
+	FMemory::Zero(m_pBuffer, nBytes);
 }
 
 // ----------------------------------------------------------------
@@ -71,7 +71,7 @@ void FBitArray::SetLength(uint nBits)
 	m_pBuffer = new uint8 [nBytes];
 	m_nBits = nBits;
 
-	FMemZero(m_pBuffer, nBytes);
+	FMemory::Zero(m_pBuffer, nBytes);
 }
 
 // ----------------------------------------------------------------
@@ -101,7 +101,7 @@ bool FBitArray::GetBit(uint iBit) const
 void FBitArray::operator = (const FBitArray& Other)
 {
 	SetLength(Other.GetLength());
-	FMemCopy(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
+	FMemory::Copy(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
 }
 
 // ----------------------------------------------------------------
@@ -116,7 +116,7 @@ bool FBitArray::operator == (const FBitArray& Other) const
 
 	// Compare whole bytes
 	const uint nBytesToCompare = m_nBits >> 3;
-	if (!FMemEqual(m_pBuffer, Other.m_pBuffer, nBytesToCompare))
+	if (!FMemory::IsEqual(m_pBuffer, Other.m_pBuffer, nBytesToCompare))
 		return false;
 
 	// Compare any remainder bits
