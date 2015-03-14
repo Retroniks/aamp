@@ -6,13 +6,13 @@ function ModulePath()
 end
 
 function ripairs(t)
-  local function ripairs_it(t,i)
-    i=i-1
-    local v=t[i]
-    if v==nil then return v end
-    return i,v
-  end
-  return ripairs_it, t, #t+1
+	local function ripairs_it(t,i)
+		i=i-1
+		local v=t[i]
+		if v==nil then return v end
+		return i,v
+	end
+	return ripairs_it, t, #t+1
 end
 
 buildsystem = {}
@@ -33,8 +33,9 @@ Import(PathJoin(buildsystem.path, "drivers/driver_gcc.lua"))
 Import(PathJoin(buildsystem.path, "drivers/driver_clang.lua"))
 
 function AddUnit(path)
-	local name = PathFilename(path)
-	local unit = NewUnit(name, PathJoin(_bam_path, path)) -- abs path hack
+	local fullpath = PathJoin(_bam_path, path)
+	local name = UnitNameFromFullPath(fullpath)
+	local unit = NewUnit(name, fullpath) -- abs path hack
 
 	Unit = unit
 	table.insert(buildsystem.unitstack, unit)

@@ -1,8 +1,17 @@
 Import(PathJoin(ModulePath(), "buildsystem_batch.lua"))
 
+function UnitNameFromFullPath(fullpath)
+	local dir = PathFilename(PathDir(fullpath))
+	local unit = PathFilename(fullpath)
+	return dir .. "_" .. unit
+end
+
 function IsUsing(self, other_unit)
+	local other_fullpath = PathJoin(self.path, other_unit)
+	local other_name = UnitNameFromFullPath(other_fullpath)
+
 	for name,unit in pairs(buildsystem.units) do
-		if name == other_unit then
+		if name == other_name then
 			return true
 		end
 	end
@@ -11,8 +20,12 @@ function IsUsing(self, other_unit)
 end
 
 function Using(self, other_unit)
-	table.insert(self.using_table, PathFilename(other_unit))
-	AddUnit(PathJoin(self.path, other_unit))
+	local other_fullpath = PathJoin(self.path, other_unit)
+	local other_name = UnitNameFromFullPath(other_fullpath)
+
+	table.insert(self.using_table, other_name)
+
+	AddUnit(other_fullpath)
 end
 
 function DefaultInit(self)
