@@ -7,7 +7,7 @@
 #include <framework/base/system/threadpool.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/bitmap.h>
-#include <framework/graphics/render/renderdrv.h>
+#include <framework/graphics/driver/renderdrv.h>
 
 #include <sdk/glew/glew.h>
 

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/render/renderdrv.h>
+#include <framework/graphics/driver/renderdrv.h>
 
 // ----------------------------------------------------------------
 // Class:		FRenderDriver_Null

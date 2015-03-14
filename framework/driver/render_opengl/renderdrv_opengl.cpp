@@ -13,7 +13,7 @@
 
 //#include <sdk/glew/glew.h>
 #include <framework/base/system/system.h>
-#include <framework/graphics/render/renderdrv.h>
+#include <framework/graphics/driver/renderdrv.h>
 #include "renderdrv_opengl_shadercontext_impl.h"
 #include "renderdrv_opengl.h"
 

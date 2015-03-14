@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/graphics/render/renderdrv.h>
+#include <framework/graphics/driver/renderdrv.h>
 #include "renderdrv_opengl_shadercontext.h"
 
 // ----------------------------------------------------------------
