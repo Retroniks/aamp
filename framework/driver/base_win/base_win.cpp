@@ -7,8 +7,8 @@
 
 #ifdef F_PLATFORM_WINDOWS
 
-#include <cstdio>
-#include <cstdlib>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include <framework/base/memory/memory.h>
 #include <framework/base/system/system.h>

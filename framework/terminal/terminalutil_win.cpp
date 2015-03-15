@@ -7,7 +7,7 @@
 #ifdef F_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
-#include <cstdio>
+#include <stdio.h>
 #include <windows.h>
 #include "terminalutil.h"
 

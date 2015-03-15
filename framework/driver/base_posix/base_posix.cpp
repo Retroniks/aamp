@@ -8,8 +8,8 @@
 #if defined F_PLATFORM_LINUX || defined F_PLATFORM_OSX
 
 #include <glob.h>
-#include <cstdio>
-#include <cstdlib>
+#include <stdio.h>
+#include <stdlib.h>
 #include <fcntl.h>
 #include <utime.h>
 #include <errno.h>
