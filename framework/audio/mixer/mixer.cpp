@@ -12,10 +12,6 @@
 #include "mixerdsp.h"
 #include "mixer.h"
 
-// Limits
-const int32		ClipMin				= -0x8000;
-const int32		ClipMax				= 0x7FFF;
-
 // Precision
 const int32		FracBits			= 24;
 const int32		FracMask			= (1UL << FracBits) - 1;

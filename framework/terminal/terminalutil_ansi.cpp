@@ -6,7 +6,7 @@
 
 #if defined F_PLATFORM_LINUX || defined F_PLATFORM_OSX || defined F_PLATFORM_ANDROID
 
-#include <cstdio>
+#include <stdio.h>
 #include "terminalutil.h"
 
 // ----------------------------------------------------------------

@@ -114,7 +114,7 @@ uint32 FRandom::RandomUInt32()
 
 	m_Left--;
 
-	register uint32 s1;
+	uint32 s1;
 	s1 = *m_pNext++;
 	s1 ^= (s1 >> 11);
 	s1 ^= (s1 <<  7) & 0x9d2c5680UL;
@@ -175,9 +175,9 @@ void FRandom::Initialize(uint32 seed)
 	// See Knuth TAOCP Vol 2, 3rd Ed, p.106 for multiplier.
 	// In previous versions, most significant bits (MSBs) of the seed affect
 	// only MSBs of the m_pState array.  Modified 9 Jan 2002 by Makoto Matsumoto.
-	register uint32* s = m_pState;
-	register uint32* r = m_pState;
-	register int i = 1;
+	uint32* s = m_pState;
+	uint32* r = m_pState;
+	int i = 1;
 	*s++ = seed & 0xffffffffUL;
 	for( ; i < N; ++i )
 	{
@@ -194,8 +194,8 @@ void FRandom::Reload()
 {
 	// Generate N new values in m_pState
 	// Made clearer and faster by Matthew Bellew (matthew.bellew@home.com)
-	register uint32* p = m_pState;
-	register int i;
+	uint32* p = m_pState;
+	int i;
 	for( i = N - M; i--; ++p )
 		*p = twist( p[M], p[0], p[1] );
 	for( i = M; --i; ++p )

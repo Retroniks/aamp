@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cstdlib>
+#include <stdlib.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
 

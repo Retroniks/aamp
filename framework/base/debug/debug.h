@@ -45,7 +45,11 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 #define F_ASSERT_ALIGNED_16(p)		F_ASSERT2((pint(p) & 15) == 0, #p " is not 16-byte aligned")
 
 // Unused
-#define F_UNUSED(p)					(void)(p)
+#if defined F_COMPILER_CLANG || defined F_COMPILER_GCC
+#	define F_UNUSED					__attribute__ ((unused))
+#else
+#	define F_UNUSED
+#endif
 
 // Run-time errors
 #define F_ERROR_OUTOFMEMORY			{ FLog::Print("HALT: Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }
