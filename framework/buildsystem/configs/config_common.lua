@@ -10,6 +10,7 @@ function Config:Execute()
 		config.settings.cc.flags:Add("/fp:fast")		-- fast floating point
 
 		config.settings.cc.flags:Add("/wd4018")			-- disable 'signed/unsigned mismatch'
+		config.settings.cc.flags:Add("/wd4530")			-- disable 'C++ exception handler used, but unwind semantics are not enabled. Specify /EHsc'
 		config.settings.lib.flags:Add("/ignore:4221")	-- disable 'no public symbols found'
 	end
 end
