@@ -5,7 +5,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#if defined F_PLATFORM_LINUX || defined F_PLATFORM_OSX
+#if defined F_PLATFORM_UNIX
 
 #include <glob.h>
 #include <stdio.h>

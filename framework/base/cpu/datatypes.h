@@ -52,9 +52,7 @@ typedef int64									fint;
 typedef float									fp32;
 typedef double									fp64;
 
-#if defined F_PLATFORM_LINUX
-	typedef unsigned long						size_t;		// STD C++ type
-#elif defined F_PLATFORM_OSX
+#if defined F_PLATFORM_UNIX
 	typedef unsigned long						size_t;		// STD C++ type
 #endif
 

@@ -18,4 +18,4 @@ AddConfig("release", 		"buildsystem/configs/config_release.lua")
 
 AddTarget("win32",			"buildsystem/targets/target_win32.lua")
 AddTarget("win64",			"buildsystem/targets/target_win64.lua")
-AddTarget("linux",			"buildsystem/targets/target_linux.lua")
+AddTarget("unix",			"buildsystem/targets/target_unix.lua")

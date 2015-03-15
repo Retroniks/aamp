@@ -1,10 +1,10 @@
 // ----------------------------------------------------------------
-// File: inputdrv_nixconsole.cpp
+// File: inputdrv_unixconsole.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_PLATFORM_LINUX
+#ifdef F_PLATFORM_UNIX
 
 #include <stdio.h>
 #include <signal.h>
