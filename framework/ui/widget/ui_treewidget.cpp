@@ -6,7 +6,7 @@
 
 #include <framework/base/math/math.h>
 #include <framework/ui/ui_stylesheet.h>
-#include <framework/ui/widgets/ui_selectablewidget.h>
+#include <framework/ui/widget/ui_selectablewidget.h>
 #include <framework/ui/ui.h>
 #include "ui_treewidget.h"
 

@@ -8,10 +8,10 @@
 #include <framework/base/containers/propertyutil.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/input/inputdrv.h>
-#include <framework/ui/widgets/ui_button.h>
-#include <framework/ui/widgets/ui_textbox.h>
-#include <framework/ui/widgets/ui_listview.h>
-#include <framework/ui/widgets/ui_listwidgets.h>
+#include <framework/ui/widget/ui_button.h>
+#include <framework/ui/widget/ui_textbox.h>
+#include <framework/ui/widget/ui_listview.h>
+#include <framework/ui/widget/ui_listwidgets.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui.h>
 #include "ui_diskbrowser.h"

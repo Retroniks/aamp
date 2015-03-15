@@ -7,10 +7,10 @@
 #pragma once
 
 #include <framework/ui/ui_event.h>
-#include <framework/ui/layouts/ui_layerlayout.h>
-#include <framework/ui/layouts/ui_filllayout.h>
-#include <framework/ui/layouts/ui_flowlayout.h>
-#include <framework/ui/widgets/ui_label.h>
+#include <framework/ui/layout/ui_layerlayout.h>
+#include <framework/ui/layout/ui_filllayout.h>
+#include <framework/ui/layout/ui_flowlayout.h>
+#include <framework/ui/widget/ui_label.h>
 
 // ----------------------------------------------------------------
 // Class:		FMenu

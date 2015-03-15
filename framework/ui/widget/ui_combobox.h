@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/ui/widgets/ui_menu.h>
+#include <framework/ui/widget/ui_menu.h>
 
 class FMenu;
 

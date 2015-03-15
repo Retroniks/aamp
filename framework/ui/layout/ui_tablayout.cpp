@@ -5,8 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_commonevents.h>
-#include <framework/ui/widgets/ui_label.h>
-#include <framework/ui/widgets/ui_button.h>
+#include <framework/ui/widget/ui_label.h>
+#include <framework/ui/widget/ui_button.h>
 #include <framework/input/inputdrv.h>
 #include "ui_tablayout.h"
 

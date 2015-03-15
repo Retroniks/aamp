@@ -7,9 +7,9 @@
 #pragma once
 
 #include <framework/base/containers/string.h>
-#include <framework/ui/layouts/ui_docklayout.h>
-#include <framework/ui/layouts/ui_stacklayout.h>
-#include <framework/ui/widgets/ui_scrollbar.h>
+#include <framework/ui/layout/ui_docklayout.h>
+#include <framework/ui/layout/ui_stacklayout.h>
+#include <framework/ui/widget/ui_scrollbar.h>
 
 // ----------------------------------------------------------------
 // Class:		FListView

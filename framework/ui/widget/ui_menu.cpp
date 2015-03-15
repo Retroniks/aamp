@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/ui/widgets/ui_checkbox.h>
+#include <framework/ui/widget/ui_checkbox.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>

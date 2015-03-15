@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/ui/layouts/ui_layerlayout.h>
+#include <framework/ui/layout/ui_layerlayout.h>
 #include <framework/ui/ui_stylesheet.h>
 #include "ui_window.h"
 

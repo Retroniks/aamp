@@ -6,8 +6,8 @@
 
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_stylesheet.h>
-#include <framework/ui/widgets/ui_menu.h>
-#include <framework/ui/layouts/ui_stacklayout.h>
+#include <framework/ui/widget/ui_menu.h>
+#include <framework/ui/layout/ui_stacklayout.h>
 #include "ui_combobox.h"
 
 F_CLASS_REGISTER(FComboBox);

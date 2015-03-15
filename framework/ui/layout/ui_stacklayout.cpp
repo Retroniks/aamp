@@ -5,8 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <framework/input/inputdrv.h>
-#include <framework/ui/widgets/ui_scrollbar.h>
-#include <framework/ui/widgets/ui_selectablewidget.h>
+#include <framework/ui/widget/ui_scrollbar.h>
+#include <framework/ui/widget/ui_selectablewidget.h>
 #include "ui_stacklayout.h"
 
 F_CLASS_REGISTER(FStackLayout);

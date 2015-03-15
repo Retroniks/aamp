@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/containers/path.h>
-#include <framework/ui/layouts/ui_layerlayout.h>
-#include <framework/ui/widgets/ui_window.h>
+#include <framework/ui/layout/ui_layerlayout.h>
+#include <framework/ui/widget/ui_window.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
 

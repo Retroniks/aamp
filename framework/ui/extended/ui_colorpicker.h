@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/ui/ui_event.h>
-#include <framework/ui/widgets/ui_window.h>
-#include <framework/ui/widgets/ui_textbox.h>
+#include <framework/ui/widget/ui_window.h>
+#include <framework/ui/widget/ui_textbox.h>
 #include <framework/graphics/util/color.h>
 
 // ----------------------------------------------------------------

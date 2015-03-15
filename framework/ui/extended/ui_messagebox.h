@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/ui/widgets/ui_window.h>
+#include <framework/ui/widget/ui_window.h>
 
 // ----------------------------------------------------------------
 // Class:		FMessageBoxParams

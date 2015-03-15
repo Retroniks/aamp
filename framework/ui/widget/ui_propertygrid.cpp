@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/ui/widgets/ui_label.h>
+#include <framework/ui/widget/ui_label.h>
 #include "ui_propertygrid.h"
 #include "ui_propertywidgets.h"
 

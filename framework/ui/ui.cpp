@@ -9,7 +9,7 @@
 #include <framework/base/system/system.h>
 #include <framework/base/containers/propertyutil.h>
 #include <framework/input/inputdrv.h>
-#include "widgets/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
+#include "widget/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
 #include "ui_compoundwidget.h"
 #include "ui_stylesheet.h"
 #include "ui.h"

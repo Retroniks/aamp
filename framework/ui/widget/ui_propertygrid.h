@@ -8,7 +8,7 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/ui_compoundwidget.h>
-#include <framework/ui/widgets/ui_treewidget.h>
+#include <framework/ui/widget/ui_treewidget.h>
 
 class FTreeWidget;
 

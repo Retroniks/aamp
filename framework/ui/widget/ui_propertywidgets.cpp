@@ -7,10 +7,10 @@
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>
-#include <framework/ui/widgets/ui_label.h>
-#include <framework/ui/widgets/ui_textbox.h>
-#include <framework/ui/widgets/ui_checkbox.h>
-#include <framework/ui/widgets/ui_combobox.h>
+#include <framework/ui/widget/ui_label.h>
+#include <framework/ui/widget/ui_textbox.h>
+#include <framework/ui/widget/ui_checkbox.h>
+#include <framework/ui/widget/ui_combobox.h>
 #include <framework/ui/extended/ui_colorpicker.h>
 #include <framework/input/inputdrv.h>
 #include "ui_propertywidgets.h"

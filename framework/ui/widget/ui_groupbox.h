@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/containers/string.h>
-#include <framework/ui/layouts/ui_filllayout.h>
+#include <framework/ui/layout/ui_filllayout.h>
 
 // ----------------------------------------------------------------
 // Class:		FGroupBox

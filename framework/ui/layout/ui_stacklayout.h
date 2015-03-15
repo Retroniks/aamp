@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/flagfield.h>
-#include <framework/ui/widgets/ui_scrollbar.h>
+#include <framework/ui/widget/ui_scrollbar.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
 
