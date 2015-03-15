@@ -7,8 +7,8 @@ Unit:Using("../framework/driver/input_winconsole")
 Unit:Using("../framework/driver/input_nixconsole")
 
 function Unit:Init()
-	self.static_library = false
 	self.executable = true
+	self.targetname = "aamp"
 	self.postcopy = "workspace"
 end
 
