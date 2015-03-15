@@ -11,10 +11,10 @@
 #include <framework/base/containers/path.h>
 #include <framework/base/time/time.h>
 #include <framework/base/concurrency/mutex.h>
+#include "subsystem.h"
 
 class FSystem;
 class FStepInfo;
-class FSubsystem;
 
 enum
 {
