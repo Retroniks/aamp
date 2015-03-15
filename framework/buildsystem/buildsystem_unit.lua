@@ -83,7 +83,7 @@ function NewUnit(name, path)
 	unit.shared_library = false
 	unit.executable = false
 	unit.postcopy = nil
-	unit.batchbuild = not true
+	unit.batchbuild = false
 
 	unit.using_table = {}
 	unit.IsUsing = IsUsing
