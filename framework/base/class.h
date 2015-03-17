@@ -34,7 +34,7 @@ public:
 	// Returns the class name
 	virtual const char* GetClassName() const { return "FClass"; }
 	// Returns the hash value of the class name
-	virtual FStringHash GetClassNameHash() const { return FClass::GetClassNameHashStatic(); }
+	virtual const FStringHash& GetClassNameHash() const { return FClass::GetClassNameHashStatic(); }
 	// Returns true if the specified class is the same or a base class
 	virtual bool IsClass(uint32 OtherClassHash) const { return OtherClassHash == FClass::GetClassNameHashStatic(); }
 
@@ -45,7 +45,7 @@ public:
 	}
 
 	// Returns the hash value of the class name
-	static FStringHash GetClassNameHashStatic()
+	static const FStringHash& GetClassNameHashStatic()
 	{
 		static FStringHash Hash("FClass");
 		return Hash;
@@ -153,11 +153,11 @@ FSharedPtr<T> FClassFactory::Create()
 		typedef Class LThisClass;															\
 		typedef SuperClass LSuperClass;														\
 		virtual const char* GetClassName() const { return #Class; }							\
-		virtual FStringHash GetClassNameHash() const										\
+		virtual const FStringHash& GetClassNameHash() const									\
 		{																					\
 			return Class::GetClassNameHashStatic();											\
 		}																					\
-		static FStringHash GetClassNameHashStatic()											\
+		static const FStringHash& GetClassNameHashStatic()									\
 		{																					\
 			static FStringHash Hash(#Class);												\
 			return Hash;																	\
@@ -180,11 +180,11 @@ FSharedPtr<T> FClassFactory::Create()
 	public:																					\
 		typedef Class LThisClass;															\
 		virtual const char* GetClassName() const { return #Class; }							\
-		virtual FStringHash GetClassNameHash() const										\
+		virtual const FStringHash& GetClassNameHash() const									\
 		{																					\
 			return Class::GetClassNameHashStatic();											\
 		}																					\
-		static FStringHash GetClassNameHashStatic()											\
+		static const FStringHash& GetClassNameHashStatic()									\
 		{																					\
 			static FStringHash Hash(#Class);												\
 			return Hash;																	\
