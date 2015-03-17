@@ -194,6 +194,10 @@ int FRenderDriver::GetFormatBytesPerPixel(FRenderTextureFormat Fmt)
 		case F_RENDER_TEXTURE_FMT_RGB16F:			return 3*4;
 		case F_RENDER_TEXTURE_FMT_RGBA16F:			return 4*4;
 		case F_RENDER_TEXTURE_FMT_R11F_G11F_B10F:	return 3*4;
+		case F_RENDER_TEXTURE_FMT_Z16:				return 2;
+		case F_RENDER_TEXTURE_FMT_Z24:				return 3;
+		case F_RENDER_TEXTURE_FMT_Z32:				return 4;
+		case F_RENDER_TEXTURE_FMT_Z24_S8:			return 4;
 	}
 
 	F_BREAKPOINT;

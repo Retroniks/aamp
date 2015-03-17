@@ -24,9 +24,10 @@ static FRenderTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 			return F_RENDER_TEXTURE_FMT_RGBA8;
 		case FBitmap::FMT_RGB32F:
 			return F_RENDER_TEXTURE_FMT_RGB16F;
+		default:
+			F_ASSERT(false);
 	}
 
-	F_BREAKPOINT;
 	return F_RENDER_TEXTURE_FMT_RGBA8;
 }
 

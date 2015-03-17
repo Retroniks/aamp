@@ -53,6 +53,8 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		case DOCK_FILL:
 			i = nChildren; // Break loop
 			break;
+		default:
+			F_ASSERT(false);
 		}
 
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);

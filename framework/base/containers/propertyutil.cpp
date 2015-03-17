@@ -237,20 +237,16 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 
 	LScanner Scanner;
 	FString SectionName;
-	LToken Token = T_UNASSIGNED;
-	LToken LastToken = T_UNASSIGNED;
-
-	int ExpectedTokens = T_IDENTIFIER;
 
 	while (Scanner.ParseNext(File))
 	{
-		Token = Scanner.IdentifyToken(true);
+		LToken Token = Scanner.IdentifyToken(true);
 
 		switch (Token)
 		{
 			case T_IDENTIFIER:
 			{
-				bool bSection = Scanner.GetOutput()[0] == '[';
+				const bool bSection = Scanner.GetOutput()[0] == '[';
 				if (bSection)
 				{
 					// Use entire line as key so we include spaces
@@ -273,7 +269,6 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 					SectionName.PopBack();
 
 					pSection = &rProperties.GetContainer(SectionName);
-					ExpectedTokens = T_IDENTIFIER;
 				}
 				break;
 			}
@@ -284,12 +279,12 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 		 		FProperty& rProperty = pContainer->GetProperty(Scanner.GetOutputPrev());
 				Scanner.ParseNextLine(File);
 				rProperty.SetValue(Scanner.GetOutput());
-				ExpectedTokens = T_IDENTIFIER;
 				break;
 			}
+			
+			default:
+				break;
 		}
-
-		LastToken = Token;
 	}
 
 	return true;

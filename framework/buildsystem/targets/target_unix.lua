@@ -1,8 +1,20 @@
 ImportTarget("target_common.lua")
 
 function Target.Execute()
-	use_clang = true
+	local compilerArg = ScriptArgs["compiler"]
+	local use_clang = true
 
+	if compilerArg ~= nil then
+		if compilerArg == "clang" then
+			use_clang = true
+		elseif compilerArg == "gcc" then
+			use_clang = false
+		else
+			print("buildsys: unknown compiler '" .. compilerArg .. "', exiting")
+			os.exit()
+		end		
+	end
+	
 	-- common settings
 	target.settings.cc.flags_cxx:Add("-std=c++11")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
@@ -11,16 +23,19 @@ function Target.Execute()
 
 	-- compiler specific settings
 	if use_clang then
+		print("buildsys: compiling with clang")
 		SetDriversClangMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_CLANG=1")
 	 	target.settings.cc.flags:Add("-Wno-switch")
 		target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
 	else
+		print("buildsys: compiling with gcc")
 		SetDriversGCCMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_GCC=1")
 		target.settings.cc.flags:Add("-Wno-parentheses");
+		target.settings.cc.flags:Add("-Wno-sign-compare");		
 	end
 
 	-- platform specific settings

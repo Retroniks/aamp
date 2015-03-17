@@ -1202,6 +1202,7 @@ int FRenderDriver_OpenGL::TranslateBufferType(FRenderBufferType Type)
 		case F_RENDER_BUFFER_VERTEX:	return GL_ARRAY_BUFFER;
 		case F_RENDER_BUFFER_CONSTANT:	return GL_UNIFORM_BUFFER;
 		case F_RENDER_BUFFER_STORAGE:	return GL_SHADER_STORAGE_BUFFER;
+		default:						F_ASSERT(false);
 	}
 
 	F_BREAKPOINT;

@@ -204,6 +204,8 @@ void FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 				InsertText(FSystem::GetClipboardText());
 			}
 			break;
+		default:
+			break;
 		}
 
 		//m_Signal_OnKeyboardEvent(FGUIInputEvent(GetThisSP(), Event));
@@ -215,6 +217,8 @@ void FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 		case F_INPUT_KEY_RSHIFT:
 		case F_INPUT_KEY_LSHIFT:
 			m_bDoSelect = false;
+			break;
+		default:
 			break;
 		}
 	}
