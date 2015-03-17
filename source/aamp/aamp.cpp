@@ -2,8 +2,8 @@
 #include <framework/base/stream/file.h>
 #include <framework/base/system/system.h>
 #include <framework/base/random/random.h>
-#include <framework/base/containers/path.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/path.h>
+#include <framework/base/container/string.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/app/commandline.h>
 #include <framework/input/inputdrv.h>
@@ -56,10 +56,10 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 inline void print(const char Char) { fputc(Char, stdout); }
 inline void print(const char* pString) { fputs(pString, stdout); }
 
-class FModuleCollectWalker : public FFileCollectWalker
+class AModuleCollectWalker : public FFileCollectWalker
 {
 public:
-	FModuleCollectWalker() : FFileCollectWalker(true, 512) { }
+	AModuleCollectWalker() : FFileCollectWalker(true, 512) { }
 
 	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
 	{
@@ -75,10 +75,10 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		XModulePlaylist
+// Class:		AModulePlaylist
 // Description: N/A
 // ----------------------------------------------------------------
-class XModulePlaylist
+class AModulePlaylist
 {
 	enum
 	{
@@ -87,7 +87,7 @@ class XModulePlaylist
 	};
 
 public:
-	XModulePlaylist() : m_iCurrentOrder(0) { }
+	AModulePlaylist() : m_iCurrentOrder(0) { }
 
 	bool Load(const char* pFilter, bool bRecursive);
 	void Shuffle(bool bPreserveCurrent);
@@ -118,9 +118,9 @@ private:
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
+bool AModulePlaylist::Load(const char* pFilter, bool bRecursive)
 {
-	FModuleCollectWalker ModuleCollector;
+	AModuleCollectWalker ModuleCollector;
 	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
 
 	m_Songs.Reserve(m_Songs.GetLength() + ModuleCollector.GetNumFiles());
@@ -145,7 +145,7 @@ bool XModulePlaylist::Load(const char* pFilter, bool bRecursive)
 // Function:	Shuffle
 // Description: N/A
 // ----------------------------------------------------------------
-void XModulePlaylist::Shuffle(bool bPreserveCurrent)
+void AModulePlaylist::Shuffle(bool bPreserveCurrent)
 {
 	FArray<int16> NewOrderTable;
 	NewOrderTable.Reserve(m_OrderTable.GetLength());
@@ -177,7 +177,7 @@ void XModulePlaylist::Shuffle(bool bPreserveCurrent)
 // Function:	GetFirstSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool XModulePlaylist::GetFirstSong(FString& rFile)
+bool AModulePlaylist::GetFirstSong(FString& rFile)
 {
 	for (m_iCurrentOrder = 0; m_iCurrentOrder < m_Songs.GetLength(); m_iCurrentOrder++)
 	{
@@ -196,7 +196,7 @@ bool XModulePlaylist::GetFirstSong(FString& rFile)
 // Function:	GetNextSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool XModulePlaylist::GetNextSong(FString& rFile)
+bool AModulePlaylist::GetNextSong(FString& rFile)
 {
 	while (m_iCurrentOrder < m_Songs.GetLength() - 1)
 	{
@@ -215,7 +215,7 @@ bool XModulePlaylist::GetNextSong(FString& rFile)
 // Function:	GetPreviousSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool XModulePlaylist::GetPreviousSong(FString& rFile)
+bool AModulePlaylist::GetPreviousSong(FString& rFile)
 {
 	while (m_iCurrentOrder > 0)
 	{
@@ -233,10 +233,10 @@ bool XModulePlaylist::GetPreviousSong(FString& rFile)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Class:		XMoudlePlayer
+// Class:		AMoudlePlayer
 // Description: N/A
 // ----------------------------------------------------------------
-class XMoudlePlayer : public FConsoleApplication
+class AMoudlePlayer : public FConsoleApplication
 {
 public:
 	bool Initialize(int nArgs, const char** ppArgs);
@@ -256,7 +256,7 @@ private:
 	static void RenderingThreadMain(FThread*, void*);
 
 	FCommandLine m_CommandLine;
-	XModulePlaylist m_Playlist;
+	AModulePlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FScopePtr<FMODReplayer> m_Replayer;
@@ -277,7 +277,7 @@ private:
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool XMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
+bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 {
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
 
@@ -347,7 +347,7 @@ bool XMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 // Function:	Finalize
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::Finalize()
+void AMoudlePlayer::Finalize()
 {
 	// Wait for rendering thread to exit
 	m_RenderingThread.Wait();
@@ -366,7 +366,7 @@ void XMoudlePlayer::Finalize()
 // Function:	HandleInputEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent& Event)
+void AMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent& Event)
 {
 	const char Char = FStringTools::ToLower( Event.GetTextEvent().GetText()[0] );
 
@@ -397,9 +397,9 @@ void XMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 // Function:	RenderingThreadMain
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
+void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 {
-	XMoudlePlayer* pModulePlayer = (XMoudlePlayer*)pData;
+	AMoudlePlayer* pModulePlayer = (AMoudlePlayer*)pData;
 
 	while (!pModulePlayer->IsTerminating())
 	{
@@ -421,7 +421,7 @@ void XMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 // Function:	PlaySong
 // Description: N/A
 // ----------------------------------------------------------------
-bool XMoudlePlayer::PlaySong(const FString& File)
+bool AMoudlePlayer::PlaySong(const FString& File)
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -459,7 +459,7 @@ bool XMoudlePlayer::PlaySong(const FString& File)
 // Function:	PlayFirstSong
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::PlayFirstSong()
+void AMoudlePlayer::PlayFirstSong()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -473,7 +473,7 @@ void XMoudlePlayer::PlayFirstSong()
 // Function:	PlayNextSong
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::PlayNextSong()
+void AMoudlePlayer::PlayNextSong()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -491,7 +491,7 @@ void XMoudlePlayer::PlayNextSong()
 // Function:	PlayPreviousSong
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::PlayPreviousSong()
+void AMoudlePlayer::PlayPreviousSong()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -505,7 +505,7 @@ void XMoudlePlayer::PlayPreviousSong()
 // Function:	PrintHeader
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::PrintHeader(bool bEndScreen, bool bClearScreen)
+void AMoudlePlayer::PrintHeader(bool bEndScreen, bool bClearScreen)
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -534,7 +534,7 @@ void XMoudlePlayer::PrintHeader(bool bEndScreen, bool bClearScreen)
 // Function:	PrintPlaylist
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::PrintPlaylist()
+void AMoudlePlayer::PrintPlaylist()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -600,7 +600,7 @@ void XMoudlePlayer::PrintPlaylist()
 // Function:	PrintPlayback
 // Description: N/A
 // ----------------------------------------------------------------
-void XMoudlePlayer::PrintPlayback()
+void AMoudlePlayer::PrintPlayback()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -782,6 +782,6 @@ void XMoudlePlayer::PrintPlayback()
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	XMoudlePlayer ModulePlayer;
+	AMoudlePlayer ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
 }
