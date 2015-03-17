@@ -8,7 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/types/sharedptr.h>
-#include <framework/base/containers/array.h>
+#include <framework/base/container/array.h>
 
 // ----------------------------------------------------------------
 // Class:		FDelegate0

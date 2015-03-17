@@ -6,7 +6,7 @@
 
 #include <framework/base/memory/memory.h>
 #include <framework/base/system/system.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include <framework/network/netdrv.h>
 
 #ifdef F_PLATFORM_WINDOWS

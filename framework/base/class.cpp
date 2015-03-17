@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/hash/hash.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include "class.h"
 
 int FClassFactory::ms_nClasses = 0;

@@ -5,9 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/stream/file.h>
-#include <framework/base/containers/string.h>
-#include <framework/base/containers/propertyutil.h>
-#include <framework/base/containers/propertytree.h>
+#include <framework/base/container/string.h>
+#include <framework/base/container/propertyutil.h>
+#include <framework/base/container/propertytree.h>
 #include <framework/graphics/util/color.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include "font.h"

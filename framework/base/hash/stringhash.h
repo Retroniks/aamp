@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include "hash.h"
 
 // ----------------------------------------------------------------

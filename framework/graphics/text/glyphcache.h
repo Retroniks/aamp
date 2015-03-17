@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/scopeptr.h>
-#include <framework/base/containers/map.h>
+#include <framework/base/container/map.h>
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/driver/renderdrv.h>
 #include <framework/graphics/util/atlaspacker.h>

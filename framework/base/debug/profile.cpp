@@ -6,8 +6,8 @@
 
 #ifdef F_ENABLE_PROFILE
 
-#include <framework/base/containers/map.h>
-#include <framework/base/containers/array.h>
+#include <framework/base/container/map.h>
+#include <framework/base/container/array.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
 #include "profile.h"

@@ -10,10 +10,10 @@
 #include <framework/base/stream/stream.h>
 #include <framework/base/stream/streamutil.h>
 #include <framework/base/stream/filesystem.h>
-#include <framework/base/containers/path.h>
-#include <framework/base/containers/array.h>
-#include <framework/base/containers/string.h>
-#include <framework/base/containers/propertytree.h>
+#include <framework/base/container/path.h>
+#include <framework/base/container/array.h>
+#include <framework/base/container/string.h>
+#include <framework/base/container/propertytree.h>
 #include <framework/base/math/rect.h>
 #include <framework/base/math/margin.h>
 

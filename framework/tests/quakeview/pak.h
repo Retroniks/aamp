@@ -1,8 +1,8 @@
 #pragma once
 
 #include <framework/base/stream/file.h>
-#include <framework/base/containers/map.h>
-#include <framework/base/containers/sharedptr.h>
+#include <framework/base/container/map.h>
+#include <framework/base/container/sharedptr.h>
 
 struct PAKHeader
 {

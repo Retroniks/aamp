@@ -9,7 +9,7 @@
 #include <framework/base/hash/hash.h>
 #include <framework/base/stream/file.h>
 #include <framework/base/memory/memory.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include <framework/graphics/util/color.h>
 #include "bitmap.h"
 

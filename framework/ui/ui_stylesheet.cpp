@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/stream/file.h>
-#include <framework/base/containers/propertyutil.h>
+#include <framework/base/container/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include <framework/graphics/raster/bitmap.h>
 #include "ui_stylesheet.h"

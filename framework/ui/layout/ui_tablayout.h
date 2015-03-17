@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/containers/array.h>
+#include <framework/base/container/array.h>
 #include <framework/ui/ui_event.h>
 #include <framework/ui/ui_compoundwidget.h>
 

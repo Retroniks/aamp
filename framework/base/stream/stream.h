@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <framework/base/containers/array.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/array.h>
+#include <framework/base/container/string.h>
 
 enum FSeekOrigin
 {

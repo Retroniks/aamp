@@ -9,8 +9,8 @@
 #include <framework/base/stream/file.h>
 #include <framework/base/stream/streamutil.h>
 #include <framework/base/stream/filesystem.h>
-#include <framework/base/containers/map.h>
-#include <framework/base/containers/path.h>
+#include <framework/base/container/map.h>
+#include <framework/base/container/path.h>
 #include <framework/graphics/driver/renderdrv.h>
 
 // ----------------------------------------------------------------

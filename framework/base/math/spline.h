@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/containers/array.h>
+#include <framework/base/container/array.h>
 #include <framework/base/math/vec3.h>
 
 // ----------------------------------------------------------------

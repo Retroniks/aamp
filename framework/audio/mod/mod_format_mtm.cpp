@@ -7,9 +7,9 @@
 #ifdef MODULE_MTM
 
 #include <framework/base/memory/memory.h>
-#include <framework/base/containers/array.h>
+#include <framework/base/container/array.h>
 #include <framework/base/stream/stream.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include <framework/audio/audiodrv.h>
 #include "mod_protracker.h"
 #include "mod_tables.h"

@@ -2,7 +2,7 @@
 #include <framework/base/random/random.h>
 #include <framework/base/time/timer.h>
 #include <framework/base/time/stepinfo.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include <framework/base/math/math.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>

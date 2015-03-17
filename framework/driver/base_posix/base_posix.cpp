@@ -18,7 +18,7 @@
 #include <sys/stat.h>
 #include <sys/signal.h>
 
-#include <framework/base/containers/path.h>
+#include <framework/base/container/path.h>
 #include <framework/base/system/system.h>
 #include <framework/base/stream/filesystem.h>
 

@@ -8,7 +8,7 @@
 
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/types/delegate.h>
-#include <framework/base/containers/array.h>
+#include <framework/base/container/array.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
 

@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include <framework/ui/layout/ui_docklayout.h>
 #include <framework/ui/layout/ui_stacklayout.h>
 #include <framework/ui/widget/ui_scrollbar.h>

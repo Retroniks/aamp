@@ -5,8 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/hash/hash.h>
-#include <framework/base/containers/string.h>
-#include <framework/base/containers/path.h>
+#include <framework/base/container/string.h>
+#include <framework/base/container/path.h>
 #include "file.h"
 
 #ifdef F_COMPILER_CL

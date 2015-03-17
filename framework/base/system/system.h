@@ -8,7 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/types/scopeptr.h>
-#include <framework/base/containers/path.h>
+#include <framework/base/container/path.h>
 #include <framework/base/time/time.h>
 #include <framework/base/concurrency/mutex.h>
 #include "subsystem.h"

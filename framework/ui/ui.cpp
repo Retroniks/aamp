@@ -7,7 +7,7 @@
 #include <framework/base/time/timer.h>
 #include <framework/base/debug/profile.h>
 #include <framework/base/system/system.h>
-#include <framework/base/containers/propertyutil.h>
+#include <framework/base/container/propertyutil.h>
 #include <framework/input/inputdrv.h>
 #include "widget/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
 #include "ui_compoundwidget.h"

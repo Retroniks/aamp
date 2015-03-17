@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/sharedptr.h>
-#include <framework/base/containers/array.h>
+#include <framework/base/container/array.h>
 #include <framework/base/math/vec2.h>
 #include <framework/driver/devicedriver.h>
 

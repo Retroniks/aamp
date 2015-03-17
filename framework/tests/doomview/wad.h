@@ -2,8 +2,8 @@
 #define ENGINE_WAD_H
 
 #include <framework/base/stream/file.h>
-#include <framework/base/containers/map.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/map.h>
+#include <framework/base/container/string.h>
 #include "world.h"
 
 class DTexture;

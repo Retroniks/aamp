@@ -6,7 +6,7 @@
 
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/libc.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include <framework/base/time/stepinfo.h>
 #include <framework/input/inputdrv.h>
 

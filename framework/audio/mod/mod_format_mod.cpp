@@ -8,7 +8,7 @@
 
 #include <framework/base/math/math.h>
 #include <framework/base/stream/stream.h>
-#include <framework/base/containers/string.h>
+#include <framework/base/container/string.h>
 #include <framework/audio/audiodrv.h>
 #include "mod_fasttracker2.h"
 #include "mod_protracker.h"

@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/stream/filesystem.h>
-#include <framework/base/containers/propertyutil.h>
+#include <framework/base/container/propertyutil.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/input/inputdrv.h>
 #include <framework/ui/widget/ui_button.h>
