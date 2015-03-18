@@ -243,7 +243,7 @@ bool FFileSystem::FileCopy(const FString& SourceFile, const FString& Destination
 	size_t size;
 
     while ((size = read(source, buf, BUFFER_SIZE)) > 0) {
-        write(dest, buf, size);
+        F_VERIFY( write(dest, buf, size) == size );
     }
 
 	// Close
