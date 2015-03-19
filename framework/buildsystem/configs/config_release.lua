@@ -12,7 +12,9 @@ function Config:Execute()
 		config.settings.lib.flags:Add("/LTCG")			-- link-time code generation
 		config.settings.link.flags:Add("/LTCG")			-- link-time code generation
 		config.settings.link.flags:Add("/OPT:REF")
-	else
+	elseif config.settings.compiler == "clang" then
 		config.settings.cc.flags:Add("-O3")
+	else
+		config.settings.cc.flags:Add("-O2")
 	end
 end

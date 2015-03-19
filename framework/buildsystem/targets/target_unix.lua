@@ -16,10 +16,14 @@ function Target.Execute()
 	end
 	
 	-- common settings
+	target.settings.cc.flags:Add("-ansi")
+	target.settings.cc.flags:Add("-Wall")
+	target.settings.cc.flags:Add("-Wextra")
+	target.settings.cc.flags:Add("-Werror")
+	target.settings.cc.flags:Add("-Wno-sign-compare");
+	target.settings.cc.flags:Add("-Wno-unused-parameter")
 	target.settings.cc.flags_cxx:Add("-std=c++11")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
-	target.settings.cc.flags:Add("-Werror")
-	target.settings.cc.flags:Add("-Wall")
 
 	-- compiler specific settings
 	if use_clang then
@@ -34,7 +38,6 @@ function Target.Execute()
 
 		target.settings.cc.defines:Add("F_COMPILER_GCC=1")
 		target.settings.cc.flags:Add("-Wno-parentheses");
-		target.settings.cc.flags:Add("-Wno-sign-compare");		
 	end
 
 	-- platform specific settings

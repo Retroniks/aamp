@@ -22,7 +22,7 @@ public:
 	template <int N> F_FORCEINLINE FStringHash(const char (&Str)[N]);
 
 	F_FORCEINLINE operator uint32 () { return m_Hash; }
-	F_FORCEINLINE operator const uint32 () const { return m_Hash; }
+	F_FORCEINLINE operator uint32 () const { return m_Hash; }
 	F_FORCEINLINE bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
 	F_FORCEINLINE bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
 
