@@ -32,7 +32,6 @@ public:
 
 	virtual void SetMusic(FMusic*);
 
-	virtual int GetSuggestedLatency() const { return -1; }
 	virtual FAudioDriverInfo GetInfo() const;
 
 	int32 GetNumChannels() const;

@@ -40,7 +40,6 @@ public:
 
 	virtual void SetMusic(FMusic*);
 
-	virtual int GetSuggestedLatency() const;
 	virtual FAudioDriverInfo GetInfo() const;
 
 	int32 GetNumChannels() const;
@@ -137,9 +136,9 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	StreamParams.channelCount = GetNumChannels();
 	StreamParams.sampleFormat = paInt16;
 	StreamParams.hostApiSpecificStreamInfo = nullptr;
-	StreamParams.suggestedLatency = FMax(SuggestedLatency, GetSuggestedLatency()) / 1000.0f;
 
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
+	StreamParams.suggestedLatency = SuggestedLatency > 0 ? SuggestedLatency / 1000.0 : pDeviceInfo->defaultLowOutputLatency;
 
 	m_SampleRate = (int32)pDeviceInfo->defaultSampleRate;
 
@@ -324,15 +323,6 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 	for (int i = 0; i < nSamples; i++)
 		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> BitShift, ClipMin, ClipMax);
 #endif
-}
-
-// ----------------------------------------------------------------
-// Function:	GetSuggestedLatency
-// Description: N/A
-// ----------------------------------------------------------------
-int FAudioDriver_PortAudio::GetSuggestedLatency() const
-{
-	return 30;
 }
 
 // ----------------------------------------------------------------
