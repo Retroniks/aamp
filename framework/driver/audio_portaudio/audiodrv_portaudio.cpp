@@ -32,7 +32,7 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Install(FAudioFormat Format);
+	virtual bool Install(FAudioFormat Format, int SuggestedLatency);
 	virtual void Uninstall();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
@@ -40,6 +40,7 @@ public:
 
 	virtual void SetMusic(FMusic*);
 
+	virtual int GetSuggestedLatency() const;
 	virtual FAudioDriverInfo GetInfo() const;
 
 	int32 GetNumChannels() const;
@@ -104,7 +105,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
+bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 {
 	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
 
@@ -136,16 +137,11 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	StreamParams.channelCount = GetNumChannels();
 	StreamParams.sampleFormat = paInt16;
 	StreamParams.hostApiSpecificStreamInfo = nullptr;
+	StreamParams.suggestedLatency = FMax(SuggestedLatency, GetSuggestedLatency()) / 1000.0f;
 
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
 
 	m_SampleRate = (int32)pDeviceInfo->defaultSampleRate;
-
-#ifdef F_PLATFORM_WINDOWS
-	StreamParams.suggestedLatency = 30.0 / 1000.0;//pDeviceInfo->defaultLowOutputLatency;
-#else
-	StreamParams.suggestedLatency = pDeviceInfo->defaultHighOutputLatency;
-#endif
 
 	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, m_SampleRate, nFrames, paClipOff | paDitherOff, PortAudioCallback, this);
 	if (Status != paNoError)
@@ -328,6 +324,15 @@ void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 	for (int i = 0; i < nSamples; i++)
 		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> BitShift, ClipMin, ClipMax);
 #endif
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSuggestedLatency
+// Description: N/A
+// ----------------------------------------------------------------
+int FAudioDriver_PortAudio::GetSuggestedLatency() const
+{
+	return 30;
 }
 
 // ----------------------------------------------------------------

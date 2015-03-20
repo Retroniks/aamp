@@ -24,7 +24,7 @@ public:
 	FAudioDriver_SDL();
 	virtual ~FAudioDriver_SDL();
 
-	virtual bool Install(FAudioFormat Format);
+	virtual bool Install(FAudioFormat Format, int SuggestedLatency);
 	virtual void Uninstall();
 
 	virtual FVoicePool* CreateVoicePool(int nChannels);
@@ -32,6 +32,7 @@ public:
 
 	virtual void SetMusic(FMusic*);
 
+	virtual int GetSuggestedLatency() const { return -1; }
 	virtual FAudioDriverInfo GetInfo() const;
 
 	int32 GetNumChannels() const;
@@ -92,7 +93,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_SDL::Install(FAudioFormat Format)
+bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
 {
 	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
 
@@ -108,7 +109,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 	AudioSpecDesired.channels = GetNumChannels();
 	AudioSpecDesired.samples = 512;
 	AudioSpecDesired.userdata = this;
-	
+
 	if (SDL_OpenAudio(&AudioSpecDesired, &AudioSpecObtained) < 0)
 	{
 		FLog::Print("[SDLAudioDrv] SDL_OpenAudio failed\n");

@@ -61,7 +61,7 @@ class FAudioDriver : public FDeviceDriver
 
 public:
 	// Install driver
-	virtual bool Install(FAudioFormat Format) pure;
+	virtual bool Install(FAudioFormat Format, int SuggestedLatency) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
 
@@ -72,6 +72,8 @@ public:
 
 	// Set music player, null to disable
 	virtual void SetMusic(FMusic*) pure;
+	// Returns the default suggested latency
+	virtual int GetSuggestedLatency() const pure;
 	// Retruns info struct
 	virtual FAudioDriverInfo GetInfo() const pure;
 };
