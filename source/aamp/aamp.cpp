@@ -35,16 +35,18 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 
 enum
 {
-	SWITCH_RECURSIVE,
+	SWITCH_LATENCY,
 	SWITCH_SHUFFLE,
+	SWITCH_RECURSIVE,
 	SWITCH_ALLOWBACKWARDJUMPS,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ false, 'r', nullptr,	"Collect files recursively" },
-	{ false, 's', nullptr,	"Shuffle playlist after load" },
-	{ false, 'j', nullptr,	"Allow backward jumps (possibly endless loops)" },
+	{ true,  'l', "latency",		"Audio latency in milliseconds" },
+	{ false, 's', "suffle",			"Shuffle playlist after load" },
+	{ false, 'r', "recursive",		"Collect files recursively" },
+	{ false, 'j', "backward-jumps",	"Allow backward jumps (possibly endless loops)" },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -325,8 +327,10 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 		m_Playlist.Shuffle(false);
 
 	// Create audio device
+	FString SuggestedLatency = "-1";
+	m_CommandLine.GetSwitch(SWITCH_LATENCY, &SuggestedLatency);
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO))
+	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SuggestedLatency.ParseInt()))
 	{
 		print("\rFailed to initialize audio device, exiting\n");
 		return false;
