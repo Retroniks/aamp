@@ -485,8 +485,9 @@ void FInputEventScanCode::Construct(FInputScanCode ScanCode, uint16 Value, uint8
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsMouseScanCode() const
 {
-	return	int(m_ScanCode) >= F_INPUT_SCANCODE_MOUSE_START &&
-			int(m_ScanCode) < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
+	const int ScanCode = int(m_ScanCode);
+	return	ScanCode >= F_INPUT_SCANCODE_MOUSE_START &&
+			ScanCode < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
 }
 
 // ----------------------------------------------------------------
@@ -495,8 +496,9 @@ bool FInputEventScanCode::IsMouseScanCode() const
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsJoystickScanCode() const
 {
-	return	int(m_ScanCode) >= F_INPUT_SCANCODE_JOYSTICK_START &&
-			int(m_ScanCode) < F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
+	const int ScanCode = int(m_ScanCode);
+	return	ScanCode >= F_INPUT_SCANCODE_JOYSTICK_START &&
+			ScanCode < F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
 }
 
 // ----------------------------------------------------------------
@@ -505,8 +507,9 @@ bool FInputEventScanCode::IsJoystickScanCode() const
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsKeyboardScanCode() const
 {
-	return	int(m_ScanCode) >= F_INPUT_SCANCODE_KEYBOARD_START &&
-			int(m_ScanCode) < F_INPUT_SCANCODE_KEYBOARD_START + F_INPUT_SCANCODE_KEYBOARD_NUM;
+	const int ScanCode = int(m_ScanCode);
+	return	ScanCode >= F_INPUT_SCANCODE_KEYBOARD_START &&
+			ScanCode < F_INPUT_SCANCODE_KEYBOARD_START + F_INPUT_SCANCODE_KEYBOARD_NUM;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
