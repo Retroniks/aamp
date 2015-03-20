@@ -327,7 +327,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 		m_Playlist.Shuffle(false);
 
 	// Create audio device
-	FString SuggestedLatency = "-1";
+	FString SuggestedLatency = "0";
 	m_CommandLine.GetSwitch(SWITCH_LATENCY, &SuggestedLatency);
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
 	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SuggestedLatency.ParseInt()))
