@@ -219,6 +219,8 @@ public:
 	// ----------------------------------------------------------------
 	LIterator Remove(const LConstIterator& It)
 	{
+		F_ASSERT(It.IsValid());
+
 		int i = m_Array.Find(*It.m_pCurrent);
 		m_Array.RemoveAt(i);
 

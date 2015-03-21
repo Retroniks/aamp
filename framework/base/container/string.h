@@ -392,3 +392,5 @@ public:
 
 // Easy printf style string construction
 #define FStringFormat FString().Format
+
+extern const FString F_STRING_EMPTY;

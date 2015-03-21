@@ -22,6 +22,8 @@
 #	define strnicmp strncasecmp
 #endif
 
+const FString F_STRING_EMPTY;
+
 // ----------------------------------------------------------------
 // Function:	IsGraph
 // Description: N/A
