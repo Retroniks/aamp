@@ -498,7 +498,7 @@ bool FProperty::GetValue(FMatrix4& rValue) const
 // Function:	GetValue
 // Description: N/A
 // ----------------------------------------------------------------
-bool FProperty::GetValue(const char *&rValue) const
+bool FProperty::GetValue(FString& rValue) const
 {
 	if (m_Type == T_STRING)
 	{
@@ -507,21 +507,6 @@ bool FProperty::GetValue(const char *&rValue) const
 		return true;
 	}
 
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetValue
-// Description: N/A
-// ----------------------------------------------------------------
-bool FProperty::GetValue(FString& rValue) const
-{
-	const char* pString;
-	if (GetValue(pString))
-	{
-		rValue = pString;
-		return true;
-	}
 	return false;
 }
 

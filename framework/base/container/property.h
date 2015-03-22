@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FProperty
-// Description: Variant property container
+// Description: Variant value container
 // ----------------------------------------------------------------
 class FProperty
 {
@@ -40,35 +40,60 @@ public:
 	// Deallocates any memory and set type to T_UNASSIGNED
 	void Clear();
 
-	// Set value
+	// Sets the value as a bool
 	void SetValue(bool bValue);
+	// Sets the value as a 32-bit interger
 	void SetValue(int32 Value);
+	// Sets the value as a 32-bit float
 	void SetValue(fp32 Value);
+	// Sets the value as a vector of 2 floats
 	void SetValue(const vec2& Value);
+	// Sets the value as a vector of 3 floats
 	void SetValue(const vec3& Value);
+	// Sets the value as a vector of 4 floats
 	void SetValue(const vec4& Value);
+	// Sets the value as a 4x4 matrix
 	void SetValue(const FMatrix4& Value);
+	// Sets the value as a vector of 2 integers
 	void SetValue(const ivec2& Value);
+	// Sets the value as a vector of 3 integers
 	void SetValue(const ivec3& Value);
+	// Sets the value as a vector of 3 integers
 	void SetValue(const ivec4& Value);
+	// Sets the value as a string
 	void SetValue(const char* pValue);
+	// Sets the value as a string
 	void SetValue(const FString& Value);
+	// Parses the string as a value of the specified type and sets it
 	bool SetValue(LType, const FString&);
 
-	// Get value
+	// Gets the value as a bool and returns true on success
 	bool GetValue(bool& rValue) const;
+	// Gets the value as a int8 and returns true on success
 	bool GetValue(int8& rValue) const;
+	// Gets the value as a int16 and returns true on success
 	bool GetValue(int16& rValue) const;
+	// Gets the value as a int32 and returns true on success
 	bool GetValue(int32& rValue) const;
+	// Gets the value as a fp32 and returns true on success
 	bool GetValue(fp32& rValue) const;
+	// Gets the value as a vec2 and returns true on success
 	bool GetValue(vec2& rValue) const;
+	// Gets the value as a vec3 and returns true on success
 	bool GetValue(vec3& rValue) const;
+	// Gets the value as a vec4 and returns true on success
 	bool GetValue(vec4& rValue) const;
+	// Gets the value as a FMatrix4 and returns true on success
 	bool GetValue(FMatrix4& rValue) const;
+	// Gets the value as a ivec2 and returns true on success
 	bool GetValue(ivec2& rValue) const;
+	// Gets the value as a ivec3 and returns true on success
 	bool GetValue(ivec3& rValue) const;
+	// Gets the value as a ivec4 and returns true on success
 	bool GetValue(ivec4& rValue) const;
-	bool GetValue(const char *&rValue) const;
+	// Gets the value as a string and returns true on success
+	//bool GetValue(const char*& rValue) const;
+	// Gets the value as a string and returns true on success
 	bool GetValue(FString& rValue) const;
 
 	// Return type as a string
