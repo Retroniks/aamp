@@ -88,16 +88,29 @@ char FStringTools::ToLower(int Char)
 }
 
 // ----------------------------------------------------------------
-// Function:	ToInt
+// Function:	ParseInt32
 // Description: N/A
 // ----------------------------------------------------------------
-int FStringTools::ParseInt(const char* pStr)
+int32 FStringTools::ParseInt32(const char* pStr)
 {
 	return atoi(pStr);
 }
 
 // ----------------------------------------------------------------
-// Function:	ToBool
+// Function:	ParseInt64
+// Description: N/A
+// ----------------------------------------------------------------
+int64 FStringTools::ParseInt64(const char* pStr)
+{
+#ifdef F_PLATFORM_WINDOWS
+	return _atoi64(pStr);
+#else
+	return atoll(pStr);
+#endif
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseBool
 // Description: N/A
 // ----------------------------------------------------------------
 bool FStringTools::ParseBool(const char* pStr)
@@ -116,7 +129,7 @@ bool FStringTools::ParseBool(const char* pStr)
 }
 
 // ----------------------------------------------------------------
-// Function:	ToFloat
+// Function:	ParseFloat
 // Description: N/A
 // ----------------------------------------------------------------
 fp32 FStringTools::ParseFloat(const char* pStr)
@@ -455,13 +468,23 @@ char FStaticString::operator [] (int i) const
 }
 
 // ----------------------------------------------------------------
-// Function:	ParseInt
+// Function:	ParseInt32
 // Description: N/A
 // ----------------------------------------------------------------
-int FStaticString::ParseInt() const
+int32 FStaticString::ParseInt32() const
 {
 	F_ASSERT(m_pString != nullptr);
-	return FStringTools::ParseInt(m_pString);
+	return FStringTools::ParseInt32(m_pString);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseInt64
+// Description: N/A
+// ----------------------------------------------------------------
+int64 FStaticString::ParseInt64() const
+{
+	F_ASSERT(m_pString != nullptr);
+	return FStringTools::ParseInt64(m_pString);
 }
 
 // ----------------------------------------------------------------
@@ -971,12 +994,21 @@ void FString::RemoveAll(char Char)
 }
 
 // ----------------------------------------------------------------
-// Function:	ParseInt
+// Function:	ParseInt32
 // Description: N/A
 // ----------------------------------------------------------------
-int FString::ParseInt() const
+int32 FString::ParseInt32() const
 {
-	return FStringTools::ParseInt(GetPtr());
+	return FStringTools::ParseInt32(GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseInt64
+// Description: N/A
+// ----------------------------------------------------------------
+int64 FString::ParseInt64() const
+{
+	return FStringTools::ParseInt64(GetPtr());
 }
 
 // ----------------------------------------------------------------

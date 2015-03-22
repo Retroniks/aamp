@@ -47,7 +47,7 @@ public:
 	{
 		if (rProperty.GetType() == FProperty::T_FLOAT32)
 		{
-			rProperty.m_Value_Int = FClamp(rProperty.m_Value_Int, m_Min.m_Value_Int, m_Max.m_Value_Int);
+			rProperty.m_Value_Int32 = FClamp(rProperty.m_Value_Int32, m_Min.m_Value_Int32, m_Max.m_Value_Int32);
 		}
 		else if (rProperty.GetType() == FProperty::T_INT32)
 		{

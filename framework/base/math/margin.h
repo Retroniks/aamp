@@ -130,7 +130,7 @@ FMargin<T>::FMargin(const FString& String)
 				F_ASSERT(false);
 		}
 
-		Values[nValues++].m_nUnits = Substring.ParseInt();
+		Values[nValues++].m_nUnits = Substring.ParseInt32();
 	}
 
 	if (nValues == 1)

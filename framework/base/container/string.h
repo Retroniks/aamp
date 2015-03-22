@@ -42,7 +42,9 @@ public:
 	static char ToLower(int Char);
 
 	// Interpreters the string as an integral value
-	static int ParseInt(const char* pStr);
+	static int32 ParseInt32(const char* pStr);
+	// Interpreters the string as an 64-bit integral value
+	static int64 ParseInt64(const char* pStr);
 	// Interpreters the string as an boolean value
 	static bool ParseBool(const char* pStr);
 	// Interpreters the string as an floating point value
@@ -104,7 +106,9 @@ public:
 	char operator [] (int) const;
 
 	// Interpreters the string as an integral value
-	int ParseInt() const;
+	int32 ParseInt32() const;
+	// Interpreters the string as an integral value
+	int64 ParseInt64() const;
 	// Interpreters the string as an boolean value
 	bool ParseBool() const;
 	// Interpreters the string as an floating point value
@@ -180,8 +184,10 @@ public:
 	// Set string length
 	void SetLength(int Size);
 
-	// Interpreters the string as an integral value
-	int ParseInt() const;
+	// Interpreters the string as an 32-bit integral value
+	int32 ParseInt32() const;
+	// Interpreters the string as an 64-bit integral value
+	int64 ParseInt64() const;
 	// Interpreters the string as an boolean value
 	bool ParseBool() const;
 	// Interpreters the string as an floating point value

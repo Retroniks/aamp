@@ -23,6 +23,7 @@ public:
 		T_UNASSIGNED,
 		T_BOOL,
 		T_INT32,
+		T_INT64,
 		T_FLOAT32,
 		T_VEC2,
 		T_VEC3,
@@ -44,6 +45,8 @@ public:
 	void SetValue(bool bValue);
 	// Sets the value as a 32-bit interger
 	void SetValue(int32 Value);
+	// Sets the value as a 64-bit interger
+	void SetValue(int64 Value);
 	// Sets the value as a 32-bit float
 	void SetValue(fp32 Value);
 	// Sets the value as a vector of 2 floats
@@ -75,6 +78,8 @@ public:
 	bool GetValue(int16& rValue) const;
 	// Gets the value as a int32 and returns true on success
 	bool GetValue(int32& rValue) const;
+	// Gets the value as a int64 and returns true on success
+	bool GetValue(int64& rValue) const;
 	// Gets the value as a fp32 and returns true on success
 	bool GetValue(fp32& rValue) const;
 	// Gets the value as a vec2 and returns true on success
@@ -116,7 +121,8 @@ public:
 	union
 	{
 		bool	m_Value_Bool;
-		int32	m_Value_Int;
+		int32	m_Value_Int32;
+		int64	m_Value_Int64;
 		fp32	m_Value_Float;
 		fp32	m_Value_Vec2[2];
 		fp32	m_Value_Vec3[3];

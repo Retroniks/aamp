@@ -13,6 +13,7 @@ static const char* g_pTypeNames[FProperty::T_MAX_TYPES] = {
 	"unassigned",
 	"bool",
 	"int",
+	"int64",
 	"float",
 	"vec2",
 	"vec3",
@@ -58,6 +59,7 @@ void FProperty::Clear()
 		case T_UNASSIGNED:
 		case T_BOOL:
 		case T_INT32:
+		case T_INT64:
 		case T_FLOAT32:
 		case T_VEC2:
 		case T_VEC3:
@@ -94,8 +96,20 @@ void FProperty::SetValue(int32 Value)
 {
 	Clear();
 
-	m_Value_Int = Value;
+	m_Value_Int32 = Value;
 	m_Type = T_INT32;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetValue
+// Description: N/A
+// ----------------------------------------------------------------
+void FProperty::SetValue(int64 Value)
+{
+	Clear();
+
+	m_Value_Int64 = Value;
+	m_Type = T_INT64;
 }
 
 // ----------------------------------------------------------------
@@ -252,7 +266,10 @@ bool FProperty::SetValue(LType Type, const FString& String)
 			SetValue(String.ParseBool());
 			break;
 		case T_INT32:
-			SetValue(String.ParseInt());
+			SetValue(String.ParseInt32());
+			break;
+		case T_INT64:
+			SetValue(String.ParseInt64());
 			break;
 		case T_FLOAT32:
 			SetValue(String.ParseFloat());
@@ -323,8 +340,8 @@ bool FProperty::GetValue(int8& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
-		F_ASSERT(m_Value_Int >= -0x80 && m_Value_Int < 0x80);
-		rValue = m_Value_Int;
+		F_ASSERT(m_Value_Int32 >= -0x80 && m_Value_Int32 < 0x80);
+		rValue = m_Value_Int32;
 		return true;
 	}
 
@@ -339,8 +356,8 @@ bool FProperty::GetValue(int16& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
-		F_ASSERT(m_Value_Int >= -0x8000 && m_Value_Int < 0x8000);
-		rValue = m_Value_Int;
+		F_ASSERT(m_Value_Int32 >= -0x8000 && m_Value_Int32 < 0x8000);
+		rValue = m_Value_Int32;
 		return true;
 	}
 
@@ -355,7 +372,22 @@ bool FProperty::GetValue(int32& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
-		rValue = m_Value_Int;
+		rValue = m_Value_Int32;
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetValue
+// Description: N/A
+// ----------------------------------------------------------------
+bool FProperty::GetValue(int64& rValue) const
+{
+	if (m_Type == T_INT64)
+	{
+		rValue = m_Value_Int64;
 		return true;
 	}
 
@@ -529,7 +561,11 @@ bool FProperty::GetValueAsString(FString& rValue) const
 			rValue = pBuf;
 			break;
 		case T_INT32:
-			FStringTools::Format(pBuf, BufferSize, "%i", m_Value_Int);
+			FStringTools::Format(pBuf, BufferSize, "%i", m_Value_Int32);
+			rValue = pBuf;
+			break;
+		case T_INT64:
+			FStringTools::Format(pBuf, BufferSize, "%ll", m_Value_Int64);
 			rValue = pBuf;
 			break;
 		case T_FLOAT32:
@@ -604,7 +640,10 @@ void FProperty::operator = (const FProperty& Other)
 			SetValue(Other.m_Value_Bool);
 			break;
 		case T_INT32:
-			SetValue(Other.m_Value_Int);
+			SetValue(Other.m_Value_Int32);
+			break;
+		case T_INT64:
+			SetValue(Other.m_Value_Int64);
 			break;
 		case T_FLOAT32:
 			SetValue(Other.m_Value_Float);
@@ -645,7 +684,9 @@ bool FProperty::operator == (const FProperty& Other) const
 		case T_BOOL:
 			return	m_Value_Bool == Other.m_Value_Bool;
 		case T_INT32:
-			return	m_Value_Int == Other.m_Value_Int;
+			return	m_Value_Int32 == Other.m_Value_Int32;
+		case T_INT64:
+			return	m_Value_Int64 == Other.m_Value_Int64;
 		case T_FLOAT32:
 			return	m_Value_Float == Other.m_Value_Float;
 		case T_VEC2:

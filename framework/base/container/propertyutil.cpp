@@ -455,7 +455,10 @@ void FPropertyUtil::ReadBinaryProperty(FInputStream& rStream, FProperty& rProper
 		rProperty.m_Value_Bool = rStream.ReadLE<int8>() != 0;
 		break;
 	case FProperty::T_INT32:
-		rProperty.m_Value_Int = rStream.ReadLE<int32>();
+		rProperty.m_Value_Int32 = rStream.ReadLE<int32>();
+		break;
+	case FProperty::T_INT64:
+		rProperty.m_Value_Int64 = rStream.ReadLE<int64>();
 		break;
 	case FProperty::T_FLOAT32:
 		rStream.ReadLE<fp32>(rProperty.m_Value_Float);
@@ -522,7 +525,10 @@ void FPropertyUtil::WriteBinaryProperty(FOutputStream& rStream, const FProperty&
 		rStream.WriteLE<int8>(Property.m_Value_Bool);
 		break;
 	case FProperty::T_INT32:
-		rStream.WriteLE<int32>(Property.m_Value_Int);
+		rStream.WriteLE<int32>(Property.m_Value_Int32);
+		break;
+	case FProperty::T_INT64:
+		rStream.WriteLE<int64>(Property.m_Value_Int64);
 		break;
 	case FProperty::T_FLOAT32:
 		rStream.WriteLE<fp32>(Property.m_Value_Float);

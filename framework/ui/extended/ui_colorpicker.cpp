@@ -506,7 +506,7 @@ bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEve
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetRedI8(m_TextBoxR->GetText().ParseInt());
+	m_Color.SetRedI8(m_TextBoxR->GetText().ParseInt32());
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
@@ -518,7 +518,7 @@ bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetGreenI8(m_TextBoxG->GetText().ParseInt());
+	m_Color.SetGreenI8(m_TextBoxG->GetText().ParseInt32());
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
@@ -530,7 +530,7 @@ bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetBlueI8(m_TextBoxB->GetText().ParseInt());
+	m_Color.SetBlueI8(m_TextBoxB->GetText().ParseInt32());
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
