@@ -41,7 +41,8 @@
 	</Type>
 	<Type Name="FProperty">
 		<DisplayString Condition="m_Type == FProperty::T_BOOL">{{{m_Value_Bool})}}</DisplayString>
-		<DisplayString Condition="m_Type == FProperty::T_INT32">{{{m_Value_Int}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_INT32">{{{m_Value_Int32}}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_INT64">{{{m_Value_Int64}}}</DisplayString>
 		<DisplayString Condition="m_Type == FProperty::T_FLOAT32">{{{m_Value_Float}}}</DisplayString>
 		<DisplayString Condition="m_Type == FProperty::T_VEC2">{{{m_Value_Vec2[0]}, {m_Value_Vec2[1]}}}</DisplayString>
 		<DisplayString Condition="m_Type == FProperty::T_VEC3">{{{m_Value_Vec3[0]}, {m_Value_Vec3[1]}, {m_Value_Vec3[2]}}}</DisplayString>
@@ -52,7 +53,8 @@
 		<Expand>
 			<Item Name="[Type]">m_Type</Item>
 			<Item Name="[Value]" Condition="m_Type == FProperty::T_BOOL">m_Value_Bool</Item>
-			<Item Name="[Value]" Condition="m_Type == FProperty::T_INT32">m_Value_Int</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_INT32">m_Value_Int32</Item>
+			<Item Name="[Value]" Condition="m_Type == FProperty::T_INT64">m_Value_Int64</Item>
 			<Item Name="[Value]" Condition="m_Type == FProperty::T_FLOAT32">m_Value_Float</Item>
 			<Item Name="[Value]" Condition="m_Type == FProperty::T_VEC2">(float*)m_Value_Vec2,2na</Item>
 			<Item Name="[Value]" Condition="m_Type == FProperty::T_VEC3">(float*)m_Value_Vec3,3na</Item>
@@ -104,6 +106,15 @@
 			<Item Name="[Object]" Condition="m_pRefCount != 0">m_pPtr,na</Item>
 			<Item Name="[Hard Count]" Condition="m_pRefCount != 0">m_pRefCount->m_Hard.m_Value</Item>
 			<Item Name="[Weak Count]" Condition="m_pRefCount != 0">m_pRefCount->m_Weak.m_Value</Item>
+		</Expand>
+	</Type>
+	<Type Name="FMatrix4">
+		<DisplayString>{{{(float*)m_c[0],4na}, {(float*)m_c[1],4na}, {(float*)m_c[2],4na}, {(float*)m_c[3],4na}}}</DisplayString>
+		<Expand>
+			<Item Name="[0]">(float*)m_c[0],4na</Item>
+			<Item Name="[1]">(float*)m_c[1],4na</Item>
+			<Item Name="[2]">(float*)m_c[2],4na</Item>
+			<Item Name="[3]">(float*)m_c[3],4na</Item>
 		</Expand>
 	</Type>
 </AutoVisualizer>
