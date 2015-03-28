@@ -49,12 +49,13 @@ void FSplineRN::AddNode(const vec3& Position)
 	if (m_Nodes.IsNonEmpty())
 	{
 		LNode& rLast = m_Nodes.GetLast();
-		rLast.m_Distance = rLast.m_Position.GetDistanceTo(Position);
-		m_MaxDistance += rLast.m_Distance;
+		rLast.m_DistanceToNext = rLast.m_Position.GetDistanceTo(Position);
+		m_MaxDistance += rLast.m_DistanceToNext;
 	}
 
 	LNode Node;
 	Node.m_Position = Position;
+	Node.m_DistanceToNext = 0.0f;
 	m_Nodes.PushBack(Node);
 }
 
@@ -96,31 +97,33 @@ vec3 FSplineRN::Evaluate(fp32 Time)
 // ----------------------------------------------------------------
 void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 {
+	F_ASSERT(Time >= 0.0f && Time <= 1.0f);
 	F_ASSERT(m_Nodes.GetLength() >= 2);
 
-	fp32 Distance = Time * m_MaxDistance;
-	fp32 CurrentDistance = 0.f;
+	const fp32 Distance = Time * m_MaxDistance;
+	fp32 CurrentDistance = 0.0f;
 
+	const int nNodes = m_Nodes.GetLength();
 	int iNode = 0;
-	int nNodes = m_Nodes.GetLength();
 
 	// FIXME: Binary search
-	while (CurrentDistance + m_Nodes[iNode].m_Distance < Distance && iNode < nNodes)
+	// FIXME: Will iNode always be in range?
+	while (CurrentDistance + m_Nodes[iNode].m_DistanceToNext < Distance && iNode < nNodes)
 	{
-		CurrentDistance += m_Nodes[iNode].m_Distance;
+		CurrentDistance += m_Nodes[iNode].m_DistanceToNext;
 		iNode++;
 	}
 
-	fp32 t = (Distance - CurrentDistance) / m_Nodes[iNode].m_Distance; // t in range 0 - 1
-	vec3 StartVel = m_Nodes[iNode].m_Velocity * m_Nodes[iNode].m_Distance;
-	vec3 EndVel = m_Nodes[iNode+1].m_Velocity * m_Nodes[iNode].m_Distance;
+	const fp32 t = (Distance - CurrentDistance) / m_Nodes[iNode].m_DistanceToNext; // t in range 0 - 1
+	const vec3 StartVel = m_Nodes[iNode].m_Velocity * m_Nodes[iNode].m_DistanceToNext;
+	const vec3 EndVel = m_Nodes[iNode + 1].m_Velocity * m_Nodes[iNode].m_DistanceToNext;
 	
 	*pPosition = GetPositionOnCubic(m_Nodes[iNode].m_Position, StartVel, m_Nodes[iNode+1].m_Position, EndVel, t);
 	
 	if (pTangent)
 	{
 		const fp32 Epsilon = 1e-4f;
-		vec3 Position2 = GetPositionOnCubic(m_Nodes[iNode].m_Position, StartVel, m_Nodes[iNode+1].m_Position, EndVel, t+Epsilon);
+		const vec3 Position2 = GetPositionOnCubic(m_Nodes[iNode].m_Position, StartVel, m_Nodes[iNode+1].m_Position, EndVel, t+Epsilon);
 		*pTangent = vec3::Normalize(*pPosition - Position2);
 	}
 }
@@ -131,8 +134,8 @@ void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 // ----------------------------------------------------------------
 vec3 FSplineRN::GetStartVelocity(int iNode)
 {
-	vec3 Temp = 3.0f * (m_Nodes[iNode+1].m_Position - m_Nodes[iNode].m_Position)/m_Nodes[iNode].m_Distance;
-	return (Temp - m_Nodes[iNode+1].m_Velocity)*0.5f;
+	const vec3 Temp = 3.0f * (m_Nodes[iNode + 1].m_Position - m_Nodes[iNode].m_Position) / m_Nodes[iNode].m_DistanceToNext;
+	return (Temp - m_Nodes[iNode+1].m_Velocity) * 0.5f;
 }
 
 // ----------------------------------------------------------------
@@ -141,6 +144,6 @@ vec3 FSplineRN::GetStartVelocity(int iNode)
 // ----------------------------------------------------------------
 vec3 FSplineRN::GetEndVelocity(int iNode)
 {
-	vec3 temp = 3.f*(m_Nodes[iNode].m_Position - m_Nodes[iNode-1].m_Position)/m_Nodes[iNode-1].m_Distance;
-	return (temp - m_Nodes[iNode-1].m_Velocity)*0.5f;
+	const vec3 Temp = 3.0f * (m_Nodes[iNode].m_Position - m_Nodes[iNode - 1].m_Position) / m_Nodes[iNode - 1].m_DistanceToNext;
+	return (Temp - m_Nodes[iNode-1].m_Velocity) * 0.5f;
 }

@@ -19,7 +19,7 @@ class FSplineRN
 	{
 		vec3 m_Position;
 		vec3 m_Velocity;
-		fp32 m_Distance;
+		fp32 m_DistanceToNext;
 	};
 
 public:
