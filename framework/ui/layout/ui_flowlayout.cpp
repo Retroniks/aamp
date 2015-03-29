@@ -22,10 +22,10 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	const int iPrimaryAxis = m_ArrangeDirection;
 	const int iSecondaryAxis = 1 - iPrimaryAxis;
 
-	int RowHeight = 0;
-	ivec2 Position = LayoutRect.GetTopLeftPosition();
-	ivec2 LayoutSize = LayoutRect.GetDimensions();
+	const ivec2 LayoutSize = LayoutRect.GetDimensions();
 	ivec2 LayoutSizeLeft = LayoutSize;
+	ivec2 Position = LayoutRect.GetTopLeftPosition();
+	int RowHeight = 0;
 
 	LChildRectPair ChildRectPair;
 	FArrayInplace<LChildRectPair, 32, true> LeftAlignedRects;
@@ -33,8 +33,8 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 
 	for (int i = 0; i < nChildren; i++)
 	{
-		FWidget* pChild = m_Children[i];
-		ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSizeLeft);
+		const FWidget* pChild = m_Children[i];
+		const ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSizeLeft);
 
 		if (DesiredSize[iPrimaryAxis] > LayoutSizeLeft[iPrimaryAxis])
 		{

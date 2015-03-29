@@ -46,7 +46,7 @@ void FMenu::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
 	LSuperClass::OnFocusLost(FocusedWidget);
 
-	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
+	if (FocusedWidget && IsArranged() && !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
@@ -58,7 +58,7 @@ void FMenu::OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
 	LSuperClass::OnChildFocusLost(FocusedWidget);
 
-	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
+	if (FocusedWidget && IsArranged() && !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
@@ -240,6 +240,19 @@ bool FMenuItemButton::Construct(const FPropertyTreeHashKey& Properties)
 bool FMenuItemButton::OnMouseClick(const FInputState&, int Button)
 {
 	F_VERIFY( CloseMenu() );
+
+	InvokeEvent(m_Event, new FWidgetEvent);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenuItemButton::OnMouseRelease(const FInputState&, int Button)
+{
+	F_VERIFY(CloseMenu());
 
 	InvokeEvent(m_Event, new FWidgetEvent);
 

@@ -534,7 +534,6 @@ FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 	const FStringHash EventName = "FPropertyWidgetComboBox.ComboBox:OnChanged";
 
 	m_ComboBox = FClassFactory::Create<FComboBox>();
-	m_ComboBox->SetStyle("FPROPERTYWIDGET.VALUE");
 	m_ComboBox->SetEvent(EventName);
 
 	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ComboValueChanged>(this));

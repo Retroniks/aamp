@@ -95,6 +95,8 @@ public:
 	virtual bool Construct(const FPropertyTreeHashKey&);
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button);
+	// Called when a mouse button is released. Returns true if handled otherwise false
+	virtual bool OnMouseRelease(const FInputState&, int Button);
 
 	// Sets the event to invoke when clicking this button
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }

@@ -38,7 +38,7 @@ public:
 	// Set selected dropdown value. Must be one of the values previously set with SetDropDownValues
 	void SetSelected(const FString& Value);
 	// Set dropdown values
-	void SetDropDownValues(const FArray<FString>& Values) { m_Values = Values; }
+	void SetDropDownValues(const FArray<FString>& Values);
 
 	// Returns the index to the selected value or -1 for a user-entered value
 	int GetSelectedIndex() const { return m_iSelected; }
