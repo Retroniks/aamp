@@ -344,7 +344,6 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 	{
 		ivec2 LayoutSizeReal = LayoutSize;
 		LayoutSizeReal -= GetMargin(pStyleSheet);
-		LayoutSizeReal -= GetPadding(pStyleSheet);
 		LayoutSizeReal.x = FMin(LayoutSizeReal.x, Style.m_MaxWidth);
 		LayoutSizeReal.y = FMin(LayoutSizeReal.y, Style.m_MaxHeight);
 
