@@ -193,8 +193,8 @@ ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 
 	for (int i = 0; i < nChildren; i++)
 	{
-		FWidget* pChild = m_Children[i];
-		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		const FWidget* pChild = m_Children[i];
+		const ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 
 		RunningMaxSize[iPrimaryAxis] += ChildDesiredSize[iPrimaryAxis];
 
