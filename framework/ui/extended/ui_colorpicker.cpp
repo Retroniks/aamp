@@ -155,7 +155,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 // ----------------------------------------------------------------
 bool FColorWidget::Event_SetColor(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	F_ASSERT(FSystem::GetCallingThreadID() == pUI->GetThreadID());
+	F_ASSERT(FSystem::GetCallingThreadId() == pUI->GetThreadId());
 
 	// Set color from event
 	FSharedPtr<FWidgetEvent_Parameter<FColor32>> ColorEvent = Event;

@@ -122,10 +122,10 @@ public:
 	static void ThreadSleep(fp32 Seconds);
 	// Yield execution of the current thread in favor for other threads
 	static void ThreadYield();
-	// Returns the current thread ID
-	static FThreadID GetCallingThreadID();
+	// Returns the current thread identifier
+	static FThreadId GetCallingThreadId();
 	// Returns true if the calling thread is the main thread
-	static bool IsMainThread() { return GetCallingThreadID() == GetInstance().m_MainThreadID; }
+	static bool IsMainThread() { return GetCallingThreadId() == GetInstance().m_MainThreadId; }
 
 	// Returns the elapsed time since program start in seconds
 	static FTime GetTime();
@@ -160,7 +160,7 @@ private:
 	FScopePtr<FMutex> m_MessageMutex;
 	FScopePtr<FSystemInfo> m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
-	FThreadID m_MainThreadID;
+	FThreadId m_MainThreadId;
 };
 
 // ----------------------------------------------------------------

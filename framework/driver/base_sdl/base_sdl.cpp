@@ -58,10 +58,10 @@ void FSystem::ThreadYield()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetCallingThreadID
+// Function:	GetCallingThreadId
 // Description: N/A
 // ----------------------------------------------------------------
-FThreadID FSystem::GetCallingThreadID()
+FThreadId FSystem::GetCallingThreadId()
 {
 	return SDL_ThreadID();
 }

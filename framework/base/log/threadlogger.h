@@ -43,7 +43,7 @@ public:
 	virtual bool OnError(const char*);
 
 private:
-	FThreadID m_ThreadID;
+	FThreadId m_ThreadId;
 	FString m_Log;
 	FArray<FString> m_Warnings;
 	FArray<FString> m_Errors;

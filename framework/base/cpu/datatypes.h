@@ -56,4 +56,4 @@ typedef double									fp64;
 	typedef unsigned long						size_t;		// STD C++ type
 #endif
 
-typedef uint64									FThreadID;
+typedef uint64									FThreadId;

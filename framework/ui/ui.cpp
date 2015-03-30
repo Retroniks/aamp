@@ -42,7 +42,7 @@ public:
 // ----------------------------------------------------------------
 FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 {
-	m_ThreadID = FSystem::GetCallingThreadID();
+	m_ThreadId = FSystem::GetCallingThreadId();
 	m_InvalidatedFrameCounter = 0;
 	m_bCanBeginDrag = false;
 
@@ -89,6 +89,16 @@ void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_PROFILER_SCOPE();
+
+	// Set focused widget from pending
+	{
+		const FSharedPtr<FWidget> PendingFocusedWidget = m_PendingFocusedWidget.Lock();
+		if (PendingFocusedWidget)
+		{
+			SetFocusedWidget(PendingFocusedWidget);
+			m_PendingFocusedWidget.Reset();
+		}
+	}
 
 	// Fire queued events
 	m_QueuedWidgetEventsMutex.Lock();
@@ -250,7 +260,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 
 			return true;
 		}
-		else if (FSystem::GetCallingThreadID() != m_ThreadID)
+		else if (FSystem::GetCallingThreadId() != m_ThreadId)
 		{
 			F_CRITICAL_SECTION_SCOPE(FMutex, m_QueuedWidgetEventsMutex);
 
@@ -769,6 +779,13 @@ void FUserInterface::SetRootWidget(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 {
+	// If called from some other thread then queue for next Update
+	if (FSystem::GetCallingThreadId() != m_ThreadId)
+	{
+		m_PendingFocusedWidget = Widget;
+		return;
+	}
+
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	FSharedPtr<FWidget> PreviousFocusedWidget = m_FocusedWidget.Lock();

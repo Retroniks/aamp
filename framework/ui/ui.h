@@ -78,8 +78,8 @@ public:
 	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
 	// Returns the thread pool
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
-	// Returns the UI thread id
-	FThreadID GetThreadID() const { return m_ThreadID; }
+	// Returns the UI thread identifier
+	FThreadId GetThreadId() const { return m_ThreadId; }
 
 private:
 	// Update
@@ -137,7 +137,9 @@ private:
 	FMutex m_QueuedWidgetEventsMutex;
 	// Focused widget
 	FWeakPtr<FWidget> m_FocusedWidget;
-	// Focused widget
+	// Pending focused widget for next Update
+	FWeakPtr<FWidget> m_PendingFocusedWidget;
+	// Previously focused widget
 	FWeakPtr<FWidget> m_PreviousFocusedWidget;
 	// Hovered widget
 	FWeakPtr<FWidget> m_HoveredWidget;
@@ -156,7 +158,7 @@ private:
 	// Mouse position
 	ivec2 m_MousePosition;
 	// Thread ID
-	FThreadID m_ThreadID;
+	FThreadId m_ThreadId;
 	// Dirty rect clear counter
 	int m_InvalidatedFrameCounter;
 	// True if drag and drop should can be started
