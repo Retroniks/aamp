@@ -65,6 +65,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	int LineWidth = 0;
 	int TextBlockWidth = 0;
 	bool bIgnoreLine = false;
+	bool bIgnoreWordWrapGlyphs = false;
 	bool bPastCaretLine = false;
 	uint32 PreviousGlyphCode = 0;
 
@@ -93,40 +94,55 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 		default:
 			if (!bIgnoreLine)
 			{
-				const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode);
+				// Check if we should ignore this glpth becase of an earlier word-wrap
+				if (bIgnoreWordWrapGlyphs && IsWordWrapGlyph(GlyphCode))
+					break;
+				else
+					bIgnoreWordWrapGlyphs = false;
 
-				// Construct glyph quad
-				const int Kerning = PreviousGlyphCode ? pFont->GetKerning(PreviousGlyphCode, GlyphCode) : 0;
-				const ivec2 QuadMin = ivec2(PenX + Kerning, PenY) + ivec2(GlyphData.m_Offset);
-				const ivec2 QuadMax = QuadMin + ivec2(GlyphData.m_MaxUV - GlyphData.m_MinUV);
-
-				if (pTextGeometry)
+				// Handle glyph
 				{
-					pTextGeometry->Expand(1);
-					LTextGeometry& rTextGeometry = pTextGeometry->GetLast();
+					const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode);
 
-					rTextGeometry.m_Min = FVector2<int16>(QuadMin);
-					rTextGeometry.m_Max = FVector2<int16>(QuadMax);
-					rTextGeometry.m_MinUV = FVector2<int16>(GlyphData.m_MinUV);
-					rTextGeometry.m_MaxUV = FVector2<int16>(GlyphData.m_MaxUV);
+					// Construct glyph quad
+					const int Kerning = PreviousGlyphCode ? pFont->GetKerning(PreviousGlyphCode, GlyphCode) : 0;
+					const ivec2 QuadMin = ivec2(PenX + Kerning, PenY) + ivec2(GlyphData.m_Offset);
+					const ivec2 QuadMax = QuadMin + ivec2(GlyphData.m_MaxUV - GlyphData.m_MinUV);
+
+					if (pTextGeometry)
+					{
+						pTextGeometry->Expand(1);
+						LTextGeometry& rTextGeometry = pTextGeometry->GetLast();
+
+						rTextGeometry.m_Min = FVector2<int16>(QuadMin);
+						rTextGeometry.m_Max = FVector2<int16>(QuadMax);
+						rTextGeometry.m_MinUV = FVector2<int16>(GlyphData.m_MinUV);
+						rTextGeometry.m_MaxUV = FVector2<int16>(GlyphData.m_MaxUV);
+					}
+
+					PenX += GlyphData.m_AdvanceX;
+					LineWidth = FMax(LineWidth, PenX);
+					PreviousGlyphCode = GlyphCode;
 				}
 
-				PenX += GlyphData.m_AdvanceX;
-				LineWidth = FMax(LineWidth, PenX);
-				PreviousGlyphCode = GlyphCode;
-
-				// GlyphData is no longer valid after this point
+				// Handle layout rect line breaks etc
 				if (pLayoutRect)
 				{
 					const bool bCanIgnoreLine = !bAlignHRight && !bAlignHCenter && (pTextEditParams == nullptr || bPastCaretLine);
 					if (bCanIgnoreLine && PenX + TextOffsetH >= pLayoutRect->GetWidth())
 						bIgnoreLine = true;
 
-					if (bWordWrap /*&& IsLineBreakGlyph(GlyphCode)*/)
+					// Word-wrapping
+					if (bWordWrap)
 					{
 						const int RemainingLayoutWidth = pLayoutRect->GetWidth() - PenX - TextOffsetH;
-						if (NeedLineBreak(pFont, pGlyphCodes + PenPosition + 1, RemainingLayoutWidth))
+						if (CheckWordWrap(pFont, pGlyphCodes + PenPosition + 1, RemainingLayoutWidth))
+						{
+							// Line break
 							bLineBreak = true;
+							// Ignore leading word-wrap glyphs (sush as space)
+							bIgnoreWordWrapGlyphs = true;
+						}
 					}
 				}
 			}
@@ -299,12 +315,12 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 }
 
 // ----------------------------------------------------------------
-// Function:	NeedLineBreak
+// Function:	CheckWordWrap
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTextProcessor::NeedLineBreak(const FFont* pFont, const char* pRemainingGlyphCodes, int RemainingLayoutWidth)
+bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, int RemainingLayoutWidth)
 {
-	if (IsLineBreakGlyph(*pRemainingGlyphCodes))
+	if (IsWordWrapGlyph(*pRemainingGlyphCodes))
 	{
 		// We begin at a separator
 		const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, *pRemainingGlyphCodes);
@@ -327,7 +343,7 @@ bool FTextProcessor::NeedLineBreak(const FFont* pFont, const char* pRemainingGly
 			// Character
 		default:
 			{
-				if (IsLineBreakGlyph(GlyphCode))
+				if (IsWordWrapGlyph(GlyphCode))
 					return false;
 
 				const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode);
@@ -342,10 +358,10 @@ bool FTextProcessor::NeedLineBreak(const FFont* pFont, const char* pRemainingGly
 }
 
 // ----------------------------------------------------------------
-// Function:	IsLineBreakGlyph
+// Function:	IsWordWrapGlyph
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTextProcessor::IsLineBreakGlyph(uint32 Glyph) const
+bool FTextProcessor::IsWordWrapGlyph(uint32 GlyphCode) const
 {
-	return Glyph == ' ' || Glyph == '\t';
+	return GlyphCode == ' ' || GlyphCode == '\t';
 }
