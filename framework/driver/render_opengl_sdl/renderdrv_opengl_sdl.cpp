@@ -15,7 +15,7 @@ F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
 
 // ----------------------------------------------------------------
 // Class:		FRenderDriver_OpenGL_SDL
-// Description: OpenGL with GLFW context handling
+// Description: OpenGL with SDL context handling
 // ----------------------------------------------------------------
 class FRenderDriver_OpenGL_SDL : public FRenderDriver_OpenGL
 {
