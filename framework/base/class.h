@@ -110,10 +110,9 @@ public:
 		CreateClassFunc m_pfnCreate;
 	};
 
-public:
 	FClassFactory();
-	~FClassFactory();
 
+public:
 	// Returns a raw pointer to a class created from from class name
 	static FClass* CreateRaw(const FStringHash& ClassName);
 	// Returns a smart pointer to a class created from from hash
@@ -122,13 +121,11 @@ public:
 	template <typename T> static FSharedPtr<T> Create();
 
 	// Register a class to the class factory
-	static void Register(uint32 Hash, CreateClassFunc pfnCreateFunc);
-	// Register a class to the class factory
-	static void Register(const char* pClassName, CreateClassFunc pfnCreateFunc);
+	static void Register(const FStringHash&, CreateClassFunc pfnCreateFunc);
 
 private:
-	static int32 ms_nClasses;
-	static LClassCreate ms_pClasses[MAX_CLASSES];
+	static LClassCreate ms_aClasses[MAX_CLASSES];
+	static int ms_nClasses;
 };
 
 // ----------------------------------------------------------------
