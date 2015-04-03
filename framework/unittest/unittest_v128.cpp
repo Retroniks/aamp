@@ -33,7 +33,6 @@ static bool v128_IsEqual(v128 v, fp32 x, fp32 y, fp32 z, fp32 w)
 // ----------------------------------------------------------------
 static int FUnitTest_v128()
 {
-	const v128 Zero = v128_Zero();
 	const v128 Const0 = v128_Construct(0.5f, 0.0f, 0.5f, 0.0f);
 	const v128 Const1 = v128_Construct(0.0f, 0.5f, 0.0f, 0.5f);
 	const v128 Const2 = v128_Construct(0.2f, 0.4f, 0.8f, 1.6f);
