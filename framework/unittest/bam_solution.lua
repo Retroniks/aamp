@@ -5,7 +5,7 @@ BuildSettingsOnly()
 local info = {
 	bam = "../../tools/bam",
 	build = true,
-	script = "../../bam.lua",
+	script = "../bam.lua",
 	exe_base = "unittest",
 	exe_args = ""
 }

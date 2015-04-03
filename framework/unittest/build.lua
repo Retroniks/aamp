@@ -4,6 +4,7 @@ Unit:Using("../terminal")
 function Unit:Init()
 	self.executable = true
 	self.targetname = "unittest"
+	self.postcopy = { "./" }
 end
 
 function Unit:Patch(settings)
