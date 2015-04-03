@@ -308,7 +308,7 @@ bool FFileSystem::DirectoryExists(const FString& Path)
 void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 {
 	int ErrorCode = utime(File.GetPtr(), NULL);
-	if (ErrorCode == ENOENT && bAllowCreate)
+	if (ErrorCode == -1 && errno == ENOENT && bAllowCreate)
 		fclose(fopen(File.GetPtr(), "w"));
 }
 
