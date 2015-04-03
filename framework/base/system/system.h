@@ -32,6 +32,8 @@ struct FSystemInfo
 {
 	// Path to executable directory
 	FPath m_ExeDirectoryPath;
+	// String describing the system (OS, CPU etc)
+	FString m_PlatformString;
 	// Number of hardware threads
 	int32 m_nHardwareThreads;
 };

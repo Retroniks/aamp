@@ -10,8 +10,8 @@
 // Function:	FUnitTest_Vector
 // Description: N/A
 // ----------------------------------------------------------------
-static bool FUnitTest_Vector()
+static int FUnitTest_Vector()
 {
-	return true;
+	return 0;
 }
-F_UNITTEST_REGISTER(FUnitTest_Vector, "Vector");
+F_UNITTEST_REGISTER("Vector", FUnitTest_Vector);

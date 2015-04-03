@@ -8,7 +8,7 @@
 
 #include <framework/base/base.h>
 
-typedef bool(*FUnitTestFunc)();
+typedef int(*FUnitTestFunc)();
 
 // ----------------------------------------------------------------
 // Class:		FUnitTester
@@ -23,13 +23,13 @@ class FUnitTester
 
 	struct LUnitTest
 	{
-		FUnitTestFunc m_pfnRun;
 		const char* m_pName;
+		FUnitTestFunc m_pfnRun;
 	};
 
 public:
 	// Register a unit test
-	static void Register(FUnitTestFunc pfnUnitTest, const char* pName);
+	static void Register(const char* pName, FUnitTestFunc pfnUnitTest);
 	// Run all tests
 	static bool Run();
 
@@ -38,11 +38,11 @@ private:
 	static int ms_nUnitTests;
 };
 
-#define F_UNITTEST_REGISTER(Function, Name)													\
+#define F_UNITTEST_REGISTER(Name, Function)													\
 	struct FUnitTestRegister_##Function														\
 	{																						\
 		FUnitTestRegister_##Function()														\
 		{																					\
-			FUnitTester::Register(Function, Name);											\
+			FUnitTester::Register(Name, Function);											\
 		}																					\
 	} g_UnitTestRegister_##Function;

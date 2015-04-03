@@ -247,5 +247,49 @@ int main(int nArgs, const char** ppArgs)
 	FSystemInfo& rSysInfo = const_cast<FSystemInfo&>(FSystem::GetInstance().GetInfo());
 	rSysInfo.m_ExeDirectoryPath = FPath::FilenameConstruct(ppArgs[0]).GetDirectories();
 
+	// Set platform string
+#if defined F_PLATFORM_WINDOWS
+	rSysInfo.m_PlatformString += "Windows, ";
+#elif defined F_PLATFORM_LINUX
+	rSysInfo.m_PlatformString += "Linux, ";
+#elif defined F_PLATFORM_FREEBSD
+	rSysInfo.m_PlatformString += "FreeBSD, ";
+#else
+	F_BREAKPOINT;
+#endif
+
+#if defined F_PLATFORM_SDL
+	rSysInfo.m_PlatformString += "SDL, ";
+#endif
+
+#if defined F_CPU_ARCH_X86
+#	if defined F_CPU_FEATURE_32BIT
+		rSysInfo.m_PlatformString += "x86, ";
+#	elif defined F_CPU_FEATURE_64BIT
+		rSysInfo.m_PlatformString += "x86-64, ";
+#	else
+		F_BREAKPOINT;
+#	endif
+#elif defined F_CPU_ARCH_ARM
+#	if defined F_CPU_FEATURE_32BIT
+	rSysInfo.m_PlatformString += "ARM 32-bit, ";
+#	elif defined F_CPU_FEATURE_64BIT
+	rSysInfo.m_PlatformString += "ARM 64-bit, ";
+#	else
+	F_BREAKPOINT;
+#	endif
+#else
+	F_BREAKPOINT;
+#endif
+
+#if defined F_CPU_ENDIAN_LITTLE
+	rSysInfo.m_PlatformString += "LE";
+#elif defined F_CPU_ENDIAN_BIG
+	rSysInfo.m_PlatformString += "BE";
+#else
+	F_BREAKPOINT;
+#endif
+
+	// Call main
 	return FMain(nArgs, ppArgs);	
 }
