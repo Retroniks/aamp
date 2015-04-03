@@ -441,7 +441,7 @@ void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 		GENERIC_READ | GENERIC_WRITE,
 		FILE_SHARE_WRITE | FILE_SHARE_READ | FILE_SHARE_DELETE,
 		NULL,
-		bAllowCreate ? (CREATE_NEW | OPEN_EXISTING) : OPEN_EXISTING,
+		bAllowCreate ? OPEN_ALWAYS : OPEN_EXISTING,
 		FILE_ATTRIBUTE_NORMAL,
 		NULL);
 

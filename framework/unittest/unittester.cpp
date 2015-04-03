@@ -64,13 +64,10 @@ bool FUnitTester::Run(bool bColoredOutput)
 		// Run test
 		const int ReturnCode = ms_aUnitTests[i].m_pfnRun();
 
-		FTerminalUtil::SetCursorColumn(40);
+		FTerminalUtil::SetCursorColumn(39);
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
-		if (bColoredOutput)
-			FLog::Print("[");
-		else
-			FLog::Print(" - [");
+		FLog::Print(" [");
 
 		if (ReturnCode == 0)
 		{
