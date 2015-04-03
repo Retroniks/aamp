@@ -4,9 +4,26 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/app/commandline.h>
 #include <framework/base/system/system.h>
 #include <framework/terminal/terminalutil.h>
 #include "unittester.h"
+
+enum
+{
+	F_UNITTEST_SWITCH_NOCOLORS
+};
+
+const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
+{
+	{ false, 0, "no-colors", "Disables colored output" },
+};
+
+const FCommandLine::LDeclaration g_CommandLineDecl =
+{
+	nullptr, 0,
+	g_SwitchDecls, F_STATICARRAYLENGTH(g_SwitchDecls)
+};
 
 FUnitTester::LUnitTest FUnitTester::ms_aUnitTests[MAX_UNITTESTS];
 int FUnitTester::ms_nUnitTests = 0;
@@ -29,8 +46,10 @@ void FUnitTester::Register(const char* pName, FUnitTestFunc pfnUnitTest)
 // Function:	Run
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUnitTester::Run()
+bool FUnitTester::Run(bool bColoredOutput)
 {
+	FTerminalUtil::SetEnabled(bColoredOutput);
+
 	FLog::Print("Platform: %s\n\n", FSystem::GetInstance().GetInfo().m_PlatformString.GetPtr());
 
 	int nFailed = 0;
@@ -47,7 +66,11 @@ bool FUnitTester::Run()
 
 		FTerminalUtil::SetCursorColumn(40);
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		FLog::Print("[");
+
+		if (bColoredOutput)
+			FLog::Print("[");
+		else
+			FLog::Print(" - [");
 
 		if (ReturnCode == 0)
 		{
@@ -80,7 +103,12 @@ bool FUnitTester::Run()
 // Function:	FMain
 // Description: N/A
 // ----------------------------------------------------------------
-int FMain(int, const char**)
+int FMain(int nArgs, const char** ppArgs)
 {
-	return FUnitTester::Run() ? 0 : 1;
+	FCommandLine CommandLine;
+	CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
+
+	const bool bColoredOutput = !CommandLine.GetSwitch(F_UNITTEST_SWITCH_NOCOLORS);
+
+	return FUnitTester::Run(bColoredOutput) ? 0 : 1;
 }

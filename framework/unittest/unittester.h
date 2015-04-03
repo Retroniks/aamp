@@ -31,7 +31,7 @@ public:
 	// Register a unit test
 	static void Register(const char* pName, FUnitTestFunc pfnUnitTest);
 	// Run all tests
-	static bool Run();
+	static bool Run(bool bColoredOutput);
 
 private:
 	static LUnitTest ms_aUnitTests[MAX_UNITTESTS];

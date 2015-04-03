@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include "terminalutil.h"
 
+bool FTerminalUtil::ms_bEnabled = true;
+
 // ----------------------------------------------------------------
 // Function:	Reset
 // Description: N/A
@@ -58,12 +60,22 @@ void FTerminalUtil::HideCursor()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetEnabled
+// Description: N/A
+// ----------------------------------------------------------------
+void FTerminalUtil::SetEnabled(bool bEnabled)
+{
+	ms_bEnabled = bEnabled;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetCursorColumn
 // Description: N/A
 // ----------------------------------------------------------------
 void FTerminalUtil::SetCursorColumn(int x)
 {
-	printf("\033[%iG", x+1);
+	if (ms_bEnabled)
+		printf("\033[%iG", x+1);
 }
 
 // ----------------------------------------------------------------
@@ -72,7 +84,8 @@ void FTerminalUtil::SetCursorColumn(int x)
 // ----------------------------------------------------------------
 void FTerminalUtil::SetCursorPosition(int x, int y)
 {
-	printf("\033[%i;%iH", y+1, x+1);
+	if (ms_bEnabled)
+		printf("\033[%i;%iH", y + 1, x + 1);
 }
 
 // ----------------------------------------------------------------
@@ -81,6 +94,9 @@ void FTerminalUtil::SetCursorPosition(int x, int y)
 // ----------------------------------------------------------------
 void FTerminalUtil::SetColor(LColor Fore, LColor Back)
 {
+	if (!ms_bEnabled)
+		return;
+
 	const char* pForeColorCode = nullptr;
 	const char* pBackColorCode = nullptr;
 

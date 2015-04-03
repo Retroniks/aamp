@@ -11,6 +11,8 @@
 #include <windows.h>
 #include "terminalutil.h"
 
+bool FTerminalUtil::ms_bEnabled = true;
+
 // ----------------------------------------------------------------
 // Function:	Reset
 // Description: N/A
@@ -77,11 +79,23 @@ void FTerminalUtil::HideCursor()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetEnabled
+// Description: N/A
+// ----------------------------------------------------------------
+void FTerminalUtil::SetEnabled(bool bEnabled)
+{
+	ms_bEnabled = bEnabled;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetCursorColumn
 // Description: N/A
 // ----------------------------------------------------------------
 void FTerminalUtil::SetCursorColumn(int x)
 {
+	if (!ms_bEnabled)
+		return;
+
 	CONSOLE_SCREEN_BUFFER_INFO info;
 	GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info);
 
@@ -97,6 +111,9 @@ void FTerminalUtil::SetCursorColumn(int x)
 // ----------------------------------------------------------------
 void FTerminalUtil::SetCursorPosition(int x, int y)
 {
+	if (!ms_bEnabled)
+		return;
+
 	COORD point;
 	point.X = x;
 	point.Y = y;
@@ -109,6 +126,9 @@ void FTerminalUtil::SetCursorPosition(int x, int y)
 // ----------------------------------------------------------------
 void FTerminalUtil::SetColor(LColor Fore, LColor Back)
 {
+	if (!ms_bEnabled)
+		return;
+
 	int BackFlags = 0;
 	if (Back & 0x1) BackFlags |= BACKGROUND_BLUE;
 	if (Back & 0x2) BackFlags |= BACKGROUND_GREEN;

@@ -42,7 +42,11 @@ public:
 	static void ShowCursor();
 	static void HideCursor();
 
+	static void SetEnabled(bool bEnabled);
 	static void SetCursorColumn(int x);
 	static void SetCursorPosition(int x, int y);
 	static void SetColor(LColor Fore, LColor Back = COLOR_BLACK);
+
+private:
+	static bool ms_bEnabled;
 };
