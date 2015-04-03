@@ -63,6 +63,20 @@ static int FUnitTest_FileSystem()
 	if (FFileSystem::FileExist(TempName0) || FFileSystem::FileExist(TempName1))
 		return 6;
 
+	// Directory exists
+	if (FFileSystem::DirectoryExists(TempName0))
+		return 7;
+
+	// Directory create
+	FFileSystem::DirectoryCreate(TempName0);
+	if (!FFileSystem::DirectoryExists(TempName0))
+		return 8;
+
+	// Directory delete
+	FFileSystem::DirectoryDelete(TempName0);
+	if (FFileSystem::DirectoryExists(TempName0))
+		return 9;
+
 	return 0;
 }
 F_UNITTEST_REGISTER("FileSystem", FUnitTest_FileSystem);
