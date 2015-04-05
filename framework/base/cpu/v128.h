@@ -692,7 +692,7 @@ F_FORCEINLINE v128 v128_RotR(v128 v)
 		  8,  9, 10, 11
 	  });
 #elif defined SIMD_SSE
-	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 0, 1, 2));
+	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 1, 0, 3));
 #else
 	return v128_Construct(v.f32[3], v.f32[0], v.f32[1], v.f32[2]);
 #endif
@@ -715,7 +715,7 @@ F_FORCEINLINE v128 v128_RotR2(v128 v)
 		 4,  5,  6,  7
 	 });
 #elif defined SIMD_SSE
-	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 3, 0, 1));
+	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(1, 0, 3, 2));
 #else
 	return v128_Construct(v.f32[2], v.f32[3], v.f32[0], v.f32[1]);
 #endif
@@ -738,7 +738,7 @@ F_FORCEINLINE v128 v128_RotL(v128 v)
 		 0,  1,  2,  3
 	 });
 #elif defined SIMD_SSE
-	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(1, 2, 3, 0));
+	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(0, 3, 2, 1));
 #else
 	return v128_Construct(v.f32[1], v.f32[2], v.f32[3], v.f32[0]);
 #endif
@@ -761,7 +761,7 @@ F_FORCEINLINE v128 v128_RotL2(v128 v)
 		 4,  5,  6,  7
 	 });
 #elif defined SIMD_SSE
-	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 3, 0, 1));
+	return _mm_shuffle_ps(v, v, _MM_SHUFFLE(1, 0, 3, 2));
 #else
 	return v128_Construct(v.f32[2], v.f32[3], v.f32[0], v.f32[1]);
 #endif
@@ -835,9 +835,9 @@ F_FORCEINLINE v128 v128_MergeLow(v128 l, v128 h)
 		 28, 29, 30, 31
 	 });
 #elif defined SIMD_SSE
-	return _mm_unpackhi_ps(l, h);
+	return _mm_unpacklo_ps(l, h);
 #else
-	return v128_Construct(l.f32[2], h.f32[2], l.f32[3], h.f32[3]);
+	return v128_Construct(l.f32[0], h.f32[0], l.f32[1], h.f32[1]);
 #endif
 }
 
@@ -854,9 +854,9 @@ F_FORCEINLINE v128 v128_MergeHigh(v128 l, v128 h)
 		 20, 21, 22, 23
 	 });
 #elif defined SIMD_SSE
-	return _mm_unpacklo_ps(l, h);
+	return _mm_unpackhi_ps(l, h);
 #else
-	return v128_Construct(l.f32[0], h.f32[0], l.f32[1], h.f32[1]);
+	return v128_Construct(l.f32[2], h.f32[2], l.f32[3], h.f32[3]);
 #endif
 }
 
@@ -900,7 +900,7 @@ F_FORCEINLINE v128 v128_MuxHigh(v128 l, v128 h)
 		 28, 29, 30, 31
 	 });
 #elif defined SIMD_SSE
-	return _mm_movehl_ps(l, h);
+	return _mm_movehl_ps(h, l);
 #else
 	return v128_Construct(l.f32[2], l.f32[3], h.f32[2], h.f32[3]);
 #endif
