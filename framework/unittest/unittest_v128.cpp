@@ -7,21 +7,21 @@
 #include <framework/base/cpu/v128.h>
 #include "unittester.h"
 
+const float v128EqualEpsilon = 1e-4f;
+
 // ----------------------------------------------------------------
 // Function:	v128_IsEqual
 // Description: N/A
 // ----------------------------------------------------------------
 static bool v128_IsEqual(v128 v, fp32 x)
 {
-	const float Epsilon = 1e-4f;
-
-	if (FMath::Abs(v128_Extract(v, 0) - x) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 0) - x) > v128EqualEpsilon)
 		return false;
-	if (FMath::Abs(v128_Extract(v, 1) - x) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 1) - x) > v128EqualEpsilon)
 		return false;
-	if (FMath::Abs(v128_Extract(v, 2) - x) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 2) - x) > v128EqualEpsilon)
 		return false;
-	if (FMath::Abs(v128_Extract(v, 3) - x) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 3) - x) > v128EqualEpsilon)
 		return false;
 
 	return true;
@@ -33,15 +33,13 @@ static bool v128_IsEqual(v128 v, fp32 x)
 // ----------------------------------------------------------------
 static bool v128_IsEqual(v128 v, fp32 x, fp32 y, fp32 z, fp32 w)
 {
-	const float Epsilon = 1e-4f;
-
-	if (FMath::Abs(v128_Extract(v, 0) - x) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 0) - x) > v128EqualEpsilon)
 		return false;
-	if (FMath::Abs(v128_Extract(v, 1) - y) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 1) - y) > v128EqualEpsilon)
 		return false;
-	if (FMath::Abs(v128_Extract(v, 2) - z) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 2) - z) > v128EqualEpsilon)
 		return false;
-	if (FMath::Abs(v128_Extract(v, 3) - w) > Epsilon)
+	if (FMath::Abs(v128_Extract(v, 3) - w) > v128EqualEpsilon)
 		return false;
 
 	return true;
@@ -53,8 +51,6 @@ static bool v128_IsEqual(v128 v, fp32 x, fp32 y, fp32 z, fp32 w)
 // ----------------------------------------------------------------
 static bool v128_IsEqual(v128 v, int32 x, int32 y, int32 z, int32 w)
 {
-	const float Epsilon = 1e-4f;
-
 	if (v128_Extract_i32(v, 0) != x)
 		return false;
 	if (v128_Extract_i32(v, 1) != y)
