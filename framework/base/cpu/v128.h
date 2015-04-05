@@ -375,7 +375,7 @@ F_FORCEINLINE v128 v128_Dot3(v128 v1, v128 v2)
 	return res;
 #elif defined SIMD_SSE
 #	if SIMD_SSE >= 4
-	return _mm_dp_ps(v1, v2, 0x77);
+	return _mm_dp_ps(v1, v2, 0x7F);
 #	else
 	const v128 d = v128_Mul(v1, v2);
 	v128 res = v128_Splat(d, 0);
@@ -411,6 +411,7 @@ F_FORCEINLINE v128 v128_Dot4(v128 v1, v128 v2)
 	return res;
 #elif defined SIMD_SPU
 	const v128 d = v128_Mul(v1, v2);
+
 	v128 res = v128_Splat(d, 0);
 	res = v128_Add(res, v128_Splat(d, 1));
 	res = v128_Add(res, v128_Splat(d, 2));
@@ -557,7 +558,7 @@ F_FORCEINLINE v128 v128_Min(v128 v1, v128 v2)
 		FMin(v1.f32[0], v2.f32[0]),
 		FMin(v1.f32[1], v2.f32[1]),
 		FMin(v1.f32[2], v2.f32[2]),
-		FMin(v2.f32[3], v2.f32[3])
+		FMin(v1.f32[3], v2.f32[3])
 	);
 #endif
 }
@@ -579,7 +580,7 @@ F_FORCEINLINE v128 v128_Max(v128 v1, v128 v2)
 		FMax(v1.f32[0], v2.f32[0]),
 		FMax(v1.f32[1], v2.f32[1]),
 		FMax(v1.f32[2], v2.f32[2]),
-		FMax(v2.f32[3], v2.f32[3])
+		FMax(v1.f32[3], v2.f32[3])
 	);
 #endif
 }
@@ -595,8 +596,8 @@ F_FORCEINLINE v128 v128_CmpGE(v128 v1, v128 v2)
 #else
 	return v128_Construct(
 		v1.f32[0] >= v2.f32[0] ? ~0 : 0,
-		v1.f32[1] >= v2.f32[2] ? ~0 : 0,
-		v1.f32[2] >= v2.f32[1] ? ~0 : 0,
+		v1.f32[1] >= v2.f32[1] ? ~0 : 0,
+		v1.f32[2] >= v2.f32[2] ? ~0 : 0,
 		v1.f32[3] >= v2.f32[3] ? ~0 : 0
 	);
 #endif
@@ -613,8 +614,8 @@ F_FORCEINLINE v128 v128_CmpG(v128 v1, v128 v2)
 #else
 	return v128_Construct(
 		v1.f32[0] > v2.f32[0] ? ~0 : 0,
-		v1.f32[1] > v2.f32[2] ? ~0 : 0,
-		v1.f32[2] > v2.f32[1] ? ~0 : 0,
+		v1.f32[1] > v2.f32[1] ? ~0 : 0,
+		v1.f32[2] > v2.f32[2] ? ~0 : 0,
 		v1.f32[3] > v2.f32[3] ? ~0 : 0
 	);
 #endif
@@ -631,8 +632,8 @@ F_FORCEINLINE v128 v128_CmpLE(v128 v1, v128 v2)
 #else
 	return v128_Construct(
 		v1.f32[0] <= v2.f32[0] ? ~0 : 0,
-		v1.f32[1] <= v2.f32[2] ? ~0 : 0,
-		v1.f32[2] <= v2.f32[1] ? ~0 : 0,
+		v1.f32[1] <= v2.f32[1] ? ~0 : 0,
+		v1.f32[2] <= v2.f32[2] ? ~0 : 0,
 		v1.f32[3] <= v2.f32[3] ? ~0 : 0
 	);
 #endif
@@ -649,8 +650,8 @@ F_FORCEINLINE v128 v128_CmpL(v128 v1, v128 v2)
 #else
 	return v128_Construct(
 		v1.f32[0] < v2.f32[0] ? ~0 : 0,
-		v1.f32[1] < v2.f32[2] ? ~0 : 0,
-		v1.f32[2] < v2.f32[1] ? ~0 : 0,
+		v1.f32[1] < v2.f32[1] ? ~0 : 0,
+		v1.f32[2] < v2.f32[2] ? ~0 : 0,
 		v1.f32[3] < v2.f32[3] ? ~0 : 0
 	);
 #endif
@@ -667,8 +668,8 @@ F_FORCEINLINE v128 v128_CmpEQ(v128 v1, v128 v2)
 #else
 	return v128_Construct(
 		v1.f32[0] == v2.f32[0] ? ~0 : 0,
-		v1.f32[1] == v2.f32[2] ? ~0 : 0,
-		v1.f32[2] == v2.f32[1] ? ~0 : 0,
+		v1.f32[1] == v2.f32[1] ? ~0 : 0,
+		v1.f32[2] == v2.f32[2] ? ~0 : 0,
 		v1.f32[3] == v2.f32[3] ? ~0 : 0
 	);
 #endif

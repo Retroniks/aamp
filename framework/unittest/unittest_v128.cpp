@@ -11,6 +11,26 @@
 // Function:	v128_IsEqual
 // Description: N/A
 // ----------------------------------------------------------------
+static bool v128_IsEqual(v128 v, fp32 x)
+{
+	const float Epsilon = 1e-4f;
+
+	if (FMath::Abs(v128_Extract(v, 0) - x) > Epsilon)
+		return false;
+	if (FMath::Abs(v128_Extract(v, 1) - x) > Epsilon)
+		return false;
+	if (FMath::Abs(v128_Extract(v, 2) - x) > Epsilon)
+		return false;
+	if (FMath::Abs(v128_Extract(v, 3) - x) > Epsilon)
+		return false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	v128_IsEqual
+// Description: N/A
+// ----------------------------------------------------------------
 static bool v128_IsEqual(v128 v, fp32 x, fp32 y, fp32 z, fp32 w)
 {
 	const float Epsilon = 1e-4f;
@@ -28,28 +48,81 @@ static bool v128_IsEqual(v128 v, fp32 x, fp32 y, fp32 z, fp32 w)
 }
 
 // ----------------------------------------------------------------
+// Function:	v128_IsEqual
+// Description: N/A
+// ----------------------------------------------------------------
+static bool v128_IsEqual(v128 v, int32 x, int32 y, int32 z, int32 w)
+{
+	const float Epsilon = 1e-4f;
+
+	if (v128_Extract_i32(v, 0) != x)
+		return false;
+	if (v128_Extract_i32(v, 1) != y)
+		return false;
+	if (v128_Extract_i32(v, 2) != z)
+		return false;
+	if (v128_Extract_i32(v, 3) != w)
+		return false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_v128
 // Description: N/A
 // ----------------------------------------------------------------
 static int FUnitTest_v128()
 {
-	const v128 Const0 = v128_Construct(0.5f, 0.0f, 0.5f, 0.0f);
-	const v128 Const1 = v128_Construct(0.0f, 0.5f, 0.0f, 0.5f);
-	const v128 Const2 = v128_Construct(0.2f, 0.4f, 0.8f, 1.6f);
-	const v128 Const3 = v128_Construct(0.4f, 0.3f, 0.2f, 0.1f);
-	const v128 Const4 = v128_Construct(0.1f, 0.3f, 0.2f, 0.4f);
+	const v128 Const0 = v128_Load(0.5f, 0.0f, 0.5f, 0.0f);
+	const v128 Const1 = v128_Load(0.0f, 0.5f, 0.0f, 0.5f);
+	const v128 Const2 = v128_Load(0.2f, 0.4f, 0.8f, 1.6f);
+	const v128 Const3 = v128_Load(0.4f, 0.3f, 0.2f, 0.1f);
+	const v128 Const4 = v128_Load(0.1f, 0.3f, 0.2f, 0.4f);
 
 	v128 Temp;
 
-	// Add, Sub
+	// Add, Sub, Mul, Div
 	Temp = v128_Sub(v128_Add(Const0, Const1), Const2);
-	if (!v128_IsEqual(Temp, 0.3f, 0.1f, -0.3f, -1.1f))
+	Temp = v128_Div(v128_Mul(Temp, Const3), Const4);
+	if (!v128_IsEqual(Temp, 1.2f, 0.1f, -0.3f, -0.275f))
 		return 1;
 
-	// Mul, Div
-	Temp = v128_Div(v128_Mul(Const2, Const3), Const4);
-	if (!v128_IsEqual(Temp, 0.8f, 0.4f, 0.8f, 0.4f))
-		return 1;
+	// Rcp, MAdd
+	Temp = v128_Rcp(Temp);
+	Temp = v128_MAdd(Temp, Const0, Const1);
+	if (!v128_IsEqual(Temp, 0.41666666666f, 0.5f, -1.6666666666f, 0.5f))
+		return 2;
+
+	// Min, Max
+	Temp = v128_Min(Temp, Const4);
+	Temp = v128_Max(Temp, Const0);
+	if (!v128_IsEqual(Temp, 0.5f, 0.3f, 0.5f, 0.4f))
+		return 3;
+
+	// Dot3, Dot4
+	Temp = v128_Dot3(Const2, Const3);
+	if (!v128_IsEqual(Temp, 0.36f))
+		return 4;
+	Temp = v128_Dot4(Const2, Const3);
+	if (!v128_IsEqual(Temp, 0.52f))
+		return 5;
+
+	// Compare
+	Temp = v128_CmpGE(v128_Load(1.0f, 2.0f, 3.0f, 4.0f), v128_Load(1.1f, -2.0f, 3.0f, 10.0f));
+	if (!v128_IsEqual(Temp, 0, -1, -1, 0))
+		return 5;
+	Temp = v128_CmpG(v128_Load(1.0f, 2.0f, 3.0f, 4.0f), v128_Load(1.1f, -2.0f, 3.0f, 10.0f));
+	if (!v128_IsEqual(Temp, 0, -1, 0, 0))
+		return 6;
+	Temp = v128_CmpLE(v128_Load(1.0f, 2.0f, 3.0f, 4.0f), v128_Load(1.1f, -2.0f, 3.0f, 10.0f));
+	if (!v128_IsEqual(Temp, -1, 0, -1, -1))
+		return 7;
+	Temp = v128_CmpL(v128_Load(1.0f, 2.0f, 3.0f, 4.0f), v128_Load(1.1f, -2.0f, 3.0f, 10.0f));
+	if (!v128_IsEqual(Temp, -1, 0, 0, -1))
+		return 8;
+	Temp = v128_CmpEQ(v128_Load(1.0f, 2.0f, 3.0f, 4.0f), v128_Load(1.1f, -2.0f, 3.0f, 10.0f));
+	if (!v128_IsEqual(Temp, 0, 0, -1, 0))
+		return 9;
 
 	return 0;
 }
