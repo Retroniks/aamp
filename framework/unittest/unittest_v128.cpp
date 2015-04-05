@@ -59,6 +59,7 @@ static int FUnitTest_v128()
 	const v128 Const4 = v128_Load(0.1f, 0.3f, 0.2f, 0.4f);
 
 	v128 Temp;
+	v128 Temp2;
 
 	// Add, Sub, Mul, Div
 	Temp = v128_Sub(v128_Add(Const0, Const1), Const2);
@@ -172,6 +173,27 @@ static int FUnitTest_v128()
 	Temp = v128_MskW(v128_Load_i32(1, 2, 3, 4), v128_Load_i32(5, 6, 7, 8));
 	if (!v128_IsEqual(Temp, ivec4(1, 2, 3, 8)))
 		return 28;
+
+	// Extract
+	Temp = v128_Load(0.0f, 1.0f, 2.0f, 3.0f);
+	Temp2 = v128_Load_i32(0, 1, 2, 3);
+	for (uint8 i = 0; i < 4; i++)
+	{
+		if (v128_Extract(Temp, i) != fp32(i))
+			return 29;
+		if (v128_Extract_i32(Temp2, i) != i)
+			return 30;
+	}
+
+	// Store
+	vec4 FloatVector;
+	ivec4 IntVector;
+	v128_Store(Temp, &FloatVector[0]);
+	v128_Store_i32(Temp2, &IntVector[0]);
+	if (FloatVector != vec4(0.0f, 1.0f, 2.0f, 3.0f))
+		return 31;
+	if (IntVector != ivec4(0, 1, 2, 3))
+		return 32;
 
 	return 0;
 }

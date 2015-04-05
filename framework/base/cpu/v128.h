@@ -119,11 +119,6 @@ F_FORCEINLINE v128 v128_ShiftLeftByte	(v128 v, uint32 nBytes);
 F_FORCEINLINE v128 v128_SelMsk			(v128 m, v128 v1, v128 v2);
 F_FORCEINLINE v128 v128_MskW			(v128 _v, v128 _w);
 
-// Implemented as macros
-/*
-F_FORCEINLINE v128 v128_Shuffle1(v128 v1, uint8 _i0, uint8 _i1, uint8 _i2, uint8 _i3);
-*/
-
 /*-----------------------------------------------------------------*\
  | CONVERT, EXTRACT, LOAD AND STORE
 \*-----------------------------------------------------------------*/
@@ -901,24 +896,12 @@ F_FORCEINLINE v128 v128_Conv_i32tof32(v128 v)
 
 F_FORCEINLINE v128 v128_Inf()
 {
-#if defined SIMD_ALTIVEC
 	return v128_Scalar(F_FP32_INF);
-#elif defined SIMD_SSE
-	return v128_Scalar(F_FP32_INF);
-#else
-	return v128_Construct(F_FP32_INF);
-#endif
 }
 
 F_FORCEINLINE v128 v128_NegInf()
 {
-#if defined SIMD_ALTIVEC
 	return v128_Scalar(F_FP32_NINF);
-#elif defined SIMD_SSE
-	return v128_Scalar(F_FP32_NINF);
-#else
-	return v128_Construct(F_FP32_NINF);
-#endif
 }
 
 F_FORCEINLINE v128 v128_Zero()
