@@ -74,11 +74,11 @@ F_FORCEINLINE v128 v128_Div				(v128 v1, v128 v2);
 F_FORCEINLINE v128 v128_MAdd			(v128 v1, v128 v2, v128 v3);
 F_FORCEINLINE v128 v128_Dot3			(v128 v1, v128 v2);
 F_FORCEINLINE v128 v128_Dot4			(v128 v1, v128 v2);
-F_FORCEINLINE v128 v128_Sqrt			(v128 v);
-F_FORCEINLINE v128 v128_RcpEst			(v128 v);
 F_FORCEINLINE v128 v128_Rcp				(v128 v);
-F_FORCEINLINE v128 v128_RSqrtEst		(v128 v);
+F_FORCEINLINE v128 v128_RcpEst			(v128 v);
+F_FORCEINLINE v128 v128_Sqrt			(v128 v);
 F_FORCEINLINE v128 v128_RSqrt			(v128 v);
+F_FORCEINLINE v128 v128_RSqrtEst		(v128 v);
 F_FORCEINLINE v128 v128_Min				(v128 v1, v128 v2);
 F_FORCEINLINE v128 v128_Max				(v128 v1, v128 v2);
 
@@ -386,19 +386,23 @@ F_FORCEINLINE v128 v128_Dot4(v128 v1, v128 v2)
 #endif
 }
 
-
 /*
-	Function: v128_Sqrt
-		Element wise square root of vector.
+	Function: v128_Rcp
+		Element wise reciprocal (1/x).
+		Calulated using the reciprocal estimate and performing a one step Newton-Raphson refinement.
 */
-F_FORCEINLINE v128 v128_Sqrt(v128 v)
+F_FORCEINLINE v128 v128_Rcp(v128 v)
 {
 #if defined SIMD_ALTIVEC
-	return vec_madd(v, v128_RSqrt(v), v128_Zero());
+	v128 e = vec_re(v); // initial estimate
+	v128 r = vec_madd(vec_nmsub(e, v, v128_Scalar(1.0f)), e, e); // one step of newton-raphson
+	vector __bool int not_nan = vec_cmpeq(r, r); // did we get a NaN in the previous step?
+	return vec_sel(e, r, not_nan); // use the estimate (-Inf or Inf) instead of NaN
 #elif defined SIMD_SSE
-	return _mm_sqrt_ps(v);
+	//	TODO: Is this fast or slow?
+	return v128_Div(v128_Scalar(1.0f), v);
 #else
-	return v128_Construct(FMath::Sqrt(v.f32[0]), FMath::Sqrt(v.f32[1]), FMath::Sqrt(v.f32[2]), FMath::Sqrt(v.f32[3]));
+	return v128_Construct(1.0f / v.f32[0], 1.0f / v.f32[1], 1.0f / v.f32[2], 1.0f / v.f32[3]);
 #endif
 }
 
@@ -413,42 +417,22 @@ F_FORCEINLINE v128 v128_RcpEst(v128 v)
 #elif defined SIMD_SSE
 	return _mm_rcp_ps(v);
 #else
-	return v128_Construct(1.0f/v.f32[0], 1.0f/v.f32[1], 1.0f/v.f32[2], 1.0f/v.f32[3]);
+	return v128_Construct(1.0f / v.f32[0], 1.0f / v.f32[1], 1.0f / v.f32[2], 1.0f / v.f32[3]);
 #endif
 }
 
 /*
-	Function: v128_Rcp
-		Element wise reciprocal (1/x).
-		Calulated using the reciprocal estimate and performing a one step Newton-Raphson refinement.
+	Function: v128_Sqrt
+		Element wise square root of vector.
 */
-F_FORCEINLINE v128 v128_Rcp(v128 v)
+F_FORCEINLINE v128 v128_Sqrt(v128 v)
 {
 #if defined SIMD_ALTIVEC
-	v128 e = vec_re(v); // initial estimate
-	v128 r = vec_madd(vec_nmsub(e, v, v128_Scalar(1.0f)), e, e); // one step of newton-raphson
-	vector __bool int not_nan = vec_cmpeq(r, r); // did we get a NaN in the previous step?
-	return vec_sel(e, r, not_nan); // use the estimate (-Inf or Inf) instead of NaN
+	return vec_madd(v, v128_RSqrt(v), v128_Zero());
 #elif defined SIMD_SSE
-//	TODO: Is this fast or slow?
-	return v128_Div(v128_Scalar(1.0f), v);
+	return _mm_sqrt_ps(v);
 #else
-	return v128_Construct(1.0f/v.f32[0], 1.0f/v.f32[1], 1.0f/v.f32[2], 1.0f/v.f32[3]);
-#endif
-}
-
-/*
-	Function: v128_RSqrtEst
-		Element wise reciprocal square root (1/FSquareRoot(x)) estimate.
-*/
-F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
-{
-#if defined SIMD_ALTIVEC
-	return vec_rsqrte(v);
-#elif defined SIMD_SSE
-	return _mm_rsqrt_ps(v);
-#else
-	return v128_Construct(FMath::SqrtRcp(v.f32[0]), FMath::SqrtRcp(v.f32[1]), FMath::SqrtRcp(v.f32[2]), FMath::SqrtRcp(v.f32[3]));
+	return v128_Construct(FMath::Sqrt(v.f32[0]), FMath::Sqrt(v.f32[1]), FMath::Sqrt(v.f32[2]), FMath::Sqrt(v.f32[3]));
 #endif
 }
 
@@ -470,6 +454,21 @@ F_FORCEINLINE v128 v128_RSqrt(v128 v)
 #elif defined SIMD_SSE
 //	TODO: Truly horrible
 	return v128_Div(v128_Scalar(1.0f), _mm_sqrt_ps(v));
+#else
+	return v128_Construct(FMath::SqrtRcp(v.f32[0]), FMath::SqrtRcp(v.f32[1]), FMath::SqrtRcp(v.f32[2]), FMath::SqrtRcp(v.f32[3]));
+#endif
+}
+
+/*
+	Function: v128_RSqrtEst
+		Element wise reciprocal square root (1/FSquareRoot(x)) estimate.
+*/
+F_FORCEINLINE v128 v128_RSqrtEst(v128 v)
+{
+#if defined SIMD_ALTIVEC
+	return vec_rsqrte(v);
+#elif defined SIMD_SSE
+	return _mm_rsqrt_ps(v);
 #else
 	return v128_Construct(FMath::SqrtRcp(v.f32[0]), FMath::SqrtRcp(v.f32[1]), FMath::SqrtRcp(v.f32[2]), FMath::SqrtRcp(v.f32[3]));
 #endif
