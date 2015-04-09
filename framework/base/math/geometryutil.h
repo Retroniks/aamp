@@ -34,7 +34,7 @@ public:
 	// Clip a convex polygon against a plane and returns the polygon in front and behind of it
 	static void PolygonClip(const LPlane& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon = 1e-8);
 	// Returns the normal of the plane defined by three points
-	static vec3 PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2);
+	static LVec3 PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2);
 
 private:
 	static void AddPolygonVertex(LVec3Array& rPolygon, const LVec3& Vertex);
@@ -45,9 +45,9 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-vec3 FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2)
+FVector3<T> FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2)
 {
-	LVec3 c = Cross(v1 - v0, v2 - v0);
+	const LVec3 c = Cross(v1 - v0, v2 - v0);
 
 	if (c.x == 0 && c.y == 0 && c.z == 0)
 	{
