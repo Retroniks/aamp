@@ -250,7 +250,7 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 			Measure += BorderBrush.m_TextureMargin;
 
-		const int MinWidth = 70;
+		const int MinWidth = 48;
 		m_CachedDesiredSize.Refresh(pStyleSheet, ivec2(FMax(MinWidth, Measure.x), Measure.y));
 	}
 
