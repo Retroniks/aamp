@@ -47,7 +47,7 @@ private:
 template <typename T>
 FVector3<T> FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, const LVec3& v2)
 {
-	const LVec3 c = Cross(v1 - v0, v2 - v0);
+	const LVec3 c = LVec3::Cross(v1 - v0, v2 - v0);
 
 	if (c.x == 0 && c.y == 0 && c.z == 0)
 	{
@@ -55,7 +55,7 @@ FVector3<T> FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, co
 		return c;
 	}
 
-	return Normalize(c);
+	return LVec3::Normalize(c);
 }
 
 // ----------------------------------------------------------------

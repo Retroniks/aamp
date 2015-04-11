@@ -35,8 +35,6 @@ struct FLineIntersection
 class FVectorMath
 {
 public:
-	// Returns a vector that is orthogonal to the input vector. Note that the length will be different
-	static vec3 GetAnyOrthogonalVector(const vec3& In);
 	// Returns the world-space forward, right, and up vectors from a view matrix
 	static void GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 	// Returns the euler angles of an rotation matrix
@@ -66,9 +64,11 @@ public:
 	template <typename T> static bool IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int nVerticesA, const FVector2<T>* pVerticesB, int nVerticesB, T Epsilon = 0);
 
 	// Returns the angle between two 2-dimensional vectors
-	template <typename T> static F_FORCEINLINE T GetAngle(const FVector2<T>& u, const FVector2<T>& v);
+	template <typename T> static T GetAngle(const FVector2<T>& u, const FVector2<T>& v);
 	// Returns the angle between two 3-dimensional vectors
-	template <typename T> static F_FORCEINLINE T GetAngle(const FVector3<T>& u, const FVector3<T>& v);
+	template <typename T> static T GetAngle(const FVector3<T>& u, const FVector3<T>& v);
+	// Returns a vector that is orthogonal to the input vector. Note that the length will be different
+	template <typename T> static FVector3<T> GetAnyOrthogonalVector(const FVector3<T>& In);
 
 private:
 	// Helper function for IntersectPolygonPolygon2D
@@ -137,6 +137,19 @@ template <typename T>
 T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 {
 	return FMath::ArcCos(FVector3<T>::Dot(u, v) / (u.GetLength() * v.GetLength()));
+}
+
+// ----------------------------------------------------------------
+// Function:	GetAnyOrthogonalVector
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FVector3<T> FVectorMath::GetAnyOrthogonalVector(const FVector3<T>& In)
+{
+	if (FMath::Abs(In.y) > FMath::Abs(In.x))
+		return FVector3<T>::Cross(In, FVector3<T>(1, 0, 0));
+	else
+		return FVector3<T>::Cross(In, FVector3<T>(0, 1, 0));
 }
 
 // ----------------------------------------------------------------
