@@ -24,6 +24,8 @@ FPlane<T>::FPlane(T a, T b, T c, T d)
 template <typename T>
 FPlane<T>::FPlane(const FVector3<T>& Point, const FVector3<T>& Normal)
 {
+	F_ASSERT(Normal.IsNormalized());
+
 	m_Coefficients.x = Normal.x;
 	m_Coefficients.y = Normal.y;
 	m_Coefficients.z = Normal.z;
