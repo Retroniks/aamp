@@ -25,11 +25,6 @@ class FGeometryUtil
 	typedef FArray<LVec4> LVec4Array;
 	typedef FPlane<T> LPlane;
 
-	enum
-	{
-		CLIP_MAXVERTICES = 32
-	};
-
 public:
 	// Clip a convex polygon against a plane and returns the polygon in front and behind of it
 	static void PolygonClip(const LPlane& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon = 1e-8);
@@ -65,19 +60,19 @@ FVector3<T> FGeometryUtil<T>::PolygonNormal(const LVec3& v0, const LVec3& v1, co
 template <typename T>
 void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertices, int nVertices, LVec3Array& rPolygonPos, LVec3Array& rPolygonNeg, T Epsilon)
 {
-	F_ASSERT2(nVertices > 2 && nVertices < CLIP_MAXVERTICES, "Too few/many vertices in convex polygon input");
+	F_ASSERT2(nVertices > 2, "Too few vertices in convex polygon");
 
 	const LVec4& ClipPlaneCoff = ClipPlane.GetCoefficients();
+	const LVec3 EpsilonClip = ClipPlane.GetNormal() * Epsilon;
 
 	rPolygonPos.Clear();
 	rPolygonNeg.Clear();
 
-	T pVertexDist[CLIP_MAXVERTICES];
-	LVec3 ClipPlaneNormal(ClipPlaneCoff.x, ClipPlaneCoff.y, ClipPlaneCoff.z);
-	LVec3 EpsilonClip = ClipPlaneNormal * Epsilon;
+	FArrayInplacePOD<T, 32, true> VertexDistances;
+	VertexDistances.SetLength(nVertices);
 
 	for (int i = 0; i < nVertices; i++)
-		pVertexDist[i] = LVec4::Dot4(ClipPlaneCoff, LVec4(pVertices[i]));
+		VertexDistances[i] = LVec4::Dot4(ClipPlaneCoff, LVec4(pVertices[i]));
 
 	// Clip edges
 	for (int i = 0; i < nVertices; i++)
@@ -86,13 +81,13 @@ void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertic
 		const int i1 = (i + 1) % nVertices;
 
 		// Edge In Front
-		if (pVertexDist[i0] >= 0 && pVertexDist[i1] >= 0)
+		if (VertexDistances[i0] >= 0 && VertexDistances[i1] >= 0)
 		{
 			AddPolygonVertex(rPolygonPos, pVertices[i0]);
 			AddPolygonVertex(rPolygonPos, pVertices[i1]);
 		}
 		// Edge Behind
-		else if (pVertexDist[i0] < 0 && pVertexDist[i1] < 0)
+		else if (VertexDistances[i0] < 0 && VertexDistances[i1] < 0)
 		{
 			AddPolygonVertex(rPolygonNeg, pVertices[i0]);
 			AddPolygonVertex(rPolygonNeg, pVertices[i1]);
@@ -100,7 +95,7 @@ void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertic
 		// Edge Cuts
 		else
 		{
-			if (pVertexDist[i0] >= 0)
+			if (VertexDistances[i0] >= 0)
 				AddPolygonVertex(rPolygonPos, pVertices[i0]);
 			else
 				AddPolygonVertex(rPolygonNeg, pVertices[i0]);
