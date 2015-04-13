@@ -25,6 +25,8 @@ public:
 	template <typename T> static void Fill(T* pDest, uint8 Pattern) { FMemory::Fill(pDest, sizeof(T), Pattern); }
 	// Copy memory range from pSrc to pDest
 	static void Copy(void* pDest, const void* pSrc, int Size);
+	// Move memory range from pSrc to pDest
+	static void Move(void* pDest, const void* pSrc, int Size);
 	// Compares two memory ranges. See std::memcmp
 	static int Compare(void* pPtr0, const void* pPtr1, int Size);
 	// Compares two memory ranges for equality

@@ -36,6 +36,15 @@ void FMemory::Copy(void* pDest, const void* pSrc, int Size)
 }
 
 // ----------------------------------------------------------------
+// Function:	Move
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemory::Move(void* pDest, const void* pSrc, int Size)
+{
+	memmove(pDest, pSrc, Size);
+}
+
+// ----------------------------------------------------------------
 // Function:	Compare
 // Description: N/A
 // ----------------------------------------------------------------
