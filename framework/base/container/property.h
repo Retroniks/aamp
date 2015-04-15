@@ -82,6 +82,8 @@ public:
 	bool GetValue(int64& rValue) const;
 	// Gets the value as a fp32 and returns true on success
 	bool GetValue(fp32& rValue) const;
+	// Gets the value as a fp32 and returns true on success
+	bool GetValue(fp64& rValue) const;
 	// Gets the value as a vec2 and returns true on success
 	bool GetValue(vec2& rValue) const;
 	// Gets the value as a vec3 and returns true on success

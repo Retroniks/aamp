@@ -413,6 +413,21 @@ bool FProperty::GetValue(fp32& rValue) const
 // Function:	GetValue
 // Description: N/A
 // ----------------------------------------------------------------
+bool FProperty::GetValue(fp64& rValue) const
+{
+	if (m_Type == T_FLOAT32)
+	{
+		rValue = m_Value_Float;
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetValue
+// Description: N/A
+// ----------------------------------------------------------------
 bool FProperty::GetValue(vec2& rValue) const
 {
 	if (m_Type == T_VEC2)
