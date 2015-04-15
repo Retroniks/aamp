@@ -33,6 +33,9 @@ public:
 	// Returns the end point
 	const vec3& GetEnd() const { return m_End; }
 
+	// Returns a transformed lined segment
+	FLineSegment GetTransformed(const class FMatrix4&) const;
+
 private:
 	vec3 m_Direction;
 	vec3 m_Start;

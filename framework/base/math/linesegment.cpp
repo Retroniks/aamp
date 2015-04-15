@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/math/mat4.h>
 #include "linesegment.h"
 
 // ----------------------------------------------------------------
@@ -75,4 +76,13 @@ void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3&
 		p0 = m_Start;
 		p1 = Other.m_Start;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetTransformed
+// Description: N/A
+// ----------------------------------------------------------------
+FLineSegment FLineSegment::GetTransformed(const FMatrix4& Transform) const
+{
+	return FLineSegment(Transform * m_Start, Transform * m_End);
 }
