@@ -48,7 +48,7 @@ bool FViewFrustum::OverlapsPoint(const vec3& Point) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
-		if (m_Planes[i].GetDistance(Point) < 0)
+		if (m_Planes[i].GetDistanceTo(Point) < 0)
 			return false;
 	}
 
@@ -67,7 +67,7 @@ bool FViewFrustum::OverlapsPointCloud(const vec3* pPoints, int nPoints) const
 
 		for (int j = 0; j < nPoints; j++)
 		{
-			if (m_Planes[i].GetDistance(pPoints[j]) >= 0)
+			if (m_Planes[i].GetDistanceTo(pPoints[j]) >= 0)
 			{
 				bPointCloudBehindPlane = false;
 				break;
@@ -89,7 +89,7 @@ bool FViewFrustum::OverlapsSphere(const vec3& Center, fp32 Radius) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
-		if (m_Planes[i].GetDistance(Center) < -Radius)
+		if (m_Planes[i].GetDistanceTo(Center) < -Radius)
 			return false;
 	}
 
@@ -107,14 +107,14 @@ bool FViewFrustum::OverlapsBoundBox(const FBoundBox& BoundBox) const
 
 	for (int i = 0; i < m_nPlanes; i++)
 	{
-		if (m_Planes[i].GetDistance(v[0]) >= 0) continue;
-		if (m_Planes[i].GetDistance(v[1]) >= 0) continue;
-		if (m_Planes[i].GetDistance(v[2]) >= 0) continue;
-		if (m_Planes[i].GetDistance(v[3]) >= 0) continue;
-		if (m_Planes[i].GetDistance(v[4]) >= 0) continue;
-		if (m_Planes[i].GetDistance(v[5]) >= 0) continue;
-		if (m_Planes[i].GetDistance(v[6]) >= 0) continue;
-		if (m_Planes[i].GetDistance(v[7]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[0]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[1]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[2]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[3]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[4]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[5]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[6]) >= 0) continue;
+		if (m_Planes[i].GetDistanceTo(v[7]) >= 0) continue;
 		return false;
 	}
 

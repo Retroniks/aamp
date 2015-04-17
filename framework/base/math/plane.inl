@@ -66,7 +66,7 @@ typename FPlane<T>::LPlaneClassification FPlane<T>::Classify(const FPlane<T>& Pl
 {
 	if (GetNormal() == Plane.GetNormal())
 	{
-		if (GetDistance() == Plane.GetDistance())
+		if (GetDistanceTo() == Plane.GetDistanceTo())
 			return PLANECLASS_COPLANAR;
 		else
 			return PLANECLASS_PARALLEL;
@@ -82,7 +82,7 @@ typename FPlane<T>::LPlaneClassification FPlane<T>::Classify(const FPlane<T>& Pl
 template <typename T>
 typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>& Point) const
 {
-	const T Distance = GetDistance(Point);
+	const T Distance = GetDistanceTo(Point);
 
 	if (Distance >= 0)
 		return CLASS_INFRONT;
@@ -135,7 +135,7 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>*
 
 	for (int i = 0; i < nVertices; i++)
 	{
-		const T d = GetDistance(pVertices[i]);
+		const T d = GetDistanceTo(pVertices[i]);
 
 		if (d >= 0.0)
 			nPositive++;
@@ -172,5 +172,5 @@ template <typename T>
 FVector3<T> FPlane<T>::GetClosestPoint(const FVector3<T>& Point) const
 {
 	const FVector3<T>& n = GetNormal();
-	return Point - n * Dot(n, Point) - n*GetDistance();
+	return Point - n * Dot(n, Point) - n*GetDistanceTo();
 }
