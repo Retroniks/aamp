@@ -542,13 +542,13 @@ void AMoudlePlayer::PrintPlaylist()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
-	int nSongs = m_Playlist.GetNumSongs();
-	int nVisible = FMin(nSongs, 18);
-	int iCurrent = m_Playlist.GetCurrent();
+	const int nSongs = m_Playlist.GetNumSongs();
+	const int nVisible = FMin(nSongs, 18);
+	const int iCurrent = m_Playlist.GetCurrent();
 
-	int Offset = FClamp(iCurrent - nVisible/2, 0, FMax(0, nSongs - nVisible));
-	int iLast = FMin(nVisible + Offset, nSongs);
-	int iFirst = FMin(Offset, iLast);
+	const int Offset = FClamp(iCurrent - nVisible/2, 0, FMax(0, nSongs - nVisible));
+	const int iLast = FMin(nVisible + Offset, nSongs);
+	const int iFirst = FMin(Offset, iLast);
 
 	int Row = 5;
 
@@ -658,11 +658,11 @@ void AMoudlePlayer::PrintPlayback()
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
 		const FMODFlow* pFlow = m_Replayer->GetFlow();
-		int Row = pFlow->GetRow();
-		int Pos = pFlow->GetOrder();
-		int Speed = pFlow->GetSpeed();
-		int Tempo = pFlow->GetBPM();
-		int Pattern = pFlow->GetPattern();
+		const int Row = pFlow->GetRow();
+		const int Pos = pFlow->GetOrder();
+		const int Speed = pFlow->GetSpeed();
+		const int Tempo = pFlow->GetBPM();
+		const int Pattern = pFlow->GetPattern();
 
 		FTerminalUtil::SetCursorPosition(4, 5);
 		printf("%.2X", Row);
@@ -709,19 +709,19 @@ void AMoudlePlayer::PrintPlayback()
 		m_Replayer->Unlock();
 
 		// Fraction from [0, nFracValues)
-		int VoicePanFrac = (VoicePan128 * nPanScales & 127) * nFracValues >> 7;
-		int VoiceVolumeFrac = (VoiceVolume128 * nVolumeScales & 127) * nFracValues >> 7;
+		const int VoicePanFrac = (VoicePan128 * nPanScales & 127) * nFracValues >> 7;
+		const int VoiceVolumeFrac = (VoiceVolume128 * nVolumeScales & 127) * nFracValues >> 7;
 
 		// Rescale volume and pan from 0 to 128 to the desired scale
-		int VoicePan = VoicePan128 * nPanScales >> 7;
-		int VoiceVolume = VoiceVolume128 * nVolumeScales >> 7;
+		const int VoicePan = VoicePan128 * nPanScales >> 7;
+		const int VoiceVolume = VoiceVolume128 * nVolumeScales >> 7;
 
 		// Compute the "printed" value so we can see if it's changed from the last frame
-		int PrintedVoicePan = VoicePan*nFracValues + VoicePanFrac;
-		int PrintedVoiceVolume = VoiceVolume*nFracValues + VoiceVolumeFrac;
+		const int PrintedVoicePan = VoicePan*nFracValues + VoicePanFrac;
+		const int PrintedVoiceVolume = VoiceVolume*nFracValues + VoiceVolumeFrac;
 
-		int StartingColumn = iTrack < 16 ? 0 : 30;
-		int Row = StartingRow + (iTrack & 0xF);
+		const int StartingColumn = iTrack < 16 ? 0 : 30;
+		const int Row = StartingRow + (iTrack & 0xF);
 
 		// Channel and volume
 		if (m_LastPrintedVolume[iTrack] != PrintedVoiceVolume)
@@ -757,7 +757,7 @@ void AMoudlePlayer::PrintPlayback()
 		// Panning
 		if (m_LastPrintedPan[iTrack] != PrintedVoicePan)
 		{
-			int Column = StartingColumn + 13 + 3;
+			const int Column = StartingColumn + 13 + 3;
 
 			FTerminalUtil::SetCursorPosition(Column, Row);
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
