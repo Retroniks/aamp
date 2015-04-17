@@ -623,7 +623,7 @@ void AMoudlePlayer::PrintPlayback()
 	const uint8 FractionToChar[nFracValues] = { '+', '+', '+' }; // Normal ASCII
 #endif
 
-	int nTracks = m_Song.GetNumTracks();
+	const int nTracks = m_Song.GetNumTracks();
 
 	if (m_bRenderPlaybackFrame)
 	{
