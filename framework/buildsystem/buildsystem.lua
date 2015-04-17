@@ -169,7 +169,7 @@ function BuildUnits()
 
 		for _,c in ipairs(config_names) do
 			config = buildsystem.configs[c]
-			config.outdir = ".bam/" .. config.name .. "/" .. target.name
+			config.outdir = ".bam/" .. config.name .. "/" .. target.name .. "/" .. target.settings.compiler
 			config.settings = target.settings:Copy()
 			config.settings.link.libpath:Add(config.outdir)
 
