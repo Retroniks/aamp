@@ -33,6 +33,7 @@ public:
 private:
 	SDL_Window* m_pWindow;
 	SDL_GLContext m_pGLContext;
+	bool m_bFirstPageFlip;
 };
 
 F_CLASS_REGISTER_EX(FRenderDriver_OpenGL_SDL, "OpenGLDrv");
@@ -48,8 +49,9 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 #if defined F_CONFIG_DEBUG
 	m_bDebugContext = true;
 #endif
+	m_bFirstPageFlip = true;
 
-	m_pWindow = SDL_CreateWindow(pName, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Width, Height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	m_pWindow = SDL_CreateWindow(pName, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Width, Height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN);
 	if (m_pWindow == nullptr)
 	{
 		FLog::Print("[OpenGLDrv] Window creation failed\n");
@@ -98,7 +100,15 @@ void FRenderDriver_OpenGL_SDL::PageFlip()
 {
 	F_PROFILER_SCOPE();
 
+	// Page flip
 	SDL_GL_SwapWindow(m_pWindow);
+
+	// Show window after first page flip to avoid a white flash
+	if (m_bFirstPageFlip)
+	{
+		SDL_ShowWindow(m_pWindow);
+		m_bFirstPageFlip = false;
+	}
 
 	PollEvents();
 
