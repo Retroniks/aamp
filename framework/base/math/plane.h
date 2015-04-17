@@ -64,7 +64,7 @@ public:
 	// Returns the closest point on this plane to the specified point
 	FVector3<T> GetClosestPoint(const FVector3<T>& Point) const;
 	// Returns the distance to the origin
-	T GetDistanceTo() const { return m_Coefficients.w; }
+	T GetDistance() const { return m_Coefficients.w; }
 	// Returns the distance to the specified point
 	T GetDistanceTo(const FVector3<T>& Point) const { return FVector4<T>::Dot4(m_Coefficients, FVector4<T>(Point)); }
 

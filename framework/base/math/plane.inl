@@ -66,7 +66,7 @@ typename FPlane<T>::LPlaneClassification FPlane<T>::Classify(const FPlane<T>& Pl
 {
 	if (GetNormal() == Plane.GetNormal())
 	{
-		if (GetDistanceTo() == Plane.GetDistanceTo())
+		if (GetDistance() == Plane.GetDistance())
 			return PLANECLASS_COPLANAR;
 		else
 			return PLANECLASS_PARALLEL;
