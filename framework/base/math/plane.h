@@ -42,6 +42,8 @@ public:
 	FPlane(const FVector3<T>& Point, const FVector3<T>& Normal);
 	// Construct from three points
 	FPlane(const FVector3<T>& v0, const FVector3<T>& v1, const FVector3<T>& v2);
+	// Typecast a plane of another type
+	template <class T2> explicit FPlane(const FPlane<T2>& Plane) { m_Coefficients = FVector4<T>(Plane.GetCoefficients()); }
 
 	// Classify another plane
 	LPlaneClassification Classify(const FPlane&) const;
