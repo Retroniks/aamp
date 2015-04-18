@@ -16,7 +16,7 @@ enum
 
 const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
 {
-	{ false, 0, "no-colors", "Disables colored output" },
+	{ false, 0, "no-colors", "Disable colored output" },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
