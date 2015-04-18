@@ -7,10 +7,10 @@
 #include "gpu_target.h"
 
 // ----------------------------------------------------------------
-// Function:	FRenderTarget
+// Function:	FGPUTarget
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderTarget::FRenderTarget()
+FGPUTarget::FGPUTarget()
 {
 	m_pResource = nullptr;
 	m_Width = m_Height = 0;
@@ -18,10 +18,10 @@ FRenderTarget::FRenderTarget()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FRenderTarget
+// Function:	~FGPUTarget
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderTarget::~FRenderTarget()
+FGPUTarget::~FGPUTarget()
 {
 	Destroy();
 }
@@ -30,7 +30,7 @@ FRenderTarget::~FRenderTarget()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderTarget::Create(int Width, int Height)
+void FGPUTarget::Create(int Width, int Height)
 {
 	Destroy();
 
@@ -43,7 +43,7 @@ void FRenderTarget::Create(int Width, int Height)
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderTarget::Destroy()
+void FGPUTarget::Destroy()
 {
 	if (m_pResource)
 	{
@@ -61,7 +61,7 @@ void FRenderTarget::Destroy()
 // Function:	AttachTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderTarget::AttachTexture(const FSharedPtr<FTexture>& Texture)
+void FGPUTarget::AttachTexture(const FSharedPtr<FGPUTexture>& Texture)
 {
 	F_ASSERT2(m_Width == Texture->GetWidth() && m_Height == Texture->GetHeight(), "Render target and texture dimensions must match");
 
@@ -81,9 +81,9 @@ void FRenderTarget::AttachTexture(const FSharedPtr<FTexture>& Texture)
 // Function:	AttachTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderTarget::AttachTexture(FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int TextureFlags)
+void FGPUTarget::AttachTexture(FGPUTextureFormat Format, FGPUTextureFilter Filter, FGPUTextureWrap Clamp, int TextureFlags)
 {
-	FSharedPtr<FTexture> Texture(new FTexture);
+	FSharedPtr<FGPUTexture> Texture(new FGPUTexture);
 	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Clamp, TextureFlags);
 	AttachTexture(Texture);
 }
@@ -92,7 +92,7 @@ void FRenderTarget::AttachTexture(FRenderTextureFormat Format, FRenderTextureFil
 // Function:	GetColorAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FTexture* FRenderTarget::GetColorAttachment(int iIndex)
+FGPUTexture* FGPUTarget::GetColorAttachment(int iIndex)
 {
 	F_ASSERT(iIndex >= 0 && iIndex < F_RENDER_MAX_COLORATTACHMENTS);
 	return m_ColorAttachments[iIndex];
@@ -102,7 +102,7 @@ FTexture* FRenderTarget::GetColorAttachment(int iIndex)
 // Function:	GetDepthAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FTexture* FRenderTarget::GetDepthAttachment()
+FGPUTexture* FGPUTarget::GetDepthAttachment()
 {
 	return m_DepthAttachment;
 }

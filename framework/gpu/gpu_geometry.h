@@ -8,47 +8,47 @@
 
 #include "gpu_types.h"
 
-class FRenderBuffer;
-class FRenderBackendResource;
+class FGPUBuffer;
+class FGPUResource;
 
 // ----------------------------------------------------------------
-// Class:		FRenderGeometry
+// Class:		FGPUGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderGeometry
+class FGPUGeometry
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FRenderGeometry);
+	F_DISALLOW_COPY_AND_ASSIGN(FGPUGeometry);
 
 public:
-	FRenderGeometry();
-	~FRenderGeometry();
+	FGPUGeometry();
+	~FGPUGeometry();
 
 	// Set geometry and primitive topology
-	void Create(FRenderPrimitive, FRenderBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
+	void Create(FGPUPrimitive, FGPUBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
-	void Create(FRenderPrimitive, FRenderBuffer* pVB, FRenderBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
+	void Create(FGPUPrimitive, FGPUBuffer* pVB, FGPUBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Destroy geometry
 	void Destroy();
 	// Declare vertex attribute properties
-	void DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDataType = F_RENDER_DATATYPE_FLOAT32);
+	void DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGPUDataType = F_GPU_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
-	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
+	FGPUBuffer* GetIndexBuffer() { return m_pIB; }
 	// Returns pointer to vertex buffer
-	FRenderBuffer* GetVertexBuffer() { return m_pVB; }
+	FGPUBuffer* GetVertexBuffer() { return m_pVB; }
 	// Returns pointer to index buffer
-	const FRenderBuffer* GetIndexBuffer() const { return m_pIB; }
+	const FGPUBuffer* GetIndexBuffer() const { return m_pIB; }
 	// Returns pointer to vertex buffer
-	const FRenderBuffer* GetVertexBuffer() const { return m_pVB; }
+	const FGPUBuffer* GetVertexBuffer() const { return m_pVB; }
 	// Returns true if this geometry structure is empty
 	bool IsEmpty() const { return m_nCount == 0; }
 
 public:
-	FRenderBackendResource* m_pResource;
-	FRenderPrimitive m_Primitive;
+	FGPUResource* m_pResource;
+	FGPUPrimitive m_Primitive;
 
-	FRenderBuffer* m_pIB; // Index buffer
-	FRenderBuffer* m_pVB; // Vertex buffer
+	FGPUBuffer* m_pIB; // Index buffer
+	FGPUBuffer* m_pVB; // Vertex buffer
 
 	uint32 m_VertexAttribs[F_RENDER_MAX_VATTRIB];
 	uint32 m_iFirst;

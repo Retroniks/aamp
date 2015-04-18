@@ -10,9 +10,9 @@
 // Class:		FRenderDriver_Null
 // Description: Dummy implementation
 // ----------------------------------------------------------------
-class FRenderDriver_Null : public FRenderDriver
+class FRenderDriver_Null : public FGPUDriver
 {
-	F_CLASS_DECLARE(FRenderDriver_Null, FRenderDriver);
+	F_CLASS_DECLARE(FRenderDriver_Null, FGPUDriver);
 
 public:
 	virtual bool Install(int Flags, int Width, int Height, const char* pName) { return true; }
@@ -21,13 +21,13 @@ public:
 	virtual void LoadPrograms(const FString&) { }
 	virtual void ReloadPrograms() { }
 
-	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags) { }
+	virtual void Submit(const FGPUCommand* const* ppCommands, int nCommands, int Flags) { }
 	virtual void PageFlip() { }
 
-	virtual int GetFeature(FRenderFeature) { return 0; }
+	virtual int GetFeature(FGPUFeature) { return 0; }
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(1280, 720); }
-	virtual FRenderDeviceVendor GetVendor() const { return F_RENDER_VENDOR_UNKNOWN; };
-	virtual const FRenderDriverStats& GetInfo() const { static FRenderDriverStats Stat; return Stat; }
+	virtual FGPUVendor GetVendor() const { return F_GPU_VENDOR_UNKNOWN; };
+	virtual const FGPUDriverStats& GetInfo() const { static FGPUDriverStats Stat; return Stat; }
 };
 
 F_CLASS_REGISTER_EX(FRenderDriver_Null, "NullRenderDrv");

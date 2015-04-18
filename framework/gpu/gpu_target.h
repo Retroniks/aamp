@@ -11,34 +11,34 @@
 #include "gpu_types.h"
 #include "gpu_texture.h"
 
-class FRenderBackendResource;
+class FGPUResource;
 
 // ----------------------------------------------------------------
-// Class:		FRenderTarget
+// Class:		FGPUTarget
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderTarget
+class FGPUTarget
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FRenderTarget);
+	F_DISALLOW_COPY_AND_ASSIGN(FGPUTarget);
 
 	struct LDepthAttachment
 	{
-		FRenderTarget* m_RenderTarget;
-		FSharedPtr<FTexture> m_Texture;
+		FGPUTarget* m_RenderTarget;
+		FSharedPtr<FGPUTexture> m_Texture;
 	};
 
 public:
-	FRenderTarget();
-	virtual ~FRenderTarget();
+	FGPUTarget();
+	virtual ~FGPUTarget();
 
 	// Create render target
 	void Create(int Width, int Height);
 	// Destroy render target
 	void Destroy();
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(const FSharedPtr<FTexture>&);
+	void AttachTexture(const FSharedPtr<FGPUTexture>&);
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int TextureFlags = 0);
+	void AttachTexture(FGPUTextureFormat Format, FGPUTextureFilter Filter, FGPUTextureWrap Clamp, int TextureFlags = 0);
 
 	// Returns render target width
 	int GetWidth(int iMipmap = 0) const { return m_Width >> iMipmap; }
@@ -49,15 +49,15 @@ public:
 	// Returns render target dimensions
 	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
 	// Returns the color texture with specified index
-	FTexture* GetColorAttachment(int iIndex);
+	FGPUTexture* GetColorAttachment(int iIndex);
 	// Returns the depth texture if available
-	FTexture* GetDepthAttachment();
+	FGPUTexture* GetDepthAttachment();
 
 public:
-	FRenderBackendResource* m_pResource;
+	FGPUResource* m_pResource;
 
-	FSharedPtr<FTexture> m_ColorAttachments[F_RENDER_MAX_COLORATTACHMENTS];
-	FSharedPtr<FTexture> m_DepthAttachment;
+	FSharedPtr<FGPUTexture> m_ColorAttachments[F_RENDER_MAX_COLORATTACHMENTS];
+	FSharedPtr<FGPUTexture> m_DepthAttachment;
 
 	int32 m_Width;
 	int32 m_Height;

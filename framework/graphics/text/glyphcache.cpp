@@ -99,7 +99,7 @@ void FGlyphCache::BuildTexture()
 			}
 		}
 
-		m_Texture.Create(BitmapRGBA, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_NONE);
+		m_Texture.Create(BitmapRGBA, F_GPU_TEXTURE_FILTER_NEAREST, F_GPU_TEXTURE_WRAP_REPEAT);
 
 		//m_Bitmap.Save(FStringFormat("c:/glyphcache_%x.tga", (int32)this));
 

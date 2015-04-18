@@ -9,10 +9,10 @@
 #include "gpu_buffer.h"
 
 // ----------------------------------------------------------------
-// Function:	FRenderGeometry
+// Function:	FGPUGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderGeometry::FRenderGeometry()
+FGPUGeometry::FGPUGeometry()
 {
 	m_pResource = nullptr;
 	m_pIB = nullptr;
@@ -20,17 +20,17 @@ FRenderGeometry::FRenderGeometry()
 	m_iFirst = 0;
 	m_nCount = 0;
 	m_Stride = 0;
-	m_Primitive = F_RENDER_PRIMITIVE_TRIANGLE_LIST;
+	m_Primitive = F_GPU_PRIMITIVE_TRIANGLE_LIST;
 	m_bFreeBuffers = false;
 
 	FMemory::Zero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
 // ----------------------------------------------------------------
-// Function:	~FRenderGeometry
+// Function:	~FGPUGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderGeometry::~FRenderGeometry()
+FGPUGeometry::~FGPUGeometry()
 {
 	Destroy();
 }
@@ -39,9 +39,9 @@ FRenderGeometry::~FRenderGeometry()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
+void FGPUGeometry::Create(FGPUPrimitive Primitive, FGPUBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
-	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
+	F_ASSERT(pVB->m_Type == F_GPU_BUFFER_VERTEX);
 
 	Destroy();
 
@@ -60,10 +60,10 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, boo
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, FRenderBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
+void FGPUGeometry::Create(FGPUPrimitive Primitive, FGPUBuffer* pVB, FGPUBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
-	F_ASSERT(pIB->m_Type == F_RENDER_BUFFER_INDEX);
-	F_ASSERT(pVB->m_Type == F_RENDER_BUFFER_VERTEX);
+	F_ASSERT(pIB->m_Type == F_GPU_BUFFER_INDEX);
+	F_ASSERT(pVB->m_Type == F_GPU_BUFFER_VERTEX);
 
 	Destroy();
 
@@ -82,7 +82,7 @@ void FRenderGeometry::Create(FRenderPrimitive Primitive, FRenderBuffer* pVB, FRe
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderGeometry::Destroy()
+void FGPUGeometry::Destroy()
 {
 	if (m_bFreeBuffers)
 	{
@@ -98,7 +98,7 @@ void FRenderGeometry::Destroy()
 // Function:	DeclareVertexAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderGeometry::DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FRenderDataType Type)
+void FGPUGeometry::DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGPUDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 

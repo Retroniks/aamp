@@ -20,9 +20,9 @@
 // Class:		FRenderDriver_OpenGL
 // Description: OpenGL implementation
 // ----------------------------------------------------------------
-class FRenderDriver_OpenGL : public FRenderDriver
+class FRenderDriver_OpenGL : public FGPUDriver
 {
-	F_CLASS_DECLARE(FRenderDriver_OpenGL, FRenderDriver);
+	F_CLASS_DECLARE(FRenderDriver_OpenGL, FGPUDriver);
 
 public:
 	FRenderDriver_OpenGL();
@@ -34,56 +34,56 @@ public:
 	virtual void LoadPrograms(const FString& Path);
 	virtual void ReloadPrograms();
 
-	virtual void Submit(const FRenderCommand* const* ppCommands, int nCommands, int Flags);
+	virtual void Submit(const FGPUCommand* const* ppCommands, int nCommands, int Flags);
 	virtual void PageFlip();
 
-	virtual int GetFeature(FRenderFeature);
+	virtual int GetFeature(FGPUFeature);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual FRenderDeviceVendor GetVendor() const { return m_Vendor; };
-	virtual const FRenderDriverStats& GetInfo() const { return m_Stat; }
+	virtual FGPUVendor GetVendor() const { return m_Vendor; };
+	virtual const FGPUDriverStats& GetInfo() const { return m_Stat; }
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Command_Clear(int ClearFlags);
 	void Command_SetRenderTarget(FRenderCommand_Target*);
-	void Command_RenderGeometry(const FRenderGeometry*, const FRenderAttrib*);
+	void Command_RenderGeometry(const FGPUGeometry*, const FGPUAttrib*);
 
 	void OnContextResize(const ivec2& Size);
 	void OnContextDestroy();
 
-	void AddToDeleteQueue(FRenderBackendResource*);
+	void AddToDeleteQueue(FGPUResource*);
 	void ProcessDeleteQueue();
 
-	static int TranslateUsage(FRenderUsage);
-	static int TranslateDataType(FRenderDataType);
+	static int TranslateUsage(FGPUUsage);
+	static int TranslateDataType(FGPUDataType);
 	static int TranslateClearFlags(int);
-	static int TranslateStencilOp(FRenderStencilOp);
+	static int TranslateStencilOp(FGPUStencilOperation);
 	static int TranslateStencilTest(FRenderTest);
-	static int TranslateTextureFormat(FRenderTextureFormat);
-	static int TranslateTextureClamp(FRenderTextureClamp);
-	static int TranslateTextureType(FRenderTextureType);
-	static int TranslatePrimitive(FRenderPrimitive);
-	static int TranslateBufferType(FRenderBufferType);
+	static int TranslateTextureFormat(FGPUTextureFormat);
+	static int TranslateTextureClamp(FGPUTextureWrap);
+	static int TranslateTextureType(FGPUTextureType);
+	static int TranslatePrimitive(FGPUPrimitive);
+	static int TranslateBufferType(FGPUBufferType);
 
 	static FRenderDriver_OpenGL* ms_pInstance;
 
 private:
-	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, bool bForce = false);
+	void ReplicateAttrib(const FGPUGeometry*, const FGPUAttrib*, bool bForce = false);
 
-	void RefreshBuffer(FRenderBuffer*);
-	void RefreshTexture(FTexture*);
-	void RefreshRenderTarget(FRenderTarget*);
+	void RefreshBuffer(FGPUBuffer*);
+	void RefreshTexture(FGPUTexture*);
+	void RefreshRenderTarget(FGPUTarget*);
 
 protected:
-	FArray<FRenderBackendResource*> m_DeleteQueue;
+	FArray<FGPUResource*> m_DeleteQueue;
 
 	FShaderContext_OpenGL m_ShaderContext;
 	FShaderContext_OpenGL::LShader* m_pLastShader;
 
-	FRenderDeviceVendor m_Vendor;
-	FRenderDriverStats m_Stat;
-	FRenderAttrib m_CachedState;
-	FRenderTarget* m_pRenderTarget;
+	FGPUVendor m_Vendor;
+	FGPUDriverStats m_Stat;
+	FGPUAttrib m_CachedState;
+	FGPUTarget* m_pRenderTarget;
 
 	GLint m_UniformBufferAlignment;
 

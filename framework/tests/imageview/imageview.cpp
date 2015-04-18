@@ -223,7 +223,7 @@ public:
 			m_Order[i] = i;
 	}
 
-	void DrawTexture(const FTexture& Texture)
+	void DrawTexture(const FGPUTexture& Texture)
 	{
 		uint glTexture = *((uint*)&Texture+3);
 
@@ -295,7 +295,7 @@ private:
 	fp32 m_Zoom;
 	vec2 m_Translation;
 
-	FSharedPtr<FRenderDriver> m_RenderDrv;
+	FSharedPtr<FGPUDriver> m_RenderDrv;
 
 	FTimer m_Timer;
 

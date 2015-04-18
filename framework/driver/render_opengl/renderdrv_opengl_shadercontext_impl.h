@@ -30,11 +30,11 @@ FShaderContext_OpenGL::~FShaderContext_OpenGL()
 // Function:	~FShaderContext_OpenGL
 // Description: N/A
 // ----------------------------------------------------------------
-void FShaderContext_OpenGL::Initialize(FRenderDriver* pDrv)
+void FShaderContext_OpenGL::Initialize(FGPUDriver* pDrv)
 {
 	m_Shaders.Reserve(512);
 
-	m_bFeatureHardwarePCF = pDrv->GetFeature(F_RENDER_FEATURE_HARDWARE_PCF);
+	m_bFeatureHardwarePCF = pDrv->GetFeature(F_GPU_FEATURE_HARDWARE_PCF);
 }
 
 // ----------------------------------------------------------------

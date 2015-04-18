@@ -8,19 +8,19 @@
 #include "gpu_buffer.h"
 
 // ----------------------------------------------------------------
-// Function:	FRenderAttrib
+// Function:	FGPUAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderAttrib::FRenderAttrib()
+FGPUAttrib::FGPUAttrib()
 {
 	SetDefault();
 }
 
 // ----------------------------------------------------------------
-// Function:	~FRenderAttrib
+// Function:	~FGPUAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderAttrib::~FRenderAttrib()
+FGPUAttrib::~FGPUAttrib()
 {
 }
 
@@ -28,12 +28,12 @@ FRenderAttrib::~FRenderAttrib()
 // Function:	SetDefault
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetDefault()
+void FGPUAttrib::SetDefault()
 {
 	m_ZTest = F_RENDER_TEST_LESS;
-	m_FaceCull = F_RENDER_FACECULL_BACKFACE;
-	m_BlendMode = F_RENDER_BLENDMODE_REPLACE;
-	m_RasterMode = F_RENDER_RASTERMODE_FILL;
+	m_FaceCull = F_GPU_CULL_BACK;
+	m_BlendMode = F_GPU_BLENDMODE_REPLACE;
+	m_RasterMode = F_GPU_RASTERMODE_FILL;
 	m_Flags = 0;
 	m_Program = 0;
 	m_DepthOffset = 0;
@@ -56,7 +56,7 @@ void FRenderAttrib::SetDefault()
 // Function:	SetStencilTest
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilTest(FRenderTest Test, int Ref, int Mask)
+void FGPUAttrib::SetStencilTest(FRenderTest Test, int Ref, int Mask)
 {
 	SetStencilTestBack(Test, Ref, Mask);
 	SetStencilTestFront(Test, Ref, Mask);
@@ -66,7 +66,7 @@ void FRenderAttrib::SetStencilTest(FRenderTest Test, int Ref, int Mask)
 // Function:	SetStencilTestBack
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilTestBack(FRenderTest Test, int Ref, int Mask)
+void FGPUAttrib::SetStencilTestBack(FRenderTest Test, int Ref, int Mask)
 {
 	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -75,7 +75,7 @@ void FRenderAttrib::SetStencilTestBack(FRenderTest Test, int Ref, int Mask)
 // Function:	SetStencilTestFront
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilTestFront(FRenderTest Test, int Ref, int Mask)
+void FGPUAttrib::SetStencilTestFront(FRenderTest Test, int Ref, int Mask)
 {
 	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -84,7 +84,7 @@ void FRenderAttrib::SetStencilTestFront(FRenderTest Test, int Ref, int Mask)
 // Function:	SetStencilOp
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilOp(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass)
+void FGPUAttrib::SetStencilOp(FGPUStencilOperation StencilFail, FGPUStencilOperation ZFail, FGPUStencilOperation ZPass)
 {
 	SetStencilOpBack(StencilFail, ZFail, ZPass);
 	SetStencilOpFront(StencilFail, ZFail, ZPass);
@@ -94,7 +94,7 @@ void FRenderAttrib::SetStencilOp(FRenderStencilOp StencilFail, FRenderStencilOp 
 // Function:	SetStencilOpBack
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilOpBack(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass)
+void FGPUAttrib::SetStencilOpBack(FGPUStencilOperation StencilFail, FGPUStencilOperation ZFail, FGPUStencilOperation ZPass)
 {
 	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -103,7 +103,7 @@ void FRenderAttrib::SetStencilOpBack(FRenderStencilOp StencilFail, FRenderStenci
 // Function:	SetStencilOpFront
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetStencilOpFront(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass)
+void FGPUAttrib::SetStencilOpFront(FGPUStencilOperation StencilFail, FGPUStencilOperation ZFail, FGPUStencilOperation ZPass)
 {
 	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -112,7 +112,7 @@ void FRenderAttrib::SetStencilOpFront(FRenderStencilOp StencilFail, FRenderStenc
 // Function:	SetProgram
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetProgram(const FStringHash& Name, uint32 Variation)
+void FGPUAttrib::SetProgram(const FStringHash& Name, uint32 Variation)
 {
 	m_Program = Name;
 	m_ProgramVariation = Variation;
@@ -122,9 +122,9 @@ void FRenderAttrib::SetProgram(const FStringHash& Name, uint32 Variation)
 // Function:	SetProgramConstants
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetProgramConstants(int iBinding, FRenderBuffer* pBuffer)
+void FGPUAttrib::SetProgramConstants(int iBinding, FGPUBuffer* pBuffer)
 {
-	F_ASSERT(pBuffer->m_Type == F_RENDER_BUFFER_CONSTANT);
+	F_ASSERT(pBuffer->m_Type == F_GPU_BUFFER_CONSTANT);
 	F_ASSERT2(iBinding >= 0 && iBinding < F_RENDER_MAX_CONSTANTBINDINGS, "Index out of range");
 	m_pProgramConstants[iBinding] = pBuffer;
 }
@@ -133,17 +133,17 @@ void FRenderAttrib::SetProgramConstants(int iBinding, FRenderBuffer* pBuffer)
 // Function:	SetTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetTexture(int iBinding, const FTexture* pTexture)
+void FGPUAttrib::SetTexture(int iBinding, const FGPUTexture* pTexture)
 {
 	F_ASSERT(iBinding >= 0 && iBinding < F_RENDER_MAX_TEXTUREBINDINGS);
-	m_pTextures[iBinding] = const_cast<FTexture*>(pTexture);
+	m_pTextures[iBinding] = const_cast<FGPUTexture*>(pTexture);
 }
 
 // ----------------------------------------------------------------
 // Function:	SetScissorRect
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::SetScissorRect(const ivec2& Min, const ivec2& Max)
+void FGPUAttrib::SetScissorRect(const ivec2& Min, const ivec2& Max)
 {
 	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
 
@@ -160,7 +160,7 @@ void FRenderAttrib::SetScissorRect(const ivec2& Min, const ivec2& Max)
 // Function:	ClearClipRect
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::ClearClipRect()
+void FGPUAttrib::ClearClipRect()
 {
 	m_ScissorRect = 0;
 }
@@ -169,7 +169,7 @@ void FRenderAttrib::ClearClipRect()
 // Function:	ClearTextures
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderAttrib::ClearTextures()
+void FGPUAttrib::ClearTextures()
 {
 	for (int i = F_RENDER_MAX_TEXTUREBINDINGS; i--;)
 		m_pTextures[i] = 0;

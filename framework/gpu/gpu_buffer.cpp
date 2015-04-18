@@ -9,12 +9,12 @@
 #include "gpu_resource.h"
 
 // ----------------------------------------------------------------
-// Function:	FRenderBuffer
+// Function:	FGPUBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderBuffer::FRenderBuffer()
+FGPUBuffer::FGPUBuffer()
 {
-	m_Type = F_RENDER_BUFFER_UNASSIGNED;
+	m_Type = F_GPU_BUFFER_UNASSIGNED;
 	m_pReferenceBuffer = nullptr;
 	m_pResource = nullptr;
 	m_ByteWidth = 0;
@@ -24,10 +24,10 @@ FRenderBuffer::FRenderBuffer()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FRenderBuffer
+// Function:	~FGPUBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-FRenderBuffer::~FRenderBuffer()
+FGPUBuffer::~FGPUBuffer()
 {
 	Destroy();
 }
@@ -36,7 +36,7 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Create(FRenderBufferType Type, FRenderUsage Usage, int ByteWidth)
+void FGPUBuffer::Create(FGPUBufferType Type, FGPUUsage Usage, int ByteWidth)
 {
 	Destroy();
 
@@ -50,7 +50,7 @@ void FRenderBuffer::Create(FRenderBufferType Type, FRenderUsage Usage, int ByteW
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth)
+void FGPUBuffer::Create(FGPUBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth)
 {
 	F_ASSERT(pReferenceBuffer->m_ByteWidth > 0);
 
@@ -67,7 +67,7 @@ void FRenderBuffer::Create(FRenderBuffer* pReferenceBuffer, int ByteOffset, int 
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Destroy()
+void FGPUBuffer::Destroy()
 {
 	if (m_PendingUpdate.m_bNeedFree)
 		delete [] (uint8*)m_PendingUpdate.m_pLocalData.Exchange(nullptr);
@@ -87,7 +87,7 @@ void FRenderBuffer::Destroy()
 // Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset, int ByteWidth)
+void FGPUBuffer::Update(FGPULocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset, int ByteWidth)
 {
 	if (ByteWidth < 0)
 		ByteWidth = m_ByteWidth;
@@ -96,14 +96,14 @@ void FRenderBuffer::Update(FRenderLocalDataUsage LocalDataUsage, const void* pLo
 
 	const bool bOldPendingDataNeedFree = m_PendingUpdate.m_bNeedFree;
 
-	if (LocalDataUsage == F_RENDER_LOCALDATA_COPY)
+	if (LocalDataUsage == F_GPU_LOCALDATA_COPY)
 	{
 		void* pLocalDataCopy = new uint8 [ByteWidth];
 		FMemory::Copy(pLocalDataCopy, pLocalData, ByteWidth);
 		pLocalData = pLocalDataCopy;
 		m_PendingUpdate.m_bNeedFree = true;
 	}
-	else if (LocalDataUsage == F_RENDER_LOCALDATA_FREE)
+	else if (LocalDataUsage == F_GPU_LOCALDATA_FREE)
 	{
 		m_PendingUpdate.m_bNeedFree = true;
 	}

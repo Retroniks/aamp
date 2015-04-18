@@ -9,15 +9,15 @@
 #include "gpu_types.h"
 
 // ----------------------------------------------------------------
-// Class:		FRenderBackendResource
+// Class:		FGPUResource
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderBackendResource
+class FGPUResource
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FRenderBackendResource);
+	F_DISALLOW_COPY_AND_ASSIGN(FGPUResource);
 
 public:
-	FRenderBackendResource() { }
-	virtual ~FRenderBackendResource() { }
+	FGPUResource() { }
+	virtual ~FGPUResource() { }
 	virtual void OnDestroy() { }
 };

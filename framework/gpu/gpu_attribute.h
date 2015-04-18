@@ -10,18 +10,18 @@
 #include <framework/base/hash/stringhash.h>
 #include "gpu_types.h"
 
-class FRenderBuffer;
-class FTexture;
+class FGPUBuffer;
+class FGPUTexture;
 
 // ----------------------------------------------------------------
-// Class:		FRenderAttrib
+// Class:		FGPUAttrib
 // Description: Render attribute state. Need shrinkage
 // ----------------------------------------------------------------
-class FRenderAttrib
+class FGPUAttrib
 {
 public:
-	FRenderAttrib();
-	~FRenderAttrib();
+	FGPUAttrib();
+	~FGPUAttrib();
 
 	// Clear all texture slots
 	void ClearTextures();
@@ -33,17 +33,17 @@ public:
 	// Set program
 	void SetProgram(const FStringHash& Name, uint32 Variation = 0);
 	// Set program constants
-	void SetProgramConstants(int iBinding, FRenderBuffer*);
+	void SetProgramConstants(int iBinding, FGPUBuffer*);
 	// Set texture
-	void SetTexture(int iBinding, const FTexture*);
+	void SetTexture(int iBinding, const FGPUTexture*);
 	// Sets depth-test mode
 	void SetZTest(FRenderTest ZTest) { m_ZTest = ZTest; }
 	// Sets face culling mode
-	void SetFaceCull(FRenderFaceCull FaceCull) { m_FaceCull = FaceCull; }
+	void SetFaceCull(FGPUCullMode FaceCull) { m_FaceCull = FaceCull; }
 	// Sets blend mode
 	void SetBlendMode(FRenderBlendMode BlendMode) { m_BlendMode = BlendMode;}
 	// Sets raster mode
-	void SetRasterMode(FRenderRasterMode RasterMode) { m_RasterMode = RasterMode;}
+	void SetRasterMode(FGPURasterMode RasterMode) { m_RasterMode = RasterMode;}
 	// Sets depth offset values (0 - 15)
 	void SetDepthOffset(int Factor, int Units) { m_DepthOffset = (Factor<<4) | Units; }
 	// Enables or disables writes to the depth buffer
@@ -61,11 +61,11 @@ public:
 	// Sets stencil test mode for front faces
 	void SetStencilTestFront(FRenderTest Test, int Ref, int Mask);
 	// Sets stencil operation for both back and front faces
-	void SetStencilOp(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
+	void SetStencilOp(FGPUStencilOperation StencilFail, FGPUStencilOperation ZFail, FGPUStencilOperation ZPass);
 	// Sets stencil operator for back faces
-	void SetStencilOpBack(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
+	void SetStencilOpBack(FGPUStencilOperation StencilFail, FGPUStencilOperation ZFail, FGPUStencilOperation ZPass);
 	// Sets stencil operator for front faces
-	void SetStencilOpFront(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
+	void SetStencilOpFront(FGPUStencilOperation StencilFail, FGPUStencilOperation ZFail, FGPUStencilOperation ZPass);
 	// Set scissor rectangle
 	void SetScissorRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
@@ -76,8 +76,8 @@ public:
 	void Disable(FRenderAttribFlag Flag) { m_Flags &= ~Flag; }
 
 public:
-	FRenderBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
-	FTexture* m_pTextures[F_RENDER_MAX_TEXTUREBINDINGS];
+	FGPUBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
+	FGPUTexture* m_pTextures[F_RENDER_MAX_TEXTUREBINDINGS];
 	FStringHash m_Program;
 	uint64 m_ScissorRect			: 48;
 	uint32 m_ProgramVariation		: 32;

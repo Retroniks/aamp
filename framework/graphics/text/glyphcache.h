@@ -59,7 +59,7 @@ public:
 	// Rebuilds the texture if needed
 	void BuildTexture();
 	// Returns the glyph cache texture
-	FTexture* GetTexture() { return &m_Texture; }
+	FGPUTexture* GetTexture() { return &m_Texture; }
 
 private:
 	// Repack all glyphs in sorted order
@@ -75,7 +75,7 @@ private:
 	// All cached glyphs
 	LGlyphMap m_Glyphs;
 	// Texture version of m_Bitmap
-	FTexture m_Texture;
+	FGPUTexture m_Texture;
 	// Glyph packer
 	FScopePtr<FAtlasPacker> m_Packer;
 };

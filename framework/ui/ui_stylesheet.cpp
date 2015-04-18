@@ -109,7 +109,7 @@ void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const
 // ----------------------------------------------------------------
 void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
 {
-	FRenderBlendMode BlendMode = F_RENDER_BLENDMODE_ALPHABLEND;
+	FRenderBlendMode BlendMode = F_GPU_BLENDMODE_ALPHABLEND;
 
 	const int x = Rect.GetTopLeftPosition().x;
 	const int y = Rect.GetTopLeftPosition().y;
@@ -323,7 +323,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		//PackedBitmap.Write("ui_texture.bmp");
 
 		// Create texture with all packed brushes
-		m_Texture.Create(PackedBitmap, F_RENDER_TEXTURE_FILTER_NEAREST, F_RENDER_TEXTURE_CLAMP_EDGE);
+		m_Texture.Create(PackedBitmap, F_GPU_TEXTURE_FILTER_NEAREST, F_GPU_TEXTURE_WRAP_CLAMP);
 	}
 
 	// Load styles

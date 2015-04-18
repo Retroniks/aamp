@@ -18,23 +18,23 @@ class FString;
 class FBitmap;
 
 // ----------------------------------------------------------------
-// Class:		FTexture
+// Class:		FGPUTexture
 // Description: N/A
 // ----------------------------------------------------------------
-class FTexture : public FClass
+class FGPUTexture : public FClass
 {
-	F_CLASS_DECLARE(FTexture, FClass);
+	F_CLASS_DECLARE(FGPUTexture, FClass);
 
 public:
-	FTexture();
-	virtual ~FTexture();
+	FGPUTexture();
+	virtual ~FGPUTexture();
 
 	// Creates a color texture
-	bool Create(const FBitmap&, FRenderTextureFilter Filter, FRenderTextureClamp Clamp);
+	bool Create(const FBitmap&, FGPUTextureFilter Filter, FGPUTextureWrap Clamp);
 	// Creates a color texture from file
-	bool Create(const FString& Filename, FRenderTextureFilter Filter, FRenderTextureClamp Clamp);
+	bool Create(const FString& Filename, FGPUTextureFilter Filter, FGPUTextureWrap Clamp);
 	// Creates a texture
-	void Create(int Width, int Height, const void* pData, FRenderTextureFormat Format, FRenderTextureFilter Filter, FRenderTextureClamp Clamp, int Flags = 0);
+	void Create(int Width, int Height, const void* pData, FGPUTextureFormat Format, FGPUTextureFilter Filter, FGPUTextureWrap Clamp, int Flags = 0);
 	// Destroys texture
 	void Destroy();
 
@@ -49,7 +49,7 @@ public:
 	// Returns true if texture has mipmap filtering enabled
 	bool HasMipmapFilter() const { return (m_Filter & F_RENDER_MIPMAP_BIT) != 0; }
 	// Returns true if texture has bilinear filtering enabled
-	bool HasBilinearFilter() const { return m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR || m_Filter == F_RENDER_TEXTURE_FILTER_BILINEAR_MIPMAP; }
+	bool HasBilinearFilter() const { return m_Filter == F_GPU_TEXTURE_FILTER_BILINEAR || m_Filter == F_GPU_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
 	// Sets the linear average color
 	void SetLinearAverage(const FColor128f& LinearAverage) { m_LinearAverage = LinearAverage; }
@@ -59,18 +59,18 @@ public:
 	vec3 FetchTexel(fp32 u, fp32 v) const;
 
 	// Returns the number of bytes per texel of specific color format
-	static int GetFormatBytesPerPixel(FRenderTextureFormat);
+	static int GetFormatBytesPerPixel(FGPUTextureFormat);
 
 public:
 	FAtomicPointer m_pLocalData;
-	FRenderBackendResource* m_pResource;
+	FGPUResource* m_pResource;
 
 	FColor128f m_LinearAverage;
 	int16 m_Width;
 	int16 m_Height;
 	int16 m_Flags;
 
-	FRenderTextureFormat m_Format : 16;
-	FRenderTextureFilter m_Filter : 8;
-	FRenderTextureClamp m_Clamp : 8;
+	FGPUTextureFormat m_Format : 16;
+	FGPUTextureFilter m_Filter : 8;
+	FGPUTextureWrap m_Clamp : 8;
 };
