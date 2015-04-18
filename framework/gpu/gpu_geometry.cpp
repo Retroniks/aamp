@@ -9,10 +9,10 @@
 #include "gpu_buffer.h"
 
 // ----------------------------------------------------------------
-// Function:	FGPUGeometry
+// Function:	FGpuGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUGeometry::FGPUGeometry()
+FGpuGeometry::FGpuGeometry()
 {
 	m_pResource = nullptr;
 	m_pIB = nullptr;
@@ -27,10 +27,10 @@ FGPUGeometry::FGPUGeometry()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGPUGeometry
+// Function:	~FGpuGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUGeometry::~FGPUGeometry()
+FGpuGeometry::~FGpuGeometry()
 {
 	Destroy();
 }
@@ -39,7 +39,7 @@ FGPUGeometry::~FGPUGeometry()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUGeometry::Create(FGPUPrimitive Primitive, FGPUBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
+void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pVB->m_Type == F_GPU_BUFFER_VERTEX);
 
@@ -60,7 +60,7 @@ void FGPUGeometry::Create(FGPUPrimitive Primitive, FGPUBuffer* pVB, bool bFreeBu
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUGeometry::Create(FGPUPrimitive Primitive, FGPUBuffer* pVB, FGPUBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
+void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, FGpuBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pIB->m_Type == F_GPU_BUFFER_INDEX);
 	F_ASSERT(pVB->m_Type == F_GPU_BUFFER_VERTEX);
@@ -82,7 +82,7 @@ void FGPUGeometry::Create(FGPUPrimitive Primitive, FGPUBuffer* pVB, FGPUBuffer* 
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUGeometry::Destroy()
+void FGpuGeometry::Destroy()
 {
 	if (m_bFreeBuffers)
 	{
@@ -98,7 +98,7 @@ void FGPUGeometry::Destroy()
 // Function:	DeclareVertexAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUGeometry::DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGPUDataType Type)
+void FGpuGeometry::DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 

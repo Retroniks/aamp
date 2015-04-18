@@ -11,13 +11,13 @@
 #include "gpu_types.h"
 
 class FString;
-class FGPUCommand;
+class FGpuCommand;
 
 // ----------------------------------------------------------------
-// Class:		FGPUDriverStats
+// Class:		FGpuDriverStats
 // Description: N/A
 // ----------------------------------------------------------------
-class FGPUDriverStats
+class FGpuDriverStats
 {
 public:
 	void Reset()
@@ -33,12 +33,12 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGPUDriver
+// Class:		FGpuDriver
 // Description: Render device abstraction layer
 // ----------------------------------------------------------------
-class FGPUDriver : public FDeviceDriver
+class FGpuDriver : public FDeviceDriver
 {
-	F_CLASS_DECLARE(FGPUDriver, FDeviceDriver);
+	F_CLASS_DECLARE(FGpuDriver, FDeviceDriver);
 
 public:
 	// Install driver
@@ -52,16 +52,16 @@ public:
 	virtual void ReloadPrograms() pure;
 
 	// Submit command buffer
-	virtual void Submit(const FGPUCommand* const* ppCommands, int nCommands, int Flags) pure;
+	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags) pure;
 	// Page flip at end of frame
 	virtual void PageFlip() pure;
 
 	// Returns the value of the specified feature
-	virtual int GetFeature(FGPUFeature) pure;
+	virtual int GetFeature(FGpuFeature) pure;
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferDimensions() const pure;
 	// Returns the backend vendor
-	virtual FGPUVendor GetVendor() const pure;
+	virtual FGpuVendor GetVendor() const pure;
 	// Returns the number of draw calls since the last page flip
-	virtual const FGPUDriverStats& GetInfo() const pure;
+	virtual const FGpuDriverStats& GetInfo() const pure;
 };

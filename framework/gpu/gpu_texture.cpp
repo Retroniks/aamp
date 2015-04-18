@@ -13,7 +13,7 @@
 // Function:	TranslateBitmapFormat
 // Description: N/A
 // ----------------------------------------------------------------
-static FGPUTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
+static FGpuTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 {
 	switch (Bitmap.GetFormat())
 	{
@@ -33,10 +33,10 @@ static FGPUTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 }
 
 // ----------------------------------------------------------------
-// Function:	FGPUTexture
+// Function:	FGpuTexture
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUTexture::FGPUTexture()
+FGpuTexture::FGpuTexture()
 {
 	m_Flags = 0;
 	m_Width = 0;
@@ -46,10 +46,10 @@ FGPUTexture::FGPUTexture()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGPUTexture
+// Function:	~FGpuTexture
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUTexture::~FGPUTexture()
+FGpuTexture::~FGpuTexture()
 {
 	Destroy();
 }
@@ -58,7 +58,7 @@ FGPUTexture::~FGPUTexture()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGPUTexture::Create(const FBitmap& Bitmap, FGPUTextureFilter Filter, FGPUTextureWrap Clamp)
+bool FGpuTexture::Create(const FBitmap& Bitmap, FGpuTextureFilter Filter, FGpuTextureWrap Clamp)
 {
 	F_ASSERT(Bitmap.IsValid());
 	Create(Bitmap.GetWidth(), Bitmap.GetHeight(), Bitmap.GetDataPtr(), TranslateBitmapFormat(Bitmap), Filter, Clamp);
@@ -69,7 +69,7 @@ bool FGPUTexture::Create(const FBitmap& Bitmap, FGPUTextureFilter Filter, FGPUTe
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGPUTexture::Create(const FString& Filename, FGPUTextureFilter Filter, FGPUTextureWrap Clamp)
+bool FGpuTexture::Create(const FString& Filename, FGpuTextureFilter Filter, FGpuTextureWrap Clamp)
 {
 	FBitmap Bitmap;
 	FBlockFileReader Reader(Filename);
@@ -84,7 +84,7 @@ bool FGPUTexture::Create(const FString& Filename, FGPUTextureFilter Filter, FGPU
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUTexture::Create(int Width, int Height, const void* pData, FGPUTextureFormat Format, FGPUTextureFilter Filter, FGPUTextureWrap Clamp, int Flags)
+void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int Flags)
 {
 	Destroy();
 
@@ -111,7 +111,7 @@ void FGPUTexture::Create(int Width, int Height, const void* pData, FGPUTextureFo
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUTexture::Destroy()
+void FGpuTexture::Destroy()
 {
 	delete [] (uint8*)m_pLocalData.Exchange(nullptr);
 
@@ -126,7 +126,7 @@ void FGPUTexture::Destroy()
 // Function:	FetchTexel
 // Description: N/A
 // ----------------------------------------------------------------
-vec3 FGPUTexture::FetchTexel(fp32 u, fp32 v) const
+vec3 FGpuTexture::FetchTexel(fp32 u, fp32 v) const
 {
 	F_ASSERT(m_pLocalData != nullptr);
 	F_ASSERT(m_Format == F_GPU_TEXTURE_FORMAT_RGBA8);
@@ -143,7 +143,7 @@ vec3 FGPUTexture::FetchTexel(fp32 u, fp32 v) const
 // Function:	GetFormatBytesPerPixel
 // Description: N/A
 // ----------------------------------------------------------------
-int FGPUTexture::GetFormatBytesPerPixel(FGPUTextureFormat Fmt)
+int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Fmt)
 {
 	switch (Fmt)
 	{

@@ -9,15 +9,15 @@
 #include <framework/base/concurrency/atomic.h>
 #include "gpu_types.h"
 
-class FGPUResource;
+class FGpuResource;
 
 // ----------------------------------------------------------------
-// Class:		FGPUBuffer
+// Class:		FGpuBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-class FGPUBuffer
+class FGpuBuffer
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGPUBuffer);
+	F_DISALLOW_COPY_AND_ASSIGN(FGpuBuffer);
 
 	struct LPendingUpdate
 	{
@@ -28,28 +28,31 @@ class FGPUBuffer
 	};
 
 public:
-	FGPUBuffer();
-	~FGPUBuffer();
+	FGpuBuffer();
+	~FGpuBuffer();
 
 	// Create buffer
-	void Create(FGPUBufferType Type, FGPUUsage Usage, int ByteWidth);
+	void Create(FGpuBufferType Type, FGpuUsage Usage, int ByteWidth);
 	// Create a reference to a larger buffer
-	void Create(FGPUBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth);
+	void Create(FGpuBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth);
 	// Destroy buffer
 	void Destroy();
 	// Update buffer from system memory data
-	void Update(FGPULocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset = 0, int ByteWidth = -1);
+	void Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset = 0, int ByteWidth = -1);
 
 public:
-	FGPUResource* m_pResource;
+	// GPU resource
+	FGpuResource* m_pResource;
 	// If non-zero this buffer is a subset of a larger buffer
-	FGPUBuffer* m_pReferenceBuffer;
+	FGpuBuffer* m_pReferenceBuffer;
 	// Used to update buffer content
 	LPendingUpdate m_PendingUpdate;
-
-	FGPUUsage m_Usage;
-	FGPUBufferType m_Type;
-
+	// Buffer usage
+	FGpuUsage m_Usage;
+	// Buffer type
+	FGpuBufferType m_Type;
+	// Byte offset into reference buffer
 	int32 m_ByteOffset;
+	// Byffer byte width
 	int32 m_ByteWidth;
 };

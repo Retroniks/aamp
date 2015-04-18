@@ -7,10 +7,10 @@
 #include "gpu_target.h"
 
 // ----------------------------------------------------------------
-// Function:	FGPUTarget
+// Function:	FGpuTarget
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUTarget::FGPUTarget()
+FGpuTarget::FGpuTarget()
 {
 	m_pResource = nullptr;
 	m_Width = m_Height = 0;
@@ -18,10 +18,10 @@ FGPUTarget::FGPUTarget()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGPUTarget
+// Function:	~FGpuTarget
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUTarget::~FGPUTarget()
+FGpuTarget::~FGpuTarget()
 {
 	Destroy();
 }
@@ -30,7 +30,7 @@ FGPUTarget::~FGPUTarget()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUTarget::Create(int Width, int Height)
+void FGpuTarget::Create(int Width, int Height)
 {
 	Destroy();
 
@@ -43,7 +43,7 @@ void FGPUTarget::Create(int Width, int Height)
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUTarget::Destroy()
+void FGpuTarget::Destroy()
 {
 	if (m_pResource)
 	{
@@ -61,7 +61,7 @@ void FGPUTarget::Destroy()
 // Function:	AttachTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUTarget::AttachTexture(const FSharedPtr<FGPUTexture>& Texture)
+void FGpuTarget::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 {
 	F_ASSERT2(m_Width == Texture->GetWidth() && m_Height == Texture->GetHeight(), "Render target and texture dimensions must match");
 
@@ -81,9 +81,9 @@ void FGPUTarget::AttachTexture(const FSharedPtr<FGPUTexture>& Texture)
 // Function:	AttachTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUTarget::AttachTexture(FGPUTextureFormat Format, FGPUTextureFilter Filter, FGPUTextureWrap Clamp, int TextureFlags)
+void FGpuTarget::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int TextureFlags)
 {
-	FSharedPtr<FGPUTexture> Texture(new FGPUTexture);
+	FSharedPtr<FGpuTexture> Texture(new FGpuTexture);
 	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Clamp, TextureFlags);
 	AttachTexture(Texture);
 }
@@ -92,7 +92,7 @@ void FGPUTarget::AttachTexture(FGPUTextureFormat Format, FGPUTextureFilter Filte
 // Function:	GetColorAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUTexture* FGPUTarget::GetColorAttachment(int iIndex)
+FGpuTexture* FGpuTarget::GetColorAttachment(int iIndex)
 {
 	F_ASSERT(iIndex >= 0 && iIndex < F_RENDER_MAX_COLORATTACHMENTS);
 	return m_ColorAttachments[iIndex];
@@ -102,7 +102,7 @@ FGPUTexture* FGPUTarget::GetColorAttachment(int iIndex)
 // Function:	GetDepthAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUTexture* FGPUTarget::GetDepthAttachment()
+FGpuTexture* FGpuTarget::GetDepthAttachment()
 {
 	return m_DepthAttachment;
 }

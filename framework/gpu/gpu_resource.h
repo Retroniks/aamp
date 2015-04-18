@@ -9,15 +9,15 @@
 #include "gpu_types.h"
 
 // ----------------------------------------------------------------
-// Class:		FGPUResource
+// Class:		FGpuResource
 // Description: N/A
 // ----------------------------------------------------------------
-class FGPUResource
+class FGpuResource
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGPUResource);
+	F_DISALLOW_COPY_AND_ASSIGN(FGpuResource);
 
 public:
-	FGPUResource() { }
-	virtual ~FGPUResource() { }
+	FGpuResource() { }
+	virtual ~FGpuResource() { }
 	virtual void OnDestroy() { }
 };

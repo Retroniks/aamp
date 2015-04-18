@@ -20,9 +20,9 @@
 // Class:		FRenderDriver_OpenGL
 // Description: OpenGL implementation
 // ----------------------------------------------------------------
-class FRenderDriver_OpenGL : public FGPUDriver
+class FRenderDriver_OpenGL : public FGpuDriver
 {
-	F_CLASS_DECLARE(FRenderDriver_OpenGL, FGPUDriver);
+	F_CLASS_DECLARE(FRenderDriver_OpenGL, FGpuDriver);
 
 public:
 	FRenderDriver_OpenGL();
@@ -34,56 +34,56 @@ public:
 	virtual void LoadPrograms(const FString& Path);
 	virtual void ReloadPrograms();
 
-	virtual void Submit(const FGPUCommand* const* ppCommands, int nCommands, int Flags);
+	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags);
 	virtual void PageFlip();
 
-	virtual int GetFeature(FGPUFeature);
+	virtual int GetFeature(FGpuFeature);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual FGPUVendor GetVendor() const { return m_Vendor; };
-	virtual const FGPUDriverStats& GetInfo() const { return m_Stat; }
+	virtual FGpuVendor GetVendor() const { return m_Vendor; };
+	virtual const FGpuDriverStats& GetInfo() const { return m_Stat; }
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Command_Clear(int ClearFlags);
 	void Command_SetRenderTarget(FRenderCommand_Target*);
-	void Command_RenderGeometry(const FGPUGeometry*, const FGPUAttrib*);
+	void Command_RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
 
 	void OnContextResize(const ivec2& Size);
 	void OnContextDestroy();
 
-	void AddToDeleteQueue(FGPUResource*);
+	void AddToDeleteQueue(FGpuResource*);
 	void ProcessDeleteQueue();
 
-	static int TranslateUsage(FGPUUsage);
-	static int TranslateDataType(FGPUDataType);
+	static int TranslateUsage(FGpuUsage);
+	static int TranslateDataType(FGpuDataType);
 	static int TranslateClearFlags(int);
-	static int TranslateStencilOp(FGPUStencilOperation);
+	static int TranslateStencilOp(FGpuStencilOperation);
 	static int TranslateStencilTest(FRenderTest);
-	static int TranslateTextureFormat(FGPUTextureFormat);
-	static int TranslateTextureClamp(FGPUTextureWrap);
-	static int TranslateTextureType(FGPUTextureType);
-	static int TranslatePrimitive(FGPUPrimitive);
-	static int TranslateBufferType(FGPUBufferType);
+	static int TranslateTextureFormat(FGpuTextureFormat);
+	static int TranslateTextureClamp(FGpuTextureWrap);
+	static int TranslateTextureType(FGpuTextureType);
+	static int TranslatePrimitive(FGpuPrimitive);
+	static int TranslateBufferType(FGpuBufferType);
 
 	static FRenderDriver_OpenGL* ms_pInstance;
 
 private:
-	void ReplicateAttrib(const FGPUGeometry*, const FGPUAttrib*, bool bForce = false);
+	void ReplicateAttrib(const FGpuGeometry*, const FGpuAttrib*, bool bForce = false);
 
-	void RefreshBuffer(FGPUBuffer*);
-	void RefreshTexture(FGPUTexture*);
-	void RefreshRenderTarget(FGPUTarget*);
+	void RefreshBuffer(FGpuBuffer*);
+	void RefreshTexture(FGpuTexture*);
+	void RefreshRenderTarget(FGpuTarget*);
 
 protected:
-	FArray<FGPUResource*> m_DeleteQueue;
+	FArray<FGpuResource*> m_DeleteQueue;
 
 	FShaderContext_OpenGL m_ShaderContext;
 	FShaderContext_OpenGL::LShader* m_pLastShader;
 
-	FGPUVendor m_Vendor;
-	FGPUDriverStats m_Stat;
-	FGPUAttrib m_CachedState;
-	FGPUTarget* m_pRenderTarget;
+	FGpuVendor m_Vendor;
+	FGpuDriverStats m_Stat;
+	FGpuAttrib m_CachedState;
+	FGpuTarget* m_pRenderTarget;
 
 	GLint m_UniformBufferAlignment;
 

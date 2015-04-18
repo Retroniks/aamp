@@ -27,7 +27,7 @@ void FCanvas::PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Mar
 // Function:	PaintTextureStretched
 // Description: N/A
 // ----------------------------------------------------------------
-void FCanvas::PaintTextureStretched(const FCanvasRect& Rect, FGPUTexture* pTexture, const FColor32& Color, FRenderBlendMode BlendMode)
+void FCanvas::PaintTextureStretched(const FCanvasRect& Rect, FGpuTexture* pTexture, const FColor32& Color, FRenderBlendMode BlendMode)
 {
 	FCanvasRect UvRect(0, 0, pTexture->GetWidth(), pTexture->GetHeight());
 	PaintTextureStretched(Rect, UvRect, pTexture, Color, BlendMode);

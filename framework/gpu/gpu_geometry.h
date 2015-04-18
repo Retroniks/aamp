@@ -8,47 +8,47 @@
 
 #include "gpu_types.h"
 
-class FGPUBuffer;
-class FGPUResource;
+class FGpuBuffer;
+class FGpuResource;
 
 // ----------------------------------------------------------------
-// Class:		FGPUGeometry
+// Class:		FGpuGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-class FGPUGeometry
+class FGpuGeometry
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGPUGeometry);
+	F_DISALLOW_COPY_AND_ASSIGN(FGpuGeometry);
 
 public:
-	FGPUGeometry();
-	~FGPUGeometry();
+	FGpuGeometry();
+	~FGpuGeometry();
 
 	// Set geometry and primitive topology
-	void Create(FGPUPrimitive, FGPUBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
+	void Create(FGpuPrimitive, FGpuBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
-	void Create(FGPUPrimitive, FGPUBuffer* pVB, FGPUBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
+	void Create(FGpuPrimitive, FGpuBuffer* pVB, FGpuBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Destroy geometry
 	void Destroy();
 	// Declare vertex attribute properties
-	void DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGPUDataType = F_GPU_DATATYPE_FLOAT32);
+	void DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType = F_GPU_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
-	FGPUBuffer* GetIndexBuffer() { return m_pIB; }
+	FGpuBuffer* GetIndexBuffer() { return m_pIB; }
 	// Returns pointer to vertex buffer
-	FGPUBuffer* GetVertexBuffer() { return m_pVB; }
+	FGpuBuffer* GetVertexBuffer() { return m_pVB; }
 	// Returns pointer to index buffer
-	const FGPUBuffer* GetIndexBuffer() const { return m_pIB; }
+	const FGpuBuffer* GetIndexBuffer() const { return m_pIB; }
 	// Returns pointer to vertex buffer
-	const FGPUBuffer* GetVertexBuffer() const { return m_pVB; }
+	const FGpuBuffer* GetVertexBuffer() const { return m_pVB; }
 	// Returns true if this geometry structure is empty
 	bool IsEmpty() const { return m_nCount == 0; }
 
 public:
-	FGPUResource* m_pResource;
-	FGPUPrimitive m_Primitive;
+	FGpuResource* m_pResource;
+	FGpuPrimitive m_Primitive;
 
-	FGPUBuffer* m_pIB; // Index buffer
-	FGPUBuffer* m_pVB; // Vertex buffer
+	FGpuBuffer* m_pIB; // Index buffer
+	FGpuBuffer* m_pVB; // Vertex buffer
 
 	uint32 m_VertexAttribs[F_RENDER_MAX_VATTRIB];
 	uint32 m_iFirst;

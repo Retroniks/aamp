@@ -18,23 +18,23 @@ class FString;
 class FBitmap;
 
 // ----------------------------------------------------------------
-// Class:		FGPUTexture
+// Class:		FGpuTexture
 // Description: N/A
 // ----------------------------------------------------------------
-class FGPUTexture : public FClass
+class FGpuTexture : public FClass
 {
-	F_CLASS_DECLARE(FGPUTexture, FClass);
+	F_CLASS_DECLARE(FGpuTexture, FClass);
 
 public:
-	FGPUTexture();
-	virtual ~FGPUTexture();
+	FGpuTexture();
+	virtual ~FGpuTexture();
 
 	// Creates a color texture
-	bool Create(const FBitmap&, FGPUTextureFilter Filter, FGPUTextureWrap Clamp);
+	bool Create(const FBitmap&, FGpuTextureFilter Filter, FGpuTextureWrap Clamp);
 	// Creates a color texture from file
-	bool Create(const FString& Filename, FGPUTextureFilter Filter, FGPUTextureWrap Clamp);
+	bool Create(const FString& Filename, FGpuTextureFilter Filter, FGpuTextureWrap Clamp);
 	// Creates a texture
-	void Create(int Width, int Height, const void* pData, FGPUTextureFormat Format, FGPUTextureFilter Filter, FGPUTextureWrap Clamp, int Flags = 0);
+	void Create(int Width, int Height, const void* pData, FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int Flags = 0);
 	// Destroys texture
 	void Destroy();
 
@@ -59,18 +59,18 @@ public:
 	vec3 FetchTexel(fp32 u, fp32 v) const;
 
 	// Returns the number of bytes per texel of specific color format
-	static int GetFormatBytesPerPixel(FGPUTextureFormat);
+	static int GetFormatBytesPerPixel(FGpuTextureFormat);
 
 public:
 	FAtomicPointer m_pLocalData;
-	FGPUResource* m_pResource;
+	FGpuResource* m_pResource;
 
 	FColor128f m_LinearAverage;
 	int16 m_Width;
 	int16 m_Height;
 	int16 m_Flags;
 
-	FGPUTextureFormat m_Format : 16;
-	FGPUTextureFilter m_Filter : 8;
-	FGPUTextureWrap m_Clamp : 8;
+	FGpuTextureFormat m_Format : 16;
+	FGpuTextureFilter m_Filter : 8;
+	FGpuTextureWrap m_Clamp : 8;
 };

@@ -30,7 +30,7 @@ FShaderContext_OpenGL::~FShaderContext_OpenGL()
 // Function:	~FShaderContext_OpenGL
 // Description: N/A
 // ----------------------------------------------------------------
-void FShaderContext_OpenGL::Initialize(FGPUDriver* pDrv)
+void FShaderContext_OpenGL::Initialize(FGpuDriver* pDrv)
 {
 	m_Shaders.Reserve(512);
 

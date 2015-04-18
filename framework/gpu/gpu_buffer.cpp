@@ -9,10 +9,10 @@
 #include "gpu_resource.h"
 
 // ----------------------------------------------------------------
-// Function:	FGPUBuffer
+// Function:	FGpuBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUBuffer::FGPUBuffer()
+FGpuBuffer::FGpuBuffer()
 {
 	m_Type = F_GPU_BUFFER_UNASSIGNED;
 	m_pReferenceBuffer = nullptr;
@@ -24,10 +24,10 @@ FGPUBuffer::FGPUBuffer()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGPUBuffer
+// Function:	~FGpuBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-FGPUBuffer::~FGPUBuffer()
+FGpuBuffer::~FGpuBuffer()
 {
 	Destroy();
 }
@@ -36,7 +36,7 @@ FGPUBuffer::~FGPUBuffer()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUBuffer::Create(FGPUBufferType Type, FGPUUsage Usage, int ByteWidth)
+void FGpuBuffer::Create(FGpuBufferType Type, FGpuUsage Usage, int ByteWidth)
 {
 	Destroy();
 
@@ -50,7 +50,7 @@ void FGPUBuffer::Create(FGPUBufferType Type, FGPUUsage Usage, int ByteWidth)
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUBuffer::Create(FGPUBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth)
+void FGpuBuffer::Create(FGpuBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth)
 {
 	F_ASSERT(pReferenceBuffer->m_ByteWidth > 0);
 
@@ -67,7 +67,7 @@ void FGPUBuffer::Create(FGPUBuffer* pReferenceBuffer, int ByteOffset, int ByteWi
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUBuffer::Destroy()
+void FGpuBuffer::Destroy()
 {
 	if (m_PendingUpdate.m_bNeedFree)
 		delete [] (uint8*)m_PendingUpdate.m_pLocalData.Exchange(nullptr);
@@ -87,7 +87,7 @@ void FGPUBuffer::Destroy()
 // Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FGPUBuffer::Update(FGPULocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset, int ByteWidth)
+void FGpuBuffer::Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset, int ByteWidth)
 {
 	if (ByteWidth < 0)
 		ByteWidth = m_ByteWidth;

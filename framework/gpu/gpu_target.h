@@ -11,34 +11,34 @@
 #include "gpu_types.h"
 #include "gpu_texture.h"
 
-class FGPUResource;
+class FGpuResource;
 
 // ----------------------------------------------------------------
-// Class:		FGPUTarget
+// Class:		FGpuTarget
 // Description: N/A
 // ----------------------------------------------------------------
-class FGPUTarget
+class FGpuTarget
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGPUTarget);
+	F_DISALLOW_COPY_AND_ASSIGN(FGpuTarget);
 
 	struct LDepthAttachment
 	{
-		FGPUTarget* m_RenderTarget;
-		FSharedPtr<FGPUTexture> m_Texture;
+		FGpuTarget* m_RenderTarget;
+		FSharedPtr<FGpuTexture> m_Texture;
 	};
 
 public:
-	FGPUTarget();
-	virtual ~FGPUTarget();
+	FGpuTarget();
+	virtual ~FGpuTarget();
 
 	// Create render target
 	void Create(int Width, int Height);
 	// Destroy render target
 	void Destroy();
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(const FSharedPtr<FGPUTexture>&);
+	void AttachTexture(const FSharedPtr<FGpuTexture>&);
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(FGPUTextureFormat Format, FGPUTextureFilter Filter, FGPUTextureWrap Clamp, int TextureFlags = 0);
+	void AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int TextureFlags = 0);
 
 	// Returns render target width
 	int GetWidth(int iMipmap = 0) const { return m_Width >> iMipmap; }
@@ -49,15 +49,15 @@ public:
 	// Returns render target dimensions
 	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
 	// Returns the color texture with specified index
-	FGPUTexture* GetColorAttachment(int iIndex);
+	FGpuTexture* GetColorAttachment(int iIndex);
 	// Returns the depth texture if available
-	FGPUTexture* GetDepthAttachment();
+	FGpuTexture* GetDepthAttachment();
 
 public:
-	FGPUResource* m_pResource;
+	FGpuResource* m_pResource;
 
-	FSharedPtr<FGPUTexture> m_ColorAttachments[F_RENDER_MAX_COLORATTACHMENTS];
-	FSharedPtr<FGPUTexture> m_DepthAttachment;
+	FSharedPtr<FGpuTexture> m_ColorAttachments[F_RENDER_MAX_COLORATTACHMENTS];
+	FSharedPtr<FGpuTexture> m_DepthAttachment;
 
 	int32 m_Width;
 	int32 m_Height;

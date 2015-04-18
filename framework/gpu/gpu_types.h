@@ -9,7 +9,7 @@
 #include <framework/base/base.h>
 
 // GPU vendor
-enum FGPUVendor
+enum FGpuVendor
 {
 	F_GPU_VENDOR_ATI,
 	F_GPU_VENDOR_INTEL,
@@ -18,7 +18,7 @@ enum FGPUVendor
 };
 
 // GPU features
-enum FGPUFeature
+enum FGpuFeature
 {
 	F_GPU_FEATURE_PROGRAM_GEOMETRY,											// Geometry program support
 	F_GPU_FEATURE_PROGRAM_TESSELLATION,										// Tessellation program support 
@@ -29,7 +29,7 @@ enum FGPUFeature
 };
 
 // Clear flags
-enum FGPUClearFlag
+enum FGpuClearFlag
 {
 	F_GPU_CLEAR_COLOR					= F_BIT(0),
 	F_GPU_CLEAR_DEPTH					= F_BIT(1),
@@ -44,7 +44,7 @@ enum FRenderAttribFlag
 };
 
 // Cull mode
-enum FGPUCullMode
+enum FGpuCullMode
 {
 	F_GPU_CULL_NONE,
 	F_GPU_CULL_BACK,
@@ -62,7 +62,7 @@ enum
 };
 
 // Texture types
-enum FGPUTextureType
+enum FGpuTextureType
 {
 	F_GPU_TEXTURE_2D,														// 2D texture
 	F_GPU_TEXTURE_3D,														// 3D texture
@@ -70,7 +70,7 @@ enum FGPUTextureType
 };
 
 // Texture formats
-enum FGPUTextureFormat
+enum FGpuTextureFormat
 {
 	F_GPU_TEXTURE_FORMAT_R8,												// Integer format
 	F_GPU_TEXTURE_FORMAT_RGB8,												// Integer format
@@ -91,14 +91,14 @@ enum FGPUTextureFormat
 };
 
 // Texture wrap
-enum FGPUTextureWrap
+enum FGpuTextureWrap
 {
 	F_GPU_TEXTURE_WRAP_REPEAT,												// Repeat texture
 	F_GPU_TEXTURE_WRAP_CLAMP,												// Clamp to texture edges
 };
 
 // Texture filters
-enum FGPUTextureFilter
+enum FGpuTextureFilter
 {
 	F_GPU_TEXTURE_FILTER_NEAREST			= 0x01,							// Simple point sampling
 	F_GPU_TEXTURE_FILTER_NEAREST_MIPMAP		= 0x02 | F_RENDER_MIPMAP_BIT,	// Simple point sampling with linear mipmap sampling
@@ -108,7 +108,7 @@ enum FGPUTextureFilter
 };
 
 // Primitives
-enum FGPUPrimitive
+enum FGpuPrimitive
 {
 	F_GPU_PRIMITIVE_LINE_LIST,
 	F_GPU_PRIMITIVE_POINT_LIST,
@@ -117,7 +117,7 @@ enum FGPUPrimitive
 };
 
 // Raster modes
-enum FGPURasterMode
+enum FGpuRasterMode
 {
 	F_GPU_RASTERMODE_WIRE,													// Raster primitives as lines
 	F_GPU_RASTERMODE_FILL,													// Raster filled primitives
@@ -136,7 +136,7 @@ enum FRenderTest
 };
 
 // Stencil operations
-enum FGPUStencilOperation
+enum FGpuStencilOperation
 {
 	F_GPU_STENCILOP_ZERO,
 	F_GPU_STENCILOP_KEEP,
@@ -149,7 +149,7 @@ enum FGPUStencilOperation
 };
 
 // Blend operations
-enum FGPUBlendOperation
+enum FGpuBlendOperation
 {
 	F_GPU_BLEND_ZERO,
 	F_GPU_BLEND_ONE,
@@ -176,7 +176,7 @@ enum FRenderBlendMode
 };
 
 // Data types
-enum FGPUDataType
+enum FGpuDataType
 {
 	F_GPU_DATATYPE_INT8,
 	F_GPU_DATATYPE_INT16,
@@ -188,7 +188,7 @@ enum FGPUDataType
 };
 
 // Buffer usage
-enum FGPUUsage
+enum FGpuUsage
 {
 	F_GPU_USAGE_STATIC,														// Static usage. Fill once render many
 	F_GPU_USAGE_DYNAMIC														// Dynamic usage. Fill many render many
@@ -224,7 +224,7 @@ enum FRenderTextureFlag
 };
 
 // Buffer types
-enum FGPUBufferType
+enum FGpuBufferType
 {
 	F_GPU_BUFFER_UNASSIGNED,												// Used for initialization only
 	F_GPU_BUFFER_INDEX,														// Index buffer
@@ -234,7 +234,7 @@ enum FGPUBufferType
 };
 
 // How to treat local data (system memory) after uploaded to render device
-enum FGPULocalDataUsage
+enum FGpuLocalDataUsage
 {
 	F_GPU_LOCALDATA_STATIC,													// Data is considered static and available through the entire program
 	F_GPU_LOCALDATA_COPY,													// Copy data before using it (scoped heap allocation)

@@ -74,7 +74,7 @@ public:
 	// Brush type
 	LType m_Type;
 	// Texture
-	FGPUTexture* m_pTexture;
+	FGpuTexture* m_pTexture;
 	// Texture coordinates
 	FCanvasRect m_TextureRect;
 	// Texture margin
@@ -197,7 +197,7 @@ private:
 	// Type faces
 	FMap<uint32, FSharedPtr<FFont> > m_Fonts;
 	// Skin texture
-	FGPUTexture m_Texture;
+	FGpuTexture m_Texture;
 	// Style flags
 	FFlagField<FGlobalStyleFlags> m_Flags;
 };

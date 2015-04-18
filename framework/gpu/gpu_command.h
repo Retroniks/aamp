@@ -9,12 +9,12 @@
 #include <framework/graphics/util/color.h>
 #include "gpu_types.h"
 
-class FGPUAttrib;
-class FGPUTarget;
-class FGPUGeometry;
+class FGpuAttrib;
+class FGpuTarget;
+class FGpuGeometry;
 
 // Command types
-enum FGPUCommandType
+enum FGpuCommandType
 {
 	F_GPU_COMMAND_CHAIN,													// Chain of commands
 	F_GPU_COMMAND_CLEAR,													// Clear buffers
@@ -23,19 +23,19 @@ enum FGPUCommandType
 };
 
 // ----------------------------------------------------------------
-// Class:		FGPUCommand
+// Class:		FGpuCommand
 // Description: N/A
 // ----------------------------------------------------------------
-class FGPUCommand
+class FGpuCommand
 {
 public:
-	FGPUCommand() : m_Viewport(0), m_Priority(0) { }
+	FGpuCommand() : m_Viewport(0), m_Priority(0) { }
 
 	void SetPriority(int32 Priority) { m_Priority = Priority; }
-	void SetAttrib(FGPUAttrib* pAttrib) { m_pAttrib = pAttrib; }
+	void SetAttrib(FGpuAttrib* pAttrib) { m_pAttrib = pAttrib; }
 
 	// Attributes, can be null
-	FGPUAttrib const* m_pAttrib;
+	FGpuAttrib const* m_pAttrib;
 	// Viewport <x,y,w,h> 15-bit each, 4-bits for flags
 	union
 	{
@@ -53,26 +53,26 @@ public:
 	// Priority
 	int32 m_Priority;
 	// Command id
-	FGPUCommandType m_Type : 4;
+	FGpuCommandType m_Type : 4;
 };
 
 // ----------------------------------------------------------------
 // Class:		FRenderCommand_Chain
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Chain : public FGPUCommand
+class FRenderCommand_Chain : public FGpuCommand
 {
 public:
 	FRenderCommand_Chain() { m_Type = F_GPU_COMMAND_CHAIN; }
 
-	void Add(FGPUCommand* pCmd)
+	void Add(FGpuCommand* pCmd)
 	{
 		F_ASSERT2(m_nCommands < m_nMaxCommands, "Command chain overrun");
 		m_ppCommands[m_nCommands++] = pCmd;
 	}
 
 	// Pointer to command list
-	FGPUCommand** m_ppCommands;
+	FGpuCommand** m_ppCommands;
 	// Maximum number of commands that can be hold
 	uint16 m_nMaxCommands;
 	// Current number of commands
@@ -83,7 +83,7 @@ public:
 // Class:		FRenderCommand_Clear
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Clear : public FGPUCommand
+class FRenderCommand_Clear : public FGpuCommand
 {
 public:
 	FRenderCommand_Clear() : m_ClearFlags(0) { m_Type = F_GPU_COMMAND_CLEAR; }
@@ -123,16 +123,16 @@ public:
 // Class:		FRenderCommand_Target
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Target : public FGPUCommand
+class FRenderCommand_Target : public FGpuCommand
 {
 public:
 	FRenderCommand_Target() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_TARGET; }
 
 	// Set target to switch to
-	void SetTarget(FGPUTarget* pTarget) { m_pTarget = pTarget; }
+	void SetTarget(FGpuTarget* pTarget) { m_pTarget = pTarget; }
 
 	// What render target to switch to
-	FGPUTarget* m_pTarget;
+	FGpuTarget* m_pTarget;
 	// What mipmap level to render to (default 0)
 	uint16 m_ColorAttachmentMipLevel;
 };
@@ -141,17 +141,17 @@ public:
 // Class:		FRenderCommand_Geometry
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Geometry : public FGPUCommand
+class FRenderCommand_Geometry : public FGpuCommand
 {
 public:
 	FRenderCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_GEOMETRY; }
 
 	// Set geometry
-	void SetGeometry(const FGPUGeometry* pGeometry) { m_pGeometry = pGeometry; }
+	void SetGeometry(const FGpuGeometry* pGeometry) { m_pGeometry = pGeometry; }
 	// Set geometry
-	void SetGeometry(const FGPUGeometry& rGeometry) { m_pGeometry = &rGeometry; }
+	void SetGeometry(const FGpuGeometry& rGeometry) { m_pGeometry = &rGeometry; }
 
 	// Pointer to geometry
-	FGPUGeometry const* m_pGeometry;
+	FGpuGeometry const* m_pGeometry;
 };
 

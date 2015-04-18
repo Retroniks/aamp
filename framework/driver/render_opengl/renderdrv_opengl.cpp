@@ -20,7 +20,7 @@
 // Class:		FRenderGL_Resource
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderGL_Resource : public FGPUResource
+class FRenderGL_Resource : public FGpuResource
 {
 public:
 	void OnDestroy()
@@ -37,7 +37,7 @@ public:
 class FRenderGL_Buffer : public FRenderGL_Resource
 {
 public:
-	FRenderGL_Buffer(FGPUBuffer* pBuffer, const void* pBufferData)
+	FRenderGL_Buffer(FGpuBuffer* pBuffer, const void* pBufferData)
 	{
 		F_ASSERT(!pBuffer->m_pReferenceBuffer);
 
@@ -61,9 +61,9 @@ public:
 		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, pData);
 	}
 
-	static FRenderGL_Buffer* Get(FGPUBuffer* pBuffer)
+	static FRenderGL_Buffer* Get(FGpuBuffer* pBuffer)
 	{
-		FGPUResource* pResource;
+		FGpuResource* pResource;
 
 		if (pBuffer->m_pReferenceBuffer)
 			pResource = pBuffer->m_pReferenceBuffer->m_pResource;
@@ -84,7 +84,7 @@ public:
 class FRenderGL_Texture : public FRenderGL_Resource
 {
 public:
-	FRenderGL_Texture(FGPUTexture* pTexture, const void* pTextureData)
+	FRenderGL_Texture(FGpuTexture* pTexture, const void* pTextureData)
 	{
 		F_ASSERT(pTexture != nullptr);
 
@@ -118,7 +118,7 @@ public:
 		glDeleteTextures(1, &m_hTextureGL);
 	}
 
-	void SetGLClamp(FGPUTextureWrap Clamp)
+	void SetGLClamp(FGpuTextureWrap Clamp)
 	{
 		switch (Clamp)
 		{
@@ -137,7 +137,7 @@ public:
 		}
 	}
 
-	void SetGLFilter(FGPUTextureFilter Filter)
+	void SetGLFilter(FGpuTextureFilter Filter)
 	{
 		switch (Filter)
 		{
@@ -168,7 +168,7 @@ public:
 		}
 	}
 
-	int GetGLType(FGPUTextureFormat Fmt)
+	int GetGLType(FGpuTextureFormat Fmt)
 	{
 		switch (Fmt)
 		{
@@ -187,7 +187,7 @@ public:
 		}
 	}
 
-	int GetGLFormat(FGPUTextureFormat Fmt)
+	int GetGLFormat(FGpuTextureFormat Fmt)
 	{
 		switch (Fmt)
 		{
@@ -231,7 +231,7 @@ public:
 class FRenderGL_FBO : public FRenderGL_Resource
 {
 public:
-	FRenderGL_FBO(FGPUTarget* pRenderTarget) : m_pRenderTarget(pRenderTarget)
+	FRenderGL_FBO(FGpuTarget* pRenderTarget) : m_pRenderTarget(pRenderTarget)
 	{
 		glGenFramebuffers(1, &m_hFramebufferGL);
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
@@ -241,7 +241,7 @@ public:
 		// Attach color textures
 		for (int i = 0; i < nColorAttachments; i++)
 		{
-			FGPUTexture* pTexture = pRenderTarget->GetColorAttachment(i);
+			FGpuTexture* pTexture = pRenderTarget->GetColorAttachment(i);
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
@@ -250,7 +250,7 @@ public:
 		// Attach depth texture
 		if (pRenderTarget->GetDepthAttachment())
 		{
-			FGPUTexture* pTexture = pRenderTarget->GetDepthAttachment();
+			FGpuTexture* pTexture = pRenderTarget->GetDepthAttachment();
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
@@ -290,7 +290,7 @@ public:
 
 		for (int i = 0; i < nColorAttachments; i++)
 		{
-			FGPUTexture* pTexture = m_pRenderTarget->GetColorAttachment(i);
+			FGpuTexture* pTexture = m_pRenderTarget->GetColorAttachment(i);
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, ColorAttachmentMipLevel);
@@ -303,7 +303,7 @@ public:
 	}
 
 	GLuint m_hFramebufferGL;
-	FGPUTarget* m_pRenderTarget;
+	FGpuTarget* m_pRenderTarget;
 };
 
 // ----------------------------------------------------------------
@@ -594,8 +594,8 @@ void FRenderDriver_OpenGL::Command_Clear(int ClearFlags)
 
 int Compare(const void* pA, const void* pB)
 {
-	FGPUCommand* pCmdA = *(FGPUCommand**)pA;
-	FGPUCommand* pCmdB = *(FGPUCommand**)pB;
+	FGpuCommand* pCmdA = *(FGpuCommand**)pA;
+	FGpuCommand* pCmdB = *(FGpuCommand**)pB;
 
 	return pCmdA->m_Priority - pCmdB->m_Priority;
 }
@@ -604,16 +604,16 @@ int Compare(const void* pA, const void* pB)
 // Function:	Command_RenderGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::Submit(const FGPUCommand* const* ppCommands, int nCommands, int Flags)
+void FRenderDriver_OpenGL::Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags)
 {
 	uint64 Viewport = 0;	
 
 	if (!(Flags & F_RENDER_SUBMIT_FLAG_NOSORT))
-		qsort((void*)ppCommands, nCommands, sizeof(FGPUCommand*), Compare);
+		qsort((void*)ppCommands, nCommands, sizeof(FGpuCommand*), Compare);
 
 	for (int i = 0; i < nCommands; i++)
 	{
-		const FGPUCommand* pCommand = ppCommands[i];
+		const FGpuCommand* pCommand = ppCommands[i];
 
 		// Update viewport if necessary
 		if (pCommand->m_Viewport && pCommand->m_Viewport != Viewport)
@@ -665,7 +665,7 @@ void FRenderDriver_OpenGL::Submit(const FGPUCommand* const* ppCommands, int nCom
 // Function:	Command_RenderGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::Command_RenderGeometry(const FGPUGeometry* pGeometry, const FGPUAttrib* pAttrib)
+void FRenderDriver_OpenGL::Command_RenderGeometry(const FGpuGeometry* pGeometry, const FGpuAttrib* pAttrib)
 {
 	GLenum PrimitiveGL = FRenderDriver_OpenGL::TranslatePrimitive(pGeometry->m_Primitive);
 
@@ -711,7 +711,7 @@ void FRenderDriver_OpenGL::Command_RenderGeometry(const FGPUGeometry* pGeometry,
 // Function:	ReplicateAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::ReplicateAttrib(const FGPUGeometry* pGeometry, const FGPUAttrib* pAttrib, bool bForce)
+void FRenderDriver_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FGpuAttrib* pAttrib, bool bForce)
 {
 	FShaderContext_OpenGL::LShader* pShader = m_pLastShader;
 
@@ -875,9 +875,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FGPUGeometry* pGeometry, const 
 			int ZFail = (m_CachedState.m_StencilOpBack >> 4)  & 0xF;
 			int ZPass = (m_CachedState.m_StencilOpBack >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(FGPUStencilOperation(StencilFail));
-			ZFail = TranslateStencilOp(FGPUStencilOperation(ZFail));
-			ZPass = TranslateStencilOp(FGPUStencilOperation(ZPass));
+			StencilFail = TranslateStencilOp(FGpuStencilOperation(StencilFail));
+			ZFail = TranslateStencilOp(FGpuStencilOperation(ZFail));
+			ZPass = TranslateStencilOp(FGpuStencilOperation(ZPass));
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
@@ -890,9 +890,9 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FGPUGeometry* pGeometry, const 
 			int ZFail = (m_CachedState.m_StencilOpFront >> 4)  & 0xF;
 			int ZPass = (m_CachedState.m_StencilOpFront >> 8)  & 0xF;
 
-			StencilFail = TranslateStencilOp(FGPUStencilOperation(StencilFail));
-			ZFail = TranslateStencilOp(FGPUStencilOperation(ZFail));
-			ZPass = TranslateStencilOp(FGPUStencilOperation(ZPass));
+			StencilFail = TranslateStencilOp(FGpuStencilOperation(StencilFail));
+			ZFail = TranslateStencilOp(FGpuStencilOperation(ZFail));
+			ZPass = TranslateStencilOp(FGpuStencilOperation(ZPass));
 
 			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
 		}
@@ -905,7 +905,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FGPUGeometry* pGeometry, const 
 
 		for (int i = 0; i < F_RENDER_MAX_CONSTANTBINDINGS; i++)
 		{
-			FGPUBuffer* pBuffer = pAttrib->m_pProgramConstants[i];
+			FGpuBuffer* pBuffer = pAttrib->m_pProgramConstants[i];
 			if (pBuffer)
 			{
 				RefreshBuffer(pBuffer);
@@ -930,7 +930,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FGPUGeometry* pGeometry, const 
 				int nComp = (VertexAttrib >> 24) & 0xF;
 				int Type = (VertexAttrib >> 28) & 0xF;
 
-				Type = TranslateDataType((FGPUDataType)Type);
+				Type = TranslateDataType((FGpuDataType)Type);
 				Offset += pGeometry->GetVertexBuffer()->m_ByteOffset;
 
 				glEnableVertexAttribArray(i);
@@ -945,7 +945,7 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FGPUGeometry* pGeometry, const 
 	{
 		if (m_CachedState.m_pTextures[i] != pAttrib->m_pTextures[i] || bForce)
 		{
-			FGPUTexture* pTexture = pAttrib->m_pTextures[i];
+			FGpuTexture* pTexture = pAttrib->m_pTextures[i];
 			m_CachedState.m_pTextures[i] = pTexture;
 
 			glActiveTexture(GL_TEXTURE0 + i);
@@ -984,7 +984,7 @@ void FRenderDriver_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimen
 // ----------------------------------------------------------------
 void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 {
-	FGPUTarget* pRenderTarget = pCmd->m_pTarget;
+	FGpuTarget* pRenderTarget = pCmd->m_pTarget;
 
 	m_pRenderTarget = pRenderTarget;
 
@@ -1031,7 +1031,7 @@ void FRenderDriver_OpenGL::Command_SetRenderTarget(FRenderCommand_Target* pCmd)
 // Function:	TranslateUsage
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateUsage(FGPUUsage VBType)
+int FRenderDriver_OpenGL::TranslateUsage(FGpuUsage VBType)
 {
 	switch (VBType)
 	{
@@ -1047,7 +1047,7 @@ int FRenderDriver_OpenGL::TranslateUsage(FGPUUsage VBType)
 // Function:	TranslateDataType
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateDataType(FGPUDataType DataType)
+int FRenderDriver_OpenGL::TranslateDataType(FGpuDataType DataType)
 {
 	switch (DataType)
 	{
@@ -1086,7 +1086,7 @@ int FRenderDriver_OpenGL::TranslateClearFlags(int ClearFlags)
 // Function:	TranslateStencilOp
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateStencilOp(FGPUStencilOperation StencilOp)
+int FRenderDriver_OpenGL::TranslateStencilOp(FGpuStencilOperation StencilOp)
 {
 	switch (StencilOp)
 	{
@@ -1129,7 +1129,7 @@ int FRenderDriver_OpenGL::TranslateStencilTest(FRenderTest StencilTest)
 // Function:	TranslateTextureFormat
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateTextureFormat(FGPUTextureFormat FmtColor)
+int FRenderDriver_OpenGL::TranslateTextureFormat(FGpuTextureFormat FmtColor)
 {
 	switch (FmtColor)
 	{
@@ -1159,7 +1159,7 @@ int FRenderDriver_OpenGL::TranslateTextureFormat(FGPUTextureFormat FmtColor)
 // Function:	TranslateTextureClamp
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateTextureClamp(FGPUTextureWrap TexClamp)
+int FRenderDriver_OpenGL::TranslateTextureClamp(FGpuTextureWrap TexClamp)
 {
 	switch (TexClamp)
 	{
@@ -1175,7 +1175,7 @@ int FRenderDriver_OpenGL::TranslateTextureClamp(FGPUTextureWrap TexClamp)
 // Function:	TranslateTextureType
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateTextureType(FGPUTextureType Tex)
+int FRenderDriver_OpenGL::TranslateTextureType(FGpuTextureType Tex)
 {
 	switch (Tex)
 	{
@@ -1192,7 +1192,7 @@ int FRenderDriver_OpenGL::TranslateTextureType(FGPUTextureType Tex)
 // Function:	TranslatePrimitive
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslatePrimitive(FGPUPrimitive Prim)
+int FRenderDriver_OpenGL::TranslatePrimitive(FGpuPrimitive Prim)
 {
 	switch (Prim)
 	{
@@ -1210,7 +1210,7 @@ int FRenderDriver_OpenGL::TranslatePrimitive(FGPUPrimitive Prim)
 // Function:	TranslateBufferType
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::TranslateBufferType(FGPUBufferType Type)
+int FRenderDriver_OpenGL::TranslateBufferType(FGpuBufferType Type)
 {
 	switch (Type)
 	{
@@ -1254,7 +1254,7 @@ void FRenderDriver_OpenGL::OnContextDestroy()
 // Function:	RefreshBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::RefreshBuffer(FGPUBuffer* pBuffer)
+void FRenderDriver_OpenGL::RefreshBuffer(FGpuBuffer* pBuffer)
 {
 	void* pLocalData = pBuffer->m_PendingUpdate.m_pLocalData.Exchange(nullptr);
 
@@ -1284,7 +1284,7 @@ void FRenderDriver_OpenGL::RefreshBuffer(FGPUBuffer* pBuffer)
 // Function:	RefreshTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::RefreshTexture(FGPUTexture* pTexture)
+void FRenderDriver_OpenGL::RefreshTexture(FGpuTexture* pTexture)
 {
 	void* pData = pTexture->m_pLocalData.Exchange(nullptr);
 
@@ -1300,7 +1300,7 @@ void FRenderDriver_OpenGL::RefreshTexture(FGPUTexture* pTexture)
 // Function:	RefreshRenderTarget
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::RefreshRenderTarget(FGPUTarget* pRenderTarget)
+void FRenderDriver_OpenGL::RefreshRenderTarget(FGpuTarget* pRenderTarget)
 {
 	if (!pRenderTarget->m_pResource)
 	{
@@ -1321,7 +1321,7 @@ void FRenderDriver_OpenGL::RefreshRenderTarget(FGPUTarget* pRenderTarget)
 // Function:	AddToDeleteQueue
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL::AddToDeleteQueue(FGPUResource* pResource)
+void FRenderDriver_OpenGL::AddToDeleteQueue(FGpuResource* pResource)
 {
 	F_ASSERT2(this != nullptr, "Please free resources before destroying the render driver");
 
@@ -1346,7 +1346,7 @@ void FRenderDriver_OpenGL::ProcessDeleteQueue()
 // Function:	GetFeature
 // Description: N/A
 // ----------------------------------------------------------------
-int FRenderDriver_OpenGL::GetFeature(FGPUFeature Cap)
+int FRenderDriver_OpenGL::GetFeature(FGpuFeature Cap)
 {
 	switch (Cap)
 	{

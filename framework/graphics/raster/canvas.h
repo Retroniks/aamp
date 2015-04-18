@@ -14,9 +14,9 @@
 class FFont;
 class FColor;
 class FString;
-class FGPUTexture;
+class FGpuTexture;
 class FTextProcessor;
-class FGPUAttrib;
+class FGpuAttrib;
 struct FTextEditParams;
 
 typedef FRect<int> FCanvasRect;
@@ -66,13 +66,13 @@ public:
 	// Paints a non-filled rectangle
 	virtual void PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32&, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a tiled texture with custom texture coordinates
-	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGPUTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a streched texture
-	virtual void PaintTextureStretched(const FCanvasRect& Rect, FGPUTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
+	virtual void PaintTextureStretched(const FCanvasRect& Rect, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a streched texture with custom texture coordinates
-	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGPUTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a rectangle with custom attributes
-	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGPUAttrib* pAttrib) pure;
+	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib) pure;
 
 	// Returns text processor instance
 	virtual FTextProcessor& GetTextProcessor() pure;
