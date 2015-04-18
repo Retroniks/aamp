@@ -737,6 +737,22 @@ void FRenderDriver_OpenGL::ReplicateAttrib(const FRenderGeometry* pGeometry, con
 #endif
 	}
 
+	// Attrib flags
+	if (m_CachedState.m_Flags != pAttrib->m_Flags || bForce)
+	{
+		m_CachedState.m_Flags = pAttrib->m_Flags;
+
+		if (pAttrib->m_Flags & F_RENDER_ATTRIBFLAG_CLIPPLANE0)
+			glEnable(GL_CLIP_DISTANCE0);
+		else
+			glDisable(GL_CLIP_DISTANCE0);
+
+		if (pAttrib->m_Flags & F_RENDER_ATTRIBFLAG_CLIPPLANE1)
+			glEnable(GL_CLIP_DISTANCE1);
+		else
+			glDisable(GL_CLIP_DISTANCE1);
+	}
+
 	// Z-Test
 	if (m_CachedState.m_ZTest != pAttrib->m_ZTest || bForce)
 	{

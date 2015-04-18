@@ -31,6 +31,13 @@ enum FRenderFlag
 	F_RENDER_FLAG_MSAA_X4				= F_BIT(3),
 };
 
+// Attribute flags
+enum FRenderAttribFlag
+{
+	F_RENDER_ATTRIBFLAG_CLIPPLANE0		= F_BIT(0),							// Clip plane 0
+	F_RENDER_ATTRIBFLAG_CLIPPLANE1		= F_BIT(1),							// Clip plane 1
+};
+
 // Driver features
 enum FRenderFeature
 {
@@ -666,6 +673,10 @@ public:
 	void SetScissorRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
 	void SetVertexAttribUsageMask(int Mask) { m_VertexAttribUsageMask = Mask; }
+	// Enable flag
+	void Enable(FRenderAttribFlag Flag) { m_Flags |= Flag; }
+	// Disable flag
+	void Disable(FRenderAttribFlag Flag) { m_Flags &= ~Flag; }
 
 public:
 	FRenderBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
@@ -680,6 +691,7 @@ public:
 	uint32 m_StencilMask			: 8;
 	uint32 m_DepthOffset			: 8;
 	uint32 m_VertexAttribUsageMask	: 8;
+	uint32 m_Flags					: 8;
 	uint32 m_BlendMode				: 4;
 	uint32 m_ZTest					: 3;
 	uint32 m_FaceCull				: 2;

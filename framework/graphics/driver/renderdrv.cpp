@@ -33,8 +33,9 @@ void FRenderAttrib::SetDefault()
 	m_FaceCull = F_RENDER_FACECULL_BACKFACE;
 	m_BlendMode = F_RENDER_BLENDMODE_REPLACE;
 	m_RasterMode = F_RENDER_RASTERMODE_FILL;
-	m_DepthOffset = 0;
+	m_Flags = 0;
 	m_Program = 0;
+	m_DepthOffset = 0;
 	m_ScissorRect = 0;
 	m_StencilMask = 0xFF;
 	m_StencilOpBack = 0;
