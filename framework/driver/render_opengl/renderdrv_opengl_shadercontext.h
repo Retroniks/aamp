@@ -11,7 +11,8 @@
 #include <framework/base/stream/filesystem.h>
 #include <framework/base/container/map.h>
 #include <framework/base/container/path.h>
-#include <framework/graphics/driver/renderdrv.h>
+
+class FRenderDriver;
 
 // ----------------------------------------------------------------
 // Class:		FShaderContext_OpenGL

@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/gpu/gpu_driver.h>
 #include "renderdrv_opengl_shadercontext.h"
 
 #define F_ENABLE_RELOAD_SHADERS

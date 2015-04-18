@@ -11,11 +11,10 @@
 #include <framework/base/container/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/raster/canvas.h>
+#include <framework/gpu/gpu_texture.h>
 #include "ui_widget.h"
 
 class FTextProcessor;
-
-typedef FSharedPtr<FTexture> FTextureSP;
 
 // Global style flags
 enum FGlobalStyleFlags

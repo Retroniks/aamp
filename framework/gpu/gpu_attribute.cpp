@@ -1,10 +1,11 @@
 // ----------------------------------------------------------------
-// File: renderdrv.cpp
+// File: gpu_attribute.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "renderdrv.h"
+#include "gpu_attribute.h"
+#include "gpu_buffer.h"
 
 // ----------------------------------------------------------------
 // Function:	FRenderAttrib
@@ -172,35 +173,4 @@ void FRenderAttrib::ClearTextures()
 {
 	for (int i = F_RENDER_MAX_TEXTUREBINDINGS; i--;)
 		m_pTextures[i] = 0;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	GetFormatBytesPerPixel
-// Description: N/A
-// ----------------------------------------------------------------
-int FRenderDriver::GetFormatBytesPerPixel(FRenderTextureFormat Fmt)
-{
-	switch (Fmt)
-	{
-		case F_RENDER_TEXTURE_FMT_R8:				return 1;
-		case F_RENDER_TEXTURE_FMT_RGB8:				return 3;
-		case F_RENDER_TEXTURE_FMT_RGBA8:			return 4;
-		case F_RENDER_TEXTURE_FMT_RGB10_A2:			return 4;
-		case F_RENDER_TEXTURE_FMT_SRGB8:			return 3;
-		case F_RENDER_TEXTURE_FMT_SRGB8_A8:			return 4;
-		case F_RENDER_TEXTURE_FMT_R16F:				return 4;
-		case F_RENDER_TEXTURE_FMT_R32F:				return 4;
-		case F_RENDER_TEXTURE_FMT_RGB16F:			return 3*4;
-		case F_RENDER_TEXTURE_FMT_RGBA16F:			return 4*4;
-		case F_RENDER_TEXTURE_FMT_R11F_G11F_B10F:	return 3*4;
-		case F_RENDER_TEXTURE_FMT_Z16:				return 2;
-		case F_RENDER_TEXTURE_FMT_Z24:				return 3;
-		case F_RENDER_TEXTURE_FMT_Z32:				return 4;
-		case F_RENDER_TEXTURE_FMT_Z24_S8:			return 4;
-	}
-
-	F_BREAKPOINT;
-	return 0;
 }

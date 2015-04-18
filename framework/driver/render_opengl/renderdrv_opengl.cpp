@@ -13,7 +13,6 @@
 
 //#include <sdk/glew/glew.h>
 #include <framework/base/system/system.h>
-#include <framework/graphics/driver/renderdrv.h>
 #include "renderdrv_opengl_shadercontext_impl.h"
 #include "renderdrv_opengl.h"
 
@@ -237,7 +236,7 @@ public:
 		glGenFramebuffers(1, &m_hFramebufferGL);
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
 
-		int nColorAttachments = pRenderTarget->GetNumColorAttachments();
+		const int nColorAttachments = pRenderTarget->GetNumColorAttachments();
 
 		// Attach color textures
 		for (int i = 0; i < nColorAttachments; i++)

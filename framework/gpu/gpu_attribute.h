@@ -1,0 +1,99 @@
+// ----------------------------------------------------------------
+// File: gpu_attribute.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/base/math/vec2.h>
+#include <framework/base/hash/stringhash.h>
+#include "gpu_types.h"
+
+class FRenderBuffer;
+class FTexture;
+
+// ----------------------------------------------------------------
+// Class:		FRenderAttrib
+// Description: Render attribute state. Need shrinkage
+// ----------------------------------------------------------------
+class FRenderAttrib
+{
+public:
+	FRenderAttrib();
+	~FRenderAttrib();
+
+	// Clear all texture slots
+	void ClearTextures();
+	// Disables clip rectangle test
+	void ClearClipRect();
+
+	// Set default values
+	void SetDefault();
+	// Set program
+	void SetProgram(const FStringHash& Name, uint32 Variation = 0);
+	// Set program constants
+	void SetProgramConstants(int iBinding, FRenderBuffer*);
+	// Set texture
+	void SetTexture(int iBinding, const FTexture*);
+	// Sets depth-test mode
+	void SetZTest(FRenderTest ZTest) { m_ZTest = ZTest; }
+	// Sets face culling mode
+	void SetFaceCull(FRenderFaceCull FaceCull) { m_FaceCull = FaceCull; }
+	// Sets blend mode
+	void SetBlendMode(FRenderBlendMode BlendMode) { m_BlendMode = BlendMode;}
+	// Sets raster mode
+	void SetRasterMode(FRenderRasterMode RasterMode) { m_RasterMode = RasterMode;}
+	// Sets depth offset values (0 - 15)
+	void SetDepthOffset(int Factor, int Units) { m_DepthOffset = (Factor<<4) | Units; }
+	// Enables or disables writes to the depth buffer
+	void SetZWrite(bool bWriteZ) { m_bWriteZ = bWriteZ; }
+	// Enables or disables writes to the color buffer
+	void SetColorWrite(bool bWriteColor) { m_bWriteColor = bWriteColor; }
+	// Enables or disables the stencil buffer
+	void SetStencil(bool bStencil) { m_bStencil = bStencil; }
+	// Sets stencil mask to	enable and disable writing of individual bits
+	void SetStencilMask(uint8 Mask) { m_StencilMask = Mask; }
+	// Sets stencil test mode for both back and front faces
+	void SetStencilTest(FRenderTest Test, int Ref, int Mask);
+	// Sets stencil test mode for back faces
+	void SetStencilTestBack(FRenderTest Test, int Ref, int Mask);
+	// Sets stencil test mode for front faces
+	void SetStencilTestFront(FRenderTest Test, int Ref, int Mask);
+	// Sets stencil operation for both back and front faces
+	void SetStencilOp(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
+	// Sets stencil operator for back faces
+	void SetStencilOpBack(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
+	// Sets stencil operator for front faces
+	void SetStencilOpFront(FRenderStencilOp StencilFail, FRenderStencilOp ZFail, FRenderStencilOp ZPass);
+	// Set scissor rectangle
+	void SetScissorRect(const ivec2& Min, const ivec2& Max);
+	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
+	void SetVertexAttribUsageMask(int Mask) { m_VertexAttribUsageMask = Mask; }
+	// Enable flag
+	void Enable(FRenderAttribFlag Flag) { m_Flags |= Flag; }
+	// Disable flag
+	void Disable(FRenderAttribFlag Flag) { m_Flags &= ~Flag; }
+
+public:
+	FRenderBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
+	FTexture* m_pTextures[F_RENDER_MAX_TEXTUREBINDINGS];
+	FStringHash m_Program;
+	uint64 m_ScissorRect			: 48;
+	uint32 m_ProgramVariation		: 32;
+	uint32 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint32 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint32 m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32 m_StencilOpFront			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32 m_StencilMask			: 8;
+	uint32 m_DepthOffset			: 8;
+	uint32 m_VertexAttribUsageMask	: 8;
+	uint32 m_Flags					: 8;
+	uint32 m_BlendMode				: 4;
+	uint32 m_ZTest					: 3;
+	uint32 m_FaceCull				: 2;
+	uint32 m_RasterMode				: 2;
+	uint32 m_bWriteZ				: 1;
+	uint32 m_bWriteColor			: 1;
+	uint32 m_bStencil				: 1;
+};

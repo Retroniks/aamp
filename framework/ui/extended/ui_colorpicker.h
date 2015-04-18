@@ -10,6 +10,8 @@
 #include <framework/ui/widget/ui_window.h>
 #include <framework/ui/widget/ui_textbox.h>
 #include <framework/graphics/util/color.h>
+#include <framework/gpu/gpu_attribute.h>
+#include <framework/gpu/gpu_buffer.h>
 
 // ----------------------------------------------------------------
 // Class:		FColorWidget

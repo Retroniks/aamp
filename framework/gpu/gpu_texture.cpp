@@ -1,12 +1,13 @@
 // ----------------------------------------------------------------
-// File: renderdrv_texture.cpp
+// File: gpu_texture.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/stream/file.h>
 #include <framework/graphics/raster/bitmap.h>
-#include "renderdrv.h"
+#include "gpu_texture.h"
+#include "gpu_driver.h"
 
 // ----------------------------------------------------------------
 // Function:	TranslateBitmapFormat
@@ -91,7 +92,7 @@ void FTexture::Create(int Width, int Height, const void* pData, FRenderTextureFo
 
 	if (pData)
 	{
-		const int nBytes = Width * Height * FRenderDriver::GetFormatBytesPerPixel(Format);
+		const int nBytes = Width * Height * GetFormatBytesPerPixel(Format);
 		pDataCopy = new uint8 [nBytes];
 		FMemory::Copy(pDataCopy, pData, nBytes);
 	}
@@ -136,4 +137,33 @@ vec3 FTexture::FetchTexel(fp32 u, fp32 v) const
 	pTexels += 4 * (y*m_Height + x);
 
 	return vec3(pTexels[0], pTexels[1], pTexels[2]) * (1.0f / 255.0f);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFormatBytesPerPixel
+// Description: N/A
+// ----------------------------------------------------------------
+int FTexture::GetFormatBytesPerPixel(FRenderTextureFormat Fmt)
+{
+	switch (Fmt)
+	{
+		case F_RENDER_TEXTURE_FMT_R8:				return 1;
+		case F_RENDER_TEXTURE_FMT_RGB8:				return 3;
+		case F_RENDER_TEXTURE_FMT_RGBA8:			return 4;
+		case F_RENDER_TEXTURE_FMT_RGB10_A2:			return 4;
+		case F_RENDER_TEXTURE_FMT_SRGB8:			return 3;
+		case F_RENDER_TEXTURE_FMT_SRGB8_A8:			return 4;
+		case F_RENDER_TEXTURE_FMT_R16F:				return 4;
+		case F_RENDER_TEXTURE_FMT_R32F:				return 4;
+		case F_RENDER_TEXTURE_FMT_RGB16F:			return 3*4;
+		case F_RENDER_TEXTURE_FMT_RGBA16F:			return 4*4;
+		case F_RENDER_TEXTURE_FMT_R11F_G11F_B10F:	return 3*4;
+		case F_RENDER_TEXTURE_FMT_Z16:				return 2;
+		case F_RENDER_TEXTURE_FMT_Z24:				return 3;
+		case F_RENDER_TEXTURE_FMT_Z32:				return 4;
+		case F_RENDER_TEXTURE_FMT_Z24_S8:			return 4;
+	}
+
+	F_BREAKPOINT;
+	return 0;
 }

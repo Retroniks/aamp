@@ -1,10 +1,10 @@
 // ----------------------------------------------------------------
-// File: renderdrv_rendertarget.cpp
+// File: gpu_target.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "renderdrv.h"
+#include "gpu_target.h"
 
 // ----------------------------------------------------------------
 // Function:	FRenderTarget

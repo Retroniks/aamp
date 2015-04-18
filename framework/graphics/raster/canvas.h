@@ -8,13 +8,15 @@
 
 #include <framework/base/math/rect.h>
 #include <framework/base/math/margin.h>
-#include <framework/graphics/driver/renderdrv.h>
+#include <framework/graphics/util/color.h>
+#include <framework/gpu/gpu_types.h>
 
 class FFont;
 class FColor;
 class FString;
 class FTexture;
 class FTextProcessor;
+class FRenderAttrib;
 struct FTextEditParams;
 
 typedef FRect<int> FCanvasRect;

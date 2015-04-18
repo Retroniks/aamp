@@ -6,7 +6,14 @@
 
 #pragma once
 
-#include <framework/graphics/driver/renderdrv.h>
+#include <framework/gpu/gpu_driver.h>
+#include <framework/gpu/gpu_buffer.h>
+#include <framework/gpu/gpu_target.h>
+#include <framework/gpu/gpu_command.h>
+#include <framework/gpu/gpu_texture.h>
+#include <framework/gpu/gpu_geometry.h>
+#include <framework/gpu/gpu_resource.h>
+#include <framework/gpu/gpu_attribute.h>
 #include "renderdrv_opengl_shadercontext.h"
 
 // ----------------------------------------------------------------
