@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include <framework/base/container/staticstring.h>
 
 // ----------------------------------------------------------------
 // Class:		FCommandLine

@@ -6,6 +6,7 @@
 
 #include <framework/base/hash/hash.h>
 #include <framework/base/memory/memory.h>
+#include <framework/base/container/string.h>
 #include "stream.h"
 
 const int STREAM_BUFFER_SIZE_READ	= F_KIBIBYTES(4);
@@ -62,7 +63,7 @@ fint FOutputStream::Write(FInputStream& rInputStream, fint nBytes)
 // ----------------------------------------------------------------
 FOutputStream& operator << (FOutputStream& s, const char* v)
 {
-	uint16 Length = FStringTools::Length(v);
+	const uint16 Length = FStringTools::Length(v);
 
 	s << Length;
 	s.Write(v, Length);

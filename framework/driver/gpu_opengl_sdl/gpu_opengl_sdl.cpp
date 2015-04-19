@@ -1,15 +1,20 @@
 // ----------------------------------------------------------------
-// File: renderdrv_opengl_sdl.cpp
+// File: gpu_opengl_sdl.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#define WIN32_LEAN_AND_MEAN
+#define WIN32_EXTRA_LEAN
+#define VC_EXTRA_LEAN
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengl.h>
+#undef CreateWindow
+
 #include <framework/base/debug/profile.h>
 #include <framework/base/system/system.h>
 #include <framework/driver/input_sdl/inputdrv_sdl.h>
-#include <framework/driver/render_opengl/renderdrv_opengl.h>
+#include <framework/driver/gpu_opengl/gpu_opengl.h>
 
 F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
 
@@ -17,15 +22,16 @@ F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
 // Class:		FRenderDriver_OpenGL_SDL
 // Description: OpenGL with SDL context handling
 // ----------------------------------------------------------------
-class FRenderDriver_OpenGL_SDL : public FRenderDriver_OpenGL
+class FRenderDriver_OpenGL_SDL : public FGpuDriver_OpenGL
 {
-	F_CLASS_DECLARE(FRenderDriver_OpenGL_SDL, FRenderDriver_OpenGL);
+	F_CLASS_DECLARE(FRenderDriver_OpenGL_SDL, FGpuDriver_OpenGL);
 
 public:
 	FRenderDriver_OpenGL_SDL() : m_pWindow(nullptr), m_pGLContext(nullptr) { }
 
 	virtual bool Install(int Width, int Height, int Flags, const char* pName);
 	virtual void Uninstall();
+	virtual FGpuContext* CreateWindow(const FGpuCreateWindowParams&);
 	virtual void PageFlip();
 
 	void PollEvents();
@@ -74,7 +80,7 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 		return false;
 	}
 
-	return FRenderDriver_OpenGL::Install(Width, Height, Flags, pName);
+	return FGpuDriver_OpenGL::Install(Width, Height, Flags, pName);
 }
 
 // ----------------------------------------------------------------
@@ -83,13 +89,22 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 // ----------------------------------------------------------------
 void FRenderDriver_OpenGL_SDL::Uninstall()
 {
-	FRenderDriver_OpenGL::Uninstall();
+	FGpuDriver_OpenGL::Uninstall();
 
 	SDL_GL_DeleteContext(m_pGLContext);
 	SDL_DestroyWindow(m_pWindow);
 
 	m_pGLContext = nullptr;
 	m_pWindow = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateWindow
+// Description: N/A
+// ----------------------------------------------------------------
+FGpuContext* FRenderDriver_OpenGL_SDL::CreateWindow(const FGpuCreateWindowParams&)
+{
+	return nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -112,7 +127,7 @@ void FRenderDriver_OpenGL_SDL::PageFlip()
 
 	PollEvents();
 
-	FRenderDriver_OpenGL::PageFlip();
+	FGpuDriver_OpenGL::PageFlip();
 }
 
 // ----------------------------------------------------------------

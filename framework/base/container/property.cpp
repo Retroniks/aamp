@@ -6,6 +6,7 @@
 
 #include <framework/base/math/mat4.h>
 #include <framework/base/memory/memory.h>
+#include <framework/base/container/string.h>
 #include "property.h"
 
 // Names of all types in EValueType. Must match!
@@ -230,7 +231,7 @@ void FProperty::SetValue(const char* pValue)
 
 	Clear();
 
-	int Length = FStringTools::Length(pValue)+1;
+	const int Length = FStringTools::Length(pValue)+1;
 
 	m_Value_pString = new char [Length];
 	FStringTools::Copy(m_Value_pString, pValue, Length);

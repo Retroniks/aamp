@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: renderdrv_opengl_shadercontext_impl.h
+// File: gpu_opengl_shadercontext_impl.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/gpu/gpu_driver.h>
-#include "renderdrv_opengl_shadercontext.h"
+#include "gpu_opengl_shadercontext.h"
 
 #define F_ENABLE_RELOAD_SHADERS
 

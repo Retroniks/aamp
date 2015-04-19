@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: renderdrv_opengl.h
+// File: gpu_opengl.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -14,19 +14,19 @@
 #include <framework/gpu/gpu_geometry.h>
 #include <framework/gpu/gpu_resource.h>
 #include <framework/gpu/gpu_attribute.h>
-#include "renderdrv_opengl_shadercontext.h"
+#include "gpu_opengl_shadercontext.h"
 
 // ----------------------------------------------------------------
-// Class:		FRenderDriver_OpenGL
+// Class:		FGpuDriver_OpenGL
 // Description: OpenGL implementation
 // ----------------------------------------------------------------
-class FRenderDriver_OpenGL : public FGpuDriver
+class FGpuDriver_OpenGL : public FGpuDriver
 {
-	F_CLASS_DECLARE(FRenderDriver_OpenGL, FGpuDriver);
+	F_CLASS_DECLARE(FGpuDriver_OpenGL, FGpuDriver);
 
 public:
-	FRenderDriver_OpenGL();
-	~FRenderDriver_OpenGL();
+	FGpuDriver_OpenGL();
+	~FGpuDriver_OpenGL();
 
 	virtual bool Install(int Width, int Height, int Flags, const char* pName);
 	virtual void Uninstall();
@@ -65,7 +65,7 @@ public:
 	static int TranslatePrimitive(FGpuPrimitive);
 	static int TranslateBufferType(FGpuBufferType);
 
-	static FRenderDriver_OpenGL* ms_pInstance;
+	static FGpuDriver_OpenGL* ms_pInstance;
 
 private:
 	void ReplicateAttrib(const FGpuGeometry*, const FGpuAttrib*, bool bForce = false);

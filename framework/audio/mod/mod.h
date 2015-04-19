@@ -8,6 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/container/string.h>
+#include <framework/base/container/staticstring.h>
 
 class FInputStream;
 

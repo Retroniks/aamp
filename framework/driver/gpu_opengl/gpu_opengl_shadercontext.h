@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: renderdrv_opengl_shadercontext.h
+// File: gpu_opengl_shadercontext.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------

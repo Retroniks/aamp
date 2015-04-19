@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: renderdrv_null.cpp
+// File: gpu_stub.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -17,6 +17,8 @@ class FRenderDriver_Null : public FGpuDriver
 public:
 	virtual bool Install(int Flags, int Width, int Height, const char* pName) { return true; }
 	virtual void Uninstall() { }
+
+	virtual FGpuContext* CreateWindow(const FGpuCreateWindowParams&) { return nullptr; }
 
 	virtual void LoadPrograms(const FString&) { }
 	virtual void ReloadPrograms() { }

@@ -10,6 +10,7 @@
 #include <string.h>
 #include <framework/base/stream/stream.h>
 #include <framework/base/time/time.h>
+#include "staticstring.h"
 #include "string.h"
 
 #ifdef F_COMPILER_CL
