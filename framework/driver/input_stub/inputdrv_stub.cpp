@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: inputdrv_null.cpp
+// File: inputdrv_stub.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,12 +7,12 @@
 #include <framework/input/inputdrv.h>
 
 // ----------------------------------------------------------------
-// Class:		FInputDriver_Null
+// Class:		FInputDriver_Stub
 // Description: N/A
 // ----------------------------------------------------------------
-class FInputDriver_Null : public FInputDriver
+class FInputDriver_Stub : public FInputDriver
 {
-	F_CLASS_DECLARE(FInputDriver_Null, FInputDriver);
+	F_CLASS_DECLARE(FInputDriver_Stub, FInputDriver);
 
 public:
 	// Install driver
@@ -37,4 +37,4 @@ protected:
 	FSharedPtr<FInputState> m_State;
 };
 
-F_CLASS_REGISTER_EX(FInputDriver_Null, "NullInputDriver");
+F_CLASS_REGISTER_EX(FInputDriver_Stub, "NullInputDriver");
