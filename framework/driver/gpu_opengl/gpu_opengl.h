@@ -28,7 +28,7 @@ public:
 	FGpuContext_OpenGL();
 	~FGpuContext_OpenGL();
 
-	virtual bool Create(FWindow*);
+	virtual bool Create(FWindow*, bool bShared);
 	virtual void Destroy();
 
 	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags);

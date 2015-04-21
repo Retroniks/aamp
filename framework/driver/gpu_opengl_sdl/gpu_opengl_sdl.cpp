@@ -70,7 +70,7 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, bool bShare)
 		return false;
 	}
 
-	return LSuperClass::Create(pWindow);
+	return LSuperClass::Create(pWindow, bShare);
 }
 
 // ----------------------------------------------------------------

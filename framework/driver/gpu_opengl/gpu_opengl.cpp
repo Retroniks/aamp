@@ -463,7 +463,7 @@ FGpuContext_OpenGL::~FGpuContext_OpenGL()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGpuContext_OpenGL::Create(FWindow* pWindow)
+bool FGpuContext_OpenGL::Create(FWindow* pWindow, bool bShared)
 {
 	const ivec2 DrawableSize = pWindow->GetDrawableSize();
 
