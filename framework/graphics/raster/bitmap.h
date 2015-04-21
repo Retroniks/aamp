@@ -11,6 +11,7 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/graphics/util/color.h>
 
+class FString;
 class FInputStream;
 class FOutputStream;
 

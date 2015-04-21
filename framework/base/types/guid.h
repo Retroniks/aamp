@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/stream/stream.h>
-#include "string.h"
+#include <framework/base/container/string.h>
 
 // ----------------------------------------------------------------
 // Class:		FGuid64

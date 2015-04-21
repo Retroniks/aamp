@@ -21,6 +21,7 @@ enum FTextStyle
 };
 
 class FFont;
+class FString;
 class FGlyphCache;
 struct FFontMetrics;
 

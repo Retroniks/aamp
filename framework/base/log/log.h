@@ -8,8 +8,6 @@
 
 #include <stdarg.h>
 
-class FString;
-
 // ----------------------------------------------------------------
 // Class:		FLog
 // Description: Program wide logging

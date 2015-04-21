@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/container/string.h>
 #include "rect.h"
 
 // ----------------------------------------------------------------

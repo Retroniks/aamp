@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <sdk/sdl2/SDL.h>
+#include <SDL2/SDL.h>
 #include <framework/app/application.h>
 #include <framework/base/system/system.h>
 #include <framework/driver/input_sdl/inputdrv_sdl.h>
