@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/gpu/gpu_driver.h>
+#include <framework/gpu/gpu_context.h>
 #include "gpu_opengl_shadercontext.h"
 
 #define F_ENABLE_RELOAD_SHADERS
@@ -30,7 +30,7 @@ FShaderContext_OpenGL::~FShaderContext_OpenGL()
 // Function:	~FShaderContext_OpenGL
 // Description: N/A
 // ----------------------------------------------------------------
-void FShaderContext_OpenGL::Initialize(FGpuDriver* pDrv)
+void FShaderContext_OpenGL::Initialize(FGpuContext* pDrv)
 {
 	m_Shaders.Reserve(512);
 
@@ -350,12 +350,12 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 		glDeleteShader(hFragmentProgram);
 
 		// Bind attrib indices
-		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_POSITION,		"VPosition");
-		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_NORMAL,		"VNormal");
-		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_TANGENT,		"VTangent");
-		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_TEXCOORD0,	"VTexCoord0");
-		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_TEXCOORD1,	"VTexCoord1");
-		glBindAttribLocation(hProgram, F_RENDER_VATTRIB_COLOR,		"VColor");
+		glBindAttribLocation(hProgram, F_GPU_VATTRIB_POSITION,		"VPosition");
+		glBindAttribLocation(hProgram, F_GPU_VATTRIB_NORMAL,		"VNormal");
+		glBindAttribLocation(hProgram, F_GPU_VATTRIB_TANGENT,		"VTangent");
+		glBindAttribLocation(hProgram, F_GPU_VATTRIB_TEXCOORD0,	"VTexCoord0");
+		glBindAttribLocation(hProgram, F_GPU_VATTRIB_TEXCOORD1,	"VTexCoord1");
+		glBindAttribLocation(hProgram, F_GPU_VATTRIB_COLOR,		"VColor");
 
 		// Link
 		glLinkProgram(hProgram);

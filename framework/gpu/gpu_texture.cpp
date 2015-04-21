@@ -7,7 +7,7 @@
 #include <framework/base/stream/file.h>
 #include <framework/graphics/raster/bitmap.h>
 #include "gpu_texture.h"
-#include "gpu_driver.h"
+#include "gpu_context.h"
 
 // ----------------------------------------------------------------
 // Function:	TranslateBitmapFormat

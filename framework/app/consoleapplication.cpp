@@ -51,7 +51,7 @@ int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 
 		// Process input
 		while (m_InputState->PollEvent(Event))
-			HandleInputEvent(*m_InputState, Event);
+			OnInputEvent(*m_InputState, Event);
 
 		StepInfo.Step();
 	}

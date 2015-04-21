@@ -37,11 +37,11 @@ public:
 	// Set texture
 	void SetTexture(int iBinding, const FGpuTexture*);
 	// Sets depth-test mode
-	void SetZTest(FRenderTest ZTest) { m_ZTest = ZTest; }
+	void SetZTest(FGpuTest ZTest) { m_ZTest = ZTest; }
 	// Sets face culling mode
 	void SetFaceCull(FGpuCullMode FaceCull) { m_FaceCull = FaceCull; }
 	// Sets blend mode
-	void SetBlendMode(FRenderBlendMode BlendMode) { m_BlendMode = BlendMode;}
+	void SetBlendMode(FGpuBlendMode BlendMode) { m_BlendMode = BlendMode;}
 	// Sets raster mode
 	void SetRasterMode(FGpuRasterMode RasterMode) { m_RasterMode = RasterMode;}
 	// Sets depth offset values (0 - 15)
@@ -55,11 +55,11 @@ public:
 	// Sets stencil mask to	enable and disable writing of individual bits
 	void SetStencilMask(uint8 Mask) { m_StencilMask = Mask; }
 	// Sets stencil test mode for both back and front faces
-	void SetStencilTest(FRenderTest Test, int Ref, int Mask);
+	void SetStencilTest(FGpuTest Test, int Ref, int Mask);
 	// Sets stencil test mode for back faces
-	void SetStencilTestBack(FRenderTest Test, int Ref, int Mask);
+	void SetStencilTestBack(FGpuTest Test, int Ref, int Mask);
 	// Sets stencil test mode for front faces
-	void SetStencilTestFront(FRenderTest Test, int Ref, int Mask);
+	void SetStencilTestFront(FGpuTest Test, int Ref, int Mask);
 	// Sets stencil operation for both back and front faces
 	void SetStencilOp(FGpuStencilOperation StencilFail, FGpuStencilOperation ZFail, FGpuStencilOperation ZPass);
 	// Sets stencil operator for back faces
@@ -71,13 +71,13 @@ public:
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
 	void SetVertexAttribUsageMask(int Mask) { m_VertexAttribUsageMask = Mask; }
 	// Enable flag
-	void Enable(FRenderAttribFlag Flag) { m_Flags |= Flag; }
+	void Enable(FGpuAttributeFlag Flag) { m_Flags |= Flag; }
 	// Disable flag
-	void Disable(FRenderAttribFlag Flag) { m_Flags &= ~Flag; }
+	void Disable(FGpuAttributeFlag Flag) { m_Flags &= ~Flag; }
 
 public:
-	FGpuBuffer* m_pProgramConstants[F_RENDER_MAX_CONSTANTBINDINGS];
-	FGpuTexture* m_pTextures[F_RENDER_MAX_TEXTUREBINDINGS];
+	FGpuBuffer* m_pProgramConstants[F_GPU_MAX_CONSTANTBINDINGS];
+	FGpuTexture* m_pTextures[F_GPU_MAX_TEXTUREBINDINGS];
 	FStringHash m_Program;
 	uint64 m_ScissorRect			: 48;
 	uint32 m_ProgramVariation		: 32;

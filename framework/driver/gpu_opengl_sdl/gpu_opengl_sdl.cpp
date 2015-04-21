@@ -13,28 +13,25 @@
 
 #include <framework/base/debug/profile.h>
 #include <framework/base/system/system.h>
-#include <framework/driver/input_sdl/inputdrv_sdl.h>
 #include <framework/driver/gpu_opengl/gpu_opengl.h>
-
-F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
+#include <framework/driver/app_sdl/window_sdl.h>
 
 // ----------------------------------------------------------------
-// Class:		FRenderDriver_OpenGL_SDL
+// Class:		FGpuContext_OpenGL_SDL
 // Description: OpenGL with SDL context handling
 // ----------------------------------------------------------------
-class FRenderDriver_OpenGL_SDL : public FGpuDriver_OpenGL
+class FGpuContext_OpenGL_SDL : public FGpuContext_OpenGL
 {
-	F_CLASS_DECLARE(FRenderDriver_OpenGL_SDL, FGpuDriver_OpenGL);
+	F_CLASS_DECLARE(FGpuContext_OpenGL_SDL, FGpuContext_OpenGL);
 
 public:
-	FRenderDriver_OpenGL_SDL() : m_pWindow(nullptr), m_pGLContext(nullptr) { }
+	FGpuContext_OpenGL_SDL() : m_pWindow(nullptr), m_pGLContext(nullptr) { }
 
-	virtual bool Install(int Width, int Height, int Flags, const char* pName);
-	virtual void Uninstall();
-	virtual FGpuContext* CreateWindow(const FGpuCreateWindowParams&);
+	virtual bool Create(FWindow*, bool bShare);
+	virtual void Destroy();
+	virtual void Activate();
+	virtual void Deactivate();
 	virtual void PageFlip();
-
-	void PollEvents();
 
 private:
 	SDL_Window* m_pWindow;
@@ -42,27 +39,19 @@ private:
 	bool m_bFirstPageFlip;
 };
 
-F_CLASS_REGISTER_EX(FRenderDriver_OpenGL_SDL, "OpenGLDrv");
+F_CLASS_REGISTER_EX(FGpuContext_OpenGL_SDL, "OpenGLDrv");
 
 // ----------------------------------------------------------------
-// Function:	Install
+// Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const char* pName)
+bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, bool bShare)
 {
-	SDL_Init(SDL_INIT_VIDEO);
-
 #if defined F_CONFIG_DEBUG
 	m_bDebugContext = true;
 #endif
 	m_bFirstPageFlip = true;
-
-	m_pWindow = SDL_CreateWindow(pName, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Width, Height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN);
-	if (m_pWindow == nullptr)
-	{
-		FLog::Print("[OpenGLDrv] Window creation failed\n");
-		return false;
-	}
+	m_pWindow = safe_cast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
 	if (m_bDebugContext)
@@ -72,6 +61,7 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
+	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, bShare);
 
 	m_pGLContext = SDL_GL_CreateContext(m_pWindow);
 	if (m_pGLContext == nullptr)
@@ -80,39 +70,50 @@ bool FRenderDriver_OpenGL_SDL::Install(int Width, int Height, int Flags, const c
 		return false;
 	}
 
-	return FGpuDriver_OpenGL::Install(Width, Height, Flags, pName);
+	return LSuperClass::Create(pWindow);
 }
 
 // ----------------------------------------------------------------
-// Function:	Uninstall
+// Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL_SDL::Uninstall()
+void FGpuContext_OpenGL_SDL::Destroy()
 {
-	FGpuDriver_OpenGL::Uninstall();
+	LSuperClass::Destroy();
 
-	SDL_GL_DeleteContext(m_pGLContext);
-	SDL_DestroyWindow(m_pWindow);
+	if (m_pGLContext)
+		SDL_GL_DeleteContext(m_pGLContext);
 
 	m_pGLContext = nullptr;
 	m_pWindow = nullptr;
 }
 
 // ----------------------------------------------------------------
-// Function:	CreateWindow
+// Function:	Activate
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuContext* FRenderDriver_OpenGL_SDL::CreateWindow(const FGpuCreateWindowParams&)
+void FGpuContext_OpenGL_SDL::Activate()
 {
-	return nullptr;
+	F_ASSERT(m_pGLContext != nullptr);
+	SDL_GL_MakeCurrent(m_pWindow, m_pGLContext);
+}
+
+// ----------------------------------------------------------------
+// Function:	Deactivate
+// Description: N/A
+// ----------------------------------------------------------------
+void FGpuContext_OpenGL_SDL::Deactivate()
+{
+	SDL_GL_MakeCurrent(m_pWindow, nullptr);
 }
 
 // ----------------------------------------------------------------
 // Function:	PageFlip
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderDriver_OpenGL_SDL::PageFlip()
+void FGpuContext_OpenGL_SDL::PageFlip()
 {
+	F_ASSERT(m_pGLContext != nullptr);
 	F_PROFILER_SCOPE();
 
 	// Page flip
@@ -125,44 +126,5 @@ void FRenderDriver_OpenGL_SDL::PageFlip()
 		m_bFirstPageFlip = false;
 	}
 
-	PollEvents();
-
-	FGpuDriver_OpenGL::PageFlip();
-}
-
-// ----------------------------------------------------------------
-// Function:	PollEvents
-// Description: N/A
-// ----------------------------------------------------------------
-void FRenderDriver_OpenGL_SDL::PollEvents()
-{
-	FInputDriver_SDL* pInputDrv = m_pSystem->FindSubsystem<FInputDriver_SDL>();
-	SDL_Event Event;
-
-	while (SDL_PollEvent(&Event))
-	{
-		switch (Event.type)
-		{
-			case SDL_QUIT:
-			case SDL_APP_TERMINATING:
-				OnContextDestroy();
-				break;
-			case SDL_WINDOWEVENT:
-				switch (Event.window.event)
-				{
-					case SDL_WINDOWEVENT_CLOSE:
-						OnContextDestroy();
-						break;
-					case SDL_WINDOWEVENT_RESIZED:
-						OnContextResize(ivec2(Event.window.data1, Event.window.data2));
-						break;
-				}
-				break;
-			default:
-				// Feed input driver
-				if (pInputDrv)
-					pInputDrv->HandleSDLEvent(Event);
-				break;
-		}
-	}
+	LSuperClass::PageFlip();
 }

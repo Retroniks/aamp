@@ -30,7 +30,9 @@ public:
 	virtual void OnSystemUpdate(const FStepInfo&) { }
 	// Returns the system instance
 	FSystem& GetSystem() { return *m_pSystem; }
+	// Returns the system instance
+	const FSystem& GetSystem() const { return *m_pSystem; }
 
-protected:
+private:
 	FSystem* const m_pSystem;
 };

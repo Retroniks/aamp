@@ -12,7 +12,7 @@
 #include <framework/base/container/map.h>
 #include <framework/base/container/path.h>
 
-class FGpuDriver;
+class FGpuContext;
 
 // ----------------------------------------------------------------
 // Class:		FShaderContext_OpenGL
@@ -50,7 +50,7 @@ public:
 	FShaderContext_OpenGL();
 	~FShaderContext_OpenGL();
 
-	void Initialize(FGpuDriver* pDrv);
+	void Initialize(FGpuContext* pDrv);
 
 	void LoadShaders(const FString& Path);
 	void ReloadShaders();

@@ -1,0 +1,77 @@
+// ----------------------------------------------------------------
+// File: gpu_context.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/base/math/vec2.h>
+#include <framework/base/container/staticstring.h>
+#include <framework/driver/devicedriver.h>
+#include "gpu_types.h"
+
+class FString;
+class FWindow;
+class FGpuCommand;
+
+// ----------------------------------------------------------------
+// Class:		FGpuContextStats
+// Description: N/A
+// ----------------------------------------------------------------
+class FGpuContextStats
+{
+public:
+	void Reset()
+	{
+		m_nGeometryCommands = 0;
+		m_nTriangles = 0;
+	}
+
+	// Number of draw calls
+	int32 m_nGeometryCommands;
+	// Number of triangles
+	int32 m_nTriangles;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuContext
+// Description: GPU device abstraction layer
+// ----------------------------------------------------------------
+class FGpuContext : public FDeviceDriver
+{
+	F_CLASS_DECLARE(FGpuContext, FDeviceDriver);
+
+public:
+	// Create context and optionally share resources with the active context
+	virtual bool Create(FWindow*, bool bShared) pure;
+	// Destroy context
+	virtual void Destroy() pure;
+
+	// Makes the context active for the the calling thread
+	virtual void Activate() pure;
+	// Clears the active context for the the calling thread
+	virtual void Deactivate() pure;
+
+	// Submit command buffer
+	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags) pure;
+	// Page flip at end of frame
+	virtual void PageFlip() pure;
+
+	// Loads all programs from the specified path
+	virtual void LoadPrograms(const FString& Path) pure;
+	// Reloads all loaded programs
+	virtual void ReloadPrograms() pure;
+
+	// Called when the window that owns this context is resized
+	virtual void OnWindowResize(FWindow*) pure;
+
+	// Returns the value of the specified feature
+	virtual int GetFeature(FGpuFeature) pure;
+	// Returns the dimensions of the backbuffer
+	virtual ivec2 GetBackbufferDimensions() const pure;
+	// Returns the backend vendor
+	virtual FGpuVendor GetVendor() const pure;
+	// Returns the number of draw calls since the last page flip
+	virtual const FGpuContextStats& GetInfo() const pure;
+};

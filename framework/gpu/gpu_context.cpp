@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
-// File: gpu_driver.cpp
+// File: gpu_context.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "gpu_driver.h"
+#include "gpu_context.h"

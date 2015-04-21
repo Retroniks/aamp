@@ -109,7 +109,7 @@ void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const
 // ----------------------------------------------------------------
 void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
 {
-	FRenderBlendMode BlendMode = F_GPU_BLENDMODE_ALPHABLEND;
+	FGpuBlendMode BlendMode = F_GPU_BLENDMODE_ALPHABLEND;
 
 	const int x = Rect.GetTopLeftPosition().x;
 	const int y = Rect.GetTopLeftPosition().y;

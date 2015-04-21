@@ -58,19 +58,19 @@ public:
 	virtual void PopViewport() pure;
 
 	// Paints text in the input rectangle with the specified text style
-	virtual ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont*, const FColor32& Color, int TextStyle = 0, FTextEditParams* = nullptr, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
+	virtual ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont*, const FColor32& Color, int TextStyle = 0, FTextEditParams* = nullptr, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a line between to points
-	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a filled rectangle
-	virtual void PaintRect(const FCanvasRect& Rect, const FColor32&, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintRect(const FCanvasRect& Rect, const FColor32&, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a non-filled rectangle
-	virtual void PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32&, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
+	virtual void PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32&, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a tiled texture with custom texture coordinates
-	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a streched texture
-	virtual void PaintTextureStretched(const FCanvasRect& Rect, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
+	virtual void PaintTextureStretched(const FCanvasRect& Rect, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a streched texture with custom texture coordinates
-	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FRenderBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a rectangle with custom attributes
 	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib) pure;
 

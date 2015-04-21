@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/gpu/gpu_driver.h>
+#include <framework/gpu/gpu_context.h>
 #include <framework/gpu/gpu_buffer.h>
 #include <framework/gpu/gpu_target.h>
 #include <framework/gpu/gpu_command.h>
@@ -17,39 +17,38 @@
 #include "gpu_opengl_shadercontext.h"
 
 // ----------------------------------------------------------------
-// Class:		FGpuDriver_OpenGL
+// Class:		FGpuContext_OpenGL
 // Description: OpenGL implementation
 // ----------------------------------------------------------------
-class FGpuDriver_OpenGL : public FGpuDriver
+class FGpuContext_OpenGL : public FGpuContext
 {
-	F_CLASS_DECLARE(FGpuDriver_OpenGL, FGpuDriver);
+	F_CLASS_DECLARE(FGpuContext_OpenGL, FGpuContext);
 
 public:
-	FGpuDriver_OpenGL();
-	~FGpuDriver_OpenGL();
+	FGpuContext_OpenGL();
+	~FGpuContext_OpenGL();
 
-	virtual bool Install(int Width, int Height, int Flags, const char* pName);
-	virtual void Uninstall();
-
-	virtual void LoadPrograms(const FString& Path);
-	virtual void ReloadPrograms();
+	virtual bool Create(FWindow*);
+	virtual void Destroy();
 
 	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags);
 	virtual void PageFlip();
 
+	virtual void LoadPrograms(const FString& Path);
+	virtual void ReloadPrograms();
+
+	virtual void OnWindowResize(FWindow*);
+
 	virtual int GetFeature(FGpuFeature);
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual FGpuVendor GetVendor() const { return m_Vendor; };
-	virtual const FGpuDriverStats& GetInfo() const { return m_Stat; }
+	virtual const FGpuContextStats& GetInfo() const { return m_Stat; }
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Command_Clear(int ClearFlags);
-	void Command_SetRenderTarget(FRenderCommand_Target*);
+	void Command_SetRenderTarget(FGpuCommand_Target*);
 	void Command_RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
-
-	void OnContextResize(const ivec2& Size);
-	void OnContextDestroy();
 
 	void AddToDeleteQueue(FGpuResource*);
 	void ProcessDeleteQueue();
@@ -58,14 +57,12 @@ public:
 	static int TranslateDataType(FGpuDataType);
 	static int TranslateClearFlags(int);
 	static int TranslateStencilOp(FGpuStencilOperation);
-	static int TranslateStencilTest(FRenderTest);
+	static int TranslateStencilTest(FGpuTest);
 	static int TranslateTextureFormat(FGpuTextureFormat);
 	static int TranslateTextureClamp(FGpuTextureWrap);
 	static int TranslateTextureType(FGpuTextureType);
 	static int TranslatePrimitive(FGpuPrimitive);
 	static int TranslateBufferType(FGpuBufferType);
-
-	static FGpuDriver_OpenGL* ms_pInstance;
 
 private:
 	void ReplicateAttrib(const FGpuGeometry*, const FGpuAttrib*, bool bForce = false);
@@ -81,7 +78,7 @@ protected:
 	FShaderContext_OpenGL::LShader* m_pLastShader;
 
 	FGpuVendor m_Vendor;
-	FGpuDriverStats m_Stat;
+	FGpuContextStats m_Stat;
 	FGpuAttrib m_CachedState;
 	FGpuTarget* m_pRenderTarget;
 

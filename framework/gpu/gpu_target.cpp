@@ -51,7 +51,7 @@ void FGpuTarget::Destroy()
 		m_pResource = nullptr;
 	}
 
-	for (int i = F_RENDER_MAX_COLORATTACHMENTS; i--;)
+	for (int i = F_GPU_MAX_COLORATTACHMENTS; i--;)
 		m_ColorAttachments[i].Reset();
 
 	m_DepthAttachment.Reset();
@@ -72,7 +72,7 @@ void FGpuTarget::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 	}
 	else
 	{
-		F_ASSERT2(m_nColorAttachments < F_RENDER_MAX_COLORATTACHMENTS, "Too many color attachments");
+		F_ASSERT2(m_nColorAttachments < F_GPU_MAX_COLORATTACHMENTS, "Too many color attachments");
 		m_ColorAttachments[m_nColorAttachments++] = Texture;
 	}
 }
@@ -94,7 +94,7 @@ void FGpuTarget::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filte
 // ----------------------------------------------------------------
 FGpuTexture* FGpuTarget::GetColorAttachment(int iIndex)
 {
-	F_ASSERT(iIndex >= 0 && iIndex < F_RENDER_MAX_COLORATTACHMENTS);
+	F_ASSERT(iIndex >= 0 && iIndex < F_GPU_MAX_COLORATTACHMENTS);
 	return m_ColorAttachments[iIndex];
 }
 

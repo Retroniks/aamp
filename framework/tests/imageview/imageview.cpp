@@ -295,7 +295,7 @@ private:
 	fp32 m_Zoom;
 	vec2 m_Translation;
 
-	FSharedPtr<FGpuDriver> m_RenderDrv;
+	FSharedPtr<FGpuContext> m_RenderDrv;
 
 	FTimer m_Timer;
 

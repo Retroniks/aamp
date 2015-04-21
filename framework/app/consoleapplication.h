@@ -33,7 +33,7 @@ public:
 	// Finalize app
 	virtual void Finalize() { }
 	// Called when a input event is received
-	virtual void HandleInputEvent(const FInputState&, const FInputEvent&) { }
+	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&);
 	// Returns true if we are terminating

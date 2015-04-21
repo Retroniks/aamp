@@ -1,4 +1,4 @@
-Unit:Using("../../graphics")
+Unit:Using("../../gpu")
 
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)

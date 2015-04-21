@@ -56,7 +56,7 @@ public:
 public:
 	FGpuResource* m_pResource;
 
-	FSharedPtr<FGpuTexture> m_ColorAttachments[F_RENDER_MAX_COLORATTACHMENTS];
+	FSharedPtr<FGpuTexture> m_ColorAttachments[F_GPU_MAX_COLORATTACHMENTS];
 	FSharedPtr<FGpuTexture> m_DepthAttachment;
 
 	int32 m_Width;

@@ -10,6 +10,8 @@
 
 F_CLASS_REGISTER_EX(FInputDriver_SDL, "InputDrv");
 
+F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
+
 // ----------------------------------------------------------------
 // Function:	TranslateScanCode
 // Description: N/A

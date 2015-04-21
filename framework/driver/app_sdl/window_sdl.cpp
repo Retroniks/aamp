@@ -1,0 +1,127 @@
+// ----------------------------------------------------------------
+// File: window_sdl.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <sdk/sdl2/SDL.h>
+#include <framework/gpu/gpu_context.h>
+#include "window_sdl.h"
+
+// ----------------------------------------------------------------
+// Function:	FWindow_SDL
+// Description: N/A
+// ----------------------------------------------------------------
+FWindow_SDL::FWindow_SDL(const FWindowCreateInfo& Info)
+{
+	uint32 Flags = SDL_WINDOW_OPENGL;
+
+	if (Info.m_bHidden)
+		Flags |= SDL_WINDOW_HIDDEN;
+	if (Info.m_bResizeable)
+		Flags |= SDL_WINDOW_RESIZABLE;
+
+	// Create window
+	m_pWindow = SDL_CreateWindow(Info.m_Caption.GetPtr(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Info.m_Width, Info.m_Height, Flags);
+	m_pGpuContext = nullptr;
+
+	SDL_SetWindowData(m_pWindow, "FWindow", this);
+
+	// Create GPU context
+	if (Info.m_GpuContextName)
+	{
+		m_pGpuContext = safe_cast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextName));
+		if (!m_pGpuContext->Create(this, Info.m_bShareContext))
+		{
+			m_pGpuContext = nullptr;
+			delete m_pGpuContext;
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	~FWindow_SDL
+// Description: N/A
+// ----------------------------------------------------------------
+FWindow_SDL::~FWindow_SDL()
+{
+	if (m_pGpuContext)
+	{
+		m_pGpuContext->Destroy();
+		delete m_pGpuContext;
+		m_pGpuContext = nullptr;
+	}
+
+	SDL_DestroyWindow(m_pWindow);
+	m_pWindow = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	Show
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::Show()
+{
+	SDL_ShowWindow(m_pWindow);
+}
+
+// ----------------------------------------------------------------
+// Function:	Hide
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::Hide()
+{
+	SDL_HideWindow(m_pWindow);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetCaption
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::SetCaption(const FString& Caption)
+{
+	SDL_SetWindowTitle(m_pWindow, Caption.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FWindow_SDL::GetSize() const
+{
+	int Width = 0;
+	int Height = 0;
+	SDL_GetWindowSize(m_pWindow, &Width, &Height);
+	return ivec2(Width, Height);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDrawableSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FWindow_SDL::GetDrawableSize() const
+{
+	int Width = 0;
+	int Height = 0;
+	SDL_GL_GetDrawableSize(m_pWindow, &Width, &Height);
+	return ivec2(Width, Height);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnEvent
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
+{
+	switch (Event.event)
+	{
+	case SDL_WINDOWEVENT_CLOSE:
+		m_OnClose();
+		break;
+	case SDL_WINDOWEVENT_RESIZED:
+		if (m_pGpuContext)
+			m_pGpuContext->OnWindowResize(this);
+		m_OnResize(ivec2(Event.data1, Event.data2));
+		break;
+	}
+}

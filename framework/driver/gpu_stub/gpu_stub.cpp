@@ -4,21 +4,22 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/gpu/gpu_driver.h>
+#include <framework/gpu/gpu_context.h>
 
 // ----------------------------------------------------------------
-// Class:		FRenderDriver_Null
+// Class:		FGpuContext_Stub
 // Description: Dummy implementation
 // ----------------------------------------------------------------
-class FRenderDriver_Null : public FGpuDriver
+class FGpuContext_Stub : public FGpuContext
 {
-	F_CLASS_DECLARE(FRenderDriver_Null, FGpuDriver);
+	F_CLASS_DECLARE(FGpuContext_Stub, FGpuContext);
 
 public:
-	virtual bool Install(int Flags, int Width, int Height, const char* pName) { return true; }
-	virtual void Uninstall() { }
+	virtual bool Create(FWindow*, bool bShared) { return true; }
+	virtual void Destroy() { }
 
-	virtual FGpuContext* CreateWindow(const FGpuCreateWindowParams&) { return nullptr; }
+	virtual void Activate() { }
+	virtual void Deactivate() { }
 
 	virtual void LoadPrograms(const FString&) { }
 	virtual void ReloadPrograms() { }
@@ -26,10 +27,12 @@ public:
 	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags) { }
 	virtual void PageFlip() { }
 
+	virtual void OnWindowResize(FWindow*) { }
+
 	virtual int GetFeature(FGpuFeature) { return 0; }
 	virtual ivec2 GetBackbufferDimensions() const { return ivec2(1280, 720); }
 	virtual FGpuVendor GetVendor() const { return F_GPU_VENDOR_UNKNOWN; };
-	virtual const FGpuDriverStats& GetInfo() const { static FGpuDriverStats Stat; return Stat; }
+	virtual const FGpuContextStats& GetInfo() const { static FGpuContextStats Stat; return Stat; }
 };
 
-F_CLASS_REGISTER_EX(FRenderDriver_Null, "NullRenderDrv");
+F_CLASS_REGISTER_EX(FGpuContext_Stub, "NullRenderDrv");

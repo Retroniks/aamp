@@ -7,14 +7,14 @@
 #pragma once
 
 #include <framework/base/time/stepinfo.h>
+#include <framework/base/types/scopeptr.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/log/filelogger.h>
 #include <framework/base/system/subsystem.h>
+#include <framework/input/inputdrv.h>
 
-class FStepInfo;
-class FInputEvent;
-class FInputState;
-class FInputDriver;
+class FWindow;
+struct FWindowCreateInfo;
 
 // ----------------------------------------------------------------
 // Class:		FApplication
@@ -31,16 +31,23 @@ public:
 	// Main entry
 	int Main(int nArgs, const char** ppArgs);
 
-	// Initialize app
-	virtual bool Initialize() { return true; }
-	// Finalize app
-	virtual void Finalize() { }
-	// Tick application
-	virtual void Tick(const FStepInfo&) { }
+	// Initialize
+	virtual bool Initialize();
+	// Finalize
+	virtual void Finalize();
+	// Tick every frame
+	virtual void Tick(const FStepInfo&);
+
 	// Called when a input event is received
-	virtual void HandleInputEvent(const FInputState&, const FInputEvent&) { }
+	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&);
+
+	// Create new window
+	virtual FSharedPtr<FWindow> CreateWindow(const FWindowCreateInfo&);
+
+	// Terminate application
+	void Terminate();
 
 	// Set the maximum frames-per-second we want the application to run at
 	void SetMaxFPS(int FPS);
@@ -48,12 +55,15 @@ public:
 	const FStepInfo& GetStepInfo() const { return m_StepInfo; }
 	// Returns the input state
 	const FInputState& GetInputState() const;
+	// Returns the input state
+	const FInputDriver* GetInputDriver() const { return m_InputDrv; }
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
 
 private:
 	void CreateFileLogger(const char* pExePath);
 
+	FScopePtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
 	FAtomicFlag m_bTerminate;
 	FFileLogger m_FileLogger;

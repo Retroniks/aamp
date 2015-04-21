@@ -30,7 +30,7 @@ FGpuAttrib::~FGpuAttrib()
 // ----------------------------------------------------------------
 void FGpuAttrib::SetDefault()
 {
-	m_ZTest = F_RENDER_TEST_LESS;
+	m_ZTest = F_GPU_TEST_LESS;
 	m_FaceCull = F_GPU_CULL_BACK;
 	m_BlendMode = F_GPU_BLENDMODE_REPLACE;
 	m_RasterMode = F_GPU_RASTERMODE_FILL;
@@ -56,7 +56,7 @@ void FGpuAttrib::SetDefault()
 // Function:	SetStencilTest
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuAttrib::SetStencilTest(FRenderTest Test, int Ref, int Mask)
+void FGpuAttrib::SetStencilTest(FGpuTest Test, int Ref, int Mask)
 {
 	SetStencilTestBack(Test, Ref, Mask);
 	SetStencilTestFront(Test, Ref, Mask);
@@ -66,7 +66,7 @@ void FGpuAttrib::SetStencilTest(FRenderTest Test, int Ref, int Mask)
 // Function:	SetStencilTestBack
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuAttrib::SetStencilTestBack(FRenderTest Test, int Ref, int Mask)
+void FGpuAttrib::SetStencilTestBack(FGpuTest Test, int Ref, int Mask)
 {
 	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -75,7 +75,7 @@ void FGpuAttrib::SetStencilTestBack(FRenderTest Test, int Ref, int Mask)
 // Function:	SetStencilTestFront
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuAttrib::SetStencilTestFront(FRenderTest Test, int Ref, int Mask)
+void FGpuAttrib::SetStencilTestFront(FGpuTest Test, int Ref, int Mask)
 {
 	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -125,7 +125,7 @@ void FGpuAttrib::SetProgram(const FStringHash& Name, uint32 Variation)
 void FGpuAttrib::SetProgramConstants(int iBinding, FGpuBuffer* pBuffer)
 {
 	F_ASSERT(pBuffer->m_Type == F_GPU_BUFFER_CONSTANT);
-	F_ASSERT2(iBinding >= 0 && iBinding < F_RENDER_MAX_CONSTANTBINDINGS, "Index out of range");
+	F_ASSERT2(iBinding >= 0 && iBinding < F_GPU_MAX_CONSTANTBINDINGS, "Index out of range");
 	m_pProgramConstants[iBinding] = pBuffer;
 }
 
@@ -135,7 +135,7 @@ void FGpuAttrib::SetProgramConstants(int iBinding, FGpuBuffer* pBuffer)
 // ----------------------------------------------------------------
 void FGpuAttrib::SetTexture(int iBinding, const FGpuTexture* pTexture)
 {
-	F_ASSERT(iBinding >= 0 && iBinding < F_RENDER_MAX_TEXTUREBINDINGS);
+	F_ASSERT(iBinding >= 0 && iBinding < F_GPU_MAX_TEXTUREBINDINGS);
 	m_pTextures[iBinding] = const_cast<FGpuTexture*>(pTexture);
 }
 
@@ -171,6 +171,6 @@ void FGpuAttrib::ClearClipRect()
 // ----------------------------------------------------------------
 void FGpuAttrib::ClearTextures()
 {
-	for (int i = F_RENDER_MAX_TEXTUREBINDINGS; i--;)
+	for (int i = F_GPU_MAX_TEXTUREBINDINGS; i--;)
 		m_pTextures[i] = 0;
 }

@@ -48,9 +48,8 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 	FSystem* pSystem = &FSystem::GetInstance();
 	FTimer FrameLimiterTimer;
 	FInputEvent Event;
-	FInputDriver* pInputDrv = pSystem->FindSubsystem<FInputDriver>();
 
-	m_InputState = pInputDrv->GetState();
+	m_InputState = m_InputDrv->GetState();
 	m_StepInfo.Reset();
 
 	// Main loop
@@ -68,7 +67,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 
 		// Process input
 		while (m_InputState->PollEvent(Event))
-			HandleInputEvent(*m_InputState, Event);
+			OnInputEvent(*m_InputState, Event);
 
 		Tick(m_StepInfo);
 
@@ -101,6 +100,15 @@ void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 		m_bTerminate = true;
 		break;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Terminate
+// Description: N/A
+// ----------------------------------------------------------------
+void FApplication::Terminate()
+{
+	GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 }
 
 // ----------------------------------------------------------------

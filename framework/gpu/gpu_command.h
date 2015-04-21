@@ -57,13 +57,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FRenderCommand_Chain
+// Class:		FGpuCommand_Chain
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Chain : public FGpuCommand
+class FGpuCommand_Chain : public FGpuCommand
 {
 public:
-	FRenderCommand_Chain() { m_Type = F_GPU_COMMAND_CHAIN; }
+	FGpuCommand_Chain() { m_Type = F_GPU_COMMAND_CHAIN; }
 
 	void Add(FGpuCommand* pCmd)
 	{
@@ -80,13 +80,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FRenderCommand_Clear
+// Class:		FGpuCommand_Clear
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Clear : public FGpuCommand
+class FGpuCommand_Clear : public FGpuCommand
 {
 public:
-	FRenderCommand_Clear() : m_ClearFlags(0) { m_Type = F_GPU_COMMAND_CLEAR; }
+	FGpuCommand_Clear() : m_ClearFlags(0) { m_Type = F_GPU_COMMAND_CLEAR; }
 
 	// Enable color-buffer clear
 	void EnableColorClear(const FColor128f& ClearTo)
@@ -120,13 +120,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FRenderCommand_Target
+// Class:		FGpuCommand_Target
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Target : public FGpuCommand
+class FGpuCommand_Target : public FGpuCommand
 {
 public:
-	FRenderCommand_Target() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_TARGET; }
+	FGpuCommand_Target() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_TARGET; }
 
 	// Set target to switch to
 	void SetTarget(FGpuTarget* pTarget) { m_pTarget = pTarget; }
@@ -138,13 +138,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FRenderCommand_Geometry
+// Class:		FGpuCommand_Geometry
 // Description: N/A
 // ----------------------------------------------------------------
-class FRenderCommand_Geometry : public FGpuCommand
+class FGpuCommand_Geometry : public FGpuCommand
 {
 public:
-	FRenderCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_GEOMETRY; }
+	FGpuCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_GEOMETRY; }
 
 	// Set geometry
 	void SetGeometry(const FGpuGeometry* pGeometry) { m_pGeometry = pGeometry; }

@@ -30,7 +30,7 @@ public:
 	// Destroy geometry
 	void Destroy();
 	// Declare vertex attribute properties
-	void DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType = F_GPU_DATATYPE_FLOAT32);
+	void DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType = F_GPU_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
 	FGpuBuffer* GetIndexBuffer() { return m_pIB; }
@@ -50,7 +50,7 @@ public:
 	FGpuBuffer* m_pIB; // Index buffer
 	FGpuBuffer* m_pVB; // Vertex buffer
 
-	uint32 m_VertexAttribs[F_RENDER_MAX_VATTRIB];
+	uint32 m_VertexAttribs[F_GPU_MAX_VATTRIB];
 	uint32 m_iFirst;
 	uint32 m_nCount;
 	uint16 m_Stride;

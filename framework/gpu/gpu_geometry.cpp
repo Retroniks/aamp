@@ -98,7 +98,7 @@ void FGpuGeometry::Destroy()
 // Function:	DeclareVertexAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuGeometry::DeclareVertexAttrib(FRenderVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType Type)
+void FGpuGeometry::DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 

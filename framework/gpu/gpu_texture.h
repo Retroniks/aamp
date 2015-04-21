@@ -45,9 +45,9 @@ public:
 	// Returns texture dimensions
 	ivec2 GetDimensions(int iMipmap = 0) const { return ivec2(GetWidth(iMipmap), GetHeight(iMipmap)); }
 	// Returns true if this is a depth texture
-	bool IsDepthTexture() const { return (m_Format & R_RENDER_ZFMT_BIT) != 0; }
+	bool IsDepthTexture() const { return (m_Format & F_GPU_TEXTURE_BIT_ZFMT) != 0; }
 	// Returns true if texture has mipmap filtering enabled
-	bool HasMipmapFilter() const { return (m_Filter & F_RENDER_MIPMAP_BIT) != 0; }
+	bool HasMipmapFilter() const { return (m_Filter & F_GPU_TEXTURE_BIT_MIPMAP) != 0; }
 	// Returns true if texture has bilinear filtering enabled
 	bool HasBilinearFilter() const { return m_Filter == F_GPU_TEXTURE_FILTER_BILINEAR || m_Filter == F_GPU_TEXTURE_FILTER_BILINEAR_MIPMAP; }
 
