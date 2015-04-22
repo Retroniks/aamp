@@ -280,6 +280,12 @@ public:
 	// Serialize
 	template <typename T0, typename T1> friend FOutputStream& operator << (FOutputStream& s, const FMap<T0, T1>& v);
 
+	// Compatibility with range-based for loops in C++11
+	LKeyValuePair* begin() { return m_Array.GetPtr(); }
+	LKeyValuePair* end() { return m_Array.GetPtr() + m_Array.GetLength(); }
+	const LKeyValuePair* begin() const { return m_Array.GetPtr(); }
+	const LKeyValuePair* end() const { return m_Array.GetPtr() + m_Array.GetLength(); }
+
 private:
 	// ----------------------------------------------------------------
 	// Function:	InsertAt

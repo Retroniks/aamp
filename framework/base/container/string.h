@@ -236,6 +236,12 @@ public:
 	// Serialize
 	friend FOutputStream& operator << (FOutputStream& s, const FString& o);
 
+	// Compatibility with range-based for loops in C++11
+	char* begin() { return GetPtr(); }
+	char* end() { return GetPtr() + GetLength(); }
+	const char* begin() const { return GetPtr(); }
+	const char* end() const { return GetPtr() + GetLength(); }
+
 protected:
 	FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>), true> m_Array;
 };

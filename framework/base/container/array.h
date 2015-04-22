@@ -113,6 +113,12 @@ public:
 	// Returns true if the specified index is a valid index
 	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Length; }
 
+	// Compatibility with range-based for loops in C++11
+	T* begin() { return GetPtr(); }
+	T* end() { return GetPtr() + GetLength(); }
+	const T* begin() const { return GetPtr(); }
+	const T* end() const { return GetPtr() + GetLength(); }
+
 private:
 	F_FORCEINLINE int GetCapacityFromLength(int Size);
 	F_FORCEINLINE void Construct(T* pPtr, int iIndex, const T& Value);
