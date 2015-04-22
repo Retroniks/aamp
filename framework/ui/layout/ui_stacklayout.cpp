@@ -58,7 +58,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 	const int nChildren = m_Children.GetLength();
 	const FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
-	int StackLength = 0;
+	int StackHeight = 0;
 	int ScrollOffset = 0;
 
 	if (nChildren > 0)
@@ -82,13 +82,13 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 			int iEnd = FMin(nChildren, iStart + nVisible);
 
-			StackLength = nChildren * ChildHeight;
+			StackHeight = nChildren * ChildHeight;
 
 			for (int i = iStart; i < iEnd; i++)
 			{
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
-
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
+
 				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
 
 				PositionOffset += ChildHeight;
@@ -96,19 +96,16 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 		}
 		else
 		{
-			ivec2 RemainingLayoutSize = LayoutRect.GetDimensions();
-
 			for (int i = 0; i < nChildren; i++)
 			{
-				const int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, RemainingLayoutSize, false, true).y;
-				const int PositionOffset = ScrollOffset + StackLength;
+				const int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+				const int PositionOffset = ScrollOffset + StackHeight;
 
-				StackLength += ChildHeight;
-				RemainingLayoutSize.y -= ChildHeight;
+				StackHeight += ChildHeight;
 
-				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(RemainingLayoutSize.x, ChildHeight));
-
+				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
+		
 				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
 			}
 		}
@@ -116,7 +113,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 	// Update scrollbar
 	if (m_ScrollBar)
-		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackLength);
+		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackHeight);
 }
 
 // ----------------------------------------------------------------
