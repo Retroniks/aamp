@@ -28,21 +28,21 @@ public:
 	FGpuContext_OpenGL();
 	~FGpuContext_OpenGL();
 
-	virtual bool Create(FWindow*, bool bShared);
-	virtual void Destroy();
+	virtual bool Create(FWindow*, bool bShared) override;
+	virtual void Destroy() override;
 
-	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags);
-	virtual void PageFlip();
+	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags) override;
+	virtual void PageFlip() override;
 
-	virtual void LoadPrograms(const FString& Path);
-	virtual void ReloadPrograms();
+	virtual void LoadPrograms(const FString& Path) override;
+	virtual void ReloadPrograms() override;
 
-	virtual void OnWindowResize(FWindow*);
+	virtual void OnWindowResize(FWindow*) override;
 
-	virtual int GetFeature(FGpuFeature);
-	virtual ivec2 GetBackbufferDimensions() const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual FGpuVendor GetVendor() const { return m_Vendor; };
-	virtual const FGpuContextStats& GetInfo() const { return m_Stat; }
+	virtual int GetFeature(FGpuFeature) override;
+	virtual ivec2 GetBackbufferDimensions() const override { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
+	virtual FGpuVendor GetVendor() const override { return m_Vendor; };
+	virtual const FGpuContextStats& GetInfo() const override { return m_Stat; }
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 

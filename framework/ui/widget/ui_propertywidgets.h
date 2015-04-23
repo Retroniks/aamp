@@ -25,9 +25,9 @@ class FPropertyWidgetConstraint : public FClass
 
 public:
 	// Construct constraint
-	virtual bool Construct(const FPropertyTreeStringKey& Template) pure;
+	virtual bool Construct(const FPropertyTreeStringKey&) pure;
 	// Apply constraint
-	virtual void ApplyConstraint(FProperty& rProperty) pure;
+	virtual void ApplyConstraint(FProperty&) pure;
 };
 
 // ----------------------------------------------------------------
@@ -43,15 +43,15 @@ public:
 	~FPropertyWidget() { }
 
 	// Arrange name and value widgets
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Paint frame
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Returns all child widgets
-	virtual void GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const;
+	virtual void GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const override;
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Initialize widget
 	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&) { return true; }
@@ -138,13 +138,13 @@ public:
 	~FPropertyWidgetTextBox();
 
 	// Returns the text box
-	virtual FSharedPtr<FWidget> GetValueWidget() const;
+	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 	// Returns true the value widget is expanded across the entire property field
-	virtual bool GetExpandedView(FTimestamp& rTimestamp) const;
+	virtual bool GetExpandedView(FTimestamp& rTimestamp) const override;
 
 private:
 	// Callback when a property is changed
-	void OnPropertyChanged();
+	virtual void OnPropertyChanged() override;
 	// Text box type event
 	bool Event_TextBoxType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Text box focus event
@@ -172,11 +172,11 @@ public:
 	FPropertyWidgetFloat() : m_bLocked(false) { }
 
 	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Release event
-	virtual bool OnMouseRelease(const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Move event
-	virtual bool OnMouseMove(const FInputState&);
+	virtual bool OnMouseMove(const FInputState&) override;
 
 private:
 	bool m_bLocked;
@@ -195,11 +195,11 @@ public:
 	~FPropertyWidgetCheckBox();
 
 	// Returns the check box
-	virtual FSharedPtr<FWidget> GetValueWidget() const;
+	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 
 private:
 	// Callback when a property is changed
-	void OnPropertyChanged();
+	virtual void OnPropertyChanged() override;
 	// Check box change event
 	bool Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
@@ -220,13 +220,13 @@ public:
 	~FPropertyWidgetComboBox();
 
 	// Initialize widget
-	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&);
+	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&) override;
 	// Returns the check box
-	virtual FSharedPtr<FWidget> GetValueWidget() const;
+	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 
 private:
 	// Callback when a property is changed
-	void OnPropertyChanged();
+	virtual void OnPropertyChanged() override;
 	// Combo box value changed event
 	bool Event_ComboValueChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
@@ -247,13 +247,13 @@ public:
 	~FPropertyWidgetColor();
 
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Returns the check box
-	virtual FSharedPtr<FWidget> GetValueWidget() const;
+	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 
 private:
 	// Callback when a property is changed
-	void OnPropertyChanged();
+	virtual void OnPropertyChanged() override;
 	// Color changed event
 	bool Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 

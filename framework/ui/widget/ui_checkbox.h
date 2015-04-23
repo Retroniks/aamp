@@ -31,13 +31,13 @@ public:
 	FCheckBox() : m_Status(STATUS_UNCHECKED) { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Paint check box
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 	// Set text
 	void SetText(const FString& Text) { m_Text = Text; }

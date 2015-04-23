@@ -23,13 +23,13 @@ public:
 	~FComboBox();
 
 	// Construct combo box
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Mouse click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Paint combo box
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Sets the event to invoke when changing the value
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }

@@ -37,7 +37,7 @@ public:
 	// Open message box and returns the index of the button pressed or -1 if dismissed
 	static int Open(FUserInterface*, const FMessageBoxParams&);
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 private:
 	// Add buttons

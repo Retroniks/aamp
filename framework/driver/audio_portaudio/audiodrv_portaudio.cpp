@@ -32,15 +32,15 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Install(FAudioFormat Format, int SuggestedLatency);
-	virtual void Uninstall();
+	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override;
+	virtual void Uninstall() override;
 
-	virtual FVoicePool* CreateVoicePool(int nChannels);
-	virtual bool DestroyVoicePool(FVoicePool*);
+	virtual FVoicePool* CreateVoicePool(int nChannels) override;
+	virtual bool DestroyVoicePool(FVoicePool*) override;
 
-	virtual void SetMusic(FMusic*);
+	virtual void SetMusic(FMusic*) override;
 
-	virtual FAudioDriverInfo GetInfo() const;
+	virtual FAudioDriverInfo GetInfo() const override;
 
 	int32 GetNumChannels() const;
 	int32 GetNumPlayingVoices() const;

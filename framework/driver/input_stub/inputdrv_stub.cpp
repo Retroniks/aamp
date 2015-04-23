@@ -16,25 +16,19 @@ class FInputDriver_Stub : public FInputDriver
 
 public:
 	// Install driver
-	virtual bool Install() { return true; }
+	virtual bool Install() override { return true; }
 	// Uninstall driver
-	virtual void Uninstall() { }
+	virtual void Uninstall() override { }
 
 	// Start emitting text events
-	virtual void StartTextInput() { }
+	virtual void StartTextInput() override { }
 	// Stop emitting text events
-	virtual void StopTextInput() { }
+	virtual void StopTextInput() override { }
 
 	// Shows the operating system mouse cursor
-	virtual void ShowSystemMouseCursor() { }
+	virtual void ShowSystemMouseCursor() override { }
 	// Hides the operating system mouse cursor
-	virtual void HideSystemMouseCursor() { }
-
-	// Returns the input state object
-	FSharedPtr<FInputState> GetState() { return m_State; }
-
-protected:
-	FSharedPtr<FInputState> m_State;
+	virtual void HideSystemMouseCursor() override { }
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_Stub, "NullInputDriver");

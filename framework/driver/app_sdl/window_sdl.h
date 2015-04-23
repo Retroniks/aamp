@@ -19,17 +19,17 @@ public:
 	~FWindow_SDL();
 
 	// Show window
-	virtual void Show();
+	virtual void Show() override;
 	// Hide window
-	virtual void Hide();
+	virtual void Hide() override;
 	// Set caption text
-	virtual void SetCaption(const FString&);
+	virtual void SetCaption(const FString&) override;
 	// Returns the window width and height
-	virtual ivec2 GetSize() const;
+	virtual ivec2 GetSize() const override;
 	// Returns the drawable size of the window
-	virtual ivec2 GetDrawableSize() const;
+	virtual ivec2 GetDrawableSize() const override;
 	// Returns the GPU rendering context or nullptr if not created
-	virtual FGpuContext* GetGpuContext() { return m_pGpuContext;  }
+	virtual FGpuContext* GetGpuContext() override { return m_pGpuContext;  }
 
 	// Handle window event
 	void OnEvent(const SDL_WindowEvent&);

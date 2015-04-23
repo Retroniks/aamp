@@ -29,17 +29,17 @@ public:
 	~FStackLayout() { }
 
 	// Construct stack layout
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Update scrolling
-	virtual void OnUpdate(const FStepInfo&);
+	virtual void OnUpdate(const FStepInfo&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Called when dragging something over this widget
-	virtual bool OnDragOver(const FInputState&);
+	virtual bool OnDragOver(const FInputState&) override;
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 	// Calculate desired stack size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 	// Set an optional scrollbar
 	void SetScrollBar(const FSharedPtr<FScrollBar>& ScrollBar) { m_ScrollBar = ScrollBar; }

@@ -33,15 +33,15 @@ public:
 	~FTabLayout() { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Returns all children
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
+	virtual void GetChildren(FArray<FSharedPtr<FWidget>>&) const override;
 	// Returns the UI event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 	// Adds a new tab and return its index
 	int AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, bool bHintFlash);

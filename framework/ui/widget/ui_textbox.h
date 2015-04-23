@@ -31,15 +31,15 @@ public:
 	~FTextBox() { }
 
 	// Construct text box
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Paint text box
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Type event
-	virtual void OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text);
+	virtual void OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text) override;
 	// Scancode event
-	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
+	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 
 	// Set text
 	void SetText(const FString&);
@@ -67,7 +67,7 @@ public:
 
 protected:
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Returns the inner rectangle holding the text
 	FCanvasRect GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const;
 	// Returns the text style

@@ -24,11 +24,11 @@ public:
 	~FListView() { }
 
 	// Construct list view
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Paint list view
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(const FInputState&, int Delta);
+	virtual bool OnMouseWheel(const FInputState&, int Delta) override;
 
 	// Clear all items from the list
 	void ClearList() { m_StackLayout->RemoveAllChildren(); }
@@ -45,9 +45,9 @@ public:
 
 private:
 	// Adds a child to the stack panel
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties) override;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
 	FSharedPtr<FStackLayout> m_StackLayout;

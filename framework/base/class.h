@@ -149,8 +149,8 @@ FSharedPtr<T> FClassFactory::Create()
 	public:																					\
 		typedef Class LThisClass;															\
 		typedef SuperClass LSuperClass;														\
-		virtual const char* GetClassName() const { return #Class; }							\
-		virtual const FStringHash& GetClassNameHash() const									\
+		virtual const char* GetClassName() const override { return #Class; }				\
+		virtual const FStringHash& GetClassNameHash() const override						\
 		{																					\
 			return Class::GetClassNameHashStatic();											\
 		}																					\
@@ -159,7 +159,7 @@ FSharedPtr<T> FClassFactory::Create()
 			static FStringHash Hash(#Class);												\
 			return Hash;																	\
 		}																					\
-		virtual bool IsClass(uint32 OtherClassHash) const									\
+		virtual bool IsClass(uint32 OtherClassHash) const override							\
 		{																					\
 			if (OtherClassHash == Class::GetClassNameHashStatic())							\
 				return true;																\
@@ -176,8 +176,8 @@ FSharedPtr<T> FClassFactory::Create()
 #define F_CLASS_DECLARE2(Class, SuperClass1, SuperClass2)									\
 	public:																					\
 		typedef Class LThisClass;															\
-		virtual const char* GetClassName() const { return #Class; }							\
-		virtual const FStringHash& GetClassNameHash() const									\
+		virtual const char* GetClassName() const override { return #Class; }				\
+		virtual const FStringHash& GetClassNameHash() const	override						\
 		{																					\
 			return Class::GetClassNameHashStatic();											\
 		}																					\
@@ -186,7 +186,7 @@ FSharedPtr<T> FClassFactory::Create()
 			static FStringHash Hash(#Class);												\
 			return Hash;																	\
 		}																					\
-		virtual bool IsClass(uint32 OtherClassHash) const									\
+		virtual bool IsClass(uint32 OtherClassHash) const override							\
 		{																					\
 			if (OtherClassHash == Class::GetClassNameHashStatic())							\
 				return true;																\

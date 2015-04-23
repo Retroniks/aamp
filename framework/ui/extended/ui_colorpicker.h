@@ -26,15 +26,15 @@ public:
 	~FColorWidget() { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Paint
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const { return ivec2(0); }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override { return ivec2(0); }
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Set current color
 	void SetColor(const FColor32& Color);
@@ -73,17 +73,17 @@ public:
 	~FColorPickerHSVComponent() { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Paint
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Mouse click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Mouse release event
-	virtual bool OnMouseRelease(const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Mouse leave event
-	virtual void OnMouseLeave(const FInputState&) { m_bPicking = false; }
+	virtual void OnMouseLeave(const FInputState&) override { m_bPicking = false; }
 	// Mouse move event
-	virtual bool OnMouseMove(const FInputState&);
+	virtual bool OnMouseMove(const FInputState&) override;
 
 	// Set HSV color
 	virtual void SetHSV(const vec3& HSV);
@@ -115,9 +115,9 @@ public:
 	~FColorPickerHComponent() { }
 
 	// Paint
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Set HSV color
-	virtual void SetHSV(const vec3& HSV);
+	virtual void SetHSV(const vec3& HSV) override;
 	// Returns Hue color component
 	fp32 GetH() const;
 };
@@ -135,9 +135,9 @@ public:
 	~FColorPickerSVComponent() { }
 
 	// Paint
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Set HSV color
-	virtual void SetHSV(const vec3& HSV);
+	virtual void SetHSV(const vec3& HSV) override;
 	// Returns Saturation and Value color components
 	vec2 GetSV() const;
 };
@@ -152,9 +152,9 @@ class FColorPicker : public FPopupWindow
 
 public:
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Set current color
 	void SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH = true, bool bUpdateSV = true);

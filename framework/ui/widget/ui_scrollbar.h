@@ -21,19 +21,19 @@ public:
 	~FScrollBar() { }
 
 	// Construct scroll bar
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Update smooth scrolling
-	virtual void OnUpdate(const FStepInfo&);
+	virtual void OnUpdate(const FStepInfo&) override;
 	// Scroll event
-	virtual bool OnMouseWheel(const FInputState&, int Delta);
+	virtual bool OnMouseWheel(const FInputState&, int Delta) override;
 	// Move event
-	virtual bool OnMouseMove(const FInputState&);
+	virtual bool OnMouseMove(const FInputState&) override;
 	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Release event
-	virtual bool OnMouseRelease(const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Mouse leave event
-	virtual void OnMouseLeave(const FInputState&);
+	virtual void OnMouseLeave(const FInputState&) override;
 
 	// Scroll n units
 	void Scroll(fp32 Amount);
@@ -90,11 +90,11 @@ class FScrollBarVertical : public FScrollBar
 
 public:
 	// Paints a vertical scroll bar
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 protected:
 	// Returns the rectangle of the thumb
-	virtual FCanvasRect GetThumbRect(const FCanvasRect& ScrollRect) const;
+	virtual FCanvasRect GetThumbRect(const FCanvasRect& ScrollRect) const override;
 };

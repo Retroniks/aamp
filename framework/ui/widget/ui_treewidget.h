@@ -26,9 +26,9 @@ public:
 	~FTreeWidgetState() { }
 	
 	// Paint button
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 
 	// Set owner
 	void SetTreeWidget(FTreeWidget* pTreeWidget) { m_pTreeWidget = pTreeWidget; }
@@ -58,17 +58,17 @@ public:
 	~FTreeWidget() { }
 
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget);
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(const FInputState& InputState, int Button);
+	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override;
 	// Adds a child widget
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&) override;
 	// Returns all children
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const;
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const override;
 	// Computes the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Clear
 	void Clear();

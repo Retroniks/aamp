@@ -27,11 +27,11 @@ class FGpuContext_OpenGL_SDL : public FGpuContext_OpenGL
 public:
 	FGpuContext_OpenGL_SDL() : m_pWindow(nullptr), m_pGLContext(nullptr) { }
 
-	virtual bool Create(FWindow*, bool bShare);
-	virtual void Destroy();
-	virtual void Activate();
-	virtual void Deactivate();
-	virtual void PageFlip();
+	virtual bool Create(FWindow*, bool bShare) override;
+	virtual void Destroy() override;
+	virtual void Activate() override;
+	virtual void Deactivate() override;
+	virtual void PageFlip() override;
 
 private:
 	SDL_Window* m_pWindow;

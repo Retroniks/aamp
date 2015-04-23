@@ -24,13 +24,13 @@ class FInputDriver_WinConsole : public FInputDriver
 public:
 	~FInputDriver_WinConsole() { Uninstall(); }
 
-	virtual bool Install() { return true; }
-	virtual void Uninstall() { }
+	virtual bool Install() override { return true; }
+	virtual void Uninstall() override { }
 
-	virtual void StartTextInput() { }
-	virtual void StopTextInput() { }
+	virtual void StartTextInput() override { }
+	virtual void StopTextInput() override { }
 
-	virtual void OnSystemUpdate(const FStepInfo&);
+	virtual void OnSystemUpdate(const FStepInfo&) override;
 
 	int ReadKey();
 };

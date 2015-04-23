@@ -18,5 +18,5 @@ class FDeviceDriver : public FSubsystem
 
 public:
 	// System message
-	virtual void OnSystemMessage(const FSystemMessage&) { }
+	virtual void OnSystemMessage(const FSystemMessage&) override { }
 };

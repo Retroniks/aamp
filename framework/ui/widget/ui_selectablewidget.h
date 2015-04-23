@@ -58,11 +58,11 @@ public:
 	~FSelectableWidget() { }
 
 	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Scancode event
-	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
+	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	// Called when begin dragging
 	virtual FSharedPtr<FWidget> OnDragSelectable() { return FSharedPtr<FWidget>(); }
 
@@ -126,11 +126,11 @@ public:
 	~FSelectableWidgetGroup() { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Called when begin dragging
-	virtual FArray<FSharedPtr<FWidget>> OnDrag();
+	virtual FArray<FSharedPtr<FWidget>> OnDrag() override;
 	// Returns the event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Set selected widget
 	void Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent);

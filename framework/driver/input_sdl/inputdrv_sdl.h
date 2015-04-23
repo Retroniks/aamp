@@ -17,16 +17,16 @@ class FInputDriver_SDL : public FInputDriver
 public:
 	~FInputDriver_SDL() { Uninstall(); }
 
-	virtual bool Install();
-	virtual void Uninstall() { }
+	virtual bool Install() override;
+	virtual void Uninstall() override { }
 
-	virtual void StartTextInput() { }
-	virtual void StopTextInput() { }
+	virtual void StartTextInput() override { }
+	virtual void StopTextInput() override { }
 
-	virtual void ShowSystemMouseCursor();
-	virtual void HideSystemMouseCursor();
+	virtual void ShowSystemMouseCursor() override;
+	virtual void HideSystemMouseCursor() override;
 
-	virtual void OnSystemUpdate(const FStepInfo&);
+	virtual void OnSystemUpdate(const FStepInfo&) override;
 
 	bool HandleSDLEvent(const union SDL_Event&);
 };

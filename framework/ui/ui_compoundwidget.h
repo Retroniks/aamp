@@ -38,9 +38,9 @@ class FCompoundWidgetSingle : public FCompoundWidget
 
 public:
 	// Set the child
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties) override;
 	// Returns all children
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const override;
 
 	// Set child widget
 	void SetChild(const FSharedPtr<FWidget>& Widget) { m_Child = Widget; }
@@ -63,9 +63,9 @@ class FCompoundWidgetLinear : public FCompoundWidget
 
 public:
 	// Adds a child
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties) override;
 	// Returns all children
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const { rArray = m_Children; }
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const override { rArray = m_Children; }
 
 	// Add a child at the end
 	void AddChild(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
@@ -98,9 +98,9 @@ class FCompoundWidgetMapped : public FCompoundWidget
 
 public:
 	// Adds a child
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties) override;
 	// Returns all child widgets
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const;
+	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const override;
 
 protected:
 	// Slot to children map

@@ -25,11 +25,11 @@ public:
 	~FMenu();
 
 	// Called when this widget loses focus
-	virtual void OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
+	virtual void OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget) override;
 	// Called when no child widget no longer have focus
-	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
+	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget) override;
 	// Returns the UI event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Open popup menu
 	void Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative);
@@ -66,13 +66,13 @@ public:
 	~FMenuItem();
 
 	// Construct menu item
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Called when the mouse moves. Returns true if handled otherwise false
-	virtual bool OnMouseMove(const FInputState&);
+	virtual bool OnMouseMove(const FInputState&) override;
 	// Called when the mouse position leaves this widget
-	virtual void OnMouseLeave(const FInputState&);
+	virtual void OnMouseLeave(const FInputState&) override;
 	// Returns the current widget style
-	virtual const FStyle& GetStyle(const FStyleSheet*) const;
+	virtual const FStyle& GetStyle(const FStyleSheet*) const override;
 
 	// Close parent menu
 	bool CloseMenu();
@@ -92,11 +92,11 @@ class FMenuItemButton : public FMenuItem
 
 public:
 	// Construct menu item
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 
 	// Sets the event to invoke when clicking this button
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
@@ -115,9 +115,9 @@ class FMenuItemCheckBox : public FMenuItem
 
 public:
 	// Construct menu item
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 };
 
 // ----------------------------------------------------------------
@@ -130,13 +130,13 @@ class FMenuItemSeparator : public FWidget
 
 public:
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Paint
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 private:
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };
 
 // ----------------------------------------------------------------
@@ -152,15 +152,15 @@ public:
 	~FMenuBarItem() { }
 
 	// Construct menu
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Called when the mouse position enters this widget
-	virtual void OnMouseEnter(const FInputState&);
+	virtual void OnMouseEnter(const FInputState&) override;
 	// Called when the mouse position leaves this widget
-	virtual void OnMouseLeave(const FInputState&);
+	virtual void OnMouseLeave(const FInputState&) override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Returns the current widget style
-	virtual const FStyle& GetStyle(const FStyleSheet*) const;
+	virtual const FStyle& GetStyle(const FStyleSheet*) const override;
 
 	// Open menu
 	void OpenMenu(FUserInterface*);
@@ -191,7 +191,7 @@ public:
 	~FMenuBar() { }
 
 	// Returns the UI event handler
-	virtual FWidgetEventHandler* GetEventHandler() { return &m_EventHandler; }
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 private:
 	bool Event_OnClickMenu(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

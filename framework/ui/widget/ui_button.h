@@ -36,17 +36,17 @@ public:
 	FButton() : m_Type(TYPE_STANDARD), m_Status(STATUS_UP) { }
 
 	// Construct button
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Update toggle button status
-	virtual void OnUpdate(const FStepInfo&);
+	virtual void OnUpdate(const FStepInfo&) override;
 	// Paint button
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Mouse click event
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Mouse release event
-	virtual bool OnMouseRelease(const FInputState&, int Button);
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Mouse leave event
-	virtual void OnMouseLeave(const FInputState&);
+	virtual void OnMouseLeave(const FInputState&) override;
 
 	// Set button text
 	void SetText(const FString& Text);
@@ -69,7 +69,7 @@ public:
 
 protected:
 	// Calculates the buttons desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
 	FString m_Text;

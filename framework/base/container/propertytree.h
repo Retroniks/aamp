@@ -219,6 +219,12 @@ public:
 	// Copies the content of another property tree structure
 	void operator = (const FPropertyTree<TKEY>&);
 
+	// Compatibility with range-based for loops in C++11
+	LNode* begin() { return m_Nodes.GetPtr(); }
+	LNode* end() { return m_Nodes.GetPtr() + m_Nodes.GetLength(); }
+	const LNode* begin() const { return m_Nodes.GetPtr(); }
+	const LNode* end() const { return m_Nodes.GetPtr() + m_Nodes.GetLength(); }
+
 private:
 	FMap<TKEY, LNode> m_Nodes;
 };

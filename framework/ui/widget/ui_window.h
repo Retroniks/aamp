@@ -34,9 +34,9 @@ public:
 	~FPopupWindow();
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Called when removed from user-interface
-	virtual void OnRemoved(FUserInterface*);
+	virtual void OnRemoved(FUserInterface*) override;
 
 	// Open window
 	void OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking);
