@@ -215,7 +215,7 @@ public:
 
 protected:
 	// Called when the FClass is instanced
-	virtual void ClassConstruct(const FSharedPtr<FClass>& This);
+	virtual void ClassConstruct(const FSharedPtr<FClass>& This) override;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 

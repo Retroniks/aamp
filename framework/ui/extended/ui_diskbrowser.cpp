@@ -82,13 +82,13 @@ class FFileListWidget : public FIconStringListWidget
 	F_CLASS_DECLARE(FFileListWidget, FIconStringListWidget);
 
 public:
-	virtual bool OnMouseRelease(const FInputState&, int Button)
+	virtual bool OnMouseRelease(const FInputState&, int Button) override
 	{
 		InvokeEvent("FDiskBrowser:OnSelect", new FWidgetEvent_Select(F_WIDGET_SELECT_MODE_SET));
 		return true;
 	}
 
-	virtual bool OnMouseMove(const FInputState& InputState)
+	virtual bool OnMouseMove(const FInputState& InputState) override
 	{
 		if (InputState.IsDown(F_INPUT_MOUSE_0))
 		{
@@ -99,7 +99,7 @@ public:
 		return false;
 	}
 
-	virtual bool OnMouseDblClick(const FInputState& InputState, int Button)
+	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override
 	{
 		InvokeEvent("FDiskBrowser:OnOK", nullptr);
 		return true;

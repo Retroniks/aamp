@@ -18,7 +18,7 @@ class FCompoundWidget : public FWidget
 
 public:
 	// Construct widget
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeHashKey&) override;
 	// Adds a child widget
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeHashKey&) { }
 	// Returns all children

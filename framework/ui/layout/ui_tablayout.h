@@ -54,7 +54,7 @@ public:
 
 private:
 	// Adds a child as a new tab
-	void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties);
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties) override;
 	// Updates the status of all tab buttons
 	void UpdateButtonStatus();
 	// When clicking on a tab

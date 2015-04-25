@@ -1318,8 +1318,6 @@ void FGpuContext_OpenGL::RefreshRenderTarget(FGpuTarget* pRenderTarget)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::AddToDeleteQueue(FGpuResource* pResource)
 {
-	F_ASSERT2(this != nullptr, "Please free resources before destroying the render driver");
-
 	// FIXME: Needs lock
 	m_DeleteQueue.PushBack(pResource);
 }

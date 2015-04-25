@@ -24,7 +24,7 @@ class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
 	F_CLASS_DECLARE(FPropertyWidgetConstraint_Clamp, FPropertyWidgetConstraint);
 
 public:
-	virtual bool Construct(const FPropertyTreeStringKey& Template)
+	virtual bool Construct(const FPropertyTreeStringKey& Template) override
 	{
 		if (!Template.IsProperty("MIN"))
 		{
@@ -43,7 +43,7 @@ public:
 		return true;
 	}
 
-	virtual void ApplyConstraint(FProperty& rProperty)
+	virtual void ApplyConstraint(FProperty& rProperty) override
 	{
 		if (rProperty.GetType() == FProperty::T_FLOAT32)
 		{

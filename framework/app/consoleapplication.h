@@ -35,7 +35,7 @@ public:
 	// Called when a input event is received
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
 	// System message
-	virtual void OnSystemMessage(const FSystemMessage&);
+	virtual void OnSystemMessage(const FSystemMessage&) override;
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
 

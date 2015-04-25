@@ -41,7 +41,7 @@ public:
 	// Called when a input event is received
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
 	// System message
-	virtual void OnSystemMessage(const FSystemMessage&);
+	virtual void OnSystemMessage(const FSystemMessage&) override;
 
 	// Create new window
 	virtual FSharedPtr<FWindow> CreateWindow(const FWindowCreateInfo&);

@@ -47,7 +47,7 @@ public:
 
 private:
 	// Calculates the buttons desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 	// Set value event
 	bool Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
