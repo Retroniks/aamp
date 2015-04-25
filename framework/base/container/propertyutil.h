@@ -516,16 +516,18 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Co
 			FStreamUtil::WriteString(rStream, pTypeStr);
 			FStreamUtil::WriteString(rStream, " ");
 			FStreamUtil::WriteString(rStream, It.GetKey());
-			FStreamUtil::WriteString(rStream, " [ ");
+			FStreamUtil::WriteString(rStream, " [");
 
 			for (int i = 0; i < nProperties; i++)
 			{
 				F_VERIFY(pProperties[i].GetValueAsString(ValueStr));
+				WriteNewLine(rStream, Indentation + 1);
 				FStreamUtil::WriteString(rStream, "\"");
 				FStreamUtil::WriteString(rStream, ValueStr);
-				FStreamUtil::WriteString(rStream, "\" ");
+				FStreamUtil::WriteString(rStream, "\"");
 			}
 
+			WriteNewLine(rStream, Indentation);
 			FStreamUtil::WriteString(rStream, "]");
 		}
 	}
