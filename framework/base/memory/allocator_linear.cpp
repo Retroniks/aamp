@@ -63,7 +63,7 @@ void* FMemoryAllocatorLinear::Alloc(int Size, int Alignment)
 {
 	const puint RealAlign = FMax(Alignment, m_DefaultAlignment) - 1;
 	const puint RealSize = Size + RealAlign;
-	const puint BaseOffset = m_Cursor.LoadAdd(RealSize);
+	const puint BaseOffset = m_Cursor.LoadAdd((int32)RealSize);
 
 	if (BaseOffset + RealSize > m_Size)
 		F_ERROR_OUTOFMEMORY;
