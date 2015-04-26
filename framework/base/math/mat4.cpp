@@ -542,3 +542,26 @@ FMatrix4 FMatrix4::GetTranspose3x3() const
 	M.Transpose3x3();
 	return M;
 }
+
+// ----------------------------------------------------------------
+// Function:	IsOrthonormal
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMatrix4::IsOrthonormal() const
+{
+	const vec3 r0 = GetRowV3(0);
+	const vec3 r1 = GetRowV3(1);
+	const vec3 r2 = GetRowV3(2);
+
+	if (!r0.IsNormalized() || !r1.IsNormalized() || !r2.IsNormalized())
+		return false;
+
+	if (!r0.IsOrthogonal(r1))
+		return false;
+	if (!r0.IsOrthogonal(r2))
+		return false;
+	if (!r1.IsOrthogonal(r2))
+		return false;
+
+	return true;
+}

@@ -80,6 +80,9 @@ public:
 	// Returns the transpose of upper left 3x3
 	FMatrix4 GetTranspose3x3() const;
 
+	// Returns true if this is an orthonormal matrix
+	bool IsOrthonormal() const;
+
 	// Set xyz in the specified row
 	F_FORCEINLINE void SetRowV3(int i, const vec3& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; }
 	// Set xyzw in the specified row
