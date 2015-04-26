@@ -28,7 +28,7 @@ public:
 	// Move memory range from pSrc to pDest
 	static void Move(void* pDest, const void* pSrc, int Size);
 	// Compares two memory ranges. See std::memcmp
-	static int Compare(void* pPtr0, const void* pPtr1, int Size);
+	static int Compare(const void* pPtr0, const void* pPtr1, int Size);
 	// Compares two memory ranges for equality
-	static bool IsEqual(void* pPtr0, const void* pPtr1, int Size);
+	static bool IsEqual(const void* pPtr0, const void* pPtr1, int Size);
 };

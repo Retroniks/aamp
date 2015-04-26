@@ -48,7 +48,7 @@ void FMemory::Move(void* pDest, const void* pSrc, int Size)
 // Function:	Compare
 // Description: N/A
 // ----------------------------------------------------------------
-int FMemory::Compare(void* pPtr0, const void* pPtr1, int Size)
+int FMemory::Compare(const void* pPtr0, const void* pPtr1, int Size)
 {
 	return memcmp(pPtr0, pPtr1, Size);
 }
@@ -57,7 +57,7 @@ int FMemory::Compare(void* pPtr0, const void* pPtr1, int Size)
 // Function:	IsEqual
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMemory::IsEqual(void* pPtr0, const void* pPtr1, int Size)
+bool FMemory::IsEqual(const void* pPtr0, const void* pPtr1, int Size)
 {
 	return memcmp(pPtr0, pPtr1, Size) == 0;
 }
