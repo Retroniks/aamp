@@ -549,18 +549,18 @@ FMatrix4 FMatrix4::GetTranspose3x3() const
 // ----------------------------------------------------------------
 bool FMatrix4::IsOrthonormal() const
 {
-	const vec3 r0 = GetRowV3(0);
-	const vec3 r1 = GetRowV3(1);
-	const vec3 r2 = GetRowV3(2);
+	const vec3 x = GetXAxis();
+	const vec3 y = GetYAxis();
+	const vec3 z = GetZAxis();
 
-	if (!r0.IsNormalized() || !r1.IsNormalized() || !r2.IsNormalized())
+	if (!x.IsNormalized() || !y.IsNormalized() || !z.IsNormalized())
 		return false;
 
-	if (!r0.IsOrthogonal(r1))
+	if (!x.IsOrthogonal(y))
 		return false;
-	if (!r0.IsOrthogonal(r2))
+	if (!x.IsOrthogonal(z))
 		return false;
-	if (!r1.IsOrthogonal(r2))
+	if (!y.IsOrthogonal(z))
 		return false;
 
 	return true;
