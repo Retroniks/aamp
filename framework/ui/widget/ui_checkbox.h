@@ -31,7 +31,7 @@ public:
 	FCheckBox() : m_Status(STATUS_UNCHECKED) { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Paint check box
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event

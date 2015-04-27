@@ -21,7 +21,7 @@ public:
 	~FLabel() { }
 
 	// Construct label
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Paint label
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 

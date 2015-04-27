@@ -23,7 +23,7 @@ public:
 	~FComboBox();
 
 	// Construct combo box
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Mouse click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Paint combo box

@@ -18,7 +18,7 @@ public:
 	FGridLayout() : m_nRows(1), m_nColumns(1) { }
 
 	// Construct grid layout
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 
@@ -37,7 +37,7 @@ F_CLASS_REGISTER(FGridLayout);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGridLayout::Construct(const FPropertyTreeHashKey& Properties)
+bool FGridLayout::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

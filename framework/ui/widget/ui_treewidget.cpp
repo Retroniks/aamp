@@ -155,7 +155,7 @@ bool FTreeWidget::OnMouseDblClick(const FInputState& InputState, int Button)
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&)
+void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey&)
 {
 	if (m_RootWidget)
 	{

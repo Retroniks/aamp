@@ -96,7 +96,7 @@ FColorWidget::FColorWidget()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::Construct(const FPropertyTreeHashKey& Properties)
+bool FColorWidget::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -200,7 +200,7 @@ FColorPickerHSVComponent::FColorPickerHSVComponent()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::Construct(const FPropertyTreeHashKey& Properties)
+bool FColorPickerHSVComponent::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -395,7 +395,7 @@ F_CLASS_REGISTER(FColorPicker);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPicker::Construct(const FPropertyTreeHashKey& Properties)
+bool FColorPicker::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

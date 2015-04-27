@@ -173,7 +173,7 @@ void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWidget::Construct(const FPropertyTreeHashKey& Properties)
+bool FWidget::Construct(const FPropertyTreeStringKey& Properties)
 {
 	const char* ppFlagStrings[] = { nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
@@ -408,7 +408,7 @@ FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanva
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
 {
-	FPropertyTreeHashKey Properties;
+	FPropertyTreeStringKey Properties;
 
 	if (FPropertyUtil::ReadText(Filename, Properties))
 	{
@@ -424,7 +424,7 @@ FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
 // Function:	CreateFromLayout
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyTreeHashKey& Properties)
+FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyTreeStringKey& Properties)
 {
 	FString ClassName;
 	FSharedPtr<FWidget> Widget;

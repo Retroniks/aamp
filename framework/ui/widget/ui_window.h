@@ -34,7 +34,7 @@ public:
 	~FPopupWindow();
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) override;
 

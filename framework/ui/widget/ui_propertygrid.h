@@ -46,11 +46,11 @@ public:
 	~FPropertyGrid();
 
 	// Construct property grid
-	virtual bool Construct(const FPropertyTreeHashKey& Properties) override;
+	virtual bool Construct(const FPropertyTreeStringKey& Properties) override;
 	// Arrange tree
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Return m_TreeWidget
-	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const override;
+	virtual void GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const override;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 

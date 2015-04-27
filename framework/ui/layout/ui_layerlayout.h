@@ -64,7 +64,7 @@ public:
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Adds a child from a declaration
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties) override;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties) override;
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const override;
 

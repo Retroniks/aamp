@@ -14,7 +14,7 @@ F_CLASS_REGISTER(FGroupBox);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGroupBox::Construct(const FPropertyTreeHashKey& Properties)
+bool FGroupBox::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

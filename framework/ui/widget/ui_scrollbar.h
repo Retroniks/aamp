@@ -21,7 +21,7 @@ public:
 	~FScrollBar() { }
 
 	// Construct scroll bar
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Update smooth scrolling
 	virtual void OnUpdate(const FStepInfo&) override;
 	// Scroll event

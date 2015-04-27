@@ -62,7 +62,7 @@ public:
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override;
 	// Adds a child widget
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey&) override;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey&) override;
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const override;
 	// Computes the desired size

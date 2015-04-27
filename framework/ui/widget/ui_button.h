@@ -36,7 +36,7 @@ public:
 	FButton() : m_Type(TYPE_STANDARD), m_Status(STATUS_UP) { }
 
 	// Construct button
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Update toggle button status
 	virtual void OnUpdate(const FStepInfo&) override;
 	// Paint button

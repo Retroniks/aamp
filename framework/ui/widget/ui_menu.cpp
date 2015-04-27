@@ -153,7 +153,7 @@ FMenuItem::~FMenuItem()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItem::Construct(const FPropertyTreeHashKey& Properties)
+bool FMenuItem::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -223,7 +223,7 @@ bool FMenuItem::CloseMenu()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemButton::Construct(const FPropertyTreeHashKey& Properties)
+bool FMenuItemButton::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -265,7 +265,7 @@ bool FMenuItemButton::OnMouseRelease(const FInputState&, int Button)
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemCheckBox::Construct(const FPropertyTreeHashKey& Properties)
+bool FMenuItemCheckBox::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -292,7 +292,7 @@ bool FMenuItemCheckBox::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemSeparator::Construct(const FPropertyTreeHashKey& Properties)
+bool FMenuItemSeparator::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -338,7 +338,7 @@ FMenuBarItem::FMenuBarItem()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuBarItem::Construct(const FPropertyTreeHashKey& Properties)
+bool FMenuBarItem::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

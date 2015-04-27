@@ -27,7 +27,7 @@ FTabLayout::FTabLayout()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTabLayout::Construct(const FPropertyTreeHashKey& Properties)
+bool FTabLayout::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -84,7 +84,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
 {
 	FString TabName = Properties.GetValue<FString>("LAYOUTTABNAME");
 

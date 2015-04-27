@@ -29,7 +29,7 @@ public:
 	~FStackLayout() { }
 
 	// Construct stack layout
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Update scrolling
 	virtual void OnUpdate(const FStepInfo&) override;
 	// Arrange children

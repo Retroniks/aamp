@@ -16,7 +16,7 @@ const int CHECKBOX_TEXTSPACING = 4;
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCheckBox::Construct(const FPropertyTreeHashKey& Properties)
+bool FCheckBox::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

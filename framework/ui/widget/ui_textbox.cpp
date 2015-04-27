@@ -31,7 +31,7 @@ FTextBox::FTextBox()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTextBox::Construct(const FPropertyTreeHashKey& Properties)
+bool FTextBox::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

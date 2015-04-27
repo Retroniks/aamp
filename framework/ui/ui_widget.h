@@ -113,7 +113,7 @@ public:
 	~FWidget();
 
 	// Construct widget
-	virtual bool Construct(const FPropertyTreeHashKey&);
+	virtual bool Construct(const FPropertyTreeStringKey&);
 	// Align widget to the layout rectangle
 	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect);
 
@@ -211,7 +211,7 @@ public:
 	// Create widgets from a markup file
 	static FSharedPtr<FWidget> CreateFromLayoutFile(const FString& Filename);
 	// Create widgets from markup properties
-	static FSharedPtr<FWidget> CreateFromLayout(const FPropertyTreeHashKey& PropertyTree);
+	static FSharedPtr<FWidget> CreateFromLayout(const FPropertyTreeStringKey& PropertyTree);
 
 protected:
 	// Called when the FClass is instanced

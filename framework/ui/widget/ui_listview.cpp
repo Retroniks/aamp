@@ -29,7 +29,7 @@ FListView::FListView()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FListView::Construct(const FPropertyTreeHashKey& Properties)
+bool FListView::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -55,7 +55,7 @@ void FListView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties)
+void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
 {
 	m_StackLayout->AddChildFromProperties(Widget, Properties);
 }

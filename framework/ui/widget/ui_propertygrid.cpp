@@ -70,12 +70,20 @@ FPropertyGrid::~FPropertyGrid()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyGrid::Construct(const FPropertyTreeHashKey& Properties)
+bool FPropertyGrid::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
 	m_ChangeEvent = Properties.GetValue<FString>("CHANGEEVENT", "");
+
+	if (Properties.IsContainer("TEMPLATE"))
+	{
+		const FPropertyTreeStringKey& Template = Properties.GetContainer("TEMPLATE");
+		const FPropertyTreeStringKey Empty;
+
+		SetTemplate(Template, Empty);
+	}
 
 	return true;
 }

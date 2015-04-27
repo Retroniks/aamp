@@ -26,7 +26,7 @@ FStackLayout::FStackLayout()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Construct(const FPropertyTreeHashKey& Properties)
+bool FStackLayout::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

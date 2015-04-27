@@ -33,7 +33,7 @@ public:
 	~FTabLayout() { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Returns all children
@@ -54,7 +54,7 @@ public:
 
 private:
 	// Adds a child as a new tab
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeHashKey& Properties) override;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties) override;
 	// Updates the status of all tab buttons
 	void UpdateButtonStatus();
 	// When clicking on a tab

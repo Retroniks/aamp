@@ -22,7 +22,7 @@ FLabel::FLabel()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FLabel::Construct(const FPropertyTreeHashKey& Properties)
+bool FLabel::Construct(const FPropertyTreeStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

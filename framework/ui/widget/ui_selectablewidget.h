@@ -126,7 +126,7 @@ public:
 	~FSelectableWidgetGroup() { }
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeHashKey&) override;
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Called when begin dragging
 	virtual FArray<FSharedPtr<FWidget>> OnDrag() override;
 	// Returns the event handler
