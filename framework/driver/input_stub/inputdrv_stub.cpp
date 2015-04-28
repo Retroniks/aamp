@@ -31,4 +31,4 @@ public:
 	virtual void HideSystemMouseCursor() override { }
 };
 
-F_CLASS_REGISTER_EX(FInputDriver_Stub, "NullInputDriver");
+F_CLASS_REGISTER_EX(FInputDriver_Stub, "StubInputDriver");

@@ -35,4 +35,4 @@ public:
 	virtual const FGpuContextStats& GetInfo() const override { static FGpuContextStats Stat; return Stat; }
 };
 
-F_CLASS_REGISTER_EX(FGpuContext_Stub, "NullRenderDrv");
+F_CLASS_REGISTER_EX(FGpuContext_Stub, "StubGpuDrv");
