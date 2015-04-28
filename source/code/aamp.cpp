@@ -58,6 +58,10 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 inline void print(const char Char) { fputc(Char, stdout); }
 inline void print(const char* pString) { fputs(pString, stdout); }
 
+// ----------------------------------------------------------------
+// Class:		AModuleCollectWalker
+// Description: N/A
+// ----------------------------------------------------------------
 class AModuleCollectWalker : public FFileCollectWalker
 {
 public:
@@ -393,7 +397,7 @@ void AMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent
 	//}
 	else if (Char == 'q')
 	{
-		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+		GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 	}
 }
 
@@ -488,7 +492,7 @@ void AMoudlePlayer::PlayNextSong()
 
 	// TEST
 	if (!IsTerminating() && !m_Replayer->IsPlaying())
-		m_pSystem->BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+		GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 }
 
 // ----------------------------------------------------------------
