@@ -245,9 +245,9 @@ bool AModulePlaylist::GetPreviousSong(FString& rFile)
 class AMoudlePlayer : public FConsoleApplication
 {
 public:
-	bool Initialize(int nArgs, const char** ppArgs);
-	void Finalize();
-	void HandleInputEvent(const FInputState&, const FInputEvent&);
+	virtual bool Initialize(int nArgs, const char** ppArgs) override;
+	virtual void Finalize() override;
+	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
 	bool PlaySong(const FString& File);
 	void PlayFirstSong();
@@ -374,7 +374,7 @@ void AMoudlePlayer::Finalize()
 // Function:	HandleInputEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::HandleInputEvent(const FInputState& State, const FInputEvent& Event)
+void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Event)
 {
 	const char Char = FStringTools::ToLower( Event.GetTextEvent().GetText()[0] );
 
