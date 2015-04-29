@@ -129,6 +129,18 @@ void FProperty::SetValue(fp32 Value)
 // Function:	SetValue
 // Description: N/A
 // ----------------------------------------------------------------
+void FProperty::SetValue(fp64 Value)
+{
+	Clear();
+
+	m_Value_Float = (fp32)Value;
+	m_Type = T_FLOAT32; // Currently we store fp64 as fp32
+}
+
+// ----------------------------------------------------------------
+// Function:	SetValue
+// Description: N/A
+// ----------------------------------------------------------------
 void FProperty::SetValue(const vec2& Value)
 {
 	Clear();

@@ -56,17 +56,17 @@ public:
 
 	// Clear
 	void Clear();
-	// Set template and default values
-	void SetTemplate(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties);
+	// Set template, default values and create widgets
+	void Create(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties);
 
 	// Set the value of an existing property
 	void SetProperty(const FString& Key, const FProperty& Property);
 	// Reset the value of an existing property to its default value
 	void ResetProperty(const FString& Key);
-	// Returns an existing property
-	const FProperty& GetProperty(const FString& Key);
 	// Returns true if the specified property is changed
 	bool IsPropertyChanged(const FString& Key) const;
+	// Returns an existing property
+	const FProperty& GetProperty(const FString& Key);
 
 private:
 	// Add a property from the template

@@ -431,23 +431,37 @@ bool FPropertyWidgetFloat::OnMouseRelease(const FInputState&, int Button)
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 {
-	if (!m_bLocked)
-		return true;
+	if (m_bLocked)
+	{
+		const ivec2& MouseMovement = InputState.GetMouseMovement();
 
-	const ivec2& MouseMovement = InputState.GetMouseMovement();
+		fp32 Delta;
+		fp32 Value = 0.0f;
 
-	fp32 Delta;
-	fp32 Value = 0.0f;
+		if (FMath::Abs(MouseMovement[0]) > FMath::Abs(MouseMovement[1]))
+			Delta = (fp32)MouseMovement[0];
+		else
+			Delta = (fp32)MouseMovement[1];
 
-	if (FMath::Abs(MouseMovement[0]) > FMath::Abs(MouseMovement[1]))
-		Delta = (fp32)MouseMovement[0];
-	else
-		Delta = (fp32)MouseMovement[1];
+		if (m_bMouseQuadric)
+			Delta = FMath::Sign(Delta) * Delta * Delta;
 
-	GetPropertyValue(Value);
-	SetPropertyValue(Value + 0.01f * FMath::Sign(Delta)*Delta*Delta);
+		GetPropertyValue(Value);
+		SetPropertyValue(Value + m_MouseSensitivity * Delta);
+	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetWidgetProperties
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetFloat::SetWidgetProperties(const FPropertyTreeStringKey& Properties)
+{
+	Properties.GetValue("MOUSESENSITIVITY", m_MouseSensitivity);
+
+	return LSuperClass::SetWidgetProperties(Properties);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

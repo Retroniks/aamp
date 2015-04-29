@@ -169,7 +169,7 @@ class FPropertyWidgetFloat : public FPropertyWidgetTextBox
 	F_CLASS_DECLARE(FPropertyWidgetFloat, FPropertyWidgetTextBox);
 
 public:
-	FPropertyWidgetFloat() : m_bLocked(false) { }
+	FPropertyWidgetFloat() : m_bLocked(false), m_bMouseQuadric(true), m_MouseSensitivity(1.0f / 64.0f) { }
 
 	// Click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
@@ -178,8 +178,13 @@ public:
 	// Move event
 	virtual bool OnMouseMove(const FInputState&) override;
 
+	// Initialize widget
+	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&) override;
+
 private:
 	bool m_bLocked;
+	bool m_bMouseQuadric;
+	fp32 m_MouseSensitivity;
 };
 
 // ----------------------------------------------------------------

@@ -49,6 +49,8 @@ public:
 	void SetValue(int64 Value);
 	// Sets the value as a 32-bit float
 	void SetValue(fp32 Value);
+	// Sets the value as a 64-bit float
+	void SetValue(fp64 Value);
 	// Sets the value as a vector of 2 floats
 	void SetValue(const vec2& Value);
 	// Sets the value as a vector of 3 floats

@@ -77,14 +77,6 @@ bool FPropertyGrid::Construct(const FPropertyTreeStringKey& Properties)
 
 	m_ChangeEvent = Properties.GetValue<FString>("CHANGEEVENT", "");
 
-	if (Properties.IsContainer("TEMPLATE"))
-	{
-		const FPropertyTreeStringKey& Template = Properties.GetContainer("TEMPLATE");
-		const FPropertyTreeStringKey Empty;
-
-		SetTemplate(Template, Empty);
-	}
-
 	return true;
 }
 
@@ -109,10 +101,10 @@ void FPropertyGrid::Clear()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetTemplate
+// Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyGrid::SetTemplate(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties)
+void FPropertyGrid::Create(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties)
 {
 	m_TreeWidget->Clear();
 	m_DefaultProperties.Clear();
