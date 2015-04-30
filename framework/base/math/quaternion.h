@@ -214,13 +214,15 @@ FQuaternion<T> FQuaternion<T>::operator * (const FQuaternion<T>& q) const
 template <typename T>
 FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
 {
-	T VScale = 2 * (x*v.x + y*v.y + z*v.z);
-	T CScale = 2 * w;
-	T PScale = CScale * w - 1;
+	const T VScale = 2 * (x*v.x + y*v.y + z*v.z);
+	const T CScale = 2 * w;
+	const T PScale = CScale * w - 1;
 
-	return FVector3<T>(	PScale*v.x + VScale*x + CScale*(y*v.z - z*v.y),
-		            PScale*v.y + VScale*y + CScale*(z*v.x - x*v.z),
-		            PScale*v.z + VScale*z + CScale*(x*v.y - y*v.x) );
+	return FVector3<T>(
+		PScale*v.x + VScale*x + CScale*(y*v.z - z*v.y),
+		PScale*v.y + VScale*y + CScale*(z*v.x - x*v.z),
+		PScale*v.z + VScale*z + CScale*(x*v.y - y*v.x)
+	);
 }
 
 // ----------------------------------------------------------------
@@ -230,7 +232,7 @@ FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
 template <typename T>
 T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
 {
-	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+	return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 }
 
 // ----------------------------------------------------------------
