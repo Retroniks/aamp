@@ -228,7 +228,7 @@ FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
+T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
 }
@@ -238,7 +238,7 @@ static T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static FQuaternion<T> FQuaternion<T>::Negate(const FQuaternion<T>& q)
+FQuaternion<T> FQuaternion<T>::Negate(const FQuaternion<T>& q)
 {
 	auto Temp = q;
 	Temp.Negate();
@@ -250,7 +250,7 @@ static FQuaternion<T> FQuaternion<T>::Negate(const FQuaternion<T>& q)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static FQuaternion<T> FQuaternion<T>::Normalize(const FQuaternion<T>& q)
+FQuaternion<T> FQuaternion<T>::Normalize(const FQuaternion<T>& q)
 {
 	auto Temp = q;
 	Temp.Normalize();
