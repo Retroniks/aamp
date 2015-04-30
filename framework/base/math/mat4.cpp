@@ -342,9 +342,9 @@ void FMatrix4::RotateZ(fp32 Angle)
 // ----------------------------------------------------------------
 void FMatrix4::Rotate(const vec3& Origin, const vec3& Axis, fp32 Angle)
 {
-	quat Q(Axis, Angle);
-	mat4 R = Q.GetMatrix();
-	vec3 t = GetTranslation();
+	FQuaternion<fp32> Q(Axis, Angle);
+	const mat4 R = Q.GetMatrix();
+	const vec3 t = GetTranslation();
 
 	SetTranslation(t - Origin);
 	*this = R * *this;
