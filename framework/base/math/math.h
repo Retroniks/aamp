@@ -147,9 +147,9 @@ public:
 	static fp64 ArcTan2(fp64, fp64);
 
 	// Degrees to radians
-	static F_FORCEINLINE fp32 DegToRad(fp32 Deg) { return Deg * 0.01745329251f; }
+	template <typename T> static T DegToRad(T Deg) { return Deg * (T)0.01745329251; }
 	// Radians to degrees
-	static F_FORCEINLINE fp32 RadToDeg(fp32 Rad) { return Rad * 57.29577951f; }
+	template <typename T> static T RadToDeg(T Rad) { return Rad * (T)57.29577951; }
 
 	// ----------------------------------------------------------------
 	// Interpolation
