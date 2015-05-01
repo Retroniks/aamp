@@ -51,12 +51,12 @@ bool FSplitLayout::Construct(const FPropertyTreeStringKey& Properties)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Class:		FVerticalSplitLayout
+// Class:		FSplitLayoutVertical
 // Description: N/A
 // ----------------------------------------------------------------
-class FVerticalSplitLayout : public FSplitLayout
+class FSplitLayoutVertical : public FSplitLayout
 {
-	F_CLASS_DECLARE(FVerticalSplitLayout, FSplitLayout);
+	F_CLASS_DECLARE(FSplitLayoutVertical, FSplitLayout);
 
 public:
 	// Arrange children
@@ -65,13 +65,13 @@ public:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };
 
-F_CLASS_REGISTER(FVerticalSplitLayout);
+F_CLASS_REGISTER(FSplitLayoutVertical);
 
 // ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FVerticalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FSplitLayoutVertical::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	const int nChildren = GetNumChildren();
 	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");
@@ -102,7 +102,7 @@ void FVerticalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProces
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FVerticalSplitLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FSplitLayoutVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	const int nChildren = GetNumChildren();
 	ivec2 DesiredSize(0, 0);
@@ -123,12 +123,12 @@ ivec2 FVerticalSplitLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet,
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Class:		FHorizontalSplitLayout
+// Class:		FSplitLayoutHorizontal
 // Description: N/A
 // ----------------------------------------------------------------
-class FHorizontalSplitLayout : public FSplitLayout
+class FSplitLayoutHorizontal : public FSplitLayout
 {
-	F_CLASS_DECLARE(FHorizontalSplitLayout, FSplitLayout);
+	F_CLASS_DECLARE(FSplitLayoutHorizontal, FSplitLayout);
 
 public:
 	// Arrange children
@@ -137,13 +137,13 @@ public:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };
 
-F_CLASS_REGISTER(FHorizontalSplitLayout);
+F_CLASS_REGISTER(FSplitLayoutHorizontal);
 
 // ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FHorizontalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FSplitLayoutHorizontal::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	const int nChildren = GetNumChildren();
 	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");
@@ -174,7 +174,7 @@ void FHorizontalSplitLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProc
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FHorizontalSplitLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FSplitLayoutHorizontal::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
 	const int nChildren = GetNumChildren();
 	ivec2 DesiredSize(0, 0);
