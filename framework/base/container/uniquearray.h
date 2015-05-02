@@ -27,7 +27,7 @@ public:
 	// Removes the last element
 	void PopBack() { m_Array.PopBack(); }
 	// Returns true if the specified element exists in this set
-	bool Exists(const T& Elem) { return m_Array.BinarySearch(Elem, nullptr); }
+	bool Exists(const T& Elem) const { return m_Array.BinarySearch(Elem, nullptr); }
 
 	// Returns a reference to the i'th element
 	F_FORCEINLINE T& operator [] (int i) { return m_Array[i]; }
@@ -48,6 +48,10 @@ public:
 	F_FORCEINLINE bool IsEmpty() const { return m_Array.IsEmpty(); }
 	// Returns true if this array is non-empty
 	F_FORCEINLINE bool IsNonEmpty() const { return m_Array.IsNonEmpty(); }
+
+	// Compatibility with range-based for loops in C++11
+	const T* begin() const { return GetPtr(); }
+	const T* end() const { return GetPtr() + GetLength(); }
 
 private:
 	TArray m_Array;
@@ -77,7 +81,7 @@ template <typename T, typename TArray>
 bool FUniqueArray<T, TArray>::Remove(const T& Elem)
 {
 	int iPosition;
-	if (m_Array.BinarySearch(Elem, &iPosition))
+	if (!m_Array.BinarySearch(Elem, &iPosition))
 		return false;
 
 	m_Array.RemoveAt(iPosition);
