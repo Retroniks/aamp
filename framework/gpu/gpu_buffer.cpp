@@ -96,7 +96,7 @@ void FGpuBuffer::Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalDat
 
 	const bool bOldPendingDataNeedFree = m_PendingUpdate.m_bNeedFree;
 
-	if (LocalDataUsage == F_GPU_LOCALDATA_COPY)
+	if (LocalDataUsage == F_GPU_LOCALDATA_COPY && ByteWidth > 0)
 	{
 		void* pLocalDataCopy = new uint8 [ByteWidth];
 		FMemory::Copy(pLocalDataCopy, pLocalData, ByteWidth);
@@ -107,7 +107,7 @@ void FGpuBuffer::Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalDat
 	{
 		m_PendingUpdate.m_bNeedFree = true;
 	}
-	else //if (LocalDataUsage == F_RENDER_LOCALDATA_IS_STATIC)
+	else if (LocalDataUsage == F_GPU_LOCALDATA_STATIC)
 	{
 		m_PendingUpdate.m_bNeedFree = false;
 	}
