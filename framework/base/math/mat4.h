@@ -12,21 +12,21 @@
 #include "vec4.h"
 
 // ----------------------------------------------------------------
-// Class:		FMatrix4
+// Class:		FMatrix4x4
 // Description: 4x4 matrix stored as column major
 // ----------------------------------------------------------------
 template <typename T>
-class F_ALIGN(16) FMatrix4
+class F_ALIGN(16) FMatrix4x4
 {
 public:
 	// Construct an uninitialized matrix
-	FMatrix4();
+	FMatrix4x4();
 	// Construct from three column vectors
-	FMatrix4(const FVector3<T>& X, const FVector3<T>& Y, const FVector3<T>& Z);
+	FMatrix4x4(const FVector3<T>& X, const FVector3<T>& Y, const FVector3<T>& Z);
 	// Construct from four column vectors
-	FMatrix4(const FVector4<T>& X, const FVector4<T>& Y, const FVector4<T>& Z, const FVector4<T>& W);
+	FMatrix4x4(const FVector4<T>& X, const FVector4<T>& Y, const FVector4<T>& Z, const FVector4<T>& W);
 	// Construct from pointer to 16 floats in column order
-	explicit FMatrix4(const T* pMatrix);
+	explicit FMatrix4x4(const T* pMatrix);
 
 	// Set all elements to zero
 	void ConstructZero();
@@ -73,13 +73,13 @@ public:
 	void Transpose3x3();
 
 	// Returns the inverse
-	FMatrix4<T> GetInverse() const;
+	FMatrix4x4<T> GetInverse() const;
 	// Returns the inverse of an orthagonal matrix
-	FMatrix4<T> GetInverseOrthogonal() const;
+	FMatrix4x4<T> GetInverseOrthogonal() const;
 	// Returns the transpose
-	FMatrix4<T> GetTranspose() const;
+	FMatrix4x4<T> GetTranspose() const;
 	// Returns the transpose of upper left 3x3
-	FMatrix4<T> GetTranspose3x3() const;
+	FMatrix4x4<T> GetTranspose3x3() const;
 
 	// Returns true if this is an orthonormal matrix
 	bool IsOrthonormal() const;
@@ -128,20 +128,20 @@ public:
 	F_FORCEINLINE const T* operator [] (int i) const { return m_c[i]; }
 
 	// Matrix multiplication M = M*N
-	void operator *= (const FMatrix4<T>&);
+	void operator *= (const FMatrix4x4<T>&);
 	// Matrix multiplication M*M and returns the result
-	FMatrix4<T> operator * (const FMatrix4<T>&) const;
+	FMatrix4x4<T> operator * (const FMatrix4x4<T>&) const;
 	// Vector multiplication M*v with v.w = 1 and returns the result
 	FVector3<T> operator * (const FVector3<T>&) const;
 	// Vector multiplication M*v and returns the result
 	FVector4<T> operator * (const FVector4<T>&) const;
 	// Vector multiplication v*M with v.w = 1 and returns the result
-	template <typename T> friend FVector3<T> operator * (const FVector3<T>&, const FMatrix4<T>&);
+	template <typename T> friend FVector3<T> operator * (const FVector3<T>&, const FMatrix4x4<T>&);
 	// Vector multiplication v*M and returns the result
-	template <typename T> friend FVector4<T> operator * (const FVector4<T>&, const FMatrix4<T>&);
+	template <typename T> friend FVector4<T> operator * (const FVector4<T>&, const FMatrix4x4<T>&);
 
 	// Identity matrix
-	static FMatrix4<T> ms_Identity;
+	static FMatrix4x4<T> ms_Identity;
 
 private:
 	union
@@ -153,6 +153,6 @@ private:
 	};
 };
 
-typedef FMatrix4<fp32> mat4;
+typedef FMatrix4x4<fp32> mat4;
 
 #include "mat4.inl"

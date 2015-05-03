@@ -8,7 +8,7 @@
 
 #include "vec3.h"
 
-template <typename T> class FMatrix4;
+template <typename T> class FMatrix4x4;
 
 // ----------------------------------------------------------------
 // Class:		FLineSegment
@@ -36,7 +36,7 @@ public:
 	const vec3& GetEnd() const { return m_End; }
 
 	// Returns a transformed lined segment
-	FLineSegment GetTransformed(const class FMatrix4<fp32>&) const;
+	FLineSegment GetTransformed(const class FMatrix4x4<fp32>&) const;
 
 private:
 	vec3 m_Direction;

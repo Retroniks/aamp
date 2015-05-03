@@ -42,7 +42,7 @@ public:
 	// Returns the conjugate
 	FQuaternion<T> GetConjugate() const { return FQuaternion<T>(-x, -y, -z, w); }
 	// Returns a 4x4 matrix with the same transform
-	FMatrix4<T> GetMatrix() const;
+	FMatrix4x4<T> GetMatrix() const;
 
 	// Addition
 	FQuaternion<T> operator + (const FQuaternion<T>& q) const { return FQuaternion<T>(x + q.x, y + q.y, z + q.z, w + q.w); }
@@ -158,7 +158,7 @@ void FQuaternion<T>::Normalize()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T> FQuaternion<T>::GetMatrix() const
+FMatrix4x4<T> FQuaternion<T>::GetMatrix() const
 {
 	const T xx = x * x;
 	const T xy = x * y;
@@ -170,7 +170,7 @@ FMatrix4<T> FQuaternion<T>::GetMatrix() const
 	const T zz = z * z;
 	const T zw = z * w;
 
-	FMatrix4<T> M;
+	FMatrix4x4<T> M;
 
 	M[0][0] = 1 - 2 * ( yy + zz );
 	M[1][0] =     2 * ( xy - zw );

@@ -16,23 +16,23 @@
 const fp64 MAT4_INVERSE_EPSILON = 1e-14;
 
 template <typename T>
-FMatrix4<T> FMatrix4<T>::ms_Identity(FVector4<T>(1,0,0,0), FVector4<T>(0,1,0,0), FVector4<T>(0,0,1,0), FVector4<T>(0,0,0,1));
+FMatrix4x4<T> FMatrix4x4<T>::ms_Identity(FVector4<T>(1,0,0,0), FVector4<T>(0,1,0,0), FVector4<T>(0,0,1,0), FVector4<T>(0,0,0,1));
 
 // ----------------------------------------------------------------
-// Function:	FMatrix4
+// Function:	FMatrix4x4
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T>::FMatrix4()
+FMatrix4x4<T>::FMatrix4x4()
 {
 }
 
 // ----------------------------------------------------------------
-// Function:	FMatrix4
+// Function:	FMatrix4x4
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T>::FMatrix4(const FVector3<T>& X, const FVector3<T>& Y, const FVector3<T>& Z)
+FMatrix4x4<T>::FMatrix4x4(const FVector3<T>& X, const FVector3<T>& Y, const FVector3<T>& Z)
 {
 	ConstructIdentity();
 	SetColumnV3(0, X);
@@ -41,11 +41,11 @@ FMatrix4<T>::FMatrix4(const FVector3<T>& X, const FVector3<T>& Y, const FVector3
 }
 
 // ----------------------------------------------------------------
-// Function:	FMatrix4
+// Function:	FMatrix4x4
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T>::FMatrix4(const FVector4<T>& X, const FVector4<T>& Y, const FVector4<T>& Z, const FVector4<T>& W)
+FMatrix4x4<T>::FMatrix4x4(const FVector4<T>& X, const FVector4<T>& Y, const FVector4<T>& Z, const FVector4<T>& W)
 {
 	SetColumnV4(0, X);
 	SetColumnV4(1, Y);
@@ -54,11 +54,11 @@ FMatrix4<T>::FMatrix4(const FVector4<T>& X, const FVector4<T>& Y, const FVector4
 }
 
 // ----------------------------------------------------------------
-// Function:	FMatrix4
+// Function:	FMatrix4x4
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T>::FMatrix4(const T* pMatrix)
+FMatrix4x4<T>::FMatrix4x4(const T* pMatrix)
 {
 	for (int y = 0; y < 4; y++)
 		for (int x = 0; x < 4; x++)
@@ -70,7 +70,7 @@ FMatrix4<T>::FMatrix4(const T* pMatrix)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::operator *= (const FMatrix4<T>& M)
+void FMatrix4x4<T>::operator *= (const FMatrix4x4<T>& M)
 {
 	*this = *this * M;
 }
@@ -80,9 +80,9 @@ void FMatrix4<T>::operator *= (const FMatrix4<T>& M)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T> FMatrix4<T>::operator * (const FMatrix4<T>& M) const
+FMatrix4x4<T> FMatrix4x4<T>::operator * (const FMatrix4x4<T>& M) const
 {
-	FMatrix4<T> R;
+	FMatrix4x4<T> R;
 
 #ifdef MAT4_USE_V128
 	v128_MulM(
@@ -109,7 +109,7 @@ FMatrix4<T> FMatrix4<T>::operator * (const FMatrix4<T>& M) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector3<T> FMatrix4<T>::operator * (const FVector3<T>& v) const
+FVector3<T> FMatrix4x4<T>::operator * (const FVector3<T>& v) const
 {
 	return FVector3<T>(v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0] + m_c[3][0],
 	            v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1] + m_c[3][1],
@@ -121,7 +121,7 @@ FVector3<T> FMatrix4<T>::operator * (const FVector3<T>& v) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector4<T> FMatrix4<T>::operator * (const FVector4<T>& v) const
+FVector4<T> FMatrix4x4<T>::operator * (const FVector4<T>& v) const
 {
 #ifdef MAT4_USE_V128
 	return v128_MulVT(m_c128[0], m_c128[1], m_c128[2], m_c128[3], v.v);
@@ -138,7 +138,7 @@ FVector4<T> FMatrix4<T>::operator * (const FVector4<T>& v) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector3<T> operator * (const FVector3<T>& v, const FMatrix4<T>& M)
+FVector3<T> operator * (const FVector3<T>& v, const FMatrix4x4<T>& M)
 {
 	return FVector3<T>(v.x*M.m_c[0][0] + v.y*M.m_c[0][1] + v.z*M.m_c[0][2] + M.m_c[0][3],
 	            v.x*M.m_c[1][0] + v.y*M.m_c[1][1] + v.z*M.m_c[1][2] + M.m_c[1][3],
@@ -150,7 +150,7 @@ FVector3<T> operator * (const FVector3<T>& v, const FMatrix4<T>& M)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector4<T> operator * (const FVector4<T>& v, const FMatrix4<T>& M)
+FVector4<T> operator * (const FVector4<T>& v, const FMatrix4x4<T>& M)
 {
 #ifdef MAT4_USE_V128
 	return v128_MulV(M.m_c128[0], M.m_c128[1], M.m_c128[2], M.m_c128[3], v.v);
@@ -167,7 +167,7 @@ FVector4<T> operator * (const FVector4<T>& v, const FMatrix4<T>& M)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector3<T> FMatrix4<T>::VectorMultiply3x3(const FVector3<T>& v) const
+FVector3<T> FMatrix4x4<T>::VectorMultiply3x3(const FVector3<T>& v) const
 {
 	return FVector3<T>(v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0],
 	            v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1],
@@ -179,7 +179,7 @@ FVector3<T> FMatrix4<T>::VectorMultiply3x3(const FVector3<T>& v) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector3<T> FMatrix4<T>::VectorMultiply3x3Transpose(const FVector3<T>& v) const
+FVector3<T> FMatrix4x4<T>::VectorMultiply3x3Transpose(const FVector3<T>& v) const
 {
 	return FVector3<T>(v.x*m_c[0][0] + v.y*m_c[0][1] + v.z*m_c[0][2],
 	            v.x*m_c[1][0] + v.y*m_c[1][1] + v.z*m_c[1][2],
@@ -191,7 +191,7 @@ FVector3<T> FMatrix4<T>::VectorMultiply3x3Transpose(const FVector3<T>& v) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructZero()
+void FMatrix4x4<T>::ConstructZero()
 {
 	FMemory::Zero(m_c, sizeof(m_c));
 }
@@ -201,7 +201,7 @@ void FMatrix4<T>::ConstructZero()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructIdentity()
+void FMatrix4x4<T>::ConstructIdentity()
 {
 	m_c[0][1] = m_c[0][2] = m_c[0][3] = 0;
 	m_c[1][0] = m_c[1][2] = m_c[1][3] = 0;
@@ -215,7 +215,7 @@ void FMatrix4<T>::ConstructIdentity()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructScaling(const FVector3<T>& Scaling)
+void FMatrix4x4<T>::ConstructScaling(const FVector3<T>& Scaling)
 {
 	ConstructIdentity();
 
@@ -229,7 +229,7 @@ void FMatrix4<T>::ConstructScaling(const FVector3<T>& Scaling)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructRotationX(T Angle)
+void FMatrix4x4<T>::ConstructRotationX(T Angle)
 {
 	T Sin;
 	T Cos;
@@ -246,7 +246,7 @@ void FMatrix4<T>::ConstructRotationX(T Angle)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructRotationY(T Angle)
+void FMatrix4x4<T>::ConstructRotationY(T Angle)
 {
 	T Sin;
 	T Cos;
@@ -263,7 +263,7 @@ void FMatrix4<T>::ConstructRotationY(T Angle)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructRotationZ(T Angle)
+void FMatrix4x4<T>::ConstructRotationZ(T Angle)
 {
 	T Sin;
 	T Cos;
@@ -281,7 +281,7 @@ void FMatrix4<T>::ConstructRotationZ(T Angle)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructRotationXYZ(T AngleX, T AngleY, T AngleZ)
+void FMatrix4x4<T>::ConstructRotationXYZ(T AngleX, T AngleY, T AngleZ)
 {
 	ConstructRotationX(AngleX);
 	RotateY(AngleY);
@@ -293,7 +293,7 @@ void FMatrix4<T>::ConstructRotationXYZ(T AngleX, T AngleY, T AngleZ)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::ConstructTranslation(const FVector3<T>& Translation)
+void FMatrix4x4<T>::ConstructTranslation(const FVector3<T>& Translation)
 {
 	ConstructIdentity();
 	SetTranslation(Translation);
@@ -304,9 +304,9 @@ void FMatrix4<T>::ConstructTranslation(const FVector3<T>& Translation)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::Translate(const FVector3<T>& Translation)
+void FMatrix4x4<T>::Translate(const FVector3<T>& Translation)
 {
-	FMatrix4<T> M;
+	FMatrix4x4<T> M;
 	M.ConstructTranslation(Translation);
 
 	*this = *this * M;
@@ -317,9 +317,9 @@ void FMatrix4<T>::Translate(const FVector3<T>& Translation)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::Scale(const FVector3<T>& Scaling)
+void FMatrix4x4<T>::Scale(const FVector3<T>& Scaling)
 {
-	FMatrix4<T> M;
+	FMatrix4x4<T> M;
 	M.ConstructScaling(Scaling);
 
 	*this = *this * M;
@@ -330,9 +330,9 @@ void FMatrix4<T>::Scale(const FVector3<T>& Scaling)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::RotateX(T Angle)
+void FMatrix4x4<T>::RotateX(T Angle)
 {
-	FMatrix4<T> M;
+	FMatrix4x4<T> M;
 	M.ConstructRotationX(Angle);
 
 	*this = *this * M;
@@ -343,9 +343,9 @@ void FMatrix4<T>::RotateX(T Angle)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::RotateY(T Angle)
+void FMatrix4x4<T>::RotateY(T Angle)
 {
-	FMatrix4<T> M;
+	FMatrix4x4<T> M;
 	M.ConstructRotationY(Angle);
 
 	*this = *this * M;
@@ -356,9 +356,9 @@ void FMatrix4<T>::RotateY(T Angle)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::RotateZ(T Angle)
+void FMatrix4x4<T>::RotateZ(T Angle)
 {
-	FMatrix4<T> M;
+	FMatrix4x4<T> M;
 	M.ConstructRotationZ(Angle);
 
 	*this = *this * M;
@@ -369,10 +369,10 @@ void FMatrix4<T>::RotateZ(T Angle)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::Rotate(const FVector3<T>& Origin, const FVector3<T>& Axis, T Angle)
+void FMatrix4x4<T>::Rotate(const FVector3<T>& Origin, const FVector3<T>& Axis, T Angle)
 {
 	FQuaternion<T> Q(Axis, Angle);
-	const FMatrix4<T> R = Q.GetMatrix();
+	const FMatrix4x4<T> R = Q.GetMatrix();
 	const FVector3<T> t = GetTranslation();
 
 	SetTranslation(t - Origin);
@@ -385,7 +385,7 @@ void FMatrix4<T>::Rotate(const FVector3<T>& Origin, const FVector3<T>& Axis, T A
 // Description: Code from DOOM 3 SDK
 // ----------------------------------------------------------------
 template <typename T>
-bool FMatrix4<T>::Inverse()
+bool FMatrix4x4<T>::Inverse()
 {
 	T det, invDet;
 
@@ -470,7 +470,7 @@ bool FMatrix4<T>::Inverse()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::InverseOrthogonal()
+void FMatrix4x4<T>::InverseOrthogonal()
 {
 	FVector3<T> Translation = GetTranslation();
 	FVector3<T> NewTranslation(
@@ -488,7 +488,7 @@ void FMatrix4<T>::InverseOrthogonal()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::Transpose()
+void FMatrix4x4<T>::Transpose()
 {
 //	mTranspose(Translation, Translation[0], Translation[1], Translation[2], Translation[3]);
 
@@ -510,7 +510,7 @@ void FMatrix4<T>::Transpose()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FMatrix4<T>::Transpose3x3()
+void FMatrix4x4<T>::Transpose3x3()
 {
 	T Tmp;
 
@@ -530,9 +530,9 @@ void FMatrix4<T>::Transpose3x3()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T> FMatrix4<T>::GetInverse() const
+FMatrix4x4<T> FMatrix4x4<T>::GetInverse() const
 {
-	FMatrix4<T> M = *this;
+	FMatrix4x4<T> M = *this;
 	F_VERIFY( M.Inverse() );
 	return M;
 }
@@ -542,9 +542,9 @@ FMatrix4<T> FMatrix4<T>::GetInverse() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T> FMatrix4<T>::GetInverseOrthogonal() const
+FMatrix4x4<T> FMatrix4x4<T>::GetInverseOrthogonal() const
 {
-	FMatrix4<T> M = *this;
+	FMatrix4x4<T> M = *this;
 	M.InverseOrthogonal();
 	return M;
 }
@@ -554,9 +554,9 @@ FMatrix4<T> FMatrix4<T>::GetInverseOrthogonal() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T> FMatrix4<T>::GetTranspose() const
+FMatrix4x4<T> FMatrix4x4<T>::GetTranspose() const
 {
-	FMatrix4<T> M;
+	FMatrix4x4<T> M;
 
 	for (int i = 0; i < 4; i++)
 	{
@@ -574,9 +574,9 @@ FMatrix4<T> FMatrix4<T>::GetTranspose() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FMatrix4<T> FMatrix4<T>::GetTranspose3x3() const
+FMatrix4x4<T> FMatrix4x4<T>::GetTranspose3x3() const
 {
-	FMatrix4<T> M = *this;
+	FMatrix4x4<T> M = *this;
 	M.Transpose3x3();
 	return M;
 }
@@ -586,7 +586,7 @@ FMatrix4<T> FMatrix4<T>::GetTranspose3x3() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FMatrix4<T>::IsOrthonormal() const
+bool FMatrix4x4<T>::IsOrthonormal() const
 {
 	const FVector3<T> x = GetXAxis();
 	const FVector3<T> y = GetYAxis();
