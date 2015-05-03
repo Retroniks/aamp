@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/cpu/v128.h>
 #include "vec3.h"
 #include "vec4.h"
 
@@ -136,21 +135,16 @@ public:
 	// Vector multiplication M*v and returns the result
 	FVector4<T> operator * (const FVector4<T>&) const;
 	// Vector multiplication v*M with v.w = 1 and returns the result
-	template <typename T> friend FVector3<T> operator * (const FVector3<T>&, const FMatrix4x4<T>&);
+	template <typename T2> friend FVector3<T2> operator * (const FVector3<T2>&, const FMatrix4x4<T2>&);
 	// Vector multiplication v*M and returns the result
-	template <typename T> friend FVector4<T> operator * (const FVector4<T>&, const FMatrix4x4<T>&);
+	template <typename T2> friend FVector4<T2> operator * (const FVector4<T2>&, const FMatrix4x4<T2>&);
 
 	// Identity matrix
 	static FMatrix4x4<T> ms_Identity;
 
 private:
-	union
-	{
-		// 4 columns of 4 floats
-		T m_c[4][4];
-		// 4 columns of v128
-		v128 m_c128[4];
-	};
+	// 4 columns of 4 floats
+	T m_c[4][4];
 };
 
 typedef FMatrix4x4<fp32> mat4;

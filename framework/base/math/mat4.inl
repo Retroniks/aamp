@@ -8,11 +8,6 @@
 #include "quaternion.h"
 #include "mat4.h"
 
-//#define MAT4_USE_V128
-#ifdef MAT4_USE_V128
-#	include <framework/base/cpu/v128util.h>
-#endif
-
 const fp64 MAT4_INVERSE_EPSILON = 1e-14;
 
 template <typename T>
@@ -84,13 +79,6 @@ FMatrix4x4<T> FMatrix4x4<T>::operator * (const FMatrix4x4<T>& M) const
 {
 	FMatrix4x4<T> R;
 
-#ifdef MAT4_USE_V128
-	v128_MulM(
-		M.m_c128[0], M.m_c128[1], M.m_c128[2], M.m_c128[3],
-		m_c128[0], m_c128[1], m_c128[2], m_c128[3],
-		R.m_c128[0], R.m_c128[1], R.m_c128[2], R.m_c128[3]
-	);
-#else
 	for (int i = 0; i < 4; i++)
 		for (int j = 0; j < 4; j++)
 		{
@@ -99,7 +87,6 @@ FMatrix4x4<T> FMatrix4x4<T>::operator * (const FMatrix4x4<T>& M) const
 			for (int a = 0; a < 4; a++)
 				R.m_c[i][j] += m_c[a][j] * M.m_c[i][a];
 		}
-#endif
 
 	return R;
 }
@@ -111,9 +98,11 @@ FMatrix4x4<T> FMatrix4x4<T>::operator * (const FMatrix4x4<T>& M) const
 template <typename T>
 FVector3<T> FMatrix4x4<T>::operator * (const FVector3<T>& v) const
 {
-	return FVector3<T>(v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0] + m_c[3][0],
-	            v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1] + m_c[3][1],
-	            v.x*m_c[0][2] + v.y*m_c[1][2] + v.z*m_c[2][2] + m_c[3][2]);
+	return FVector3<T>(
+		v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0] + m_c[3][0],
+		v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1] + m_c[3][1],
+		v.x*m_c[0][2] + v.y*m_c[1][2] + v.z*m_c[2][2] + m_c[3][2]
+	);
 }
 
 // ----------------------------------------------------------------
@@ -123,43 +112,41 @@ FVector3<T> FMatrix4x4<T>::operator * (const FVector3<T>& v) const
 template <typename T>
 FVector4<T> FMatrix4x4<T>::operator * (const FVector4<T>& v) const
 {
-#ifdef MAT4_USE_V128
-	return v128_MulVT(m_c128[0], m_c128[1], m_c128[2], m_c128[3], v.v);
-#else
-	return FVector4<T>(v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0] + v.w*m_c[3][0],
-	            v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1] + v.w*m_c[3][1],
-	            v.x*m_c[0][2] + v.y*m_c[1][2] + v.z*m_c[2][2] + v.w*m_c[3][2],
-	            v.x*m_c[0][3] + v.y*m_c[1][3] + v.z*m_c[2][3] + v.w*m_c[3][3]);
-#endif
+	return FVector4<T>(
+		v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0] + v.w*m_c[3][0],
+		v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1] + v.w*m_c[3][1],
+		v.x*m_c[0][2] + v.y*m_c[1][2] + v.z*m_c[2][2] + v.w*m_c[3][2],
+		v.x*m_c[0][3] + v.y*m_c[1][3] + v.z*m_c[2][3] + v.w*m_c[3][3]
+	);
 }
 
 // ----------------------------------------------------------------
 // Function:	operator *
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T>
-FVector3<T> operator * (const FVector3<T>& v, const FMatrix4x4<T>& M)
+template <typename T2>
+FVector3<T2> operator * (const FVector3<T2>& v, const FMatrix4x4<T2>& M)
 {
-	return FVector3<T>(v.x*M.m_c[0][0] + v.y*M.m_c[0][1] + v.z*M.m_c[0][2] + M.m_c[0][3],
-	            v.x*M.m_c[1][0] + v.y*M.m_c[1][1] + v.z*M.m_c[1][2] + M.m_c[1][3],
-	            v.x*M.m_c[2][0] + v.y*M.m_c[2][1] + v.z*M.m_c[2][2] + M.m_c[2][3]);
+	return FVector3<T2>(
+		v.x*M.m_c[0][0] + v.y*M.m_c[0][1] + v.z*M.m_c[0][2] + M.m_c[0][3],
+		v.x*M.m_c[1][0] + v.y*M.m_c[1][1] + v.z*M.m_c[1][2] + M.m_c[1][3],
+		v.x*M.m_c[2][0] + v.y*M.m_c[2][1] + v.z*M.m_c[2][2] + M.m_c[2][3]
+	);
 }
 
 // ----------------------------------------------------------------
 // Function:	operator *
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T>
-FVector4<T> operator * (const FVector4<T>& v, const FMatrix4x4<T>& M)
+template <typename T2>
+FVector4<T2> operator * (const FVector4<T2>& v, const FMatrix4x4<T2>& M)
 {
-#ifdef MAT4_USE_V128
-	return v128_MulV(M.m_c128[0], M.m_c128[1], M.m_c128[2], M.m_c128[3], v.v);
-#else
-	return FVector4<T>(v.x*M.m_c[0][0] + v.y*M.m_c[0][1] + v.z*M.m_c[0][2] + v.w*M.m_c[0][3],
-	            v.x*M.m_c[1][0] + v.y*M.m_c[1][1] + v.z*M.m_c[1][2] + v.w*M.m_c[1][3],
-	            v.x*M.m_c[2][0] + v.y*M.m_c[2][1] + v.z*M.m_c[2][2] + v.w*M.m_c[2][3],
-	            v.x*M.m_c[3][0] + v.y*M.m_c[3][1] + v.z*M.m_c[3][2] + v.w*M.m_c[3][3]);
-#endif
+	return FVector4<T2>(
+		v.x*M.m_c[0][0] + v.y*M.m_c[0][1] + v.z*M.m_c[0][2] + v.w*M.m_c[0][3],
+	    v.x*M.m_c[1][0] + v.y*M.m_c[1][1] + v.z*M.m_c[1][2] + v.w*M.m_c[1][3],
+	    v.x*M.m_c[2][0] + v.y*M.m_c[2][1] + v.z*M.m_c[2][2] + v.w*M.m_c[2][3],
+	    v.x*M.m_c[3][0] + v.y*M.m_c[3][1] + v.z*M.m_c[3][2] + v.w*M.m_c[3][3]
+	);
 }
 
 // ----------------------------------------------------------------
@@ -169,9 +156,11 @@ FVector4<T> operator * (const FVector4<T>& v, const FMatrix4x4<T>& M)
 template <typename T>
 FVector3<T> FMatrix4x4<T>::VectorMultiply3x3(const FVector3<T>& v) const
 {
-	return FVector3<T>(v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0],
-	            v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1],
-	            v.x*m_c[0][2] + v.y*m_c[1][2] + v.z*m_c[2][2]);
+	return FVector3<T>(
+		v.x*m_c[0][0] + v.y*m_c[1][0] + v.z*m_c[2][0],
+		v.x*m_c[0][1] + v.y*m_c[1][1] + v.z*m_c[2][1],
+		v.x*m_c[0][2] + v.y*m_c[1][2] + v.z*m_c[2][2]
+	);
 }
 
 // ----------------------------------------------------------------
@@ -181,9 +170,11 @@ FVector3<T> FMatrix4x4<T>::VectorMultiply3x3(const FVector3<T>& v) const
 template <typename T>
 FVector3<T> FMatrix4x4<T>::VectorMultiply3x3Transpose(const FVector3<T>& v) const
 {
-	return FVector3<T>(v.x*m_c[0][0] + v.y*m_c[0][1] + v.z*m_c[0][2],
-	            v.x*m_c[1][0] + v.y*m_c[1][1] + v.z*m_c[1][2],
-	            v.x*m_c[2][0] + v.y*m_c[2][1] + v.z*m_c[2][2]);
+	return FVector3<T>(
+		v.x*m_c[0][0] + v.y*m_c[0][1] + v.z*m_c[0][2],
+		v.x*m_c[1][0] + v.y*m_c[1][1] + v.z*m_c[1][2],
+		v.x*m_c[2][0] + v.y*m_c[2][1] + v.z*m_c[2][2]
+	);
 }
 
 // ----------------------------------------------------------------
