@@ -225,7 +225,7 @@ void FProperty::SetValue(const ivec4& Value)
 // Function:	SetValue
 // Description: N/A
 // ----------------------------------------------------------------
-void FProperty::SetValue(const FMatrix4& Value)
+void FProperty::SetValue(const mat4& Value)
 {
 	Clear();
 
@@ -315,7 +315,7 @@ bool FProperty::SetValue(LType Type, const FString& String)
 				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
 				&k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
 				&k[8], &k[9], &k[10], &k[11], &k[12], &k[13], &k[14], &k[15]) == 16;
-			SetValue(FMatrix4(k));
+			SetValue(mat4(k));
 			break;
 		}
 		case T_STRING:
@@ -543,11 +543,11 @@ bool FProperty::GetValue(ivec4& rValue) const
 // Function:	GetValue
 // Description: N/A
 // ----------------------------------------------------------------
-bool FProperty::GetValue(FMatrix4& rValue) const
+bool FProperty::GetValue(mat4& rValue) const
 {
 	if (m_Type == T_MAT4)
 	{
-		rValue = FMatrix4(m_Value_Mat4);
+		rValue = mat4(m_Value_Mat4);
 		return true;
 	}
 
@@ -686,7 +686,7 @@ void FProperty::operator = (const FProperty& Other)
 			SetValue(vec4(Other.m_Value_Vec4[0], Other.m_Value_Vec4[1], Other.m_Value_Vec4[2], Other.m_Value_Vec4[3]));
 			break;
 		case T_MAT4:
-			SetValue(FMatrix4(Other.m_Value_Mat4));
+			SetValue(mat4(Other.m_Value_Mat4));
 			break;
 		case T_STRING:
 			SetValue(Other.m_Value_pString);

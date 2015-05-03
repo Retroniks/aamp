@@ -82,7 +82,7 @@ void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3&
 // Function:	GetTransformed
 // Description: N/A
 // ----------------------------------------------------------------
-FLineSegment FLineSegment::GetTransformed(const FMatrix4& Transform) const
+FLineSegment FLineSegment::GetTransformed(const FMatrix4<fp32>& Transform) const
 {
 	return FLineSegment(Transform * m_Start, Transform * m_End);
 }

@@ -16,7 +16,7 @@
 // Function:	GetCameraVectors
 // Description: N/A
 // ----------------------------------------------------------------
-void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
+void FVectorMath::GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
 	rUp = ViewMat.GetRowV3(1);
 	rFwd = -ViewMat.GetRowV3(2);
@@ -27,7 +27,7 @@ void FVectorMath::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rR
 // Function:	GetMatrixEulerAngles
 // Description: N/A
 // ----------------------------------------------------------------
-void FVectorMath::GetMatrixEulerAngles(const FMatrix4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ)
+void FVectorMath::GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ)
 {
 	rAngleX = FMath::ArcTan2(Mat[2][1], Mat[2][2]);
 	rAngleY = FMath::ArcTan2(-Mat[2][0], FMath::Sqrt(Mat[2][1]*Mat[2][1] + Mat[2][2]*Mat[2][2]));

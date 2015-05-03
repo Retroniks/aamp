@@ -140,7 +140,7 @@ void FCamera::Look(const vec2& Delta)
 // Function:	SetMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-void FCamera::SetMatrix(const FMatrix4& Mat)
+void FCamera::SetMatrix(const mat4& Mat)
 {
 	SetUp(Mat.GetYAxis());
 	SetForward(Mat.GetZAxis());
@@ -167,7 +167,7 @@ void FCamera::UpdateMatrices()
 // Function:	GetMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-const FMatrix4& FCamera::GetMatrix()
+const mat4& FCamera::GetMatrix()
 {
 	UpdateMatrices();
 	return m_Mat;
@@ -177,7 +177,7 @@ const FMatrix4& FCamera::GetMatrix()
 // Function:	GetViewMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-const FMatrix4& FCamera::GetViewMatrix()
+const mat4& FCamera::GetViewMatrix()
 {
 	UpdateMatrices();
 	return m_ViewMat;

@@ -36,9 +36,9 @@ class FVectorMath
 {
 public:
 	// Returns the world-space forward, right, and up vectors from a view matrix
-	static void GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
+	static void GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 	// Returns the euler angles of an rotation matrix
-	static void GetMatrixEulerAngles(const FMatrix4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ);
+	static void GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ);
 
 	// Look-at matrix
 	static mat4 ConstructLookAtMatrix(const vec3& View, const vec3& Up);

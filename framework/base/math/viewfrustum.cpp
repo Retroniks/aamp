@@ -21,7 +21,7 @@ FViewFrustum::FViewFrustum()
 // Function:	Extract
 // Description: N/A
 // ----------------------------------------------------------------
-void FViewFrustum::Extract(const FMatrix4& VPMat, const vec3& ViewOrigin, bool bNear, bool bFar)
+void FViewFrustum::Extract(const mat4& VPMat, const vec3& ViewOrigin, bool bNear, bool bFar)
 {
 	const fp32* pVPMat = VPMat.GetPtr();
 

@@ -58,7 +58,7 @@ public:
 	// Sets the value as a vector of 4 floats
 	void SetValue(const vec4& Value);
 	// Sets the value as a 4x4 matrix
-	void SetValue(const FMatrix4& Value);
+	void SetValue(const mat4& Value);
 	// Sets the value as a vector of 2 integers
 	void SetValue(const ivec2& Value);
 	// Sets the value as a vector of 3 integers
@@ -93,7 +93,7 @@ public:
 	// Gets the value as a vec4 and returns true on success
 	bool GetValue(vec4& rValue) const;
 	// Gets the value as a FMatrix4 and returns true on success
-	bool GetValue(FMatrix4& rValue) const;
+	bool GetValue(mat4& rValue) const;
 	// Gets the value as a ivec2 and returns true on success
 	bool GetValue(ivec2& rValue) const;
 	// Gets the value as a ivec3 and returns true on success

@@ -29,8 +29,8 @@ public:
 	void SetPosition(const vec3&);
 	void SetMatrix(const mat4&);
 
-	const FMatrix4&	GetMatrix();
-	const FMatrix4&	GetViewMatrix();
+	const mat4&	GetMatrix();
+	const mat4&	GetViewMatrix();
 	const vec3& GetForward() const { return m_Forward; }
 	const vec3& GetPosition() const { return m_Position; }
 	vec3 GetUp() const { return m_Up; }
@@ -40,8 +40,8 @@ private:
 	void UpdateMatrices();
 
 protected:
-	FMatrix4 m_Mat;
-	FMatrix4 m_ViewMat;
+	mat4 m_Mat;
+	mat4 m_ViewMat;
 
 	vec3 m_Up;
 	vec3 m_Forward;
