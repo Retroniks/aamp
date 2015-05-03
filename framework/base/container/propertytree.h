@@ -33,8 +33,8 @@ public:
 
 	// Delete contents
 	void Delete();
-	// Duplicate node
-	FPropertyNode<TKEY> Duplicate() const;
+	// Clone node
+	FPropertyNode<TKEY> Clone() const;
 
 	// Returns true if this is a container node
 	bool IsContainer() const { return m_pContainer != nullptr; }
@@ -83,17 +83,17 @@ void FPropertyNode<TKEY>::Delete()
 }
 
 // ----------------------------------------------------------------
-// Function:	Duplicate
+// Function:	Clone
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKEY>
-FPropertyNode<TKEY> FPropertyNode<TKEY>::Duplicate() const
+FPropertyNode<TKEY> FPropertyNode<TKEY>::Clone() const
 {
 	FPropertyNode<TKEY> Copy;
 
 	if (m_nArrayLength > 0)
 	{
-		// Duplicate property array
+		// Clone property array
 		Copy.m_nArrayLength = m_nArrayLength;
 		Copy.m_pProperty = new FProperty[m_nArrayLength];
 
@@ -102,12 +102,12 @@ FPropertyNode<TKEY> FPropertyNode<TKEY>::Duplicate() const
 	}
 	else if (m_pProperty)
 	{
-		// Duplicate property
+		// Clone property
 		Copy.m_pProperty = new FProperty(*m_pProperty);
 	}
 	else if (m_pContainer)
 	{
-		// Duplicate container
+		// Clone container
 		Copy.m_pContainer = new FPropertyTree<TKEY>(*m_pContainer);
 	}
 
@@ -301,7 +301,7 @@ void FPropertyTree<TKEY>::Join(const FPropertyTree<TKEY>& Parent)
 template <typename TKEY>
 void FPropertyTree<TKEY>::SetNode(LKeyCRef Key, const LNode& Node)
 {
-	m_Nodes[Key] = Node.Duplicate();
+	m_Nodes[Key] = Node.Clone();
 }
 
 // ----------------------------------------------------------------
