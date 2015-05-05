@@ -137,7 +137,7 @@ FSharedPtr<FWidget> FArrangedWidget::FindParent(const FStringHash& Name) const
 	if (Parent)
 		return Parent->GetArranged().FindParent(Name);
 
-	return FSharedPtr<FWidget>();
+	return nullptr;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -417,7 +417,7 @@ FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
 		return Widget;
 	}
 
-	return FSharedPtr<FWidget>();
+	return nullptr;
 }
 
 // ----------------------------------------------------------------

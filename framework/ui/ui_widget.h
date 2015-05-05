@@ -255,5 +255,5 @@ FSharedPtr<T> FArrangedWidget::FindParent() const
 	if (Parent)
 		return Parent->GetArranged().FindParent<T>();
 
-	return FSharedPtr<T>();
+	return nullptr;
 }

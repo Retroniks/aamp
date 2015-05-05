@@ -345,7 +345,7 @@ FSharedPtr<FNetSocketTCP> FNetSocketTCP::Accept()
 {
 	F_ASSERT(m_hSocket != INVALID_SOCKET);
 	F_ERROR_NOTIMPLEMENTED;
-	return FSharedPtr<FNetSocketTCP>();
+	return nullptr;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -64,7 +64,7 @@ public:
 	// Scancode event
 	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	// Called when begin dragging
-	virtual FSharedPtr<FWidget> OnDragSelectable() { return FSharedPtr<FWidget>(); }
+	virtual FSharedPtr<FWidget> OnDragSelectable() { return nullptr; }
 
 	// Selects this widget
 	void Select(FUserInterface*, FWidgetSelectMode);

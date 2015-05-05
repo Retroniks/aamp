@@ -262,7 +262,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 void FSelectableWidgetGroup::SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bInvokeEvent)
 {
 	if (!SelectFromUserData(GetThis(), UserData, Mode, bInvokeEvent))
-		Select(FSharedPtr<FSelectableWidget>(), F_WIDGET_SELECT_MODE_SET, bInvokeEvent);
+		Select(nullptr, F_WIDGET_SELECT_MODE_SET, bInvokeEvent);
 }
 
 // ----------------------------------------------------------------
@@ -310,7 +310,7 @@ FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 			return Selectable;
 	}
 
-	return FSharedPtr<FSelectableWidget>();
+	return nullptr;
 }
 
 // ----------------------------------------------------------------

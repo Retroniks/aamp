@@ -535,7 +535,7 @@ FSharedPtr<FWidget> FUserInterface::FindHoveredWidget()
 	if (m_RootWidget)
 		return FindHoveredWidgetHelper(m_RootWidget);
 
-	return FSharedPtr<FWidget>();
+	return nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -563,7 +563,7 @@ FSharedPtr<FWidget> FUserInterface::FindHoveredWidgetHelper(const FWidget* pWidg
 		return pWidget->GetThis();
 	}
 
-	return FSharedPtr<FWidget>();
+	return nullptr;
 }
 
 // ----------------------------------------------------------------

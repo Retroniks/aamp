@@ -285,7 +285,7 @@ FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 	}
 
 	if (iStartEntry == nEntries)
-		return FSharedPtr<DWorld>();
+		return nullptr;
 
 	FSharedPtr<DWorld> World(new DWorld);
 

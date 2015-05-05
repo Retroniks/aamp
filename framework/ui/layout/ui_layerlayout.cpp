@@ -149,7 +149,7 @@ void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // ----------------------------------------------------------------
 void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
 {
-	AddLayer(Widget, FSharedPtr<FWidget>(), FLayer::LAYERSIZERULE_FILL, 0);
+	AddLayer(Widget, nullptr, FLayer::LAYERSIZERULE_FILL, 0);
 }
 
 // ----------------------------------------------------------------

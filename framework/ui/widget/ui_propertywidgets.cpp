@@ -337,12 +337,12 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 		{
 			// Enter: Update value and kill focus
 			SetPropertyValueFromString(m_TextBox->GetText());
-			pUI->SetFocusedWidget(FSharedPtr<FWidget>());
+			pUI->SetFocusedWidget(nullptr);
 		}
 		else if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
 		{
 			// Esc: Kill focus
-			pUI->SetFocusedWidget(FSharedPtr<FWidget>());
+			pUI->SetFocusedWidget(nullptr);
 		}
 	}
 

@@ -277,7 +277,7 @@ public:
 		if (m_pRefCount && m_pRefCount->GetHardCount() > 0)
 			return FSharedPtr<T>(m_pPtr, m_pRefCount);
 		else
-			return FSharedPtr<T>();
+			return nullptr;
 	}
 
 	// ----------------------------------------------------------------
