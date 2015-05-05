@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <framework/base/base.h>
 #include "refcount.h"
 
