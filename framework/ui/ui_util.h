@@ -24,7 +24,7 @@ protected:
 		if (Widget->IsClass<T>())
 			OnWidget(Widget);
 
-		FSharedPtr<FCompoundWidget> CompoundWidget = Widget.DynamicCast<FCompoundWidget>();
+		FSharedPtr<FCompoundWidget> CompoundWidget = FDynamicCast<FCompoundWidget>(Widget);
 		if (CompoundWidget)
 		{
 			FArray< FSharedPtr<FWidget> > Children;

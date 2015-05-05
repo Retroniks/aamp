@@ -51,7 +51,7 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, bool bShare)
 	m_bDebugContext = true;
 #endif
 	m_bFirstPageFlip = true;
-	m_pWindow = safe_cast<FWindow_SDL>(pWindow)->GetSDLWindow();
+	m_pWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
 	if (m_bDebugContext)

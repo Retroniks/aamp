@@ -18,8 +18,9 @@ F_CLASS_REGISTER(FTreeWidget);
 // ----------------------------------------------------------------
 static FSharedPtr<FWidget> GetWrappedWidget(const FSharedPtr<FWidget>& Widget)
 {
-	if (Widget->IsClass<FTreeWidget>())
-		return Widget.DynamicCast<FTreeWidget>()->GetRootWidget();
+	const auto TreeWidget = FDynamicCast<FTreeWidget>(Widget);
+	if (TreeWidget)
+		return TreeWidget->GetRootWidget();
 
 	return Widget;
 }
@@ -248,7 +249,7 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 {
 	for (int i = 0; i < m_Children.GetLength(); i++)
 	{
-		FSharedPtr<FTreeWidget> ChildTree = m_Children[i].DynamicCast<FTreeWidget>();
+		FSharedPtr<FTreeWidget> ChildTree = FDynamicCast<FTreeWidget>(m_Children[i]);
 
 		if (ChildTree && ChildTree->ExpandTo(Widget))
 		{
@@ -280,7 +281,7 @@ void FTreeWidget::DeselectChildren(FUserInterface* pUI)
 		if (m_Children[i]->IsClass<FTreeWidget>())
 		{
 			// Child is a subtree, recurse into it
-			FTreeWidget* pTreeWidget = safe_cast<FTreeWidget>(m_Children[i].GetPtr());
+			FTreeWidget* pTreeWidget = FSafeCast<FTreeWidget>(m_Children[i].GetPtr());
 			pTreeWidget->DeselectChildren(pUI);
 
 			// Deselect this level widget
@@ -306,7 +307,7 @@ void FTreeWidget::GetFlattenedArray(FArray< FSharedPtr<FWidget> >& rList)
 		{
 			if (m_Children[i]->IsClass<FTreeWidget>())
 			{
-				FTreeWidget* pTreeWidget = safe_cast<FTreeWidget>(m_Children[i].GetPtr());
+				FTreeWidget* pTreeWidget = FSafeCast<FTreeWidget>(m_Children[i].GetPtr());
 				pTreeWidget->GetFlattenedArray(rList);
 			}
 			else
@@ -332,7 +333,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 	{
 		if (FlattenedList[i] == CurrentlySelected)
 		{
-			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i - 1].DynamicCast<FSelectableWidget>();
+			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(FlattenedList[i - 1]);
 			if (NewSelected)
 			{
 				NewSelected->Select(pUI, SelectEvent->GetMode());
@@ -361,7 +362,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 	{
 		if (FlattenedList[i] == CurrentlySelected)
 		{
-			FSharedPtr<FSelectableWidget> NewSelected = FlattenedList[i + 1].DynamicCast<FSelectableWidget>();
+			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(FlattenedList[i + 1]);
 			if (NewSelected)
 			{
 				NewSelected->Select(pUI, SelectEvent->GetMode());
@@ -383,7 +384,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 	const FSharedPtr<FWidget> Parent = SelectedArranged.GetParent().Lock();
 	const FArrangedWidget& ParentArranged = Parent->GetArranged();
 
-	FSharedPtr<FTreeWidget> ParentTreeWidget = Parent.DynamicCast<FTreeWidget>();
+	FSharedPtr<FTreeWidget> ParentTreeWidget = FDynamicCast<FTreeWidget>(Parent);
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 
 	if (ParentTreeWidget)
@@ -400,7 +401,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 			else
 				Root = GetWrappedWidget( Parent );
 
-			FSharedPtr<FSelectableWidget> Selectable = Root.DynamicCast<FSelectableWidget>();
+			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(Root);
 			if (Selectable)
 				Selectable->Select(pUI, SelectEvent->GetMode());
 		}
@@ -418,7 +419,7 @@ bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidge
 	const FArrangedWidget& SelectedArranged = Event->GetSource()->GetArranged();
 	const FSharedPtr<FWidget> Parent = SelectedArranged.GetParent().Lock();
 
-	FSharedPtr<FTreeWidget> ParentTreeWidget = Parent.DynamicCast<FTreeWidget>();
+	FSharedPtr<FTreeWidget> ParentTreeWidget = FDynamicCast<FTreeWidget>(Parent);
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 
 	if (ParentTreeWidget)
@@ -467,7 +468,7 @@ bool FTreeWidget::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidge
 
 		for (int i = iMin; i <= iMax; i++)
 		{
-			FSharedPtr<FSelectableWidget> Selectable = FlatArray[i].DynamicCast<FSelectableWidget>();
+			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(FlatArray[i]);
 			if (Selectable)
 			{
 				Selectable->Select(pUI, Mode);

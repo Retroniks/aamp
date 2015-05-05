@@ -51,36 +51,6 @@ public:
 		return Hash;
 	}
 
-	template <typename TCLASS>
-	TCLASS* SafeCast()
-	{
-		F_ASSERT2(IsClass<TCLASS>(), "Illegal pointer cast");
-		return static_cast<TCLASS*>(this);
-	}
-
-	template <typename TCLASS>
-	const TCLASS* SafeCast() const
-	{
-		F_ASSERT2(IsClass<TCLASS>(), "Illegal pointer cast");
-		return static_cast<const TCLASS*>(this);
-	}
-
-	template <typename TCLASS>
-	TCLASS* DynamicCast()
-	{
-		if (IsClass<TCLASS>())
-			return static_cast<TCLASS*>(this);
-		return nullptr;
-	}
-
-	template <typename TCLASS>
-	const TCLASS* DynamicCast() const
-	{
-		if (IsClass<TCLASS>())
-			return static_cast<const TCLASS*>(this);
-		return nullptr;
-	}
-
 	FClassWP GetThisWeak() const { return m_This; }
 	FClassSP GetThis() const { return m_This.Lock(); }
 
@@ -138,7 +108,29 @@ FSharedPtr<T> FClassFactory::Create()
 	FClass* pClass = new T;
 	FClassSP Class(pClass);
 	Class->ClassConstruct(Class);
-	return Class.StaticCast<T>();
+	return FSafeCast<T>(Class);
+}
+
+// ----------------------------------------------------------------
+// Function:	FDynamicCast
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+T* FDynamicCast(FClass* pClass)
+{
+	if (pClass != nullptr && pClass->IsClass<T>())
+		return static_cast<T*>(pClass);
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	FDynamicCast
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+T* FDynamicCast(const FClass* pClass)
+{
+	return FDynamicCast<T>((FClass*)pClass);
 }
 
 // ----------------------------------------------------------------

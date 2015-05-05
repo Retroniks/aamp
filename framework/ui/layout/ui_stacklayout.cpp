@@ -155,7 +155,7 @@ bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetE
 	{
 		if (GetChild(iChild) == CurrentlySelected)
 		{
-			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild - 1).DynamicCast<FSelectableWidget>();
+			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(GetChild(iChild - 1));
 			if (NewSelected)
 			{
 				NewSelected->Select(pUI, SelectEvent->GetMode());
@@ -183,7 +183,7 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 	{
 		if (GetChild(iChild) == CurrentlySelected)
 		{
-			FSharedPtr<FSelectableWidget> NewSelected = GetChild(iChild + 1).DynamicCast<FSelectableWidget>();
+			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(GetChild(iChild + 1));
 			if (NewSelected)
 			{
 				NewSelected->Select(pUI, SelectEvent->GetMode());
@@ -229,7 +229,7 @@ bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidg
 
 		for (int i = iMin; i <= iMax; i++)
 		{
-			FSharedPtr<FSelectableWidget> Selectable = m_Children[i].DynamicCast<FSelectableWidget>();
+			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(m_Children[i]);
 			if (Selectable)
 			{
 				Selectable->Select(pUI, Mode);

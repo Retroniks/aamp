@@ -74,7 +74,7 @@ public:
 	{
 		if (p.m_pPtr && p.m_pRefCount)
 		{
-			m_pPtr = safe_cast<T>(p.m_pPtr);
+			m_pPtr = FSafeCast<T>(p.m_pPtr);
 			m_pRefCount = p.m_pRefCount;
 			m_pRefCount->IncrementHard();
 		}
@@ -145,48 +145,6 @@ public:
 		return m_pRefCount->GetHardCount();
 	}
 
-	// ----------------------------------------------------------------
-	// Function:	SafeCast
-	// Description: N/A
-	// ----------------------------------------------------------------
-	template <typename T2>
-	FSharedPtr<T2> SafeCast() const
-	{
-		if (m_pPtr && m_pRefCount)
-			return FSharedPtr<T2>(safe_cast<T2>(m_pPtr), m_pRefCount);
-		else
-			return FSharedPtr<T2>();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	StaticCast
-	// Description: N/A
-	// ----------------------------------------------------------------
-	template <typename T2>
-	FSharedPtr<T2> StaticCast() const
-	{
-		if (m_pPtr && m_pRefCount)
-			return FSharedPtr<T2>(static_cast<T2*>(m_pPtr), m_pRefCount);
-		else
-			return FSharedPtr<T2>();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	DynamicCast
-	// Description: N/A
-	// ----------------------------------------------------------------
-	template <typename T2>
-	FSharedPtr<T2> DynamicCast() const
-	{
-		if (m_pPtr && m_pRefCount)
-		{
-			T2* pPtr = m_pPtr->template DynamicCast<T2>();
-			if (pPtr)
-				return FSharedPtr<T2>(pPtr, m_pRefCount);
-		}
-		return FSharedPtr<T2>();
-	}
-
 	F_FORCEINLINE T&	operator * () const { return *m_pPtr; }
 	F_FORCEINLINE T* 	operator -> () const { return m_pPtr; }
 	F_FORCEINLINE bool 	operator <  (const FWeakPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
@@ -199,7 +157,8 @@ public:
 	F_FORCEINLINE T* GetPtr () const { return m_pPtr; }
 
 private:
-	template <typename T0, typename T1>	friend FSharedPtr<T0> safe_cast(const FSharedPtr<T1>&);
+	template <typename T0, typename T1>	friend FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>&);
+	template <typename T0, typename T1>	friend FSharedPtr<T0> FDynamicCast(const FSharedPtr<T1>&);
 
 	T* m_pPtr;
 	FReferenceCount* m_pRefCount;
@@ -353,11 +312,28 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Function:	safe_cast
+// Function:	FSafeCast
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FSharedPtr<T0> safe_cast(const FSharedPtr<T1>& Object)
+FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>& Object)
 {
-	return FSharedPtr<T0>( safe_cast<T0>(Object.m_pPtr), Object.m_pRefCount );
+	if (Object)
+		return FSharedPtr<T0>(FSafeCast<T0>(Object.m_pPtr), Object.m_pRefCount);
+	else
+		return FSharedPtr<T0>();
+}
+
+// ----------------------------------------------------------------
+// Function:	FDynamicCast
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T0, typename T1>
+FSharedPtr<T0> FDynamicCast(const FSharedPtr<T1>& Object)
+{
+	T0* pPtr = FDynamicCast<T0>(Object.m_pPtr);
+	if (pPtr)
+		return FSharedPtr<T0>(pPtr, Object.m_pRefCount);
+
+	return FSharedPtr<T0>();
 }

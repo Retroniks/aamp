@@ -135,8 +135,8 @@ bool FDiskBrowser::Construct(const FPropertyTreeStringKey& Properties)
 		return false;
 
 	// Find widgets
-	m_pPathWidget = FindChild("FDiskBrowser.Path")->SafeCast<FTextBox>();
-	m_pFileListWidget = FindChild("FDiskBrowser.FileList")->SafeCast<FListView>();
+	m_pPathWidget = FSafeCast<FTextBox>(FindChild("FDiskBrowser.Path"));
+	m_pFileListWidget = FSafeCast<FListView>(FindChild("FDiskBrowser.FileList"));
 
 	// Register events
 	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
@@ -319,7 +319,7 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FInputEvent& InputEvent = Event.DynamicCast<FWidgetEvent_Input>()->GetInputEvent();
+	const FInputEvent& InputEvent = FSafeCast<FWidgetEvent_Input>(Event)->GetInputEvent();
 
 	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
 	{

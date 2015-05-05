@@ -478,7 +478,7 @@ bool FMenuBar::Event_OnClickMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 // ----------------------------------------------------------------
 bool FMenuBar::Event_OnHoverMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	if (m_MenuBarItem && m_MenuBarItem->IsMenuOpen() && m_MenuBarItem.StaticCast<FWidget>() != Event->GetSource())
+	if (m_MenuBarItem && m_MenuBarItem->IsMenuOpen() && m_MenuBarItem.GetPtr() != Event->GetSource().GetPtr())
 		OpenMenu(pUI, Event->GetSource());
 
 	return true;

@@ -31,7 +31,7 @@ public:
 
 	void OnDestroy()
 	{
-		safe_cast<FGpuContext_OpenGL>(m_pContext)->AddToDeleteQueue(this);
+		FSafeCast<FGpuContext_OpenGL>(m_pContext)->AddToDeleteQueue(this);
 	}
 };
 

@@ -61,24 +61,20 @@ template <typename T> F_FORCEINLINE T FAlignDown(T Value, int Alignment) { retur
 template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b = c; }
 
 // ----------------------------------------------------------------
-// Function:	safe_cast
+// Function:	FSafeCast
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T0, typename T1> F_FORCEINLINE T0* safe_cast(T1* pObject)
-{
-	return (T0*)safe_cast<const T0>((const T1*)pObject);
-}
-
-// ----------------------------------------------------------------
-// Function:	safe_cast
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T0, typename T1> F_FORCEINLINE const T0* safe_cast(const T1* pObject)
+template <typename T0, typename T1> F_FORCEINLINE T0* FSafeCast(T1* pObject)
 {
 #if defined F_NATIVE_RTTI
-	T0* Casted = dynamic_cast<T0*>(pObject);
-	F_ASSERT2(Casted != nullptr, "Invalid safe_cast");
-	return Casted;
+	if (pObject != nullptr)
+	{
+		T0* pCasted = dynamic_cast<T0*>(pObject);
+		F_ASSERT2(pCasted != nullptr, "Invalid FSafeCast");
+		return pCasted;
+	}
+	else
+		return nullptr;
 #else
 	return static_cast<T0*>(pObject);
 #endif

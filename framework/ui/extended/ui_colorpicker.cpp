@@ -542,7 +542,7 @@ bool FColorPicker::Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FInputEvent& InputEvent = Event.DynamicCast<FWidgetEvent_Input>()->GetInputEvent();
+	const FInputEvent& InputEvent = FSafeCast<FWidgetEvent_Input>(Event)->GetInputEvent();
 
 	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
 	{

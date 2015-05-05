@@ -96,7 +96,7 @@ void FSelectableWidget::SelectFromMouseEvent(FUserInterface* pUI, const FInputSt
 {
 	if (CheckMultiSelectModifier(InputState, true))
 	{
-		FSharedPtr<FSelectableWidget> From = pUI->GetPreviousFocusedWidget().DynamicCast<FSelectableWidget>();
+		FSharedPtr<FSelectableWidget> From = FSafeCast<FSelectableWidget>(pUI->GetPreviousFocusedWidget());
 		FSharedPtr<FSelectableWidget> To = GetThis();
 
 		// Select a range
