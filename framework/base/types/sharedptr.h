@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <cstddef>
 #include <framework/base/base.h>
 #include "refcount.h"
 
@@ -27,7 +26,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE FSharedPtr(std::nullptr_t = nullptr) : m_pPtr(nullptr), m_pRefCount(nullptr)
+	F_FORCEINLINE FSharedPtr(decltype(nullptr) = nullptr) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 	}
 
@@ -154,8 +153,8 @@ public:
 	F_FORCEINLINE bool operator <  (const FSharedPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
 	F_FORCEINLINE bool operator == (const FSharedPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
 	F_FORCEINLINE bool operator != (const FSharedPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
-	F_FORCEINLINE bool operator == (std::nullptr_t) const { return m_pRefCount == nullptr; }
-	F_FORCEINLINE bool operator != (std::nullptr_t) const { return m_pRefCount != nullptr; }
+	F_FORCEINLINE bool operator == (decltype(nullptr)) const { return m_pRefCount == nullptr; }
+	F_FORCEINLINE bool operator != (decltype(nullptr)) const { return m_pRefCount != nullptr; }
 	F_FORCEINLINE operator T* () const { return m_pPtr; }
 	F_FORCEINLINE T* GetPtr () const { return m_pPtr; }
 
