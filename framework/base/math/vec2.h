@@ -137,7 +137,7 @@ template <typename T>
 T FVector2<T>::NormalizeSafe()
 {
 	const T Length = (T)FMath::Sqrt(x * x + y * y);
-	if (Length > 1e-8f)
+	if (Length > (T)1e-8)
 	{
 		const T LengthRcp = FMath::Rcp(Length);
 		x *= LengthRcp;

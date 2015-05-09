@@ -8,7 +8,6 @@
 
 #include <framework/base/stream/stream.h>
 #include <framework/base/cpu/v128.h>
-#include <framework/base/cpu/v128util.h>
 #include "vec3.h"
 
 // ----------------------------------------------------------------
