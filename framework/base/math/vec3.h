@@ -28,7 +28,7 @@ public:
 	// Construct from a pointer to three scalars
 	F_FORCEINLINE explicit FVector3(T* p) { x = *p++; y = *p++; z = *p; }
 	// Typecast a vector of another type
-	template <class T2> explicit F_FORCEINLINE FVector3(const FVector3<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; }
+	template <typename T2> explicit F_FORCEINLINE FVector3(const FVector3<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; }
 
 	// operator -
 	F_FORCEINLINE FVector3<T> operator - () const { return FVector3(-x, -y, -z); }

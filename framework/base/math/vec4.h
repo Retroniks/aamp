@@ -36,7 +36,7 @@ public:
 	// Constrcut from a 3-dimensional vector representing x, y, z and a scalar representing w
 	F_FORCEINLINE explicit FVector4(const FVector3<T>& xyz, T w = 1) { x = xyz.x; y = xyz.y; z = xyz.z; this->w = w; }
 	// Typecast a vector of another type
-	template <class T2> explicit F_FORCEINLINE FVector4(const FVector4<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; w = (T)a.w; }
+	template <typename T2> explicit F_FORCEINLINE FVector4(const FVector4<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; w = (T)a.w; }
 
 	// operator -
 	F_FORCEINLINE FVector4<T> operator - () const { return FVector4(-x, -y, -z, -w); }

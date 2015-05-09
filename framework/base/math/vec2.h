@@ -27,7 +27,7 @@ public:
 	// Construct from a pointer to two scalars
 	F_FORCEINLINE explicit FVector2(T* p) { x = *p++; y = *p; }
 	// Typecast a vector of another type
-	template <class T2> explicit F_FORCEINLINE FVector2(const FVector2<T2>& a) { x = (T)a.x; y = (T)a.y; }
+	template <typename T2> explicit F_FORCEINLINE FVector2(const FVector2<T2>& a) { x = (T)a.x; y = (T)a.y; }
 
 	// operator -
 	F_FORCEINLINE FVector2<T> operator - () const { return FVector2(-x, -y); }
