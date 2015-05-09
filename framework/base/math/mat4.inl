@@ -61,6 +61,19 @@ FMatrix4x4<T>::FMatrix4x4(const T* pMatrix)
 }
 
 // ----------------------------------------------------------------
+// Function:	FMatrix4x4
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+template <typename T2>
+FMatrix4x4<T>::FMatrix4x4(const FMatrix4x4<T2>& M)
+{
+	for (int y = 0; y < 4; y++)
+		for (int x = 0; x < 4; x++)
+			m_c[y][x] = (T)M[y][x];
+}
+
+// ----------------------------------------------------------------
 // Function:	operator *=
 // Description: N/A
 // ----------------------------------------------------------------
@@ -515,6 +528,49 @@ void FMatrix4x4<T>::Transpose3x3()
 		}
 	}
 }
+// ----------------------------------------------------------------
+// Function:	OrthoNormalize
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FMatrix4x4<T>::OrthoNormalize()
+{
+	FVector3<T> x = GetXAxis();
+	FVector3<T> y = GetYAxis();
+	FVector3<T> z = GetZAxis();
+
+	x.Normalize();
+	y = FVector3<T>::OrthoNormalize(y, x);
+	z = FVector3<T>::Cross(x, y);
+
+	SetXAxis(x);
+	SetYAxis(y);
+	SetZAxis(z);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsOrthonormal
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+bool FMatrix4x4<T>::IsOrthonormal() const
+{
+	const FVector3<T> x = GetXAxis();
+	const FVector3<T> y = GetYAxis();
+	const FVector3<T> z = GetZAxis();
+
+	if (!x.IsNormalized() || !y.IsNormalized() || !z.IsNormalized())
+		return false;
+
+	if (!x.IsOrthogonal(y))
+		return false;
+	if (!x.IsOrthogonal(z))
+		return false;
+	if (!y.IsOrthogonal(z))
+		return false;
+
+	return true;
+}
 
 // ----------------------------------------------------------------
 // Function:	GetInverse
@@ -570,28 +626,4 @@ FMatrix4x4<T> FMatrix4x4<T>::GetTranspose3x3() const
 	FMatrix4x4<T> M = *this;
 	M.Transpose3x3();
 	return M;
-}
-
-// ----------------------------------------------------------------
-// Function:	IsOrthonormal
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-bool FMatrix4x4<T>::IsOrthonormal() const
-{
-	const FVector3<T> x = GetXAxis();
-	const FVector3<T> y = GetYAxis();
-	const FVector3<T> z = GetZAxis();
-
-	if (!x.IsNormalized() || !y.IsNormalized() || !z.IsNormalized())
-		return false;
-
-	if (!x.IsOrthogonal(y))
-		return false;
-	if (!x.IsOrthogonal(z))
-		return false;
-	if (!y.IsOrthogonal(z))
-		return false;
-
-	return true;
 }

@@ -26,6 +26,8 @@ public:
 	FMatrix4x4(const FVector4<T>& X, const FVector4<T>& Y, const FVector4<T>& Z, const FVector4<T>& W);
 	// Construct from pointer to 16 floats in column order
 	explicit FMatrix4x4(const T* pMatrix);
+	// Typecast a vector of another type
+	template <typename T2> explicit FMatrix4x4(const FMatrix4x4<T2>&);
 
 	// Set all elements to zero
 	void ConstructZero();
@@ -70,6 +72,10 @@ public:
 	void Transpose();
 	// Transpose upper left 3x3 matrix
 	void Transpose3x3();
+	// Makes the upper 3x3 vectors normalized and orthogonal to each other
+	void OrthoNormalize();
+	// Returns true if this is an orthonormal matrix
+	bool IsOrthonormal() const;
 
 	// Returns the inverse
 	FMatrix4x4<T> GetInverse() const;
@@ -79,9 +85,6 @@ public:
 	FMatrix4x4<T> GetTranspose() const;
 	// Returns the transpose of upper left 3x3
 	FMatrix4x4<T> GetTranspose3x3() const;
-
-	// Returns true if this is an orthonormal matrix
-	bool IsOrthonormal() const;
 
 	// Set xyz in the specified row
 	F_FORCEINLINE void SetRowV3(int i, const FVector3<T>& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; }
