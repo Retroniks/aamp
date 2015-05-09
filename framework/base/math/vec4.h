@@ -87,8 +87,8 @@ public:
 	// Returns the xyz components
 	FVector3<T> GetXYZ() const { return FVector3<T>(x, y, z); }
 
-	// Normalize xyz
-	F_FORCEINLINE void Normalize3();
+	// Normalize xyz and return the previous length
+	F_FORCEINLINE T Normalize3();
 	// Divide by w
 	F_FORCEINLINE void NormalizeW();
 
@@ -121,7 +121,7 @@ public:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVector4<T>::Normalize3()
+T FVector4<T>::Normalize3()
 {
 	const T Length = (T)FMath::Sqrt(x * x + y * y + z * z);
 	F_ASSERT(Length > 0);
@@ -130,6 +130,8 @@ void FVector4<T>::Normalize3()
 	x *= LengthRcp;
 	y *= LengthRcp;
 	z *= LengthRcp;
+
+	return Length;
 }
 
 // ----------------------------------------------------------------

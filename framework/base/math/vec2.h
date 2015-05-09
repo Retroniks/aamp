@@ -88,10 +88,10 @@ public:
 
 	// Component-wise multiplication
 	void ComponentMultiply(const FVector2<T>& a) { x *= a.x; y *= a.y; }
-	// Normalize 
-	void Normalize();
-	// Normalize with zero-length safe check
-	void NormalizeSafe();
+	// Normalize and return the previous length
+	T Normalize();
+	// Normalize with zero-length safe check and return the previous length
+	T NormalizeSafe();
 
 	// Returns the dot product
 	F_FORCEINLINE static T Dot(const FVector2<T>& a, const FVector2<T>& b);
@@ -117,7 +117,7 @@ public:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVector2<T>::Normalize()
+T FVector2<T>::Normalize()
 {
 	const T Length = (T)FMath::Sqrt(x * x + y * y);
 	F_ASSERT(Length > 0);
@@ -125,6 +125,8 @@ void FVector2<T>::Normalize()
 	const T LengthRcp = FMath::Rcp(Length);
 	x *= LengthRcp;
 	y *= LengthRcp;
+
+	return Length;
 }
 
 // ----------------------------------------------------------------
@@ -132,7 +134,7 @@ void FVector2<T>::Normalize()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVector2<T>::NormalizeSafe()
+T FVector2<T>::NormalizeSafe()
 {
 	const T Length = (T)FMath::Sqrt(x * x + y * y);
 	if (Length > 1e-8f)
@@ -141,6 +143,8 @@ void FVector2<T>::NormalizeSafe()
 		x *= LengthRcp;
 		y *= LengthRcp;
 	}
+
+	return Length;
 }
 
 // ----------------------------------------------------------------

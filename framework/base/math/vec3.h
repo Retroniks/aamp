@@ -87,10 +87,10 @@ public:
 	// Returns true if this vector is considered orthagonal to the other given vector
 	bool IsOrthogonal(const FVector3<T>& v) const { return FMath::Abs(Dot(*this, v)) < 0.001f; }
 
-	// Normalize 
-	void Normalize();
-	// Normalize with zero-length safe check
-	void NormalizeSafe();
+	// Normalize and return the previous length
+	T Normalize();
+	// Normalize with zero-length safe check and return the previous length
+	T NormalizeSafe();
 
 	// Returns the dot product
 	F_FORCEINLINE static T Dot(const FVector3<T>& a, const FVector3<T>& b);
@@ -120,7 +120,7 @@ public:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVector3<T>::Normalize()
+T FVector3<T>::Normalize()
 {
 	const T Length = (T)FMath::Sqrt(x * x + y * y + z * z);
 	F_ASSERT(Length > 0);
@@ -129,6 +129,8 @@ void FVector3<T>::Normalize()
 	x *= LengthRcp;
 	y *= LengthRcp;
 	z *= LengthRcp;
+
+	return Length;
 }
 
 // ----------------------------------------------------------------
@@ -136,7 +138,7 @@ void FVector3<T>::Normalize()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVector3<T>::NormalizeSafe()
+T FVector3<T>::NormalizeSafe()
 {
 	const T Length = (T)FMath::Sqrt(x * x + y * y + z * z);
 	if (Length > 1e-8f)
@@ -146,6 +148,8 @@ void FVector3<T>::NormalizeSafe()
 		y *= LengthRcp;
 		z *= LengthRcp;
 	}
+
+	return Length;
 }
 
 // ----------------------------------------------------------------
