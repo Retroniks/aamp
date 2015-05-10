@@ -67,12 +67,12 @@ typename FPlane<T>::LPlaneClassification FPlane<T>::Classify(const FPlane<T>& Pl
 	if (GetNormal() == Plane.GetNormal())
 	{
 		if (GetDistance() == Plane.GetDistance())
-			return PLANECLASS_COPLANAR;
+			return LPlaneClassification::COPLANAR;
 		else
-			return PLANECLASS_PARALLEL;
+			return LPlaneClassification::PARALLEL;
 	}
 
-	return PLANECLASS_CUTS;
+	return LPlaneClassification::CUTS;
 }
 
 // ----------------------------------------------------------------
@@ -85,9 +85,9 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>&
 	const T Distance = GetDistanceTo(Point);
 
 	if (Distance >= 0)
-		return CLASS_INFRONT;
+		return LObjectClassification::INFRONT;
 	else
-		return CLASS_BEHIND;
+		return LObjectClassification::BEHIND;
 }
 
 // ----------------------------------------------------------------
@@ -105,20 +105,20 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FBoundBox& B
 
 	for (int i = 0; i < 8; i++)
 	{
-		int Class = Classify(v[i]);
+		LObjectClassification Class = Classify(v[i]);
 
-		if (Class == CLASS_INFRONT)
+		if (Class == LObjectClassification::INFRONT)
 			nPositive++;
 		else
 			nNegative++;
 	}
 
 	if (nPositive > 0 && nNegative == 0)
-		return CLASS_INFRONT;
+		return LObjectClassification::INFRONT;
 	else if (nPositive == 0 && nNegative > 0)
-		return CLASS_BEHIND;
+		return LObjectClassification::BEHIND;
 	else
-		return CLASS_CUTS;
+		return LObjectClassification::CUTS;
 }
 
 // ----------------------------------------------------------------
@@ -147,21 +147,21 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>*
 
 	// Check if coplanar
 	if (MaxDNeg < EpsilonCoplanar && MaxDPos < EpsilonCoplanar)
-		return CLASS_COPLANAR;
+		return LObjectClassification::COPLANAR;
 
 	// Check if infront or behind
 	if (nPositive == nVertices)
-		return CLASS_INFRONT;
+		return LObjectClassification::INFRONT;
 	else if (nPositive == 0)
-		return CLASS_BEHIND;
+		return LObjectClassification::BEHIND;
 
 	// The polygon cuts the plane
 	if (MaxDPos > MaxDNeg && MaxDNeg < EpsilonCut)
-		return CLASS_INFRONT;
+		return LObjectClassification::INFRONT;
 	else if (MaxDNeg > MaxDPos && MaxDPos < EpsilonCut)
-		return CLASS_BEHIND;
+		return LObjectClassification::BEHIND;
 	else
-		return CLASS_CUTS;
+		return LObjectClassification::CUTS;
 }
 
 // ----------------------------------------------------------------

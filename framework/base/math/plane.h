@@ -17,19 +17,19 @@ template <typename T>
 class F_ALIGN(16) FPlane
 {
 public:
-	enum LPlaneClassification
+	enum class LPlaneClassification
 	{
-		PLANECLASS_COPLANAR,
-		PLANECLASS_PARALLEL,
-		PLANECLASS_CUTS,
+		COPLANAR,
+		PARALLEL,
+		CUTS,
 	};
 
-	enum LObjectClassification
+	enum class LObjectClassification
 	{
-		CLASS_COPLANAR,
-		CLASS_INFRONT,
-		CLASS_BEHIND,
-		CLASS_CUTS
+		COPLANAR,
+		INFRONT,
+		BEHIND,
+		CUTS
 	};
 
 	// Construct an invalid plane
