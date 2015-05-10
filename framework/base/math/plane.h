@@ -61,10 +61,12 @@ public:
 	void SetCoefficients(const FVector4<T>& Coefficients) { m_Coefficients = Coefficients; }
 	// Returns the plane coefficients
 	F_FORCEINLINE const FVector4<T>& GetCoefficients() const { return m_Coefficients; }
-	// Returns normal
+	// Returns the plane normal
 	FVector3<T> GetNormal() const { return m_Coefficients.GetXYZ(); }
 	// Returns the closest point on this plane to the specified point
 	FVector3<T> GetClosestPoint(const FVector3<T>& Point) const;
+	// Returns an arbitrary point on the plane
+	FVector3<T> GetArbitraryPoint() const { return m_Coefficients.GetXYZ() * -m_Coefficients.w; }
 	// Returns the distance to the origin
 	T GetDistance() const { return m_Coefficients.w; }
 	// Returns the distance to the specified point
@@ -75,9 +77,9 @@ public:
 	// Returns one of the plane coefficients
 	T& operator [] (int i) { return m_Coefficients[i]; }
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FPlane& p) { return s >> p.m_Coefficients; }
+	friend FInputStream& operator >> (FInputStream& s, FPlane<T>& p) { return s >> p.m_Coefficients; }
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FPlane& p) { return s << p.m_Coefficients; }
+	friend FOutputStream& operator << (FOutputStream& s, const FPlane<T>& p) { return s << p.m_Coefficients; }
 
 private:
 	FVector4<T> m_Coefficients;
