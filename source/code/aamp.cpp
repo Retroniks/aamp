@@ -106,7 +106,7 @@ public:
 	bool GetPreviousSong(FString& rFile);
 
 	int GetCurrent() const { return m_iCurrentOrder; }
-	int GetNumSongs() const { return m_Songs.GetLength(); }
+	int GetNumSongs() const { return m_Songs.GetNum(); }
 	const FString& GetSong(int iSong) const { return m_Songs[m_OrderTable[iSong]]; }
 
 	bool IsEmpty() const { return m_Songs.IsEmpty(); }
@@ -129,15 +129,15 @@ bool AModulePlaylist::Load(const char* pFilter, bool bRecursive)
 	AModuleCollectWalker ModuleCollector;
 	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
 
-	m_Songs.Reserve(m_Songs.GetLength() + ModuleCollector.GetNumFiles());
+	m_Songs.Reserve(m_Songs.GetNum() + ModuleCollector.GetNumFiles());
 
 	for (int i = ModuleCollector.GetNumFiles(); i--;)
 		m_Songs.PushBack(ModuleCollector.GetFile(i));
 
-	int nSongs = m_Songs.GetLength();
+	int nSongs = m_Songs.GetNum();
 
-	m_OrderTable.SetLength(nSongs);
-	m_LoadStatus.SetLength(nSongs);
+	m_OrderTable.SetNum(nSongs);
+	m_LoadStatus.SetNum(nSongs);
 
 	FMemory::Zero(m_LoadStatus.GetPtr(), sizeof(int8)*nSongs);
 
@@ -154,17 +154,17 @@ bool AModulePlaylist::Load(const char* pFilter, bool bRecursive)
 void AModulePlaylist::Shuffle(bool bPreserveCurrent)
 {
 	FArray<int16> NewOrderTable;
-	NewOrderTable.Reserve(m_OrderTable.GetLength());
+	NewOrderTable.Reserve(m_OrderTable.GetNum());
 
 	int iCurrentSong = m_OrderTable[m_iCurrentOrder];
 	int iCurrentOrderNew = 0;
 
-	while (m_OrderTable.GetLength() > 0)
+	while (m_OrderTable.GetNum() > 0)
 	{
-		int iRandom = FRandom::ms_Global.RandomUInt32(m_OrderTable.GetLength() - 1);
+		int iRandom = FRandom::ms_Global.RandomUInt32(m_OrderTable.GetNum() - 1);
 
 		if (m_OrderTable[iRandom] == iCurrentSong)
-			iCurrentOrderNew = NewOrderTable.GetLength();
+			iCurrentOrderNew = NewOrderTable.GetNum();
 
 		NewOrderTable.PushBack(m_OrderTable[iRandom]);
 		m_OrderTable.RemoveAt(iRandom);
@@ -185,7 +185,7 @@ void AModulePlaylist::Shuffle(bool bPreserveCurrent)
 // ----------------------------------------------------------------
 bool AModulePlaylist::GetFirstSong(FString& rFile)
 {
-	for (m_iCurrentOrder = 0; m_iCurrentOrder < m_Songs.GetLength(); m_iCurrentOrder++)
+	for (m_iCurrentOrder = 0; m_iCurrentOrder < m_Songs.GetNum(); m_iCurrentOrder++)
 	{
 		if (!IsMarkedAsBroken(m_iCurrentOrder))
 		{
@@ -204,7 +204,7 @@ bool AModulePlaylist::GetFirstSong(FString& rFile)
 // ----------------------------------------------------------------
 bool AModulePlaylist::GetNextSong(FString& rFile)
 {
-	while (m_iCurrentOrder < m_Songs.GetLength() - 1)
+	while (m_iCurrentOrder < m_Songs.GetNum() - 1)
 	{
 		if (!IsMarkedAsBroken(++m_iCurrentOrder))
 		{
@@ -290,7 +290,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	FArray<FStaticString> Arguments;
 	m_CommandLine.GetExecutableArguments(Arguments);
 
-	if (!bParseSuccessful || Arguments.GetLength() < 1)
+	if (!bParseSuccessful || Arguments.GetNum() < 1)
 	{
 		if (bParseSuccessful)
 			PrintHeader(true, false);
@@ -316,7 +316,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	m_bAllowBackwardJumps = m_CommandLine.GetSwitch(SWITCH_ALLOWBACKWARDJUMPS);
 
 	// Load playlist from all file filters
-	for (int i = 0; i < Arguments.GetLength(); i++)
+	for (int i = 0; i < Arguments.GetNum(); i++)
 		m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
 
 	// Exit if there are not files to play
