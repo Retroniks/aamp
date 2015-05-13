@@ -68,7 +68,7 @@ public:
 	// Returns the angle between two 3-dimensional vectors
 	template <typename T> static T GetAngle(const FVector3<T>& u, const FVector3<T>& v);
 	// Returns a vector that is orthogonal to the input vector. Note that the length will be different
-	template <typename T> static FVector3<T> GetAnyOrthogonalVector(const FVector3<T>& In);
+	template <typename T> static void GetPlaneTangentVectors(const FVector3<T>& Normal, FVector3<T>& rAxis0, FVector3<T>& rAxis1);
 
 private:
 	// Helper function for IntersectPolygonPolygon2D
@@ -140,16 +140,22 @@ T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetAnyOrthogonalVector
+// Function:	GetPlaneTangentVectors
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector3<T> FVectorMath::GetAnyOrthogonalVector(const FVector3<T>& In)
+void FVectorMath::GetPlaneTangentVectors(const FVector3<T>& Normal, FVector3<T>& rTangent0, FVector3<T>& rTangent1)
 {
-	if (FMath::Abs(In.y) > FMath::Abs(In.x))
-		return FVector3<T>::Cross(In, FVector3<T>(1, 0, 0));
+	const T x = FMath::Abs(Normal.x);
+	const T y = FMath::Abs(Normal.y);
+	const T z = FMath::Abs(Normal.z);
+
+	if (y > x && y > z)
+		rTangent0 = FVector3<T>::OrthoNormalize(FVector3<T>(1, 0, 0), Normal);
 	else
-		return FVector3<T>::Cross(In, FVector3<T>(0, 1, 0));
+		rTangent0 = FVector3<T>::OrthoNormalize(FVector3<T>(0, 1, 0), Normal);
+
+	rTangent1 = FVector3<T>::Cross(Normal, rTangent0);
 }
 
 // ----------------------------------------------------------------

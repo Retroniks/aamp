@@ -538,7 +538,7 @@ void DRenderContext::DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 {
 	vec3 v = Wp1 - Wp0;
-	vec3 n0 = vec3::Normalize(FVectorMath::GetAnyOrthogonalVector(v));
+	vec3 n0 = vec3::Normalize(FVectorMath::GetPlaneTangentVectors(v));
 	vec3 n1 = vec3::Cross(v, n0);
 
 	n0 *= v.GetLength();

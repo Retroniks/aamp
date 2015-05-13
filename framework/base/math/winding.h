@@ -25,6 +25,8 @@ public:
 	void Add(const FVector3<T>&);
 	// Returns the number of points
 	int GetNum() const { return m_Vertices.GetLength(); }
+	// Returns true if this is a valid polygon
+	bool IsValid() const { return GetNum() > 2; }
 	// Returns all vertices
 	const FArrayPOD<FVector3<T>>& GetAll() const { return m_Vertices; }
 	// Returns a point from an index
