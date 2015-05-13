@@ -43,7 +43,7 @@ public:
 	// Returns a pointer to the first element of the array
 	F_FORCEINLINE const T* GetPtr() const { return m_Array.GetPtr(); }
 	// Returns the number of elements in the array
-	F_FORCEINLINE int GetLength() const { return m_Array.GetLength(); }
+	F_FORCEINLINE int GetNum() const { return m_Array.GetNum(); }
 	// Returns true if this array is empty
 	F_FORCEINLINE bool IsEmpty() const { return m_Array.IsEmpty(); }
 	// Returns true if this array is non-empty
@@ -51,7 +51,7 @@ public:
 
 	// Compatibility with range-based for loops in C++11
 	const T* begin() const { return GetPtr(); }
-	const T* end() const { return GetPtr() + GetLength(); }
+	const T* end() const { return GetPtr() + GetNum(); }
 
 private:
 	TArray m_Array;

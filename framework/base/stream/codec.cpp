@@ -132,7 +132,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 		return true;
 
 	// Build compression table
-	while (Nodes.GetLength() > 1)
+	while (Nodes.GetNum() > 1)
 	{
 		Nodes.Sort(LHuffmanNode::Compare);
 
@@ -163,9 +163,9 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 	// Write bitstream
 	while (nBytes--)
 	{
-		uint8 Byte = rIn.Read<uint8>();
+		const uint8 Byte = rIn.Read<uint8>();
 		const FString& BitCode = pBitCodes[Byte];
-		int BitCodeLength = BitCode.GetLength();
+		const int BitCodeLength = BitCode.GetLength();
 
 		for (int i = 0; i < BitCodeLength; i++)
 			BitWriter.WriteBit(BitCode[i]);
@@ -228,7 +228,7 @@ void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAlloca
 // ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 {
-	int bLeaf = m_pChilds[0] == nullptr;
+	const int bLeaf = m_pChilds[0] == nullptr;
 	rBitWriter.WriteBit(bLeaf);
 
 	if (!bLeaf)

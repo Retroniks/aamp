@@ -34,9 +34,9 @@ public:
 	// Return logged errors
 	const FArray<FString>& GetErrors() const { return m_Errors; }
 	// Return number of logged warnings
-	int GetNumWarnings() const { return m_Warnings.GetLength(); }
+	int GetNumWarnings() const { return m_Warnings.GetNum(); }
 	// Return number of logged errors
-	int GetNumErrors() const { return m_Errors.GetLength(); }
+	int GetNumErrors() const { return m_Errors.GetNum(); }
 
 	virtual bool OnInfo(const char*);
 	virtual bool OnWarning(const char*);

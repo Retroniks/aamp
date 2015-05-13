@@ -1329,7 +1329,7 @@ void FGpuContext_OpenGL::AddToDeleteQueue(FGpuResource* pResource)
 void FGpuContext_OpenGL::ProcessDeleteQueue()
 {
 	// FIXME: Needs lock
-	for (int i = m_DeleteQueue.GetLength(); i--;)
+	for (int i = m_DeleteQueue.GetNum(); i--;)
 		delete m_DeleteQueue[i];
 
 	m_DeleteQueue.Clear();

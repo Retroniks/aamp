@@ -90,7 +90,7 @@ public:
 	// Returns a flattened list of all expanded children
 	void GetFlattenedArray(FArray<FSharedPtr<FWidget>>& rList);
 	// Returns the number of children
-	int GetNumChildren() const { return m_Children.GetLength(); }
+	int GetNumChildren() const { return m_Children.GetNum(); }
 
 private:
 	// Event sent by FSelectableWidget

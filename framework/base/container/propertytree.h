@@ -180,7 +180,7 @@ public:
 	// Get a property value in a string format and returns true on success
 	bool GetValueAsString(LKeyCRef Key, FString& rValue) const;
 	// Returns the number of nodes
-	int GetNumNodes() const { return m_Nodes.GetLength(); }
+	int GetNumNodes() const { return m_Nodes.GetNum(); }
 	// Returns the number of nodes that are subcontainers
 	int GetNumContainers() const;
 
@@ -221,9 +221,9 @@ public:
 
 	// Compatibility with range-based for loops in C++11
 	LNode* begin() { return m_Nodes.GetPtr(); }
-	LNode* end() { return m_Nodes.GetPtr() + m_Nodes.GetLength(); }
+	LNode* end() { return m_Nodes.GetPtr() + m_Nodes.GetNum(); }
 	const LNode* begin() const { return m_Nodes.GetPtr(); }
-	const LNode* end() const { return m_Nodes.GetPtr() + m_Nodes.GetLength(); }
+	const LNode* end() const { return m_Nodes.GetPtr() + m_Nodes.GetNum(); }
 
 private:
 	FMap<TKEY, LNode> m_Nodes;
@@ -721,7 +721,7 @@ bool FPropertyTree<TKEY>::GetArrayValues(LKeyCRef Key, FArray<TVALUE>& rArrayVal
 		const auto pPropertyArray = It->GetPropertyArray();
 		const auto nArrayLength = It->GetArrayLength();
 
-		rArrayValues.SetLength(nArrayLength);
+		rArrayValues.SetNum(nArrayLength);
 
 		for (int i = 0; i < nArrayLength; i++)
 		{

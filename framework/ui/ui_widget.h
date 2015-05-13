@@ -58,7 +58,7 @@ public:
 	// Converts a relative position to an absolute position
 	ivec2 GetAbsolutePosition(const ivec2& Local) const { return Local + m_Rect.GetTopLeftPosition(); }
 	// Returns the number of children
-	int GetNumChildren() const { return m_Children.GetLength(); }
+	int GetNumChildren() const { return m_Children.GetNum(); }
 	// Returns the rectangle used for layout child widgets
 	FCanvasRect GetLayoutRect(const FStyleSheet*) const;
 	// Returns the widgets arranged rectangle (not including margin)

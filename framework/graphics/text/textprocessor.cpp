@@ -188,7 +188,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 			// Align line horizontally
 			if (pLayoutRect && pTextGeometry)
 			{
-				const int nTextGeometry = pTextGeometry->GetLength();
+				const int nTextGeometry = pTextGeometry->GetNum();
 				int HorizontalOffset = 0;
 
 				if (bAlignHCenter)
@@ -227,7 +227,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	// Align text piece
 	if (pLayoutRect && pTextGeometry)
 	{
-		const int nTextGeometry = pTextGeometry->GetLength();
+		const int nTextGeometry = pTextGeometry->GetNum();
 		if (nTextGeometry > 0)
 		{
 			FVector2<int16> Offset(pLayoutRect->GetTopLeftPosition());

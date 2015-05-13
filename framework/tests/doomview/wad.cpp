@@ -236,7 +236,7 @@ bool DWad::Open(const FString& Filename)
 
 	// Read directory
 	m_File.Seek(F_SEEK_BEGIN, DirectoryOffset);
-	m_Directory.SetLength(nLumps);
+	m_Directory.SetNum(nLumps);
 
 	for (int i = 0; i < nLumps; i++)
 	{
@@ -276,7 +276,7 @@ FSharedPtr<DWorld> DWad::LoadMap(const FString& Name)
 	FLog::Print("Loading Map : %s\n", Name.GetUpperCase().GetPtr());
 
 	int iStartEntry;
-	int nEntries = m_Directory.GetLength();
+	int nEntries = m_Directory.GetNum();
 
 	for (iStartEntry = 0; iStartEntry < nEntries; iStartEntry++)
 	{
@@ -355,7 +355,7 @@ void DWad::LoadLump_Vertices(DWorld* pWorld, int LumpSize)
 	DWad_Vertex Vertex;
 	int n = LumpSize / sizeof(Vertex);
 
-	pWorld->m_Vertices.SetLength(n);
+	pWorld->m_Vertices.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -377,7 +377,7 @@ void DWad::LoadLump_LineDefs(DWorld* pWorld, int LumpSize)
 	DWad_LineDef LineDef;
 	int n = LumpSize / sizeof(LineDef);
 
-	pWorld->m_Lines.SetLength(n);
+	pWorld->m_Lines.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -401,7 +401,7 @@ void DWad::LoadLump_LineDefs_Hexen(DWorld* pWorld, int LumpSize)
 	DWad_LineDef_Hexen LineDef;
 	int n = LumpSize / sizeof(LineDef);
 
-	pWorld->m_Lines.SetLength(n);
+	pWorld->m_Lines.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -425,7 +425,7 @@ void DWad::LoadLump_SideDefs(DWorld* pWorld, int LumpSize)
 	DWad_SideDef SideDef;
 	int n = LumpSize / sizeof(SideDef);
 
-	pWorld->m_Sides.SetLength(n);
+	pWorld->m_Sides.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -451,7 +451,7 @@ void DWad::LoadLump_Sectors(DWorld* pWorld, int LumpSize)
 	DWad_Sector Sector;
 	int n = LumpSize / sizeof(Sector);
 
-	pWorld->m_Sectors.SetLength(n);
+	pWorld->m_Sectors.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -476,7 +476,7 @@ void DWad::LoadLump_Subsectors(DWorld* pWorld, int LumpSize)
 	DWad_Subsector Subsector;
 	int n = LumpSize / sizeof(Subsector);
 
-	pWorld->m_Subsectors.SetLength(n);
+	pWorld->m_Subsectors.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -498,7 +498,7 @@ void DWad::LoadLump_Segments(DWorld* pWorld, int LumpSize)
 	DWad_Segment Segment;
 	int n = LumpSize / sizeof(Segment);
 
-	pWorld->m_Segs.SetLength(n);
+	pWorld->m_Segs.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -522,7 +522,7 @@ void DWad::LoadLump_Nodes(DWorld* pWorld, int LumpSize)
 	DWad_Node Node;
 	int n = LumpSize / sizeof(Node);
 
-	pWorld->m_Nodes.SetLength(n);
+	pWorld->m_Nodes.SetNum(n);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -565,7 +565,7 @@ void DWad::LoadLump_Things(DWorld* pWorld, int LumpSize)
 // ----------------------------------------------------------------
 const DWad::LDirectoryEntry* DWad::FindEntry(const FString& Name)
 {
-	for (int i = m_Directory.GetLength(); i--;)
+	for (int i = m_Directory.GetNum(); i--;)
 	{
 		const LDirectoryEntry& Entry = m_Directory[i];
 		if (FStringTools::Compare(Entry.m_pName, Name.GetPtr(), 8) == 0)
@@ -628,7 +628,7 @@ void DWad::LoadTextureDef(const char* pLumpName)
 
 	// Read offsets
 	FArray<int32> Offsets;
-	Offsets.SetLength(nTextures);
+	Offsets.SetNum(nTextures);
 
 	for (int i = 0; i < nTextures; i++)
 		Offsets[i] = pEntry->m_Offset + m_File.ReadLE<int32>();

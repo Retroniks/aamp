@@ -91,9 +91,9 @@ FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
 	if (!m_bSingleThread)
 	{
 		m_JobQueue.Reserve(256);
-		m_Threads.SetLength(nWorkerThreads);
+		m_Threads.SetNum(nWorkerThreads);
 
-		for (int i = 0; i < m_Threads.GetLength(); i++)
+		for (int i = 0; i < m_Threads.GetNum(); i++)
 		{
 			char ThreadName[64];
 			FStringTools::Format(ThreadName, sizeof(ThreadName), "%s Worker Thread %i", pName, i);
@@ -117,7 +117,7 @@ FThreadPool::~FThreadPool()
 	m_bTerminating = true;
 
 	// Delete any remaining jobs
-	for (int i = m_JobQueue.GetLength(); i--;)
+	for (int i = m_JobQueue.GetNum(); i--;)
 		delete m_JobQueue[i];
 
 	m_JobQueue.Clear();
@@ -128,7 +128,7 @@ FThreadPool::~FThreadPool()
 		// Wake all worker threads and wait for termination
 		m_JobQueueNotEmpty.Broadcast();
 
-		for (int i = 0; i < m_Threads.GetLength(); i++)
+		for (int i = 0; i < m_Threads.GetNum(); i++)
 			m_Threads[i].m_Thread->Wait();
 	}
 
@@ -161,7 +161,7 @@ int32 FThreadPool::ScheduleJob(FJob* pJob)
 	pJob->m_hJob = hJob;
 
 	// Only flag for sorting if really needed
-	if (!m_bNeedSort && m_JobQueue.GetLength() > 0 && m_JobQueue.GetLast()->m_Priority > pJob->m_Priority)
+	if (!m_bNeedSort && m_JobQueue.GetNum() > 0 && m_JobQueue.GetLast()->m_Priority > pJob->m_Priority)
 		m_bNeedSort = true;
 
 	// Add job to queue
@@ -235,7 +235,7 @@ void FThreadPool::WaitAllJobs()
 	while (1)
 	{
 		bool bAllDone = m_JobQueue.IsEmpty();
-		for (int i = m_Threads.GetLength(); i--;)
+		for (int i = m_Threads.GetNum(); i--;)
 		{
 			if (m_Threads[i].m_hRunningJob != F_THREADPOOL_INVALID_JOB)
 			{
@@ -261,14 +261,14 @@ void FThreadPool::WaitAllJobs()
 bool FThreadPool::IsConsumed(int32 hJob)
 {
 	// Check job queue
-	for (int i = m_JobQueue.GetLength(); i--;)
+	for (int i = m_JobQueue.GetNum(); i--;)
 	{
 		if (m_JobQueue[i]->m_hJob == hJob)
 			return false;
 	}
 
 	// Check worker threads
-	for (int i = m_Threads.GetLength(); i--;)
+	for (int i = m_Threads.GetNum(); i--;)
 	{
 		if (m_Threads[i].m_hRunningJob == hJob)
 			return false;

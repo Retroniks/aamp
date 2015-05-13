@@ -138,7 +138,7 @@ public:
 	// ----------------------------------------------------------------
 	void DeleteClear()
 	{
-		for (int i = 0; i < m_Array.GetLength(); i++)
+		for (int i = 0; i < m_Array.GetNum(); i++)
 			F_SAFEDELETE(m_Array[i].m_Value);
 
 		m_Array.Clear();
@@ -258,12 +258,12 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	GetLength
+	// Function:	GetNum
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int GetLength() const
+	int GetNum() const
 	{
-		return m_Array.GetLength();
+		return m_Array.GetNum();
 	}
 
 	// ----------------------------------------------------------------
@@ -282,9 +282,9 @@ public:
 
 	// Compatibility with range-based for loops in C++11
 	LKeyValuePair* begin() { return m_Array.GetPtr(); }
-	LKeyValuePair* end() { return m_Array.GetPtr() + m_Array.GetLength(); }
+	LKeyValuePair* end() { return m_Array.GetPtr() + m_Array.GetNum(); }
 	const LKeyValuePair* begin() const { return m_Array.GetPtr(); }
-	const LKeyValuePair* end() const { return m_Array.GetPtr() + m_Array.GetLength(); }
+	const LKeyValuePair* end() const { return m_Array.GetPtr() + m_Array.GetNum(); }
 
 private:
 	// ----------------------------------------------------------------

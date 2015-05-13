@@ -701,7 +701,7 @@ void CSWRenderer::ProjectTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2
 void CSWRenderer::RasterizePolygon(const CVertexList &ConvexPolygon)
 {
 	// Rasterize polygon
-	for (int i = 1; i < m_ClippedPolygon.GetLength() - 1; i++)
+	for (int i = 1; i < m_ClippedPolygon.GetNum() - 1; i++)
 	{
 		vec4 h0  = m_ClippedPolygon[0	].m_Position;
 		vec4 h1  = m_ClippedPolygon[i	].m_Position;

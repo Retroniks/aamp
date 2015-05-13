@@ -34,7 +34,7 @@ FArrangedWidget::~FArrangedWidget()
 // ----------------------------------------------------------------
 void FArrangedWidget::Clear()
 {
-	for (int i = 0; i < m_Children.GetLength(); i++)
+	for (int i = 0; i < m_Children.GetNum(); i++)
 		m_Children[i]->m_ArrangedWidget.Clear();
 
 	m_pUI = nullptr;
@@ -98,7 +98,7 @@ bool FArrangedWidget::FindChild(const FWidget* pWidget) const
 	if (m_pWidget == pWidget)
 		return true;
 
-	const int nChildren = m_Children.GetLength();
+	const int nChildren = m_Children.GetNum();
 	for (int i = 0; i < nChildren; i++)
 	{
 		if (m_Children[i]->GetArranged().FindChild(pWidget))

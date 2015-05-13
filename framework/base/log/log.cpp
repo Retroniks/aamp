@@ -154,7 +154,7 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 	// Print
 	if (s_LogCallbacks.IsNonEmpty())
 	{
-		for (int i = s_LogCallbacks.GetLength(); i--;)
+		for (int i = s_LogCallbacks.GetNum(); i--;)
 		{
 			if (!(s_LogCallbacks[i]->*pfnCallback)(pBuffer))
 				return;

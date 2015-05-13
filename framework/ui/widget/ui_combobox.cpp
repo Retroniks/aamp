@@ -157,7 +157,7 @@ bool FComboBox::Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>& 
 {
 	F_ASSERT(Event->GetSource()->IsClass<FMenuItemButton>());
 
-	for (int iValue = 0; iValue < m_Values.GetLength(); iValue++)
+	for (int iValue = 0; iValue < m_Values.GetNum(); iValue++)
 	{
 		if (Event->GetName() == GetMenuItemEventName(iValue))
 		{
@@ -184,7 +184,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 	// Create stack layout forming the menu
 	auto StackLayout = FClassFactory::Create<FStackLayout>();
 
-	for (int iValue = 0; iValue < m_Values.GetLength(); iValue++)
+	for (int iValue = 0; iValue < m_Values.GetNum(); iValue++)
 	{
 		const FStringHash EventName = GetMenuItemEventName(iValue);
 

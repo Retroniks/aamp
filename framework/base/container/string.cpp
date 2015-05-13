@@ -562,7 +562,7 @@ FString::FString(const FString& String) : m_Array(String.m_Array)
 // ----------------------------------------------------------------
 FString::FString(const FStaticString& String)
 {
-	m_Array.Append(String.GetPtr(), String.GetLength()+1);
+	m_Array.Append(String.GetPtr(), String.GetLength() + 1);
 }
 
 // ----------------------------------------------------------------
@@ -685,7 +685,7 @@ void FString::operator += (const FString& String)
 // ----------------------------------------------------------------
 bool FString::BeginsWith(const FString& Substring) const
 {
-	int SubLength = Substring.GetLength();
+	const int SubLength = Substring.GetLength();
 	if (SubLength == 0)
 		return true;
 
@@ -708,7 +708,7 @@ bool FString::BeginsWith(const FString& Substring) const
 // ----------------------------------------------------------------
 bool FString::EndsWith(const FString& Substring) const
 {
-	int SubLength = Substring.GetLength();
+	const int SubLength = Substring.GetLength();
 	if (SubLength == 0)
 		return true;
 
@@ -740,9 +740,9 @@ void FString::InsertAt(int Index, int Char)
 // ----------------------------------------------------------------
 void FString::InsertAt(int Index, const FString& Text)
 {
-	int Len = Text.GetLength();
+	const int Length = Text.GetLength();
 	
-	for (int i = 0; i < Len; i++)
+	for (int i = 0; i < Length; i++)
 		m_Array.InsertAt(Index + i, Text[i]);
 }
 
@@ -797,7 +797,7 @@ void FString::Clear()
 void FString::SetLength(int Length)
 {
 	m_Array.PopBack();
-	m_Array.SetLength(Length);
+	m_Array.SetNum(Length);
 	m_Array.PushBack(0);
 }
 
@@ -843,7 +843,7 @@ void FString::Reserve(int Length)
 // ----------------------------------------------------------------
 void FString::MakeLowerCase()
 {
-	for (int i = m_Array.GetLength(); i--;)
+	for (int i = m_Array.GetNum(); i--;)
 		m_Array[i] = FStringTools::ToLower(m_Array[i]);
 }
 
@@ -853,7 +853,7 @@ void FString::MakeLowerCase()
 // ----------------------------------------------------------------
 void FString::MakeUpperCase()
 {
-	for (int i = m_Array.GetLength(); i--;)
+	for (int i = m_Array.GetNum(); i--;)
 		m_Array[i] = FStringTools::ToUpper(m_Array[i]);
 }
 
@@ -1142,7 +1142,7 @@ int FString::CompareCaseInsensitive(const FString& Other)
 // ----------------------------------------------------------------
 FInputStream& operator >> (FInputStream& s, FString& o)
 {
-	uint16 Length = s.ReadLE<uint16>();
+	const uint16 Length = s.ReadLE<uint16>();
 	o.SetLength(Length);
 	s.Read(o.GetPtr(), Length);
 	return s;
@@ -1154,7 +1154,7 @@ FInputStream& operator >> (FInputStream& s, FString& o)
 // ----------------------------------------------------------------
 FOutputStream& operator << (FOutputStream& s, const FString& o)
 {
-	uint16 Length = o.GetLength();
+	const uint16 Length = o.GetLength();
 	s.WriteLE(Length);
 	s.Write(o.GetPtr(), Length);
 	return s;

@@ -45,14 +45,14 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 	GetChildren(Children);
 
 	// Search in the array
-	for (int i = Children.GetLength(); i--;)
+	for (int i = Children.GetNum(); i--;)
 	{
 		if (Children[i]->GetName() == Name)
 			return Children[i];
 	}
 
 	// Nothing found so search recursively
-	for (int i = Children.GetLength(); i--;)
+	for (int i = Children.GetNum(); i--;)
 	{
 		if (Children[i]->IsClass<FCompoundWidget>())
 		{
@@ -125,7 +125,7 @@ void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Wi
 void FCompoundWidgetMapped::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
 	rArray.Clear();
-	rArray.Reserve(m_Children.GetLength());
+	rArray.Reserve(m_Children.GetNum());
 
 	for (auto It = m_Children.GetIterator(); It; ++It)
 		rArray.PushBack(*It);

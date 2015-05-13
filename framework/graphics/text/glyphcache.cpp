@@ -204,7 +204,7 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 
 	// Build an array with all used glyphs
 	FArrayPOD<FCachedGlyph*> GlyphArray;
-	GlyphArray.Reserve(m_Glyphs.GetLength());
+	GlyphArray.Reserve(m_Glyphs.GetNum());
 
 	for (It = m_Glyphs.GetIterator(); It; ++It)
 		GlyphArray.PushBack(&*It);
@@ -220,9 +220,9 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 
 	// Try packing all sorted glyphs, begin with the largest
 	FArrayPOD<ivec2> GlyphPositions;
-	GlyphPositions.Reserve(GlyphArray.GetLength());
+	GlyphPositions.Reserve(GlyphArray.GetNum());
 
-	for (int i = GlyphArray.GetLength(); i--;)
+	for (int i = GlyphArray.GetNum(); i--;)
 	{
 		FCachedGlyph* pGlyph = GlyphArray[i];
 
@@ -241,7 +241,7 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	// We successfully packed all glyphs. We need to copy all bitmaps
 	// from the old cache to the new. Note that the current glyph isn't
 	// in the old cache since it didn't fit
-	for (int i = 0; i < GlyphArray.GetLength(); i++)
+	for (int i = 0; i < GlyphArray.GetNum(); i++)
 	{
 		FCachedGlyph* pGlyph = GlyphArray[i];
 		ivec2 GlyphDimensions = pGlyph->GetDimensions();

@@ -172,7 +172,7 @@ private:
 template <typename T>
 T* FSystem::FindSubsystem()
 {
-	for (int i = m_Subsystems.GetLength(); i--;)
+	for (int i = m_Subsystems.GetNum(); i--;)
 	{
 		if (m_Subsystems[i]->IsClass<T>())
 			return static_cast<T*>(m_Subsystems[i]);

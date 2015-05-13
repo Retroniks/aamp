@@ -24,7 +24,7 @@ public:
 	// Add point
 	void Add(const FVector3<T>&);
 	// Returns the number of points
-	int GetNum() const { return m_Vertices.GetLength(); }
+	int GetNum() const { return m_Vertices.GetNum(); }
 	// Returns true if this is a valid polygon
 	bool IsValid() const { return GetNum() > 2; }
 	// Returns all vertices
@@ -46,7 +46,7 @@ private:
 template <typename T>
 void FWinding<T>::Add(const FVector3<T>& Point)
 {
-	if (m_Vertices.GetLength() == 0 || m_Vertices.GetLast() != Point)
+	if (m_Vertices.GetNum() == 0 || m_Vertices.GetLast() != Point)
 		m_Vertices.PushBack(Point);
 }
 

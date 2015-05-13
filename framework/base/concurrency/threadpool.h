@@ -122,7 +122,7 @@ public:
 	void WaitAllJobs();
 
 	// Returns the number of worker threads
-	int GetNumThreads() const { return m_Threads.GetLength(); }
+	int GetNumThreads() const { return m_Threads.GetNum(); }
 
 private:
 	// Returns whether a job is consumed or not

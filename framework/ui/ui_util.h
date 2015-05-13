@@ -30,7 +30,7 @@ protected:
 			FArray< FSharedPtr<FWidget> > Children;
 			CompoundWidget->GetChildren(Children);
 
-			for (int i = 0; i < Children.GetLength(); i++)
+			for (int i = 0; i < Children.GetNum(); i++)
 				Traverse(Children[i], OnWidget);
 		}
 	}

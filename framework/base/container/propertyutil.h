@@ -213,7 +213,7 @@ FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyTree<T>& Properties, const
 template <typename T>
 bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString& Key)
 {
-	for (int i = Stack.GetLength() - 2; i >= 0; i--)
+	for (int i = Stack.GetNum() - 2; i >= 0; i--)
 	{
 		if (Stack[i]->IsContainer(Key))
 		{
@@ -400,7 +400,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 			{
 				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
 
-				if (Stack.GetLength() <= 1)
+				if (Stack.GetNum() <= 1)
 				{
 					ReportError(File, "too many '}'?", Scanner.GetLineNumber());
 					return false;
@@ -427,7 +427,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 				ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				// Make a copy of all properties in the array
-				const int nProperties = PendingPropertyArray.GetLength();
+				const int nProperties = PendingPropertyArray.GetNum();
 				FProperty* pProperties = new FProperty [nProperties];
 				for (int i = 0; i < nProperties; i++)
 					pProperties[i] = PendingPropertyArray[i];
@@ -454,7 +454,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 		LastToken = Token;
 	}
 
-	if (Stack.GetLength() > 1)
+	if (Stack.GetNum() > 1)
 	{
 		ReportError(File, "unexpected end of file. missing '}'?", Scanner.GetLineNumber());
 		return false;

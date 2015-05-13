@@ -55,7 +55,7 @@ void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 // ----------------------------------------------------------------
 void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
-	const int nChildren = m_Children.GetLength();
+	const int nChildren = m_Children.GetNum();
 	const FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
 	int StackHeight = 0;
@@ -211,7 +211,7 @@ bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidg
 	int iSelectFrom = -1;
 	int iSelectTo = -1;
 
-	for (int i = 0; i < m_Children.GetLength() && (iSelectFrom == -1 || iSelectTo == -1); i++)
+	for (int i = 0; i < m_Children.GetNum() && (iSelectFrom == -1 || iSelectTo == -1); i++)
 	{
 		if (iSelectFrom == -1 && m_Children[i] == SelectFrom)
 			iSelectFrom = i;
@@ -289,7 +289,7 @@ ivec2 FStackLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPr
 	ivec2 DesiredSize(0, 0);
 	ivec2 RemainingLayoutSize = LayoutSize;
 
-	const int nChildren = m_Children.GetLength();
+	const int nChildren = m_Children.GetNum();
 	for (int i = 0; i < nChildren; i++)
 	{
 		const FWidget* pChild = m_Children[i];

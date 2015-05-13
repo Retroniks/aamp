@@ -45,7 +45,7 @@ public:
 			FString NameLower = Name;
 			NameLower.MakeLowerCase();
 
-			for (int i = 0; i < m_ListFileTypes.GetLength(); i++)
+			for (int i = 0; i < m_ListFileTypes.GetNum(); i++)
 			{
 				if (NameLower.Find(m_ListFileTypes[i]) != -1)
 				{
@@ -234,7 +234,7 @@ void FDiskBrowser::UpdateFromListingResult()
 	}
 
 	// Add directories
-	for (int i = 0; i < m_ListingResult.m_Subdirectories.GetLength(); i++)
+	for (int i = 0; i < m_ListingResult.m_Subdirectories.GetNum(); i++)
 	{
 		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
 		Item->SetText(m_ListingResult.m_Subdirectories[i]);
@@ -244,7 +244,7 @@ void FDiskBrowser::UpdateFromListingResult()
 	}
 
 	// Add files
-	for (int i = 0; i < m_ListingResult.m_Files.GetLength(); i++)
+	for (int i = 0; i < m_ListingResult.m_Files.GetNum(); i++)
 	{
 		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
 		Item->SetText(m_ListingResult.m_Files[i]);

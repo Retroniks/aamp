@@ -45,7 +45,7 @@ bool FTabLayout::Construct(const FPropertyTreeStringKey& Properties)
 void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
-	const int nTabs = m_Tabs.GetLength();
+	const int nTabs = m_Tabs.GetNum();
 
 	FCanvasRect TabBounds;
 	TabBounds.Invalidate();
@@ -113,7 +113,7 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 	if (m_iActiveTab == -1)
 		SetActiveTab(0);
 
-	return m_Tabs.GetLength() - 1;
+	return m_Tabs.GetNum() - 1;
 }
 
 // ----------------------------------------------------------------
@@ -151,7 +151,7 @@ bool FTabLayout::Event_ClickTab(FUserInterface* pUI, const FSharedPtr<FWidgetEve
 {
 	const FSharedPtr<FWidgetEvent_Click> ClickEvent = Event;
 	const FSharedPtr<FButton>& Source = Event->GetSource();
-	const int nTabs = m_Tabs.GetLength();
+	const int nTabs = m_Tabs.GetNum();
 	const int Button = ClickEvent->GetButton();
 
 	int iClickedTab = -1;
@@ -184,7 +184,7 @@ bool FTabLayout::Event_ClickTab(FUserInterface* pUI, const FSharedPtr<FWidgetEve
 // ----------------------------------------------------------------
 void FTabLayout::UpdateButtonStatus()
 {
-	const int nTabs = m_Tabs.GetLength();
+	const int nTabs = m_Tabs.GetNum();
 
 	for (int iTab = 0; iTab < nTabs; iTab++)
 	{
@@ -199,7 +199,7 @@ void FTabLayout::UpdateButtonStatus()
 // ----------------------------------------------------------------
 void FTabLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
-	const int nTabs = m_Tabs.GetLength();
+	const int nTabs = m_Tabs.GetNum();
 
 	rArray.Clear();
 	rArray.Reserve(nTabs);
@@ -224,7 +224,7 @@ ivec2 FTabLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProc
 		int TabsWidth = 0;
 		int TabsHeight = 0;
 
-		for (int i = 0; i < m_Tabs.GetLength(); i++)
+		for (int i = 0; i < m_Tabs.GetNum(); i++)
 		{
 			TabsWidth += m_Tabs[i].m_Rect.GetWidth();
 			TabsHeight = FMax(TabsHeight, m_Tabs[i].m_Rect.GetHeight());

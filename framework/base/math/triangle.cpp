@@ -150,9 +150,9 @@ bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 	IntersectionNormals[1] = Sphere.GetPosition() - FVectorMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[1], m_Vertices[2]);
 	IntersectionNormals[2] = Sphere.GetPosition() - FVectorMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[2], m_Vertices[0]);
 
-	Distances[0] = IntersectionNormals[0].GetLength();
-	Distances[1] = IntersectionNormals[1].GetLength();
-	Distances[2] = IntersectionNormals[2].GetLength();
+	Distances[0] = IntersectionNormals[0].GetNum();
+	Distances[1] = IntersectionNormals[1].GetNum();
+	Distances[2] = IntersectionNormals[2].GetNum();
 
 	if (Distances[0] < Sphere.GetRadius() || Distances[1] < Sphere.GetRadius() || Distances[2] < Sphere.GetRadius())
 		return true;
@@ -221,7 +221,7 @@ void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<
 
 			if (FQueryIntersection(LineSegment, Plane, Intersection))
 			{
-				fp32 Weight = Intersection.m_Distance / LineSegment.GetLength();
+				fp32 Weight = Intersection.m_Distance / LineSegment.GetNum();
 
 				//// Avoid creating too narrow polygons
 				//if (Weight < 1e-3f)

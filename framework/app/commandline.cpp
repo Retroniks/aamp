@@ -152,7 +152,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 			else
 			{
 				// Argument
-				if (m_Commands.GetLength() > 0)
+				if (m_Commands.GetNum() > 0)
 					m_Commands.GetLast().m_Arguments.PushBack(pCmdLineArg);
 				else
 					m_ExeArguments.PushBack(pCmdLineArg);

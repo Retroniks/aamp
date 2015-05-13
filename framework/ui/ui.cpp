@@ -102,9 +102,9 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 
 	// Fire queued events
 	m_QueuedWidgetEventsMutex.Lock();
-	if (m_QueuedWidgetEvents.GetLength() > 0)
+	if (m_QueuedWidgetEvents.GetNum() > 0)
 	{
-		for (int i = 0; i < m_QueuedWidgetEvents.GetLength(); i++)
+		for (int i = 0; i < m_QueuedWidgetEvents.GetNum(); i++)
 			FireWidgetEvent(m_QueuedWidgetEvents[i].m_Delegate, m_QueuedWidgetEvents[i].m_Event);
 
 		m_QueuedWidgetEvents.Clear();
@@ -170,7 +170,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		const ivec2 DropPosition = HoveredWidget->GetArranged().GetLocalPosition(m_MousePosition);
 		bool bCanDrop = true;
 
-		for (int i = 0; i < m_DragWidgets.GetLength(); i++)
+		for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 			bCanDrop &= HoveredWidget->OnDrop(m_DragWidgets[i], DropPosition, true);
 
 		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
@@ -454,7 +454,7 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor
 	FArrangedWidget& rArrangedRoot = m_RootWidget->m_ArrangedWidget;
 	rArrangedRoot.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
 
-	for (int i = 0; i < m_DragWidgets.GetLength(); i++)
+	for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 	{
 		ivec2 DesiredSize = m_DragWidgets[i]->GetDesiredSize(pStyleSheet, pTextProcessor, Viewport.GetDimensions());
 		FCanvasRect Rect = FCanvasRect::SizeConstruct(m_MousePosition - m_DragWidgetOffsets[i], DesiredSize);
@@ -518,7 +518,7 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 			FArrayInplace<FSharedPtr<FWidget>, 32, true> Children;
 			FSafeCast<FCompoundWidget>(Widget)->GetChildren(Children);
 
-			for (int i = 0; i < Children.GetLength(); i++)
+			for (int i = 0; i < Children.GetNum(); i++)
 				NotifyRemovedRecursively(Children[i]);
 		}
 
@@ -691,9 +691,9 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			}
 
 			// Find offsets used to paint drag widgets
-			m_DragWidgetOffsets.SetLength(m_DragWidgets.GetLength());
+			m_DragWidgetOffsets.SetNum(m_DragWidgets.GetNum());
 
-			for (int i = 0; i < m_DragWidgets.GetLength(); i++)
+			for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 			{
 				const FArrangedWidget& ArrangedWidget = m_DragWidgets[i]->GetArranged();
 				ArrangedWidget.GetLocalPosition(m_MousePosition);
@@ -723,7 +723,7 @@ void FUserInterface::HandleDrop()
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 	if (HoveredWidget)
 	{
-		for (int i = 0; i < m_DragWidgets.GetLength(); i++)
+		for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 		{
 			// De-select
 			FSelectableWidget::Select(this, m_DragWidgets[i], F_WIDGET_SELECT_MODE_REMOVE);
@@ -753,7 +753,7 @@ void FUserInterface::HandleEscape()
 bool FUserInterface::IsRectInvalidiated(const FCanvasRect& Rect)
 {
 	return true; // Until fixed
-	for (int i = m_InvalidatedRects.GetLength(); i--;)
+	for (int i = m_InvalidatedRects.GetNum(); i--;)
 	{
 		if (m_InvalidatedRects[i].Overlaps(Rect))
 			return true;

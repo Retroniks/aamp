@@ -125,7 +125,7 @@ void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
-	for (int i = 0; i < m_Layers.GetLength(); i++)
+	for (int i = 0; i < m_Layers.GetNum(); i++)
 	{
 		const FSharedPtr<FLayer>& Layer = m_Layers[i];
 
@@ -159,7 +159,7 @@ void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, con
 void FLayerLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-	for (int i = 0; i < m_Layers.GetLength(); i++)
+	for (int i = 0; i < m_Layers.GetNum(); i++)
 		rArray.PushBack(m_Layers[i]);
 }
 

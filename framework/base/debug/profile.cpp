@@ -84,7 +84,7 @@ void FProfiler::PushScope(FScope* pScope)
 	pScope->m_Time = 0.0f;
 	pScope->m_iSuper = ms_iActiveScope;
 
-	ms_iActiveScope = ms_AllScopes.GetLength();
+	ms_iActiveScope = ms_AllScopes.GetNum();
 	ms_AllScopes.PushBack(pScope);
 }
 
@@ -107,9 +107,9 @@ void FProfiler::PopScope(fp64 TimeSec)
 // ----------------------------------------------------------------
 void FProfiler::CompileGraph(FScopeGraph& rGraph, bool bCollapse)
 {
-	int nScopes = ms_AllScopes.GetLength();
+	int nScopes = ms_AllScopes.GetNum();
 
-	rGraph.SetLength(nScopes);
+	rGraph.SetNum(nScopes);
 
 	for (int iScope = 0; iScope < nScopes; iScope++)
 	{
@@ -134,7 +134,7 @@ void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 	FLog::Print("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
 	NewIndent += 2;
 
-	int nSubScopes = rGraph[iScope].m_iSubScopes.GetLength();
+	int nSubScopes = rGraph[iScope].m_iSubScopes.GetNum();
 
 	for (int i = 0; i < nSubScopes; i++)
 	{
@@ -161,12 +161,12 @@ void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 	FArrayPOD<FScope*> SortedScopes;
 
 	// Append all scopes except the root
-	SortedScopes.Append(ms_AllScopes.GetPtr()+1, ms_AllScopes.GetLength()-1);
+	SortedScopes.Append(ms_AllScopes.GetPtr()+1, ms_AllScopes.GetNum()-1);
 	SortedScopes.Sort(Compare);
 
 	// Copy info
-	int nScopesToCopy = FMin(MaxSize, SortedScopes.GetLength());
-	ms_TopScopes.SetLength(nScopesToCopy);
+	int nScopesToCopy = FMin(MaxSize, SortedScopes.GetNum());
+	ms_TopScopes.SetNum(nScopesToCopy);
 
 	for (int i = 0; i < nScopesToCopy; i++)
 		ms_TopScopes[i] = *SortedScopes[i];

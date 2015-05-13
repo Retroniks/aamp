@@ -19,7 +19,7 @@ FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v)
 {
 	int Length;
 	s >> Length;
-	v.SetLength(Length);
+	v.SetNum(Length);
 	for (int i = 0; i < Length; i++)
 		s >> v[i];
 	return s;
@@ -32,7 +32,7 @@ FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v)
 template <typename T0, bool T1>
 FOutputStream& operator << (FOutputStream& s, const FArray<T0, T1>& v)
 {
-	const int Length = v.GetLength();
+	const int Length = v.GetNum();
 	s << Length;
 	for (int i = 0; i < Length; i++)
 		s << v[i];

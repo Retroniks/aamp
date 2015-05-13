@@ -448,7 +448,7 @@ void FBitWriter::Flush(FOutputStream& rStream, bool bWriteTrailBits)
 	if (bWriteTrailBits)
 		rStream.Write<uint8>(8 - m_iBit);
 
-	rStream.Write(m_Bytes.GetPtr(), m_Bytes.GetLength());
+	rStream.Write(m_Bytes.GetPtr(), m_Bytes.GetNum());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -574,14 +574,14 @@ void FMemoryWriter::Seek(FSeekOrigin Origin, fint Offset)
 		m_Position = (int)Offset;
 		break;
 	case F_SEEK_END:
-		m_Position = m_Bytes.GetLength() + (int)Offset;
+		m_Position = m_Bytes.GetNum() + (int)Offset;
 		break;
 	case F_SEEK_CURRENT:
 		m_Position += (int)Offset;
 		break;
 	}	
 
-	F_ASSERT(m_Position >= 0 && m_Position <= m_Bytes.GetLength());
+	F_ASSERT(m_Position >= 0 && m_Position <= m_Bytes.GetNum());
 }
 
 // ----------------------------------------------------------------
@@ -590,7 +590,7 @@ void FMemoryWriter::Seek(FSeekOrigin Origin, fint Offset)
 // ----------------------------------------------------------------
 fint FMemoryWriter::Write(const void* pSrc, fint nBytes)
 {
-	if (m_Position < m_Bytes.GetLength())
+	if (m_Position < m_Bytes.GetNum())
 	{
 		for (int i = 0; i < nBytes; i++)
 			m_Bytes.InsertAt(m_Position++, ((uint8*)pSrc)[i]);

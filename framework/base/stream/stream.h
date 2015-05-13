@@ -276,7 +276,7 @@ public:
 	void Flush(FOutputStream&, bool bWriteTrailBits);
 
 	bool IsReady() const { return true; }
-	fint GetPosition() const { return m_Bytes.GetLength(); }
+	fint GetPosition() const { return m_Bytes.GetNum(); }
 
 private:
 	FArrayPOD<uint8> m_Bytes;
@@ -301,7 +301,7 @@ public:
 	virtual void Flush() { }
 
 	virtual bool IsReady() const { return true; }
-	virtual fint GetSize() const { return m_Bytes.GetLength(); }
+	virtual fint GetSize() const { return m_Bytes.GetNum(); }
 	virtual fint GetPosition() const { return m_Position; }
 	virtual const uint8* GetPtr() const { return m_Bytes.GetPtr(); }
 

@@ -76,7 +76,7 @@ public:
 	// Remove all children
 	void RemoveAllChildren() { m_Children.Clear(); }
 	// Return the number of children
-	int GetNumChildren() const { return m_Children.GetLength(); }
+	int GetNumChildren() const { return m_Children.GetNum(); }
 	// Return child with the specified index
 	FSharedPtr<FWidget> GetChild(int iIndex) const { return m_Children[iIndex]; }
 

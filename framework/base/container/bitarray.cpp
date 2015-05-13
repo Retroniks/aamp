@@ -62,7 +62,7 @@ void FBitArray::Clear()
 // Function:	SetLength
 // Description: N/A
 // ----------------------------------------------------------------
-void FBitArray::SetLength(uint nBits)
+void FBitArray::SetNum(uint nBits)
 {
 	delete [] m_pBuffer;
 
@@ -100,7 +100,7 @@ bool FBitArray::GetBit(uint iBit) const
 // ----------------------------------------------------------------
 void FBitArray::operator = (const FBitArray& Other)
 {
-	SetLength(Other.GetLength());
+	SetNum(Other.GetNum());
 	FMemory::Copy(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
 }
 
@@ -111,7 +111,7 @@ void FBitArray::operator = (const FBitArray& Other)
 bool FBitArray::operator == (const FBitArray& Other) const
 {
 	// Lengths must be equal
-	if (GetLength() != Other.GetLength())
+	if (GetNum() != Other.GetNum())
 		return false;
 
 	// Compare whole bytes

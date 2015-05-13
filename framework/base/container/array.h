@@ -71,7 +71,7 @@ public:
 	bool BinarySearch(const T& Value, int* piIndex) const;
 
 	// Set array length
-	void SetLength(int Length);
+	void SetNum(int Length);
 	// Increment the length of the array
 	void Expand(int n);
 	// Decrement the length of the array
@@ -101,23 +101,23 @@ public:
 	// Returns a pointer to the first element of the array
 	F_FORCEINLINE T* GetPtr() { return m_pData; }
 	// Returns the number of elements in the array
-	F_FORCEINLINE int GetLength() const { return m_Length; }
-	// Returns the byte length
-	F_FORCEINLINE int GetByteLength() const { return m_Length * sizeof(T); }
+	F_FORCEINLINE int GetNum() const { return m_Num; }
+	// Returns the size in bytes
+	F_FORCEINLINE int GetByteSize() const { return m_Num * sizeof(T); }
 	// Returns the number of elements this array currently can hold
 	F_FORCEINLINE int GetCapacity() const { return m_Capacity; }
 	// Returns true if this array is empty
-	F_FORCEINLINE bool IsEmpty() const { return m_Length == 0; }
+	F_FORCEINLINE bool IsEmpty() const { return m_Num == 0; }
 	// Returns true if this array is non-empty
-	F_FORCEINLINE bool IsNonEmpty() const { return m_Length > 0; }
+	F_FORCEINLINE bool IsNonEmpty() const { return m_Num > 0; }
 	// Returns true if the specified index is a valid index
-	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Length; }
+	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
 
 	// Compatibility with range-based for loops in C++11
 	T* begin() { return GetPtr(); }
-	T* end() { return GetPtr() + GetLength(); }
+	T* end() { return GetPtr() + GetNum(); }
 	const T* begin() const { return GetPtr(); }
-	const T* end() const { return GetPtr() + GetLength(); }
+	const T* end() const { return GetPtr() + GetNum(); }
 
 private:
 	F_FORCEINLINE int GetCapacityFromLength(int Size);
@@ -138,7 +138,7 @@ private:
 	// Pointer to first element
 	T* m_pData;
 	// Current number of elements
-	uint32	m_Length;
+	uint32	m_Num;
 	// Maximum number of elements m_pData can hold
 	uint32	m_Capacity : 30;
 	// Indicates that m_pData is user allocated
@@ -154,7 +154,7 @@ private:
 template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray()
 {
-	m_Length = 0;
+	m_Num = 0;
 	m_Capacity = 0;
 	m_pData = nullptr;
 	m_bUserAllocated = false;
@@ -168,15 +168,15 @@ FArray<T, TMEMCOPY>::FArray()
 template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray(const FArray<T, TMEMCOPY>& v)
 {
-	m_Length = v.m_Length;
-	m_Capacity = v.m_Length;
+	m_Num = v.m_Num;
+	m_Capacity = v.m_Num;
 	m_bUserAllocated = false;
 	m_bUserAllowHeapGrow = false;
 
 	if (m_Capacity > 0)
 	{
 		m_pData	= (T*)new int8 [sizeof(T) * m_Capacity];
-		ConstructRange(m_pData, 0, m_Length, v.m_pData);
+		ConstructRange(m_pData, 0, m_Num, v.m_pData);
 	}
 	else
 		m_pData = nullptr;
@@ -189,7 +189,7 @@ FArray<T, TMEMCOPY>::FArray(const FArray<T, TMEMCOPY>& v)
 template <typename T, bool TMEMCOPY>
 FArray<T, TMEMCOPY>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
 {
-	m_Length = 0;
+	m_Num = 0;
 	m_Capacity = 0;
 	m_pData = nullptr;
 	m_bUserAllocated = false;
@@ -233,11 +233,11 @@ void FArray<T, TMEMCOPY>::InsertAt(int iIndex, const T& Element)
 	InternalExpand(1);
 	F_ASSERT(IsValidIndex(iIndex));
 
-	if (m_Length > 1)
+	if (m_Num > 1)
 	{
-		Construct(m_pData, m_Length-1, m_pData[m_Length-2]);
+		Construct(m_pData, m_Num-1, m_pData[m_Num-2]);
 
-		for (int i = m_Length - 3; i >= iIndex; i--)
+		for (int i = m_Num - 3; i >= iIndex; i--)
 			Copy(m_pData[i+1], m_pData[i]);
 
 		Copy(m_pData[iIndex], Element);
@@ -254,8 +254,8 @@ template <typename T, bool TMEMCOPY>
 int FArray<T, TMEMCOPY>::PushBack(const T& Element)
 {
 	InternalExpand(1);
-	Construct(m_pData, m_Length - 1, Element);
-	return m_Length - 1;
+	Construct(m_pData, m_Num - 1, Element);
+	return m_Num - 1;
 }
 
 // ----------------------------------------------------------------
@@ -267,7 +267,7 @@ void FArray<T, TMEMCOPY>::Append(const T* pElements, int Length)
 {
 	InternalExpand(Length);
 
-	ConstructRange(m_pData, m_Length - Length, m_Length, pElements);
+	ConstructRange(m_pData, m_Num - Length, m_Num, pElements);
 }
 
 // ----------------------------------------------------------------
@@ -277,7 +277,7 @@ void FArray<T, TMEMCOPY>::Append(const T* pElements, int Length)
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Append(const FArray<T, TMEMCOPY>& v)
 {
-	Append(v.GetPtr(), v.GetLength());
+	Append(v.GetPtr(), v.GetNum());
 }
 
 // ----------------------------------------------------------------
@@ -289,10 +289,10 @@ void FArray<T, TMEMCOPY>::RemoveAt(int32 iIndex)
 {
 	F_ASSERT(IsValidIndex(iIndex));
 
-	for (int i = iIndex; i < m_Length - 1; i++)
+	for (int i = iIndex; i < m_Num - 1; i++)
 		Copy(m_pData[i], m_pData[i+1]);
 
-	Destruct(m_pData, m_Length-1);
+	Destruct(m_pData, m_Num-1);
 	InternalShrink(1);
 }
 
@@ -306,10 +306,10 @@ void FArray<T, TMEMCOPY>::RemoveAtSwap(int32 iIndex)
 	F_ASSERT(IsValidIndex(iIndex));
 	Destruct(m_pData, iIndex);
 
-	if (iIndex != m_Length-1)
+	if (iIndex != m_Num-1)
 	{
-		Construct(m_pData, iIndex, m_pData[m_Length-1]);
-		Destruct(m_pData, m_Length-1);
+		Construct(m_pData, iIndex, m_pData[m_Num-1]);
+		Destruct(m_pData, m_Num-1);
 	}
 
 	InternalShrink(1);
@@ -322,7 +322,7 @@ void FArray<T, TMEMCOPY>::RemoveAtSwap(int32 iIndex)
 template <typename T, bool TMEMCOPY>
 bool FArray<T, TMEMCOPY>::Remove(const T& Elem)
 {
-	for (int i = 0; i < m_Length; i++)
+	for (int i = 0; i < m_Num; i++)
 		if (m_pData[i] == Elem)
 		{
 			RemoveAt(i);
@@ -339,7 +339,7 @@ bool FArray<T, TMEMCOPY>::Remove(const T& Elem)
 template <typename T, bool TMEMCOPY>
 bool FArray<T, TMEMCOPY>::RemoveSwap(const T& Elem)
 {
-	for (int i = 0; i < m_Length; i++)
+	for (int i = 0; i < m_Num; i++)
 		if (m_pData[i] == Elem)
 		{
 			RemoveAtSwap(i);
@@ -356,9 +356,9 @@ bool FArray<T, TMEMCOPY>::RemoveSwap(const T& Elem)
 template <typename T, bool TMEMCOPY>
 T FArray<T, TMEMCOPY>::PopBack()
 {
-	F_ASSERT(m_Length > 0);
-	T Last = m_pData[m_Length-1];
-	Destruct(m_pData, m_Length-1);
+	F_ASSERT(m_Num > 0);
+	T Last = m_pData[m_Num-1];
+	Destruct(m_pData, m_Num-1);
 	InternalShrink(1);
 	return Last;
 }
@@ -370,8 +370,8 @@ T FArray<T, TMEMCOPY>::PopBack()
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Clear()
 {
-	DestructRange(m_pData, 0, m_Length);
-	m_Length = 0;
+	DestructRange(m_pData, 0, m_Num);
+	m_Num = 0;
 }
 
 // ----------------------------------------------------------------
@@ -398,29 +398,29 @@ void FArray<T, TMEMCOPY>::ClearAndDeallocate()
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::OptimizeCapacity()
 {
-	if (m_Length > 0)
-		InternalAllocate(m_Length, true);
+	if (m_Num > 0)
+		InternalAllocate(m_Num, true);
 	else
 		ClearAndDeallocate();
 }
 
 // ----------------------------------------------------------------
-// Function:	SetLength
+// Function:	SetNum
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
-void FArray<T, TMEMCOPY>::SetLength(int Length)
+void FArray<T, TMEMCOPY>::SetNum(int Length)
 {
 	F_ASSERT(Length >= 0);
 
-	if (Length > m_Length)
+	if (Length > m_Num)
 	{
 		InternalAllocate(Length);
-		ConstructRange(m_pData, m_Length, Length, T());
-		m_Length = Length;
+		ConstructRange(m_pData, m_Num, Length, T());
+		m_Num = Length;
 	}
-	else if (Length < m_Length)
-		Shrink(m_Length - Length);
+	else if (Length < m_Num)
+		Shrink(m_Num - Length);
 }
 
 // ----------------------------------------------------------------
@@ -432,7 +432,7 @@ void FArray<T, TMEMCOPY>::Expand(int n)
 {
 	F_ASSERT(n > 0);
 	InternalExpand(n);
-	ConstructRange(m_pData, m_Length - n, m_Length, T());
+	ConstructRange(m_pData, m_Num - n, m_Num, T());
 }
 
 // ----------------------------------------------------------------
@@ -443,7 +443,7 @@ template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Shrink(int n)
 {
 	F_ASSERT(n > 0);
-	DestructRange(m_pData, m_Length - n, m_Length);
+	DestructRange(m_pData, m_Num - n, m_Num);
 	InternalShrink(n);
 }
 
@@ -464,7 +464,7 @@ void FArray<T, TMEMCOPY>::Reserve(int Capacity)
 template <typename T, bool TMEMCOPY>
 T& FArray<T, TMEMCOPY>::GetFirst()
 {
-	F_ASSERT(m_Length > 0);
+	F_ASSERT(m_Num > 0);
 	return m_pData[0];
 }
 
@@ -475,7 +475,7 @@ T& FArray<T, TMEMCOPY>::GetFirst()
 template <typename T, bool TMEMCOPY>
 const T& FArray<T, TMEMCOPY>::GetFirst() const
 {
-	F_ASSERT(m_Length > 0);
+	F_ASSERT(m_Num > 0);
 	return m_pData[0];
 }
 
@@ -486,8 +486,8 @@ const T& FArray<T, TMEMCOPY>::GetFirst() const
 template <typename T, bool TMEMCOPY>
 T& FArray<T, TMEMCOPY>::GetLast()
 {
-	F_ASSERT(m_Length > 0);
-	return m_pData[m_Length - 1];
+	F_ASSERT(m_Num > 0);
+	return m_pData[m_Num - 1];
 }
 
 // ----------------------------------------------------------------
@@ -497,8 +497,8 @@ T& FArray<T, TMEMCOPY>::GetLast()
 template <typename T, bool TMEMCOPY>
 const T& FArray<T, TMEMCOPY>::GetLast() const
 {
-	F_ASSERT(m_Length > 0);
-	return m_pData[m_Length - 1];
+	F_ASSERT(m_Num > 0);
+	return m_pData[m_Num - 1];
 }
 
 // ----------------------------------------------------------------
@@ -508,7 +508,7 @@ const T& FArray<T, TMEMCOPY>::GetLast() const
 template <typename T, bool TMEMCOPY>
 int FArray<T, TMEMCOPY>::Find(const T& v) const
 {
-	for (int i = 0; i < GetLength(); i++)
+	for (int i = 0; i < GetNum(); i++)
 		if (m_pData[i] == v)
 			return i;
 
@@ -540,7 +540,7 @@ void FArray<T, TMEMCOPY>::Swap(int i0, int i1)
 template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::Sort(bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
 {
-	QuickSort(0, m_Length-1, pfnLessThan, pContext);
+	QuickSort(0, m_Num-1, pfnLessThan, pContext);
 }
 
 // ----------------------------------------------------------------
@@ -607,7 +607,7 @@ void FArray<T, TMEMCOPY>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&
 template <typename T, bool TMEMCOPY>
 bool FArray<T, TMEMCOPY>::BinarySearch(const T& Value, int* piIndex) const
 {
-	const int nLength = GetLength();
+	const int nLength = GetNum();
 	int iHigh = nLength;
 	int iLow = 0;
 	int iMid;
@@ -658,10 +658,10 @@ template <typename T, bool TMEMCOPY>
 void FArray<T, TMEMCOPY>::operator = (const FArray<T, TMEMCOPY>& v)
 {
 	Clear();
-	InternalAllocate(v.m_Length);
+	InternalAllocate(v.m_Num);
 
-	m_Length = v.m_Length;
-	ConstructRange(m_pData, 0, m_Length, v.m_pData);
+	m_Num = v.m_Num;
+	ConstructRange(m_pData, 0, m_Num, v.m_pData);
 }
 
 // ----------------------------------------------------------------
@@ -671,10 +671,10 @@ void FArray<T, TMEMCOPY>::operator = (const FArray<T, TMEMCOPY>& v)
 template <typename T, bool TMEMCOPY>
 bool FArray<T, TMEMCOPY>::operator == (const FArray<T, TMEMCOPY>& v)
 {
-	if (m_Length != v.m_Length)
+	if (m_Num != v.m_Num)
 		return false;
 
-	for (int i = 0; i < m_Length; i++)
+	for (int i = 0; i < m_Num; i++)
 	{
 		if (m_pData[i] != v.m_pData[i])
 			return false;
@@ -692,14 +692,14 @@ void FArray<T, TMEMCOPY>::InternalExpand(int n)
 {
 	F_ASSERT(n >= 0);
 
-	int NewLength = m_Length + n;
+	int NewLength = m_Num + n;
 	if (NewLength > m_Capacity)
 	{
 		int NewCapacity = GetCapacityFromLength(NewLength);
 		InternalAllocate(NewCapacity);
 	}
 
-	m_Length = NewLength;
+	m_Num = NewLength;
 }
 
 // ----------------------------------------------------------------
@@ -711,10 +711,10 @@ void FArray<T, TMEMCOPY>::InternalShrink(int n)
 {
 	F_ASSERT(n >= 0);
 
-	m_Length -= n;
+	m_Num -= n;
 
-	if (m_Length <= 0)
-		m_Length = 0;
+	if (m_Num <= 0)
+		m_Num = 0;
 }
 
 // ----------------------------------------------------------------
@@ -740,10 +740,10 @@ void FArray<T, TMEMCOPY>::InternalAllocate(int Capacity, bool bAllocShrink)
 	{
 		T* pData = (T*)new int8 [sizeof(T) * m_Capacity];
 
-		for (int i = 0; i < m_Length; i++)
+		for (int i = 0; i < m_Num; i++)
 			Construct(pData, i, m_pData[i]);
 
-		DestructRange(m_pData, 0, m_Length);
+		DestructRange(m_pData, 0, m_Num);
 
 		if (m_bUserAllocated)
 			m_bUserAllocated = false;
@@ -896,16 +896,16 @@ class FFixedArray
 public:
 	FFixedArray()
 	{
-		m_Length = 0;
+		m_Num = 0;
 		m_pData = nullptr;
 	}
 
 	FFixedArray(int Length)
 	{
-		m_Length = 0;
+		m_Num = 0;
 		m_pData = nullptr;
 
-		SetLength(Length);
+		SetNum(Length);
 	}
 
 	~FFixedArray()
@@ -913,25 +913,25 @@ public:
 		F_SAFEARRAYDELETE(m_pData);
 	}
 
-	void SetLength(int Length)
+	void SetNum(int Length)
 	{
 		F_SAFEARRAYDELETE(m_pData);
 
-		m_Length = Length;
+		m_Num = Length;
 		m_pData = new T [Length];
 	}
 
 	F_FORCEINLINE T* GetPtr() { return m_pData; }
-	F_FORCEINLINE int GetLength() const { return m_Length; }
+	F_FORCEINLINE int GetNum() const { return m_Num; }
 	F_FORCEINLINE const T* GetPtr() const { return m_pData; }
 	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
 	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Length; }
+	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
 
 private:
 	FFixedArray(const FFixedArray<T>& v) { }
 	void operator = (const FFixedArray<T>&) { }
 
 	T* m_pData;
-	int32 m_Length;
+	int32 m_Num;
 };

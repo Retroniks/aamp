@@ -94,7 +94,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
-	const int nChildren = m_Children.GetLength();
+	const int nChildren = m_Children.GetNum();
 
 	if (m_RootWidget)
 	{
@@ -202,7 +202,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	{
 		// Measure children
 		int ChildrenHeight = 0;
-		for (int i = m_Children.GetLength(); i--;)
+		for (int i = m_Children.GetNum(); i--;)
 			ChildrenHeight += m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize).y;
 
 		// Animate some
@@ -247,7 +247,7 @@ void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 {
-	for (int i = 0; i < m_Children.GetLength(); i++)
+	for (int i = 0; i < m_Children.GetNum(); i++)
 	{
 		FSharedPtr<FTreeWidget> ChildTree = FDynamicCast<FTreeWidget>(m_Children[i]);
 
@@ -276,7 +276,7 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 void FTreeWidget::DeselectChildren(FUserInterface* pUI)
 {
-	for (int i = 0; i < m_Children.GetLength(); i++)
+	for (int i = 0; i < m_Children.GetNum(); i++)
 	{
 		if (m_Children[i]->IsClass<FTreeWidget>())
 		{
@@ -303,7 +303,7 @@ void FTreeWidget::GetFlattenedArray(FArray< FSharedPtr<FWidget> >& rList)
 
 	if (IsExpanded())
 	{
-		for (int i = 0; i < m_Children.GetLength(); i++)
+		for (int i = 0; i < m_Children.GetNum(); i++)
 		{
 			if (m_Children[i]->IsClass<FTreeWidget>())
 			{
@@ -328,7 +328,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 	FArrayInplace<FSharedPtr<FWidget>, 128, true> FlattenedList;
 	GetFlattenedArray(FlattenedList);
 
-	const int Length = FlattenedList.GetLength();
+	const int Length = FlattenedList.GetNum();
 	for (int i = 1; i < Length; i++)
 	{
 		if (FlattenedList[i] == CurrentlySelected)
@@ -357,7 +357,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 	FArrayInplace<FSharedPtr<FWidget>, 128, true> FlattenedList;
 	GetFlattenedArray(FlattenedList);
 
-	const int Length = FlattenedList.GetLength();
+	const int Length = FlattenedList.GetNum();
 	for (int i = 0; i < Length - 1; i++)
 	{
 		if (FlattenedList[i] == CurrentlySelected)
@@ -450,7 +450,7 @@ bool FTreeWidget::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidge
 	int iSelectFrom = -1;
 	int iSelectTo = -1;
 
-	for (int i = 0; i < FlatArray.GetLength() && (iSelectFrom == -1 || iSelectTo == -1); i++)
+	for (int i = 0; i < FlatArray.GetNum() && (iSelectFrom == -1 || iSelectTo == -1); i++)
 	{
 		if (iSelectFrom == -1 && FlatArray[i] == SelectFrom)
 			iSelectFrom = i;

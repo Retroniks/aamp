@@ -146,9 +146,9 @@ public:
 	void MakeUpperCase();
 
 	// Ensures no reallocation occurs for any size less than the specified
-	void Reserve(int Size);
+	void Reserve(int Length);
 	// Set string length
-	void SetLength(int Size);
+	void SetLength(int Length);
 
 	// Interpreters the string as an 32-bit integral value
 	int32 ParseInt32() const;
@@ -217,7 +217,7 @@ public:
 	F_FORCEINLINE char& operator [] (int i) { return m_Array[i]; }
 
 	// Returns the number of characters in this string
-	F_FORCEINLINE int GetLength() const { return m_Array.GetLength() - 1; }
+	F_FORCEINLINE int GetLength() const { return m_Array.GetNum() - 1; }
 	// Returns the first character in the string
 	F_FORCEINLINE char& GetFirst() { return m_Array.GetFirst(); }
 	// Returns the last character in the string

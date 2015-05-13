@@ -81,8 +81,8 @@ ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	FArrayInplacePOD<int, 32, true> RowHeight;
 	FArrayInplacePOD<int, 32, true> ColumnWidth;
 
-	RowHeight.SetLength(m_nRows);
-	ColumnWidth.SetLength(m_nColumns);
+	RowHeight.SetNum(m_nRows);
+	ColumnWidth.SetNum(m_nColumns);
 
 	for (auto It = m_Children.GetIterator(); It; ++It)
 	{

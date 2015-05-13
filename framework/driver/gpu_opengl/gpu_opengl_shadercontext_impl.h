@@ -69,7 +69,7 @@ void FShaderContext_OpenGL::ReloadShaders()
 #ifdef F_ENABLE_RELOAD_SHADERS
 	DeleteShaderPrograms();
 
-	for (int i = 0; i < m_ShaderFilenames.GetLength(); i++)
+	for (int i = 0; i < m_ShaderFilenames.GetNum(); i++)
 		LoadShader(FPath::FilenameConstruct(m_ShaderFilenames[i]));
 #endif
 }
@@ -178,9 +178,9 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 	}
 
 	// Compile combinations
-	FArray< FArrayPOD<int> > Combination = GenCombination(VariationFlags.GetLength());
+	FArray< FArrayPOD<int> > Combination = GenCombination(VariationFlags.GetNum());
 
-	for (int i = Combination.GetLength(); i--;)
+	for (int i = Combination.GetNum(); i--;)
 	{
 		const FArrayPOD<int> &iFlags = Combination[i];
 
@@ -188,7 +188,7 @@ bool FShaderContext_OpenGL::LoadShader(const FPath& Filename)
 		int32 CombinationKey = 0;
 		FArray<FString> FlagCombination;
 
-		for (int j = iFlags.GetLength(); j--;)
+		for (int j = iFlags.GetNum(); j--;)
 		{
 			int iFlag = iFlags[j];
 			FlagCombination.PushBack(VariationFlags[iFlag]);
@@ -247,7 +247,7 @@ bool FShaderContext_OpenGL::CompileCombination(LShader& rShader, const LShaderCo
 
 	if (pFlagCombination)
 	{
-		for (int i = pFlagCombination->GetLength(); i--;)
+		for (int i = pFlagCombination->GetNum(); i--;)
 		{
 			if (bVertexProgramPresent)
 			{
@@ -529,7 +529,7 @@ void FShaderContext_OpenGL::ParseVariationFlags(const LShaderContent& ShaderCont
 {
 	char pName[256];
 
-	for (int i = 0; i < ShaderContent.m_Setup.GetLength(); i++)
+	for (int i = 0; i < ShaderContent.m_Setup.GetNum(); i++)
 	{
 		const FString& Line = ShaderContent.m_Setup[i];
 
@@ -556,7 +556,7 @@ void FShaderContext_OpenGL::SetupShaderProgram(LShader& rShader, const LShaderCo
 	int hProgram = rShader.m_hProgram;
 	char pName[256];
 
-	for (int i = 0; i < ShaderContent.m_Setup.GetLength(); i++)
+	for (int i = 0; i < ShaderContent.m_Setup.GetNum(); i++)
 	{
 		const FString& Line = ShaderContent.m_Setup[i];
 
@@ -605,7 +605,7 @@ FArray< FArrayPOD<int> > FShaderContext_OpenGL::GenCombination(int n)
 
 		res.Append(a);
 
-		for (int i = 0; i < c.GetLength(); i++)
+		for (int i = 0; i < c.GetNum(); i++)
 		{
 			FArrayPOD<int> t;
 			FArrayPOD<int> b;

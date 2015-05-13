@@ -42,7 +42,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 	// Create buttons
 	FSharedPtr<FCompoundWidgetLinear> ButtonLayout = FSafeCast<FCompoundWidget>(m_Child)->FindChild("FMessageBox.ButtonLayout");
 
-	const int nButtons = Params.m_Options.GetLength();
+	const int nButtons = Params.m_Options.GetNum();
 	for (int i = 0; i < nButtons; i++)
 	{
 		// Generate a unique event name
@@ -71,7 +71,7 @@ bool FMessageBox::Event_OnClickOption(FUserInterface*, const FSharedPtr<FWidgetE
 {
 	const FSharedPtr<FWidget>& Source = Event->GetSource();
 
-	for (int i = 0; i < m_Buttons.GetLength(); i++)
+	for (int i = 0; i < m_Buttons.GetNum(); i++)
 	{
 		if (m_Buttons[i] == Source)
 			m_iSelectedOption = i;

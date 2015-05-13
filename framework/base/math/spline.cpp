@@ -65,7 +65,7 @@ void FSplineRN::AddNode(const vec3& Position)
 // ----------------------------------------------------------------
 void FSplineRN::AddEnd()
 {
-	int nNodes = m_Nodes.GetLength();
+	int nNodes = m_Nodes.GetNum();
 	if (nNodes >= 2)
 	{
 		for (int i = 1; i< nNodes - 1; i++)
@@ -98,12 +98,12 @@ vec3 FSplineRN::Evaluate(fp32 Time)
 void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 {
 	F_ASSERT(Time >= 0.0f && Time <= 1.0f);
-	F_ASSERT(m_Nodes.GetLength() >= 2);
+	F_ASSERT(m_Nodes.GetNum() >= 2);
 
 	const fp32 Distance = Time * m_MaxDistance;
 	fp32 CurrentDistance = 0.0f;
 
-	const int nNodes = m_Nodes.GetLength();
+	const int nNodes = m_Nodes.GetNum();
 	int iNode = 0;
 
 	// FIXME: Binary search

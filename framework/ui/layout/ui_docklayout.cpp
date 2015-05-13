@@ -19,7 +19,7 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
-	const int nChildren = m_Children.GetLength();
+	const int nChildren = m_Children.GetNum();
 	for (int i = 0; i < nChildren; i++)
 	{
 		const FSharedPtr<FWidget>& Child = m_Children[i];

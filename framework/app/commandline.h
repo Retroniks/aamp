@@ -65,7 +65,7 @@ public:
 	bool Parse(int nArgs, const char** ppArgs, const LDeclaration&);
 
 	// Returns the number of parsed commands
-	int GetNumCommands() const { return m_Commands.GetLength(); }
+	int GetNumCommands() const { return m_Commands.GetNum(); }
 	// Returns an index to a command decl and it's arguments as and out parameter
 	int GetCommand(int iCommand, FArray<FStaticString>& rArguments) const;
 	// Returns true if the specific switch was passed

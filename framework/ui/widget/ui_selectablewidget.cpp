@@ -173,7 +173,7 @@ bool FSelectableWidgetGroup::Construct(const FPropertyTreeStringKey& Properties)
 FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 {
 	FArray<FSharedPtr<FWidget>> Dragging;
-	for (int i = 0; i < m_Selected.GetLength(); i++)
+	for (int i = 0; i < m_Selected.GetNum(); i++)
 	{
 		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
 		if (Selectable)
@@ -244,7 +244,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 
 	// Safety check
 #ifdef F_ENABLE_ASSERT
-	for (int i = m_Selected.GetLength(); i--;)
+	for (int i = m_Selected.GetNum(); i--;)
 	{
 		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
 		if (Selectable)
@@ -274,7 +274,7 @@ bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget
 	FArrayInplace< FSharedPtr<FWidget>, 16, true> Children;
 	Root->GetChildren(Children);
 
-	for (int i = 0; i < Children.GetLength(); i++)
+	for (int i = 0; i < Children.GetNum(); i++)
 	{
 		if (Children[i]->IsClass<FSelectableWidget>())
 		{
@@ -303,7 +303,7 @@ bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget
 // ----------------------------------------------------------------
 FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 {
-	for (int i = 0; i < m_Selected.GetLength(); i++)
+	for (int i = 0; i < m_Selected.GetNum(); i++)
 	{
 		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
 		if (Selectable)
@@ -320,9 +320,9 @@ FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 FArray<FSharedPtr<FSelectableWidget>> FSelectableWidgetGroup::GetAllSelected() const
 {
 	FArray<FSharedPtr<FSelectableWidget>> AllSelected;
-	AllSelected.Reserve(m_Selected.GetLength());
+	AllSelected.Reserve(m_Selected.GetNum());
 
-	for (int i = 0; i < m_Selected.GetLength(); i++)
+	for (int i = 0; i < m_Selected.GetNum(); i++)
 	{
 		FSharedPtr<FSelectableWidget> Selected = m_Selected[i].Lock();
 		if (Selected)

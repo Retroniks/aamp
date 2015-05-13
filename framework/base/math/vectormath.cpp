@@ -381,7 +381,7 @@ bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEnd
 		return false;
 
 	vec3 Direction		= _LineEndPoint - _LineStartPoint;
-	fp32 InvLength		=  1.0f / Direction.GetLength();
+	fp32 InvLength		=  1.0f / Direction.GetNum();
 	Direction			*= InvLength;
 	fp32 Numerator		= -_PlaneNormal.Dot(_LineStartPoint) - OriginDistance;
 	fp32 Denominator	=  _PlaneNormal.Dot(Direction);
@@ -583,9 +583,9 @@ bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadiu
 	vec3 IntersectionNormals[3];
 	fp32 Distances[3];
 
-	IntersectionNormals[0] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex0, _Vertex1); Distances[0] = IntersectionNormals[0].GetLength();
-	IntersectionNormals[1] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex1, _Vertex2); Distances[1] = IntersectionNormals[1].GetLength();
-	IntersectionNormals[2] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex2, _Vertex0); Distances[2] = IntersectionNormals[2].GetLength();
+	IntersectionNormals[0] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex0, _Vertex1); Distances[0] = IntersectionNormals[0].GetNum();
+	IntersectionNormals[1] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex1, _Vertex2); Distances[1] = IntersectionNormals[1].GetNum();
+	IntersectionNormals[2] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex2, _Vertex0); Distances[2] = IntersectionNormals[2].GetNum();
 
 	if (Distances[0] < _SphereRadius || Distances[1] < _SphereRadius || Distances[2] < _SphereRadius)
 	{
@@ -619,7 +619,7 @@ bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadiu
 	// Edge 2
 	IntersectionNormal = _SphereCenter - ClosestPointOnLine(_Vertex1, _Vertex2, _SphereCenter);
 
-	if ((Distance = IntersectionNormal.GetLength()) < _SphereRadius)
+	if ((Distance = IntersectionNormal.GetNum()) < _SphereRadius)
 	{
 		_Distance = Distance;
 		_IntersectionNormal = IntersectionNormal;
@@ -631,7 +631,7 @@ bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadiu
 	// Edge 3
 	IntersectionNormal = _SphereCenter - ClosestPointOnLine(_Vertex2, _Vertex0, _SphereCenter);
 
-	if ((Distance = IntersectionNormal.GetLength()) < _SphereRadius)
+	if ((Distance = IntersectionNormal.GetNum()) < _SphereRadius)
 	{
 		_Distance = Distance;
 		_IntersectionNormal = IntersectionNormal;
@@ -762,7 +762,7 @@ bool SphereCubeIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, c
 // ----------------------------------------------------------------
 bool SphereSphereIntersectionTest(const vec3& _Sphere1Center, fp32 _Sphere1Radius, const vec3& _Sphere2Center, fp32 _Sphere2Radius)
 {
-	if ((_Sphere1Center - _Sphere2Center).GetLength() < _Sphere1Radius + _Sphere2Radius)
+	if ((_Sphere1Center - _Sphere2Center).GetNum() < _Sphere1Radius + _Sphere2Radius)
 		return true;
 	else
 		return false;

@@ -101,7 +101,7 @@ public:
 	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name);
 
 	// Returns the number of files collected
-	int GetNumFiles() const { return m_Files.GetLength(); }
+	int GetNumFiles() const { return m_Files.GetNum(); }
 	// Returns a collected file by index
 	const FString& GetFile(int iFile) const { return m_Files[iFile]; }
 

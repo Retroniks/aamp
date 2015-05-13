@@ -289,7 +289,7 @@ class FMulticastDelegate0 : public FMulticastDelegateBase<FDelegate0<void>>
 public:
 	void operator () () const
 	{
-		for (int i = 0; i < this->m_Delegates.GetLength(); i++)
+		for (int i = 0; i < this->m_Delegates.GetNum(); i++)
 			this->m_Delegates[i]();
 	}
 };
@@ -304,7 +304,7 @@ class FMulticastDelegate1 : public FMulticastDelegateBase<FDelegate1<TPARAM0, vo
 public:
 	void operator () (TPARAM0 Param0) const
 	{
-		for (int i = 0; i < this->m_Delegates.GetLength(); i++)
+		for (int i = 0; i < this->m_Delegates.GetNum(); i++)
 			this->m_Delegates[i](Param0);
 	}
 };
@@ -319,7 +319,7 @@ class FMulticastDelegate2 : public FMulticastDelegateBase<FDelegate2<TPARAM0, TP
 public:
 	void operator () (TPARAM0 Param0, TPARAM1 Param1) const
 	{
-		for (int i = 0; i < this->m_Delegates.GetLength(); i++)
+		for (int i = 0; i < this->m_Delegates.GetNum(); i++)
 			this->m_Delegates[i](Param0, Param1);
 	}
 };
@@ -342,7 +342,7 @@ public:
 	template <typename T, bool TMEMCOPY, typename T2>
 	static void ForEach(FArray<T, TMEMCOPY>& rArray, const FDelegate1<T2>& Delegate)
 	{
-		const int nLength = rArray.GetLength();
+		const int nLength = rArray.GetNum();
 		for (int i = 0; i < nLength; i++)
 			Delegate(rArray[i]);
 	}

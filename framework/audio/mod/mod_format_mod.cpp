@@ -233,9 +233,9 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 	}
 
 	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetLength());
+	rPattern.Allocate(Notes.GetNum());
 
-	for (int i = 0; i < Notes.GetLength(); i++)
+	for (int i = 0; i < Notes.GetNum(); i++)
 		rPattern.m_pNotes[i] = Notes[i];
 
 	return true;

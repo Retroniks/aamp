@@ -71,7 +71,7 @@ void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertic
 		pNegativeWinding->Clear();
 
 	FArrayInplacePOD<T, 32, true> VertexDistances;
-	VertexDistances.SetLength(nVertices);
+	VertexDistances.SetNum(nVertices);
 
 	for (int i = 0; i < nVertices; i++)
 		VertexDistances[i] = LVec4::Dot4(ClipPlaneCoff, LVec4(pVertices[i]));
@@ -112,22 +112,22 @@ void FGeometryUtil<T>::PolygonClip(const LPlane& ClipPlane, const LVec3* pVertic
 		}
 	}
 
-	//if (pPositiveWinding.GetLength() < 3)
+	//if (pPositiveWinding.GetNum() < 3)
 	//	pPositiveWinding.Invalidate();
-	//if (pNegativeWinding.GetLength() < 3)
+	//if (pNegativeWinding.GetNum() < 3)
 	//	pNegativeWinding.Invalidate();
 
 #ifdef F_ENABLE_ASSERT
 	if (pPositiveWinding)
 	{
-//		F_ASSERT(pPositiveWinding.GetLength() == 0 || pPositiveWinding.GetLength() > 2);
-		for (int i = pPositiveWinding->GetLength(); i--;)
+//		F_ASSERT(pPositiveWinding.GetNum() == 0 || pPositiveWinding.GetNum() > 2);
+		for (int i = pPositiveWinding->GetNum(); i--;)
 			F_ASSERT(LVec4::Dot4(ClipPlaneCoff, LVec4((*pPositiveWinding)[i])) >= 0);
 	}
 	if (pNegativeWinding)
 	{
-//		F_ASSERT(pNegativeWinding.GetLength() == 0 || pNegativeWinding.GetLength() > 2);
-		for (int i = pNegativeWinding->GetLength(); i--;)
+//		F_ASSERT(pNegativeWinding.GetNum() == 0 || pNegativeWinding.GetNum() > 2);
+		for (int i = pNegativeWinding->GetNum(); i--;)
 			F_ASSERT(LVec4::Dot4(ClipPlaneCoff, LVec4((*pNegativeWinding)[i])) < 0);
 	}
 #endif
@@ -142,7 +142,7 @@ void FGeometryUtil<T>::AddPolygonVertex(LVec3Array* pWinding, const LVec3& Verte
 {
 	if (pWinding)
 	{
-		if (pWinding->GetLength() == 0 || pWinding->GetLast() != Vertex)
+		if (pWinding->GetNum() == 0 || pWinding->GetLast() != Vertex)
 			pWinding->PushBack(Vertex);
 	}
 }

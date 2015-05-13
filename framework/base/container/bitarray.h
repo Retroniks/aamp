@@ -27,13 +27,13 @@ public:
 	// Clear all bits to 0
 	void Clear();
 	// Set array length in bits
-	void SetLength(uint nBits);
+	void SetNum(uint nBits);
 	// Set the value of the specified bit
 	void SetBit(uint iBit, bool bValue);
 	// Returns the value of the specified bit
 	bool GetBit(uint iBit) const;
 	// Returns the number of bits
-	uint GetLength() const { return m_nBits; }
+	uint GetNum() const { return m_nBits; }
 
 	// Copies the content of another array structure
 	void operator = (const FBitArray&);

@@ -80,7 +80,7 @@ FSystem::FSystem()
 // ----------------------------------------------------------------
 FSystem::~FSystem()
 {
-	F_ASSERT(m_Subsystems.GetLength() == 0);
+	F_ASSERT(m_Subsystems.GetNum() == 0);
 
 	m_MessageMutex.Reset();
 	m_SystemInfo.Reset();
@@ -120,7 +120,7 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, *m_MessageMutex);
 
-	for (int i = 0; i < m_Subsystems.GetLength(); i++)
+	for (int i = 0; i < m_Subsystems.GetNum(); i++)
 		m_Subsystems[i]->OnSystemMessage(Msg);
 }
 
@@ -130,7 +130,7 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 // ----------------------------------------------------------------
 void FSystem::Update(const FStepInfo& StepInfo)
 {
-	for (int i = 0; i < m_Subsystems.GetLength(); i++)
+	for (int i = 0; i < m_Subsystems.GetNum(); i++)
 		m_Subsystems[i]->OnSystemUpdate(StepInfo);
 }
 

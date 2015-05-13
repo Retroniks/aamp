@@ -488,7 +488,7 @@ void FVoiceMixer::MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVo
 // ----------------------------------------------------------------
 void FVoiceMixer::Init(int nSamples, int SampleRate)
 {
-	m_MixBuffer.SetLength(nSamples);
+	m_MixBuffer.SetNum(nSamples);
 	m_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / SampleRate;
 
 	FVoice::ms_pMixer = this; // HACK
