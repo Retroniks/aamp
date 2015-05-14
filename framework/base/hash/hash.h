@@ -77,4 +77,4 @@ F_FORCEINLINE uint32 FHash32(const char (&Str)[N])
 }
 
 // Declare a constant with the value the same as the hash of the variable name
-#define F_DECLARE_UNIQUE_CONSTANT(Name) const uint32 Name = FHash32(#Name)
+#define F_DECLARE_UNIQUE_CONSTANT(Name) const uint32 F_UNUSED Name = FHash32(#Name)
