@@ -35,6 +35,8 @@ public:
 	F_FORCEINLINE const T& operator [] (int i) const { return m_Array[i]; }
 	// Copies the content of another set structure
 	void operator = (const FUniqueArray<T, TArray>& Other) { m_Array = Other.m_Array; }
+	// Compares this array with the other array
+	bool operator == (const FUniqueArray<T, TArray>& Other) const { return m_Array == Other.m_Array; }
 
 	// Returns a reference to the first element
 	F_FORCEINLINE const T& GetFirst() const { return m_Array.GetFirst(); }
