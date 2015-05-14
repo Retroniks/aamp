@@ -82,7 +82,7 @@ public:
 	// Copies the content of another array structure
 	void operator = (const FArray<T, TMEMCOPY>&);
 	// Compares this array with the other array
-	bool operator == (const FArray<T, TMEMCOPY>&);
+	bool operator == (const FArray<T, TMEMCOPY>&) const;
 	// Returns a reference to the i'th element
 	F_FORCEINLINE T& operator [] (int i);
 	// Returns a const reference to the i'th element
@@ -669,7 +669,7 @@ void FArray<T, TMEMCOPY>::operator = (const FArray<T, TMEMCOPY>& v)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, bool TMEMCOPY>
-bool FArray<T, TMEMCOPY>::operator == (const FArray<T, TMEMCOPY>& v)
+bool FArray<T, TMEMCOPY>::operator == (const FArray<T, TMEMCOPY>& v) const
 {
 	if (m_Num != v.m_Num)
 		return false;
