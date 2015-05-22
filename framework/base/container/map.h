@@ -276,9 +276,9 @@ public:
 	}
 
 	// Deserialize
-	template <typename T0, typename T1> friend FInputStream& operator >> (FInputStream& s, FMap<T0, T1>& v);
+	template <typename T0, typename T1> friend FInputStream& operator >> (FInputStream&, FMap<T0, T1>&);
 	// Serialize
-	template <typename T0, typename T1> friend FOutputStream& operator << (FOutputStream& s, const FMap<T0, T1>& v);
+	template <typename T0, typename T1> friend FOutputStream& operator << (FOutputStream&, const FMap<T0, T1>&);
 
 	// Compatibility with range-based for loops in C++11
 	LKeyValuePair* begin() { return m_Array.GetPtr(); }

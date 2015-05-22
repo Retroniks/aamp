@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/stream/stream.h>
 #include <framework/base/cpu/v128.h>
 #include "vec3.h"
 
@@ -75,11 +74,6 @@ public:
 	F_FORCEINLINE friend FVector4<T> operator * (const T& b, const FVector4<T>& a) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
 	// operator /
 	F_FORCEINLINE friend FVector4<T> operator / (const FVector4<T>& a, const T& b) { return FVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
-
-	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FVector4<T>& v) { return s >> v.x >> v.y >> v.z >> v.w; }
-	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FVector4<T>& v) { return s << v.x << v.y << v.z << v.w; }
 
 	// Set the xyz components
 	void SetXYZ(const FVector3<T>& xyz) { x = xyz.x; y = xyz.y; z = xyz.z; }

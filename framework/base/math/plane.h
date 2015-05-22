@@ -9,6 +9,9 @@
 #include "vec3.h"
 #include "vec4.h"
 
+class FInputStream;
+class FOutputStream;
+
 // ----------------------------------------------------------------
 // Class:		FPlane
 // Description: N/A
@@ -76,10 +79,11 @@ public:
 	T operator [] (int i) const { return m_Coefficients[i]; }
 	// Returns one of the plane coefficients
 	T& operator [] (int i) { return m_Coefficients[i]; }
+
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FPlane<T>& p) { return s >> p.m_Coefficients; }
+	template <typename T2> friend FInputStream& operator >> (FInputStream&, FPlane<T2>&);
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FPlane<T>& p) { return s << p.m_Coefficients; }
+	template <typename T2> friend FOutputStream& operator << (FOutputStream&, const FPlane<T2>&);
 
 private:
 	FVector4<T> m_Coefficients;

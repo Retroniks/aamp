@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/stream/stream.h> // TODO: move all serialize functions to a seperate file
+#include "math.h"
 
 // ----------------------------------------------------------------
 // Class:		FVector2
@@ -66,11 +66,6 @@ public:
 	// operator /
 	F_FORCEINLINE friend FVector2<T> operator / (const FVector2<T>& a, const T& b) { return FVector2(a.x / b, a.y / b); }
 	
-	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FVector2<T>& v) { return s >> v.x >> v.y; }
-	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FVector2<T>& v) { return s << v.x << v.y; }
-
 	// Returns the length/magnitude of this vector
 	T GetLength() const { return (T)FMath::Sqrt(x * x + y * y); }
 	// Returns the squared length/magnitude of this vector

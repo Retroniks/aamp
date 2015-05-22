@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/stream/stream.h>
 #include "math.h"
 
 // ----------------------------------------------------------------
@@ -66,11 +65,6 @@ public:
 	F_FORCEINLINE friend FVector3<T> operator * (const T& b, const FVector3<T>& a) { return FVector3(a.x * b, a.y * b, a.z * b); }
 	// operator /
 	F_FORCEINLINE friend FVector3<T> operator / (const FVector3<T>& a, const T& b) { return FVector3(a.x / b, a.y / b, a.z / b); }
-	
-	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FVector3<T>& v) { return s >> v.x >> v.y >> v.z; }
-	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FVector3<T>& v) { return s << v.x << v.y << v.z; }
 
 	// Returns the length/magnitude of this vector
 	T GetLength() const	{ return (T)FMath::Sqrt(x * x + y * y + z * z); }

@@ -232,9 +232,9 @@ public:
 	F_FORCEINLINE char* GetPtr() { return m_Array.GetPtr(); }
 
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FString& o);
+	friend FInputStream& operator >> (FInputStream&, FString&);
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FString& o);
+	friend FOutputStream& operator << (FOutputStream&, const FString&);
 
 	// Compatibility with range-based for loops in C++11
 	char* begin() { return GetPtr(); }
