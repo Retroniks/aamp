@@ -7,10 +7,13 @@
 #pragma once
 
 #include <framework/ui/ui_event.h>
-#include <framework/ui/layout/ui_layerlayout.h>
+//#include <framework/ui/layout/ui_layerlayout.h>
 #include <framework/ui/layout/ui_filllayout.h>
 #include <framework/ui/layout/ui_flowlayout.h>
 #include <framework/ui/widget/ui_label.h>
+
+class FLayer;
+class FLayerLayout;
 
 // ----------------------------------------------------------------
 // Class:		FMenu
@@ -36,7 +39,7 @@ public:
 	// Close popup menu
 	bool Close();
 	// Returns true if open
-	bool IsOpen() const { return m_Layer.Lock() != nullptr; }
+	bool IsOpen() const;
 	// Set widget that will receive all events
 	void SetEventReceiver(const FWeakPtr<FWidget>&);
 

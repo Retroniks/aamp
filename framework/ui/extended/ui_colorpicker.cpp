@@ -8,10 +8,11 @@
 #include <framework/base/container/propertyutil.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/bitmap.h>
-#include <framework/ui/layout/ui_layerlayout.h>
-#include <framework/ui/ui_commonevents.h>
-#include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
+#include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui_commonevents.h>
+#include <framework/ui/widget/ui_textbox.h>
+#include <framework/ui/layout/ui_layerlayout.h>
 #include "ui_colorpicker.h"
 
 F_CLASS_REGISTER(FColorWidget);

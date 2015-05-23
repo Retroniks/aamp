@@ -6,13 +6,8 @@
 
 #pragma once
 
-#include <framework/base/time/time.h>
 #include <framework/ui/layout/ui_filllayout.h>
 #include <framework/ui/layout/ui_layerlayout.h>
-#include <framework/ui/widget/ui_label.h>
-
-class FLayer;
-class FLayerLayout;
 
 // ----------------------------------------------------------------
 // Class:		FPopupWindow

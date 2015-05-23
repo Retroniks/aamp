@@ -4,10 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/ui/widget/ui_checkbox.h>
-#include <framework/ui/ui_commonevents.h>
-#include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
+#include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui_commonevents.h>
+#include <framework/ui/widget/ui_checkbox.h>
+#include <framework/ui/layout/ui_layerlayout.h>
 #include "ui_menu.h"
 
 const FStringHash MenuBarItemClickEvent = "FMenuBarItem:OnClick";
@@ -91,6 +92,15 @@ bool FMenu::Close()
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsOpen
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMenu::IsOpen() const
+{
+	return m_Layer.Lock() != nullptr;
 }
 
 // ----------------------------------------------------------------
