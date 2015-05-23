@@ -100,9 +100,9 @@ public:
 		{
 			// Delete reference count object if this is the last smart pointer object
 			if (m_pRefCount->GetWeakCount() == 0)
-				F_SAFEDELETE(m_pRefCount);
+				delete m_pRefCount;
 
-			F_SAFEDELETE(m_pPtr);
+			delete m_pPtr;
 		}
 
 		m_pPtr = nullptr;
@@ -262,7 +262,7 @@ public:
 	{
 		// Delete reference count object if this is the last smart pointer object
 		if (m_pRefCount && m_pRefCount->DecrementWeak() == 0 && m_pRefCount->GetHardCount() == 0)
-			F_SAFEDELETE(m_pRefCount);
+			delete m_pRefCount;
 
 		m_pPtr = nullptr;
 		m_pRefCount = nullptr;
