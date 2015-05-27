@@ -45,7 +45,7 @@ public:
 	const FVector3<T>& operator [] (int iVertex) const { return m_Vertices[iVertex]; }
 
 	// Split
-	void Split(const FPlane<T>& Plane, FWinding<T>* pFrontWinding, FWinding<T>* pBackWinding, T Epsilon = 1e-8) const;
+	void Split(const FPlane<T>& Plane, FWinding<T>* pFrontWinding, FWinding<T>* pBackWinding, T Epsilon = 1e-10) const;
 
 	// Deserialize
 	template <typename T2> friend FInputStream& operator >> (FInputStream&, FWinding<T2>&);
