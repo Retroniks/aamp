@@ -917,16 +917,17 @@ FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>::FArrayInplace(FArrayInplace<T,
 	if (rOther.m_bUserAllocated)
 	{
 		// Copy stack allocated array
+		FArray<T, TMemCopy>::ConstructUserMemory(m_StaticData, sizeof(m_StaticData), THeapGrow);
 		*this = rOther;
 	}
 	else
 	{
 		// Move heap allocated array
-		m_Num = rOther.m_Num;
-		m_pData = rOther.m_pData;
-		m_Capacity = rOther.m_Capacity;
-		m_bUserAllocated = rOther.m_bUserAllocated;
-		m_bUserAllowHeapGrow = rOther.m_bUserAllowHeapGrow;
+		FArray<T, TMemCopy>::m_Num = rOther.m_Num;
+		FArray<T, TMemCopy>::m_pData = rOther.m_pData;
+		FArray<T, TMemCopy>::m_Capacity = rOther.m_Capacity;
+		FArray<T, TMemCopy>::m_bUserAllocated = rOther.m_bUserAllocated;
+		FArray<T, TMemCopy>::m_bUserAllowHeapGrow = rOther.m_bUserAllowHeapGrow;
 	}
 
 	rOther.m_Num = 0;
