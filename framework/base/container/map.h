@@ -114,6 +114,13 @@ public:
 	};
 
 public:
+	// Constructs an empty map
+	FMap() { }
+	// Constructs a copy of another map
+	FMap(const FMap<TKEY, TVALUE>& Other) : m_Array(Other.m_Array) { }
+	// Constructs a from a rvalue reference
+	FMap(FMap<TKEY, TVALUE>&& rOther) : m_Array((FArray<LKeyValuePair>&&)rOther.m_Array) { }
+
 	// ----------------------------------------------------------------
 	// Function:	Clear
 	// Description: N/A

@@ -95,17 +95,21 @@ public:
 // ----------------------------------------------------------------
 class FString
 {
+	typedef FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>), true> LArray;
+
 public:
-	// Creates a zero-length string
+	// Constructs an empty string
 	FString();
-	// Creates a string from a null terminated char array
+	// Constructs a string from a null terminated char array
 	FString(const char* pString);
-	// Creates a string from a char array with a specified length
+	// Constructs a string from a char array with a specified length
 	FString(const char* pString, int Length);
-	// Creates a copy of another string
-	FString(const FString& String);
-	// Creates a copy of another string
-	FString(const FStaticString& String);
+	// Constructs a copy of another string
+	FString(const FString&);
+	// Constructs a from a rvalue reference
+	FString(FString&&);
+	// Constructs a copy of another string
+	FString(const FStaticString&);
 	// Destruct string
 	~FString();
 
@@ -243,7 +247,7 @@ public:
 	const char* end() const { return GetPtr() + GetLength(); }
 
 protected:
-	FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>), true> m_Array;
+	LArray m_Array;
 };
 F_ASSERT_STATIC(sizeof(FString) == 64);
 

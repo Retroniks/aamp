@@ -130,6 +130,7 @@ public:
 public:
 	FPropertyTree();
 	FPropertyTree(const FPropertyTree<TKEY>&);
+	FPropertyTree(FPropertyTree<TKEY>&&);
 	~FPropertyTree();
 
 	// Clear
@@ -250,6 +251,15 @@ template <typename TKEY>
 FPropertyTree<TKEY>::FPropertyTree(const FPropertyTree<TKEY>& Other)
 {
 	*this = Other;
+}
+
+// ----------------------------------------------------------------
+// Function:	FPropertyTree
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKEY>
+FPropertyTree<TKEY>::FPropertyTree(FPropertyTree<TKEY>&& rOther) : m_Nodes((FMap<TKEY, LNode>&&)rOther.m_Nodes)
+{
 }
 
 // ----------------------------------------------------------------

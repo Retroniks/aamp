@@ -16,6 +16,13 @@ template <typename T, typename TArray = FArray<T> >
 class FUniqueArray
 {
 public:
+	// Constructs an empty array
+	FUniqueArray() { }
+	// Constructs a copy of another array
+	FUniqueArray(const FUniqueArray<T, TArray>& Other) : m_Array(Other.m_Array) { }
+	// Constructs a from a rvalue reference
+	FUniqueArray(FUniqueArray<T, TArray>&& rOther) : m_Array((TArray&&)rOther.m_Array) { }
+
 	// Clear all elements
 	void Clear() { m_Array.Clear(); }
 	// Ensures no reallocation occurs for any size less than the specified
