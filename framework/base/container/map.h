@@ -15,29 +15,29 @@ class FOutputStream;
 // Class:		FKeyValuePair
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TKEY, typename TVALUE>
+template <typename TKey, typename TValue>
 class FKeyValuePair
 {
 public:
 	FKeyValuePair() { }
-	FKeyValuePair(const TKEY& Key) : m_Key(Key) { }
-	FKeyValuePair(const TKEY& Key, const TVALUE& Value) : m_Key(Key), m_Value(Value) { }
+	FKeyValuePair(const TKey& Key) : m_Key(Key) { }
+	FKeyValuePair(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
 
 	bool operator <  (const FKeyValuePair& Other) const { return m_Key < Other.m_Key; }
 	bool operator == (const FKeyValuePair& Other) const { return m_Key == Other.m_Key; }
 
-	TKEY m_Key;
-	TVALUE m_Value;
+	TKey m_Key;
+	TValue m_Value;
 };
 
 // ----------------------------------------------------------------
 // Class:		FMap
 // Description: Map container
 // ----------------------------------------------------------------
-template <typename TKEY, typename TVALUE>
+template <typename TKey, typename TValue>
 class FMap
 {
-	typedef FKeyValuePair<TKEY, TVALUE> LKeyValuePair;
+	typedef FKeyValuePair<TKey, TValue> LKeyValuePair;
 
 public:
 	// Iterator
@@ -55,19 +55,19 @@ public:
 			++m_pCurrent;
 		}
 
-		F_FORCEINLINE TVALUE& operator * () const
+		F_FORCEINLINE TValue& operator * () const
 		{
 			F_ASSERT(IsValid());
 			return m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE TVALUE* operator -> () const
+		F_FORCEINLINE TValue* operator -> () const
 		{
 			F_ASSERT(IsValid());
 			return &m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TKEY& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 		F_FORCEINLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
@@ -92,19 +92,19 @@ public:
 			++m_pCurrent;
 		}
 
-		F_FORCEINLINE const TVALUE& operator * () const
+		F_FORCEINLINE const TValue& operator * () const
 		{
 			F_ASSERT(IsValid());
 			return m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TVALUE* operator -> () const
+		F_FORCEINLINE const TValue* operator -> () const
 		{
 			F_ASSERT(IsValid());
 			return &m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TKEY& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 		F_FORCEINLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
 		F_FORCEINLINE operator bool () const { return IsValid(); }
 
@@ -117,9 +117,9 @@ public:
 	// Constructs an empty map
 	FMap() { }
 	// Constructs a copy of another map
-	FMap(const FMap<TKEY, TVALUE>& Other) : m_Array(Other.m_Array) { }
+	FMap(const FMap<TKey, TValue>& Other) : m_Array(Other.m_Array) { }
 	// Constructs a from a rvalue reference
-	FMap(FMap<TKEY, TVALUE>&& rOther) : m_Array((FArray<LKeyValuePair>&&)rOther.m_Array) { }
+	FMap(FMap<TKey, TValue>&& rOther) : m_Array((FArray<LKeyValuePair>&&)rOther.m_Array) { }
 
 	// ----------------------------------------------------------------
 	// Function:	Clear
@@ -188,7 +188,7 @@ public:
 	// Function:	Find
 	// Description: N/A
 	// ----------------------------------------------------------------
-	LIterator Find(const TKEY& Key)
+	LIterator Find(const TKey& Key)
 	{
 		int iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
@@ -201,7 +201,7 @@ public:
 	// Function:	Find
 	// Description: N/A
 	// ----------------------------------------------------------------
-	LConstIterator Find(const TKEY& Key) const
+	LConstIterator Find(const TKey& Key) const
 	{
 		int iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
@@ -214,7 +214,7 @@ public:
 	// Function:	IsKeyUsed
 	// Description: N/A
 	// ----------------------------------------------------------------
-	bool IsKeyUsed(const TKEY& Key) const
+	bool IsKeyUsed(const TKey& Key) const
 	{
 		int iPosition;
 		return m_Array.BinarySearch(LKeyValuePair(Key), &iPosition);
@@ -241,26 +241,26 @@ public:
 	// Function:	operator []
 	// Description: N/A
 	// ----------------------------------------------------------------
-	TVALUE& operator [] (const TKEY& Key)
+	TValue& operator [] (const TKey& Key)
 	{
 		int iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
 			return m_Array[iPosition].m_Value;
 
-		return InsertAt(iPosition, LKeyValuePair(Key, TVALUE()));
+		return InsertAt(iPosition, LKeyValuePair(Key, TValue()));
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	operator []
 	// Description: N/A
 	// ----------------------------------------------------------------
-	const TVALUE& operator [] (const TKEY& Key) const
+	const TValue& operator [] (const TKey& Key) const
 	{
 		int iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
 			return m_Array[iPosition].m_Value;
 
-		static TVALUE DummyValue;
+		static TValue DummyValue;
 		return DummyValue;
 	}
 
@@ -298,7 +298,7 @@ private:
 	// Function:	InsertAt
 	// Description: N/A
 	// ----------------------------------------------------------------
-	TVALUE& InsertAt(int Index, const LKeyValuePair& KeyValue)
+	TValue& InsertAt(int Index, const LKeyValuePair& KeyValue)
 	{
 		m_Array.InsertAt(Index, KeyValue);
 		return m_Array[Index].m_Value;

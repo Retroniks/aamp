@@ -77,18 +77,18 @@ public:
 // Class:		FJobListStatic
 // Description: N/A
 // ----------------------------------------------------------------
-template <int TMAXJOBS>
+template <int TMaxJobs>
 class FJobListStatic : public FJobList
 {
 public:
 	FJobListStatic()
 	{
 		m_pJobs = m_aJobs;
-		m_nMaxJobs = TMAXJOBS;
+		m_nMaxJobs = TMaxJobs;
 	}
 
 private:
-	int32 m_aJobs[TMAXJOBS];
+	int32 m_aJobs[TMaxJobs];
 };
 
 // ----------------------------------------------------------------
