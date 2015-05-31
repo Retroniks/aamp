@@ -31,7 +31,7 @@ struct FWindowCreateInfo
 	}
 
 	// Window caption
-	FStaticString m_Caption;
+	FString m_Caption;
 	// Name GPU context class
 	FStringHash m_GpuContextName;
 
