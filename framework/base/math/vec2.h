@@ -76,6 +76,8 @@ public:
 	T GetDistanceSqr(const FVector2<T>& Other) const { return (*this - Other).GetLengthSqr(); }
 	// Returns the reciprocal of all components
 	FVector2<T> GetReciprocal() const { return FVector2(FMath::Rcp(x), FMath::Rcp(y)); }
+	// Returns true if all components are zero
+	bool IsZero() const { return x == (T)0 && y == (T)0; }
 	// Returns true if this vector is considered normalized
 	bool IsNormalized() const { return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
    	// Returns true if this vector is considered orthagonal to the other given vector

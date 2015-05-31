@@ -79,6 +79,8 @@ public:
 	void SetXYZ(const FVector3<T>& xyz) { x = xyz.x; y = xyz.y; z = xyz.z; }
 	// Returns the xyz components
 	FVector3<T> GetXYZ() const { return FVector3<T>(x, y, z); }
+	// Returns true if all components are zero
+	bool IsZero() const { return x == (T)0 && y == (T)0 && z == (T)0 && w == (T)0; }
 
 	// Normalize xyz and return the previous length
 	F_FORCEINLINE T Normalize3();
