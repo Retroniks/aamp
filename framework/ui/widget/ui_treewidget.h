@@ -57,6 +57,8 @@ public:
 	FTreeWidget();
 	~FTreeWidget() { }
 
+	// Construct widget
+	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false

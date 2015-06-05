@@ -86,6 +86,21 @@ FTreeWidget::FTreeWidget()
 }
 
 // ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+bool FTreeWidget::Construct(const FPropertyTreeStringKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	if (Properties.GetValue<bool>("bExpanded", false))
+		SetExpanded(true, false);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
@@ -159,16 +174,7 @@ bool FTreeWidget::OnMouseDblClick(const FInputState& InputState, int Button)
 void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey&)
 {
 	if (m_RootWidget)
-	{
-		if (!Widget->IsClass<FTreeWidget>())
-		{
-			FSharedPtr<FTreeWidget> TreeWidget = FClassFactory::Create<FTreeWidget>();
-			TreeWidget->SetRootWidget(Widget);
-			AddChild(TreeWidget);
-		}
-		else
-			AddChild(Widget);
-	}
+		AddChild(Widget);
 	else
 		SetRootWidget(Widget);
 }
