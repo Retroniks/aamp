@@ -48,8 +48,8 @@ void FButton::OnUpdate(const FStepInfo&)
 	}
 
 	// Update status
-	if (m_pfnIsTogglePressed)
-		m_Status = m_pfnIsTogglePressed() ? STATUS_DOWN : STATUS_UP;
+	if (m_IsTogglePressed)
+		m_Status = m_IsTogglePressed() ? STATUS_DOWN : STATUS_UP;
 }
 
 // ----------------------------------------------------------------
