@@ -56,18 +56,18 @@ void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 {
 	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
-	int RectWidth = LayoutRect.GetWidth();
-	int RectHeight = LayoutRect.GetHeight();
-	int GridWidth = RectWidth / m_nColumns;
-	int GridHeight = RectHeight / m_nRows;
+	const int RectWidth = LayoutRect.GetWidth();
+	const int RectHeight = LayoutRect.GetHeight();
+	const int GridWidth = RectWidth / m_nColumns;
+	const int GridHeight = RectHeight / m_nRows;
 
 	for (auto It = m_Children.GetIterator(); It; ++It)
 	{
-		int GridIndex = It.GetKey();
-		int GridX = (GridIndex % m_nColumns) * GridWidth + LayoutRect.GetLeft();
-		int GridY = (GridIndex / m_nColumns) * GridHeight + LayoutRect.GetTop();
+		const int GridNumber = It.GetKey();
+		const int GridX = (GridNumber % m_nColumns) * GridWidth + LayoutRect.GetLeft();
+		const int GridY = (GridNumber / m_nColumns) * GridHeight + LayoutRect.GetTop();
 
-		FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
+		const FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, *It, ChildRect);
 	}
 }
@@ -88,11 +88,11 @@ ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	{
 		const FWidget* pChild = *It;
 
-		int GridIndex = It.GetKey();
-		int iRow = (GridIndex / m_nColumns);
-		int iColumn = (GridIndex % m_nColumns);
+		const int GridNumber = It.GetKey();
+		const int iRow = (GridNumber / m_nColumns);
+		const int iColumn = (GridNumber % m_nColumns);
 
-		ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		const ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 	
 		RowHeight[iRow] = FMax(RowHeight[iRow], ChildDesiredSize.y);
 		ColumnWidth[iColumn] = FMax(ColumnWidth[iColumn], ChildDesiredSize.x);

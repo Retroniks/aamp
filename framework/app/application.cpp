@@ -74,7 +74,8 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		// Limit frame time
 		if (m_DesiredFrameTime > 0)
 		{
-			fp32 SleepDuration = m_DesiredFrameTime - (fp32)FrameLimiterTimer.Reset();
+			const fp32 FrameTime = (fp32)FrameLimiterTimer.Reset();
+			const fp32 SleepDuration = m_DesiredFrameTime - FrameTime;
 			if (SleepDuration > 0.0f)
 				FSystem::ThreadSleep(SleepDuration);
 		}
