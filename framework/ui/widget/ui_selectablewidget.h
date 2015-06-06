@@ -132,6 +132,8 @@ public:
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
+	// Clear selection
+	void SelectNone(bool bInvokeEvent);
 	// Set selected widget
 	void Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent);
 	// Set selected widget from user data

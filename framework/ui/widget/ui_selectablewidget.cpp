@@ -187,6 +187,29 @@ FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 }
 
 // ----------------------------------------------------------------
+// Function:	SelectNone
+// Description: N/A
+// ----------------------------------------------------------------
+void FSelectableWidgetGroup::SelectNone(bool bInvokeEvent)
+{
+	FSharedPtr<FSelectableWidget> LastSelected;
+
+	while (m_Selected.GetNum() > 0)
+	{
+		FSharedPtr<FSelectableWidget> Selected = m_Selected.PopBack().Lock();
+		if (Selected)
+		{
+			LastSelected = Selected;
+			Selected->SetSelectedFlag(false);
+		}
+	}
+
+	// Sent event once for the last
+	if (bInvokeEvent && m_SelectEvent && LastSelected)
+		LastSelected->InvokeEvent(m_SelectEvent, new FWidgetEvent);
+}
+
+// ----------------------------------------------------------------
 // Function:	Select
 // Description: N/A
 // ----------------------------------------------------------------
@@ -237,10 +260,8 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 	}
 
 	// Event
-	if (bAnyChanged && bInvokeEvent && m_SelectEvent && pUI)
-	{
+	if (bAnyChanged && bInvokeEvent && m_SelectEvent)
 		Widget->InvokeEvent(m_SelectEvent, new FWidgetEvent);
-	}
 
 	// Safety check
 #ifdef F_ENABLE_ASSERT
