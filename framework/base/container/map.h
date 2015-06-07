@@ -282,6 +282,11 @@ public:
 		return m_Array.IsEmpty();
 	}
 
+	// Equality comparison
+	bool operator == (const FMap<TKey, TValue>&) const;
+	// Inequality comparison
+	bool operator != (const FMap<TKey, TValue>& Other) const { return !(*this == Other); }
+
 	// Deserialize
 	template <typename T0, typename T1> friend FInputStream& operator >> (FInputStream&, FMap<T0, T1>&);
 	// Serialize
@@ -307,3 +312,22 @@ private:
 private:
 	FArray<LKeyValuePair> m_Array;
 };
+
+// ----------------------------------------------------------------
+// Function:	operator ==
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+bool FMap<TKey, TValue>::operator == (const FMap<TKey, TValue>& Other) const
+{
+	if (m_Array.GetNum() != Other.m_Array.GetNum())
+		return false;
+
+	for (int i = 0; i < m_Array.GetNum(); i++)
+	{
+		if (m_Array[i].m_Key != Other.m_Array[i].m_Key || m_Array[i].m_Value != Other.m_Array[i].m_Value)
+			return false;
+	}
+
+	return true;
+}

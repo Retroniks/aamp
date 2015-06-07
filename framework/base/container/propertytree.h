@@ -58,6 +58,11 @@ public:
 	// Returns the length of the property array
 	int GetArrayLength() const { F_ASSERT(IsPropertyArray()); return m_nArrayLength; }
 
+	// Equality comparison
+	bool operator == (const FPropertyNode<TKey>&) const;
+	// Inequality comparison
+	bool operator != (const FPropertyNode<TKey>& Other) const { return !(*this == Other); }
+
 private:
 	FPropertyTree<TKey>* m_pContainer;
 	FProperty* m_pProperty;
@@ -112,6 +117,42 @@ FPropertyNode<TKey> FPropertyNode<TKey>::Clone() const
 	}
 
 	return Copy;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator==
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey>
+bool FPropertyNode<TKey>::operator == (const FPropertyNode<TKey>& Other) const
+{
+	if (m_nArrayLength > 0)
+	{
+		// Compare property array
+		if (m_nArrayLength != Other.m_nArrayLength)
+			return false;
+
+		for (int i = 0; i < m_nArrayLength; i++)
+		{
+			if (m_pProperty[i] != Other.m_pProperty[i])
+				return false;
+		}
+
+		return true;
+	}
+	else if (m_pProperty)
+	{
+		// Compare property
+		return Other.m_pProperty != nullptr && *m_pProperty == *Other.m_pProperty;
+	}
+	else if (m_pContainer)
+	{
+		// Compare container
+		return Other.m_pContainer != nullptr && *m_pContainer == *Other.m_pContainer;
+	}
+
+	// Other must be empty to be equal now
+	return Other.m_nArrayLength == 0 && Other.m_pProperty == nullptr && Other.m_pContainer == nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -219,6 +260,10 @@ public:
 
 	// Copies the content of another property tree structure
 	void operator = (const FPropertyTree<TKey>&);
+	// Equality comparison
+	bool operator == (const FPropertyTree<TKey>& Other) const { return m_Nodes == Other.m_Nodes; }
+	// Inequality comparison
+	bool operator != (const FPropertyTree<TKey>& Other) const { return m_Nodes != Other.m_Nodes; }
 
 	// Compatibility with range-based for loops in C++11
 	LNode* begin() { return m_Nodes.GetPtr(); }

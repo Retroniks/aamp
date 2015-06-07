@@ -83,8 +83,10 @@ public:
 
 	// Copies the content of another array structure
 	void operator = (const FArray<T, TMemCopy>&);
-	// Compares this array with the other array
+	// Equality comparison
 	bool operator == (const FArray<T, TMemCopy>&) const;
+	// Inequality comparison
+	bool operator != (const FArray<T, TMemCopy>& Other) const { return !(*this == Other); }
 	// Returns a reference to the i'th element
 	F_FORCEINLINE T& operator [] (int i);
 	// Returns a const reference to the i'th element
