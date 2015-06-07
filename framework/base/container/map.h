@@ -293,10 +293,10 @@ public:
 	template <typename T0, typename T1> friend FOutputStream& operator << (FOutputStream&, const FMap<T0, T1>&);
 
 	// Compatibility with range-based for loops in C++11
-	LKeyValuePair* begin() { return m_Array.GetPtr(); }
-	LKeyValuePair* end() { return m_Array.GetPtr() + m_Array.GetNum(); }
-	const LKeyValuePair* begin() const { return m_Array.GetPtr(); }
-	const LKeyValuePair* end() const { return m_Array.GetPtr() + m_Array.GetNum(); }
+	LIterator begin() { return LIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
+	LIterator end() { return LIterator(&m_Array.GetLast() + 1, &m_Array.GetLast()); }
+	LConstIterator begin() const { return LConstIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
+	LConstIterator end() const { return LConstIterator(&m_Array.GetLast() + 1, &m_Array.GetLast()); }
 
 private:
 	// ----------------------------------------------------------------

@@ -266,10 +266,10 @@ public:
 	bool operator != (const FPropertyTree<TKey>& Other) const { return m_Nodes != Other.m_Nodes; }
 
 	// Compatibility with range-based for loops in C++11
-	LNode* begin() { return m_Nodes.GetPtr(); }
-	LNode* end() { return m_Nodes.GetPtr() + m_Nodes.GetNum(); }
-	const LNode* begin() const { return m_Nodes.GetPtr(); }
-	const LNode* end() const { return m_Nodes.GetPtr() + m_Nodes.GetNum(); }
+	LNodeIterator begin() { return m_Nodes.begin(); }
+	LNodeIterator end() { return m_Nodes.end(); }
+	LConstNodeIterator begin() const { return m_Nodes.begin(); }
+	LConstNodeIterator end() const { return m_Nodes.end(); }
 
 private:
 	FMap<TKey, LNode> m_Nodes;
