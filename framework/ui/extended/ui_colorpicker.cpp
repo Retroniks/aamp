@@ -137,8 +137,6 @@ bool FColorWidget::OnMouseClick(const FInputState&, int Button)
 // ----------------------------------------------------------------
 bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	const FColor32 PreviousColor = m_Color;
-
 	FSharedPtr<FLayerLayout> Layer = FLayerLayout::FindParentLayerLayout(pUI, GetThis());
 	FSharedPtr<FColorPicker> ColorPicker = FColorPicker::New(pUI);
 	FSharedPtr<FCompoundWidget> Root = pUI->GetRootWidget();
