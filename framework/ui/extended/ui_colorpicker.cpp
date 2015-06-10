@@ -123,7 +123,10 @@ void FColorWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 bool FColorWidget::OnMouseClick(const FInputState&, int Button)
 {
 	if (m_bPickable)
+	{
+		InvokeEvent("FColorWidget:OnOpenColorPicker", new FWidgetEvent);
 		InvokeEvent("FColorWidget:OpenColorPicker", new FWidgetEvent);
+	}
 
 	return true;
 }
@@ -141,11 +144,11 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 	FSharedPtr<FCompoundWidget> Root = pUI->GetRootWidget();
 
 	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
-	ColorPicker->OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
+	ColorPicker->m_OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
 	ColorPicker->OpenWindow(pUI, Layer, GetThis(), FLayer::LAYERSIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
 	if (ColorPicker->GetReturnCode() != FColorPicker::RETURNCODE_OK)
-		InvokeEvent("FColorWidget:SetColor", new FWidgetEvent_Parameter<FColor32>(PreviousColor) );
+		InvokeEvent("FColorWidget:OnDismissColorPicker", new FWidgetEvent);
 
 	return true;
 }
@@ -447,8 +450,8 @@ void FColorPicker::SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH,
 	m_ColorWidget->SetColor(RGB);
 
 	// Notify
-	if (OnColorChanged)
-		OnColorChanged(RGB);
+	if (m_OnColorChanged)
+		m_OnColorChanged(RGB);
 }
 
 // ----------------------------------------------------------------

@@ -163,7 +163,7 @@ public:
 	const FColor32& GetPickedColor() { return m_Color; }
 
 	// Invoked everytime the color changes
-	FDelegate1<const FColor32&> OnColorChanged;
+	FDelegate1<const FColor32&> m_OnColorChanged;
 
 	// Create a new color picker instance
 	static FSharedPtr<FColorPicker> New(FUserInterface*);
