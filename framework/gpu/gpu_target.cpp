@@ -81,10 +81,10 @@ void FGpuTarget::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 // Function:	AttachTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuTarget::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int TextureFlags)
+void FGpuTarget::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Wrap, int TextureFlags)
 {
 	FSharedPtr<FGpuTexture> Texture(new FGpuTexture);
-	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Clamp, TextureFlags);
+	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Wrap, TextureFlags);
 	AttachTexture(Texture);
 }
 
@@ -92,7 +92,7 @@ void FGpuTarget::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filte
 // Function:	GetColorAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuTexture* FGpuTarget::GetColorAttachment(int iIndex)
+FGpuTexture* FGpuTarget::GetColorAttachment(int iIndex) const
 {
 	F_ASSERT(iIndex >= 0 && iIndex < F_GPU_MAX_COLORATTACHMENTS);
 	return m_ColorAttachments[iIndex];
@@ -102,7 +102,7 @@ FGpuTexture* FGpuTarget::GetColorAttachment(int iIndex)
 // Function:	GetDepthAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuTexture* FGpuTarget::GetDepthAttachment()
+FGpuTexture* FGpuTarget::GetDepthAttachment() const
 {
 	return m_DepthAttachment;
 }

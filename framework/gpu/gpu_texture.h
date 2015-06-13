@@ -30,11 +30,11 @@ public:
 	virtual ~FGpuTexture();
 
 	// Creates a color texture
-	bool Create(const FBitmap&, FGpuTextureFilter Filter, FGpuTextureWrap Clamp);
+	bool Create(const FBitmap&, FGpuTextureFilter, FGpuTextureWrap);
 	// Creates a color texture from file
-	bool Create(const FString& Filename, FGpuTextureFilter Filter, FGpuTextureWrap Clamp);
+	bool Create(const FString& Filename, FGpuTextureFilter, FGpuTextureWrap);
 	// Creates a texture
-	void Create(int Width, int Height, const void* pData, FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int Flags = 0);
+	void Create(int Width, int Height, const void* pData, FGpuTextureFormat, FGpuTextureFilter, FGpuTextureWrap, int Flags = 0);
 	// Destroys texture
 	void Destroy();
 
@@ -72,5 +72,5 @@ public:
 
 	FGpuTextureFormat m_Format : 16;
 	FGpuTextureFilter m_Filter : 8;
-	FGpuTextureWrap m_Clamp : 8;
+	FGpuTextureWrap m_Wrap : 8;
 };

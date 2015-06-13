@@ -129,7 +129,7 @@ public:
 	FGpuCommand_Target() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_TARGET; }
 
 	// Set target to switch to
-	void SetTarget(FGpuTarget* pTarget) { m_pTarget = pTarget; }
+	void SetTarget(const FGpuTarget* pTarget) { m_pTarget = const_cast<FGpuTarget*>(pTarget); }
 
 	// What render target to switch to
 	FGpuTarget* m_pTarget;

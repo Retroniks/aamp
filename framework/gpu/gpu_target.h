@@ -38,7 +38,7 @@ public:
 	// Attach a texture (color/depth/stencil)
 	void AttachTexture(const FSharedPtr<FGpuTexture>&);
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int TextureFlags = 0);
+	void AttachTexture(FGpuTextureFormat, FGpuTextureFilter, FGpuTextureWrap, int TextureFlags = 0);
 
 	// Returns render target width
 	int GetWidth(int iMipmap = 0) const { return m_Width >> iMipmap; }
@@ -49,9 +49,9 @@ public:
 	// Returns render target dimensions
 	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
 	// Returns the color texture with specified index
-	FGpuTexture* GetColorAttachment(int iIndex);
+	FGpuTexture* GetColorAttachment(int iIndex) const;
 	// Returns the depth texture if available
-	FGpuTexture* GetDepthAttachment();
+	FGpuTexture* GetDepthAttachment() const;
 
 public:
 	FGpuResource* m_pResource;

@@ -96,7 +96,7 @@ public:
 		glGenTextures(1, &m_hTextureGL);
 		glBindTexture(GL_TEXTURE_2D, m_hTextureGL);
 
-		SetGLClamp(pTexture->m_Clamp);
+		SetGLClamp(pTexture->m_Wrap);
 		SetGLFilter(pTexture->m_Filter);
 
 		const int TexFlags = pTexture->m_Flags;
@@ -291,7 +291,7 @@ public:
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
 
 		// Reattach textures with correct mip level
-		int nColorAttachments = m_pRenderTarget->GetNumColorAttachments();
+		const int nColorAttachments = m_pRenderTarget->GetNumColorAttachments();
 
 		for (int i = 0; i < nColorAttachments; i++)
 		{

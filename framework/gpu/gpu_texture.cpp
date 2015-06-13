@@ -58,10 +58,10 @@ FGpuTexture::~FGpuTexture()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGpuTexture::Create(const FBitmap& Bitmap, FGpuTextureFilter Filter, FGpuTextureWrap Clamp)
+bool FGpuTexture::Create(const FBitmap& Bitmap, FGpuTextureFilter Filter, FGpuTextureWrap Wrap)
 {
 	F_ASSERT(Bitmap.IsValid());
-	Create(Bitmap.GetWidth(), Bitmap.GetHeight(), Bitmap.GetDataPtr(), TranslateBitmapFormat(Bitmap), Filter, Clamp);
+	Create(Bitmap.GetWidth(), Bitmap.GetHeight(), Bitmap.GetDataPtr(), TranslateBitmapFormat(Bitmap), Filter, Wrap);
 	return true;
 }
 
@@ -69,13 +69,13 @@ bool FGpuTexture::Create(const FBitmap& Bitmap, FGpuTextureFilter Filter, FGpuTe
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGpuTexture::Create(const FString& Filename, FGpuTextureFilter Filter, FGpuTextureWrap Clamp)
+bool FGpuTexture::Create(const FString& Filename, FGpuTextureFilter Filter, FGpuTextureWrap Wrap)
 {
 	FBitmap Bitmap;
 	FBlockFileReader Reader(Filename);
 
 	if (Bitmap.Read(Reader))
-		return Create(Bitmap, Filter, Clamp);
+		return Create(Bitmap, Filter, Wrap);
 
 	return false;
 }
@@ -84,7 +84,7 @@ bool FGpuTexture::Create(const FString& Filename, FGpuTextureFilter Filter, FGpu
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Clamp, int Flags)
+void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Wrap, int Flags)
 {
 	Destroy();
 
@@ -101,7 +101,7 @@ void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFo
 	m_Height = Height;
 	m_Format = Format;
 	m_Filter = Filter;
-	m_Clamp = Clamp;
+	m_Wrap = Wrap;
 	m_Flags = Flags;
 
 	m_pLocalData = pDataCopy;
