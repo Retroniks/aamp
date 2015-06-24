@@ -87,7 +87,7 @@ void main()
 		CameraVel -= CameraVel*dt*10;
 		CameraAngle -= CameraAngle*dt*10;
 
-		Raster.SetModelViewMatrix(Camera.GetViewMatrix()*M);
+		Raster.SetModelViewMatrix(Camera.GetViewTransform()*M);
 
 		TimerPFPS.Start();
 		World.Render(Raster, Camera.GetPosition()*M);

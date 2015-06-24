@@ -20,28 +20,40 @@ public:
 	FCamera();
 	~FCamera();
 
+	// Move position
 	void Move(const vec3& Delta);
+	// Change orientation with two delta angles
 	void Look(const vec2& Delta);
+	// Change orientation to look at the specified point
 	void LookAt(const vec3& Position);
 
-	void SetUp(const vec3& v);
+	// Set up vector
+	void SetUp(const vec3&);
+	// Set forward vector
 	void SetForward(const vec3&);
+	// Set position
 	void SetPosition(const vec3&);
-	void SetMatrix(const mat4&);
 
-	const mat4&	GetMatrix();
-	const mat4&	GetViewMatrix();
-	const vec3& GetForward() const { return m_Forward; }
-	const vec3& GetPosition() const { return m_Position; }
-	vec3 GetUp() const { return m_Up; }
+	// Retrns the right vector
 	vec3 GetRight();
+	// Returns the up vector
+	const vec3& GetUp() const { return m_Up; }
+	// Returns the forward vector
+	const vec3& GetForward() const { return m_Forward; }
+	// Returns the position
+	const vec3& GetPosition() const { return m_Position; }
+	// Returns the view transform
+	const mat4&	GetViewTransform();
+	// Returns the inverse view transform
+	const mat4&	GetInverseViewTransform();
 
 private:
+	// Update matrices from vectors
 	void UpdateMatrices();
 
 protected:
-	mat4 m_Mat;
-	mat4 m_ViewMat;
+	mat4 m_ViewTransform;
+	mat4 m_InverseViewTransform;
 
 	vec3 m_Up;
 	vec3 m_Forward;
@@ -49,5 +61,5 @@ protected:
 	fp32 m_HAngle;
 	fp32 m_VAngle;
 
-	bool m_bViewMatDirty;
+	bool m_bViewTransformDirty;
 };

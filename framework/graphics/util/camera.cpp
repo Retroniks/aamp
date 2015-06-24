@@ -12,7 +12,7 @@
 // Function:	FCamera
 // Description: N/A
 // ----------------------------------------------------------------
-FCamera::FCamera() : m_bViewMatDirty(true)
+FCamera::FCamera() : m_bViewTransformDirty(true)
 {
 	SetUp(vec3(0, 1, 0));
 	SetForward(vec3(0, 0, -1));
@@ -33,7 +33,7 @@ FCamera::~FCamera()
 void FCamera::SetPosition(const vec3& Position)
 {
 	m_Position = Position;
-	m_bViewMatDirty = true;
+	m_bViewTransformDirty = true;
 }
 
 // ----------------------------------------------------------------
@@ -44,7 +44,7 @@ void FCamera::SetUp(const vec3& Up)
 {
 	m_Up = Up;
 	m_Up.Normalize();
-	m_bViewMatDirty = true;
+	m_bViewTransformDirty = true;
 }
 
 // ----------------------------------------------------------------
@@ -55,9 +55,9 @@ void FCamera::LookAt(const vec3& Point)
 {
 	m_Forward = Point - m_Position;
 	m_Forward.Normalize();
-	m_bViewMatDirty = true;
+	m_bViewTransformDirty = true;
 
-	vec3 Vector = vec3(m_Forward.x, 0, m_Forward.z);
+	const vec3 Vector = vec3(m_Forward.x, 0.0f, m_Forward.z);
 
 	// Horizontal angle
 	if (Vector.z < 0)
@@ -80,9 +80,9 @@ void FCamera::SetForward(const vec3& View)
 {
 	m_Forward = View;
 	m_Forward.Normalize();
-	m_bViewMatDirty = true;
+	m_bViewTransformDirty = true;
 
-	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
+	const vec3 Vector = vec3(m_Forward.x, 0.0f, m_Forward.z);
 
 	// Horizontal angle
 	if (Vector.z < 0)
@@ -104,7 +104,7 @@ void FCamera::SetForward(const vec3& View)
 void FCamera::Move(const vec3& Velocity)
 {
 	m_Position += Velocity;
-	m_bViewMatDirty = true;
+	m_bViewTransformDirty = true;
 }
 
 // ----------------------------------------------------------------
@@ -125,27 +125,15 @@ void FCamera::Look(const vec2& Delta)
 	else if (m_VAngle < 0)
 		m_HAngle += FMath::PI_TWO;
 
-	fp32 CosYaw		= FMath::Cos(m_HAngle);
-	fp32 SinYaw		= FMath::Sin(m_HAngle);
-	fp32 SinPitch	= FMath::Sin(m_VAngle);
-	fp32 CosPitch	= FMath::Cos(m_VAngle);
+	const fp32 CosYaw = FMath::Cos(m_HAngle);
+	const fp32 SinYaw = FMath::Sin(m_HAngle);
+	const fp32 SinPitch = FMath::Sin(m_VAngle);
+	const fp32 CosPitch = FMath::Cos(m_VAngle);
 
 	m_Forward.x = CosYaw * CosPitch;
 	m_Forward.y = SinPitch;
 	m_Forward.z = SinYaw * CosPitch;
-	m_bViewMatDirty = true;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetMatrix
-// Description: N/A
-// ----------------------------------------------------------------
-void FCamera::SetMatrix(const mat4& Mat)
-{
-	SetUp(Mat.GetYAxis());
-	SetForward(Mat.GetZAxis());
-	SetPosition(Mat.GetTranslation());
-	UpdateMatrices();
+	m_bViewTransformDirty = true;
 }
 
 // ----------------------------------------------------------------
@@ -154,33 +142,32 @@ void FCamera::SetMatrix(const mat4& Mat)
 // ----------------------------------------------------------------
 void FCamera::UpdateMatrices()
 {
-	if (m_bViewMatDirty)
+	if (m_bViewTransformDirty)
 	{
-		m_ViewMat = FVectorMath::ConstructLookAtMatrix(m_Position, m_Forward, m_Up);
-		m_Mat = m_ViewMat.GetInverseOrthogonal();
-
-		m_bViewMatDirty = false;
+		m_ViewTransform = FVectorMath::ConstructLookAtMatrix(m_Position, m_Forward, m_Up);
+		m_InverseViewTransform = m_ViewTransform.GetInverseOrthogonal();
+		m_bViewTransformDirty = false;
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	GetMatrix
+// Function:	GetInverseViewTransform
 // Description: N/A
 // ----------------------------------------------------------------
-const mat4& FCamera::GetMatrix()
+const mat4& FCamera::GetInverseViewTransform()
 {
 	UpdateMatrices();
-	return m_Mat;
+	return m_InverseViewTransform;
 }
 
 // ----------------------------------------------------------------
-// Function:	GetViewMatrix
+// Function:	GetViewTransform
 // Description: N/A
 // ----------------------------------------------------------------
-const mat4& FCamera::GetViewMatrix()
+const mat4& FCamera::GetViewTransform()
 {
 	UpdateMatrices();
-	return m_ViewMat;
+	return m_ViewTransform;
 }
 
 // ----------------------------------------------------------------
@@ -189,5 +176,5 @@ const mat4& FCamera::GetViewMatrix()
 // ----------------------------------------------------------------
 vec3 FCamera::GetRight()
 {
-	return GetViewMatrix().GetRowV3(0);
+	return GetViewTransform().GetRowV3(0);
 }
