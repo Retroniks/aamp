@@ -47,7 +47,7 @@ public:
 	// Orthographic projection matrix
 	static mat4 ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp32 YMin, fp32 YMax, fp32 ZMin, fp32 ZMax);
 	// Perspective projection matrix
-	static mat4 ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp32 Near, fp32 Far);
+	static mat4 ConstructPerspectiveProjectionMatrix(fp32 FieldOfView, fp32 Aspect, fp32 Near, fp32 Far);
 
 	// Computes the areal or barycentric coordinates within a triangle where w0 + w1 + w2 == 1
 	template <typename T> static bool ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<T>& p1, const FVector2<T>& p2, const FVector2<T>& p, T& w0, T& w1, T& w2, T eps = 0);

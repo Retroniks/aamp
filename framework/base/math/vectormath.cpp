@@ -92,9 +92,9 @@ mat4 FVectorMath::ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp
 // Function:	ConstructPerspectiveProjectionMatrix
 // Description: N/A
 // ----------------------------------------------------------------
-mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FOV, fp32 Aspect, fp32 Near, fp32 Far)
+mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FieldOfView, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	const fp32 f = 1.0f / FMath::Tan(FOV * 0.5f);
+	const fp32 f = 1.0f / FMath::Tan(FieldOfView * 0.5f);
 	const fp32 d = 1.0f / (Near - Far);
 
 	mat4 M;
