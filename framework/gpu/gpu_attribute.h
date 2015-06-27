@@ -44,8 +44,8 @@ public:
 	void SetBlendMode(FGpuBlendMode BlendMode) { m_BlendMode = BlendMode;}
 	// Sets raster mode
 	void SetRasterMode(FGpuRasterMode RasterMode) { m_RasterMode = RasterMode;}
-	// Sets depth offset values (0 - 15)
-	void SetDepthOffset(int Factor, int Units) { m_DepthOffset = (Factor<<4) | Units; }
+	// Sets depth offset values (0 - 255)
+	void SetDepthOffset(int Factor, int Units) { m_DepthOffset = (Factor << 8) | Units; }
 	// Enables or disables writes to the depth buffer
 	void SetZWrite(bool bWriteZ) { m_bWriteZ = bWriteZ; }
 	// Enables or disables writes to the color buffer
@@ -85,8 +85,8 @@ public:
 	uint32 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 	uint32 m_StencilOpFront			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32 m_DepthOffset			: 16;			// Units | (Factor<<8)
 	uint32 m_StencilMask			: 8;
-	uint32 m_DepthOffset			: 8;
 	uint32 m_VertexAttribUsageMask	: 8;
 	uint32 m_Flags					: 8;
 	uint32 m_BlendMode				: 4;

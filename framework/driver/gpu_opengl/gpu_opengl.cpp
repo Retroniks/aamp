@@ -803,7 +803,7 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		if (m_CachedState.m_DepthOffset)
 		{
 			glEnable(GL_POLYGON_OFFSET_FILL);
-			glPolygonOffset(fp32(m_CachedState.m_DepthOffset >> 4), fp32(m_CachedState.m_DepthOffset & 0xF));
+			glPolygonOffset(fp32(m_CachedState.m_DepthOffset >> 8), fp32(m_CachedState.m_DepthOffset & 0xFF));
 		}
 		else
 			glDisable(GL_POLYGON_OFFSET_FILL);
