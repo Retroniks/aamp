@@ -101,9 +101,7 @@ public:
 	// Returns the reflected input vector around the given normal vector
 	static FVector2<T> Reflect(const FVector2<T>& Input, const FVector2<T>& Normal);
 	// Returns the projection of a vector on another vector
-	static FVector2<T> ProjectOnVector(const FVector2<T>& Input, const FVector2<T>& Vector);
-	// Returns the projection of a vector on a plane
-	static FVector2<T> ProjectOnPlane(const FVector2<T>& Input, const FVector2<T>& Normal);
+	static FVector2<T> Project(const FVector2<T>& Input, const FVector2<T>& Vector);
 
 public:
 	T x,y;
@@ -195,28 +193,19 @@ FVector2<T> FVector2<T>::NormalizeSafe(const FVector2<T>& v)
 template <typename T>
 FVector2<T> FVector2<T>::Reflect(const FVector2<T>& Input, const FVector2<T>& Normal)
 {
+	F_ASSERT2(Normal.IsNormalized(), "Normal not normalized");
 	return Input - 2 * Normal * FVector2<T>::Dot(Input, Normal);
 }
 
 // ----------------------------------------------------------------
-// Function:	ProjectOnVector
+// Function:	Project
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector2<T> FVector2<T>::ProjectOnVector(const FVector2<T>& Input, const FVector2<T>& Vector)
+FVector2<T> FVector2<T>::Project(const FVector2<T>& Input, const FVector2<T>& Normal)
 {
-	F_ASSERT2(Vector.IsNormalized(), "Vector not normalized");
-	return Input * FVector2<T>::Dot(Input, Vector);
-}
-
-// ----------------------------------------------------------------
-// Function:	ProjectOnPlane
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-FVector2<T> FVector2<T>::ProjectOnPlane(const FVector2<T>& Input, const FVector2<T>& Normal)
-{
-	return Input - Normal * FVector2<T>::Dot(Input, Normal);
+	F_ASSERT2(Normal.IsNormalized(), "Normal not normalized");
+	return Normal * FVector2<T>::Dot(Input, Normal);
 }
 
 // Type definitions

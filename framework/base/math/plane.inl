@@ -58,6 +58,16 @@ void FPlane<T>::Flip()
 }
 
 // ----------------------------------------------------------------
+// Function:	ProjectPoint
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FVector3<T> FPlane<T>::ProjectPoint(const FVector3<T>& Point) const
+{
+	return Point - GetNormal() * GetDistanceTo(Point);
+}
+
+// ----------------------------------------------------------------
 // Function:	Classify
 // Description: N/A
 // ----------------------------------------------------------------

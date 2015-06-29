@@ -59,6 +59,8 @@ public:
 
 	// Flip normal
 	void Flip();
+	// Project point on plane
+	FVector3<T> ProjectPoint(const FVector3<T>&) const;
 
 	// Set plane coefficients
 	void SetCoefficients(const FVector4<T>& Coefficients) { m_Coefficients = Coefficients; }
@@ -73,7 +75,7 @@ public:
 	// Returns the distance to the origin
 	T GetDistance() const { return m_Coefficients.w; }
 	// Returns the distance to the specified point
-	T GetDistanceTo(const FVector3<T>& Point) const { return FVector4<T>::Dot4(m_Coefficients, FVector4<T>(Point)); }
+	T GetDistanceTo(const FVector3<T>& Point) const { return FVector4<T>::Dot4(m_Coefficients, FVector4<T>(Point, T(1))); }
 
 	// Returns one of the plane coefficients
 	T operator [] (int i) const { return m_Coefficients[i]; }
