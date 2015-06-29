@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/container/array.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/mat4.h>
 #include <framework/base/math/plane.h>
@@ -29,18 +30,15 @@ public:
 		PLANETAG_SIDE
 	};
 
-	FViewFrustum();
-	~FViewFrustum() {}
-
 	// Extract frustum from a view-projection matrix and a view origin
-	void Extract(const mat4& VPMat, const vec3& ViewOrigin, bool bNear = true, bool bFar = true);
+	void Extract(const mat4& ViewProjection, const vec3& ViewOrigin);
 
-	// Set view origin
-	void SetViewOrigin(const vec3& ViewOrigin) { m_ViewOrigin = ViewOrigin; }
+	// Removes all planes
+	void Clear();
+	// Removes all planes with the specified tag
+	void Clear(LPlaneTag);
 	// Add a plane
 	void AddPlane(const FPlane<fp32>& Plane, LPlaneTag);
-	// Clear all planes
-	void ClearPlanes();
 
 	// Returns true if the specified point is inside the frustum
 	bool OverlapsPoint(const vec3& Point) const;
@@ -52,21 +50,16 @@ public:
 	bool OverlapsBoundBox(const class FBoundBox& BoundBox) const;
 
 	// Returns the number of planes
-	int GetNumPlanes() const { return m_nPlanes; }
-	// Returns the view origin
-	const vec3& GetViewOrigin() const { return m_ViewOrigin; }
+	int GetNumPlanes() const { return m_Planes.GetNum(); }
+	// Returns the view origin projected onto the near plane
+	const vec3& GetNearPlaneViewOrigin() const { return m_NearPlaneViewOrigin; }
 	// Returns the plane with the specified index
 	const FPlane<fp32>& GetPlane(int i) const { return m_Planes[i]; }
 	// Returns the plane and plane tag with the specified index
-	const FPlane<fp32>& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
-	// Returns the far plane or null if not found
-	const FPlane<fp32>* GetFarPlane() const;
-	// Returns the near plane or null if not found
-	const FPlane<fp32>* GetNearPlane() const;
+	const FPlane<fp32>& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTags[i]; return m_Planes[i]; }
 
 private:
-	vec3 m_ViewOrigin;
-	uint8 m_nPlanes;
-	FPlane<fp32> m_Planes[MAX_PLANES];
-	LPlaneTag m_PlaneTypes[MAX_PLANES];
+	FArrayInplacePOD<FPlane<fp32>, MAX_PLANES, false> m_Planes;
+	FArrayInplacePOD<LPlaneTag, MAX_PLANES, false> m_PlaneTags;
+	vec3 m_NearPlaneViewOrigin;
 };
