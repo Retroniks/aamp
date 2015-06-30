@@ -47,7 +47,7 @@ public:
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Command_Clear(int ClearFlags);
-	void Command_SetRenderTarget(FGpuCommand_Target*);
+	void Command_SetRenderTarget(FGpuCommand_SetTarget*);
 	void Command_RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
 
 	void AddToDeleteQueue(FGpuResource*);

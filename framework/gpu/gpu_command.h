@@ -16,10 +16,10 @@ class FGpuGeometry;
 // Command types
 enum FGpuCommandType
 {
-	F_GPU_COMMAND_CHAIN,													// Chain of commands
-	F_GPU_COMMAND_CLEAR,													// Clear buffers
-	F_GPU_COMMAND_TARGET,													// Set render target
-	F_GPU_COMMAND_GEOMETRY,													// Render geometry
+	F_GPU_COMMAND_CHAIN,		// Chain of commands
+	F_GPU_COMMAND_CLEAR,		// Clear buffers
+	F_GPU_COMMAND_SETTARGET,	// Set render target
+	F_GPU_COMMAND_RENDER,		// Render geometry
 };
 
 // ----------------------------------------------------------------
@@ -120,13 +120,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuCommand_Target
+// Class:		FGpuCommand_SetTarget
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuCommand_Target : public FGpuCommand
+class FGpuCommand_SetTarget : public FGpuCommand
 {
 public:
-	FGpuCommand_Target() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_TARGET; }
+	FGpuCommand_SetTarget() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_SETTARGET; }
 
 	// Set target to switch to
 	void SetTarget(const FGpuTarget* pTarget) { m_pTarget = const_cast<FGpuTarget*>(pTarget); }
@@ -138,13 +138,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuCommand_Geometry
+// Class:		FGpuCommand_Render
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuCommand_Geometry : public FGpuCommand
+class FGpuCommand_Render : public FGpuCommand
 {
 public:
-	FGpuCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_GEOMETRY; }
+	FGpuCommand_Render() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_RENDER; }
 
 	// Set geometry
 	void SetGeometry(const FGpuGeometry* pGeometry) { m_pGeometry = pGeometry; }

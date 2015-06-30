@@ -664,16 +664,16 @@ void FGpuContext_OpenGL::Submit(const FGpuCommand* const* ppCommands, int nComma
 				Command_Clear(ClearFlags);
 				break;
 			}
-		case F_GPU_COMMAND_TARGET:
+		case F_GPU_COMMAND_SETTARGET:
 			{
-				FGpuCommand_Target* pCommandData = (FGpuCommand_Target*)pCommand;
+				FGpuCommand_SetTarget* pCommandData = (FGpuCommand_SetTarget*)pCommand;
 				Command_SetRenderTarget(pCommandData);
 				Viewport = 0; // Reset viewport
 				break;
 			}
-		case F_GPU_COMMAND_GEOMETRY:
+		case F_GPU_COMMAND_RENDER:
 			{
-				FGpuCommand_Geometry* pCommandData = (FGpuCommand_Geometry*)pCommand;
+				FGpuCommand_Render* pCommandData = (FGpuCommand_Render*)pCommand;
 				Command_RenderGeometry(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
 				break;
 			}
@@ -1002,7 +1002,7 @@ void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensi
 // Function:	Command_SetRenderTarget
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::Command_SetRenderTarget(FGpuCommand_Target* pCmd)
+void FGpuContext_OpenGL::Command_SetRenderTarget(FGpuCommand_SetTarget* pCmd)
 {
 	FGpuTarget* pRenderTarget = pCmd->m_pTarget;
 
