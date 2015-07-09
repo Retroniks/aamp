@@ -239,10 +239,10 @@ enum FGpuLocalDataUsage
 	F_GPU_LOCALDATA_FREE,														// Free data when done (heap allocation without an associated free)
 };
 
-// Flags passed to Submit function
-enum LGpuSubmitFlag
+// Command buffer flags
+enum LGpuCommandBufferFlags
 {
-	F_GPU_SUBMITFLAG_NOSORT					= F_BIT(0),							// Sort commands on priority and attributes
+	F_GPU_CMDBUFFERFLAG_SORT				= F_BIT(0),							// Sort commands on priority and attributes
 };
 
 // Misc constants

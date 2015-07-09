@@ -422,6 +422,10 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// ----------------------------------------------------------------
+// Function:	GL_DebugMessage
+// Description: N/A
+// ----------------------------------------------------------------
 static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
 	const char* pSeverity = "<?>";
@@ -433,6 +437,18 @@ static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLen
 		pSeverity = "LOW";
 
 	FLog::Print("[OpenGLDrv] Debug message (%s) '%s'\n", pSeverity, message);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareCommand
+// Description: N/A
+// ----------------------------------------------------------------
+static int CompareCommand(const void* pA, const void* pB)
+{
+	FGpuCommand* pCmdA = *(FGpuCommand**)pA;
+	FGpuCommand* pCmdB = *(FGpuCommand**)pB;
+
+	return pCmdA->m_Priority - pCmdB->m_Priority;
 }
 
 // ----------------------------------------------------------------
@@ -584,10 +600,10 @@ void FGpuContext_OpenGL::OnWindowResize(FWindow* pWindow)
 }
 
 // ----------------------------------------------------------------
-// Function:	Command_Clear
+// Function:	Clear
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::Command_Clear(int ClearFlags)
+void FGpuContext_OpenGL::Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
@@ -612,28 +628,20 @@ void FGpuContext_OpenGL::Command_Clear(int ClearFlags)
 		glColorMask(0,0,0,0);
 }
 
-int Compare(const void* pA, const void* pB)
-{
-	FGpuCommand* pCmdA = *(FGpuCommand**)pA;
-	FGpuCommand* pCmdB = *(FGpuCommand**)pB;
-
-	return pCmdA->m_Priority - pCmdB->m_Priority;
-}
-
 // ----------------------------------------------------------------
-// Function:	Command_RenderGeometry
+// Function:	Submit
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags)
+void FGpuContext_OpenGL::Submit(const FGpuCommandBufferDesc& Buffer)
 {
 	uint64 Viewport = 0;	
 
-	if (!(Flags & F_GPU_SUBMITFLAG_NOSORT))
-		qsort((void*)ppCommands, nCommands, sizeof(FGpuCommand*), Compare);
+	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SORT)
+		qsort((void*)Buffer.m_ppCommands, Buffer.m_nCommands, sizeof(FGpuCommand*), CompareCommand);
 
-	for (int i = 0; i < nCommands; i++)
+	for (int i = 0; i < Buffer.m_nCommands; i++)
 	{
-		const FGpuCommand* pCommand = ppCommands[i];
+		const FGpuCommand* pCommand = Buffer.m_ppCommands[i];
 
 		// Update viewport if necessary
 		if (pCommand->m_Viewport && pCommand->m_Viewport != Viewport)
@@ -645,13 +653,13 @@ void FGpuContext_OpenGL::Submit(const FGpuCommand* const* ppCommands, int nComma
 
 		switch (pCommand->m_Type)
 		{
-		case F_GPU_COMMAND_CHAIN:
+			case F_GPU_COMMAND_CHAIN:
 			{
 				FGpuCommand_Chain* pCommandData = (FGpuCommand_Chain*)pCommand;
-				Submit(pCommandData->m_ppCommands, pCommandData->m_nCommands, F_GPU_SUBMITFLAG_NOSORT);
+				Submit(FGpuCommandBufferDesc(pCommandData->m_ppCommands, pCommandData->m_nCommands, 0));
 				break;
 			}
-		case F_GPU_COMMAND_CLEAR:
+			case F_GPU_COMMAND_CLEAR:
 			{
 				FGpuCommand_Clear* pCommandData = (FGpuCommand_Clear*)pCommand;
 				uint8 ClearFlags = pCommandData->m_ClearFlags;
@@ -661,20 +669,25 @@ void FGpuContext_OpenGL::Submit(const FGpuCommand* const* ppCommands, int nComma
 					glClearDepth(pCommandData->m_Depth);
 				if (ClearFlags & F_GPU_CLEAR_STENCIL)
 					glClearStencil(pCommandData->m_Stencil);
-				Command_Clear(ClearFlags);
+				Clear(ClearFlags);
 				break;
 			}
-		case F_GPU_COMMAND_SETTARGET:
+			case F_GPU_COMMAND_SETTARGET:
 			{
 				FGpuCommand_SetTarget* pCommandData = (FGpuCommand_SetTarget*)pCommand;
-				Command_SetRenderTarget(pCommandData);
+				SetTarget(pCommandData);
 				Viewport = 0; // Reset viewport
 				break;
 			}
-		case F_GPU_COMMAND_RENDER:
+			case F_GPU_COMMAND_RENDER:
 			{
 				FGpuCommand_Render* pCommandData = (FGpuCommand_Render*)pCommand;
-				Command_RenderGeometry(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
+				RenderGeometry(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
+				break;
+			}
+			case F_GPU_COMMAND_PAGEFLIP:
+			{
+				PageFlip();
 				break;
 			}
 		}
@@ -682,10 +695,10 @@ void FGpuContext_OpenGL::Submit(const FGpuCommand* const* ppCommands, int nComma
 }
 
 // ----------------------------------------------------------------
-// Function:	Command_RenderGeometry
+// Function:	RenderGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::Command_RenderGeometry(const FGpuGeometry* pGeometry, const FGpuAttrib* pAttrib)
+void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGpuAttrib* pAttrib)
 {
 	GLenum PrimitiveGL = FGpuContext_OpenGL::TranslatePrimitive(pGeometry->m_Primitive);
 
@@ -999,10 +1012,10 @@ void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensi
 }
 
 // ----------------------------------------------------------------
-// Function:	Command_SetRenderTarget
+// Function:	SetTarget
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::Command_SetRenderTarget(FGpuCommand_SetTarget* pCmd)
+void FGpuContext_OpenGL::SetTarget(FGpuCommand_SetTarget* pCmd)
 {
 	FGpuTarget* pRenderTarget = pCmd->m_pTarget;
 

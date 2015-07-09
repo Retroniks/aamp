@@ -16,6 +16,21 @@ class FWindow;
 class FGpuCommand;
 
 // ----------------------------------------------------------------
+// Class:		FGpuCommandBufferDesc
+// Description: N/A
+// ----------------------------------------------------------------
+class FGpuCommandBufferDesc
+{
+public:
+	FGpuCommandBufferDesc() : m_ppCommands(nullptr), m_nCommands(0), m_Flags(0) { }
+	FGpuCommandBufferDesc(const FGpuCommand* const* ppCommands, int nCommands, int Flags) : m_ppCommands(ppCommands), m_nCommands(nCommands), m_Flags(Flags) { }
+
+	const FGpuCommand* const* m_ppCommands;
+	int m_nCommands;
+	int m_Flags;
+};
+
+// ----------------------------------------------------------------
 // Class:		FGpuContextStats
 // Description: N/A
 // ----------------------------------------------------------------
@@ -54,9 +69,7 @@ public:
 	virtual void Deactivate() pure;
 
 	// Submit command buffer
-	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags) pure;
-	// Page flip at end of frame
-	virtual void PageFlip() pure;
+	virtual void Submit(const FGpuCommandBufferDesc&) pure;
 
 	// Loads all programs from the specified path
 	virtual void LoadPrograms(const FString& Path) pure;

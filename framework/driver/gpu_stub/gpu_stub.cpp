@@ -24,8 +24,7 @@ public:
 	virtual void LoadPrograms(const FString&) override { }
 	virtual void ReloadPrograms() override { }
 
-	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags) override { }
-	virtual void PageFlip() override { }
+	virtual void Submit(const FGpuCommandBufferDesc&) override { }
 
 	virtual void OnWindowResize(FWindow*) override { }
 

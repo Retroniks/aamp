@@ -20,6 +20,7 @@ enum FGpuCommandType
 	F_GPU_COMMAND_CLEAR,		// Clear buffers
 	F_GPU_COMMAND_SETTARGET,	// Set render target
 	F_GPU_COMMAND_RENDER,		// Render geometry
+	F_GPU_COMMAND_PAGEFLIP,		// Page flip
 };
 
 // ----------------------------------------------------------------
@@ -89,21 +90,21 @@ public:
 	FGpuCommand_Clear() : m_ClearFlags(0) { m_Type = F_GPU_COMMAND_CLEAR; }
 
 	// Enable color-buffer clear
-	void EnableColorClear(const FColor128f& ClearTo)
+	void ClearColor(const FColor128f& ClearTo)
 	{
 		m_Color = ClearTo;
 		m_ClearFlags |= F_GPU_CLEAR_COLOR;
 	}
 
 	// Enable depth-buffer clear
-	void EnableDepthClear(fp32 ClearTo)
+	void ClearDepth(fp32 ClearTo)
 	{
 		m_Depth = ClearTo;
 		m_ClearFlags |= F_GPU_CLEAR_DEPTH;
 	}
 
 	// Enable stencil-buffer clear
-	void EnableStencilClear(uint8 ClearTo)
+	void ClearStencil(uint8 ClearTo)
 	{
 		m_Stencil = ClearTo;
 		m_ClearFlags |= F_GPU_CLEAR_STENCIL;
@@ -155,3 +156,12 @@ public:
 	FGpuGeometry const* m_pGeometry;
 };
 
+// ----------------------------------------------------------------
+// Class:		FGpuCommand_PageFlip
+// Description: N/A
+// ----------------------------------------------------------------
+class FGpuCommand_PageFlip : public FGpuCommand
+{
+public:
+	FGpuCommand_PageFlip() { m_Type = F_GPU_COMMAND_PAGEFLIP; }
+};

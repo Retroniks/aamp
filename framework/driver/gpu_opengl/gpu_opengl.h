@@ -31,8 +31,8 @@ public:
 	virtual bool Create(FWindow*, bool bShared) override;
 	virtual void Destroy() override;
 
-	virtual void Submit(const FGpuCommand* const* ppCommands, int nCommands, int Flags) override;
-	virtual void PageFlip() override;
+	virtual void Submit(const FGpuCommandBufferDesc&) override;
+	virtual void PageFlip();
 
 	virtual void LoadPrograms(const FString& Path) override;
 	virtual void ReloadPrograms() override;
@@ -46,9 +46,9 @@ public:
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
-	void Command_Clear(int ClearFlags);
-	void Command_SetRenderTarget(FGpuCommand_SetTarget*);
-	void Command_RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
+	void Clear(int ClearFlags);
+	void SetTarget(FGpuCommand_SetTarget*);
+	void RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
 
 	void AddToDeleteQueue(FGpuResource*);
 	void ProcessDeleteQueue();
