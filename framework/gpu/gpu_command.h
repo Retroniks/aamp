@@ -10,17 +10,17 @@
 #include "gpu_types.h"
 
 class FGpuAttrib;
-class FGpuTarget;
 class FGpuGeometry;
+class FGpuFramebuffer;
 
 // Command types
 enum FGpuCommandType
 {
-	F_GPU_COMMAND_CHAIN,		// Chain of commands
-	F_GPU_COMMAND_CLEAR,		// Clear buffers
-	F_GPU_COMMAND_SETTARGET,	// Set render target
-	F_GPU_COMMAND_RENDER,		// Render geometry
-	F_GPU_COMMAND_PAGEFLIP,		// Page flip
+	F_GPU_COMMAND_CHAIN,			// Chain of commands
+	F_GPU_COMMAND_CLEAR,			// Clear buffers
+	F_GPU_COMMAND_SETFRAMEBUFFER,	// Set render target
+	F_GPU_COMMAND_RENDER,			// Render geometry
+	F_GPU_COMMAND_PAGEFLIP,			// Page flip
 };
 
 // ----------------------------------------------------------------
@@ -121,19 +121,19 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuCommand_SetTarget
+// Class:		FGpuCommand_SetFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuCommand_SetTarget : public FGpuCommand
+class FGpuCommand_SetFramebuffer : public FGpuCommand
 {
 public:
-	FGpuCommand_SetTarget() : m_pTarget(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_SETTARGET; }
+	FGpuCommand_SetFramebuffer() : m_pFramebuffer(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_SETFRAMEBUFFER; }
 
-	// Set target to switch to
-	void SetTarget(const FGpuTarget* pTarget) { m_pTarget = const_cast<FGpuTarget*>(pTarget); }
+	// Set framebuffer to switch to
+	void SetFramebuffer(const FGpuFramebuffer* pFramebuffer) { m_pFramebuffer = const_cast<FGpuFramebuffer*>(pFramebuffer); }
 
 	// What render target to switch to
-	FGpuTarget* m_pTarget;
+	FGpuFramebuffer* m_pFramebuffer;
 	// What mipmap level to render to (default 0)
 	uint16 m_ColorAttachmentMipLevel;
 };

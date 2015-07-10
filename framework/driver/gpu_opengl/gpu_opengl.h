@@ -47,7 +47,7 @@ public:
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Clear(int ClearFlags);
-	void SetTarget(FGpuCommand_SetTarget*);
+	void SetFramebuffer(FGpuCommand_SetFramebuffer*);
 	void RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
 
 	void AddToDeleteQueue(FGpuResource*);
@@ -69,7 +69,7 @@ private:
 
 	void RefreshBuffer(FGpuBuffer*);
 	void RefreshTexture(FGpuTexture*);
-	void RefreshRenderTarget(FGpuTarget*);
+	void RefreshFramebuffer(FGpuFramebuffer*);
 
 protected:
 	FArray<FGpuResource*> m_DeleteQueue;
@@ -80,7 +80,7 @@ protected:
 	FGpuVendor m_Vendor;
 	FGpuContextStats m_Stat;
 	FGpuAttrib m_CachedState;
-	FGpuTarget* m_pRenderTarget;
+	FGpuFramebuffer* m_pFramebuffer;
 
 	GLint m_UniformBufferAlignment;
 
@@ -89,7 +89,7 @@ protected:
 
 	int32 m_BackbufferWidth;
 	int32 m_BackbufferHeight;
-	int32 m_RenderTargetHeight;
+	int32 m_FramebufferHeight;
 
 	bool m_bDebugContext;
 };

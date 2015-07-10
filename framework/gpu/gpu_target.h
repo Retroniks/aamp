@@ -14,22 +14,16 @@
 class FGpuResource;
 
 // ----------------------------------------------------------------
-// Class:		FGpuTarget
+// Class:		FGpuFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuTarget
+class FGpuFramebuffer
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGpuTarget);
-
-	struct LDepthAttachment
-	{
-		FGpuTarget* m_RenderTarget;
-		FSharedPtr<FGpuTexture> m_Texture;
-	};
+	F_DISALLOW_COPY_AND_ASSIGN(FGpuFramebuffer);
 
 public:
-	FGpuTarget();
-	virtual ~FGpuTarget();
+	FGpuFramebuffer();
+	virtual ~FGpuFramebuffer();
 
 	// Create render target
 	void Create(int Width, int Height);

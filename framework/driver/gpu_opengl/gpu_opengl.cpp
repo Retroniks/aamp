@@ -236,26 +236,26 @@ public:
 class FOpenGL_FBO : public FOpengGL_Resource
 {
 public:
-	FOpenGL_FBO(FGpuContext* pContext, FGpuTarget* pRenderTarget) : FOpengGL_Resource(pContext), m_pRenderTarget(pRenderTarget)
+	FOpenGL_FBO(FGpuContext* pContext, FGpuFramebuffer* pFramebuffer) : FOpengGL_Resource(pContext), m_pFramebuffer(pFramebuffer)
 	{
 		glGenFramebuffers(1, &m_hFramebufferGL);
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
 
-		const int nColorAttachments = pRenderTarget->GetNumColorAttachments();
+		const int nColorAttachments = pFramebuffer->GetNumColorAttachments();
 
 		// Attach color textures
 		for (int i = 0; i < nColorAttachments; i++)
 		{
-			FGpuTexture* pTexture = pRenderTarget->GetColorAttachment(i);
+			FGpuTexture* pTexture = pFramebuffer->GetColorAttachment(i);
 			FOpenGL_Texture* pTextureGL = (FOpenGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 		}
 
 		// Attach depth texture
-		if (pRenderTarget->GetDepthAttachment())
+		if (pFramebuffer->GetDepthAttachment())
 		{
-			FGpuTexture* pTexture = pRenderTarget->GetDepthAttachment();
+			FGpuTexture* pTexture = pFramebuffer->GetDepthAttachment();
 			FOpenGL_Texture* pTextureGL = (FOpenGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
@@ -291,11 +291,11 @@ public:
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
 
 		// Reattach textures with correct mip level
-		const int nColorAttachments = m_pRenderTarget->GetNumColorAttachments();
+		const int nColorAttachments = m_pFramebuffer->GetNumColorAttachments();
 
 		for (int i = 0; i < nColorAttachments; i++)
 		{
-			FGpuTexture* pTexture = m_pRenderTarget->GetColorAttachment(i);
+			FGpuTexture* pTexture = m_pFramebuffer->GetColorAttachment(i);
 			FOpenGL_Texture* pTextureGL = (FOpenGL_Texture*)pTexture->m_pResource;
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, ColorAttachmentMipLevel);
@@ -308,7 +308,7 @@ public:
 	}
 
 	GLuint m_hFramebufferGL;
-	FGpuTarget* m_pRenderTarget;
+	FGpuFramebuffer* m_pFramebuffer;
 };
 
 // ----------------------------------------------------------------
@@ -462,7 +462,7 @@ FGpuContext_OpenGL::FGpuContext_OpenGL()
 	m_pLastShader = nullptr;
 	m_BackbufferWidth = 0;
 	m_BackbufferHeight = 0;
-	m_RenderTargetHeight = 0;
+	m_FramebufferHeight = 0;
 	m_bDebugContext = false;
 }
 
@@ -485,7 +485,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, bool bShared)
 
 	m_BackbufferWidth = DrawableSize.x;
 	m_BackbufferHeight = DrawableSize.y;
-	m_pRenderTarget = nullptr;
+	m_pFramebuffer = nullptr;
 
 	if (ogl_LoadFunctions() == ogl_LOAD_FAILED)
 	{
@@ -672,10 +672,10 @@ void FGpuContext_OpenGL::Submit(const FGpuCommandBufferDesc& Buffer)
 				Clear(ClearFlags);
 				break;
 			}
-			case F_GPU_COMMAND_SETTARGET:
+			case F_GPU_COMMAND_SETFRAMEBUFFER:
 			{
-				FGpuCommand_SetTarget* pCommandData = (FGpuCommand_SetTarget*)pCommand;
-				SetTarget(pCommandData);
+				FGpuCommand_SetFramebuffer* pCommandData = (FGpuCommand_SetFramebuffer*)pCommand;
+				SetFramebuffer(pCommandData);
 				Viewport = 0; // Reset viewport
 				break;
 			}
@@ -1000,10 +1000,10 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft)
 {
-	const int RenderTargetHeight = m_pRenderTarget ? m_RenderTargetHeight : m_BackbufferHeight;
+	const int RenderHeight = m_pFramebuffer ? m_FramebufferHeight : m_BackbufferHeight;
 
 	if (bOriginTopLeft)
-		glViewport(Position.x, RenderTargetHeight-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
+		glViewport(Position.x, RenderHeight-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
 	else
 		glViewport(Position.x, Position.y, Dimensions.x, Dimensions.y);
 
@@ -1012,20 +1012,21 @@ void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensi
 }
 
 // ----------------------------------------------------------------
-// Function:	SetTarget
+// Function:	SetFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::SetTarget(FGpuCommand_SetTarget* pCmd)
+void FGpuContext_OpenGL::SetFramebuffer(FGpuCommand_SetFramebuffer* pCmd)
 {
-	FGpuTarget* pRenderTarget = pCmd->m_pTarget;
+	FGpuFramebuffer* pFramebuffer = pCmd->m_pFramebuffer;
 
-	m_pRenderTarget = pRenderTarget;
+	m_pFramebuffer = pFramebuffer;
 
-	if (pRenderTarget)
+	if (pFramebuffer)
 	{
-		RefreshRenderTarget(pRenderTarget);
+		// Set framebuffer
+		RefreshFramebuffer(pFramebuffer);
 
-		FOpenGL_FBO* pFBO = static_cast<FOpenGL_FBO*>(pRenderTarget->m_pResource);
+		FOpenGL_FBO* pFBO = static_cast<FOpenGL_FBO*>(pFramebuffer->m_pResource);
 		pFBO->Bind(pCmd->m_ColorAttachmentMipLevel);
 
 		const uint DrawBuffersConstants[] =
@@ -1036,7 +1037,7 @@ void FGpuContext_OpenGL::SetTarget(FGpuCommand_SetTarget* pCmd)
 			GL_COLOR_ATTACHMENT6, GL_COLOR_ATTACHMENT7
 		};
 
-		int nColorAttachments = pRenderTarget->GetNumColorAttachments();
+		int nColorAttachments = pFramebuffer->GetNumColorAttachments();
 		if (nColorAttachments > 0)
 		{
 			glDrawBuffers(nColorAttachments, DrawBuffersConstants);
@@ -1048,7 +1049,7 @@ void FGpuContext_OpenGL::SetTarget(FGpuCommand_SetTarget* pCmd)
 			glReadBuffer(GL_NONE);
 		}
 
-		m_RenderTargetHeight = pRenderTarget->GetHeight() >> pCmd->m_ColorAttachmentMipLevel;
+		m_FramebufferHeight = pFramebuffer->GetHeight() >> pCmd->m_ColorAttachmentMipLevel;
 	}
 	else
 	{
@@ -1305,23 +1306,23 @@ void FGpuContext_OpenGL::RefreshTexture(FGpuTexture* pTexture)
 }
 
 // ----------------------------------------------------------------
-// Function:	RefreshRenderTarget
+// Function:	RefreshFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::RefreshRenderTarget(FGpuTarget* pRenderTarget)
+void FGpuContext_OpenGL::RefreshFramebuffer(FGpuFramebuffer* pFramebuffer)
 {
-	if (!pRenderTarget->m_pResource)
+	if (!pFramebuffer->m_pResource)
 	{
 		glActiveTexture(GL_TEXTURE0);
 		m_CachedState.m_pTextures[0] = nullptr;
 
-		if (pRenderTarget->m_DepthAttachment)
-			RefreshTexture(pRenderTarget->m_DepthAttachment);
+		if (pFramebuffer->m_DepthAttachment)
+			RefreshTexture(pFramebuffer->m_DepthAttachment);
 
-		for (int i = pRenderTarget->GetNumColorAttachments(); i--;)
-			RefreshTexture(pRenderTarget->m_ColorAttachments[i]);
+		for (int i = pFramebuffer->GetNumColorAttachments(); i--;)
+			RefreshTexture(pFramebuffer->m_ColorAttachments[i]);
 
-		pRenderTarget->m_pResource = new FOpenGL_FBO(this, pRenderTarget);
+		pFramebuffer->m_pResource = new FOpenGL_FBO(this, pFramebuffer);
 	}
 }
 

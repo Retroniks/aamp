@@ -7,10 +7,10 @@
 #include "gpu_target.h"
 
 // ----------------------------------------------------------------
-// Function:	FGpuTarget
+// Function:	FGpuFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuTarget::FGpuTarget()
+FGpuFramebuffer::FGpuFramebuffer()
 {
 	m_pResource = nullptr;
 	m_Width = m_Height = 0;
@@ -18,10 +18,10 @@ FGpuTarget::FGpuTarget()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGpuTarget
+// Function:	~FGpuFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuTarget::~FGpuTarget()
+FGpuFramebuffer::~FGpuFramebuffer()
 {
 	Destroy();
 }
@@ -30,7 +30,7 @@ FGpuTarget::~FGpuTarget()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuTarget::Create(int Width, int Height)
+void FGpuFramebuffer::Create(int Width, int Height)
 {
 	Destroy();
 
@@ -43,7 +43,7 @@ void FGpuTarget::Create(int Width, int Height)
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuTarget::Destroy()
+void FGpuFramebuffer::Destroy()
 {
 	if (m_pResource)
 	{
@@ -61,7 +61,7 @@ void FGpuTarget::Destroy()
 // Function:	AttachTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuTarget::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
+void FGpuFramebuffer::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 {
 	F_ASSERT2(m_Width == Texture->GetWidth() && m_Height == Texture->GetHeight(), "Render target and texture dimensions must match");
 
@@ -81,7 +81,7 @@ void FGpuTarget::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 // Function:	AttachTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuTarget::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Wrap, int TextureFlags)
+void FGpuFramebuffer::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Wrap, int TextureFlags)
 {
 	FSharedPtr<FGpuTexture> Texture(new FGpuTexture);
 	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Wrap, TextureFlags);
@@ -92,7 +92,7 @@ void FGpuTarget::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filte
 // Function:	GetColorAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuTexture* FGpuTarget::GetColorAttachment(int iIndex) const
+FGpuTexture* FGpuFramebuffer::GetColorAttachment(int iIndex) const
 {
 	F_ASSERT(iIndex >= 0 && iIndex < F_GPU_MAX_COLORATTACHMENTS);
 	return m_ColorAttachments[iIndex];
@@ -102,7 +102,7 @@ FGpuTexture* FGpuTarget::GetColorAttachment(int iIndex) const
 // Function:	GetDepthAttachment
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuTexture* FGpuTarget::GetDepthAttachment() const
+FGpuTexture* FGpuFramebuffer::GetDepthAttachment() const
 {
 	return m_DepthAttachment;
 }
