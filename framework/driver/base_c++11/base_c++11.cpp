@@ -123,8 +123,8 @@ struct FThreadImpl
 // ----------------------------------------------------------------
 FThread::FThread() : m_bTerminate(false)
 {
-	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_ImplData));
-	FPlacementNew<FThreadImpl>(m_ImplData);
+	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_aImplData));
+	FPlacementNew<FThreadImpl>(m_aImplData);
 }
 
 // ----------------------------------------------------------------

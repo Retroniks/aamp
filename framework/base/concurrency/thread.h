@@ -21,9 +21,11 @@ public:
 	typedef void (*LThreadFunc)(FThread*, void*);
 
 	FThread();
-	~FThread();
+	virtual ~FThread();
 
-	// Creates a new thread
+	// Creates a new thread	running a virutal function
+	void Create(const char* pName);
+	// Creates a new thread running a static function
 	void Create(const char* pName, LThreadFunc pfnFunc, void* pUserData = nullptr);
 	// Waits for thread to exit
 	void Wait();
@@ -32,9 +34,12 @@ public:
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
 
+	// Virtual thread entry when not using a static thread function
+	virtual void VirtualEntry() { F_BREAKPOINT; /* Override this function */ }
+
 private:
-	struct FThreadImpl* GetImpl() { return (FThreadImpl*)m_ImplData; }
-	uint8 m_ImplData[64];
+	struct FThreadImpl* GetImpl() { return (FThreadImpl*)m_aImplData; }
+	uint8 m_aImplData[64];
 
 	FAtomicFlag m_bTerminate;
 };

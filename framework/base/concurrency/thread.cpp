@@ -1,0 +1,25 @@
+// ----------------------------------------------------------------
+// File: thread.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include "thread.h"
+
+// ----------------------------------------------------------------
+// Function:	VirtualThreadEntry
+// Description: N/A
+// ----------------------------------------------------------------
+static void VirtualThreadEntry(FThread* pThread, void* pUserData)
+{
+	pThread->VirtualEntry();
+}
+
+// ----------------------------------------------------------------
+// Function:	Create
+// Description: N/A
+// ----------------------------------------------------------------
+void FThread::Create(const char* pName)
+{
+	Create(pName, VirtualThreadEntry, nullptr);
+}
