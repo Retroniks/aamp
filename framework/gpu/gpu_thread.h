@@ -49,6 +49,5 @@ private:
 	FCondition m_QueueEmpty;
 	FCondition m_QueueNotEmpty;
 	FMutex m_QueueMutex;
-	FMutex m_QueueEmptyMutex;
 	bool m_bQueueEmpty;
 };

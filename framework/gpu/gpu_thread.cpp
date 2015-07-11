@@ -47,11 +47,7 @@ void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCom
 	SubmitInfo.m_pCommandBufferDesc = pCommandBufferDesc;
 
 	m_QueueMutex.Lock();
-
-	m_QueueEmptyMutex.Lock();
 	m_bQueueEmpty = false;
-	m_QueueEmptyMutex.Unlock();
-
 	m_Queue.Put(SubmitInfo);
 	m_QueueNotEmpty.Signal();
 
@@ -73,12 +69,12 @@ void FGpuThread::ReloadPrograms()
 // ----------------------------------------------------------------
 void FGpuThread::Wait()
 {
-	m_QueueEmptyMutex.Lock();
+	m_QueueMutex.Lock();
 
 	if (!m_bQueueEmpty)
-		m_QueueEmpty.Wait(m_QueueEmptyMutex);
+		m_QueueEmpty.Wait(m_QueueMutex);
 
-	m_QueueEmptyMutex.Unlock();
+	m_QueueMutex.Unlock();
 }
 
 // ----------------------------------------------------------------
@@ -114,10 +110,8 @@ void FGpuThread::VirtualEntry()
 		while (!IsTerminating() && !m_Queue.Get(SubmitInfo))
 		{
 			// Signal that the queue is empty
-			m_QueueEmptyMutex.Lock();
 			m_bQueueEmpty = true;
 			m_QueueEmpty.Signal();
-			m_QueueEmptyMutex.Unlock();
 
 			// Wait until queue is non-empty again
 			m_QueueNotEmpty.Wait(m_QueueMutex);
