@@ -8,7 +8,7 @@
 
 #include <framework/gpu/gpu_context.h>
 #include <framework/gpu/gpu_buffer.h>
-#include <framework/gpu/gpu_target.h>
+#include <framework/gpu/gpu_framebuffer.h>
 #include <framework/gpu/gpu_command.h>
 #include <framework/gpu/gpu_texture.h>
 #include <framework/gpu/gpu_geometry.h>

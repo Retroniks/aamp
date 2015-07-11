@@ -1,10 +1,10 @@
 // ----------------------------------------------------------------
-// File: gpu_target.cpp
+// File: gpu_framebuffer.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "gpu_target.h"
+#include "gpu_framebuffer.h"
 
 // ----------------------------------------------------------------
 // Function:	FGpuFramebuffer
