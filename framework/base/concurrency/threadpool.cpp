@@ -55,8 +55,8 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 
 			pThreadPool->m_JobQueueMutex.Lock();
 			pThreadContext->m_hRunningJob = F_THREADPOOL_INVALID_JOB;
-			pThreadPool->m_JobQueueMutex.Unlock();
 			pThreadPool->m_JobConsumed.Signal();
+			pThreadPool->m_JobQueueMutex.Unlock();
 		}
 	}
 }
@@ -168,9 +168,9 @@ int32 FThreadPool::ScheduleJob(FJob* pJob)
 	m_JobQueue.PushBack(pJob);
 	pJob = nullptr;
 
-	// Unlock and signal
-	m_JobQueueMutex.Unlock();
+	// Signal and unlock
 	m_JobQueueNotEmpty.Signal();
+	m_JobQueueMutex.Unlock();
 
 	return hJob;
 }
