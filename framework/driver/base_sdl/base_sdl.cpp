@@ -162,9 +162,11 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData)
 // ----------------------------------------------------------------
 void FThread::Wait()
 {
-	F_ASSERT(GetImpl()->m_hThread != nullptr);
-	SDL_WaitThread(GetImpl()->m_hThread, nullptr);
-	GetImpl()->m_hThread = nullptr;
+	if (GetImpl()->m_hThread != nullptr)
+	{
+		SDL_WaitThread(GetImpl()->m_hThread, nullptr);
+		GetImpl()->m_hThread = nullptr;
+	}
 }
 
 // ----------------------------------------------------------------
