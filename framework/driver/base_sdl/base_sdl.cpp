@@ -140,7 +140,7 @@ FThread::FThread() : m_bTerminate(false)
 // ----------------------------------------------------------------
 FThread::~FThread()
 {
-	Terminate();
+	Terminate(true);
 	GetImpl()->~FThreadImpl();
 }
 
@@ -171,11 +171,11 @@ void FThread::Wait()
 // Function:	Terminate
 // Description: N/A
 // ----------------------------------------------------------------
-void FThread::Terminate()
+void FThread::Terminate(bool bWait)
 {
 	m_bTerminate = true;
 
-	if (GetImpl()->m_hThread != nullptr)
+	if (bWait && GetImpl()->m_hThread != nullptr)
 		Wait();
 }
 
