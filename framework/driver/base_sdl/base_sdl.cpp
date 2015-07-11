@@ -181,7 +181,7 @@ void FThread::Terminate()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-struct FMutexReentrantImpl
+struct FMutexImpl
 {
 	SDL_mutex* m_pMutex;
 };
@@ -192,8 +192,8 @@ struct FMutexReentrantImpl
 // ----------------------------------------------------------------
 FMutex::FMutex()
 {
-	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
-	FPlacementNew<FMutexReentrantImpl>(m_ImplData);
+	F_ASSERT_STATIC(sizeof(FMutexImpl) < sizeof(m_ImplData));
+	FPlacementNew<FMutexImpl>(m_ImplData);
 	GetImpl()->m_pMutex = SDL_CreateMutex();
 }
 
@@ -204,7 +204,7 @@ FMutex::FMutex()
 FMutex::~FMutex()
 {
 	SDL_DestroyMutex(GetImpl()->m_pMutex);
-	GetImpl()->~FMutexReentrantImpl();
+	GetImpl()->~FMutexImpl();
 }
 
 // ----------------------------------------------------------------
@@ -214,6 +214,15 @@ FMutex::~FMutex()
 void FMutex::Lock() const
 {
 	SDL_LockMutex(GetImpl()->m_pMutex);
+}
+
+// ----------------------------------------------------------------
+// Function:	TryLock
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMutex::TryLock() const
+{
+	return SDL_TryLockMutex(GetImpl()->m_pMutex) == 0;
 }
 
 // ----------------------------------------------------------------
@@ -238,8 +247,8 @@ struct FConditionImpl
 // ----------------------------------------------------------------
 FCondition::FCondition()
 {
-	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_ImplData));
-	FPlacementNew<FConditionImpl>(m_ImplData);
+	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_aImplData));
+	FPlacementNew<FConditionImpl>(m_aImplData);
 	GetImpl()->m_pCond = SDL_CreateCond();
 }
 

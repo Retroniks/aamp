@@ -25,11 +25,13 @@ public:
 
 	// Acquire mutex
 	void Lock() const;
+	// Acquire mutex and returns true on success and false if already locked
+	bool TryLock() const;
 	// Release mutex
 	void Unlock() const;
 
 private:
-	struct FMutexReentrantImpl* GetImpl() const { return (FMutexReentrantImpl*)m_ImplData; }
+	struct FMutexImpl* GetImpl() const { return (FMutexImpl*)m_ImplData; }
 	uint8 m_ImplData[48];
 };
 
@@ -68,9 +70,9 @@ public:
 	FCondition();
 	~FCondition();
 
-	// Blocks calling thread until condition variable is woken. Input mutex must not be locked
+	// Blocks calling thread until condition variable is woken. The mutex must be locked before entering this function!
 	void Wait(const FMutex&);
-	// Blocks calling thread until condition variable is woken or after the specified timeout. Input mutex must not be locked
+	// Blocks calling thread until condition variable is woken or after the specified timeout. The mutex must be locked before entering this function!
 	void WaitTimeout(const FMutex&, int TimeoutMsec);
 	// Notify one waiting thread
 	void Signal();
@@ -78,8 +80,8 @@ public:
 	void Broadcast();
 
 private:
-	struct FConditionImpl* GetImpl() { return (FConditionImpl*)m_ImplData; }
-	uint8 m_ImplData[96];
+	struct FConditionImpl* GetImpl() { return (FConditionImpl*)m_aImplData; }
+	uint8 m_aImplData[96];
 };
 
 // ----------------------------------------------------------------
@@ -95,9 +97,9 @@ public:
 	~FEvent() { }
 
 	// Wait for event
-	void Wait() { m_Condition.Wait(m_Mutex); }
+	void Wait() { m_Mutex.Lock(); m_Condition.Wait(m_Mutex); m_Mutex.Unlock(); }
 	// Signal event
-	void Signal() { m_Condition.Signal(); }
+	void Signal() { m_Mutex.Lock(); m_Condition.Signal(); m_Mutex.Unlock(); }
 
 private:
 	FCondition m_Condition;

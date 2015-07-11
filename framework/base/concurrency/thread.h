@@ -29,8 +29,8 @@ public:
 	void Create(const char* pName, LThreadFunc pfnFunc, void* pUserData = nullptr);
 	// Waits for thread to exit
 	void Wait();
-	// Sets the terminate flag and calls Wait
-	void Terminate();
+	// Sets the terminate flag and optinally waits for the thread to exit
+	void Terminate(bool bWait);
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
 

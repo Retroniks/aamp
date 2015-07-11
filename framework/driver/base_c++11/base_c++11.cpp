@@ -133,7 +133,7 @@ FThread::FThread() : m_bTerminate(false)
 // ----------------------------------------------------------------
 FThread::~FThread()
 {
-	Terminate();
+	Terminate(true);
 	GetImpl()->~FThreadImpl();
 }
 
@@ -160,16 +160,17 @@ void FThread::Wait()
 // Function:	Terminate
 // Description: N/A
 // ----------------------------------------------------------------
-void FThread::Terminate()
+void FThread::Terminate(bool bWait)
 {
 	m_bTerminate = true;
 
-	Wait();
+	if (bWait)
+		Wait();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-struct FMutexReentrantImpl
+struct FMutexImpl
 {
 	std::recursive_mutex m_Mutex;
 };
@@ -180,8 +181,8 @@ struct FMutexReentrantImpl
 // ----------------------------------------------------------------
 FMutex::FMutex()
 {
-	F_ASSERT_STATIC(sizeof(FMutexReentrantImpl) < sizeof(m_ImplData));
-	FPlacementNew<FMutexReentrantImpl>(m_ImplData);
+	F_ASSERT_STATIC(sizeof(FMutexImpl) < sizeof(m_ImplData));
+	FPlacementNew<FMutexImpl>(m_ImplData);
 }
 
 // ----------------------------------------------------------------
@@ -190,7 +191,7 @@ FMutex::FMutex()
 // ----------------------------------------------------------------
 FMutex::~FMutex()
 {
-	GetImpl()->~FMutexReentrantImpl();
+	GetImpl()->~FMutexImpl();
 }
 
 // ----------------------------------------------------------------
@@ -200,6 +201,15 @@ FMutex::~FMutex()
 void FMutex::Lock() const
 {
 	GetImpl()->m_Mutex.lock();
+}
+
+// ----------------------------------------------------------------
+// Function:	TryLock
+// Description: N/A
+// ----------------------------------------------------------------
+bool FMutex::TryLock() const
+{
+	return GetImpl()->m_Mutex.try_lock();
 }
 
 // ----------------------------------------------------------------
@@ -224,8 +234,8 @@ struct FConditionImpl
 // ----------------------------------------------------------------
 FCondition::FCondition()
 {
-	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_ImplData));
-	FPlacementNew<FConditionImpl>(m_ImplData);
+	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_aImplData));
+	FPlacementNew<FConditionImpl>(m_aImplData);
 }
 
 // ----------------------------------------------------------------
