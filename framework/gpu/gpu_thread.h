@@ -26,10 +26,15 @@ class FGpuThread : private FThread
 	};
 
 public:
+	FGpuThread();
+	~FGpuThread();
+
 	// Create thread
 	void Create();
 	// Submit a command buffer for rendering
 	void Submit(FGpuContext*, const FGpuCommandBufferDesc*);
+	// Reloads all loaded programs
+	void ReloadPrograms();
 	// Wait for all submitted commands
 	void Wait();
 	// Wait and terminate
@@ -40,7 +45,10 @@ public:
 
 private:
 	FRingBuffer<LSubmitInfo, 128> m_Queue;
-	FCondition m_QueueNotEmpty;
+	FAtomicFlag m_bReloadPrograms;
 	FCondition m_QueueEmpty;
+	FCondition m_QueueNotEmpty;
 	FMutex m_QueueMutex;
+	FMutex m_QueueEmptyMutex;
+	bool m_bQueueEmpty;
 };

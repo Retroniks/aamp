@@ -8,6 +8,24 @@
 #include "gpu_thread.h"
 
 // ----------------------------------------------------------------
+// Function:	FGpuThread
+// Description: N/A
+// ----------------------------------------------------------------
+FGpuThread::FGpuThread()
+{
+	m_bQueueEmpty = false;
+}
+
+// ----------------------------------------------------------------
+// Function:	~FGpuThread
+// Description: N/A
+// ----------------------------------------------------------------
+FGpuThread::~FGpuThread()
+{
+	Terminate();
+}
+
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
@@ -29,9 +47,24 @@ void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCom
 	SubmitInfo.m_pCommandBufferDesc = pCommandBufferDesc;
 
 	m_QueueMutex.Lock();
+
+	m_QueueEmptyMutex.Lock();
+	m_bQueueEmpty = false;
+	m_QueueEmptyMutex.Unlock();
+
 	m_Queue.Put(SubmitInfo);
 	m_QueueNotEmpty.Signal();
+
 	m_QueueMutex.Unlock();
+}
+
+// ----------------------------------------------------------------
+// Function:	ReloadPrograms
+// Description: N/A
+// ----------------------------------------------------------------
+void FGpuThread::ReloadPrograms()
+{
+	m_bReloadPrograms = true;
 }
 
 // ----------------------------------------------------------------
@@ -40,10 +73,12 @@ void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCom
 // ----------------------------------------------------------------
 void FGpuThread::Wait()
 {
-	m_QueueMutex.Lock();
-	if (!m_Queue.IsEmpty())
-		m_QueueEmpty.Wait(m_QueueMutex);
-	m_QueueMutex.Unlock();
+	m_QueueEmptyMutex.Lock();
+
+	if (!m_bQueueEmpty)
+		m_QueueEmpty.Wait(m_QueueEmptyMutex);
+
+	m_QueueEmptyMutex.Unlock();
 }
 
 // ----------------------------------------------------------------
@@ -73,15 +108,21 @@ void FGpuThread::VirtualEntry()
 
 	while (true)
 	{
-		// Get next submit data or Wait until available
+		// Get next submit or wait until available
 		m_QueueMutex.Lock();
+
 		while (!IsTerminating() && !m_Queue.Get(SubmitInfo))
 		{
 			// Signal that the queue is empty
+			m_QueueEmptyMutex.Lock();
+			m_bQueueEmpty = true;
 			m_QueueEmpty.Signal();
+			m_QueueEmptyMutex.Unlock();
+
 			// Wait until queue is non-empty again
 			m_QueueNotEmpty.Wait(m_QueueMutex);
 		}
+
 		m_QueueMutex.Unlock();
 
 		// Exit if terminating
@@ -97,5 +138,12 @@ void FGpuThread::VirtualEntry()
 
 		// Submit commands
 		pActiveContext->Submit(*SubmitInfo.m_pCommandBufferDesc);
+
+		// Reload programs
+		if (m_bReloadPrograms)
+		{
+			pActiveContext->ReloadPrograms();
+			m_bReloadPrograms = false;
+		}
 	}
 }

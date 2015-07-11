@@ -36,7 +36,6 @@ public:
 private:
 	SDL_Window* m_pWindow;
 	SDL_GLContext m_pGLContext;
-	bool m_bFirstPageFlip;
 };
 
 F_CLASS_REGISTER_EX(FGpuContext_OpenGL_SDL, "OpenGLDrv");
@@ -50,7 +49,6 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, bool bShare)
 #if defined F_CONFIG_DEBUG
 	m_bDebugContext = true;
 #endif
-	m_bFirstPageFlip = true;
 	m_pWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
@@ -118,13 +116,6 @@ void FGpuContext_OpenGL_SDL::PageFlip()
 
 	// Page flip
 	SDL_GL_SwapWindow(m_pWindow);
-
-	// Show window after first page flip to avoid a white flash
-	if (m_bFirstPageFlip)
-	{
-		SDL_ShowWindow(m_pWindow);
-		m_bFirstPageFlip = false;
-	}
 
 	LSuperClass::PageFlip();
 }
