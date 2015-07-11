@@ -14,14 +14,15 @@
 #include <framework/app/window.h>
 #include <framework/gpu/gpu_context.h>
 #include <framework/gpu/gpu_command.h>
+#include <framework/gpu/gpu_thread.h>
 
 F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FGpuContext_OpenGL_SDL);
 
-FMutex m_RenderingMutex;
-
-void RenderThreadEntry(FThread* pThread, void* pUserData);
-
+// ----------------------------------------------------------------
+// Class:		FTestApplication
+// Description: N/A
+// ----------------------------------------------------------------
 class FTestApplication : public FApplication
 {
 	F_CLASS_DECLARE(FTestApplication, FApplication);
@@ -52,7 +53,8 @@ public:
 		// Create render thread
 		m_MainWindow->GetGpuContext()->Deactivate();
 		m_SecondaryWindow->GetGpuContext()->Deactivate();
-		m_RenderThread.Create("Render", RenderThreadEntry, this);
+
+		m_GpuThread.Create();
 
 		return true;
 	}
@@ -61,16 +63,50 @@ public:
 	{
 		LSuperClass::Finalize();
 
-		m_RenderThread.Terminate();
+		m_GpuThread.Terminate();
 	}
 
 	virtual void Tick(const FStepInfo& StepInfo)
 	{
 		LSuperClass::Tick(StepInfo);
 
+		// Render
+		{
+			m_GpuThread.Wait();
+
+			static FGpuCommand_PageFlip PageFlipCommand;
+
+			// Render main window
+			{
+				static FGpuCommand_Clear ClearCommand;
+				ClearCommand.ClearColor(FColor128f(1.0f, 0.5f, 0.25f, 1.0f));
+
+				static FGpuCommand* aCommandBuffer[] = { &ClearCommand, &PageFlipCommand };
+				FGpuContext* pContext = m_MainWindow->GetGpuContext();
+
+				static FGpuCommandBufferDesc CommandBufferDesc(aCommandBuffer, F_STATICARRAYLENGTH(aCommandBuffer), 0);
+
+				m_GpuThread.Submit(pContext, &CommandBufferDesc);
+			}
+
+			// Render secondary window
+			if (m_SecondaryWindow)
+			{
+				static FGpuCommand_Clear ClearCommand;
+				ClearCommand.ClearColor(FColor128f(0.25f, 0.5f, 1.0f, 1.0f));
+
+				static FGpuCommand* aCommandBuffer[] = { &ClearCommand, &PageFlipCommand };
+				FGpuContext* pContext = m_SecondaryWindow->GetGpuContext();
+
+				static FGpuCommandBufferDesc CommandBufferDesc(aCommandBuffer, F_STATICARRAYLENGTH(aCommandBuffer), 0);
+
+				m_GpuThread.Submit(pContext, &CommandBufferDesc);
+			}
+		}
+
 		if (m_bCloseSecondary)
 		{
-			F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+			m_GpuThread.Wait();
 			m_SecondaryWindow.Reset();
 		}
 
@@ -90,48 +126,9 @@ public:
 
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<FWindow> m_SecondaryWindow;
-	FThread m_RenderThread;
+	FGpuThread m_GpuThread;
 	bool m_bCloseSecondary;
 };
-
-void RenderThreadEntry(FThread* pThread, void* pUserData)
-{
-	FTestApplication* pApp = (FTestApplication*)pUserData;
-
-	while (!pThread->IsTerminating())
-	{
-		m_RenderingMutex.Lock();
-
-		// Render main window
-		{
-			FGpuCommand_Clear ClearCommand;
-			ClearCommand.EnableColorClear(FColor128f(1.0f, 0.5f, 0.25f, 1.0f));
-
-			FGpuCommand* aCommandBuffer[] = { &ClearCommand };
-			FGpuContext* pContext = pApp->m_MainWindow->GetGpuContext();
-
-			pContext->Activate();
-			pContext->Submit(aCommandBuffer, F_STATICARRAYLENGTH(aCommandBuffer), 0);
-			pContext->PageFlip();
-		}
-
-		// Render secondary window
-		if (pApp->m_SecondaryWindow)
-		{
-			FGpuCommand_Clear ClearCommand;
-			ClearCommand.EnableColorClear(FColor128f(0.25f, 0.5f, 1.0f, 1.0f));
-
-			FGpuCommand* aCommandBuffer[] = { &ClearCommand };
-			FGpuContext* pContext = pApp->m_SecondaryWindow->GetGpuContext();
-
-			pContext->Activate();
-			pContext->Submit(aCommandBuffer, F_STATICARRAYLENGTH(aCommandBuffer), 0);
-			pContext->PageFlip();
-		}
-
-		m_RenderingMutex.Unlock();
-	}
-}
 
 int FMain(int nArgs, const char** ppArgs)
 {
