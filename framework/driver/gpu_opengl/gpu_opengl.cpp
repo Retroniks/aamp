@@ -700,7 +700,7 @@ void FGpuContext_OpenGL::Submit(const FGpuCommandBufferDesc& Buffer)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGpuAttrib* pAttrib)
 {
-	GLenum PrimitiveGL = FGpuContext_OpenGL::TranslatePrimitive(pGeometry->m_Primitive);
+	const GLenum PrimitiveGL = FGpuContext_OpenGL::TranslatePrimitive(pGeometry->m_Primitive);
 
 	if (pGeometry->m_pIB)
 	{
@@ -1069,7 +1069,7 @@ int FGpuContext_OpenGL::TranslateUsage(FGpuUsage VBType)
 {
 	switch (VBType)
 	{
-		case F_GPU_USAGE_STATIC:		return GL_STATIC_DRAW;
+		case F_GPU_USAGE_STATIC:	return GL_STATIC_DRAW;
 		case F_GPU_USAGE_DYNAMIC:	return GL_DYNAMIC_DRAW;
 	}
 
@@ -1085,12 +1085,12 @@ int FGpuContext_OpenGL::TranslateDataType(FGpuDataType DataType)
 {
 	switch (DataType)
 	{
-		case F_GPU_DATATYPE_INT8:	return GL_BYTE;
-		case F_GPU_DATATYPE_INT16:	return GL_SHORT;
-		case F_GPU_DATATYPE_INT32:	return GL_INT;
-		case F_GPU_DATATYPE_UINT8:	return GL_UNSIGNED_BYTE;
-		case F_GPU_DATATYPE_UINT16:	return GL_UNSIGNED_SHORT;
-		case F_GPU_DATATYPE_UINT32:	return GL_UNSIGNED_INT;
+		case F_GPU_DATATYPE_INT8:		return GL_BYTE;
+		case F_GPU_DATATYPE_INT16:		return GL_SHORT;
+		case F_GPU_DATATYPE_INT32:		return GL_INT;
+		case F_GPU_DATATYPE_UINT8:		return GL_UNSIGNED_BYTE;
+		case F_GPU_DATATYPE_UINT16:		return GL_UNSIGNED_SHORT;
+		case F_GPU_DATATYPE_UINT32:		return GL_UNSIGNED_INT;
 		case F_GPU_DATATYPE_FLOAT32:	return GL_FLOAT;
 	}
 
@@ -1131,7 +1131,7 @@ int FGpuContext_OpenGL::TranslateStencilOp(FGpuStencilOperation StencilOp)
 		case F_GPU_STENCILOP_DECR:		return GL_DECR;
 		case F_GPU_STENCILOP_INCR_WRAP:	return GL_INCR_WRAP;
 		case F_GPU_STENCILOP_DECR_WRAP:	return GL_DECR_WRAP;
-		case F_GPU_STENCILOP_INVERT:		return GL_INVERT;
+		case F_GPU_STENCILOP_INVERT:	return GL_INVERT;
 	}
 
 	F_BREAKPOINT;
@@ -1150,7 +1150,7 @@ int FGpuContext_OpenGL::TranslateStencilTest(FGpuTest StencilTest)
 		case F_GPU_TEST_LESS_EQUAL:		return GL_LEQUAL;
 		case F_GPU_TEST_EQUAL:			return GL_EQUAL;
 		case F_GPU_TEST_NOT_EQUAL:		return GL_NOTEQUAL;
-		case F_GPU_TEST_GREATER:			return GL_GREATER;
+		case F_GPU_TEST_GREATER:		return GL_GREATER;
 		case F_GPU_TEST_GREATER_EQUAL:	return GL_GEQUAL;
 		case F_GPU_TEST_ALWAYS:			return GL_ALWAYS;
 	}
@@ -1230,9 +1230,9 @@ int FGpuContext_OpenGL::TranslatePrimitive(FGpuPrimitive Prim)
 {
 	switch (Prim)
 	{
-		case F_GPU_PRIMITIVE_LINE_LIST:		return GL_LINES;
+		case F_GPU_PRIMITIVE_LINE_LIST:			return GL_LINES;
 		case F_GPU_PRIMITIVE_POINT_LIST:		return GL_POINTS;
-		case F_GPU_PRIMITIVE_TRIANGLE_LIST:	return GL_TRIANGLES;
+		case F_GPU_PRIMITIVE_TRIANGLE_LIST:		return GL_TRIANGLES;
 		case F_GPU_PRIMITIVE_TRIANGLE_STRIP:	return GL_TRIANGLE_STRIP;
 	}
 
@@ -1248,11 +1248,10 @@ int FGpuContext_OpenGL::TranslateBufferType(FGpuBufferType Type)
 {
 	switch (Type)
 	{
-		case F_GPU_BUFFER_INDEX:		return GL_ELEMENT_ARRAY_BUFFER;
+		case F_GPU_BUFFER_INDEX:	return GL_ELEMENT_ARRAY_BUFFER;
 		case F_GPU_BUFFER_VERTEX:	return GL_ARRAY_BUFFER;
 		case F_GPU_BUFFER_CONSTANT:	return GL_UNIFORM_BUFFER;
 		case F_GPU_BUFFER_STORAGE:	return GL_SHADER_STORAGE_BUFFER;
-		default:						F_ASSERT(false);
 	}
 
 	F_BREAKPOINT;
@@ -1273,7 +1272,7 @@ void FGpuContext_OpenGL::RefreshBuffer(FGpuBuffer* pBuffer)
 	}
 	else if (pLocalData)
 	{
-		int RealByteOffset = pBuffer->m_ByteOffset;;
+		int RealByteOffset = pBuffer->m_ByteOffset;
 
 		if (pBuffer->m_pReferenceBuffer)
 		{
@@ -1332,8 +1331,13 @@ void FGpuContext_OpenGL::RefreshFramebuffer(FGpuFramebuffer* pFramebuffer)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::AddToDeleteQueue(FGpuResource* pResource)
 {
-	// FIXME: Needs lock
-	m_DeleteQueue.PushBack(pResource);
+	LPendingDelete PendingDelete;
+	PendingDelete.m_pResource = pResource;
+	PendingDelete.m_nKeepAliveFrames = 2;
+
+	m_DeleteQueueMutex.Lock();
+	m_DeleteQueue.PushBack(PendingDelete);
+	m_DeleteQueueMutex.Unlock();
 }
 
 // ----------------------------------------------------------------
@@ -1342,11 +1346,18 @@ void FGpuContext_OpenGL::AddToDeleteQueue(FGpuResource* pResource)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::ProcessDeleteQueue()
 {
-	// FIXME: Needs lock
-	for (int i = m_DeleteQueue.GetNum(); i--;)
-		delete m_DeleteQueue[i];
+	m_DeleteQueueMutex.Lock();
 
-	m_DeleteQueue.Clear();
+	for (int i = m_DeleteQueue.GetNum(); i--;)
+	{
+		if (--m_DeleteQueue[i].m_nKeepAliveFrames <= 0)
+		{
+			delete m_DeleteQueue[i].m_pResource;
+			m_DeleteQueue.RemoveAtSwap(i);
+		}
+	}
+
+	m_DeleteQueueMutex.Unlock();
 }
 
 // ----------------------------------------------------------------
