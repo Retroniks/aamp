@@ -1,6 +1,7 @@
 SettingUtil = {}
 SettingUtil.DisableWarnings = function(settings)
 	if settings.compiler == "cl" then
+		settings.cc.flags:Remove("/analyze")
 		settings.cc.flags:Remove("/W1")
 		settings.cc.flags:Remove("/W2")
 		settings.cc.flags:Remove("/W3")

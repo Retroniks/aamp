@@ -102,6 +102,9 @@ void FGpuThread::VirtualEntry()
 	LSubmitInfo SubmitInfo;
 	FGpuContext* pActiveContext = nullptr;
 
+	SubmitInfo.m_pContext = nullptr;
+	SubmitInfo.m_pCommandBufferDesc = nullptr;
+
 	while (true)
 	{
 		// Get next submit or wait until available
@@ -122,6 +125,8 @@ void FGpuThread::VirtualEntry()
 		// Exit if terminating
 		if (IsTerminating())
 			break;
+
+		F_ASSERT(SubmitInfo.m_pContext != nullptr && SubmitInfo.m_pCommandBufferDesc != nullptr);
 
 		// Switch context
 		if (pActiveContext != SubmitInfo.m_pContext)

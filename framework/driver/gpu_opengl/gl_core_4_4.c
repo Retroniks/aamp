@@ -1,3 +1,9 @@
+#ifdef F_COMPILER_CL
+#	include <codeanalysis\warnings.h>
+#	pragma warning(push)
+#	pragma warning(disable : ALL_CODE_ANALYSIS_WARNINGS)
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
@@ -1868,3 +1874,6 @@ int ogl_IsVersionGEQ(int majorVersion, int minorVersion)
 	return 0;
 }
 
+#ifdef F_COMPILER_CL
+#	pragma warning(pop)
+#endif
