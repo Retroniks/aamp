@@ -117,7 +117,7 @@ FSharedPtr<T> FClassFactory::Create()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter>
-static FSharedPtr<T> FClassFactory::Create()
+FSharedPtr<T> FClassFactory::Create()
 {
 	FSharedPtr<FClass> Class(new T, TDeleter());
 	Class->ClassConstruct(Class);
