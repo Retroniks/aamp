@@ -82,3 +82,9 @@ inline int	 	DumpAllocations() { return 0; }
 inline bool 	ValidateMemory() { return true; }
 #endif
 }
+
+template <typename T>
+struct FDefaultDeleter
+{
+	static void Delete(const T* pPtr) { delete pPtr; }
+};

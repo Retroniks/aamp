@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/types/scopeptr.h>
+#include <framework/base/types/uniqueptr.h>
 #include <framework/base/types/sharedptr.h>
 
 class FString;
@@ -34,7 +34,7 @@ public:
 // Class:		operator >>
 // Description: Serialize with smart pointer to stream
 // ----------------------------------------------------------------
-template <typename T> FInputStream& operator >> (FScopePtr<FInputStream>& s, T& v)
+template <typename T> FInputStream& operator >> (FUniquePtr<FInputStream>& s, T& v)
 {
 	return (*s) >> v;
 }
@@ -52,7 +52,7 @@ template <typename T> FInputStream& operator >> (FSharedPtr<FInputStream>& s, T&
 // Class:		operator <<
 // Description: Serialize with smart pointer to stream
 // ----------------------------------------------------------------
-template <typename T> FOutputStream& operator << (FScopePtr<FOutputStream>& s, T& v)
+template <typename T> FOutputStream& operator << (FUniquePtr<FOutputStream>& s, T& v)
 {
 	return (*s) << v;
 }

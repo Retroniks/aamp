@@ -1,0 +1,94 @@
+// ----------------------------------------------------------------
+// File: uniqueptr.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/base/base.h>
+
+// ----------------------------------------------------------------
+// Class:		FUniquePtr
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter = FDefaultDeleter<T>>
+class FUniquePtr
+{
+public:
+	// Construct nullptr
+	FUniquePtr() : m_pPtr(nullptr) { }
+	// Construct from raw pointer
+	explicit FUniquePtr(T* p) : m_pPtr(p) { F_ASSERT(p != nullptr); }
+	// Copy construct
+	FUniquePtr(FUniquePtr<T, TDeleter>& rOther) : m_pPtr(rOther.m_pPtr) { rOther.m_pPtr = nullptr; }
+	// Destruct and delete pointer
+	~FUniquePtr();
+
+	// Replaces the managed pointer
+	void Reset(T* p = nullptr);
+	// Releases the ownership of the managed pointer if any
+	T* Release();
+	// Return pointer
+	T* GetPtr() const { return m_pPtr; }
+
+	// Operators
+	F_FORCEINLINE T& operator * () { return *m_pPtr; }
+	F_FORCEINLINE T* operator -> () { return m_pPtr; }
+	F_FORCEINLINE const T* operator -> () const { return m_pPtr; }
+	F_FORCEINLINE const T& operator * () const { return *m_pPtr; }
+	F_FORCEINLINE operator bool () const { return m_pPtr != nullptr; }
+	F_FORCEINLINE bool operator == (T* pPtr) const { return m_pPtr == pPtr; }
+	F_FORCEINLINE bool operator != (T* pPtr) const { return m_pPtr != pPtr; }
+	void operator = (FUniquePtr<T, TDeleter>&);
+
+private:
+	T* m_pPtr;
+};
+
+// ----------------------------------------------------------------
+// Function:	~FUniquePtr
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter>
+FUniquePtr<T, TDeleter>::~FUniquePtr()
+{
+	if (m_pPtr)
+		TDeleter::Delete(m_pPtr);
+}
+
+// ----------------------------------------------------------------
+// Function:	Reset
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter>
+void FUniquePtr<T, TDeleter>::Reset(T* p)
+{
+	if (m_pPtr)
+		TDeleter::Delete(m_pPtr);
+
+	m_pPtr = p;
+}
+
+// ----------------------------------------------------------------
+// Function:	Release
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter>
+T* FUniquePtr<T, TDeleter>::Release()
+{
+	T* pPtr = m_pPtr;
+	m_pPtr = nullptr;
+	return pPtr;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator=
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter>
+void FUniquePtr<T, TDeleter>::operator = (FUniquePtr<T, TDeleter>& rOther)
+{
+	Reset(rOther.m_pPtr);
+	rOther.m_pPtr = nullptr; 
+}

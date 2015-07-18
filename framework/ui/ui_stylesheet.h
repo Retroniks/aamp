@@ -197,7 +197,7 @@ private:
 	// Type faces
 	FMap<uint32, FSharedPtr<FFont> > m_Fonts;
 	// Skin texture
-	FGpuTexture m_Texture;
+	FGpuTextureUniquePtr m_Texture;
 	// Style flags
 	FFlagField<FGlobalStyleFlags> m_Flags;
 };

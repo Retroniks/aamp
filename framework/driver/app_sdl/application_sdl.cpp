@@ -41,7 +41,7 @@ void FApplication::Finalize()
 void FApplication::Tick(const FStepInfo&)
 {
 	SDL_Event Event;
-	FInputDriver_SDL* pInputDrv = FSafeCast<FInputDriver_SDL>((FInputDriver*)m_InputDrv);
+	FInputDriver_SDL* pInputDrv = FSafeCast<FInputDriver_SDL>(m_InputDrv.GetPtr());
 
 	while (SDL_PollEvent(&Event))
 	{

@@ -16,7 +16,6 @@ FGpuBuffer::FGpuBuffer()
 {
 	m_Type = F_GPU_BUFFER_UNASSIGNED;
 	m_pReferenceBuffer = nullptr;
-	m_pResource = nullptr;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
 	m_PendingUpdate.m_pLocalData = nullptr;
@@ -70,12 +69,10 @@ void FGpuBuffer::Create(FGpuBuffer* pReferenceBuffer, int ByteOffset, int ByteWi
 void FGpuBuffer::Destroy()
 {
 	if (m_PendingUpdate.m_bNeedFree)
-		delete [] (uint8*)m_PendingUpdate.m_pLocalData.Exchange(nullptr);
+		delete [] m_PendingUpdate.m_pLocalData.Exchange(nullptr);
 
-	if (m_pResource)
-		m_pResource->OnDestroy();
+	delete m_pApiResource.Exchange(nullptr);
 
-	m_pResource = nullptr;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
 	m_pReferenceBuffer = nullptr;
@@ -115,7 +112,38 @@ void FGpuBuffer::Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalDat
 	m_PendingUpdate.m_ByteWidth = ByteWidth;
 	m_PendingUpdate.m_ByteOffset = ByteOffset;
 
-	const void* pOldPendingData = m_PendingUpdate.m_pLocalData.Exchange(const_cast<void*>(pLocalData));
+	const uint8* pOldPendingData = m_PendingUpdate.m_pLocalData.Exchange((uint8*)pLocalData);
 	if (bOldPendingDataNeedFree)
-		delete [] (const uint8*)pOldPendingData;
+		delete [] pOldPendingData;
+}
+
+// ----------------------------------------------------------------
+// Function:	PlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+FGpuBuffer* FGpuBuffer::PlacementNew(void* pPtr)
+{
+#	undef new
+	return new (pPtr) FGpuBuffer;
+#	define new F_DEBUG_NEW
+}
+
+// ----------------------------------------------------------------
+// Function:	NewSharedPtr
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FGpuBuffer> FGpuBuffer::NewSharedPtr()
+{
+	FSharedPtr<FGpuBuffer> Shared(new FGpuBuffer, FGpuResourceDeleter());
+	Shared->ClassConstruct(Shared);
+	return Shared;
+}
+
+// ----------------------------------------------------------------
+// Function:	NewUniquePtr
+// Description: N/A
+// ----------------------------------------------------------------
+FUniquePtr<FGpuBuffer, FGpuResourceDeleter> FGpuBuffer::NewUniquePtr()
+{
+	return FGpuBufferUniquePtr(new FGpuBuffer);
 }

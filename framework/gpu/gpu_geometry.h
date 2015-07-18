@@ -6,21 +6,23 @@
 
 #pragma once
 
+#include <framework/base/types/uniqueptr.h>
 #include "gpu_types.h"
+#include "gpu_resource.h"
 
 class FGpuBuffer;
-class FGpuResource;
 
 // ----------------------------------------------------------------
 // Class:		FGpuGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuGeometry
+class FGpuGeometry : public FGpuResource
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGpuGeometry);
+	F_CLASS_DECLARE(FGpuGeometry, FGpuResource);
+
+	FGpuGeometry();
 
 public:
-	FGpuGeometry();
 	~FGpuGeometry();
 
 	// Set geometry and primitive topology
@@ -43,8 +45,16 @@ public:
 	// Returns true if this geometry structure is empty
 	bool IsEmpty() const { return m_nCount == 0; }
 
+	// Creates a new instance
+	static FGpuGeometry* New() { return new FGpuGeometry; }
+	// Creates a new instance
+	static FGpuGeometry* PlacementNew(void* pPtr);
+	// Creates a new shared pointer instance
+	static FSharedPtr<FGpuGeometry> NewSharedPtr();
+	// Creates a new unique pointer instance
+	static FUniquePtr<FGpuGeometry, FGpuResourceDeleter> NewUniquePtr();
+
 public:
-	FGpuResource* m_pResource;
 	FGpuPrimitive m_Primitive;
 
 	FGpuBuffer* m_pIB; // Index buffer
@@ -56,3 +66,5 @@ public:
 	uint16 m_Stride;
 	bool m_bFreeBuffers;
 };
+
+typedef FUniquePtr<FGpuGeometry, FGpuResourceDeleter> FGpuGeometryUniquePtr;

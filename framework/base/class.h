@@ -86,9 +86,11 @@ public:
 	// Returns a raw pointer to a class created from from class name
 	static FClass* CreateRaw(const FStringHash& ClassName);
 	// Returns a smart pointer to a class created from from hash
-	static FClassSP Create(const FStringHash& ClassName);
+	static FSharedPtr<FClass> Create(const FStringHash& ClassName);
 	// Returns a smart pointer to a class created from C++ class type
 	template <typename T> static FSharedPtr<T> Create();
+	// Returns a smart pointer to a class created from C++ class type
+	template <typename T, typename TDeleter> static FSharedPtr<T> Create();
 
 	// Register a class to the class factory
 	static void Register(const FStringHash&, CreateClassFunc pfnCreateFunc);
@@ -105,8 +107,19 @@ private:
 template <typename T>
 FSharedPtr<T> FClassFactory::Create()
 {
-	FClass* pClass = new T;
-	FClassSP Class(pClass);
+	FSharedPtr<FClass> Class(new T);
+	Class->ClassConstruct(Class);
+	return FSafeCast<T>(Class);
+}
+
+// ----------------------------------------------------------------
+// Function:	Create
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter>
+static FSharedPtr<T> FClassFactory::Create()
+{
+	FSharedPtr<FClass> Class(new T, TDeleter());
 	Class->ClassConstruct(Class);
 	return FSafeCast<T>(Class);
 }

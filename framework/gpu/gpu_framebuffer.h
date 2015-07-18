@@ -8,21 +8,23 @@
 
 #include <framework/base/math/vec2.h>
 #include <framework/base/types/sharedptr.h>
+#include <framework/base/types/uniqueptr.h>
+#include "gpu_resource.h"
 #include "gpu_types.h"
-#include "gpu_texture.h"
 
-class FGpuResource;
+class FGpuTexture;
 
 // ----------------------------------------------------------------
 // Class:		FGpuFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuFramebuffer
+class FGpuFramebuffer : public FGpuResource
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGpuFramebuffer);
+	F_CLASS_DECLARE(FGpuFramebuffer, FGpuResource);
+
+	FGpuFramebuffer();
 
 public:
-	FGpuFramebuffer();
 	virtual ~FGpuFramebuffer();
 
 	// Create render target
@@ -47,9 +49,14 @@ public:
 	// Returns the depth texture if available
 	FGpuTexture* GetDepthAttachment() const;
 
-public:
-	FGpuResource* m_pResource;
+	// Creates a new instance
+	static FGpuFramebuffer* New() { return new FGpuFramebuffer; }
+	// Creates a new shared pointer instance
+	static FSharedPtr<FGpuFramebuffer> NewSharedPtr();
+	// Creates a new unique pointer instance
+	static FUniquePtr<FGpuFramebuffer, FGpuResourceDeleter> NewUniquePtr();
 
+public:
 	FSharedPtr<FGpuTexture> m_ColorAttachments[F_GPU_MAX_COLORATTACHMENTS];
 	FSharedPtr<FGpuTexture> m_DepthAttachment;
 
@@ -57,3 +64,5 @@ public:
 	int32 m_Height;
 	int32 m_nColorAttachments;
 };
+
+typedef FUniquePtr<FGpuFramebuffer, FGpuResourceDeleter> FGpuFramebufferUniquePtr;

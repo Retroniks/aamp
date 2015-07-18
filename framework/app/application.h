@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/time/stepinfo.h>
-#include <framework/base/types/scopeptr.h>
+#include <framework/base/types/uniqueptr.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/log/filelogger.h>
 #include <framework/base/system/subsystem.h>
@@ -56,14 +56,14 @@ public:
 	// Returns the input state
 	const FInputState& GetInputState() const;
 	// Returns the input state
-	const FInputDriver* GetInputDriver() const { return m_InputDrv; }
+	const FInputDriver* GetInputDriver() const { return m_InputDrv.GetPtr(); }
 	// Returns true if we are terminating
 	bool IsTerminating() const { return m_bTerminate; }
 
 private:
 	void CreateFileLogger(const char* pExePath);
 
-	FScopePtr<FInputDriver> m_InputDrv;
+	FUniquePtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
 	FAtomicFlag m_bTerminate;
 	FFileLogger m_FileLogger;

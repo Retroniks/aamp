@@ -9,6 +9,7 @@
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
+#include <framework/base/types/uniqueptr.h>
 #include <framework/base/concurrency/atomic.h>
 #include <framework/graphics/util/color.h>
 #include "gpu_types.h"
@@ -21,12 +22,13 @@ class FBitmap;
 // Class:		FGpuTexture
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuTexture : public FClass
+class FGpuTexture : public FGpuResource
 {
-	F_CLASS_DECLARE(FGpuTexture, FClass);
+	F_CLASS_DECLARE(FGpuTexture, FGpuResource);
+
+	FGpuTexture();
 
 public:
-	FGpuTexture();
 	virtual ~FGpuTexture();
 
 	// Creates a color texture
@@ -58,12 +60,18 @@ public:
 	// For fetching a texel on the CPU. This will not work if the texture have been used for rendering
 	vec3 FetchTexel(fp32 u, fp32 v) const;
 
+	// Creates a new instance
+	static FGpuTexture* New() { return new FGpuTexture; }
+	// Creates a new shared pointer instance
+	static FSharedPtr<FGpuTexture> NewSharedPtr();
+	// Creates a new unique pointer instance
+	static FUniquePtr<FGpuTexture, FGpuResourceDeleter> NewUniquePtr();
+
 	// Returns the number of bytes per texel of specific color format
 	static int GetFormatBytesPerPixel(FGpuTextureFormat);
 
 public:
-	FAtomicPointer m_pLocalData;
-	FGpuResource* m_pResource;
+	FAtomicPointer<uint8> m_pLocalData;
 
 	FColor128f m_LinearAverage;
 	int16 m_Width;
@@ -74,3 +82,5 @@ public:
 	FGpuTextureFilter m_Filter : 8;
 	FGpuTextureWrap m_Wrap : 8;
 };
+
+typedef FUniquePtr<FGpuTexture, FGpuResourceDeleter> FGpuTextureUniquePtr;

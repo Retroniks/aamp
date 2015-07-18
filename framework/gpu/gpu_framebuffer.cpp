@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include "gpu_framebuffer.h"
+#include "gpu_texture.h"
 
 // ----------------------------------------------------------------
 // Function:	FGpuFramebuffer
@@ -12,7 +13,6 @@
 // ----------------------------------------------------------------
 FGpuFramebuffer::FGpuFramebuffer()
 {
-	m_pResource = nullptr;
 	m_Width = m_Height = 0;
 	m_nColorAttachments = 0;
 }
@@ -45,11 +45,7 @@ void FGpuFramebuffer::Create(int Width, int Height)
 // ----------------------------------------------------------------
 void FGpuFramebuffer::Destroy()
 {
-	if (m_pResource)
-	{
-		m_pResource->OnDestroy();
-		m_pResource = nullptr;
-	}
+	delete m_pApiResource.Exchange(nullptr);
 
 	for (int i = F_GPU_MAX_COLORATTACHMENTS; i--;)
 		m_ColorAttachments[i].Reset();
@@ -83,7 +79,7 @@ void FGpuFramebuffer::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 // ----------------------------------------------------------------
 void FGpuFramebuffer::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Wrap, int TextureFlags)
 {
-	FSharedPtr<FGpuTexture> Texture(new FGpuTexture);
+	FSharedPtr<FGpuTexture> Texture = FGpuTexture::NewSharedPtr();
 	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Wrap, TextureFlags);
 	AttachTexture(Texture);
 }
@@ -105,4 +101,24 @@ FGpuTexture* FGpuFramebuffer::GetColorAttachment(int iIndex) const
 FGpuTexture* FGpuFramebuffer::GetDepthAttachment() const
 {
 	return m_DepthAttachment;
+}
+
+// ----------------------------------------------------------------
+// Function:	NewSharedPtr
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FGpuFramebuffer> FGpuFramebuffer::NewSharedPtr()
+{
+	FSharedPtr<FGpuFramebuffer> Shared(new FGpuFramebuffer, FGpuResourceDeleter());
+	Shared->ClassConstruct(Shared);
+	return Shared;
+}
+
+// ----------------------------------------------------------------
+// Function:	NewUniquePtr
+// Description: N/A
+// ----------------------------------------------------------------
+FUniquePtr<FGpuFramebuffer, FGpuResourceDeleter> FGpuFramebuffer::NewUniquePtr()
+{
+	return FGpuFramebufferUniquePtr(new FGpuFramebuffer);
 }

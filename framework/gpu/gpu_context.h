@@ -14,6 +14,7 @@
 class FString;
 class FWindow;
 class FGpuCommand;
+class FGpuResource;
 
 // ----------------------------------------------------------------
 // Class:		FGpuCommandBufferDesc

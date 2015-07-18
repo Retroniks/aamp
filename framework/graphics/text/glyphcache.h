@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/types/scopeptr.h>
+#include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/map.h>
 #include <framework/gpu/gpu_texture.h>
 #include <framework/graphics/raster/bitmap.h>
@@ -59,7 +59,7 @@ public:
 	// Rebuilds the texture if needed
 	void BuildTexture();
 	// Returns the glyph cache texture
-	FGpuTexture* GetTexture() { return &m_Texture; }
+	FGpuTexture* GetTexture() { return m_Texture.GetPtr(); }
 
 private:
 	// Repack all glyphs in sorted order
@@ -75,7 +75,7 @@ private:
 	// All cached glyphs
 	LGlyphMap m_Glyphs;
 	// Texture version of m_Bitmap
-	FGpuTexture m_Texture;
+	FGpuTextureUniquePtr m_Texture;
 	// Glyph packer
-	FScopePtr<FAtlasPacker> m_Packer;
+	FUniquePtr<FAtlasPacker> m_Packer;
 };

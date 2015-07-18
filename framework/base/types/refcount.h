@@ -10,13 +10,14 @@
 #include <framework/base/concurrency/atomic.h>
 
 // ----------------------------------------------------------------
-// Class:		FReferenceCount
+// Class:		FReferenceCountBase
 // Description: N/A
 // ----------------------------------------------------------------
-class FReferenceCount
+class FReferenceCountBase
 {
 public:
-	FReferenceCount() : m_Hard(0), m_Weak(0) { }
+	FReferenceCountBase() : m_Hard(0), m_Weak(0) { }
+	virtual ~FReferenceCountBase() { }
 
 	// Increments weak reference count and returns the new value
 	F_FORCEINLINE int32 IncrementWeak() { return ++m_Weak; }
@@ -31,9 +32,24 @@ public:
 	// Returns the number of hard references
 	F_FORCEINLINE int32 GetHardCount() { return m_Hard; }
 
+	// Delete implementation
+	virtual void Delete(const void* pPtr) pure;
+
 private:
 	// Hard reference count
 	FAtomic32 m_Hard;
 	// Weak reference count
 	FAtomic32 m_Weak;
+};
+
+// ----------------------------------------------------------------
+// Class:		FReferenceCount
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter = FDefaultDeleter<T>>
+class FReferenceCount : public FReferenceCountBase
+{
+public:
+	// Default delete implementation
+	virtual void Delete(const void* pPtr) { TDeleter::Delete((T*)pPtr); }
 };

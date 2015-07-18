@@ -124,7 +124,7 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 	const int RightM = m_TextureMargin.m_Right;
 	const int BottomM = m_TextureMargin.m_Bottom;
 
-	FColor32 CombinedColor = m_Color * Color;
+	const FColor32 CombinedColor = m_Color * Color;
 
 	// Corners
 	if (LeftM || TopM || RightM || BottomM)
@@ -286,6 +286,8 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 		FAtlasPacker Packer(PackedBitmap.GetDimensions());
 
+		m_Texture = FGpuTexture::NewUniquePtr();
+
 		const FPropertyTreeHashKey& Brushes = Properties.GetContainer("BRUSHES");
 		for (auto It = Brushes.GetIterator(); It; ++It)
 		{
@@ -313,7 +315,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 				BrushBitmap.Blit(PackedBitmap, ivec2(0, 0), BrushPosition, BrushDimensions);
 
 				Brush.Load(BrushProperties);
-				Brush.m_pTexture = &m_Texture;
+				Brush.m_pTexture = m_Texture.GetPtr();
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);
 
 				m_Brushes[It.GetKey()] = Brush;
@@ -323,7 +325,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		//PackedBitmap.Write("ui_texture.bmp");
 
 		// Create texture with all packed brushes
-		m_Texture.Create(PackedBitmap, F_GPU_TEXTURE_FILTER_NEAREST, F_GPU_TEXTURE_WRAP_CLAMP);
+		m_Texture->Create(PackedBitmap, F_GPU_TEXTURE_FILTER_NEAREST, F_GPU_TEXTURE_WRAP_CLAMP);
 	}
 
 	// Load styles

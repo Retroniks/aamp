@@ -34,7 +34,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount)
+	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount<T>)
 	{
 		F_ASSERT(p != nullptr);
 		m_pRefCount->IncrementHard();
@@ -44,7 +44,18 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE explicit FSharedPtr(T* p, FReferenceCount* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
+	template <typename TDeleter>
+	F_FORCEINLINE explicit FSharedPtr(T* p, const TDeleter& Dummy) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
+	{
+		F_ASSERT(p != nullptr);
+		m_pRefCount->IncrementHard();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	FSharedPtr
+	// Description: N/A
+	// ----------------------------------------------------------------
+	F_FORCEINLINE explicit FSharedPtr(T* p, FReferenceCountBase* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 	{
 		F_ASSERT(m_pPtr && m_pRefCount);
 		F_ASSERT(m_pRefCount->GetHardCount() > 0);
@@ -75,7 +86,7 @@ public:
 		if (p.m_pPtr && p.m_pRefCount)
 		{
 			m_pPtr = FSafeCast<T>(p.m_pPtr);
-			m_pRefCount = p.m_pRefCount;
+			m_pRefCount = FSafeCast<FReferenceCountBase>(p.m_pRefCount);
 			m_pRefCount->IncrementHard();
 		}
 	}
@@ -99,10 +110,12 @@ public:
 		if (m_pRefCount && m_pRefCount->DecrementHard() == 0)
 		{
 			// Delete reference count object if this is the last smart pointer object
-			if (m_pRefCount->GetWeakCount() == 0)
-				delete m_pRefCount;
+			const bool bDeleteRefCount = m_pRefCount->GetWeakCount() == 0;
 
-			delete m_pPtr;
+			m_pRefCount->Delete(m_pPtr);
+
+			if (bDeleteRefCount)
+				delete m_pRefCount;
 		}
 
 		m_pPtr = nullptr;
@@ -163,7 +176,7 @@ private:
 	template <typename T0, typename T1>	friend FSharedPtr<T0> FDynamicCast(const FSharedPtr<T1>&);
 
 	T* m_pPtr;
-	FReferenceCount* m_pRefCount;
+	FReferenceCountBase* m_pRefCount;
 };
 
 // ----------------------------------------------------------------
@@ -310,7 +323,7 @@ public:
 
 private:
 	T* m_pPtr;
-	FReferenceCount* m_pRefCount;
+	FReferenceCountBase* m_pRefCount;
 };
 
 // ----------------------------------------------------------------

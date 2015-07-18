@@ -42,7 +42,6 @@ FGpuTexture::FGpuTexture()
 	m_Width = 0;
 	m_Height = 0;
 	m_pLocalData = nullptr;
-	m_pResource = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -88,7 +87,7 @@ void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFo
 {
 	Destroy();
 
-	void* pDataCopy = nullptr;
+	uint8* pDataCopy = nullptr;
 
 	if (pData)
 	{
@@ -113,13 +112,8 @@ void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFo
 // ----------------------------------------------------------------
 void FGpuTexture::Destroy()
 {
-	delete [] (uint8*)m_pLocalData.Exchange(nullptr);
-
-	if (m_pResource)
-	{
-		m_pResource->OnDestroy();
-		m_pResource = nullptr;
-	}
+	delete [] m_pLocalData.Exchange(nullptr);
+	delete m_pApiResource.Exchange(nullptr);
 }
 
 // ----------------------------------------------------------------
@@ -142,7 +136,7 @@ vec3 FGpuTexture::FetchTexel(fp32 u, fp32 v) const
 // ----------------------------------------------------------------
 // Function:	GetFormatBytesPerPixel
 // Description: N/A
-// ----------------------------------------------------------------
+// ----------------------------------------------------------------																																	   
 int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Fmt)
 {
 	switch (Fmt)
@@ -166,4 +160,24 @@ int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Fmt)
 
 	F_BREAKPOINT;
 	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	NewSharedPtr
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FGpuTexture> FGpuTexture::NewSharedPtr()
+{
+	FSharedPtr<FGpuTexture> Shared(new FGpuTexture, FGpuResourceDeleter());
+	Shared->ClassConstruct(Shared);
+	return Shared;
+}
+
+// ----------------------------------------------------------------
+// Function:	NewUniquePtr
+// Description: N/A
+// ----------------------------------------------------------------
+FUniquePtr<FGpuTexture, FGpuResourceDeleter> FGpuTexture::NewUniquePtr()
+{
+	return FGpuTextureUniquePtr(new FGpuTexture);
 }

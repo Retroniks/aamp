@@ -14,7 +14,6 @@
 // ----------------------------------------------------------------
 FGpuGeometry::FGpuGeometry()
 {
-	m_pResource = nullptr;
 	m_pIB = nullptr;
 	m_pVB = nullptr;
 	m_iFirst = 0;
@@ -86,8 +85,11 @@ void FGpuGeometry::Destroy()
 {
 	if (m_bFreeBuffers)
 	{
-		delete m_pIB;
-		delete m_pVB;
+		if (m_pIB)
+			m_pIB->Delete();
+		if (m_pVB)
+			m_pVB->Delete();
+
 		m_pIB = nullptr;
 		m_pVB = nullptr;
 		m_bFreeBuffers = false;
@@ -108,4 +110,35 @@ void FGpuGeometry::DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset,
 	Attrib |= uint32(Type) << 28;
 
 	m_VertexAttribs[iAttrib] = Attrib;
+}
+
+// ----------------------------------------------------------------
+// Function:	PlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+FGpuGeometry* FGpuGeometry::PlacementNew(void* pPtr)
+{
+#	undef new
+	return new (pPtr) FGpuGeometry;
+#	define new F_DEBUG_NEW
+}
+
+// ----------------------------------------------------------------
+// Function:	NewSharedPtr
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FGpuGeometry> FGpuGeometry::NewSharedPtr()
+{
+	FSharedPtr<FGpuGeometry> Shared(new FGpuGeometry, FGpuResourceDeleter());
+	Shared->ClassConstruct(Shared);
+	return Shared;
+}
+
+// ----------------------------------------------------------------
+// Function:	NewUniquePtr
+// Description: N/A
+// ----------------------------------------------------------------
+FUniquePtr<FGpuGeometry, FGpuResourceDeleter> FGpuGeometry::NewUniquePtr()
+{
+	return FGpuGeometryUniquePtr(new FGpuGeometry);
 }

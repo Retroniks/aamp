@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/types/scopeptr.h>
+#include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/path.h>
 #include <framework/base/time/time.h>
 #include <framework/base/concurrency/mutex.h>
@@ -159,8 +159,8 @@ private:
 	void PlatformFinalize2();
 
 private:
-	FScopePtr<FMutex> m_MessageMutex;
-	FScopePtr<FSystemInfo> m_SystemInfo;
+	FUniquePtr<FMutex> m_MessageMutex;
+	FUniquePtr<FSystemInfo> m_SystemInfo;
 	FArrayPOD<FSubsystem*> m_Subsystems;
 	FThreadId m_MainThreadId;
 };

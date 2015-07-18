@@ -115,20 +115,20 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FAtomicPointer
-// Description: Sequentially consistent 32-bit atomic integer
+// Class:		FAtomicVoidPointer
+// Description: Sequentially consistent atomic pointer
 // ----------------------------------------------------------------
-class F_ALIGN(8) FAtomicPointer
+class F_ALIGN(8) FAtomicVoidPointer
 {
 	typedef void* LAtomicType;
 
 public:
-	// Construct as zero
-	FAtomicPointer();
+	// Construct nullptr
+	FAtomicVoidPointer();
 	// Construct from a non-atomic value
-	FAtomicPointer(LAtomicType v) { Exchange(v); }
+	FAtomicVoidPointer(LAtomicType v) { Exchange(v); }
 	// Destruct
-	~FAtomicPointer();
+	~FAtomicVoidPointer();
 
 	// Obtains the value of the atomic object 
 	LAtomicType Load() const;
@@ -144,10 +144,43 @@ public:
 	// Assignment operator
 	void operator = (LAtomicType v) { Exchange(v); }
 	// Assignment operator
-	void operator = (const FAtomicPointer& v) { Exchange(v); }
+	void operator = (const FAtomicVoidPointer& v) { Exchange(v); }
 
 private:
 	LAtomicType m_Value;
+};
+
+// ----------------------------------------------------------------
+// Class:		FAtomicPointer
+// Description: Sequentially consistent atomic pointer
+// ----------------------------------------------------------------
+template <typename T>
+class F_ALIGN(8) FAtomicPointer
+{
+public:
+	// Construct nullptr
+	FAtomicPointer() : m_Value(nullptr) { }
+	// Construct from a non-atomic value
+	FAtomicPointer(T* v) { m_Value.Exchange(v); }
+
+	// Obtains the value of the atomic object 
+	T* Load() const { return (T*)m_Value.Load(); }
+	// Replace the value of the atomic object and obtains the value held previously
+	T* Exchange(T* v) { return (T*)m_Value.Exchange(v); }
+	// Compares the value with a non-atomic argument and performs atomic exchange if equal or atomic load if not and returns true if changed. Allowed to fail spuriously so use in loops only!
+	bool CompareExchangeWeak(T* pExpected, T*pDesired) { return m_Value.CompareExchangeWeak(pExpected, pDesired); }
+	// Compares the value with a non-atomic argument and performs atomic exchange if equal or atomic load if not and returns true if changed.
+	bool CompareExchangeStrong(T* pExpected, T* pDesired) { return m_Value.CompareExchangeStrong(pExpected, pDesired); }
+
+	// Load operator
+	operator T* () const { return Load(); }
+	// Assignment operator
+	void operator = (T* v) { Exchange(v); }
+	// Assignment operator
+	void operator = (const FAtomicPointer<T>& v) { Exchange(v); }
+
+private:
+	FAtomicVoidPointer m_Value;
 };
 
 // ----------------------------------------------------------------

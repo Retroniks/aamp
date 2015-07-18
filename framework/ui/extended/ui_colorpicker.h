@@ -93,7 +93,7 @@ protected:
 	// Render attrib
 	FGpuAttrib m_Attrib;
 	// Render constants containing the HSV value
-	FGpuBuffer m_Constants;
+	FGpuBufferUniquePtr m_Constants;
 	// Event to trigger when color is changed
 	FStringHash m_Event;
 	// Current HSV coordinate (Hue or Saturation + Value) 

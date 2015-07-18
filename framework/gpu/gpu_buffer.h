@@ -6,29 +6,30 @@
 
 #pragma once
 
+#include <framework/base/types/uniqueptr.h>
 #include <framework/base/concurrency/atomic.h>
+#include "gpu_resource.h"
 #include "gpu_types.h"
-
-class FGpuResource;
 
 // ----------------------------------------------------------------
 // Class:		FGpuBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuBuffer
+class FGpuBuffer : public FGpuResource
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FGpuBuffer);
+	F_CLASS_DECLARE(FGpuBuffer, FGpuResource);
 
 	struct LPendingUpdate
 	{
-		FAtomicPointer m_pLocalData;
+		FAtomicPointer<uint8> m_pLocalData;
 		int32 m_ByteOffset;
 		int32 m_ByteWidth;
 		bool m_bNeedFree;
 	};
 
-public:
 	FGpuBuffer();
+
+public:
 	~FGpuBuffer();
 
 	// Create buffer
@@ -40,9 +41,16 @@ public:
 	// Update buffer from system memory data
 	void Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset = 0, int ByteWidth = -1);
 
+	// Creates a new instance
+	static FGpuBuffer* New() { return new FGpuBuffer; }
+	// Creates a new instance
+	static FGpuBuffer* PlacementNew(void* pPtr);
+	// Creates a new shared pointer instance
+	static FSharedPtr<FGpuBuffer> NewSharedPtr();
+	// Creates a new unique pointer instance
+	static FUniquePtr<FGpuBuffer, FGpuResourceDeleter> NewUniquePtr();
+
 public:
-	// GPU resource
-	FGpuResource* m_pResource;
 	// If non-zero this buffer is a subset of a larger buffer
 	FGpuBuffer* m_pReferenceBuffer;
 	// Used to update buffer content
@@ -56,3 +64,5 @@ public:
 	// Byffer byte width
 	int32 m_ByteWidth;
 };
+
+typedef FUniquePtr<FGpuBuffer, FGpuResourceDeleter> FGpuBufferUniquePtr;

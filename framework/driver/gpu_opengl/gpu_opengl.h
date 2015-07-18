@@ -24,12 +24,6 @@ class FGpuContext_OpenGL : public FGpuContext
 {
 	F_CLASS_DECLARE(FGpuContext_OpenGL, FGpuContext);
 
-	struct LPendingDelete
-	{
-		FGpuResource* m_pResource;
-		int m_nKeepAliveFrames;
-	};
-
 public:
 	FGpuContext_OpenGL();
 	~FGpuContext_OpenGL();
@@ -56,9 +50,6 @@ public:
 	void SetFramebuffer(FGpuCommand_SetFramebuffer*);
 	void RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
 
-	void AddToDeleteQueue(FGpuResource*);
-	void ProcessDeleteQueue();
-
 	static int TranslateUsage(FGpuUsage);
 	static int TranslateDataType(FGpuDataType);
 	static int TranslateClearFlags(int);
@@ -78,9 +69,6 @@ private:
 	void RefreshFramebuffer(FGpuFramebuffer*);
 
 protected:
-	FMutex m_DeleteQueueMutex;
-	FArrayPOD<LPendingDelete> m_DeleteQueue;
-
 	FShaderContext_OpenGL m_ShaderContext;
 	FShaderContext_OpenGL::LShader* m_pLastShader;
 

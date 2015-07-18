@@ -191,9 +191,10 @@ FColorPickerHSVComponent::FColorPickerHSVComponent()
 {
 	m_bPicking = false;
 
-	m_Constants.Create(F_GPU_BUFFER_CONSTANT, F_GPU_USAGE_STATIC, sizeof(LProgramConstants));
+	m_Constants = FGpuBuffer::NewUniquePtr();
+	m_Constants->Create(F_GPU_BUFFER_CONSTANT, F_GPU_USAGE_STATIC, sizeof(LProgramConstants));
 	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_REPLACE);
-	m_Attrib.SetProgramConstants(1, &m_Constants);
+	m_Attrib.SetProgramConstants(1, m_Constants.GetPtr());
 
 	SetHSV(vec3(0, 0, 0));
 }
@@ -285,7 +286,7 @@ void FColorPickerHSVComponent::SetHSV(const vec3& HSV)
 {
 	LProgramConstants Constants;
 	Constants.m_HSV = HSV;
-	m_Constants.Update(F_GPU_LOCALDATA_COPY, &Constants);
+	m_Constants->Update(F_GPU_LOCALDATA_COPY, &Constants);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -191,19 +191,19 @@ bool FAtomic32::CompareExchangeStrong(int32 Expected, int32 Desired)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FAtomicPointer
+// Function:	FAtomicVoidPointer
 // Description: N/A
 // ----------------------------------------------------------------
-FAtomicPointer::FAtomicPointer()
+FAtomicVoidPointer::FAtomicVoidPointer()
 {
 	STD_ATOMIC_CONSTRUCT();
 }
 
 // ----------------------------------------------------------------
-// Function:	~FAtomicPointer
+// Function:	~FAtomicVoidPointer
 // Description: N/A
 // ----------------------------------------------------------------
-FAtomicPointer::~FAtomicPointer()
+FAtomicVoidPointer::~FAtomicVoidPointer()
 {
 	STD_ATOMIC_DESTRUCT();
 }
@@ -212,7 +212,7 @@ FAtomicPointer::~FAtomicPointer()
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-void* FAtomicPointer::Load() const
+void* FAtomicVoidPointer::Load() const
 {
 	return STD_ATOMIC_LOAD();
 }
@@ -221,7 +221,7 @@ void* FAtomicPointer::Load() const
 // Function:	Exchange
 // Description: N/A
 // ----------------------------------------------------------------
-void* FAtomicPointer::Exchange(void* v)
+void* FAtomicVoidPointer::Exchange(void* v)
 {
 	return STD_ATOMIC_EXCHANGE(v);
 }
@@ -230,7 +230,7 @@ void* FAtomicPointer::Exchange(void* v)
 // Function:	CompareExchangeWeak
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAtomicPointer::CompareExchangeWeak(void* pExpected, void* pDesired)
+bool FAtomicVoidPointer::CompareExchangeWeak(void* pExpected, void* pDesired)
 {
 	return STD_ATOMIC_COMPARE_EXCHANGE_WEAK(pExpected, pDesired);
 }
@@ -239,7 +239,7 @@ bool FAtomicPointer::CompareExchangeWeak(void* pExpected, void* pDesired)
 // Function:	CompareExchangeStrong
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAtomicPointer::CompareExchangeStrong(void* pExpected, void* pDesired)
+bool FAtomicVoidPointer::CompareExchangeStrong(void* pExpected, void* pDesired)
 {
 	return STD_ATOMIC_COMPARE_EXCHANGE_STRONG(pExpected, pDesired);
 }
