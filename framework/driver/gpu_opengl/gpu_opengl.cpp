@@ -21,13 +21,13 @@
 #include "gpu_opengl.h"
 
 // ----------------------------------------------------------------
-// Class:		FOpenGL_Buffer
+// Class:		FOpenGLBuffer
 // Description: Buffer resource (index, vertex, uniform buffers)
 // ----------------------------------------------------------------
-class FOpenGL_Buffer : public FGpuApiResource
+class FOpenGLBuffer : public FGpuApiResource
 {
 public:
-	FOpenGL_Buffer(FGpuContext* pContext, FGpuBuffer* pBuffer, const void* pBufferData) : FGpuApiResource(pContext)
+	FOpenGLBuffer(FGpuContext* pContext, FGpuBuffer* pBuffer, const void* pBufferData) : FGpuApiResource(pContext)
 	{
 		F_ASSERT(!pBuffer->m_pReferenceBuffer);
 
@@ -39,7 +39,7 @@ public:
 		glBufferData(m_TargetGL, pBuffer->m_ByteWidth, pBufferData, UsageGL);
 	}
 
-	~FOpenGL_Buffer()
+	~FOpenGLBuffer()
 	{
 		glDeleteBuffers(1, &m_hBufferGL);
 	}
@@ -51,7 +51,7 @@ public:
 		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, pData);
 	}
 
-	static FOpenGL_Buffer* Get(FGpuBuffer* pBuffer)
+	static FOpenGLBuffer* Get(FGpuBuffer* pBuffer)
 	{
 		FGpuApiResource* pResource;
 
@@ -60,7 +60,7 @@ public:
 		else
 			pResource = pBuffer->GetApiResource();
 
-		return static_cast<FOpenGL_Buffer*>(pResource);
+		return static_cast<FOpenGLBuffer*>(pResource);
 	}
 
 	GLuint m_TargetGL;
@@ -68,13 +68,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FOpenGL_Texture
+// Class:		FOpenGLTexture
 // Description: Texture resource
 // ----------------------------------------------------------------
-class FOpenGL_Texture : public FGpuApiResource
+class FOpenGLTexture : public FGpuApiResource
 {
 public:
-	FOpenGL_Texture(FGpuContext* pContext, FGpuTexture* pTexture, const void* pTextureData) : FGpuApiResource(pContext)
+	FOpenGLTexture(FGpuContext* pContext, FGpuTexture* pTexture, const void* pTextureData) : FGpuApiResource(pContext)
 	{
 		F_ASSERT(pTexture != nullptr);
 
@@ -103,7 +103,7 @@ public:
 			glGenerateMipmap(GL_TEXTURE_2D);
 	}
 
-	~FOpenGL_Texture()
+	~FOpenGLTexture()
 	{
 		glDeleteTextures(1, &m_hTextureGL);
 	}
@@ -217,13 +217,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FOpenGL_FBO
+// Class:		FOpenGLFramebuffer
 // Description: Framebuffer object resource
 // ----------------------------------------------------------------
-class FOpenGL_FBO : public FGpuApiResource
+class FOpenGLFramebuffer : public FGpuApiResource
 {
 public:
-	FOpenGL_FBO(FGpuContext* pContext, FGpuFramebuffer* pFramebuffer) : FGpuApiResource(pContext), m_pFramebuffer(pFramebuffer)
+	FOpenGLFramebuffer(FGpuContext* pContext, FGpuFramebuffer* pFramebuffer) : FGpuApiResource(pContext), m_pFramebuffer(pFramebuffer)
 	{
 		glGenFramebuffers(1, &m_hFramebufferGL);
 		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
@@ -234,7 +234,7 @@ public:
 		for (int i = 0; i < nColorAttachments; i++)
 		{
 			FGpuTexture* pTexture = pFramebuffer->GetColorAttachment(i);
-			FOpenGL_Texture* pTextureGL = (FOpenGL_Texture*)pTexture->GetApiResource();
+			FOpenGLTexture* pTextureGL = (FOpenGLTexture*)pTexture->GetApiResource();
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 		}
@@ -243,7 +243,7 @@ public:
 		if (pFramebuffer->GetDepthAttachment())
 		{
 			FGpuTexture* pTexture = pFramebuffer->GetDepthAttachment();
-			FOpenGL_Texture* pTextureGL = (FOpenGL_Texture*)pTexture->GetApiResource();
+			FOpenGLTexture* pTextureGL = (FOpenGLTexture*)pTexture->GetApiResource();
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 			if (pTexture->m_Format == F_GPU_TEXTURE_FORMAT_Z24_S8)
@@ -268,7 +268,7 @@ public:
 		}
 	}
 
-	~FOpenGL_FBO()
+	~FOpenGLFramebuffer()
 	{
 		glDeleteFramebuffers(1, &m_hFramebufferGL);
 	}
@@ -283,7 +283,7 @@ public:
 		for (int i = 0; i < nColorAttachments; i++)
 		{
 			FGpuTexture* pTexture = m_pFramebuffer->GetColorAttachment(i);
-			FOpenGL_Texture* pTextureGL = (FOpenGL_Texture*)pTexture->GetApiResource();
+			FOpenGLTexture* pTextureGL = (FOpenGLTexture*)pTexture->GetApiResource();
 
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, ColorAttachmentMipLevel);
 		}
@@ -694,8 +694,8 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGp
 		RefreshBuffer(pGeometry->m_pIB);
 		RefreshBuffer(pGeometry->m_pVB);
 
-		FOpenGL_Buffer* pIBGL = FOpenGL_Buffer::Get(pGeometry->m_pIB);
-		FOpenGL_Buffer* pVBGL = FOpenGL_Buffer::Get(pGeometry->m_pVB);
+		FOpenGLBuffer* pIBGL = FOpenGLBuffer::Get(pGeometry->m_pIB);
+		FOpenGLBuffer* pVBGL = FOpenGLBuffer::Get(pGeometry->m_pVB);
 
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBufferGL);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIBGL->m_hBufferGL);
@@ -708,7 +708,7 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGp
 	{
 		RefreshBuffer(pGeometry->m_pVB);
 
-		FOpenGL_Buffer* pVBGL = FOpenGL_Buffer::Get(pGeometry->m_pVB);
+		FOpenGLBuffer* pVBGL = FOpenGLBuffer::Get(pGeometry->m_pVB);
 
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBufferGL);
 
@@ -930,7 +930,7 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 			{
 				RefreshBuffer(pBuffer);
 
-				FOpenGL_Buffer* pBufferGL = FOpenGL_Buffer::Get(pBuffer);
+				FOpenGLBuffer* pBufferGL = FOpenGLBuffer::Get(pBuffer);
 				glBindBufferRange(GL_UNIFORM_BUFFER, i, pBufferGL->m_hBufferGL, pBuffer->m_ByteOffset, pBuffer->m_ByteWidth);
 			}
 		}
@@ -974,7 +974,7 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 				RefreshTexture(pTexture);
 
 			if (pTexture && pTexture->GetApiResource())
-				glBindTexture(GL_TEXTURE_2D, static_cast<FOpenGL_Texture*>(pTexture->GetApiResource())->m_hTextureGL);
+				glBindTexture(GL_TEXTURE_2D, static_cast<FOpenGLTexture*>(pTexture->GetApiResource())->m_hTextureGL);
 			else
 				glBindTexture(GL_TEXTURE_2D, 0);
 		}
@@ -1013,7 +1013,7 @@ void FGpuContext_OpenGL::SetFramebuffer(FGpuCommand_SetFramebuffer* pCmd)
 		// Set framebuffer
 		RefreshFramebuffer(pFramebuffer);
 
-		FOpenGL_FBO* pFBO = static_cast<FOpenGL_FBO*>(pFramebuffer->GetApiResource());
+		FOpenGLFramebuffer* pFBO = static_cast<FOpenGLFramebuffer*>(pFramebuffer->GetApiResource());
 		pFBO->Bind(pCmd->m_ColorAttachmentMipLevel);
 
 		const uint DrawBuffersConstants[] =
@@ -1256,7 +1256,7 @@ void FGpuContext_OpenGL::RefreshBuffer(FGpuBuffer* pBuffer)
 
 	if (!pBuffer->m_pReferenceBuffer && !pBuffer->GetApiResource())
 	{
-		pBuffer->SetApiResource(new FOpenGL_Buffer(this, pBuffer, pLocalData));
+		pBuffer->SetApiResource(new FOpenGLBuffer(this, pBuffer, pLocalData));
 	}
 	else if (pLocalData)
 	{
@@ -1268,7 +1268,7 @@ void FGpuContext_OpenGL::RefreshBuffer(FGpuBuffer* pBuffer)
 			RealByteOffset += pBuffer->m_pReferenceBuffer->m_ByteOffset;
 		}
 
-		FOpenGL_Buffer* pBufferGL = FOpenGL_Buffer::Get(pBuffer);
+		FOpenGLBuffer* pBufferGL = FOpenGLBuffer::Get(pBuffer);
 		pBufferGL->Update(pLocalData, RealByteOffset + pBuffer->m_PendingUpdate.m_ByteOffset, pBuffer->m_PendingUpdate.m_ByteWidth);
 	}
 
@@ -1287,7 +1287,7 @@ void FGpuContext_OpenGL::RefreshTexture(FGpuTexture* pTexture)
 	if ((pData || !pTexture->GetApiResource()) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{
 		delete pTexture->GetApiResource();
-		pTexture->SetApiResource(new FOpenGL_Texture(this, pTexture, pData));
+		pTexture->SetApiResource(new FOpenGLTexture(this, pTexture, pData));
 		delete [] (uint8*)pData;
 	}
 }
@@ -1309,9 +1309,10 @@ void FGpuContext_OpenGL::RefreshFramebuffer(FGpuFramebuffer* pFramebuffer)
 		for (int i = pFramebuffer->GetNumColorAttachments(); i--;)
 			RefreshTexture(pFramebuffer->m_ColorAttachments[i]);
 
-		pFramebuffer->SetApiResource(new FOpenGL_FBO(this, pFramebuffer));
+		pFramebuffer->SetApiResource(new FOpenGLFramebuffer(this, pFramebuffer));
 	}
 }
+
 // ----------------------------------------------------------------
 // Function:	GetFeature
 // Description: N/A
