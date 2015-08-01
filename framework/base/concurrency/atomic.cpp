@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#define F_NEW_INCLUDED
 #include <atomic>
 #include "atomic.h"
 
@@ -32,13 +33,7 @@ template <typename T> void ConstructAtomicObject(T& rValue)
 #define STD_ATOMIC_COMPARE_EXCHANGE_STRONG(e, d)	STD_ATOMIC_GET()->compare_exchange_strong(e, d)
 #define STD_ATOMIC_ADD(v)							STD_ATOMIC_GET()->fetch_add(v)
 #define STD_ATOMIC_SUB(v)							STD_ATOMIC_GET()->fetch_sub(v)
-
-#ifdef F_COMPILER_CL
-// The code generation for std::atomic::load is absolutely horrendous in VS2012. This is a temp workaround for x86
-#	define STD_ATOMIC_LOAD()						*(volatile LAtomicType*)&m_Value
-#else
-#	define STD_ATOMIC_LOAD()						STD_ATOMIC_GET_CONST()->load()
-#endif
+#define STD_ATOMIC_LOAD()							STD_ATOMIC_GET_CONST()->load()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*

@@ -153,38 +153,38 @@ void FNetAddress4::Set(uint8 Addr0, uint8 Addr1, uint8 Addr2, uint8 Addr3, uint1
 // ----------------------------------------------------------------
 bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
 {
-	//addrinfo* pResult;
+	addrinfo* pResult;
 
-	//if (getaddrinfo(Hostname.GetPtr(), NULL, NULL, &pResult))
-	//	return false;
+	if (getaddrinfo(Hostname.GetPtr(), NULL, NULL, &pResult))
+		return false;
 
-	//for (addrinfo* pIt = pResult; pIt; pIt = pIt->ai_next)
-	//{
-	//	if (pIt->ai_family != AF_INET ||
-	//		pIt->ai_socktype != SOCK_STREAM ||
-	//		pIt->ai_protocol != IPPROTO_TCP)
-	//		continue;
-
-	//	in_addr Addr = ((sockaddr_in*)(pResult->ai_addr))->sin_addr;
-
-	//	Set(Addr.S_un.S_un_b.s_b1,
-	//		Addr.S_un.S_un_b.s_b2,
-	//		Addr.S_un.S_un_b.s_b3,
-	//		Addr.S_un.S_un_b.s_b4,
-	//		Port);
-
-	//	freeaddrinfo(pResult);
-	//	return true;
-	//}
-
-	hostent* pAddr = gethostbyname(Hostname.GetPtr());
-
-	if (pAddr && pAddr->h_length > 0)
+	for (addrinfo* pIt = pResult; pIt; pIt = pIt->ai_next)
 	{
-		FMemory::Copy(m_Address, pAddr->h_addr, 4);
-		m_Port = Port;
+		if (pIt->ai_family != AF_INET ||
+			pIt->ai_socktype != SOCK_STREAM ||
+			pIt->ai_protocol != IPPROTO_TCP)
+			continue;
+
+		const in_addr Addr = ((sockaddr_in*)(pResult->ai_addr))->sin_addr;
+
+		Set(Addr.S_un.S_un_b.s_b1,
+			Addr.S_un.S_un_b.s_b2,
+			Addr.S_un.S_un_b.s_b3,
+			Addr.S_un.S_un_b.s_b4,
+			Port);
+
+		freeaddrinfo(pResult);
 		return true;
 	}
+
+	//hostent* pAddr = gethostbyname(Hostname.GetPtr());
+
+	//if (pAddr && pAddr->h_length > 0)
+	//{
+	//	FMemory::Copy(m_Address, pAddr->h_addr, 4);
+	//	m_Port = Port;
+	//	return true;
+	//}
 
 	return false;
 }

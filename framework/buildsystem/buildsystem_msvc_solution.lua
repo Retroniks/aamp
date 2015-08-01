@@ -100,7 +100,7 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 	files = TableFlatten(files)
 
 	WriteLine( vcxproj, '<?xml version="1.0" encoding="utf-8"?>' )
-	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
+	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
 	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
 	for cid,config in pairs(buildsystem.configs) do
 		for tid,target in pairs(buildsystem.targets) do
@@ -129,15 +129,10 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 	WriteLine( vcxproj, '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />' )
 	for cid,config in pairs(buildsystem.configs) do
 		for tid,target in pairs(buildsystem.targets) do
-			--local cn = get_config_name( cid, pid, platforms )
 			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
-			WriteLine( vcxproj, '    <PlatformToolset>v120</PlatformToolset>' )
-
-			local outdir = "test"--MakeOutDir( projectConfig.name, pid, project.subplatform, cid )
-			--WriteLine( vcxproj, '    <OutDir>$(ProjectDir)%s/%s</OutDir>', "relative_root", outdir )
-			--WriteLine( vcxproj, '    <OutputPath>$(OutDir)/</OutputPath>' )
-			--WriteLine( vcxproj, '    <IntDir>$(OutDir)/intermediate</IntDir>' )
+			WriteLine( vcxproj, '    <PlatformToolset>v140</PlatformToolset>' )
+			WriteLine( vcxproj, '    <CharacterSet>Unicode</CharacterSet>' )
 			WriteLine( vcxproj, '  </PropertyGroup>' )
 		end
 	end
@@ -151,7 +146,7 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 
 		for cid,config in pairs(buildsystem.configs) do
 			for tid,target in pairs(buildsystem.targets) do
-				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"])
+				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"]) .. " --win-msvc-mode"
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
 				local cmd_rebuild = cmd_base .. " -f"
@@ -255,8 +250,8 @@ function GenerateMSVCSolution(name, projects)
 	print("Generating MSVC solution: " .. filename)
 
 	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
-	WriteLine( sln, '# Visual Studio 2013' )
-	WriteLine( sln, 'VisualStudioVersion = 12.0.30723.0' )
+	WriteLine( sln, '# Visual Studio 14' )
+	WriteLine( sln, 'VisualStudioVersion = 14.0.23107.0' )
 	WriteLine( sln, 'MinimumVisualStudioVersion = 10.0.40219.1' )
 	for _, project in pairs( projects ) do
 		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', guid, project['name'], project['filename'], project['guid'] )

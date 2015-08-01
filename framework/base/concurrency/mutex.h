@@ -32,7 +32,7 @@ public:
 
 private:
 	struct FMutexImpl* GetImpl() const { return (FMutexImpl*)m_ImplData; }
-	uint8 m_ImplData[48];
+	uint8 m_ImplData[128];
 };
 
 // ----------------------------------------------------------------

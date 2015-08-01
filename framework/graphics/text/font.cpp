@@ -14,7 +14,8 @@
 
 // FreeType 2
 #include <framework/sdk/freetype/include/ft2build.h>
-#include <framework/sdk/freetype/include/freetype/ftglyph.h>
+#undef FT_TYPES_H
+#define FT_TYPES_H "fttypes.h" // To avoid conflict with <fttypes.h> in Windows SDK
 #include FT_FREETYPE_H
 
 static FT_Library g_FTLibrary;
