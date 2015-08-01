@@ -75,6 +75,8 @@ class FGpuResourceDeferredDelete
 	};
 
 public:
+	~FGpuResourceDeferredDelete();
+
 	// Adds a resource for deferred deletion
 	void Add(FGpuResource*);
 	// Do the actual deferred deletion of resources for the active context. If bOnContextDestroy is set all resources for that context will be deleted regardless
