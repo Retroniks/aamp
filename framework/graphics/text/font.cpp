@@ -14,8 +14,10 @@
 
 // FreeType 2
 #include <framework/sdk/freetype/include/ft2build.h>
-#undef FT_TYPES_H
-#define FT_TYPES_H "fttypes.h" // To avoid conflict with <fttypes.h> in Windows SDK
+#ifdef F_PLATFORM_WINDOWS
+#	undef FT_TYPES_H
+#	define FT_TYPES_H "fttypes.h" // To avoid conflict with <fttypes.h> in Windows SDK
+#endif
 #include FT_FREETYPE_H
 
 static FT_Library g_FTLibrary;
