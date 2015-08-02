@@ -33,10 +33,10 @@ function ExecuteWindowsTarget(target, amd64)
 		target.settings.link.libpath:Add("%ProgramFiles(x86)%/Windows Kits/10/Lib/10.0.10150.0/ucrt/x86")
 	end
 
-	target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
-	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 	target.settings.cc.defines:Add("F_COMPILER_CL=1")
+	target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
+	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 	target.settings.cc.defines:Add("_HAS_ITERATOR_DEBUGGING=0")
 
 	target.settings.cc.includes:Add(vcpath .. "include")
