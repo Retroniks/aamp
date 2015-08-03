@@ -372,6 +372,7 @@ bool NMemoryManager::ValidateMemory()
 
 #endif
 
+#if !defined F_COMPILER_CL
 // ----------------------------------------------------------------
 // Function:	new
 // Description: Placement new
@@ -380,3 +381,4 @@ void* operator new (size_t Size, void* pPtr)
 {
 	return pPtr;
 }
+#endif
