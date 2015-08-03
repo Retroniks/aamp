@@ -46,7 +46,7 @@ private:
 	// Utility function to animate and align the arranged rectangle
 	void AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect);
 
-	FSharedPtr<FWidget> m_AlignRelative;
+	FWeakPtr<FWidget> m_AlignRelative;
 	FFlagField<LLayerFlags> m_LayerFlags;
 	LLayerSizeRule m_LayerSizeRule;
 	FTimestamp m_AddedTime;

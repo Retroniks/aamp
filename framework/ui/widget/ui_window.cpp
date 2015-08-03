@@ -60,10 +60,10 @@ void FPopupWindow::OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout
 // ----------------------------------------------------------------
 void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 {
-	FSharedPtr<FLayerLayout> Layer = m_LayerLayout.Lock();
-	if (Layer)
+	FSharedPtr<FLayerLayout> LayerLayout = m_LayerLayout.Lock();
+	if (LayerLayout)
 	{
-		Layer->RemoveLayer(m_Layer);
+		LayerLayout->RemoveLayer(m_Layer);
 		m_LayerLayout.Reset();
 		m_Layer.Reset();
 	}

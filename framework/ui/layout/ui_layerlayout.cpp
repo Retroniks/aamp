@@ -106,10 +106,11 @@ void FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* p
 	}
 
 	// Align
-	if (m_AlignRelative)
+	FSharedPtr<FWidget> AlignRelative = m_AlignRelative.Lock();
+	if (AlignRelative)
 	{
-		const FArrangedWidget& AlignRelative = m_AlignRelative->GetArranged();
-		LayerRect.Align(AlignRelative.GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
+		const FArrangedWidget& AlignRelativeArranged = AlignRelative->GetArranged();
+		LayerRect.Align(AlignRelativeArranged.GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
 	}
 }
 

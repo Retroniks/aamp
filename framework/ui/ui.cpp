@@ -126,8 +126,13 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 
 		if (m_LockedFocusWidget)
 		{
-			FocusedWidget = m_LockedFocusWidget;
-			NewHoveredWidget = m_LockedFocusWidget;
+			if (m_LockedFocusWidget->IsArranged())
+			{
+				FocusedWidget = m_LockedFocusWidget;
+				NewHoveredWidget = m_LockedFocusWidget;
+			}
+			else
+				m_LockedFocusWidget.Reset();
 		}
 
 		if (NewHoveredWidget != OldHoveredWidget)
