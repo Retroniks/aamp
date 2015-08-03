@@ -6,9 +6,9 @@
 
 #pragma once
 
-#ifndef F_NEW_INCLUDED
-	inline void* operator new (size_t Size, void* pPtr) { return pPtr; }
-#endif
+// TODO: Refactor this file .h/.cpp entirely
+
+void* operator new (size_t Size, void* pPtr);
 
 #if defined F_ENABLE_MEMDEBUG
 #	if defined F_COMPILER_CLANG
@@ -44,18 +44,24 @@
 template <typename T>
 F_FORCEINLINE T* FPlacementNew(void* pWhere)
 {
+#	pragma push_macro("new")
 #	undef new
 	return new (pWhere) T;
-#	define new F_DEBUG_NEW
+#	pragma pop_macro("new")
 }
 
 template <typename T>
 F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 {
+#	pragma push_macro("new")
 #	undef new
 	return new (pWhere) T(DefaultValue);
-#	define new F_DEBUG_NEW
+#	pragma pop_macro("new")
 }
+
+#define F_ALLOW_PLACEMENT_NEW() \
+	template <typename T> friend T* FPlacementNew(void*); \
+	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue)
 
 #define F_SAFEDELETE(p)			{ delete p; p = nullptr; }
 #define F_SAFEARRAYDELETE(p)	{ delete [] p; p = nullptr; }

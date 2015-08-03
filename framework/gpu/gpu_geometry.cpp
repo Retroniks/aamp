@@ -118,9 +118,7 @@ void FGpuGeometry::DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset,
 // ----------------------------------------------------------------
 FGpuGeometry* FGpuGeometry::PlacementNew(void* pPtr)
 {
-#	undef new
-	return new (pPtr) FGpuGeometry;
-#	define new F_DEBUG_NEW
+	return FPlacementNew<FGpuGeometry>(pPtr);
 }
 
 // ----------------------------------------------------------------

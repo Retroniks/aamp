@@ -19,6 +19,7 @@ class FGpuBuffer;
 class FGpuGeometry : public FGpuResource
 {
 	F_CLASS_DECLARE(FGpuGeometry, FGpuResource);
+	F_ALLOW_PLACEMENT_NEW();
 
 	FGpuGeometry();
 

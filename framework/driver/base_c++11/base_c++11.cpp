@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#define F_NEW_INCLUDED
 #include <mutex>
 #include <thread>
 #include <condition_variable>

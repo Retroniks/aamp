@@ -18,6 +18,7 @@
 class FGpuBuffer : public FGpuResource
 {
 	F_CLASS_DECLARE(FGpuBuffer, FGpuResource);
+	F_ALLOW_PLACEMENT_NEW();
 
 	struct LPendingUpdate
 	{
