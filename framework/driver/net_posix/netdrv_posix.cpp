@@ -158,6 +158,9 @@ bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
 	if (getaddrinfo(Hostname.GetPtr(), NULL, NULL, &pResult))
 		return false;
 
+	F_BREAKPOINT; // TODO: Fix this function
+	
+#if 0
 	for (addrinfo* pIt = pResult; pIt; pIt = pIt->ai_next)
 	{
 		if (pIt->ai_family != AF_INET ||
@@ -185,6 +188,7 @@ bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
 	//	m_Port = Port;
 	//	return true;
 	//}
+#endif
 
 	return false;
 }

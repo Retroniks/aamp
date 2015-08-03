@@ -371,3 +371,12 @@ bool NMemoryManager::ValidateMemory()
 }
 
 #endif
+
+// ----------------------------------------------------------------
+// Function:	new
+// Description: Placement new
+// ----------------------------------------------------------------
+void* operator new (size_t Size, void* pPtr)
+{
+	return pPtr;
+}
