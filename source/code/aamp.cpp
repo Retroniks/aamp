@@ -265,7 +265,7 @@ private:
 	AModulePlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
-	FScopePtr<FMODReplayer> m_Replayer;
+	FUniquePtr<FMODReplayer> m_Replayer;
 	FMODSong m_Song;
 	FMODInfo m_Info;
 
