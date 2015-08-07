@@ -62,7 +62,7 @@ public:
 	// Called when a mouse button is released. Returns true if handled otherwise false
 	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Scancode event
-	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
+	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	// Called when begin dragging
 	virtual FSharedPtr<FWidget> OnDragSelectable() { return nullptr; }
 

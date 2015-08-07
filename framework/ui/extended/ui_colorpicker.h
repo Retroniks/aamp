@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/ui/ui_event.h>
-#include <framework/ui/widget/ui_window.h>
+#include <framework/ui/widget/ui_popupwindow.h>
 #include <framework/graphics/util/color.h>
 #include <framework/gpu/gpu_attribute.h>
 #include <framework/gpu/gpu_buffer.h>

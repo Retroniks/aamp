@@ -318,8 +318,6 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
-	FSharedPtr<FWidget> FocusedWidget = m_FocusedWidget.Lock();
-
 	if (InputEvent.IsScanCodeEvent())
 	{
 		const FInputEventScanCode& ScanCodeEvent = InputEvent.GetScanCodeEvent();
@@ -349,16 +347,11 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 		}
 
 		// Keyboard event
-		if (ScanCodeEvent.IsKeyboardScanCode() && FocusedWidget)
-		{
-			FocusedWidget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent);
-
-			if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
-				HandleEscape();
-		}
+		if (ScanCodeEvent.IsKeyboardScanCode())
+			HandleKeyboardScanCode(InputState, InputEvent, ScanCodeEvent);
 	}
-	else if (InputEvent.IsTextEvent() && FocusedWidget)
-		FocusedWidget->OnKeyboardType(InputState, InputEvent, InputEvent.GetTextEvent().GetText());
+	else if (InputEvent.IsTextEvent())
+		HandleKeyboardType(InputState, InputEvent, InputEvent.GetTextEvent().GetText());
 }
 
 // ----------------------------------------------------------------
@@ -673,6 +666,35 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 }
 
 // ----------------------------------------------------------------
+// Function:	HandleKeyboardType
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleKeyboardType(const FInputState& InputState, const FInputEvent& InputEvent, const FString& TypedText)
+{
+	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+	{
+		if (Widget->OnKeyboardType(InputState, InputEvent, TypedText))
+			break;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleKeyboardScanCode
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleKeyboardScanCode(const FInputState& InputState, const FInputEvent& InputEvent, const FInputEventScanCode& ScanCodeEvent)
+{
+	if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
+		m_DragWidgets.Clear();
+
+	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+	{
+		if (Widget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent))
+			break;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	HandleDrag
 // Description: N/A
 // ----------------------------------------------------------------
@@ -739,15 +761,6 @@ void FUserInterface::HandleDrop()
 		}
 	}
 
-	m_DragWidgets.Clear();
-}
-
-// ----------------------------------------------------------------
-// Function:	HandleEscape
-// Description: N/A
-// ----------------------------------------------------------------
-void FUserInterface::HandleEscape()
-{
 	m_DragWidgets.Clear();
 }
 

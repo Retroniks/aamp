@@ -37,9 +37,9 @@ public:
 	// Click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Type event
-	virtual void OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text) override;
+	virtual bool OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text) override;
 	// Scancode event
-	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
+	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 
 	// Set text
 	void SetText(const FString&);

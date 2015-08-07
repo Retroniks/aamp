@@ -110,12 +110,14 @@ private:
 	void HandleMouseRelease(const FInputState&, int Button);
 	// Handle mouse enter/leave event
 	void HandleMouseEnterAndLeave(const FInputState&, const FSharedPtr<FWidget>& OldHoveredWidget, const FSharedPtr<FWidget>& NewHoveredWidget);
+	// Handle keyboard type event
+	void HandleKeyboardType(const FInputState&, const FInputEvent&, const FString&);
+	// Handle keyboard scancode event
+	void HandleKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	// Handle drag event
 	void HandleDrag(const FInputState&, FStyleSheet*);
 	// Handle drop event
 	void HandleDrop();
-	// Handle ESC key event
-	void HandleEscape();
 
 	// Returns the hovered widget
 	FSharedPtr<FWidget> FindHoveredWidget();

@@ -55,7 +55,7 @@ void FSelectableWidget::Select(FUserInterface* pUI, FWidgetSelectMode Mode)
 // Function:	OnKeyboardScanCode
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent&, const FInputEventScanCode& ScanCode)
+bool FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent&, const FInputEventScanCode& ScanCode)
 {
 	if (ScanCode.IsPress())
 	{
@@ -63,14 +63,28 @@ void FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
 
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
+		{
 			InvokeEvent(m_SelectUpEvent, new FWidgetEvent_Select(Mode));
+			return true;
+		}
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_DOWN)
+		{
 			InvokeEvent(m_SelectDownEvent, new FWidgetEvent_Select(Mode));
+			return true;
+		}
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_LEFT)
+		{
 			InvokeEvent(m_SelectLeftEvent, new FWidgetEvent_Select(Mode));
+			return true;
+		}
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
+		{
 			InvokeEvent(m_SelectRightEvent, new FWidgetEvent_Select(Mode));
+			return true;
+		}
 	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

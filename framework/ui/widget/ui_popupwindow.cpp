@@ -1,12 +1,13 @@
 // ----------------------------------------------------------------
-// File: ui_window.cpp
+// File: ui_popupwindow.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/layout/ui_layerlayout.h>
 #include <framework/ui/ui_stylesheet.h>
-#include "ui_window.h"
+#include <framework/input/inputdrv.h>
+#include "ui_popupwindow.h"
 
 // ----------------------------------------------------------------
 // Function:	FPopupWindow
@@ -79,4 +80,16 @@ void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 void FPopupWindow::OnRemoved(FUserInterface*)
 {
 	CloseWindow(RETURNCODE_REMOVED);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnKeyboardScanCode
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPopupWindow::OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode& ScanCodeEvent)
+{
+	if (ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
+		CloseWindow(RETURNCODE_DISMISS);
+
+	return true;
 }

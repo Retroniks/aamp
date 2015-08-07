@@ -127,10 +127,10 @@ public:
 	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const { }
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const ivec2& Position) const;
-	// Called when text is typed
-	virtual void OnKeyboardType(const FInputState&, const FInputEvent&, const FString&) { }
-	// Called when a key is pressed which is not considered as text input
-	virtual void OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&)	{ }
+	// Called when text is typed. Returns true if event is handled
+	virtual bool OnKeyboardType(const FInputState&, const FInputEvent&, const FString&) { return false; }
+	// Called when a key is pressed which is not considered as text input. Returns true if event is handled
+	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) { return false; }
 	// Called when the mouse position enters this widget
 	virtual void OnMouseEnter(const FInputState&) { }
 	// Called when the mouse position leaves this widget

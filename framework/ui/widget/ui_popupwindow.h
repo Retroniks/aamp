@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: ui_window.h
+// File: ui_popupwindow.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -32,6 +32,8 @@ public:
 	virtual bool Construct(const FPropertyTreeStringKey&) override;
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) override;
+	// Called when a key is pressed which is not considered as text input
+	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 
 	// Open window
 	void OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking);

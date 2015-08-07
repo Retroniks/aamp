@@ -145,8 +145,12 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 	ColorPicker->m_OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
 	ColorPicker->OpenWindow(pUI, Layer, GetThis(), FLayer::LAYERSIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
+	pUI->LockMutex();
+
 	if (ColorPicker->GetReturnCode() != FColorPicker::RETURNCODE_OK)
 		InvokeEvent("FColorWidget:OnDismissColorPicker", new FWidgetEvent);
+
+	pUI->UnlockMutex();
 
 	return true;
 }

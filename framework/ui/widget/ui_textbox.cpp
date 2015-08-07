@@ -107,10 +107,10 @@ bool FTextBox::OnMouseClick(const FInputState&, int Button)
 // Function:	OnKeyboardType
 // Description: N/A
 // ----------------------------------------------------------------
-void FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text)
+bool FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text)
 {
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
-		return;
+		return false;
 
 	F_ASSERT(m_CaretPosition >= 0 && m_CaretPosition <= m_Text.GetLength());
 
@@ -121,16 +121,18 @@ void FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, cons
 	InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
 	m_CaretBlinkStart = FSystem::GetTime();
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
+bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
-		return;
+		return false;
 
 	F_ASSERT(m_CaretPosition >= 0 && m_CaretPosition <= m_Text.GetLength());
 
@@ -227,6 +229,8 @@ void FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 	InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
 	m_CaretBlinkStart = FSystem::GetTime();
+
+	return true;
 }
 
 // ----------------------------------------------------------------
