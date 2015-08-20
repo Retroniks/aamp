@@ -50,7 +50,6 @@ void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCom
 	m_bQueueEmpty = false;
 	m_Queue.Put(SubmitInfo);
 	m_QueueNotEmpty.Signal();
-
 	m_QueueMutex.Unlock();
 }
 
@@ -58,8 +57,9 @@ void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCom
 // Function:	ReloadPrograms
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuThread::ReloadPrograms()
+void FGpuThread::ReloadPrograms(FGpuContext* pContext)
 {
+	// TODO: Reload programs for the correct context
 	m_bReloadPrograms = true;
 }
 

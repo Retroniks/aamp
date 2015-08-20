@@ -34,7 +34,7 @@ public:
 	// Submit a command buffer for rendering
 	void Submit(FGpuContext*, const FGpuCommandBufferDesc*);
 	// Reloads all loaded programs
-	void ReloadPrograms();
+	void ReloadPrograms(FGpuContext*);
 	// Wait for all submitted commands
 	void Wait();
 	// Wait and terminate
