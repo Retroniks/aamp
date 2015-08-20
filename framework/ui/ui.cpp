@@ -673,7 +673,7 @@ void FUserInterface::HandleKeyboardType(const FInputState& InputState, const FIn
 {
 	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
 	{
-		if (Widget->OnKeyboardType(InputState, InputEvent, TypedText))
+		if (!Widget->IsArranged() || Widget->OnKeyboardType(InputState, InputEvent, TypedText))
 			break;
 	}
 }
@@ -689,7 +689,7 @@ void FUserInterface::HandleKeyboardScanCode(const FInputState& InputState, const
 
 	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
 	{
-		if (Widget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent))
+		if (!Widget->IsArranged() || Widget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent))
 			break;
 	}
 }
