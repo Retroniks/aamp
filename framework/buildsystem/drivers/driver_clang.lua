@@ -1,7 +1,7 @@
 function DriverClangMod_Link(label, output, inputs, settings)
 	local e = settings.link.exe .. " -o " .. output
 	local e = e .. " " .. settings.link.inputflags .. " " .. TableToString(inputs, '', ' ') 
-	local e = e .. TableToString(settings.link.extrafiles, '', ' ')
+	local e = e .. "-Wl,--start-group ".. TableToString(settings.link.extrafiles, '', ' ') .. " -Wl,--end-group "
 	local e = e .. TableToString(settings.link.libpath, '-L', ' ')
 	local e = e .. "-Wl,--start-group ".. TableToString(settings.link.libs, '-l', ' ') .. " -Wl,--end-group "
 	local e = e .. TableToString(settings.link.frameworkpath, '-F', ' ')

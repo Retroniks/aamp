@@ -168,10 +168,9 @@ function BuildUnits()
 			config = buildsystem.configs[c]
 			config.outdir = ".bam/" .. config.name .. "/" .. target.name .. "/" .. target.settings.compiler
 			config.settings = target.settings:Copy()
-			config.settings.link.libpath:Add(config.outdir)
 
 			for _,hook in ipairs(config.hooks) do
-				hook:Execute(false)
+				hook:Execute()
 			end
 
 			for path,unit in pairs(buildsystem.units) do
