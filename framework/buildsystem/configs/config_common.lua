@@ -1,4 +1,4 @@
-function Config:Execute()
+function Config.Execute()
 	if config.settings.compiler == "cl" then
 		config.settings.cc.flags:Add("/MT")
 		config.settings.cc.flags:Add("/Oi")				-- enable intrinsic

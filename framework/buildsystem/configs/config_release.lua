@@ -1,6 +1,6 @@
 ImportConfig("config_common.lua")
 
-function Config:Execute()
+function Config.Execute()
 	config.settings.cc.defines:Add("F_CONFIG_RELEASE=1")
 
 	if config.settings.compiler == "cl" then

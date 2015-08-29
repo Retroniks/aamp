@@ -1,19 +1,14 @@
-function ModulePath()
-	if ModuleFilename() then
-		return PathDir(ModuleFilename())
-	end
-	return ""
-end
+Import("buildsystem_util.lua")
+Import("buildsystem_unit.lua")
+Import("buildsystem_config.lua")
+Import("buildsystem_target.lua")
+Import("buildsystem_msvc_solution.lua")
 
-function ripairs(t)
-	local function ripairs_it(t,i)
-		i=i-1
-		local v=t[i]
-		if v==nil then return v end
-		return i,v
-	end
-	return ripairs_it, t, #t+1
-end
+Import("drivers/driver_cl.lua")
+Import("drivers/driver_gcc.lua")
+Import("drivers/driver_clang.lua")
+
+--Import("local.lua")
 
 buildsystem = {}
 buildsystem.path = ModulePath()
@@ -22,20 +17,31 @@ buildsystem.targets = {}
 buildsystem.configs = {}
 buildsystem.units = {}
 buildsystem.unitstack = {}
+buildsystem.deoptimizeunits = {}
 
-Import(PathJoin(buildsystem.path, "buildsystem_util.lua"))
-Import(PathJoin(buildsystem.path, "buildsystem_unit.lua"))
-Import(PathJoin(buildsystem.path, "buildsystem_config.lua"))
-Import(PathJoin(buildsystem.path, "buildsystem_target.lua"))
-Import(PathJoin(buildsystem.path, "buildsystem_msvc_solution.lua"))
-Import(PathJoin(buildsystem.path, "drivers/driver_cl.lua"))
-Import(PathJoin(buildsystem.path, "drivers/driver_gcc.lua"))
-Import(PathJoin(buildsystem.path, "drivers/driver_clang.lua"))
+-- -----------------------------------------------------------------
+-- Function:	DeoptimizeUnit
+-- Description: N/A
+-- -----------------------------------------------------------------
+function DeoptimizeUnit(config, unit_name)
+	buildsystem.deoptimizeunits[config .. "_" .. unit_name] = true
+end
 
+-- -----------------------------------------------------------------
+-- Function:	DeoptimizeUnit
+-- Description: N/A
+-- -----------------------------------------------------------------
+function IsUnitDeoptimized(config, unit_name)
+	return buildsystem.deoptimizeunits[config .. "_" .. unit_name] == true
+end
+
+-- -----------------------------------------------------------------
+-- Function:	AddUnit
+-- Description: N/A
+-- -----------------------------------------------------------------
 function AddUnit(path)
-	local fullpath = PathJoin(_bam_path, path)
-	local name = UnitNameFromFullPath(fullpath)
-	local unit = NewUnit(name, fullpath) -- abs path hack
+	local fullpath = PathJoin(ModulePath(), path)
+	local unit = NewUnit(fullpath, fullpath)
 
 	Unit = unit
 	table.insert(buildsystem.unitstack, unit)
@@ -43,52 +49,41 @@ function AddUnit(path)
 	table.remove(buildsystem.unitstack, #buildsystem.unitstack)
 	Unit = buildsystem.unitstack[#buildsystem.unitstack]
 
-	buildsystem.units[name] = unit
+	buildsystem.units[fullpath] = unit
 end
 
-function AddUnitsInDir(path)
-	for _,path in ipairs(CollectDirs(path .. "/")) do
-		if Exist(PathJoin(path, "build.lua")) then
-			AddUnit(path)
-		end
-	end
-end
-
-function IntermediateOutput_Obj(settings, input)
+-- -----------------------------------------------------------------
+-- Function:	IntermediateOutputObj
+-- Description: N/A
+-- -----------------------------------------------------------------
+function IntermediateOutputObj(settings, input)
 	local file = PathFilename(input)
 	local name = PathBase(file)
-	local path = PathDir(input)
-
-	-- Remove path to bam file
-	-- FIXME: Optimize
-	local subpath = _bam_path
-	repeat
-		local nsub
-		path, nsub = string.gsub(path, subpath, "")
-		subpath = PathDir(subpath)
-	until nsub > 0 or string.len(subpath) == 0
-
-	-- remove leading ../
-	path = string.gsub(Path(path), "^../", "")
-	-- remove leading /
-	path = string.gsub(Path(path), "^/", "")
-
-	return PathJoin(PathJoin(config.outdir, path), name .. settings.config_ext)
+	local path = GetNameFromPath(PathDir(input))
+	return PathJoin(PathJoin(config.outdir, path), name)
 end
 
+-- -----------------------------------------------------------------
+-- Function:	IntermediateOutputLib
+-- Description: N/A
+-- -----------------------------------------------------------------
+function IntermediateOutputLib(settings, input)
+	local path = GetNameFromPath(input)
+	return PathJoin(config.outdir, path)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	IntermediateOutput
+-- Description: N/A
+-- -----------------------------------------------------------------
 function IntermediateOutput(settings, input)
 	return PathJoin(config.outdir, PathBase(PathFilename(input)) .. settings.config_ext)
 end
 
-function table.contains(table, element)
-	for _, value in pairs(table) do
-		if value == element then
-			return true
-		end
-	end
-	return false
-end
-
+-- -----------------------------------------------------------------
+-- Function:	BuildPatchList
+-- Description: N/A
+-- -----------------------------------------------------------------
 function BuildPatchList(unit, units)
 	local list = {}
 	for _,inc in ipairs(unit.using_table) do
@@ -105,10 +100,10 @@ function BuildPatchList(unit, units)
 end
 
 -- -----------------------------------------------------------------
--- Function:	BuildSettingsOnly
+-- Function:	BuildSettings
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildSettingsOnly()
+function BuildSettings()
 	for _,t in pairs(buildsystem.targets) do
 		target = t
 		target.settings = NewSettings()
@@ -152,11 +147,13 @@ function BuildUnits()
 		print("buildsys: no configs provided. syntax: config=<name>[,<name2>,...]")
 	end
 
+	local print_units = ScriptArgs["printunits"] and ScriptArgs["printunits"] ~= "0"
+
 	local settings = NewSettings()
 	settings.optimize = 0
 	settings.debug = 0
-	settings.cc.Output = IntermediateOutput_Obj
-	settings.lib.Output = IntermediateOutput
+	settings.cc.Output = IntermediateOutputObj
+	settings.lib.Output = IntermediateOutputLib
 	settings.link.Output = IntermediateOutput
 	settings.dll.Output = IntermediateOutput
 
@@ -174,19 +171,19 @@ function BuildUnits()
 			config.settings.link.libpath:Add(config.outdir)
 
 			for _,hook in ipairs(config.hooks) do
-				hook:Execute()
+				hook:Execute(false)
 			end
 
-			for name,unit in pairs(buildsystem.units) do
+			for path,unit in pairs(buildsystem.units) do
 				unit:Init()
 			end
 
-			for name,unit in pairs(buildsystem.units) do
+			for path,unit in pairs(buildsystem.units) do
 				unit.settings = config.settings:Copy()
 				local patch_list = BuildPatchList(unit, buildsystem.units)
 
-				if false then
-					print("Unit " .. name)
+				if printunits then
+					print("Unit " .. path)
 					print("\tuses")
 					for _,u in ipairs(unit.using_table) do
 						print("\t\t" .. u)
@@ -202,13 +199,19 @@ function BuildUnits()
 					local other_unit = buildsystem.units[inc]
 					other_unit:Patch(unit.settings)
 				end
+
 				unit:Patch(unit.settings)
 				unit:PatchLocal(unit.settings)
 			end
 
-			for name,unit in pairs(buildsystem.units) do
+			for path,unit in pairs(buildsystem.units) do
 				unit:Build()
 			end
 		end
 	end
+end
+
+local local_script = PathJoin(_bam_path, "local.lua")
+if FileExists(local_script) then
+	Import(local_script)
 end

@@ -1,17 +1,28 @@
-Import(PathJoin(ModulePath(), "buildsystem_batch.lua"))
+Import("buildsystem_util.lua")
+Import("buildsystem_batch.lua")
 
-function UnitNameFromFullPath(fullpath)
-	local dir = PathFilename(PathDir(fullpath))
-	local unit = PathFilename(fullpath)
-	return dir .. "_" .. unit
+-- -----------------------------------------------------------------
+-- Function:	GetNameFromPath
+-- Description: N/A
+-- -----------------------------------------------------------------
+function GetNameFromPath(path)
+	-- remove leading /
+	path = string.gsub(Path(path), "^/", "")
+	-- remove ../
+	path = string.gsub(Path(path), "%../", "")
+
+	return path
 end
 
+-- -----------------------------------------------------------------
+-- Function:	IsUsing
+-- Description: N/A
+-- -----------------------------------------------------------------
 function IsUsing(self, other_unit)
-	local other_fullpath = PathJoin(self.path, other_unit)
-	local other_name = UnitNameFromFullPath(other_fullpath)
+	local other_path = PathJoin(ModulePath(), other_unit)
 
-	for name,unit in pairs(buildsystem.units) do
-		if name == other_name then
+	for path,unit in pairs(buildsystem.units) do
+		if path == other_path then
 			return true
 		end
 	end
@@ -19,28 +30,50 @@ function IsUsing(self, other_unit)
 	return false
 end
 
+-- -----------------------------------------------------------------
+-- Function:	Using
+-- Description: N/A
+-- -----------------------------------------------------------------
 function Using(self, other_unit)
-	local other_fullpath = PathJoin(self.path, other_unit)
-	local other_name = UnitNameFromFullPath(other_fullpath)
+	local other_path = PathJoin(ModulePath(), other_unit)
 
-	table.insert(self.using_table, other_name)
+	table.insert(self.using_table, other_path)
 
-	AddUnit(other_fullpath)
+	AddUnit(other_unit)
 end
 
+-- -----------------------------------------------------------------
+-- Function:	DefaultInit
+-- Description: N/A
+-- -----------------------------------------------------------------
 function DefaultInit(self)
 	self.static_library = true
 end
 
+-- -----------------------------------------------------------------
+-- Function:	DefaultPatch
+-- Description: N/A
+-- -----------------------------------------------------------------
 function DefaultPatch(self, settings)
 	if self.shared_library or self.static_library then
-		settings.link.libs:Add(self.targetname .. settings.config_ext)
+		settings.link.libs:Add(self.targetname)
 	end
 end
 
+-- -----------------------------------------------------------------
+-- Function:	DefaultPatchLocal
+-- Description: N/A
+-- -----------------------------------------------------------------
 function DefaultPatchLocal(self, settings)
+	if IsUnitDeoptimized(config.name, self.targetname) then
+		SettingsUtil.Deoptimize(settings)
+	end
 end
 
+-- -----------------------------------------------------------------
+-- Function:	DefaultBuild
+-- Description: N/A
+-- -----------------------------------------------------------------
 function DefaultBuild(self)
 	local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
@@ -75,10 +108,14 @@ function DefaultBuild(self)
 	end
 end
 
-function NewUnit(name, path)
+-- -----------------------------------------------------------------
+-- Function:	NewUnit
+-- Description: N/A
+-- -----------------------------------------------------------------
+function NewUnit(path)
 	unit = {}
 	unit.path = path
-	unit.targetname = name
+	unit.targetname = GetNameFromPath(path)
 	unit.static_library = false
 	unit.shared_library = false
 	unit.executable = false

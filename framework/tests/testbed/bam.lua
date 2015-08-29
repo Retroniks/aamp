@@ -1,4 +1,4 @@
-Import(PathJoin(_bam_path, "../../bam.lua"))
+Import("../../bam.lua")
 
 PreferFrameworkPlatformLib("c++11")
 

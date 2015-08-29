@@ -1,4 +1,4 @@
-Import(PathJoin(ModulePath(), "target_windows.lua"))
+Import("target_windows.lua")
 
 function Target.Execute()
 	ExecuteWindowsTarget(target, false)

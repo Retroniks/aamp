@@ -1,6 +1,6 @@
 ImportConfig("config_common.lua")
 
-function Config:Execute()
+function Config.Execute()
 	config.settings.config_ext = config.settings.config_ext .. "_d"
 
 	config.settings.cc.defines:Add("F_CONFIG_DEBUG=1")
