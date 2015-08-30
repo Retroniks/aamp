@@ -85,7 +85,7 @@ function DefaultBuild(self)
 	local output = nil
 
 	if self.batchbuild then
-		cpp_src = BatchCFiles(cpp_src, "unit_" .. self.targetname, 12)
+		cpp_src = BatchCFiles(cpp_src, "unit_" .. self.targetname, 64)
 	end
 
 	if next(c_src) ~= nil or next(cpp_src) ~= nil then
@@ -125,7 +125,7 @@ function NewUnit(path)
 	unit.shared_library = false
 	unit.executable = false
 	unit.postcopy = nil
-	unit.batchbuild = false
+	unit.batchbuild = ScriptArgs["batchbuild"] == "1"
 
 	unit.using_table = {}
 	unit.IsUsing = IsUsing

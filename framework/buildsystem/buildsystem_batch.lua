@@ -13,6 +13,8 @@ function BatchCFiles(input, output, batch_size)
 
 	os.execute("mkdir .bam > nul 2>&1")
 
+	output = string.gsub(output, "/", "_")
+
 	while #input > 0 do
 		local batch = ""
 		local old_batch = ""
@@ -27,7 +29,7 @@ function BatchCFiles(input, output, batch_size)
 
 		while files_in_batch < batch_size and #input > 0 do
 			if string.find(batch_exception, PathFilename(input[1])) == nil then
-				batch = batch .. "#include <" .. input[1] .. ">\n"
+				batch = batch .. '#include "' .. PathJoin(ModulePath(), input[1]) .. '"\n'
 				files_in_batch = files_in_batch + 1
 			else
 				table.insert(batch_files, input[1])
@@ -41,7 +43,7 @@ function BatchCFiles(input, output, batch_size)
 			for line in io.lines(batch_file) do
 				old_batch = old_batch .. line .. "\n"
 			end
-		end	
+		end
 
 		if batch ~= old_batch then
 			local file = io.open(batch_file, "w")
