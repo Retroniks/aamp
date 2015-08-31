@@ -2,7 +2,7 @@ Import("buildsystem_util.lua")
 Import("buildsystem_unit.lua")
 Import("buildsystem_config.lua")
 Import("buildsystem_target.lua")
-Import("buildsystem_msvc_solution.lua")
+Import("buildsystem_visualstudio.lua")
 
 Import("drivers/driver_cl.lua")
 Import("drivers/driver_gcc.lua")

@@ -77,10 +77,10 @@ function GetItemType(filename)
 end
 
 -- -----------------------------------------------------------------
--- Function:	GenerateMSVCProject
+-- Function:	GenerateVisualStudioProject
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
+function GenerateVisualStudioProject(name, source_path, file_filters, buildinfo)
 	local filename = name .. ".vcxproj"
 
 	project = {}
@@ -88,7 +88,7 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 	project["filename"] = filename
 	project["guid"] = RandomGuid()
 
-	print('Generating MSVC project: ' .. filename)
+	print('Generating Visual Studio project: ' .. filename)
 
 	-- create project
 	local vcxproj = io.open(filename, 'w')
@@ -146,7 +146,7 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 
 		for cid,config in pairs(buildsystem.configs) do
 			for tid,target in pairs(buildsystem.targets) do
-				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"]) .. " --win-msvc-mode"
+				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"]) .. " --win-msvc-mode " .. buildinfo.bam_args
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
 				local cmd_rebuild = cmd_base .. " -f"
@@ -239,15 +239,15 @@ function GenerateMSVCProject(name, source_path, file_filters, buildinfo)
 end
 
 -- -----------------------------------------------------------------
--- Function:	GenerateMSVCSolution
+-- Function:	GenerateVisualStudioSolution
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateMSVCSolution(name, projects)
+function GenerateVisualStudioSolution(name, projects)
 	local filename = name .. ".sln"
 	local guid = RandomGuid()
 	local sln = io.open( filename, 'w' )
 
-	print("Generating MSVC solution: " .. filename)
+	print("Generating Visual Studio solution: " .. filename)
 
 	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
 	WriteLine( sln, '# Visual Studio 14' )
