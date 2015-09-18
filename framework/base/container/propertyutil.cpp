@@ -7,6 +7,7 @@
 #include <framework/base/base.h>
 #include <framework/base/stream/file.h>
 #include "propertyutil.h"
+#include "propertytree.h"
 
 uint32 FPropertyUtil::ms_SequentialKey = 0;
 
@@ -171,16 +172,18 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPr
 
 	for (auto It = In.GetIterator(); It; ++It)
 	{
-		if (It->IsPropertyArray())
+		if (It->IsArray())
 		{
-			const auto nProperties = It->GetArrayLength();
-			const auto pProperties = It->GetPropertyArray();
-			auto pPropertiesCopy = new FProperty[nProperties];
+			const auto pNodes = It->GetArray();
+			const auto nNodes = It->GetArrayLength();
+			auto pNodesCopy = new FPropertyTreeHashKey::LNode [nNodes];
 
-			for (int i = 0; i < nProperties; i++)
-				pPropertiesCopy[i] = pProperties[i];
+			F_BREAKPOINT;
 
-			rOut.SetPropertyArray(It.GetKey(), pPropertiesCopy, nProperties);
+			//for (int i = 0; i < nNodes; i++)
+			//	pNodesCopy[i] = pNodes[i].Clone();
+
+			//rOut.SetPropertyArray(It.GetKey(), pNodesCopy, nNodes);
 		}
 		else if (It->IsProperty())
 			rOut.SetProperty(It.GetKey(), It->GetProperty());
@@ -203,16 +206,17 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FProp
 	{
 		Key.Format("%x", (uint)It.GetKey());
 
-		if (It->IsPropertyArray())
+		if (It->IsArray())
 		{
-			const auto nProperties = It->GetArrayLength();
-			const auto pProperties = It->GetPropertyArray();
-			auto pPropertiesCopy = new FProperty[nProperties];
+			F_BREAKPOINT;
+			//const auto nProperties = It->GetArrayLength();
+			//const auto pProperties = It->GetPropertyArray();
+			//auto pPropertiesCopy = new FProperty[nProperties];
 
-			for (int i = 0; i < nProperties; i++)
-				pPropertiesCopy[i] = pProperties[i];
+			//for (int i = 0; i < nProperties; i++)
+			//	pPropertiesCopy[i] = pProperties[i];
 
-			rOut.SetPropertyArray(Key, pPropertiesCopy, nProperties);
+			//rOut.SetPropertyArray(Key, pPropertiesCopy, nProperties);
 		}
 		else if (It->IsProperty())
 			rOut.SetProperty(Key, It->GetProperty());
@@ -308,7 +312,7 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringK
 			FStreamUtil::WriteString(rFile, Value);
 			FStreamUtil::WriteNewLine(rFile);
 		}
-		else if (It->IsPropertyArray())
+		else if (It->IsArray())
 		{
 			F_BREAKPOINT; // Not supported
 		}
@@ -340,112 +344,10 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringK
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadBinary
-// Description: N/A
-// ----------------------------------------------------------------
-bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rProperties)
-{
-	if (!rStream.IsReady())
-		return false;
-
-	rProperties.Clear();
-
-	// Read number of properties and containers
-	const int32 nProperties = rStream.ReadLE<int32>();
-	const int32 nContainers = rStream.ReadLE<int32>();
-
-	// Read properties and property arrays
-	for (int i = 0; i < nProperties; i++)
-	{
-		const uint32 Key = rStream.ReadLE<int32>();
-		const uint32 nArrayLength = rStream.ReadLE<int32>();
-
-		if (nArrayLength == 0)
-		{
-			FProperty& rProperty = rProperties.GetProperty(Key);
-			ReadBinaryProperty(rStream, rProperty);
-		}
-		else
-		{
-			FProperty* pPropertyArray = new FProperty [nArrayLength];
-			for (int j = 0; j < nArrayLength; j++)
-				ReadBinaryProperty(rStream, pPropertyArray[j]);
-
-			rProperties.SetPropertyArray(Key, pPropertyArray, nArrayLength);
-		}
-	}
-
-	// Read subcontainers
-	for (int i = 0; i < nContainers; i++)
-	{
-		const uint32 Key = rStream.ReadLE<int32>();
-
-		FPropertyTreeHashKey &rContainer = rProperties.GetContainer(Key);
-		ReadBinary(rStream, rContainer);
-	}
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		WriteBinary
-// Description: N/A
-// ----------------------------------------------------------------
-bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyTreeHashKey& Properties)
-{
-	if (!rStream.IsReady())
-		return false;
-
-	const int nNodes = Properties.GetNumNodes();
-	const int nContainers = Properties.GetNumContainers();
-
-	// Write number of properties and containers
-	rStream.Write<int32>(nNodes - nContainers);
-	rStream.Write<int32>(nContainers);
-
-	// Write properties and property arrays
-	for (auto It = Properties.GetIterator(); It; ++It)
-	{
-		if (It->IsContainer())
-			continue;
-
-		rStream.WriteLE<uint32>(It.GetKey());
-
-		if (It->IsProperty())
-		{
-			rStream.WriteLE<uint32>(0); // 0 as count means that this is not an array
-			WriteBinaryProperty(rStream, It->GetProperty());
-		}
-		else if (It->IsPropertyArray())
-		{
-			const auto nProperties = It->GetArrayLength();
-			const auto pProperties = It->GetPropertyArray();
-
-			rStream.WriteLE<uint32>(nProperties);
-
-			for (int i = 0; i < nProperties; i++)
-				WriteBinaryProperty(rStream, pProperties[i]);
-		}
-	}
-
-	// Write subcontainers
-	for (auto It = Properties.GetIterator(); It; ++It)
-	{
-		if (It->IsContainer())
-		{
-			rStream.WriteLE<uint32>(It.GetKey());
-			WriteBinary(rStream, It->GetContainer());
-		}
-	}
-
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Name:		ReadBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ReadBinaryProperty(FInputStream& rStream, FProperty& rProperty)
+static void ReadBinaryProperty(FInputStream& rStream, FProperty& rProperty)
 {
 	rProperty.m_Type = (FProperty::LType)rStream.ReadLE<int32>();
 
@@ -513,7 +415,7 @@ void FPropertyUtil::ReadBinaryProperty(FInputStream& rStream, FProperty& rProper
 // Name:		WriteBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteBinaryProperty(FOutputStream& rStream, const FProperty& Property)
+static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Property)
 {
 	FProperty::LType Type = Property.GetType();
 
@@ -579,12 +481,120 @@ void FPropertyUtil::WriteBinaryProperty(FOutputStream& rStream, const FProperty&
 }
 
 // ----------------------------------------------------------------
-// Function:	ReportError
+// Name:		ReadBinaryPropertyNode
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
+template <typename T>
+static void ReadBinaryPropertyNode(FInputStream& rStream, FPropertyNode<T>& rPropertyNode)
 {
-	FLog::Error("%s(%i) : error : %s", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
+	const int16 nCount = rStream.ReadLE<int16>();
+
+	if (nCount == -1)
+	{
+		// Container
+		FPropertyTree<T>* pContainer = new FPropertyTree<T>;
+		FPropertyUtil::ReadBinary(rStream, *pContainer);
+		rPropertyNode = FPropertyNode<T>(pContainer);
+	}
+	else if (nCount == 0)
+	{
+		// Property
+		FProperty* pProperty = new FProperty;
+		ReadBinaryProperty(rStream, *pProperty);
+		rPropertyNode = FPropertyNode<T>(pProperty);
+	}
+	else
+	{
+		// Array
+		F_ASSERT(nCount > 0);
+
+		FPropertyNode<T>* pArray = new FPropertyNode<T> [nCount];
+
+		for (int i = 0; i < nCount; i++)
+			ReadBinaryPropertyNode(rStream, pArray[i]);
+
+		rPropertyNode = FPropertyNode<T>(pArray, nCount);
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		WriteBinaryPropertyNode
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+static void WriteBinaryPropertyNode(FOutputStream& rStream, const FPropertyNode<T>& PropertyNode)
+{
+	if (PropertyNode.IsContainer())
+	{
+		rStream.WriteLE<int16>(-1); // Magic for a container
+		FPropertyUtil::WriteBinary(rStream, PropertyNode.GetContainer());
+	}
+	else if (PropertyNode.IsProperty())
+	{
+		rStream.WriteLE<int16>(0); // Magic for a property
+		WriteBinaryProperty(rStream, PropertyNode.GetProperty());
+	}
+	else if (PropertyNode.IsArray())
+	{
+		const auto pNodes = PropertyNode.GetArray();
+		const auto nNodes = PropertyNode.GetArrayLength();
+
+		// Write number of nodes
+		rStream.WriteLE<int16>(nNodes);
+
+		for (int i = 0; i < nNodes; i++)
+			WriteBinaryPropertyNode(rStream, pNodes[i]);
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		ReadBinary
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rProperties)
+{
+	if (!rStream.IsReady())
+		return false;
+
+	rProperties.Clear();
+
+	// Read number of properties and containers
+	const int32 nNodes = rStream.ReadLE<int32>();
+
+	// Read nodes
+	for (int i = 0; i < nNodes; i++)
+	{
+		const uint32 Key = rStream.ReadLE<uint32>();
+
+		FPropertyTreeHashKey::LNode Node;
+		ReadBinaryPropertyNode(rStream, Node);
+
+		rProperties.SetNode(Key, Node);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		WriteBinary
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyTreeHashKey& Properties)
+{
+	if (!rStream.IsReady())
+		return false;
+
+	// Write number of properties and containers
+	rStream.Write<int32>(Properties.GetNumNodes());
+
+	// Write property nodes
+	for (auto It = Properties.GetIterator(); It; ++It)
+	{
+		rStream.WriteLE<uint32>(It.GetKey());
+		WriteBinaryPropertyNode(rStream, *It);
+	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -597,4 +607,13 @@ void FPropertyUtil::WriteNewLine(FOutputStream& rStream, int Indentation)
 
 	for (int i = 0; i < Indentation; i++)
 		FStreamUtil::WriteString(rStream, "\t");
+}
+
+// ----------------------------------------------------------------
+// Function:	ReportError
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
+{
+	FLog::Error("%s(%i) : error : %s", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
 }

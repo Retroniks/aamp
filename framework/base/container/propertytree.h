@@ -15,21 +15,21 @@ template <typename TKey>
 class FPropertyTree;
 
 // ----------------------------------------------------------------
-// Class:		FPropertyTree
-// Description: Container with keys and values
+// Class:		FPropertyNode
+// Description: Can either be a container, property or array of nodes
 // ----------------------------------------------------------------
 template <typename TKey>
 class FPropertyNode
 {
 public:
 	// Construct empty
-	FPropertyNode() : m_pContainer(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
+	FPropertyNode() : m_pContainer(nullptr), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
 	// Construct container node
-	FPropertyNode(FPropertyTree<TKey>* pContainer) : m_pContainer(pContainer), m_pProperty(nullptr), m_nArrayLength(0) { }
+	FPropertyNode(FPropertyTree<TKey>* pContainer) : m_pContainer(pContainer), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
 	// Construct property node
-	FPropertyNode(FProperty* pProperty) : m_pContainer(nullptr), m_pProperty(pProperty), m_nArrayLength(0) { }
+	FPropertyNode(FProperty* pProperty) : m_pContainer(nullptr), m_pArray(nullptr), m_pProperty(pProperty), m_nArrayLength(0) { }
 	// Construct property array node
-	FPropertyNode(FProperty* pProperty, int nArrayLength) : m_pContainer(nullptr), m_pProperty(pProperty), m_nArrayLength(nArrayLength) { }
+	FPropertyNode(FPropertyNode<TKey>* pArray, int nArrayLength) : m_pContainer(nullptr), m_pArray(pArray), m_pProperty(nullptr), m_nArrayLength(nArrayLength) { }
 
 	// Delete contents
 	void Delete();
@@ -39,9 +39,9 @@ public:
 	// Returns true if this is a container node
 	bool IsContainer() const { return m_pContainer != nullptr; }
 	// Returns true if this is a property node
-	bool IsProperty() const { return m_pProperty != nullptr && m_nArrayLength == 0; }
-	// Returns true if this is a property array node
-	bool IsPropertyArray() const { return m_pProperty != nullptr && m_nArrayLength > 0; }
+	bool IsProperty() const { return m_pProperty != nullptr; }
+	// Returns true if this is an array node
+	bool IsArray() const { return m_pArray != nullptr && m_nArrayLength > 0; }
 
 	// Returns a read-write pointer to the container
 	FPropertyTree<TKey>& GetContainer() { F_ASSERT(IsContainer()); return *m_pContainer; }
@@ -51,12 +51,12 @@ public:
 	FProperty& GetProperty() { F_ASSERT(IsProperty()); return *m_pProperty; }
 	// Returns a read-only pointer to the property
 	const FProperty& GetProperty() const { F_ASSERT(IsProperty()); return *m_pProperty; }
-	// Returns a read-write pointer to the first property in an array
-	FProperty* GetPropertyArray() { F_ASSERT(IsPropertyArray()); return m_pProperty; }
-	// Returns a read-only pointer to the first property in an array
-	const FProperty* GetPropertyArray() const { F_ASSERT(IsPropertyArray()); return m_pProperty; }
+	// Returns a read-write pointer to the first property node in an array
+	FPropertyNode* GetArray() { F_ASSERT(IsArray()); return m_pArray; }
+	// Returns a read-only pointer to the first property node in an array
+	const FPropertyNode* GetArray() const { F_ASSERT(IsArray()); return m_pArray; }
 	// Returns the length of the property array
-	int GetArrayLength() const { F_ASSERT(IsPropertyArray()); return m_nArrayLength; }
+	int GetArrayLength() const { F_ASSERT(IsArray()); return m_nArrayLength; }
 
 	// Equality comparison
 	bool operator == (const FPropertyNode<TKey>&) const;
@@ -65,6 +65,7 @@ public:
 
 private:
 	FPropertyTree<TKey>* m_pContainer;
+	FPropertyNode<TKey>* m_pArray;
 	FProperty* m_pProperty;
 	int m_nArrayLength;
 };
@@ -76,14 +77,16 @@ private:
 template <typename TKey>
 void FPropertyNode<TKey>::Delete()
 {
+	for (int i = 0; i < m_nArrayLength; i++)
+		m_pArray[i].Delete();
+
+	delete [] m_pArray;
+	delete m_pProperty;
 	delete m_pContainer;
-	if (m_nArrayLength > 0)
-		delete [] m_pProperty;
-	else
-		delete m_pProperty;
 
 	m_pContainer = nullptr;
 	m_pProperty = nullptr;
+	m_pArray = nullptr;
 	m_nArrayLength = 0;
 }
 
@@ -100,10 +103,10 @@ FPropertyNode<TKey> FPropertyNode<TKey>::Clone() const
 	{
 		// Clone property array
 		Copy.m_nArrayLength = m_nArrayLength;
-		Copy.m_pProperty = new FProperty[m_nArrayLength];
+		Copy.m_pArray = new FPropertyNode<TKey> [m_nArrayLength];
 
 		for (int i = 0; i < m_nArrayLength; i++)
-			Copy.m_pProperty[i] = FProperty(m_pProperty[i]);
+			Copy.m_pArray[i] = m_pArray[i].Clone();
 	}
 	else if (m_pProperty)
 	{
@@ -120,7 +123,7 @@ FPropertyNode<TKey> FPropertyNode<TKey>::Clone() const
 }
 
 // ----------------------------------------------------------------
-// Function:	operator==
+// Function:	operator ==
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
@@ -179,7 +182,7 @@ public:
 	// Join with parent container. Properties existing in both containers is untouched
 	void Join(const FPropertyTree<TKey>&);
 
-	// Replace node at the specified key. A copy will be made of the supplied node
+	// Replace node at the specified key. Do not delete the supplied node
 	void SetNode(LKeyCRef Key, const LNode&);
 	// Replace node at the specified key with a property. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
 	void SetProperty(LKeyCRef Key, FProperty*);
@@ -189,8 +192,8 @@ public:
 	void SetContainer(LKeyCRef Key, FPropertyTree*);
 	// Replace node at the specified key with a container. A copy will be made of the supplied container
 	void SetContainer(LKeyCRef Key, const FPropertyTree&);
-	// Replace node at the specified key with a property array. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
-	void SetPropertyArray(LKeyCRef Key, FProperty*, int nProperties);
+	// Replace node at the specified key with an array. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
+	void SetArray(LKeyCRef Key, LNode*, int nArrayLength);
 
 	// Remove node
 	bool Remove(LKeyCRef Key);
@@ -234,8 +237,8 @@ public:
 	bool IsContainer(LKeyCRef Key) const;
 	// Returns true if the specified key is a property
 	bool IsProperty(LKeyCRef Key) const;
-	// Returns true if the specified key is a property array
-	bool IsPropertyArray(LKeyCRef Key) const;
+	// Returns true if the specified key is an array
+	bool IsArray(LKeyCRef Key) const;
 
 	// Set a property value
 	template <typename TValue> void SetValue(LKeyCRef Key, const TValue& rValue);
@@ -247,7 +250,7 @@ public:
 	template <typename TValue> TValue GetValue(LKeyCRef Key) const;
 	// Returns a property value, if not found the supplied default value will be returned
 	template <typename TValue> TValue GetValue(LKeyCRef Key, const TValue& DefaultValue) const;
-	// Get a property array value and returns true on success
+	// This assumes that all array nodes are of the same type
 	template <typename TValue> bool GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValues) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	template <typename TValue> bool ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rValue, int BaseBit = 0) const;
@@ -343,7 +346,7 @@ void FPropertyTree<TKey>::Join(const FPropertyTree<TKey>& Parent)
 		auto pChildNode = GetNode(Key);
 
 		if (pChildNode == nullptr)
-			SetNode(Key, *ParentIt);
+			SetNode(Key, ParentIt->Clone());
 		else if (ParentIt->IsContainer() && pChildNode->IsContainer())
 			pChildNode->GetContainer().Join(ParentIt->GetContainer());
 	}
@@ -356,7 +359,15 @@ void FPropertyTree<TKey>::Join(const FPropertyTree<TKey>& Parent)
 template <typename TKey>
 void FPropertyTree<TKey>::SetNode(LKeyCRef Key, const LNode& Node)
 {
-	m_Nodes[Key] = Node.Clone();
+	auto It = m_Nodes.Find(Key);
+
+	if (It)
+	{
+		It->Delete();
+		*It = Node;
+	}
+	else
+		m_Nodes[Key] = Node;
 }
 
 // ----------------------------------------------------------------
@@ -416,27 +427,21 @@ void FPropertyTree<TKey>::SetContainer(LKeyCRef Key, const FPropertyTree& Contai
 }
 
 // ----------------------------------------------------------------
-// Function:	SetPropertyArray
+// Function:	SetArray
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::SetPropertyArray(LKeyCRef Key, FProperty* pProperties, int nProperties)
+void FPropertyTree<TKey>::SetArray(LKeyCRef Key, LNode* pArray, int nArrayLength)
 {
-#ifdef F_ENABLE_ASSERT
-	F_ASSERT(nProperties > 0);
-	for (int i = 1; i < nProperties; i++)
-		F_ASSERT(pProperties[0].GetType() == pProperties[i].GetType());
-#endif	
-
 	auto It = m_Nodes.Find(Key);
 
 	if (It)
 	{
 		It->Delete();
-		*It = LNode(pProperties, nProperties);
+		*It = LNode(pArray, nArrayLength);
 	}
 	else
-		m_Nodes[Key] = LNode(pProperties, nProperties);
+		m_Nodes[Key] = LNode(pArray, nArrayLength);
 }
 
 // ----------------------------------------------------------------
@@ -617,7 +622,7 @@ void FPropertyTree<TKey>::operator = (const FPropertyTree<TKey> &Other)
 	Clear();
 
 	for (auto It = Other.GetIterator(); It; ++It)
-		SetNode(It.GetKey(), *It);
+		SetNode(It.GetKey(), It->Clone());
 }
 
 // ----------------------------------------------------------------
@@ -643,14 +648,14 @@ bool FPropertyTree<TKey>::IsProperty(LKeyCRef Key) const
 }
 
 // ----------------------------------------------------------------
-// Function:	IsPropertyArray
+// Function:	IsArray
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-bool FPropertyTree<TKey>::IsPropertyArray(LKeyCRef Key) const
+bool FPropertyTree<TKey>::IsArray(LKeyCRef Key) const
 {
 	const auto It = m_Nodes.Find(Key);
-	return It && It->IsPropertyArray();
+	return It && It->IsArray();
 }
 
 // ----------------------------------------------------------------
@@ -771,16 +776,16 @@ bool FPropertyTree<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayVal
 	rArrayValues.Clear();
 
 	auto It = m_Nodes.Find(Key);
-	if (It && It->IsPropertyArray())
+	if (It && It->IsArray())
 	{
-		const auto pPropertyArray = It->GetPropertyArray();
+		const auto pArray = It->GetArray();
 		const auto nArrayLength = It->GetArrayLength();
 
 		rArrayValues.SetNum(nArrayLength);
 
 		for (int i = 0; i < nArrayLength; i++)
 		{
-			if (!pPropertyArray[i].GetValue(rArrayValues[i]))
+			if (!pArray[i].GetProperty().GetValue(rArrayValues[i]))
 				return false;
 		}
 
