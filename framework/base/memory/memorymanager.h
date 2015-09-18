@@ -44,10 +44,9 @@ void* operator new (size_t Size, void* pPtr);
 template <typename T>
 F_FORCEINLINE T* FPlacementNew(void* pWhere)
 {
-#	pragma push_macro("new")
 #	undef new
 	return new (pWhere) T;
-#	pragma pop_macro("new")
+#	define new F_DEBUG_NEW
 }
 
 template <typename T>
@@ -56,7 +55,7 @@ F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 #	pragma push_macro("new")
 #	undef new
 	return new (pWhere) T(DefaultValue);
-#	pragma pop_macro("new")
+#	define new F_DEBUG_NEW
 }
 
 #define F_ALLOW_PLACEMENT_NEW() \

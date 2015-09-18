@@ -10,9 +10,9 @@
 
 #undef new
 
-#define F_MEMORY_SAVE_STACKTRACE()	0	// Very slow
-
 #if defined F_ENABLE_MEMDEBUG
+
+#define F_MEMORY_SAVE_STACKTRACE()	0	// Very slow
 
 using namespace NMemoryManager;
 
@@ -382,3 +382,5 @@ void* operator new (size_t Size, void* pPtr)
 	return pPtr;
 }
 #endif
+
+#define new F_DEBUG_NEW

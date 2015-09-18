@@ -124,10 +124,6 @@ void FGpuBuffer::Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalDat
 FGpuBuffer* FGpuBuffer::PlacementNew(void* pPtr)
 {
 	return FPlacementNew<FGpuBuffer>(pPtr);
-#	pragma push_macro("new")
-#	undef new
-	return new (pPtr) FGpuBuffer;
-#	pragma pop_macro("new")
 }
 
 // ----------------------------------------------------------------
