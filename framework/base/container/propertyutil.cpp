@@ -163,6 +163,35 @@ FPropertyUtil::~FPropertyUtil()
 }
 
 // ----------------------------------------------------------------
+// Function:	ConvertStringToHashKeyNode
+// Description: N/A
+// ----------------------------------------------------------------
+static void ConvertStringToHashKeyNode(const FPropertyTreeStringKey::LNode& In, FPropertyTreeHashKey::LNode& rOut)
+{
+	if (In.IsProperty())
+	{
+		rOut = FPropertyTreeHashKey::LNode(new FProperty(In.GetProperty()));
+	}
+	else if (In.IsContainer())
+	{
+		FPropertyTreeHashKey* pContainer = new FPropertyTreeHashKey;
+		FPropertyUtil::ConvertStringToHashKey(In.GetContainer(), *pContainer);
+		rOut = FPropertyTreeHashKey::LNode(pContainer);
+	}
+	else if (In.IsArray())
+	{
+		const auto pNodes = In.GetArray();
+		const auto nNodes = In.GetArrayLength();
+		auto pNodesCopy = new FPropertyTreeHashKey::LNode [nNodes];
+
+		for (int i = 0; i < nNodes; i++)
+			ConvertStringToHashKeyNode(pNodes[i], pNodesCopy[i]);
+
+		rOut = FPropertyTreeHashKey::LNode(pNodesCopy, nNodes);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ----------------------------------------------------------------
@@ -172,23 +201,38 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPr
 
 	for (auto It = In.GetIterator(); It; ++It)
 	{
-		if (It->IsArray())
-		{
-			const auto pNodes = It->GetArray();
-			const auto nNodes = It->GetArrayLength();
-			auto pNodesCopy = new FPropertyTreeHashKey::LNode [nNodes];
+		FPropertyTreeHashKey::LNode Node;
+		ConvertStringToHashKeyNode(*It, Node);
+		rOut.SetNode(It.GetKey(), Node);
+	}
+}
 
-			F_BREAKPOINT;
+// ----------------------------------------------------------------
+// Name:		ConvertHashToStringKeyNode
+// Description: N/A
+// ----------------------------------------------------------------
+static void ConvertHashToStringKeyNode(const FPropertyTreeHashKey::LNode& In, FPropertyTreeStringKey::LNode& rOut)
+{
+	if (In.IsProperty())
+	{
+		rOut = FPropertyTreeStringKey::LNode(new FProperty(In.GetProperty()));
+	}
+	else if (In.IsContainer())
+	{
+		FPropertyTreeStringKey* pContainer = new FPropertyTreeStringKey;
+		FPropertyUtil::ConvertHashToStringKey(In.GetContainer(), *pContainer);
+		rOut = FPropertyTreeStringKey::LNode(pContainer);
+	}
+	else if (In.IsArray())
+	{
+		const auto pNodes = In.GetArray();
+		const auto nNodes = In.GetArrayLength();
+		auto pNodesCopy = new FPropertyTreeStringKey::LNode [nNodes];
 
-			//for (int i = 0; i < nNodes; i++)
-			//	pNodesCopy[i] = pNodes[i].Clone();
+		for (int i = 0; i < nNodes; i++)
+			ConvertHashToStringKeyNode(pNodes[i], pNodesCopy[i]);
 
-			//rOut.SetPropertyArray(It.GetKey(), pNodesCopy, nNodes);
-		}
-		else if (It->IsProperty())
-			rOut.SetProperty(It.GetKey(), It->GetProperty());
-		else if (It->IsContainer())
-			ConvertStringToHashKey(It->GetContainer(), rOut.GetContainer(It.GetKey()));
+		rOut = FPropertyTreeStringKey::LNode(pNodesCopy, nNodes);
 	}
 }
 
@@ -206,22 +250,9 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FProp
 	{
 		Key.Format("%x", (uint)It.GetKey());
 
-		if (It->IsArray())
-		{
-			F_BREAKPOINT;
-			//const auto nProperties = It->GetArrayLength();
-			//const auto pProperties = It->GetPropertyArray();
-			//auto pPropertiesCopy = new FProperty[nProperties];
-
-			//for (int i = 0; i < nProperties; i++)
-			//	pPropertiesCopy[i] = pProperties[i];
-
-			//rOut.SetPropertyArray(Key, pPropertiesCopy, nProperties);
-		}
-		else if (It->IsProperty())
-			rOut.SetProperty(Key, It->GetProperty());
-		else if (It->IsContainer())
-			ConvertHashToStringKey(It->GetContainer(), rOut.GetContainer(Key));
+		FPropertyTreeStringKey::LNode Node;
+		ConvertHashToStringKeyNode(*It, Node);
+		rOut.SetNode(Key, Node);
 	}
 }
 
