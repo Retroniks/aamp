@@ -142,11 +142,13 @@ FStackTrace FSystem::StackTraceCapture()
 	void* pStack[16];
 	uint16 nFrames = CaptureStackBackTrace(2, 16, pStack, NULL);
 	SYMBOL_INFO* pSymbol = (SYMBOL_INFO*)malloc(sizeof SYMBOL_INFO + MaxNameLength * sizeof(char));
+	F_ASSERT(pSymbol != nullptr);
 	pSymbol->MaxNameLen = MaxNameLength - 1;
 	pSymbol->SizeOfStruct = sizeof SYMBOL_INFO;
 
 	StackTrace.m_nFrames = nFrames;
 	StackTrace.m_pFrames = (FStackTrace::LFrame*)malloc(sizeof FStackTrace::LFrame * nFrames);
+	F_ASSERT(StackTrace.m_pFrames != nullptr);
 
 	for (int i = 0; i < nFrames; i++)
 	{
