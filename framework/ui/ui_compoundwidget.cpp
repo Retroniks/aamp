@@ -11,7 +11,7 @@
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCompoundWidget::Construct(const FPropertyTreeStringKey& Properties)
+bool FCompoundWidget::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -20,13 +20,13 @@ bool FCompoundWidget::Construct(const FPropertyTreeStringKey& Properties)
 	{
 		for (auto It = Properties.GetIterator(); It; ++It)
 		{
-			if (It->IsContainer())
+			if (It->IsMap())
 			{
-				const auto& Container = It->GetContainer();
-				auto Widget = FWidget::CreateFromLayout(Container);
+				const auto& Map = It->GetMap();
+				auto Widget = FWidget::CreateFromLayout(Map);
 
 				if (Widget)
-					AddChildFromProperties(Widget, Container);
+					AddChildFromProperties(Widget, Map);
 			}
 		}
 	}
@@ -74,7 +74,7 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
+void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
 	F_ASSERT2(!m_Child, "Only one child allowed");
 	m_Child = Widget;
@@ -97,7 +97,7 @@ void FCompoundWidgetSingle::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) c
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
+void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
 	m_Children.PushBack(Widget);
 }
@@ -108,7 +108,7 @@ void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Wi
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
+void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
 	int LayoutSlot;
 

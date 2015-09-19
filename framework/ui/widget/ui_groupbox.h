@@ -19,7 +19,7 @@ class FGroupBox : public FFillLayout
 
 public:
 	// Construct
-	virtual bool Construct(const FPropertyTreeStringKey&) override;
+	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Arrange

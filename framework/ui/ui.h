@@ -51,7 +51,7 @@ public:
 	// Load a layout file
 	bool LoadLayout(const FString& Filename);
 	// Returns a loaded layout
-	const FPropertyTreeStringKey& GetLayout(const FStringHash& Name) const;
+	const FPropertyMapStringKey& GetLayout(const FStringHash& Name) const;
 
 	// Lock focus to the specified widget
 	void LockFocus(const FSharedPtr<FWidget>& Widget);
@@ -130,7 +130,7 @@ private:
 
 private:
 	// Loaded layouts
-	FMap<FStringHash, FPropertyTreeStringKey> m_Layouts;
+	FMap<FStringHash, FPropertyMapStringKey> m_Layouts;
 	// List of all dirty rectangles
 	FArrayPOD<FCanvasRect> m_InvalidatedRects;
 	// Queued events from other threads

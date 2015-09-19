@@ -27,12 +27,12 @@ FTabLayout::FTabLayout()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTabLayout::Construct(const FPropertyTreeStringKey& Properties)
+bool FTabLayout::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_BackgroundWidget->Construct(Properties.GetContainer("TABLAYOUT.BACKGROUND"));
+	m_BackgroundWidget->Construct(Properties.GetMap("TABLAYOUT.BACKGROUND"));
 	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ClickTab>(this));
 
 	return true;
@@ -84,7 +84,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
+void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
 	FString TabName = Properties.GetValue<FString>("LAYOUTTABNAME");
 

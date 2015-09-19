@@ -17,7 +17,7 @@ F_CLASS_REGISTER(FButton);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FButton::Construct(const FPropertyTreeStringKey& Properties)
+bool FButton::Construct(const FPropertyMapStringKey& Properties)
 {
 	const char* pTypeNames[] = { "standard", "toggle" };
 

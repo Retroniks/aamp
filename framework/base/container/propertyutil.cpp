@@ -166,28 +166,28 @@ FPropertyUtil::~FPropertyUtil()
 // Function:	ConvertStringToHashKeyNode
 // Description: N/A
 // ----------------------------------------------------------------
-static void ConvertStringToHashKeyNode(const FPropertyTreeStringKey::LNode& In, FPropertyTreeHashKey::LNode& rOut)
+static void ConvertStringToHashKeyNode(const FPropertyMapStringKey::LValue& In, FPropertyMapHashKey::LValue& rOut)
 {
 	if (In.IsProperty())
 	{
-		rOut = FPropertyTreeHashKey::LNode(new FProperty(In.GetProperty()));
+		rOut = FPropertyMapHashKey::LValue(new FProperty(In.GetProperty()));
 	}
-	else if (In.IsContainer())
+	else if (In.IsMap())
 	{
-		FPropertyTreeHashKey* pContainer = new FPropertyTreeHashKey;
-		FPropertyUtil::ConvertStringToHashKey(In.GetContainer(), *pContainer);
-		rOut = FPropertyTreeHashKey::LNode(pContainer);
+		FPropertyMapHashKey* pMap = new FPropertyMapHashKey;
+		FPropertyUtil::ConvertStringToHashKey(In.GetMap(), *pMap);
+		rOut = FPropertyMapHashKey::LValue(pMap);
 	}
 	else if (In.IsArray())
 	{
 		const auto pNodes = In.GetArray();
 		const auto nNodes = In.GetArrayLength();
-		auto pNodesCopy = new FPropertyTreeHashKey::LNode [nNodes];
+		auto pNodesCopy = new FPropertyMapHashKey::LValue [nNodes];
 
 		for (int i = 0; i < nNodes; i++)
 			ConvertStringToHashKeyNode(pNodes[i], pNodesCopy[i]);
 
-		rOut = FPropertyTreeHashKey::LNode(pNodesCopy, nNodes);
+		rOut = FPropertyMapHashKey::LValue(pNodesCopy, nNodes);
 	}
 }
 
@@ -195,13 +195,13 @@ static void ConvertStringToHashKeyNode(const FPropertyTreeStringKey::LNode& In, 
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTreeHashKey& rOut)
+void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPropertyMapHashKey& rOut)
 {
 	rOut.Clear();
 
 	for (auto It = In.GetIterator(); It; ++It)
 	{
-		FPropertyTreeHashKey::LNode Node;
+		FPropertyMapHashKey::LValue Node;
 		ConvertStringToHashKeyNode(*It, Node);
 		rOut.SetNode(It.GetKey(), Node);
 	}
@@ -211,28 +211,28 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPr
 // Name:		ConvertHashToStringKeyNode
 // Description: N/A
 // ----------------------------------------------------------------
-static void ConvertHashToStringKeyNode(const FPropertyTreeHashKey::LNode& In, FPropertyTreeStringKey::LNode& rOut)
+static void ConvertHashToStringKeyNode(const FPropertyMapHashKey::LValue& In, FPropertyMapStringKey::LValue& rOut)
 {
 	if (In.IsProperty())
 	{
-		rOut = FPropertyTreeStringKey::LNode(new FProperty(In.GetProperty()));
+		rOut = FPropertyMapStringKey::LValue(new FProperty(In.GetProperty()));
 	}
-	else if (In.IsContainer())
+	else if (In.IsMap())
 	{
-		FPropertyTreeStringKey* pContainer = new FPropertyTreeStringKey;
-		FPropertyUtil::ConvertHashToStringKey(In.GetContainer(), *pContainer);
-		rOut = FPropertyTreeStringKey::LNode(pContainer);
+		FPropertyMapStringKey* pMap = new FPropertyMapStringKey;
+		FPropertyUtil::ConvertHashToStringKey(In.GetMap(), *pMap);
+		rOut = FPropertyMapStringKey::LValue(pMap);
 	}
 	else if (In.IsArray())
 	{
 		const auto pNodes = In.GetArray();
 		const auto nNodes = In.GetArrayLength();
-		auto pNodesCopy = new FPropertyTreeStringKey::LNode [nNodes];
+		auto pNodesCopy = new FPropertyMapStringKey::LValue [nNodes];
 
 		for (int i = 0; i < nNodes; i++)
 			ConvertHashToStringKeyNode(pNodes[i], pNodesCopy[i]);
 
-		rOut = FPropertyTreeStringKey::LNode(pNodesCopy, nNodes);
+		rOut = FPropertyMapStringKey::LValue(pNodesCopy, nNodes);
 	}
 }
 
@@ -240,7 +240,7 @@ static void ConvertHashToStringKeyNode(const FPropertyTreeHashKey::LNode& In, FP
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut)
+void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPropertyMapStringKey& rOut)
 {
 	rOut.Clear();
 
@@ -250,7 +250,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FProp
 	{
 		Key.Format("%x", (uint)It.GetKey());
 
-		FPropertyTreeStringKey::LNode Node;
+		FPropertyMapStringKey::LValue Node;
 		ConvertHashToStringKeyNode(*It, Node);
 		rOut.SetNode(Key, Node);
 	}
@@ -260,7 +260,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyTreeHashKey& In, FProp
 // Name:		ReadINI
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rProperties)
+bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyMapStringKey& rProperties)
 {
 	FBlockFileReader File(Filename);
 	if (!File.IsReady())
@@ -268,7 +268,7 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 
 	rProperties.Clear();
 
-	FPropertyTreeStringKey* pSection = nullptr;
+	FPropertyMapStringKey* pSection = nullptr;
 
 	LScanner Scanner;
 	FString SectionName;
@@ -303,15 +303,15 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 					SectionName.RemoveAt(0);
 					SectionName.PopBack();
 
-					pSection = &rProperties.GetContainer(SectionName);
+					pSection = &rProperties.GetMap(SectionName);
 				}
 				break;
 			}
 
 			case T_ASSIGN_OPERATOR:
 			{
-				FPropertyTreeStringKey* pContainer = pSection ? pSection : &rProperties;
-		 		FProperty& rProperty = pContainer->GetProperty(Scanner.GetOutputPrev());
+				FPropertyMapStringKey* pMap = pSection ? pSection : &rProperties;
+		 		FProperty& rProperty = pMap->GetProperty(Scanner.GetOutputPrev());
 				Scanner.ParseNextLine(File);
 				rProperty.SetValue(Scanner.GetOutput());
 				break;
@@ -329,9 +329,9 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyTreeStringKey& rPr
 // Name:		WriteINI
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringKey& Properties)
+bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKey& Properties)
 {
-	const auto WriteProperty = [](FBlockFileWriter& rFile, const FPropertyTreeStringKey::LConstNodeIterator& It)
+	const auto WriteProperty = [](FBlockFileWriter& rFile, const FPropertyMapStringKey::LConstValueIterator& It)
 	{
 		if (It->IsProperty())
 		{
@@ -360,11 +360,11 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyTreeStringK
 	// Save containers
 	for (auto It = Properties.GetIterator(); It; ++It)
 	{
-		if (It->IsContainer())
+		if (It->IsMap())
 		{
 			FStreamUtil::WriteLine(File, "[" + It.GetKey() + "]");
 
-			for (auto PropertyIt = It->GetContainer().GetIterator(); PropertyIt; ++PropertyIt)
+			for (auto PropertyIt = It->GetMap().GetIterator(); PropertyIt; ++PropertyIt)
 				WriteProperty(File, PropertyIt);
 
 			FStreamUtil::WriteNewLine(File);
@@ -516,35 +516,35 @@ static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Propert
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static void ReadBinaryPropertyNode(FInputStream& rStream, FPropertyNode<T>& rPropertyNode)
+static void ReadBinaryPropertyNode(FInputStream& rStream, FPropertyMapValue<T>& rPropertyNode)
 {
 	const int16 nCount = rStream.ReadLE<int16>();
 
 	if (nCount == -1)
 	{
-		// Container
-		FPropertyTree<T>* pContainer = new FPropertyTree<T>;
-		FPropertyUtil::ReadBinary(rStream, *pContainer);
-		rPropertyNode = FPropertyNode<T>(pContainer);
+		// Map
+		FPropertyMap<T>* pMap = new FPropertyMap<T>;
+		FPropertyUtil::ReadBinary(rStream, *pMap);
+		rPropertyNode = FPropertyMapValue<T>(pMap);
 	}
 	else if (nCount == 0)
 	{
 		// Property
 		FProperty* pProperty = new FProperty;
 		ReadBinaryProperty(rStream, *pProperty);
-		rPropertyNode = FPropertyNode<T>(pProperty);
+		rPropertyNode = FPropertyMapValue<T>(pProperty);
 	}
 	else
 	{
 		// Array
 		F_ASSERT(nCount > 0);
 
-		FPropertyNode<T>* pArray = new FPropertyNode<T> [nCount];
+		FPropertyMapValue<T>* pArray = new FPropertyMapValue<T> [nCount];
 
 		for (int i = 0; i < nCount; i++)
 			ReadBinaryPropertyNode(rStream, pArray[i]);
 
-		rPropertyNode = FPropertyNode<T>(pArray, nCount);
+		rPropertyNode = FPropertyMapValue<T>(pArray, nCount);
 	}
 }
 
@@ -553,12 +553,12 @@ static void ReadBinaryPropertyNode(FInputStream& rStream, FPropertyNode<T>& rPro
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static void WriteBinaryPropertyNode(FOutputStream& rStream, const FPropertyNode<T>& PropertyNode)
+static void WriteBinaryPropertyNode(FOutputStream& rStream, const FPropertyMapValue<T>& PropertyNode)
 {
-	if (PropertyNode.IsContainer())
+	if (PropertyNode.IsMap())
 	{
 		rStream.WriteLE<int16>(-1); // Magic for a container
-		FPropertyUtil::WriteBinary(rStream, PropertyNode.GetContainer());
+		FPropertyUtil::WriteBinary(rStream, PropertyNode.GetMap());
 	}
 	else if (PropertyNode.IsProperty())
 	{
@@ -582,7 +582,7 @@ static void WriteBinaryPropertyNode(FOutputStream& rStream, const FPropertyNode<
 // Name:		ReadBinary
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rProperties)
+bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyMapHashKey& rProperties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -597,7 +597,7 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rPro
 	{
 		const uint32 Key = rStream.ReadLE<uint32>();
 
-		FPropertyTreeHashKey::LNode Node;
+		FPropertyMapHashKey::LValue Node;
 		ReadBinaryPropertyNode(rStream, Node);
 
 		rProperties.SetNode(Key, Node);
@@ -610,7 +610,7 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyTreeHashKey& rPro
 // Name:		WriteBinary
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyTreeHashKey& Properties)
+bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyMapHashKey& Properties)
 {
 	if (!rStream.IsReady())
 		return false;

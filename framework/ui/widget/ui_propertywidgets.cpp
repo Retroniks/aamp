@@ -24,7 +24,7 @@ class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
 	F_CLASS_DECLARE(FPropertyWidgetConstraint_Clamp, FPropertyWidgetConstraint);
 
 public:
-	virtual bool Construct(const FPropertyTreeStringKey& Template) override
+	virtual bool Construct(const FPropertyMapStringKey& Template) override
 	{
 		if (!Template.IsProperty("MIN"))
 		{
@@ -457,7 +457,7 @@ bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 // Function:	SetWidgetProperties
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetFloat::SetWidgetProperties(const FPropertyTreeStringKey& Properties)
+bool FPropertyWidgetFloat::SetWidgetProperties(const FPropertyMapStringKey& Properties)
 {
 	Properties.GetValue("MOUSESENSITIVITY", m_MouseSensitivity);
 
@@ -565,7 +565,7 @@ FPropertyWidgetComboBox::~FPropertyWidgetComboBox()
 // Function:	SetWidgetProperties
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyTreeStringKey& Propeties)
+bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyMapStringKey& Propeties)
 {
 	FArray<FString> Values;
 

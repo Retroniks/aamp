@@ -24,7 +24,7 @@ public:
 	};
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeStringKey&) override;
+	virtual bool Construct(const FPropertyMapStringKey&) override;
 
 protected:
 	LSplitPosition m_SplitPosition;
@@ -35,7 +35,7 @@ protected:
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSplitLayout::Construct(const FPropertyTreeStringKey& Properties)
+bool FSplitLayout::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

@@ -39,7 +39,7 @@ FScrollBar::FScrollBar()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FScrollBar::Construct(const FPropertyTreeStringKey& Properties)
+bool FScrollBar::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

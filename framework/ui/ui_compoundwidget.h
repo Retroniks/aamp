@@ -18,9 +18,9 @@ class FCompoundWidget : public FWidget
 
 public:
 	// Construct widget
-	virtual bool Construct(const FPropertyTreeStringKey&) override;
+	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Adds a child widget
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyTreeStringKey&) { }
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyMapStringKey&) { }
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const pure;
 
@@ -38,7 +38,7 @@ class FCompoundWidgetSingle : public FCompoundWidget
 
 public:
 	// Set the child
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties) override;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties) override;
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const override;
 
@@ -63,7 +63,7 @@ class FCompoundWidgetLinear : public FCompoundWidget
 
 public:
 	// Adds a child
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties) override;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties) override;
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const override { rArray = m_Children; }
 
@@ -98,7 +98,7 @@ class FCompoundWidgetMapped : public FCompoundWidget
 
 public:
 	// Adds a child
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties) override;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties) override;
 	// Returns all child widgets
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const override;
 

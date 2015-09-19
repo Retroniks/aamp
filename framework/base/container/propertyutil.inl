@@ -9,7 +9,7 @@
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rProperties, LLoadContext* pContext)
+bool FPropertyUtil::ReadText(const FString& Filename, FPropertyMap<T>& rProperties, LLoadContext* pContext)
 {
 	FBlockFileReader File(Filename);
 	if (!File.IsReady())
@@ -27,7 +27,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 	FString LastIdentifier;
 	FProperty::LType LastType = FProperty::T_UNASSIGNED;
 	FArray<FProperty> PendingPropertyArray;
-	FArray<FPropertyTree<T>*> Stack;
+	FArray<FPropertyMap<T>*> Stack;
 
 	int ExpectedTokens = T_STRUCT | T_DATATYPE | T_JOIN;
 	bool bPropertyArrayDeclaration = false;
@@ -144,9 +144,9 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 				Key = T::GenerateSequential(ms_SequentialKey++);
 			}
 
-			FPropertyTree<T>* pSubContainer = new FPropertyTree<T>;
-			Stack.GetLast()->SetContainer(Key, pSubContainer);
-			Stack.PushBack(pSubContainer);
+			FPropertyMap<T>* pSubMap = new FPropertyMap<T>;
+			Stack.GetLast()->SetMap(Key, pSubMap);
+			Stack.PushBack(pSubMap);
 
 			break;
 		}
@@ -183,9 +183,9 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 
 			// Make a copy of all properties in the array
 			const int nProperties = PendingPropertyArray.GetNum();
-			FPropertyNode<T>* pArray = new FPropertyNode<T>[nProperties];
+			FPropertyMapValue<T>* pArray = new FPropertyMapValue<T> [nProperties];
 			for (int i = 0; i < nProperties; i++)
-				pArray[i] = FPropertyNode<T>(new FProperty(PendingPropertyArray[i]));
+				pArray[i] = FPropertyMapValue<T>(new FProperty(PendingPropertyArray[i]));
 
 			// Set array
 			Stack.GetLast()->SetArray(LastIdentifier, pArray, nProperties);
@@ -223,7 +223,7 @@ bool FPropertyUtil::ReadText(const FString& Filename, FPropertyTree<T>& rPropert
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Container, int Indentation)
+bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyMap<T>& Map, int Indentation)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -232,7 +232,7 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Co
 	bool bExtraNewline = false;
 
 	// Write properties
-	for (auto It = Container.GetIterator(); It; ++It)
+	for (auto It = Map.GetIterator(); It; ++It)
 	{
 		if (It->IsProperty())
 		{
@@ -277,19 +277,22 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Co
 	}
 
 	// Write containers
-	if (bExtraNewline && Container.GetNumContainers() > 0)
-		FStreamUtil::WriteNewLine(rStream);
-
-	for (auto It = Container.GetIterator(); It; ++It)
+	for (auto It = Map.GetIterator(); It; ++It)
 	{
-		if (It->IsContainer())
+		if (It->IsMap())
 		{
+			if (bExtraNewline)
+			{
+				FStreamUtil::WriteNewLine(rStream);
+				bExtraNewline = false;
+			}
+
 			WriteNewLine(rStream, Indentation);
 			FStreamUtil::WriteString(rStream, "struct " + It.GetKey());
 			WriteNewLine(rStream, Indentation);
 			FStreamUtil::WriteString(rStream, "{");
 
-			WriteText(rStream, It->GetContainer(), Indentation + 1);
+			WriteText(rStream, It->GetMap(), Indentation + 1);
 
 			WriteNewLine(rStream, Indentation);
 			FStreamUtil::WriteString(rStream, "}");
@@ -304,7 +307,7 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyTree<T>& Co
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, typename T2>
-FRect<T2> FPropertyUtil::ParseRect(const FPropertyTree<T>& Properties, const T& Key, const FRect<T2>& Default)
+FRect<T2> FPropertyUtil::ParseRect(const FPropertyMap<T>& Properties, const T& Key, const FRect<T2>& Default)
 {
 	if (Properties.IsProperty(Key))
 	{
@@ -328,7 +331,7 @@ FRect<T2> FPropertyUtil::ParseRect(const FPropertyTree<T>& Properties, const T& 
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, typename T2>
-FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyTree<T>& Properties, const T& Key, const FMargin<T2>& Default)
+FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyMap<T>& Properties, const T& Key, const FMargin<T2>& Default)
 {
 	if (Properties.IsProperty(Key))
 	{
@@ -378,7 +381,7 @@ FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyTree<T>& Properties, const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, typename T2>
-T2 FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, const T2& DefaultValue)
+T2 FPropertyUtil::GetAndSetValue(FPropertyMap<T>& rProperties, const T& Key, const T2& DefaultValue)
 {
 	T2 Value;
 
@@ -394,10 +397,10 @@ T2 FPropertyUtil::GetAndSetValue(FPropertyTree<T>& rProperties, const T& Key, co
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyTree<T>& Container, int Indentation)
+bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyMap<T>& Map, int Indentation)
 {
 	FBlockFileWriter File(Filename);
-	return WriteText(File, Container, Indentation);
+	return WriteText(File, Map, Indentation);
 }
 
 // ----------------------------------------------------------------
@@ -405,13 +408,13 @@ bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyTree<T>& C
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString& Key)
+bool FPropertyUtil::DoJoin(const FArray<FPropertyMap<T>*>& Stack, const FString& Key)
 {
 	for (int i = Stack.GetNum() - 2; i >= 0; i--)
 	{
-		if (Stack[i]->IsContainer(Key))
+		if (Stack[i]->IsMap(Key))
 		{
-			const FPropertyTree<T>& Super = Stack[i]->GetContainer(Key);
+			const FPropertyMap<T>& Super = Stack[i]->GetMap(Key);
 			Stack.GetLast()->Join(Super);
 
 			return true;
@@ -426,14 +429,14 @@ bool FPropertyUtil::DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FPropertyUtil::DoJoinFile(FPropertyTree<T>& rProperties, const FString& Filename, LLoadContext* pContext)
+bool FPropertyUtil::DoJoinFile(FPropertyMap<T>& rProperties, const FString& Filename, LLoadContext* pContext)
 {
 	// Join child from other registry file
 	FString JoinFilename = pContext->m_Path + Filename;
 
 	if (FFileSystem::FileExist(JoinFilename))
 	{
-		FPropertyTree<T> ParentProperties;
+		FPropertyMap<T> ParentProperties;
 		if (ReadText(JoinFilename, ParentProperties, pContext))
 			rProperties.Join(ParentProperties);
 

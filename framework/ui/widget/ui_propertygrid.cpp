@@ -70,7 +70,7 @@ FPropertyGrid::~FPropertyGrid()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyGrid::Construct(const FPropertyTreeStringKey& Properties)
+bool FPropertyGrid::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -104,7 +104,7 @@ void FPropertyGrid::Clear()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyGrid::Create(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties)
+void FPropertyGrid::Create(const FPropertyMapStringKey& Template, const FPropertyMapStringKey& ChangedProperties)
 {
 	m_TreeWidget->Clear();
 	m_DefaultProperties.Clear();
@@ -114,8 +114,8 @@ void FPropertyGrid::Create(const FPropertyTreeStringKey& Template, const FProper
 
 	for (auto It = Template.GetIterator(); It; ++It)
 	{
-		if (It->IsContainer())
-			AddPropertyWidgetFromTemplate(It->GetContainer(), Parent);
+		if (It->IsMap())
+			AddPropertyWidgetFromTemplate(It->GetMap(), Parent);
 	}
 }
 
@@ -123,7 +123,7 @@ void FPropertyGrid::Create(const FPropertyTreeStringKey& Template, const FProper
 // Function:	AddPropertyWidgetFromTemplate
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
+void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
 {
 	FString Key;
 	FString DisplayName;
@@ -167,9 +167,9 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 		{
 			FSharedPtr<FPropertyWidget> PropertyWidget;
 
-			if (Template.IsContainer(F_TEMPLATE_KEY_WIDGET))
+			if (Template.IsMap(F_TEMPLATE_KEY_WIDGET))
 			{
-				const auto& WidgetProperties = Template.GetContainer(F_TEMPLATE_KEY_WIDGET);
+				const auto& WidgetProperties = Template.GetMap(F_TEMPLATE_KEY_WIDGET);
 
 				FString WidgetType;
 				F_VERIFY(WidgetProperties.GetValue(F_TEMPLATE_KEY_WIDGET_TYPE, WidgetType));
@@ -199,9 +199,9 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& 
 			}
 
 			// Create constraint if any
-			if (Template.IsContainer(F_TEMPLATE_KEY_CONSTRAINT))
+			if (Template.IsMap(F_TEMPLATE_KEY_CONSTRAINT))
 			{
-				const auto& ConstraintProperties = Template.GetContainer(F_TEMPLATE_KEY_CONSTRAINT);
+				const auto& ConstraintProperties = Template.GetMap(F_TEMPLATE_KEY_CONSTRAINT);
 
 				FString ConstraintType;
 				F_VERIFY(ConstraintProperties.GetValue(F_TEMPLATE_KEY_CONSTRAINT_TYPE, ConstraintType));

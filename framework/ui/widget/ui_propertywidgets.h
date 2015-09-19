@@ -25,7 +25,7 @@ class FPropertyWidgetConstraint : public FClass
 
 public:
 	// Construct constraint
-	virtual bool Construct(const FPropertyTreeStringKey&) pure;
+	virtual bool Construct(const FPropertyMapStringKey&) pure;
 	// Apply constraint
 	virtual void ApplyConstraint(FProperty&) pure;
 };
@@ -54,7 +54,7 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	// Initialize widget
-	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&) { return true; }
+	virtual bool SetWidgetProperties(const FPropertyMapStringKey&) { return true; }
 	// Callback when a property is changed
 	virtual void OnPropertyChanged();
 	// Returns true the value widget is expanded across the entire property field
@@ -179,7 +179,7 @@ public:
 	virtual bool OnMouseMove(const FInputState&) override;
 
 	// Initialize widget
-	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&) override;
+	virtual bool SetWidgetProperties(const FPropertyMapStringKey&) override;
 
 private:
 	bool m_bLocked;
@@ -225,7 +225,7 @@ public:
 	~FPropertyWidgetComboBox();
 
 	// Initialize widget
-	virtual bool SetWidgetProperties(const FPropertyTreeStringKey&) override;
+	virtual bool SetWidgetProperties(const FPropertyMapStringKey&) override;
 	// Returns the check box
 	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 

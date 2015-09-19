@@ -129,7 +129,7 @@ FDiskBrowser::~FDiskBrowser()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FDiskBrowser::Construct(const FPropertyTreeStringKey& Properties)
+bool FDiskBrowser::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

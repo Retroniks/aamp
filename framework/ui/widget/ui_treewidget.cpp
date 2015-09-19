@@ -89,7 +89,7 @@ FTreeWidget::FTreeWidget()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Construct(const FPropertyTreeStringKey& Properties)
+bool FTreeWidget::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
@@ -171,7 +171,7 @@ bool FTreeWidget::OnMouseDblClick(const FInputState& InputState, int Button)
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey&)
+void FTreeWidget::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey&)
 {
 	if (m_RootWidget)
 		AddChild(Widget);

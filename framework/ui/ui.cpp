@@ -376,7 +376,7 @@ void FUserInterface::StopTextInput()
 // ----------------------------------------------------------------
 bool FUserInterface::LoadLayout(const FString& Filename)
 {
-	FPropertyTreeStringKey Properties;
+	FPropertyMapStringKey Properties;
 
 	if (FPropertyUtil::ReadText(Filename, Properties))
 	{
@@ -397,7 +397,7 @@ bool FUserInterface::LoadLayout(const FString& Filename)
 // Function:	GetLayout
 // Description: N/A
 // ----------------------------------------------------------------
-const FPropertyTreeStringKey& FUserInterface::GetLayout(const FStringHash& Name) const
+const FPropertyMapStringKey& FUserInterface::GetLayout(const FStringHash& Name) const
 {
 	auto It = m_Layouts.Find(Name);
 	F_ASSERT2(It.IsValid(), "Layout was not found");

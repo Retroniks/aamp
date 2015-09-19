@@ -58,13 +58,13 @@ public:
 	~FTreeWidget() { }
 
 	// Construct widget
-	virtual bool Construct(const FPropertyTreeStringKey&) override;
+	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override;
 	// Adds a child widget
-	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey&) override;
+	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey&) override;
 	// Returns all children
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const override;
 	// Computes the desired size

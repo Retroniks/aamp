@@ -21,15 +21,15 @@ class FWidgetEvent_PropertyChanged : public FWidgetEvent
 	F_CLASS_DECLARE(FWidgetEvent_PropertyChanged, FWidgetEvent);
 
 public:
-	FWidgetEvent_PropertyChanged(const FPropertyTreeStringKey& ChangedProperties, const FStringKey& ChangedKey) : m_pChangedProperties(&ChangedProperties), m_pChangedKey(&ChangedKey) { }
+	FWidgetEvent_PropertyChanged(const FPropertyMapStringKey& ChangedProperties, const FStringKey& ChangedKey) : m_pChangedProperties(&ChangedProperties), m_pChangedKey(&ChangedKey) { }
 
 	// Return changed properties
-	const FPropertyTreeStringKey& GetChangedProperties() const { return *m_pChangedProperties; }
+	const FPropertyMapStringKey& GetChangedProperties() const { return *m_pChangedProperties; }
 	// Return the key of the property that was changed
 	const FStringKey& GetChangedKey() const { return *m_pChangedKey; }
 
 private:
-	FPropertyTreeStringKey const* m_pChangedProperties;
+	FPropertyMapStringKey const* m_pChangedProperties;
 	FStringKey const* m_pChangedKey;
 };
 
@@ -46,7 +46,7 @@ public:
 	~FPropertyGrid();
 
 	// Construct property grid
-	virtual bool Construct(const FPropertyTreeStringKey& Properties) override;
+	virtual bool Construct(const FPropertyMapStringKey& Properties) override;
 	// Arrange tree
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Return m_TreeWidget
@@ -57,7 +57,7 @@ public:
 	// Clear
 	void Clear();
 	// Set template, default values and create widgets
-	void Create(const FPropertyTreeStringKey& Template, const FPropertyTreeStringKey& ChangedProperties);
+	void Create(const FPropertyMapStringKey& Template, const FPropertyMapStringKey& ChangedProperties);
 
 	// Set the value of an existing property
 	void SetProperty(const FString& Key, const FProperty& Property);
@@ -70,13 +70,13 @@ public:
 
 private:
 	// Add a property from the template
-	void AddPropertyWidgetFromTemplate(const FPropertyTreeStringKey& Template, FSharedPtr<FTreeWidget>& rParent);
+	void AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& Template, FSharedPtr<FTreeWidget>& rParent);
 
 private:
 	// These are the default properties from the template
-	FPropertyTreeStringKey m_DefaultProperties;
+	FPropertyMapStringKey m_DefaultProperties;
 	// These are all changed properties, empty if all are set to default
-	FPropertyTreeStringKey m_ChangedProperties;
+	FPropertyMapStringKey m_ChangedProperties;
 	// Tree widget
 	FSharedPtr<FTreeWidget> m_TreeWidget;	
 	// Event to trigger when a property is changed

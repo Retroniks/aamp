@@ -167,7 +167,7 @@ FSelectableWidgetGroup::FSelectableWidgetGroup()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidgetGroup::Construct(const FPropertyTreeStringKey& Properties)
+bool FSelectableWidgetGroup::Construct(const FPropertyMapStringKey& Properties)
 {
 	const char* ppSelectFlagStrings[] = { "multiselect", nullptr };
 

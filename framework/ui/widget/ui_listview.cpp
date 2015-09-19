@@ -29,13 +29,13 @@ FListView::FListView()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FListView::Construct(const FPropertyTreeStringKey& Properties)
+bool FListView::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_StackLayout->Construct(Properties.GetContainer("LISTVIEW.STACKLAYOUT"));
-	m_VerticalScrollBar->Construct(Properties.GetContainer("LISTVIEW.SCROLLBAR"));
+	m_StackLayout->Construct(Properties.GetMap("LISTVIEW.STACKLAYOUT"));
+	m_VerticalScrollBar->Construct(Properties.GetMap("LISTVIEW.SCROLLBAR"));
 
 	return true;
 }
@@ -55,7 +55,7 @@ void FListView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyTreeStringKey& Properties)
+void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
 	m_StackLayout->AddChildFromProperties(Widget, Properties);
 }

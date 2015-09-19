@@ -30,7 +30,7 @@ FPopupWindow::~FPopupWindow()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPopupWindow::Construct(const FPropertyTreeStringKey& Properties)
+bool FPopupWindow::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

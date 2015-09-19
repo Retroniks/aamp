@@ -46,7 +46,7 @@ public:
 	~FUIBrush() { }
 
 	// Load
-	void Load(const FPropertyTreeHashKey&);
+	void Load(const FPropertyMapHashKey&);
 
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
@@ -119,7 +119,7 @@ struct FStyle
 	~FStyle();
 
 	// Load from property tree
-	void Load(const FPropertyTreeHashKey&);
+	void Load(const FPropertyMapHashKey&);
 
 	// Font to use
 	FHashKey m_FontName;

@@ -25,7 +25,7 @@ const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-void FUIBrush::Load(const FPropertyTreeHashKey& Properties)
+void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 {
 	const char* ppBrushTypeTable[] = { "unscaled", "tile", "box", "outerborder", nullptr };
 
@@ -194,7 +194,7 @@ FStyle::~FStyle()
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-void FStyle::Load(const FPropertyTreeHashKey& Properties)
+void FStyle::Load(const FPropertyMapHashKey& Properties)
 {
 	const FCanvasMargin DefaultMargin;
 
@@ -228,7 +228,7 @@ void FStyle::Load(const FPropertyTreeHashKey& Properties)
 // ----------------------------------------------------------------
 bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
-	FPropertyTreeHashKey Properties;
+	FPropertyMapHashKey Properties;
 
 	if (!FPropertyUtil::ReadText(Filename, Properties))
 		return false;
@@ -241,7 +241,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 	// Load color palette
 	{
-		const FPropertyTreeHashKey& Palette = Properties.GetContainer("PALETTE");
+		const FPropertyMapHashKey& Palette = Properties.GetMap("PALETTE");
 		ivec4 Color;
 
 		for (auto It = Palette.GetIterator(); It; ++It)
@@ -255,19 +255,19 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 	// Load typefaces
 	{
-		const FPropertyTreeHashKey& FontProperties = Properties.GetContainer("FONTS");
+		const FPropertyMapHashKey& FontProperties = Properties.GetMap("FONTS");
 
 		for (auto It = FontProperties.GetIterator(); It; ++It)
 		{
-			F_ASSERT(It->IsContainer());
-			const auto& Container = It->GetContainer();
+			F_ASSERT(It->IsMap());
+			const auto& Map = It->GetMap();
 
 			FString TypeFaceFilename;
-			if (!Container.GetValue("FILENAME", TypeFaceFilename))
+			if (!Map.GetValue("FILENAME", TypeFaceFilename))
 				continue;
 
 			int Size;
-			if (!Container.GetValue("SIZE", Size))
+			if (!Map.GetValue("SIZE", Size))
 				continue;
 
 			auto TypeFace = pfnTypeFaceLoader(TypeFaceFilename);
@@ -288,12 +288,12 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 		m_Texture = FGpuTexture::NewUniquePtr();
 
-		const FPropertyTreeHashKey& Brushes = Properties.GetContainer("BRUSHES");
+		const FPropertyMapHashKey& Brushes = Properties.GetMap("BRUSHES");
 		for (auto It = Brushes.GetIterator(); It; ++It)
 		{
-			F_ASSERT(It->IsContainer());
+			F_ASSERT(It->IsMap());
 
-			const FPropertyTreeHashKey& BrushProperties = It->GetContainer();
+			const FPropertyMapHashKey& BrushProperties = It->GetMap();
 
 			FUIBrush Brush;
 			FString BitmapFile;
@@ -330,13 +330,13 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 	// Load styles
 	{
-		const FPropertyTreeHashKey& Styles = Properties.GetContainer("STYLES");
+		const FPropertyMapHashKey& Styles = Properties.GetMap("STYLES");
 		for (auto It = Styles.GetIterator(); It; ++It)
 		{
-			F_ASSERT(It->IsContainer());
+			F_ASSERT(It->IsMap());
 
 			FStyle Style;
-			Style.Load(It->GetContainer());
+			Style.Load(It->GetMap());
 
 			m_Styles[It.GetKey()] = Style;
 		}

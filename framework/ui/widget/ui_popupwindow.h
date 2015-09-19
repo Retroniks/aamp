@@ -29,7 +29,7 @@ public:
 	~FPopupWindow();
 
 	// Construct
-	virtual bool Construct(const FPropertyTreeStringKey&) override;
+	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) override;
 	// Called when a key is pressed which is not considered as text input

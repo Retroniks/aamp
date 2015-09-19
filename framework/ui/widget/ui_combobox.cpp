@@ -34,7 +34,7 @@ FComboBox::~FComboBox()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FComboBox::Construct(const FPropertyTreeStringKey& Properties)
+bool FComboBox::Construct(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Construct(Properties))
 		return false;

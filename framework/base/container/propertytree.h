@@ -12,79 +12,81 @@
 #include "property.h"
 
 template <typename TKey>
-class FPropertyTree;
+class FPropertyMap;
 
 // ----------------------------------------------------------------
-// Class:		FPropertyNode
+// Class:		FPropertyMapValue
 // Description: Can either be a container, property or array of nodes
 // ----------------------------------------------------------------
 template <typename TKey>
-class FPropertyNode
+class FPropertyMapValue
 {
 public:
 	// Construct empty
-	FPropertyNode() : m_pContainer(nullptr), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
-	// Construct container node
-	FPropertyNode(FPropertyTree<TKey>* pContainer) : m_pContainer(pContainer), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
+	FPropertyMapValue() : m_pMap(nullptr), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
 	// Construct property node
-	FPropertyNode(FProperty* pProperty) : m_pContainer(nullptr), m_pArray(nullptr), m_pProperty(pProperty), m_nArrayLength(0) { }
-	// Construct property array node
-	FPropertyNode(FPropertyNode<TKey>* pArray, int nArrayLength) : m_pContainer(nullptr), m_pArray(pArray), m_pProperty(nullptr), m_nArrayLength(nArrayLength) { }
+	FPropertyMapValue(FProperty* pProperty) : m_pMap(nullptr), m_pArray(nullptr), m_pProperty(pProperty), m_nArrayLength(0) { }
+	// Construct map node
+	FPropertyMapValue(FPropertyMap<TKey>* pMap) : m_pMap(pMap), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
+	// Construct array node
+	FPropertyMapValue(FPropertyMapValue<TKey>* pArray, int nArrayLength) : m_pMap(nullptr), m_pArray(pArray), m_pProperty(nullptr), m_nArrayLength(nArrayLength) { }
 
 	// Delete contents
 	void Delete();
 	// Clone node
-	FPropertyNode<TKey> Clone() const;
+	FPropertyMapValue<TKey> Clone() const;
 
-	// Returns true if this is a container node
-	bool IsContainer() const { return m_pContainer != nullptr; }
 	// Returns true if this is a property node
 	bool IsProperty() const { return m_pProperty != nullptr; }
+	// Returns true if this is a map node
+	bool IsMap() const { return m_pMap != nullptr; }
 	// Returns true if this is an array node
 	bool IsArray() const { return m_pArray != nullptr && m_nArrayLength > 0; }
 
-	// Returns a read-write pointer to the container
-	FPropertyTree<TKey>& GetContainer() { F_ASSERT(IsContainer()); return *m_pContainer; }
-	// Returns a read-only pointer to the container
-	const FPropertyTree<TKey>& GetContainer() const { F_ASSERT(IsContainer()); return *m_pContainer; }
 	// Returns a read-write pointer to the property
 	FProperty& GetProperty() { F_ASSERT(IsProperty()); return *m_pProperty; }
 	// Returns a read-only pointer to the property
 	const FProperty& GetProperty() const { F_ASSERT(IsProperty()); return *m_pProperty; }
+
+	// Returns a read-write pointer to the map
+	FPropertyMap<TKey>& GetMap() { F_ASSERT(IsMap()); return *m_pMap; }
+	// Returns a read-only pointer to the map
+	const FPropertyMap<TKey>& GetMap() const { F_ASSERT(IsMap()); return *m_pMap; }
 	// Returns a read-write pointer to the first property node in an array
-	FPropertyNode* GetArray() { F_ASSERT(IsArray()); return m_pArray; }
+
+	FPropertyMapValue* GetArray() { F_ASSERT(IsArray()); return m_pArray; }
 	// Returns a read-only pointer to the first property node in an array
-	const FPropertyNode* GetArray() const { F_ASSERT(IsArray()); return m_pArray; }
+	const FPropertyMapValue* GetArray() const { F_ASSERT(IsArray()); return m_pArray; }
 	// Returns the length of the property array
 	int GetArrayLength() const { F_ASSERT(IsArray()); return m_nArrayLength; }
 
 	// Equality comparison
-	bool operator == (const FPropertyNode<TKey>&) const;
+	bool operator == (const FPropertyMapValue<TKey>&) const;
 	// Inequality comparison
-	bool operator != (const FPropertyNode<TKey>& Other) const { return !(*this == Other); }
+	bool operator != (const FPropertyMapValue<TKey>& Other) const { return !(*this == Other); }
 
 private:
-	FPropertyTree<TKey>* m_pContainer;
-	FPropertyNode<TKey>* m_pArray;
+	FPropertyMap<TKey>* m_pMap;
+	FPropertyMapValue<TKey>* m_pArray;
 	FProperty* m_pProperty;
 	int m_nArrayLength;
 };
 
 // ----------------------------------------------------------------
-// Function:	~FPropertyNode
+// Function:	~FPropertyMapValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyNode<TKey>::Delete()
+void FPropertyMapValue<TKey>::Delete()
 {
 	for (int i = 0; i < m_nArrayLength; i++)
 		m_pArray[i].Delete();
 
 	delete [] m_pArray;
 	delete m_pProperty;
-	delete m_pContainer;
+	delete m_pMap;
 
-	m_pContainer = nullptr;
+	m_pMap = nullptr;
 	m_pProperty = nullptr;
 	m_pArray = nullptr;
 	m_nArrayLength = 0;
@@ -95,15 +97,15 @@ void FPropertyNode<TKey>::Delete()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyNode<TKey> FPropertyNode<TKey>::Clone() const
+FPropertyMapValue<TKey> FPropertyMapValue<TKey>::Clone() const
 {
-	FPropertyNode<TKey> Copy;
+	FPropertyMapValue<TKey> Copy;
 
 	if (m_nArrayLength > 0)
 	{
 		// Clone property array
 		Copy.m_nArrayLength = m_nArrayLength;
-		Copy.m_pArray = new FPropertyNode<TKey> [m_nArrayLength];
+		Copy.m_pArray = new FPropertyMapValue<TKey> [m_nArrayLength];
 
 		for (int i = 0; i < m_nArrayLength; i++)
 			Copy.m_pArray[i] = m_pArray[i].Clone();
@@ -113,10 +115,10 @@ FPropertyNode<TKey> FPropertyNode<TKey>::Clone() const
 		// Clone property
 		Copy.m_pProperty = new FProperty(*m_pProperty);
 	}
-	else if (m_pContainer)
+	else if (m_pMap)
 	{
 		// Clone container
-		Copy.m_pContainer = new FPropertyTree<TKey>(*m_pContainer);
+		Copy.m_pMap = new FPropertyMap<TKey>(*m_pMap);
 	}
 
 	return Copy;
@@ -127,7 +129,7 @@ FPropertyNode<TKey> FPropertyNode<TKey>::Clone() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-bool FPropertyNode<TKey>::operator == (const FPropertyNode<TKey>& Other) const
+bool FPropertyMapValue<TKey>::operator == (const FPropertyMapValue<TKey>& Other) const
 {
 	if (m_nArrayLength > 0)
 	{
@@ -148,93 +150,91 @@ bool FPropertyNode<TKey>::operator == (const FPropertyNode<TKey>& Other) const
 		// Compare property
 		return Other.m_pProperty != nullptr && *m_pProperty == *Other.m_pProperty;
 	}
-	else if (m_pContainer)
+	else if (m_pMap)
 	{
 		// Compare container
-		return Other.m_pContainer != nullptr && *m_pContainer == *Other.m_pContainer;
+		return Other.m_pMap != nullptr && *m_pMap == *Other.m_pMap;
 	}
 
 	// Other must be empty to be equal now
-	return Other.m_nArrayLength == 0 && Other.m_pProperty == nullptr && Other.m_pContainer == nullptr;
+	return Other.m_nArrayLength == 0 && Other.m_pProperty == nullptr && Other.m_pMap == nullptr;
 }
 
 // ----------------------------------------------------------------
-// Class:		FPropertyTree
-// Description: Container with keys and values
+// Class:		FPropertyMap
+// Description: Map with keys and values
 // ----------------------------------------------------------------
 template <typename TKey>
-class FPropertyTree
+class FPropertyMap
 {
 public:
 	typedef const TKey& LKeyCRef;
-	typedef FPropertyNode<TKey> LNode;
-	typedef typename FMap<TKey, LNode>::LIterator LNodeIterator;
-	typedef typename FMap<TKey, LNode>::LConstIterator LConstNodeIterator;
+	typedef FPropertyMapValue<TKey> LValue;
+	typedef typename FMap<TKey, LValue>::LIterator LValueIterator;
+	typedef typename FMap<TKey, LValue>::LConstIterator LConstValueIterator;
 
 public:
-	FPropertyTree();
-	FPropertyTree(const FPropertyTree<TKey>&);
-	FPropertyTree(FPropertyTree<TKey>&&);
-	~FPropertyTree();
+	FPropertyMap();
+	FPropertyMap(const FPropertyMap<TKey>&);
+	FPropertyMap(FPropertyMap<TKey>&&);
+	~FPropertyMap();
 
 	// Clear
 	void Clear();
 	// Join with parent container. Properties existing in both containers is untouched
-	void Join(const FPropertyTree<TKey>&);
+	void Join(const FPropertyMap<TKey>&);
 
-	// Replace node at the specified key. Do not delete the supplied node
-	void SetNode(LKeyCRef Key, const LNode&);
-	// Replace node at the specified key with a property. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
+	// Replace value at the specified key. Do not delete the supplied node
+	void SetNode(LKeyCRef Key, const LValue&);
+	// Replace value at the specified key with a property. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
 	void SetProperty(LKeyCRef Key, FProperty*);
-	// Replace node at the specified key with a property. A copy will be made of the supplied property
+	// Replace value at the specified key with a property. A copy will be made of the supplied property
 	void SetProperty(LKeyCRef Key, const FProperty&);
-	// Replace node at the specified key with a container. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
-	void SetContainer(LKeyCRef Key, FPropertyTree*);
-	// Replace node at the specified key with a container. A copy will be made of the supplied container
-	void SetContainer(LKeyCRef Key, const FPropertyTree&);
-	// Replace node at the specified key with an array. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
-	void SetArray(LKeyCRef Key, LNode*, int nArrayLength);
+	// Replace value at the specified key with a sub-map. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
+	void SetMap(LKeyCRef Key, FPropertyMap*);
+	// Replace value at the specified key with a sub-map. A copy will be made of the supplied container
+	void SetMap(LKeyCRef Key, const FPropertyMap&);
+	// Replace value at the specified key with an array. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
+	void SetArray(LKeyCRef Key, LValue*, int nArrayLength);
 
 	// Remove node
 	bool Remove(LKeyCRef Key);
-	// Removes all containers
-	void RemoveAllContainers();
+	// Removes all values that are sub-maps
+	void RemoveAllMapValues();
 	// Remove property
-	LNodeIterator Remove(const LNodeIterator& It);
+	LValueIterator Remove(const LValueIterator& It);
 
 	// Returns a pointer to the specified node or nullptr if not found
-	LNode* GetNode(LKeyCRef Key);
+	LValue* GetNode(LKeyCRef Key);
 	// Returns a const reference to the specified property or nullptr if not found
-	const LNode* GetNode(LKeyCRef Key) const;
+	const LValue* GetNode(LKeyCRef Key) const;
 	// Returns a reference to the specified property. If not existing a new property will be created
 	FProperty& GetProperty(LKeyCRef Key);
 	// Returns a const reference to the specified property
 	const FProperty& GetProperty(LKeyCRef Key) const;
 	// Returns a reference to the specified container. If not existing a new container will be created
-	FPropertyTree& GetContainer(LKeyCRef Key);
+	FPropertyMap& GetMap(LKeyCRef Key);
 	// Returns a const reference to the specified container or an empty container if not found
-	const FPropertyTree& GetContainer(LKeyCRef Key) const;
+	const FPropertyMap& GetMap(LKeyCRef Key) const;
 	// Returns a pointer to the container at the specified path (ROOT:FOO:BAR) or inserts empty containers if not found
-	FPropertyTree& GetContainerFromPath(LKeyCRef Path);
+	FPropertyMap& GetMapFromPath(LKeyCRef Path);
 	// Returns a const reference to the container at the specified path (ROOT:FOO:BAR) or an empty container if not found
-	const FPropertyTree& GetContainerFromPath(LKeyCRef Path) const;
+	const FPropertyMap& GetMapFromPath(LKeyCRef Path) const;
 	// Returns a read-write iterator
-	LNodeIterator GetIterator() { return m_Nodes.GetIterator(); }
+	LValueIterator GetIterator() { return m_Nodes.GetIterator(); }
 	// Returns a read-only iterator
-	LConstNodeIterator GetIterator() const { return m_Nodes.GetIterator(); }
+	LConstValueIterator GetIterator() const { return m_Nodes.GetIterator(); }
 	// Get a property value in a string format and returns true on success
 	bool GetValueAsString(LKeyCRef Key, FString& rValue) const;
 	// Returns the number of nodes
 	int GetNumNodes() const { return m_Nodes.GetNum(); }
-	// Returns the number of nodes that are subcontainers
-	int GetNumContainers() const;
 
 	// Returns true if the number of properties and subcontainer are zero
 	bool IsEmpty() const { return m_Nodes.IsEmpty(); }
 	// Returns true if the specified key is used
 	bool IsKeyUsed(LKeyCRef Key) const { return m_Nodes.Find(Key).IsValid(); }
 	// Returns true if the specified key is a container
-	bool IsContainer(LKeyCRef Key) const;
+	bool IsMap(LKeyCRef Key) const;
 	// Returns true if the specified key is a property
 	bool IsProperty(LKeyCRef Key) const;
 	// Returns true if the specified key is an array
@@ -262,60 +262,60 @@ public:
 	template <typename TEnum> TEnum ParseEnum(LKeyCRef Key, const char** ppTbl, TEnum Default, int Base = 0) const;
 
 	// Copies the content of another property tree structure
-	void operator = (const FPropertyTree<TKey>&);
+	void operator = (const FPropertyMap<TKey>&);
 	// Equality comparison
-	bool operator == (const FPropertyTree<TKey>& Other) const { return m_Nodes == Other.m_Nodes; }
+	bool operator == (const FPropertyMap<TKey>& Other) const { return m_Nodes == Other.m_Nodes; }
 	// Inequality comparison
-	bool operator != (const FPropertyTree<TKey>& Other) const { return m_Nodes != Other.m_Nodes; }
+	bool operator != (const FPropertyMap<TKey>& Other) const { return m_Nodes != Other.m_Nodes; }
 
 	// Compatibility with range-based for loops in C++11
-	LNodeIterator begin() { return m_Nodes.begin(); }
-	LNodeIterator end() { return m_Nodes.end(); }
-	LConstNodeIterator begin() const { return m_Nodes.begin(); }
-	LConstNodeIterator end() const { return m_Nodes.end(); }
+	LValueIterator begin() { return m_Nodes.begin(); }
+	LValueIterator end() { return m_Nodes.end(); }
+	LConstValueIterator begin() const { return m_Nodes.begin(); }
+	LConstValueIterator end() const { return m_Nodes.end(); }
 
 private:
-	FMap<TKey, LNode> m_Nodes;
+	FMap<TKey, LValue> m_Nodes;
 };
 
 // Type definitions
-typedef FPropertyTree<FHashKey> FPropertyTreeHashKey;
-typedef FPropertyTree<FStringKey> FPropertyTreeStringKey;
+typedef FPropertyMap<FHashKey> FPropertyMapHashKey;
+typedef FPropertyMap<FStringKey> FPropertyMapStringKey;
 
 // ----------------------------------------------------------------
-// Function:	FPropertyTree
+// Function:	FPropertyMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyTree<TKey>::FPropertyTree()
+FPropertyMap<TKey>::FPropertyMap()
 {
 }
 
 // ----------------------------------------------------------------
-// Function:	FPropertyTree
+// Function:	FPropertyMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyTree<TKey>::FPropertyTree(const FPropertyTree<TKey>& Other)
+FPropertyMap<TKey>::FPropertyMap(const FPropertyMap<TKey>& Other)
 {
 	*this = Other;
 }
 
 // ----------------------------------------------------------------
-// Function:	FPropertyTree
+// Function:	FPropertyMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyTree<TKey>::FPropertyTree(FPropertyTree<TKey>&& rOther) : m_Nodes((FMap<TKey, LNode>&&)rOther.m_Nodes)
+FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Nodes((FMap<TKey, LValue>&&)rOther.m_Nodes)
 {
 }
 
 // ----------------------------------------------------------------
-// Function:	~FPropertyTree
+// Function:	~FPropertyMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyTree<TKey>::~FPropertyTree()
+FPropertyMap<TKey>::~FPropertyMap()
 {
 	Clear();
 }
@@ -325,7 +325,7 @@ FPropertyTree<TKey>::~FPropertyTree()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::Clear()
+void FPropertyMap<TKey>::Clear()
 {
 	for (auto It = GetIterator(); It; ++It)
 		It->Delete();
@@ -338,7 +338,7 @@ void FPropertyTree<TKey>::Clear()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::Join(const FPropertyTree<TKey>& Parent)
+void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 {
 	for (auto ParentIt = Parent.GetIterator(); ParentIt; ++ParentIt)
 	{
@@ -347,8 +347,8 @@ void FPropertyTree<TKey>::Join(const FPropertyTree<TKey>& Parent)
 
 		if (pChildNode == nullptr)
 			SetNode(Key, ParentIt->Clone());
-		else if (ParentIt->IsContainer() && pChildNode->IsContainer())
-			pChildNode->GetContainer().Join(ParentIt->GetContainer());
+		else if (ParentIt->IsMap() && pChildNode->IsMap())
+			pChildNode->GetMap().Join(ParentIt->GetMap());
 	}
 }
 
@@ -357,7 +357,7 @@ void FPropertyTree<TKey>::Join(const FPropertyTree<TKey>& Parent)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::SetNode(LKeyCRef Key, const LNode& Node)
+void FPropertyMap<TKey>::SetNode(LKeyCRef Key, const LValue& Node)
 {
 	auto It = m_Nodes.Find(Key);
 
@@ -375,17 +375,17 @@ void FPropertyTree<TKey>::SetNode(LKeyCRef Key, const LNode& Node)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
+void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 {
 	auto It = m_Nodes.Find(Key);
 
 	if (It)
 	{
 		It->Delete();
-		*It = LNode(pProperty);
+		*It = LValue(pProperty);
 	}
 	else
-		m_Nodes[Key] = LNode(pProperty);
+		m_Nodes[Key] = LValue(pProperty);
 }
 
 // ----------------------------------------------------------------
@@ -393,37 +393,37 @@ void FPropertyTree<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::SetProperty(LKeyCRef Key, const FProperty& Property)
+void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, const FProperty& Property)
 {
 	SetProperty(Key, new FProperty(Property));
 }
 
 // ----------------------------------------------------------------
-// Function:	SetContainer
+// Function:	SetMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::SetContainer(LKeyCRef Key, FPropertyTree* pContainer)
+void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
 {
 	auto It = m_Nodes.Find(Key);
 
 	if (It)
 	{
 		It->Delete();
-		*It = LNode(pContainer);
+		*It = LValue(pMap);
 	}
 	else
-		m_Nodes[Key] = LNode(pContainer);
+		m_Nodes[Key] = LValue(pMap);
 }
 
 // ----------------------------------------------------------------
-// Function:	SetContainer
+// Function:	SetMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::SetContainer(LKeyCRef Key, const FPropertyTree& Container)
+void FPropertyMap<TKey>::SetMap(LKeyCRef Key, const FPropertyMap& Map)
 {
-	SetContainer(Key, new FPropertyTree<TKey>(Container));
+	SetMap(Key, new FPropertyMap<TKey>(Map));
 }
 
 // ----------------------------------------------------------------
@@ -431,17 +431,17 @@ void FPropertyTree<TKey>::SetContainer(LKeyCRef Key, const FPropertyTree& Contai
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::SetArray(LKeyCRef Key, LNode* pArray, int nArrayLength)
+void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValue* pArray, int nArrayLength)
 {
 	auto It = m_Nodes.Find(Key);
 
 	if (It)
 	{
 		It->Delete();
-		*It = LNode(pArray, nArrayLength);
+		*It = LValue(pArray, nArrayLength);
 	}
 	else
-		m_Nodes[Key] = LNode(pArray, nArrayLength);
+		m_Nodes[Key] = LValue(pArray, nArrayLength);
 }
 
 // ----------------------------------------------------------------
@@ -449,7 +449,7 @@ void FPropertyTree<TKey>::SetArray(LKeyCRef Key, LNode* pArray, int nArrayLength
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-bool FPropertyTree<TKey>::Remove(LKeyCRef Key)
+bool FPropertyMap<TKey>::Remove(LKeyCRef Key)
 {
 	auto It = m_Nodes.Find(Key);
 
@@ -463,15 +463,15 @@ bool FPropertyTree<TKey>::Remove(LKeyCRef Key)
 }
 
 // ----------------------------------------------------------------
-// Function:	RemoveAllContainers
+// Function:	RemoveAllMapValues
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::RemoveAllContainers()
+void FPropertyMap<TKey>::RemoveAllMapValues()
 {
 	for (auto It = GetIterator(); It;)
 	{
-		if (It->IsContainer())
+		if (It->IsMap())
 			It = Remove(It);
 		else
 			++It;
@@ -483,7 +483,7 @@ void FPropertyTree<TKey>::RemoveAllContainers()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-typename FPropertyTree<TKey>::LNodeIterator FPropertyTree<TKey>::Remove(const LNodeIterator& It)
+typename FPropertyMap<TKey>::LValueIterator FPropertyMap<TKey>::Remove(const LValueIterator& It)
 {
 	if (It)
 	{
@@ -491,7 +491,7 @@ typename FPropertyTree<TKey>::LNodeIterator FPropertyTree<TKey>::Remove(const LN
 		return m_Nodes.Remove(It);
 	}
 	else
-		return LNodeIterator();
+		return LValueIterator();
 }
 
 // ----------------------------------------------------------------
@@ -499,7 +499,7 @@ typename FPropertyTree<TKey>::LNodeIterator FPropertyTree<TKey>::Remove(const LN
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyNode<TKey>* FPropertyTree<TKey>::GetNode(LKeyCRef Key)
+FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key)
 {
 	auto It = m_Nodes.Find(Key);
 	if (It)
@@ -513,7 +513,7 @@ FPropertyNode<TKey>* FPropertyTree<TKey>::GetNode(LKeyCRef Key)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-const FPropertyNode<TKey>* FPropertyTree<TKey>::GetNode(LKeyCRef Key) const
+const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key) const
 {
 	const auto It = m_Nodes.Find(Key);
 	if (It)
@@ -527,7 +527,7 @@ const FPropertyNode<TKey>* FPropertyTree<TKey>::GetNode(LKeyCRef Key) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FProperty& FPropertyTree<TKey>::GetProperty(LKeyCRef Key)
+FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key)
 {
 	auto It = m_Nodes.Find(Key);
 	if (It && It->IsProperty())
@@ -543,7 +543,7 @@ FProperty& FPropertyTree<TKey>::GetProperty(LKeyCRef Key)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-const FProperty& FPropertyTree<TKey>::GetProperty(LKeyCRef Key) const
+const FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key) const
 {
 	const auto It = m_Nodes.Find(Key);
 	if (It && It->IsProperty())
@@ -554,62 +554,62 @@ const FProperty& FPropertyTree<TKey>::GetProperty(LKeyCRef Key) const
 }
 
 // ----------------------------------------------------------------
-// Function:	GetContainer
+// Function:	GetMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyTree<TKey>& FPropertyTree<TKey>::GetContainer(LKeyCRef Key)
+FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key)
 {
 	auto It = m_Nodes.Find(Key);
-	if (It && It->IsContainer())
-		return It->GetContainer();
+	if (It && It->IsMap())
+		return It->GetMap();
 
-	FPropertyTree<TKey>* pEmptyContainer = new FPropertyTree<TKey>;
-	SetContainer(Key, pEmptyContainer);
-	return *pEmptyContainer;
+	FPropertyMap<TKey>* pEmpty = new FPropertyMap<TKey>;
+	SetMap(Key, pEmpty);
+	return *pEmpty;
 }
 
 // ----------------------------------------------------------------
-// Function:	GetContainer
+// Function:	GetMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-const FPropertyTree<TKey>& FPropertyTree<TKey>::GetContainer(LKeyCRef Key) const
+const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key) const
 {
 	const auto It = m_Nodes.Find(Key);
-	if (It && It->IsContainer())
-		return It->GetContainer();
+	if (It && It->IsMap())
+		return It->GetMap();
 
-	static FPropertyTree<TKey> EmptyContainer;
-	return EmptyContainer;
+	static FPropertyMap<TKey> Empty;
+	return Empty;
 }
 
 // ----------------------------------------------------------------
-// Function:	GetContainerFromPath
+// Function:	GetMapFromPath
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyTree<TKey>& FPropertyTree<TKey>::GetContainerFromPath(LKeyCRef Path)
+FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path)
 {
 	int iSeparator = Path.Find(':');
 	if (iSeparator >= 0)
-		return GetContainer(Path.GetSubstring(0, iSeparator)).GetContainerFromPath(Path.GetSubstring(iSeparator + 1));
+		return GetMap(Path.GetSubstring(0, iSeparator)).GetMapFromPath(Path.GetSubstring(iSeparator + 1));
 	else
-		return GetContainer(Path);
+		return GetMap(Path);
 }
 
 // ----------------------------------------------------------------
-// Function:	GetContainerFromPath
+// Function:	GetMapFromPath
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-const FPropertyTree<TKey>& FPropertyTree<TKey>::GetContainerFromPath(LKeyCRef Path) const
+const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path) const
 {
 	int iSeparator = Path.Find(':');
 	if (iSeparator >= 0)
-		return GetContainer(Path.GetSubstring(0, iSeparator)).GetContainerFromPath(Path.GetSubstring(iSeparator + 1));
+		return GetMap(Path.GetSubstring(0, iSeparator)).GetMapFromPath(Path.GetSubstring(iSeparator + 1));
 	else
-		return GetContainer(Path);
+		return GetMap(Path);
 }
 
 // ----------------------------------------------------------------
@@ -617,7 +617,7 @@ const FPropertyTree<TKey>& FPropertyTree<TKey>::GetContainerFromPath(LKeyCRef Pa
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyTree<TKey>::operator = (const FPropertyTree<TKey> &Other)
+void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey> &Other)
 {
 	Clear();
 
@@ -626,14 +626,14 @@ void FPropertyTree<TKey>::operator = (const FPropertyTree<TKey> &Other)
 }
 
 // ----------------------------------------------------------------
-// Function:	IsContainer
+// Function:	IsMap
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-bool FPropertyTree<TKey>::IsContainer(LKeyCRef Key) const
+bool FPropertyMap<TKey>::IsMap(LKeyCRef Key) const
 {
 	const auto It = m_Nodes.Find(Key);
-	return It && It->IsContainer();
+	return It && It->IsMap();
 }
 
 // ----------------------------------------------------------------
@@ -641,7 +641,7 @@ bool FPropertyTree<TKey>::IsContainer(LKeyCRef Key) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-bool FPropertyTree<TKey>::IsProperty(LKeyCRef Key) const
+bool FPropertyMap<TKey>::IsProperty(LKeyCRef Key) const
 {
 	const auto It = m_Nodes.Find(Key);
 	return It && It->IsProperty();
@@ -652,7 +652,7 @@ bool FPropertyTree<TKey>::IsProperty(LKeyCRef Key) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-bool FPropertyTree<TKey>::IsArray(LKeyCRef Key) const
+bool FPropertyMap<TKey>::IsArray(LKeyCRef Key) const
 {
 	const auto It = m_Nodes.Find(Key);
 	return It && It->IsArray();
@@ -663,7 +663,7 @@ bool FPropertyTree<TKey>::IsArray(LKeyCRef Key) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-bool FPropertyTree<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
+bool FPropertyMap<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 {
 	const auto It = m_Nodes.Find(Key);
 	if (It && It->IsProperty())
@@ -672,28 +672,12 @@ bool FPropertyTree<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 }
 
 // ----------------------------------------------------------------
-// Function:	GetNumContainers
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename TKey>
-int FPropertyTree<TKey>::GetNumContainers() const
-{
-	int nContainers = 0;
-	for (auto It = GetIterator(); It; ++It)
-	{
-		if (It->IsContainer())
-			nContainers++;
-	}
-	return nContainers;
-}
-
-// ----------------------------------------------------------------
 // Function:	SetValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-void FPropertyTree<TKey>::SetValue(LKeyCRef Key, const TValue& rValue)
+void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const TValue& rValue)
 {
 	FProperty* pProperty = new FProperty;
 	pProperty->SetValue(rValue);
@@ -706,7 +690,7 @@ void FPropertyTree<TKey>::SetValue(LKeyCRef Key, const TValue& rValue)
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-bool FPropertyTree<TKey>::GetValue(LKeyCRef Key, TValue& rValue) const
+bool FPropertyMap<TKey>::GetValue(LKeyCRef Key, TValue& rValue) const
 {
 	auto It = m_Nodes.Find(Key);
 	if (It && It->IsProperty())
@@ -720,7 +704,7 @@ bool FPropertyTree<TKey>::GetValue(LKeyCRef Key, TValue& rValue) const
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-bool FPropertyTree<TKey>::GetValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
+bool FPropertyMap<TKey>::GetValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
 {
 	auto It = m_Nodes.Find(Key);
 	if (It && It->IsProperty() && It->GetProperty().GetValue(rValue))
@@ -736,7 +720,7 @@ bool FPropertyTree<TKey>::GetValue(LKeyCRef Key, TValue& rValue, const TValue& D
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-TValue FPropertyTree<TKey>::GetValue(LKeyCRef Key) const
+TValue FPropertyMap<TKey>::GetValue(LKeyCRef Key) const
 {
 	TValue Value;
 
@@ -744,7 +728,7 @@ TValue FPropertyTree<TKey>::GetValue(LKeyCRef Key) const
 	if (It && It->IsProperty() && It->GetProperty().GetValue(Value))
 		return Value;
 
-	F_ASSERT2(false, "FPropertyTree::GetValue failed. The specified key was not found.");
+	F_ASSERT2(false, "FPropertyMap::GetValue failed. The specified key was not found.");
 	return TValue();
 }
 
@@ -754,7 +738,7 @@ TValue FPropertyTree<TKey>::GetValue(LKeyCRef Key) const
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-TValue FPropertyTree<TKey>::GetValue(LKeyCRef Key, const TValue& DefaultValue) const
+TValue FPropertyMap<TKey>::GetValue(LKeyCRef Key, const TValue& DefaultValue) const
 {
 	TValue Value;
 
@@ -771,7 +755,7 @@ TValue FPropertyTree<TKey>::GetValue(LKeyCRef Key, const TValue& DefaultValue) c
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-bool FPropertyTree<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValues) const
+bool FPropertyMap<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValues) const
 {
 	rArrayValues.Clear();
 
@@ -801,7 +785,7 @@ bool FPropertyTree<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayVal
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-bool FPropertyTree<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rValue, int BaseBit) const
+bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rValue, int BaseBit) const
 {
 	FString Str;
 	FString FlagStr;
@@ -818,7 +802,7 @@ bool FPropertyTree<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& r
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TEnum>
-bool FPropertyTree<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField<TEnum>& rFlagField, int BaseBit) const
+bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField<TEnum>& rFlagField, int BaseBit) const
 {
 	uint64 Flags = rFlagField.GetValue();
 	bool bResult = ParseFlags(Key, ppTbl, Flags, BaseBit);
@@ -832,7 +816,7 @@ bool FPropertyTree<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagFiel
 //// ----------------------------------------------------------------
 //template <typename TKey>
 //template <typename TValue>
-//TValue FPropertyTree<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue DefaultFlags, int BaseBit) const
+//TValue FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue DefaultFlags, int BaseBit) const
 //{
 //	TValue Value = DefaultFlags;
 //	ParseFlags(Key, Value, ppTbl, BaseBit);
@@ -845,7 +829,7 @@ bool FPropertyTree<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagFiel
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TEnum>
-TEnum FPropertyTree<TKey>::ParseEnum(LKeyCRef Key, const char** ppTbl, TEnum Default, int Base) const
+TEnum FPropertyMap<TKey>::ParseEnum(LKeyCRef Key, const char** ppTbl, TEnum Default, int Base) const
 {
 	FString Str;
 

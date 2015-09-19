@@ -71,38 +71,38 @@ public:
 	~FPropertyUtil();
 
 	// Convert string keys to hash keys
-	static void ConvertStringToHashKey(const FPropertyTreeStringKey& In, FPropertyTreeHashKey& rOut);
+	static void ConvertStringToHashKey(const FPropertyMapStringKey& In, FPropertyMapHashKey& rOut);
 	// Convert hash keys to string keys
-	static void ConvertHashToStringKey(const FPropertyTreeHashKey& In, FPropertyTreeStringKey& rOut);
+	static void ConvertHashToStringKey(const FPropertyMapHashKey& In, FPropertyMapStringKey& rOut);
 
 	// Read INI configuration files
-	static bool ReadINI(const FString& Filename, FPropertyTreeStringKey&);
+	static bool ReadINI(const FString& Filename, FPropertyMapStringKey&);
 	// Write INI configuration files
-	static bool WriteINI(const FString& Filename, const FPropertyTreeStringKey&);
+	static bool WriteINI(const FString& Filename, const FPropertyMapStringKey&);
 
 	// Read binary property tree
-	static bool ReadBinary(FInputStream&, FPropertyTreeHashKey&);
+	static bool ReadBinary(FInputStream&, FPropertyMapHashKey&);
 	// Write binary property tree
-	static bool WriteBinary(FOutputStream&, const FPropertyTreeHashKey&);
+	static bool WriteBinary(FOutputStream&, const FPropertyMapHashKey&);
 
 	// Read text property tree
-	template <typename T> static bool ReadText(const FString& Filename, FPropertyTree<T>&, LLoadContext* pContext = nullptr);
+	template <typename T> static bool ReadText(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext = nullptr);
 	// Write text property tree
-	template <typename T> static bool WriteText(const FString& Filename, const FPropertyTree<T>&, int Indentation = 0);
+	template <typename T> static bool WriteText(const FString& Filename, const FPropertyMap<T>&, int Indentation = 0);
 
 	// Parse a rect property
-	template <typename T, typename T2> static FRect<T2> ParseRect(const FPropertyTree<T>&, const T& Key, const FRect<T2>& Default);
+	template <typename T, typename T2> static FRect<T2> ParseRect(const FPropertyMap<T>&, const T& Key, const FRect<T2>& Default);
 	// Parse a margin property
-	template <typename T, typename T2> static FMargin<T2> ParseMargin(const FPropertyTree<T>&, const T& Key, const FMargin<T2>& Default);
+	template <typename T, typename T2> static FMargin<T2> ParseMargin(const FPropertyMap<T>&, const T& Key, const FMargin<T2>& Default);
 
 	// Gets a value from the property tree if it exists, otherwise the default value is set in the property tree and returned
-	template <typename T, typename T2> static T2 GetAndSetValue(FPropertyTree<T>&, const T& Key, const T2& DefaultValue);
+	template <typename T, typename T2> static T2 GetAndSetValue(FPropertyMap<T>&, const T& Key, const T2& DefaultValue);
 
 private:
 	// Helper functions for read/write to text files
-	template <typename T> static bool WriteText(FOutputStream&, const FPropertyTree<T>&, int Indentation);
-	template <typename T> static bool DoJoin(const FArray<FPropertyTree<T>*>& Stack, const FString& Key);
-	template <typename T> static bool DoJoinFile(FPropertyTree<T>&, const FString& Filename, LLoadContext* pContext);
+	template <typename T> static bool WriteText(FOutputStream&, const FPropertyMap<T>&, int Indentation);
+	template <typename T> static bool DoJoin(const FArray<FPropertyMap<T>*>& Stack, const FString& Key);
+	template <typename T> static bool DoJoinFile(FPropertyMap<T>&, const FString& Filename, LLoadContext* pContext);
 
 	// Generic helper functions
 	static void WriteNewLine(FOutputStream&, int Indentation = 0);
