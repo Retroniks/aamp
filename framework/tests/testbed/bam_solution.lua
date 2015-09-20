@@ -1,9 +1,10 @@
 Import(PathJoin(_bam_path, "../../bam.lua")) -- abs path hack
 
-BuildSettingsOnly()
+BuildSettings()
 
 local info = {
 	bam = "../../../tools/bam",
+	bam_args = "",
 	build = true,
 	script = "../bam.lua",
 	exe_base = "../testbed",
@@ -11,6 +12,6 @@ local info = {
 }
 
 local projects = {}
-table.insert(projects, GenerateMSVCProject("libframework", "../../../", {"*.h", "*.c", "*.cpp", "*.lua"}, info))
+table.insert(projects, GenerateVisualStudioProject("libframework", "../../../", {"*.h", "*.c", "*.cpp", "*.lua"}, info))
 
-GenerateMSVCSolution("testbed", projects)
+GenerateVisualStudioSolution("testbed", projects)
