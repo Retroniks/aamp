@@ -29,7 +29,7 @@ FPath::FPath(const FString& String, bool bIsFilename)
 			bPreviousWasSlash = m_Path[i] == '/';
 	}
 
-	if (bIsFilename && IsDirectoryPath())
+	if (bIsFilename && IsDirectoryPath() && m_Path.GetLength() > 0)
 		m_Path.PopBack();
 	else if (!bIsFilename && !IsDirectoryPath())
 		m_Path += '/';

@@ -112,7 +112,7 @@ void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Wi
 {
 	int LayoutSlot;
 
-	if (Properties.GetValue("LAYOUTSLOT", LayoutSlot))
+	if (Properties.GetPropertyValue("LAYOUTSLOT", LayoutSlot))
 		m_Children[LayoutSlot] = Widget;
 	else
 		F_ASSERT2(false, "'LAYOUTSLOT' key is missing or is of the wrong type");

@@ -459,7 +459,7 @@ bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::SetWidgetProperties(const FPropertyMapStringKey& Properties)
 {
-	Properties.GetValue("MOUSESENSITIVITY", m_MouseSensitivity);
+	Properties.GetPropertyValue("MOUSESENSITIVITY", m_MouseSensitivity);
 
 	return LSuperClass::SetWidgetProperties(Properties);
 }

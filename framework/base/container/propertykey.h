@@ -71,6 +71,7 @@ FHashKey::FHashKey(const char (&Str)[N])
 class FStringKey : public FStringUpper
 {
 public:
+	FStringKey() : FStringUpper() { }
 	FStringKey(const char* pStr) : FStringUpper(pStr) { }
 	FStringKey(const FString& Str) : FStringUpper(Str) { }
 	FStringKey(const FStaticString& Str) : FStringUpper(Str) { }

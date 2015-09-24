@@ -169,10 +169,10 @@ bool FMenuItem::Construct(const FPropertyMapStringKey& Properties)
 		return false;
 
 	FString Text;
-	Properties.GetValue("TEXT", Text);
+	Properties.GetPropertyValue("TEXT", Text);
 
 	FString Style;
-	if (Properties.GetValue("HOVEREDSTYLE", Style))
+	if (Properties.GetPropertyValue("HOVEREDSTYLE", Style))
 		m_HoveredStyleName = Style;
 
 	FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
@@ -238,7 +238,7 @@ bool FMenuItemButton::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_Event = Properties.GetValue<FString>("EVENT", "");
+	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
 
 	return true;
 }
@@ -355,12 +355,12 @@ bool FMenuBarItem::Construct(const FPropertyMapStringKey& Properties)
 
 	FString Style;
 
-	if (Properties.GetValue("HOVEREDSTYLE", Style))
+	if (Properties.GetPropertyValue("HOVEREDSTYLE", Style))
 		m_HoveredStyleName = Style;
-	if (Properties.GetValue("CLICKEDSTYLE", Style))
+	if (Properties.GetPropertyValue("CLICKEDSTYLE", Style))
 		m_ClickedStyleName = Style;
 
-	m_MenuLayout = Properties.GetValue<FString>("MENU");
+	m_MenuLayout = Properties.GetPropertyValue<FString>("MENU");
 
 	return true;
 }

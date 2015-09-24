@@ -16,6 +16,7 @@
 #include <framework/base/container/propertytree.h>
 #include <framework/base/math/rect.h>
 #include <framework/base/math/margin.h>
+#include <framework/base/text/scanner_propertyfile.h>
 
 // ----------------------------------------------------------------
 // Class:		FPropertyUtil
@@ -76,7 +77,7 @@ public:
 	static void ConvertHashToStringKey(const FPropertyMapHashKey& In, FPropertyMapStringKey& rOut);
 
 	// Read INI configuration files
-	static bool ReadINI(const FString& Filename, FPropertyMapStringKey&);
+	static bool ParseINI(const FString& Filename, FPropertyMapStringKey&);
 	// Write INI configuration files
 	static bool WriteINI(const FString& Filename, const FPropertyMapStringKey&);
 
@@ -87,8 +88,9 @@ public:
 
 	// Read text property tree
 	template <typename T> static bool ReadText(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext = nullptr);
+	template <typename T> static bool ParseText(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext = nullptr);
 	// Write text property tree
-	template <typename T> static bool WriteText(const FString& Filename, const FPropertyMap<T>&, int Indentation = 0);
+	static bool WriteText(const FString& Filename, const FPropertyMapStringKey&, int Indentation = 0);
 
 	// Parse a rect property
 	template <typename T, typename T2> static FRect<T2> ParseRect(const FPropertyMap<T>&, const T& Key, const FRect<T2>& Default);
@@ -99,12 +101,13 @@ public:
 	template <typename T, typename T2> static T2 GetAndSetValue(FPropertyMap<T>&, const T& Key, const T2& DefaultValue);
 
 private:
-	// Helper functions for read/write to text files
-	template <typename T> static bool WriteText(FOutputStream&, const FPropertyMap<T>&, int Indentation);
-	template <typename T> static bool DoJoin(const FArray<FPropertyMap<T>*>& Stack, const FString& Key);
-	template <typename T> static bool DoJoinFile(FPropertyMap<T>&, const FString& Filename, LLoadContext* pContext);
+	template <typename T> static bool Join(const FArray<FPropertyMap<T>*>& Stack, const FString& Name, bool bFile, LLoadContext* pContext);
+	template <typename T> static bool ParseMap(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>, LLoadContext* pContext, bool bAllowEOF);
+	template <typename T> static bool ParseValue(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>&, FPropertyMapValue<T>&, LLoadContext* pContext);
 
-	// Generic helper functions
+	static bool WriteText(FOutputStream&, const FPropertyMapStringKey&, int Indentation);
+	static void WriteTextPropertyValue(FOutputStream&, const FPropertyMapValue<FStringKey>&, int Indentation);
+
 	static void WriteNewLine(FOutputStream&, int Indentation = 0);
 	static void ReportError(FInputStream&, const FString&, int LineNumber);
 

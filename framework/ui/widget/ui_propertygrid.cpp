@@ -75,7 +75,7 @@ bool FPropertyGrid::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_ChangeEvent = Properties.GetValue<FString>("CHANGEEVENT", "");
+	m_ChangeEvent = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");
 
 	return true;
 }
@@ -129,7 +129,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 	FString DisplayName;
 	FSharedPtr<FWidget> Widget;
 
-	const bool bValid = Template.GetValue(F_TEMPLATE_KEY_KEY, Key);
+	const bool bValid = Template.GetPropertyValue(F_TEMPLATE_KEY_KEY, Key);
 	if (!bValid)
 		return;
 
@@ -139,16 +139,16 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 		F_ASSERT(!m_DefaultProperties.IsKeyUsed(Key));
 
 		// The display name (name shown in the UI) is either the set or we use the key name
-		if (!Template.GetValue(F_TEMPLATE_KEY_DISPLAYNAME, DisplayName))
+		if (!Template.GetPropertyValue(F_TEMPLATE_KEY_DISPLAYNAME, DisplayName))
 			DisplayName = GetDisplayNameFromKey(Key);
 
 		// Get value property
 		const FProperty& ValueProperty = Template.GetProperty(F_TEMPLATE_KEY_VALUE);
 
 		// Read flags
-		const bool bHidden = Template.GetValue(F_TEMPLATE_KEY_HIDDEN, false);
-		const bool bUnknown = Template.GetValue(F_TEMPLATE_KEY_UNKNOWN, false);
-		const bool bReadOnly = Template.GetValue(F_TEMPLATE_KEY_READONLY, false);
+		const bool bHidden = Template.GetPropertyValue(F_TEMPLATE_KEY_HIDDEN, false);
+		const bool bUnknown = Template.GetPropertyValue(F_TEMPLATE_KEY_UNKNOWN, false);
+		const bool bReadOnly = Template.GetPropertyValue(F_TEMPLATE_KEY_READONLY, false);
 
 		// Add to default
 		m_DefaultProperties.SetProperty(Key, ValueProperty);
@@ -172,7 +172,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 				const auto& WidgetProperties = Template.GetMap(F_TEMPLATE_KEY_WIDGET);
 
 				FString WidgetType;
-				F_VERIFY(WidgetProperties.GetValue(F_TEMPLATE_KEY_WIDGET_TYPE, WidgetType));
+				F_VERIFY(WidgetProperties.GetPropertyValue(F_TEMPLATE_KEY_WIDGET_TYPE, WidgetType));
 
 				// Create custom widget class
 				PropertyWidget = FClassFactory::Create("FPropertyWidget" + WidgetType);
@@ -204,7 +204,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 				const auto& ConstraintProperties = Template.GetMap(F_TEMPLATE_KEY_CONSTRAINT);
 
 				FString ConstraintType;
-				F_VERIFY(ConstraintProperties.GetValue(F_TEMPLATE_KEY_CONSTRAINT_TYPE, ConstraintType));
+				F_VERIFY(ConstraintProperties.GetPropertyValue(F_TEMPLATE_KEY_CONSTRAINT_TYPE, ConstraintType));
 
 				const FString ClassName = "FPropertyWidgetConstraint_" + ConstraintType;
 				FSharedPtr<FPropertyWidgetConstraint> Constraint = FClassFactory::Create(ClassName);

@@ -21,8 +21,8 @@ bool FCheckBox::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_Text = Properties.GetValue<FString>("TEXT", "");
-	m_Event = Properties.GetValue<FString>("EVENT", "");
+	m_Text = Properties.GetPropertyValue<FString>("TEXT", "");
+	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
 	return true;

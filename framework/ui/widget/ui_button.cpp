@@ -25,8 +25,8 @@ bool FButton::Construct(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_Type = Properties.ParseEnum<LType>("TYPE", pTypeNames, m_Type);
-	m_Text = Properties.GetValue<FString>("TEXT", "<Button>");
-	m_Event = Properties.GetValue<FString>("EVENT", "");
+	m_Text = Properties.GetPropertyValue<FString>("TEXT", "<Button>");
+	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
 	if (m_Type == TYPE_TOGGLE)

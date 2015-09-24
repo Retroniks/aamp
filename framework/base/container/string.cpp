@@ -649,6 +649,8 @@ void FString::RemoveRange(int iStart, int iEnd)
 // ----------------------------------------------------------------
 void FString::PopBack(int nCount)
 {
+	F_ASSERT(GetLength() >= nCount);
+
 	while (GetLength() > 0 && nCount-- > 0)
 	{
 		m_Array.PopBack();

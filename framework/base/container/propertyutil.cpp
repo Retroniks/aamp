@@ -6,6 +6,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/stream/file.h>
+#include <framework/base/text/scanner_ini.h>
 #include "propertyutil.h"
 #include "propertytree.h"
 
@@ -203,7 +204,7 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPro
 	{
 		FPropertyMapHashKey::LValue Node;
 		ConvertStringToHashKeyNode(*It, Node);
-		rOut.SetNode(It.GetKey(), Node);
+		rOut.SetValue(It.GetKey(), Node);
 	}
 }
 
@@ -252,15 +253,16 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 
 		FPropertyMapStringKey::LValue Node;
 		ConvertHashToStringKeyNode(*It, Node);
-		rOut.SetNode(Key, Node);
+		rOut.SetValue(Key, Node);
 	}
 }
 
+
 // ----------------------------------------------------------------
-// Name:		ReadINI
+// Name:		ParseINI
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyMapStringKey& rProperties)
+bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rProperties)
 {
 	FBlockFileReader File(Filename);
 	if (!File.IsReady())
@@ -268,61 +270,40 @@ bool FPropertyUtil::ReadINI(const FString& Filename, FPropertyMapStringKey& rPro
 
 	rProperties.Clear();
 
-	FPropertyMapStringKey* pSection = nullptr;
+	FString TokenString;
+	FScanner_INI Scanner(File);
+	FPropertyMapStringKey* pSection = &rProperties;
 
-	LScanner Scanner;
-	FString SectionName;
-
-	while (Scanner.ParseNext(File))
+	while (true)
 	{
-		LToken Token = Scanner.IdentifyToken(true);
+		const auto Token = Scanner.ScanNext(TokenString);
 
 		switch (Token)
 		{
-			case T_IDENTIFIER:
+		case FScanner_INI::TOKEN_SECTION:
+			pSection = &rProperties.GetMap(TokenString);
+			break;
+
+		case FScanner_INI::TOKEN_PROPERTY:
+		{
+			const int iSeparator = TokenString.Find('=');
+			if (iSeparator == F_STRING_INVALID_POSITION)
 			{
-				const bool bSection = Scanner.GetOutput()[0] == '[';
-				if (bSection)
-				{
-					// Use entire line as key so we include spaces
-					SectionName = Scanner.GetOutput();
-					Scanner.ParseNextLine(File);
-					if (Scanner.GetOutput().IsNonEmpty())
-					{
-						SectionName += ' ';
-						SectionName += Scanner.GetOutput();
-					}
-
-					if (SectionName.GetLast() != ']')
-					{
-						ReportError(File, "invalid section syntax, last character must be ]", Scanner.GetLineNumber());
-						return false;
-					}
-
-					// Remove section markers
-					SectionName.RemoveAt(0);
-					SectionName.PopBack();
-
-					pSection = &rProperties.GetMap(SectionName);
-				}
-				break;
+				Scanner.LogError(FStringFormat("expected '=' in '%s'", TokenString.GetPtr()));
+				return false;
 			}
 
-			case T_ASSIGN_OPERATOR:
-			{
-				FPropertyMapStringKey* pMap = pSection ? pSection : &rProperties;
-		 		FProperty& rProperty = pMap->GetProperty(Scanner.GetOutputPrev());
-				Scanner.ParseNextLine(File);
-				rProperty.SetValue(Scanner.GetOutput());
-				break;
-			}
-			
-			default:
-				break;
+			FProperty& rProperty = pSection->GetProperty(TokenString.GetSubstring(0, iSeparator));
+			rProperty.SetValue(TokenString.GetSubstring(iSeparator + 1));
+			break;
+		}
+
+		case FScanner_INI::TOKEN_EOF:
+			return true;
 		}
 	}
 
-	return true;
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -512,11 +493,11 @@ static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Propert
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadBinaryPropertyNode
+// Name:		ReadBinaryPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static void ReadBinaryPropertyNode(FInputStream& rStream, FPropertyMapValue<T>& rPropertyNode)
+static void ReadBinaryPropertyValue(FInputStream& rStream, FPropertyMapValue<T>& rValue)
 {
 	const int16 nCount = rStream.ReadLE<int16>();
 
@@ -525,14 +506,14 @@ static void ReadBinaryPropertyNode(FInputStream& rStream, FPropertyMapValue<T>& 
 		// Map
 		FPropertyMap<T>* pMap = new FPropertyMap<T>;
 		FPropertyUtil::ReadBinary(rStream, *pMap);
-		rPropertyNode = FPropertyMapValue<T>(pMap);
+		rValue = FPropertyMapValue<T>(pMap);
 	}
 	else if (nCount == 0)
 	{
 		// Property
 		FProperty* pProperty = new FProperty;
 		ReadBinaryProperty(rStream, *pProperty);
-		rPropertyNode = FPropertyMapValue<T>(pProperty);
+		rValue = FPropertyMapValue<T>(pProperty);
 	}
 	else
 	{
@@ -542,39 +523,39 @@ static void ReadBinaryPropertyNode(FInputStream& rStream, FPropertyMapValue<T>& 
 		FPropertyMapValue<T>* pArray = new FPropertyMapValue<T> [nCount];
 
 		for (int i = 0; i < nCount; i++)
-			ReadBinaryPropertyNode(rStream, pArray[i]);
+			ReadBinaryPropertyValue(rStream, pArray[i]);
 
-		rPropertyNode = FPropertyMapValue<T>(pArray, nCount);
+		rValue = FPropertyMapValue<T>(pArray, nCount);
 	}
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteBinaryPropertyNode
+// Name:		WriteBinaryPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static void WriteBinaryPropertyNode(FOutputStream& rStream, const FPropertyMapValue<T>& PropertyNode)
+static void WriteBinaryPropertyValue(FOutputStream& rStream, const FPropertyMapValue<T>& Value)
 {
-	if (PropertyNode.IsMap())
+	if (Value.IsMap())
 	{
 		rStream.WriteLE<int16>(-1); // Magic for a container
-		FPropertyUtil::WriteBinary(rStream, PropertyNode.GetMap());
+		FPropertyUtil::WriteBinary(rStream, Value.GetMap());
 	}
-	else if (PropertyNode.IsProperty())
+	else if (Value.IsProperty())
 	{
 		rStream.WriteLE<int16>(0); // Magic for a property
-		WriteBinaryProperty(rStream, PropertyNode.GetProperty());
+		WriteBinaryProperty(rStream, Value.GetProperty());
 	}
-	else if (PropertyNode.IsArray())
+	else if (Value.IsArray())
 	{
-		const auto pNodes = PropertyNode.GetArray();
-		const auto nNodes = PropertyNode.GetArrayLength();
+		const auto pNodes = Value.GetArray();
+		const auto nNodes = Value.GetArrayLength();
 
 		// Write number of nodes
 		rStream.WriteLE<int16>(nNodes);
 
 		for (int i = 0; i < nNodes; i++)
-			WriteBinaryPropertyNode(rStream, pNodes[i]);
+			WriteBinaryPropertyValue(rStream, pNodes[i]);
 	}
 }
 
@@ -589,18 +570,18 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyMapHashKey& rProp
 
 	rProperties.Clear();
 
-	// Read number of properties and containers
-	const int32 nNodes = rStream.ReadLE<int32>();
+	// Read number of values
+	const int32 nValues = rStream.ReadLE<int32>();
 
-	// Read nodes
-	for (int i = 0; i < nNodes; i++)
+	// Read values
+	for (int i = 0; i < nValues; i++)
 	{
 		const uint32 Key = rStream.ReadLE<uint32>();
 
-		FPropertyMapHashKey::LValue Node;
-		ReadBinaryPropertyNode(rStream, Node);
+		FPropertyMapHashKey::LValue Value;
+		ReadBinaryPropertyValue(rStream, Value);
 
-		rProperties.SetNode(Key, Node);
+		rProperties.SetValue(Key, Value);
 	}
 
 	return true;
@@ -615,17 +596,121 @@ bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyMapHashKe
 	if (!rStream.IsReady())
 		return false;
 
-	// Write number of properties and containers
+	// Write number of values
 	rStream.Write<int32>(Properties.GetNumNodes());
 
-	// Write property nodes
+	// Write values
 	for (auto It = Properties.GetIterator(); It; ++It)
 	{
 		rStream.WriteLE<uint32>(It.GetKey());
-		WriteBinaryPropertyNode(rStream, *It);
+		WriteBinaryPropertyValue(rStream, *It);
 	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteText
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyMapStringKey& Map, int Indentation)
+{
+	FBlockFileWriter File(Filename);
+	return WriteText(File, Map, Indentation);
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteText
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyMapStringKey& Map, int Indentation)
+{
+	if (!rStream.IsReady())
+		return false;
+
+	FString ValueStr;
+	bool bExtraNewline = false;
+
+	for (auto It = Map.GetIterator(); It;)
+	{
+		// Write key
+		WriteNewLine(rStream, Indentation);
+		FStreamUtil::WriteString(rStream, "\"");
+		FStreamUtil::WriteString(rStream, It.GetKey());
+		FStreamUtil::WriteString(rStream, "\": ");
+
+		// Write value
+		WriteTextPropertyValue(rStream, *It, Indentation);
+
+		// Write command and extra newline
+		const bool bWroteMap = It->IsMap();
+
+		++It;
+		if (It.IsValid())
+		{
+			FStreamUtil::WriteString(rStream, ",");
+			if (bWroteMap)
+				FStreamUtil::WriteString(rStream, "\n");
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteTextPropertyValue
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyUtil::WriteTextPropertyValue(FOutputStream& rStream, const FPropertyMapValue<FStringKey>& Value, int Indentation)
+{
+	if (Value.IsProperty())
+	{
+		const FProperty& Property = Value.GetProperty();
+
+		// String is the default type so don't write it
+		if (Property.GetType() != FProperty::T_STRING)
+		{
+			FStreamUtil::WriteString(rStream, Property.GetTypeAsString());
+			FStreamUtil::WriteString(rStream, " \"");
+		}
+		else
+			FStreamUtil::WriteString(rStream, "\"");
+
+		FString ValueStr;
+		F_VERIFY(Property.GetValueAsString(ValueStr));
+
+		FStreamUtil::WriteString(rStream, ValueStr);
+		FStreamUtil::WriteString(rStream, "\"");
+	}
+	else if (Value.IsArray())
+	{
+		const auto* pArray = Value.GetArray();
+		const int nArrayLength = Value.GetArrayLength();
+		const char* pTypeStr = pArray[0].GetProperty().GetTypeAsString();
+
+		FStreamUtil::WriteString(rStream, "[");
+
+		for (int i = 0; i < nArrayLength; i++)
+		{
+			WriteNewLine(rStream, Indentation + 1);
+			WriteTextPropertyValue(rStream, pArray[i], Indentation + 1);
+
+			if (i < nArrayLength - 1)
+				FStreamUtil::WriteString(rStream, ",");
+		}
+
+		WriteNewLine(rStream, Indentation);
+		FStreamUtil::WriteString(rStream, "]");
+	}
+	else if (Value.IsMap())
+	{
+		FStreamUtil::WriteString(rStream, "{");
+
+		WriteText(rStream, Value.GetMap(), Indentation + 1);
+
+		WriteNewLine(rStream, Indentation);
+		FStreamUtil::WriteString(rStream, "}");
+	}
 }
 
 // ----------------------------------------------------------------

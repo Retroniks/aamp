@@ -43,7 +43,7 @@ bool FSplitLayout::Construct(const FPropertyMapStringKey& Properties)
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second" };
 
 	m_SplitPosition = Properties.ParseEnum("SPLITPOSITION", ppSplitPositionTable, SPLIT_FIXED);
-	m_FixedPercentage = FClamp01( Properties.GetValue<fp32>("SPLITPERCENTAGE", 50.0f) / 100.0f );
+	m_FixedPercentage = FClamp01( Properties.GetPropertyValue<fp32>("SPLITPERCENTAGE", 50.0f) / 100.0f );
 
 	return true;
 }

@@ -178,10 +178,10 @@ bool FWidget::Construct(const FPropertyMapStringKey& Properties)
 	const char* ppFlagStrings[] = { nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
 
-	m_Name = Properties.GetValue<FString>("NAME", "");
+	m_Name = Properties.GetPropertyValue<FString>("NAME", "");
 
 	FString Style;
-	if (Properties.GetValue("STYLE", Style))
+	if (Properties.GetPropertyValue("STYLE", Style))
 		m_DefaultStyleName = Style;
 
 	return true;
@@ -429,7 +429,7 @@ FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyMapStringKey& Prope
 	FString ClassName;
 	FSharedPtr<FWidget> Widget;
 
-	if (Properties.GetValue("CLASSNAME", ClassName))
+	if (Properties.GetPropertyValue("CLASSNAME", ClassName))
 	{
 		// Create class
 		Widget = FClassFactory::Create(ClassName);

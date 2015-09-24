@@ -42,8 +42,8 @@ bool FGridLayout::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	Properties.GetValue("LAYOUTROWS", m_nRows);
-	Properties.GetValue("LAYOUTCOLUMNS", m_nColumns);
+	Properties.GetPropertyValue("LAYOUTROWS", m_nRows);
+	Properties.GetPropertyValue("LAYOUTCOLUMNS", m_nColumns);
 
 	return true;
 }

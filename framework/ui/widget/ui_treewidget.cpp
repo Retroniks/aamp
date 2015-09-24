@@ -94,7 +94,7 @@ bool FTreeWidget::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	if (Properties.GetValue<bool>("bExpanded", false))
+	if (Properties.GetPropertyValue<bool>("bExpanded", false))
 		SetExpanded(true, false);
 
 	return true;

@@ -86,7 +86,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // ----------------------------------------------------------------
 void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
-	FString TabName = Properties.GetValue<FString>("LAYOUTTABNAME");
+	FString TabName = Properties.GetPropertyValue<FString>("LAYOUTTABNAME");
 
 	AddTab(TabName, Widget, false);
 }

@@ -30,7 +30,7 @@ void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 	const char* ppBrushTypeTable[] = { "unscaled", "tile", "box", "outerborder", nullptr };
 
 	m_Type = Properties.ParseEnum<FUIBrush::LType>("TYPE", ppBrushTypeTable, FUIBrush::TYPE_BOX);
-	m_Color = Properties.GetValue<vec4>("COLOR", vec4(1.0f));
+	m_Color = Properties.GetPropertyValue<vec4>("COLOR", vec4(1.0f));
 	m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, F_RECT_HALIGN_LEFT);
@@ -206,18 +206,18 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
 
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_aSizeRuleEnumStrings, m_SizeRule);
-	m_FontName = Properties.GetValue<FString>("FONT", "DEFAULT");
-	m_BrushName = Properties.GetValue<FString>("BRUSH", "");
-	m_ShadowBrushName = Properties.GetValue<FString>("SHADOWBRUSH", "");
-	m_TextColor = Properties.GetValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
+	m_FontName = Properties.GetPropertyValue<FString>("FONT", "DEFAULT");
+	m_BrushName = Properties.GetPropertyValue<FString>("BRUSH", "");
+	m_ShadowBrushName = Properties.GetPropertyValue<FString>("SHADOWBRUSH", "");
+	m_TextColor = Properties.GetPropertyValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, m_VerticalAlignment);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, m_HorizontalAlignment);
-	m_FixedWidth = Properties.GetValue("FIXEDWIDTH", 0);
-	m_FixedHeight = Properties.GetValue("FIXEDHEIGHT", 0);
-	m_MinWidth = Properties.GetValue("MINWIDTH", 0);
-	m_MinHeight = Properties.GetValue("MINHEIGHT", 0);
-	m_MaxWidth = Properties.GetValue("MAXWIDTH", (int)F_UINT16_MAX);
-	m_MaxHeight = Properties.GetValue("MAXHEIGHT", (int)F_UINT16_MAX);
+	m_FixedWidth = Properties.GetPropertyValue("FIXEDWIDTH", 0);
+	m_FixedHeight = Properties.GetPropertyValue("FIXEDHEIGHT", 0);
+	m_MinWidth = Properties.GetPropertyValue("MINWIDTH", 0);
+	m_MinHeight = Properties.GetPropertyValue("MINHEIGHT", 0);
+	m_MaxWidth = Properties.GetPropertyValue("MAXWIDTH", (int)F_UINT16_MAX);
+	m_MaxHeight = Properties.GetPropertyValue("MAXHEIGHT", (int)F_UINT16_MAX);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -263,11 +263,11 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 			const auto& Map = It->GetMap();
 
 			FString TypeFaceFilename;
-			if (!Map.GetValue("FILENAME", TypeFaceFilename))
+			if (!Map.GetPropertyValue("FILENAME", TypeFaceFilename))
 				continue;
 
 			int Size;
-			if (!Map.GetValue("SIZE", Size))
+			if (!Map.GetPropertyValue("SIZE", Size))
 				continue;
 
 			auto TypeFace = pfnTypeFaceLoader(TypeFaceFilename);
@@ -298,7 +298,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 			FUIBrush Brush;
 			FString BitmapFile;
 
-			BrushProperties.GetValue("BITMAP", BitmapFile);
+			BrushProperties.GetPropertyValue("BITMAP", BitmapFile);
 
 			// Load brush image
 			if (pfnBitmapLoader(BitmapFile, BrushBitmap))

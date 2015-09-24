@@ -11,6 +11,8 @@
 #include <framework/base/math/vec4.h>
 #include <framework/base/math/mat4.h>
 
+class FString;
+
 // ----------------------------------------------------------------
 // Class:		FProperty
 // Description: Variant value container

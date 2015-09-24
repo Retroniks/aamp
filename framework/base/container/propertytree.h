@@ -185,7 +185,7 @@ public:
 	void Join(const FPropertyMap<TKey>&);
 
 	// Replace value at the specified key. Do not delete the supplied node
-	void SetNode(LKeyCRef Key, const LValue&);
+	void SetValue(LKeyCRef Key, const LValue&);
 	// Replace value at the specified key with a property. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
 	void SetProperty(LKeyCRef Key, FProperty*);
 	// Replace value at the specified key with a property. A copy will be made of the supplied property
@@ -233,23 +233,23 @@ public:
 	bool IsEmpty() const { return m_Nodes.IsEmpty(); }
 	// Returns true if the specified key is used
 	bool IsKeyUsed(LKeyCRef Key) const { return m_Nodes.Find(Key).IsValid(); }
-	// Returns true if the specified key is a container
-	bool IsMap(LKeyCRef Key) const;
 	// Returns true if the specified key is a property
 	bool IsProperty(LKeyCRef Key) const;
+	// Returns true if the specified key is a container
+	bool IsMap(LKeyCRef Key) const;
 	// Returns true if the specified key is an array
 	bool IsArray(LKeyCRef Key) const;
 
 	// Set a property value
-	template <typename TValue> void SetValue(LKeyCRef Key, const TValue& rValue);
+	template <typename TValue> void SetPropertyValue(LKeyCRef Key, const TValue& rValue);
 	// Get a property value and returns true on success
-	template <typename TValue> bool GetValue(LKeyCRef Key, TValue& rValue) const;
+	template <typename TValue> bool GetPropertyValue(LKeyCRef Key, TValue& rValue) const;
 	// Get a property value and returns true on success. If failed the supplied default value will be put into rValue
-	template <typename TValue> bool GetValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const;
+	template <typename TValue> bool GetPropertyValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const;
 	// Returns a property value, if not found an assertion will be triggered
-	template <typename TValue> TValue GetValue(LKeyCRef Key) const;
+	template <typename TValue> TValue GetPropertyValue(LKeyCRef Key) const;
 	// Returns a property value, if not found the supplied default value will be returned
-	template <typename TValue> TValue GetValue(LKeyCRef Key, const TValue& DefaultValue) const;
+	template <typename TValue> TValue GetPropertyValue(LKeyCRef Key, const TValue& DefaultValue) const;
 	// This assumes that all array nodes are of the same type
 	template <typename TValue> bool GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValues) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
@@ -346,18 +346,18 @@ void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 		auto pChildNode = GetNode(Key);
 
 		if (pChildNode == nullptr)
-			SetNode(Key, ParentIt->Clone());
+			SetValue(Key, ParentIt->Clone());
 		else if (ParentIt->IsMap() && pChildNode->IsMap())
 			pChildNode->GetMap().Join(ParentIt->GetMap());
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	SetNode
+// Function:	SetValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyMap<TKey>::SetNode(LKeyCRef Key, const LValue& Node)
+void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Node)
 {
 	auto It = m_Nodes.Find(Key);
 
@@ -622,7 +622,7 @@ void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey> &Other)
 	Clear();
 
 	for (auto It = Other.GetIterator(); It; ++It)
-		SetNode(It.GetKey(), It->Clone());
+		SetValue(It.GetKey(), It->Clone());
 }
 
 // ----------------------------------------------------------------
@@ -672,12 +672,12 @@ bool FPropertyMap<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 }
 
 // ----------------------------------------------------------------
-// Function:	SetValue
+// Function:	SetPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const TValue& rValue)
+void FPropertyMap<TKey>::SetPropertyValue(LKeyCRef Key, const TValue& rValue)
 {
 	FProperty* pProperty = new FProperty;
 	pProperty->SetValue(rValue);
@@ -685,12 +685,12 @@ void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const TValue& rValue)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetValue
+// Function:	GetPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-bool FPropertyMap<TKey>::GetValue(LKeyCRef Key, TValue& rValue) const
+bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue) const
 {
 	auto It = m_Nodes.Find(Key);
 	if (It && It->IsProperty())
@@ -699,12 +699,12 @@ bool FPropertyMap<TKey>::GetValue(LKeyCRef Key, TValue& rValue) const
 }
 
 // ----------------------------------------------------------------
-// Function:	GetValue
+// Function:	GetPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-bool FPropertyMap<TKey>::GetValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
+bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
 {
 	auto It = m_Nodes.Find(Key);
 	if (It && It->IsProperty() && It->GetProperty().GetValue(rValue))
@@ -715,12 +715,12 @@ bool FPropertyMap<TKey>::GetValue(LKeyCRef Key, TValue& rValue, const TValue& De
 }
 
 // ----------------------------------------------------------------
-// Function:	GetValue
+// Function:	GetPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-TValue FPropertyMap<TKey>::GetValue(LKeyCRef Key) const
+TValue FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key) const
 {
 	TValue Value;
 
@@ -728,17 +728,17 @@ TValue FPropertyMap<TKey>::GetValue(LKeyCRef Key) const
 	if (It && It->IsProperty() && It->GetProperty().GetValue(Value))
 		return Value;
 
-	F_ASSERT2(false, "FPropertyMap::GetValue failed. The specified key was not found.");
+	F_ASSERT2(false, "FPropertyMap::GetPropertyValue failed. The specified key was not found.");
 	return TValue();
 }
 
 // ----------------------------------------------------------------
-// Function:	GetValue
+// Function:	GetPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-TValue FPropertyMap<TKey>::GetValue(LKeyCRef Key, const TValue& DefaultValue) const
+TValue FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, const TValue& DefaultValue) const
 {
 	TValue Value;
 
@@ -790,7 +790,7 @@ bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rV
 	FString Str;
 	FString FlagStr;
 
-	if (!GetValue(Key, Str))
+	if (!GetPropertyValue(Key, Str))
 		return false;
 
 	return Str.ParseFlags(rValue, ppTbl, BaseBit);
@@ -833,7 +833,7 @@ TEnum FPropertyMap<TKey>::ParseEnum(LKeyCRef Key, const char** ppTbl, TEnum Defa
 {
 	FString Str;
 
-	if (!GetValue(Key, Str))
+	if (!GetPropertyValue(Key, Str))
 		return Default;
 
 	return Str.ParseEnum<TEnum>(ppTbl, Base);
