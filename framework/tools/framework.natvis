@@ -66,24 +66,25 @@
 			<Item Name="[Value]" Condition="m_Type == FProperty::T_STRING">m_Value_pString,s</Item>
 		</Expand>
 	</Type>
-	<Type Name="FPropertyNode&lt;*&gt;">
-		<DisplayString Condition="m_pContainer != 0">{m_pContainer,na}</DisplayString>
-		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength == 0">{m_pProperty,na}</DisplayString>
-		<DisplayString Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength > 0">{m_pProperty,[m_nArrayLength]na}</DisplayString>
+	<Type Name="FPropertyMapValue&lt;*&gt;">
+		<DisplayString Condition="m_pMap != 0">{m_pMap,na}</DisplayString>
+		<DisplayString Condition="m_pProperty != 0">{m_pProperty,na}</DisplayString>
+		<DisplayString Condition="m_pArray != 0">{m_pArray,[m_nArrayLength]na}</DisplayString>
 		<Expand>
-			<ExpandedItem Condition="m_pContainer != 0">m_pContainer</ExpandedItem>
-			<ExpandedItem Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength == 0">m_pProperty</ExpandedItem>
-			<ArrayItems Condition="m_pProperty != 0 &amp;&amp; m_nArrayLength > 0">
+			<ExpandedItem Condition="m_pMap != 0">m_pMap</ExpandedItem>
+			<ExpandedItem Condition="m_pProperty != 0">m_pProperty</ExpandedItem>
+			<ArrayItems Condition="m_pArray != 0">
 				<Size>m_nArrayLength</Size>
-				<ValuePointer>m_pProperty</ValuePointer>
+				<ValuePointer>m_pArray</ValuePointer>
 			</ArrayItems>
-		</Expand>	</Type>
-	<Type Name="FPropertyTree&lt;*&gt;">
-		<DisplayString>{{Nodes={m_Nodes.m_Array.m_Num}}</DisplayString>
+		</Expand>
+	</Type>
+	<Type Name="FPropertyMap&lt;*&gt;">
+		<DisplayString>{{Values={m_Values.m_Array.m_Num}}</DisplayString>
 		<Expand>
 			<ArrayItems>
-				<Size>m_Nodes.m_Array.m_Num</Size>
-				<ValuePointer>m_Nodes.m_Array.m_pData</ValuePointer>
+				<Size>m_Values.m_Array.m_Num</Size>
+				<ValuePointer>m_Values.m_Array.m_pData</ValuePointer>
 			</ArrayItems>
 		</Expand>
 	</Type>
