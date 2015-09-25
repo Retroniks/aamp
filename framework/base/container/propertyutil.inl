@@ -169,6 +169,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING;
 			break;
 		}
+		
 		case FScanner_PropertyFile::TOKEN_STRING:
 		{
 			FProperty* pProperty = new FProperty;
@@ -176,6 +177,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			rValue = FPropertyMapValue<T>(pProperty);
 			return true;
 		}
+		
 		case FScanner_PropertyFile::TOKEN_MAP_BEGIN:
 		{
 			auto* pPropertyMap = new FPropertyMap<T>;
@@ -191,6 +193,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			rValue = FPropertyMapValue<T>(pPropertyMap);
 			return true;
 		}
+		
 		case FScanner_PropertyFile::TOKEN_ARRAY_BEGIN:
 		{
 			FPropertyMapValue<T> Value;
@@ -226,8 +229,13 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			rValue = FPropertyMapValue<T>(pArray, Values.GetNum());
 			return true;
 		}
+		
 		case FScanner_PropertyFile::TOKEN_ARRAY_END:
 			return true;
+
+		default:
+			F_ASSERT(false);
+			break;
 		}
 	}
 

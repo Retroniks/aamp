@@ -494,7 +494,6 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyMapStringKe
 		return false;
 
 	FString ValueStr;
-	bool bExtraNewline = false;
 
 	for (auto It = Map.GetIterator(); It;)
 	{
@@ -551,7 +550,6 @@ void FPropertyUtil::WriteTextPropertyValue(FOutputStream& rStream, const FProper
 	{
 		const auto* pArray = Value.GetArray();
 		const int nArrayLength = Value.GetArrayLength();
-		const char* pTypeStr = pArray[0].GetProperty().GetTypeAsString();
 
 		FStreamUtil::WriteString(rStream, "[");
 
