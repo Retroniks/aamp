@@ -221,18 +221,18 @@ public:
 	// Returns a const reference to the container at the specified path (ROOT:FOO:BAR) or an empty container if not found
 	const FPropertyMap& GetMapFromPath(LKeyCRef Path) const;
 	// Returns a read-write iterator
-	LValueIterator GetIterator() { return m_Nodes.GetIterator(); }
+	LValueIterator GetIterator() { return m_Values.GetIterator(); }
 	// Returns a read-only iterator
-	LConstValueIterator GetIterator() const { return m_Nodes.GetIterator(); }
+	LConstValueIterator GetIterator() const { return m_Values.GetIterator(); }
 	// Get a property value in a string format and returns true on success
 	bool GetValueAsString(LKeyCRef Key, FString& rValue) const;
 	// Returns the number of nodes
-	int GetNumNodes() const { return m_Nodes.GetNum(); }
+	int GetNumNodes() const { return m_Values.GetNum(); }
 
 	// Returns true if the number of properties and subcontainer are zero
-	bool IsEmpty() const { return m_Nodes.IsEmpty(); }
+	bool IsEmpty() const { return m_Values.IsEmpty(); }
 	// Returns true if the specified key is used
-	bool IsKeyUsed(LKeyCRef Key) const { return m_Nodes.Find(Key).IsValid(); }
+	bool IsKeyUsed(LKeyCRef Key) const { return m_Values.Find(Key).IsValid(); }
 	// Returns true if the specified key is a property
 	bool IsProperty(LKeyCRef Key) const;
 	// Returns true if the specified key is a container
@@ -264,18 +264,18 @@ public:
 	// Copies the content of another property tree structure
 	void operator = (const FPropertyMap<TKey>&);
 	// Equality comparison
-	bool operator == (const FPropertyMap<TKey>& Other) const { return m_Nodes == Other.m_Nodes; }
+	bool operator == (const FPropertyMap<TKey>& Other) const { return m_Values == Other.m_Values; }
 	// Inequality comparison
-	bool operator != (const FPropertyMap<TKey>& Other) const { return m_Nodes != Other.m_Nodes; }
+	bool operator != (const FPropertyMap<TKey>& Other) const { return m_Values != Other.m_Values; }
 
 	// Compatibility with range-based for loops in C++11
-	LValueIterator begin() { return m_Nodes.begin(); }
-	LValueIterator end() { return m_Nodes.end(); }
-	LConstValueIterator begin() const { return m_Nodes.begin(); }
-	LConstValueIterator end() const { return m_Nodes.end(); }
+	LValueIterator begin() { return m_Values.begin(); }
+	LValueIterator end() { return m_Values.end(); }
+	LConstValueIterator begin() const { return m_Values.begin(); }
+	LConstValueIterator end() const { return m_Values.end(); }
 
 private:
-	FMap<TKey, LValue> m_Nodes;
+	FMap<TKey, LValue> m_Values;
 };
 
 // Type definitions
@@ -306,7 +306,7 @@ FPropertyMap<TKey>::FPropertyMap(const FPropertyMap<TKey>& Other)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Nodes((FMap<TKey, LValue>&&)rOther.m_Nodes)
+FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Values((FMap<TKey, LValue>&&)rOther.m_Values)
 {
 }
 
@@ -330,7 +330,7 @@ void FPropertyMap<TKey>::Clear()
 	for (auto It = GetIterator(); It; ++It)
 		It->Delete();
 
-	m_Nodes.Clear();
+	m_Values.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -359,7 +359,7 @@ void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 template <typename TKey>
 void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Node)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 
 	if (It)
 	{
@@ -367,7 +367,7 @@ void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Node)
 		*It = Node;
 	}
 	else
-		m_Nodes[Key] = Node;
+		m_Values[Key] = Node;
 }
 
 // ----------------------------------------------------------------
@@ -377,7 +377,7 @@ void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Node)
 template <typename TKey>
 void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 
 	if (It)
 	{
@@ -385,7 +385,7 @@ void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 		*It = LValue(pProperty);
 	}
 	else
-		m_Nodes[Key] = LValue(pProperty);
+		m_Values[Key] = LValue(pProperty);
 }
 
 // ----------------------------------------------------------------
@@ -405,7 +405,7 @@ void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, const FProperty& Property)
 template <typename TKey>
 void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 
 	if (It)
 	{
@@ -413,7 +413,7 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
 		*It = LValue(pMap);
 	}
 	else
-		m_Nodes[Key] = LValue(pMap);
+		m_Values[Key] = LValue(pMap);
 }
 
 // ----------------------------------------------------------------
@@ -433,7 +433,7 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, const FPropertyMap& Map)
 template <typename TKey>
 void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValue* pArray, int nArrayLength)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 
 	if (It)
 	{
@@ -441,7 +441,7 @@ void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValue* pArray, int nArrayLength
 		*It = LValue(pArray, nArrayLength);
 	}
 	else
-		m_Nodes[Key] = LValue(pArray, nArrayLength);
+		m_Values[Key] = LValue(pArray, nArrayLength);
 }
 
 // ----------------------------------------------------------------
@@ -451,7 +451,7 @@ void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValue* pArray, int nArrayLength
 template <typename TKey>
 bool FPropertyMap<TKey>::Remove(LKeyCRef Key)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 
 	if (It)
 	{
@@ -488,7 +488,7 @@ typename FPropertyMap<TKey>::LValueIterator FPropertyMap<TKey>::Remove(const LVa
 	if (It)
 	{
 		It->Delete();
-		return m_Nodes.Remove(It);
+		return m_Values.Remove(It);
 	}
 	else
 		return LValueIterator();
@@ -501,7 +501,7 @@ typename FPropertyMap<TKey>::LValueIterator FPropertyMap<TKey>::Remove(const LVa
 template <typename TKey>
 FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 	if (It)
 		return &*It;
 
@@ -515,7 +515,7 @@ FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key)
 template <typename TKey>
 const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key) const
 {
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	if (It)
 		return &*It;
 
@@ -529,7 +529,7 @@ const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key) const
 template <typename TKey>
 FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 	if (It && It->IsProperty())
 		return It->GetProperty();
 
@@ -545,7 +545,7 @@ FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key)
 template <typename TKey>
 const FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key) const
 {
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	if (It && It->IsProperty())
 		return It->GetProperty();
 
@@ -560,7 +560,7 @@ const FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key) const
 template <typename TKey>
 FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key)
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 	if (It && It->IsMap())
 		return It->GetMap();
 
@@ -576,7 +576,7 @@ FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key)
 template <typename TKey>
 const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key) const
 {
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	if (It && It->IsMap())
 		return It->GetMap();
 
@@ -632,7 +632,7 @@ void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey> &Other)
 template <typename TKey>
 bool FPropertyMap<TKey>::IsMap(LKeyCRef Key) const
 {
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	return It && It->IsMap();
 }
 
@@ -643,7 +643,7 @@ bool FPropertyMap<TKey>::IsMap(LKeyCRef Key) const
 template <typename TKey>
 bool FPropertyMap<TKey>::IsProperty(LKeyCRef Key) const
 {
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	return It && It->IsProperty();
 }
 
@@ -654,7 +654,7 @@ bool FPropertyMap<TKey>::IsProperty(LKeyCRef Key) const
 template <typename TKey>
 bool FPropertyMap<TKey>::IsArray(LKeyCRef Key) const
 {
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	return It && It->IsArray();
 }
 
@@ -665,7 +665,7 @@ bool FPropertyMap<TKey>::IsArray(LKeyCRef Key) const
 template <typename TKey>
 bool FPropertyMap<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 {
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	if (It && It->IsProperty())
 		return It->GetProperty().GetValueAsString(rValue);
 	return false;
@@ -692,7 +692,7 @@ template <typename TKey>
 template <typename TValue>
 bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue) const
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 	if (It && It->IsProperty())
 		return It->GetProperty().GetValue(rValue);
 	return false;
@@ -706,7 +706,7 @@ template <typename TKey>
 template <typename TValue>
 bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
 {
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 	if (It && It->IsProperty() && It->GetProperty().GetValue(rValue))
 		return true;
 
@@ -724,7 +724,7 @@ TValue FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key) const
 {
 	TValue Value;
 
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	if (It && It->IsProperty() && It->GetProperty().GetValue(Value))
 		return Value;
 
@@ -742,7 +742,7 @@ TValue FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, const TValue& DefaultV
 {
 	TValue Value;
 
-	const auto It = m_Nodes.Find(Key);
+	const auto It = m_Values.Find(Key);
 	if (It && It->IsProperty() && It->GetProperty().GetValue(Value))
 		return Value;
 
@@ -759,7 +759,7 @@ bool FPropertyMap<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValu
 {
 	rArrayValues.Clear();
 
-	auto It = m_Nodes.Find(Key);
+	auto It = m_Values.Find(Key);
 	if (It && It->IsArray())
 	{
 		const auto pArray = It->GetArray();
