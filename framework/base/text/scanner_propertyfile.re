@@ -54,6 +54,10 @@ next:
 		rTokenString = FString(pToken + 1, int(m_pCursor - pToken) - 2);
 		return TOKEN_STRING;
 	}
+	[']['][^']*['][']			{
+		rTokenString = FString(pToken + 2, int(m_pCursor - pToken) - 4);
+		return TOKEN_STRING;
+	}
 	[^]							{
 		LogError(FStringFormat("unexpected character '%c'\n", *pToken));
 		return TOKEN_EOF;
