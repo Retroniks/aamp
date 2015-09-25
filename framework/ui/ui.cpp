@@ -378,7 +378,7 @@ bool FUserInterface::LoadLayout(const FString& Filename)
 {
 	FPropertyMapStringKey Properties;
 
-	if (FPropertyUtil::ReadText(Filename, Properties))
+	if (FPropertyUtil::ParseText(Filename, Properties))
 	{
 		const FPath Path = FPath::FilenameConstruct(Filename);
 		const FStringHash Key = Path.GetFilenameWithoutExtension();

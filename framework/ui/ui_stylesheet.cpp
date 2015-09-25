@@ -230,7 +230,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 {
 	FPropertyMapHashKey Properties;
 
-	if (!FPropertyUtil::ReadText(Filename, Properties))
+	if (!FPropertyUtil::ParseText(Filename, Properties))
 		return false;
 
 	m_Styles.Clear();

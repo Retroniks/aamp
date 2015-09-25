@@ -410,7 +410,7 @@ FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
 {
 	FPropertyMapStringKey Properties;
 
-	if (FPropertyUtil::ReadText(Filename, Properties))
+	if (FPropertyUtil::ParseText(Filename, Properties))
 	{
 		// Create widgets
 		FSharedPtr<FWidget> Widget = CreateFromLayout(Properties);

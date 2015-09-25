@@ -45,28 +45,6 @@ class FPropertyUtil
 		FString m_Path;
 	};
 
-	// Poor mans scanner
-	class LScanner
-	{
-	public:
-		LScanner() : m_iChar(0), m_LineNumber(0) { }
-
-		bool ParseNext(FInputStream&);
-		bool ParseNextLine(FInputStream&);
-		LToken IdentifyToken(bool bINIFile) const;
-
-		int GetLineNumber() const { return m_LineNumber; }
-		const FString& GetOutput() const { return m_Output; }
-		const FString& GetOutputPrev() const { return m_OutputPrev; }
-
-	private:
-		FString m_Line;
-		FString m_Output;
-		FString m_OutputPrev;
-		int m_iChar;
-		int m_LineNumber;
-	};
-
 public:
 	FPropertyUtil();
 	~FPropertyUtil();
@@ -87,7 +65,6 @@ public:
 	static bool WriteBinary(FOutputStream&, const FPropertyMapHashKey&);
 
 	// Read text property tree
-	template <typename T> static bool ReadText(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext = nullptr);
 	template <typename T> static bool ParseText(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext = nullptr);
 	// Write text property tree
 	static bool WriteText(const FString& Filename, const FPropertyMapStringKey&, int Indentation = 0);
