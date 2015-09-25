@@ -20,6 +20,7 @@ FScanner::FScanner(FInputStream& rStream)
 	F_VERIFY(rStream.Read(m_Source.GetPtr(), Size) == Size);
 	
 	m_pCursor = m_Source.GetPtr();
+	m_pLimit = m_Source.GetPtr() + m_Source.GetLength();
 	m_LineNumber = 1;
 }
 

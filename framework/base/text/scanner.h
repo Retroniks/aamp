@@ -27,5 +27,6 @@ protected:
 	FString m_Source;
 	FString m_SourceName;
 	char* m_pCursor;
+	char* m_pLimit;
 	int m_LineNumber;
 };
