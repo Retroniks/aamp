@@ -33,9 +33,9 @@ public:
 	virtual ~FGpuProgram() { }
 
 private:
-	LBlendFunction m_BlendFunction;
-	LStencilFunction m_StencilFunctionBack;
-	LStencilFunction m_StencilFunctionFront;
+	//LBlendFunction m_BlendFunction;
+	//LStencilFunction m_StencilFunctionBack;
+	//LStencilFunction m_StencilFunctionFront;
 
-	uint32 m_StencilMask;
+	//uint32 m_StencilMask;
 };
