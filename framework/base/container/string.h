@@ -117,6 +117,8 @@ public:
 	void Trim();
 	// Set zero-length string
 	void Clear();
+	// Tries to reduce the capacity to avoid wasting storage
+	void OptimizeCapacity();
 	// Inserts a char at the specified index
 	void InsertAt(int Index, int Char);
 	// Inserts a string at the specified index
