@@ -16,7 +16,7 @@ class FPropertyMap;
 
 // ----------------------------------------------------------------
 // Class:		FPropertyMapValue
-// Description: Can either be a container, property or array of nodes
+// Description: Can either be a container, property or array of values
 // ----------------------------------------------------------------
 template <typename TKey>
 class FPropertyMapValue
@@ -24,23 +24,23 @@ class FPropertyMapValue
 public:
 	// Construct empty
 	FPropertyMapValue() : m_pMap(nullptr), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
-	// Construct property node
+	// Construct property value
 	FPropertyMapValue(FProperty* pProperty) : m_pMap(nullptr), m_pArray(nullptr), m_pProperty(pProperty), m_nArrayLength(0) { }
-	// Construct map node
+	// Construct map value
 	FPropertyMapValue(FPropertyMap<TKey>* pMap) : m_pMap(pMap), m_pArray(nullptr), m_pProperty(nullptr), m_nArrayLength(0) { }
-	// Construct array node
+	// Construct array value
 	FPropertyMapValue(FPropertyMapValue<TKey>* pArray, int nArrayLength) : m_pMap(nullptr), m_pArray(pArray), m_pProperty(nullptr), m_nArrayLength(nArrayLength) { }
 
 	// Delete contents
 	void Delete();
-	// Clone node
+	// Clone
 	FPropertyMapValue<TKey> Clone() const;
 
-	// Returns true if this is a property node
+	// Returns true if this is a property value
 	bool IsProperty() const { return m_pProperty != nullptr; }
-	// Returns true if this is a map node
+	// Returns true if this is a map value
 	bool IsMap() const { return m_pMap != nullptr; }
-	// Returns true if this is an array node
+	// Returns true if this is an array value
 	bool IsArray() const { return m_pArray != nullptr && m_nArrayLength > 0; }
 
 	// Returns a read-write pointer to the property
@@ -52,10 +52,9 @@ public:
 	FPropertyMap<TKey>& GetMap() { F_ASSERT(IsMap()); return *m_pMap; }
 	// Returns a read-only pointer to the map
 	const FPropertyMap<TKey>& GetMap() const { F_ASSERT(IsMap()); return *m_pMap; }
-	// Returns a read-write pointer to the first property node in an array
-
+	// Returns a read-write pointer to the first array value in an array
 	FPropertyMapValue* GetArray() { F_ASSERT(IsArray()); return m_pArray; }
-	// Returns a read-only pointer to the first property node in an array
+	// Returns a read-only pointer to the first array value in an array
 	const FPropertyMapValue* GetArray() const { F_ASSERT(IsArray()); return m_pArray; }
 	// Returns the length of the property array
 	int GetArrayLength() const { F_ASSERT(IsArray()); return m_nArrayLength; }
@@ -184,7 +183,7 @@ public:
 	// Join with parent container. Properties existing in both containers is untouched
 	void Join(const FPropertyMap<TKey>&);
 
-	// Replace value at the specified key. Do not delete the supplied node
+	// Replace value at the specified key. Do not delete the supplied value
 	void SetValue(LKeyCRef Key, const LValue&);
 	// Replace value at the specified key with a property. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
 	void SetProperty(LKeyCRef Key, FProperty*);
@@ -197,17 +196,17 @@ public:
 	// Replace value at the specified key with an array. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
 	void SetArray(LKeyCRef Key, LValue*, int nArrayLength);
 
-	// Remove node
+	// Remove value at the specified key
 	bool Remove(LKeyCRef Key);
 	// Removes all values that are sub-maps
 	void RemoveAllMapValues();
 	// Remove property
 	LValueIterator Remove(const LValueIterator& It);
 
-	// Returns a pointer to the specified node or nullptr if not found
-	LValue* GetNode(LKeyCRef Key);
-	// Returns a const reference to the specified property or nullptr if not found
-	const LValue* GetNode(LKeyCRef Key) const;
+	// Returns a pointer to the specified value or nullptr if not found
+	LValue* GetValue(LKeyCRef Key);
+	// Returns a const reference to the specified value or nullptr if not found
+	const LValue* GetValue(LKeyCRef Key) const;
 	// Returns a reference to the specified property. If not existing a new property will be created
 	FProperty& GetProperty(LKeyCRef Key);
 	// Returns a const reference to the specified property
@@ -226,8 +225,8 @@ public:
 	LConstValueIterator GetIterator() const { return m_Values.GetIterator(); }
 	// Get a property value in a string format and returns true on success
 	bool GetValueAsString(LKeyCRef Key, FString& rValue) const;
-	// Returns the number of nodes
-	int GetNumNodes() const { return m_Values.GetNum(); }
+	// Returns the number of values
+	int GetNumValues() const { return m_Values.GetNum(); }
 
 	// Returns true if the number of properties and subcontainer are zero
 	bool IsEmpty() const { return m_Values.IsEmpty(); }
@@ -250,7 +249,7 @@ public:
 	template <typename TValue> TValue GetPropertyValue(LKeyCRef Key) const;
 	// Returns a property value, if not found the supplied default value will be returned
 	template <typename TValue> TValue GetPropertyValue(LKeyCRef Key, const TValue& DefaultValue) const;
-	// This assumes that all array nodes are of the same type
+	// This assumes that all array values are of the same type
 	template <typename TValue> bool GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValues) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	template <typename TValue> bool ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rValue, int BaseBit = 0) const;
@@ -280,7 +279,7 @@ private:
 
 // Type definitions
 typedef FPropertyMap<FHashKey> FPropertyMapHashKey;
-typedef FPropertyMap<FStringKey> FPropertyMapStringKey;
+typedef FPropertyMap<FStringKeyUpper> FPropertyMapStringKey;
 
 // ----------------------------------------------------------------
 // Function:	FPropertyMap
@@ -343,12 +342,12 @@ void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 	for (auto ParentIt = Parent.GetIterator(); ParentIt; ++ParentIt)
 	{
 		auto Key = ParentIt.GetKey();
-		auto pChildNode = GetNode(Key);
+		auto pChildValue = GetValue(Key);
 
-		if (pChildNode == nullptr)
+		if (pChildValue == nullptr)
 			SetValue(Key, ParentIt->Clone());
-		else if (ParentIt->IsMap() && pChildNode->IsMap())
-			pChildNode->GetMap().Join(ParentIt->GetMap());
+		else if (ParentIt->IsMap() && pChildValue->IsMap())
+			pChildValue->GetMap().Join(ParentIt->GetMap());
 	}
 }
 
@@ -357,17 +356,17 @@ void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Node)
+void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Value)
 {
 	auto It = m_Values.Find(Key);
 
 	if (It)
 	{
 		It->Delete();
-		*It = Node;
+		*It = Value;
 	}
 	else
-		m_Values[Key] = Node;
+		m_Values[Key] = Value;
 }
 
 // ----------------------------------------------------------------
@@ -495,11 +494,11 @@ typename FPropertyMap<TKey>::LValueIterator FPropertyMap<TKey>::Remove(const LVa
 }
 
 // ----------------------------------------------------------------
-// Function:	GetNode
+// Function:	GetValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key)
+FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key)
 {
 	auto It = m_Values.Find(Key);
 	if (It)
@@ -509,11 +508,11 @@ FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetNode
+// Function:	GetValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetNode(LKeyCRef Key) const
+const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key) const
 {
 	const auto It = m_Values.Find(Key);
 	if (It)

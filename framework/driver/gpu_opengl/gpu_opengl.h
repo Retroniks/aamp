@@ -14,7 +14,7 @@
 #include <framework/gpu/gpu_geometry.h>
 #include <framework/gpu/gpu_resource.h>
 #include <framework/gpu/gpu_attribute.h>
-#include "gpu_opengl_shadercontext.h"
+#include "gpu_opengl_programcontext.h"
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_OpenGL
@@ -69,8 +69,8 @@ private:
 	void RefreshFramebuffer(FGpuFramebuffer*);
 
 protected:
-	FShaderContext_OpenGL m_ShaderContext;
-	FShaderContext_OpenGL::LShader* m_pLastShader;
+	FGpuProgramContext_OpenGL m_ProgramContext;
+	FGpuProgram_OpenGL* m_pLastProgram;
 
 	FGpuVendor m_Vendor;
 	FGpuContextStats m_Stat;

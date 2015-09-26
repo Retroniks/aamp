@@ -17,8 +17,9 @@
 #include <stdlib.h>
 #include <framework/base/system/system.h>
 #include <framework/app/window.h>
-#include "gpu_opengl_shadercontext_impl.h"
 #include "gpu_opengl.h"
+#include "gpu_opengl_programcontext.h"
+#include "gpu_opengl_programcontext.inl"
 
 // ----------------------------------------------------------------
 // Class:		FOpenGLBuffer
@@ -446,7 +447,7 @@ FGpuContext_OpenGL::FGpuContext_OpenGL()
 {
 	m_Stat.Reset();
 
-	m_pLastShader = nullptr;
+	m_pLastProgram = nullptr;
 	m_BackbufferWidth = 0;
 	m_BackbufferHeight = 0;
 	m_FramebufferHeight = 0;
@@ -523,7 +524,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, bool bShared)
 	// Get capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
 
-	m_ShaderContext.Initialize(this);
+	m_ProgramContext.Initialize(this);
 
 	return true;
 }
@@ -536,7 +537,7 @@ void FGpuContext_OpenGL::Destroy()
 {
 	FGpuResourceDeferredDelete::GetInstance().Update(this, true);
 
-	m_ShaderContext.UnloadShaders();
+	m_ProgramContext.UnloadPrograms();
 }
 
 // ----------------------------------------------------------------
@@ -556,7 +557,7 @@ void FGpuContext_OpenGL::PageFlip()
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::LoadPrograms(const FString& Path)
 {
-	m_ShaderContext.LoadShaders(Path);
+	m_ProgramContext.LoadPrograms(Path);
 }
 
 // ----------------------------------------------------------------
@@ -565,7 +566,7 @@ void FGpuContext_OpenGL::LoadPrograms(const FString& Path)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::ReloadPrograms()
 {
-	m_ShaderContext.ReloadShaders();
+	m_ProgramContext.ReloadPrograms();
 }
 
 // ----------------------------------------------------------------
@@ -733,22 +734,22 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGp
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FGpuAttrib* pAttrib, bool bForce)
 {
-	FShaderContext_OpenGL::LShader* pShader = m_pLastShader;
+	FGpuProgram_OpenGL* pProgram = m_pLastProgram;
 
 	bool bNewShader = false;
 
 	// Shader
-	if (pShader == nullptr || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramVariation != pAttrib->m_ProgramVariation)
+	if (pProgram == nullptr || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramVariation != pAttrib->m_ProgramVariation)
 	{
 		m_CachedState.m_Program = pAttrib->m_Program;
 		m_CachedState.m_ProgramVariation = pAttrib->m_ProgramVariation;
 
-		pShader = m_ShaderContext.GetShader(pAttrib->m_Program, pAttrib->m_ProgramVariation);
-		m_pLastShader = pShader;
+		pProgram = m_ProgramContext.GetProgram(pAttrib->m_Program, pAttrib->m_ProgramVariation);
+		m_pLastProgram = pProgram;
 		bNewShader = true;
 
 #ifdef F_CONFIG_DEBUG
-		if (!bForce && !pShader)
+		if (!bForce && !pProgram)
 		{
 			FLog::Print("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_Program.GetString().GetPtr());
 			return;
@@ -918,10 +919,10 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		}
 	}
 	// Shader
-	if (pShader)
+	if (pProgram)
 	{
 		if (bNewShader)
-			glUseProgram(pShader->m_hProgram);
+			glUseProgram(pProgram->GetAPIHandle());
 
 		for (int i = 0; i < F_GPU_MAX_CONSTANTBINDINGS; i++)
 		{

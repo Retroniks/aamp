@@ -8,16 +8,16 @@
 #include "ui_propertygrid.h"
 #include "ui_propertywidgets.h"
 
-const FStringKey F_TEMPLATE_KEY_KEY = "Key";
-const FStringKey F_TEMPLATE_KEY_VALUE = "Value";
-const FStringKey F_TEMPLATE_KEY_WIDGET = "Widget";
-const FStringKey F_TEMPLATE_KEY_WIDGET_TYPE = "Type";
-const FStringKey F_TEMPLATE_KEY_HIDDEN = "bHidden";
-const FStringKey F_TEMPLATE_KEY_UNKNOWN = "bUnknown";
-const FStringKey F_TEMPLATE_KEY_READONLY = "bReadOnly";
-const FStringKey F_TEMPLATE_KEY_DISPLAYNAME = "DisplayName";
-const FStringKey F_TEMPLATE_KEY_CONSTRAINT = "Constraint";
-const FStringKey F_TEMPLATE_KEY_CONSTRAINT_TYPE = "Type";
+const FStringKeyUpper F_TEMPLATE_KEY_KEY = "Key";
+const FStringKeyUpper F_TEMPLATE_KEY_VALUE = "Value";
+const FStringKeyUpper F_TEMPLATE_KEY_WIDGET = "Widget";
+const FStringKeyUpper F_TEMPLATE_KEY_WIDGET_TYPE = "Type";
+const FStringKeyUpper F_TEMPLATE_KEY_HIDDEN = "bHidden";
+const FStringKeyUpper F_TEMPLATE_KEY_UNKNOWN = "bUnknown";
+const FStringKeyUpper F_TEMPLATE_KEY_READONLY = "bReadOnly";
+const FStringKeyUpper F_TEMPLATE_KEY_DISPLAYNAME = "DisplayName";
+const FStringKeyUpper F_TEMPLATE_KEY_CONSTRAINT = "Constraint";
+const FStringKeyUpper F_TEMPLATE_KEY_CONSTRAINT_TYPE = "Type";
 
 F_CLASS_REGISTER(FPropertyGrid);
 

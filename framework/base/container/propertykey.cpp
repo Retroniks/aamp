@@ -31,8 +31,16 @@ FHashKey::FHashKey(const FString& Key)
 // Function:	GenerateSequential
 // Description: N/A
 // ----------------------------------------------------------------
-FStringKey FStringKey::GenerateSequential(int Index)
+FStringKeyUpper FStringKeyUpper::GenerateSequential(int Index)
 {
-	return FStringFormat("%.8i", Index++);
+	return FStringFormat("%.8i", Index);
 }
 
+// ----------------------------------------------------------------
+// Function:	GenerateSequential
+// Description: N/A
+// ----------------------------------------------------------------
+FStringKey FStringKey::GenerateSequential(int Index)
+{
+	return FStringFormat("%.8i", Index);
+}

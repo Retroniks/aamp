@@ -462,7 +462,7 @@ bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyMapHashKe
 		return false;
 
 	// Write number of values
-	rStream.Write<int32>(Properties.GetNumNodes());
+	rStream.Write<int32>(Properties.GetNumValues());
 
 	// Write values
 	for (auto It = Properties.GetIterator(); It; ++It)
@@ -525,7 +525,7 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyMapStringKe
 // Function:	WriteTextPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteTextPropertyValue(FOutputStream& rStream, const FPropertyMapValue<FStringKey>& Value, int Indentation)
+void FPropertyUtil::WriteTextPropertyValue(FOutputStream& rStream, const FPropertyMapValue<FStringKeyUpper>& Value, int Indentation)
 {
 	if (Value.IsProperty())
 	{
