@@ -112,10 +112,10 @@ void FGpuAttrib::SetStencilOpFront(FGpuStencilOperation StencilFail, FGpuStencil
 // Function:	SetProgram
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuAttrib::SetProgram(const FStringHash& Name, uint32 Variation)
+void FGpuAttrib::SetProgram(const FStringHash& Name, uint32 Combination)
 {
 	m_Program = Name;
-	m_ProgramVariation = Variation;
+	m_ProgramCombination = Combination;
 }
 
 // ----------------------------------------------------------------

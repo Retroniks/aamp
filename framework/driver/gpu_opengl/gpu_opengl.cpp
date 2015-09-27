@@ -433,10 +433,28 @@ static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLen
 // ----------------------------------------------------------------
 static int CompareCommand(const void* pA, const void* pB)
 {
-	FGpuCommand* pCmdA = *(FGpuCommand**)pA;
-	FGpuCommand* pCmdB = *(FGpuCommand**)pB;
+	const FGpuCommand* pCmdA = *(const FGpuCommand**)pA;
+	const FGpuCommand* pCmdB = *(const FGpuCommand**)pB;
 
-	return pCmdA->m_Priority - pCmdB->m_Priority;
+	if (pCmdA->m_Priority < pCmdB->m_Priority)
+		return -1;
+	if (pCmdA->m_Priority > pCmdB->m_Priority)
+		return 1;
+
+	if (pCmdA->m_pAttrib != nullptr && pCmdB->m_pAttrib != nullptr)
+	{
+		if (pCmdA->m_pAttrib->m_Program < pCmdB->m_pAttrib->m_Program)
+			return -1;
+		if (pCmdA->m_pAttrib->m_Program > pCmdB->m_pAttrib->m_Program)
+			return 1;
+
+		if (pCmdA->m_pAttrib->m_ProgramCombination < pCmdB->m_pAttrib->m_ProgramCombination)
+			return -1;
+		if (pCmdA->m_pAttrib->m_ProgramCombination > pCmdB->m_pAttrib->m_ProgramCombination)
+			return 1;
+	}
+
+	return 0;
 }
 
 // ----------------------------------------------------------------
@@ -739,12 +757,12 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 	bool bNewShader = false;
 
 	// Shader
-	if (pProgram == nullptr || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramVariation != pAttrib->m_ProgramVariation)
+	if (pProgram == nullptr || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramCombination != pAttrib->m_ProgramCombination)
 	{
 		m_CachedState.m_Program = pAttrib->m_Program;
-		m_CachedState.m_ProgramVariation = pAttrib->m_ProgramVariation;
+		m_CachedState.m_ProgramCombination = pAttrib->m_ProgramCombination;
 
-		pProgram = m_ProgramContext.GetProgram(pAttrib->m_Program, pAttrib->m_ProgramVariation);
+		pProgram = m_ProgramContext.GetProgram(pAttrib->m_Program, pAttrib->m_ProgramCombination);
 		m_pLastProgram = pProgram;
 		bNewShader = true;
 

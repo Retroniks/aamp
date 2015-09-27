@@ -7,7 +7,6 @@
 #pragma once
 
 #include "gpu_types.h"
-#include "gpu_resource.h"
 
 // ----------------------------------------------------------------
 // Class:		FGpuProgram

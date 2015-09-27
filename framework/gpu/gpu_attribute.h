@@ -31,7 +31,7 @@ public:
 	// Set default values
 	void SetDefault();
 	// Set program
-	void SetProgram(const FStringHash& Name, uint32 Variation = 0);
+	void SetProgram(const FStringHash& Name, uint32 Combination = 0);
 	// Set program constants
 	void SetProgramConstants(int iBinding, FGpuBuffer*);
 	// Set texture
@@ -80,7 +80,7 @@ public:
 	FGpuTexture* m_pTextures[F_GPU_MAX_TEXTUREBINDINGS];
 	FStringHash m_Program;
 	uint64 m_ScissorRect			: 48;
-	uint32 m_ProgramVariation		: 32;
+	uint32 m_ProgramCombination		: 32;
 	uint32 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)

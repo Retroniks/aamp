@@ -24,6 +24,7 @@ public:
 	F_FORCEINLINE operator uint32 () { return m_Hash; }
 	F_FORCEINLINE operator uint32 () const { return m_Hash; }
 	F_FORCEINLINE bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
+	F_FORCEINLINE bool operator > (const FStringHash& Other) const { return m_Hash > Other.m_Hash; }
 	F_FORCEINLINE bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
 
 #ifdef F_CONFIG_DEBUG

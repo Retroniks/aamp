@@ -30,7 +30,7 @@ enum FGpuCommandType
 class FGpuCommand
 {
 public:
-	FGpuCommand() : m_Viewport(0), m_Priority(0) { }
+	FGpuCommand() : m_pAttrib(nullptr), m_Viewport(0), m_Priority(0) { }
 
 	void SetPriority(int32 Priority) { m_Priority = Priority; }
 	void SetAttrib(FGpuAttrib* pAttrib) { m_pAttrib = pAttrib; }
