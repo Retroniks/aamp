@@ -7,7 +7,7 @@
 #include <framework/base/stream/file.h>
 #include <framework/base/container/string.h>
 #include <framework/base/container/propertyutil.h>
-#include <framework/base/container/propertytree.h>
+#include <framework/base/container/propertymap.h>
 #include <framework/graphics/util/color.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include "font.h"

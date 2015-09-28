@@ -8,7 +8,7 @@
 #include <framework/base/stream/file.h>
 #include <framework/base/text/scanner_ini.h>
 #include "propertyutil.h"
-#include "propertytree.h"
+#include "propertymap.h"
 
 uint32 FPropertyUtil::ms_SequentialKey = 0;
 

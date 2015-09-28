@@ -13,7 +13,7 @@
 #include <framework/base/container/path.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/string.h>
-#include <framework/base/container/propertytree.h>
+#include <framework/base/container/propertymap.h>
 #include <framework/base/math/rect.h>
 #include <framework/base/math/margin.h>
 #include <framework/base/text/scanner_propertyfile.h>

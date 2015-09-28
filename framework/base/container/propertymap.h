@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: propertytree.h
+// File: propertymap.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -16,7 +16,7 @@ class FPropertyMap;
 
 // ----------------------------------------------------------------
 // Class:		FPropertyMapValue
-// Description: Can either be a container, property or array of values
+// Description: Can either be another map, a property or an array of values
 // ----------------------------------------------------------------
 template <typename TKey>
 class FPropertyMapValue

@@ -11,7 +11,7 @@
 #include <framework/base/stream/filesystem.h>
 #include <framework/base/container/map.h>
 #include <framework/base/container/path.h>
-#include <framework/base/container/propertytree.h>
+#include <framework/base/container/propertymap.h>
 #include <framework/gpu/gpu_context.h>
 #include <framework/gpu/gpu_program.h>
 
