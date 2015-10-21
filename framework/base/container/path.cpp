@@ -226,15 +226,15 @@ FPath FPath::GetDirectory() const
 // Function:	GetFilenameWithoutExtension
 // Description: N/A
 // ----------------------------------------------------------------
-FString FPath::GetFilenameWithoutExtension() const
+FPath FPath::GetFilenameWithoutExtension() const
 {
 	if (IsDirectoryPath())
 		return "";
 
-	int i0 = m_Path.FindReverse('/');
-	int i1 = m_Path.FindReverse('.');
+	const int i0 = m_Path.FindReverse('/');
+	const int i1 = m_Path.FindReverse('.');
 
-	return m_Path.GetSubstring(i0+1, i1);
+	return FPath::FilenameConstruct(m_Path.GetSubstring(i0+1, i1));
 }
 
 // ----------------------------------------------------------------

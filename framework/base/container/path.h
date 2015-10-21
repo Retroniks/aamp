@@ -60,7 +60,7 @@ public:
 	// Returns file extension
 	FString GetFileExtension() const;
 	// Returns filename with out extension
-	FString GetFilenameWithoutExtension() const;
+	FPath GetFilenameWithoutExtension() const;
 	// Returns the number of directories
 	int GetNumDirectories() const;
 	// Returns a pointer to the internal string representation
