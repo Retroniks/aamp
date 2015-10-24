@@ -229,7 +229,7 @@ FPath FPath::GetDirectory() const
 FPath FPath::GetFilenameWithoutExtension() const
 {
 	if (IsDirectoryPath())
-		return "";
+		return FPath::FilenameConstruct("");
 
 	const int i0 = m_Path.FindReverse('/');
 	const int i1 = m_Path.FindReverse('.');
