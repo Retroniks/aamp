@@ -24,6 +24,8 @@ class FArray
 public:
 	// Constructs an empty array
 	FArray();
+	// Constructs with the specified length and default value
+	FArray(int Num, T DefaultValue = T());
 	// Constructs a copy of another array
 	FArray(const FArray<T, TMemCopy>&);
 	// Constructs a from a rvalue reference
@@ -73,7 +75,7 @@ public:
 	bool BinarySearch(const T& Value, int* piIndex) const;
 
 	// Set array length
-	void SetNum(int Length);
+	void SetNum(int Num, T DefaultValue = T());
 	// Increment the length of the array
 	void Expand(int n);
 	// Decrement the length of the array
@@ -163,6 +165,22 @@ FArray<T, TMemCopy>::FArray()
 	m_pData = nullptr;
 	m_bUserAllocated = false;
 	m_bUserAllowHeapGrow = false;
+}
+
+// ----------------------------------------------------------------
+// Function:	FArray
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMemCopy>
+FArray<T, TMemCopy>::FArray(int Num, T DefaultValue)
+{
+	m_Num = 0;
+	m_Capacity = 0;
+	m_pData = nullptr;
+	m_bUserAllocated = false;
+	m_bUserAllowHeapGrow = false;
+
+	SetNum(Num, DefaultValue);
 }
 
 // ----------------------------------------------------------------
@@ -437,18 +455,18 @@ void FArray<T, TMemCopy>::OptimizeCapacity()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, bool TMemCopy>
-void FArray<T, TMemCopy>::SetNum(int Length)
+void FArray<T, TMemCopy>::SetNum(int Num, T DefaultValue)
 {
-	F_ASSERT(Length >= 0);
+	F_ASSERT(Num >= 0);
 
-	if (Length > m_Num)
+	if (Num > m_Num)
 	{
-		InternalAllocate(Length);
-		ConstructRange(m_pData, m_Num, Length, T());
-		m_Num = Length;
+		InternalAllocate(Num);
+		ConstructRange(m_pData, m_Num, Num, DefaultValue);
+		m_Num = Num;
 	}
-	else if (Length < m_Num)
-		Shrink(m_Num - Length);
+	else if (Num < m_Num)
+		Shrink(m_Num - Num);
 }
 
 // ----------------------------------------------------------------
@@ -899,6 +917,7 @@ class FArrayInplace : public FArray<T, TMemCopy>
 {
 public:
 	FArrayInplace() : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), THeapGrow) { }
+	FArrayInplace(int Num, T DefaultValue = T()) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), THeapGrow) { SetNum(Num, DefaultValue); }
 	FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>& Other) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), THeapGrow) { *this = Other; }
 	FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>&&);
 	~FArrayInplace() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
