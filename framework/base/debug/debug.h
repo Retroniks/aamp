@@ -55,6 +55,7 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 #define F_ERROR_OUTOFMEMORY			{ FLog::Error("Out of memory at '%s'\n", __FUNCTION__); F_BREAKPOINT; }
 #define F_ERROR_NOTIMPLEMENTED		{ FLog::Error("'%s' not implemented\n", __FUNCTION__); F_BREAKPOINT; }
 
-// Print sizeof() as an warning or error
-template <int N> struct FCompileTimeSize { virtual void Dummy() pure; };
-#define F_DEBUG_SIZEOF(x) FCompileTimeSize<sizeof(x)> Dummy
+// Print constants as a compile-time error
+template <int N> struct FCompilePrintConstant;
+#define F_COMPILE_PRINT_SIZEOF(x) FCompilePrintConstant<sizeof(x)> SizeOfPrinter_##x
+#define F_COMPILE_PRINT_CONSTANT(x) FCompilePrintConstant<sizeof(x)> ConstantPrinter
