@@ -346,7 +346,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
-			if (File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+			if (File.cFileName[0] == '\0' || File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
 			FPath Directory = FPath::DirectoryConstruct(File.cFileName);
