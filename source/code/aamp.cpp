@@ -29,7 +29,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #	define AAMP_ARCH "x86"
 #endif
 
-#define AAMP_VERSION "version 1.0.3, " AAMP_ARCH
+#define AAMP_VERSION "version 1.0.4, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
