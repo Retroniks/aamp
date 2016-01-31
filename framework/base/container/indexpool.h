@@ -22,7 +22,7 @@ public:
 	// Returns an unused index or -1 if all are used
 	int Alloc();
 	// Recycle a previously allocated index
-	void Recycle(int index);
+	void Recycle(int Index);
 
 	// Returns the number of used indices
 	int GetNumUsed() const { return m_nUsed; }
