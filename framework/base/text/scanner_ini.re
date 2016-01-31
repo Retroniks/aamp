@@ -29,7 +29,7 @@ next:
 	re2c:indent:top				= 1;
 
 	"//".*						{ goto next; }
-	"/*"[^"*/"]*"*/"			{ goto next; }
+	"/*"[^*/]*"*/"				{ goto next; }
 	[ \t\r\f]					{ goto next; }
 	[\n]						{ m_LineNumber++; goto next; }
 	"["[^\]]+"]"				{
