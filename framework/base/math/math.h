@@ -81,15 +81,21 @@ public:
 	static fp32 SqrtRcp(fp32);
 	// 1 / square root
 	static fp64 SqrtRcp(fp64);
-	// Log 2
+	// Natural logarithm
+	static fp32 Log(fp32);
+	// Natural logarithm
+	static fp64 Log(fp64);
+	// Base 2 logarithm
 	static fp32 Log2(fp32);
-	// Log 2
+	// Base 2 logarithm
 	static fp64 Log2(fp64);
-	// Log 2
+	// Base 2 logarithm
 	static uint32 Log2(uint32);
-	// Log 10
+	// Base 10 logarithm
+	static int Log10(int);
+	// Base 10 logarithm
 	static fp32 Log10(fp32);
-	// Log 10
+	// Base 10 logarithm
 	static fp64 Log10(fp64);
 	// Returns true if the specified integer is a power of two
 	static bool IsPow2(int);
