@@ -29,7 +29,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #	define AAMP_ARCH "x86"
 #endif
 
-#define AAMP_VERSION "version 1.0.4, " AAMP_ARCH
+#define AAMP_VERSION "version 1.0.5, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
@@ -44,7 +44,7 @@ enum
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
 	{ true,  'l', "latency",		"Audio latency in milliseconds" },
-	{ false, 's', "suffle",			"Shuffle playlist after load" },
+	{ false, 's', "shuffle",		"Shuffle playlist after load" },
 	{ false, 'r', "recursive",		"Collect files recursively" },
 	{ false, 'j', "backward-jumps",	"Allow backward jumps (possibly endless loops)" },
 };
@@ -101,9 +101,9 @@ public:
 	void MarkCurrentAsOK() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_OK; }
 	void MarkCurrentAsBroken() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_BROKEN; }
 
-	bool GetFirstSong(FString& rFile);
-	bool GetNextSong(FString& rFile);
-	bool GetPreviousSong(FString& rFile);
+	bool FirstSong(FString& rFile);
+	bool NextSong(FString& rFile);
+	bool PreviousSong(FString& rFile);
 
 	int GetCurrent() const { return m_iCurrentOrder; }
 	int GetNumSongs() const { return m_Songs.GetNum(); }
@@ -180,17 +180,16 @@ void AModulePlaylist::Shuffle(bool bPreserveCurrent)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFirstSong
+// Function:	FirstSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlaylist::GetFirstSong(FString& rFile)
+bool AModulePlaylist::FirstSong(FString& rFile)
 {
 	for (m_iCurrentOrder = 0; m_iCurrentOrder < m_Songs.GetNum(); m_iCurrentOrder++)
 	{
 		if (!IsMarkedAsBroken(m_iCurrentOrder))
 		{
-			int iSong = m_OrderTable[m_iCurrentOrder];
-			rFile = m_Songs[iSong];
+			rFile = m_Songs[m_OrderTable[m_iCurrentOrder]];
 			return true;
 		}
 	}
@@ -199,17 +198,19 @@ bool AModulePlaylist::GetFirstSong(FString& rFile)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetNextSong
+// Function:	NextSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlaylist::GetNextSong(FString& rFile)
+bool AModulePlaylist::NextSong(FString& rFile)
 {
-	while (m_iCurrentOrder < m_Songs.GetNum() - 1)
+	for (int i = 0; i < m_Songs.GetNum() - 1; i++)
 	{
-		if (!IsMarkedAsBroken(++m_iCurrentOrder))
+		++m_iCurrentOrder;
+		m_iCurrentOrder %= m_Songs.GetNum();
+
+		if (!IsMarkedAsBroken(m_iCurrentOrder))
 		{
-			int iSong = m_OrderTable[m_iCurrentOrder];
-			rFile = m_Songs[iSong];
+			rFile = m_Songs[m_OrderTable[m_iCurrentOrder]];
 			return true;
 		}
 	}
@@ -218,17 +219,19 @@ bool AModulePlaylist::GetNextSong(FString& rFile)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetPreviousSong
+// Function:	PreviousSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlaylist::GetPreviousSong(FString& rFile)
+bool AModulePlaylist::PreviousSong(FString& rFile)
 {
-	while (m_iCurrentOrder > 0)
+	for (int i = 0; i < m_Songs.GetNum() - 1; i++)
 	{
-		if (!IsMarkedAsBroken(--m_iCurrentOrder))
+		if (--m_iCurrentOrder < 0)
+			m_iCurrentOrder = m_Songs.GetNum() - 1;
+
+		if (!IsMarkedAsBroken(m_iCurrentOrder))
 		{
-			int iSong = m_OrderTable[m_iCurrentOrder];
-			rFile = m_Songs[iSong];
+			rFile = m_Songs[m_OrderTable[m_iCurrentOrder]];
 			return true;
 		}
 	}
@@ -474,7 +477,7 @@ void AMoudlePlayer::PlayFirstSong()
 	FString File;
 
 	// Get next file until a song is loaded correctly
-	while (m_Playlist.GetFirstSong(File) && !PlaySong(File));
+	while (m_Playlist.FirstSong(File) && !PlaySong(File));
 }
 
 // ----------------------------------------------------------------
@@ -488,7 +491,7 @@ void AMoudlePlayer::PlayNextSong()
 	FString File;
 
 	// Get next file until a song is loaded correctly
-	while (m_Playlist.GetNextSong(File) && !PlaySong(File));
+	while (m_Playlist.NextSong(File) && !PlaySong(File));
 
 	// TEST
 	if (!IsTerminating() && !m_Replayer->IsPlaying())
@@ -506,7 +509,7 @@ void AMoudlePlayer::PlayPreviousSong()
 	FString File;
 
 	// Get previous file until a song is loaded correctly
-	while (m_Playlist.GetPreviousSong(File) && !PlaySong(File));
+	while (m_Playlist.PreviousSong(File) && !PlaySong(File));
 }
 
 // ----------------------------------------------------------------
@@ -557,13 +560,17 @@ void AMoudlePlayer::PrintPlaylist()
 	int Row = 5;
 
 	FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-	FTerminalUtil::SetCursorPosition(64, Row++);
-	print("Playlist");
+	FTerminalUtil::SetCursorPosition(60, Row++);
+	printf("Playlist (%i)", m_Playlist.GetNumSongs());
 
 	for (int iSong = iFirst; iSong < iLast; iSong++, Row++)
 	{
 		const FString& Song = m_Playlist.GetSong(iSong);
+		const int MaxFilenameLength = 18 - FMath::Log10(iSong + 1);
 
+		// Clear
+		FTerminalUtil::SetCursorPosition(60, Row);
+		print("                     ");
 		FTerminalUtil::SetCursorPosition(60, Row);
 
 		if (iSong == iCurrent)
@@ -571,7 +578,7 @@ void AMoudlePlayer::PrintPlaylist()
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
 
-		printf("%.03i ", iSong + 1);
+		printf("%i ", iSong + 1);
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 
 		if (iSong == iCurrent)
@@ -583,11 +590,7 @@ void AMoudlePlayer::PrintPlaylist()
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 
-		// Clear
-		print("                 ");
-		FTerminalUtil::SetCursorPosition(64, Row);
-
-		if (iSong == iFirst && iFirst > 0 || iSong == iLast-1 && iLast < nSongs)
+		if (iSong == iFirst && iFirst > 0 || iSong == iLast - 1 && iLast < nSongs)
 		{
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 			print("<more>");
@@ -596,8 +599,11 @@ void AMoudlePlayer::PrintPlaylist()
 		{
 			FString Filename = FPath::FilenameConstruct(Song).GetFilename();
 
-			if (Filename.GetLength() > 16)
-				Filename = Filename.GetSubstring(0, 16);
+			if (Filename.GetLength() > MaxFilenameLength)
+			{
+				Filename = Filename.GetSubstring(0, MaxFilenameLength - 2);
+				Filename += "..";
+			}
 
 			print(Filename.GetPtr());
 		}
