@@ -115,8 +115,8 @@ public:
 
 private:
 	FArray<FString> m_Songs;
-	FArray<int16> m_OrderTable;
 	FArray<int8> m_LoadStatus;
+	FArray<int> m_OrderTable;
 	int m_iCurrentOrder;
 };
 
@@ -153,7 +153,7 @@ bool AModulePlaylist::Load(const char* pFilter, bool bRecursive)
 // ----------------------------------------------------------------
 void AModulePlaylist::Shuffle(bool bPreserveCurrent)
 {
-	FArray<int16> NewOrderTable;
+	FArray<int> NewOrderTable;
 	NewOrderTable.Reserve(m_OrderTable.GetNum());
 
 	int iCurrentSong = m_OrderTable[m_iCurrentOrder];
@@ -167,7 +167,7 @@ void AModulePlaylist::Shuffle(bool bPreserveCurrent)
 			iCurrentOrderNew = NewOrderTable.GetNum();
 
 		NewOrderTable.PushBack(m_OrderTable[iRandom]);
-		m_OrderTable.RemoveAt(iRandom);
+		m_OrderTable.RemoveAtSwap(iRandom);
 	}
 
 	if (bPreserveCurrent)
