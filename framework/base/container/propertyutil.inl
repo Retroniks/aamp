@@ -205,8 +205,8 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 				if (!ParseValue(rScanner, PropertyMapStack, Value, pContext))
 				{
 					Value.Delete();
-					for (auto& rValue : Values)
-						rValue.Delete();
+					for (auto& rTemp : Values)
+						rTemp.Delete();
 					return false;
 				}
 
