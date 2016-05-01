@@ -38,15 +38,15 @@ enum
 	SWITCH_LATENCY,
 	SWITCH_SHUFFLE,
 	SWITCH_RECURSIVE,
-	SWITCH_ALLOWBACKWARDJUMPS,
+	SWITCH_BACKWARD_JUMP,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ true,  'l', "latency",		"Audio latency in milliseconds" },
-	{ false, 's', "shuffle",		"Shuffle playlist after load" },
+	{ true,  'l', "latency",		"Audio latency hint in milliseconds" },
+	{ false, 's', "shuffle",		"Shuffle playlist" },
 	{ false, 'r', "recursive",		"Collect files recursively" },
-	{ false, 'j', "backward-jumps",	"Allow backward jumps (possibly endless loops)" },
+	{ false, 'j', "backward-jump",	"Allow backward jump (endless loop)" },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -279,7 +279,7 @@ private:
 	int8 m_LastPrintedVolume[32];
 
 	bool m_bRenderPlaybackFrame;
-	bool m_bAllowBackwardJumps;
+	bool m_bBackwardJump;
 };
 
 // ----------------------------------------------------------------
@@ -316,7 +316,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	printf("Loading...");
 
 	// Handle switches
-	m_bAllowBackwardJumps = m_CommandLine.GetSwitch(SWITCH_ALLOWBACKWARDJUMPS);
+	m_bBackwardJump = m_CommandLine.GetSwitch(SWITCH_BACKWARD_JUMP);
 
 	// Load playlist from all file filters
 	for (int i = 0; i < Arguments.GetNum(); i++)
@@ -454,7 +454,7 @@ bool AMoudlePlayer::PlaySong(const FString& File)
 
 		// And play
 		m_Playlist.MarkCurrentAsOK();
-		m_Replayer->PlaybackStart(&m_Song, m_bAllowBackwardJumps ? 0 : MOD_FLOWFLAG_NOJUMPBACK);
+		m_Replayer->PlaybackStart(&m_Song, m_bBackwardJump ? 0 : MOD_FLOWFLAG_NOJUMPBACK);
 
 		return true;
 	}
@@ -796,6 +796,6 @@ void AMoudlePlayer::PrintPlayback()
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	AMoudlePlayer ModulePlayer;
+	static AMoudlePlayer ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
 }
