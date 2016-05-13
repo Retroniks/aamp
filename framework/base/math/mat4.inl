@@ -386,7 +386,7 @@ void FMatrix4x4<T>::Rotate(const FVector3<T>& Origin, const FVector3<T>& Axis, T
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: Code from DOOM 3 SDK
+// Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FMatrix4x4<T>::Inverse()

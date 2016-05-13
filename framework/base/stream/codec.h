@@ -49,7 +49,7 @@ class FCodec_Huffman : public FCodec
 	struct LNodeAllocator;
 
 	// ----------------------------------------------------------------
-	// Class:		FCodec_Huffman
+	// Class:		LHuffmanNode
 	// Description: Huffman node
 	// ----------------------------------------------------------------
 	struct LHuffmanNode
