@@ -32,7 +32,7 @@ public:
 
 	virtual void OnSystemUpdate(const FStepInfo&) override;
 
-	bool ReadKey(int& rKeyCode);
+	bool ReadKey(int& rKeyCode, char& rChar);
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
@@ -92,14 +92,15 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 	m_State->Tick(StepInfo);
 
 	int KeyCode = 0;
+	char Char = 0;
 
-	if (ReadKey(KeyCode))
+	if (ReadKey(KeyCode, Char))
 	{
 		FInputEvent Event;
 
-		if (FStringTools::IsGraph(KeyCode))
+		if (FStringTools::IsGraph(Char))
 		{
-			Event.ConstructTextEvent(0, (char)KeyCode);
+			Event.ConstructTextEvent(0, Char);
 			m_State->AddEvent(Event);
 		}
 		else
@@ -118,7 +119,7 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 // Function:	ReadKey
 // Description: N/A
 // ----------------------------------------------------------------
-bool FInputDriver_WinConsole::ReadKey(int& rKeyCode)
+bool FInputDriver_WinConsole::ReadKey(int& rKeyCode, char& rChar)
 {
 	const int TimeoutMsec = 250;
 
@@ -135,6 +136,7 @@ bool FInputDriver_WinConsole::ReadKey(int& rKeyCode)
 	{
 		if (Record.EventType == KEY_EVENT && Record.Event.KeyEvent.bKeyDown)
 		{
+			rChar = Record.Event.KeyEvent.uChar.AsciiChar;
 			rKeyCode = Record.Event.KeyEvent.wVirtualKeyCode;
 			return true;
 		}
