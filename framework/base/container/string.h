@@ -31,6 +31,8 @@ public:
 	static bool IsGraph(int Char);
 	// Returns true if the parameter is a alphabetic character
 	static bool IsAlpha(int Char);
+	// Returns true if the parameter is a whitespace space character, including tab
+	static bool IsSpace(int Char);
 	// Returns true if the parameter is a numeric character
 	static bool IsNumeric(int Char);
 	// Returns true if the parameter is an uppercase alphabetic letter
@@ -134,10 +136,12 @@ public:
 	// Parse string using scanf syntax
 	void Parse(const char* pFormat, ...) const;
 
-	// Find the specified char, returns F_STRING_INVALID_POSITION if not found
-	int Find(char Char, int Start = 0) const;
 	// Find the specified substring, returns F_STRING_INVALID_POSITION if not found
 	int Find(const FString& String, int Start = 0) const;
+	// Find the specified substring ignoring casing, returns F_STRING_INVALID_POSITION if not found
+	int FindNoCase(const FString& String, int Start = 0) const;
+	// Find the specified char, returns F_STRING_INVALID_POSITION if not found
+	int Find(char Char, int Start = 0) const;
 	// Find the specified char beginning from the end, returns F_STRING_INVALID_POSITION if not found
 	int FindReverse(char Char, int Start = -1) const;
 	// Replace the specified substring with a new one

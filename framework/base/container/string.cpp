@@ -44,6 +44,15 @@ bool FStringTools::IsAlpha(int Char)
 }
 
 // ----------------------------------------------------------------
+// Function:	IsSpace
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsSpace(int Char)
+{
+	return Char == ' ' || Char == '\t';
+}
+
+// ----------------------------------------------------------------
 // Function:	IsNumeric
 // Description: N/A
 // ----------------------------------------------------------------
@@ -781,11 +790,59 @@ void FString::Parse(const char* pFormat, ...) const
 // ----------------------------------------------------------------
 void FString::Trim()
 {
-	while (GetLength() > 0 && (GetLast() == ' ' || GetLast() == '\t'))
+	while (GetLength() > 0 && FStringTools::IsSpace(GetLast()))
 		PopBack();
 
-	while (GetLength() > 0 && (GetFirst() == ' ' || GetFirst() == '\t'))
+	while (GetLength() > 0 && FStringTools::IsSpace(GetFirst()))
 		RemoveAt(0);
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description: N/A
+// ----------------------------------------------------------------
+int FString::Find(const FString& String, int Start) const
+{
+	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
+	{
+		bool bFound = true;
+
+		for (int j = 0; j < String.GetLength(); j++)
+			if (m_Array[i + j] != String[j])
+			{
+				bFound = false;
+				break;
+			}
+
+		if (bFound)
+			return i;
+	}
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	FindNoCase
+// Description: N/A
+// ----------------------------------------------------------------
+int FString::FindNoCase(const FString& String, int Start) const
+{
+	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
+	{
+		bool bFound = true;
+
+		for (int j = 0; j < String.GetLength(); j++)
+			if (FStringTools::ToLower(m_Array[i + j]) != FStringTools::ToLower(String[j]))
+			{
+				bFound = false;
+				break;
+			}
+
+		if (bFound)
+			return i;
+	}
+
+	return F_STRING_INVALID_POSITION;
 }
 
 // ----------------------------------------------------------------
@@ -818,30 +875,6 @@ int FString::FindReverse(char Char, int Start) const
 		for (int i = Start+1; i--;)
 			if (m_Array[i] == Char)
 				return i;
-	}
-
-	return F_STRING_INVALID_POSITION;
-}
-
-// ----------------------------------------------------------------
-// Function:	Find
-// Description: N/A
-// ----------------------------------------------------------------
-int FString::Find(const FString& String, int Start) const
-{
-	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
-	{
-		bool bFound = true;
-
-		for (int j = 0; j < String.GetLength(); j++)
-			if (m_Array[i + j] != String[j])
-			{
-				bFound = false;
-				break;
-			}
-
-		if (bFound)
-			return i;
 	}
 
 	return F_STRING_INVALID_POSITION;
