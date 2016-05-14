@@ -13,10 +13,10 @@ F_CLASS_REGISTER_EX(FInputDriver_SDL, "InputDrv");
 F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
 
 // ----------------------------------------------------------------
-// Function:	TranslateScanCode
+// Function:	TranslateSDLScanCode
 // Description: N/A
 // ----------------------------------------------------------------
-static int TranslateScanCode(SDL_Scancode Scancode)
+static int TranslateSDLScanCode(SDL_Scancode Scancode)
 {
 	switch (Scancode)
 	{
@@ -148,7 +148,7 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 		case SDL_KEYUP:
 		case SDL_KEYDOWN:
 		{
-			int ScanCode = TranslateScanCode(Event.key.keysym.scancode);
+			const int ScanCode = TranslateSDLScanCode(Event.key.keysym.scancode);
 			if (ScanCode != -1)
 			{
 				if (Event.type == SDL_KEYDOWN)
