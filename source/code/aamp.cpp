@@ -29,7 +29,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #	define AAMP_ARCH "x86"
 #endif
 
-#define AAMP_VERSION "version 1.0.5, " AAMP_ARCH
+#define AAMP_VERSION "version 1.1.0, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
@@ -67,7 +67,7 @@ class AModuleCollectWalker : public FFileCollectWalker
 public:
 	AModuleCollectWalker() : FFileCollectWalker(true, 512) { }
 
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override
 	{
 		const FString FileExt = Name.GetFileExtension().GetLowerCase();
 		if (FileExt == "xm" ||
@@ -81,50 +81,55 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		AModulePlaylist
+// Class:		APlaylist
 // Description: N/A
 // ----------------------------------------------------------------
-class AModulePlaylist
+class APlaylist
 {
 	enum
 	{
-		LOADSTATUS_OK = 1,
-		LOADSTATUS_BROKEN = 2,
+		STATUS_OK = 1,
+		STATUS_BROKEN = 2,
 	};
 
 public:
-	AModulePlaylist() : m_iCurrentOrder(0) { }
+	APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1) { }
 
 	bool Load(const char* pFilter, bool bRecursive);
-	void Shuffle(bool bPreserveCurrent);
+	void Filter(const FString& Filter);
+	void Shuffle();
 
-	void MarkCurrentAsOK() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_OK; }
-	void MarkCurrentAsBroken() { m_LoadStatus[m_OrderTable[m_iCurrentOrder]] = LOADSTATUS_BROKEN; }
+	void MarkAsOK(int iOrder) { m_SongStatus[m_FilteredOrder[iOrder]] = STATUS_OK; }
+	void MarkAsBroken(int iOrder) { m_SongStatus[m_FilteredOrder[iOrder]] = STATUS_BROKEN; }
 
-	bool FirstSong(FString& rFile);
-	bool NextSong(FString& rFile);
-	bool PreviousSong(FString& rFile);
+	bool SetNextPlaying();
+	bool SetPlaying(int iOrder);
+	void SetSelected(int iOrder);
+	int GetPlaying() const { return m_FilteredOrder.Find(m_iPlayingSong); }
+	int GetSelected() const { return m_iSelectedOrder; }
 
-	int GetCurrent() const { return m_iCurrentOrder; }
-	int GetNumSongs() const { return m_Songs.GetNum(); }
-	const FString& GetSong(int iSong) const { return m_Songs[m_OrderTable[iSong]]; }
+	int GetNum() const { return m_FilteredOrder.GetNum(); }
+	const FString& GetSong(int iSong) const { return m_Songs[m_FilteredOrder[iSong]]; }
 
-	bool IsEmpty() const { return m_Songs.IsEmpty(); }
-	bool IsMarkedAsOK(int iSong) const { return m_LoadStatus[m_OrderTable[iSong]] == LOADSTATUS_OK; }
-	bool IsMarkedAsBroken(int iSong) const { return m_LoadStatus[m_OrderTable[iSong]] == LOADSTATUS_BROKEN; }
+	bool IsEmpty() const { return m_FilteredOrder.IsEmpty(); }
+	bool IsMarkedAsOK(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]] == STATUS_OK; }
+	bool IsMarkedAsBroken(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]] == STATUS_BROKEN; }
 
 private:
 	FArray<FString> m_Songs;
-	FArray<int8> m_LoadStatus;
-	FArray<int> m_OrderTable;
-	int m_iCurrentOrder;
+	FArray<uint8> m_SongStatus;
+	FArray<int> m_Order;
+	FArray<int> m_FilteredOrder;
+
+	int m_iPlayingSong;
+	int m_iSelectedOrder;
 };
 
 // ----------------------------------------------------------------
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlaylist::Load(const char* pFilter, bool bRecursive)
+bool APlaylist::Load(const char* pFilter, bool bRecursive)
 {
 	AModuleCollectWalker ModuleCollector;
 	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
@@ -134,109 +139,118 @@ bool AModulePlaylist::Load(const char* pFilter, bool bRecursive)
 	for (int i = ModuleCollector.GetNumFiles(); i--;)
 		m_Songs.PushBack(ModuleCollector.GetFile(i));
 
-	int nSongs = m_Songs.GetNum();
+	const int nSongs = m_Songs.GetNum();
 
-	m_OrderTable.SetNum(nSongs);
-	m_LoadStatus.SetNum(nSongs);
+	m_Order.SetNum(nSongs);
+	m_SongStatus.SetNum(nSongs);
 
-	FMemory::Zero(m_LoadStatus.GetPtr(), sizeof(int8)*nSongs);
+	FMemory::Zero(m_SongStatus.GetPtr(), sizeof(int8)*nSongs);
 
 	for (int i = 0; i < nSongs; i++)
-		m_OrderTable[i] = i;
+		m_Order[i] = i;
+
+	Filter("");
 
 	return nSongs > 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	Filter
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::Filter(const FString& Filter)
+{
+	const int iSelectedSong = m_FilteredOrder.IsValidIndex(m_iSelectedOrder) ? m_FilteredOrder[m_iSelectedOrder] : -1;
+
+	FArray<FString> Keywords;
+	Filter.Split(Keywords);
+
+	m_FilteredOrder.Clear();
+	m_FilteredOrder.Reserve(m_Order.GetNum());
+
+	for (const int iSong : m_Order)
+	{
+		const FString Filename = FPath::FilenameConstruct(m_Songs[iSong]).GetFilename();
+		bool bMatch = true;
+
+		for (const FString& Keyword : Keywords)
+		{
+			if (Filename.FindNoCase(Keyword) == F_STRING_INVALID_POSITION)
+			{
+				bMatch = false;
+				break;
+			}
+		}
+
+		if (bMatch)
+			m_FilteredOrder.PushBack(iSong);
+	}
+
+	if (m_FilteredOrder.Find(iSelectedSong) == -1)
+		m_iSelectedOrder = 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	Shuffle
 // Description: N/A
 // ----------------------------------------------------------------
-void AModulePlaylist::Shuffle(bool bPreserveCurrent)
+void APlaylist::Shuffle()
 {
 	FArray<int> NewOrderTable;
-	NewOrderTable.Reserve(m_OrderTable.GetNum());
+	NewOrderTable.Reserve(m_Order.GetNum());
 
-	int iCurrentSong = m_OrderTable[m_iCurrentOrder];
-	int iCurrentOrderNew = 0;
-
-	while (m_OrderTable.GetNum() > 0)
+	while (m_Order.GetNum() > 0)
 	{
-		int iRandom = FRandom::ms_Global.RandomUInt32(m_OrderTable.GetNum() - 1);
+		const int iRandom = FRandom::ms_Global.RandomUInt32(m_Order.GetNum() - 1);
 
-		if (m_OrderTable[iRandom] == iCurrentSong)
-			iCurrentOrderNew = NewOrderTable.GetNum();
-
-		NewOrderTable.PushBack(m_OrderTable[iRandom]);
-		m_OrderTable.RemoveAtSwap(iRandom);
+		NewOrderTable.PushBack(m_Order[iRandom]);
+		m_Order.RemoveAtSwap(iRandom);
 	}
 
-	if (bPreserveCurrent)
-	{
-		// Preserve current song in the order table
-		NewOrderTable.Swap(m_iCurrentOrder, iCurrentOrderNew);
-	}
+	m_Order = NewOrderTable;
 
-	m_OrderTable = NewOrderTable;
+	Filter("");
+}
+
+
+// ----------------------------------------------------------------
+// Function:	SetNextPlaying
+// Description: N/A
+// ----------------------------------------------------------------
+bool APlaylist::SetNextPlaying()
+{
+	if (m_Songs.IsValidIndex(m_iPlayingSong))
+	{
+		int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong);
+		iPlayingOrder = FMin(iPlayingOrder + 1, m_FilteredOrder.GetNum() - 1);
+		m_iPlayingSong = m_FilteredOrder[iPlayingOrder];
+		return true;
+	}
+	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	FirstSong
+// Function:	SetPlaying
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlaylist::FirstSong(FString& rFile)
+bool APlaylist::SetPlaying(int iOrder)
 {
-	for (m_iCurrentOrder = 0; m_iCurrentOrder < m_Songs.GetNum(); m_iCurrentOrder++)
+	if (m_FilteredOrder.IsValidIndex(iOrder))
 	{
-		if (!IsMarkedAsBroken(m_iCurrentOrder))
-		{
-			rFile = m_Songs[m_OrderTable[m_iCurrentOrder]];
-			return true;
-		}
+		m_iPlayingSong = m_FilteredOrder[iOrder];
+		return true;
 	}
 
 	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	NextSong
+// Function:	SetSelected
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlaylist::NextSong(FString& rFile)
+void APlaylist::SetSelected(int iOrder)
 {
-	for (int i = 0; i < m_Songs.GetNum() - 1; i++)
-	{
-		++m_iCurrentOrder;
-		m_iCurrentOrder %= m_Songs.GetNum();
-
-		if (!IsMarkedAsBroken(m_iCurrentOrder))
-		{
-			rFile = m_Songs[m_OrderTable[m_iCurrentOrder]];
-			return true;
-		}
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	PreviousSong
-// Description: N/A
-// ----------------------------------------------------------------
-bool AModulePlaylist::PreviousSong(FString& rFile)
-{
-	for (int i = 0; i < m_Songs.GetNum() - 1; i++)
-	{
-		if (--m_iCurrentOrder < 0)
-			m_iCurrentOrder = m_Songs.GetNum() - 1;
-
-		if (!IsMarkedAsBroken(m_iCurrentOrder))
-		{
-			rFile = m_Songs[m_OrderTable[m_iCurrentOrder]];
-			return true;
-		}
-	}
-
-	return false;
+	m_iSelectedOrder = FClamp(iOrder, 0, m_FilteredOrder.GetNum() - 1);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -252,12 +266,11 @@ public:
 	virtual void Finalize() override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
-	bool PlaySong(const FString& File);
-	void PlayFirstSong();
-	void PlayNextSong();
-	void PlayPreviousSong();
+	bool PlaySong();
+	bool PlayFirstSong();
+	bool PlayNextSong();
 
-	void PrintHeader(bool bEndScreen, bool bClearScreen);
+	void PrintHeading(bool bEndScreen, bool bClearScreen);
 	void PrintPlaylist();
 	void PrintPlayback();
 
@@ -265,7 +278,7 @@ private:
 	static void RenderingThreadMain(FThread*, void*);
 
 	FCommandLine m_CommandLine;
-	AModulePlaylist m_Playlist;
+	APlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FMODReplayer> m_Replayer;
@@ -280,6 +293,9 @@ private:
 
 	bool m_bRenderPlaybackFrame;
 	bool m_bBackwardJump;
+	bool m_bFinding;
+
+	FString m_FindFilter;
 };
 
 // ----------------------------------------------------------------
@@ -296,24 +312,27 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	if (!bParseSuccessful || Arguments.GetNum() < 1)
 	{
 		if (bParseSuccessful)
-			PrintHeader(true, false);
+			PrintHeading(true, false);
 		else
 			print("\n");
 
-		print("Usage: aamp [<switches>] <file selection>\n\n");
-		print("File Formats:\n");
-		printf("  %-30sFastTracker 2 module\n",		"*.XM");
-		printf("  %-30sScream Tracker 3 module\n",	"*.S3M");
-		printf("  %-30sMulti Track module\n",		"*.MTM");
-		printf("  %-30sProtracker module\n\n",		"*.MOD");
+		print("Usage: aamp [<SWITCHES>] <FILE PATTERN>\n\n");
+		print("Supported file formats:\n");
+		printf("  %-30sFastTracker 2\n",				".XM");
+		printf("  %-30sScream Tracker 3\n",				".S3M");
+		printf("  %-30sMulti Track\n",					".MTM");
+		printf("  %-30sSoundtracker / ProTracker\n\n",	".MOD");
 
 		m_CommandLine.PrintHelp();
 
 		return false;
 	}
 
-	PrintHeader(true, false);
+	PrintHeading(true, false);
 	printf("Loading...");
+
+	// Initialize
+	m_bFinding = false;
 
 	// Handle switches
 	m_bBackwardJump = m_CommandLine.GetSwitch(SWITCH_BACKWARD_JUMP);
@@ -331,7 +350,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 
 	// Shuffle
 	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
-		m_Playlist.Shuffle(false);
+		m_Playlist.Shuffle();
 
 	// Create audio device
 	FString SuggestedLatency = "0";
@@ -368,7 +387,7 @@ void AMoudlePlayer::Finalize()
 	// Destroy audio driver
 	m_AudioDriver.Reset();
 
-	PrintHeader(true, true);
+	PrintHeading(true, true);
 
 	FTerminalUtil::Reset();
 }
@@ -379,28 +398,127 @@ void AMoudlePlayer::Finalize()
 // ----------------------------------------------------------------
 void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Event)
 {
-	const char Char = FStringTools::ToLower( Event.GetTextEvent().GetText()[0] );
+	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
-	if (Char == 'n')
+	bool bClearFind = false;
+	bool bUpdateFind = false;
+	
+	if (Event.IsScanCodeEvent())
 	{
-		PlayNextSong();
+		const FInputScanCode ScanCode = Event.GetScanCodeEvent().GetScanCode();
+
+		if (ScanCode == F_INPUT_KEY_UP)
+		{
+			m_Playlist.SetSelected(m_Playlist.GetSelected() - 1);
+			PrintPlaylist();
+		}
+		else if (ScanCode == F_INPUT_KEY_DOWN)
+		{
+			m_Playlist.SetSelected(m_Playlist.GetSelected() + 1);
+			PrintPlaylist();
+		}
+		else if (ScanCode == F_INPUT_KEY_PAGEUP)
+		{
+			m_Playlist.SetSelected(m_Playlist.GetSelected() - 9);
+			PrintPlaylist();
+		}
+		else if (ScanCode == F_INPUT_KEY_PAGEDOWN)
+		{
+			m_Playlist.SetSelected(m_Playlist.GetSelected() + 9);
+			PrintPlaylist();
+		}
+		else if (ScanCode == F_INPUT_KEY_HOME)
+		{
+			m_Playlist.SetSelected(0);
+			PrintPlaylist();
+		}
+		else if (ScanCode == F_INPUT_KEY_END)
+		{
+			m_Playlist.SetSelected(m_Playlist.GetNum() - 1);
+			PrintPlaylist();
+		}
+		else if (ScanCode == F_INPUT_KEY_RETURN)
+		{
+			m_bFinding = false;
+			bClearFind = true;
+			if (m_Playlist.SetPlaying(m_Playlist.GetSelected()))
+				PlaySong();
+		}
+		else if (ScanCode == F_INPUT_KEY_BACKSPACE)
+		{
+			m_FindFilter.PopBack();
+			m_Playlist.SetSelected(0);
+			bUpdateFind = true;
+		}
+		else if (ScanCode == F_INPUT_KEY_ESC)
+		{
+			if (m_bFinding)
+				bClearFind = true;
+			else
+				m_Playlist.SetSelected(m_Playlist.GetPlaying());
+
+			PrintPlaylist();
+		}
 	}
-	else if (Char == 'p')
+	else if (Event.IsTextEvent())
 	{
-		PlayPreviousSong();
+		const char Char = FStringTools::ToLower( Event.GetTextEvent().GetText()[0] );
+
+		if (m_bFinding)
+		{
+			if (m_FindFilter.GetLength() < 20)
+			{
+				m_FindFilter += Char;
+				m_Playlist.SetSelected(0);
+				bUpdateFind = true;
+			}
+		}
+		else if (Char == 's')
+		{
+			m_Playlist.Shuffle();
+			PrintPlaylist();
+		}
+		else if (Char == 'f')
+		{
+			if (!m_bFinding)
+			{
+				m_bFinding = true;
+				bUpdateFind = true;
+				m_Playlist.SetSelected(0);
+				m_FindFilter.Clear();
+			}
+		}
+		else if (Char == 'q')
+		{
+			GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+		}
 	}
-	else if (Char == 's')
+
+	if (bClearFind)
 	{
-		m_Playlist.Shuffle(true);
+		m_bFinding = false;
+		m_FindFilter.Clear();
+	}
+	if (bUpdateFind || bClearFind)
+	{
+		if (m_bFinding)
+		{
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+			FTerminalUtil::SetCursorPosition(0, 2);
+			printf("Find: %60s", "");
+
+			FTerminalUtil::SetCursorPosition(6, 2);
+			printf("%s", m_FindFilter.GetPtr());
+		}
+		else
+			PrintHeading(false, false);
+
+		m_Playlist.Filter(m_FindFilter);
+
+		if (bClearFind)
+			m_Playlist.SetSelected(m_Playlist.GetPlaying());
+
 		PrintPlaylist();
-	}
-	//else if (Char == 'T')
-	//{
-	//	m_Replayer->PlaybackPause();
-	//}
-	else if (Char == 'q')
-	{
-		GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
 	}
 }
 
@@ -422,8 +540,13 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 		// Auto play next song
 		{
 			F_CRITICAL_SECTION_SCOPE(FMutex, pModulePlayer->m_RenderingMutex);
+
 			if (!pModulePlayer->m_Replayer->IsPlaying())
-				pModulePlayer->PlayNextSong();
+			{
+				const bool bPlayNext = pModulePlayer->PlayNextSong();
+				if (!bPlayNext)
+					pModulePlayer->GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+			}
 		}
 	}
 }
@@ -432,28 +555,35 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 // Function:	PlaySong
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayer::PlaySong(const FString& File)
+bool AMoudlePlayer::PlaySong()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
+	const int iPlayingOrder = m_Playlist.GetPlaying();
+
+	if (m_Playlist.IsMarkedAsBroken(iPlayingOrder))
+		return false;
+
 	m_Replayer->PlaybackStop();
 
-	FBlockFileReader Reader(File);
+	FBlockFileReader Reader(m_Playlist.GetSong(iPlayingOrder));
 
 	// Try load
 	if (m_Song.Load(Reader, &m_Info))
 	{
+		m_Playlist.SetSelected(iPlayingOrder);
+
 		// Clear cached volumes
 		FMemory::Fill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
 		FMemory::Fill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
 
 		// Clear screen
-		PrintHeader(false, true);
+		PrintHeading(false, true);
 		PrintPlaylist();
 		m_bRenderPlaybackFrame = true;
 
 		// And play
-		m_Playlist.MarkCurrentAsOK();
+		m_Playlist.MarkAsOK(iPlayingOrder);
 		m_Replayer->PlaybackStart(&m_Song, m_bBackwardJump ? 0 : MOD_FLOWFLAG_NOJUMPBACK);
 
 		return true;
@@ -461,7 +591,7 @@ bool AMoudlePlayer::PlaySong(const FString& File)
 	else
 	{
 		// Broken file
-		m_Playlist.MarkCurrentAsBroken();
+		m_Playlist.MarkAsBroken(iPlayingOrder);
 		return false;
 	}
 }
@@ -470,53 +600,45 @@ bool AMoudlePlayer::PlaySong(const FString& File)
 // Function:	PlayFirstSong
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::PlayFirstSong()
+bool AMoudlePlayer::PlayFirstSong()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
-	FString File;
+	if (m_Playlist.SetPlaying(0))
+	{
+		do
+		{
+			if (PlaySong())
+				return true;
+		}
+		while (m_Playlist.SetNextPlaying());
+	}
 
-	// Get next file until a song is loaded correctly
-	while (m_Playlist.FirstSong(File) && !PlaySong(File));
+	return false;
 }
 
 // ----------------------------------------------------------------
 // Function:	PlayNextSong
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::PlayNextSong()
+bool AMoudlePlayer::PlayNextSong()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
-	FString File;
+	while (m_Playlist.SetNextPlaying())
+	{
+		if (PlaySong())
+			return true;
+	}
 
-	// Get next file until a song is loaded correctly
-	while (m_Playlist.NextSong(File) && !PlaySong(File));
-
-	// TEST
-	if (!IsTerminating() && !m_Replayer->IsPlaying())
-		GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	PlayPreviousSong
+// Function:	PrintHeading
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::PlayPreviousSong()
-{
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
-
-	FString File;
-
-	// Get previous file until a song is loaded correctly
-	while (m_Playlist.PreviousSong(File) && !PlaySong(File));
-}
-
-// ----------------------------------------------------------------
-// Function:	PrintHeader
-// Description: N/A
-// ----------------------------------------------------------------
-void AMoudlePlayer::PrintHeader(bool bEndScreen, bool bClearScreen)
+void AMoudlePlayer::PrintHeading(bool bEndScreen, bool bClearScreen)
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
@@ -524,10 +646,9 @@ void AMoudlePlayer::PrintHeader(bool bEndScreen, bool bClearScreen)
 	{
 		FTerminalUtil::Clear();
 		FTerminalUtil::HideCursor();
-
-		FTerminalUtil::SetCursorPosition(0, 0);
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 	}
+
+	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
 	if (bEndScreen)
 	{
@@ -536,8 +657,9 @@ void AMoudlePlayer::PrintHeader(bool bEndScreen, bool bClearScreen)
 	}
 	else
 	{
+		FTerminalUtil::SetCursorPosition(0, 0);
 		printf("aamp, %s, by %s\n\n", AAMP_VERSION, AAMP_AUTHOR);
-		print("[n] Next song, [p] Previous song, [s] Shuffle playlist, [q] Quit\n");
+		print("[UP/DOWN] Select, [ENTER] Play, [f] Find, [s] Shuffle, [q] Quit\n");
 	}
 }
 
@@ -549,54 +671,62 @@ void AMoudlePlayer::PrintPlaylist()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
-	const int nSongs = m_Playlist.GetNumSongs();
-	const int nVisible = FMin(nSongs, 18);
-	const int iCurrent = m_Playlist.GetCurrent();
+	const int nMaxVisibleSongs = 18;
+	const int RowStart = 5;
+	const int RowEnd = RowStart + nMaxVisibleSongs + 1;
+	const int Column = 60;
 
-	const int Offset = FClamp(iCurrent - nVisible/2, 0, FMax(0, nSongs - nVisible));
-	const int iLast = FMin(nVisible + Offset, nSongs);
+	const int nSongs = m_Playlist.GetNum();
+	const int nVisibleSongs = FMin(nSongs, nMaxVisibleSongs);
+	const int iPlayingOrder = m_Playlist.GetPlaying();
+	const int iSelectedOrder = m_Playlist.GetSelected();
+
+	const int Offset = FClamp(iSelectedOrder - nVisibleSongs/2, 0, FMax(0, nSongs - nVisibleSongs));
+	const int iLast = FMin(nVisibleSongs + Offset, nSongs);
 	const int iFirst = FMin(Offset, iLast);
 
-	int Row = 5;
+	int Row = RowStart;
 
 	FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-	FTerminalUtil::SetCursorPosition(60, Row++);
-	printf("Playlist (%i)", m_Playlist.GetNumSongs());
+	FTerminalUtil::SetCursorPosition(Column, Row++);
+	printf("Playlist (%i)    ", nSongs);
 
-	for (int iSong = iFirst; iSong < iLast; iSong++, Row++)
+	for (int iOrder = iFirst; iOrder < iLast; iOrder++)
 	{
-		const FString& Song = m_Playlist.GetSong(iSong);
-		const int MaxFilenameLength = 18 - FMath::Log10(iSong + 1);
+		const FString& Song = m_Playlist.GetSong(iOrder);
 
 		// Clear
-		FTerminalUtil::SetCursorPosition(60, Row);
-		print("                     ");
-		FTerminalUtil::SetCursorPosition(60, Row);
+		FTerminalUtil::SetCursorPosition(Column, Row);
+		print("                    ");
+		FTerminalUtil::SetCursorPosition(Column, Row);
 
-		if (iSong == iCurrent)
+		// Print number
+		if (iOrder == iPlayingOrder || iOrder == iSelectedOrder)
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
 
-		printf("%i ", iSong + 1);
+		printf("%i ", iOrder + 1);
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 
-		if (iSong == iCurrent)
+		// Print song name
+		if (iOrder == iPlayingOrder)
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
-		else if (m_Playlist.IsMarkedAsBroken(iSong))
+		else if (m_Playlist.IsMarkedAsBroken(iOrder))
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
-		else if (m_Playlist.IsMarkedAsOK(iSong))
+		else if (m_Playlist.IsMarkedAsOK(iOrder))
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 
-		if (iSong == iFirst && iFirst > 0 || iSong == iLast - 1 && iLast < nSongs)
+		if (iOrder == iFirst && iFirst > 0 || iOrder == iLast - 1 && iLast < nSongs)
 		{
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 			print("<more>");
 		}
 		else
 		{
+			const int MaxFilenameLength = 18 - FMath::Log10(iOrder + 1);
 			FString Filename = FPath::FilenameConstruct(Song).GetFilename();
 
 			if (Filename.GetLength() > MaxFilenameLength)
@@ -607,6 +737,15 @@ void AMoudlePlayer::PrintPlaylist()
 
 			print(Filename.GetPtr());
 		}
+
+		Row++;
+	}
+
+	// Clear remaining rows
+	while (Row < RowEnd)
+	{
+		FTerminalUtil::SetCursorPosition(Column, Row++);
+		print("                    ");
 	}
 }
 
