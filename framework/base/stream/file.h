@@ -29,15 +29,15 @@ public:
 	bool Open(const FString& Filename);
 	void Close();
 	
-	virtual fint Read(void* pDest, fint nBytes);
-	virtual void Seek(FSeekOrigin, fint Offset);
+	virtual fint Read(void* pDest, fint nBytes) override;
+	virtual void Seek(FSeekOrigin, fint Offset) override;
 
-	virtual bool IsReady() const { return m_hFile != F_FILE_INVALID_HANDLE; }
-	virtual fint GetSize() const { return m_Size; }
-	virtual fint GetPosition() const;
-	virtual uint32 GetSourceHash() const { return m_SourceHash; }
-	virtual uint32 GetFormatHash() const { return m_FormatHash; }
-	virtual FStaticString GetDebugName() const { return m_Filename.GetPtr(); }
+	virtual bool IsReady() const override { return m_hFile != F_FILE_INVALID_HANDLE; }
+	virtual fint GetSize() const override { return m_Size; }
+	virtual fint GetPosition() const override;
+	virtual uint32 GetSourceHash() const override { return m_SourceHash; }
+	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
+	virtual FStaticString GetDebugName() const override { return m_Filename.GetPtr(); }
 
 private:
 	FFileHandle m_hFile;
@@ -81,12 +81,12 @@ public:
 	bool Open(const FString& Filename);
 	void Close();
 
-	virtual fint Write(const void* pSrc, fint nBytes);
-	virtual void Seek(FSeekOrigin, fint Offset);
-	virtual void Flush();
+	virtual fint Write(const void* pSrc, fint nBytes) override;
+	virtual void Seek(FSeekOrigin, fint Offset) override;
+	virtual void Flush() override;
 
-	virtual bool IsReady() const;
-	virtual fint GetPosition()	const;
+	virtual bool IsReady() const override;
+	virtual fint GetPosition()	const override;
 
 private:
 	FFileHandle m_hFile;

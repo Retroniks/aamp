@@ -98,7 +98,7 @@ class FFileCollectWalker : public FFileSystemWalker
 public:
 	FFileCollectWalker(bool bCollectWithPath, int ReserveNumFiles = 256) : m_bCollectWithPath(bCollectWithPath) { m_Files.Reserve(ReserveNumFiles); }
 
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name);
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override;
 
 	// Returns the number of files collected
 	int GetNumFiles() const { return m_Files.GetNum(); }
@@ -119,5 +119,5 @@ class FFileTouchWalker : public FFileSystemWalker
 public:
 	static void Walk(const class FPath&, bool bRecursive);
 
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name);
+	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override;
 };

@@ -134,16 +134,16 @@ public:
 	FInputStreamChain(FInputStream& rSource) : m_pSource(&rSource) { }
 	FInputStreamChain(FInputStream* pSource) : m_pSource(pSource) { }
 
-	virtual fint Read(void* pDest, fint nBytes) { return m_pSource->Read(pDest, nBytes); }
-	virtual void Seek(FSeekOrigin Origin, fint Offset) { return m_pSource->Seek(Origin, Offset); }
+	virtual fint Read(void* pDest, fint nBytes) override { return m_pSource->Read(pDest, nBytes); }
+	virtual void Seek(FSeekOrigin Origin, fint Offset) override { return m_pSource->Seek(Origin, Offset); }
 
-	virtual bool IsEOF() const { return m_pSource->IsEOF(); }
-	virtual bool IsReady() const { return m_pSource->IsReady(); }
-	virtual fint GetSize() const { return m_pSource->GetSize(); }
-	virtual fint GetPosition() const { return m_pSource->GetPosition(); }
-	virtual uint32 GetSourceHash() const { return m_pSource->GetSourceHash(); }
-	virtual uint32 GetFormatHash() const { return m_pSource->GetFormatHash(); }
-	virtual FStaticString GetDebugName() const { return m_pSource->GetDebugName(); }
+	virtual bool IsEOF() const override { return m_pSource->IsEOF(); }
+	virtual bool IsReady() const override { return m_pSource->IsReady(); }
+	virtual fint GetSize() const override { return m_pSource->GetSize(); }
+	virtual fint GetPosition() const override { return m_pSource->GetPosition(); }
+	virtual uint32 GetSourceHash() const override { return m_pSource->GetSourceHash(); }
+	virtual uint32 GetFormatHash() const override { return m_pSource->GetFormatHash(); }
+	virtual FStaticString GetDebugName() const override { return m_pSource->GetDebugName(); }
 
 private:
 	FInputStream* m_pSource;
@@ -159,12 +159,12 @@ public:
 	FOutputStreamChain(FOutputStream& rDest) : m_pDest(&rDest) { }
 	FOutputStreamChain(FOutputStream* pDest) : m_pDest(pDest) { }
 
-	virtual fint Write(const void* pSrc, fint nBytes) { return m_pDest->Write(pSrc, nBytes); }
-	virtual void Seek(FSeekOrigin Origin, fint Offset) { return m_pDest->Seek(Origin, Offset); }
-	virtual void Flush() { return m_pDest->Flush(); }
+	virtual fint Write(const void* pSrc, fint nBytes) override { return m_pDest->Write(pSrc, nBytes); }
+	virtual void Seek(FSeekOrigin Origin, fint Offset) override { return m_pDest->Seek(Origin, Offset); }
+	virtual void Flush() override { return m_pDest->Flush(); }
 
-	virtual bool IsReady() const { return m_pDest->IsReady(); }
-	virtual fint GetPosition() const { return m_pDest->GetPosition(); }
+	virtual bool IsReady() const override { return m_pDest->IsReady(); }
+	virtual fint GetPosition() const override { return m_pDest->GetPosition(); }
 
 private:
 	FOutputStream* m_pDest;
@@ -180,11 +180,11 @@ public:
 	FInputSubstream() : m_Offset(0), m_Size(0) { }
 	FInputSubstream(FInputStream& rSource, fint Offset, fint Size) : FInputStreamChain(rSource), m_Offset(Offset), m_Size(Size) { }
 
-	virtual fint Read(void* pDest, fint nBytes);
-	virtual void Seek(FSeekOrigin Origin, fint Offset);
+	virtual fint Read(void* pDest, fint nBytes) override;
+	virtual void Seek(FSeekOrigin Origin, fint Offset) override;
 
-	fint GetSize() const { return m_Size; }
-	fint GetPosition() const { return FInputStreamChain::GetPosition() - m_Offset; }
+	virtual fint GetSize() const override { return m_Size; }
+	virtual fint GetPosition() const override { return FInputStreamChain::GetPosition() - m_Offset; }
 
 private:
 	fint m_Offset;
@@ -201,11 +201,11 @@ public:
 	FBlockReader(FInputStream& rStream);
 	~FBlockReader();
 
-	virtual fint Read(void* pDest, fint nBytes);
-	virtual void Seek(FSeekOrigin, fint Offset);
+	virtual fint Read(void* pDest, fint nBytes) override;
+	virtual void Seek(FSeekOrigin, fint Offset) override;
 
-	virtual bool IsEOF() const;
-	virtual fint GetPosition() const;
+	virtual bool IsEOF() const override;
+	virtual fint GetPosition() const override;
 
 private:
 	int32 m_BufferLeft;
@@ -223,11 +223,11 @@ public:
 	FBlockWriter(FOutputStream& rStream);
 	~FBlockWriter();
 
-	virtual fint Write(const void* pSrc, fint nBytes);
-	virtual void Seek(FSeekOrigin, fint Offset);
-	virtual void Flush();
+	virtual fint Write(const void* pSrc, fint nBytes) override;
+	virtual void Seek(FSeekOrigin, fint Offset) override;
+	virtual void Flush() override;
 
-	virtual fint GetPosition() const;
+	virtual fint GetPosition() const override;
 
 private:
 	void InternalFlush();
@@ -246,13 +246,13 @@ public:
 	// nTrailBits is the number of unused bits at end of the last byte
 	FBitReader(FInputStream& rStream, uint8 nTrailBits);
 
-	virtual fint Read(void* pDest, fint nBytes);
+	virtual fint Read(void* pDest, fint nBytes) override;
 
 	int ReadBit();
 	uint8 ReadByte();
 
-	virtual bool IsEOF() const;
-	virtual fint GetPosition() const;
+	virtual bool IsEOF() const override;
+	virtual fint GetPosition() const override;
 
 private:
 	uint8 m_Byte;
@@ -269,14 +269,14 @@ class FBitWriter : public FOutputStream
 public:
 	FBitWriter();
 
-	virtual fint Write(const void* pSrc, fint nBytes);
+	virtual fint Write(const void* pSrc, fint nBytes) override;
 	void WriteBit(int Bit);
 	void WriteByte(uint8 Byte);
-	virtual void Flush() { }
+	virtual void Flush() override { }
 	void Flush(FOutputStream&, bool bWriteTrailBits);
 
-	bool IsReady() const { return true; }
-	fint GetPosition() const { return m_Bytes.GetNum(); }
+	virtual bool IsReady() const override { return true; }
+	virtual fint GetPosition() const override { return m_Bytes.GetNum(); }
 
 private:
 	FArrayPOD<uint8> m_Bytes;
@@ -300,10 +300,10 @@ public:
 	virtual fint Write(const void* pSrc, fint nBytes);
 	virtual void Flush() { }
 
-	virtual bool IsReady() const { return true; }
-	virtual fint GetSize() const { return m_Bytes.GetNum(); }
-	virtual fint GetPosition() const { return m_Position; }
-	virtual const uint8* GetPtr() const { return m_Bytes.GetPtr(); }
+	virtual bool IsReady() const override { return true; }
+	virtual fint GetPosition() const override { return m_Position; }
+	const uint8* GetPtr() const { return m_Bytes.GetPtr(); }
+	fint GetSize() const { return m_Bytes.GetNum(); }
 
 private:
 	FArrayPOD<uint8> m_Bytes;
@@ -321,14 +321,14 @@ public:
 	FMemoryReader(const void* pData, int Size, const char* pFilename = "");
 	~FMemoryReader();
 
-	virtual fint Read(void* pDest, fint nBytes);
-	virtual void Seek(FSeekOrigin, fint Offset);
+	virtual fint Read(void* pDest, fint nBytes) override;
+	virtual void Seek(FSeekOrigin, fint Offset) override;
 
-	virtual bool IsReady() const { return m_pData != nullptr && m_Size > 0; }
-	virtual fint GetSize() const { return m_Size; }
-	virtual fint GetPosition() const { return m_Position; }
-	virtual uint32 GetSourceHash() const { return m_SourceHash; }
-	virtual uint32 GetFormatHash() const { return m_FormatHash; }
+	virtual bool IsReady() const override { return m_pData != nullptr && m_Size > 0; }
+	virtual fint GetSize() const override { return m_Size; }
+	virtual fint GetPosition() const override { return m_Position; }
+	virtual uint32 GetSourceHash() const override { return m_SourceHash; }
+	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
 
 private:
 	const uint8* m_pData;
