@@ -98,6 +98,7 @@ void FSystem::SetClipboardText(const FString& Text)
 		if (hClipBuffer)
 		{
 			char* pBuffer = (char*)GlobalLock(hClipBuffer);
+			F_ASSERT(pBuffer != NULL);
 			strcpy(pBuffer, Text.GetPtr());
 			GlobalUnlock(hClipBuffer);
 			SetClipboardData(CF_TEXT, hClipBuffer);
