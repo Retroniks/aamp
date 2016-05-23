@@ -98,19 +98,17 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 	{
 		FInputEvent Event;
 
-		if (FStringTools::IsGraph(Char))
+		if (FStringTools::IsGraph(Char) || FStringTools::IsSpace(Char))
 		{
 			Event.ConstructTextEvent(0, Char);
 			m_State->AddEvent(Event);
 		}
-		else
+
+		const int ScanCode = TranslateWindowsKeyCode(KeyCode);
+		if (ScanCode != -1)
 		{
-			const int ScanCode = TranslateWindowsKeyCode(KeyCode);
-			if (ScanCode != -1)
-			{
-				Event.ConstructScanCodeEvent(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS);
-				m_State->AddEvent(Event);
-			}
+			Event.ConstructScanCodeEvent(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS);
+			m_State->AddEvent(Event);
 		}
 	}
 }
