@@ -145,12 +145,12 @@ void APlaylist::Load(const char* pFilter, bool bRecursive)
 	AModuleCollectWalker ModuleCollector;
 	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
 
-	m_Songs.Reserve(m_Songs.GetNum() + ModuleCollector.GetNumFiles());
+	const int nSongs = ModuleCollector.GetNumFiles();
 
-	for (int i = ModuleCollector.GetNumFiles(); i--;)
+	m_Songs.Reserve(m_Songs.GetNum() + nSongs);
+
+	for (int i = 0; i < nSongs; i++)
 		m_Songs.PushBack(ModuleCollector.GetFile(i));
-
-	const int nSongs = m_Songs.GetNum();
 
 	m_Order.SetNum(nSongs);
 	m_SongStatus.SetNum(nSongs, 0);
@@ -160,7 +160,6 @@ void APlaylist::Load(const char* pFilter, bool bRecursive)
 
 	Filter("");
 }
-
 
 // ----------------------------------------------------------------
 // Function:	Load
