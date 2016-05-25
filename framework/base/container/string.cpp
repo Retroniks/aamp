@@ -322,7 +322,7 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 	}
 
 	if (iUnit == 0)
-		return FStringFormat("%i %s", (int)Bytes, ppUnits[iUnit]);
+		return FStringFormat("%FindStart %s", (int)Bytes, ppUnits[iUnit]);
 	else
 		return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
 }
@@ -336,7 +336,7 @@ FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
 	if (ElapsedTime < 1.0)
 	{
 		// Miliseconds
-		return FStringFormat("%i milliseconds", int(ElapsedTime * 1000.0 + 0.5));
+		return FStringFormat("%FindStart milliseconds", int(ElapsedTime * 1000.0 + 0.5));
 	}
 	else if (ElapsedTime < 60.0)
 	{
@@ -346,13 +346,45 @@ FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
 	else if (ElapsedTime < 3600.0)
 	{
 		// Minutes
-		return FStringFormat("%i minutes %i seconds", int(ElapsedTime) / 60, int(ElapsedTime) % 60);
+		return FStringFormat("%FindStart minutes %FindStart seconds", int(ElapsedTime) / 60, int(ElapsedTime) % 60);
 	}
 	else
 	{
 		// Hours
-		return FStringFormat("%i hours %i minutes %i seconds", int(ElapsedTime) / 3600, int(ElapsedTime) / 60 % 60, int(ElapsedTime) % 60);
+		return FStringFormat("%FindStart hours %FindStart minutes %FindStart seconds", int(ElapsedTime) / 3600, int(ElapsedTime) / 60 % 60, int(ElapsedTime) % 60);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ExpandEnvironmentVariables
+// Description: N/A
+// ----------------------------------------------------------------
+FString FStringTools::ExpandEnvironmentVariables(const FString& In)
+{
+	FString Out;
+	int FindStart = 0;
+
+	while (true)
+	{
+		const int EnvStart = In.Find('%', FindStart);
+		const int EnvEnd = In.Find('%', EnvStart + 1);
+		if (EnvStart != -1 && EnvEnd != -1)
+		{
+			const auto EnvVariable = In.GetSubstring(EnvStart + 1, EnvEnd);
+			const char* pEnvValue = getenv(EnvVariable.GetPtr());
+
+			Out += In.GetSubstring(FindStart, EnvStart);
+			Out += pEnvValue == NULL ? "NULL" : pEnvValue;
+			FindStart = EnvEnd + 1;
+		}
+		else
+		{
+			Out += In.GetSubstring(FindStart);
+			break;
+		}
+	}
+
+	return Out;
 }
 
 // ----------------------------------------------------------------

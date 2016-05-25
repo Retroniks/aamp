@@ -87,6 +87,9 @@ public:
 	// Format elapsed time into a human readable format
 	static FString FormatTimeAutomatic(const FTime& ElapsedTime);
 
+	// Expands environment-variable strings and replaces them with the values defined for the current user
+	static FString ExpandEnvironmentVariables(const FString&);
+
 	// Returns true if the string matches the pattern consisting of *?
 	static bool MatchWildcards(const char* pString, const char* pPattern);
 };
