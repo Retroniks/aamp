@@ -1,9 +1,11 @@
 #include <cstdio>
 #include <framework/base/stream/file.h>
+#include <framework/base/stream/streamutil.h>
 #include <framework/base/system/system.h>
 #include <framework/base/random/random.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/string.h>
+#include <framework/base/container/uniquearray.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/app/commandline.h>
 #include <framework/input/inputdrv.h>
@@ -33,12 +35,19 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
+#ifdef F_PLATFORM_WINDOWS
+const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp_starred.txt");
+#else
+const char * AAMP_FILE_STARRED = "~/aamp_starred.txt";
+#endif
+
 enum
 {
 	SWITCH_LATENCY,
 	SWITCH_SHUFFLE,
 	SWITCH_RECURSIVE,
 	SWITCH_BACKWARD_JUMP,
+	SWITCH_PLAY_STARRED,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
@@ -47,6 +56,7 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 	{ false, 's', "shuffle",		"Shuffle playlist" },
 	{ false, 'r', "recursive",		"Collect files recursively" },
 	{ false, 'j', "backward-jump",	"Allow backward jump (endless loop)" },
+	{ false, 0,   "play-starred",	"Only play starred songs" },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -95,7 +105,8 @@ class APlaylist
 public:
 	APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1) { }
 
-	bool Load(const char* pFilter, bool bRecursive);
+	void Load(const char* pFilter, bool bRecursive);
+	void Load(const FString* pSongs, int nSongs);
 	void Filter(const FString& Filter);
 	void Shuffle();
 
@@ -129,7 +140,7 @@ private:
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool APlaylist::Load(const char* pFilter, bool bRecursive)
+void APlaylist::Load(const char* pFilter, bool bRecursive)
 {
 	AModuleCollectWalker ModuleCollector;
 	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
@@ -142,16 +153,32 @@ bool APlaylist::Load(const char* pFilter, bool bRecursive)
 	const int nSongs = m_Songs.GetNum();
 
 	m_Order.SetNum(nSongs);
-	m_SongStatus.SetNum(nSongs);
-
-	FMemory::Zero(m_SongStatus.GetPtr(), sizeof(int8)*nSongs);
+	m_SongStatus.SetNum(nSongs, 0);
 
 	for (int i = 0; i < nSongs; i++)
 		m_Order[i] = i;
 
 	Filter("");
+}
 
-	return nSongs > 0;
+
+// ----------------------------------------------------------------
+// Function:	Load
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::Load(const FString* pSongs, int nSongs)
+{
+	m_Order.SetNum(nSongs);
+	m_Songs.SetNum(nSongs);
+	m_SongStatus.SetNum(nSongs, 0);
+
+	for (int i = 0; i < nSongs; i++)
+	{
+		m_Order[i] = i;
+		m_Songs[i] = pSongs[i];
+	}
+
+	Filter("");
 }
 
 // ----------------------------------------------------------------
@@ -211,7 +238,6 @@ void APlaylist::Shuffle()
 
 	Filter("");
 }
-
 
 // ----------------------------------------------------------------
 // Function:	SetNextPlaying
@@ -275,6 +301,9 @@ public:
 	void PrintPlayback();
 
 private:
+	void ReadStarredSongs();
+	void WriteStarredSongs();
+
 	static void RenderingThreadMain(FThread*, void*);
 
 	FCommandLine m_CommandLine;
@@ -284,6 +313,8 @@ private:
 	FUniquePtr<FMODReplayer> m_Replayer;
 	FMODSong m_Song;
 	FMODInfo m_Info;
+	FString m_FindFilter;
+	FUniqueArray<FString> m_StarredSongs;
 
 	FThread m_RenderingThread;
 	FMutex m_RenderingMutex;
@@ -294,8 +325,6 @@ private:
 	bool m_bRenderPlaybackFrame;
 	bool m_bBackwardJump;
 	bool m_bFinding;
-
-	FString m_FindFilter;
 };
 
 // ----------------------------------------------------------------
@@ -305,11 +334,12 @@ private:
 bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 {
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
+	const bool bPlayStarred = m_CommandLine.GetSwitch(SWITCH_PLAY_STARRED);
 
 	FArray<FStaticString> Arguments;
 	m_CommandLine.GetExecutableArguments(Arguments);
 
-	if (!bParseSuccessful || Arguments.GetNum() < 1)
+	if (!bParseSuccessful || Arguments.GetNum() < 1 && !bPlayStarred)
 	{
 		if (bParseSuccessful)
 			PrintHeading(true, false);
@@ -333,18 +363,27 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 
 	// Initialize
 	m_bFinding = false;
-
-	// Handle switches
 	m_bBackwardJump = m_CommandLine.GetSwitch(SWITCH_BACKWARD_JUMP);
 
-	// Load playlist from all file filters
-	for (int i = 0; i < Arguments.GetNum(); i++)
-		m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
+	// Read starred songs
+	ReadStarredSongs();
+
+	if (bPlayStarred)
+	{
+		// Load playlist with starred songs
+		m_Playlist.Load(m_StarredSongs.GetPtr(), m_StarredSongs.GetNum());
+	}
+	else
+	{
+		// Load playlist using all file filters
+		for (int i = 0; i < Arguments.GetNum(); i++)
+			m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
+	}
 
 	// Exit if there are not files to play
 	if (m_Playlist.IsEmpty())
 	{
-		print("\rNo files selected, exiting\n");
+		print("\rNo files in playlist, exiting\n");
 		return false;
 	}
 
@@ -488,6 +527,21 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 				m_FindFilter.Clear();
 			}
 		}
+		else if (Char == '*')
+		{
+			const int iSelected = m_Playlist.GetSelected();
+			if (iSelected < m_Playlist.GetNum())
+			{
+				const FString& Song = m_Playlist.GetSong(iSelected);
+				if (m_StarredSongs.Exists(Song))
+					m_StarredSongs.Remove(Song);
+				else
+					m_StarredSongs.Insert(Song);
+
+				WriteStarredSongs();
+				PrintPlaylist();
+			}
+		}
 		else if (Char == 'q')
 		{
 			GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
@@ -520,6 +574,44 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 
 		PrintPlaylist();
 	}
+}
+
+
+// ----------------------------------------------------------------
+// Function:	ReadStarredSongs
+// Description: N/A
+// ----------------------------------------------------------------
+void AMoudlePlayer::ReadStarredSongs()
+{
+	FBlockFileReader File(AAMP_FILE_STARRED);
+	if (File.IsReady())
+	{
+		FString Line;
+		while (!File.IsEOF())
+		{
+			FStreamUtil::ReadLine(File, Line);
+			m_StarredSongs.Insert(Line);
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteStarredSongs
+// Description: N/A
+// ----------------------------------------------------------------
+void AMoudlePlayer::WriteStarredSongs()
+{
+	if (m_StarredSongs.IsNonEmpty())
+	{
+		FBlockFileWriter File(AAMP_FILE_STARRED);
+		if (File.IsReady())
+		{
+			for (const auto& Song : m_StarredSongs)
+				FStreamUtil::WriteLine(File, Song);
+		}
+	}
+	else
+		FFileSystem::FileDelete(AAMP_FILE_STARRED);
 }
 
 // ----------------------------------------------------------------
@@ -706,8 +798,11 @@ void AMoudlePlayer::PrintPlaylist()
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
 
-		printf("%i ", iOrder + 1);
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+		printf("%i", iOrder + 1);
+
+		// Starred
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_CYAN);
+		print(m_StarredSongs.Exists(Song) ? "*" : " ");
 
 		// Print song name
 		if (iOrder == iPlayingOrder)
