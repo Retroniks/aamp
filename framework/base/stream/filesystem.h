@@ -101,9 +101,11 @@ public:
 	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override;
 
 	// Returns the number of files collected
-	int GetNumFiles() const { return m_Files.GetNum(); }
+	int GetNum() const { return m_Files.GetNum(); }
 	// Returns a collected file by index
 	const FString& GetFile(int iFile) const { return m_Files[iFile]; }
+	// Returns a collected file by index
+	const FString* GetPtr() const { return m_Files.GetPtr(); }
 
 private:
 	FArray<FString> m_Files;
