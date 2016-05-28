@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <framework/base/log/threadlogger.h>
 #include <framework/base/stream/file.h>
 #include <framework/base/stream/streamutil.h>
 #include <framework/base/system/system.h>
@@ -383,6 +384,8 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
+	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO);
+
 	PrintHeading(true, false);
 	printf("Loading...");
 
@@ -559,10 +562,10 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 		}
 		else if (Char == '*')
 		{
-			const int iSelected = m_Playlist.GetSelected();
-			if (iSelected < m_Playlist.GetNum())
+			const int iPlaying = m_Playlist.GetPlaying();
+			if (iPlaying < m_Playlist.GetNum())
 			{
-				const FString& Song = m_Playlist.GetSong(iSelected);
+				const FString& Song = m_Playlist.GetSong(iPlaying);
 				if (m_StarredSongs.Exists(Song))
 					m_StarredSongs.Remove(Song);
 				else
