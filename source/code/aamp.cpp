@@ -36,9 +36,9 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #define AAMP_DATE __DATE__ " " __TIME__
 
 #ifdef F_PLATFORM_WINDOWS
-const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp_starred.txt");
+const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp-starred.txt");
 #else
-const char * AAMP_FILE_STARRED = "~/aamp_starred.txt";
+const char * AAMP_FILE_STARRED = "~/aamp-starred.txt";
 #endif
 
 enum
@@ -47,7 +47,8 @@ enum
 	SWITCH_SHUFFLE,
 	SWITCH_RECURSIVE,
 	SWITCH_BACKWARD_JUMP,
-	SWITCH_PLAY_STARRED,
+	SWITCH_LOAD_STARRED,
+	SWITCH_LOAD_PLAYLIST,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
@@ -56,7 +57,8 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 	{ false, 's', "shuffle",		"Shuffle playlist" },
 	{ false, 'r', "recursive",		"Collect files recursively" },
 	{ false, 'j', "backward-jump",	"Allow backward jump (endless loop)" },
-	{ false, 0,   "play-starred",	"Only play starred songs" },
+	{ false, 0,   "load-starred",	"Load starred songs" },
+	{ false, 0,   "load-playlist",	"Load songs from text file" },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -69,6 +71,16 @@ inline void print(const char Char) { fputc(Char, stdout); }
 inline void print(const char* pString) { fputs(pString, stdout); }
 
 // ----------------------------------------------------------------
+// Function:	IsSupportedFile
+// Description: N/A
+// ----------------------------------------------------------------
+static bool IsSupportedFile(const FPath& Path)
+{
+	const FString FileExt = Path.GetFileExtension().GetLowerCase();
+	return FileExt == "xm" || FileExt == "s3m" || FileExt == "mtm" || FileExt == "mod";
+}
+
+// ----------------------------------------------------------------
 // Class:		AModuleCollectWalker
 // Description: N/A
 // ----------------------------------------------------------------
@@ -79,14 +91,8 @@ public:
 
 	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override
 	{
-		const FString FileExt = Name.GetFileExtension().GetLowerCase();
-		if (FileExt == "xm" ||
-			FileExt == "s3m" ||
-			FileExt == "mtm" ||
-			FileExt == "mod")
-		{
+		if (IsSupportedFile(Name))
 			FFileCollectWalker::OnWalkFile(ParentDirectory, Name);
-		}
 	}
 };
 
@@ -106,6 +112,7 @@ public:
 	APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1) { }
 
 	void Load(const char* pFilter, bool bRecursive);
+	void Load(const FString& PlaylistFilename);
 	void Load(const FString* pSongs, int nSongs);
 	void Filter(const FString& Filter);
 	void Shuffle();
@@ -144,21 +151,32 @@ void APlaylist::Load(const char* pFilter, bool bRecursive)
 {
 	AModuleCollectWalker ModuleCollector;
 	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
+	Load(ModuleCollector.GetPtr(), ModuleCollector.GetNum());
+}
 
-	const int nSongs = ModuleCollector.GetNumFiles();
+// ----------------------------------------------------------------
+// Function:	Load
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::Load(const FString& PlaylistFilename)
+{
+	FBlockFileReader File(PlaylistFilename);
+	if (File.IsReady())
+	{
+		FString Song;
+		FArray<FString> Songs;
+		Songs.Reserve(1024);
 
-	m_Songs.Reserve(m_Songs.GetNum() + nSongs);
+		while (!File.IsEOF())
+		{
+			FStreamUtil::ReadLine(File, Song);
+			Song.RemoveAll('"');
+			if (IsSupportedFile(FPath::FilenameConstruct(Song)))
+				Songs.PushBack(Song);
+		}
 
-	for (int i = 0; i < nSongs; i++)
-		m_Songs.PushBack(ModuleCollector.GetFile(i));
-
-	m_Order.SetNum(nSongs);
-	m_SongStatus.SetNum(nSongs, 0);
-
-	for (int i = 0; i < nSongs; i++)
-		m_Order[i] = i;
-
-	Filter("");
+		Load(Songs.GetPtr(), Songs.GetNum());
+	}
 }
 
 // ----------------------------------------------------------------
@@ -167,14 +185,17 @@ void APlaylist::Load(const char* pFilter, bool bRecursive)
 // ----------------------------------------------------------------
 void APlaylist::Load(const FString* pSongs, int nSongs)
 {
-	m_Order.SetNum(nSongs);
-	m_Songs.SetNum(nSongs);
-	m_SongStatus.SetNum(nSongs, 0);
+	const int nSongsBefore = m_Songs.GetNum();
+	const int nSongsAfter = nSongsBefore + nSongs;
+
+	m_Order.Reserve(nSongsAfter);
+	m_Songs.Reserve(nSongsAfter);
+	m_SongStatus.SetNum(nSongsAfter, 0);
 
 	for (int i = 0; i < nSongs; i++)
 	{
-		m_Order[i] = i;
-		m_Songs[i] = pSongs[i];
+		m_Order.PushBack(m_Order.GetNum());
+		m_Songs.PushBack(pSongs[i]);
 	}
 
 	Filter("");
@@ -333,12 +354,17 @@ private:
 bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 {
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
-	const bool bPlayStarred = m_CommandLine.GetSwitch(SWITCH_PLAY_STARRED);
+	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
+	const bool bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
 
 	FArray<FStaticString> Arguments;
 	m_CommandLine.GetExecutableArguments(Arguments);
 
-	if (!bParseSuccessful || Arguments.GetNum() < 1 && !bPlayStarred)
+	if (!bParseSuccessful ||
+		bLoadStarred && bLoadPlaylist ||
+		Arguments.GetNum() < 1 && !bLoadStarred ||
+		Arguments.GetNum() != 0 && bLoadStarred ||
+		Arguments.GetNum() != 1 && bLoadPlaylist)
 	{
 		if (bParseSuccessful)
 			PrintHeading(true, false);
@@ -367,10 +393,15 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	// Read starred songs
 	ReadStarredSongs();
 
-	if (bPlayStarred)
+	if (bLoadStarred)
 	{
 		// Load playlist with starred songs
 		m_Playlist.Load(m_StarredSongs.GetPtr(), m_StarredSongs.GetNum());
+	}
+	else if (bLoadPlaylist)
+	{
+		// Load playlist from text file
+		m_Playlist.Load(Arguments[0]);
 	}
 	else
 	{
