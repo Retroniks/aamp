@@ -82,6 +82,19 @@ static bool IsSupportedFile(const FPath& Path)
 }
 
 // ----------------------------------------------------------------
+// Function:	TruncateFilename
+// Description: N/A
+// ----------------------------------------------------------------
+static void TruncateFilename(FString& rFilename, int MaxLength)
+{
+	if (rFilename.GetLength() > MaxLength)
+	{
+		rFilename = rFilename.GetSubstring(0, MaxLength - 2);
+		rFilename += "..";
+	}
+}
+
+// ----------------------------------------------------------------
 // Class:		AModuleCollectWalker
 // Description: N/A
 // ----------------------------------------------------------------
@@ -590,11 +603,19 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 	{
 		if (m_bFinding)
 		{
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-			FTerminalUtil::SetCursorPosition(0, 2);
-			printf("Find: %60s", "");
+			FTerminalUtil::SetCursorPosition(0, 0);
+			printf("%80s", "");
+			FTerminalUtil::SetCursorPosition(0, 1);
+			printf("%80s", "");
 
-			FTerminalUtil::SetCursorPosition(6, 2);
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+			FTerminalUtil::SetCursorPosition(0, 0);
+			print("Type to find song in playlist. [ENTER] Play, [ESC] Abort");
+			FTerminalUtil::SetCursorPosition(0, 1);
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+			print("> ");
+
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 			printf("%s", m_FindFilter.GetPtr());
 		}
 		else
@@ -778,12 +799,12 @@ void AMoudlePlayer::PrintHeading(bool bEndScreen, bool bClearScreen)
 	if (bEndScreen)
 	{
 		printf("aamp (An Accurate Module Player), %s\n", AAMP_VERSION);
-		printf("built %s by %s\n\n", AAMP_DATE, AAMP_AUTHOR);
+		printf("built %s by %s\n", AAMP_DATE, AAMP_AUTHOR);
 	}
 	else
 	{
 		FTerminalUtil::SetCursorPosition(0, 0);
-		printf("aamp, %s, by %s\n\n", AAMP_VERSION, AAMP_AUTHOR);
+		printf("aamp, %s, by %s\n", AAMP_VERSION, AAMP_AUTHOR);
 		print("[UP/DOWN] Select, [ENTER] Play, [f] Find, [s] Shuffle, [q] Quit\n");
 	}
 }
@@ -856,13 +877,7 @@ void AMoudlePlayer::PrintPlaylist()
 		{
 			const int MaxFilenameLength = 18 - FMath::Log10(iOrder + 1);
 			FString Filename = FPath::FilenameConstruct(Song).GetFilename();
-
-			if (Filename.GetLength() > MaxFilenameLength)
-			{
-				Filename = Filename.GetSubstring(0, MaxFilenameLength - 2);
-				Filename += "..";
-			}
-
+			TruncateFilename(Filename, MaxFilenameLength);
 			print(Filename.GetPtr());
 		}
 
@@ -904,14 +919,14 @@ void AMoudlePlayer::PrintPlayback()
 
 	if (m_bRenderPlaybackFrame)
 	{
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		FTerminalUtil::SetCursorPosition(5, 4);
-		print(m_Info.m_Name.GetPtr());
-
-		FTerminalUtil::SetCursorPosition(45, 4);
-		print(m_Info.m_TrackerName.GetPtr());
+		const int iPlaying = m_Playlist.GetPlaying();
+		const FString& PlayingSongPath = m_Playlist.GetSong(iPlaying);
+		FString PlayingSongFilename = FPath::FilenameConstruct(PlayingSongPath).GetFilename();
+		TruncateFilename(PlayingSongFilename, 60);
 
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+		FTerminalUtil::SetCursorPosition(0, 3);
+		print("Filename");
 		FTerminalUtil::SetCursorPosition(0, 4);
 		print("Name");
 
@@ -926,6 +941,16 @@ void AMoudlePlayer::PrintPlayback()
 			FTerminalUtil::SetCursorPosition(i*30, 7);
 			print("Ch    Volume       Panning");
 		}
+
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		FTerminalUtil::SetCursorPosition(9, 3);
+		print(PlayingSongFilename.GetPtr());
+
+		FTerminalUtil::SetCursorPosition(5, 4);
+		print(m_Info.m_Name.GetPtr());
+
+		FTerminalUtil::SetCursorPosition(45, 4);
+		print(m_Info.m_TrackerName.GetPtr());
 
 		m_bRenderPlaybackFrame = false;
 	}
