@@ -382,10 +382,8 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	{
 		if (bParseSuccessful)
 			PrintHeading(true, false);
-		else
-			print("\n");
 
-		print("Usage: aamp [<SWITCHES>] <FILE PATTERN>\n\n");
+		print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
 		print("Supported file formats:\n");
 		printf("  %-30sFastTracker 2\n",				".XM");
 		printf("  %-30sScream Tracker 3\n",				".S3M");
@@ -397,10 +395,11 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
-	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO);
+	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING);
+	FScopeLog LogSupressScope(&LogSupress);
 
 	PrintHeading(true, false);
-	printf("Loading...");
+	printf("\nLoading...");
 
 	// Initialize
 	m_bFinding = false;
@@ -703,6 +702,9 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 // ----------------------------------------------------------------
 bool AMoudlePlayer::PlaySong()
 {
+	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING);
+	FScopeLog LogSupressScope(&LogSupress);
+
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
 
 	const int iPlayingOrder = m_Playlist.GetPlaying();
@@ -805,7 +807,7 @@ void AMoudlePlayer::PrintHeading(bool bEndScreen, bool bClearScreen)
 	{
 		FTerminalUtil::SetCursorPosition(0, 0);
 		printf("aamp, %s, by %s\n", AAMP_VERSION, AAMP_AUTHOR);
-		print("[UP/DOWN] Select, [ENTER] Play, [f] Find, [s] Shuffle, [q] Quit\n");
+		print("[UP/DOWN] Select, [ENTER] Play, [f] Find, [s] Shuffle, [*] Star, [q] Quit\n");
 	}
 }
 
@@ -930,11 +932,11 @@ void AMoudlePlayer::PrintPlayback()
 		FTerminalUtil::SetCursorPosition(0, 4);
 		print("Name");
 
-		FTerminalUtil::SetCursorPosition(37, 4);
+		FTerminalUtil::SetCursorPosition(38, 4);
 		print("Tracker");
 
 		FTerminalUtil::SetCursorPosition(0, 5);
-		print("Row    Pos       Pattern    Speed    Tempo    ");
+		print("Row     Pos       Pattern    Speed    Tempo    ");
 
 		for (int i = (nTracks+15)/16; i--;)
 		{
@@ -949,7 +951,7 @@ void AMoudlePlayer::PrintPlayback()
 		FTerminalUtil::SetCursorPosition(5, 4);
 		print(m_Info.m_Name.GetPtr());
 
-		FTerminalUtil::SetCursorPosition(45, 4);
+		FTerminalUtil::SetCursorPosition(46, 4);
 		print(m_Info.m_TrackerName.GetPtr());
 
 		m_bRenderPlaybackFrame = false;
@@ -967,18 +969,18 @@ void AMoudlePlayer::PrintPlayback()
 		const int Pattern = pFlow->GetPattern();
 
 		FTerminalUtil::SetCursorPosition(4, 5);
-		printf("%.2X", Row);
+		printf("%.3X", Row);
 
-		FTerminalUtil::SetCursorPosition(11, 5);
+		FTerminalUtil::SetCursorPosition(12, 5);
 		printf("%.2X/%.2X", Pos, m_Song.GetNumOrders());
 
-		FTerminalUtil::SetCursorPosition(25, 5);
+		FTerminalUtil::SetCursorPosition(26, 5);
 		printf("%.2X", Pattern);
 
-		FTerminalUtil::SetCursorPosition(34, 5);
+		FTerminalUtil::SetCursorPosition(35, 5);
 		printf("%.2X", Speed);
 
-		FTerminalUtil::SetCursorPosition(43, 5);
+		FTerminalUtil::SetCursorPosition(44, 5);
 		printf("%d ", Tempo);
 	}
 
