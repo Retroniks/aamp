@@ -241,8 +241,8 @@ public:
 	// ----------------------------------------------------------------
 	void ResetPeriodAdd()
 	{
-		// Reset if vibrato or arpeggio
-		if (m_PrevEffect == EFFECT_VIBRATO && m_Note.m_Effect != EFFECT_VIBRATO)
+		// Reset if previous effect was vibrato or arpeggio
+		if ((m_PrevEffect == EFFECT_VIBRATO || m_PrevEffect == EFFECT_VOLSLIDE_VIBRATO) && m_Note.m_Effect != EFFECT_VIBRATO && m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO)
 			SetPeriodAdd(0);
 		else if (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam != 0x0)
 			SetPeriodAdd(0);
