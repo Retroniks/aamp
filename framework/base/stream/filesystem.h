@@ -6,9 +6,7 @@
 
 #pragma once
 
-#include <framework/base/container/string.h>
-
-class FPath;
+#include <framework/base/container/path.h>
 
 typedef void* FFileHandle;
 const FFileHandle F_FILE_INVALID_HANDLE = nullptr;
@@ -103,12 +101,12 @@ public:
 	// Returns the number of files collected
 	int GetNum() const { return m_Files.GetNum(); }
 	// Returns a collected file by index
-	const FString& GetFile(int iFile) const { return m_Files[iFile]; }
+	const FPath& GetFile(int iFile) const { return m_Files[iFile]; }
 	// Returns a collected file by index
-	const FString* GetPtr() const { return m_Files.GetPtr(); }
+	const FPath* GetPtr() const { return m_Files.GetPtr(); }
 
 private:
-	FArray<FString> m_Files;
+	FArray<FPath> m_Files;
 	bool m_bCollectWithPath;
 };
 
