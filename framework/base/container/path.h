@@ -33,6 +33,8 @@ public:
 	void Concatenate(const FPath&);
 	// Replaces a sub path with another path and returns true if successfull
 	bool Replace(const FPath& OldPath, const FPath& NewPath);
+	// Convert path to lower case
+	void MakeLowerCase();
 
 	// Remove tail directory and keeps the filename
 	void PopDirectory();
@@ -70,6 +72,10 @@ public:
 
 	// Returns true if empty
 	bool IsEmpty() const { return m_Path.IsEmpty(); }
+	// Returns true if this path is relative
+	bool IsRelative() const { return !IsAbsolute(); }
+	// Returns true if this path is absolute
+	bool IsAbsolute() const;
 	// Returns true if this is a path to a file
 	bool IsFilePath() const;
 	// Returns true if this is a path to a directory

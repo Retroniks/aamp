@@ -92,6 +92,15 @@ bool FPath::Replace(const FPath& OldPath, const FPath& NewPath)
 }
 
 // ----------------------------------------------------------------
+// Function:	MakeLowerCase
+// Description: N/A
+// ----------------------------------------------------------------
+void FPath::MakeLowerCase()
+{
+	m_Path.MakeLowerCase();
+}
+
+// ----------------------------------------------------------------
 // Function:	StripDirectories
 // Description: N/A
 // ----------------------------------------------------------------
@@ -283,6 +292,19 @@ int FPath::GetNumDirectories() const
 	}
 
 	return nDirectories;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAbsolute
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPath::IsAbsolute() const
+{
+#ifdef F_PLATFORM_WINDOWS
+	return m_Path.IsValidIndex(1) ? m_Path[1] == ':' : false;
+#else
+	return BeginsWithSlash();
+#endif
 }
 
 // ----------------------------------------------------------------
