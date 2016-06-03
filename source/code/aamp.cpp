@@ -32,7 +32,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #	define AAMP_ARCH "x86"
 #endif
 
-#define AAMP_VERSION "version 1.1.0, " AAMP_ARCH
+#define AAMP_VERSION "version 1.1.1, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
@@ -127,9 +127,10 @@ public:
 
 	void Load(const char* pFilter, bool bRecursive);
 	void Load(const FString& PlaylistFilename);
-	void Load(const FString* pSongs, int nSongs);
+	void Load(const FPath* pSongs, int nSongs);
 	void Filter(const FString& Filter);
 	void Shuffle();
+	void FinishLoad(const FPath& WorkingDirectory);
 
 	void MarkAsOK(int iOrder) { m_SongStatus[m_FilteredOrder[iOrder]] = STATUS_OK; }
 	void MarkAsBroken(int iOrder) { m_SongStatus[m_FilteredOrder[iOrder]] = STATUS_BROKEN; }
@@ -141,14 +142,14 @@ public:
 	int GetSelected() const { return m_iSelectedOrder; }
 
 	int GetNum() const { return m_FilteredOrder.GetNum(); }
-	const FString& GetSong(int iSong) const { return m_Songs[m_FilteredOrder[iSong]]; }
+	const FPath& GetSong(int iSong) const { return m_Songs[m_FilteredOrder[iSong]]; }
 
 	bool IsEmpty() const { return m_FilteredOrder.IsEmpty(); }
 	bool IsMarkedAsOK(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]] == STATUS_OK; }
 	bool IsMarkedAsBroken(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]] == STATUS_BROKEN; }
 
 private:
-	FArray<FString> m_Songs;
+	FArray<FPath> m_Songs;
 	FArray<uint8> m_SongStatus;
 	FArray<int> m_Order;
 	FArray<int> m_FilteredOrder;
@@ -177,15 +178,17 @@ void APlaylist::Load(const FString& PlaylistFilename)
 	FBlockFileReader File(PlaylistFilename);
 	if (File.IsReady())
 	{
-		FString Song;
-		FArray<FString> Songs;
+		FString Line;
+		FArray<FPath> Songs;
 		Songs.Reserve(1024);
 
 		while (!File.IsEOF())
 		{
-			FStreamUtil::ReadLine(File, Song);
-			Song.RemoveAll('"');
-			if (IsSupportedFile(FPath::FilenameConstruct(Song)))
+			FStreamUtil::ReadLine(File, Line);
+			Line.RemoveAll('"');
+
+			const FPath Song = FPath::FilenameConstruct(Line);
+			if (IsSupportedFile(Song))
 				Songs.PushBack(Song);
 		}
 
@@ -197,7 +200,7 @@ void APlaylist::Load(const FString& PlaylistFilename)
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-void APlaylist::Load(const FString* pSongs, int nSongs)
+void APlaylist::Load(const FPath* pSongs, int nSongs)
 {
 	const int nSongsBefore = m_Songs.GetNum();
 	const int nSongsAfter = nSongsBefore + nSongs;
@@ -213,6 +216,28 @@ void APlaylist::Load(const FString* pSongs, int nSongs)
 	}
 
 	Filter("");
+}
+
+// ----------------------------------------------------------------
+// Function:	FinishLoad
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::FinishLoad(const FPath& WorkingDirectory)
+{
+	for (FPath& rSong : m_Songs)
+	{
+		// Make path absolute
+		if (rSong.IsRelative())
+		{
+			rSong = WorkingDirectory + rSong;
+			rSong.CleanUp();
+		}
+
+		// Store every filename in lower case on Windows
+#ifdef F_PLATFORM_WINDOWS
+		rSong.MakeLowerCase();
+#endif
+	}
 }
 
 // ----------------------------------------------------------------
@@ -341,6 +366,7 @@ private:
 	static void RenderingThreadMain(FThread*, void*);
 
 	FCommandLine m_CommandLine;
+	FPath m_WorkingDirectory;
 	APlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
@@ -348,7 +374,7 @@ private:
 	FMODSong m_Song;
 	FMODInfo m_Info;
 	FString m_FindFilter;
-	FUniqueArray<FString> m_StarredSongs;
+	FUniqueArray<FPath> m_StarredSongs;
 
 	FThread m_RenderingThread;
 	FMutex m_RenderingMutex;
@@ -395,6 +421,8 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
+	const FPath& WorkingDirectory = FPath::DirectoryConstruct(FFileSystem::DirectoryGetCurrent());
+
 	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING);
 	FScopeLog LogSupressScope(&LogSupress);
 
@@ -417,12 +445,15 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	{
 		// Load playlist from text file
 		m_Playlist.Load(Arguments[0]);
+		m_Playlist.FinishLoad(WorkingDirectory);
 	}
 	else
 	{
 		// Load playlist using all file filters
 		for (int i = 0; i < Arguments.GetNum(); i++)
 			m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
+
+		m_Playlist.FinishLoad(WorkingDirectory);
 	}
 
 	// Exit if there are not files to play
@@ -577,7 +608,7 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 			const int iPlaying = m_Playlist.GetPlaying();
 			if (iPlaying < m_Playlist.GetNum())
 			{
-				const FString& Song = m_Playlist.GetSong(iPlaying);
+				const FPath& Song = m_Playlist.GetSong(iPlaying);
 				if (m_StarredSongs.Exists(Song))
 					m_StarredSongs.Remove(Song);
 				else
@@ -643,7 +674,7 @@ void AMoudlePlayer::ReadStarredSongs()
 		while (!File.IsEOF())
 		{
 			FStreamUtil::ReadLine(File, Line);
-			m_StarredSongs.Insert(Line);
+			m_StarredSongs.Insert(FPath::FilenameConstruct(Line));
 		}
 	}
 }
@@ -841,7 +872,7 @@ void AMoudlePlayer::PrintPlaylist()
 
 	for (int iOrder = iFirst; iOrder < iLast; iOrder++)
 	{
-		const FString& Song = m_Playlist.GetSong(iOrder);
+		const FPath& Song = m_Playlist.GetSong(iOrder);
 
 		// Clear
 		FTerminalUtil::SetCursorPosition(Column, Row);
