@@ -58,8 +58,11 @@ void FMODTrack::StopVoice()
 // ----------------------------------------------------------------
 void FMODTrack::SetPeriod(int Period)
 {
-	m_Period = Period;
-	m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+	if (m_Period != Period)
+	{
+		m_Period = Period;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -68,8 +71,11 @@ void FMODTrack::SetPeriod(int Period)
 // ----------------------------------------------------------------
 void FMODTrack::SetPeriodAdd(int Add)
 {
-	m_PeriodAdd = Add;
-	m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+	if (m_PeriodAdd != Add)
+	{
+		m_PeriodAdd = Add;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -78,9 +84,14 @@ void FMODTrack::SetPeriodAdd(int Add)
 // ----------------------------------------------------------------
 void FMODTrack::SetVolume(int Volume)
 {
-	m_bMuted = false;
-	m_Volume = FClamp(Volume, 0, 64);
-	m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
+	Volume = FClamp(Volume, 0, 64);
+
+	if (m_Volume != Volume || m_bMuted)
+	{
+		m_bMuted = false;
+		m_Volume = Volume;
+		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -89,8 +100,11 @@ void FMODTrack::SetVolume(int Volume)
 // ----------------------------------------------------------------
 void FMODTrack::SetVolumeAdd(int Add)
 {
-	m_VolumeAdd = Add;
-	m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
+	if (m_VolumeAdd != Add)
+	{
+		m_VolumeAdd = Add;
+		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -99,8 +113,11 @@ void FMODTrack::SetVolumeAdd(int Add)
 // ----------------------------------------------------------------
 void FMODTrack::SetPan(int Pan)
 {
-	m_Pan = FClamp(Pan, 0, 255);
-	m_MixerChanges |= MOD_MIXERCHANGE_PAN;
+	if (m_Pan != Pan)
+	{
+		m_Pan = FClamp(Pan, 0, 255);
+		m_MixerChanges |= MOD_MIXERCHANGE_PAN;
+	}
 }
 
 // ----------------------------------------------------------------

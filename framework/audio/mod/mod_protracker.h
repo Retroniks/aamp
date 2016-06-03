@@ -157,8 +157,8 @@ public:
 		else if (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam != 0x0)
 			SetPeriodAdd(0);
 		else if (m_PrevEffect == EFFECT_ARPEGGIO && m_PrevEffectParam != 0x0 &&
-		         (m_Note.m_Effect != EFFECT_ARPEGGIO ||
-		          (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
+				(m_Note.m_Effect != EFFECT_ARPEGGIO ||
+				(m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
 			SetPeriodAdd(0);
 	}
 
