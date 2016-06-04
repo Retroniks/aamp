@@ -129,7 +129,7 @@ void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 	// Period
 	if (m_MixerChanges & MOD_MIXERCHANGE_PERIOD && m_Period > 0)
 	{
-		int Period = FMax(1, m_Period + m_PeriodAdd + m_PeriodInstAdd);
+		const int Period = FMax(1, m_Period + m_PeriodAdd + m_PeriodInstAdd);
 
 		m_pMixerVoice->SetSampleRate(ComputeFrequency(Period));
 	}
@@ -139,9 +139,9 @@ void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 	{
 		if (m_bMuted == false)
 		{
-			int32 ChannelVolume	= ComputeChannelVolume();								// 0 - 64
-			int32 GlobalVolume	= pFlow->GetGlobalVolume();								// 0 - 64
-			int32 MixerVolume	= MasterVolume * GlobalVolume * ChannelVolume >> 11;	// 0 - 128
+			const int32 ChannelVolume = ComputeChannelVolume();								// 0 - 64
+			const int32 GlobalVolume = pFlow->GetGlobalVolume();							// 0 - 64
+			const int32 MixerVolume = MasterVolume * GlobalVolume * ChannelVolume >> 11;	// 0 - 128
 
 			m_pMixerVoice->SetVolume(MixerVolume);
 		}
@@ -152,8 +152,8 @@ void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 	// Pan
 	if (m_MixerChanges & MOD_MIXERCHANGE_PAN)
 	{
-		int ChannelPan	= ComputeChannelPan();			// 0 - 255
-		int MixerPan	= ChannelPan * 128 / 255 - 64;	// Convert 0 - 255 to -64 - 64
+		const int ChannelPan = ComputeChannelPan();			// 0 - 255
+		const int MixerPan = ChannelPan * 128 / 255 - 64;	// Convert 0 - 255 to -64 - 64
 
 		m_pMixerVoice->SetPan(MixerPan);
 	}

@@ -384,7 +384,7 @@ void FMODReplayer::ProcessRow()
 
 		if (bPatternBreak)
 		{
-			int iOrder = (m_Flow.m_PatternBreakOrder >= 0) ? m_Flow.m_PatternBreakOrder : (m_Flow.m_iOrder + 1);
+			const int iOrder = (m_Flow.m_PatternBreakOrder >= 0) ? m_Flow.m_PatternBreakOrder : (m_Flow.m_iOrder + 1);
 			OrderJump(iOrder, m_Flow.m_PatternBreakRow);
 		}
 	}

@@ -128,8 +128,8 @@ public:
 	// ----------------------------------------------------------------
 	bool IsTonePortamento() const
 	{
-		int c = m_Note.m_Effect;
-		int v = m_Note.m_VolumeColumn;
+		const int c = m_Note.m_Effect;
+		const int v = m_Note.m_VolumeColumn;
 
 		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA || (v>>4) == VOLCOL_TONE_PORTA;
 	}
@@ -173,19 +173,19 @@ public:
 		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
 		{
 			// Amiga Periods
-			int RelNote = Note % 12;
-			int Octave  = Note / 12;
+			const int RelNote	= Note % 12;
+			const int Octave	= Note / 12;
 
 			// Table Indices
-			int Index0	= (RelNote << 3) + (FineTune >> 4) + 8;
-			int Index1	= Index0 + 1;
+			const int Index0	= (RelNote << 3) + (FineTune >> 4) + 8;
+			const int Index1	= Index0 + 1;
 
 			// Period Values
-			int Period0	= g_MODTable_XMAmigaPeriod[Index0] << 4;
-			int Period1	= g_MODTable_XMAmigaPeriod[Index1] << 4;
+			const int Period0	= g_MODTable_XMAmigaPeriod[Index0] << 4;
+			const int Period1	= g_MODTable_XMAmigaPeriod[Index1] << 4;
 
 			// Interpolate for finer tuning
-			int Period = Period0 + ((Period1 - Period0) * (FineTune & 0xF) >> 4);
+			const int Period = Period0 + ((Period1 - Period0) * (FineTune & 0xF) >> 4);
 
 			return Period >> Octave;
 		}
@@ -318,8 +318,8 @@ public:
 		m_NoteNumber = m_Note.m_Note;
 
 		// Period & Sample
+		const bool bTonePorta = IsTonePortamento();
 		int16 Period = 0;
-		bool bTonePorta = IsTonePortamento();
 
 		if (!bTonePorta)
 		{
@@ -340,7 +340,7 @@ public:
 		if (m_pSample)
 		{
 			// Note to play
-			int SampleNote = FClamp(m_NoteNumber + m_pSample->m_RelativeNote, 0, 118);
+			const int SampleNote = FClamp(m_NoteNumber + m_pSample->m_RelativeNote, 0, 118);
 
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(SampleNote, GetFineTune());
@@ -419,11 +419,11 @@ public:
 	{
 		ResetPeriodAdd();
 
-		uint8 Effect		= m_Note.m_Effect;
-		uint8 EffectParam	= m_Note.m_EffectParam;
-		uint8 EffectParam0	= EffectParam >> 4;
-		uint8 EffectParam1	= EffectParam & 0xF;
-		uint8 VolumeColumn	= m_Note.m_VolumeColumn;
+		const uint8 Effect			= m_Note.m_Effect;
+		const uint8 EffectParam		= m_Note.m_EffectParam;
+		const uint8 EffectParam0	= EffectParam >> 4;
+		const uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 VolumeColumn	= m_Note.m_VolumeColumn;
 
 		if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
 			SetVolume(VolumeColumn - 0x10);
@@ -501,8 +501,8 @@ public:
 				{
 					SetVolumeAdd(0);
 
-					int UpSpeed = EffectParam0;
-					int DownSpeed = EffectParam1;
+					const int UpSpeed = EffectParam0;
+					const int DownSpeed = EffectParam1;
 
 					if (UpSpeed)
 						InitVolumeSlide(pFlow, UpSpeed, true);
@@ -555,8 +555,8 @@ public:
 
 						case EFFECT_E_PATTERN_REPEAT:
 						{
-							int RepeatPos;
-							if ((RepeatPos = DoPatternRepeat(pFlow, EffectParam1)) != -1)
+							const int RepeatPos = DoPatternRepeat(pFlow, EffectParam1);
+							if (RepeatPos != -1)
 							{
 								pFlow->SetPatternRepeatPos(RepeatPos);
 							}
@@ -612,8 +612,8 @@ public:
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
 				{
-					int UpSpeed = EffectParam0;
-					int DownSpeed = EffectParam1;
+					const int UpSpeed = EffectParam0;
+					const int DownSpeed = EffectParam1;
 
 					if (UpSpeed)
 						InitGlobalVolumeSlide(UpSpeed);
@@ -630,8 +630,8 @@ public:
 
 				case EFFECT_PANNING_SLIDE:
 				{
-					int RightSpeed = EffectParam0;
-					int LeftSpeed = EffectParam1;
+					const int RightSpeed = EffectParam0;
+					const int LeftSpeed = EffectParam1;
 
 					if (RightSpeed)
 						InitPanSlide(pFlow, RightSpeed);
@@ -675,13 +675,13 @@ public:
 	// ----------------------------------------------------------------
 	void OnProcessEffects(FMODFlow* pFlow)
 	{
-		uint8 Effect		= m_Note.m_Effect;
-		uint8 EffectParam	= m_Note.m_EffectParam;
-		uint8 EffectParam0	= EffectParam >> 4;
-		uint8 EffectParam1	= EffectParam & 0xF;
-		uint8 VolumeColumn	= m_Note.m_VolumeColumn;
+		const uint8 Effect			= m_Note.m_Effect;
+		const uint8 EffectParam		= m_Note.m_EffectParam;
+		const uint8 EffectParam0	= EffectParam >> 4;
+		const uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 VolumeColumn	= m_Note.m_VolumeColumn;
 
-		int Tick = pFlow->GetTick();
+		const int Tick = pFlow->GetTick();
 
 		if (VolumeColumn)
 		{
@@ -839,9 +839,9 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessInstrumentVibrato()
 	{
-		int VibDepth = m_pInstrument->m_VibDepth;
-		int VibSweep = m_pInstrument->m_VibSweep;
-		int VibRate  = m_pInstrument->m_VibRate;
+		const int VibDepth = m_pInstrument->m_VibDepth;
+		const int VibSweep = m_pInstrument->m_VibSweep;
+		const int VibRate  = m_pInstrument->m_VibRate;
 
 		int Depth = 0;
 
@@ -892,14 +892,14 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessVolumeEnvelope()
 	{
-		int Flags			= m_pInstrument->m_VolEnvelopeFlags;
-		int LoopStart		= m_pInstrument->m_VolLoopStart;
-		int LoopEnd			= m_pInstrument->m_VolLoopEnd;
-		int SustainPoint	= m_pInstrument->m_VolSustainPoint;
-		int TableSize		= m_pInstrument->m_VolEnvelopeTableSize;
+		const int Flags			= m_pInstrument->m_VolEnvelopeFlags;
+		const int LoopStart		= m_pInstrument->m_VolLoopStart;
+		const int LoopEnd		= m_pInstrument->m_VolLoopEnd;
+		const int SustainPoint	= m_pInstrument->m_VolSustainPoint;
+		const int TableSize		= m_pInstrument->m_VolEnvelopeTableSize;
 
-		uint16& rPosition	= m_InstVolEnvelopePosition;
-		const uint8* pTable = m_pInstrument->m_pVolEnvelopeTable;
+		uint16& rPosition		= m_InstVolEnvelopePosition;
+		const uint8* pTable		= m_pInstrument->m_pVolEnvelopeTable;
 
 		// Loop End
 		if (Flags& MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
@@ -932,14 +932,14 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessPanningEnvelope()
 	{
-		int Flags			= m_pInstrument->m_PanEnvelopeFlags;
-		int LoopStart		= m_pInstrument->m_PanLoopStart;
-		int LoopEnd			= m_pInstrument->m_PanLoopEnd;
-		int SustainPoint	= m_pInstrument->m_PanSustainPoint;
-		int TableSize		= m_pInstrument->m_PanEnvelopeTableSize;
+		const int Flags			= m_pInstrument->m_PanEnvelopeFlags;
+		const int LoopStart		= m_pInstrument->m_PanLoopStart;
+		const int LoopEnd		= m_pInstrument->m_PanLoopEnd;
+		const int SustainPoint	= m_pInstrument->m_PanSustainPoint;
+		const int TableSize		= m_pInstrument->m_PanEnvelopeTableSize;
 
-		uint16& rPosition	= m_InstPanEnvelopePosition;
-		const uint8* pTable = m_pInstrument->m_pPanEnvelopeTable;
+		uint16& rPosition		= m_InstPanEnvelopePosition;
+		const uint8* pTable		= m_pInstrument->m_pPanEnvelopeTable;
 
 		// Value
 		m_EnvelopePanning = pTable[rPosition];
@@ -1214,8 +1214,8 @@ public:
 		if (!m_pSample)
 			return;
 
-		int Note0 = m_Note.GetEffectParam0();
-		int Note1 = m_Note.GetEffectParam1();
+		const int Note0 = m_Note.GetEffectParam0();
+		const int Note1 = m_Note.GetEffectParam1();
 
 		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_LINEAR))
 		{

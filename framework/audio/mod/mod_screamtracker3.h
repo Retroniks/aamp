@@ -94,7 +94,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsTonePortamento() const
 	{
-		int c = m_Note.m_Effect;
+		const int c = m_Note.m_Effect;
 
 		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA;
 	}
@@ -136,8 +136,8 @@ public:
 	// ----------------------------------------------------------------
 	void ResetPeriodAdd()
 	{
-		int p = m_PrevEffect;
-		int e = m_Note.m_Effect;
+		const int p = m_PrevEffect;
+		const int e = m_Note.m_Effect;
 
 		// Portamento
 		if (IsTonePortamento() || e == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
@@ -253,7 +253,7 @@ public:
 			m_TremoloPosition = 0;
 
 		// Period & Sample
-		bool bTonePorta = IsTonePortamento();
+		const bool bTonePorta = IsTonePortamento();
 		int16 Period = 0;
 
 		if (m_pSample)
@@ -316,11 +316,11 @@ public:
 	{
 		ResetPeriodAdd();
 
-		uint8 Effect		= m_Note.m_Effect;
-		uint8 EffectParam	= m_Note.m_EffectParam;
-		uint8 EffectParam0	= EffectParam >> 4;
-		uint8 EffectParam1	= EffectParam & 0xF;
-		uint8 VolumeColumn  = m_Note.m_VolumeColumn;
+		const uint8 Effect			= m_Note.m_Effect;
+		const uint8 EffectParam		= m_Note.m_EffectParam;
+		const uint8 EffectParam0	= EffectParam >> 4;
+		const uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 VolumeColumn	= m_Note.m_VolumeColumn;
 
 		if (VolumeColumn > 0)
 			SetVolume(VolumeColumn - 1);
@@ -410,8 +410,8 @@ public:
 
 					case EFFECT_S_PATTERN_LOOP:
 					{
-						int RepeatPos;
-						if ((RepeatPos = DoPatternRepeat(pFlow, EffectParam1)) != -1)
+						const int RepeatPos = DoPatternRepeat(pFlow, EffectParam1);
+						if (RepeatPos != -1)
 						{
 							pFlow->SetPatternRepeatPos(RepeatPos);
 						}
@@ -464,15 +464,15 @@ public:
 	// ----------------------------------------------------------------
 	void OnProcessEffects(FMODFlow* pFlow)
 	{
-		uint8 Effect		= m_Note.m_Effect;
-		uint8 EffectParam	= m_Note.m_EffectParam;
-		uint8 EffectParam0	= EffectParam >> 4;
-		uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 Effect			= m_Note.m_Effect;
+		const uint8 EffectParam		= m_Note.m_EffectParam;
+		const uint8 EffectParam0	= EffectParam >> 4;
+		const uint8 EffectParam1	= EffectParam & 0xF;
 
 		if (Effect == 0 && EffectParam == 0)
 			return;
 
-		int Tick = pFlow->GetTick();
+		const int Tick = pFlow->GetTick();
 
 		switch (m_Note.m_Effect)
 		{
@@ -568,8 +568,8 @@ public:
 		if (!m_pSample)
 			return;
 
-		int Note0 = m_ArpeggioNotes >> 4;
-		int Note1 = m_ArpeggioNotes & 0xF;
+		const int Note0 = m_ArpeggioNotes >> 4;
+		const int Note1 = m_ArpeggioNotes & 0xF;
 
 		switch (Tick % 3)
 		{
@@ -613,12 +613,12 @@ public:
 		D0F = vol slide down by F
 		*/
 
-		int a = m_VolumeSlideSpeed >> 4;
-		int b = m_VolumeSlideSpeed & 0xF;
+		const int a = m_VolumeSlideSpeed >> 4;
+		const int b = m_VolumeSlideSpeed & 0xF;
 
-		bool bFineVolSlideUp = a != 0x0 && b == 0xF;
-		bool bFineVolSlideDown = a == 0xF && b != 0x0;
-		bool bST300VolumeSlides = m_pSong->HasFormatFlag(FLAG_ST300_VOLUMESLIDES);
+		const bool bFineVolSlideUp = a != 0x0 && b == 0xF;
+		const bool bFineVolSlideDown = a == 0xF && b != 0x0;
+		const bool bST300VolumeSlides = m_pSong->HasFormatFlag(FLAG_ST300_VOLUMESLIDES);
 
 		if (bFineVolSlideUp || bFineVolSlideDown)
 		{
@@ -667,8 +667,8 @@ public:
 	// ----------------------------------------------------------------
 	void DoPortaUp(int Tick)
 	{
-		int a = m_PortaSpeed >> 4;
-		int b = m_PortaSpeed & 0xF;
+		const int a = m_PortaSpeed >> 4;
+		const int b = m_PortaSpeed & 0xF;
 
 		if (Tick == 0)
 		{
@@ -702,8 +702,8 @@ public:
 	// ----------------------------------------------------------------
 	void DoPortaDown(int Tick)
 	{
-		int a = m_PortaSpeed >> 4;
-		int b = m_PortaSpeed & 0xF;
+		const int a = m_PortaSpeed >> 4;
+		const int b = m_PortaSpeed & 0xF;
 
 		if (Tick == 0)
 		{
@@ -1095,7 +1095,7 @@ public:
 	}
 
 private:
-	// Remember the unaltered period (no portamento, etc). Used for arppegio
+	// Remember the unaltered period (no portamento, etc). Used for arpeggio
 	int16	m_TrigPeriod;
 
 	uint8	m_ArpeggioNotes;

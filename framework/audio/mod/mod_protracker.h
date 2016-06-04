@@ -80,7 +80,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsTonePortamento() const
 	{
-		int c = m_Note.m_Effect;
+		const int c = m_Note.m_Effect;
 
 		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA;
 	}
@@ -224,8 +224,8 @@ public:
 			m_TremoloPosition = 32;
 
 		// Period & Sample
-		int16 Period = ComputePeriod(m_NoteNumber, GetFineTune());
-		bool bTonePorta = IsTonePortamento();
+		const bool bTonePorta = IsTonePortamento();
+		const int16 Period = ComputePeriod(m_NoteNumber, GetFineTune());
 
 		if (!bTonePorta)
 		{
@@ -282,10 +282,10 @@ public:
 	{
 		ResetPeriodAdd();
 
-		uint8 Effect		= m_Note.m_Effect;
-		uint8 EffectParam	= m_Note.m_EffectParam;
-		uint8 EffectParam0	= EffectParam >> 4;
-		uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 Effect			= m_Note.m_Effect;
+		const uint8 EffectParam		= m_Note.m_EffectParam;
+		const uint8 EffectParam0	= EffectParam >> 4;
+		const uint8 EffectParam1	= EffectParam & 0xF;
 
 		if (Effect == 0 && EffectParam == 0)
 			return;
@@ -349,8 +349,8 @@ public:
 
 					case EFFECT_E_PATTERN_REPEAT:
 					{
-						int RepeatPos;
-						if ((RepeatPos = DoPatternRepeat(pFlow, EffectParam1)) != -1)
+						const int RepeatPos = DoPatternRepeat(pFlow, EffectParam1);
+						if (RepeatPos != -1)
 						{
 							pFlow->SetPatternRepeatPos(RepeatPos);
 						}
@@ -405,15 +405,15 @@ public:
 	// ----------------------------------------------------------------
 	void OnProcessEffects(FMODFlow* pFlow)
 	{
-		uint8 Effect		= m_Note.m_Effect;
-		uint8 EffectParam	= m_Note.m_EffectParam;
-		uint8 EffectParam0	= EffectParam >> 4;
-		uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 Effect			= m_Note.m_Effect;
+		const uint8 EffectParam		= m_Note.m_EffectParam;
+		const uint8 EffectParam0	= EffectParam >> 4;
+		const uint8 EffectParam1	= EffectParam & 0xF;
 
 		if (Effect == 0 && EffectParam == 0)
 			return;
 
-		int Tick = pFlow->GetTick();
+		const int Tick = pFlow->GetTick();
 
 		switch (m_Note.m_Effect)
 		{
@@ -593,8 +593,8 @@ public:
 		if (!m_pSample)
 			return;
 
-		int Note0 = m_Note.GetEffectParam0();
-		int Note1 = m_Note.GetEffectParam1();
+		const int Note0 = m_Note.GetEffectParam0();
+		const int Note1 = m_Note.GetEffectParam1();
 
 		switch (Tick % 3)
 		{
