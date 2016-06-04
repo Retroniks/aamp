@@ -98,11 +98,10 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
 
 	m_pMusic = nullptr;
 	m_Format = Format;
-	m_SampleRate = 44100;
 
 	SDL_AudioSpec AudioSpecDesired;
 	SDL_AudioSpec AudioSpecObtained;
-	AudioSpecDesired.freq = m_SampleRate;
+	AudioSpecDesired.freq = 44100;
 	AudioSpecDesired.format = AUDIO_S16;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = GetNumChannels();
@@ -116,6 +115,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
 	}
 
 	// Initialize Mixer
+	m_SampleRate = AudioSpecObtained.rate;
 	m_Mixer.Init(AudioSpecObtained.samples * GetNumChannels(), m_SampleRate);
 
 	// Start stream
@@ -198,7 +198,7 @@ int32 FAudioDriver_SDL::GetFramesFromTime(int ms) const
 // ----------------------------------------------------------------
 int32 FAudioDriver_SDL::GetFramesFromTime(fp32 ms) const
 {
-	return int(m_SampleRate * ms / 1000 + 0.5f);
+	return FMath::RoundInt(m_SampleRate * ms / 1000.0f);
 }
 
 // ----------------------------------------------------------------

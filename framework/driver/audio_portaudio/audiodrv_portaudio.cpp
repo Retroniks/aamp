@@ -138,9 +138,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
 	StreamParams.suggestedLatency = SuggestedLatency > 0 ? SuggestedLatency / 1000.0 : pDeviceInfo->defaultLowOutputLatency;
 
-	m_SampleRate = (int32)pDeviceInfo->defaultSampleRate;
-
-	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, m_SampleRate, nFrames, paClipOff | paDitherOff, PortAudioCallback, this);
+	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFrames, paClipOff | paDitherOff, PortAudioCallback, this);
 	if (Status != paNoError)
 	{
 		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error '%s'\n", Pa_GetErrorText(Status));
@@ -158,6 +156,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 
 	// Initialize mixer
+	m_SampleRate = FMath::RoundInt(pStreamInfo->sampleRate);
 	m_Mixer.Init(nSamples, m_SampleRate);
 
 	// Start stream
@@ -241,7 +240,7 @@ int32 FAudioDriver_PortAudio::GetFramesFromTime(int ms) const
 // ----------------------------------------------------------------
 int32 FAudioDriver_PortAudio::GetFramesFromTime(fp32 ms) const
 {
-	return int(m_SampleRate * ms / 1000 + 0.5f);
+	return FMath::RoundInt(m_SampleRate * ms / 1000.0f);
 }
 
 // ----------------------------------------------------------------
