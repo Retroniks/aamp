@@ -13,15 +13,15 @@
 // Function:	FileOpen
 // Description: N/A
 // ----------------------------------------------------------------
-FFileHandle FFileSystem::FileOpen(const FString& Filename, LFileOpenMode Mode)
+FFileHandle FFileSystem::FileOpen(const FString& Filename, LOpenMode Mode)
 {
 	const char* pMode = nullptr;
 	switch (Mode)
 	{
-	case FILE_OPEN_READ:
+	case LOpenMode::READ:
 		pMode = "rb";
 		break;
-	case FILE_OPEN_WRITE:
+	case LOpenMode::WRITE:
 		pMode = "wb";
 		break;
 	default:

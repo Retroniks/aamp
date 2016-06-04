@@ -79,7 +79,7 @@ bool FFileReader::Open(const FString& Filename)
 	m_FormatHash = FHash32(GetFormatFromFilename(Source));
 
 	// Open file
-	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::FILE_OPEN_READ);
+	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::LOpenMode::READ);
 
 	if (m_hFile == F_FILE_INVALID_HANDLE)
 		return false;
@@ -225,7 +225,7 @@ bool FFileWriter::Open(const FString& Filename)
 {
 	Close();
 
-	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::FILE_OPEN_WRITE);
+	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::LOpenMode::WRITE);
 	
 	return m_hFile != F_FILE_INVALID_HANDLE;
 }

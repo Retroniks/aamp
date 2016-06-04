@@ -18,17 +18,17 @@ const FFileHandle F_FILE_INVALID_HANDLE = nullptr;
 class FFileSystem
 {
 public:
-	enum LFileOpenMode
+	enum class LOpenMode
 	{
-		FILE_OPEN_READ,		// FileOpen file for read
-		FILE_OPEN_WRITE,	// FileOpen file for write
+		READ,		// Open file for read
+		WRITE,		// Open file for write
 	};
 
 	// Walk all files in a directory and subdirectories
 	static bool Walk(const class FPath&, bool bRecursive, class FFileSystemWalker*);
 
 	// Open a file for read/write
-	static FFileHandle FileOpen(const FString& Filename, LFileOpenMode Mode);
+	static FFileHandle FileOpen(const FString& Filename, LOpenMode Mode);
 	// Close an opened file
 	static bool FileClose(FFileHandle hFile);
 	// Read from file and returns the number bytes read
