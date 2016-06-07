@@ -32,7 +32,7 @@ void FStreamUtil::ReadLine(FInputStream& rStream, FString& rString)
 // ----------------------------------------------------------------
 void FStreamUtil::ReadStream(FInputStream& rStream, FString& rString)
 {
-	fint Size = rStream.GetSize() - rStream.GetPosition();
+	const fint Size = rStream.GetSize() - rStream.GetPosition();
 
 	rString.SetLength((int)Size);
 	rStream.Read(rString.GetPtr(), Size);
