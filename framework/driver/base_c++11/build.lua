@@ -1,4 +1,4 @@
-function Unit:Patch(settings)
+function Unit:PatchLocal(settings)
 	self:DefaultPatch(settings)
 
 	if family == "windows" then
