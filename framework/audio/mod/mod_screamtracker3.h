@@ -65,6 +65,7 @@ public:
 		m_ArpeggioNotes = 0;
 		m_PortaSpeed = 0;
 		m_TonePortaPeriod = 0;
+		m_TonePortaSpeed = 0;
 		m_VolumeSlideSpeed = 0;
 		m_VibratoPosition = 0;
 		m_VibratoSpeed = 0;
@@ -80,6 +81,7 @@ public:
 		m_TremorTick = 0;
 		m_TremorOn = 1;
 		m_TremorOff = 1;
+		m_0VolOptimization = 0;
 		m_PatternLoopStart = 0;
 		m_PatternLoopCount = -1;
 
@@ -442,7 +444,7 @@ public:
 				break;
 		}
 
-		// 0 Volume Optimitzation
+		// 0 Volume Optimization
 		if (m_pSong->HasFormatFlag(FLAG_0VOL_OPTIMIZATION))
 		{
 			if (IsPlaying() && m_Volume == 0)
