@@ -62,6 +62,8 @@ public:
 	void Clear();
 	// Clear the array and deallocate memory
 	void ClearAndDeallocate();
+	// Zero all memory
+	void SetMemoryZero();
 
 	// Tries to reduce the capacity to avoid wasting storage
 	void OptimizeCapacity();
@@ -435,6 +437,19 @@ void FArray<T, TMemCopy>::ClearAndDeallocate()
 		m_Capacity = 0;
 		m_pData = nullptr;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetMemoryZero
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMemCopy>
+void FArray<T, TMemCopy>::SetMemoryZero()
+{
+	if (TMemCopy)
+		FMemory::Zero(GetPtr(), GetByteSize());
+	else
+		F_BREAKPOINT; // Cannot zero non-POD array
 }
 
 // ----------------------------------------------------------------
