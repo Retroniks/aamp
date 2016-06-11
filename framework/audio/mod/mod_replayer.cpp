@@ -127,13 +127,11 @@ void FMODFlow::SetPatternBreak(int Row)
 // Function:	FMODReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-FMODReplayer::FMODReplayer(FAudioDriver* pAudioDriver)
+FMODReplayer::FMODReplayer()
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
 	m_pSong = nullptr;
-	m_pMixer = nullptr;
-	m_pAudioDriver = pAudioDriver;
 
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		m_Tracks[i] = nullptr;
@@ -147,7 +145,6 @@ FMODReplayer::~FMODReplayer()
 {
 	PlaybackStop();
 	ReleaseTracks();
-	ReleaseInternalChannels();
 }
 
 // ----------------------------------------------------------------
@@ -192,39 +189,13 @@ void FMODReplayer::ReleaseTracks()
 }
 
 // ----------------------------------------------------------------
-// Function:	AllocateInternalChannels
-// Description: N/A
-// ----------------------------------------------------------------
-void FMODReplayer::AllocateInternalChannels()
-{
-	F_ASSERT(m_pMixer == nullptr);
-	m_pMixer = m_pAudioDriver->CreateVoicePool(m_nTracks);
-}
-
-// ----------------------------------------------------------------
-// Function:	ReleaseInternalChannels
-// Description: N/A
-// ----------------------------------------------------------------
-void FMODReplayer::ReleaseInternalChannels()
-{
-	if (m_pMixer)
-	{
-		m_pAudioDriver->DestroyVoicePool(m_pMixer);
-		m_pMixer = nullptr;
-	}
-}
-
-// ----------------------------------------------------------------
 // Function:	PlaybackStart
 // Description: N/A
 // ----------------------------------------------------------------
 void FMODReplayer::PlaybackStart(const FMODSong* pSong, int FlowFlags)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-
 	PlaybackStop();
 	ReleaseTracks();
-	ReleaseInternalChannels();
 
 	m_pSong = pSong;
 
@@ -239,13 +210,11 @@ void FMODReplayer::PlaybackStart(const FMODSong* pSong, int FlowFlags)
 		OrderJump(0, 0);
 
 		AllocateTracks();
-		AllocateInternalChannels();
 
 		for (int i = 0; i < m_nTracks; i++)
-			m_Tracks[i]->Initialize(m_pSong, m_pMixer->GetVoice(i), i, m_pSong->m_InitialPan[i]);
+			m_Tracks[i]->Initialize(m_pSong, i, m_pSong->m_InitialPan[i]);
 
 		m_bPlaying = true;
-		m_pAudioDriver->SetMusic(this);
 	}
 }
 
@@ -255,21 +224,16 @@ void FMODReplayer::PlaybackStart(const FMODSong* pSong, int FlowFlags)
 // ----------------------------------------------------------------
 void FMODReplayer::PlaybackStop()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-
 	m_pSong = nullptr;
 	m_bPlaying = false;
 
-	if (m_pMixer)
+	for (int i = 0; i < m_nTracks; i++)
 	{
-		m_pAudioDriver->SetMusic(nullptr);
-
-		for (int i = 0; i < m_nTracks; i++)
-			m_Tracks[i]->StopVoice();
-
-		ReleaseTracks();
-		ReleaseInternalChannels();
+		m_Tracks[i]->StopVoice();
+		m_Tracks[i]->ApplyMixerChanges(&m_Flow, m_MasterVolume);
 	}
+
+	ReleaseTracks();
 }
 
 // ----------------------------------------------------------------
@@ -339,8 +303,6 @@ void FMODReplayer::Tick()
 {
 	if (m_bPlaying)
 	{
-		F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-
 		// Pre-tick
 		m_Flow.TickPre();
 

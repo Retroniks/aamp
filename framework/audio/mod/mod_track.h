@@ -30,7 +30,7 @@ public:
 	virtual int					ComputeChannelVolume() const								pure;
 	virtual int					ComputeChannelPan() const									pure;
 
-	void						Initialize(const FMODSong* pModule, FVoice* pVoice, int iChannel, int DefaultPan);
+	void						Initialize(const FMODSong* pModule, int iChannel, int DefaultPan);
 	void						RetrigVoice();
 	void						StopVoice();
 
@@ -38,7 +38,6 @@ public:
 	void						ApplyMixerChanges(FMODFlow*, int32 MasterVolume);
 
 	bool						IsPlaying() const { return m_bPlaying; }
-	FVoice*						GetMixerVoice() const;
 
 protected:
 	void						SetPeriod(int);
@@ -78,6 +77,4 @@ protected:
 
 private:
 	int32						m_TrigPosition;
-
-	FVoice*						m_pMixerVoice;				// Pointer to a internal channel
 };

@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include <framework/base/concurrency/mutex.h>
-#include <framework/audio/audiodrv.h>
 #include "mod.h"
 
 class FMODTrack;
@@ -108,18 +106,15 @@ private:
 // Class:		FMODReplayer
 // Description: Module replayer main class
 // ----------------------------------------------------------------
-class FMODReplayer : public FMusic
+class FMODReplayer
 {
 	friend class FMODTrack;
 
 public:
-	FMODReplayer(FAudioDriver*);
+	FMODReplayer();
 	~FMODReplayer();
 
 	void			Tick();
-
-	void			Lock() { m_Mutex.Lock(); }
-	void			Unlock() { m_Mutex.Unlock(); }
 
 	void			PlaybackStart(const FMODSong*, int FlowFlags = 0);
 	void			PlaybackStop();
@@ -133,8 +128,8 @@ public:
 
 	int				GetBPM() const							{ return m_Flow.GetBPM(); }
 	const FMODFlow*	GetFlow() const							{ return &m_Flow; }
-	FVoicePool*		GetVoicePool()							{ return m_pMixer; }
 	const FMODTrack* GetTrack(int iTrack) const				{ return m_Tracks[iTrack]; }
+	const FMODSong*	GetModule() const						{ return m_pSong; }
 
 	bool			IsReady() const							{ return m_pSong && m_pSong->IsReady(); }
 	bool			IsPlaying() const						{ return m_bPlaying; }
@@ -142,8 +137,6 @@ public:
 private:
 	void			AllocateTracks();
 	void			ReleaseTracks();
-	void			AllocateInternalChannels();
-	void			ReleaseInternalChannels();
 
 	void			ProcessRow();
 	void			ProcessEffects();
@@ -153,11 +146,6 @@ private:
 	FMODFlow		m_Flow;
 	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 	const FMODSong*	m_pSong;					// Current module
-
-	FMutex			m_Mutex;					// Noo!
-
-	FVoicePool*		m_pMixer;
-	FAudioDriver* 	m_pAudioDriver;
 
 	uint8			m_MasterVolume;				// 0 - 64
 	uint8			m_nTracks;					// Number of tracks allocated
