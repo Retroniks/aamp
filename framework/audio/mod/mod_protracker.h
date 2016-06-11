@@ -172,19 +172,9 @@ public:
 		SetVolumeAdd(0);
 
 		if (m_pSample)
-		{
 			SetVolume(m_pSample->m_Volume);
-		}
 
-		// FIXME: check this
-		if (IsValidInstrument(m_iInstrument))
-		{
-			//if (!IsTonePortamento() && m_Period > 0)
-			//{
-			//	FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
-			//}
-		}
-		else
+		if (!IsValidInstrument(m_iInstrument))
 			StopVoice();
 	}
 
@@ -200,11 +190,13 @@ public:
 		{
 			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
 			m_pSample = m_pInstrument->GetSamplePtr(0);
+			m_iSample = 0;
 		}
 		else
 		{
 			m_pInstrument = nullptr;
 			m_pSample = nullptr;
+			m_iSample = -1;
 		}
 	}
 
@@ -233,9 +225,7 @@ public:
 			SetPeriodAdd(0);
 
 			if (IsValidInstrument(m_iInstrument))
-			{
-				FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
-			}
+				RetrigVoice();
 		}
 
 		return Period;
@@ -364,7 +354,7 @@ public:
 
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 == 0)
-							FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+							RetrigVoice();
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
@@ -459,7 +449,7 @@ public:
 				{
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 && Tick % EffectParam1 == 0)
-							FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+							RetrigVoice();
 						break;
 
 					case EFFECT_E_NOTE_CUT:
@@ -695,7 +685,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample ||m_Note.m_Note == -1)
+		if (!m_pSample || m_Note.m_Note == -1)
 			return;
 
 		if (SampleOffset)

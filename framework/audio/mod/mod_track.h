@@ -30,7 +30,8 @@ public:
 	virtual int					ComputeChannelVolume() const								pure;
 	virtual int					ComputeChannelPan() const									pure;
 
-	void						Initialize(const FMODSong* pModule, FVoice* pVoice, int DefaultPan);
+	void						Initialize(const FMODSong* pModule, FVoice* pVoice, int iChannel, int DefaultPan);
+	void						RetrigVoice();
 	void						StopVoice();
 
 	void						FlagMixerChange(int b)										{ m_MixerChanges |= b; }
@@ -51,6 +52,7 @@ protected:
 	bool						IsValidInstrument(int iInst)						const	{ return m_pSong->IsValidInstrument(iInst); }
 
 protected:
+	uint8						m_iChannel;
 	bool						m_bMuted;
 
 	const FMODSong*				m_pSong;					// Pointer to song
@@ -62,6 +64,7 @@ protected:
 	uint8						m_PrevEffect;
 	uint8						m_PrevEffectParam;
 	int16						m_iInstrument;				// Last instrument number
+	int16						m_iSample;					// Last sample number
 	int16						m_NoteNumber;				// Last played note number
 	int16						m_Period;					// Current channel period
 	int8						m_Volume;					// Current channel volume (0 - 64)

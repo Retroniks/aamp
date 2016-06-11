@@ -14,13 +14,15 @@
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::Initialize(const FMODSong* pSong, FVoice* pChannel, int DefaultPan)
+void FMODTrack::Initialize(const FMODSong* pSong, FVoice* pChannel, int iChannel, int DefaultPan)
 {
 	m_pSong = pSong;
 	m_pMixerVoice = pChannel;
 
+	m_iChannel		= iChannel;
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
+	m_iSample		= -1;
 	m_pInstrument	= nullptr;
 	m_pSample		= nullptr;
 	m_Period 		= 0;
@@ -30,7 +32,7 @@ void FMODTrack::Initialize(const FMODSong* pSong, FVoice* pChannel, int DefaultP
 	m_PeriodAdd 	= 0;
 	m_PeriodInstAdd	= 0;
 	m_TrigPosition	= 0;
-	m_MixerChanges	= MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PAN;
+	m_MixerChanges	= MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING;
 	m_bMuted		= false;
 
 	m_pMixerVoice->SetVolume(0);
@@ -41,14 +43,22 @@ void FMODTrack::Initialize(const FMODSong* pSong, FVoice* pChannel, int DefaultP
 }
 
 // ----------------------------------------------------------------
+// Function:	RetrigVoice
+// Description: N/A
+// ----------------------------------------------------------------
+void FMODTrack::RetrigVoice()
+{
+	m_MixerChanges |= MOD_MIXERCHANGE_RETRIG;
+	m_MixerChanges &= ~MOD_MIXERCHANGE_STOP;
+}
+
+// ----------------------------------------------------------------
 // Function:	StopVoice
 // Description: N/A
 // ----------------------------------------------------------------
 void FMODTrack::StopVoice()
 {
-	if (m_pMixerVoice)
-		m_pMixerVoice->Disable();
-
+	m_MixerChanges |= MOD_MIXERCHANGE_STOP;
 	m_MixerChanges &= ~MOD_MIXERCHANGE_RETRIG;
 }
 
@@ -116,7 +126,7 @@ void FMODTrack::SetPan(int Pan)
 	if (m_Pan != Pan)
 	{
 		m_Pan = FClamp(Pan, 0, 255);
-		m_MixerChanges |= MOD_MIXERCHANGE_PAN;
+		m_MixerChanges |= MOD_MIXERCHANGE_PANNING;
 	}
 }
 
@@ -126,12 +136,18 @@ void FMODTrack::SetPan(int Pan)
 // ----------------------------------------------------------------
 void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 {
+#ifdef F_CONFIG_DEBUG
+	m_MixerChanges |= MOD_MIXERCHANGE_PERIOD | MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING;
+#endif
+
 	// Period
 	if (m_MixerChanges & MOD_MIXERCHANGE_PERIOD && m_Period > 0)
 	{
 		const int Period = FMax(1, m_Period + m_PeriodAdd + m_PeriodInstAdd);
+		const int SampleRate = ComputeFrequency(Period);
 
-		m_pMixerVoice->SetSampleRate(ComputeFrequency(Period));
+		m_pMixerVoice->SetSampleRate(SampleRate);
+		pFlow->AddEvent(FModuleEvent::RATE, m_iChannel, SampleRate, 0);
 	}
 
 	// Volume
@@ -141,33 +157,52 @@ void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 		{
 			const int32 ChannelVolume = ComputeChannelVolume();								// 0 - 64
 			const int32 GlobalVolume = pFlow->GetGlobalVolume();							// 0 - 64
-			const int32 MixerVolume = MasterVolume * GlobalVolume * ChannelVolume >> 11;	// 0 - 128
+			const int32 VoiceVolume = MasterVolume * GlobalVolume * ChannelVolume >> 11;	// 0 - 128
 
-			m_pMixerVoice->SetVolume(MixerVolume);
+			m_pMixerVoice->SetVolume(VoiceVolume);
+			pFlow->AddEvent(FModuleEvent::VOLUME, m_iChannel, VoiceVolume, 0);
 		}
 		else
+		{
+			pFlow->AddEvent(FModuleEvent::VOLUME, m_iChannel, 0, 0);
 			m_pMixerVoice->SetVolume(0);
+		}
 	}
 
-	// Pan
-	if (m_MixerChanges & MOD_MIXERCHANGE_PAN)
+	// Panning
+	if (m_MixerChanges & MOD_MIXERCHANGE_PANNING)
 	{
-		const int ChannelPan = ComputeChannelPan();			// 0 - 255
-		const int MixerPan = ChannelPan * 128 / 255 - 64;	// Convert 0 - 255 to -64 - 64
+		const int ChannelPan = ComputeChannelPan();				// 0 - 255
+		const int VoicePanning = ChannelPan * 128 / 255 - 64;	// Convert 0 - 255 to -64 - 64
 
-		m_pMixerVoice->SetPan(MixerPan);
+		m_pMixerVoice->SetPan(VoicePanning);
+		pFlow->AddEvent(FModuleEvent::PANNING, m_iChannel, ChannelPan, 0);
 	}
 
 	// Retrig
 	if (m_MixerChanges & MOD_MIXERCHANGE_RETRIG && m_pSample)
 	{
+		F_ASSERT(!(m_MixerChanges & MOD_MIXERCHANGE_STOP));
+
 		m_pMixerVoice->SetData(m_pSample->m_pData, nullptr, m_pSample->m_nSamples);
 		m_pMixerVoice->SetLoopParams(m_pSample->m_LoopStart, m_pSample->m_LoopEnd);
 		m_pMixerVoice->SetPlayMode((FVoice::EPlayMode)m_pSample->m_PlayMode);
 		m_pMixerVoice->SetPosition(m_TrigPosition);
 		m_pMixerVoice->Enable();
 
+		pFlow->AddEvent(FModuleEvent::SAMPLE, m_iChannel, m_iInstrument, m_iSample);
+		pFlow->AddEvent(FModuleEvent::START, m_iChannel, m_TrigPosition, 0);
+
 		m_TrigPosition = 0;
+	}
+
+	// Stop
+	if (m_MixerChanges & MOD_MIXERCHANGE_STOP)
+	{
+		F_ASSERT(!(m_MixerChanges & MOD_MIXERCHANGE_RETRIG));
+
+		m_pMixerVoice->Disable();
+		pFlow->AddEvent(FModuleEvent::STOP, m_iChannel, m_TrigPosition, 0);
 	}
 
 	m_MixerChanges = 0;

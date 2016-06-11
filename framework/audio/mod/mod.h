@@ -43,10 +43,11 @@ enum
 	MOD_RATE_NTSC				= 3579545,
 
 	// Mixer changes
-	MOD_MIXERCHANGE_PERIOD		= 0x1,
-	MOD_MIXERCHANGE_VOLUME		= 0x2,
-	MOD_MIXERCHANGE_PAN			= 0x4,
-	MOD_MIXERCHANGE_RETRIG		= 0x8,
+	MOD_MIXERCHANGE_PERIOD		= F_BIT(0),
+	MOD_MIXERCHANGE_VOLUME		= F_BIT(1),
+	MOD_MIXERCHANGE_PANNING		= F_BIT(2),
+	MOD_MIXERCHANGE_RETRIG		= F_BIT(3),
+	MOD_MIXERCHANGE_STOP		= F_BIT(4),
 
 	// Player flags
 	MOD_FLOWFLAG_LOOP			= F_BIT(0),	// Rewind the song to the restart position when reached the end
@@ -149,6 +150,7 @@ public:
 		const LSample&			GetSampleRef(int i)									const	{ return m_pSamples[i]; }
 		const LSample*			GetSamplePtr(int i)									const	{ return &m_pSamples[i]; }
 		const LSample*			GetSampleForNote(int Note)							const	{ return &m_pSamples[m_SampleTable[Note]]; }
+		int						GetSampleIndexForNote(int Note)						const	{ return m_SampleTable[Note]; }
 		int						GetNumSamples()										const	{ return m_nSamples; }
 		bool					IsValidSample(int i)								const	{ return i >= 0 && i < m_nSamples; }
 		bool					HasVolumeEnvelope()									const	{ return m_VolEnvelopeFlags & MOD_ENVELOPE_ON; }

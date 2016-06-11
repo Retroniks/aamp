@@ -13,6 +13,28 @@
 class FMODTrack;
 
 // ----------------------------------------------------------------
+// Struct:		FModuleEvent
+// Description: N/A
+// ----------------------------------------------------------------
+struct FModuleEvent
+{
+	enum LType
+	{
+		START,		// Start voice. Parameter0 = Sample offset
+		STOP,		// Stop voice. No parameters
+		RATE,		// Set sample rate. Parameter0 = Rate in Hz
+		SAMPLE,		// Set sample. Parameter0 = Instrument, Parameter1 = Sample
+		VOLUME,		// Set volume. Parameter0 = Volume
+		PANNING,	// Set panning. Parameter0 = Panning
+	};
+
+	LType m_Type;
+	uint8 m_iChannel;
+	int32 m_Parameter0;
+	int32 m_Parameter1;
+};
+
+// ----------------------------------------------------------------
 // Class:		FMODFlow
 // Description: Module player flow state
 // ----------------------------------------------------------------
@@ -25,13 +47,16 @@ public:
 	void		TickPre();
 	void		TickPost();
 
+	void AddEvent(FModuleEvent::LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1);
+	const FArrayPOD<FModuleEvent>& GetEvents() const { return m_Events; }
+
 	void		SetRow(int Row)							{ m_Row = Row; }
 	void		SetOrder(int iOrder)					{ m_iOrder = iOrder; }
 	void		SetPattern(int iPattern)				{ m_iPattern = iPattern; }
 
 	void		SetBPM(int BPM)							{ m_BPM = BPM; }
 	void		SetSpeed(int Speed)						{ m_Speed = Speed; }
-	void		SetGlobalVolume(int Volume);
+	void		SetGlobalVolume(int GlobalVolume);
 
 	void		SetPatternJump(int iOrder);
 	void		SetPatternBreak(int Row);
@@ -39,6 +64,7 @@ public:
 	void		SetPatternRepeatPos(int Pos)			{ m_PatternRepeatPos = Pos; }
 
 	int			GetRow() const							{ return m_Row; }
+	int			GetPlayingRow() const					{ return m_PlayingRow; }
 	int			GetOrder() const						{ return m_iOrder; }
 	int			GetPattern() const						{ return m_iPattern; }
 
@@ -68,11 +94,14 @@ private:
 	int			m_Speed;
 
 	int			m_Row;
+	int			m_PlayingRow;
 	int			m_iOrder;
 	int			m_iPattern;
 
 	int			m_GlobalVolume;				// 0 - 64
 	int			m_PendingMixerChanges;
+
+	FArrayPOD<FModuleEvent> m_Events;
 };
 
 // ----------------------------------------------------------------
@@ -119,8 +148,6 @@ private:
 	void			ProcessRow();
 	void			ProcessEffects();
 	void			ProcessInstrument();
-
-	bool			IsLastPattern() const;
 
 private:
 	FMODFlow		m_Flow;

@@ -289,6 +289,8 @@ public:
 		m_EnvelopeVolume = 64;
 		m_EnvelopePanning = 32;
 		m_bKeyOff = false;
+
+		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING;
 	}
 
 	// ----------------------------------------------------------------
@@ -331,7 +333,8 @@ public:
 			}
 
 			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
-			m_pSample = m_pInstrument->GetSampleForNote(m_NoteNumber);
+			m_iSample = m_pInstrument->GetSampleIndexForNote(m_NoteNumber);
+			m_pSample = m_pInstrument->GetSamplePtr(m_iSample);
 
 			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolEnvelopeTableSize - 1);
 			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanEnvelopeTableSize - 1);
@@ -352,7 +355,7 @@ public:
 			{
 				SetPeriod(Period);
 				SetPeriodAdd(0);
-				FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+				RetrigVoice();
 
 				m_TrigPeriod = m_Period;
 			}
@@ -572,7 +575,7 @@ public:
 							if (EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+								RetrigVoice();
 							}
 							break;
 
@@ -756,7 +759,7 @@ public:
 							if (EffectParam1 && Tick % EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+								RetrigVoice();
 							}
 							break;
 
@@ -902,12 +905,16 @@ public:
 		const uint8* pTable		= m_pInstrument->m_pVolEnvelopeTable;
 
 		// Loop End
-		if (Flags& MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
+		if ((Flags & MOD_ENVELOPE_LOOP) && rPosition == LoopEnd)
 			rPosition = LoopStart;
 
-		// Value
-		m_EnvelopeVolume = pTable[rPosition];
-		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
+		// Update volume
+		const uint8 EnvelopeVolume = pTable[rPosition];
+		if (m_EnvelopeVolume != EnvelopeVolume)
+		{
+			m_EnvelopeVolume = EnvelopeVolume;
+			m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
+		}
 
 		// Sustain
 		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
@@ -922,7 +929,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags& MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
+		if ((Flags & MOD_ENVELOPE_LOOP) && rPosition == LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -941,9 +948,13 @@ public:
 		uint16& rPosition		= m_InstPanEnvelopePosition;
 		const uint8* pTable		= m_pInstrument->m_pPanEnvelopeTable;
 
-		// Value
-		m_EnvelopePanning = pTable[rPosition];
-		m_MixerChanges |= MOD_MIXERCHANGE_PAN;
+		// Update panning
+		const uint8 EnvelopePanning = pTable[rPosition];
+		if (m_EnvelopePanning != EnvelopePanning)
+		{
+			m_EnvelopePanning = EnvelopePanning;
+			m_MixerChanges |= MOD_MIXERCHANGE_PANNING;
+		}
 
 		// Sustain
 		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
@@ -958,7 +969,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags& MOD_ENVELOPE_LOOP && rPosition >= LoopEnd)
+		if ((Flags & MOD_ENVELOPE_LOOP) && rPosition >= LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -1393,7 +1404,7 @@ public:
 			m_MultiRetrigTick = 0;
 
 			SetPeriod(m_TrigPeriod);
-			FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+			RetrigVoice();
 
 			if (m_MultiRetrigVol)
 			{
@@ -1548,7 +1559,7 @@ private:
 	// Instrument Envelope & Vibrato
 	bool	m_bKeyOff;
 	uint8	m_EnvelopeVolume;			// 0 - 64
-	int8	m_EnvelopePanning;			// 0 - 64
+	uint8	m_EnvelopePanning;			// 0 - 64
 	uint16	m_InstVolEnvelopePosition;	// Table Position
 	uint16	m_InstPanEnvelopePosition;	// Table Position
 	uint16	m_InstVibPosition;

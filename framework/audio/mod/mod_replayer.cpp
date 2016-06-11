@@ -19,6 +19,7 @@
 void FMODFlow::Reset(const FMODSong* pSong, int Flags)
 {
 	m_Row = 0;
+	m_PlayingRow = m_Row;
 	m_Tick = 0;
 	m_iOrder = 0;
 	m_iPattern = 0;
@@ -48,6 +49,8 @@ void FMODFlow::TickPre()
 	m_PatternBreakOrder = -1;
 	m_PatternBreakRow = 0;
 	m_PendingMixerChanges = 0;
+
+	m_Events.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -61,13 +64,31 @@ void FMODFlow::TickPost()
 }
 
 // ----------------------------------------------------------------
+// Function:	AddEvent
+// Description: N/A
+// ----------------------------------------------------------------
+void FMODFlow::AddEvent(FModuleEvent::LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1)
+{
+	FModuleEvent Command;
+	Command.m_Type = Type;
+	Command.m_iChannel = iChannel;
+	Command.m_Parameter0 = Parameter0;
+	Command.m_Parameter1 = Parameter1;
+	m_Events.PushBack(Command);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetGlobalVolume
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::SetGlobalVolume(int Volume)
+void FMODFlow::SetGlobalVolume(int GlobalVolume)
 {
-	m_GlobalVolume = FClamp(Volume, 0, 64);
-	m_PendingMixerChanges |= MOD_MIXERCHANGE_VOLUME;
+	GlobalVolume = FClamp(GlobalVolume, 0, 64);
+	if (GlobalVolume != m_GlobalVolume)
+	{
+		m_GlobalVolume = GlobalVolume;
+		m_PendingMixerChanges |= MOD_MIXERCHANGE_VOLUME;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -221,7 +242,7 @@ void FMODReplayer::PlaybackStart(const FMODSong* pSong, int FlowFlags)
 		AllocateInternalChannels();
 
 		for (int i = 0; i < m_nTracks; i++)
-			m_Tracks[i]->Initialize(m_pSong, m_pMixer->GetVoice(i), m_pSong->m_InitialPan[i]);
+			m_Tracks[i]->Initialize(m_pSong, m_pMixer->GetVoice(i), i, m_pSong->m_InitialPan[i]);
 
 		m_bPlaying = true;
 		m_pAudioDriver->SetMusic(this);
@@ -372,7 +393,7 @@ void FMODReplayer::ProcessRow()
 	}
 
 	// Step
-	m_Flow.m_Row++;
+	m_Flow.m_PlayingRow = m_Flow.m_Row++;
 
 	// Pattern break
 	{
@@ -408,22 +429,16 @@ void FMODReplayer::ProcessEffects()
 }
 
 // ----------------------------------------------------------------
-// Function:	IsLastPattern
-// Description: N/A
-// ----------------------------------------------------------------
-bool FMODReplayer::IsLastPattern() const
-{
-	return m_Flow.m_iOrder == m_pSong->m_nOrders - 1;
-}
-
-// ----------------------------------------------------------------
 // Function:	SetMasterVolume
 // Description: N/A
 // ----------------------------------------------------------------
 void FMODReplayer::SetMasterVolume(uint8 Volume)
 {
-	m_MasterVolume = Volume;
+	if (Volume != m_MasterVolume)
+	{
+		m_MasterVolume = Volume;
 
-	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
+		for (int i = 0; i < m_nTracks; i++)
+			m_Tracks[i]->FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
+	}
 }

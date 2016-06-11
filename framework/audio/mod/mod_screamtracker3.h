@@ -145,7 +145,7 @@ public:
 		if (IsTonePortamento() || e == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
 		{
 			SetPeriod(m_Period + m_PeriodAdd);
-			m_PeriodAdd = 0;
+			SetPeriodAdd(0);
 		}
 		// Volume slide
 		else if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
@@ -155,7 +155,7 @@ public:
 			else
 				SetVolume(m_Volume + m_VolumeAdd);
 
-			m_VolumeAdd = 0;
+			SetVolumeAdd(0);
 		}
 		else if (p != 0x0 && e == 0x0)
 			SetPeriodAdd(0);
@@ -207,11 +207,10 @@ public:
 		SetVolumeAdd(0);
 
 		if (m_pSample)
-		{
 			SetVolume(m_pSample->m_Volume);
-		}
 
 		m_bMuted = false;
+		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
 	}
 
 	// ----------------------------------------------------------------
@@ -233,6 +232,7 @@ public:
 		{
 			m_iInstrument = m_Note.m_iInstrument;
 			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
+			m_iSample = 0;
 			m_pSample = m_pInstrument->GetSamplePtr(0);
 		}
 		else
@@ -266,7 +266,7 @@ public:
 			if (!bTonePorta || m_Period == 0)
 			{
 				SetPeriod(Period);
-				FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+				RetrigVoice();
 
 				m_TrigPeriod = Period;
 			}
@@ -986,57 +986,59 @@ public:
 		{
 			m_RetrigTick = 1;
 
-			FlagMixerChange(MOD_MIXERCHANGE_RETRIG);
+			RetrigVoice();
 
 			if (m_RetrigVol)
 			{
+				int NewVolume = m_Volume;
+
 				switch (m_RetrigVol)
 				{
 					case 1:
-						m_Volume--;
+						NewVolume--;
 						break;
 					case 2:
-						m_Volume -= 2;
+						NewVolume -= 2;
 						break;
 					case 3:
-						m_Volume -= 4;
+						NewVolume -= 4;
 						break;
 					case 4:
-						m_Volume -= 8;
+						NewVolume -= 8;
 						break;
 					case 5:
-						m_Volume -= 16;
+						NewVolume -= 16;
 						break;
 					case 6:
-						m_Volume = m_Volume * 2 / 3;
+						NewVolume = NewVolume * 2 / 3;
 						break;
 					case 7:
-						m_Volume >>= 1;
+						NewVolume >>= 1;
 						break;
 					case 9:
-						m_Volume++;
+						NewVolume++;
 						break;
 					case 0xA:
-						m_Volume += 2;
+						NewVolume += 2;
 						break;
 					case 0xB:
-						m_Volume += 4;
+						NewVolume += 4;
 						break;
 					case 0xC:
-						m_Volume += 8;
+						NewVolume += 8;
 						break;
 					case 0xD:
-						m_Volume += 16;
+						NewVolume += 16;
 						break;
 					case 0xE:
-						m_Volume = m_Volume * 3 / 2;
+						NewVolume = NewVolume * 3 / 2;
 						break;
 					case 0xF:
-						m_Volume <<= 1;
+						NewVolume <<= 1;
 						break;
 				};
 
-				SetVolume(m_Volume);
+				SetVolume(NewVolume);
 			}
 		}
 	}
