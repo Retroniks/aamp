@@ -130,7 +130,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 				return false;
 			}
 
-			if (!bValuePassed && pSwitchDecl->m_bRequiresValue)
+			if (!bValuePassed && (pSwitchDecl->m_Flags & SWITCHFLAG_REQUIRE_VALUE))
 			{
 				FLog::Error("switch '-%c' or '--%s' requires a value", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName);
 				return false;
@@ -225,11 +225,14 @@ void FCommandLine::PrintHelp()
 		{
 			const LSwitchDeclaration& Switch = m_pDecl->m_pSwitchDecls[i];
 
+			if (Switch.m_Flags & SWITCHFLAG_HIDDEN)
+				continue;
+
 			DescriptionString.Clear();
 
 			if (Switch.m_pLongName)
 			{
-				if (Switch.m_bRequiresValue)
+				if (Switch.m_Flags & SWITCHFLAG_REQUIRE_VALUE)
 					DescriptionString += FStringFormat("--%s=<val>", Switch.m_pLongName);
 				else
 					DescriptionString += FStringFormat("--%s", Switch.m_pLongName);
@@ -240,7 +243,7 @@ void FCommandLine::PrintHelp()
 				if (Switch.m_pLongName)
 					DescriptionString += ", ";
 
-				if (Switch.m_bRequiresValue && !Switch.m_pLongName)
+				if ((Switch.m_Flags & SWITCHFLAG_REQUIRE_VALUE) && !Switch.m_pLongName)
 					DescriptionString += FStringFormat("-%c=<val>", Switch.m_ShortName);
 				else
 					DescriptionString += FStringFormat("-%c", Switch.m_ShortName);

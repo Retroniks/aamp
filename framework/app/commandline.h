@@ -43,13 +43,20 @@ public:
 		const char* m_pHelp;
 	};
 
+	// Switch flags
+	enum LSwitchFlag
+	{
+		SWITCHFLAG_HIDDEN			= F_BIT(0),
+		SWITCHFLAG_REQUIRE_VALUE	= F_BIT(1),
+	};
+
 	// Switch declaration
 	struct LSwitchDeclaration
 	{
-		bool m_bRequiresValue;
 		char m_ShortName; // 0 means no short name is available
 		const char* m_pLongName; // nullptr means no long name is available
 		const char* m_pHelp;
+		int m_Flags;
 	};
 
 	// Command line declaration
