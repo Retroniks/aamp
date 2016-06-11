@@ -57,9 +57,13 @@ void FMODTrack::RetrigVoice()
 // ----------------------------------------------------------------
 void FMODTrack::StopVoice()
 {
-	m_MixerChanges |= MOD_MIXERCHANGE_STOP;
+	if (m_bPlaying)
+	{
+		m_MixerChanges |= MOD_MIXERCHANGE_STOP;
+		m_bPlaying = false;
+	}
+
 	m_MixerChanges &= ~MOD_MIXERCHANGE_RETRIG;
-	m_bPlaying = false;
 }
 
 // ----------------------------------------------------------------

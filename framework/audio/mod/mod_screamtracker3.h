@@ -62,6 +62,7 @@ public:
 	// ----------------------------------------------------------------
 	void OnInitialize()
 	{
+		m_TrigPeriod = -1;
 		m_ArpeggioNotes = 0;
 		m_PortaSpeed = 0;
 		m_TonePortaPeriod = 0;
@@ -76,16 +77,16 @@ public:
 		m_WaveControl = 0;
 		m_SampleOffset = 0;
 		m_RetrigTick = 0;
-		m_RetrigRate = 0xF;
+		m_RetrigRate = 0;
 		m_RetrigVol = 0;
 		m_TremorTick = 0;
 		m_TremorOn = 1;
 		m_TremorOff = 1;
 		m_0VolOptimization = 0;
+		m_bKeyOff = false;
+
 		m_PatternLoopStart = 0;
 		m_PatternLoopCount = -1;
-
-		m_TrigPeriod = -1;
 
 		ResetInstrument();
 	}
@@ -203,13 +204,16 @@ public:
 	// ----------------------------------------------------------------
 	void ResetInstrument()
 	{
-		// Volume and Pan
+		if (m_bKeyOff)
+			RetrigVoice();
+
 		SetVolumeAdd(0);
 
 		if (m_pSample)
 			SetVolume(m_pSample->m_Volume);
 
 		m_bMuted = false;
+		m_bKeyOff = false;
 		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
 	}
 
@@ -219,6 +223,7 @@ public:
 	// ----------------------------------------------------------------
 	void OnKeyOff()
 	{
+		m_bKeyOff = true;
 		StopVoice();
 	}
 
@@ -234,9 +239,9 @@ public:
 			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
 			m_iSample = 0;
 			m_pSample = m_pInstrument->GetSamplePtr(0);
+
+			ResetInstrument();
 		}
-		else
-			m_Note.m_iInstrument = -1;
 	}
 
 	// ----------------------------------------------------------------
@@ -245,6 +250,13 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
+		const bool bKeyOff = m_Note.m_Note == MOD_NOTE_KEYOFF;
+		if (bKeyOff)
+		{
+			OnKeyOff();
+			return 0;
+		}
+
 		m_NoteNumber = m_Note.m_Note;
 
 		// Effects
@@ -266,7 +278,8 @@ public:
 			if (!bTonePorta || m_Period == 0)
 			{
 				SetPeriod(Period);
-				RetrigVoice();
+				if (!m_bKeyOff)
+					RetrigVoice();
 
 				m_TrigPeriod = Period;
 			}
@@ -297,14 +310,8 @@ public:
 			HandleNewInstrument();
 
 		// Note number
-		if (m_Note.m_Note != -1 && m_Note.m_Note != MOD_NOTE_KEYOFF && m_iInstrument != -1)
+		if (m_Note.m_Note != -1 && m_iInstrument != -1)
 			Period = HandleNewNote();
-
-		// Handle Key Off
-		if (m_Note.m_Note == MOD_NOTE_KEYOFF)
-			OnKeyOff();
-		else if (m_Note.m_iInstrument != -1)
-			ResetInstrument();
 
 		// Effects
 		InitEffects(pFlow, Period);
@@ -968,7 +975,10 @@ public:
 			m_RetrigVol = Vol;
 
 		if (Rate)
+		{
 			m_RetrigRate = Rate;
+			m_RetrigTick = Rate;
+		}
 
 		DoRetrig();
 	}
@@ -979,11 +989,11 @@ public:
 	// ----------------------------------------------------------------
 	void DoRetrig()
 	{
-		if (++m_RetrigTick >= m_RetrigRate)
+		if (m_RetrigRate > 0 && ++m_RetrigTick >= m_RetrigRate)
 		{
 			m_RetrigTick = 0;
 
-			if (IsPlaying())
+			if (IsPlaying() && !m_bKeyOff)
 				RetrigVoice();
 
 			if (m_RetrigVol)
@@ -1099,7 +1109,6 @@ public:
 private:
 	// Remember the unaltered period (no portamento, etc). Used for arpeggio
 	int16	m_TrigPeriod;
-
 	uint8	m_ArpeggioNotes;
 	uint8	m_PortaSpeed;
 	int16	m_TonePortaPeriod;
@@ -1119,8 +1128,8 @@ private:
 	uint8	m_TremorTick;
 	uint8	m_TremorOn;
 	uint8	m_TremorOff;
-
 	uint8	m_0VolOptimization; // Counter
+	bool	m_bKeyOff;
 
 	// Pattern loop is global in ST3
 	static int16 m_PatternLoopStart;
