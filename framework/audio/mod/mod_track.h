@@ -37,7 +37,7 @@ public:
 	void						FlagMixerChange(int b)										{ m_MixerChanges |= b; }
 	void						ApplyMixerChanges(FMODFlow*, int32 MasterVolume);
 
-	bool						IsPlaying() const;
+	bool						IsPlaying() const { return m_bPlaying; }
 	FVoice*						GetMixerVoice() const;
 
 protected:
@@ -54,6 +54,7 @@ protected:
 protected:
 	uint8						m_iChannel;
 	bool						m_bMuted;
+	bool						m_bPlaying;
 
 	const FMODSong*				m_pSong;					// Pointer to song
 	uint8						m_MixerChanges;				// Mixer changes made in a tick (period, volume, pan)

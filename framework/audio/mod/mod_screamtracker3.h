@@ -979,14 +979,12 @@ public:
 	// ----------------------------------------------------------------
 	void DoRetrig()
 	{
-		if (!IsPlaying())
-			return;
-
 		if (++m_RetrigTick >= m_RetrigRate)
 		{
-			m_RetrigTick = 1;
+			m_RetrigTick = 0;
 
-			RetrigVoice();
+			if (IsPlaying())
+				RetrigVoice();
 
 			if (m_RetrigVol)
 			{

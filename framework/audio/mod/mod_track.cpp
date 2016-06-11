@@ -34,6 +34,7 @@ void FMODTrack::Initialize(const FMODSong* pSong, FVoice* pChannel, int iChannel
 	m_TrigPosition	= 0;
 	m_MixerChanges	= MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING;
 	m_bMuted		= false;
+	m_bPlaying		= false;
 
 	m_pMixerVoice->SetVolume(0);
 
@@ -50,6 +51,7 @@ void FMODTrack::RetrigVoice()
 {
 	m_MixerChanges |= MOD_MIXERCHANGE_RETRIG;
 	m_MixerChanges &= ~MOD_MIXERCHANGE_STOP;
+	m_bPlaying = true;
 }
 
 // ----------------------------------------------------------------
@@ -60,6 +62,7 @@ void FMODTrack::StopVoice()
 {
 	m_MixerChanges |= MOD_MIXERCHANGE_STOP;
 	m_MixerChanges &= ~MOD_MIXERCHANGE_RETRIG;
+	m_bPlaying = false;
 }
 
 // ----------------------------------------------------------------
@@ -206,15 +209,6 @@ void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 	}
 
 	m_MixerChanges = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	IsPlaying
-// Description: N/A
-// ----------------------------------------------------------------
-bool FMODTrack::IsPlaying() const
-{
-	return m_pMixerVoice && m_pMixerVoice->IsEnabled();
 }
 
 // ----------------------------------------------------------------
