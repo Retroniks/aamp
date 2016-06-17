@@ -244,28 +244,31 @@ end
 -- -----------------------------------------------------------------
 function GenerateVisualStudioSolution(name, projects)
 	local filename = name .. ".sln"
-	local guid = RandomGuid()
 	local sln = io.open( filename, 'w' )
 
 	print("Generating Visual Studio solution: " .. filename)
 
 	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
 	WriteLine( sln, '# Visual Studio 14' )
-	WriteLine( sln, 'VisualStudioVersion = 14.0.23107.0' )
-	WriteLine( sln, 'MinimumVisualStudioVersion = 10.0.40219.1' )
+
 	for _, project in pairs( projects ) do
-		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', guid, project['name'], project['filename'], project['guid'] )
+		local project_type_guid = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942" -- C++
+		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', project_type_guid, project['name'], project['filename'], project['guid'] )
 		WriteLine( sln, 'EndProject' )
 	end
+
 	WriteLine( sln, 'Global' )
 	WriteLine( sln, '	GlobalSection(SolutionConfigurationPlatforms) = preSolution' )
+
 	for cid,config in pairs(buildsystem.configs) do
 		for tid,target in pairs(buildsystem.targets) do
 			WriteLine( sln, '		%s|%s = %s|%s', config.name, target.name, config.name, target.name )
 		end
 	end
+
 	WriteLine( sln, '	EndGlobalSection' )
 	WriteLine( sln, '	GlobalSection(ProjectConfigurationPlatforms) = postSolution' )
+
 	for _,project in pairs(projects) do
 		for cid,config in pairs(buildsystem.configs) do
 			for tid,target in pairs(buildsystem.targets) do
