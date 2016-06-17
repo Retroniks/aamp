@@ -431,8 +431,8 @@ bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
 
 	// Initialize
 	m_nTracks = NumChannels;
-	m_InitialBPM = InitialBPM;
-	m_InitialSpeed = InitialSpeed;
+	m_InitialBPM = InitialBPM > 0x20 ? InitialBPM : 0x7D;
+	m_InitialSpeed = FMax(InitialSpeed, 1);
 	m_InitialGlobalVolume = GlobalVolume;
 	m_Emulation = MOD_EMULATION_ST3;
 	m_iRestartPosition = 0;
