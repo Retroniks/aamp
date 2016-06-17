@@ -526,28 +526,27 @@ public:
 	// ----------------------------------------------------------------
 	void DoTonePorta()
 	{
-		if (m_Period == 0)
-			return;
-
-		if (m_Period < m_TonePortaPeriod)
+		if (m_TonePortaPeriod > 0)
 		{
-			m_Period += m_TonePortaSpeed;
-
-			if (m_Period > m_TonePortaPeriod)
-				m_Period = m_TonePortaPeriod;
-		}
-		else if (m_Period > m_TonePortaPeriod)
-		{
-			m_Period -= m_TonePortaSpeed;
-
 			if (m_Period < m_TonePortaPeriod)
-				m_Period = m_TonePortaPeriod;
+			{
+				m_Period += m_TonePortaSpeed;
 
-			if (m_Period < 1)
-				m_Period = 1;
+				if (m_Period > m_TonePortaPeriod)
+					m_Period = m_TonePortaPeriod;
+			}
+			else if (m_Period > m_TonePortaPeriod)
+			{
+				m_Period -= m_TonePortaSpeed;
+
+				if (m_Period < 1)
+					m_Period = 1;
+				else if (m_Period < m_TonePortaPeriod)
+					m_Period = m_TonePortaPeriod;
+			}
+
+			m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 		}
-
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 	}
 
 	// ----------------------------------------------------------------

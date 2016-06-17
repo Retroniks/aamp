@@ -228,23 +228,6 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	HandleNewInstrument
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void HandleNewInstrument()
-	{
-		if (IsValidInstrument(m_Note.m_iInstrument))
-		{
-			m_iInstrument = m_Note.m_iInstrument;
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
-			m_iSample = 0;
-			m_pSample = m_pInstrument->GetSamplePtr(0);
-
-			ResetInstrument();
-		}
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	HandleNewNote
 	// Description: N/A
 	// ----------------------------------------------------------------
@@ -306,8 +289,15 @@ public:
 		int16 Period = 0;
 
 		// Instrument number
-		if (m_Note.m_iInstrument != -1)
-			HandleNewInstrument();
+		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
+		{
+			m_iInstrument = m_Note.m_iInstrument;
+			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
+			m_iSample = 0;
+			m_pSample = m_pInstrument->GetSamplePtr(0);
+
+			ResetInstrument();
+		}
 
 		// Note number
 		if (m_Note.m_Note != -1 && m_iInstrument != -1)
@@ -767,22 +757,27 @@ public:
 	// ----------------------------------------------------------------
 	void DoTonePorta()
 	{
-		if (m_Period < m_TonePortaPeriod)
+		if (m_TonePortaPeriod > 0)
 		{
-			m_Period += m_TonePortaSpeed << 2;
-
-			if (m_Period > m_TonePortaPeriod)
-				m_Period = m_TonePortaPeriod;
-		}
-		else if (m_Period > m_TonePortaPeriod)
-		{
-			m_Period -= m_TonePortaSpeed << 2;
-
 			if (m_Period < m_TonePortaPeriod)
-				m_Period = m_TonePortaPeriod;
-		}
+			{
+				m_Period += m_TonePortaSpeed << 2;
 
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+				if (m_Period > m_TonePortaPeriod)
+					m_Period = m_TonePortaPeriod;
+			}
+			else if (m_Period > m_TonePortaPeriod)
+			{
+				m_Period -= m_TonePortaSpeed << 2;
+
+				if (m_Period < 1)
+					m_Period = 1;
+				else if (m_Period < m_TonePortaPeriod)
+					m_Period = m_TonePortaPeriod;
+			}
+
+			m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+		}
 	}
 
 	// ----------------------------------------------------------------
