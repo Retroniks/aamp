@@ -95,7 +95,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
-		FModuleSample& rSample = rInstrument.GetSampleRef(0);
+		FModuleSample& rSample = *rInstrument.GetSample(0);
 
 		// Assign
 		rSample.m_bValid		= true;
@@ -160,8 +160,6 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 // ----------------------------------------------------------------
 static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int8 ChannelMap[32], int NumChannels, int& rNumUsedChannels)
 {
-	rPattern.m_Length = 64;
-
 	uint8 Row = 0;
 	uint8 Data;
 
@@ -191,9 +189,9 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 					int Byte = rStream.ReadLE<uint8>();
 
 					if (Byte == 255)
-						Note.m_Note = -1;
+						Note.m_NoteNumber = -1;
 					else if (Byte == 254)
-						Note.m_Note = MOD_NOTE_KEYOFF;
+						Note.m_NoteNumber = MOD_NOTE_KEYOFF;
 					else
 					{
 						// 4 bits for note number and 4 bits for octave
@@ -201,10 +199,10 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 						int Octave = Byte >> 4;
 
 						// Compute note number
-						Note.m_Note = NoteNumber + 12 * Octave;
+						Note.m_NoteNumber = NoteNumber + 12 * Octave;
 
-						if (Note.m_Note >= 96)
-							Note.m_Note = -1; // Huh?
+						if (Note.m_NoteNumber >= 96)
+							Note.m_NoteNumber = -1; // Huh?
 					}
 
 					Note.m_iInstrument = int(rStream.ReadLE<uint8>()) - 1;
@@ -250,11 +248,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 			Row++;
 	}
 
-	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetNum());
-
-	for (int i = 0; i < Notes.GetNum(); i++)
-		rPattern.m_pNotes[i] = Notes[i];
+	rPattern.Construct(Notes, 64);
 
 	return true;
 }
@@ -263,7 +257,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // Function:	LoadS3M
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModule::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -342,7 +336,7 @@ bool FModule::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 			ChannelMap[i] = -1;
 	}
 
-	if (NumChannels > MOD_MAX_TRACKS)
+	if (NumChannels > MOD_MAX_CHANNELS)
 		return false;
 
 	// Read pattern orders
@@ -388,7 +382,7 @@ bool FModule::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		rStream.Seek(F_SEEK_BEGIN, InstrumentPointers[i] * 16);
 
-		if (!S3M_LoadInstrument(rStream, m_pInstruments[i]))
+		if (!S3M_LoadInstrument(rStream, m_Instruments[i]))
 			return false;
 	}
 
@@ -401,7 +395,7 @@ bool FModule::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		rStream.Seek(F_SEEK_BEGIN, PatternPointers[i] * 16 + 2);
 
-		if (!S3M_LoadPattern(rStream, m_pPatterns[i], ChannelMap, NumChannels, NumUsedChannels))
+		if (!S3M_LoadPattern(rStream, m_Patterns[i], ChannelMap, NumChannels, NumUsedChannels))
 			return false;
 	}
 
@@ -412,24 +406,24 @@ bool FModule::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		if (ChannelPanSettings[i] & 0x20)
 		{
-			m_InitialPan[i] = (ChannelPanSettings[i] & 0xF) * 0xFF / 0xF;
+			m_InitialPanning[i] = (ChannelPanSettings[i] & 0xF) * 0xFF / 0xF;
 		}
 		else
 		{
 			if (MasterVolume & 0x80) // Is Stereo?
 			{
 				if (ChannelSettings[i] < 8)
-					m_InitialPan[i] = 0x3 * 0xFF / 0xF;
+					m_InitialPanning[i] = 0x3 * 0xFF / 0xF;
 				else
-					m_InitialPan[i] = 0xC * 0xFF / 0xF;
+					m_InitialPanning[i] = 0xC * 0xFF / 0xF;
 			}
 			else
-				m_InitialPan[i] = 0x7 * 0xFF / 0xF;
+				m_InitialPanning[i] = 0x7 * 0xFF / 0xF;
 		}
 	}
 
 	// Initialize
-	m_nTracks = NumChannels;
+	m_nChannels = NumChannels;
 	m_InitialBPM = InitialBPM > 0x20 ? InitialBPM : 0x7D;
 	m_InitialSpeed = FMax(InitialSpeed, 1);
 	m_InitialGlobalVolume = GlobalVolume;

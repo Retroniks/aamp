@@ -125,7 +125,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	// All mod-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FModuleSample& rSample = rInstrument.GetSampleRef(0);
+	FModuleSample& rSample = *rInstrument.GetSample(0);
 
 	// Read
 	rStream.Seek(F_SEEK_CURRENT, 22); // Name
@@ -166,14 +166,13 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 // ----------------------------------------------------------------
 static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode)
 {
-	rPattern.m_Length = 64;
-
-	int NumNotes = rPattern.m_Length * NumChannels;
+	const int PatternLength = 64;
+	const int nNotes = PatternLength * NumChannels;
 
 	FModuleNote Note;
 	FArray<FModuleNote> Notes;
 
-	for (int i = 0; i < NumNotes; i++)
+	for (int i = 0; i < nNotes; i++)
 	{
 		uint8 Bytes[4];
 		rStream.Read(Bytes, 4);
@@ -211,18 +210,18 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 					return false;
 				}
 				else
-					Note.m_Note = NoteNumber;
+					Note.m_NoteNumber = NoteNumber;
 			}
 			else
-				Note.m_Note = -1;
+				Note.m_NoteNumber = -1;
 		}
 		else
 		{
 			// FastTracker
 			if (Period > 0)
-				Note.m_Note = FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12;
+				Note.m_NoteNumber = FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12;
 			else
-				Note.m_Note = -1;
+				Note.m_NoteNumber = -1;
 		}
 
 
@@ -231,11 +230,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 			Notes.PushBack(Note);
 	}
 
-	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetNum());
-
-	for (int i = 0; i < Notes.GetNum(); i++)
-		rPattern.m_pNotes[i] = Notes[i];
+	rPattern.Construct(Notes, PatternLength);
 
 	return true;
 }
@@ -244,7 +239,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // Function:	LoadMOD
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModule::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -264,7 +259,7 @@ bool FModule::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (!MOD_CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
 		return false;
 
-	if (NumChannels > MOD_MAX_TRACKS || NumSamples > MOD_MAX_INSTRUMENTS)
+	if (NumChannels > MOD_MAX_CHANNELS || NumSamples > MOD_MAX_INSTRUMENTS)
 		return false;
 
 	// Song name
@@ -276,12 +271,12 @@ bool FModule::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Read samples
 	AllocateInstruments(NumSamples);
 
-	for (int i = 0; i < m_nInstruments; i++)
+	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		if (!MOD_LoadSample(rStream, m_pInstruments[i]))
+		if (!MOD_LoadSample(rStream, m_Instruments[i]))
 			return false;
 
-		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
+		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0)->m_bValid;
 	}
 
 	m_nOrders = rStream.ReadBE<uint8>();
@@ -316,14 +311,14 @@ bool FModule::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Read pattern data
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!MOD_LoadPattern(rStream, m_pPatterns[i], NumChannels, PlaybackMode))
+		if (!MOD_LoadPattern(rStream, m_Patterns[i], NumChannels, PlaybackMode))
 			return false;
 	}
 
 	// Read sample data
-	for (int i = 0; i < m_nInstruments; i++)
+	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		FModuleSample& rSample = m_pInstruments[i].GetSampleRef(0);
+		FModuleSample& rSample = *m_Instruments[i].GetSample(0);
 
 		if (!rSample.m_bValid)
 			continue;
@@ -350,10 +345,10 @@ bool FModule::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Set channel panning
 	for (int i = 0; i < NumChannels; i++)
-		m_InitialPan[i] = ProtrackerPanTable[i&3];
+		m_InitialPanning[i] = ProtrackerPanTable[i&3];
 
 	// Initialize
-	m_nTracks = NumChannels;
+	m_nChannels = NumChannels;
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;

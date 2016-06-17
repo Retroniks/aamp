@@ -9,22 +9,19 @@
 #include "mod.h"
 
 // ----------------------------------------------------------------
-// Function:	FModule
+// Function:	FModuleSong
 // Description: N/A
 // ----------------------------------------------------------------
-FModule::FModule()
+FModuleSong::FModuleSong()
 {
-	m_pPatterns = nullptr;
-	m_pInstruments = nullptr;
-
 	CleanUp();
 }
 
 // ----------------------------------------------------------------
-// Function:	~FModule
+// Function:	~FModuleSong
 // Description: N/A
 // ----------------------------------------------------------------
-FModule::~FModule()
+FModuleSong::~FModuleSong()
 {
 	CleanUp();
 }
@@ -33,30 +30,28 @@ FModule::~FModule()
 // Function:	CleanUp
 // Description: N/A
 // ----------------------------------------------------------------
-void FModule::CleanUp()
+void FModuleSong::CleanUp()
 {
 	m_bReady = false;
 	m_FormatFlags = 0;
 
-	m_nTracks = 0;
+	m_nChannels = 0;
 	m_nOrders = 0;
-	m_nPatterns = 0;
-	m_nInstruments = 0;
 
-	F_SAFEARRAYDELETE(m_pPatterns);
-	F_SAFEARRAYDELETE(m_pInstruments);
+	m_Patterns.ClearAndDeallocate();
+	m_Instruments.ClearAndDeallocate();
 }
 
 // ----------------------------------------------------------------
 // Function:	Prepare
 // Description: N/A
 // ----------------------------------------------------------------
-void FModule::Prepare()
+void FModuleSong::Prepare()
 {
-	for (int i = 0; i < m_nInstruments; i++)
-		m_pInstruments[i].Prepare();
+	for (int i = 0; i < m_Instruments.GetNum(); i++)
+		m_Instruments[i].Prepare();
 
-	if (m_nOrders <= 0 || m_nPatterns <= 0)
+	if (m_nOrders <= 0 || m_Patterns.GetNum() <= 0)
 		m_bReady = false;
 }
 
@@ -64,53 +59,48 @@ void FModule::Prepare()
 // Function:	IsValidNote
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModule::IsValidNote(int iInst, int Note) const
+bool FModuleSong::IsValidNote(int iInstrument, int Note) const
 {
-	return IsValidInstrument(iInst) &&
-	       m_pInstruments[iInst].IsValidSample(m_pInstruments[iInst].m_SampleTable[Note]) &&
-	       m_pInstruments[iInst].GetSampleForNote(Note)->m_bValid;
+	return IsValidInstrument(iInstrument) &&
+	       m_Instruments[iInstrument].IsValidSample(m_Instruments[iInstrument].m_SampleTable[Note]) &&
+	       m_Instruments[iInstrument].GetSampleForNote(Note)->m_bValid;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsValidInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModule::IsValidInstrument(int iInst) const
+bool FModuleSong::IsValidInstrument(int iInstrument) const
 {
-	return iInst >= 0 && iInst < m_nInstruments && m_pInstruments[iInst].m_bValid && m_pInstruments[iInst].GetNumSamples() > 0;
+	return iInstrument >= 0 && iInstrument < m_Instruments.GetNum() && m_Instruments[iInstrument].m_bValid && m_Instruments[iInstrument].GetNumSamples() > 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	AllocatePatterns
 // Description: N/A
 // ----------------------------------------------------------------
-void FModule::AllocatePatterns(int n)
+void FModuleSong::AllocatePatterns(int n)
 {
-	F_ASSERT(m_pPatterns == nullptr);
 	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
-
-	m_nPatterns = n;
-	m_pPatterns = new FModulePattern [n];
+	m_Patterns.SetNum(n);
 }
 
 // ----------------------------------------------------------------
 // Function:	AllocateInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-void FModule::AllocateInstruments(int n)
+void FModuleSong::AllocateInstruments(int n)
 {
-	F_ASSERT(m_pInstruments == nullptr);
 	F_ASSERT(n >= 0 && n <= MOD_MAX_INSTRUMENTS);
 
-	m_nInstruments = n;
-	m_pInstruments = n > 0 ? new FModuleInstrument [n] : nullptr;
+	m_Instruments.SetNum(n);
 }
 
 // ----------------------------------------------------------------
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModule::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	if (!rStream.IsReady())
 		return false;

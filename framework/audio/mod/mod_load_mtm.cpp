@@ -59,7 +59,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FModuleSample& rSample = rInstrument.GetSampleRef(0);
+	FModuleSample& rSample = *rInstrument.GetSample(0);
 
 	// Read sample
 	rStream.Read(s.m_SampleName, 22);
@@ -106,8 +106,6 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 // ----------------------------------------------------------------
 static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int NumChannels)
 {
-	rPattern.m_Length = 64;
-
 	uint16 TrackSeqData[32];
 	for (int j = 0; j < 32; j++)
 		rStream.ReadLE(TrackSeqData[j]);
@@ -121,15 +119,15 @@ static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, con
 		{
 			const uint8* b = Tracks[TrackSeqData[k]].m_Data[j];
 
-			Note.m_Note			= (b[0] >> 2) - 1;
+			Note.m_NoteNumber			= (b[0] >> 2) - 1;
 			Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
 			Note.m_Effect		= b[1] & 0xF;
 			Note.m_EffectParam	= b[2];
 			Note.m_VolumeColumn	= 0;
 			Note.m_Index		= j*NumChannels+k;
 
-			if (Note.m_Note != -1)
-				Note.m_Note++; // Why is this needed anyway...
+			if (Note.m_NoteNumber != -1)
+				Note.m_NoteNumber++; // Why is this needed anyway...
 
 			// Only add non-empty nodes
 			if (!Note.IsEmpty())
@@ -137,11 +135,7 @@ static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, con
 		}
 	}
 
-	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetNum());
-
-	for (int i = 0; i < Notes.GetNum(); i++)
-		rPattern.m_pNotes[i] = Notes[i];
+	rPattern.Construct(Notes, 64);
 
 	return true;
 }
@@ -150,7 +144,7 @@ static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, con
 // Function:	LoadMTM
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModule::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -177,7 +171,7 @@ bool FModule::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	m_nOrders = h.m_LastOrder + 1;
 	int NumPatterns = h.m_LastPattern + 1;
 
-	if (h.m_NumChannels > MOD_MAX_TRACKS || h.m_NumSamples > MOD_MAX_INSTRUMENTS || m_nOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
+	if (h.m_NumChannels > MOD_MAX_CHANNELS || h.m_NumSamples > MOD_MAX_INSTRUMENTS || m_nOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
 		return false;
 
 	// Read samples
@@ -185,12 +179,12 @@ bool FModule::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	AllocateInstruments(h.m_NumSamples);
 
-	for (int i = 0; i < m_nInstruments; i++)
+	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		if (!MTM_LoadSample(rStream, m_pInstruments[i], bSample16Bit[i]))
+		if (!MTM_LoadSample(rStream, m_Instruments[i], bSample16Bit[i]))
 			return false;
 
-		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
+		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0)->m_bValid;
 	}
 
 	// Read pattern orders
@@ -213,7 +207,7 @@ bool FModule::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!MTM_LoadPattern(rStream, m_pPatterns[i], Tracks, h.m_NumChannels))
+		if (!MTM_LoadPattern(rStream, m_Patterns[i], Tracks, h.m_NumChannels))
 			return false;
 	}
 
@@ -227,9 +221,9 @@ bool FModule::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		rStream.Seek(F_SEEK_CURRENT, h.m_CommentSize);
 
 	// Load samples
-	for (int i = 0; i < m_nInstruments; i++)
+	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		FModuleSample& rSample = m_pInstruments[i].GetSampleRef(0);
+		FModuleSample& rSample = *m_Instruments[i].GetSample(0);
 
 		if (rSample.m_nSamples == 0)
 			continue;
@@ -263,10 +257,10 @@ bool FModule::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Set channel panning
 	for (int i = 0; i < h.m_NumChannels; i++)
-		m_InitialPan[i] = 255 * h.m_PanPositions[i] / 0xF;
+		m_InitialPanning[i] = 255 * h.m_PanPositions[i] / 0xF;
 
 	// Prepare
-	m_nTracks = h.m_NumChannels;
+	m_nChannels = h.m_NumChannels;
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;

@@ -41,7 +41,7 @@ class FMODFlow
 	friend class FModuleReplayer;
 
 public:
-	void		Reset(const FModule*, int Flags);
+	void		Reset(const FModuleSong*, int Flags);
 	void		TickPre();
 	void		TickPost();
 
@@ -76,7 +76,7 @@ public:
 	bool		IsPatternDelay() const					{ return m_PatternDelay > 0; }
 
 private:
-	const FModule* m_pSong;
+	const FModuleSong* m_pSong;
 
 	int			m_Flags;
 
@@ -114,41 +114,28 @@ public:
 	FModuleReplayer();
 	~FModuleReplayer();
 
-	void			Tick();
+	bool Load(const FModuleSong*, int FlowFlags = 0);
+	void RenderTick();
 
-	void			PlaybackStart(const FModule*, int FlowFlags = 0);
-	void			PlaybackStop();
-	void			PlaybackPause();
+	void SetOrder(int iOrder, int Row);
+	void SetNextOrder();
 
-	void			OrderJump(int iOrder, int Row);
-	void			OrderJumpNext();
-
-	void			SetMasterVolume(uint8 Volume);
-	int				GetMasterVolume() const					{ return m_MasterVolume; }
-
-	int				GetBPM() const							{ return m_Flow.GetBPM(); }
-	const FMODFlow*	GetFlow() const							{ return &m_Flow; }
-	const FModuleChannel* GetTrack(int iTrack) const				{ return m_Tracks[iTrack]; }
-	const FModule*	GetModule() const						{ return m_pSong; }
-
-	bool			IsReady() const							{ return m_pSong && m_pSong->IsReady(); }
-	bool			IsPlaying() const						{ return m_bPlaying; }
+	bool IsEndOfSong() const { return m_bEndOfSong; }
+	const FMODFlow* GetFlow() const { return &m_Flow; }
+	const FModuleSong* GetSong() const { return m_pSong; }
 
 private:
-	void			AllocateTracks();
-	void			ReleaseTracks();
+	void AllocateChannels();
+	void FreeChannels();
 
-	void			ProcessRow();
-	void			ProcessEffects();
-	void			ProcessInstrument();
+	void ProcessRow();
+	void ProcessEffects();
+	void ProcessInstrument();
 
 private:
-	FMODFlow		m_Flow;
-	FModuleChannel*	m_Tracks[MOD_MAX_TRACKS];	// All tracks
-	const FModule*	m_pSong;					// Current module
-
-	uint8			m_MasterVolume;				// 0 - 64
-	uint8			m_nTracks;					// Number of tracks allocated
-
-	bool			m_bPlaying : 1;				// True if playing, false otherwise
+	FMODFlow m_Flow;
+	FArray<FModuleChannel*> m_Channels;		// All channels
+	const FModuleSong* m_pSong;				// Current module
+	int m_CachedNoteIndex;					// Used by FModulePattern::GetNote
+	bool m_bEndOfSong;						// True if end of song has been reached
 };

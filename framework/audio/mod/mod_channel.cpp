@@ -11,33 +11,38 @@
 #include "mod_util.h"
 
 // ----------------------------------------------------------------
-// Function:	Initialize
+// Function:	FModuleChannel
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleChannel::Initialize(const FModule* pSong, int iChannel, int DefaultPan)
+FModuleChannel::FModuleChannel()
 {
-	m_pSong = pSong;
-
-	m_iChannel		= iChannel;
+	m_pSong			= nullptr;
+	m_iChannel		= 0;
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
 	m_iSample		= -1;
 	m_pInstrument	= nullptr;
 	m_pSample		= nullptr;
 	m_Period 		= 0;
-	m_Pan			= 128;
 	m_Volume 		= 0;
 	m_VolumeAdd 	= 0;
+	m_Panning		= 128;
 	m_PeriodAdd 	= 0;
 	m_PeriodInstAdd	= 0;
 	m_TrigPosition	= 0;
 	m_MixerChanges	= MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING;
 	m_bMuted		= false;
 	m_bPlaying		= false;
+}
 
-	SetPanning(DefaultPan);
-
-	OnInitialize();
+// ----------------------------------------------------------------
+// Function:	Initialize
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::Initialize(const FModuleSong* pSong, int iChannel)
+{
+	m_pSong			= pSong;
+	m_iChannel		= iChannel;
 }
 
 // ----------------------------------------------------------------
@@ -112,11 +117,11 @@ void FModuleChannel::SetVolumeAdd(int Add)
 // Function:	SetPanning
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleChannel::SetPanning(int Pan)
+void FModuleChannel::SetPanning(int Panning)
 {
-	if (m_Pan != Pan)
+	if (m_Panning != Panning)
 	{
-		m_Pan = FClamp(Pan, 0, 255);
+		m_Panning = FClamp(Panning, 0, 255);
 		m_MixerChanges |= MOD_MIXERCHANGE_PANNING;
 	}
 }
@@ -164,7 +169,7 @@ void FModuleChannel::SetPeriodInstrumentAdd(int Add)
 // Function:	ApplyMixerChanges
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleChannel::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
+void FModuleChannel::ApplyMixerChanges(FMODFlow* pFlow)
 {
 #ifdef F_CONFIG_DEBUG
 	m_MixerChanges |= MOD_MIXERCHANGE_PERIOD | MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING;
@@ -184,9 +189,9 @@ void FModuleChannel::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 	{
 		if (!m_bMuted)
 		{
-			const int32 ChannelVolume = ComputeChannelVolume();								// 0 - 64
-			const int32 GlobalVolume = pFlow->GetGlobalVolume();							// 0 - 64
-			const int32 VoiceVolume = MasterVolume * GlobalVolume * ChannelVolume >> 11;	// 0 - 128
+			const int32 ChannelVolume = ComputeChannelVolume();				// 0 - 64
+			const int32 GlobalVolume = pFlow->GetGlobalVolume();			// 0 - 64
+			const int32 VoiceVolume = GlobalVolume * ChannelVolume >> 5;	// 0 - 128
 
 			pFlow->AddEvent(FModuleEvent::VOLUME, m_iChannel, VoiceVolume, 0);
 		}
@@ -197,8 +202,8 @@ void FModuleChannel::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 	// Panning
 	if (m_MixerChanges & MOD_MIXERCHANGE_PANNING)
 	{
-		const int ChannelPan = ComputeChannelPan();				// 0 - 255
-		const int VoicePanning = ChannelPan * 128 / 255 - 64;	// Convert 0 - 255 to -64 - 64
+		const int ChannelPan = ComputeChannelPan();							// 0 - 255
+		const int VoicePanning = ChannelPan * 128 / 255 - 64;				// Convert 0 - 255 to -64 - 64
 
 		pFlow->AddEvent(FModuleEvent::PANNING, m_iChannel, ChannelPan, 0);
 	}

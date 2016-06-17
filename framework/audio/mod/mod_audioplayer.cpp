@@ -11,7 +11,7 @@
 // Function:	FModuleAudioReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioReplayer::FModuleAudioReplayer(FAudioDriver* pAudioDrv) : m_pAudioDrv(pAudioDrv)
+FModuleAudioReplayer::FModuleAudioReplayer(FAudioDriver* pAudioDrv) : m_pAudioDrv(pAudioDrv), m_bPlaying(false)
 {
 }
 
@@ -28,15 +28,16 @@ FModuleAudioReplayer::~FModuleAudioReplayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioReplayer::Play(const FModule* pModule, int Flags)
+void FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags)
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	Stop();
 
-	m_pVoicePool = m_pAudioDrv->CreateVoicePool(pModule->GetNumTracks());
-	m_Replayer.PlaybackStart(pModule, Flags);
+	m_pVoicePool = m_pAudioDrv->CreateVoicePool(pModule->GetNumChannels());
+	m_Replayer.Load(pModule, Flags);
 	m_pAudioDrv->SetMusic(this);
+	m_bPlaying = true;
 }
 
 // ----------------------------------------------------------------
@@ -49,16 +50,7 @@ void FModuleAudioReplayer::Stop()
 
 	m_pAudioDrv->DestroyVoicePool(m_pVoicePool);
 	m_pAudioDrv->SetMusic(nullptr);
-}
-
-// ----------------------------------------------------------------
-// Function:	IsPlaying
-// Description: N/A
-// ----------------------------------------------------------------
-bool FModuleAudioReplayer::IsPlaying() const
-{
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-	return m_Replayer.IsPlaying();
+	m_bPlaying = false;
 }
 
 // ----------------------------------------------------------------
@@ -86,7 +78,7 @@ const FMODFlow* FModuleAudioReplayer::GetFlow() const
 int FModuleAudioReplayer::GetBPM() const
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-	return m_Replayer.GetBPM();
+	return m_Replayer.GetFlow()->GetBPM();
 }
 
 // ----------------------------------------------------------------
@@ -97,10 +89,10 @@ void FModuleAudioReplayer::Tick()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
-	const FModule* pModule = m_Replayer.GetModule();
+	const FModuleSong* pModule = m_Replayer.GetSong();
 
 	// Play tick
-	m_Replayer.Tick();
+	m_Replayer.RenderTick();
 
 	// Update voices
 	const auto& Events = m_Replayer.GetFlow()->GetEvents();
@@ -128,10 +120,10 @@ void FModuleAudioReplayer::Tick()
 		}
 		case FModuleEvent::SAMPLE:
 		{
-			const FModuleSample& Sample = pModule->GetInstrumentRef(Event.m_Parameter0).GetSampleRef(Event.m_Parameter1);
-			pVoice->SetData(Sample.m_pData, nullptr, Sample.m_nSamples);
-			pVoice->SetPlayMode((FVoice::EPlayMode)Sample.m_PlayMode);
-			pVoice->SetLoopParams(Sample.m_LoopStart, Sample.m_LoopEnd);
+			const FModuleSample* pSample = pModule->GetInstrumentRef(Event.m_Parameter0).GetSample(Event.m_Parameter1);
+			pVoice->SetData(pSample->m_pData, nullptr, pSample->m_nSamples);
+			pVoice->SetPlayMode((FVoice::EPlayMode)pSample->m_PlayMode);
+			pVoice->SetLoopParams(pSample->m_LoopStart, pSample->m_LoopEnd);
 			break;
 		}
 		case FModuleEvent::VOLUME:
@@ -148,4 +140,8 @@ void FModuleAudioReplayer::Tick()
 			F_BREAKPOINT;
 		}
 	}
+
+	// Stop playback if reached end
+	if (m_Replayer.IsEndOfSong())
+		Stop();
 }

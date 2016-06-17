@@ -10,7 +10,7 @@
 #include <framework/audio/audiodrv.h>
 #include "mod_replayer.h"
 
-class FModule;
+class FModuleSong;
 class FVoicePool;
 
 // ----------------------------------------------------------------
@@ -24,7 +24,7 @@ public:
 	~FModuleAudioReplayer();
 
 	// Play module
-	void Play(const FModule*, int Flags);
+	void Play(const FModuleSong*, int Flags);
 	// Stop module
 	void Stop();
 
@@ -34,7 +34,7 @@ public:
 	void Unlock() { m_Mutex.Unlock(); }
 
 	// Returns true if module is playing
-	bool IsPlaying() const;
+	bool IsPlaying() const { return m_bPlaying; }
 	// Returns the voice for the specified channel. Remember to lock beforehand
 	const FVoice* GetVoice(int i) const;
 	// TEMP
@@ -49,6 +49,6 @@ private:
 	FModuleReplayer m_Replayer;
 	FAudioDriver* m_pAudioDrv;
 	FVoicePool* m_pVoicePool;
-
 	FMutex m_Mutex;
+	bool m_bPlaying;
 };

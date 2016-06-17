@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/base.h>
 #include "mod_constants.h"
 
 // ----------------------------------------------------------------
@@ -41,6 +40,28 @@ public:
 class FModuleInstrument
 {
 public:
+	struct LVibrato
+	{
+		LVibrato();
+
+		uint8 m_Type;
+		uint8 m_Sweep;
+		uint8 m_Depth;
+		uint8 m_Rate;
+	};
+
+	struct LEnvelope
+	{
+		LEnvelope();
+
+		uint8* m_pTable;
+		uint16 m_TableSize;
+		uint16 m_SustainPoint;
+		uint16 m_LoopStart;
+		uint16 m_LoopEnd;
+		uint8 m_Flags;
+	};
+
 	FModuleInstrument();
 	~FModuleInstrument();
 
@@ -48,44 +69,24 @@ public:
 	void AllocateSamples(int n);
 	void DestroySamples();
 
-	FModuleSample& GetSampleRef(int i) { return m_pSamples[i]; }
-	const FModuleSample& GetSampleRef(int i) const { return m_pSamples[i]; }
-	const FModuleSample* GetSamplePtr(int i) const { return &m_pSamples[i]; }
-	const FModuleSample* GetSampleForNote(int Note) const { return &m_pSamples[m_SampleTable[Note]]; }
-	int GetSampleIndexForNote(int Note) const { return m_SampleTable[Note]; }
-	int GetNumSamples() const { return m_nSamples; }
 	bool IsValidSample(int i) const { return i >= 0 && i < m_nSamples; }
-	bool HasVolumeEnvelope() const { return m_VolEnvelopeFlags & MOD_ENVELOPE_ON; }
-	bool HasPanningEnvelope() const { return m_PanEnvelopeFlags & MOD_ENVELOPE_ON; }
+	bool HasVolumeEnvelope() const { return m_VolumeEnvelope.m_Flags & MOD_ENVELOPE_ON; }
+	bool HasPanningEnvelope() const { return m_PanningEnvelope.m_Flags & MOD_ENVELOPE_ON; }
+
+	int GetNumSamples() const { return m_nSamples; }
+	int GetSampleIndexForNote(int Note) const { return m_SampleTable[Note]; }
+	FModuleSample* GetSample(int i) { return &m_pSamples[i]; }
+	const FModuleSample* GetSample(int i) const { return &m_pSamples[i]; }
+	const FModuleSample* GetSampleForNote(int Note) const { return &m_pSamples[m_SampleTable[Note]]; }
 
 public:
 	bool m_bValid;
 	uint8 m_SampleTable[96];
-
-	// Volume envelope
-	uint8 m_VolEnvelopeFlags;
-	uint8* m_pVolEnvelopeTable;
-	uint16 m_VolEnvelopeTableSize;
-	uint16 m_VolSustainPoint;
-	uint16 m_VolLoopStart;
-	uint16 m_VolLoopEnd;
-
-	// Panning envelope
-	uint8 m_PanEnvelopeFlags;
-	uint8* m_pPanEnvelopeTable;
-	uint16 m_PanEnvelopeTableSize;
-	uint16 m_PanSustainPoint;
-	uint16 m_PanLoopStart;
-	uint16 m_PanLoopEnd;
-
-	// Fade Out
 	uint16 m_FadeOut;
 
-	// Vibrato
-	uint8 m_VibType;
-	uint8 m_VibSweep;
-	uint8 m_VibDepth;
-	uint8 m_VibRate;
+	LVibrato m_Vibrato;
+	LEnvelope m_VolumeEnvelope;
+	LEnvelope m_PanningEnvelope;
 
 private:
 	uint8 m_nSamples;

@@ -57,10 +57,10 @@ public:
 	};
 
 	// ----------------------------------------------------------------
-	// Function:	OnInitialize
+	// Function:	FModuleChannel_ST3
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void OnInitialize() override
+	FModuleChannel_ST3()
 	{
 		m_TrigPeriod = -1;
 		m_LastEffectParam = 0;
@@ -83,138 +83,39 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	IsTonePortamento
+	// Function:	ProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	bool IsTonePortamento() const
+	virtual void ProcessRow(FMODFlow* pFlow, const FModuleNote& Note) override
 	{
-		const int c = m_Note.m_Effect;
+		m_PrevEffect = m_Note.m_Effect;
+		m_PrevEffectParam = m_Note.m_EffectParam;
+		m_Note = Note;
 
-		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA;
-	}
+		// If note is delayed, nothing to do
+		// Note: Potential bug combined with m_PrevEffect
+		if (IsNoteDelay())
+			return;
 
-	// ----------------------------------------------------------------
-	// Function:	IsNoteDelay
-	// Description: N/A
-	// ----------------------------------------------------------------
-	bool IsNoteDelay() const
-	{
-		return m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_NOTE_DELAY;
-	}
+		int16 Period = 0;
 
-	// ----------------------------------------------------------------
-	// Function:	IsKeyOff
-	// Description: N/A
-	// ----------------------------------------------------------------
-	bool IsKeyOff() const
-	{
-		return m_Note.m_Note == MOD_NOTE_KEYOFF;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	GetFineTune
-	// Description: N/A
-	// ----------------------------------------------------------------
-	int32 GetFineTune() const
-	{
-		// Set Finetune Command
-		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
-			return FModuleUtil::ms_S3MFinetuneFreqTable[m_Note.GetEffectParam1()];
-		else
-			return m_pSample->m_FineTune;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ResetPeriodAdd
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void ResetPeriodAdd()
-	{
-		const int p = m_PrevEffect;
-		const int e = m_Note.m_Effect;
-
-		// Portamento
-		if (IsTonePortamento() || e == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
+		// Instrument number
+		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
 		{
-			SetPeriod(GetPeriod() + GetPeriodAdd());
-			SetPeriodAdd(0);
+			m_iInstrument = m_Note.m_iInstrument;
+			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
+			m_iSample = 0;
+			m_pSample = m_pInstrument->GetSample(0);
+
+			ResetInstrument();
 		}
-		// Volume slide
-		else if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
-		{
-			if (IsMuted())
-				SetVolume(0);
-			else
-				SetVolume(m_Volume + m_VolumeAdd);
 
-			SetVolumeAdd(0);
-		}
-		else if (p != 0x0 && e == 0x0)
-			SetPeriodAdd(0);
-	}
+		// Note number
+		if (m_Note.m_NoteNumber != -1 && m_iInstrument != -1)
+			Period = HandleNewNote();
 
-	// ----------------------------------------------------------------
-	// Function:	ComputePeriod
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputePeriod(int Note, int FineTune) const override
-	{
-		return (8363 * 16 * FModuleUtil::ms_AmigaPeriodTable[0][Note % 12] >> (Note / 12)) / FineTune;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeFrequency
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeFrequency(int Period) const override
-	{
-		return 1712*8363 / Period;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeChannelVolume
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeChannelVolume() const override
-	{
-		return FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeChannelPan
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeChannelPan() const override
-	{
-		return m_Pan;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ResetInstrument
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void ResetInstrument()
-	{
-		if (m_bKeyOff)
-			RetrigVoice();
-
-		SetMuted(false);
-		SetVolumeAdd(0);
-
-		if (m_pSample)
-			SetVolume(m_pSample->m_Volume);
-
-		m_bKeyOff = false;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	OnKeyOff
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void OnKeyOff()
-	{
-		m_bKeyOff = true;
-		StopVoice();
+		// Effects
+		InitEffects(pFlow, Period);
 	}
 
 	// ----------------------------------------------------------------
@@ -223,14 +124,14 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
-		const bool bKeyOff = m_Note.m_Note == MOD_NOTE_KEYOFF;
+		const bool bKeyOff = m_Note.m_NoteNumber == MOD_NOTE_KEYOFF;
 		if (bKeyOff)
 		{
 			OnKeyOff();
 			return 0;
 		}
 
-		m_NoteNumber = m_Note.m_Note;
+		m_NoteNumber = m_Note.m_NoteNumber;
 
 		// Effects
 		if ((m_WaveControl & 0xF) < 4)
@@ -259,42 +160,6 @@ public:
 		}
 
 		return Period;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	OnProcessRow
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual void OnProcessRow(FMODFlow* pFlow, const FModuleNote& Note) override
-	{
-		m_PrevEffect = m_Note.m_Effect;
-		m_PrevEffectParam = m_Note.m_EffectParam;
-		m_Note = Note;
-
-		// If note is delayed, nothing to do
-		// Note: Potential bug combined with m_PrevEffect
-		if (IsNoteDelay())
-			return;
-
-		int16 Period = 0;
-
-		// Instrument number
-		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
-		{
-			m_iInstrument = m_Note.m_iInstrument;
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
-			m_iSample = 0;
-			m_pSample = m_pInstrument->GetSamplePtr(0);
-
-			ResetInstrument();
-		}
-
-		// Note number
-		if (m_Note.m_Note != -1 && m_iInstrument != -1)
-			Period = HandleNewNote();
-
-		// Effects
-		InitEffects(pFlow, Period);
 	}
 
 	// ----------------------------------------------------------------
@@ -430,7 +295,7 @@ public:
 		// 0 Volume Optimization
 		if (m_pSong->HasFormatFlag(FLAG_0VOL_OPTIMIZATION))
 		{
-			if (IsPlaying() && m_Volume == 0)
+			if (IsPlaying() && GetVolume() == 0)
 			{
 				if (m_0VolOptimization++ > 2)
 				{
@@ -444,10 +309,10 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	OnProcessEffects
+	// Function:	ProcessEffects
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void OnProcessEffects(FMODFlow* pFlow) override
+	virtual void ProcessEffects(FMODFlow* pFlow) override
 	{
 		const uint8 Effect			= m_Note.m_Effect;
 		const uint8 EffectParam		= m_Note.m_EffectParam;
@@ -465,49 +330,49 @@ public:
 				break;
 
 			case EFFECT_VOLUME_SLIDE:
-				DoVolumeSlide(Tick);
+				UpdateVolumeSlide(Tick);
 				break;
 
 			case EFFECT_PORTA_DOWN:
-				DoPortaDown(Tick);
+				UpdatePortaDown(Tick);
 				break;
 
 			case EFFECT_PORTA_UP:
-				DoPortaUp(Tick);
+				UpdatePortaUp(Tick);
 				break;
 
 			case EFFECT_TONE_PORTA:
-				DoTonePorta();
+				UpdateTonePorta();
 				break;
 
 			case EFFECT_VIBRATO:
-				DoVibrato();
+				UpdateVibrato();
 				break;
 
 			case EFFECT_TREMOR:
-				DoTremor();
+				UpdateTremor();
 				break;
 
 			case EFFECT_ARPEGGIO:
-				DoArpeggio(Tick);
+				UpdateArpeggio(Tick);
 				break;
 
 			case EFFECT_VOLSLIDE_VIBRATO:
-				DoVolumeSlide(Tick);
-				DoVibrato();
+				UpdateVolumeSlide(Tick);
+				UpdateVibrato();
 				break;
 
 			case EFFECT_VOLSLIDE_TONE_PORTA:
-				DoVolumeSlide(Tick);
-				DoTonePorta();
+				UpdateVolumeSlide(Tick);
+				UpdateTonePorta();
 				break;
 
 			case EFFECT_RETRIG:
-				DoRetrig();
+				UpdateRetrig();
 				break;
 
 			case EFFECT_TREMOLO:
-				DoTremolo();
+				UpdateTremolo();
 				break;
 
 			case EFFECT_S_COMMANDS:
@@ -527,19 +392,113 @@ public:
 			}
 
 			case EFFECT_FINE_VIBRATO:
-				DoFineVibrato();
+				UpdateFineVibrato();
 				break;
 		}
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	AddPeriod
+	// Function:	ComputePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void AddPeriod(int Add)
+	virtual int ComputePeriod(int Note, int FineTune) const override
 	{
-		SetPeriod(GetPeriod() + Add);
+		return (8363 * 16 * FModuleUtil::ms_AmigaPeriodTable[0][Note % 12] >> (Note / 12)) / FineTune;
 	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeFrequency
+	// Description: N/A
+	// ----------------------------------------------------------------
+	virtual int ComputeFrequency(int Period) const override
+	{
+		return 1712*8363 / Period;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeChannelVolume
+	// Description: N/A
+	// ----------------------------------------------------------------
+	virtual int ComputeChannelVolume() const override
+	{
+		return FClamp(GetVolume() + GetVolumeAdd(), 0, 64);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeChannelPan
+	// Description: N/A
+	// ----------------------------------------------------------------
+	virtual int ComputeChannelPan() const override
+	{
+		return GetPanning();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ResetPeriodAdd
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void ResetPeriodAdd()
+	{
+		const int p = m_PrevEffect;
+		const int e = m_Note.m_Effect;
+
+		// Portamento
+		if (IsTonePortamento() || e == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
+		{
+			SetPeriod(GetPeriod() + GetPeriodAdd());
+			SetPeriodAdd(0);
+		}
+		// Volume slide
+		else if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
+		{
+			if (IsMuted())
+				SetVolume(0);
+			else
+				SetVolume(GetVolume() + GetVolumeAdd());
+
+			SetVolumeAdd(0);
+		}
+		else if (p != 0x0 && e == 0x0)
+			SetPeriodAdd(0);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ResetInstrument
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void ResetInstrument()
+	{
+		if (m_bKeyOff)
+			RetrigVoice();
+
+		SetMuted(false);
+		SetVolumeAdd(0);
+
+		if (m_pSample)
+			SetVolume(m_pSample->m_Volume);
+
+		m_bKeyOff = false;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	RaisePeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void RaisePeriod(int Delta)
+	{
+		F_ASSERT(Delta >= 0);
+		SetPeriod(GetPeriod() + Delta);
+ 	}
+
+	// ----------------------------------------------------------------
+	// Function:	LowerPeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void LowerPeriod(int Delta)
+	{
+		F_ASSERT(Delta >= 0);
+		SetPeriod(FMax(1, GetPeriod() - Delta));
+ 	}
 
 	// ----------------------------------------------------------------
 	// Function:	InitArpeggio
@@ -547,14 +506,14 @@ public:
 	// ----------------------------------------------------------------
 	void InitArpeggio()
 	{
-		DoArpeggio(0);
+		UpdateArpeggio(0);
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoArpeggio
+	// Function:	UpdateArpeggio
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoArpeggio(int Tick)
+	void UpdateArpeggio(int Tick)
 	{
 		if (!m_pSample)
 			return;
@@ -585,14 +544,14 @@ public:
 	void InitVolumeSlide()
 	{
 		SetPeriodAdd(0);
-		DoVolumeSlide(0);
+		UpdateVolumeSlide(0);
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoVolumeSlide
+	// Function:	UpdateVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoVolumeSlide(int Tick)
+	void UpdateVolumeSlide(int Tick)
 	{
 		/*
 		D11 = vol slide down by 1
@@ -618,22 +577,22 @@ public:
 			{
 				if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
 					m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
-					SetVolume(m_Volume + a);	// Fine Volume Slide Up
+					SetVolume(GetVolume() + a);	// Fine Volume Slide Up
 			}
 			else if (bFineVolSlideDown)
 			{
 				if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
 					m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
-					SetVolume(m_Volume - b);	// Fine Volume Slide Down
+					SetVolume(GetVolume() - b);	// Fine Volume Slide Down
 			}
 		}
 		else if (Tick > 0 || bST300VolumeSlides)
 		{
 			// Standard volume slide
 			if (b)
-				SetVolume(m_Volume - b);	// Volume Slide Down
+				SetVolume(GetVolume() - b);	// Volume Slide Down
 			else if (a)
-				SetVolume(m_Volume + a);	// Volume Slide Up
+				SetVolume(GetVolume() + a);	// Volume Slide Up
 		}
 	}
 
@@ -643,14 +602,14 @@ public:
 	// ----------------------------------------------------------------
 	void InitPortaUp()
 	{
-		DoPortaUp(0);
+		UpdatePortaUp(0);
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoPortaUp
+	// Function:	UpdatePortaUp
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoPortaUp(int Tick)
+	void UpdatePortaUp(int Tick)
 	{
 		const int a = m_LastEffectParam >> 4;
 		const int b = m_LastEffectParam & 0xF;
@@ -658,15 +617,12 @@ public:
 		if (Tick == 0)
 		{
 			if (a == 0xF)
-				DoFinePorta(-b);
+				LowerPeriod(b << 2); // Fine portamento
 			else if (a == 0xE)
-				DoExtraFinePorta(-b);
+				LowerPeriod(b); // Extra fine portamento
 		}
 		else if (a != 0xF && a != 0xE)
-		{
-			m_Period -= m_LastEffectParam << 2;
-			m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
-		}
+			LowerPeriod(m_LastEffectParam << 2);
 	}
 
 	// ----------------------------------------------------------------
@@ -675,14 +631,14 @@ public:
 	// ----------------------------------------------------------------
 	void InitPortaDown()
 	{
-		DoPortaDown(0);
+		UpdatePortaDown(0);
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoPortaDown
+	// Function:	UpdatePortaDown
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoPortaDown(int Tick)
+	void UpdatePortaDown(int Tick)
 	{
 		const int a = m_LastEffectParam >> 4;
 		const int b = m_LastEffectParam & 0xF;
@@ -690,35 +646,12 @@ public:
 		if (Tick == 0)
 		{
 			if (a == 0xF)
-				DoFinePorta(b);
+				RaisePeriod(b << 2); // Fine portamento
 			else if (a == 0xE)
-				DoExtraFinePorta(b);
+				RaisePeriod(b); // Extra fine portamento
 		}
 		else if (a != 0xF && a != 0xE)
-		{
-			m_Period += m_LastEffectParam << 2;
-			m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
-		}
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	DoFinePorta
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void DoFinePorta(int Speed)
-	{
-		m_Period += Speed << 2;
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	DoExtraFinePorta
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void DoExtraFinePorta(int Speed)
-	{
-		m_Period += Speed;
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+			RaisePeriod(m_LastEffectParam << 2);
 	}
 
 	// ----------------------------------------------------------------
@@ -732,29 +665,27 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoTonePorta
+	// Function:	UpdateTonePorta
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoTonePorta()
+	void UpdateTonePorta()
 	{
 		if (m_TonePortaPeriod > 0)
 		{
-			if (m_Period < m_TonePortaPeriod)
+			if (GetPeriod() < m_TonePortaPeriod)
 			{
-				m_Period += m_LastEffectParam << 2;
+				RaisePeriod(m_LastEffectParam << 2);
 
-				if (m_Period > m_TonePortaPeriod)
-					m_Period = m_TonePortaPeriod;
+				if (GetPeriod() > m_TonePortaPeriod)
+					SetPeriod(m_TonePortaPeriod);
 			}
-			else if (m_Period > m_TonePortaPeriod)
+			else if (GetPeriod() > m_TonePortaPeriod)
 			{
-				m_Period -= m_LastEffectParam << 2;
+				LowerPeriod(m_LastEffectParam << 2);
 
-				if (m_Period < m_TonePortaPeriod)
-					m_Period = m_TonePortaPeriod;
+				if (GetPeriod() < m_TonePortaPeriod)
+					SetPeriod(m_TonePortaPeriod);
 			}
-
-			m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
 		}
 	}
 
@@ -772,10 +703,10 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoVibrato
+	// Function:	UpdateVibrato
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoVibrato()
+	void UpdateVibrato()
 	{
 		switch (m_WaveControl & 3)
 		{
@@ -800,10 +731,10 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoFineVibrato
+	// Function:	UpdateFineVibrato
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoFineVibrato()
+	void UpdateFineVibrato()
 	{
 		switch (m_WaveControl & 3)
 		{
@@ -827,10 +758,10 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoTremolo
+	// Function:	UpdateTremolo
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoTremolo()
+	void UpdateTremolo()
 	{
 		const int TremoloSpeed = m_LastEffectParam >> 4;
 		const int TremoloDepth = m_LastEffectParam & 0xF;
@@ -865,14 +796,14 @@ public:
 	// ----------------------------------------------------------------
 	void InitTremor()
 	{
-		DoTremor();
+		UpdateTremor();
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoTremor
+	// Function:	UpdateTremor
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoTremor()
+	void UpdateTremor()
 	{
 		if (m_TremorTick & 0x80)
 		{
@@ -900,7 +831,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample || m_Note.m_Note == -1)
+		if (!m_pSample || m_Note.m_NoteNumber == -1)
 			return;
 
 		if (SampleOffset)
@@ -929,14 +860,14 @@ public:
 	// ----------------------------------------------------------------
 	void InitRetrig()
 	{
-		DoRetrig();
+		UpdateRetrig();
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoRetrig
+	// Function:	UpdateRetrig
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoRetrig()
+	void UpdateRetrig()
 	{
 		const int RetrigVol = m_LastEffectParam >> 4;
 		const int RetrigRate = m_LastEffectParam & 0xF;
@@ -950,7 +881,7 @@ public:
 
 			if (RetrigVol)
 			{
-				int NewVolume = m_Volume;
+				int NewVolume = GetVolume();
 
 				switch (RetrigVol)
 				{
@@ -1023,7 +954,7 @@ public:
 		{
 			m_Note.m_Effect = 0;
 			m_Note.m_EffectParam = 0;
-			OnProcessRow(pFlow, m_Note);
+			ProcessRow(pFlow, m_Note);
 		}
 	}
 
@@ -1056,6 +987,58 @@ public:
 		}
 
 		return RepeatPos;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	OnKeyOff
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void OnKeyOff()
+	{
+		m_bKeyOff = true;
+		StopVoice();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	IsTonePortamento
+	// Description: N/A
+	// ----------------------------------------------------------------
+	bool IsTonePortamento() const
+	{
+		const int c = m_Note.m_Effect;
+
+		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	IsNoteDelay
+	// Description: N/A
+	// ----------------------------------------------------------------
+	bool IsNoteDelay() const
+	{
+		return m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_NOTE_DELAY;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	IsKeyOff
+	// Description: N/A
+	// ----------------------------------------------------------------
+	bool IsKeyOff() const
+	{
+		return m_Note.m_NoteNumber == MOD_NOTE_KEYOFF;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	GetFineTune
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int32 GetFineTune() const
+	{
+		// Set Finetune Command
+		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
+			return FModuleUtil::ms_S3MFinetuneFreqTable[m_Note.GetEffectParam1()];
+		else
+			return m_pSample->m_FineTune;
 	}
 
 private:

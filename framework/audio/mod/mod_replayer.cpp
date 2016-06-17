@@ -15,7 +15,7 @@
 // Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::Reset(const FModule* pSong, int Flags)
+void FMODFlow::Reset(const FModuleSong* pSong, int Flags)
 {
 	m_Row = 0;
 	m_PlayingRow = m_Row;
@@ -128,12 +128,9 @@ void FMODFlow::SetPatternBreak(int Row)
 // ----------------------------------------------------------------
 FModuleReplayer::FModuleReplayer()
 {
-	m_bPlaying = false;
-	m_nTracks = 0;
 	m_pSong = nullptr;
-
-	for (int i = 0; i < MOD_MAX_TRACKS; i++)
-		m_Tracks[i] = nullptr;
+	m_bEndOfSong = false;
+	m_CachedNoteIndex = 0;
 }
 
 // ----------------------------------------------------------------
@@ -142,116 +139,87 @@ FModuleReplayer::FModuleReplayer()
 // ----------------------------------------------------------------
 FModuleReplayer::~FModuleReplayer()
 {
-	PlaybackStop();
-	ReleaseTracks();
+	FreeChannels();
 }
 
 // ----------------------------------------------------------------
-// Function:	AllocateTracks
+// Function:	AllocateChannels
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::AllocateTracks()
+void FModuleReplayer::AllocateChannels()
 {
-	for (int i = 0; i < m_nTracks; i++)
+	m_Channels.SetNum(m_pSong->GetNumChannels());
+
+	for (int i = 0; i < m_Channels.GetNum(); i++)
 	{
-		F_ASSERT(m_Tracks[i] == nullptr);
+		FModuleChannel*& rChannel = m_Channels[i];
+		F_ASSERT(rChannel == nullptr);
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pSong->m_Emulation == MOD_EMULATION_PT)
-			m_Tracks[i] = new FModuleChannel_PT;
+			rChannel = new FModuleChannel_PT;
 #endif
 
 #ifdef MODULE_S3M
 		if (m_pSong->m_Emulation == MOD_EMULATION_ST3)
-			m_Tracks[i] = new FModuleChannel_ST3;
+			rChannel = new FModuleChannel_ST3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
 		if (m_pSong->m_Emulation == MOD_EMULATION_FT2)
-			m_Tracks[i] = new FModuleChannel_FT2;
+			rChannel = new FModuleChannel_FT2;
 #endif
 
-		F_ASSERT(m_Tracks[i] != nullptr);
+		F_ASSERT(rChannel != nullptr);
+
+		rChannel->Initialize(m_pSong, i);
+		rChannel->SetPanning(m_pSong->m_InitialPanning[i]);
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	ReleaseTracks
+// Function:	FreeChannels
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::ReleaseTracks()
+void FModuleReplayer::FreeChannels()
 {
-	for (int i = 0; i < MOD_MAX_TRACKS; i++)
-		F_SAFEDELETE(m_Tracks[i]);
+	for (int i = 0; i < m_Channels.GetNum(); i++)
+		delete m_Channels[i];
 
-	m_nTracks = 0;
+	m_Channels.Clear();
 }
 
 // ----------------------------------------------------------------
-// Function:	PlaybackStart
+// Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::PlaybackStart(const FModule* pSong, int FlowFlags)
+bool FModuleReplayer::Load(const FModuleSong* pSong, int FlowFlags)
 {
-	PlaybackStop();
-	ReleaseTracks();
+	FreeChannels();
 
-	m_pSong = pSong;
-
-	if (IsReady())
+	if (pSong->IsReady())
 	{
-		m_Flow.Reset(m_pSong, FlowFlags);
+		m_Flow.Reset(pSong, FlowFlags);
+		m_pSong = pSong;
+		m_bEndOfSong = false;
 
-		m_nTracks = m_pSong->GetNumTracks();
-		m_MasterVolume = 64;
+		AllocateChannels();
+		SetOrder(0, 0);
 
-		// Play from beginning
-		OrderJump(0, 0);
-
-		AllocateTracks();
-
-		for (int i = 0; i < m_nTracks; i++)
-			m_Tracks[i]->Initialize(m_pSong, i, m_pSong->m_InitialPan[i]);
-
-		m_bPlaying = true;
+		return true;
 	}
-}
 
-// ----------------------------------------------------------------
-// Function:	PlaybackStop
-// Description: N/A
-// ----------------------------------------------------------------
-void FModuleReplayer::PlaybackStop()
-{
 	m_pSong = nullptr;
-	m_bPlaying = false;
+	m_bEndOfSong = true;
 
-	for (int i = 0; i < m_nTracks; i++)
-	{
-		m_Tracks[i]->StopVoice();
-		m_Tracks[i]->ApplyMixerChanges(&m_Flow, m_MasterVolume);
-	}
-
-	ReleaseTracks();
+	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	PlaybackPause
+// Function:	SetOrder
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::PlaybackPause()
-{
-	if (IsReady())
-	{
-		m_bPlaying = !m_bPlaying;
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	OrderJump
-// Description: N/A
-// ----------------------------------------------------------------
-void FModuleReplayer::OrderJump(int iOrder, int Row)
+void FModuleReplayer::SetOrder(int iOrder, int Row)
 {
 	if (iOrder >= m_pSong->m_nOrders)
 	{
@@ -259,7 +227,7 @@ void FModuleReplayer::OrderJump(int iOrder, int Row)
 
 		if (!(m_Flow.GetFlags() & MOD_FLOWFLAG_LOOP))
 		{
-			PlaybackStop();
+			m_bEndOfSong = true;
 			return;
 		}
 	}
@@ -272,15 +240,15 @@ void FModuleReplayer::OrderJump(int iOrder, int Row)
 	m_Flow.SetOrder(iOrder);
 	m_Flow.SetPattern(iPattern);
 
-	if (iPattern >= m_pSong->m_nPatterns)
-		PlaybackStop();
+	if (iPattern >= m_pSong->m_Patterns.GetNum())
+		m_bEndOfSong = true;
 }
 
 // ----------------------------------------------------------------
-// Function:	OrderJumpNext
+// Function:	SetNextOrder
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::OrderJumpNext()
+void FModuleReplayer::SetNextOrder()
 {
 	int StartingRow = 0;
 
@@ -291,16 +259,16 @@ void FModuleReplayer::OrderJumpNext()
 		m_Flow.m_FT2_LastPatternRepeatPos = 0;
 	}
 
-	OrderJump(m_Flow.GetOrder() + 1, StartingRow);
+	SetOrder(m_Flow.GetOrder() + 1, StartingRow);
 }
 
 // ----------------------------------------------------------------
-// Function:	Tick
+// Function:	RenderTick
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::Tick()
+void FModuleReplayer::RenderTick()
 {
-	if (m_bPlaying)
+	if (!m_bEndOfSong)
 	{
 		// Pre-tick
 		m_Flow.TickPre();
@@ -320,10 +288,10 @@ void FModuleReplayer::Tick()
 			ProcessEffects();
 
 		// Update mixer
-		for (int i = 0; i < m_nTracks; i++)
+		for (int i = 0; i < m_Channels.GetNum(); i++)
 		{
-			m_Tracks[i]->FlagMixerChange(m_Flow.m_PendingMixerChanges);
-			m_Tracks[i]->ApplyMixerChanges(&m_Flow, m_MasterVolume);
+			m_Channels[i]->FlagMixerChange(m_Flow.m_PendingMixerChanges);
+			m_Channels[i]->ApplyMixerChanges(&m_Flow);
 		}
 
 		// Post-tick
@@ -338,19 +306,21 @@ void FModuleReplayer::Tick()
 void FModuleReplayer::ProcessRow()
 {
 	// End of pattern?
-	if (m_Flow.m_Row >= m_pSong->m_pPatterns[m_Flow.m_iPattern].m_Length)
-		OrderJumpNext();
+	if (m_Flow.m_Row >= m_pSong->m_Patterns[m_Flow.m_iPattern].GetLength())
+		SetNextOrder();
 
-	if (!m_bPlaying)
+	if (m_bEndOfSong)
 		return;
 
-	// Process each channel/track
-	int CurrentNote = m_Flow.m_Row * m_nTracks;
+	// Process each channel
+	const FModulePattern& Pattern = m_pSong->m_Patterns[m_Flow.m_iPattern];
+	const int nChannels = m_Channels.GetNum();
+	int CurrentNote = m_Flow.m_Row * nChannels;
 
-	for (int i = 0; i < m_nTracks; i++)
+	for (FModuleChannel* pChannel : m_Channels)
 	{
-		const FModuleNote& Note = m_pSong->m_pPatterns[m_Flow.m_iPattern].GetNote(CurrentNote++);
-		m_Tracks[i]->OnProcessRow(&m_Flow, Note);
+		const FModuleNote& Note = Pattern.GetNote(CurrentNote++, m_CachedNoteIndex);
+		pChannel->ProcessRow(&m_Flow, Note);
 	}
 
 	// Step
@@ -367,7 +337,7 @@ void FModuleReplayer::ProcessRow()
 		if (bPatternBreak)
 		{
 			const int iOrder = (m_Flow.m_PatternBreakOrder >= 0) ? m_Flow.m_PatternBreakOrder : (m_Flow.m_iOrder + 1);
-			OrderJump(iOrder, m_Flow.m_PatternBreakRow);
+			SetOrder(iOrder, m_Flow.m_PatternBreakRow);
 		}
 	}
 
@@ -385,21 +355,6 @@ void FModuleReplayer::ProcessRow()
 // ----------------------------------------------------------------
 void FModuleReplayer::ProcessEffects()
 {
-	for (int i = 0; i < m_nTracks; i++)
-		m_Tracks[i]->OnProcessEffects(&m_Flow);
-}
-
-// ----------------------------------------------------------------
-// Function:	SetMasterVolume
-// Description: N/A
-// ----------------------------------------------------------------
-void FModuleReplayer::SetMasterVolume(uint8 Volume)
-{
-	if (Volume != m_MasterVolume)
-	{
-		m_MasterVolume = Volume;
-
-		for (int i = 0; i < m_nTracks; i++)
-			m_Tracks[i]->FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
-	}
+	for (FModuleChannel* pChannel : m_Channels)
+		pChannel->ProcessEffects(&m_Flow);
 }

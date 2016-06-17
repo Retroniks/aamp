@@ -19,43 +19,42 @@ class FInputStream;
 // Class:		FModuleInfo
 // Description: Optional Module Information
 // ----------------------------------------------------------------
-class FModuleInfo
+struct FModuleInfo
 {
-public:
-	FString						m_Name;
-	FString						m_Comment;
-	FString						m_TrackerName;
-	FStaticString				m_Format;
+	FString m_Name;
+	FString m_Comment;
+	FString m_TrackerName;
+	FStaticString m_Format;
 };
 
 // ----------------------------------------------------------------
-// Class:		FModule
+// Class:		FModuleSong
 // Description: Mod container object
 // ----------------------------------------------------------------
-class FModule : public FClass
+class FModuleSong : public FClass
 {
 	friend class FModuleReplayer;
 
-	F_CLASS_DECLARE(FModule, FClass);
+	F_CLASS_DECLARE(FModuleSong, FClass);
 
 public:
 	friend class				FModuleChannel;
 
 public:
-	FModule();
-	~FModule();
+	FModuleSong();
+	~FModuleSong();
 
 	void						CleanUp();
 	bool						Load(FInputStream&, FModuleInfo * = nullptr);		// Loads any supported format
 
 	bool						IsReady()											const	{ return m_bReady; }
 	bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
-	int							GetNumTracks()										const	{ return m_nTracks; }
+	int							GetNumChannels()									const	{ return m_nChannels; }
 	int							GetNumOrders()										const	{ return m_nOrders; }
 	int							GetInitialBPM()										const	{ return m_InitialBPM; }
 	int							GetInitialSpeed()									const	{ return m_InitialSpeed; }
 	int							GetEmulation()										const	{ return m_Emulation; }
-	const FModuleInstrument&			GetInstrumentRef(int i)								const	{ return m_pInstruments[i]; }
+	const FModuleInstrument&	GetInstrumentRef(int i)								const	{ return m_Instruments[i]; }
 
 private:
 	void						Prepare();
@@ -71,20 +70,18 @@ private:
 	bool						LoadXM (FInputStream&, FModuleInfo * = nullptr);	// Loads a .xm module
 
 private:
-	bool						m_bReady;									// If loaded
-	uint16						m_FormatFlags;								// Format specific flags
-	uint8						m_Emulation;								// Tracker emulation
-	uint8						m_InitialSpeed;								// Initial Speed
-	uint8						m_InitialBPM;								// Initial BPM
-	uint8						m_InitialGlobalVolume;						// 0 - 64
-	uint8						m_InitialPan[MOD_MAX_TRACKS];				// Pan settings for all tracks
-	uint8						m_PatternOrders[MOD_MAX_ORDERS];			// Pattern orders
-	uint8						m_nTracks;									// Number of tracks/channels
-	uint8						m_nInstruments;								// Number of instruments
-	uint16						m_nOrders;									// Number of pattern orders (song length)
-	uint16						m_nPatterns;								// Number of patterns
-	uint16						m_iRestartPosition;							// Restart position when looping
+	bool m_bReady;									// If loaded
+	uint16 m_FormatFlags;							// Format specific flags
+	uint8 m_Emulation;								// Tracker emulation
+	uint8 m_InitialSpeed;							// Initial Speed
+	uint8 m_InitialBPM;								// Initial BPM
+	uint8 m_InitialGlobalVolume;					// 0 - 64
+	uint8 m_InitialPanning[MOD_MAX_CHANNELS];		// Panning for all channels
+	uint8 m_PatternOrders[MOD_MAX_ORDERS];			// Pattern orders
+	uint8 m_nChannels;								// Number of channels
+	uint16 m_nOrders;								// Number of pattern orders (song length)
+	uint16 m_iRestartPosition;						// Restart position when looping
 
-	FModulePattern*					m_pPatterns;
-	FModuleInstrument*				m_pInstruments;
+	FArray<FModulePattern> m_Patterns;
+	FArray<FModuleInstrument> m_Instruments;
 };

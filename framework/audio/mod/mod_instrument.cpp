@@ -83,8 +83,33 @@ bool FModuleSample::AllocateData()
 	return m_pData != nullptr;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// ----------------------------------------------------------------
+// Function:	LEnvelope
+// Description: N/A
+// ----------------------------------------------------------------
+FModuleInstrument::LEnvelope::LEnvelope()
+{
+	m_pTable = nullptr;
+	m_TableSize = 0;
+	m_SustainPoint = 0;
+	m_LoopStart = 0;
+	m_LoopEnd = 0;
+	m_Flags = 0;
+}
 
+// ----------------------------------------------------------------
+// Function:	LVibrato
+// Description: N/A
+// ----------------------------------------------------------------
+FModuleInstrument::LVibrato::LVibrato()
+{
+	m_Type = 0;
+	m_Rate = 0;
+	m_Depth = 0;
+	m_Sweep = 0;
+}
 
 // ----------------------------------------------------------------
 // Function:	FModuleInstrument
@@ -92,21 +117,10 @@ bool FModuleSample::AllocateData()
 // ----------------------------------------------------------------
 FModuleInstrument::FModuleInstrument()
 {
-	m_bValid			= false;
-	m_VolEnvelopeFlags	= 0;
-	m_PanEnvelopeFlags	= 0;
-	m_VibType			= 0;
-	m_VibRate			= 0;
-	m_VibDepth			= 0;
-	m_VibSweep			= 0;
-	m_FadeOut			= 0;
-	m_nSamples			= 0;
-
+	m_bValid = false;
+	m_FadeOut = 0;
+	m_nSamples = 0;
 	m_pSamples = nullptr;
-	m_pVolEnvelopeTable = nullptr;
-	m_pPanEnvelopeTable = nullptr;
-	m_VolEnvelopeTableSize = 0;
-	m_PanEnvelopeTableSize = 0;
 
 	FMemory::Zero(m_SampleTable, sizeof(m_SampleTable));
 }
@@ -118,8 +132,8 @@ FModuleInstrument::FModuleInstrument()
 FModuleInstrument::~FModuleInstrument()
 {
 	F_SAFEARRAYDELETE(m_pSamples);
-	F_SAFEARRAYDELETE(m_pVolEnvelopeTable);
-	F_SAFEARRAYDELETE(m_pPanEnvelopeTable);
+	F_SAFEARRAYDELETE(m_VolumeEnvelope.m_pTable);
+	F_SAFEARRAYDELETE(m_PanningEnvelope.m_pTable);
 }
 
 // ----------------------------------------------------------------

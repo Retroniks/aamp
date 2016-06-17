@@ -6,10 +6,12 @@
 
 #pragma once
 
+#include <framework/base/base.h>
+
 enum
 {
 	// Limits
-	MOD_MAX_TRACKS				= 32,
+	MOD_MAX_CHANNELS			= 32,
 	MOD_MAX_ORDERS				= 256,
 	MOD_MAX_PATTERNS			= 256,
 	MOD_MAX_INSTRUMENTS			= 128,
@@ -21,9 +23,9 @@ enum
 	MOD_EMULATION_FT2			= 2,		// FastTracker 2
 
 	// Instrument envelopes
-	MOD_ENVELOPE_ON				= 0x1,
-	MOD_ENVELOPE_SUSTAIN		= 0x2,
-	MOD_ENVELOPE_LOOP			= 0x4,
+	MOD_ENVELOPE_ON				= F_BIT(0),
+	MOD_ENVELOPE_SUSTAIN		= F_BIT(1),
+	MOD_ENVELOPE_LOOP			= F_BIT(2),
 
 	// Misc
 	MOD_NOTE_KEYOFF				= 0x7F,
