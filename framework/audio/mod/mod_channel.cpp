@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: mod_track.cpp
+// File: mod_channel.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,14 +7,14 @@
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include "mod_replayer.h"
-#include "mod_tables.h"
-#include "mod_track.h"
+#include "mod_channel.h"
+#include "mod_util.h"
 
 // ----------------------------------------------------------------
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::Initialize(const FMODSong* pSong, int iChannel, int DefaultPan)
+void FModuleChannel::Initialize(const FModule* pSong, int iChannel, int DefaultPan)
 {
 	m_pSong = pSong;
 
@@ -35,7 +35,7 @@ void FMODTrack::Initialize(const FMODSong* pSong, int iChannel, int DefaultPan)
 	m_bMuted		= false;
 	m_bPlaying		= false;
 
-	SetPan(DefaultPan);
+	SetPanning(DefaultPan);
 
 	OnInitialize();
 }
@@ -44,7 +44,7 @@ void FMODTrack::Initialize(const FMODSong* pSong, int iChannel, int DefaultPan)
 // Function:	RetrigVoice
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::RetrigVoice()
+void FModuleChannel::RetrigVoice()
 {
 	m_MixerChanges |= MOD_MIXERCHANGE_RETRIG;
 	m_MixerChanges &= ~MOD_MIXERCHANGE_STOP;
@@ -55,7 +55,7 @@ void FMODTrack::RetrigVoice()
 // Function:	StopVoice
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::StopVoice()
+void FModuleChannel::StopVoice()
 {
 	if (m_bPlaying)
 	{
@@ -67,28 +67,15 @@ void FMODTrack::StopVoice()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetPeriod
+// Function:	SetMuted
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::SetPeriod(int Period)
+void FModuleChannel::SetMuted(bool bMuted)
 {
-	if (m_Period != Period)
+	if (bMuted != m_bMuted)
 	{
-		m_Period = Period;
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPeriodAdd
-// Description: N/A
-// ----------------------------------------------------------------
-void FMODTrack::SetPeriodAdd(int Add)
-{
-	if (m_PeriodAdd != Add)
-	{
-		m_PeriodAdd = Add;
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+		m_bMuted = bMuted;
+		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
 	}
 }
 
@@ -96,7 +83,7 @@ void FMODTrack::SetPeriodAdd(int Add)
 // Function:	SetVolume
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::SetVolume(int Volume)
+void FModuleChannel::SetVolume(int Volume)
 {
 	Volume = FClamp(Volume, 0, 64);
 
@@ -112,7 +99,7 @@ void FMODTrack::SetVolume(int Volume)
 // Function:	SetVolumeAdd
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::SetVolumeAdd(int Add)
+void FModuleChannel::SetVolumeAdd(int Add)
 {
 	if (m_VolumeAdd != Add)
 	{
@@ -122,10 +109,10 @@ void FMODTrack::SetVolumeAdd(int Add)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetPan
+// Function:	SetPanning
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::SetPan(int Pan)
+void FModuleChannel::SetPanning(int Pan)
 {
 	if (m_Pan != Pan)
 	{
@@ -135,10 +122,49 @@ void FMODTrack::SetPan(int Pan)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetPeriod
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::SetPeriod(int Period)
+{
+	if (m_Period != Period)
+	{
+		m_Period = Period;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPeriodAdd
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::SetPeriodAdd(int Add)
+{
+	if (m_PeriodAdd != Add)
+	{
+		m_PeriodAdd = Add;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPeriodInstrumentAdd
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::SetPeriodInstrumentAdd(int Add)
+{
+	if (m_PeriodInstAdd != Add)
+	{
+		m_PeriodInstAdd = Add;
+		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	ApplyMixerChanges
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODTrack::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
+void FModuleChannel::ApplyMixerChanges(FMODFlow* pFlow, int32 MasterVolume)
 {
 #ifdef F_CONFIG_DEBUG
 	m_MixerChanges |= MOD_MIXERCHANGE_PERIOD | MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING;

@@ -9,10 +9,10 @@
 #include "mod.h"
 
 // ----------------------------------------------------------------
-// Function:	LSample
+// Function:	FModuleSample
 // Description: N/A
 // ----------------------------------------------------------------
-FMODSong::LSample::LSample()
+FModuleSample::FModuleSample()
 {
 	m_bValid = false;
 	m_pData = nullptr;
@@ -20,10 +20,10 @@ FMODSong::LSample::LSample()
 }
 
 // ----------------------------------------------------------------
-// Function:	~LSample
+// Function:	~FModuleSample
 // Description: N/A
 // ----------------------------------------------------------------
-FMODSong::LSample::~LSample()
+FModuleSample::~FModuleSample()
 {
 	F_SAFEARRAYDELETE(m_pData);
 }
@@ -32,7 +32,7 @@ FMODSong::LSample::~LSample()
 // Function:	Prepare
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::LSample::Prepare()
+void FModuleSample::Prepare()
 {
 	if (!m_bValid || !m_pData || m_nSamples == 0)
 	{
@@ -69,7 +69,7 @@ void FMODSong::LSample::Prepare()
 // Function:	AllocateData
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::LSample::AllocateData()
+bool FModuleSample::AllocateData()
 {
 	F_ASSERT(m_pData == nullptr);
 
@@ -87,10 +87,10 @@ bool FMODSong::LSample::AllocateData()
 
 
 // ----------------------------------------------------------------
-// Function:	LInstrument
+// Function:	FModuleInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-FMODSong::LInstrument::LInstrument()
+FModuleInstrument::FModuleInstrument()
 {
 	m_bValid			= false;
 	m_VolEnvelopeFlags	= 0;
@@ -112,10 +112,10 @@ FMODSong::LInstrument::LInstrument()
 }
 
 // ----------------------------------------------------------------
-// Function:	~LInstrument
+// Function:	~FModuleInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-FMODSong::LInstrument::~LInstrument()
+FModuleInstrument::~FModuleInstrument()
 {
 	F_SAFEARRAYDELETE(m_pSamples);
 	F_SAFEARRAYDELETE(m_pVolEnvelopeTable);
@@ -126,7 +126,7 @@ FMODSong::LInstrument::~LInstrument()
 // Function:	Prepare
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::LInstrument::Prepare()
+void FModuleInstrument::Prepare()
 {
 	if (m_bValid)
 	{
@@ -141,20 +141,20 @@ void FMODSong::LInstrument::Prepare()
 // Function:	AllocateSamples
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::LInstrument::AllocateSamples(int n)
+void FModuleInstrument::AllocateSamples(int n)
 {
 	F_ASSERT(m_pSamples == nullptr);
 	F_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
 
 	m_nSamples = n;
-	m_pSamples = new LSample [n];
+	m_pSamples = new FModuleSample [n];
 }
 
 // ----------------------------------------------------------------
 // Function:	DestroySamples
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::LInstrument::DestroySamples()
+void FModuleInstrument::DestroySamples()
 {
 	m_nSamples = 0;
 	F_SAFEARRAYDELETE(m_pSamples);

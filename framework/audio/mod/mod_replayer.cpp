@@ -6,17 +6,16 @@
 
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mixer/mixer.h>
-#include "mod_screamtracker3.h"
-#include "mod_fasttracker2.h"
-#include "mod_protracker.h"
 #include "mod_replayer.h"
-#include "mod_track.h"
+#include "mod_channel_pt.h"
+#include "mod_channel_st3.h"
+#include "mod_channel_ft2.h"
 
 // ----------------------------------------------------------------
 // Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::Reset(const FMODSong* pSong, int Flags)
+void FMODFlow::Reset(const FModule* pSong, int Flags)
 {
 	m_Row = 0;
 	m_PlayingRow = m_Row;
@@ -124,10 +123,10 @@ void FMODFlow::SetPatternBreak(int Row)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FMODReplayer
+// Function:	FModuleReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-FMODReplayer::FMODReplayer()
+FModuleReplayer::FModuleReplayer()
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
@@ -138,10 +137,10 @@ FMODReplayer::FMODReplayer()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FMODReplayer
+// Function:	~FModuleReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-FMODReplayer::~FMODReplayer()
+FModuleReplayer::~FModuleReplayer()
 {
 	PlaybackStop();
 	ReleaseTracks();
@@ -151,7 +150,7 @@ FMODReplayer::~FMODReplayer()
 // Function:	AllocateTracks
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::AllocateTracks()
+void FModuleReplayer::AllocateTracks()
 {
 	for (int i = 0; i < m_nTracks; i++)
 	{
@@ -159,17 +158,17 @@ void FMODReplayer::AllocateTracks()
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pSong->m_Emulation == MOD_EMULATION_PT)
-			m_Tracks[i] = new FMODTrack_ProTracker;
+			m_Tracks[i] = new FModuleChannel_PT;
 #endif
 
 #ifdef MODULE_S3M
 		if (m_pSong->m_Emulation == MOD_EMULATION_ST3)
-			m_Tracks[i] = new FMODTrack_ScreamTracker3;
+			m_Tracks[i] = new FModuleChannel_ST3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
 		if (m_pSong->m_Emulation == MOD_EMULATION_FT2)
-			m_Tracks[i] = new FMODTrack_FastTracker2;
+			m_Tracks[i] = new FModuleChannel_FT2;
 #endif
 
 		F_ASSERT(m_Tracks[i] != nullptr);
@@ -180,7 +179,7 @@ void FMODReplayer::AllocateTracks()
 // Function:	ReleaseTracks
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::ReleaseTracks()
+void FModuleReplayer::ReleaseTracks()
 {
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		F_SAFEDELETE(m_Tracks[i]);
@@ -192,7 +191,7 @@ void FMODReplayer::ReleaseTracks()
 // Function:	PlaybackStart
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::PlaybackStart(const FMODSong* pSong, int FlowFlags)
+void FModuleReplayer::PlaybackStart(const FModule* pSong, int FlowFlags)
 {
 	PlaybackStop();
 	ReleaseTracks();
@@ -222,7 +221,7 @@ void FMODReplayer::PlaybackStart(const FMODSong* pSong, int FlowFlags)
 // Function:	PlaybackStop
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::PlaybackStop()
+void FModuleReplayer::PlaybackStop()
 {
 	m_pSong = nullptr;
 	m_bPlaying = false;
@@ -240,7 +239,7 @@ void FMODReplayer::PlaybackStop()
 // Function:	PlaybackPause
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::PlaybackPause()
+void FModuleReplayer::PlaybackPause()
 {
 	if (IsReady())
 	{
@@ -252,7 +251,7 @@ void FMODReplayer::PlaybackPause()
 // Function:	OrderJump
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::OrderJump(int iOrder, int Row)
+void FModuleReplayer::OrderJump(int iOrder, int Row)
 {
 	if (iOrder >= m_pSong->m_nOrders)
 	{
@@ -281,7 +280,7 @@ void FMODReplayer::OrderJump(int iOrder, int Row)
 // Function:	OrderJumpNext
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::OrderJumpNext()
+void FModuleReplayer::OrderJumpNext()
 {
 	int StartingRow = 0;
 
@@ -299,7 +298,7 @@ void FMODReplayer::OrderJumpNext()
 // Function:	Tick
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::Tick()
+void FModuleReplayer::Tick()
 {
 	if (m_bPlaying)
 	{
@@ -336,7 +335,7 @@ void FMODReplayer::Tick()
 // Function:	ProcessRow
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::ProcessRow()
+void FModuleReplayer::ProcessRow()
 {
 	// End of pattern?
 	if (m_Flow.m_Row >= m_pSong->m_pPatterns[m_Flow.m_iPattern].m_Length)
@@ -350,7 +349,7 @@ void FMODReplayer::ProcessRow()
 
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		const FMODSong::LNote& Note = m_pSong->m_pPatterns[m_Flow.m_iPattern].GetNote(CurrentNote++);
+		const FModuleNote& Note = m_pSong->m_pPatterns[m_Flow.m_iPattern].GetNote(CurrentNote++);
 		m_Tracks[i]->OnProcessRow(&m_Flow, Note);
 	}
 
@@ -384,7 +383,7 @@ void FMODReplayer::ProcessRow()
 // Function:	ProcessEffects
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::ProcessEffects()
+void FModuleReplayer::ProcessEffects()
 {
 	for (int i = 0; i < m_nTracks; i++)
 		m_Tracks[i]->OnProcessEffects(&m_Flow);
@@ -394,7 +393,7 @@ void FMODReplayer::ProcessEffects()
 // Function:	SetMasterVolume
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODReplayer::SetMasterVolume(uint8 Volume)
+void FModuleReplayer::SetMasterVolume(uint8 Volume)
 {
 	if (Volume != m_MasterVolume)
 	{

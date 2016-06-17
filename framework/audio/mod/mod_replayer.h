@@ -8,7 +8,7 @@
 
 #include "mod.h"
 
-class FMODTrack;
+class FModuleChannel;
 
 // ----------------------------------------------------------------
 // Struct:		FModuleEvent
@@ -38,10 +38,10 @@ struct FModuleEvent
 // ----------------------------------------------------------------
 class FMODFlow
 {
-	friend class FMODReplayer;
+	friend class FModuleReplayer;
 
 public:
-	void		Reset(const FMODSong*, int Flags);
+	void		Reset(const FModule*, int Flags);
 	void		TickPre();
 	void		TickPost();
 
@@ -76,7 +76,7 @@ public:
 	bool		IsPatternDelay() const					{ return m_PatternDelay > 0; }
 
 private:
-	const FMODSong* m_pSong;
+	const FModule* m_pSong;
 
 	int			m_Flags;
 
@@ -103,20 +103,20 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FMODReplayer
+// Class:		FModuleReplayer
 // Description: Module replayer main class
 // ----------------------------------------------------------------
-class FMODReplayer
+class FModuleReplayer
 {
-	friend class FMODTrack;
+	friend class FModuleChannel;
 
 public:
-	FMODReplayer();
-	~FMODReplayer();
+	FModuleReplayer();
+	~FModuleReplayer();
 
 	void			Tick();
 
-	void			PlaybackStart(const FMODSong*, int FlowFlags = 0);
+	void			PlaybackStart(const FModule*, int FlowFlags = 0);
 	void			PlaybackStop();
 	void			PlaybackPause();
 
@@ -128,8 +128,8 @@ public:
 
 	int				GetBPM() const							{ return m_Flow.GetBPM(); }
 	const FMODFlow*	GetFlow() const							{ return &m_Flow; }
-	const FMODTrack* GetTrack(int iTrack) const				{ return m_Tracks[iTrack]; }
-	const FMODSong*	GetModule() const						{ return m_pSong; }
+	const FModuleChannel* GetTrack(int iTrack) const				{ return m_Tracks[iTrack]; }
+	const FModule*	GetModule() const						{ return m_pSong; }
 
 	bool			IsReady() const							{ return m_pSong && m_pSong->IsReady(); }
 	bool			IsPlaying() const						{ return m_bPlaying; }
@@ -144,8 +144,8 @@ private:
 
 private:
 	FMODFlow		m_Flow;
-	FMODTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
-	const FMODSong*	m_pSong;					// Current module
+	FModuleChannel*	m_Tracks[MOD_MAX_TRACKS];	// All tracks
+	const FModule*	m_pSong;					// Current module
 
 	uint8			m_MasterVolume;				// 0 - 64
 	uint8			m_nTracks;					// Number of tracks allocated

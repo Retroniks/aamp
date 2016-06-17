@@ -9,87 +9,10 @@
 #include "mod.h"
 
 // ----------------------------------------------------------------
-// Function:	IsEmpty
+// Function:	FModule
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::LNote::IsEmpty() const
-{
-	return m_Note == -1 && m_iInstrument == -1 && m_Effect == 0 && m_EffectParam == 0 && m_VolumeColumn == 0;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	LPattern
-// Description: N/A
-// ----------------------------------------------------------------
-FMODSong::LPattern::LPattern() : m_pNotes(nullptr), m_nNotes(0), m_Length(0)
-{
-}
-
-// ----------------------------------------------------------------
-// Function:	~LPattern
-// Description: N/A
-// ----------------------------------------------------------------
-FMODSong::LPattern::~LPattern()
-{
-	F_SAFEARRAYDELETE(m_pNotes);
-}
-
-// ----------------------------------------------------------------
-// Function:	Allocate
-// Description: N/A
-// ----------------------------------------------------------------
-void FMODSong::LPattern::Allocate(int nNotes)
-{
-	F_ASSERT(m_pNotes == nullptr);
-
-	m_nNotes = nNotes;
-
-	if (nNotes > 0)
-		m_pNotes = new LNote [nNotes];
-}
-
-// ----------------------------------------------------------------
-// Function:	GetNote
-// Description: N/A
-// ----------------------------------------------------------------
-const FMODSong::LNote& FMODSong::LPattern::GetNote(int Index)
-{
-	static uint16 CachedIndex; // Cache last note index (the cache will only be wrong when a jump happens)
-	static LNote EmptyNote;
-
-	// If the caches index is wrong, begin search from 0
-	if (CachedIndex >= m_nNotes || m_pNotes[CachedIndex].m_Index > Index)
-		CachedIndex = 0;
-
-	// Search for this note
-	for (int i = CachedIndex; i < m_nNotes; i++)
-	{
-		if (m_pNotes[i].m_Index == Index)
-		{
-			// Found note
-			CachedIndex = i;
-			return m_pNotes[i];
-		}
-		else if (m_pNotes[i].m_Index > Index)
-		{
-			// Empty note found
-			CachedIndex = i;
-			return EmptyNote;
-		}
-	}
-
-	return EmptyNote;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	FMODSong
-// Description: N/A
-// ----------------------------------------------------------------
-FMODSong::FMODSong()
+FModule::FModule()
 {
 	m_pPatterns = nullptr;
 	m_pInstruments = nullptr;
@@ -98,10 +21,10 @@ FMODSong::FMODSong()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FMODSong
+// Function:	~FModule
 // Description: N/A
 // ----------------------------------------------------------------
-FMODSong::~FMODSong()
+FModule::~FModule()
 {
 	CleanUp();
 }
@@ -110,7 +33,7 @@ FMODSong::~FMODSong()
 // Function:	CleanUp
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::CleanUp()
+void FModule::CleanUp()
 {
 	m_bReady = false;
 	m_FormatFlags = 0;
@@ -128,7 +51,7 @@ void FMODSong::CleanUp()
 // Function:	Prepare
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::Prepare()
+void FModule::Prepare()
 {
 	for (int i = 0; i < m_nInstruments; i++)
 		m_pInstruments[i].Prepare();
@@ -141,7 +64,7 @@ void FMODSong::Prepare()
 // Function:	IsValidNote
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::IsValidNote(int iInst, int Note) const
+bool FModule::IsValidNote(int iInst, int Note) const
 {
 	return IsValidInstrument(iInst) &&
 	       m_pInstruments[iInst].IsValidSample(m_pInstruments[iInst].m_SampleTable[Note]) &&
@@ -152,7 +75,7 @@ bool FMODSong::IsValidNote(int iInst, int Note) const
 // Function:	IsValidInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::IsValidInstrument(int iInst) const
+bool FModule::IsValidInstrument(int iInst) const
 {
 	return iInst >= 0 && iInst < m_nInstruments && m_pInstruments[iInst].m_bValid && m_pInstruments[iInst].GetNumSamples() > 0;
 }
@@ -161,33 +84,33 @@ bool FMODSong::IsValidInstrument(int iInst) const
 // Function:	AllocatePatterns
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::AllocatePatterns(int n)
+void FModule::AllocatePatterns(int n)
 {
 	F_ASSERT(m_pPatterns == nullptr);
 	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 
 	m_nPatterns = n;
-	m_pPatterns = new LPattern [n];
+	m_pPatterns = new FModulePattern [n];
 }
 
 // ----------------------------------------------------------------
 // Function:	AllocateInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODSong::AllocateInstruments(int n)
+void FModule::AllocateInstruments(int n)
 {
 	F_ASSERT(m_pInstruments == nullptr);
 	F_ASSERT(n >= 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_nInstruments = n;
-	m_pInstruments = n > 0 ? new LInstrument [n] : nullptr;
+	m_pInstruments = n > 0 ? new FModuleInstrument [n] : nullptr;
 }
 
 // ----------------------------------------------------------------
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::Load(FInputStream& rStream, FMODInfo* pModuleInfo)
+bool FModule::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	if (!rStream.IsReady())
 		return false;

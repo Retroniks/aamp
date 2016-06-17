@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: mod_screamtracker3.h
+// File: mod_channel_st3.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -9,14 +9,14 @@
 #ifdef MODULE_S3M
 
 #include <framework/base/random/random.h>
-#include "mod_tables.h"
-#include "mod_track.h"
+#include "mod_channel.h"
+#include "mod_util.h"
 
 // ----------------------------------------------------------------
-// Class:		FMODTrack_ScreamTracker3
+// Class:		FModuleChannel_ST3
 // Description: Scream Tracker 3 emulation
 // ----------------------------------------------------------------
-class FMODTrack_ScreamTracker3 : public FMODTrack
+class FModuleChannel_ST3 : public FModuleChannel
 {
 public:
 	enum
@@ -60,7 +60,7 @@ public:
 	// Function:	OnInitialize
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void OnInitialize()
+	virtual void OnInitialize() override
 	{
 		m_TrigPeriod = -1;
 		m_LastEffectParam = 0;
@@ -119,7 +119,7 @@ public:
 	{
 		// Set Finetune Command
 		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
-			return g_MODTable_S3MFinetuneFreq[m_Note.GetEffectParam1()];
+			return FModuleUtil::ms_S3MFinetuneFreqTable[m_Note.GetEffectParam1()];
 		else
 			return m_pSample->m_FineTune;
 	}
@@ -136,13 +136,13 @@ public:
 		// Portamento
 		if (IsTonePortamento() || e == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
 		{
-			SetPeriod(m_Period + m_PeriodAdd);
+			SetPeriod(GetPeriod() + GetPeriodAdd());
 			SetPeriodAdd(0);
 		}
 		// Volume slide
 		else if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
 		{
-			if (m_bMuted)
+			if (IsMuted())
 				SetVolume(0);
 			else
 				SetVolume(m_Volume + m_VolumeAdd);
@@ -157,16 +157,16 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputePeriod(int Note, int FineTune) const
+	virtual int ComputePeriod(int Note, int FineTune) const override
 	{
-		return (8363 * 16 * g_MODTable_AmigaPeriod[0][Note % 12] >> (Note / 12)) / FineTune;
+		return (8363 * 16 * FModuleUtil::ms_AmigaPeriodTable[0][Note % 12] >> (Note / 12)) / FineTune;
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFrequency
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputeFrequency(int Period) const
+	virtual int ComputeFrequency(int Period) const override
 	{
 		return 1712*8363 / Period;
 	}
@@ -175,7 +175,7 @@ public:
 	// Function:	ComputeChannelVolume
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputeChannelVolume() const
+	virtual int ComputeChannelVolume() const override
 	{
 		return FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 	}
@@ -184,7 +184,7 @@ public:
 	// Function:	ComputeChannelPan
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputeChannelPan() const
+	virtual int ComputeChannelPan() const override
 	{
 		return m_Pan;
 	}
@@ -198,14 +198,13 @@ public:
 		if (m_bKeyOff)
 			RetrigVoice();
 
+		SetMuted(false);
 		SetVolumeAdd(0);
 
 		if (m_pSample)
 			SetVolume(m_pSample->m_Volume);
 
-		m_bMuted = false;
 		m_bKeyOff = false;
-		m_MixerChanges |= MOD_MIXERCHANGE_VOLUME;
 	}
 
 	// ----------------------------------------------------------------
@@ -249,7 +248,7 @@ public:
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(m_NoteNumber, GetFineTune());
 
-			if (!bTonePorta || m_Period == 0)
+			if (!bTonePorta || GetPeriod() == 0)
 			{
 				SetPeriod(Period);
 				if (!m_bKeyOff)
@@ -266,7 +265,7 @@ public:
 	// Function:	OnProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void OnProcessRow(FMODFlow* pFlow, const FMODSong::LNote& Note)
+	virtual void OnProcessRow(FMODFlow* pFlow, const FModuleNote& Note) override
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -393,7 +392,7 @@ public:
 						break;
 
 					case EFFECT_S_SET_PAN_POSITION:
-						SetPan(EffectParam1 * 256 / 16);
+						SetPanning(EffectParam1 * 256 / 16);
 						break;
 
 					case EFFECT_S_PATTERN_LOOP:
@@ -448,7 +447,7 @@ public:
 	// Function:	OnProcessEffects
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void OnProcessEffects(FMODFlow* pFlow)
+	virtual void OnProcessEffects(FMODFlow* pFlow) override
 	{
 		const uint8 Effect			= m_Note.m_Effect;
 		const uint8 EffectParam		= m_Note.m_EffectParam;
@@ -534,6 +533,15 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	AddPeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void AddPeriod(int Add)
+	{
+		SetPeriod(GetPeriod() + Add);
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	InitArpeggio
 	// Description: N/A
 	// ----------------------------------------------------------------
@@ -557,15 +565,15 @@ public:
 		switch (Tick % 3)
 		{
 			case 0:
-				SetPeriodAdd(m_TrigPeriod - m_Period);
+				SetPeriodAdd(m_TrigPeriod - GetPeriod());
 				break;
 
 			case 1:
-				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_TrigPeriod, Note0) - m_Period );
+				SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(m_TrigPeriod, Note0) - GetPeriod());
 				break;
 
 			case 2:
-				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_TrigPeriod, Note1) - m_Period );
+				SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(m_TrigPeriod, Note1) - GetPeriod());
 				break;
 		}
 	}
@@ -742,9 +750,7 @@ public:
 			{
 				m_Period -= m_LastEffectParam << 2;
 
-				if (m_Period < 1)
-					m_Period = 1;
-				else if (m_Period < m_TonePortaPeriod)
+				if (m_Period < m_TonePortaPeriod)
 					m_Period = m_TonePortaPeriod;
 			}
 
@@ -774,7 +780,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * g_MODTable_SinVibrato[m_VibratoPosition] >> 5);
+				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_SinVibratoTable[m_VibratoPosition] >> 5);
 				break;
 
 			case 1: // Ramp down
@@ -802,7 +808,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * g_MODTable_SinVibrato[m_VibratoPosition] >> 7);
+				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_SinVibratoTable[m_VibratoPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -832,7 +838,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(TremoloDepth * g_MODTable_SinVibrato[m_TremoloPosition] >> 7);
+				SetVolumeAdd(TremoloDepth * FModuleUtil::ms_SinVibratoTable[m_TremoloPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -873,8 +879,7 @@ public:
 			const int TremorOff = m_LastEffectParam & 0xF;
 			if ((m_TremorTick++ & 0x7F) > TremorOff)
 			{
-				m_bMuted = false;
-				FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
+				SetMuted(false);
 				m_TremorTick = 1;
 			}
 		}
@@ -883,8 +888,7 @@ public:
 			const int TremorOn = m_LastEffectParam >> 4;
 			if (m_TremorTick++ > TremorOn)
 			{
-				m_bMuted = true;
-				FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
+				SetMuted(true);
 				m_TremorTick = 0x81;
 			}
 		}

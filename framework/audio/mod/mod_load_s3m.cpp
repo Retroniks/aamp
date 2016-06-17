@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: mod_format_s3m.cpp
+// File: mod_load_s3m.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -9,7 +9,6 @@
 #include <framework/base/container/array.h>
 #include <framework/base/stream/stream.h>
 #include <framework/audio/audiodrv.h>
-#include "mod_screamtracker3.h"
 #include "mod.h"
 
 enum
@@ -58,7 +57,7 @@ struct S3M_Sample
 // Function:	S3M_LoadInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rInstrument)
+static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -96,7 +95,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
-		FMODSong::LSample& rSample = rInstrument.GetSampleRef(0);
+		FModuleSample& rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
 		rSample.m_bValid		= true;
@@ -159,14 +158,14 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIn
 // Function:	S3M_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, int8 ChannelMap[32], int NumChannels, int& rNumUsedChannels)
+static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int8 ChannelMap[32], int NumChannels, int& rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
 	uint8 Row = 0;
 	uint8 Data;
 
-	FArray<FMODSong::LNote> Notes;
+	FArray<FModuleNote> Notes;
 
 	while (Row < 64)
 	{
@@ -183,7 +182,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 				if ((Data & (32 | 64 | 128)) && Channel+1 > rNumUsedChannels)
 					rNumUsedChannels = Channel+1;
 
-				FMODSong::LNote Note;
+				FModuleNote Note;
 				Note.m_Index = Row * NumChannels + Channel;
 
 				// Has note
@@ -264,7 +263,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 // Function:	LoadS3M
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::LoadS3M(FInputStream& rStream, FMODInfo* pModuleInfo)
+bool FModule::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	CleanUp();
 

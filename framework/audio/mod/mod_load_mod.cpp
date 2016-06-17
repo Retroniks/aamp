@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: mod_format_mod.cpp
+// File: mod_load_mod.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -10,9 +10,8 @@
 #include <framework/base/stream/stream.h>
 #include <framework/base/container/string.h>
 #include <framework/audio/audiodrv.h>
-#include "mod_fasttracker2.h"
-#include "mod_protracker.h"
-#include "mod_tables.h"
+#include "mod_channel_ft2.h"
+#include "mod_util.h"
 #include "mod.h"
 
 enum
@@ -115,7 +114,7 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 // Function:	MOD_LoadSample
 // Description: N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstrument)
+static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -126,7 +125,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstru
 	// All mod-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FMODSong::LSample& rSample = rInstrument.GetSampleRef(0);
+	FModuleSample& rSample = rInstrument.GetSampleRef(0);
 
 	// Read
 	rStream.Seek(F_SEEK_CURRENT, 22); // Name
@@ -165,14 +164,14 @@ static bool MOD_LoadSample(FInputStream& rStream, FMODSong::LInstrument& rInstru
 // Function:	MOD_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, int NumChannels, int PlaybackMode)
+static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
 	int NumNotes = rPattern.m_Length * NumChannels;
 
-	FMODSong::LNote Note;
-	FArray<FMODSong::LNote> Notes;
+	FModuleNote Note;
+	FArray<FModuleNote> Notes;
 
 	for (int i = 0; i < NumNotes; i++)
 	{
@@ -198,7 +197,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 				// Reverse-search in the lookup table
 				for (int k = 0; k < 60; k++)
 				{
-					if (Period >= g_MODTable_AmigaPeriod[0][k] - 1 && Period <= g_MODTable_AmigaPeriod[0][k] + 1)
+					if (Period >= FModuleUtil::ms_AmigaPeriodTable[0][k] - 1 && Period <= FModuleUtil::ms_AmigaPeriodTable[0][k] + 1)
 					{
 						NoteNumber = k;
 						break;
@@ -221,7 +220,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 		{
 			// FastTracker
 			if (Period > 0)
-				Note.m_Note = MOD_GetNoteFromAmigaPeriod(Period) - 2*12;
+				Note.m_Note = FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12;
 			else
 				Note.m_Note = -1;
 		}
@@ -245,7 +244,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern,
 // Function:	LoadMOD
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
+bool FModule::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -324,7 +323,7 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 	// Read sample data
 	for (int i = 0; i < m_nInstruments; i++)
 	{
-		LSample& rSample = m_pInstruments[i].GetSampleRef(0);
+		FModuleSample& rSample = m_pInstruments[i].GetSampleRef(0);
 
 		if (!rSample.m_bValid)
 			continue;
@@ -359,7 +358,7 @@ bool FMODSong::LoadMOD(FInputStream& rStream, FMODInfo* pModuleInfo)
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
 	m_Emulation = PlaybackMode == MOD_MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
-	m_FormatFlags = FMODTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA | FMODTrack_FastTracker2::FLAG_NO_PAN_POSITION_RESET;
+	m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA | FModuleChannel_FT2::FLAG_NO_PAN_POSITION_RESET;
 	m_bReady = true;
 
 	Prepare();

@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: mod_protracker.h
+// File: mod_channel_pt.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -8,14 +8,14 @@
 
 #if defined MODULE_MOD || defined MODULE_MTM
 
-#include "mod_tables.h"
-#include "mod_track.h"
+#include "mod_channel.h"
+#include "mod_util.h"
 
 // ----------------------------------------------------------------
-// Class:		FMODTrack_ProTracker
+// Class:		FModuleChannel_PT
 // Description: Pro Tracker emulation
 // ----------------------------------------------------------------
-class FMODTrack_ProTracker : public FMODTrack
+class FModuleChannel_PT : public FModuleChannel
 {
 public:
 	enum
@@ -56,7 +56,7 @@ public:
 	// Function:	OnInitialize
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void OnInitialize()
+	virtual void OnInitialize() override
 	{
 		m_TonePortaPeriod = 0;
 		m_TonePortaSpeed = 0;
@@ -113,16 +113,16 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputePeriod(int Note, int FineTune) const
+	virtual int ComputePeriod(int Note, int FineTune) const override
 	{
-		return g_MODTable_AmigaPeriod[FineTune][Note];
+		return FModuleUtil::ms_AmigaPeriodTable[FineTune][Note];
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFrequency
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputeFrequency(int Period) const
+	virtual int ComputeFrequency(int Period) const override
 	{
 		return MOD_RATE_PAL / Period;
 	}
@@ -131,7 +131,7 @@ public:
 	// Function:	ComputeChannelVolume
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputeChannelVolume() const
+	virtual int ComputeChannelVolume() const override
 	{
 		return FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 	}
@@ -140,7 +140,7 @@ public:
 	// Function:	ComputeChannelPan
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputeChannelPan()	const
+	virtual int ComputeChannelPan()	const override
 	{
 		return m_Pan;
 	}
@@ -235,7 +235,7 @@ public:
 	// Function:	OnProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void OnProcessRow(FMODFlow* pFlow, const FMODSong::LNote& Note)
+	virtual void OnProcessRow(FMODFlow* pFlow, const FModuleNote& Note) override
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -301,7 +301,7 @@ public:
 				break;
 
 			case EFFECT_SET_PANNING_POSITION:
-				SetPan(EffectParam);
+				SetPanning(EffectParam);
 				break;
 
 			case EFFECT_SAMPLE_OFFSET:
@@ -393,7 +393,7 @@ public:
 	// Function:	OnProcessEffects
 	// Description: Only on tick > 0
 	// ----------------------------------------------------------------
-	void OnProcessEffects(FMODFlow* pFlow)
+	virtual void OnProcessEffects(FMODFlow* pFlow) override
 	{
 		const uint8 Effect			= m_Note.m_Effect;
 		const uint8 EffectParam		= m_Note.m_EffectParam;
@@ -466,15 +466,24 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	AddPeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void AddPeriod(int Add)
+	{
+		SetPeriod(FMax(1, GetPeriod() + Add));
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	DoVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
 	void DoVolumeSlide(int UpSpeed, int DownSpeed)
 	{
 		if (UpSpeed)
-			SetVolume( m_Volume + UpSpeed );
+			SetVolume(m_Volume + UpSpeed);
 		else
-			SetVolume( m_Volume - DownSpeed );
+			SetVolume(m_Volume - DownSpeed);
 	}
 
 	// ----------------------------------------------------------------
@@ -486,12 +495,7 @@ public:
 		if (m_Period == 0)
 			return;
 
-		m_Period -= Speed;
-
-		if (m_Period < 1)
-			m_Period = 1;
-
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+		AddPeriod(-Speed);
 	}
 
 	// ----------------------------------------------------------------
@@ -503,8 +507,7 @@ public:
 		if (m_Period == 0)
 			return;
 
-		m_Period += Speed;
-		m_MixerChanges |= MOD_MIXERCHANGE_PERIOD;
+		AddPeriod(Speed);
 	}
 
 	// ----------------------------------------------------------------
@@ -539,9 +542,7 @@ public:
 			{
 				m_Period -= m_TonePortaSpeed;
 
-				if (m_Period < 1)
-					m_Period = 1;
-				else if (m_Period < m_TonePortaPeriod)
+				if (m_Period < m_TonePortaPeriod)
 					m_Period = m_TonePortaPeriod;
 			}
 
@@ -592,11 +593,11 @@ public:
 				break;
 
 			case 1:
-				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_Period, Note0) - m_Period );
+				SetPeriodAdd( FModuleUtil::RaiseAmigaPeriod(m_Period, Note0) - m_Period );
 				break;
 
 			case 2:
-				SetPeriodAdd( MOD_RaiseAmigaPeriod(m_Period, Note1) - m_Period );
+				SetPeriodAdd( FModuleUtil::RaiseAmigaPeriod(m_Period, Note1) - m_Period );
 				break;
 		}
 	}
@@ -624,7 +625,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -g_MODTable_SinVibrato[m_VibratoPosition] >> 7);
+				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_SinVibratoTable[m_VibratoPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -662,7 +663,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -g_MODTable_SinVibrato[m_TremoloPosition] >> 6);
+				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_SinVibratoTable[m_TremoloPosition] >> 6);
 				break;
 
 			case 1: // Ramp down

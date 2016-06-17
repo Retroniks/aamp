@@ -8,18 +8,18 @@
 #include "mod_audioplayer.h"
 
 // ----------------------------------------------------------------
-// Function:	FModuleAudioPlayer
+// Function:	FModuleAudioReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioPlayer::FModuleAudioPlayer(FAudioDriver* pAudioDrv) : m_pAudioDrv(pAudioDrv)
+FModuleAudioReplayer::FModuleAudioReplayer(FAudioDriver* pAudioDrv) : m_pAudioDrv(pAudioDrv)
 {
 }
 
 // ----------------------------------------------------------------
-// Function:	~FModuleAudioPlayer
+// Function:	~FModuleAudioReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioPlayer::~FModuleAudioPlayer()
+FModuleAudioReplayer::~FModuleAudioReplayer()
 {
 	Stop();
 }
@@ -28,14 +28,14 @@ FModuleAudioPlayer::~FModuleAudioPlayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::Play(const FMODSong* pModule, int Flags)
+void FModuleAudioReplayer::Play(const FModule* pModule, int Flags)
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
 	Stop();
 
 	m_pVoicePool = m_pAudioDrv->CreateVoicePool(pModule->GetNumTracks());
-	m_Player.PlaybackStart(pModule, Flags);
+	m_Replayer.PlaybackStart(pModule, Flags);
 	m_pAudioDrv->SetMusic(this);
 }
 
@@ -43,7 +43,7 @@ void FModuleAudioPlayer::Play(const FMODSong* pModule, int Flags)
 // Function:	Stop
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::Stop()
+void FModuleAudioReplayer::Stop()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
@@ -55,17 +55,17 @@ void FModuleAudioPlayer::Stop()
 // Function:	IsPlaying
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::IsPlaying() const
+bool FModuleAudioReplayer::IsPlaying() const
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-	return m_Player.IsPlaying();
+	return m_Replayer.IsPlaying();
 }
 
 // ----------------------------------------------------------------
 // Function:	GetVoice
 // Description: N/A
 // ----------------------------------------------------------------
-const FVoice* FModuleAudioPlayer::GetVoice(int i) const
+const FVoice* FModuleAudioReplayer::GetVoice(int i) const
 {
 	return m_pVoicePool->GetVoice(i);
 }
@@ -74,36 +74,36 @@ const FVoice* FModuleAudioPlayer::GetVoice(int i) const
 // Function:	GetFlow
 // Description: N/A
 // ----------------------------------------------------------------
-const FMODFlow* FModuleAudioPlayer::GetFlow() const
+const FMODFlow* FModuleAudioReplayer::GetFlow() const
 {
-	return m_Player.GetFlow();
+	return m_Replayer.GetFlow();
 }
 
 // ----------------------------------------------------------------
 // Function:	GetBPM
 // Description: N/A
 // ----------------------------------------------------------------
-int FModuleAudioPlayer::GetBPM() const
+int FModuleAudioReplayer::GetBPM() const
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-	return m_Player.GetBPM();
+	return m_Replayer.GetBPM();
 }
 
 // ----------------------------------------------------------------
 // Function:	Tick
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::Tick()
+void FModuleAudioReplayer::Tick()
 {
 	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
 
-	const FMODSong* pModule = m_Player.GetModule();
+	const FModule* pModule = m_Replayer.GetModule();
 
 	// Play tick
-	m_Player.Tick();
+	m_Replayer.Tick();
 
 	// Update voices
-	const auto& Events = m_Player.GetFlow()->GetEvents();
+	const auto& Events = m_Replayer.GetFlow()->GetEvents();
 	for (const FModuleEvent& Event : Events)
 	{
 		FVoice* pVoice = m_pVoicePool->GetVoice(Event.m_iChannel);
@@ -128,7 +128,7 @@ void FModuleAudioPlayer::Tick()
 		}
 		case FModuleEvent::SAMPLE:
 		{
-			const FMODSong::LSample& Sample = pModule->GetInstrumentRef(Event.m_Parameter0).GetSampleRef(Event.m_Parameter1);
+			const FModuleSample& Sample = pModule->GetInstrumentRef(Event.m_Parameter0).GetSampleRef(Event.m_Parameter1);
 			pVoice->SetData(Sample.m_pData, nullptr, Sample.m_nSamples);
 			pVoice->SetPlayMode((FVoice::EPlayMode)Sample.m_PlayMode);
 			pVoice->SetLoopParams(Sample.m_LoopStart, Sample.m_LoopEnd);

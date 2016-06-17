@@ -10,21 +10,21 @@
 #include <framework/audio/audiodrv.h>
 #include "mod_replayer.h"
 
-class FMODSong;
+class FModule;
 class FVoicePool;
 
 // ----------------------------------------------------------------
-// Class:		FModuleAudioPlayer
+// Class:		FModuleAudioReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-class FModuleAudioPlayer : public FMusic
+class FModuleAudioReplayer : public FMusic
 {
 public:
-	FModuleAudioPlayer(FAudioDriver*);
-	~FModuleAudioPlayer();
+	FModuleAudioReplayer(FAudioDriver*);
+	~FModuleAudioReplayer();
 
 	// Play module
-	void Play(const FMODSong*, int Flags);
+	void Play(const FModule*, int Flags);
 	// Stop module
 	void Stop();
 
@@ -46,8 +46,8 @@ public:
 	virtual void Tick() override;
 
 private:
+	FModuleReplayer m_Replayer;
 	FAudioDriver* m_pAudioDrv;
-	FMODReplayer m_Player;
 	FVoicePool* m_pVoicePool;
 
 	FMutex m_Mutex;

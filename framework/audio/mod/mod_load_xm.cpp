@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: mod_format_xm.cpp
+// File: mod_load_xm.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -8,8 +8,8 @@
 
 #include <framework/base/stream/stream.h>
 #include <framework/audio/audiodrv.h>
-#include "mod_fasttracker2.h"
-#include "mod_tables.h"
+#include "mod_channel_ft2.h"
+#include "mod_util.h"
 #include "mod.h"
 
 struct XM_Sample
@@ -34,7 +34,7 @@ struct XM_EnvelopePoint
 // Function:	XM_DecompressSample
 // Description: N/A
 // ----------------------------------------------------------------
-static void XM_DecompressSample(FMODSong::LSample& rSample)
+static void XM_DecompressSample(FModuleSample& rSample)
 {
 	int16 PCM = 0;
 
@@ -118,7 +118,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 // Function:	XM_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, int NumChannels)
+static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -139,8 +139,8 @@ static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, 
 	{
 		int NumNotes = PatternLength * NumChannels;
 
-		FMODSong::LNote Note;
-		FArray<FMODSong::LNote> Notes;
+		FModuleNote Note;
+		FArray<FModuleNote> Notes;
 
 		for (int j = 0; j < NumNotes; j++)
 		{
@@ -212,7 +212,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FMODSong::LPattern& rPattern, 
 // Function:	XM_LoadInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rInstrument)
+static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -325,7 +325,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
 			rStream.Seek(F_SEEK_CURRENT, 23);
 
-			FMODSong::LSample& rSample = rInstrument.GetSampleRef(j);
+			FModuleSample& rSample = rInstrument.GetSampleRef(j);
 
 			if (pXMSamples[j].m_DataLength > 0)
 			{
@@ -356,7 +356,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 			{
 				int Bits = pXMSamples[j].m_Flags & 16 ? 16 : 8;
 
-				FMODSong::LSample& rSample = rInstrument.GetSampleRef(j);
+				FModuleSample& rSample = rInstrument.GetSampleRef(j);
 
 				if (Bits == 8)
 				{
@@ -409,7 +409,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMODSong::LInstrument& rIns
 // Function:	LoadXM
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
+bool FModule::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -522,9 +522,9 @@ bool FMODSong::LoadXM(FInputStream& rStream, FMODInfo* pModuleInfo)
 	m_bReady = true;
 
 	if (Flags & 1)
-		m_FormatFlags = FMODTrack_FastTracker2::FLAG_PERIOD_SCALE_LINEAR;
+		m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_LINEAR;
 	else
-		m_FormatFlags = FMODTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA;
+		m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA;
 
 	Prepare();
 

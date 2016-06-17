@@ -1,14 +1,14 @@
 // ----------------------------------------------------------------
-// File: mod_screamtracker3.cpp
+// File: mod_channel_st3.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #ifdef MODULE_S3M
 
-#include "mod_screamtracker3.h"
+#include "mod_channel_st3.h"
 
-int16 FMODTrack_ScreamTracker3::m_PatternLoopStart = 0;
-int16 FMODTrack_ScreamTracker3::m_PatternLoopCount = -1;
+int16 FModuleChannel_ST3::m_PatternLoopStart = 0;
+int16 FModuleChannel_ST3::m_PatternLoopCount = -1;
 
 #endif
