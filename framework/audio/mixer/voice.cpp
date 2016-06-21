@@ -47,6 +47,7 @@ FVoice::FVoice(FSubmixVoice* pSend)
 
 	m_pSend = pSend;
 	m_Position = 0;
+	m_ResumePosition = -1;
 	m_Speed = 0;
 	m_SampleRate = 0;
 	m_LoopStart = 0;
@@ -78,10 +79,10 @@ FVoice::~FVoice()
 // Function:	Start
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::Start(uint SampleOffset)
+bool FVoice::Start(uint SampleOffset)
 {
 	if (!m_pWaveform || SampleOffset >= m_pWaveform->GetNumSamples())
-		return;
+		return false;
 
 	m_Position = int64(SampleOffset) << FracBits;
 	m_Flags = FLAG_PLAYING;
@@ -96,28 +97,51 @@ void FVoice::Start(uint SampleOffset)
 		m_InternalVolumeL = 0;
 		m_InternalVolumeR = 0;
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Function:	Stop
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::Stop()
+bool FVoice::Stop()
 {
-	if (m_InternalVolumeL == 0 && m_InternalVolumeR == 0)
-		m_Flags &= ~(FLAG_PLAYING | FLAG_STOPPING);
-	else
-		m_Flags |= FLAG_STOPPING;
+	if (m_Flags & FLAG_PLAYING)
+	{
+		if (m_InternalVolumeL == 0 && m_InternalVolumeR == 0)
+			m_Flags &= ~(FLAG_PLAYING | FLAG_STOPPING);
+		else
+			m_Flags |= FLAG_STOPPING;
+
+		m_Flags |= FLAG_CAN_RESUME;
+		m_ResumePosition = m_Position;
+
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
 // Function:	Resume
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::Resume()
+bool FVoice::Resume()
 {
-	if (m_Position < m_ScaledDataLength)
+	if (m_Flags & FLAG_CAN_RESUME)
+	{
+		F_ASSERT(m_ResumePosition != - 1);
+
 		m_Flags |= FLAG_PLAYING;
+		m_Flags &= ~FLAG_CAN_RESUME;
+		m_Position = m_ResumePosition;
+		m_ResumePosition = -1;
+
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

@@ -24,12 +24,13 @@ class FVoice
 		FLAG_PLAYING	= F_BIT(0), // Currently playing
 		FLAG_STOPPING	= F_BIT(1),	// Pending stop (fading out)
 		FLAG_REVERSE	= F_BIT(2), // Is playing in reverse
+		FLAG_CAN_RESUME	= F_BIT(3), // Was stopped and can be resumed
 	};
 
 public:
 	enum LPlayMode
 	{
-		PLAYMODE_ONE_SHOT	= 0,
+		PLAYMODE_ONE_SHOT,
 		PLAYMODE_LOOP_FORWARD,
 		PLAYMODE_LOOP_PINGPONG
 	};
@@ -38,11 +39,11 @@ public:
 	~FVoice();
 
 	// Start voice at the specified offset
-	void Start(uint SampleOffset);
+	bool Start(uint SampleOffset);
 	// Stop voice with a short fade out
-	void Stop();
+	bool Stop();
 	// Resume a stopped voice
-	void Resume();
+	bool Resume();
 
 	// Set volume
 	void SetVolume(int);
@@ -73,6 +74,7 @@ private:
 	FSubmixVoice* m_pSend;
 	FWaveform const* m_pWaveform;
 	sint64 m_Position;
+	sint64 m_ResumePosition;
 	sint32 m_Speed;
 	uint32 m_SampleRate;
 	uint32 m_LoopStart;
