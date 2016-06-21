@@ -152,9 +152,9 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 		rSample.m_LoopEnd = rSample.m_nSamples;
 
 	if (LoopLength > 2)
-		rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
+		rSample.m_PlayMode = MOD_PLAYMODE_LOOP_FORWARD;
 	else
-		rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
+		rSample.m_PlayMode = MOD_PLAYMODE_ONE_SHOT;
 
 	return true;
 }

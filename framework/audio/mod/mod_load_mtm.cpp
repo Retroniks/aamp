@@ -92,9 +92,9 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	rSample.m_RelativeNote	= 0;
 
 	if (s.m_LoopEnd - s.m_LoopStart > 2)
-		rSample.m_PlayMode	= MOD_PLAYMODE_LOOP;
+		rSample.m_PlayMode	= MOD_PLAYMODE_LOOP_FORWARD;
 	else
-		rSample.m_PlayMode	= MOD_PLAYMODE_NORMAL;
+		rSample.m_PlayMode	= MOD_PLAYMODE_ONE_SHOT;
 
 	return true;
 }

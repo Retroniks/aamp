@@ -325,11 +325,11 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 
 				// Looping
 				if (pXMSamples[j].m_Flags & 1)
-					rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
+					rSample.m_PlayMode = MOD_PLAYMODE_LOOP_FORWARD;
 				else if (pXMSamples[j].m_Flags & 2)
-					rSample.m_PlayMode = MOD_PLAYMODE_PINGPONG;
+					rSample.m_PlayMode = MOD_PLAYMODE_LOOP_PINGPONG;
 				else
-					rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
+					rSample.m_PlayMode = MOD_PLAYMODE_ONE_SHOT;
 			}
 			else
 				rSample.m_bValid = false;

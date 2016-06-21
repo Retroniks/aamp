@@ -112,9 +112,9 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 
 		// Looping
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_LOOP)
-			rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
+			rSample.m_PlayMode = MOD_PLAYMODE_LOOP_FORWARD;
 		else
-			rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
+			rSample.m_PlayMode = MOD_PLAYMODE_ONE_SHOT;
 
 		// Read sample data
 		rStream.Seek(F_SEEK_BEGIN, (fint(Sample.m_MemSegHigh) << 16 | fint(Sample.m_MemSegLow)) << 4);

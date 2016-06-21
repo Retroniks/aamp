@@ -46,12 +46,12 @@ void FModuleSample::Prepare()
 	}
 
 	// Sanity checks
-	if (m_PlayMode != MOD_PLAYMODE_NORMAL)
+	if (m_PlayMode != MOD_PLAYMODE_ONE_SHOT)
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
 			FLog::Warning("Invalid loop points, disable looping");
-			m_PlayMode = MOD_PLAYMODE_NORMAL;
+			m_PlayMode = MOD_PLAYMODE_ONE_SHOT;
 		}
 
 		if (m_LoopEnd > m_nSamples)
@@ -62,9 +62,9 @@ void FModuleSample::Prepare()
 	}
 
 	// Needed by linear interpolation
-	if (m_PlayMode == MOD_PLAYMODE_LOOP)
+	if (m_PlayMode == MOD_PLAYMODE_LOOP_FORWARD)
 		m_Waveform.PrepareForwardLoop(m_LoopStart, m_LoopEnd);
-	else if (m_PlayMode == MOD_PLAYMODE_PINGPONG)
+	else if (m_PlayMode == MOD_PLAYMODE_LOOP_PINGPONG)
 		m_Waveform.PreparePingPongLoop(m_LoopStart, m_LoopEnd);
 }
 
