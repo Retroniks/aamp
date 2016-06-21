@@ -14,9 +14,15 @@
 // ----------------------------------------------------------------
 FModuleSample::FModuleSample()
 {
-	m_bValid = false;
-	m_pData = nullptr;
 	m_nSamples = 0;
+	m_LoopStart = 0;
+	m_LoopEnd = 0;
+	m_FineTune = 0;
+	m_Volume = 0;
+	m_Panning = 0;
+	m_PlayMode = 0;
+	m_RelativeNote = 0;
+	m_bValid = false;
 }
 
 // ----------------------------------------------------------------
@@ -25,7 +31,6 @@ FModuleSample::FModuleSample()
 // ----------------------------------------------------------------
 FModuleSample::~FModuleSample()
 {
-	F_SAFEARRAYDELETE(m_pData);
 }
 
 // ----------------------------------------------------------------
@@ -34,7 +39,7 @@ FModuleSample::~FModuleSample()
 // ----------------------------------------------------------------
 void FModuleSample::Prepare()
 {
-	if (!m_bValid || !m_pData || m_nSamples == 0)
+	if (!m_bValid || m_nSamples == 0)
 	{
 		m_bValid = false;
 		return;
@@ -56,31 +61,11 @@ void FModuleSample::Prepare()
 		}
 	}
 
-	// This padding is needed by mixer interpolation
-	m_pData[m_nSamples] = m_pData[m_nSamples - 1];
-
+	// Needed by linear interpolation
 	if (m_PlayMode == MOD_PLAYMODE_LOOP)
-		m_pData[m_LoopEnd] = m_pData[m_LoopStart];
+		m_Waveform.PrepareForwardLoop(m_LoopStart, m_LoopEnd);
 	else if (m_PlayMode == MOD_PLAYMODE_PINGPONG)
-		m_pData[m_LoopEnd] = m_pData[m_LoopEnd - 1];
-}
-
-// ----------------------------------------------------------------
-// Function:	AllocateData
-// Description: N/A
-// ----------------------------------------------------------------
-bool FModuleSample::AllocateData()
-{
-	F_ASSERT(m_pData == nullptr);
-
-	if (m_nSamples == 0)
-		return true;
-
-	const int Padding = 1;
-
-	m_pData = new int16 [m_nSamples + Padding];
-
-	return m_pData != nullptr;
+		m_Waveform.PreparePingPongLoop(m_LoopStart, m_LoopEnd);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

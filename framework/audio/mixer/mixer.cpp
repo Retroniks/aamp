@@ -1,495 +1,107 @@
 // ----------------------------------------------------------------
-// File: mixer.cpp
+// File: mixer.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-// TODO: Better volume ramping code
-
-#include <framework/base/cpu/v128.h>
-#include <framework/base/math/math.h>
-#include <framework/audio/audiodrv.h>
-#include "mixerdsp.h"
 #include "mixer.h"
-
-// Precision
-const int32		FracBits			= 24;
-const int32		FracMask			= (1UL << FracBits) - 1;
-const int32		RateHackBits		= 32;
-
-// Volume Bits
-const int32		VolumeBits 			= 7;
-
-// Volume Ramping
-const int32		RampBits			= 4;
-const int32		RampSteps			= 1 << RampBits;
-const int32		RampSampleThreshold	= 5000;
-const int32		RampVolumeThreshold	= 20;
-
-FVoiceMixer* FVoice::ms_pMixer = nullptr;
+#include "voice.h"
 
 // ----------------------------------------------------------------
-// Function:	SampleMonoData
-// Description: Sample from a mono signal. Supports interpolation
-// ----------------------------------------------------------------
-F_FORCEINLINE void SampleMonoData(int32& rOutput, const int16* pData, const int64& Position)
-{
-#ifdef MIXER_INTERPOLATION
-	int32 iSample	= int32(Position >> FracBits);
-	int32 Weight	= int32(Position & FracMask);
-	int32 Data0		= pData[iSample];
-	int32 Data1		= pData[iSample + 1];
-
-	rOutput = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
-#else
-	rOutput = pData[Position >> FracBits];
-#endif
-}
-
-#ifdef MIXER_VOLUME_RAMPING
-
-// ----------------------------------------------------------------
-// Function:	EnableRamping
+// Function:	FMixer
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::EnableRamping()
+FMixer::FMixer() : m_MasterSubmixVoice(nullptr)
 {
-	m_bRamping = true;
-	m_RampStep = 1;
-}
-
-// ----------------------------------------------------------------
-// Function:	EnableRetrigRamping
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::EnableRetrigRamping()
-{
-	if (m_bRamping)
-		return;
-
-	// Stereo sample?
-	int16 Data = m_pData[m_Position >> FracBits];
-
-	if (FMath::Abs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-		FMath::Abs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
-		EnableRamping();
-}
-
-#endif
-
-// ----------------------------------------------------------------
-// Function:	FVoice
-// Description: N/A
-// ----------------------------------------------------------------
-FVoice::FVoice()
-{
-	m_bEnabled	= false;
-	m_bReverse	= false;
-	m_Volume	= 128;
-	m_VolumeL	= 128;
-	m_VolumeR	= 128;
-	m_Pan		= 0;
-	m_Position	= 0;
-	m_LoopStart = 0;
-	m_LoopEnd	= 0;
-	m_PlayMode	= PLAYMODE_NORMAL;
-	m_pData		= nullptr;
-
-#ifdef MIXER_DSP
-	m_pDSP	= nullptr;
-#endif
-
-#ifdef MIXER_VOLUME_RAMPING
-	m_bRamping	= false;
-	m_RampStep	= 1;
-	m_LastLOutput = 0;
-	m_LastROutput = 0;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	~FVoice
-// Description: N/A
-// ----------------------------------------------------------------
-FVoice::~FVoice()
-{
-#ifdef MIXER_DSP
-	F_SAFEDELETE(m_pDSP);
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	Enable
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::Enable()
-{
-	if (!m_pData)
-		return;
-
-	m_bEnabled = true;
-	m_bReverse = false;
-
-#ifdef MIXER_VOLUME_RAMPING
-	EnableRetrigRamping();
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	Disable
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::Disable()
-{
-#ifdef MIXER_DSP
-	if (m_pDSP)
-	{
-		if (!m_pDSP->IsDone(int(m_Position >> FracBits), m_DataLength))
-			return;
-
-		m_pDSP->Reset();
-	}
-#endif
-
-	m_bEnabled = false;
-
-#ifdef MIXER_VOLUME_RAMPING
-	m_LastLOutput = 0;
-	m_LastROutput = 0;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	ForceDisable
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::ForceDisable()
-{
-	m_bEnabled = false;
-
-#ifdef MIXER_DSP
-	if (m_pDSP)
-		m_pDSP->Reset();
-#endif
-
-#ifdef MIXER_VOLUME_RAMPING
-	m_LastLOutput = 0;
-	m_LastROutput = 0;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	GetPosition
-// Description: N/A
-// ----------------------------------------------------------------
-int32 FVoice::GetPosition() const
-{
-	return int32(m_Position >> FracBits);
-}
-
-// ----------------------------------------------------------------
-// Function:	ResetPosition
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::ResetPosition()
-{
-	m_Position = 0;
-
-#ifdef MIXER_VOLUME_RAMPING
-	EnableRetrigRamping();
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	SetVolume
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetVolume(int Volume)
-{
-#ifdef MIXER_VOLUME_RAMPING
-	if (FMath::Abs(m_Volume - Volume) > RampVolumeThreshold)
-		EnableRamping();
-#endif
-
-	m_Volume = Volume;
-	m_VolumeL = m_Volume * (64 - m_Pan) >> 6;
-	m_VolumeR = m_Volume * (64 + m_Pan) >> 6;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPan
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetPan(int Pan)
-{
-#ifdef MIXER_VOLUME_RAMPING
-	if (FMath::Abs(m_Pan - Pan) > RampVolumeThreshold)
-		EnableRamping();
-#endif
-
-	m_Pan = Pan;
-	m_VolumeL = m_Volume * (64 - m_Pan) >> 6;
-	m_VolumeR = m_Volume * (64 + m_Pan) >> 6;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetEffect
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetEffect(FMixerDSP* pEffect)
-{
-#ifdef MIXER_DSP
-	m_pDSP = pEffect;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	SetData
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetData(const int16* pData0, const int16* pData1, int Length)
-{
-	m_pData = pData0;
-	m_DataLength = Length;
-	m_ScaledDataLength = int64(m_DataLength) << FracBits;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetLoopParams
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetLoopParams(int Start, int End)
-{
-	m_LoopStart = Start;
-	m_LoopEnd = End;
-	m_ScaledLoopStart = int64(m_LoopStart) << FracBits;
-	m_ScaledLoopEnd = int64(m_LoopEnd) << FracBits;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPosition
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetPosition(uint32 Position)
-{
-	if (Position >= m_DataLength)
-		return;
-
-	m_Position = int64(Position) << FracBits;
-
-#ifdef MIXER_VOLUME_RAMPING
-	EnableRetrigRamping();
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	SetSampleRate
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetSampleRate(uint32 SampleRate)
-{
-	//m_Speed = (int64(SampleRate) << FracBits) / GetFormat().m_SampleRate;
-	m_Speed = int32(SampleRate * ms_pMixer->m_SampleRateFactor >> RateHackBits); // Speed hack
-}
-
-// ----------------------------------------------------------------
-// Function:	GetStereoData
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::GetStereoData(int32& LOutput, int32& ROutput)
-{
-	// Mono Data
-	int32 Data;
-	SampleMonoData(Data, m_pData, m_Position);
-
-	LOutput = Data * m_VolumeL; // Apply Volume and Pan
-	ROutput = Data * m_VolumeR; // Apply Volume and Pan
-
-#ifdef MIXER_VOLUME_RAMPING
-	if (m_bRamping)
-	{
-		// Interpolate
-		LOutput = m_LastLOutput + ((LOutput - m_LastLOutput) * m_RampStep >> RampBits);
-		ROutput = m_LastROutput + ((ROutput - m_LastROutput) * m_RampStep >> RampBits);
-
-		if (++m_RampStep >= RampSteps)
-		{
-			m_LastLOutput = LOutput;
-			m_LastROutput = ROutput;
-			m_bRamping = false;
-		}
-	}
-	else
-	{
-		m_LastLOutput = LOutput;
-		m_LastROutput = ROutput;
-	}
-#endif
-
-	Step();
-}
-
-// ----------------------------------------------------------------
-// Function:	Step
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::Step()
-{
-	if (m_PlayMode == PLAYMODE_NORMAL)
-	{
-		// Normal Playback
-		m_Position += m_Speed;
-
-		if (m_Position >= m_ScaledDataLength)
-			Disable();
-	}
-	else if (m_PlayMode == PLAYMODE_LOOP)
-	{
-		// Looped Playback
-		m_Position += m_Speed;
-
-		while (m_Position >= m_ScaledLoopEnd)
-			m_Position -= m_ScaledLoopEnd - m_ScaledLoopStart;
-	}
-	else// if (m_PlayMode == EPlayMode_PingPong)
-	{
-		// Ping-Pong Looped Playback
-		if (m_bReverse)
-		{
-			m_Position -= m_Speed;
-
-			if (m_Position < m_ScaledLoopStart)
-			{
-				m_Position = m_ScaledLoopStart + (m_ScaledLoopStart - m_Position);
-				m_bReverse = !m_bReverse;
-			}
-		}
-		else
-		{
-			m_Position += m_Speed;
-
-			if (m_Position >= m_ScaledLoopEnd)
-			{
-				m_Position = m_ScaledLoopEnd - (m_Position - m_ScaledLoopEnd);
-				m_bReverse = !m_bReverse;
-			}
-		}
-	}
-
-//	if (m_bEnabled && (m_Position < 0 || (m_Position >> FracBits) >= m_DataLength))
-//		F_BREAKPOINT;
-}
-
-
-
-// ----------------------------------------------------------------
-// Function:	FVoicePool
-// Description: N/A
-// ----------------------------------------------------------------
-FVoicePool::FVoicePool(int nVoices)
-{
-	F_ASSERT(nVoices > 0);
-
-	m_pVoices = new FVoice [nVoices];
-	m_nVoices = nVoices;
-	m_Gain = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	~FVoicePool
-// Description: N/A
-// ----------------------------------------------------------------
-FVoicePool::~FVoicePool()
-{
-	F_SAFEARRAYDELETE(m_pVoices);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetFreeVoiceIndex
-// Description: N/A
-// ----------------------------------------------------------------
-int FVoicePool::GetFreeVoiceIndex()
-{
-	for (int i = 0; i < m_nVoices; i++)
-		if (!m_pVoices[i].IsEnabled())
-			return i;
-
-	return 0;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	FVoiceMixer
-// Description: N/A
-// ----------------------------------------------------------------
-FVoiceMixer::FVoiceMixer()
-{
+	m_pMusicCallback = nullptr;
 	m_SampleRateFactor = 0;
+	m_SampleRate = 0;
+	m_nChannels = 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	~FVoiceMixer
+// Function:	~FMixer
 // Description: N/A
 // ----------------------------------------------------------------
-FVoiceMixer::~FVoiceMixer()
+FMixer::~FMixer()
 {
 }
-//#include <framework/base/timer.h>
-//fp32 g_DebugMixTime;
+
 // ----------------------------------------------------------------
-// Function:	MixStereo
-// Description: Stereo mixing
+// Function:	Initialize
+// Description: N/A
 // ----------------------------------------------------------------
-void FVoiceMixer::MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVoices)
+void FMixer::Initialize(int nFrames, int nChannels, int SampleRate)
 {
-//	FTimer T;
-//	T.Start();
+	F_ASSERT(nChannels == 2);
 
-	int32 LData, RData;
-	int32* pOut;
+	m_nChannels = nChannels;
+	m_SampleRate = SampleRate;
+	m_MusicCounter = 0;
+	m_MixBuffer.SetNum(nFrames * nChannels);
+}
 
-	for (int i = 0; i < nVoices; i++)
+// ----------------------------------------------------------------
+// Function:	Mix
+// Description: N/A
+// ----------------------------------------------------------------
+const int32* FMixer::Mix(int nFrames)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	const int nSamples = nFrames * m_nChannels;
+	F_ASSERT(nSamples <= m_MixBuffer.GetNum());
+
+	int32* pMixBuffer = m_MixBuffer.GetPtr();
+
+	// Render music
+	if (m_pMusicCallback)
 	{
-		if (pVoices[i].m_bEnabled)
+		// Sample Rate -> BPM conversion
+		m_MusicCounter += nFrames * m_pMusicCallback->GetTempo() << 1;
+
+		if (m_MusicCounter >= m_SampleRate * 5)
 		{
-#ifdef MIXER_ZEROVOL_OPT
-#	ifdef MIXER_VOLUME_RAMPING
-			if (!pVoices[i].m_bRamping && !pVoices[i].m_Volume)
-#	else
-			if (!pVoices[i].m_Volume)
-#	endif
-			{
-				for (int j = 0; j < Length; j += 2)
-					pVoices[i].Step();
-				continue;
-			}
-#endif
-			pOut = pOutput;
-
-			for (int j = 0; j < Length; j += 2)
-			{
-				pVoices[i].GetStereoData(LData, RData);
-				*pOut++ += LData;
-				*pOut++ += RData;
-
-				if (!pVoices[i].m_bEnabled)
-					break;
-			}
+			m_MusicCounter -= m_SampleRate * 5;
+			m_pMusicCallback->RenderTick();
 		}
 	}
 
-//	g_DebugMixTime = T.Stop();
+	// Make silence
+	FMemory::Zero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
+
+	// Mix master voice
+	m_MasterSubmixVoice.Mix(pMixBuffer, nFrames, m_nChannels, m_SampleRate);
+
+	return pMixBuffer;
 }
 
+//// ----------------------------------------------------------------
+//// Function:	CreateVoice
+//// Description: N/A
+//// ----------------------------------------------------------------
+//FVoice* FMixer::CreateVoice()
+//{
+//	return new FVoice;
+//}
+//
+//// ----------------------------------------------------------------
+//// Function:	CreateSubmixVoice
+//// Description: N/A
+//// ----------------------------------------------------------------
+//FSubmixVoice* FMixer::CreateSubmixVoice()
+//{
+//	return new FSubmixVoice;
+//}
+
 // ----------------------------------------------------------------
-// Function:	Init
+// Function:	SetMusicCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoiceMixer::Init(int nSamples, int SampleRate)
+void FMixer::SetMusicCallback(FMusicCallback* pMusicCallback)
 {
-	m_MixBuffer.SetNum(nSamples);
-	m_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / SampleRate;
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	FVoice::ms_pMixer = this; // HACK
+	m_MusicCounter = 0;
+	m_pMusicCallback = pMusicCallback;
 }

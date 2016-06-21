@@ -30,7 +30,7 @@ public:
 	virtual FVoicePool* CreateVoicePool(int nChannels) override;
 	virtual bool DestroyVoicePool(FVoicePool*) override;
 
-	virtual void SetMusic(FMusic*) override;
+	virtual void SetBGMCallback(FMusicCallback*) override;
 
 	virtual FAudioDriverInfo GetInfo() const override;
 
@@ -43,8 +43,8 @@ public:
 
 private:
 	FArrayPOD<FVoicePool*>	m_VoicePools;
-	FVoiceMixer m_Mixer;
-	FMusic* m_pMusic;
+	FMixer m_Mixer;
+	FMusicCallback* m_pMusic;
 	FMutex m_Mutex;
 
 	int32 m_SampleRate;
@@ -80,7 +80,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 {
 	Uninstall();
 
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	for (int i = 0; i < m_VoicePools.GetNum(); i++)
 		delete m_VoicePools[i];
@@ -116,7 +116,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
 
 	// Initialize Mixer
 	m_SampleRate = AudioSpecObtained.rate;
-	m_Mixer.Init(AudioSpecObtained.samples * GetNumChannels(), m_SampleRate);
+	m_Mixer.Initialize(AudioSpecObtained.samples * GetNumChannels(), m_SampleRate);
 
 	// Start stream
 	SDL_PauseAudio(false);
@@ -143,7 +143,7 @@ void FAudioDriver_SDL::Uninstall()
 FVoicePool* FAudioDriver_SDL::CreateVoicePool(int nChannels)
 {
 	FVoicePool* pVoicePool = new FVoicePool(nChannels);
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	
 	m_VoicePools.PushBack(pVoicePool);
 
@@ -160,7 +160,7 @@ bool FAudioDriver_SDL::DestroyVoicePool(FVoicePool* pVoicePool)
 
 	if (i > -1)
 	{
-		F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+		F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 		delete pVoicePool;
 		m_VoicePools.RemoveAtSwap(i);
@@ -172,10 +172,10 @@ bool FAudioDriver_SDL::DestroyVoicePool(FVoicePool* pVoicePool)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetMusic
+// Function:	SetBGMCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioDriver_SDL::SetMusic(FMusic* pCallback)
+void FAudioDriver_SDL::SetBGMCallback(FMusicCallback* pCallback)
 {
 	if (pCallback)
 		m_pMusic = pCallback;
@@ -243,17 +243,17 @@ void FAudioDriver_SDL::MixerCallback(int16* pOutput, int nFrames)
 	{
 		// Sample Rate -> BPM conversion
 		static int32 Counter;
-		Counter += nFrames * m_pMusic->GetBPM() << 1;
+		Counter += nFrames * m_pMusic->GetTempo() << 1;
 
 		if (Counter >= m_SampleRate * 5)
 		{
 			Counter -= m_SampleRate * 5;
-			m_pMusic->Tick();
+			m_pMusic->RenderTick();
 		}
 	}
 
 	// Number of samples
-	int nSamples = nFrames * GetNumChannels();
+	const int nSamples = nFrames * GetNumChannels();
 	F_ASSERT(nSamples <= m_Mixer.m_MixBuffer.GetNum());
 
 	int32* pMixBuffer = m_Mixer.m_MixBuffer.GetPtr();

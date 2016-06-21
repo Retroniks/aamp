@@ -101,13 +101,11 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		rSample.m_bValid		= true;
 		rSample.m_FineTune		= Sample.m_C4Freq & 0xFFFF;
 		rSample.m_Volume		= Sample.m_Volume;
-		rSample.m_Pan			= 128;
+		rSample.m_Panning		= 128;
 		rSample.m_LoopStart		= Sample.m_LoopStart;
 		rSample.m_LoopEnd		= Sample.m_LoopEnd;
 		rSample.m_nSamples		= Sample.m_Length;
 		rSample.m_RelativeNote	= 0;
-
-		rSample.AllocateData();
 
 		if (rSample.m_nSamples > 64000)
 			FLog::Warning("S3M: Sample length > 64000, non-standard S3M");
@@ -130,22 +128,29 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_16BIT)
 		{
 			// 16-bit sample data
-			rStream.Read(rSample.m_pData, 2 * rSample.m_nSamples);
+			FArrayPOD<int16> SampleData;
+			SampleData.SetNum(rSample.m_nSamples);
 
-			for (uint i = 0; i < rSample.m_nSamples; i++)
+			rStream.Read(SampleData.GetPtr(), rSample.m_nSamples * 2);
+
+			for (auto& rData : SampleData)
 			{
-				FByteSwapLEtoCPU(rSample.m_pData[i]);
-				rSample.m_pData[i] -= 0x8000;
+				FByteSwapLEtoCPU(rData);
+				rData = (uint16)rData - 0x8000;
 			}
 		}
 		else
 		{
 			// 8-bit unsigned sample data
-			rStream.Read(rSample.m_pData, rSample.m_nSamples);
+			FArrayPOD<int8> SampleData;
+			SampleData.SetNum(rSample.m_nSamples);
 
-			// Convert to signed int16
-			for (uint i = rSample.m_nSamples; i--;)
-				rSample.m_pData[i] = (((uint8*)rSample.m_pData)[i] - 0x80) << 8;
+			rStream.Read(SampleData.GetPtr(), rSample.m_nSamples);
+
+			for (auto& rData : SampleData)
+				rData = (uint8)rData - 0x80;
+
+			rSample.m_Waveform.Create(SampleData.GetPtr(), rSample.m_nSamples);
 		}
 	}
 	else

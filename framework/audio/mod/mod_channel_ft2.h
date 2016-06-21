@@ -875,7 +875,7 @@ public:
 			SetVolume(m_pSample->m_Volume);
 
 			if (m_pSong->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
-				SetPanning(m_pSample->m_Pan);
+				SetPanning(m_pSample->m_Panning);
 		}
 
 		// Wave control
@@ -916,7 +916,7 @@ public:
 			SetVolume(m_pSample->m_Volume);
 
 			if (m_pSong->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
-				SetPanning(m_pSample->m_Pan);
+				SetPanning(m_pSample->m_Panning);
 		}
 	}
 

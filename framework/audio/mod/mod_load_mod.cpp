@@ -139,11 +139,10 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	rSample.m_bValid		= true;
 	rSample.m_FineTune		= FineTune & 0xF;
 	rSample.m_Volume		= Volume;
-	rSample.m_Pan			= 128;
+	rSample.m_Panning		= 128;
 	rSample.m_LoopStart		= LoopStart * 2;
 	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
 	rSample.m_nSamples		= Length * 2;
-	rSample.m_pData			= nullptr;
 	rSample.m_RelativeNote	= 0;
 
 	if (rSample.m_nSamples == 0)
@@ -316,6 +315,8 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	}
 
 	// Read sample data
+	FArrayPOD<int8> SampleData;
+
 	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
 		FModuleSample& rSample = *m_Instruments[i].GetSample(0);
@@ -332,15 +333,14 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 				rSample.m_FineTune = rSample.m_FineTune * 256/16; // Positive
 		}
 
-		rSample.AllocateData();
+		SampleData.SetNum(rSample.m_nSamples);
+		SampleData.SetMemoryZero();
 
 		// Read data
-		const int nRead = (int)rStream.Read(rSample.m_pData, rSample.m_nSamples);
-		FMemory::Zero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
+		rStream.Read(SampleData.GetPtr(), rSample.m_nSamples);
 
-		// Convert to int16
-		for (uint j = rSample.m_nSamples; j--;)
-			rSample.m_pData[j] = ((int8*)rSample.m_pData)[j] << 8;
+		// Create waveform
+		rSample.m_Waveform.Create(SampleData.GetPtr(), rSample.m_nSamples);
 	}
 
 	// Set channel panning

@@ -7,24 +7,47 @@
 #pragma once
 
 #include <framework/base/concurrency/mutex.h>
-#include <framework/audio/audiodrv.h>
+#include <framework/audio/mixer/voicegroup.h>
+#include <framework/audio/mixer/mixer.h>
 #include "mod_replayer.h"
 
-class FModuleSong;
 class FVoicePool;
+class FModuleSong;
+class FAudioDriver;
 
 // ----------------------------------------------------------------
 // Class:		FModuleAudioReplayer
 // Description: N/A
 // ----------------------------------------------------------------
-class FModuleAudioReplayer : public FMusic
+class FModuleAudioReplayer : public FMusicCallback
 {
+	struct LChannelInfo
+	{
+		LChannelInfo()
+			: m_pVoice(nullptr)
+			, m_iVoice(0)
+			, m_Volume(-1)
+			, m_Panning(-1)
+			, m_SampleRate(-1)
+			, m_iInstrument(-1)
+			, m_iSample(-1)
+		{ }
+
+		FVoice* m_pVoice;
+		int m_iVoice;
+		int m_Volume;
+		int m_Panning;
+		int m_SampleRate;
+		int m_iInstrument;
+		int m_iSample;
+	};
+
 public:
 	FModuleAudioReplayer(FAudioDriver*);
 	~FModuleAudioReplayer();
 
 	// Play module
-	void Play(const FModuleSong*, int Flags);
+	bool Play(const FModuleSong*, int Flags);
 	// Stop module
 	void Stop();
 
@@ -36,19 +59,20 @@ public:
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
 	// Returns the voice for the specified channel. Remember to lock beforehand
-	const FVoice* GetVoice(int i) const;
+	const FVoice& GetVoice(int i) const;
 	// TEMP
 	const FMODFlow* GetFlow() const;
 
 	// Override from FMusic
-	virtual int	GetBPM() const override;
+	virtual int	GetTempo() const override;
 	// Override from FMusic
-	virtual void Tick() override;
+	virtual void RenderTick() override;
 
 private:
+	FArrayPOD<LChannelInfo> m_ChannelInfos;
 	FModuleReplayer m_Replayer;
 	FAudioDriver* m_pAudioDrv;
-	FVoicePool* m_pVoicePool;
+	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;
 	bool m_bPlaying;
 };

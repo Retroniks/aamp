@@ -88,8 +88,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	rSample.m_LoopEnd		= s.m_LoopEnd;
 	rSample.m_FineTune		= s.m_FineTune & 0xF;
 	rSample.m_Volume		= s.m_Volume;
-	rSample.m_Pan			= 128;
-	rSample.m_pData			= nullptr;
+	rSample.m_Panning		= 128;
 	rSample.m_RelativeNote	= 0;
 
 	if (s.m_LoopEnd - s.m_LoopStart > 2)
@@ -221,6 +220,9 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		rStream.Seek(F_SEEK_CURRENT, h.m_CommentSize);
 
 	// Load samples
+	FArrayPOD<int8> SampleData8;
+	FArrayPOD<int16> SampleData16;
+
 	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
 		FModuleSample& rSample = *m_Instruments[i].GetSample(0);
@@ -228,30 +230,31 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		if (rSample.m_nSamples == 0)
 			continue;
 
-		rSample.AllocateData();
-
 		// Read
 		if (bSample16Bit[i])
 		{
 			// 16-bit
-			uint16 Data;
+			SampleData16.SetNum(rSample.m_nSamples);
+			rStream.Read(SampleData16.GetPtr(), rSample.m_nSamples * 2);
 
-			for (uint j = 0; j < rSample.m_nSamples; j++)
+			for (auto& rData : SampleData16)
 			{
-				rStream.ReadLE(Data);
-				rSample.m_pData[j] = Data - 0x8000;
+				FByteSwapLEtoCPU(rData);
+				rData = (uint16)rData - 0x8000;
 			}
+
+			rSample.m_Waveform.Create(SampleData16.GetPtr(), rSample.m_nSamples);
 		}
 		else
 		{
 			// 8-bit
-			uint8 Data;
+			SampleData8.SetNum(rSample.m_nSamples);
+			rStream.Read(SampleData8.GetPtr(), rSample.m_nSamples);
 
-			for (uint j = 0; j < rSample.m_nSamples; j++)
-			{
-				rStream.Read(&Data, 1);
-				rSample.m_pData[j] = (Data - 0x80) << 8;
-			}
+			for (auto& rData : SampleData8)
+				rData = (uint8)rData - 0x80;
+
+			rSample.m_Waveform.Create(SampleData8.GetPtr(), rSample.m_nSamples);
 		}
 	}
 

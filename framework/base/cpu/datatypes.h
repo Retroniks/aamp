@@ -46,6 +46,11 @@
 	typedef int32								pint;
 #endif
 
+typedef int8									sint8;
+typedef int16									sint16;
+typedef int32									sint32;
+typedef int64									sint64;
+
 typedef unsigned int            				uint;
 typedef int										bint;
 typedef int64									fint;

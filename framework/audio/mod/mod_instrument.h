@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/audio/mixer/waveform.h>
 #include "mod_constants.h"
 
 // ----------------------------------------------------------------
@@ -19,18 +20,17 @@ public:
 	~FModuleSample();
 
 	void Prepare();
-	bool AllocateData();
 
-	bool m_bValid;
-	int8 m_RelativeNote;
-	int32 m_FineTune;		// Value depends on mod type
-	uint8 m_Pan;			// 0 - 255
-	uint8 m_Volume;			// 0 - 64
-	uint8 m_PlayMode;		// Normal, Loop, Ping-Pong Loop
+	FWaveform m_Waveform;
+	uint32 m_nSamples;
 	uint32 m_LoopStart;
 	uint32 m_LoopEnd;
-	uint32 m_nSamples;
-	int16* m_pData;
+	sint32 m_FineTune;		// Value depends on mod type
+	uint8 m_Volume;			// 0 - 64
+	uint8 m_Panning;		// 0 - 255
+	uint8 m_PlayMode;		// Normal, Loop, Ping-Pong Loop
+	sint8 m_RelativeNote;
+	bool m_bValid;
 };
 
 // ----------------------------------------------------------------

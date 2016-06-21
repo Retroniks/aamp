@@ -144,7 +144,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 {
 	F_ASSERT(Size > 0);
 
-	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(*g_pMemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -196,7 +196,7 @@ static void DebugFree(void* pPtr, bool bArray)
 	if (pPtr == nullptr)
 		return;
 
-	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(*g_pMemMutex);
 
 	SMemoryBlock* pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -320,7 +320,7 @@ void NMemoryManager::GetMemoryStats(SMemoryStats& rStats)
 // ----------------------------------------------------------------
 int NMemoryManager::DumpAllocations()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(*g_pMemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -355,7 +355,7 @@ int NMemoryManager::DumpAllocations()
 // ----------------------------------------------------------------
 bool NMemoryManager::ValidateMemory()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, g_pMemMutex);
+	F_CRITICAL_SECTION_SCOPE(*g_pMemMutex);
 
 	SMemoryBlock* pCurrentBlock = g_pFirst;
 

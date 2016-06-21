@@ -6,151 +6,60 @@
 
 #pragma once
 
-#include <framework/base/base.h>
 #include <framework/base/container/array.h>
-#include <framework/audio/audiodrv.h>
+#include <framework/base/concurrency/mutex.h>
+#include "submixvoice.h"
 
-#define MIXER_INTERPOLATION
-#define MIXER_VOLUME_RAMPING
-#define MIXER_ZEROVOL_OPT
-//#define MIXER_DSP
-
-class FMixerDSP;
-class FVoiceMixer;
+class FVoice;
 
 // ----------------------------------------------------------------
-// Class:		FVoice
-// Description: N/A
+// Class:		FMusicCallback
+// Description: Callback for background music playback
 // ----------------------------------------------------------------
-class FVoice
+class FMusicCallback
 {
-	friend class FAudioDriver;
-	friend class FVoiceMixer;
-
 public:
-	enum EPlayMode
-	{
-		PLAYMODE_NORMAL	= 0,
-		PLAYMODE_LOOP,
-		PLAYMODE_PINGPONG
-	};
-
-	FVoice();
-	~FVoice();
-
-	void					Enable();
-	void					Disable();
-	void					ForceDisable();
-
-	void					ResetPosition();
-	void					SetPlayMode(EPlayMode p)											{ m_PlayMode = p; }
-	void					SetLoopParams(int Start, int End);
-	void					SetVolume(int);
-	void					SetPan(int);
-	void					SetSampleRate(uint32);
-	void					SetPosition(uint32);
-	void					SetEffect(FMixerDSP*);
-	void					SetData(const int16* pData0, const int16* pData1, int Length);
-
-	bool					IsEnabled()													const	{ return m_bEnabled; }
-	const int16*			GetData()													const	{ return m_pData; }
-	int32					GetDataLength()												const	{ return m_DataLength; }
-	uint8					GetVolume()													const	{ return m_Volume; }
-	int8					GetPan()													const	{ return m_Pan; }
-	int32					GetPosition()												const;
-
-private:
-	void					GetMonoData(int32&);
-	void					GetStereoData(int32&, int32&);
-	void					Step();
-
-private:
-	bool					m_bEnabled;
-	bool					m_bReverse;			// True if the sample is playing backwards
-	int8					m_Pan;				// -64 - 64, 0 = center
-	uint8					m_Volume;			// 0 - 255, 128 = natural
-	uint8					m_PlayMode;			// Normal, Loop, Ping-Pong Loop
-	int32					m_LoopStart;
-	int32					m_LoopEnd;
-	int64					m_Position;
-	int32					m_Speed;
-	uint32					m_DataLength;
-	const int16*			m_pData;
-
-	// Internal
-	uint16					m_VolumeL;			// Left volume; Calculated from m_Volume and m_Pan
-	uint16					m_VolumeR;			// Right volume
-	int64					m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
-	int64					m_ScaledLoopStart;
-	int64					m_ScaledLoopEnd;
-
-#ifdef MIXER_VOLUME_RAMPING
-	void					EnableRamping();
-	void					EnableRetrigRamping();
-
-	bool					m_bRamping;
-	uint8					m_RampStep;
-	int32					m_LastLOutput;
-	int32					m_LastROutput;
-#endif
-
-#ifdef MIXER_DSP
-	FMixerDSP*				m_pDSP;
-#endif
-
-public:
-	static FVoiceMixer*		ms_pMixer;
+	virtual ~FMusicCallback() { }
+	// Returns the number of beats per minute. 125 BPM equals 50 hz
+	virtual int	GetTempo() const pure;
+	// Called for each tick
+	virtual void RenderTick() pure;
 };
 
 // ----------------------------------------------------------------
-// Class:		FVoicePool
+// Class:		FMixer
 // Description: N/A
 // ----------------------------------------------------------------
-class FVoicePool
+class FMixer
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FVoicePool);
+public:
+	FMixer();
+	~FMixer();
+
+	// Initialize mixer
+	void Initialize(int nFrames, int nChannels, int SampleRate);
+	// Mix audio
+	const int32* Mix(int nFrames);
+
+	// Create a new voice
+	FVoice* CreateVoice();
+	// Create a new sub-mix voice
+	FSubmixVoice* CreateSubmixVoice();
+	// Set music callback, nullptr to disable
+	void SetMusicCallback(FMusicCallback*);
+
+	// Returns the sample rate
+	int GetSampleRate() const { return m_SampleRate; }
+	// Returns the master sub-mix voice
+	FSubmixVoice& GetMasterSubmixVoice() { return m_MasterSubmixVoice; }
 
 public:
-	FVoicePool(int nVoices);
-	~FVoicePool();
-
-	void					SetDSP(FMixerDSP*);
-	void					SetGain(int Gain);
-
-	int						GetGain()													const	{ return m_Gain; }
-	int						GetNumVoices()												const	{ return m_nVoices; }
-	int						GetNumPlayingVoices()										const;
-	FVoice*					GetVoice(int i)														{ return m_pVoices+i; }
-	FVoice*					GetVoiceArray()														{ return m_pVoices; }
-	int						GetFreeVoiceIndex();
-
-private:
-	int16					m_Gain;
-	int16					m_nVoices;
-	FVoice*					m_pVoices;
-
-#ifdef MIXER_DSP
-	FMixerDSP*				m_pDSP;
-#endif
-};
-
-// ----------------------------------------------------------------
-// Class:		FVoiceMixer
-// Description: N/A
-// ----------------------------------------------------------------
-class FVoiceMixer
-{
-	typedef void (FVoiceMixer::*MixFunction)(int32* pOutput, int Length, FVoice* pVoices, int NumVoices);
-
-public:
-	FVoiceMixer();
-	~FVoiceMixer();
-
-	void Init(int nSamples, int SampleRate);
-	void MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVoices);
-	void ClipOutput();
-
-public:
-	uint64 m_SampleRateFactor;
 	FArrayPOD<int32> m_MixBuffer;
+	FMusicCallback* m_pMusicCallback;
+	FSubmixVoice m_MasterSubmixVoice;
+	FMutex m_Mutex;
+	uint64 m_SampleRateFactor;
+	int m_MusicCounter;
+	int m_SampleRate;
+	int m_nChannels;
 };

@@ -16,7 +16,7 @@ class FAudioDriver_Stub : public FAudioDriver
 	F_CLASS_DECLARE(FAudioDriver_Stub, FAudioDriver);
 
 public:
-	FAudioDriver_Stub() { m_VoiceMixer.Init(128, 44100); }
+	FAudioDriver_Stub() { m_VoiceMixer.Initialize(128, 44100); }
 	~FAudioDriver_Stub() { }
 
 	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override { return true; }
@@ -30,7 +30,7 @@ public:
 	virtual FAudioDriverInfo GetInfo() const override { return FAudioDriverInfo(); }
 
 private:
-	FVoiceMixer m_VoiceMixer;
+	FMixer m_VoiceMixer;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_Stub, "StubAudioDrv");

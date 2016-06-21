@@ -17,7 +17,7 @@ static FArray<FLog::LCallback*> s_LogCallbacks;
 // ----------------------------------------------------------------
 void FLog::AddCallback(LCallback* pCallback)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
 	s_LogCallbacks.PushBack(pCallback);
 }
 
@@ -27,7 +27,7 @@ void FLog::AddCallback(LCallback* pCallback)
 // ----------------------------------------------------------------
 void FLog::RemoveCallback(LCallback* pCallback)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
 	s_LogCallbacks.Remove(pCallback);
 }
 
@@ -37,7 +37,7 @@ void FLog::RemoveCallback(LCallback* pCallback)
 // ----------------------------------------------------------------
 void FLog::RemoveAllCallbacks()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
 	s_LogCallbacks.ClearAndDeallocate();
 }
 
@@ -124,7 +124,7 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 	const int nPostfixLength = bAppendNewline ? 1 : 0;
 	int nCharsWritten = 0;
 
-	F_CRITICAL_SECTION_SCOPE(FMutex, s_LogMutex);
+	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
 
 	static char pBuffer[BufferSize];
 

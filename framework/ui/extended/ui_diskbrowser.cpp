@@ -201,7 +201,7 @@ void FDiskBrowser::ScheduleListingJob()
 // ----------------------------------------------------------------
 void FDiskBrowser::OnListingFinished(FJob* pJob)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_ListingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_ListingMutex);
 
 	FFileListingJob* pListJob = (FFileListingJob*)pJob;
 	m_ListingResult.m_Subdirectories = pListJob->m_Subdirectories;
@@ -215,7 +215,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 // ----------------------------------------------------------------
 void FDiskBrowser::UpdateFromListingResult()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_ListingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_ListingMutex);
 
 	if (!m_ListingResult.m_bFresh)
 		return;

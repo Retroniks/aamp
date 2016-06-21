@@ -4,7 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <audio/audiodrv.h>
 #include <audio/mixer/mixer.h>
+#include <audio/mixer/voice.h>
 #include "mod_audioplayer.h"
 
 // ----------------------------------------------------------------
@@ -28,16 +30,25 @@ FModuleAudioReplayer::~FModuleAudioReplayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags)
+bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	Stop();
 
-	m_pVoicePool = m_pAudioDrv->CreateVoicePool(pModule->GetNumChannels());
-	m_Replayer.Load(pModule, Flags);
-	m_pAudioDrv->SetMusic(this);
+	if (!m_Replayer.Load(pModule, Flags)) {
+		return true;
+	}
+
+	FMixer& rMixer = m_pAudioDrv->GetMixer();
+	FSubmixVoice& rMasterVoice = rMixer.GetMasterSubmixVoice();
+
+	m_ChannelInfos.SetNum(pModule->GetNumChannels());
+	m_VoiceGroup.Create("Module Player", &rMasterVoice, pModule->GetNumChannels() * 2);
+	rMixer.SetMusicCallback(this);
 	m_bPlaying = true;
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -46,10 +57,11 @@ void FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags)
 // ----------------------------------------------------------------
 void FModuleAudioReplayer::Stop()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	m_pAudioDrv->DestroyVoicePool(m_pVoicePool);
-	m_pAudioDrv->SetMusic(nullptr);
+	m_pAudioDrv->GetMixer().SetMusicCallback(nullptr);
+	m_ChannelInfos.Clear();
+	m_VoiceGroup.Destroy();
 	m_bPlaying = false;
 }
 
@@ -57,9 +69,12 @@ void FModuleAudioReplayer::Stop()
 // Function:	GetVoice
 // Description: N/A
 // ----------------------------------------------------------------
-const FVoice* FModuleAudioReplayer::GetVoice(int i) const
+const FVoice& FModuleAudioReplayer::GetVoice(int i) const
 {
-	return m_pVoicePool->GetVoice(i);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	const int iVoice = i * 2 + m_ChannelInfos[i].m_iVoice;
+	return m_VoiceGroup.GetVoice(iVoice);
 }
 
 // ----------------------------------------------------------------
@@ -72,68 +87,91 @@ const FMODFlow* FModuleAudioReplayer::GetFlow() const
 }
 
 // ----------------------------------------------------------------
-// Function:	GetBPM
+// Function:	GetTempo
 // Description: N/A
 // ----------------------------------------------------------------
-int FModuleAudioReplayer::GetBPM() const
+int FModuleAudioReplayer::GetTempo() const
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	return m_Replayer.GetFlow()->GetBPM();
 }
 
 // ----------------------------------------------------------------
-// Function:	Tick
+// Function:	RenderTick
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioReplayer::Tick()
+void FModuleAudioReplayer::RenderTick()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	const FModuleSong* pModule = m_Replayer.GetSong();
 
-	// Play tick
+	// Render module tick
 	m_Replayer.RenderTick();
 
 	// Update voices
 	const auto& Events = m_Replayer.GetFlow()->GetEvents();
 	for (const FModuleEvent& Event : Events)
 	{
-		FVoice* pVoice = m_pVoicePool->GetVoice(Event.m_iChannel);
+		LChannelInfo& rChannelInfo = m_ChannelInfos[Event.m_iChannel];
 
 		switch (Event.m_Type)
 		{
+		case FModuleEvent::SAMPLE:
+		{
+			rChannelInfo.m_iInstrument = Event.m_Parameter0;
+			rChannelInfo.m_iSample = Event.m_Parameter1;
+			break;
+		}
 		case FModuleEvent::START:
 		{
-			pVoice->SetPosition(Event.m_Parameter0);
-			pVoice->Enable();
+			const FModuleSample* pSample = pModule->GetInstrumentRef(rChannelInfo.m_iInstrument).GetSample(rChannelInfo.m_iSample);
+
+			// Stop previous voice
+			if (rChannelInfo.m_pVoice)
+				rChannelInfo.m_pVoice->Stop();
+
+			// Get next voice
+			rChannelInfo.m_iVoice ^= 1;
+			rChannelInfo.m_pVoice = &m_VoiceGroup.GetVoice(Event.m_iChannel * 2 + rChannelInfo.m_iVoice);
+			F_ASSERT2(!rChannelInfo.m_pVoice->IsPlaying(), "Audio may click");
+
+			// Set parameters and start voice
+			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_Volume);
+			rChannelInfo.m_pVoice->SetPanning(rChannelInfo.m_Panning);
+			rChannelInfo.m_pVoice->SetWaveform(&pSample->m_Waveform, (FVoice::LPlayMode)pSample->m_PlayMode, pSample->m_LoopStart, pSample->m_LoopEnd);
+			rChannelInfo.m_pVoice->SetSampleRate(rChannelInfo.m_SampleRate);
+			rChannelInfo.m_pVoice->Start(Event.m_Parameter0);
 			break;
 		}
 		case FModuleEvent::STOP:
 		{
-			pVoice->Disable();
+			if (rChannelInfo.m_pVoice)
+			{
+				rChannelInfo.m_pVoice->Stop();
+				rChannelInfo.m_pVoice = nullptr;
+			}
 			break;
 		}
 		case FModuleEvent::RATE:
 		{
-			pVoice->SetSampleRate(Event.m_Parameter0);
-			break;
-		}
-		case FModuleEvent::SAMPLE:
-		{
-			const FModuleSample* pSample = pModule->GetInstrumentRef(Event.m_Parameter0).GetSample(Event.m_Parameter1);
-			pVoice->SetData(pSample->m_pData, nullptr, pSample->m_nSamples);
-			pVoice->SetPlayMode((FVoice::EPlayMode)pSample->m_PlayMode);
-			pVoice->SetLoopParams(pSample->m_LoopStart, pSample->m_LoopEnd);
+			rChannelInfo.m_SampleRate = Event.m_Parameter0;
+			if (rChannelInfo.m_pVoice)
+				rChannelInfo.m_pVoice->SetSampleRate(rChannelInfo.m_SampleRate);
 			break;
 		}
 		case FModuleEvent::VOLUME:
 		{
-			pVoice->SetVolume(Event.m_Parameter0);
+			rChannelInfo.m_Volume = Event.m_Parameter0;
+			if (rChannelInfo.m_pVoice)
+				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_Volume);
 			break;
 		}
 		case FModuleEvent::PANNING:
 		{
-			pVoice->SetPan(Event.m_Parameter0 * 128 / 255 - 64); // Convert 0 - 255 to -64 - 64
+			rChannelInfo.m_Panning = Event.m_Parameter0 * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64
+			if (rChannelInfo.m_pVoice)
+				rChannelInfo.m_pVoice->SetPanning(rChannelInfo.m_Panning);
 			break;
 		}
 		default:

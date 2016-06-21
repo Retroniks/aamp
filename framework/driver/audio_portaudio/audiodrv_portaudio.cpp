@@ -10,7 +10,6 @@
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
-#include <framework/audio/mixer/mixerdsp.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/audiodrv.h>
 
@@ -34,30 +33,18 @@ public:
 
 	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override;
 	virtual void Uninstall() override;
-
-	virtual FVoicePool* CreateVoicePool(int nChannels) override;
-	virtual bool DestroyVoicePool(FVoicePool*) override;
-
-	virtual void SetMusic(FMusic*) override;
-
+	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual FAudioDriverInfo GetInfo() const override;
 
-	int32 GetNumChannels() const;
-	int32 GetNumPlayingVoices() const;
-	int32 GetFramesFromTime(int ms) const;
-	int32 GetFramesFromTime(fp32 ms) const;
+	int GetNumChannels() const { return (int)m_Format; }
+	int GetFramesFromTime(int ms) const { return m_Mixer.GetSampleRate() * ms / 1000; }
+	int GetFramesFromTime(fp32 ms) const { return FMath::RoundInt(m_Mixer.GetSampleRate() * ms / 1000.0f); }
 
 	void MixerCallback(int16* pOutput, int nFrames);
 
 private:
-	FArrayPOD<FVoicePool*>	m_VoicePools;
-	FVoiceMixer m_Mixer;
-	FMusic* m_pMusic;
-	FMutex m_Mutex;
-
-	int32 m_SampleRate;
+	FMixer m_Mixer;
 	FAudioFormat m_Format;
-
 	PaStream* m_pStream;
 };
 
@@ -81,7 +68,6 @@ static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsi
 FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 {
 	m_pStream = nullptr;
-	m_SampleRate = 0;
 }
 
 // ----------------------------------------------------------------
@@ -91,13 +77,6 @@ FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 {
 	Uninstall();
-
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-
-	for (int i = 0; i < m_VoicePools.GetNum(); i++)
-		delete m_VoicePools[i];
-
-	m_VoicePools.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -106,14 +85,9 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 {
-	F_ASSERT2(Format == F_AUDIO_FMT_STEREO, "Only stereo format are supported.");
+	F_ASSERT2(Format == FAudioFormat::STEREO, "Only stereo format supported");
 
-	m_pMusic = nullptr;
 	m_Format = Format;
-
-#ifdef MIXER_DSP
-//	g_pGlobalPostEffect = nullptr;
-#endif
 
 	FLog::Info("[PortAudioDrv] Using '%s'", Pa_GetVersionText());
 
@@ -138,7 +112,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
 	StreamParams.suggestedLatency = SuggestedLatency > 0 ? SuggestedLatency / 1000.0 : pDeviceInfo->defaultLowOutputLatency;
 
-	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFrames, paClipOff | paDitherOff, PortAudioCallback, this);
+	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFrames, paDitherOff, PortAudioCallback, this);
 	if (Status != paNoError)
 	{
 		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error '%s'\n", Pa_GetErrorText(Status));
@@ -156,8 +130,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 
 	// Initialize mixer
-	m_SampleRate = FMath::RoundInt(pStreamInfo->sampleRate);
-	m_Mixer.Init(nSamples, m_SampleRate);
+	m_Mixer.Initialize(nFrames, GetNumChannels(), FMath::RoundInt(pStreamInfo->sampleRate));
 
 	// Start stream
 	Pa_StartStream(m_pStream);
@@ -174,100 +147,6 @@ void FAudioDriver_PortAudio::Uninstall()
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();
-
-	m_pMusic = nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateVoicePool
-// Description: N/A
-// ----------------------------------------------------------------
-FVoicePool* FAudioDriver_PortAudio::CreateVoicePool(int nChannels)
-{
-	FVoicePool* pVoicePool = new FVoicePool(nChannels);
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-	
-	m_VoicePools.PushBack(pVoicePool);
-
-	return pVoicePool;
-}
-
-// ----------------------------------------------------------------
-// Function:	DestroyVoicePool
-// Description: N/A
-// ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
-{
-	int i = m_VoicePools.Find(pVoicePool);
-
-	if (i > -1)
-	{
-		F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
-
-		delete pVoicePool;
-		m_VoicePools.RemoveAtSwap(i);
-
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetMusic
-// Description: N/A
-// ----------------------------------------------------------------
-void FAudioDriver_PortAudio::SetMusic(FMusic* pCallback)
-{
-	if (pCallback)
-		m_pMusic = pCallback;
-	else
-		m_pMusic = nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetFramesFromTime
-// Description: N/A
-// ----------------------------------------------------------------
-int32 FAudioDriver_PortAudio::GetFramesFromTime(int ms) const
-{
-	return m_SampleRate * ms / 1000;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetFramesFromTime
-// Description: N/A
-// ----------------------------------------------------------------
-int32 FAudioDriver_PortAudio::GetFramesFromTime(fp32 ms) const
-{
-	return FMath::RoundInt(m_SampleRate * ms / 1000.0f);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetNumChannels
-// Description: N/A
-// ----------------------------------------------------------------
-int32 FAudioDriver_PortAudio::GetNumChannels() const
-{
-	return (int)m_Format;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetNumPlayingVoices
-// Description: N/A
-// ----------------------------------------------------------------
-int32 FAudioDriver_PortAudio::GetNumPlayingVoices() const
-{
-	int n = 0;
-
-	for (int i = 0; i < m_VoicePools.GetNum(); i++)
-	{
-		for (int j = 0; j < m_VoicePools[i]->GetNumVoices(); j++)
-			if (m_VoicePools[i]->GetVoice(j)->IsEnabled())
-				n++;
-	}
-
-	return n;
 }
 
 // ----------------------------------------------------------------
@@ -276,50 +155,15 @@ int32 FAudioDriver_PortAudio::GetNumPlayingVoices() const
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 {
-	const int ClipMin = -0x8000;
-	const int ClipMax = 0x7FFF;
-	const int VolumeReduction = 2;
-
-	// Music player
-	if (m_pMusic)
-	{
-		// Sample Rate -> BPM conversion
-		static int32 Counter;
-		Counter += nFrames * m_pMusic->GetBPM() << 1;
-
-		if (Counter >= m_SampleRate * 5)
-		{
-			Counter -= m_SampleRate * 5;
-			m_pMusic->Tick();
-		}
-	}
-
-	// Number of samples
-	int nSamples = nFrames * GetNumChannels();
-	F_ASSERT(nSamples <= m_Mixer.m_MixBuffer.GetNum());
-
-	int32* pMixBuffer = m_Mixer.m_MixBuffer.GetPtr();
-	FVoicePool** ppVoicePools = m_VoicePools.GetPtr();
-
-	// Make silence
-	FMemory::Zero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
-
-	// Mix voice pools
-	m_Mutex.Lock();
-	for (int i = m_VoicePools.GetNum(); i--;)
-		m_Mixer.MixStereo(pMixBuffer, nSamples, ppVoicePools[i]->GetVoiceArray(), ppVoicePools[i]->GetNumVoices());
-	m_Mutex.Unlock();
+	// Mix
+	const int32* pMixBuffer = m_Mixer.Mix(nFrames);
 
 	// Fill output buffer
-#ifdef MIXER_DSP
-	for (int i = 0; i < nSamples; i++)
-		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> VolumeReduction, ClipMin, ClipMax);
-#else
-	int BitShift = VolumeReduction + /*VolumeBits*/7; // FIXME!!!
+	const int VolumeReduction = 10;
+	int nSamples = nFrames * GetNumChannels();
 
-	for (int i = 0; i < nSamples; i++)
-		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> BitShift, ClipMin, ClipMax);
-#endif
+	while (nSamples--)
+		*pOutput++ = *pMixBuffer++ >> VolumeReduction;
 }
 
 // ----------------------------------------------------------------
@@ -330,8 +174,7 @@ FAudioDriverInfo FAudioDriver_PortAudio::GetInfo() const
 {
 	FAudioDriverInfo Info;
 	Info.m_Format = m_Format;
-	Info.m_SampleRate = m_SampleRate;
-	Info.m_nPlayingVoices = GetNumPlayingVoices();
+	Info.m_SampleRate = m_Mixer.GetSampleRate();
 	return Info;
 }
 

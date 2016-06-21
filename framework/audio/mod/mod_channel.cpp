@@ -189,9 +189,9 @@ void FModuleChannel::ApplyMixerChanges(FMODFlow* pFlow)
 	{
 		if (!m_bMuted)
 		{
-			const int32 ChannelVolume = ComputeChannelVolume();				// 0 - 64
-			const int32 GlobalVolume = pFlow->GetGlobalVolume();			// 0 - 64
-			const int32 VoiceVolume = GlobalVolume * ChannelVolume >> 5;	// 0 - 128
+			const int ChannelVolume = ComputeChannelVolume();				// 0 - 64
+			const int GlobalVolume = pFlow->GetGlobalVolume();				// 0 - 64
+			const int VoiceVolume = GlobalVolume * ChannelVolume >> 5;		// 0 - 128
 
 			pFlow->AddEvent(FModuleEvent::VOLUME, m_iChannel, VoiceVolume, 0);
 		}

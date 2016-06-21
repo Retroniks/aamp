@@ -57,7 +57,7 @@ public:
 	static int RoundInt(fp64);
 	// Round to the smallest power-of-two that is greater than the specified value
 	static uint32 RoundNextPow2(uint32);
-	
+
 	// ----------------------------------------------------------------
 	// Arithmetic
 
@@ -65,6 +65,10 @@ public:
 	static fp32 Exp(fp32);
 	// e^x
 	static fp64 Exp(fp64);
+	// 2^x
+	static fp32 Exp2(fp32);
+	// 2^x
+	static fp64 Exp2(fp64);
 	// x^y
 	static fp32 Pow(fp32, fp32);
 	// x^y

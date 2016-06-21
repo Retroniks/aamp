@@ -20,7 +20,7 @@ struct XM_Sample
 	uint8	m_Volume;
 	int8	m_FineTune;
 	uint8	m_Flags;
-	uint8	m_Pan;
+	uint8	m_Panning;
 	uint8	m_RelativeNote;
 };
 
@@ -29,21 +29,6 @@ struct XM_EnvelopePoint
 	uint16	x;
 	uint16	y;
 };
-
-// ----------------------------------------------------------------
-// Function:	XM_DecompressSample
-// Description: N/A
-// ----------------------------------------------------------------
-static void XM_DecompressSample(FModuleSample& rSample)
-{
-	int16 PCM = 0;
-
-	for (uint32 i = 0; i < rSample.m_nSamples; i++)
-	{
-		PCM += rSample.m_pData[i];
-		rSample.m_pData[i] = PCM;
-	}
-}
 
 // ----------------------------------------------------------------
 // Function:	XM_ComputeEnvelopeTable
@@ -322,7 +307,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 			rStream.ReadLE(pXMSamples[j].m_Volume);
 			rStream.ReadLE(pXMSamples[j].m_FineTune);
 			rStream.ReadLE(pXMSamples[j].m_Flags);
-			rStream.ReadLE(pXMSamples[j].m_Pan);
+			rStream.ReadLE(pXMSamples[j].m_Panning);
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
 			rStream.Seek(F_SEEK_CURRENT, 23);
 
@@ -335,7 +320,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 				rSample.m_LoopEnd		= pXMSamples[j].m_LoopStart + pXMSamples[j].m_LoopLength;
 				rSample.m_FineTune		= pXMSamples[j].m_FineTune;
 				rSample.m_Volume		= pXMSamples[j].m_Volume;
-				rSample.m_Pan			= pXMSamples[j].m_Pan;
+				rSample.m_Panning		= pXMSamples[j].m_Panning;
 				rSample.m_RelativeNote	= pXMSamples[j].m_RelativeNote;
 
 				// Looping
@@ -351,47 +336,64 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		}
 
 		// Sample data
+		FArrayPOD<int8> SampleData8;
+		FArrayPOD<int16> SampleData16;
+
 		for (int j = 0; j < nSamples; j++)
 		{
 			if (pXMSamples[j].m_DataLength > 0)
 			{
-				int Bits = pXMSamples[j].m_Flags & 16 ? 16 : 8;
+				const bool bSample16Bit = (pXMSamples[j].m_Flags & 16) != 0;
 
 				FModuleSample& rSample = *rInstrument.GetSample(j);
 
-				if (Bits == 8)
-				{
-					// 8-bit sample data
-					rSample.m_nSamples = pXMSamples[j].m_DataLength;
-					rSample.AllocateData();
-
-					const int nRead = (int)rStream.Read(rSample.m_pData, rSample.m_nSamples);
-					FMemory::Zero(rSample.m_pData + nRead, rSample.m_nSamples - nRead);
-
-					// Convert to int16
-					for (uint i = rSample.m_nSamples; i--;)
-						rSample.m_pData[i] = ((int8*)rSample.m_pData)[i] << 8;
-				}
-				else
+				if (bSample16Bit)
 				{
 					// 16-bit sample data
 					rSample.m_nSamples = pXMSamples[j].m_DataLength >> 1;
-					rSample.AllocateData();
+					
+					SampleData16.SetNum(rSample.m_nSamples);
+					SampleData16.SetMemoryZero();
 
-					const int nRead = (int)rStream.Read(rSample.m_pData, 2 * rSample.m_nSamples);
-					FMemory::Zero(rSample.m_pData + nRead, 2 * rSample.m_nSamples - nRead);
+					rStream.Read(SampleData16.GetPtr(), 2 * rSample.m_nSamples);
 
-					// Byte swap
-					for (uint32 i = 0; i < rSample.m_nSamples; i++)
-						FByteSwapLEtoCPU(rSample.m_pData[i]);
+					// Byte swap and convert from delta to absolute
+					int16 PCM = 0;
+					for (auto& rData : SampleData16)
+					{
+						FByteSwapLEtoCPU(rData);
+						PCM += rData;
+						rData = PCM;
+					}
 
 					// Fix loop points in 16 bit
 					rSample.m_LoopStart >>= 1;
 					rSample.m_LoopEnd >>= 1;
-				}
 
-				// Convert to PCM data
-				XM_DecompressSample(rSample);
+					// Create waveform
+					rSample.m_Waveform.Create(SampleData16.GetPtr(), rSample.m_nSamples);
+				}
+				else
+				{
+					// 8-bit sample data
+					rSample.m_nSamples = pXMSamples[j].m_DataLength;
+
+					SampleData8.SetNum(rSample.m_nSamples);
+					SampleData8.SetMemoryZero();
+
+					rStream.Read(SampleData8.GetPtr(), rSample.m_nSamples);
+
+					// Convert from delta to absolute
+					int8 PCM = 0;
+					for (auto& rData : SampleData8)
+					{
+						PCM += rData;
+						rData = PCM;
+					}
+
+					// Create waveform
+					rSample.m_Waveform.Create(SampleData8.GetPtr(), rSample.m_nSamples);
+				}
 			}
 		}
 

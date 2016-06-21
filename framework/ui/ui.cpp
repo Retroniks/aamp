@@ -76,7 +76,7 @@ void FUserInterface::Clear()
 // ----------------------------------------------------------------
 void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	Update(pStyleSheet, &pCanvas->GetTextProcessor(), Viewport, InputState, StepInfo);
 	Paint(pStyleSheet, pCanvas, Viewport);
@@ -229,7 +229,7 @@ bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FShare
 	const FStringHash& EventName = Event->GetName();
 
 	// Acquire mutex
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	// Find the first event handler by searching upwards
 	FSharedPtr<FWidget> Widget = Target;
@@ -267,7 +267,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 		}
 		else if (FSystem::GetCallingThreadId() != m_ThreadId)
 		{
-			F_CRITICAL_SECTION_SCOPE(FMutex, m_QueuedWidgetEventsMutex);
+			F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
 
 			// Called synchronus event from worker thread. Queue for UI thread to fire
 			LQueuedWidgetEvent QueuedEvent;
@@ -316,7 +316,7 @@ bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FS
 // ----------------------------------------------------------------
 void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	if (InputEvent.IsScanCodeEvent())
 	{
@@ -786,7 +786,7 @@ bool FUserInterface::IsRectInvalidiated(const FCanvasRect& Rect)
 // ----------------------------------------------------------------
 void FUserInterface::SetRootWidget(const FSharedPtr<FWidget>& Widget)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	m_RootWidget = Widget;
 }
@@ -804,7 +804,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 		return;
 	}
 
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_Mutex);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	FSharedPtr<FWidget> PreviousFocusedWidget = m_FocusedWidget.Lock();
 	if (PreviousFocusedWidget != Widget)

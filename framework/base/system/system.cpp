@@ -118,7 +118,7 @@ void FSystem::RemoveSubsystem(FSubsystem* pSubsystem)
 // ----------------------------------------------------------------
 void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, *m_MessageMutex);
+	F_CRITICAL_SECTION_SCOPE(*m_MessageMutex);
 
 	for (int i = 0; i < m_Subsystems.GetNum(); i++)
 		m_Subsystems[i]->OnSystemMessage(Msg);

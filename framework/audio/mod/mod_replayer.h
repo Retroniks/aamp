@@ -18,10 +18,10 @@ struct FModuleEvent
 {
 	enum LType
 	{
+		SAMPLE,		// Set sample. Parameter0 = Instrument, Parameter1 = Sample
 		START,		// Start voice. Parameter0 = Sample offset
 		STOP,		// Stop voice. No parameters
 		RATE,		// Set sample rate. Parameter0 = Rate in Hz
-		SAMPLE,		// Set sample. Parameter0 = Instrument, Parameter1 = Sample
 		VOLUME,		// Set volume. Parameter0 = Volume
 		PANNING,	// Set panning. Parameter0 = Panning
 	};

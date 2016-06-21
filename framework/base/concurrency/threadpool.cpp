@@ -216,7 +216,7 @@ bool FThreadPool::TryWaitJob(int32 hJob)
 	if (m_bSingleThread || hJob == F_THREADPOOL_INVALID_JOB)
 		return true;
 
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_JobQueueMutex);
+	F_CRITICAL_SECTION_SCOPE(m_JobQueueMutex);
 	return IsConsumed(hJob);
 }
 
