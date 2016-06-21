@@ -22,13 +22,13 @@ public:
 	void Prepare();
 
 	FWaveform m_Waveform;
+	FWaveform::LPlayMode m_PlayMode;
 	uint32 m_nSamples;
 	uint32 m_LoopStart;
 	uint32 m_LoopEnd;
 	sint32 m_FineTune;		// Value depends on mod type
 	uint8 m_Volume;			// 0 - 64
 	uint8 m_Panning;		// 0 - 255
-	uint8 m_PlayMode;		// Normal, Loop, Ping-Pong Loop
 	sint8 m_RelativeNote;
 	bool m_bValid;
 };

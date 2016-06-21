@@ -838,7 +838,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_PlayMode != MOD_PLAYMODE_ONE_SHOT)
+		if (m_pSample->m_PlayMode != FWaveform::PLAYMODE_ONE_SHOT)
 		{
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;

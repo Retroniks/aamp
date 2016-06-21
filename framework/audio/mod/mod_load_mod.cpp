@@ -152,9 +152,9 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 		rSample.m_LoopEnd = rSample.m_nSamples;
 
 	if (LoopLength > 2)
-		rSample.m_PlayMode = MOD_PLAYMODE_LOOP_FORWARD;
+		rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
 	else
-		rSample.m_PlayMode = MOD_PLAYMODE_ONE_SHOT;
+		rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
 
 	return true;
 }
@@ -339,8 +339,8 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		// Read data
 		rStream.Read(SampleData.GetPtr(), rSample.m_nSamples);
 
-		// Create waveform
-		rSample.m_Waveform.Create(SampleData.GetPtr(), rSample.m_nSamples);
+		// Allocate waveform
+		rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 	}
 
 	// Set channel panning

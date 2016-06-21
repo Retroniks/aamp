@@ -325,11 +325,11 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 
 				// Looping
 				if (pXMSamples[j].m_Flags & 1)
-					rSample.m_PlayMode = MOD_PLAYMODE_LOOP_FORWARD;
+					rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
 				else if (pXMSamples[j].m_Flags & 2)
-					rSample.m_PlayMode = MOD_PLAYMODE_LOOP_PINGPONG;
+					rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_PINGPONG;
 				else
-					rSample.m_PlayMode = MOD_PLAYMODE_ONE_SHOT;
+					rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
 			}
 			else
 				rSample.m_bValid = false;
@@ -351,7 +351,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 				{
 					// 16-bit sample data
 					rSample.m_nSamples = pXMSamples[j].m_DataLength >> 1;
-					
+
 					SampleData16.SetNum(rSample.m_nSamples);
 					SampleData16.SetMemoryZero();
 
@@ -370,8 +370,8 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 					rSample.m_LoopStart >>= 1;
 					rSample.m_LoopEnd >>= 1;
 
-					// Create waveform
-					rSample.m_Waveform.Create(SampleData16.GetPtr(), rSample.m_nSamples);
+					// Allocate waveform
+					rSample.m_Waveform.Allocate(SampleData16.GetPtr(), rSample.m_nSamples);
 				}
 				else
 				{
@@ -391,8 +391,8 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 						rData = PCM;
 					}
 
-					// Create waveform
-					rSample.m_Waveform.Create(SampleData8.GetPtr(), rSample.m_nSamples);
+					// Allocate waveform
+					rSample.m_Waveform.Allocate(SampleData8.GetPtr(), rSample.m_nSamples);
 				}
 			}
 		}

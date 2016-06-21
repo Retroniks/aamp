@@ -92,9 +92,9 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	rSample.m_RelativeNote	= 0;
 
 	if (s.m_LoopEnd - s.m_LoopStart > 2)
-		rSample.m_PlayMode	= MOD_PLAYMODE_LOOP_FORWARD;
+		rSample.m_PlayMode	= FWaveform::PLAYMODE_LOOP_FORWARD;
 	else
-		rSample.m_PlayMode	= MOD_PLAYMODE_ONE_SHOT;
+		rSample.m_PlayMode	= FWaveform::PLAYMODE_ONE_SHOT;
 
 	return true;
 }
@@ -243,7 +243,8 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 				rData = (uint16)rData - 0x8000;
 			}
 
-			rSample.m_Waveform.Create(SampleData16.GetPtr(), rSample.m_nSamples);
+			// Allocate waveform
+			rSample.m_Waveform.Allocate(SampleData16.GetPtr(), rSample.m_nSamples);
 		}
 		else
 		{
@@ -254,7 +255,8 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 			for (auto& rData : SampleData8)
 				rData = (uint8)rData - 0x80;
 
-			rSample.m_Waveform.Create(SampleData8.GetPtr(), rSample.m_nSamples);
+			// Allocate waveform
+			rSample.m_Waveform.Allocate(SampleData8.GetPtr(), rSample.m_nSamples);
 		}
 	}
 

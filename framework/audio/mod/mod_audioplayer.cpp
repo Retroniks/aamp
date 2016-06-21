@@ -139,7 +139,7 @@ void FModuleAudioReplayer::RenderTick()
 			// Set parameters and start voice
 			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_Volume);
 			rChannelInfo.m_pVoice->SetPanning(rChannelInfo.m_Panning);
-			rChannelInfo.m_pVoice->SetWaveform(&pSample->m_Waveform, (FVoice::LPlayMode)pSample->m_PlayMode, pSample->m_LoopStart, pSample->m_LoopEnd);
+			rChannelInfo.m_pVoice->SetWaveform(&pSample->m_Waveform);
 			rChannelInfo.m_pVoice->SetSampleRate(rChannelInfo.m_SampleRate);
 			rChannelInfo.m_pVoice->Start(Event.m_Parameter0);
 			break;

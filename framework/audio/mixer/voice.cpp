@@ -52,11 +52,8 @@ FVoice::FVoice(FSubmixVoice* pSend, int MixingSampleRate)
 	m_ResumePosition = -1;
 	m_Speed = 0;
 	m_SampleRate = 0;
-	m_LoopStart = 0;
-	m_LoopEnd = 0;
 	m_Panning = 0;
 	m_Volume = 128;
-	m_PlayMode = PLAYMODE_ONE_SHOT;
 	m_Flags = 0;
 
 	m_InternalVolumeL = 128;
@@ -183,17 +180,11 @@ void FVoice::SetSampleRate(uint SampleRate)
 // Function:	SetWaveform
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::SetWaveform(const FWaveform* pWaveform, LPlayMode PlayMode, uint LoopStart, uint LoopEnd)
+void FVoice::SetWaveform(const FWaveform* pWaveform)
 {
-	if (PlayMode != PLAYMODE_ONE_SHOT)
-		F_ASSERT(LoopStart < LoopEnd);
-
-	m_PlayMode = PlayMode;
 	m_pWaveform = pWaveform;
-	m_LoopStart = LoopStart;
-	m_LoopEnd = LoopEnd;
-	m_ScaledLoopStart = int64(LoopStart) << FracBits;
-	m_ScaledLoopEnd = int64(LoopEnd) << FracBits;
+	m_ScaledLoopStart = int64(pWaveform->GetLoopStart()) << FracBits;
+	m_ScaledLoopEnd = int64(pWaveform->GetLoopEnd()) << FracBits;
 	m_ScaledDataLength = int64(pWaveform->GetNumSamples()) << FracBits;
 }
 
@@ -262,7 +253,7 @@ void FVoice::Mix(int32* pBuffer, int nFrames, int nChannels)
 // ----------------------------------------------------------------
 void FVoice::Step()
 {
-	if (m_PlayMode == PLAYMODE_ONE_SHOT)
+	if (m_pWaveform->GetPlayMode() == FWaveform::PLAYMODE_ONE_SHOT)
 	{
 		// Normal playback
 		m_Position += m_Speed;
@@ -270,7 +261,7 @@ void FVoice::Step()
 		if (m_Position >= m_ScaledDataLength)
 			m_Flags &= ~FLAG_PLAYING;
 	}
-	else if (m_PlayMode == PLAYMODE_LOOP_FORWARD)
+	else if (m_pWaveform->GetPlayMode() == FWaveform::PLAYMODE_LOOP_FORWARD)
 	{
 		// Looped playback
 		m_Position += m_Speed;
@@ -278,7 +269,7 @@ void FVoice::Step()
 		while (m_Position >= m_ScaledLoopEnd)
 			m_Position -= m_ScaledLoopEnd - m_ScaledLoopStart;
 	}
-	else// if (m_PlayMode == PLAYMODE_LOOP_PINGPONG)
+	else// if (m_pWaveform->GetPlayMode() == FWaveform::PLAYMODE_LOOP_PINGPONG)
 	{
 		// Ping-pong looped playback
 		if (m_Flags & FLAG_REVERSE)

@@ -112,9 +112,9 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 
 		// Looping
 		if (Sample.m_Flags & S3M_SAMPLEFLAG_LOOP)
-			rSample.m_PlayMode = MOD_PLAYMODE_LOOP_FORWARD;
+			rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
 		else
-			rSample.m_PlayMode = MOD_PLAYMODE_ONE_SHOT;
+			rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
 
 		// Read sample data
 		rStream.Seek(F_SEEK_BEGIN, (fint(Sample.m_MemSegHigh) << 16 | fint(Sample.m_MemSegLow)) << 4);
@@ -138,6 +138,9 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 				FByteSwapLEtoCPU(rData);
 				rData = (uint16)rData - 0x8000;
 			}
+
+			// Allocate waveform
+			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 		}
 		else
 		{
@@ -150,7 +153,8 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 			for (auto& rData : SampleData)
 				rData = (uint8)rData - 0x80;
 
-			rSample.m_Waveform.Create(SampleData.GetPtr(), rSample.m_nSamples);
+			// Allocate waveform
+			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 		}
 	}
 	else

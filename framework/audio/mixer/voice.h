@@ -32,13 +32,6 @@ class FVoice
 	FVoice(FSubmixVoice* pSend, int MixingSampleRate);
 
 public:
-	enum LPlayMode
-	{
-		PLAYMODE_ONE_SHOT,
-		PLAYMODE_LOOP_FORWARD,
-		PLAYMODE_LOOP_PINGPONG
-	};
-
 	~FVoice();
 
 	// Start voice at the specified offset
@@ -55,7 +48,7 @@ public:
 	// Set sample rate
 	void SetSampleRate(uint);
 	// Set waveform and looping parameters
-	void SetWaveform(const FWaveform*, LPlayMode, uint LoopStart, uint LoopEnd);
+	void SetWaveform(const FWaveform*);
 
 	// Returns true if currently playing
 	bool IsPlaying() const { return (m_Flags & FLAG_PLAYING) != 0; }
@@ -81,12 +74,9 @@ private:
 	sint64 m_ResumePosition;
 	sint32 m_Speed;
 	uint32 m_SampleRate;
-	uint32 m_LoopStart;
-	uint32 m_LoopEnd;
 	sint8 m_Panning;			// -64 - 64, 0 = center
 	uint8 m_Volume;				// 0 - 255, 128 = natural
 	uint8 m_Flags;
-	LPlayMode m_PlayMode : 8;
 
 	// Internal
 	uint16 m_InternalVolumeL;	// Left volume; Calculated from m_Volume and m_Panning
