@@ -19,6 +19,8 @@ class FVoice
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FVoice);
 
+	friend class FMixer;
+
 	enum LFlags
 	{
 		FLAG_PLAYING	= F_BIT(0), // Currently playing
@@ -26,6 +28,8 @@ class FVoice
 		FLAG_REVERSE	= F_BIT(2), // Is playing in reverse
 		FLAG_CAN_RESUME	= F_BIT(3), // Was stopped and can be resumed
 	};
+
+	FVoice(FSubmixVoice* pSend, int MixingSampleRate);
 
 public:
 	enum LPlayMode
@@ -35,7 +39,6 @@ public:
 		PLAYMODE_LOOP_PINGPONG
 	};
 
-	FVoice(FSubmixVoice* pSend);
 	~FVoice();
 
 	// Start voice at the specified offset
@@ -64,7 +67,7 @@ public:
 	int GetPosition() const;
 
 	// Mix audio
-	void Mix(int32* pBuffer, int nFrames, int nChannels, int MixingRate);
+	void Mix(int32* pBuffer, int nFrames, int nChannels);
 
 private:
 	// Step 
@@ -73,6 +76,7 @@ private:
 private:
 	FSubmixVoice* m_pSend;
 	FWaveform const* m_pWaveform;
+	uint64 m_MixingSampleRateRcp;
 	sint64 m_Position;
 	sint64 m_ResumePosition;
 	sint32 m_Speed;

@@ -42,9 +42,9 @@ public:
 	const int32* Mix(int nFrames);
 
 	// Create a new voice
-	FVoice* CreateVoice();
+	FVoice* CreateVoice(FSubmixVoice& rSend);
 	// Create a new sub-mix voice
-	FSubmixVoice* CreateSubmixVoice();
+	FSubmixVoice* CreateSubmixVoice(FSubmixVoice& rSend);
 	// Set music callback, nullptr to disable
 	void SetMusicCallback(FMusicCallback*);
 

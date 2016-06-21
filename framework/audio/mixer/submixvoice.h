@@ -18,13 +18,15 @@ class FSubmixVoice
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FSubmixVoice);
 
+	friend class FMixer;
 	friend class FVoice;
 
-public:
 	FSubmixVoice(FSubmixVoice* pSend);
+
+public:
 	~FSubmixVoice();
 
-	void Mix(int32* pBuffer, int nFrames, int nChannels, int MixingRate);
+	void Mix(int32* pBuffer, int nFrames, int nChannels);
 
 private:
 	void Add(FVoice*); 

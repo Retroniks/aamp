@@ -69,11 +69,11 @@ void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Mix(int32* pBuffer, int nFrames, int nChannels, int MixingRate)
+void FSubmixVoice::Mix(int32* pBuffer, int nFrames, int nChannels)
 {
 	for (auto& SubmixVoice : m_SubmixVoices)
-		SubmixVoice->Mix(pBuffer, nFrames, nChannels, MixingRate);
+		SubmixVoice->Mix(pBuffer, nFrames, nChannels);
 
 	for (auto& Voice : m_Voices)
-		Voice->Mix(pBuffer, nFrames, nChannels, MixingRate);
+		Voice->Mix(pBuffer, nFrames, nChannels);
 }

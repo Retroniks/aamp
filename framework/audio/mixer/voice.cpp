@@ -17,7 +17,7 @@
 // Precision
 const int32 FracBits = 24;
 const int32 FracMask = (1UL << FracBits) - 1;
-const int32 RateHackBits = 32;
+const int32 MixingSampleRateRcpBits = 32;
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoData
@@ -41,11 +41,13 @@ F_FORCEINLINE static void SampleMonoData(int32& rOutput, const int16* pData, con
 // Function:	FVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FVoice::FVoice(FSubmixVoice* pSend)
+FVoice::FVoice(FSubmixVoice* pSend, int MixingSampleRate)
 {
 	F_ASSERT(pSend != nullptr);
 
 	m_pSend = pSend;
+	m_pWaveform = nullptr;
+	m_MixingSampleRateRcp = (uint64(1) << (FracBits + MixingSampleRateRcpBits)) / MixingSampleRate;
 	m_Position = 0;
 	m_ResumePosition = -1;
 	m_Speed = 0;
@@ -170,7 +172,11 @@ void FVoice::SetPanning(int Panning)
 // ----------------------------------------------------------------
 void FVoice::SetSampleRate(uint SampleRate)
 {
-	m_SampleRate = SampleRate;
+	if (SampleRate != m_SampleRate)
+	{
+		m_SampleRate = SampleRate;
+		m_Speed = int32(SampleRate * m_MixingSampleRateRcp >> MixingSampleRateRcpBits);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -204,7 +210,7 @@ int32 FVoice::GetPosition() const
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::Mix(int32* pBuffer, int nFrames, int nChannels, int MixingRate)
+void FVoice::Mix(int32* pBuffer, int nFrames, int nChannels)
 {
 	F_ASSERT(nChannels == 2);
 
@@ -223,12 +229,8 @@ void FVoice::Mix(int32* pBuffer, int nFrames, int nChannels, int MixingRate)
 
 	const uint16 TargetVolumeL = bStopping ? 0 : (m_Volume * (64 - m_Panning) >> 6);
 	const uint16 TargetVolumeR = bStopping ? 0 : (m_Volume * (64 + m_Panning) >> 6);
-
-	m_Speed = (int64(m_SampleRate) << FracBits) / MixingRate;
-	//m_Speed = int32(SampleRate * ms_pMixer->m_SampleRateFactor >> RateHackBits); // Speed hack
-
-	int32 Data;
 	const int16* pWaveformData = m_pWaveform->GetPCM();
+	int32 Data;
 
 	while ((m_Flags & FLAG_PLAYING) && nFrames--)
 	{

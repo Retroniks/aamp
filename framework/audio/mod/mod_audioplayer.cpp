@@ -44,7 +44,7 @@ bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags)
 	FSubmixVoice& rMasterVoice = rMixer.GetMasterSubmixVoice();
 
 	m_ChannelInfos.SetNum(pModule->GetNumChannels());
-	m_VoiceGroup.Create("Module Player", &rMasterVoice, pModule->GetNumChannels() * 2);
+	m_VoiceGroup.Create("Module Player", rMixer, rMasterVoice, pModule->GetNumChannels() * 2);
 	rMixer.SetMusicCallback(this);
 	m_bPlaying = true;
 

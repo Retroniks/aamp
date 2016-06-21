@@ -71,28 +71,30 @@ const int32* FMixer::Mix(int nFrames)
 	FMemory::Zero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix master voice
-	m_MasterSubmixVoice.Mix(pMixBuffer, nFrames, m_nChannels, m_SampleRate);
+	m_MasterSubmixVoice.Mix(pMixBuffer, nFrames, m_nChannels);
 
 	return pMixBuffer;
 }
 
-//// ----------------------------------------------------------------
-//// Function:	CreateVoice
-//// Description: N/A
-//// ----------------------------------------------------------------
-//FVoice* FMixer::CreateVoice()
-//{
-//	return new FVoice;
-//}
-//
-//// ----------------------------------------------------------------
-//// Function:	CreateSubmixVoice
-//// Description: N/A
-//// ----------------------------------------------------------------
-//FSubmixVoice* FMixer::CreateSubmixVoice()
-//{
-//	return new FSubmixVoice;
-//}
+// ----------------------------------------------------------------
+// Function:	CreateVoice
+// Description: N/A
+// ----------------------------------------------------------------
+FVoice* FMixer::CreateVoice(FSubmixVoice& rSend)
+{
+	F_ASSERT(m_SampleRate > 0);
+	return new FVoice(&rSend, m_SampleRate);
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateSubmixVoice
+// Description: N/A
+// ----------------------------------------------------------------
+FSubmixVoice* FMixer::CreateSubmixVoice(FSubmixVoice& rSend)
+{
+	F_ASSERT(m_SampleRate > 0);
+	return new FSubmixVoice(&rSend);
+}
 
 // ----------------------------------------------------------------
 // Function:	SetMusicCallback
