@@ -11,7 +11,7 @@
 #include <framework/audio/mixer/mixer.h>
 #include "mod_replayer.h"
 
-class FVoicePool;
+class FSubmixVoice;
 class FModuleSong;
 class FAudioDriver;
 
@@ -47,7 +47,7 @@ public:
 	~FModuleAudioReplayer();
 
 	// Play module
-	bool Play(const FModuleSong*, int Flags);
+	bool Play(const FModuleSong*, int Flags, FSubmixVoice& rSend);
 	// Stop module
 	void Stop();
 

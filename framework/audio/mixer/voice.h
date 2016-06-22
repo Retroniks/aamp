@@ -60,7 +60,7 @@ public:
 	int GetPosition() const;
 
 	// Mix audio
-	void Mix(int32* pBuffer, int nFrames, int nChannels);
+	void Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels);
 
 private:
 	// Step 

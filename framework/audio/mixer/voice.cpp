@@ -201,7 +201,7 @@ int32 FVoice::GetPosition() const
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::Mix(int32* pBuffer, int nFrames, int nChannels)
+void FVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels)
 {
 	F_ASSERT(nChannels == 2);
 
@@ -237,8 +237,8 @@ void FVoice::Mix(int32* pBuffer, int nFrames, int nChannels)
 		else if (TargetVolumeR < CurrentVolumeR)
 			--CurrentVolumeR;
 
-		*pBuffer++ += Data * CurrentVolumeL; // Apply Volume and Panning
-		*pBuffer++ += Data * CurrentVolumeR; // Apply Volume and Panning
+		*pBuffer++ += Data * CurrentVolumeL * (1.0f / 0x8000) / 256.0f / 4.0f;
+		*pBuffer++ += Data * CurrentVolumeR * (1.0f / 0x8000) / 256.0f / 4.0f;
 
 		Step();
 	}

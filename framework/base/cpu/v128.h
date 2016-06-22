@@ -136,8 +136,8 @@ F_FORCEINLINE v128 v128_Scalar			(fp32 f);
 F_FORCEINLINE v128 v128_Scalar_i32		(int32 i);
 F_FORCEINLINE v128 v128_Load			(fp32 x, fp32 y, fp32 z, fp32 w);
 F_FORCEINLINE v128 v128_Load_i32		(int32 x, int32 y, int32 z, int32 w);
-F_FORCEINLINE v128 v128_Load			(fp32* p);
-F_FORCEINLINE v128 v128_Load_i32		(int32* p);
+F_FORCEINLINE v128 v128_Load			(const fp32* p);
+F_FORCEINLINE v128 v128_Load_i32		(const int32* p);
 F_FORCEINLINE void v128_Store			(v128 v, fp32* p);
 F_FORCEINLINE void v128_Store_i32		(v128 v, int32* p);
 
@@ -973,7 +973,7 @@ F_FORCEINLINE v128 v128_Load(const fp32* p)
 #endif
 }
 
-F_FORCEINLINE v128 v128_Load_i32(int32* p)
+F_FORCEINLINE v128 v128_Load_i32(const int32* p)
 {
 #if defined SIMD_ALTIVEC
 	return (vector fp32)vec_ld(0, p);

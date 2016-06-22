@@ -26,7 +26,10 @@ class FSubmixVoice
 public:
 	~FSubmixVoice();
 
-	void Mix(int32* pBuffer, int nFrames, int nChannels);
+	// Set gain in dB
+	void SetGain(fp32 dB);
+	// Mix audio
+	void Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, bool bMasterSubmix);
 
 private:
 	void Add(FVoice*); 
@@ -35,7 +38,9 @@ private:
 	void Remove(FSubmixVoice*);
 
 private:
-	FArrayPOD<FVoice*> m_Voices;
 	FArrayPOD<FSubmixVoice*> m_SubmixVoices;
+	FArrayPOD<FVoice*> m_Voices;
+	FArrayPOD<fp32> m_SubmixBuffer;
 	FSubmixVoice* m_pSend;
+	fp32 m_LinearGain;
 };

@@ -40,7 +40,7 @@ public:
 	int GetFramesFromTime(int ms) const { return m_Mixer.GetSampleRate() * ms / 1000; }
 	int GetFramesFromTime(fp32 ms) const { return FMath::RoundInt(m_Mixer.GetSampleRate() * ms / 1000.0f); }
 
-	void MixerCallback(int16* pOutput, int nFrames);
+	void MixerCallback(fp32* pOutput, int nFrames);
 
 private:
 	FMixer m_Mixer;
@@ -57,7 +57,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pUserData)
 {
 	FAudioDriver_PortAudio* pAudioDrv = (FAudioDriver_PortAudio*)pUserData;
-	pAudioDrv->MixerCallback((int16*)pOutputBuffer, nFrames);
+	pAudioDrv->MixerCallback((fp32*)pOutputBuffer, nFrames);
 	return 0;
 }
 
@@ -106,7 +106,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	PaStreamParameters StreamParams;
 	StreamParams.device = Pa_GetDefaultOutputDevice();
 	StreamParams.channelCount = GetNumChannels();
-	StreamParams.sampleFormat = paInt16;
+	StreamParams.sampleFormat = paFloat32;
 	StreamParams.hostApiSpecificStreamInfo = nullptr;
 
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
@@ -130,7 +130,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
 
 	// Initialize mixer
-	m_Mixer.Initialize(nFrames, GetNumChannels(), FMath::RoundInt(pStreamInfo->sampleRate));
+	m_Mixer.Initialize(GetNumChannels(), FMath::RoundInt(pStreamInfo->sampleRate));
 
 	// Start stream
 	Pa_StartStream(m_pStream);
@@ -153,17 +153,9 @@ void FAudioDriver_PortAudio::Uninstall()
 // Function:	MixerCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioDriver_PortAudio::MixerCallback(int16* pOutput, int nFrames)
+void FAudioDriver_PortAudio::MixerCallback(fp32* pOutput, int nFrames)
 {
-	// Mix
-	const int32* pMixBuffer = m_Mixer.Mix(nFrames);
-
-	// Fill output buffer
-	const int VolumeReduction = 10;
-	int nSamples = nFrames * GetNumChannels();
-
-	while (nSamples--)
-		*pOutput++ = *pMixBuffer++ >> VolumeReduction;
+	m_Mixer.Mix(pOutput, nFrames);
 }
 
 // ----------------------------------------------------------------

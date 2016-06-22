@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/cpu/v128.h>
+#include <framework/audio/audioutil.h>
 #include "submixvoice.h"
 #include "voice.h"
 
@@ -11,7 +13,7 @@
 // Function:	FSubmixVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FSubmixVoice::FSubmixVoice(FSubmixVoice* pSend) : m_pSend(pSend)
+FSubmixVoice::FSubmixVoice(FSubmixVoice* pSend) : m_pSend(pSend), m_LinearGain(1.0f)
 {
 	if (pSend)
 		pSend->Add(this);
@@ -25,6 +27,15 @@ FSubmixVoice::~FSubmixVoice()
 {
 	if (m_pSend)
 		m_pSend->Remove(this);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetGain
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::SetGain(fp32 dB)
+{
+	m_LinearGain = FAudioUtil::ConvertdB2Linear(dB);
 }
 
 // ----------------------------------------------------------------
@@ -69,11 +80,49 @@ void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Mix(int32* pBuffer, int nFrames, int nChannels)
+void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, bool bMasterSubmix)
 {
-	for (auto& SubmixVoice : m_SubmixVoices)
-		SubmixVoice->Mix(pBuffer, nFrames, nChannels);
+	fp32* pMixBuffer = pBuffer;
 
+	// Get sub-mix buffer if needed
+	const bool bApplyGain = m_LinearGain != 1.0f;
+	if (!bMasterSubmix && bApplyGain)
+	{
+		m_SubmixBuffer.SetNum(nSamples);
+		m_SubmixBuffer.SetMemoryZero();
+		pMixBuffer = m_SubmixBuffer.GetPtr();
+	}
+
+	// Mix sub-mix voices
+	for (auto& SubmixVoice : m_SubmixVoices)
+		SubmixVoice->Mix(pMixBuffer, nFrames, nSamples, nChannels, false);
+
+	// Mix voices
 	for (auto& Voice : m_Voices)
-		Voice->Mix(pBuffer, nFrames, nChannels);
+		Voice->Mix(pMixBuffer, nFrames, nSamples, nChannels);
+
+	// Apply gain
+	if (bApplyGain)
+	{
+		const v128 LinearGain = v128_Scalar(m_LinearGain);
+		const fp32* pBufferEnd = pBuffer + nSamples;
+
+		if (bMasterSubmix)
+		{
+			while (pBuffer < pBufferEnd)
+			{
+				v128_Store(v128_Mul(v128_Load(pBuffer), LinearGain), pBuffer);
+				pBuffer += 4;
+			}
+		}
+		else
+		{
+			while (pBuffer < pBufferEnd)
+			{
+				v128_Store(v128_Mul(v128_Load(pMixBuffer), LinearGain), pBuffer);
+				pMixBuffer += 4;
+				pBuffer += 4;
+			}
+		}
+	}
 }

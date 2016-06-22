@@ -30,7 +30,7 @@ FModuleAudioReplayer::~FModuleAudioReplayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags)
+bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags, FSubmixVoice& rSend)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
@@ -41,10 +41,9 @@ bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags)
 	}
 
 	FMixer& rMixer = m_pAudioDrv->GetMixer();
-	FSubmixVoice& rMasterVoice = rMixer.GetMasterSubmixVoice();
 
 	m_ChannelInfos.SetNum(pModule->GetNumChannels());
-	m_VoiceGroup.Create("Module Player", rMixer, rMasterVoice, pModule->GetNumChannels() * 2);
+	m_VoiceGroup.Create("Module Player", rMixer, rSend, pModule->GetNumChannels() * 2);
 	rMixer.SetMusicCallback(this);
 	m_bPlaying = true;
 

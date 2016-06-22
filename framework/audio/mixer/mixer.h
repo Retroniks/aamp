@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
 #include "submixvoice.h"
 
@@ -37,9 +36,9 @@ public:
 	~FMixer();
 
 	// Initialize mixer
-	void Initialize(int nFrames, int nChannels, int SampleRate);
+	void Initialize(int nChannels, int SampleRate);
 	// Mix audio
-	const int32* Mix(int nFrames);
+	void Mix(fp32* pBuffer, int nFrames);
 
 	// Create a new voice
 	FVoice* CreateVoice(FSubmixVoice& rSend);
@@ -54,7 +53,6 @@ public:
 	FSubmixVoice& GetMasterSubmixVoice() { return m_MasterSubmixVoice; }
 
 public:
-	FArrayPOD<int32> m_MixBuffer;
 	FMusicCallback* m_pMusicCallback;
 	FSubmixVoice m_MasterSubmixVoice;
 	FMutex m_Mutex;

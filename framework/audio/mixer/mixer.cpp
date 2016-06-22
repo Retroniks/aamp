@@ -31,28 +31,26 @@ FMixer::~FMixer()
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::Initialize(int nFrames, int nChannels, int SampleRate)
+void FMixer::Initialize(int nChannels, int SampleRate)
 {
 	F_ASSERT(nChannels == 2);
 
 	m_nChannels = nChannels;
 	m_SampleRate = SampleRate;
 	m_MusicCounter = 0;
-	m_MixBuffer.SetNum(nFrames * nChannels);
 }
 
 // ----------------------------------------------------------------
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-const int32* FMixer::Mix(int nFrames)
+void FMixer::Mix(fp32* pBuffer, int nFrames)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
 	const int nSamples = nFrames * m_nChannels;
-	F_ASSERT(nSamples <= m_MixBuffer.GetNum());
 
-	int32* pMixBuffer = m_MixBuffer.GetPtr();
+	F_ASSERT_ALIGNED_16(pBuffer);
+	F_ASSERT_ALIGNED_16(nSamples);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	// Render music
 	if (m_pMusicCallback)
@@ -68,12 +66,10 @@ const int32* FMixer::Mix(int nFrames)
 	}
 
 	// Make silence
-	FMemory::Zero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
+	FMemory::Zero(pBuffer, sizeof(*pBuffer) * nSamples);
 
 	// Mix master voice
-	m_MasterSubmixVoice.Mix(pMixBuffer, nFrames, m_nChannels);
-
-	return pMixBuffer;
+	m_MasterSubmixVoice.Mix(pBuffer, nFrames, nSamples, m_nChannels, true);
 }
 
 // ----------------------------------------------------------------
