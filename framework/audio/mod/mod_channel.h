@@ -27,7 +27,7 @@ public:
 	virtual int ComputePeriod(int Note, int FineTune) const pure;
 	virtual int ComputeFrequency(int Period) const pure;
 	virtual int ComputeChannelVolume() const pure;
-	virtual int ComputeChannelPan() const pure;
+	virtual int ComputeChannelPanning() const pure;
 
 	void Initialize(const FModuleSong* pModule, int iChannel);
 	void RetrigVoice();

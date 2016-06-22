@@ -425,10 +425,10 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ComputeChannelPan
+	// Function:	ComputeChannelPanning
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputeChannelPan() const override
+	virtual int ComputeChannelPanning() const override
 	{
 		return GetPanning();
 	}

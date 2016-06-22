@@ -836,10 +836,10 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ComputeChannelPan
+	// Function:	ComputeChannelPanning
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputeChannelPan() const override
+	virtual int ComputeChannelPanning() const override
 	{
 		return GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
 	}

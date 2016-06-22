@@ -202,10 +202,8 @@ void FModuleChannel::ApplyMixerChanges(FMODFlow* pFlow)
 	// Panning
 	if (m_MixerChanges & MOD_MIXERCHANGE_PANNING)
 	{
-		const int ChannelPan = ComputeChannelPan();							// 0 - 255
-		const int VoicePanning = ChannelPan * 128 / 255 - 64;				// Convert 0 - 255 to -64 - 64
-
-		pFlow->AddEvent(FModuleEvent::PANNING, m_iChannel, ChannelPan, 0);
+		const int ChannelPanning = ComputeChannelPanning();					// 0 - 255
+		pFlow->AddEvent(FModuleEvent::PANNING, m_iChannel, ChannelPanning, 0);
 	}
 
 	// Retrig
