@@ -69,12 +69,32 @@ FThreadId FSystem::GetCallingThreadId()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetPerformanceCounter
+// Description: N/A
+// ----------------------------------------------------------------
+uint64 FSystem::GetPerformanceCounter()
+{
+	return std::chrono::high_resolution_clock::now().time_since_epoch().count();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPerformanceFrequency
+// Description: N/A
+// ----------------------------------------------------------------
+uint64 FSystem::GetPerformanceFrequency()
+{
+	return 1000000000ULL;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetTime
 // Description: N/A
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
-	return (fp64)std::chrono::high_resolution_clock::now().time_since_epoch().count() / 10000000.0;
+	const fp64 Counter = (fp64)GetPerformanceCounter();
+	const fp64 Frequency = (fp64)GetPerformanceFrequency();
+	return Counter / Frequency;
 }
 
 //// ----------------------------------------------------------------

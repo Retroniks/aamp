@@ -67,13 +67,31 @@ FThreadId FSystem::GetCallingThreadId()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetPerformanceCounter
+// Description: N/A
+// ----------------------------------------------------------------
+uint64 FSystem::GetPerformanceCounter()
+{
+	return SDL_GetPerformanceCounter();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPerformanceFrequency
+// Description: N/A
+// ----------------------------------------------------------------
+uint64 FSystem::GetPerformanceFrequency()
+{
+	return SDL_GetPerformanceFrequency();
+}
+
+// ----------------------------------------------------------------
 // Function:	GetTime
 // Description: N/A
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
-	const fp64 Counter = (fp64)SDL_GetPerformanceCounter();
-	const fp64 Frequency = (fp64)SDL_GetPerformanceFrequency();
+	const fp64 Counter = (fp64)GetPerformanceCounter();
+	const fp64 Frequency = (fp64)GetPerformanceFrequency();
 	return Counter / Frequency;
 }
 

@@ -129,6 +129,10 @@ public:
 	// Returns true if the calling thread is the main thread
 	static bool IsMainThread() { return GetCallingThreadId() == GetInstance().m_MainThreadId; }
 
+	// Returns the current value of the high resolution counter
+	static uint64 GetPerformanceCounter();
+	// Returns the count per second of the high resolution counter
+	static uint64 GetPerformanceFrequency();
 	// Returns the elapsed time since program start in seconds
 	static FTime GetTime();
 	// Returns the local time
