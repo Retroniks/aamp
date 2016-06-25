@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/system/system.h>
 #include "mixer.h"
 #include "voice.h"
 
@@ -17,6 +18,11 @@ FMixer::FMixer() : m_MasterSubmixVoice(nullptr)
 	m_SampleRateFactor = 0;
 	m_SampleRate = 0;
 	m_nChannels = 0;
+
+#ifdef F_ENABLE_PROFILE
+	m_ProfileMixCounter  = 0;
+	m_ProfileMusicCounter  = 0;
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -61,15 +67,34 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 		if (m_MusicCounter >= m_SampleRate * 5)
 		{
 			m_MusicCounter -= m_SampleRate * 5;
+
+#ifdef F_ENABLE_PROFILE
+			const auto StartTime = FSystem::GetPerformanceCounter();
+#endif
+
 			m_pMusicCallback->RenderTick();
+
+#ifdef F_ENABLE_PROFILE
+			const auto ElapsedTime = FSystem::GetPerformanceCounter() - StartTime;
+			m_ProfileMusicCounter = (m_ProfileMusicCounter*63 + ElapsedTime) >> 6;
+#endif
 		}
 	}
+
+#ifdef F_ENABLE_PROFILE
+	const auto StartTime = FSystem::GetPerformanceCounter();
+#endif
 
 	// Make silence
 	FMemory::Zero(pBuffer, sizeof(*pBuffer) * nSamples);
 
 	// Mix master voice
 	m_MasterSubmixVoice.Mix(pBuffer, nFrames, nSamples, m_nChannels, true);
+
+#ifdef F_ENABLE_PROFILE
+	const auto ElapsedTime = FSystem::GetPerformanceCounter() - StartTime;
+	m_ProfileMixCounter = (m_ProfileMixCounter*63 + ElapsedTime) >> 6;
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -103,3 +128,16 @@ void FMixer::SetMusicCallback(FMusicCallback* pMusicCallback)
 	m_MusicCounter = 0;
 	m_pMusicCallback = pMusicCallback;
 }
+
+#ifdef F_ENABLE_PROFILE
+// ----------------------------------------------------------------
+// Function:	GetProfileData
+// Description: N/A
+// ----------------------------------------------------------------
+void FMixer::GetProfileData(uint64& rMixCounter, uint64& rMusicCounter) const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	rMixCounter = m_ProfileMixCounter;
+	rMusicCounter = m_ProfileMusicCounter;
+}
+#endif

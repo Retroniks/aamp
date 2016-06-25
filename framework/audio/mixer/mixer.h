@@ -52,6 +52,10 @@ public:
 	// Returns the master sub-mix voice
 	FSubmixVoice& GetMasterSubmixVoice() { return m_MasterSubmixVoice; }
 
+#ifdef F_ENABLE_PROFILE
+	void GetProfileData(uint64& rMixCounter, uint64& rMusicCounter) const;
+#endif
+
 public:
 	FMusicCallback* m_pMusicCallback;
 	FSubmixVoice m_MasterSubmixVoice;
@@ -60,4 +64,9 @@ public:
 	int m_MusicCounter;
 	int m_SampleRate;
 	int m_nChannels;
+
+#ifdef F_ENABLE_PROFILE
+	uint64 m_ProfileMixCounter;
+	uint64 m_ProfileMusicCounter;
+#endif
 };
