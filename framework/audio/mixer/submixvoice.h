@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/array.h>
+#include <framework/base/concurrency/mutex.h>
 
 class FVoice;
 
@@ -42,5 +43,6 @@ private:
 	FArrayPOD<FVoice*> m_Voices;
 	FArrayPOD<fp32> m_SubmixBuffer;
 	FSubmixVoice* m_pSend;
+	FMutex m_Mutex;
 	fp32 m_LinearGain;
 };

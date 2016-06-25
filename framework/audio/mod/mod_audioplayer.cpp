@@ -40,11 +40,17 @@ bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags, FSubmixVo
 		return true;
 	}
 
-	FMixer& rMixer = m_pAudioDrv->GetMixer();
-
+	// Initialize channel info
 	m_ChannelInfos.SetNum(pModule->GetNumChannels());
-	m_VoiceGroup.Create("Module Player", rMixer, rSend, pModule->GetNumChannels() * 2);
-	rMixer.SetMusicCallback(this);
+	for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
+		m_ChannelInfos[i].m_iVoice = 2 * i;
+
+	// Create voice group
+	m_VoiceGroup.Create("Module Player", m_pAudioDrv->GetMixer(), rSend, pModule->GetNumChannels() * 2);
+
+	// Set background callback
+	m_pAudioDrv->GetMixer().SetMusicCallback(this);
+
 	m_bPlaying = true;
 
 	return false;
@@ -65,15 +71,13 @@ void FModuleAudioReplayer::Stop()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetVoice
+// Function:	GetChannelInfo
 // Description: N/A
 // ----------------------------------------------------------------
-const FVoice& FModuleAudioReplayer::GetVoice(int i) const
+FModuleAudioReplayer::LChannelInfo FModuleAudioReplayer::GetChannelInfo(int i) const
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
-	const int iVoice = i * 2 + m_ChannelInfos[i].m_iVoice;
-	return m_VoiceGroup.GetVoice(iVoice);
+	return m_ChannelInfos[i];
 }
 
 // ----------------------------------------------------------------
@@ -91,7 +95,6 @@ const FMODFlow* FModuleAudioReplayer::GetFlow() const
 // ----------------------------------------------------------------
 int FModuleAudioReplayer::GetTempo() const
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	return m_Replayer.GetFlow()->GetBPM();
 }
 
@@ -132,12 +135,11 @@ void FModuleAudioReplayer::RenderTick()
 
 			// Get next voice
 			rChannelInfo.m_iVoice ^= 1;
-			rChannelInfo.m_pVoice = &m_VoiceGroup.GetVoice(Event.m_iChannel * 2 + rChannelInfo.m_iVoice);
+			rChannelInfo.m_pVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
 			F_ASSERT2(!rChannelInfo.m_pVoice->IsPlaying(), "Audio may click");
 
 			// Set parameters and start voice
-			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_Volume);
-			rChannelInfo.m_pVoice->SetPanning(rChannelInfo.m_Panning);
+			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VolumeL, rChannelInfo.m_VolumeR);
 			rChannelInfo.m_pVoice->SetWaveform(&pSample->m_Waveform);
 			rChannelInfo.m_pVoice->SetSampleRate(rChannelInfo.m_SampleRate);
 			rChannelInfo.m_pVoice->Start(Event.m_Parameter0);
@@ -161,16 +163,20 @@ void FModuleAudioReplayer::RenderTick()
 		}
 		case FModuleEvent::VOLUME:
 		{
-			rChannelInfo.m_Volume = Event.m_Parameter0;
+			rChannelInfo.m_Volume = Event.m_Parameter0; // 0 - 128
+			rChannelInfo.m_VolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
+			rChannelInfo.m_VolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
 			if (rChannelInfo.m_pVoice)
-				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_Volume);
+				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VolumeL, rChannelInfo.m_VolumeR);
 			break;
 		}
 		case FModuleEvent::PANNING:
 		{
 			rChannelInfo.m_Panning = Event.m_Parameter0 * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64
+			rChannelInfo.m_VolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
+			rChannelInfo.m_VolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
 			if (rChannelInfo.m_pVoice)
-				rChannelInfo.m_pVoice->SetPanning(rChannelInfo.m_Panning);
+				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VolumeL, rChannelInfo.m_VolumeR);
 			break;
 		}
 		default:

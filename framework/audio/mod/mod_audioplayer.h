@@ -21,10 +21,13 @@ class FAudioDriver;
 // ----------------------------------------------------------------
 class FModuleAudioReplayer : public FMusicCallback
 {
+public:
 	struct LChannelInfo
 	{
 		LChannelInfo()
 			: m_pVoice(nullptr)
+			, m_VolumeL(0.0f)
+			, m_VolumeR(0.0f)
 			, m_iVoice(0)
 			, m_Volume(-1)
 			, m_Panning(-1)
@@ -34,6 +37,8 @@ class FModuleAudioReplayer : public FMusicCallback
 		{ }
 
 		FVoice* m_pVoice;
+		fp32 m_VolumeL;
+		fp32 m_VolumeR;
 		int m_iVoice;
 		int m_Volume;
 		int m_Panning;
@@ -42,7 +47,6 @@ class FModuleAudioReplayer : public FMusicCallback
 		int m_iSample;
 	};
 
-public:
 	FModuleAudioReplayer(FAudioDriver*);
 	~FModuleAudioReplayer();
 
@@ -58,8 +62,8 @@ public:
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
-	// Returns the voice for the specified channel. Remember to lock beforehand
-	const FVoice& GetVoice(int i) const;
+	// Returns channel info for the specified channel
+	LChannelInfo GetChannelInfo(int i) const;
 	// TEMP
 	const FMODFlow* GetFlow() const;
 

@@ -21,14 +21,6 @@ class FVoice
 
 	friend class FMixer;
 
-	enum LFlags
-	{
-		FLAG_PLAYING	= F_BIT(0), // Currently playing
-		FLAG_STOPPING	= F_BIT(1),	// Pending stop (fading out)
-		FLAG_REVERSE	= F_BIT(2), // Is playing in reverse
-		FLAG_CAN_RESUME	= F_BIT(3), // Was stopped and can be resumed
-	};
-
 	FVoice(FSubmixVoice* pSend, int MixingSampleRate);
 
 public:
@@ -42,29 +34,17 @@ public:
 	bool Resume();
 
 	// Set volume
-	void SetVolume(int);
-	// REMOVE
-	void SetPanning(int);
+	void SetVolume(fp32 Left, fp32 Right);
 	// Set sample rate
 	void SetSampleRate(uint);
 	// Set waveform and looping parameters
 	void SetWaveform(const FWaveform*);
 
 	// Returns true if currently playing
-	bool IsPlaying() const { return (m_Flags & FLAG_PLAYING) != 0; }
-	// Returns the current volume
-	int GetVolume() const { return m_Volume; }
-	// REMOVE
-	int GetPanning() const { return m_Panning; }
-	// Returns the current sample position
-	int GetPosition() const;
+	bool IsPlaying() const;
 
 	// Mix audio
 	void Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels);
-
-private:
-	// Step 
-	void Step();
 
 private:
 	FSubmixVoice* m_pSend;
@@ -74,13 +54,14 @@ private:
 	sint64 m_ResumePosition;
 	sint32 m_Speed;
 	uint32 m_SampleRate;
-	sint8 m_Panning;			// -64 - 64, 0 = center
-	uint8 m_Volume;				// 0 - 255, 128 = natural
 	uint8 m_Flags;
 
+	fp32 m_VolumeL;
+	fp32 m_VolumeR;
+	fp32 m_CurrentVolumeL;
+	fp32 m_CurrentVolumeR;
+
 	// Internal
-	uint16 m_InternalVolumeL;	// Left volume; Calculated from m_Volume and m_Panning
-	uint16 m_InternalVolumeR;	// Right volume
 	sint64 m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
 	sint64 m_ScaledLoopStart;
 	sint64 m_ScaledLoopEnd;

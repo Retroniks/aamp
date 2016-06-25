@@ -35,6 +35,7 @@ FSubmixVoice::~FSubmixVoice()
 // ----------------------------------------------------------------
 void FSubmixVoice::SetGain(fp32 dB)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_LinearGain = FAudioUtil::ConvertdB2Linear(dB);
 }
 
@@ -44,6 +45,7 @@ void FSubmixVoice::SetGain(fp32 dB)
 // ----------------------------------------------------------------
 void FSubmixVoice::Add(FVoice* pVoice)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	F_ASSERT(m_Voices.Find(pVoice) == F_ARRAY_INVALID_POSITION);
 	m_Voices.PushBack(pVoice);
 }
@@ -54,6 +56,7 @@ void FSubmixVoice::Add(FVoice* pVoice)
 // ----------------------------------------------------------------
 void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	F_ASSERT(m_SubmixVoices.Find(pSubmixVoice) == F_ARRAY_INVALID_POSITION);
 	m_SubmixVoices.PushBack(pSubmixVoice);
 }
@@ -64,6 +67,7 @@ void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
 // ----------------------------------------------------------------
 void FSubmixVoice::Remove(FVoice* pVoice)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_Voices.RemoveSwap(pVoice);
 }
 
@@ -73,6 +77,7 @@ void FSubmixVoice::Remove(FVoice* pVoice)
 // ----------------------------------------------------------------
 void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_SubmixVoices.RemoveSwap(pSubmixVoice);
 }
 
@@ -82,6 +87,8 @@ void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
 // ----------------------------------------------------------------
 void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, bool bMasterSubmix)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
 	fp32* pMixBuffer = pBuffer;
 
 	// Get sub-mix buffer if needed
