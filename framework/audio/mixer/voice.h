@@ -53,16 +53,13 @@ private:
 	sint64 m_Position;
 	sint64 m_ResumePosition;
 	sint32 m_Speed;
+	sint64 m_WaveformEnd;
+	sint64 m_LoopStart;
+	sint64 m_LoopEnd;
 	uint32 m_SampleRate;
-	uint8 m_Flags;
-
 	fp32 m_VolumeL;
 	fp32 m_VolumeR;
 	fp32 m_CurrentVolumeL;
 	fp32 m_CurrentVolumeR;
-
-	// Internal
-	sint64 m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
-	sint64 m_ScaledLoopStart;
-	sint64 m_ScaledLoopEnd;
+	uint8 m_Flags;
 };

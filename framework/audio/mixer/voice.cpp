@@ -65,11 +65,11 @@ F_FORCEINLINE static void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
 // Function:	StepOneShot
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE void StepOneShot(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 End)
+F_FORCEINLINE void StepOneShot(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
 {
 	rPosition += Speed;
 
-	if (rPosition >= End)
+	if (rPosition >= WaveformEnd)
 		rFlags &= ~F_VOICEFLAG_PLAYING;
 }
 
@@ -91,7 +91,6 @@ F_FORCEINLINE void StepLoopForward(int64& rPosition, const int64 Speed, const in
 // ----------------------------------------------------------------
 F_FORCEINLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
-	// Ping-pong looped playback
 	if (rFlags & F_VOICEFLAG_REVERSE)
 	{
 		rPosition -= Speed;
@@ -121,7 +120,7 @@ F_FORCEINLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64
 											RampVolume(CurrentVolumeR, TargetVolumeR, F_MIXER_VOLUME_RAMP_SPEED);
 #define F_MIX_OUTPUT						*pBuffer++ += Sample * CurrentVolumeL; \
 											*pBuffer++ += Sample * CurrentVolumeR;
-#define F_MIX_STEP_ONE_SHOT					StepOneShot(Position, Flags, Speed, End);
+#define F_MIX_STEP_ONE_SHOT					StepOneShot(Position, Flags, Speed, WaveformEnd);
 #define F_MIX_STEP_LOOP_FORWARD				StepLoopForward(Position, Speed, LoopStart, LoopEnd);
 #define F_MIX_STEP_LOOP_PING_PONG			StepLoopPingPong(Position, Flags, Speed, LoopStart, LoopEnd);
 #define F_MIX_END						}
@@ -175,17 +174,15 @@ FVoice::FVoice(FSubmixVoice* pSend, int MixingSampleRate)
 	m_Position = 0;
 	m_ResumePosition = -1;
 	m_Speed = 0;
+	m_WaveformEnd = 0;
+	m_LoopStart = 0;
+	m_LoopEnd = 0;
 	m_SampleRate = 0;
-	m_Flags = 0;
-
 	m_VolumeL = 0.0f;
 	m_VolumeR = 0.0f;
 	m_CurrentVolumeL = 0.0f;
 	m_CurrentVolumeR = 0.0f;
-
-	m_ScaledDataLength = 0;
-	m_ScaledLoopStart = 0;
-	m_ScaledLoopEnd = 0;
+	m_Flags = 0;
 
 	pSend->Add(this);
 }
@@ -300,9 +297,9 @@ void FVoice::SetSampleRate(uint SampleRate)
 void FVoice::SetWaveform(const FWaveform* pWaveform)
 {
 	m_pWaveform = pWaveform;
-	m_ScaledLoopStart = int64(pWaveform->GetLoopStart()) << F_MIXER_FRACTION_BITS;
-	m_ScaledLoopEnd = int64(pWaveform->GetLoopEnd()) << F_MIXER_FRACTION_BITS;
-	m_ScaledDataLength = int64(pWaveform->GetNumSamples()) << F_MIXER_FRACTION_BITS;
+	m_LoopStart = int64(pWaveform->GetLoopStart()) << F_MIXER_FRACTION_BITS;
+	m_LoopEnd = int64(pWaveform->GetLoopEnd()) << F_MIXER_FRACTION_BITS;
+	m_WaveformEnd = int64(pWaveform->GetNumSamples()) << F_MIXER_FRACTION_BITS;
 }
 
 // ----------------------------------------------------------------
@@ -338,11 +335,11 @@ void FVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels)
 	const auto* pWaveformData = m_pWaveform->GetPCM();
 	const auto TargetVolumeL = bStopping ? 0.0f : m_VolumeL;
 	const auto TargetVolumeR = bStopping ? 0.0f : m_VolumeR;
-	const bool bRamping = CurrentVolumeL != TargetVolumeL || CurrentVolumeR != TargetVolumeR;
-	const auto LoopStart = m_ScaledLoopStart;
-	const auto LoopEnd = m_ScaledLoopEnd;
+	const auto WaveformEnd = m_WaveformEnd;
+	const auto LoopStart = m_LoopStart;
+	const auto LoopEnd = m_LoopEnd;
 	const auto Speed = m_Speed;
-	const auto End = m_ScaledDataLength;
+	const bool bRamping = CurrentVolumeL != TargetVolumeL || CurrentVolumeR != TargetVolumeR;
 	auto Position = m_Position;
 	auto Flags = m_Flags;
 
