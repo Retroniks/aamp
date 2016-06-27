@@ -28,7 +28,7 @@ public:
 		EFFECT_VOLSLIDE_TONE_PORTA			= 0x5,
 		EFFECT_VOLSLIDE_VIBRATO				= 0x6,
 		EFFECT_TREMOLO						= 0x7,
-		EFFECT_SET_PANNING_POSITION			= 0x8,
+		EFFECT_SET_PANNING					= 0x8,
 		EFFECT_SAMPLE_OFFSET				= 0x9,
 		EFFECT_VOLUME_SLIDE					= 0xA,
 		EFFECT_PATTERN_JUMP					= 0xB,
@@ -196,8 +196,9 @@ public:
 				InitTremolo(EffectParam0, EffectParam1);
 				break;
 
-			case EFFECT_SET_PANNING_POSITION:
-				SetPanning(EffectParam);
+			case EFFECT_SET_PANNING:
+				if (EffectParam <= 0x80)
+					SetPanning(EffectParam * 255 >> 7);
 				break;
 
 			case EFFECT_SAMPLE_OFFSET:

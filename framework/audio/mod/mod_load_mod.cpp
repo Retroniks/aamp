@@ -353,7 +353,7 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
 	m_Emulation = PlaybackMode == MOD_MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
-	m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA | FModuleChannel_FT2::FLAG_NO_PAN_POSITION_RESET;
+	m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA | FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
 	m_bReady = true;
 
 	Prepare();

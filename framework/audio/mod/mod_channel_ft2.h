@@ -26,7 +26,7 @@ public:
 	{
 		FLAG_PERIOD_SCALE_AMIGA				= 0x1,	// Non-linear (Amiga) period scale
 		FLAG_PERIOD_SCALE_LINEAR			= 0x2,	// Linear period scale
-		FLAG_NO_PAN_POSITION_RESET			= 0x4,	// Used when playing .MOD with Fast Tracker II emulation
+		FLAG_NO_PANNING_RESET				= 0x4,	// Used when playing .MOD with Fast Tracker II emulation
 
 		VOLCOL_VOLUME_SLIDE_DOWN			= 0x6,
 		VOLCOL_VOLUME_SLIDE_UP				= 0x7,
@@ -47,7 +47,7 @@ public:
 		EFFECT_VOLSLIDE_TONE_PORTA			= 0x5,
 		EFFECT_VOLSLIDE_VIBRATO				= 0x6,
 		EFFECT_TREMOLO						= 0x7,
-		EFFECT_SET_PANNING_POSITION			= 0x8,
+		EFFECT_SET_PANNING					= 0x8,
 		EFFECT_SAMPLE_OFFSET				= 0x9,
 		EFFECT_VOLUME_SLIDE					= 0xA,
 		EFFECT_PATTERN_JUMP					= 0xB,
@@ -272,7 +272,7 @@ public:
 					break;
 
 				case VOLCOL_SET_PANNING_POSITION:
-					SetPanning(VolumeColumnParam * 255 / 0xF);
+					SetPanning((VolumeColumnParam * 256 >> 4) + 8);
 					break;
 
 				case VOLCOL_PANNING_SLIDE_LEFT:
@@ -330,7 +330,7 @@ public:
 					InitTremolo(pFlow, EffectParam0, EffectParam1);
 					break;
 
-				case EFFECT_SET_PANNING_POSITION:
+				case EFFECT_SET_PANNING:
 					SetPanning(EffectParam);
 					break;
 
@@ -874,7 +874,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pSong->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
+			if (m_pSong->HasFormatFlag(FLAG_NO_PANNING_RESET) == false)
 				SetPanning(m_pSample->m_Panning);
 		}
 
@@ -915,7 +915,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pSong->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
+			if (m_pSong->HasFormatFlag(FLAG_NO_PANNING_RESET) == false)
 				SetPanning(m_pSample->m_Panning);
 		}
 	}

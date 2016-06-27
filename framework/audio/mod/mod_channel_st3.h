@@ -49,7 +49,7 @@ public:
 		EFFECT_S_SET_FINETUNE				= 0x02,
 		EFFECT_S_SET_VIBRATO_WAVEFORM		= 0x03,
 		EFFECT_S_SET_TREMOLO_WAVEFORM		= 0x04,
-		EFFECT_S_SET_PAN_POSITION			= 0x08,
+		EFFECT_S_SET_PANNING				= 0x08,
 		EFFECT_S_PATTERN_LOOP				= 0x0B,
 		EFFECT_S_NOTE_CUT					= 0x0C,
 		EFFECT_S_NOTE_DELAY					= 0x0D,
@@ -256,8 +256,8 @@ public:
 						m_WaveControl |= EffectParam1 << 4;
 						break;
 
-					case EFFECT_S_SET_PAN_POSITION:
-						SetPanning(EffectParam1 * 256 / 16);
+					case EFFECT_S_SET_PANNING:
+						SetPanning((EffectParam1 * 256 >> 4) + 8);
 						break;
 
 					case EFFECT_S_PATTERN_LOOP:
