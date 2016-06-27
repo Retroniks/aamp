@@ -115,12 +115,11 @@ public:
 	~FModuleReplayer();
 
 	bool Load(const FModuleSong*, int FlowFlags = 0);
-	void RenderTick();
+	bool RenderTick();
 
 	void SetOrder(int iOrder, int Row);
 	void SetNextOrder();
 
-	bool IsEndOfSong() const { return m_bEndOfSong; }
 	const FMODFlow* GetFlow() const { return &m_Flow; }
 	const FModuleSong* GetSong() const { return m_pSong; }
 

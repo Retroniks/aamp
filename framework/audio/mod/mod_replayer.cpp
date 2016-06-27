@@ -266,7 +266,7 @@ void FModuleReplayer::SetNextOrder()
 // Function:	RenderTick
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::RenderTick()
+bool FModuleReplayer::RenderTick()
 {
 	if (!m_bEndOfSong)
 	{
@@ -297,6 +297,8 @@ void FModuleReplayer::RenderTick()
 		// Post-tick
 		m_Flow.TickPost();
 	}
+
+	return !m_bEndOfSong;
 }
 
 // ----------------------------------------------------------------

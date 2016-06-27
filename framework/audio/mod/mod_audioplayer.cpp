@@ -109,7 +109,7 @@ void FModuleAudioReplayer::RenderTick()
 	const FModuleSong* pModule = m_Replayer.GetSong();
 
 	// Render module tick
-	m_Replayer.RenderTick();
+	const bool bEndOfSong = !m_Replayer.RenderTick();
 
 	// Update voices
 	const auto& Events = m_Replayer.GetFlow()->GetEvents();
@@ -185,6 +185,6 @@ void FModuleAudioReplayer::RenderTick()
 	}
 
 	// Stop playback if reached end
-	if (m_Replayer.IsEndOfSong())
+	if (bEndOfSong)
 		Stop();
 }
