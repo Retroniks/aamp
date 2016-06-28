@@ -62,4 +62,5 @@ private:
 	fp32 m_CurrentVolumeL;
 	fp32 m_CurrentVolumeR;
 	uint8 m_Flags;
+	uint8 m_ResumeFlags;
 };

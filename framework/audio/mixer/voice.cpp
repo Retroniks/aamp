@@ -183,6 +183,7 @@ FVoice::FVoice(FSubmixVoice* pSend, int MixingSampleRate)
 	m_CurrentVolumeL = 0.0f;
 	m_CurrentVolumeR = 0.0f;
 	m_Flags = 0;
+	m_ResumeFlags = 0;
 
 	pSend->Add(this);
 }
@@ -232,13 +233,15 @@ bool FVoice::Stop()
 {
 	if (m_Flags & F_VOICEFLAG_PLAYING)
 	{
+		m_ResumeFlags = m_Flags;
+		m_ResumePosition = m_Position;
+
 		if (m_CurrentVolumeL < F_MIXER_VOLUME_SILENCE && m_CurrentVolumeR < F_MIXER_VOLUME_SILENCE)
 			m_Flags &= ~(F_VOICEFLAG_PLAYING | F_VOICEFLAG_STOPPING);
 		else
 			m_Flags |= F_VOICEFLAG_STOPPING;
 
 		m_Flags |= F_VOICEFLAG_CAN_RESUME;
-		m_ResumePosition = m_Position;
 
 		return true;
 	}
@@ -256,8 +259,7 @@ bool FVoice::Resume()
 	{
 		F_ASSERT(m_ResumePosition != - 1);
 
-		m_Flags |= F_VOICEFLAG_PLAYING;
-		m_Flags &= ~F_VOICEFLAG_CAN_RESUME;
+		m_Flags = m_ResumeFlags & ~F_VOICEFLAG_CAN_RESUME;
 		m_Position = m_ResumePosition;
 		m_ResumePosition = -1;
 
