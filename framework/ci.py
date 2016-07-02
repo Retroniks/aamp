@@ -10,8 +10,8 @@ else:
 Process.wait()
 
 # Run unittester
-Process = subprocess.Popen("unittest/unittester_d.exe")
+Process = subprocess.Popen("unittest/unittester_d")
 Process.wait()
 
-Process = subprocess.Popen("unittest/unittester.exe")
+Process = subprocess.Popen("unittest/unittester")
 Process.wait()
