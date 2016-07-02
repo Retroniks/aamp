@@ -258,7 +258,7 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (!MOD_CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
 		return false;
 
-	if (NumChannels > MOD_MAX_CHANNELS || NumSamples > MOD_MAX_INSTRUMENTS)
+	if (NumChannels > F_MOD_MAX_CHANNELS)
 		return false;
 
 	// Song name
@@ -282,7 +282,7 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	/*m_iRestartPosition =*/ rStream.ReadBE<uint8>();
 	m_iRestartPosition = 0;
 
-	if (m_nOrders > MOD_MAX_ORDERS)
+	if (m_nOrders > F_MOD_MAX_ORDERS)
 		return false;
 
 	// Read pattern orders
@@ -297,9 +297,8 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 			NumPatterns = m_PatternOrders[i];
 	}
 
-	// Increase pattern count by one and check if the value is sane
-	if (++NumPatterns > MOD_MAX_PATTERNS)
-		return false;
+	// Increase pattern count by one
+	++NumPatterns;
 
 	AllocatePatterns(NumPatterns);
 
@@ -349,10 +348,10 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Initialize
 	m_nChannels = NumChannels;
-	m_InitialBPM = 125;
+	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_Emulation = PlaybackMode == MOD_MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
+	m_Emulation = PlaybackMode == MOD_MODE_PROTRACKER ? F_MOD_EMULATION_PT : F_MOD_EMULATION_FT2;
 	m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA | FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
 	m_bReady = true;
 

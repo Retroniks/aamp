@@ -200,7 +200,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 					if (Byte == 255)
 						Note.m_NoteNumber = -1;
 					else if (Byte == 254)
-						Note.m_NoteNumber = MOD_NOTE_KEYOFF;
+						Note.m_NoteNumber = F_MOD_NOTE_KEYOFF;
 					else
 					{
 						// 4 bits for note number and 4 bits for octave
@@ -294,7 +294,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (rStream.ReadLE<uint32>() != S3M_ID_SCRM)
 		return false;
 
-	if (NumOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS || NumInstruments > MOD_MAX_INSTRUMENTS)
+	if (NumOrders > F_MOD_MAX_ORDERS)
 		return false;
 
 //	uint16 Tracker = CreatedWith >> 12;
@@ -318,13 +318,13 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		FLog::Warning("S3M: \"enable filter/sfx with sb\" not implemented");
 
 	// Module parameters
-	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
+	uint8 GlobalVolume, MasterVolume, InitialTempo, InitialSpeed;
 	uint8 ChannelSettings[32];
 	int8  ChannelMap[32]; // Maps S3M channel index to internal channel index
 
 	rStream.ReadLE(GlobalVolume);
 	rStream.ReadLE(InitialSpeed);
-	rStream.ReadLE(InitialBPM);
+	rStream.ReadLE(InitialTempo);
 	rStream.ReadLE(MasterVolume);
 	rStream.Seek(F_SEEK_BEGIN, 0x40);
 	rStream.Read(ChannelSettings, 32);
@@ -345,7 +345,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 			ChannelMap[i] = -1;
 	}
 
-	if (NumChannels > MOD_MAX_CHANNELS)
+	if (NumChannels > F_MOD_MAX_CHANNELS)
 		return false;
 
 	// Read pattern orders
@@ -433,10 +433,10 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Initialize
 	m_nChannels = NumChannels;
-	m_InitialBPM = InitialBPM > 0x20 ? InitialBPM : 0x7D;
+	m_InitialTempo = InitialTempo > 0x20 ? InitialTempo : 0x7D;
 	m_InitialSpeed = FMax(InitialSpeed, 1);
 	m_InitialGlobalVolume = GlobalVolume;
-	m_Emulation = MOD_EMULATION_ST3;
+	m_Emulation = F_MOD_EMULATION_ST3;
 	m_iRestartPosition = 0;
 	m_bReady = true;
 

@@ -248,7 +248,7 @@ void FAudioDriver_SDL::MixerCallback(int16* pOutput, int nFrames)
 		if (Counter >= m_SampleRate * 5)
 		{
 			Counter -= m_SampleRate * 5;
-			m_pMusic->RenderTick();
+			m_pMusic->OnBeat();
 		}
 	}
 

@@ -81,39 +81,29 @@ FModuleAudioReplayer::LChannelInfo FModuleAudioReplayer::GetChannelInfo(int i) c
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFlow
-// Description: N/A
-// ----------------------------------------------------------------
-const FMODFlow* FModuleAudioReplayer::GetFlow() const
-{
-	return m_Replayer.GetFlow();
-}
-
-// ----------------------------------------------------------------
 // Function:	GetTempo
 // Description: N/A
 // ----------------------------------------------------------------
 int FModuleAudioReplayer::GetTempo() const
 {
-	return m_Replayer.GetFlow()->GetBPM();
+	return m_Frame.m_FlowState.GetTempo();
 }
 
 // ----------------------------------------------------------------
-// Function:	RenderTick
+// Function:	OnBeat
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioReplayer::RenderTick()
+void FModuleAudioReplayer::OnBeat()
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	const FModuleSong* pModule = m_Replayer.GetSong();
 
 	// Render module tick
-	const bool bEndOfSong = !m_Replayer.RenderTick();
+	const bool bEndOfSong = !m_Replayer.RenderFrame(m_Frame);
 
 	// Update voices
-	const auto& Events = m_Replayer.GetFlow()->GetEvents();
-	for (const FModuleEvent& Event : Events)
+	for (const FModuleEvent& Event : m_Frame.m_Events)
 	{
 		LChannelInfo& rChannelInfo = m_ChannelInfos[Event.m_iChannel];
 

@@ -170,7 +170,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	m_nOrders = h.m_LastOrder + 1;
 	int NumPatterns = h.m_LastPattern + 1;
 
-	if (h.m_NumChannels > MOD_MAX_CHANNELS || h.m_NumSamples > MOD_MAX_INSTRUMENTS || m_nOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
+	if (h.m_NumChannels > F_MOD_MAX_CHANNELS || m_nOrders > F_MOD_MAX_ORDERS)
 		return false;
 
 	// Read samples
@@ -266,10 +266,10 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Prepare
 	m_nChannels = h.m_NumChannels;
-	m_InitialBPM = 125;
+	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_Emulation = MOD_EMULATION_PT;
+	m_Emulation = F_MOD_EMULATION_PT;
 	m_iRestartPosition = 0;
 	m_bReady = true;
 

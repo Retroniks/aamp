@@ -81,7 +81,6 @@ bool FModuleSong::IsValidInstrument(int iInstrument) const
 // ----------------------------------------------------------------
 void FModuleSong::AllocatePatterns(int n)
 {
-	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 	m_Patterns.SetNum(n);
 }
 
@@ -91,8 +90,6 @@ void FModuleSong::AllocatePatterns(int n)
 // ----------------------------------------------------------------
 void FModuleSong::AllocateInstruments(int n)
 {
-	F_ASSERT(n >= 0 && n <= MOD_MAX_INSTRUMENTS);
-
 	m_Instruments.SetNum(n);
 }
 

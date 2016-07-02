@@ -81,6 +81,15 @@ FModuleInstrument::LEnvelope::LEnvelope()
 }
 
 // ----------------------------------------------------------------
+// Function:	~LEnvelope
+// Description: N/A
+// ----------------------------------------------------------------
+FModuleInstrument::LEnvelope::~LEnvelope()
+{
+	delete [] m_pTable;
+}
+
+// ----------------------------------------------------------------
 // Function:	LVibrato
 // Description: N/A
 // ----------------------------------------------------------------
@@ -100,8 +109,6 @@ FModuleInstrument::FModuleInstrument()
 {
 	m_bValid = false;
 	m_FadeOut = 0;
-	m_nSamples = 0;
-	m_pSamples = nullptr;
 
 	FMemory::Zero(m_SampleTable, sizeof(m_SampleTable));
 }
@@ -112,9 +119,7 @@ FModuleInstrument::FModuleInstrument()
 // ----------------------------------------------------------------
 FModuleInstrument::~FModuleInstrument()
 {
-	F_SAFEARRAYDELETE(m_pSamples);
-	F_SAFEARRAYDELETE(m_VolumeEnvelope.m_pTable);
-	F_SAFEARRAYDELETE(m_PanningEnvelope.m_pTable);
+	DestroySamples();
 }
 
 // ----------------------------------------------------------------
@@ -125,8 +130,8 @@ void FModuleInstrument::Prepare()
 {
 	if (m_bValid)
 	{
-		for (int i = 0; i < m_nSamples; i++)
-			m_pSamples[i].Prepare();
+		for (FModuleSample& rSample : m_Samples)
+			rSample.Prepare();
 	}
 	else
 		DestroySamples();
@@ -138,11 +143,7 @@ void FModuleInstrument::Prepare()
 // ----------------------------------------------------------------
 void FModuleInstrument::AllocateSamples(int n)
 {
-	F_ASSERT(m_pSamples == nullptr);
-	F_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
-
-	m_nSamples = n;
-	m_pSamples = new FModuleSample [n];
+	m_Samples.SetNum(n);
 }
 
 // ----------------------------------------------------------------
@@ -151,6 +152,5 @@ void FModuleInstrument::AllocateSamples(int n)
 // ----------------------------------------------------------------
 void FModuleInstrument::DestroySamples()
 {
-	m_nSamples = 0;
-	F_SAFEARRAYDELETE(m_pSamples);
+	m_Samples.ClearAndDeallocate();
 }

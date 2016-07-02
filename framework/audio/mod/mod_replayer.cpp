@@ -12,81 +12,128 @@
 #include "mod_channel_ft2.h"
 
 // ----------------------------------------------------------------
-// Function:	Reset
+// Function:	FModuleEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::Reset(const FModuleSong* pSong, int Flags)
+FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1)
+	: m_Type(Type)
+	, m_iChannel(iChannel)
+	, m_Parameter0(Parameter0)
+	, m_Parameter1(Parameter1)
 {
-	m_Row = 0;
-	m_PlayingRow = m_Row;
-	m_Tick = 0;
-	m_iOrder = 0;
-	m_iPattern = 0;
-	m_GlobalVolume = 64;
-	m_PatternDelay = 0;
-	m_bPatternBreak = false;
-	m_PatternBreakRow = 0;
-	m_PatternBreakOrder = -1;
-	m_PatternRepeatPos = -1;
-	m_PendingMixerChanges = 0;
-	m_FT2_LastPatternRepeatPos = 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	ResetSong
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleFlowState::ResetSong(const FModuleSong* pSong, int Flags)
+{
+	m_pSong = pSong;
+	m_Tempo = pSong->GetInitialTempo();
+	m_Speed = pSong->GetInitialSpeed();
 	m_Flags = Flags;
 
-	m_BPM = pSong->GetInitialBPM();
-	m_Speed = pSong->GetInitialSpeed();
-	m_pSong = pSong;
+	m_Tick = 0;
+	m_Row = 0;
+	m_PlayingRow = m_Row;
+	m_iOrder = 0;
+	m_iPattern = 0;
+
+	m_GlobalVolume = 64;
+	m_GlobalMixerChanges = 0;
+
+	m_PatternDelay = 0;
+	m_PatternBreakRow = 0;
+	m_PatternBreakOrder = -1;
+	m_PatternRepeatPos = -1;
+	m_FT2_LastPatternRepeatPos = 0;
+	m_bPatternBreak = false;
 }
 
 // ----------------------------------------------------------------
-// Function:	TickPre
+// Function:	ResetTick
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::TickPre()
+void FModuleFlowState::ResetTick()
 {
 	m_bPatternBreak = false;
 	m_PatternRepeatPos = -1;
 	m_PatternBreakOrder = -1;
 	m_PatternBreakRow = 0;
-	m_PendingMixerChanges = 0;
-
-	m_Events.Clear();
+	m_GlobalMixerChanges = 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	TickPost
+// Function:	StepTick
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::TickPost()
+void FModuleFlowState::StepTick()
 {
 	if (++m_Tick >= m_Speed)
 		m_Tick = 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	AddEvent
+// Function:	SetOrder
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::AddEvent(FModuleEvent::LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1)
+bool FModuleFlowState::SetOrder(int iOrder, int Row)
 {
-	FModuleEvent Command;
-	Command.m_Type = Type;
-	Command.m_iChannel = iChannel;
-	Command.m_Parameter0 = Parameter0;
-	Command.m_Parameter1 = Parameter1;
-	m_Events.PushBack(Command);
+	if (iOrder >= m_pSong->m_nOrders)
+	{
+		iOrder = m_pSong->m_iRestartPosition;
+
+		if (!(m_Flags & F_MOD_FLOWFLAG_LOOP))
+			return false;
+	}
+
+	F_ASSERT(iOrder < m_pSong->m_nOrders);
+
+	const int iPattern = m_pSong->m_PatternOrders[iOrder];
+	if (m_pSong->m_Patterns.IsValidIndex(iPattern))
+	{
+		m_Row = Row;
+		m_iOrder = iOrder;
+		m_iPattern = iPattern;
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetNextOrder
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModuleFlowState::SetNextOrder()
+{
+	int StartingRow = 0;
+
+	// FT2: Starting row is affected by the last pattern repeat
+	if (m_pSong->m_Emulation == F_MOD_EMULATION_FT2)
+	{
+		StartingRow = m_FT2_LastPatternRepeatPos;
+		m_FT2_LastPatternRepeatPos = 0;
+	}
+
+	return SetOrder(m_iOrder + 1, StartingRow);
 }
 
 // ----------------------------------------------------------------
 // Function:	SetGlobalVolume
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::SetGlobalVolume(int GlobalVolume)
+void FModuleFlowState::SetGlobalVolume(int GlobalVolume)
 {
 	GlobalVolume = FClamp(GlobalVolume, 0, 64);
 	if (GlobalVolume != m_GlobalVolume)
 	{
 		m_GlobalVolume = GlobalVolume;
-		m_PendingMixerChanges |= MOD_MIXERCHANGE_VOLUME;
+		m_GlobalMixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
 	}
 }
 
@@ -94,19 +141,19 @@ void FMODFlow::SetGlobalVolume(int GlobalVolume)
 // Function:	SetPatternJump
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::SetPatternJump(int iOrder)
+void FModuleFlowState::SetPatternJump(int iOrder)
 {
 	if (iOrder >= m_pSong->GetNumOrders())
 		iOrder = 0; // TODO: Verify this
 
-	if (iOrder <= m_iOrder && m_Flags & MOD_FLOWFLAG_NOJUMPBACK)
+	if (iOrder <= m_iOrder && m_Flags & F_MOD_FLOWFLAG_NOJUMPBACK)
 		return;
 
 	m_bPatternBreak = true;
 	m_PatternBreakOrder = iOrder;
 
 	// ST3: No row reset
-	if (m_pSong->GetEmulation() != MOD_EMULATION_ST3)
+	if (m_pSong->GetEmulation() != F_MOD_EMULATION_ST3)
 		m_PatternBreakRow = 0;
 }
 
@@ -114,7 +161,7 @@ void FMODFlow::SetPatternJump(int iOrder)
 // Function:	SetPatternBreak
 // Description: N/A
 // ----------------------------------------------------------------
-void FMODFlow::SetPatternBreak(int Row)
+void FModuleFlowState::SetPatternBreak(int Row)
 {
 	m_bPatternBreak = true;
 	m_PatternBreakRow = Row;
@@ -156,17 +203,17 @@ void FModuleReplayer::AllocateChannels()
 		F_ASSERT(rChannel == nullptr);
 
 #if defined MODULE_MOD || defined MODULE_MTM
-		if (m_pSong->m_Emulation == MOD_EMULATION_PT)
+		if (m_pSong->m_Emulation == F_MOD_EMULATION_PT)
 			rChannel = new FModuleChannel_PT;
 #endif
 
 #ifdef MODULE_S3M
-		if (m_pSong->m_Emulation == MOD_EMULATION_ST3)
+		if (m_pSong->m_Emulation == F_MOD_EMULATION_ST3)
 			rChannel = new FModuleChannel_ST3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
-		if (m_pSong->m_Emulation == MOD_EMULATION_FT2)
+		if (m_pSong->m_Emulation == F_MOD_EMULATION_FT2)
 			rChannel = new FModuleChannel_FT2;
 #endif
 
@@ -199,12 +246,12 @@ bool FModuleReplayer::Load(const FModuleSong* pSong, int FlowFlags)
 
 	if (pSong->IsReady())
 	{
-		m_Flow.Reset(pSong, FlowFlags);
+		m_FlowState.ResetSong(pSong, FlowFlags);
 		m_pSong = pSong;
 		m_bEndOfSong = false;
 
-		AllocateChannels();
 		SetOrder(0, 0);
+		AllocateChannels();
 
 		return true;
 	}
@@ -216,69 +263,24 @@ bool FModuleReplayer::Load(const FModuleSong* pSong, int FlowFlags)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetOrder
+// Function:	RenderFrame
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::SetOrder(int iOrder, int Row)
-{
-	if (iOrder >= m_pSong->m_nOrders)
-	{
-		iOrder = m_pSong->m_iRestartPosition;
-
-		if (!(m_Flow.GetFlags() & MOD_FLOWFLAG_LOOP))
-		{
-			m_bEndOfSong = true;
-			return;
-		}
-	}
-
-	F_ASSERT(iOrder < m_pSong->m_nOrders);
-
-	int iPattern = m_pSong->m_PatternOrders[iOrder];
-
-	m_Flow.SetRow(Row);
-	m_Flow.SetOrder(iOrder);
-	m_Flow.SetPattern(iPattern);
-
-	if (iPattern >= m_pSong->m_Patterns.GetNum())
-		m_bEndOfSong = true;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetNextOrder
-// Description: N/A
-// ----------------------------------------------------------------
-void FModuleReplayer::SetNextOrder()
-{
-	int StartingRow = 0;
-
-	// FT2: Starting row is affected by the last pattern repeat
-	if (m_pSong->m_Emulation == MOD_EMULATION_FT2)
-	{
-		StartingRow = m_Flow.m_FT2_LastPatternRepeatPos;
-		m_Flow.m_FT2_LastPatternRepeatPos = 0;
-	}
-
-	SetOrder(m_Flow.GetOrder() + 1, StartingRow);
-}
-
-// ----------------------------------------------------------------
-// Function:	RenderTick
-// Description: N/A
-// ----------------------------------------------------------------
-bool FModuleReplayer::RenderTick()
+bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 {
 	if (!m_bEndOfSong)
 	{
-		// Pre-tick
-		m_Flow.TickPre();
+		rFrame.m_Events.Clear();
 
-		int Tick = m_Flow.GetTick();
-		if (Tick == 0)
+		// Reset for every tick
+		m_FlowState.ResetTick();
+
+		// Process
+		if (m_FlowState.GetTick() == 0)
 		{
-			if (m_Flow.m_PatternDelay > 0)
+			if (m_FlowState.m_PatternDelay > 0)
 			{
-				m_Flow.m_PatternDelay--;
+				m_FlowState.m_PatternDelay--;
 				ProcessEffects();
 			}
 			else
@@ -288,14 +290,17 @@ bool FModuleReplayer::RenderTick()
 			ProcessEffects();
 
 		// Update mixer
-		for (int i = 0; i < m_Channels.GetNum(); i++)
+		for (FModuleChannel* pChannel : m_Channels)
 		{
-			m_Channels[i]->FlagMixerChange(m_Flow.m_PendingMixerChanges);
-			m_Channels[i]->ApplyMixerChanges(&m_Flow);
+			pChannel->FlagMixerChange(m_FlowState.m_GlobalMixerChanges);
+			pChannel->ApplyMixerChanges(&m_FlowState, rFrame);
 		}
 
-		// Post-tick
-		m_Flow.TickPost();
+		// Step next tick
+		m_FlowState.StepTick();
+
+		// Copy flow state
+		rFrame.m_FlowState = m_FlowState;
 	}
 
 	return !m_bEndOfSong;
@@ -308,46 +313,46 @@ bool FModuleReplayer::RenderTick()
 void FModuleReplayer::ProcessRow()
 {
 	// End of pattern?
-	if (m_Flow.m_Row >= m_pSong->m_Patterns[m_Flow.m_iPattern].GetLength())
-		SetNextOrder();
-
-	if (m_bEndOfSong)
-		return;
+	if (m_FlowState.m_Row >= m_pSong->m_Patterns[m_FlowState.m_iPattern].GetLength())
+	{
+		if (!SetNextOrder())
+			return;
+	}
 
 	// Process each channel
-	const FModulePattern& Pattern = m_pSong->m_Patterns[m_Flow.m_iPattern];
+	const FModulePattern& Pattern = m_pSong->m_Patterns[m_FlowState.m_iPattern];
 	const int nChannels = m_Channels.GetNum();
-	int CurrentNote = m_Flow.m_Row * nChannels;
+	int CurrentNote = m_FlowState.m_Row * nChannels;
 
 	for (FModuleChannel* pChannel : m_Channels)
 	{
 		const FModuleNote& Note = Pattern.GetNote(CurrentNote++, m_CachedNoteIndex);
-		pChannel->ProcessRow(&m_Flow, Note);
+		pChannel->ProcessRow(&m_FlowState, Note);
 	}
 
-	// Step
-	m_Flow.m_PlayingRow = m_Flow.m_Row++;
+	// Step row
+	m_FlowState.m_PlayingRow = m_FlowState.m_Row++;
 
 	// Pattern break
 	{
-		bool bPatternBreak = m_Flow.m_bPatternBreak;
+		bool bPatternBreak = m_FlowState.m_bPatternBreak;
 
 		// ST3: Only do pattern break if repeat pos is not set
-		if (m_pSong->m_Emulation == MOD_EMULATION_ST3)
-			bPatternBreak &= m_Flow.m_PatternRepeatPos < 0;
+		if (m_pSong->m_Emulation == F_MOD_EMULATION_ST3)
+			bPatternBreak &= m_FlowState.m_PatternRepeatPos < 0;
 
 		if (bPatternBreak)
 		{
-			const int iOrder = (m_Flow.m_PatternBreakOrder >= 0) ? m_Flow.m_PatternBreakOrder : (m_Flow.m_iOrder + 1);
-			SetOrder(iOrder, m_Flow.m_PatternBreakRow);
+			const int iOrder = (m_FlowState.m_PatternBreakOrder >= 0) ? m_FlowState.m_PatternBreakOrder : (m_FlowState.m_iOrder + 1);
+			SetOrder(iOrder, m_FlowState.m_PatternBreakRow);
 		}
 	}
 
 	// Pattern repeat
-	if (m_Flow.m_PatternRepeatPos >= 0)
+	if (m_FlowState.m_PatternRepeatPos >= 0)
 	{
-		m_Flow.m_Row = m_Flow.m_PatternRepeatPos;
-		m_Flow.m_FT2_LastPatternRepeatPos= m_Flow.m_PatternRepeatPos;
+		m_FlowState.m_Row = m_FlowState.m_PatternRepeatPos;
+		m_FlowState.m_FT2_LastPatternRepeatPos= m_FlowState.m_PatternRepeatPos;
 	}
 }
 
@@ -358,5 +363,35 @@ void FModuleReplayer::ProcessRow()
 void FModuleReplayer::ProcessEffects()
 {
 	for (FModuleChannel* pChannel : m_Channels)
-		pChannel->ProcessEffects(&m_Flow);
+		pChannel->ProcessEffects(&m_FlowState);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetOrder
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModuleReplayer::SetOrder(int iOrder, int Row)
+{
+	if (!m_FlowState.SetOrder(iOrder, Row))
+	{
+		m_bEndOfSong = true;
+		return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetNextOrder
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModuleReplayer::SetNextOrder()
+{
+	if (!m_FlowState.SetNextOrder())
+	{
+		m_bEndOfSong = true;
+		return false;
+	}
+
+	return true;
 }

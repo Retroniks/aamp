@@ -163,7 +163,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 
 			// Key Off
 			if (NoteNumber == 96)
-				NoteNumber = MOD_NOTE_KEYOFF;
+				NoteNumber = F_MOD_NOTE_KEYOFF;
 
 			if (Instrument >= 0x80)
 			{
@@ -204,12 +204,6 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 	rStream.Read(aInstrumentName, 22);
 	rStream.Seek(F_SEEK_CURRENT, 1);
 	rStream.ReadLE(nSamples);
-
-	if (nSamples > MOD_MAX_SAMPLES)
-	{
-		FLog::Warning("XM: Instrument have too many samples");
-		return false;
-	}
 
 	StreamSampleOffset += InstrumentSize;
 
@@ -451,7 +445,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	uint32 MainHeaderSize;
 	uint16 SongLength, RestartPosition;
 	uint16 NumChannels, NumPatterns, NumInstruments;
-	uint16 Flags, Speed, BPM;
+	uint16 Flags, Speed, Tempo;
 
 	rStream.ReadLE(MainHeaderSize);
 	rStream.ReadLE(SongLength);
@@ -461,10 +455,9 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	rStream.ReadLE(NumInstruments);
 	rStream.ReadLE(Flags);
 	rStream.ReadLE(Speed);
-	rStream.ReadLE(BPM);
+	rStream.ReadLE(Tempo);
 
-	if (NumChannels > MOD_MAX_CHANNELS || NumInstruments > MOD_MAX_INSTRUMENTS ||
-	        NumPatterns > MOD_MAX_PATTERNS || SongLength > MOD_MAX_ORDERS)
+	if (NumChannels > F_MOD_MAX_CHANNELS || SongLength > F_MOD_MAX_ORDERS)
 		return false;
 
 	// Read pattern orders
@@ -484,9 +477,6 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		if (m_PatternOrders[i] + 1 > NumRealPatterns)
 			NumRealPatterns = m_PatternOrders[i] + 1;
 	}
-
-	if (NumRealPatterns > MOD_MAX_PATTERNS)
-		return false;
 
 	// Read pattern data
 	rStream.Seek(F_SEEK_BEGIN, 60 + MainHeaderSize);
@@ -512,15 +502,15 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	}
 
 	// Pan positions (not really used)
-	for (int i = 0; i < MOD_MAX_CHANNELS; i++)
+	for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
 		m_InitialPanning[i] = 128;
 
 	// Initialize
 	m_nChannels = (uint8)NumChannels;
-	m_InitialBPM = (uint8)BPM;
+	m_InitialTempo = (uint8)Tempo;
 	m_InitialSpeed = (uint8)Speed;
 	m_InitialGlobalVolume = 64;
-	m_Emulation = MOD_EMULATION_FT2;
+	m_Emulation = F_MOD_EMULATION_FT2;
 	m_iRestartPosition = RestartPosition;
 	m_bReady = true;
 

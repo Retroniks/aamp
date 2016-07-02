@@ -19,6 +19,7 @@ public:
 	FModuleSample();
 	~FModuleSample();
 
+	// Prepare sample after loaded
 	void Prepare();
 
 	FWaveform m_Waveform;
@@ -40,6 +41,29 @@ public:
 class FModuleInstrument
 {
 public:
+	// Envelope flags
+	enum
+	{
+		ENVELOPE_FLAG_ON		= F_BIT(0),
+		ENVELOPE_FLAG_SUSTAIN	= F_BIT(1),
+		ENVELOPE_FLAG_LOOP		= F_BIT(2),
+	};
+
+	// Envelope parameters
+	struct LEnvelope
+	{
+		LEnvelope();
+		~LEnvelope();
+
+		uint8* m_pTable;
+		uint16 m_TableSize;
+		uint16 m_SustainPoint;
+		uint16 m_LoopStart;
+		uint16 m_LoopEnd;
+		uint8 m_Flags;
+	};
+
+	// Vibrato parameters
 	struct LVibrato
 	{
 		LVibrato();
@@ -50,18 +74,6 @@ public:
 		uint8 m_Rate;
 	};
 
-	struct LEnvelope
-	{
-		LEnvelope();
-
-		uint8* m_pTable;
-		uint16 m_TableSize;
-		uint16 m_SustainPoint;
-		uint16 m_LoopStart;
-		uint16 m_LoopEnd;
-		uint8 m_Flags;
-	};
-
 	FModuleInstrument();
 	~FModuleInstrument();
 
@@ -69,26 +81,29 @@ public:
 	void AllocateSamples(int n);
 	void DestroySamples();
 
-	bool IsValidSample(int i) const { return i >= 0 && i < m_nSamples; }
-	bool HasVolumeEnvelope() const { return m_VolumeEnvelope.m_Flags & MOD_ENVELOPE_ON; }
-	bool HasPanningEnvelope() const { return m_PanningEnvelope.m_Flags & MOD_ENVELOPE_ON; }
+	bool IsValidSample(int i) const { return m_Samples.IsValidIndex(i); }
+	bool HasVolumeEnvelope() const { return m_VolumeEnvelope.m_Flags & ENVELOPE_FLAG_ON; }
+	bool HasPanningEnvelope() const { return m_PanningEnvelope.m_Flags & ENVELOPE_FLAG_ON; }
 
-	int GetNumSamples() const { return m_nSamples; }
+	int GetNumSamples() const { return m_Samples.GetNum(); }
 	int GetSampleIndexForNote(int Note) const { return m_SampleTable[Note]; }
-	FModuleSample* GetSample(int i) { return &m_pSamples[i]; }
-	const FModuleSample* GetSample(int i) const { return &m_pSamples[i]; }
-	const FModuleSample* GetSampleForNote(int Note) const { return &m_pSamples[m_SampleTable[Note]]; }
+	FModuleSample* GetSample(int i) { return &m_Samples[i]; }
+	const FModuleSample* GetSample(int i) const { return &m_Samples[i]; }
+	const FModuleSample* GetSampleForNote(int Note) const { return &m_Samples[m_SampleTable[Note]]; }
+	
+	const LEnvelope& GetVolumeEnvelope() const { return m_VolumeEnvelope; }
+	const LEnvelope& GetPanningEnvelope() const { return m_PanningEnvelope; }
+	const LVibrato& GetVibrato() const { return m_Vibrato; }
 
-public:
-	bool m_bValid;
-	uint8 m_SampleTable[96];
-	uint16 m_FadeOut;
-
-	LVibrato m_Vibrato;
+//private:
 	LEnvelope m_VolumeEnvelope;
 	LEnvelope m_PanningEnvelope;
+	LVibrato m_Vibrato;
+
+	uint8 m_SampleTable[96];
+	uint16 m_FadeOut;
+	bool m_bValid;
 
 private:
-	uint8 m_nSamples;
-	FModuleSample* m_pSamples;
+	FArray<FModuleSample> m_Samples;
 };

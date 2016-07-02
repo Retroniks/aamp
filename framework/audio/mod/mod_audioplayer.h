@@ -64,17 +64,18 @@ public:
 	bool IsPlaying() const { return m_bPlaying; }
 	// Returns channel info for the specified channel
 	LChannelInfo GetChannelInfo(int i) const;
-	// TEMP
-	const FMODFlow* GetFlow() const;
+	// Returns the last flow state
+	const FModuleFlowState& GetFlow() const { return m_Frame.m_FlowState; }
 
 	// Override from FMusic
 	virtual int	GetTempo() const override;
 	// Override from FMusic
-	virtual void RenderTick() override;
+	virtual void OnBeat() override;
 
 private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;
 	FModuleReplayer m_Replayer;
+	FModuleFrame m_Frame;
 	FAudioDriver* m_pAudioDrv;
 	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;

@@ -72,7 +72,7 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 			const auto StartTime = FSystem::GetPerformanceCounter();
 #endif
 
-			m_pMusicCallback->RenderTick();
+			m_pMusicCallback->OnBeat();
 
 #ifdef F_ENABLE_PROFILE
 			const auto ElapsedTime = FSystem::GetPerformanceCounter() - StartTime;

@@ -126,7 +126,7 @@ public:
 	// Function:	ProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ProcessRow(FMODFlow* pFlow, const FModuleNote& Note) override
+	virtual void ProcessRow(FModuleFlowState* pFlow, const FModuleNote& Note) override
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -141,10 +141,10 @@ public:
 
 		// Instrument number
 		if (m_Note.m_iInstrument != -1)
-			m_iInstrument = m_Note.m_iInstrument;
+			m_iLastInstrument = m_Note.m_iInstrument;
 
 		// Note number
-		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != MOD_NOTE_KEYOFF && m_iInstrument != -1)
+		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEYOFF && m_iLastInstrument != -1)
 			Period = HandleNewNote();
 
 		// Handle Key Off
@@ -178,7 +178,7 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
-		m_NoteNumber = m_Note.m_NoteNumber;
+		m_LastNoteNumber = m_Note.m_NoteNumber;
 
 		// Period & Sample
 		const bool bTonePorta = IsTonePortamento();
@@ -187,15 +187,15 @@ public:
 		if (!bTonePorta)
 		{
 			// What sample is used to play this note on this instrument
-			if (!IsValidNote(m_iInstrument, m_NoteNumber))
+			if (!IsValidNote(m_iLastInstrument, m_LastNoteNumber))
 			{
 				StopVoice();
 				return 0;
 			}
 
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
-			m_iSample = m_pInstrument->GetSampleIndexForNote(m_NoteNumber);
-			m_pSample = m_pInstrument->GetSample(m_iSample);
+			m_pInstrument = &m_pSong->GetInstrumentRef(m_iLastInstrument);
+			m_iLastSample = m_pInstrument->GetSampleIndexForNote(m_LastNoteNumber);
+			m_pSample = m_pInstrument->GetSample(m_iLastSample);
 
 			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolumeEnvelope.m_TableSize - 1);
 			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanningEnvelope.m_TableSize - 1);
@@ -204,12 +204,12 @@ public:
 		if (m_pSample)
 		{
 			// Note to play
-			const int SampleNote = FClamp(m_NoteNumber + m_pSample->m_RelativeNote, 0, 118);
+			const int SampleNote = FClamp(m_LastNoteNumber + m_pSample->m_RelativeNote, 0, 118);
 
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(SampleNote, GetFineTune());
 
-			if (!IsValidNote(m_iInstrument, m_NoteNumber))
+			if (!IsValidNote(m_iLastInstrument, m_LastNoteNumber))
 				return Period;
 
 			if (!bTonePorta)
@@ -229,7 +229,7 @@ public:
 	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ----------------------------------------------------------------
-	void InitEffects(FMODFlow* pFlow, int Period)
+	void InitEffects(FModuleFlowState* pFlow, int Period)
 	{
 		ResetPeriodAdd();
 
@@ -417,7 +417,7 @@ public:
 					else*/ if (EffectParam <= 0x1F)
 						pFlow->SetSpeed( FMax(EffectParam, 1) );
 					else
-						pFlow->SetBPM(EffectParam);
+						pFlow->SetTempo(EffectParam);
 					break;
 
 				case EFFECT_SET_GLOBAL_VOLUME:
@@ -487,7 +487,7 @@ public:
 	// Function:	ProcessEffects
 	// Description: Only on tick > 0
 	// ----------------------------------------------------------------
-	virtual void ProcessEffects(FMODFlow* pFlow) override
+	virtual void ProcessEffects(FModuleFlowState* pFlow) override
 	{
 		const uint8 Effect			= m_Note.m_Effect;
 		const uint8 EffectParam		= m_Note.m_EffectParam;
@@ -632,15 +632,15 @@ public:
 			else
 				m_FadeOutVolume = 0;
 
-			FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
+			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
 		// Volume Envelope
-		if (m_pInstrument->m_VolumeEnvelope.m_Flags & MOD_ENVELOPE_ON)
+		if (m_pInstrument->HasVolumeEnvelope())
 			ProcessVolumeEnvelope();
 
 		// Panning Envelope
-		if (m_pInstrument->m_PanningEnvelope.m_Flags & MOD_ENVELOPE_ON)
+		if (m_pInstrument->HasPanningEnvelope())
 			ProcessPanningEnvelope();
 	}
 
@@ -712,7 +712,7 @@ public:
 		uint16& rPosition		= m_InstVolEnvelopePosition;
 
 		// Loop End
-		if ((Flags & MOD_ENVELOPE_LOOP) && rPosition == LoopEnd)
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
 			rPosition = LoopStart;
 
 		// Update volume
@@ -720,11 +720,11 @@ public:
 		if (m_EnvelopeVolume != EnvelopeVolume)
 		{
 			m_EnvelopeVolume = EnvelopeVolume;
-			FlagMixerChange(MOD_MIXERCHANGE_VOLUME);
+			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
 		// Sustain
-		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && !m_bKeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -736,7 +736,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if ((Flags & MOD_ENVELOPE_LOOP) && rPosition == LoopEnd)
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -760,11 +760,11 @@ public:
 		if (m_EnvelopePanning != EnvelopePanning)
 		{
 			m_EnvelopePanning = EnvelopePanning;
-			FlagMixerChange(MOD_MIXERCHANGE_PANNING);
+			FlagMixerChange(F_MOD_MIXERCHANGE_PANNING);
 		}
 
 		// Sustain
-		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && !m_bKeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -776,7 +776,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if ((Flags & MOD_ENVELOPE_LOOP) && rPosition >= LoopEnd)
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition >= LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -899,7 +899,7 @@ public:
 		m_EnvelopePanning = 32;
 		m_bKeyOff = false;
 
-		FlagMixerChange(MOD_MIXERCHANGE_VOLUME | MOD_MIXERCHANGE_PANNING);
+		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING);
 	}
 
 	// ----------------------------------------------------------------
@@ -944,7 +944,7 @@ public:
 	// Function:	InitVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVolumeSlide(FMODFlow* pFlow, int Speed, bool bRememberLast)
+	void InitVolumeSlide(FModuleFlowState* pFlow, int Speed, bool bRememberLast)
 	{
 		if (pFlow->GetSpeed() == 1)
 			return;
@@ -981,7 +981,7 @@ public:
 	// Function:	UpdateGlobalVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void UpdateGlobalVolumeSlide(FMODFlow* pFlow)
+	void UpdateGlobalVolumeSlide(FModuleFlowState* pFlow)
 	{
 		pFlow->SetGlobalVolume(pFlow->GetGlobalVolume() + m_GlobalVolumeSlideSpeed);
 	}
@@ -990,7 +990,7 @@ public:
 	// Function:	InitPanSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPanSlide(FMODFlow* pFlow, int Speed)
+	void InitPanSlide(FModuleFlowState* pFlow, int Speed)
 	{
 		if (pFlow->GetSpeed() == 1)
 			return;
@@ -1012,7 +1012,7 @@ public:
 	// Function:	InitPortaUp
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPortaUp(FMODFlow* pFlow, int Speed)
+	void InitPortaUp(FModuleFlowState* pFlow, int Speed)
 	{
 		if (pFlow->GetSpeed() == 1)
 			return;
@@ -1034,7 +1034,7 @@ public:
 	// Function:	InitPortaDown
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPortaDown(FMODFlow* pFlow, int Speed)
+	void InitPortaDown(FModuleFlowState* pFlow, int Speed)
 	{
 		if (pFlow->GetSpeed() == 1)
 			return;
@@ -1153,7 +1153,7 @@ public:
 	// Function:	DoNoteDelay
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoNoteDelay(FMODFlow* pFlow, int Delay)
+	void DoNoteDelay(FModuleFlowState* pFlow, int Delay)
 	{
 		if (pFlow->GetTick() == Delay)
 		{
@@ -1227,7 +1227,7 @@ public:
 	// Function:	InitVibrato
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVibrato(FMODFlow* pFlow, int Speed, int Depth)
+	void InitVibrato(FModuleFlowState* pFlow, int Speed, int Depth)
 	{
 		if (pFlow->GetSpeed() == 1)
 			return;
@@ -1268,7 +1268,7 @@ public:
 	// Function:	InitTremolo
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTremolo(FMODFlow* pFlow, int Speed, int Depth)
+	void InitTremolo(FModuleFlowState* pFlow, int Speed, int Depth)
 	{
 		if (pFlow->GetSpeed() == 1)
 			return;
@@ -1452,7 +1452,7 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int DoPatternRepeat(FMODFlow* pFlow, int Count)
+	int DoPatternRepeat(FModuleFlowState* pFlow, int Count)
 	{
 		int RepeatPos = -1;
 
@@ -1504,7 +1504,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_NoteNumber == MOD_NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
+		return m_Note.m_NoteNumber == F_MOD_NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
 	}
 
 	// ----------------------------------------------------------------

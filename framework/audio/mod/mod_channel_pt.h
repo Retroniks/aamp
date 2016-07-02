@@ -78,7 +78,7 @@ public:
 	// Function:	ProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ProcessRow(FMODFlow* pFlow, const FModuleNote& Note) override
+	virtual void ProcessRow(FModuleFlowState* pFlow, const FModuleNote& Note) override
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -96,7 +96,7 @@ public:
 			HandleNewInstrument();
 
 		// Note number
-		if (m_Note.m_NoteNumber != -1 && m_iInstrument != -1)
+		if (m_Note.m_NoteNumber != -1 && m_iLastInstrument != -1)
 			Period = HandleNewNote();
 
 		// Reset instrument
@@ -113,19 +113,19 @@ public:
 	// ----------------------------------------------------------------
 	void HandleNewInstrument()
 	{
-		m_iInstrument = m_Note.m_iInstrument;
+		m_iLastInstrument = m_Note.m_iInstrument;
 
-		if (IsValidInstrument(m_iInstrument))
+		if (IsValidInstrument(m_iLastInstrument))
 		{
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
+			m_pInstrument = &m_pSong->GetInstrumentRef(m_iLastInstrument);
 			m_pSample = m_pInstrument->GetSample(0);
-			m_iSample = 0;
+			m_iLastSample = 0;
 		}
 		else
 		{
 			m_pInstrument = nullptr;
 			m_pSample = nullptr;
-			m_iSample = -1;
+			m_iLastSample = -1;
 		}
 	}
 
@@ -135,7 +135,7 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
-		m_NoteNumber = m_Note.m_NoteNumber;
+		m_LastNoteNumber = m_Note.m_NoteNumber;
 
 		// Effects
 		if ((m_WaveControl & 0xF) < 4)
@@ -146,14 +146,14 @@ public:
 
 		// Period & Sample
 		const bool bTonePorta = IsTonePortamento();
-		const int16 Period = ComputePeriod(m_NoteNumber, GetFineTune());
+		const int16 Period = ComputePeriod(m_LastNoteNumber, GetFineTune());
 
 		if (!bTonePorta)
 		{
 			SetPeriod(Period);
 			SetPeriodAdd(0);
 
-			if (IsValidInstrument(m_iInstrument))
+			if (IsValidInstrument(m_iLastInstrument))
 				RetrigVoice();
 		}
 
@@ -164,7 +164,7 @@ public:
 	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ----------------------------------------------------------------
-	void InitEffects(FMODFlow* pFlow, int Period)
+	void InitEffects(FModuleFlowState* pFlow, int Period)
 	{
 		ResetPeriodAdd();
 
@@ -281,7 +281,7 @@ public:
 				else*/ if (EffectParam <= 0x1F)
 					pFlow->SetSpeed( FMax(EffectParam, 1) );
 				else
-					pFlow->SetBPM(EffectParam);
+					pFlow->SetTempo(EffectParam);
 				break;
 		}
 	}
@@ -290,7 +290,7 @@ public:
 	// Function:	ProcessEffects
 	// Description: Only on tick > 0
 	// ----------------------------------------------------------------
-	virtual void ProcessEffects(FMODFlow* pFlow) override
+	virtual void ProcessEffects(FModuleFlowState* pFlow) override
 	{
 		const uint8 Effect			= m_Note.m_Effect;
 		const uint8 EffectParam		= m_Note.m_EffectParam;
@@ -377,7 +377,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputeFrequency(int Period) const override
 	{
-		return MOD_RATE_PAL / Period;
+		return F_MOD_RATE_PAL / Period;
 	}
 
 	// ----------------------------------------------------------------
@@ -427,7 +427,7 @@ public:
 		if (m_pSample)
 			SetVolume(m_pSample->m_Volume);
 
-		if (!IsValidInstrument(m_iInstrument))
+		if (!IsValidInstrument(m_iLastInstrument))
 			StopVoice();
 	}
 
@@ -539,7 +539,7 @@ public:
 	// Function:	DoNoteDelay
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoNoteDelay(FMODFlow* pFlow, int Delay)
+	void DoNoteDelay(FModuleFlowState* pFlow, int Delay)
 	{
 		if (pFlow->GetTick() == Delay)
 		{
@@ -689,7 +689,7 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int DoPatternRepeat(FMODFlow* pFlow, int Count)
+	int DoPatternRepeat(FModuleFlowState* pFlow, int Count)
 	{
 		int RepeatPos = -1;
 

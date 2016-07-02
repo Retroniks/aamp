@@ -21,10 +21,12 @@ struct FModuleEvent
 		SAMPLE,		// Set sample. Parameter0 = Instrument, Parameter1 = Sample
 		START,		// Start voice. Parameter0 = Sample offset
 		STOP,		// Stop voice. No parameters
-		RATE,		// Set sample rate. Parameter0 = Rate in Hz
-		VOLUME,		// Set volume. Parameter0 = Volume
-		PANNING,	// Set panning. Parameter0 = Panning
+		RATE,		// Sample rate change. Parameter0 = Rate in Hz
+		VOLUME,		// Volume change. Parameter0 = Volume
+		PANNING,	// Panning change. Parameter0 = Panning
 	};
+
+	FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1);
 
 	LType m_Type;
 	uint8 m_iChannel;
@@ -33,73 +35,75 @@ struct FModuleEvent
 };
 
 // ----------------------------------------------------------------
-// Class:		FMODFlow
+// Class:		FModuleFlowState
 // Description: Module player flow state
 // ----------------------------------------------------------------
-class FMODFlow
+class FModuleFlowState
 {
 	friend class FModuleReplayer;
 
 public:
-	void		Reset(const FModuleSong*, int Flags);
-	void		TickPre();
-	void		TickPost();
+	void ResetSong(const FModuleSong*, int Flags);
+	void ResetTick();
+	void StepTick();
 
-	void AddEvent(FModuleEvent::LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1);
-	const FArrayPOD<FModuleEvent>& GetEvents() const { return m_Events; }
+	bool SetOrder(int iOrder, int Row);
+	bool SetNextOrder();
 
-	void		SetRow(int Row)							{ m_Row = Row; }
-	void		SetOrder(int iOrder)					{ m_iOrder = iOrder; }
-	void		SetPattern(int iPattern)				{ m_iPattern = iPattern; }
+	void SetTempo(int Tempo) { m_Tempo = Tempo; }
+	void SetSpeed(int Speed) { m_Speed = Speed; }
+	void SetGlobalVolume(int GlobalVolume);
 
-	void		SetBPM(int BPM)							{ m_BPM = BPM; }
-	void		SetSpeed(int Speed)						{ m_Speed = Speed; }
-	void		SetGlobalVolume(int GlobalVolume);
+	void SetPatternJump(int iOrder);
+	void SetPatternBreak(int Row);
+	void SetPatternDelay(int Delay) { m_PatternDelay = Delay; }
+	void SetPatternRepeatPos(int Pos) { m_PatternRepeatPos = Pos; }
 
-	void		SetPatternJump(int iOrder);
-	void		SetPatternBreak(int Row);
-	void		SetPatternDelay(int Delay)				{ m_PatternDelay = Delay; }
-	void		SetPatternRepeatPos(int Pos)			{ m_PatternRepeatPos = Pos; }
+	int GetTick() const { return m_Tick; }
+	int GetRow() const { return m_Row; }
+	int GetPlayingRow() const { return m_PlayingRow; }
+	int GetOrder() const { return m_iOrder; }
+	int GetPattern() const { return m_iPattern; }
 
-	int			GetRow() const							{ return m_Row; }
-	int			GetPlayingRow() const					{ return m_PlayingRow; }
-	int			GetOrder() const						{ return m_iOrder; }
-	int			GetPattern() const						{ return m_iPattern; }
+	int GetTempo() const { return m_Tempo; }
+	int GetSpeed() const { return m_Speed; }
+	int GetGlobalVolume() const { return m_GlobalVolume; }
+	int GetFlags() const { return m_Flags; }
 
-	int			GetBPM() const							{ return m_BPM; }
-	int			GetTick() const							{ return m_Tick; }
-	int			GetSpeed() const						{ return m_Speed; }
-	int			GetGlobalVolume() const					{ return m_GlobalVolume; }
-
-	int			GetFlags() const						{ return m_Flags; }
-
-	bool		IsPatternDelay() const					{ return m_PatternDelay > 0; }
+	bool IsPatternDelay() const { return m_PatternDelay > 0; }
 
 private:
 	const FModuleSong* m_pSong;
 
-	int			m_Flags;
+	int m_Tempo;						// BPM
+	int m_Speed;						// Ticks per row
+	int m_Flags;
 
-	bool		m_bPatternBreak;			// Used both for break and jump
-	int			m_PatternDelay;				// Current Pattern Delay
-	int			m_PatternBreakRow;
-	int			m_PatternBreakOrder;
-	int			m_PatternRepeatPos;
-	int			m_FT2_LastPatternRepeatPos; // FT2 specific
+	int m_Tick;							// Current tick from 0 to m_Speed - 1
+	int m_Row;							// Current row in pattern
+	int m_PlayingRow;					// TBA
+	int m_iOrder;						// Current order number
+	int m_iPattern;						// Current pattern number
 
-	int			m_BPM;
-	int			m_Tick;
-	int			m_Speed;
+	int m_GlobalVolume;					// 0 - 64
+	int m_GlobalMixerChanges;			// Mixer changes affecting all channels
 
-	int			m_Row;
-	int			m_PlayingRow;
-	int			m_iOrder;
-	int			m_iPattern;
+	int m_PatternDelay;					// Current pattern delay
+	int m_PatternBreakRow;
+	int m_PatternBreakOrder;
+	int m_PatternRepeatPos;
+	int m_FT2_LastPatternRepeatPos;		// FT2 specific
+	bool m_bPatternBreak;				// Used both for break and jump
+};
 
-	int			m_GlobalVolume;				// 0 - 64
-	int			m_PendingMixerChanges;
-
-	FArrayPOD<FModuleEvent> m_Events;
+// ----------------------------------------------------------------
+// Class:		FModuleFrame
+// Description: N/A
+// ----------------------------------------------------------------
+struct FModuleFrame
+{
+	FArrayPOD<FModuleEvent> m_Events;	// Events emitted during frame
+	FModuleFlowState m_FlowState;		// Flow state
 };
 
 // ----------------------------------------------------------------
@@ -114,27 +118,33 @@ public:
 	FModuleReplayer();
 	~FModuleReplayer();
 
+	// Load
 	bool Load(const FModuleSong*, int FlowFlags = 0);
-	bool RenderTick();
-
-	void SetOrder(int iOrder, int Row);
-	void SetNextOrder();
-
-	const FMODFlow* GetFlow() const { return &m_Flow; }
+	// Render module frame. Returns false if song has ended
+	bool RenderFrame(FModuleFrame&);
+	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_pSong; }
 
 private:
+	// Allocate module channels
 	void AllocateChannels();
+	// Free module channels
 	void FreeChannels();
 
+	// Process row (on tick == 0)
 	void ProcessRow();
+	// Process effects (on tick > 0)
 	void ProcessEffects();
-	void ProcessInstrument();
+
+	// Jump to a specific order
+	bool SetOrder(int iOrder, int Row);
+	// Jump to the next order
+	bool SetNextOrder();
 
 private:
-	FMODFlow m_Flow;
-	FArray<FModuleChannel*> m_Channels;		// All channels
-	const FModuleSong* m_pSong;				// Current module
-	int m_CachedNoteIndex;					// Used by FModulePattern::GetNote
-	bool m_bEndOfSong;						// True if end of song has been reached
+	FModuleFlowState m_FlowState;		// Current flow state
+	FArray<FModuleChannel*> m_Channels;	// All channels
+	const FModuleSong* m_pSong;			// Current module
+	int m_CachedNoteIndex;				// Used by FModulePattern::GetNote
+	bool m_bEndOfSong;					// True if end of song has been reached
 };

@@ -86,7 +86,7 @@ public:
 	// Function:	ProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ProcessRow(FMODFlow* pFlow, const FModuleNote& Note) override
+	virtual void ProcessRow(FModuleFlowState* pFlow, const FModuleNote& Note) override
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -102,16 +102,16 @@ public:
 		// Instrument number
 		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
 		{
-			m_iInstrument = m_Note.m_iInstrument;
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iInstrument);
-			m_iSample = 0;
+			m_iLastInstrument = m_Note.m_iInstrument;
+			m_pInstrument = &m_pSong->GetInstrumentRef(m_iLastInstrument);
+			m_iLastSample = 0;
 			m_pSample = m_pInstrument->GetSample(0);
 
 			ResetInstrument();
 		}
 
 		// Note number
-		if (m_Note.m_NoteNumber != -1 && m_iInstrument != -1)
+		if (m_Note.m_NoteNumber != -1 && m_iLastInstrument != -1)
 			Period = HandleNewNote();
 
 		// Effects
@@ -124,14 +124,14 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
-		const bool bKeyOff = m_Note.m_NoteNumber == MOD_NOTE_KEYOFF;
+		const bool bKeyOff = m_Note.m_NoteNumber == F_MOD_NOTE_KEYOFF;
 		if (bKeyOff)
 		{
 			OnKeyOff();
 			return 0;
 		}
 
-		m_NoteNumber = m_Note.m_NoteNumber;
+		m_LastNoteNumber = m_Note.m_NoteNumber;
 
 		// Effects
 		if ((m_WaveControl & 0xF) < 4)
@@ -147,7 +147,7 @@ public:
 		if (m_pSample)
 		{
 			// Calculate period value from note number and finetune
-			Period = ComputePeriod(m_NoteNumber, GetFineTune());
+			Period = ComputePeriod(m_LastNoteNumber, GetFineTune());
 
 			if (!bTonePorta || GetPeriod() == 0)
 			{
@@ -166,7 +166,7 @@ public:
 	// Function:	InitEffects
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitEffects(FMODFlow* pFlow, int NotePeriod)
+	void InitEffects(FModuleFlowState* pFlow, int NotePeriod)
 	{
 		ResetPeriodAdd();
 
@@ -278,9 +278,9 @@ public:
 
 			case EFFECT_SET_TEMPO:
 				if (EffectParam > 0x20)
-					pFlow->SetBPM(EffectParam);
+					pFlow->SetTempo(EffectParam);
 				else
-					pFlow->SetBPM(0x7D);
+					pFlow->SetTempo(0x7D);
 				break;
 
 			case EFFECT_FINE_VIBRATO:
@@ -312,7 +312,7 @@ public:
 	// Function:	ProcessEffects
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ProcessEffects(FMODFlow* pFlow) override
+	virtual void ProcessEffects(FModuleFlowState* pFlow) override
 	{
 		const uint8 Effect			= m_Note.m_Effect;
 		const uint8 EffectParam		= m_Note.m_EffectParam;
@@ -948,7 +948,7 @@ public:
 	// Function:	DoNoteDelay
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoNoteDelay(FMODFlow* pFlow, int Delay)
+	void DoNoteDelay(FModuleFlowState* pFlow, int Delay)
 	{
 		if (pFlow->GetTick() == Delay)
 		{
@@ -962,7 +962,7 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int DoPatternRepeat(FMODFlow* pFlow, int Count)
+	int DoPatternRepeat(FModuleFlowState* pFlow, int Count)
 	{
 		int RepeatPos = -1;
 
@@ -983,7 +983,7 @@ public:
 
  			// End of repeat
  			if (--m_PatternLoopCount == -1)
- 				m_PatternLoopStart = pFlow->GetRow()+1;
+ 				m_PatternLoopStart = pFlow->GetRow() + 1;
 		}
 
 		return RepeatPos;
@@ -1025,7 +1025,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_NoteNumber == MOD_NOTE_KEYOFF;
+		return m_Note.m_NoteNumber == F_MOD_NOTE_KEYOFF;
 	}
 
 	// ----------------------------------------------------------------

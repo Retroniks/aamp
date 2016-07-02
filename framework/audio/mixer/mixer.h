@@ -21,8 +21,8 @@ public:
 	virtual ~FMusicCallback() { }
 	// Returns the number of beats per minute. 125 BPM equals 50 hz
 	virtual int	GetTempo() const pure;
-	// Called for each tick
-	virtual void RenderTick() pure;
+	// Called for each beat
+	virtual void OnBeat() pure;
 };
 
 // ----------------------------------------------------------------
