@@ -1,17 +1,18 @@
 import platform
 import subprocess
 
+def Run(Arguments):
+	Process = subprocess.Popen(Arguments)
+	Process.wait()
+	if Process.returncode != 0:
+		sys.exit(Process.returncode)
+
 # Compile code
 if platform.system() == "Windows":
-	Process = subprocess.Popen(["tools/bam", "target=win64", "config=debug,release", "-s", "unittest/bam.lua"])
+	Run(["tools/bam", "target=win64", "config=debug,release", "-s", "unittest/bam.lua"])
 else:
-	Process = subprocess.Popen(["bam", "target=unix", "config=debug,release", "-s", "unittest/bam.lua"])
-
-Process.wait()
+	Run(["bam", "target=unix", "config=debug,release", "-s", "unittest/bam.lua"])
 
 # Run unittester
-Process = subprocess.Popen(["unittest/unittester_d", "--no-colors"])
-Process.wait()
-
-Process = subprocess.Popen(["unittest/unittester", "--no-colors"])
-Process.wait()
+Run(["unittest/unittester_d", "--no-colors"])
+Run(["unittest/unittester", "--no-colors"])
