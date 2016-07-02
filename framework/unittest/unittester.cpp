@@ -16,7 +16,7 @@ enum
 
 const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
 {
-	{ false, 0, "no-colors", "Disable colored output" },
+	{ 0, "no-colors", "Disable colored output", 0 },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -91,7 +91,7 @@ bool FUnitTester::Run(bool bColoredOutput)
 	}
 
 	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-	FLog::Print("\n======== %i passed, %i failed ========\n", ms_nUnitTests - nFailed, nFailed);
+	FLog::Print("\n======== %i passed, %i failed ========\n\n", ms_nUnitTests - nFailed, nFailed);
 
 	return nFailed == 0;
 }

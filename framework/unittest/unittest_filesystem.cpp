@@ -32,7 +32,7 @@ static int FUnitTest_FileSystem()
 		return 2;
 
 	// Write to file
-	FFileHandle hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::FILE_OPEN_WRITE);
+	FFileHandle hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::LOpenMode::WRITE);
 	FFileSystem::FileWrite(hTempFile, "1234", 4);
 	FFileSystem::FileClose(hTempFile);
 
@@ -40,7 +40,7 @@ static int FUnitTest_FileSystem()
 	FFileSystem::FileTouch(TempName0, true);
 
 	// Verify what we wrote is still there 
-	hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::FILE_OPEN_READ);
+	hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::LOpenMode::READ);
 	FFileSystem::FileSeekEnd(hTempFile, 0);
 	const fint FileSize = FFileSystem::FilePosition(hTempFile);
 	FFileSystem::FileClose(hTempFile);
