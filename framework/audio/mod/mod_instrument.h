@@ -22,16 +22,16 @@ public:
 	// Prepare sample after loaded
 	void Prepare();
 
-	FWaveform m_Waveform;
-	FWaveform::LPlayMode m_PlayMode;
-	uint32 m_nSamples;
-	uint32 m_LoopStart;
-	uint32 m_LoopEnd;
-	sint32 m_FineTune;		// Value depends on mod type
-	uint8 m_Volume;			// 0 - 64
-	uint8 m_Panning;		// 0 - 255
-	sint8 m_RelativeNote;
-	bool m_bValid;
+	FWaveform m_Waveform;				// Waveform is created with the parameters below
+	FWaveform::LPlayMode m_PlayMode;	// One-shot or looping
+	uint32 m_nSamples;					// Number of PCM samples
+	uint32 m_LoopStart;					// Loop start sample position
+	uint32 m_LoopEnd;					// Loop end sample position
+	sint32 m_FineTune;					// Value depends on mod type
+	uint8 m_Volume;						// 0 - 64
+	uint8 m_Panning;					// 0 - 255
+	sint8 m_RelativeNote;				// Relative note
+	bool m_bValid;						// If everything was correct this will be true
 };
 
 // ----------------------------------------------------------------
@@ -40,6 +40,8 @@ public:
 // ----------------------------------------------------------------
 class FModuleInstrument
 {
+	friend class FModuleSong;
+
 public:
 	// Envelope flags
 	enum
@@ -77,33 +79,38 @@ public:
 	FModuleInstrument();
 	~FModuleInstrument();
 
+	// Prepare instrument after loaded
 	void Prepare();
+	// Allocate n number of samples
 	void AllocateSamples(int n);
+	// Destroy all samples
 	void DestroySamples();
 
-	bool IsValidSample(int i) const { return m_Samples.IsValidIndex(i); }
+	// Returns true if the specified index is a valid sample index
+	bool IsValidSampleIndex(int iSample) const { return m_Samples.IsValidIndex(iSample); }
+	// Returns true if this instrument have volume envelope enabled
 	bool HasVolumeEnvelope() const { return m_VolumeEnvelope.m_Flags & ENVELOPE_FLAG_ON; }
+	// Returns true if this instrument have panning envelope enabled
 	bool HasPanningEnvelope() const { return m_PanningEnvelope.m_Flags & ENVELOPE_FLAG_ON; }
 
+	// Returns the number of samples this instrument have
 	int GetNumSamples() const { return m_Samples.GetNum(); }
-	int GetSampleIndexForNote(int Note) const { return m_SampleTable[Note]; }
-	FModuleSample* GetSample(int i) { return &m_Samples[i]; }
-	const FModuleSample* GetSample(int i) const { return &m_Samples[i]; }
-	const FModuleSample* GetSampleForNote(int Note) const { return &m_Samples[m_SampleTable[Note]]; }
-	
-	const LEnvelope& GetVolumeEnvelope() const { return m_VolumeEnvelope; }
-	const LEnvelope& GetPanningEnvelope() const { return m_PanningEnvelope; }
-	const LVibrato& GetVibrato() const { return m_Vibrato; }
+	// Returns the sample index to use for the specified note number
+	int GetSampleIndexForNote(int Note) const { F_ASSERT(Note >= 0 && Note < 96); return m_aNoteToSample[Note]; }
+	// Returns a sample by index
+	FModuleSample& GetSample(int i) { return m_Samples[i]; }
+	// Returns a sample by index
+	const FModuleSample& GetSample(int i) const { return m_Samples[i]; }
 
-//private:
-	LEnvelope m_VolumeEnvelope;
-	LEnvelope m_PanningEnvelope;
-	LVibrato m_Vibrato;
+public:
+	LEnvelope m_VolumeEnvelope;			// Volume envelope parameters
+	LEnvelope m_PanningEnvelope;		// Panning envelope parameters
+	LVibrato m_Vibrato;					// Vibrato parameters
 
-	uint8 m_SampleTable[96];
-	uint16 m_FadeOut;
-	bool m_bValid;
+	uint8 m_aNoteToSample[96];			// Note number to sample index mapping table
+	uint16 m_FadeOut;					// Fade-out volume
+	bool m_bValid;						// If everything was correct this will be true
 
 private:
-	FArray<FModuleSample> m_Samples;
+	FArray<FModuleSample> m_Samples;	// Sample list
 };

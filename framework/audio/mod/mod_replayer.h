@@ -43,6 +43,8 @@ class FModuleFlowState
 	friend class FModuleReplayer;
 
 public:
+	FModuleFlowState();
+
 	void ResetSong(const FModuleSong*, int Flags);
 	void ResetTick();
 	void StepTick();
@@ -77,7 +79,7 @@ private:
 
 	int m_Tempo;						// BPM
 	int m_Speed;						// Ticks per row
-	int m_Flags;
+	int m_Flags;						// Flow flags
 
 	int m_Tick;							// Current tick from 0 to m_Speed - 1
 	int m_Row;							// Current row in pattern
@@ -89,9 +91,9 @@ private:
 	int m_GlobalMixerChanges;			// Mixer changes affecting all channels
 
 	int m_PatternDelay;					// Current pattern delay
-	int m_PatternBreakRow;
-	int m_PatternBreakOrder;
-	int m_PatternRepeatPos;
+	int m_PatternBreakRow;				// TBA
+	int m_PatternBreakOrder;			// TBA
+	int m_PatternRepeatPos;				// TBA
 	int m_FT2_LastPatternRepeatPos;		// FT2 specific
 	bool m_bPatternBreak;				// Used both for break and jump
 };
@@ -122,6 +124,8 @@ public:
 	bool Load(const FModuleSong*, int FlowFlags = 0);
 	// Render module frame. Returns false if song has ended
 	bool RenderFrame(FModuleFrame&);
+	// Returns the tempo (BPM)
+	int GetTempo() const { return m_FlowState.m_Tempo; }
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_pSong; }
 

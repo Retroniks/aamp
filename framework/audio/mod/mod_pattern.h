@@ -9,29 +9,31 @@
 #include <framework/base/container/array.h>
 
 // ----------------------------------------------------------------
-// Class:		FModuleNote
+// Struct:		FModuleNote
 // Description: N/A
 // ----------------------------------------------------------------
-class FModuleNote
+struct FModuleNote
 {
-public:
 	FModuleNote() : m_Index(0), m_Effect(0), m_EffectParam(0), m_VolumeColumn(0), m_NoteNumber(-1), m_iInstrument(-1) { }
 
-	uint8 GetEffectParam0() const { return m_EffectParam >> 4; }
-	uint8 GetEffectParam1() const { return m_EffectParam & 0xF; }
+	// Returns true if this note is empty and does nothing
 	bool IsEmpty() const;
+	// Returns the left-most effect param
+	uint8 GetEffectParam0() const { return m_EffectParam >> 4; }
+	// Returns the right-most effect param
+	uint8 GetEffectParam1() const { return m_EffectParam & 0xF; }
 
-	uint16 m_Index;
-	uint8 m_Effect;
-	uint8 m_EffectParam;
-	uint8 m_VolumeColumn;
-	sint8 m_NoteNumber;
-	sint8 m_iInstrument;
+	uint16 m_Index;			// Note index in the pattern
+	uint8 m_Effect;			// Effect
+	uint8 m_EffectParam;	// Effect param
+	uint8 m_VolumeColumn;	// Volume column
+	sint8 m_NoteNumber;		// Note number
+	sint8 m_iInstrument;	// Instrument number
 };
 
 // ----------------------------------------------------------------
 // Class:		FModulePattern
-// Description: N/A
+// Description: Only stores non-empty notes
 // ----------------------------------------------------------------
 class FModulePattern
 {
@@ -39,13 +41,16 @@ public:
 	FModulePattern();
 	~FModulePattern();
 
-	void Construct(const FArray<FModuleNote>& Notes, int Length);
-	void ConstructEmpty(int Length);
-
+	// Construct pattern from a number of notes
+	void Construct(const FArray<FModuleNote>& Notes, int nRows);
+	// Construct a pattern with no notes
+	void ConstructEmpty(int nRows);
+	// Returns the number of rows 
+	int GetNumRows() const { return m_nRows; }
+	// Returns the note by index
 	const FModuleNote& GetNote(int Index, int& rCachedIndex) const;
-	int GetLength() const { return m_Length; }
 
 private:
 	FArray<FModuleNote> m_Notes;
-	uint16 m_Length;
+	uint16 m_nRows;
 };

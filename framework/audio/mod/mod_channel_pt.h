@@ -117,8 +117,8 @@ public:
 
 		if (IsValidInstrument(m_iLastInstrument))
 		{
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iLastInstrument);
-			m_pSample = m_pInstrument->GetSample(0);
+			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
+			m_pSample = &m_pInstrument->GetSample(0);
 			m_iLastSample = 0;
 		}
 		else

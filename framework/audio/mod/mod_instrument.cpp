@@ -110,7 +110,7 @@ FModuleInstrument::FModuleInstrument()
 	m_bValid = false;
 	m_FadeOut = 0;
 
-	FMemory::Zero(m_SampleTable, sizeof(m_SampleTable));
+	FMemory::Zero(m_aNoteToSample, sizeof(m_aNoteToSample));
 }
 
 // ----------------------------------------------------------------

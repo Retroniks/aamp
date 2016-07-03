@@ -86,7 +86,7 @@ FModuleAudioReplayer::LChannelInfo FModuleAudioReplayer::GetChannelInfo(int i) c
 // ----------------------------------------------------------------
 int FModuleAudioReplayer::GetTempo() const
 {
-	return m_Frame.m_FlowState.GetTempo();
+	return m_Replayer.GetTempo();
 }
 
 // ----------------------------------------------------------------
@@ -117,7 +117,7 @@ void FModuleAudioReplayer::OnBeat()
 		}
 		case FModuleEvent::START:
 		{
-			const FModuleSample* pSample = pModule->GetInstrumentRef(rChannelInfo.m_iInstrument).GetSample(rChannelInfo.m_iSample);
+			const FModuleSample& Sample = pModule->GetInstrument(rChannelInfo.m_iInstrument).GetSample(rChannelInfo.m_iSample);
 
 			// Stop previous voice
 			if (rChannelInfo.m_pVoice)
@@ -130,7 +130,7 @@ void FModuleAudioReplayer::OnBeat()
 
 			// Set parameters and start voice
 			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VolumeL, rChannelInfo.m_VolumeR);
-			rChannelInfo.m_pVoice->SetWaveform(&pSample->m_Waveform);
+			rChannelInfo.m_pVoice->SetWaveform(&Sample.m_Waveform);
 			rChannelInfo.m_pVoice->SetSampleRate(rChannelInfo.m_SampleRate);
 			rChannelInfo.m_pVoice->Start(Event.m_Parameter0);
 			break;

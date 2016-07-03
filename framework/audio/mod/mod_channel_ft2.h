@@ -193,9 +193,9 @@ public:
 				return 0;
 			}
 
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iLastInstrument);
+			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
 			m_iLastSample = m_pInstrument->GetSampleIndexForNote(m_LastNoteNumber);
-			m_pSample = m_pInstrument->GetSample(m_iLastSample);
+			m_pSample = &m_pInstrument->GetSample(m_iLastSample);
 
 			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolumeEnvelope.m_TableSize - 1);
 			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanningEnvelope.m_TableSize - 1);

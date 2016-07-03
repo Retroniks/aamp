@@ -13,7 +13,9 @@
 class FModuleUtil
 {
 public:
+	// Convert a Amiga period value to note number
 	static int GetNoteFromAmigaPeriod(int Period);
+	// Raise a Amiga period value by n half-notes
 	static int RaiseAmigaPeriod(int Period, int HalfNotes);
 
 	// Period Tables

@@ -59,7 +59,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FModuleSample& rSample = *rInstrument.GetSample(0);
+	FModuleSample& rSample = rInstrument.GetSample(0);
 
 	// Read sample
 	rStream.Read(s.m_SampleName, 22);
@@ -145,8 +145,6 @@ static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, con
 // ----------------------------------------------------------------
 bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	CleanUp();
-
 	if (rStream.IsReady() == false)
 		return false;
 
@@ -183,7 +181,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		if (!MTM_LoadSample(rStream, m_Instruments[i], bSample16Bit[i]))
 			return false;
 
-		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0)->m_bValid;
+		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
 	}
 
 	// Read pattern orders
@@ -191,7 +189,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	rStream.Read(Orders, 128);
 
 	for (int i = 0; i < m_nOrders; i++)
-		m_PatternOrders[i] = Orders[i];
+		m_aOrders[i] = Orders[i];
 
 	// Tracks
 	FFixedArray<MTM_Track> Tracks(h.m_NumTracks + 1);
@@ -225,7 +223,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		FModuleSample& rSample = *m_Instruments[i].GetSample(0);
+		FModuleSample& rSample = m_Instruments[i].GetSample(0);
 
 		if (rSample.m_nSamples == 0)
 			continue;
@@ -262,16 +260,16 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Set channel panning
 	for (int i = 0; i < h.m_NumChannels; i++)
-		m_InitialPanning[i] = 255 * h.m_PanPositions[i] / 0xF;
+		m_aInitialPanning[i] = 255 * h.m_PanPositions[i] / 0xF;
 
 	// Prepare
 	m_nChannels = h.m_NumChannels;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_Emulation = F_MOD_EMULATION_PT;
+	m_Tracker = FModuleSong::TRACKER_PT;
 	m_iRestartPosition = 0;
-	m_bReady = true;
+	m_bLoaded = true;
 
 	Prepare();
 

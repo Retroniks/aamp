@@ -103,9 +103,9 @@ public:
 		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
 		{
 			m_iLastInstrument = m_Note.m_iInstrument;
-			m_pInstrument = &m_pSong->GetInstrumentRef(m_iLastInstrument);
+			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
 			m_iLastSample = 0;
-			m_pSample = m_pInstrument->GetSample(0);
+			m_pSample = &m_pInstrument->GetSample(0);
 
 			ResetInstrument();
 		}

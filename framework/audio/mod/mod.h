@@ -33,55 +33,86 @@ struct FModuleInfo
 // ----------------------------------------------------------------
 class FModuleSong : public FClass
 {
-	// FIXME
-	friend class FModuleFlowState;
-	friend class FModuleChannel;
-	friend class FModuleReplayer;
-
 	F_CLASS_DECLARE(FModuleSong, FClass);
 
 public:
+	enum LTracker
+	{
+		TRACKER_PT,		// ProTracker
+		TRACKER_ST3,	// ScreamTracker 3
+		TRACKER_FT2		// FastTracker 2
+	};
+
 	FModuleSong();
 	~FModuleSong();
 
-	void CleanUp();
-	bool Load(FInputStream&, FModuleInfo * = nullptr);		// Loads any supported format
-
-	bool IsReady() const { return m_bReady; }
+	// Loads any supported module
+	bool Load(FInputStream&, FModuleInfo * = nullptr);
+	// Returns true if loaded
+	bool IsLoaded() const { return m_bLoaded; }
+	// Returns true if this song is emulating the specified tracker
+	bool IsTracker(LTracker Tracker) const { return m_Tracker == Tracker; }
+	// Returns true if this song have the specified format specific flag
 	bool HasFormatFlag(int f) const { return (m_FormatFlags & f) != 0; }
-	int GetNumChannels() const { return m_nChannels; }
-	int GetNumOrders() const { return m_nOrders; }
+	// Returns the initial tempo (BPM)
 	int GetInitialTempo() const { return m_InitialTempo; }
+	// Returns the initial speed
 	int GetInitialSpeed() const { return m_InitialSpeed; }
-	int GetEmulation() const { return m_Emulation; }
-	const FModuleInstrument& GetInstrumentRef(int i) const { return m_Instruments[i]; }
+	// Returns the initial panning for a channel
+	int GetInitialPanning(int i) const { return m_aInitialPanning[i]; }
+	// Returns the restart position if playback is looping
+	int GetRestartPosition() const { return m_iRestartPosition; }
+	// Returns the number of channels
+	int GetNumChannels() const { return m_nChannels; }
+	// Returns the number of orders
+	int GetNumOrders() const { return m_nOrders; }
+	// Returns a pattern order by index
+	int GetOrder(int i) const { return m_aOrders[i]; }
+	// Returns a pattern by index
+	const FModulePattern& GetPattern(int i) const { return m_Patterns[i]; }
+	// Returns a instrument by index
+	const FModuleInstrument& GetInstrument(int i) const { return m_Instruments[i]; }
+
+	// Returns true if the specified note is valid for the specified instrument
+	bool IsValidNote(int iInstrument, int Note) const;
+	// Returns true if the specified index is a valid pattern
+	bool IsValidPattern(int iPattern) const { return m_Patterns.IsValidIndex(iPattern); }
+	// Returns true if the specified index is a valid instrument
+	bool IsValidInstrument(int iInstrument) const;
 
 private:
+	// Clear memory
+	void Clear();
+	// Prepare song after properly loaded
 	void Prepare();
-	bool IsValidNote(int iInst, int Note) const;
-	bool IsValidInstrument(int iInst) const;
 
+	// Allocate n patterns
 	void AllocatePatterns(int n);
+	// Allocate n instruments
 	void AllocateInstruments(int n);
 
-	bool LoadMOD(FInputStream&, FModuleInfo * = nullptr);	// Loads a .mod module
-	bool LoadMTM(FInputStream&, FModuleInfo * = nullptr);	// Loads a .mtm module
-	bool LoadS3M(FInputStream&, FModuleInfo * = nullptr);	// Loads a .s3m module
-	bool LoadXM (FInputStream&, FModuleInfo * = nullptr);	// Loads a .xm module
+	// Load .mod module
+	bool LoadMOD(FInputStream&, FModuleInfo * = nullptr);
+	// Load .mtm module
+	bool LoadMTM(FInputStream&, FModuleInfo * = nullptr);
+	// Load .s3m module
+	bool LoadS3M(FInputStream&, FModuleInfo * = nullptr);
+	// Load .xm module
+	bool LoadXM (FInputStream&, FModuleInfo * = nullptr);
 
 private:
-	bool m_bReady;									// If loaded
+	FArray<FModulePattern> m_Patterns;				// Pattern list
+	FArray<FModuleInstrument> m_Instruments;		// Instrument list
+
+	LTracker m_Tracker;								// Tracker emulation
+	uint16 m_nOrders;								// Number of pattern orders (song length)
 	uint16 m_FormatFlags;							// Format specific flags
-	uint8 m_Emulation;								// Tracker emulation
+	uint16 m_iRestartPosition;						// Restart position when looping
+	uint8 m_nChannels;								// Number of channels
 	uint8 m_InitialSpeed;							// Initial speed 
 	uint8 m_InitialTempo;							// Initial tempo (BPM)
 	uint8 m_InitialGlobalVolume;					// 0 - 64
-	uint8 m_InitialPanning[F_MOD_MAX_CHANNELS];		// Panning for all channels
-	uint8 m_PatternOrders[F_MOD_MAX_ORDERS];		// Pattern orders
-	uint8 m_nChannels;								// Number of channels
-	uint16 m_nOrders;								// Number of pattern orders (song length)
-	uint16 m_iRestartPosition;						// Restart position when looping
-
-	FArray<FModulePattern> m_Patterns;
-	FArray<FModuleInstrument> m_Instruments;
+	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS];	// Panning for all channels
+	uint8 m_aOrders[F_MOD_MAX_ORDERS];				// Pattern orders
+	bool m_bLoaded;									// If loaded
 };

@@ -221,7 +221,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		XM_EnvelopePoint aVolumeEnvelopePoints[12], aPanningEnvelopePoints[12];
 
 		rStream.ReadLE(SampleHeaderSize);
-		rStream.Read(rInstrument.m_SampleTable, 96);
+		rStream.Read(rInstrument.m_aNoteToSample, 96);
 		rStream.Read(aVolumeEnvelopePoints, 48);
 		rStream.Read(aPanningEnvelopePoints, 48);
 		rStream.ReadLE(nVolumeEnvelopePoints);
@@ -244,7 +244,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		// Valid instrument?
 		for (int i = 0; i < 96; i++)
 		{
-			if (rInstrument.m_SampleTable[i] >= nSamples)
+			if (rInstrument.m_aNoteToSample[i] >= nSamples)
 			{
 				rInstrument.m_bValid = false;
 				break;
@@ -305,7 +305,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
 			rStream.Seek(F_SEEK_CURRENT, 23);
 
-			FModuleSample& rSample = *rInstrument.GetSample(j);
+			FModuleSample& rSample = rInstrument.GetSample(j);
 
 			if (pXMSamples[j].m_DataLength > 0)
 			{
@@ -339,7 +339,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 			{
 				const bool bSample16Bit = (pXMSamples[j].m_Flags & 16) != 0;
 
-				FModuleSample& rSample = *rInstrument.GetSample(j);
+				FModuleSample& rSample = rInstrument.GetSample(j);
 
 				if (bSample16Bit)
 				{
@@ -408,8 +408,6 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 // ----------------------------------------------------------------
 bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	CleanUp();
-
 	if (rStream.IsReady() == false)
 		return false;
 
@@ -467,15 +465,15 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	m_nOrders = SongLength;
 
 	for (int i = 0; i < SongLength; i++)
-		m_PatternOrders[i] = Orders[i];
+		m_aOrders[i] = Orders[i];
 
 	// Also count empty patterns
 	int NumRealPatterns = 0;
 
 	for (int i = 0; i < SongLength; i++)
 	{
-		if (m_PatternOrders[i] + 1 > NumRealPatterns)
-			NumRealPatterns = m_PatternOrders[i] + 1;
+		if (m_aOrders[i] + 1 > NumRealPatterns)
+			NumRealPatterns = m_aOrders[i] + 1;
 	}
 
 	// Read pattern data
@@ -503,16 +501,16 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Pan positions (not really used)
 	for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
-		m_InitialPanning[i] = 128;
+		m_aInitialPanning[i] = 128;
 
 	// Initialize
 	m_nChannels = (uint8)NumChannels;
 	m_InitialTempo = (uint8)Tempo;
 	m_InitialSpeed = (uint8)Speed;
 	m_InitialGlobalVolume = 64;
-	m_Emulation = F_MOD_EMULATION_FT2;
+	m_Tracker = FModuleSong::TRACKER_FT2;
 	m_iRestartPosition = RestartPosition;
-	m_bReady = true;
+	m_bLoaded = true;
 
 	if (Flags & 1)
 		m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_LINEAR;

@@ -21,7 +21,7 @@ bool FModuleNote::IsEmpty() const
 // Function:	FModulePattern
 // Description: N/A
 // ----------------------------------------------------------------
-FModulePattern::FModulePattern() : m_Length(0)
+FModulePattern::FModulePattern() : m_nRows(0)
 {
 }
 
@@ -37,20 +37,20 @@ FModulePattern::~FModulePattern()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePattern::Construct(const FArray<FModuleNote>& Notes, int Length)
+void FModulePattern::Construct(const FArray<FModuleNote>& Notes, int nRows)
 {
 	m_Notes = Notes;
-	m_Length = Length;
+	m_nRows = nRows;
 }
 
 // ----------------------------------------------------------------
 // Function:	ConstructEmpty
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePattern::ConstructEmpty(int Length)
+void FModulePattern::ConstructEmpty(int nRows)
 {
 	m_Notes.ClearAndDeallocate();
-	m_Length = Length;
+	m_nRows = nRows;
 }
 
 // ----------------------------------------------------------------

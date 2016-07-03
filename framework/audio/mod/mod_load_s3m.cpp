@@ -95,7 +95,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
-		FModuleSample& rSample = *rInstrument.GetSample(0);
+		FModuleSample& rSample = rInstrument.GetSample(0);
 
 		// Assign
 		rSample.m_bValid		= true;
@@ -268,8 +268,6 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // ----------------------------------------------------------------
 bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	CleanUp();
-
 	if (rStream.IsReady() == false)
 		return false;
 
@@ -365,7 +363,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	for (int i = 0, j = 0; i < NumOrders; i++)
 	{
 		if (pOrders[i] < 254 && pOrders[i] < NumPatterns)
-			m_PatternOrders[j++] = pOrders[i];
+			m_aOrders[j++] = pOrders[i];
 	}
 
 	F_SAFEARRAYDELETE(pOrders);
@@ -415,19 +413,19 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		if (ChannelPanSettings[i] & 0x20)
 		{
-			m_InitialPanning[i] = (ChannelPanSettings[i] & 0xF) * 0xFF / 0xF;
+			m_aInitialPanning[i] = (ChannelPanSettings[i] & 0xF) * 0xFF / 0xF;
 		}
 		else
 		{
 			if (MasterVolume & 0x80) // Is Stereo?
 			{
 				if (ChannelSettings[i] < 8)
-					m_InitialPanning[i] = 0x3 * 0xFF / 0xF;
+					m_aInitialPanning[i] = 0x3 * 0xFF / 0xF;
 				else
-					m_InitialPanning[i] = 0xC * 0xFF / 0xF;
+					m_aInitialPanning[i] = 0xC * 0xFF / 0xF;
 			}
 			else
-				m_InitialPanning[i] = 0x7 * 0xFF / 0xF;
+				m_aInitialPanning[i] = 0x7 * 0xFF / 0xF;
 		}
 	}
 
@@ -436,9 +434,9 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	m_InitialTempo = InitialTempo > 0x20 ? InitialTempo : 0x7D;
 	m_InitialSpeed = FMax(InitialSpeed, 1);
 	m_InitialGlobalVolume = GlobalVolume;
-	m_Emulation = F_MOD_EMULATION_ST3;
+	m_Tracker = FModuleSong::TRACKER_ST3;
 	m_iRestartPosition = 0;
-	m_bReady = true;
+	m_bLoaded = true;
 
 	Prepare();
 

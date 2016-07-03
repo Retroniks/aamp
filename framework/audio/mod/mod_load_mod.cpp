@@ -125,7 +125,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	// All mod-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FModuleSample& rSample = *rInstrument.GetSample(0);
+	FModuleSample& rSample = rInstrument.GetSample(0);
 
 	// Read
 	rStream.Seek(F_SEEK_CURRENT, 22); // Name
@@ -240,8 +240,6 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // ----------------------------------------------------------------
 bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	CleanUp();
-
 	if (rStream.IsReady() == false)
 		return false;
 
@@ -275,7 +273,7 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		if (!MOD_LoadSample(rStream, m_Instruments[i]))
 			return false;
 
-		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0)->m_bValid;
+		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
 	}
 
 	m_nOrders = rStream.ReadBE<uint8>();
@@ -286,15 +284,15 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		return false;
 
 	// Read pattern orders
-	rStream.Read(m_PatternOrders, 128);
+	rStream.Read(m_aOrders, 128);
 
 	// Count patterns on disk
 	int NumPatterns = 0;
 
 	for (int i = 0; i < 128; i++)
 	{
-		if (NumPatterns < m_PatternOrders[i])
-			NumPatterns = m_PatternOrders[i];
+		if (NumPatterns < m_aOrders[i])
+			NumPatterns = m_aOrders[i];
 	}
 
 	// Increase pattern count by one
@@ -318,7 +316,7 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		FModuleSample& rSample = *m_Instruments[i].GetSample(0);
+		FModuleSample& rSample = m_Instruments[i].GetSample(0);
 
 		if (!rSample.m_bValid)
 			continue;
@@ -344,16 +342,16 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Set channel panning
 	for (int i = 0; i < NumChannels; i++)
-		m_InitialPanning[i] = ProtrackerPanTable[i&3];
+		m_aInitialPanning[i] = ProtrackerPanTable[i&3];
 
 	// Initialize
 	m_nChannels = NumChannels;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_Emulation = PlaybackMode == MOD_MODE_PROTRACKER ? F_MOD_EMULATION_PT : F_MOD_EMULATION_FT2;
+	m_Tracker = PlaybackMode == MOD_MODE_PROTRACKER ? FModuleSong::TRACKER_PT : FModuleSong::TRACKER_FT2;
 	m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA | FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
-	m_bReady = true;
+	m_bLoaded = true;
 
 	Prepare();
 

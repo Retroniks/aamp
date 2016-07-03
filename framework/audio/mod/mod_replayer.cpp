@@ -26,6 +26,15 @@ FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 P
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
+// Function:	FModuleFlowState
+// Description: N/A
+// ----------------------------------------------------------------
+FModuleFlowState::FModuleFlowState()
+{
+	FMemory::Zero(*this);
+}
+
+// ----------------------------------------------------------------
 // Function:	ResetSong
 // Description: N/A
 // ----------------------------------------------------------------
@@ -82,18 +91,18 @@ void FModuleFlowState::StepTick()
 // ----------------------------------------------------------------
 bool FModuleFlowState::SetOrder(int iOrder, int Row)
 {
-	if (iOrder >= m_pSong->m_nOrders)
+	if (iOrder >= m_pSong->GetNumOrders())
 	{
-		iOrder = m_pSong->m_iRestartPosition;
+		iOrder = m_pSong->GetRestartPosition();
 
 		if (!(m_Flags & F_MOD_FLOWFLAG_LOOP))
 			return false;
 	}
 
-	F_ASSERT(iOrder < m_pSong->m_nOrders);
+	F_ASSERT(iOrder < m_pSong->GetNumOrders());
 
-	const int iPattern = m_pSong->m_PatternOrders[iOrder];
-	if (m_pSong->m_Patterns.IsValidIndex(iPattern))
+	const int iPattern = m_pSong->GetOrder(iOrder);
+	if (m_pSong->IsValidPattern(iPattern))
 	{
 		m_Row = Row;
 		m_iOrder = iOrder;
@@ -114,7 +123,7 @@ bool FModuleFlowState::SetNextOrder()
 	int StartingRow = 0;
 
 	// FT2: Starting row is affected by the last pattern repeat
-	if (m_pSong->m_Emulation == F_MOD_EMULATION_FT2)
+	if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
 	{
 		StartingRow = m_FT2_LastPatternRepeatPos;
 		m_FT2_LastPatternRepeatPos = 0;
@@ -153,7 +162,7 @@ void FModuleFlowState::SetPatternJump(int iOrder)
 	m_PatternBreakOrder = iOrder;
 
 	// ST3: No row reset
-	if (m_pSong->GetEmulation() != F_MOD_EMULATION_ST3)
+	if (!m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
 		m_PatternBreakRow = 0;
 }
 
@@ -203,24 +212,24 @@ void FModuleReplayer::AllocateChannels()
 		F_ASSERT(rChannel == nullptr);
 
 #if defined MODULE_MOD || defined MODULE_MTM
-		if (m_pSong->m_Emulation == F_MOD_EMULATION_PT)
+		if (m_pSong->IsTracker(FModuleSong::TRACKER_PT))
 			rChannel = new FModuleChannel_PT;
 #endif
 
 #ifdef MODULE_S3M
-		if (m_pSong->m_Emulation == F_MOD_EMULATION_ST3)
+		if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
 			rChannel = new FModuleChannel_ST3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
-		if (m_pSong->m_Emulation == F_MOD_EMULATION_FT2)
+		if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
 			rChannel = new FModuleChannel_FT2;
 #endif
 
 		F_ASSERT(rChannel != nullptr);
 
 		rChannel->Initialize(m_pSong, i);
-		rChannel->SetPanning(m_pSong->m_InitialPanning[i]);
+		rChannel->SetPanning(m_pSong->GetInitialPanning(i));
 	}
 }
 
@@ -244,7 +253,7 @@ bool FModuleReplayer::Load(const FModuleSong* pSong, int FlowFlags)
 {
 	FreeChannels();
 
-	if (pSong->IsReady())
+	if (pSong->IsLoaded())
 	{
 		m_FlowState.ResetSong(pSong, FlowFlags);
 		m_pSong = pSong;
@@ -313,14 +322,18 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 void FModuleReplayer::ProcessRow()
 {
 	// End of pattern?
-	if (m_FlowState.m_Row >= m_pSong->m_Patterns[m_FlowState.m_iPattern].GetLength())
 	{
-		if (!SetNextOrder())
-			return;
+		const FModulePattern& Pattern = m_pSong->GetPattern(m_FlowState.m_iPattern);
+		if (m_FlowState.m_Row >= Pattern.GetNumRows())
+		{
+			if (!SetNextOrder())
+				return;
+		}
 	}
 
+	const FModulePattern& Pattern = m_pSong->GetPattern(m_FlowState.m_iPattern);
+
 	// Process each channel
-	const FModulePattern& Pattern = m_pSong->m_Patterns[m_FlowState.m_iPattern];
 	const int nChannels = m_Channels.GetNum();
 	int CurrentNote = m_FlowState.m_Row * nChannels;
 
@@ -338,7 +351,7 @@ void FModuleReplayer::ProcessRow()
 		bool bPatternBreak = m_FlowState.m_bPatternBreak;
 
 		// ST3: Only do pattern break if repeat pos is not set
-		if (m_pSong->m_Emulation == F_MOD_EMULATION_ST3)
+		if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
 			bPatternBreak &= m_FlowState.m_PatternRepeatPos < 0;
 
 		if (bPatternBreak)
