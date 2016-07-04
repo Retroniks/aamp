@@ -14,26 +14,26 @@ def sign(x):
 
 ###  main ### 
 if len(sys.argv) < 5: 
-	print "lutgen - the easy way to generate C lookup tables" 
-	print "" 
-	print "Usage: lutgen <function> <start> <end> <values per row> [switches]" 
-	print "" 
-	print "Switches:" 
-	print "  --hex              values are printed in hexadecimal" 
-	print "  --cols             order values in columns. whitespaces or zeros are inserted" 
-	print "                     depending on radix (hex, dec)" 
-	print "  --min-col-width=n  set the minimum column width [default: 0]" 
-	print "  --step=n           specifies the step size for loop variable 'i'" 
-	print "                     [default: 1/-1]"
-	print ""
-	print "  <function>:        a mathmatical expression with input variable 'i' (in python code)" 
-	print "  <start>:           start value of loop variable 'i' (can be an exression)" 
-	print "  <end>:             end value of loop variable 'i' (can be an expression)" 
-	print "  <values per row>   the number of values printed in a row" 
-	print "                     (number of  colums)" 
-	print "" 
-	print "Example: lutgen \"int(0x10000*sin(2*3.1415*i/256))\" 0 255 8 --cols"
-	print ""
+	print("lutgen - the easy way to generate C lookup tables")
+	print("")
+	print("Usage: lutgen <function> <start> <end> <values per row> [switches]")
+	print("")
+	print("Switches:")
+	print("  --hex              values are printed in hexadecimal")
+	print("  --cols             order values in columns. whitespaces or zeros are inserted")
+	print("                     depending on radix (hex, dec)")
+	print("  --min-col-width=n  set the minimum column width [default: 0]")
+	print("  --step=n           specifies the step size for loop variable 'i'")
+	print("                     [default: 1/-1]")
+	print("")
+	print("  <function>:        a mathmatical expression with input variable 'i' (in python code)")
+	print("  <start>:           start value of loop variable 'i' (can be an exression)")
+	print("  <end>:             end value of loop variable 'i' (can be an expression)")
+	print("  <values per row>   the number of values printed in a row")
+	print("                     (number of  colums)")
+	print("")
+	print("Example: lutgen \"int(0x10000*sin(2*3.1415*i/256))\" 0 255 8 --cols")
+	print("")
 	sys.exit(2) 
 
 # initialize 
@@ -93,8 +93,8 @@ for entry in values:
 
     # print new line if necessary 
     if i%numcols == 0: 
-        print "" 
+        print("")
 
 
 if i % numcols > 0:
-    print ""
+    print("")
