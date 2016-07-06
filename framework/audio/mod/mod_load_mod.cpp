@@ -8,20 +8,25 @@
 #include "mod_channel_ft2.h"
 #include "mod.h"
 
-// MOD constants
-enum
-{
-	MOD_MODE_PROTRACKER,
-	MOD_MODE_FASTTRACKER
-};
-
-const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
-
 // ----------------------------------------------------------------
-// Function:	MOD_CheckType
+// Struct:		MOD_Sample
 // Description: N/A
 // ----------------------------------------------------------------
-static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels, int& rPlaybackMode)
+struct MOD_Sample
+{
+	char	m_aName[22];
+	uint16	m_Length;
+	uint8	m_FineTune;
+	uint8	m_Volume;
+	uint16	m_LoopStart;
+	uint16	m_LoopLength;
+};
+
+// ----------------------------------------------------------------
+// Function:	MOD_Identify
+// Description: N/A
+// ----------------------------------------------------------------
+static bool MOD_Identify(char aSignature[4], int& rnSamples, int& rnChannels, FModuleSong::LTracker& rTrackerEmulation)
 {
 	/*
 	"M.K."  Protracker 4 channel
@@ -35,71 +40,71 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 	"OKTA"  Atari oktalyzer 8 channel
 	"16CN"  Taketracker 16 channel
 	"32CN"  Taketracker 32 channel
-	"    "  15-instrument 4 channel
+	"    "  The Ultimate SoundTracker 15 instrument 4 channel
 	*/
 
-	rPlaybackMode = MOD_MODE_PROTRACKER;
+	rTrackerEmulation = FModuleSong::TRACKER_PT;
 
-	if (!FStringTools::Compare(Signature, "M.K.", 4) ||
-		!FStringTools::Compare(Signature, "M!K!", 4) ||
-		!FStringTools::Compare(Signature, "FLT4", 4))
+	if (!FStringTools::Compare(aSignature, "M.K.", 4) ||
+		!FStringTools::Compare(aSignature, "M!K!", 4) ||
+		!FStringTools::Compare(aSignature, "FLT4", 4))
 	{
 		// 4 channels, 31 instruments
-		rNumSamples = 31;
-		rNumChannels = 4;
+		rnSamples = 31;
+		rnChannels = 4;
 	}
-	else if (!FStringTools::Compare(Signature, "2CHN", 4))
+	else if (!FStringTools::Compare(aSignature, "2CHN", 4))
 	{
 		// 2 channels, 31 instruments
-		rNumSamples = 31;
-		rNumChannels = 2;
-		rPlaybackMode = MOD_MODE_FASTTRACKER;
+		rnSamples = 31;
+		rnChannels = 2;
+		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
-	else if(!FStringTools::Compare(Signature, "4CHN", 4))
+	else if(!FStringTools::Compare(aSignature, "4CHN", 4))
 	{
 		// 4 channels, 31 instruments
-		rNumSamples = 31;
-		rNumChannels = 4;
-		rPlaybackMode = MOD_MODE_FASTTRACKER;
+		rnSamples = 31;
+		rnChannels = 4;
+		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
-	else if(!FStringTools::Compare(Signature, "6CHN", 4))
+	else if(!FStringTools::Compare(aSignature, "6CHN", 4))
 	{
 		// 4 channels, 31 instruments
-		rNumSamples = 31;
-		rNumChannels = 6;
-		rPlaybackMode = MOD_MODE_FASTTRACKER;
+		rnSamples = 31;
+		rnChannels = 6;
+		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
-	else if(!FStringTools::Compare(Signature, "8CHN", 4))
+	else if(!FStringTools::Compare(aSignature, "8CHN", 4))
 	{
 		// 8 channels, 31 instruments
-		rNumSamples = 31;
-		rNumChannels = 8;
-		rPlaybackMode = MOD_MODE_FASTTRACKER;
+		rnSamples = 31;
+		rnChannels = 8;
+		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
-	else if(!FStringTools::Compare(Signature, "CD81", 4))
+	else if(!FStringTools::Compare(aSignature, "CD81", 4))
 	{
 		// 8 channels, 31 instruments
-		rNumSamples = 31;
-		rNumChannels = 8;
+		rnSamples = 31;
+		rnChannels = 8;
 	}
-	else if(!FStringTools::Compare(Signature + 2, "CH", 2))
+	else if(!FStringTools::Compare(aSignature + 2, "CH", 2))
 	{
 		// 10CH - 32CH, 31 instruments
-		Signature[2] = 0;
-		int Channels = FString(Signature).ParseInt32();
+		aSignature[2] = 0;
+		const int nSignChannels = FString(aSignature).ParseInt32();
 
-		if (Channels < 10 || Channels > 32)
+		if (nSignChannels < 10 || nSignChannels > 32)
 			return false;
 
-		rNumSamples = 31;
-		rNumChannels = Channels;
-		rPlaybackMode = MOD_MODE_FASTTRACKER;
+		rnSamples = 31;
+		rnChannels = nSignChannels;
+		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
 	else
 	{
-		// Oldest of them all... 4 channels, 15 instruments
-		rNumSamples = 15;
-		rNumChannels = 4;
+		// 4 channels, 15 instruments
+		rnSamples = 15;
+		rnChannels = 4;
 	}
 
 	return true;
@@ -111,33 +116,28 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 // ----------------------------------------------------------------
 static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument)
 {
-	uint16	Length;
-	uint8	Volume;
-	uint8	FineTune;
-	uint16	LoopStart;
-	uint16	LoopLength;
+	// Read sample
+	MOD_Sample MODSample;
+	rStream.Read(MODSample);
 
-	// All mod-instruments has one sample
+	FByteSwapBEtoCPU(MODSample.m_Length);
+	FByteSwapBEtoCPU(MODSample.m_FineTune);
+	FByteSwapBEtoCPU(MODSample.m_Volume);
+	FByteSwapBEtoCPU(MODSample.m_LoopStart);
+	FByteSwapBEtoCPU(MODSample.m_LoopLength);
+
+	// Allocate sample
 	rInstrument.AllocateSamples(1);
 
-	FModuleSample& rSample = rInstrument.GetSample(0);
-
-	// Read
-	rStream.Seek(F_SEEK_CURRENT, 22); // Name
-	rStream.ReadBE(Length);
-	rStream.ReadBE(FineTune);
-	rStream.ReadBE(Volume);
-	rStream.ReadBE(LoopStart);
-	rStream.ReadBE(LoopLength);
-
-	// Assign
+	// Initialize sample
+	FModuleSample& rSample	= rInstrument.GetSample(0);
 	rSample.m_bValid		= true;
-	rSample.m_FineTune		= FineTune & 0xF;
-	rSample.m_Volume		= Volume;
+	rSample.m_FineTune		= MODSample.m_FineTune & 0xF;
+	rSample.m_Volume		= MODSample.m_Volume;
 	rSample.m_Panning		= 128;
-	rSample.m_LoopStart		= LoopStart * 2;
-	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
-	rSample.m_nSamples		= Length * 2;
+	rSample.m_LoopStart		= MODSample.m_LoopStart * 2;
+	rSample.m_LoopEnd		= rSample.m_LoopStart + MODSample.m_LoopLength * 2;
+	rSample.m_nSamples		= MODSample.m_Length * 2;
 	rSample.m_RelativeNote	= 0;
 
 	if (rSample.m_nSamples == 0)
@@ -146,7 +146,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	if (rSample.m_LoopEnd > rSample.m_nSamples)
 		rSample.m_LoopEnd = rSample.m_nSamples;
 
-	if (LoopLength > 2)
+	if (MODSample.m_LoopLength > 2)
 		rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
 	else
 		rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
@@ -163,24 +163,23 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 	const int PatternLength = 64;
 	const int nNotes = PatternLength * NumChannels;
 
+	uint8 aData[4];
 	FModuleNote Note;
 	FArray<FModuleNote> Notes;
 
 	for (int i = 0; i < nNotes; i++)
 	{
-		uint8 Bytes[4];
-		rStream.Read(Bytes, 4);
+		rStream.Read(aData);
 
-		int16 Period = ((Bytes[0] & 0xF) << 8) + Bytes[1];
-
-		Note.m_iInstrument		= (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
-		Note.m_Effect			= Bytes[2] & 0xF;
-		Note.m_EffectParam		= Bytes[3];
+		const int Period		= ((aData[0] & 0xF) << 8) + aData[1];
+		Note.m_iInstrument		= (aData[0] & 0xF0) + (aData[2] >> 4) - 1;
+		Note.m_Effect			= aData[2] & 0xF;
+		Note.m_EffectParam		= aData[3];
 		Note.m_VolumeColumn		= 0; // Volume column not used in mod
 		Note.m_Index			= i;
 
 		// Convert Amiga periods to notes
-		if (PlaybackMode == MOD_MODE_PROTRACKER)
+		if (PlaybackMode == FModuleSong::TRACKER_PT)
 		{
 			// ProTracker
 			if (Period > 0)
@@ -217,7 +216,6 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 				Note.m_NoteNumber = -1;
 		}
 
-
 		// Only add non-empty nodes
 		if (!Note.IsEmpty())
 			Notes.PushBack(Note);
@@ -237,9 +235,9 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (rStream.IsReady() == false)
 		return false;
 
-	int NumSamples;
-	int NumChannels;
-	int PlaybackMode;
+	int nSamples;
+	int nChannels;
+	FModuleSong::LTracker TrackerEmulation;
 
 	// Signature
 	char Signature[4] = { 0 };
@@ -247,27 +245,25 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	rStream.Seek(F_SEEK_BEGIN, 1080);
 	rStream.Read(Signature, 4);
 
-	if (!MOD_CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
+	if (!MOD_Identify(Signature, nSamples, nChannels, TrackerEmulation))
 		return false;
 
-	if (NumChannels > F_MOD_MAX_CHANNELS)
-		return false;
-
-	// Song name
-	char SongName[21] = { 0 };
-
+	// Read song name
+	char aSongName[21] = { 0 };
 	rStream.Seek(F_SEEK_BEGIN, 0);
-	rStream.Read(SongName, 20);
+	rStream.Read(aSongName, 20);
 
-	// Read samples
-	AllocateInstruments(NumSamples);
-
-	for (int i = 0; i < m_Instruments.GetNum(); i++)
+	// Load samples
 	{
-		if (!MOD_LoadSample(rStream, m_Instruments[i]))
-			return false;
+		AllocateInstruments(nSamples);
 
-		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
+		for (int i = 0; i < m_Instruments.GetNum(); i++)
+		{
+			if (!MOD_LoadSample(rStream, m_Instruments[i]))
+				return false;
+
+			m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
+		}
 	}
 
 	m_nOrders = rStream.ReadBE<uint8>();
@@ -280,80 +276,80 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Read pattern orders
 	rStream.Read(m_aOrders, 128);
 
-	// Count patterns on disk
-	int NumPatterns = 0;
-
+	// Count used patterns
+	int nPatterns = 0;
 	for (int i = 0; i < 128; i++)
 	{
-		if (NumPatterns < m_aOrders[i])
-			NumPatterns = m_aOrders[i];
+		if (nPatterns < m_aOrders[i])
+			nPatterns = m_aOrders[i];
 	}
 
-	// Increase pattern count by one
-	++NumPatterns;
-
-	AllocatePatterns(NumPatterns);
+	// Increase pattern count by one and allocate
+	AllocatePatterns(++nPatterns);
 
 	// Old mod format doesn't have signature bytes
-	if (NumSamples != 15)
+	if (nSamples != 15)
 		rStream.ReadBE<uint32>();
 
-	// Read pattern data
-	for (int i = 0; i < NumPatterns; i++)
+	// Load patterns
+	for (int i = 0; i < nPatterns; i++)
 	{
-		if (!MOD_LoadPattern(rStream, m_Patterns[i], NumChannels, PlaybackMode))
+		if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation))
 			return false;
 	}
 
-	// Read sample data
-	FArrayPOD<int8> SampleData;
-
-	for (int i = 0; i < m_Instruments.GetNum(); i++)
+	// Load sample data
 	{
-		FModuleSample& rSample = m_Instruments[i].GetSample(0);
+		FArrayPOD<int8> SampleData;
 
-		if (!rSample.m_bValid)
-			continue;
-
-		// Convert fine tune if in FastTracker mode
-		if (PlaybackMode == MOD_MODE_FASTTRACKER)
+		for (int i = 0; i < m_Instruments.GetNum(); i++)
 		{
-			if (rSample.m_FineTune > 7)
-				rSample.m_FineTune = (rSample.m_FineTune-16) * 256/16; // Negative
-			else
-				rSample.m_FineTune = rSample.m_FineTune * 256/16; // Positive
+			FModuleSample& rSample = m_Instruments[i].GetSample(0);
+
+			if (!rSample.m_bValid)
+				continue;
+
+			// Convert fine tune if in FastTracker mode
+			if (TrackerEmulation == FModuleSong::TRACKER_FT2)
+			{
+				if (rSample.m_FineTune > 7)
+					rSample.m_FineTune = (rSample.m_FineTune - 16) * 256 / 16; // Negative
+				else
+					rSample.m_FineTune = rSample.m_FineTune * 256 / 16; // Positive
+			}
+
+			SampleData.SetNum(rSample.m_nSamples);
+			SampleData.SetMemoryZero();
+
+			// Read data
+			rStream.Read(SampleData.GetPtr(), rSample.m_nSamples);
+
+			// Allocate waveform
+			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 		}
-
-		SampleData.SetNum(rSample.m_nSamples);
-		SampleData.SetMemoryZero();
-
-		// Read data
-		rStream.Read(SampleData.GetPtr(), rSample.m_nSamples);
-
-		// Allocate waveform
-		rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 	}
 
-	// Set channel panning
-	for (int i = 0; i < NumChannels; i++)
-		m_aInitialPanning[i] = ProtrackerPanTable[i&3];
+	// Set initial panning
+	for (int i = 0; i < nChannels; i++)
+	{
+		const uint8 aPanTable[4] = { 56, 200, 200, 56 };
+		m_aInitialPanning[i] = aPanTable[i & 3];
+	}
 
 	// Initialize
-	m_Tracker = PlaybackMode == MOD_MODE_PROTRACKER ? FModuleSong::TRACKER_PT : FModuleSong::TRACKER_FT2;
-	m_nChannels = NumChannels;
+	m_bLoaded = true;
+	m_Tracker = TrackerEmulation;
+	m_nChannels = nChannels;
 	m_FormatFlags = FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_bLoaded = true;
-
-	Prepare();
 
 	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_Format = NumSamples == 15 ? "15 sample MOD" : "31 sample MOD";
-		pModuleInfo->m_Name = SongName;
+		pModuleInfo->m_Format = nSamples == 15 ? "15 sample MOD" : "31 sample MOD";
+		pModuleInfo->m_Name = aSongName;
 		pModuleInfo->m_TrackerName = "N/A";
 		pModuleInfo->m_Comment = "N/A";
 
