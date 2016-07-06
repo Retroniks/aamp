@@ -6,8 +6,6 @@
 
 #pragma once
 
-#if defined MODULE_MOD || defined MODULE_MTM
-
 #include "mod_channel.h"
 #include "mod_util.h"
 
@@ -368,7 +366,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputePeriod(int Note, int FineTune) const override
 	{
-		return FModuleUtil::ms_AmigaPeriodTable[FineTune][Note];
+		return FModuleUtil::ms_aaMODPeriodTable[FineTune][Note];
 	}
 
 	// ----------------------------------------------------------------
@@ -377,7 +375,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputeFrequency(int Period) const override
 	{
-		return F_MOD_RATE_PAL / Period;
+		return 3546895 / Period;
 	}
 
 	// ----------------------------------------------------------------
@@ -599,7 +597,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_SinVibratoTable[m_VibratoPosition] >> 7);
+				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -637,7 +635,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_SinVibratoTable[m_TremoloPosition] >> 6);
+				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 6);
 				break;
 
 			case 1: // Ramp down
@@ -765,5 +763,3 @@ private:
 	uint8 m_TremoloPosition;
 	uint8 m_WaveControl;
 };
-
-#endif

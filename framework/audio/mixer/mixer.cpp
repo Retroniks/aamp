@@ -14,14 +14,14 @@
 // ----------------------------------------------------------------
 FMixer::FMixer() : m_MasterSubmixVoice(nullptr)
 {
-	m_pMusicCallback = nullptr;
+	m_pCallback = nullptr;
 	m_SampleRateFactor = 0;
 	m_SampleRate = 0;
 	m_nChannels = 0;
 
 #ifdef F_ENABLE_PROFILE
 	m_ProfileMixCounter  = 0;
-	m_ProfileMusicCounter  = 0;
+	m_ProfileCallbackCounter  = 0;
 #endif
 }
 
@@ -43,7 +43,6 @@ void FMixer::Initialize(int nChannels, int SampleRate)
 
 	m_nChannels = nChannels;
 	m_SampleRate = SampleRate;
-	m_MusicCounter = 0;
 }
 
 // ----------------------------------------------------------------
@@ -59,26 +58,21 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	// Render music
-	if (m_pMusicCallback)
+	if (m_pCallback)
 	{
-		// Sample Rate -> BPM conversion
-		m_MusicCounter += nFrames * m_pMusicCallback->GetTempo() << 1;
+#ifdef F_ENABLE_PROFILE
+		const auto StartTime = FSystem::GetPerformanceCounter();
+#endif
 
-		if (m_MusicCounter >= m_SampleRate * 5)
+		const bool bUpdateProfile = m_pCallback->MixCallback(nFrames, m_SampleRate);
+
+#ifdef F_ENABLE_PROFILE
+		if (bUpdateProfile)
 		{
-			m_MusicCounter -= m_SampleRate * 5;
-
-#ifdef F_ENABLE_PROFILE
-			const auto StartTime = FSystem::GetPerformanceCounter();
-#endif
-
-			m_pMusicCallback->OnBeat();
-
-#ifdef F_ENABLE_PROFILE
 			const auto ElapsedTime = FSystem::GetPerformanceCounter() - StartTime;
-			m_ProfileMusicCounter = (m_ProfileMusicCounter*63 + ElapsedTime) >> 6;
-#endif
+			m_ProfileCallbackCounter = (m_ProfileCallbackCounter*63 + ElapsedTime) >> 6;
 		}
+#endif
 	}
 
 #ifdef F_ENABLE_PROFILE
@@ -118,15 +112,13 @@ FSubmixVoice* FMixer::CreateSubmixVoice(FSubmixVoice& rSend)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetMusicCallback
+// Function:	SetCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::SetMusicCallback(FMusicCallback* pMusicCallback)
+void FMixer::SetCallback(FMixerCallback* pMusicCallback)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
-	m_MusicCounter = 0;
-	m_pMusicCallback = pMusicCallback;
+	m_pCallback = pMusicCallback;
 }
 
 #ifdef F_ENABLE_PROFILE
@@ -134,10 +126,10 @@ void FMixer::SetMusicCallback(FMusicCallback* pMusicCallback)
 // Function:	GetProfileData
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::GetProfileData(uint64& rMixCounter, uint64& rMusicCounter) const
+void FMixer::GetProfileData(uint64& rMixCounter, uint64& rCallbackCounter) const
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	rMixCounter = m_ProfileMixCounter;
-	rMusicCounter = m_ProfileMusicCounter;
+	rCallbackCounter = m_ProfileCallbackCounter;
 }
 #endif

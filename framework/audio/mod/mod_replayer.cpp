@@ -211,20 +211,12 @@ void FModuleReplayer::AllocateChannels()
 		FModuleChannel*& rChannel = m_Channels[i];
 		F_ASSERT(rChannel == nullptr);
 
-#if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pSong->IsTracker(FModuleSong::TRACKER_PT))
 			rChannel = new FModuleChannel_PT;
-#endif
-
-#ifdef MODULE_S3M
-		if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
+		else if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
 			rChannel = new FModuleChannel_ST3;
-#endif
-
-#if defined MODULE_MOD || defined MODULE_XM
-		if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
+		else if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
 			rChannel = new FModuleChannel_FT2;
-#endif
 
 		F_ASSERT(rChannel != nullptr);
 

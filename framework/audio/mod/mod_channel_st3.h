@@ -6,8 +6,6 @@
 
 #pragma once
 
-#ifdef MODULE_S3M
-
 #include <framework/base/random/random.h>
 #include "mod_channel.h"
 #include "mod_util.h"
@@ -124,7 +122,7 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
-		const bool bKeyOff = m_Note.m_NoteNumber == F_MOD_NOTE_KEYOFF;
+		const bool bKeyOff = m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF;
 		if (bKeyOff)
 		{
 			OnKeyOff();
@@ -178,8 +176,8 @@ public:
 
 		if (EffectParam)
 			m_LastEffectParam = EffectParam;
-		if (VolumeColumn > 0)
-			SetVolume(VolumeColumn - 1);
+		if (VolumeColumn)
+			SetVolume(VolumeColumn - 1); // Subtract 1 that was added in the loader to trigger a volume change
 		if (Effect == 0)
 			m_RetrigTick = 0;
 
@@ -403,7 +401,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputePeriod(int Note, int FineTune) const override
 	{
-		return (8363 * 16 * FModuleUtil::ms_AmigaPeriodTable[0][Note % 12] >> (Note / 12)) / FineTune;
+		return (8363 * 16 * FModuleUtil::ms_aS3MPeriodTable[Note % 12] >> (Note / 12)) / FineTune;
 	}
 
 	// ----------------------------------------------------------------
@@ -412,6 +410,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputeFrequency(int Period) const override
 	{
+		// TODO: s3m.txt says 14317056
 		return 1712*8363 / Period;
 	}
 
@@ -711,7 +710,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_SinVibratoTable[m_VibratoPosition] >> 5);
+				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
 				break;
 
 			case 1: // Ramp down
@@ -739,7 +738,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_SinVibratoTable[m_VibratoPosition] >> 7);
+				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -769,7 +768,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(TremoloDepth * FModuleUtil::ms_SinVibratoTable[m_TremoloPosition] >> 7);
+				SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -1025,7 +1024,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_NoteNumber == F_MOD_NOTE_KEYOFF;
+		return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF;
 	}
 
 	// ----------------------------------------------------------------
@@ -1036,7 +1035,7 @@ public:
 	{
 		// Set Finetune Command
 		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
-			return FModuleUtil::ms_S3MFinetuneFreqTable[m_Note.GetEffectParam1()];
+			return FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParam1()];
 		else
 			return m_pSample->m_FineTune;
 	}
@@ -1060,5 +1059,3 @@ private:
 	static int16 m_PatternLoopStart;
 	static int16 m_PatternLoopCount;
 };
-
-#endif

@@ -19,13 +19,14 @@ public:
 	static int RaiseAmigaPeriod(int Period, int HalfNotes);
 
 	// Period Tables
-	static int16 ms_AmigaPeriodTable[16][60];		// Note + Finetune -> Period
-	static int16 ms_XMAmigaPeriodTable[12*8+9];		// Note + Finetune -> Period
-	static int32 ms_XMLinearFreqTable[768];			// Period -> Freq
-	static int32 ms_AmigaPeriodRaiseTable[16];		// Period + Half-note -> New period
-	static int16 ms_S3MFinetuneFreqTable[16];
+	static int16 ms_aS3MPeriodTable[16];			// Note -> Period
+	static int16 ms_aaMODPeriodTable[16][60];		// Note + Finetune -> Period
+	static int16 ms_aXMAmigaPeriodTable[12*8+9];	// Note + Finetune -> Period
+	static int32 ms_aXMLinearFreqTable[768];		// Period -> Freq
+	static int32 ms_aAmigaPeriodRaiseTable[16];		// Period + Half-note -> New period
+	static int16 ms_aS3MFinetuneFreqTable[16];
 
 	// Waveform Tables
-	static int16 ms_SinVibratoTable[64];
-	static int8 ms_XMInstSinVibratoTable[256];
+	static int16 ms_aSinVibratoTable[64];
+	static int8 ms_aXMInstSinVibratoTable[256];
 };

@@ -154,3 +154,15 @@ void FModuleInstrument::DestroySamples()
 {
 	m_Samples.ClearAndDeallocate();
 }
+
+// ----------------------------------------------------------------
+// Function:	IsValidSample
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModuleInstrument::IsValidSample(int iSample) const
+{
+	if (!m_Samples.IsValidIndex(iSample))
+		return false;
+
+	return m_Samples[iSample].m_bValid;
+}

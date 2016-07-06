@@ -12,17 +12,15 @@
 class FVoice;
 
 // ----------------------------------------------------------------
-// Class:		FMusicCallback
-// Description: Callback for background music playback
+// Class:		FMixerCallback
+// Description: Callback for background music playback etc
 // ----------------------------------------------------------------
-class FMusicCallback
+class FMixerCallback
 {
 public:
-	virtual ~FMusicCallback() { }
-	// Returns the number of beats per minute. 125 BPM equals 50 hz
-	virtual int	GetTempo() const pure;
-	// Called for each beat
-	virtual void OnBeat() pure;
+	virtual ~FMixerCallback() { }
+	// Return true to update profile data, false to skip
+	virtual bool MixCallback(int nFrames, int SampleRate) pure;
 };
 
 // ----------------------------------------------------------------
@@ -44,8 +42,8 @@ public:
 	FVoice* CreateVoice(FSubmixVoice& rSend);
 	// Create a new sub-mix voice
 	FSubmixVoice* CreateSubmixVoice(FSubmixVoice& rSend);
-	// Set music callback, nullptr to disable
-	void SetMusicCallback(FMusicCallback*);
+	// Set callback, nullptr to disable
+	void SetCallback(FMixerCallback*);
 
 	// Returns the sample rate
 	int GetSampleRate() const { return m_SampleRate; }
@@ -57,16 +55,15 @@ public:
 #endif
 
 public:
-	FMusicCallback* m_pMusicCallback;
+	FMixerCallback* m_pCallback;
 	FSubmixVoice m_MasterSubmixVoice;
 	FMutex m_Mutex;
 	uint64 m_SampleRateFactor;
-	int m_MusicCounter;
 	int m_SampleRate;
 	int m_nChannels;
 
 #ifdef F_ENABLE_PROFILE
 	uint64 m_ProfileMixCounter;
-	uint64 m_ProfileMusicCounter;
+	uint64 m_ProfileCallbackCounter;
 #endif
 };

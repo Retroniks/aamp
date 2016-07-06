@@ -7,8 +7,6 @@
 #include <framework/base/math/math.h>
 #include "mod_util.h"
 
-#if defined MODULE_MOD || defined MODULE_MTM || defined MODULE_S3M
-
 // ----------------------------------------------------------------
 // Function:	GetNoteFromAmigaPeriod
 // Description: N/A
@@ -24,11 +22,16 @@ int FModuleUtil::GetNoteFromAmigaPeriod(int Period)
 // ----------------------------------------------------------------
 int FModuleUtil::RaiseAmigaPeriod(int Period, int HalfNotes)
 {
-	return Period * ms_AmigaPeriodRaiseTable[HalfNotes] >> 16;
+	return Period * ms_aAmigaPeriodRaiseTable[HalfNotes] >> 16;
 }
 
-// Used by MOD/MTM/S3M. Includes 16 finetunes used by MOD/MTM.
-int16 FModuleUtil::ms_AmigaPeriodTable[16][60] = {
+// From s3m.txt
+int16 FModuleUtil::ms_aS3MPeriodTable[16] = {
+	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 907
+};
+
+// Used by MOD/MTM. Includes 16 finetunes.
+int16 FModuleUtil::ms_aaMODPeriodTable[16][60] = {
 	{1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960 , 906,	// Finetune 0
 	856 , 808 , 762 , 720 , 678 , 640 , 604 , 570 , 538 , 508 , 480 , 453,
 	428 , 404 , 381 , 360 , 339 , 320 , 302 , 285 , 269 , 254 , 240 , 226,
@@ -111,10 +114,6 @@ int16 FModuleUtil::ms_AmigaPeriodTable[16][60] = {
 	108 , 101 , 96  , 90  , 85  , 80  , 76  , 72  , 68  , 64  , 60  , 57 }
 };
 
-#endif
-
-#ifdef MODULE_XM
-
 // This is basically the same table as above, but using this one (for XM files)
 // avoids some extra calculations. It's taken from the official XM documentation
 // and extended with 9 more values in order to not go past the table.
@@ -124,8 +123,22 @@ int16 FModuleUtil::ms_AmigaPeriodTable[16][60] = {
 // octave lower (twice as large numbers) for better precision.
 // Generated with: lutgen.py "int(107*2**(8 - i/12.0/8)+0.5)" "12*4*8-8" "12*5*8" 12 --cols
 //
-// Used only by XM files with amiga periods
-int16 FModuleUtil::ms_XMAmigaPeriodTable[12*8+9] = {
+// Update 2016-07-04: 16 times larger values to avoid shift << 4 in ComputePeriod
+// Generated with: lutgen.py "int(16*107*2**(8 - i/12.0/8)+0.5)" "12*4*8-8" "12*5*8" 12 --cols
+//
+// Used only by XM files with Amiga periods
+int16 FModuleUtil::ms_aXMAmigaPeriodTable[12*8+9] = {
+	29021,28812,28605,28399,28195,27992,27790,27590,27392,27195,26999,26805,
+	26612,26421,26231,26042,25855,25669,25484,25301,25119,24938,24758,24580,
+	24403,24228,24054,23881,23709,23538,23369,23201,23034,22868,22704,22540,
+	22378,22217,22057,21899,21741,21585,21429,21275,21122,20970,20819,20670,
+	20521,20373,20227,20081,19937,19793,19651,19509,19369,19230,19091,18954,
+	18818,18682,18548,18414,18282,18150,18020,17890,17762,17634,17507,17381,
+	17256,17132,17008,16886,16765,16644,16524,16405,16287,16170,16054,15938,
+	15824,15710,15597,15485,15373,15263,15153,15044,14936,14828,14721,14616,
+	14510,14406,14302,14199,14097,13996,13895,13795,13696                   
+
+	/*
 	1814,1801,1788,1775,1762,1749,1737,1724,1712,1700,1687,1675,
 	1663,1651,1639,1628,1616,1604,1593,1581,1570,1559,1547,1536,
 	1525,1514,1503,1493,1482,1471,1461,1450,1440,1429,1419,1409,
@@ -135,6 +148,7 @@ int16 FModuleUtil::ms_XMAmigaPeriodTable[12*8+9] = {
 	1078,1071,1063,1055,1048,1040,1033,1025,1018,1011,1003, 996,
 	989, 982, 975, 968, 961, 954, 947, 940, 933, 927, 920, 913,
 	907, 900, 894, 887, 881, 875, 868, 862, 856
+	*/
 
 	/*
 	907,900,894,887,881,875,868,862,856,850,844,838,832,826,820,814,
@@ -149,7 +163,7 @@ int16 FModuleUtil::ms_XMAmigaPeriodTable[12*8+9] = {
 
 // Linear frequency table used by XM files with linear periods.
 // Generated with: lutgen.py "int(8363*2**((4608.0-i)/768.0)+0.5)" 0 767 8
-int32 FModuleUtil::ms_XMLinearFreqTable[768] = {
+int32 FModuleUtil::ms_aXMLinearFreqTable[768] = {
 	535232,534749,534267,533785,533303,532822,532341,531861,
 	531381,530902,530423,529945,529466,528989,528512,528035,
 	527558,527083,526607,526132,525657,525183,524709,524236,
@@ -248,33 +262,27 @@ int32 FModuleUtil::ms_XMLinearFreqTable[768] = {
 	269555,269312,269069,268826,268584,268342,268100,267858
 };
 
-#endif
-
 // This table is used by the arpeggio effect. Multiply an non-linear (amiga)
 // period value by table[h]>>16 to step h halfnotes up in pitch.
 //
 // Values are in 16.16 fixed point.
 //
 // Formula: 0x10000 * 2^(-i/12)
-int32 FModuleUtil::ms_AmigaPeriodRaiseTable[16] = {
+int32 FModuleUtil::ms_aAmigaPeriodRaiseTable[16] = {
 	65536,61858,58386,55109,52016,49097,46341,43740,41285,38968,36781,34716,
 	32768,30929,29193,27554
 };
 
-#ifdef MODULE_S3M
-
 // 16 finetune values used by Scream Tracker 3. From ST3 documentation.
-int16 FModuleUtil::ms_S3MFinetuneFreqTable[16] = {
+int16 FModuleUtil::ms_aS3MFinetuneFreqTable[16] = {
 	7895, 7941, 7985, 8046,
 	8107, 8169, 8232, 8280,
 	8363, 8413, 8463, 8529,
 	8581, 8651, 8723, 8757
 };
 
-#endif
-
 // Sine vibrato table. From Protracker.
-int16 FModuleUtil::ms_SinVibratoTable[64] = {
+int16 FModuleUtil::ms_aSinVibratoTable[64] = {
 	0,   24,   49,   74,   97,  120,  141,  161,
 	180,  197,  212,  224,  235,  244,  250,  253,
 	255,  253,  250,  244,  235,  224,  212,  197,
@@ -285,11 +293,9 @@ int16 FModuleUtil::ms_SinVibratoTable[64] = {
 	-180, -161, -141, -120,  -97,  -74,  -49,  -24
 };
 
-#ifdef MODULE_XM
-
 // XM Instrument Sine Vibrato Table
 // Formula: 64 * sin(i * 2 * PI / 256.0f);
-int8 FModuleUtil::ms_XMInstSinVibratoTable[256] = {
+int8 FModuleUtil::ms_aXMInstSinVibratoTable[256] = {
 	0,  2,  3,  5,  6,  8,  9,  11, 12, 14, 16, 17, 19, 20, 22, 23,
 	24, 26, 27, 29, 30, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
 	45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 56, 57, 58, 59,
@@ -307,5 +313,3 @@ int8 FModuleUtil::ms_XMInstSinVibratoTable[256] = {
 	-45,-44,-43,-42,-41,-39,-38,-37,-36,-34,-33,-32,-30,-29,-27,-26,
 	-24,-23,-22,-20,-19,-17,-16,-14,-12,-11,-9, -8, -6, -5, -3, -2
 };
-
-#endif

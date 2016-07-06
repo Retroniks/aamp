@@ -4,14 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef MODULE_MTM
-
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/array.h>
 #include <framework/base/stream/stream.h>
-#include <framework/base/container/string.h>
-#include <framework/audio/audiodrv.h>
-#include "mod_util.h"
 #include "mod.h"
 
 // Structs
@@ -263,11 +258,11 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		m_aInitialPanning[i] = 255 * h.m_PanPositions[i] / 0xF;
 
 	// Prepare
+	m_Tracker = FModuleSong::TRACKER_PT;
 	m_nChannels = h.m_NumChannels;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_Tracker = FModuleSong::TRACKER_PT;
 	m_iRestartPosition = 0;
 	m_bLoaded = true;
 
@@ -286,5 +281,3 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	return true;
 }
-
-#endif

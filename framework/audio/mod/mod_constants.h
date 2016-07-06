@@ -8,16 +8,16 @@
 
 #include <framework/base/base.h>
 
+// Global mod related constants
 enum
 {
 	// Limits
 	F_MOD_MAX_CHANNELS			= 32,
 	F_MOD_MAX_ORDERS			= 256,
+	F_MOD_MAX_NOTES				= 96,		// 8 octaves
 
-	// Misc
-	F_MOD_NOTE_KEYOFF			= 0x7F,
-	F_MOD_RATE_PAL				= 3546894,
-	F_MOD_RATE_NTSC				= 3579545,
+	// Special notes
+	F_MOD_NOTE_KEY_OFF			= 0x7F,
 
 	// Mixer changes
 	F_MOD_MIXERCHANGE_PERIOD	= F_BIT(0),

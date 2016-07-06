@@ -9,8 +9,6 @@
 
 #pragma once
 
-#if defined MODULE_XM || defined MODULE_MOD
-
 #include <framework/base/math/math.h>
 #include "mod_channel.h"
 #include "mod_util.h"
@@ -24,9 +22,8 @@ class FModuleChannel_FT2 : public FModuleChannel
 public:
 	enum
 	{
-		FLAG_PERIOD_SCALE_AMIGA				= 0x1,	// Non-linear (Amiga) period scale
-		FLAG_PERIOD_SCALE_LINEAR			= 0x2,	// Linear period scale
-		FLAG_NO_PANNING_RESET				= 0x4,	// Used when playing .MOD with Fast Tracker II emulation
+		FLAG_LINEAR_FREQUENCY_TABLE			= F_BIT(0),	// Linear period scale, if not set Amiga scale is assumed
+		FLAG_NO_PANNING_RESET				= F_BIT(1),	// Used when playing .MOD with Fast Tracker II emulation
 
 		VOLCOL_VOLUME_SLIDE_DOWN			= 0x6,
 		VOLCOL_VOLUME_SLIDE_UP				= 0x7,
@@ -144,7 +141,7 @@ public:
 			m_iLastInstrument = m_Note.m_iInstrument;
 
 		// Note number
-		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEYOFF && m_iLastInstrument != -1)
+		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF && m_iLastInstrument != -1)
 			Period = HandleNewNote();
 
 		// Handle Key Off
@@ -204,10 +201,10 @@ public:
 		if (m_pSample)
 		{
 			// Note to play
-			const int SampleNote = FClamp(m_LastNoteNumber + m_pSample->m_RelativeNote, 0, 118);
+			const int RealNote = FClamp(m_LastNoteNumber + m_pSample->m_RelativeNote, 0, 118);
 
 			// Calculate period value from note number and finetune
-			Period = ComputePeriod(SampleNote, GetFineTune());
+			Period = ComputePeriod(RealNote, GetFineTune());
 
 			if (!IsValidNote(m_iLastInstrument, m_LastNoteNumber))
 				return Period;
@@ -660,7 +657,7 @@ public:
 		{
 				// Sine
 			case 0:
-				Depth = FModuleUtil::ms_XMInstSinVibratoTable[m_InstVibPosition];
+				Depth = FModuleUtil::ms_aXMInstSinVibratoTable[m_InstVibPosition];
 				break;
 
 				// Square
@@ -786,7 +783,12 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputePeriod(int Note, int FineTune) const override
 	{
-		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
+		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
+		{
+			// Linear Periods
+			return 7680 - (Note << 6) - (FineTune >> 1);
+		}
+		else
 		{
 			// Amiga Periods
 			const int RelNote	= Note % 12;
@@ -797,18 +799,13 @@ public:
 			const int Index1	= Index0 + 1;
 
 			// Period Values
-			const int Period0	= FModuleUtil::ms_XMAmigaPeriodTable[Index0] << 4;
-			const int Period1	= FModuleUtil::ms_XMAmigaPeriodTable[Index1] << 4;
+			const int Period0	= FModuleUtil::ms_aXMAmigaPeriodTable[Index0];
+			const int Period1	= FModuleUtil::ms_aXMAmigaPeriodTable[Index1];
 
 			// Interpolate for finer tuning
-			const int Period = Period0 + ((Period1 - Period0) * (FineTune & 0xF) >> 4);
+			const int Period	= Period0 + ((Period1 - Period0) * (FineTune & 0xF) >> 4);
 
 			return Period >> Octave;
-		}
-		else
-		{
-			// Linear Periods
-			return 7680 - (Note << 6) - (FineTune >> 1);
 		}
 	}
 
@@ -820,10 +817,10 @@ public:
 	{
 		// Period = ((Period + 32)&~63);         Glissando test
 
-		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
-			return 8363*1712 / Period;
+		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
+			return FModuleUtil::ms_aXMLinearFreqTable[Period % 768] >> (Period / 768);
 		else
-			return FModuleUtil::ms_XMLinearFreqTable[Period % 768] >> (Period / 768);
+			return 8363*1712 / Period;
 	}
 
 	// ----------------------------------------------------------------
@@ -1187,7 +1184,7 @@ public:
 		const int Note0 = m_Note.GetEffectParam0();
 		const int Note1 = m_Note.GetEffectParam1();
 
-		if (m_pSong->HasFormatFlag(FLAG_PERIOD_SCALE_LINEAR))
+		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
 		{
 			switch (Tick % 3)
 			{
@@ -1248,7 +1245,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_SinVibratoTable[m_VibratoPosition] >> 5);
+				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
 				break;
 
 			case 1: // Ramp down
@@ -1289,7 +1286,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_SinVibratoTable[m_TremoloPosition] >> 6);
+				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 6);
 				break;
 
 			case 1: // Ramp down
@@ -1504,7 +1501,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_NoteNumber == F_MOD_NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
+		return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF || m_Note.m_Effect == EFFECT_KEY_OFF;
 	}
 
 	// ----------------------------------------------------------------
@@ -1563,5 +1560,3 @@ private:
 	uint16 m_InstVibSweepPosition;
 	uint16 m_FadeOutVolume;				// 0x0 - 0x8000
 };
-
-#endif

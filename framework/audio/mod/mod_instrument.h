@@ -87,7 +87,7 @@ public:
 	void DestroySamples();
 
 	// Returns true if the specified index is a valid sample index
-	bool IsValidSampleIndex(int iSample) const { return m_Samples.IsValidIndex(iSample); }
+	bool IsValidSample(int iSample) const;
 	// Returns true if this instrument have volume envelope enabled
 	bool HasVolumeEnvelope() const { return m_VolumeEnvelope.m_Flags & ENVELOPE_FLAG_ON; }
 	// Returns true if this instrument have panning envelope enabled
@@ -103,14 +103,14 @@ public:
 	const FModuleSample& GetSample(int i) const { return m_Samples[i]; }
 
 public:
-	LEnvelope m_VolumeEnvelope;			// Volume envelope parameters
-	LEnvelope m_PanningEnvelope;		// Panning envelope parameters
-	LVibrato m_Vibrato;					// Vibrato parameters
+	LEnvelope m_VolumeEnvelope;				// Volume envelope parameters
+	LEnvelope m_PanningEnvelope;			// Panning envelope parameters
+	LVibrato m_Vibrato;						// Vibrato parameters
 
-	uint8 m_aNoteToSample[96];			// Note number to sample index mapping table
-	uint16 m_FadeOut;					// Fade-out volume
-	bool m_bValid;						// If everything was correct this will be true
+	uint8 m_aNoteToSample[F_MOD_MAX_NOTES];	// Note number to sample index mapping table
+	uint16 m_FadeOut;						// Fade-out volume
+	bool m_bValid;							// If everything was correct this will be true
 
 private:
-	FArray<FModuleSample> m_Samples;	// Sample list
+	FArray<FModuleSample> m_Samples;		// Sample list
 };

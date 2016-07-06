@@ -16,10 +16,10 @@ class FModuleSong;
 class FAudioDriver;
 
 // ----------------------------------------------------------------
-// Class:		FModuleAudioReplayer
+// Class:		FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-class FModuleAudioReplayer : public FMusicCallback
+class FModuleAudioPlayer : public FMixerCallback
 {
 public:
 	struct LChannelInfo
@@ -47,8 +47,8 @@ public:
 		int m_iSample;
 	};
 
-	FModuleAudioReplayer(FAudioDriver*);
-	~FModuleAudioReplayer();
+	FModuleAudioPlayer(FAudioDriver*);
+	~FModuleAudioPlayer();
 
 	// Play module
 	bool Play(const FModuleSong*, int Flags, FSubmixVoice& rSend);
@@ -67,10 +67,8 @@ public:
 	// Returns the last flow state
 	const FModuleFlowState& GetFlow() const { return m_Frame.m_FlowState; }
 
-	// Override from FMusic
-	virtual int	GetTempo() const override;
-	// Override from FMusic
-	virtual void OnBeat() override;
+	// Override from FMixerCallback
+	virtual bool MixCallback(int nFrames, int SampleRate) override;
 
 private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;
@@ -79,5 +77,6 @@ private:
 	FAudioDriver* m_pAudioDrv;
 	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;
+	int m_SampleCounter;
 	bool m_bPlaying;
 };

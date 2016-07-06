@@ -10,18 +10,18 @@
 #include "mod_audioplayer.h"
 
 // ----------------------------------------------------------------
-// Function:	FModuleAudioReplayer
+// Function:	FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioReplayer::FModuleAudioReplayer(FAudioDriver* pAudioDrv) : m_pAudioDrv(pAudioDrv), m_bPlaying(false)
+FModuleAudioPlayer::FModuleAudioPlayer(FAudioDriver* pAudioDrv) : m_pAudioDrv(pAudioDrv), m_SampleCounter(0), m_bPlaying(false)
 {
 }
 
 // ----------------------------------------------------------------
-// Function:	~FModuleAudioReplayer
+// Function:	~FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioReplayer::~FModuleAudioReplayer()
+FModuleAudioPlayer::~FModuleAudioPlayer()
 {
 	Stop();
 }
@@ -30,7 +30,7 @@ FModuleAudioReplayer::~FModuleAudioReplayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags, FSubmixVoice& rSend)
+bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int Flags, FSubmixVoice& rSend)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
@@ -39,6 +39,9 @@ bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags, FSubmixVo
 	if (!m_Replayer.Load(pModule, Flags)) {
 		return true;
 	}
+
+	m_bPlaying = true;
+	m_SampleCounter = 0;
 
 	// Initialize channel info
 	m_ChannelInfos.SetNum(pModule->GetNumChannels());
@@ -49,9 +52,7 @@ bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags, FSubmixVo
 	m_VoiceGroup.Create("Module Player", m_pAudioDrv->GetMixer(), rSend, pModule->GetNumChannels() * 2);
 
 	// Set background callback
-	m_pAudioDrv->GetMixer().SetMusicCallback(this);
-
-	m_bPlaying = true;
+	m_pAudioDrv->GetMixer().SetCallback(this);
 
 	return false;
 }
@@ -60,11 +61,11 @@ bool FModuleAudioReplayer::Play(const FModuleSong* pModule, int Flags, FSubmixVo
 // Function:	Stop
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioReplayer::Stop()
+void FModuleAudioPlayer::Stop()
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	m_pAudioDrv->GetMixer().SetMusicCallback(nullptr);
+	m_pAudioDrv->GetMixer().SetCallback(nullptr);
 	m_ChannelInfos.Clear();
 	m_VoiceGroup.Destroy();
 	m_bPlaying = false;
@@ -74,32 +75,27 @@ void FModuleAudioReplayer::Stop()
 // Function:	GetChannelInfo
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioReplayer::LChannelInfo FModuleAudioReplayer::GetChannelInfo(int i) const
+FModuleAudioPlayer::LChannelInfo FModuleAudioPlayer::GetChannelInfo(int i) const
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	return m_ChannelInfos[i];
 }
 
 // ----------------------------------------------------------------
-// Function:	GetTempo
+// Function:	MixCallback
 // Description: N/A
 // ----------------------------------------------------------------
-int FModuleAudioReplayer::GetTempo() const
+bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 {
-	return m_Replayer.GetTempo();
-}
-
-// ----------------------------------------------------------------
-// Function:	OnBeat
-// Description: N/A
-// ----------------------------------------------------------------
-void FModuleAudioReplayer::OnBeat()
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
-	const FModuleSong* pModule = m_Replayer.GetSong();
+	// Mixing rate to BPM conversion
+	const int SampleCounterTarget = SampleRate * 5;
+	m_SampleCounter += nFrames * m_Replayer.GetTempo() << 1;
+	if (m_SampleCounter < SampleCounterTarget)
+		return false;
+	m_SampleCounter -= SampleCounterTarget;
 
 	// Render module tick
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	const bool bEndOfSong = !m_Replayer.RenderFrame(m_Frame);
 
 	// Update voices
@@ -117,6 +113,7 @@ void FModuleAudioReplayer::OnBeat()
 		}
 		case FModuleEvent::START:
 		{
+			const FModuleSong* pModule = m_Replayer.GetSong();
 			const FModuleSample& Sample = pModule->GetInstrument(rChannelInfo.m_iInstrument).GetSample(rChannelInfo.m_iSample);
 
 			// Stop previous voice
@@ -177,4 +174,6 @@ void FModuleAudioReplayer::OnBeat()
 	// Stop playback if reached end
 	if (bEndOfSong)
 		Stop();
+
+	return true;
 }

@@ -4,26 +4,78 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef MODULE_XM
-
 #include <framework/base/stream/stream.h>
-#include <framework/audio/audiodrv.h>
 #include "mod_channel_ft2.h"
-#include "mod_util.h"
 #include "mod.h"
 
+// XM constants
+enum
+{
+	XM_NOTE_KEY_OFF						= 96,
+
+	XM_FLAG_LINEAR_FREQUENCY_TABLE		= F_BIT(0),
+
+	XM_ENVELOPE_ON						= F_BIT(0),
+	XM_ENVELOPE_SUSTAIN					= F_BIT(1),
+	XM_ENVELOPE_LOOP					= F_BIT(2),
+
+	XM_SAMPLE_FLAG_FORWARD_LOOP			= F_BIT(0),
+	XM_SAMPLE_FLAG_PINGPONG_LOOP		= F_BIT(1),
+	XM_SAMPLE_FLAG_FLAG_16BIT			= F_BIT(4),
+	XM_SAMPLE_FLAG_FLAG_STEREO			= F_BIT(5), // Non-standard and not supported
+
+	XM_PATTERN_ENTRY_PACKED				= F_BIT(7),
+	XM_PATTERN_ENTRY_NOTE				= F_BIT(0),
+	XM_PATTERN_ENTRY_INSTRUMENT			= F_BIT(1),
+	XM_PATTERN_ENTRY_VOLUME_COLUMN		= F_BIT(2),
+	XM_PATTERN_ENTRY_EFFECT				= F_BIT(3),
+	XM_PATTERN_ENTRY_EFFECT_PARAM		= F_BIT(4),
+};
+
+// ----------------------------------------------------------------
+// Struct:		XM_Header
+// Description: N/A
+// ----------------------------------------------------------------
+struct XM_Header
+{
+	char	m_aIdentifier[17];
+	char	m_aSongName[20];
+	uint8	m_Dummy1A;
+	char	m_aTrackerName[20];
+	uint16	m_Version;
+	uint32	m_HeaderSize;
+	uint16	m_SongLength;
+	uint16	m_RestartPosition;
+	uint16	m_nChannels;
+	uint16	m_nPatterns;
+	uint16	m_nInstruments;
+	uint16	m_Flags;
+	uint16	m_Speed;
+	uint16	m_Tempo;
+};
+
+// ----------------------------------------------------------------
+// Struct:		XM_Sample
+// Description: N/A
+// ----------------------------------------------------------------
 struct XM_Sample
 {
 	uint32	m_DataLength;
 	int32	m_LoopStart;
 	int32	m_LoopLength;
 	uint8	m_Volume;
-	int8	m_FineTune;
+	sint8	m_FineTune;
 	uint8	m_Flags;
 	uint8	m_Panning;
 	uint8	m_RelativeNote;
+	uint8	m_Reserved;
+	char	m_aName[22];
 };
 
+// ----------------------------------------------------------------
+// Struct:		XM_EnvelopePoint
+// Description: N/A
+// ----------------------------------------------------------------
 struct XM_EnvelopePoint
 {
 	uint16	x;
@@ -86,9 +138,9 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 			iPoint1 = FMin(iPoint0 + 1, nPoints - 1);
 		}
 
-		int dx = pPoints[iPoint1].x - pPoints[iPoint0].x;
-		int y0 = pPoints[iPoint0].y;
-		int y1 = pPoints[iPoint1].y;
+		const int dx = pPoints[iPoint1].x - pPoints[iPoint0].x;
+		const int y0 = pPoints[iPoint0].y;
+		const int y1 = pPoints[iPoint1].y;
 
 		F_ASSERT(dx > 0);
 		F_ASSERT(x >= pPoints[iPoint0].x && x < pPoints[iPoint1].x);
@@ -103,80 +155,45 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 // Function:	XM_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int NumChannels)
+static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int nChannels)
 {
-	uint32 PatternHeaderSize;
-	uint8  PatternPackingType;
-	uint16 PatternLength;
-	uint16 PatternDataSize;
-
-	rStream.ReadLE(PatternHeaderSize);
-	rStream.ReadLE(PatternPackingType);
-	rStream.ReadLE(PatternLength);
-	rStream.ReadLE(PatternDataSize);
-
-	if (PatternLength > 256)
-		return false;
-
-	rPattern.ConstructEmpty(PatternLength);
+	const auto PatternHeaderSize = rStream.ReadLE<uint32>();
+	const auto PatternPackingType = rStream.ReadLE<uint8>();
+	const auto PatternLength = rStream.ReadLE<uint16>();
+	const auto PatternDataSize = rStream.ReadLE<uint16>();
 
 	if (PatternDataSize > 0)
 	{
-		int NumNotes = PatternLength * NumChannels;
-
-		FModuleNote Note;
+		const int nNotes = PatternLength * nChannels;
 		FArray<FModuleNote> Notes;
 
-		for (int j = 0; j < NumNotes; j++)
+		for (int j = 0; j < nNotes; j++)
 		{
-			uint8 Data;
+			FModuleNote Note;
+			Note.m_Index = j;
 
-			int NoteNumber			= -1;
-			int Instrument			= -1;
-			int VolumeColumn		= 0;
-			int Effect				= 0;
-			int EffectParam 		= 0;
+			uint8 Mask;
+			rStream.ReadLE(Mask);
 
-			rStream.ReadLE(Data);
-
-			if (Data & 0x80)
+			if (!(Mask & XM_PATTERN_ENTRY_PACKED))
 			{
-				if (Data & 1)
-					NoteNumber		= rStream.ReadLE<uint8>() - 1;
-				if (Data & 2)
-					Instrument		= rStream.ReadLE<uint8>() - 1;
-				if (Data & 4)
-					VolumeColumn	= rStream.ReadLE<uint8>();
-				if (Data & 8)
-					Effect			= rStream.ReadLE<uint8>();
-				if (Data & 16)
-					EffectParam		= rStream.ReadLE<uint8>();
+				Note.m_NoteNumber = Mask - 1;
+				Mask = 0xFE;
 			}
-			else
-			{
-				NoteNumber			= Data - 1;
-				Instrument			= rStream.ReadLE<uint8>() - 1;
-				VolumeColumn		= rStream.ReadLE<uint8>();
-				Effect				= rStream.ReadLE<uint8>();
-				EffectParam			= rStream.ReadLE<uint8>();
-			}
+			if (Mask & XM_PATTERN_ENTRY_NOTE)
+				Note.m_NoteNumber = rStream.ReadLE<uint8>() - 1;
+			if (Mask & XM_PATTERN_ENTRY_INSTRUMENT)
+				Note.m_iInstrument = rStream.ReadLE<uint8>() - 1;
+			if (Mask & XM_PATTERN_ENTRY_VOLUME_COLUMN)
+				Note.m_VolumeColumn = rStream.ReadLE<uint8>();
+			if (Mask & XM_PATTERN_ENTRY_EFFECT)
+				Note.m_Effect = rStream.ReadLE<uint8>();
+			if (Mask & XM_PATTERN_ENTRY_EFFECT_PARAM)
+				Note.m_EffectParam = rStream.ReadLE<uint8>();
 
 			// Key Off
-			if (NoteNumber == 96)
-				NoteNumber = F_MOD_NOTE_KEYOFF;
-
-			if (Instrument >= 0x80)
-			{
-				FLog::Warning("XM: Bad instrument number");
-				Instrument = -1;
-			}
-
-			Note.m_NoteNumber			= NoteNumber;
-			Note.m_iInstrument 	= Instrument;
-			Note.m_Effect		= Effect;
-			Note.m_EffectParam	= EffectParam;
-			Note.m_VolumeColumn	= VolumeColumn;
-			Note.m_Index		= j;
+			if (Note.m_NoteNumber == XM_NOTE_KEY_OFF)
+				Note.m_NoteNumber = F_MOD_NOTE_KEY_OFF;
 
 			// Only add non-empty nodes
 			if (!Note.IsEmpty())
@@ -185,6 +202,8 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 
 		rPattern.Construct(Notes, PatternLength);
 	}
+	else
+		rPattern.ConstructEmpty(PatternLength);
 
 	return true;
 }
@@ -195,20 +214,20 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 // ----------------------------------------------------------------
 static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrument)
 {
-	uint32 InstrumentSize;
-	int8 aInstrumentName[22] = { 0 };
-	int16 nSamples = 0;
 	fint StreamSampleOffset = rStream.GetPosition();
+	uint32 InstrumentSize;
+	int16 nSamples;
 
 	rStream.ReadLE(InstrumentSize);
-	rStream.Read(aInstrumentName, 22);
-	rStream.Seek(F_SEEK_CURRENT, 1);
+	rStream.Seek(F_SEEK_CURRENT, 23); // Skip instrument name and type
 	rStream.ReadLE(nSamples);
 
 	StreamSampleOffset += InstrumentSize;
 
 	if (nSamples > 0)
 	{
+		rInstrument.m_bValid = true;
+
 		uint32 SampleHeaderSize;
 		uint8 nVolumeEnvelopePoints;
 		uint8 VolumeSustainPoint;
@@ -239,9 +258,8 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		rStream.ReadLE(rInstrument.m_Vibrato.m_Depth);
 		rStream.ReadLE(rInstrument.m_Vibrato.m_Rate);
 		rStream.ReadLE(rInstrument.m_FadeOut);
-		rInstrument.m_bValid = true;
 
-		// Valid instrument?
+		// Check for invalid sample indices
 		for (int i = 0; i < 96; i++)
 		{
 			if (rInstrument.m_aNoteToSample[i] >= nSamples)
@@ -251,13 +269,14 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 			}
 		}
 
+		// Check for invalid vibrato type
 		if (rInstrument.m_Vibrato.m_Type > 3)
 		{
 			FLog::Warning("XM: Invalid instrument vibrato type");
 			rInstrument.m_Vibrato.m_Type = 0;
 		}
 
-		// m_Volume envelope
+		// Volume envelope
 		if (rInstrument.HasVolumeEnvelope() && nVolumeEnvelopePoints >= 2)
 		{
 			if (!XM_ComputeEnvelopeTable(nVolumeEnvelopePoints, aVolumeEnvelopePoints, rInstrument.m_VolumeEnvelope.m_TableSize, rInstrument.m_VolumeEnvelope.m_pTable))
@@ -295,32 +314,34 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		for (int j = 0; j < nSamples; j++)
 		{
 			// Read sample
-			rStream.ReadLE(pXMSamples[j].m_DataLength);
-			rStream.ReadLE(pXMSamples[j].m_LoopStart);
-			rStream.ReadLE(pXMSamples[j].m_LoopLength);
-			rStream.ReadLE(pXMSamples[j].m_Volume);
-			rStream.ReadLE(pXMSamples[j].m_FineTune);
-			rStream.ReadLE(pXMSamples[j].m_Flags);
-			rStream.ReadLE(pXMSamples[j].m_Panning);
-			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
-			rStream.Seek(F_SEEK_CURRENT, 23);
+			rStream.Read(pXMSamples[j]);
+
+			FByteSwapLEtoCPU(pXMSamples[j].m_DataLength);
+			FByteSwapLEtoCPU(pXMSamples[j].m_LoopStart);
+			FByteSwapLEtoCPU(pXMSamples[j].m_LoopLength);
+
+			// Check for unsupported stereo sample
+			if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_FLAG_STEREO)
+			{
+				FLog::Warning("XM: Non-standard stereo samples not supported");
+				return false;
+			}
 
 			FModuleSample& rSample = rInstrument.GetSample(j);
 
 			if (pXMSamples[j].m_DataLength > 0)
 			{
-				rSample.m_bValid		= true;
-				rSample.m_LoopStart		= pXMSamples[j].m_LoopStart;
-				rSample.m_LoopEnd		= pXMSamples[j].m_LoopStart + pXMSamples[j].m_LoopLength;
-				rSample.m_FineTune		= pXMSamples[j].m_FineTune;
-				rSample.m_Volume		= pXMSamples[j].m_Volume;
-				rSample.m_Panning		= pXMSamples[j].m_Panning;
-				rSample.m_RelativeNote	= pXMSamples[j].m_RelativeNote;
+				rSample.m_bValid = true;
+				rSample.m_Volume = pXMSamples[j].m_Volume;
+				rSample.m_Panning = pXMSamples[j].m_Panning;
+				rSample.m_LoopStart = pXMSamples[j].m_LoopStart;
+				rSample.m_LoopEnd = pXMSamples[j].m_LoopStart + pXMSamples[j].m_LoopLength;
+				rSample.m_FineTune = pXMSamples[j].m_FineTune;
+				rSample.m_RelativeNote = pXMSamples[j].m_RelativeNote;
 
-				// Looping
-				if (pXMSamples[j].m_Flags & 1)
+				if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_FORWARD_LOOP)
 					rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
-				else if (pXMSamples[j].m_Flags & 2)
+				else if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_PINGPONG_LOOP)
 					rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_PINGPONG;
 				else
 					rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
@@ -337,11 +358,9 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		{
 			if (pXMSamples[j].m_DataLength > 0)
 			{
-				const bool bSample16Bit = (pXMSamples[j].m_Flags & 16) != 0;
-
 				FModuleSample& rSample = rInstrument.GetSample(j);
 
-				if (bSample16Bit)
+				if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_FLAG_16BIT)
 				{
 					// 16-bit sample data
 					rSample.m_nSamples = pXMSamples[j].m_DataLength >> 1;
@@ -408,124 +427,110 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 // ----------------------------------------------------------------
 bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	if (rStream.IsReady() == false)
+	if (!rStream.IsReady())
 		return false;
 
-	char	ID[18]			= { 0 };
-	char	SongName[21]	= { 0 };
-	char	TrackerName[21] = { 0 };
-	uint8	Dummy1A;
-	uint16	Version;
+	// Read header
+	XM_Header Header;
+	rStream.Read(Header);
+	
+	FByteSwapLEtoCPU(Header.m_Dummy1A);
+	FByteSwapLEtoCPU(Header.m_Version);
+	FByteSwapLEtoCPU(Header.m_HeaderSize);
+	FByteSwapLEtoCPU(Header.m_SongLength);
+	FByteSwapLEtoCPU(Header.m_RestartPosition);
+	FByteSwapLEtoCPU(Header.m_nChannels);
+	FByteSwapLEtoCPU(Header.m_nPatterns);
+	FByteSwapLEtoCPU(Header.m_nInstruments);
+	FByteSwapLEtoCPU(Header.m_Flags);
+	FByteSwapLEtoCPU(Header.m_Speed);
+	FByteSwapLEtoCPU(Header.m_Tempo);
 
-	// ID text
-	rStream.Read(ID, 17);
-
-	if (FStringTools::Compare(ID, "Extended Module: ", 17))
+	// Check identifier
+	if (FStringTools::Compare(Header.m_aIdentifier, "Extended Module: ", sizeof Header.m_aIdentifier))
 		return false;
 
-	rStream.Read(SongName, 20);
-	rStream.ReadLE(Dummy1A);
-	rStream.Read(TrackerName, 20);
-	rStream.ReadLE(Version);
-
-	if (Dummy1A != 0x1A)
-		return false;
-
-	if (Version != 0x0104)
+	// Check 0x1A
+	if (Header.m_Dummy1A != 0x1A)
 	{
-		FLog::Warning("XM: Old unsupported xm format (0x%X)", Version);
+		FLog::Warning("XM: 0x1A is 0x%X", Header.m_Dummy1A);
 		return false;
 	}
 
-	// Header
-	rStream.Seek(F_SEEK_BEGIN, 60);
+	// Check version
+	if (Header.m_Version != 0x0104)
+	{
+		FLog::Warning("XM: Unsupported version (0x%X)", Header.m_Version);
+		return false;
+	}
 
-	uint32 MainHeaderSize;
-	uint16 SongLength, RestartPosition;
-	uint16 NumChannels, NumPatterns, NumInstruments;
-	uint16 Flags, Speed, Tempo;
-
-	rStream.ReadLE(MainHeaderSize);
-	rStream.ReadLE(SongLength);
-	rStream.ReadLE(RestartPosition);
-	rStream.ReadLE(NumChannels);
-	rStream.ReadLE(NumPatterns);
-	rStream.ReadLE(NumInstruments);
-	rStream.ReadLE(Flags);
-	rStream.ReadLE(Speed);
-	rStream.ReadLE(Tempo);
-
-	if (NumChannels > F_MOD_MAX_CHANNELS || SongLength > F_MOD_MAX_ORDERS)
+	// Check limits
+	if (Header.m_nChannels > F_MOD_MAX_CHANNELS || Header.m_SongLength > F_MOD_MAX_ORDERS)
 		return false;
 
 	// Read pattern orders
-	uint8 Orders[256];
-	rStream.Read(Orders, 256);
+	rStream.Read(m_aOrders, 256);
 
-	m_nOrders = SongLength;
-
-	for (int i = 0; i < SongLength; i++)
-		m_aOrders[i] = Orders[i];
-
-	// Also count empty patterns
-	int NumRealPatterns = 0;
-
-	for (int i = 0; i < SongLength; i++)
+	// Count used patterns
+	int nUsedPatterns = 0;
+	for (int i = 0; i < Header.m_SongLength; i++)
 	{
-		if (m_aOrders[i] + 1 > NumRealPatterns)
-			NumRealPatterns = m_aOrders[i] + 1;
+		if (m_aOrders[i] + 1 > nUsedPatterns)
+			nUsedPatterns = m_aOrders[i] + 1;
 	}
 
-	// Read pattern data
-	rStream.Seek(F_SEEK_BEGIN, 60 + MainHeaderSize);
-
-	AllocatePatterns( FMax(NumPatterns, NumRealPatterns) );
-
-	for (int i = 0; i < NumPatterns; i++)
+	// Load patterns
 	{
-		if (!XM_LoadPattern(rStream, m_Patterns[i], NumChannels))
-			return false;
+		rStream.Seek(F_SEEK_BEGIN, 60 + Header.m_HeaderSize);
+
+		AllocatePatterns(FMax(Header.m_nPatterns, nUsedPatterns));
+
+		for (int i = 0; i < Header.m_nPatterns; i++)
+		{
+			if (!XM_LoadPattern(rStream, m_Patterns[i], Header.m_nChannels))
+				return false;
+		}
+
+		for (int i = Header.m_nPatterns; i < nUsedPatterns; i++)
+			m_Patterns[i].ConstructEmpty(64); // Empty pattern with default length
 	}
 
-	for (int i = NumPatterns; i < NumRealPatterns; i++)
-		m_Patterns[i].ConstructEmpty(64); // Empty pattern with default length
-
-	// Read instruments
-	AllocateInstruments(NumInstruments);
-
-	for (int i = 0; i < NumInstruments; i++)
+	// Load instruments
 	{
-		if (!XM_LoadInstrument(rStream, m_Instruments[i]))
-			return false;
+		AllocateInstruments(Header.m_nInstruments);
+
+		for (int i = 0; i < Header.m_nInstruments; i++)
+		{
+			if (!XM_LoadInstrument(rStream, m_Instruments[i]))
+				return false;
+		}
 	}
 
-	// Pan positions (not really used)
+	// Set initial panning
 	for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
 		m_aInitialPanning[i] = 128;
 
 	// Initialize
-	m_nChannels = (uint8)NumChannels;
-	m_InitialTempo = (uint8)Tempo;
-	m_InitialSpeed = (uint8)Speed;
-	m_InitialGlobalVolume = 64;
-	m_Tracker = FModuleSong::TRACKER_FT2;
-	m_iRestartPosition = RestartPosition;
 	m_bLoaded = true;
-
-	if (Flags & 1)
-		m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_LINEAR;
-	else
-		m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA;
-
-	Prepare();
+	m_Tracker = FModuleSong::TRACKER_FT2;
+	m_nOrders = Header.m_SongLength;
+	m_nChannels = (uint8)Header.m_nChannels;
+	m_FormatFlags = (Header.m_Flags & XM_FLAG_LINEAR_FREQUENCY_TABLE) ? FModuleChannel_FT2::FLAG_LINEAR_FREQUENCY_TABLE : 0;
+	m_InitialTempo = (uint8)Header.m_Tempo;
+	m_InitialSpeed = (uint8)Header.m_Speed;
+	m_InitialGlobalVolume = 64;
+	m_iRestartPosition = Header.m_RestartPosition;
 
 	// Module info
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Format = "FastTracker 2";
-		pModuleInfo->m_Name = SongName;
-		pModuleInfo->m_TrackerName = TrackerName;
 		pModuleInfo->m_Comment = "N/A";
+		pModuleInfo->m_Name.SetLength(sizeof Header.m_aSongName);
+		pModuleInfo->m_TrackerName.SetLength(sizeof Header.m_aTrackerName);
+
+		FMemory::Copy(pModuleInfo->m_Name.GetPtr(), Header.m_aSongName, sizeof Header.m_aSongName);
+		FMemory::Copy(pModuleInfo->m_TrackerName.GetPtr(), Header.m_aTrackerName, sizeof Header.m_aTrackerName);
 
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_TrackerName.Trim();
@@ -533,5 +538,3 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	return true;
 }
-
-#endif

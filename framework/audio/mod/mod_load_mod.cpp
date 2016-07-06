@@ -4,16 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef MODULE_MOD
-
-#include <framework/base/math/math.h>
 #include <framework/base/stream/stream.h>
-#include <framework/base/container/string.h>
-#include <framework/audio/audiodrv.h>
 #include "mod_channel_ft2.h"
-#include "mod_util.h"
 #include "mod.h"
 
+// MOD constants
 enum
 {
 	MOD_MODE_PROTRACKER,
@@ -195,7 +190,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 				// Reverse-search in the lookup table
 				for (int k = 0; k < 60; k++)
 				{
-					if (Period >= FModuleUtil::ms_AmigaPeriodTable[0][k] - 1 && Period <= FModuleUtil::ms_AmigaPeriodTable[0][k] + 1)
+					if (Period >= FModuleUtil::ms_aaMODPeriodTable[3][k] && Period < FModuleUtil::ms_aaMODPeriodTable[15 - 4][k])
 					{
 						NoteNumber = k;
 						break;
@@ -204,7 +199,6 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 
 				if (NoteNumber == -1)
 				{
-					// FIXME: no note found
 					FLog::Warning("MOD: No matching note found for period '%d'", Period);
 					return false;
 				}
@@ -345,12 +339,12 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		m_aInitialPanning[i] = ProtrackerPanTable[i&3];
 
 	// Initialize
+	m_Tracker = PlaybackMode == MOD_MODE_PROTRACKER ? FModuleSong::TRACKER_PT : FModuleSong::TRACKER_FT2;
 	m_nChannels = NumChannels;
+	m_FormatFlags = FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_Tracker = PlaybackMode == MOD_MODE_PROTRACKER ? FModuleSong::TRACKER_PT : FModuleSong::TRACKER_FT2;
-	m_FormatFlags = FModuleChannel_FT2::FLAG_PERIOD_SCALE_AMIGA | FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
 	m_bLoaded = true;
 
 	Prepare();
@@ -368,5 +362,3 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	return true;
 }
-
-#endif

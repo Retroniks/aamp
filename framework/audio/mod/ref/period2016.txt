@@ -1,0 +1,14 @@
+How to calculate frequency from period value:
+	PAL:   7093789.2 / (Period * 2)
+	NSTC:  7159090.5 / (Period * 2)
+
+Note	Period 			PAL Hz	 	NTSC Hz 	Real Hz
+C-0		1712			2072		2091		2093
+C-1		856				4144		4182		4186
+C-2		428 (middle)	8287		8363		8372
+C-3		214				16574		16727		16744
+C-4		107				33149		33454		33488
+
+8363 Hz is the sampling frequency for middle C:
+	PAL:   7093789.2 / (428 * 2) = 8287.14 hz
+	NSTC:  7159090.5 / (428 * 2) = 8363.42 hz

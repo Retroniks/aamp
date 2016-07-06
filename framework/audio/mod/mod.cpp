@@ -36,24 +36,21 @@ bool FModuleSong::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (!rStream.IsReady())
 		return false;
 
-#ifdef MODULE_MOD
-	if (rStream.GetFormatHash() == FHash32("mod"))
-		return LoadMOD(rStream, pModuleInfo);
-#endif
-#ifdef MODULE_MTM
-	if (rStream.GetFormatHash() == FHash32("mtm"))
-		return LoadMTM(rStream, pModuleInfo);
-#endif
-#ifdef MODULE_S3M
-	if (rStream.GetFormatHash() == FHash32("s3m"))
-		return LoadS3M(rStream, pModuleInfo);
-#endif
-#ifdef MODULE_XM
-	if (rStream.GetFormatHash() == FHash32("xm"))
-		return LoadXM(rStream, pModuleInfo);
-#endif
+	bool bSuccess = false;
 
-	return false;
+	if (rStream.GetFormatHash() == FHash32("mod"))
+		bSuccess = LoadMOD(rStream, pModuleInfo);
+	if (rStream.GetFormatHash() == FHash32("mtm"))
+		bSuccess = LoadMTM(rStream, pModuleInfo);
+	if (rStream.GetFormatHash() == FHash32("s3m"))
+		bSuccess = LoadS3M(rStream, pModuleInfo);
+	if (rStream.GetFormatHash() == FHash32("xm"))
+		bSuccess = LoadXM(rStream, pModuleInfo);
+
+	if (bSuccess)
+		Prepare();
+
+	return bSuccess;
 }
 
 // ----------------------------------------------------------------
@@ -103,7 +100,7 @@ bool FModuleSong::IsValidNote(int iInstrument, int Note) const
 
 	const FModuleInstrument& Instrument = m_Instruments[iInstrument];
 	const int iSample = Instrument.GetSampleIndexForNote(Note);
-	return Instrument.IsValidSampleIndex(iSample) && Instrument.GetSample(iSample).m_bValid;
+	return Instrument.IsValidSample(iSample);
 }
 
 // ----------------------------------------------------------------
