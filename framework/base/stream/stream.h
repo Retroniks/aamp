@@ -47,17 +47,21 @@ public:
 	virtual FStaticString GetDebugName() const { return ""; }
 
 	// Templated read
-	template <typename T> T Read() { T v; Read(v); return v; }
-	// Templated read (little endian data)
-	template <typename T> T ReadLE() { T v; ReadLE(v); return v; }
-	// Templated read (big endian data)
-	template <typename T> T ReadBE() { T v; ReadBE(v); return v; }
-	// Templated read
 	template <typename T> void Read(T& v) { F_VERIFY(Read(&v, sizeof(T)) == sizeof(T)); }
-	// Templated read (little endian data)
+	// Templated read with LE byte-swap
 	template <typename T> void ReadLE(T& v) { Read(v); FByteSwapLEtoCPU(v); }
-	// Templated read (big endian data)
+	// Templated read with BE byte-swap
 	template <typename T> void ReadBE(T& v) { Read(v); FByteSwapBEtoCPU(v); }
+	// Templated array read with LE byte-swap
+	template <typename T> void ReadArrayLE(T* p, int n);
+	// Templated array read with BE byte-swap
+	template <typename T> void ReadArrayBE(T* p, int n);
+	// Templated read that returns the read value
+	template <typename T> T Read() { T v; Read(v); return v; }
+	// Templated read with LE byte-swap that returns the read value
+	template <typename T> T ReadLE() { T v; ReadLE(v); return v; }
+	// Templated read with BE byte-swap that returns the read value
+	template <typename T> T ReadBE() { T v; ReadBE(v); return v; }
 
 	// Support for C++ serialize syntax
 	friend FInputStream& operator >> (FInputStream& s, bool& v) { s.ReadLE(v); return s; }
@@ -73,6 +77,30 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, uint32& v) { s.ReadLE(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint64& v) { s.ReadLE(v); return s; }
 };
+
+// ----------------------------------------------------------------
+// Function:	ReadArrayLE
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FInputStream::ReadArrayLE(T* p, int n)
+{
+	Read(p, n * sizeof(T));
+	while (n--)
+		FByteSwapLEtoCPU(*p++);
+}
+	
+// ----------------------------------------------------------------
+// Function:	ReadArrayBE
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FInputStream::ReadArrayBE(T* p, int n)
+{
+	Read(p, n * sizeof(T));
+	while (n--)
+		FByteSwapBEtoCPU(*p++);
+}
 
 // ----------------------------------------------------------------
 // Class:		FOutputStream
