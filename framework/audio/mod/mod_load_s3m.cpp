@@ -46,18 +46,19 @@ enum
 // ----------------------------------------------------------------
 struct S3M_Header
 {
-	uint16 m_nOrders;
-	uint16 m_nInstruments;
-	uint16 m_nPatterns;
-	uint16 m_Flags;
-	uint16 m_CreatedWith;
-	uint16 m_FileFormatInfo;
-	uint8 m_GlobalVolume;
-	uint8 m_MasterVolume;
-	uint8 m_InitialTempo;
-	uint8 m_InitialSpeed;
-	uint8 m_aChannelSettings[32];
-	sint8 m_aChannelMap[32]; // Maps S3M channel index to internal channel index
+	uint16	m_nOrders;
+	uint16	m_nInstruments;
+	uint16	m_nPatterns;
+	uint16	m_Flags;
+	uint16	m_CreatedWith;
+	uint16	m_FileFormatInfo;
+	uint32	m_Identifier;
+	uint8	m_GlobalVolume;
+	uint8	m_InitialSpeed;
+	uint8	m_InitialTempo;
+	uint8	m_MasterVolume;
+	uint8	m_UltraClickRemoval;
+	uint8	m_DefaultPanSetting;
 };
 
 // ----------------------------------------------------------------
@@ -66,18 +67,18 @@ struct S3M_Header
 // ----------------------------------------------------------------
 struct S3M_Sample
 {
-	uint8 m_aFilename[12];
-	uint8 m_MemSegHigh;
-	uint16 m_MemSegLow;
-	uint32 m_Length;
-	uint32 m_LoopStart;
-	uint32 m_LoopEnd;
-	uint8 m_Volume;
-	uint8 m_Pack;
-	uint8 m_Flags;
-	uint32 m_C4Freq;
-	uint8 m_aSampleName[28];
-	uint32 m_Id;
+	uint8	m_aFilename[12];
+	uint8	m_MemSegHigh;
+	uint16	m_MemSegLow;
+	uint32	m_Length;
+	uint32	m_LoopStart;
+	uint32	m_LoopEnd;
+	uint8	m_Volume;
+	uint8	m_Pack;
+	uint8	m_Flags;
+	uint32	m_C4Freq;
+	uint8	m_aSampleName[28];
+	uint32	m_Id;
 };
 
 // ----------------------------------------------------------------
@@ -194,31 +195,29 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 // Function:	S3M_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int8 ChannelMap[32], int nChannels)
+static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels)
 {
-	uint8 Row = 0;
-	uint8 Data;
-
+	uint8 PackedData;
 	FArray<FModuleNote> Notes;
 
-	while (Row < 64)
+	for (int Row = 0; Row < 64;)
 	{
-		rStream.Read(&Data, 1);
+		rStream.Read(PackedData);
 
-		if (Data)
+		if (PackedData)
 		{
-			const int Channel = ChannelMap[Data & S3M_PACKED_PATTERN_CHANNEL_MASK];
+			const int iChannel = aChannelMap[PackedData & S3M_PACKED_PATTERN_CHANNEL_MASK];
 
-			// Channel enabled?
-			if (Channel >= 0)
+			// Check if channel is enabled
+			if (iChannel != -1)
 			{
 				FModuleNote Note;
-				Note.m_Index = Row * nChannels + Channel;
+				Note.m_Index = Row * nChannels + iChannel;
 
 				// Has note
-				if (Data & S3M_PACKED_PATTERN_NOTE)
+				if (PackedData & S3M_PACKED_PATTERN_NOTE)
 				{
-					int Byte = rStream.ReadLE<uint8>();
+					const int Byte = rStream.ReadLE<uint8>();
 
 					if (Byte == 255)
 						Note.m_NoteNumber = -1;
@@ -227,8 +226,8 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 					else
 					{
 						// 4 bits for note number and 4 bits for octave
-						int NoteNumber = Byte & 0xF;
-						int Octave = Byte >> 4;
+						const int NoteNumber = Byte & 0xF;
+						const int Octave = Byte >> 4;
 
 						// Compute note number
 						Note.m_NoteNumber = NoteNumber + 12 * Octave;
@@ -241,13 +240,13 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 				}
 
 				// Has volume
-				if (Data & S3M_PACKED_PATTERN_VOLUME)
+				if (PackedData & S3M_PACKED_PATTERN_VOLUME)
 				{
 					Note.m_VolumeColumn = FClamp(rStream.ReadLE<uint8>(), 0, 64) + 1; // 0 = no volume change, that's why +1 is needed
 				}
 
 				// Has command
-				if (Data & S3M_PACKED_PATTERN_COMMAND)
+				if (PackedData & S3M_PACKED_PATTERN_COMMAND)
 				{
 					Note.m_Effect = rStream.ReadLE<uint8>();
 					Note.m_EffectParam = rStream.ReadLE<uint8>();
@@ -260,11 +259,11 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 			else
 			{
 				// Huh
-				if (Data & S3M_PACKED_PATTERN_NOTE)
+				if (PackedData & S3M_PACKED_PATTERN_NOTE)
 					rStream.Read<uint16>();
-				if (Data & S3M_PACKED_PATTERN_VOLUME)
+				if (PackedData & S3M_PACKED_PATTERN_VOLUME)
 					rStream.Read<uint8>();
-				if (Data & S3M_PACKED_PATTERN_COMMAND)
+				if (PackedData & S3M_PACKED_PATTERN_COMMAND)
 					rStream.Read<uint16>();
 			}
 		}
@@ -286,71 +285,63 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (rStream.IsReady() == false)
 		return false;
 
+	// Read song name
 	char aSongName[29] = {0};
 	rStream.Read(aSongName, 28);
 
-	// Check 0x1A and module type 0x10
+	// Check magic numbers. 0x1A and module type 0x10
 	if (rStream.ReadLE<uint16>() != 0x101A)
 		return false;
 
+	// Read header
+	S3M_Header Header;
 	rStream.Seek(F_SEEK_BEGIN, 0x20);
+	rStream.Read(Header);
 
-	uint16 nOrders;
-	uint16 nInstruments;
-	uint16 nPatterns;
-	uint16 Flags;
-	uint16 CreatedWith;
-	uint16 FileFormatInfo;
+	FByteSwapLEtoCPU(Header.m_nOrders);
+	FByteSwapLEtoCPU(Header.m_nInstruments);
+	FByteSwapLEtoCPU(Header.m_nPatterns);
+	FByteSwapLEtoCPU(Header.m_Flags);
+	FByteSwapLEtoCPU(Header.m_CreatedWith);
+	FByteSwapLEtoCPU(Header.m_FileFormatInfo);
+	FByteSwapLEtoCPU(Header.m_Identifier);
 
-	rStream.ReadLE(nOrders);
-	rStream.ReadLE(nInstruments);
-	rStream.ReadLE(nPatterns);
-	rStream.ReadLE(Flags);
-	rStream.ReadLE(CreatedWith);
-	rStream.ReadLE(FileFormatInfo);
-
-	if (rStream.ReadLE<uint32>() != S3M_ID_SCRM)
+	// Check identifier
+	if (Header.m_Identifier != S3M_ID_SCRM)
 		return false;
 
-	if (nOrders > F_MOD_MAX_ORDERS)
+	// Check limits
+	if (Header.m_nOrders > F_MOD_MAX_ORDERS)
 		return false;
 
 //	uint16 Tracker = CreatedWith >> 12;
 //	uint16 Version = CreatedWith & 0xFFF;
 
 	// Check flags
-	m_FormatFlags = Flags;
+	m_FormatFlags = Header.m_Flags;
 
-	if (CreatedWith == 0x1300)
+	if (Header.m_CreatedWith == 0x1300)
 		m_FormatFlags |= S3M_FLAG_ST300_VOLUMESLIDES;
 
-	if (Flags & S3M_FLAG_ST2_VIBRATO)
+	if (Header.m_Flags & S3M_FLAG_ST2_VIBRATO)
 		FLog::Warning("S3M: \"st2vibrato\" not implemented");
-	if (Flags & S3M_FLAG_ST2_TEMPO)
+	if (Header.m_Flags & S3M_FLAG_ST2_TEMPO)
 		FLog::Warning("S3M: \"st2tempo\" not implemented");
-	if (Flags & S3M_FLAG_AMIGA_SLIDES)
+	if (Header.m_Flags & S3M_FLAG_AMIGA_SLIDES)
 		FLog::Warning("S3M: \"amigaslides\" not implemented");
-	if (Flags & S3M_FLAG_AMIGA_LIMITS)
+	if (Header.m_Flags & S3M_FLAG_AMIGA_LIMITS)
 		FLog::Warning("S3M: \"amiga limits\" not implemented");
-	if (Flags & S3M_FLAG_SB_FILTER)
+	if (Header.m_Flags & S3M_FLAG_SB_FILTER)
 		FLog::Warning("S3M: \"enable filter/sfx with sb\" not implemented");
 
-	// Module parameters
-	uint8 GlobalVolume;
-	uint8 MasterVolume;
-	uint8 InitialTempo;
-	uint8 InitialSpeed;
+	// Read channel settings
 	uint8 aChannelSettings[32];
-	int8 aChannelMap[32]; // Maps S3M channel index to internal channel index
-
-	rStream.ReadLE(GlobalVolume);
-	rStream.ReadLE(InitialSpeed);
-	rStream.ReadLE(InitialTempo);
-	rStream.ReadLE(MasterVolume);
 	rStream.Seek(F_SEEK_BEGIN, 0x40);
-	rStream.Read(aChannelSettings, 32);
+	rStream.Read(aChannelSettings);
 
+	// Map S3M channel index to internal channel index
 	int nChannels = 0;
+	int aChannelMap[32];
 
 	for (int i = 0; i < 32; i++)
 	{
@@ -372,62 +363,65 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Read pattern orders
 	{
 		uint8 aOrders[F_MOD_MAX_ORDERS];
-		rStream.Read(aOrders, nOrders);
+		rStream.Read(aOrders, Header.m_nOrders);
 
 		m_nOrders = 0;
 
-		for (int i = 0; i < nOrders; i++)
+		for (int i = 0; i < Header.m_nOrders; i++)
 		{
-			if (aOrders[i] < 254 && aOrders[i] < nPatterns)
+			if (aOrders[i] < 254 && aOrders[i] < Header.m_nPatterns)
 				m_nOrders++;
 		}
 
-		for (int i = 0, j = 0; i < nOrders; i++)
+		for (int i = 0, j = 0; i < Header.m_nOrders; i++)
 		{
-			if (aOrders[i] < 254 && aOrders[i] < nPatterns)
+			if (aOrders[i] < 254 && aOrders[i] < Header.m_nPatterns)
 				m_aOrders[j++] = aOrders[i];
 		}
 	}
 
 	// Read parapointers
-	FFixedArray<uint16> InstrumentPointers(nInstruments);
-	FFixedArray<uint16> PatternPointers(nPatterns);
+	FFixedArray<uint16> InstrumentPointers(Header.m_nInstruments);
+	FFixedArray<uint16> PatternPointers(Header.m_nPatterns);
 
-	for (int i = 0; i < nInstruments; i++)
+	for (int i = 0; i < Header.m_nInstruments; i++)
 		rStream.ReadLE(InstrumentPointers[i]);
 
-	for (int i = 0; i < nPatterns; i++)
+	for (int i = 0; i < Header.m_nPatterns; i++)
 		rStream.ReadLE(PatternPointers[i]);
 
-	// Read default pan positions
+	// Set initial panning
 	{
-		uint8 aPanPositions[32];
-		rStream.Read(aPanPositions);
+		uint8 aPanSettings[32] = { 0 };
+
+		// Read default pan positions only if header pan setting is 252
+		if (Header.m_DefaultPanSetting == 252)
+			rStream.Read(aPanSettings);
 
 		for (int i = 0; i < nChannels; i++)
 		{
-			if (aPanPositions[i] & 0x20)
-				m_aInitialPanning[i] = (aPanPositions[i] & 0xF) * 0xFF / 0xF;
-			else
+			// Default to center
+			m_aInitialPanning[i] = 128;
+
+			if (aPanSettings[i] & F_BIT(5))
 			{
-				if (MasterVolume & 0x80) // Is Stereo?
-				{
-					if (aChannelSettings[i] < 8)
-						m_aInitialPanning[i] = 0x3 * 0xFF / 0xF;
-					else
-						m_aInitialPanning[i] = 0xC * 0xFF / 0xF;
-				}
-				else
-					m_aInitialPanning[i] = 0x7 * 0xFF / 0xF;
+				// Use provided panning
+				m_aInitialPanning[i] = (aPanSettings[i] & 0xF) * 256 / 16 + 8;
+			}
+			else if (Header.m_MasterVolume & 0x80)
+			{
+				// Set default stereo panning
+				const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
+				m_aInitialPanning[i] = DefaultPanning * 256 / 16 + 8;
 			}
 		}
 	}
 
 	// Load instruments
 	{
-		AllocateInstruments(nInstruments);
+		AllocateInstruments(Header.m_nInstruments);
 
-		for (int i = 0; i < nInstruments; i++)
+		for (int i = 0; i < Header.m_nInstruments; i++)
 		{
 			rStream.Seek(F_SEEK_BEGIN, InstrumentPointers[i] * 16);
 
@@ -438,9 +432,9 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Load patterns
 	{
-		AllocatePatterns(nPatterns);
+		AllocatePatterns(Header.m_nPatterns);
 
-		for (int i = 0; i < nPatterns; i++)
+		for (int i = 0; i < Header.m_nPatterns; i++)
 		{
 			rStream.Seek(F_SEEK_BEGIN, PatternPointers[i] * 16 + 2);
 
@@ -453,13 +447,10 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	m_bLoaded = true;
 	m_Tracker = FModuleSong::TRACKER_ST3;
 	m_nChannels = nChannels;
-	m_InitialTempo = InitialTempo > 0x20 ? InitialTempo : 0x7D;
-	m_InitialSpeed = FMax(InitialSpeed, 1);
-	m_InitialGlobalVolume = GlobalVolume;
+	m_InitialTempo = Header.m_InitialTempo > 0x20 ? Header.m_InitialTempo : 0x7D;
+	m_InitialSpeed = FMax(Header.m_InitialSpeed, 1);
+	m_InitialGlobalVolume = Header.m_GlobalVolume;
 	m_iRestartPosition = 0;
-
-	// Prepare song after everything is initialized
-	Prepare();
 
 	// Module info
 	if (pModuleInfo)
