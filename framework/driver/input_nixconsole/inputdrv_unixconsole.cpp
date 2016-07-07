@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_PLATFORM_UNIX
-
 #include <stdio.h>
 #include <signal.h>
 #include <termios.h>
@@ -110,5 +108,3 @@ void FInputDriver_NixConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 		}
 	}
 }
-
-#endif

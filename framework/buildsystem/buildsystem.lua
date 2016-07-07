@@ -179,32 +179,37 @@ function BuildUnits()
 
 			for path,unit in pairs(buildsystem.units) do
 				unit.settings = config.settings:Copy()
-				local patch_list = BuildPatchList(unit, buildsystem.units)
 
-				if printunits then
-					print("Unit " .. path)
-					print("\tuses")
-					for _,u in ipairs(unit.using_table) do
-						print("\t\t" .. u)
+				if unit:IncludeInBuild(unit.settings) then
+					local patch_list = BuildPatchList(unit, buildsystem.units)
+
+					if printunits then
+						print("Unit " .. path)
+						print("\tuses")
+						for _,u in ipairs(unit.using_table) do
+							print("\t\t" .. u)
+						end
+						print("\twill link")
+						for _,u in ipairs(patch_list) do
+							print("\t\t" .. u)
+						end
+						print(" ")
 					end
-					print("\twill link")
-					for _,u in ipairs(patch_list) do
-						print("\t\t" .. u)
+
+					for _,inc in ripairs(patch_list) do
+						local other_unit = buildsystem.units[inc]
+						other_unit:Patch(unit.settings)
 					end
-					print(" ")
-				end
 
-				for _,inc in ripairs(patch_list) do
-					local other_unit = buildsystem.units[inc]
-					other_unit:Patch(unit.settings)
+					unit:Patch(unit.settings)
+					unit:PatchLocal(unit.settings)
 				end
-
-				unit:Patch(unit.settings)
-				unit:PatchLocal(unit.settings)
 			end
 
 			for path,unit in pairs(buildsystem.units) do
-				unit:Build()
+				if unit:IncludeInBuild(unit.settings) then
+					unit:Build()
+				end
 			end
 		end
 	end

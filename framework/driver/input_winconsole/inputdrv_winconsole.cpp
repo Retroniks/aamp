@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_PLATFORM_WINDOWS
-
 #define WIN32_LEAN_AND_MEAN
 #define WIN32_EXTRA_LEAN
 #define VC_EXTRA_LEAN
@@ -143,5 +141,3 @@ bool FInputDriver_WinConsole::ReadKey(int& rKeyCode, char& rChar)
 	// No key was pressed, just return false and cycle the main loop
 	return false;
 }
-
-#endif

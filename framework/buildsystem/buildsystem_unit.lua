@@ -114,6 +114,14 @@ function DefaultBuild(self)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	DefaultIncludeInBuild
+-- Description: N/A
+-- -----------------------------------------------------------------
+function DefaultIncludeInBuild(self, settings)
+	return false
+end
+
+-- -----------------------------------------------------------------
 -- Function:	NewUnit
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -140,6 +148,8 @@ function NewUnit(path)
 	unit.DefaultPatchLocal = DefaultPatchLocal
 	unit.Build = DefaultBuild
 	unit.DefaultBuild = DefaultBuild
+	unit.IncludeInBuild = DefaultIncludeInBuild
+	unit.DefaultIncludeInBuild = DefaultIncludeInBuild
 
 	return unit
 end
