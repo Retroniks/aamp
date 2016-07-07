@@ -37,9 +37,9 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #define AAMP_DATE __DATE__ " " __TIME__
 
 #ifdef F_PLATFORM_WINDOWS
-const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp-starred.txt");
+const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp-starred.m3u");
 #else
-const char * AAMP_FILE_STARRED = "~/aamp-starred.txt";
+const char * AAMP_FILE_STARRED = "~/aamp-starred.m3u";
 #endif
 
 enum
