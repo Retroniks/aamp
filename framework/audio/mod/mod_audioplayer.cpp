@@ -126,7 +126,7 @@ bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 			F_ASSERT2(!rChannelInfo.m_pVoice->IsPlaying(), "Audio may click");
 
 			// Set parameters and start voice
-			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VolumeL, rChannelInfo.m_VolumeR);
+			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
 			rChannelInfo.m_pVoice->SetWaveform(&Sample.m_Waveform);
 			rChannelInfo.m_pVoice->SetSampleRate(rChannelInfo.m_SampleRate);
 			rChannelInfo.m_pVoice->Start(Event.m_Parameter0);
@@ -151,19 +151,19 @@ bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 		case FModuleEvent::VOLUME:
 		{
 			rChannelInfo.m_Volume = Event.m_Parameter0; // 0 - 128
-			rChannelInfo.m_VolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
-			rChannelInfo.m_VolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
+			rChannelInfo.m_VoiceVolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
+			rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
 			if (rChannelInfo.m_pVoice)
-				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VolumeL, rChannelInfo.m_VolumeR);
+				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
 			break;
 		}
 		case FModuleEvent::PANNING:
 		{
 			rChannelInfo.m_Panning = Event.m_Parameter0 * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64
-			rChannelInfo.m_VolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
-			rChannelInfo.m_VolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
+			rChannelInfo.m_VoiceVolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
+			rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 256.0f);
 			if (rChannelInfo.m_pVoice)
-				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VolumeL, rChannelInfo.m_VolumeR);
+				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
 			break;
 		}
 		default:

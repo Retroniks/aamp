@@ -26,19 +26,19 @@ public:
 	{
 		LChannelInfo()
 			: m_pVoice(nullptr)
-			, m_VolumeL(0.0f)
-			, m_VolumeR(0.0f)
+			, m_VoiceVolumeL(0.0f)
+			, m_VoiceVolumeR(0.0f)
 			, m_iVoice(0)
-			, m_Volume(-1)
-			, m_Panning(-1)
-			, m_SampleRate(-1)
+			, m_Volume(0)
+			, m_Panning(0)
+			, m_SampleRate(0)
 			, m_iInstrument(-1)
 			, m_iSample(-1)
 		{ }
 
 		FVoice* m_pVoice;
-		fp32 m_VolumeL;
-		fp32 m_VolumeR;
+		fp32 m_VoiceVolumeL;
+		fp32 m_VoiceVolumeR;
 		int m_iVoice;
 		int m_Volume;
 		int m_Panning;
