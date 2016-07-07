@@ -20,6 +20,9 @@ public:
 	F_FORCEINLINE static v128 ConvertdB2Linear(v128 dB);
 	F_FORCEINLINE static fp32 ConvertLinear2dB(fp32 Linear);
 	F_FORCEINLINE static v128 ConvertLinear2dB(v128 Linear);
+
+	static const fp32 ms_Silence_dB;
+	static const fp32 ms_Silence_Linear;
 };
 
 // ----------------------------------------------------------------
@@ -48,6 +51,9 @@ fp32 FAudioUtil::ConvertdB2Linear(fp32 dB)
 // ----------------------------------------------------------------
 fp32 FAudioUtil::ConvertLinear2dB(fp32 Linear)
 {
+	if (Linear <= ms_Silence_Linear)
+		return ms_Silence_dB;
+
 	const fp32 k = 8.68588963806503655302f; // 20 / log(10)
 	return FMath::Log(Linear) * k;
 }

@@ -27,7 +27,6 @@ enum FVoiceFlags
 const int F_MIXER_FRACTION_BITS = 24;
 const int F_MIXER_FRACTION_MASK = (1UL << F_MIXER_FRACTION_BITS) - 1;
 const int F_MIXER_SAMPLE_RATE_RCP_BITS = 32;
-const fp32 F_MIXER_VOLUME_SILENCE = FAudioUtil::ConvertdB2Linear(-100.0f);
 const fp32 F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 
 // ----------------------------------------------------------------
@@ -236,7 +235,7 @@ bool FVoice::Stop()
 		m_ResumeFlags = m_Flags;
 		m_ResumePosition = m_Position;
 
-		if (m_CurrentVolumeL < F_MIXER_VOLUME_SILENCE && m_CurrentVolumeR < F_MIXER_VOLUME_SILENCE)
+		if (m_CurrentVolumeL < FAudioUtil::ms_Silence_Linear && m_CurrentVolumeR < FAudioUtil::ms_Silence_Linear)
 			m_Flags &= ~(F_VOICEFLAG_PLAYING | F_VOICEFLAG_STOPPING);
 		else
 			m_Flags |= F_VOICEFLAG_STOPPING;
@@ -328,7 +327,7 @@ void FVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels)
 	auto CurrentVolumeL = m_CurrentVolumeL;
 	auto CurrentVolumeR = m_CurrentVolumeR;
 
-	if (bStopping && CurrentVolumeL < F_MIXER_VOLUME_SILENCE && CurrentVolumeR < F_MIXER_VOLUME_SILENCE)
+	if (bStopping && CurrentVolumeL < FAudioUtil::ms_Silence_Linear && CurrentVolumeR < FAudioUtil::ms_Silence_Linear)
 	{
 		m_Flags &= ~(F_VOICEFLAG_PLAYING | F_VOICEFLAG_STOPPING);
 		return;

@@ -1,0 +1,10 @@
+// ----------------------------------------------------------------
+// File: audioutil.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include "audioutil.h"
+
+const fp32 FAudioUtil::ms_Silence_dB = -200.0f;
+const fp32 FAudioUtil::ms_Silence_Linear = FAudioUtil::ConvertdB2Linear(FAudioUtil::ms_Silence_dB);
