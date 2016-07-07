@@ -18,6 +18,7 @@
 #include <framework/terminal/terminalutil.h>
 #include <framework/app/consoleapplication.h>
 
+F_CLASS_LINK(FAudioDriver_Stub);
 F_CLASS_LINK(FAudioDriver_PortAudio);
 
 #ifdef F_PLATFORM_WINDOWS
@@ -50,16 +51,18 @@ enum
 	SWITCH_BACKWARD_JUMP,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
+	SWITCH_TEST_MODE,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ true,  'l', "latency",		"Audio latency hint in milliseconds" },
-	{ false, 's', "shuffle",		"Shuffle playlist" },
-	{ false, 'r', "recursive",		"Collect files recursively" },
-	{ false, 'j', "backward-jump",	"Allow backward jump (endless loop)" },
-	{ false, 0,   "load-starred",	"Load starred songs" },
-	{ false, 0,   "load-playlist",	"Load songs from text file" },
+	{ 'l', "latency",		"Audio latency hint in milliseconds", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
+	{ 's', "shuffle",		"Shuffle playlist", 0 },
+	{ 'r', "recursive",		"Collect files recursively", 0 },
+	{ 'j', "backward-jump",	"Allow backward jump (endless loop)", 0 },
+	{ 0,   "load-starred",	"Load starred songs", 0 },
+	{ 0,   "load-playlist",	"Load songs from text file", 0 },
+	{ 0,   "test-mode",		"", FCommandLine::SWITCHFLAG_HIDDEN },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -359,6 +362,8 @@ public:
 	void PrintPlaylist();
 	void PrintPlayback();
 
+	void RunTestMode();
+
 private:
 	void ReadStarredSongs();
 	void WriteStarredSongs();
@@ -466,6 +471,12 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	// Shuffle
 	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
 		m_Playlist.Shuffle();
+
+	if (m_CommandLine.GetSwitch(SWITCH_TEST_MODE))
+	{
+		RunTestMode();
+		return false;
+	}
 
 	// Create audio device
 	FString SuggestedLatency = "0";
@@ -659,7 +670,6 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 		PrintPlaylist();
 	}
 }
-
 
 // ----------------------------------------------------------------
 // Function:	ReadStarredSongs
@@ -1113,6 +1123,170 @@ void AMoudlePlayer::PrintPlayback()
 	}
 
 	FTerminalUtil::Flush();
+}
+
+// ----------------------------------------------------------------
+// Function:	RunTestMode
+// Description: N/A
+// ----------------------------------------------------------------
+void AMoudlePlayer::RunTestMode()
+{
+	struct LTestChannel
+	{
+		LTestChannel() : m_bPlaying(false), m_Rate(-1), m_Volume(-1), m_Panning(-1), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
+
+		bool m_bPlaying;
+		int m_Rate;
+		int m_Volume;
+		int m_Panning;
+		int m_iInstrument;
+		int m_iSample;
+		int m_Tick;
+	};
+
+	FSharedPtr<FAudioDriver> StubAudioDriver = FClassFactory::Create("StubAudioDrv");
+	FMODReplayer Replayer(StubAudioDriver);
+	FArrayPOD<LTestChannel> Channels;
+	FString Log;
+	int nFailed = 0;
+
+	FTerminalUtil::Clear();
+
+	for (int i = 0; i < m_Playlist.GetNum(); i++)
+	{
+		const FPath& Filename = m_Playlist.GetSong(i);
+		FString LogFilename = Filename;
+		LogFilename += ".log";
+
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		FLog::Print("[");
+
+		bool bSongLoaded;
+		FMODSong Song;
+		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
+		{
+			FScopeLog ScopeLog(&LoadLog);
+			FBlockFileReader File(Filename);
+			bSongLoaded = Song.Load(File);
+		}
+
+		if (bSongLoaded)
+		{
+			Channels.Clear();
+			Channels.SetNum(Song.GetNumTracks());
+
+			Log.Clear();
+			Replayer.PlaybackStart(&Song, MOD_FLOWFLAG_NOJUMPBACK);
+
+			const FMODFlow* pFlow = Replayer.GetFlow();
+
+			while (true)
+			{
+				Replayer.Tick();
+
+				if (Replayer.IsPlaying())
+				{
+					for (const FModuleEvent& Event : pFlow->GetEvents())
+					{
+						switch (Event.m_Type)
+						{
+						case FModuleEvent::START:
+							Channels[Event.m_iChannel].m_bPlaying = true;
+							Channels[Event.m_iChannel].m_Tick = Event.m_Parameter0;
+							break;
+						case FModuleEvent::STOP:
+							Channels[Event.m_iChannel].m_bPlaying = false;
+							break;
+						case FModuleEvent::RATE:
+							Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
+							break;
+						case FModuleEvent::SAMPLE:
+							Channels[Event.m_iChannel].m_iInstrument = Event.m_Parameter0;
+							Channels[Event.m_iChannel].m_iSample = Event.m_Parameter1;
+							break;
+						case FModuleEvent::VOLUME:
+							Channels[Event.m_iChannel].m_Volume = Event.m_Parameter0;
+							break;
+						case FModuleEvent::PANNING:
+							Channels[Event.m_iChannel].m_Panning = Event.m_Parameter0;
+							break;
+						default:
+							F_BREAKPOINT;
+						}
+					}
+
+					Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", pFlow->GetPlayingRow(), pFlow->GetOrder(), pFlow->GetPattern(), pFlow->GetSpeed(), pFlow->GetBPM());
+
+					for (int iChannel = 0; iChannel < Channels.GetNum(); iChannel++)
+					{
+						LTestChannel& rChannel = Channels[iChannel];
+
+						if (rChannel.m_bPlaying)
+						{
+							Log += FStringFormat(" | CH:%.2i I:%i S:%i V:%.2X P:%.2X R:%i T:%i",
+								iChannel,
+								rChannel.m_iInstrument,
+								rChannel.m_iSample,
+								rChannel.m_Volume,
+								rChannel.m_Panning,
+								rChannel.m_Rate,
+								rChannel.m_Tick
+							);
+						}
+
+						++rChannel.m_Tick;
+					}
+
+					Log += '\n';
+				}
+				else
+					break;
+			}
+		}
+		else
+			Log = LoadLog.GetLog();
+
+		if (!FFileSystem::FileExist(LogFilename))
+		{
+			// Generate new log file
+			FBlockFileWriter LogFile(LogFilename);
+			LogFile.Write(Log.GetPtr(), Log.GetLength());
+
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
+			FLog::Print("NEW ");
+		}
+		else
+		{
+			// Compare against old log file
+			FString OldLog;
+			FFileReader LogFile(LogFilename);
+			FStreamUtil::ReadStream(LogFile, OldLog);
+
+			if (Log == OldLog)
+			{
+				FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
+				FLog::Print("PASS");
+			}
+			else
+			{
+				FBlockFileWriter LogFile(LogFilename + ".fail");
+				LogFile.Write(Log.GetPtr(), Log.GetLength());
+
+				FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
+				FLog::Print("FAIL");
+				nFailed++;
+			}
+		}
+	
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		FLog::Print("] %s\n", Filename.GetPtr());
+	}
+
+	if (nFailed > 0)
+	{
+		FLog::Print("\n%i tests failed!\n", nFailed);
+		F_BREAKPOINT;
+	}
 }
 
 // ----------------------------------------------------------------
