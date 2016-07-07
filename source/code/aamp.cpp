@@ -1,24 +1,24 @@
 #include <cstdio>
 #include <framework/base/log/threadlogger.h>
+#include <framework/base/time/timer.h>
+#include <framework/base/system/system.h>
 #include <framework/base/stream/file.h>
 #include <framework/base/stream/streamutil.h>
-#include <framework/base/system/system.h>
 #include <framework/base/random/random.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/string.h>
 #include <framework/base/container/uniquearray.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/app/commandline.h>
-#include <framework/input/inputdrv.h>
-#include <framework/audio/audiodrv.h>
-#include <framework/audio/mixer/mixer.h>
-#include <framework/audio/mod/mod.h>
-#include <framework/audio/mod/mod_track.h>
-#include <framework/audio/mod/mod_replayer.h>
-#include <framework/terminal/terminalutil.h>
 #include <framework/app/consoleapplication.h>
+#include <framework/audio/audiodrv.h>
+#include <framework/audio/mixer/voice.h>
+#include <framework/audio/mod/mod.h>
+#include <framework/audio/mod/mod_channel.h>
+#include <framework/audio/mod/mod_audioplayer.h>
+#include <framework/input/inputdrv.h>
+#include <framework/terminal/terminalutil.h>
 
-F_CLASS_LINK(FAudioDriver_Stub);
 F_CLASS_LINK(FAudioDriver_PortAudio);
 
 #ifdef F_PLATFORM_WINDOWS
@@ -309,11 +309,14 @@ bool APlaylist::SetNextPlaying()
 {
 	if (m_Songs.IsValidIndex(m_iPlayingSong))
 	{
-		int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong);
-		iPlayingOrder = FMin(iPlayingOrder + 1, m_FilteredOrder.GetNum() - 1);
+		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong) + 1;
+		if (!m_FilteredOrder.IsValidIndex(iPlayingOrder))
+			return false;
+
 		m_iPlayingSong = m_FilteredOrder[iPlayingOrder];
 		return true;
 	}
+
 	return false;
 }
 
@@ -375,9 +378,9 @@ private:
 	APlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
-	FUniquePtr<FMODReplayer> m_Replayer;
-	FMODSong m_Song;
-	FMODInfo m_Info;
+	FUniquePtr<FModuleAudioPlayer> m_Player;
+	FModuleSong m_Song;
+	FModuleInfo m_Info;
 	FString m_FindFilter;
 	FUniqueArray<FPath> m_StarredSongs;
 
@@ -482,13 +485,17 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	FString SuggestedLatency = "0";
 	m_CommandLine.GetSwitch(SWITCH_LATENCY, &SuggestedLatency);
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(F_AUDIO_FMT_STEREO, SuggestedLatency.ParseInt32()))
+	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO, SuggestedLatency.ParseInt32()))
 	{
 		print("\rFailed to initialize audio device, exiting\n");
 		return false;
 	}
 
-	m_Replayer.Reset(new FMODReplayer(m_AudioDriver));
+	// Set master gain
+	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(-6.0f);
+
+	// Create player
+	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver));
 
 	// Play first song
 	PlayFirstSong();
@@ -509,7 +516,7 @@ void AMoudlePlayer::Finalize()
 	m_RenderingThread.Wait();
 
 	// Destroy player
-	m_Replayer.Reset();
+	m_Player.Reset();
 	// Destroy audio driver
 	m_AudioDriver.Reset();
 
@@ -524,7 +531,7 @@ void AMoudlePlayer::Finalize()
 // ----------------------------------------------------------------
 void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Event)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
 	bool bClearFind = false;
 	bool bUpdateFind = false;
@@ -570,9 +577,14 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 			if (m_Playlist.SetPlaying(m_Playlist.GetSelected()))
 				PlaySong();
 		}
+		else if (ScanCode == F_INPUT_KEY_SPACE)
+		{
+			m_Player->TogglePause();
+		}
 		else if (ScanCode == F_INPUT_KEY_BACKSPACE)
 		{
-			m_FindFilter.PopBack();
+			if (m_FindFilter.IsNonEmpty())
+				m_FindFilter.PopBack();
 			m_Playlist.SetSelected(0);
 			bUpdateFind = true;
 		}
@@ -725,9 +737,9 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 
 		// Auto play next song
 		{
-			F_CRITICAL_SECTION_SCOPE(FMutex, pModulePlayer->m_RenderingMutex);
+			F_CRITICAL_SECTION_SCOPE(pModulePlayer->m_RenderingMutex);
 
-			if (!pModulePlayer->m_Replayer->IsPlaying())
+			if (!pModulePlayer->m_Player->IsPlaying())
 			{
 				const bool bPlayNext = pModulePlayer->PlayNextSong();
 				if (!bPlayNext)
@@ -746,14 +758,14 @@ bool AMoudlePlayer::PlaySong()
 	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING);
 	FScopeLog LogSupressScope(&LogSupress);
 
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
 	const int iPlayingOrder = m_Playlist.GetPlaying();
 
 	if (m_Playlist.IsMarkedAsBroken(iPlayingOrder))
 		return false;
 
-	m_Replayer->PlaybackStop();
+	m_Player->Stop();
 
 	FBlockFileReader Reader(m_Playlist.GetSong(iPlayingOrder));
 
@@ -773,7 +785,7 @@ bool AMoudlePlayer::PlaySong()
 
 		// And play
 		m_Playlist.MarkAsOK(iPlayingOrder);
-		m_Replayer->PlaybackStart(&m_Song, m_bBackwardJump ? 0 : MOD_FLOWFLAG_NOJUMPBACK);
+		m_Player->Play(&m_Song, m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
 
 		return true;
 	}
@@ -791,7 +803,7 @@ bool AMoudlePlayer::PlaySong()
 // ----------------------------------------------------------------
 bool AMoudlePlayer::PlayFirstSong()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
 	if (m_Playlist.SetPlaying(0))
 	{
@@ -812,7 +824,7 @@ bool AMoudlePlayer::PlayFirstSong()
 // ----------------------------------------------------------------
 bool AMoudlePlayer::PlayNextSong()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
 	while (m_Playlist.SetNextPlaying())
 	{
@@ -829,7 +841,7 @@ bool AMoudlePlayer::PlayNextSong()
 // ----------------------------------------------------------------
 void AMoudlePlayer::PrintHeading(bool bEndScreen, bool bClearScreen)
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
 	if (bClearScreen)
 	{
@@ -858,7 +870,7 @@ void AMoudlePlayer::PrintHeading(bool bEndScreen, bool bClearScreen)
 // ----------------------------------------------------------------
 void AMoudlePlayer::PrintPlaylist()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
 	const int nMaxVisibleSongs = 18;
 	const int RowStart = 5;
@@ -941,9 +953,9 @@ void AMoudlePlayer::PrintPlaylist()
 // ----------------------------------------------------------------
 void AMoudlePlayer::PrintPlayback()
 {
-	F_CRITICAL_SECTION_SCOPE(FMutex, m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
-	if (!m_Replayer->IsPlaying())
+	if (!m_Player->IsPlaying())
 		return;
 
 	const int nVolumeScales = 11;
@@ -958,7 +970,7 @@ void AMoudlePlayer::PrintPlayback()
 	const uint8 FractionToChar[nFracValues] = { '+', '+', '+' }; // Normal ASCII
 #endif
 
-	const int nTracks = m_Song.GetNumTracks();
+	const int nChannels = m_Song.GetNumChannels();
 
 	if (m_bRenderPlaybackFrame)
 	{
@@ -979,7 +991,7 @@ void AMoudlePlayer::PrintPlayback()
 		FTerminalUtil::SetCursorPosition(0, 5);
 		print("Row     Pos       Pattern    Speed    Tempo    ");
 
-		for (int i = (nTracks+15)/16; i--;)
+		for (int i = (nChannels+15)/16; i--;)
 		{
 			FTerminalUtil::SetCursorPosition(i*30, 7);
 			print("Ch    Volume       Panning");
@@ -1002,12 +1014,12 @@ void AMoudlePlayer::PrintPlayback()
 	{
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
-		const FMODFlow* pFlow = m_Replayer->GetFlow();
-		const int Row = pFlow->GetRow();
-		const int Pos = pFlow->GetOrder();
-		const int Speed = pFlow->GetSpeed();
-		const int Tempo = pFlow->GetBPM();
-		const int Pattern = pFlow->GetPattern();
+		const FModuleFlowState& FlowState = m_Player->GetFlow();
+		const int Row = FlowState.GetPlayingRow();
+		const int Pos = FlowState.GetOrder();
+		const int Speed = FlowState.GetSpeed();
+		const int Tempo = FlowState.GetTempo();
+		const int Pattern = FlowState.GetPattern();
 
 		FTerminalUtil::SetCursorPosition(4, 5);
 		printf("%.3X", Row);
@@ -1023,53 +1035,62 @@ void AMoudlePlayer::PrintPlayback()
 
 		FTerminalUtil::SetCursorPosition(44, 5);
 		printf("%d ", Tempo);
+
+#ifdef F_ENABLE_PROFILE
+		const auto CounterFrequency = FSystem::GetPerformanceFrequency();
+		const auto ProfileCounter = m_AudioDriver->GetMixer().GetProfileCounter();
+		FTerminalUtil::SetCursorPosition(38, 3);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+		print("Profile ");
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		printf("%ius    ", int(1000000 * ProfileCounter / CounterFrequency));
+#endif
 	}
 
 	const int StartingRow = 8;
 
-	for (int iTrack = 0; iTrack < nTracks; iTrack++)
+	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
 		// Voice pan and volume from 0 to 128
 		int VoicePan128;
 		int VoiceVolume128;	
 
 		// Lock player to get voice info
-		m_Replayer->Lock();
+		m_Player->Lock();
 		{
-			const FMODTrack* pTrack = m_Replayer->GetTrack(iTrack);
-			if (!pTrack)
+			if (!m_Player->IsPlaying())
 			{
 				// Song stopped playing during this rendering loop, abort
-				m_Replayer->Unlock();
+				m_Player->Unlock();
 				return;
 			}
 
-			const FVoice* pVoice = pTrack->GetMixerVoice();
-			bool bVoiceEnabled = pVoice->IsEnabled();
-
 			// Voice pan and volume from 0 to 128
-			VoicePan128 = pVoice->GetPan() + 64;
-			VoiceVolume128 = bVoiceEnabled ? pVoice->GetVolume() : 0;
+			const auto ChannelInfo = m_Player->GetChannelInfo(iChannel);
+			VoicePan128 = ChannelInfo.m_Panning + 64;
+			VoiceVolume128 = ChannelInfo.m_pVoice != nullptr ? ChannelInfo.m_Volume : 0;
 		}
-		m_Replayer->Unlock();
+		m_Player->Unlock();
 
-		// Fraction from [0, nFracValues)
-		const int VoicePanFrac = (VoicePan128 * nPanScales & 127) * nFracValues >> 7;
-		const int VoiceVolumeFrac = (VoiceVolume128 * nVolumeScales & 127) * nFracValues >> 7;
+		// Calculate panning and fraction
+		const int VoicePanScaled = VoicePan128 * nPanScales + nPanScales/2;
+		const int VoicePanFrac = (VoicePanScaled & 127) * nFracValues >> 7;
+		const int VoicePan = VoicePanScaled >> 7;
 
-		// Rescale volume and pan from 0 to 128 to the desired scale
-		const int VoicePan = VoicePan128 * nPanScales >> 7;
-		const int VoiceVolume = VoiceVolume128 * nVolumeScales >> 7;
+		// Calculate volume and fraction
+		const int VoiceVolumeScaled = VoiceVolume128 * nVolumeScales + nVolumeScales/2;
+		const int VoiceVolumeFrac = (VoiceVolumeScaled & 127) * nFracValues >> 7;
+		const int VoiceVolume = VoiceVolumeScaled >> 7;
 
 		// Compute the "printed" value so we can see if it's changed from the last frame
 		const int PrintedVoicePan = VoicePan*nFracValues + VoicePanFrac;
 		const int PrintedVoiceVolume = VoiceVolume*nFracValues + VoiceVolumeFrac;
 
-		const int StartingColumn = iTrack < 16 ? 0 : 30;
-		const int Row = StartingRow + (iTrack & 0xF);
+		const int StartingColumn = iChannel < 16 ? 0 : 30;
+		const int Row = StartingRow + (iChannel & 0xF);
 
 		// Channel and volume
-		if (m_LastPrintedVolume[iTrack] != PrintedVoiceVolume)
+		if (m_LastPrintedVolume[iChannel] != PrintedVoiceVolume)
 		{
 			int Column = StartingColumn;
 
@@ -1079,7 +1100,7 @@ void AMoudlePlayer::PrintPlayback()
 				FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
 			else
 				FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
-			printf("%.02i ", iTrack + 1);
+			printf("%.02i ", iChannel + 1);
 
 			Column += 3;
 
@@ -1096,11 +1117,11 @@ void AMoudlePlayer::PrintPlayback()
 				print(FractionToChar[nFracValues - VoiceVolumeFrac]);
 			}
 
-			m_LastPrintedVolume[iTrack] = PrintedVoiceVolume;
+			m_LastPrintedVolume[iChannel] = PrintedVoiceVolume;
 		}
 
 		// Panning
-		if (m_LastPrintedPan[iTrack] != PrintedVoicePan)
+		if (m_LastPrintedPan[iChannel] != PrintedVoicePan)
 		{
 			const int Column = StartingColumn + 13 + 3;
 
@@ -1118,7 +1139,7 @@ void AMoudlePlayer::PrintPlayback()
 				print(FractionToChar[nFracValues - VoicePanFrac]);
 			}
 
-			m_LastPrintedPan[iTrack] = PrintedVoicePan;
+			m_LastPrintedPan[iChannel] = PrintedVoicePan;
 		}
 	}
 
@@ -1144,8 +1165,8 @@ void AMoudlePlayer::RunTestMode()
 		int m_Tick;
 	};
 
-	FSharedPtr<FAudioDriver> StubAudioDriver = FClassFactory::Create("StubAudioDrv");
-	FMODReplayer Replayer(StubAudioDriver);
+	FModuleFrame Frame;
+	FModuleReplayer Replayer;
 	FArrayPOD<LTestChannel> Channels;
 	FString Log;
 	int nFailed = 0;
@@ -1162,7 +1183,7 @@ void AMoudlePlayer::RunTestMode()
 		FLog::Print("[");
 
 		bool bSongLoaded;
-		FMODSong Song;
+		FModuleSong Song;
 		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 		{
 			FScopeLog ScopeLog(&LoadLog);
@@ -1173,74 +1194,67 @@ void AMoudlePlayer::RunTestMode()
 		if (bSongLoaded)
 		{
 			Channels.Clear();
-			Channels.SetNum(Song.GetNumTracks());
+			Channels.SetNum(Song.GetNumChannels());
 
 			Log.Clear();
-			Replayer.PlaybackStart(&Song, MOD_FLOWFLAG_NOJUMPBACK);
+			Replayer.Load(&Song, F_MOD_FLOWFLAG_NOJUMPBACK);
 
-			const FMODFlow* pFlow = Replayer.GetFlow();
+			const FModuleFlowState& FlowState = Frame.m_FlowState;
 
-			while (true)
+			while (Replayer.RenderFrame(Frame))
 			{
-				Replayer.Tick();
-
-				if (Replayer.IsPlaying())
+				for (const FModuleEvent& Event : Frame.m_Events)
 				{
-					for (const FModuleEvent& Event : pFlow->GetEvents())
+					switch (Event.m_Type)
 					{
-						switch (Event.m_Type)
-						{
-						case FModuleEvent::START:
-							Channels[Event.m_iChannel].m_bPlaying = true;
-							Channels[Event.m_iChannel].m_Tick = Event.m_Parameter0;
-							break;
-						case FModuleEvent::STOP:
-							Channels[Event.m_iChannel].m_bPlaying = false;
-							break;
-						case FModuleEvent::RATE:
-							Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
-							break;
-						case FModuleEvent::SAMPLE:
-							Channels[Event.m_iChannel].m_iInstrument = Event.m_Parameter0;
-							Channels[Event.m_iChannel].m_iSample = Event.m_Parameter1;
-							break;
-						case FModuleEvent::VOLUME:
-							Channels[Event.m_iChannel].m_Volume = Event.m_Parameter0;
-							break;
-						case FModuleEvent::PANNING:
-							Channels[Event.m_iChannel].m_Panning = Event.m_Parameter0;
-							break;
-						default:
-							F_BREAKPOINT;
-						}
+					case FModuleEvent::SAMPLE:
+						Channels[Event.m_iChannel].m_iInstrument = Event.m_Parameter0;
+						Channels[Event.m_iChannel].m_iSample = Event.m_Parameter1;
+						break;
+					case FModuleEvent::START:
+						Channels[Event.m_iChannel].m_bPlaying = true;
+						Channels[Event.m_iChannel].m_Tick = Event.m_Parameter0;
+						break;
+					case FModuleEvent::STOP:
+						Channels[Event.m_iChannel].m_bPlaying = false;
+						break;
+					case FModuleEvent::RATE:
+						Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
+						break;
+					case FModuleEvent::VOLUME:
+						Channels[Event.m_iChannel].m_Volume = Event.m_Parameter0;
+						break;
+					case FModuleEvent::PANNING:
+						Channels[Event.m_iChannel].m_Panning = Event.m_Parameter0;
+						break;
+					default:
+						F_BREAKPOINT;
 					}
-
-					Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", pFlow->GetPlayingRow(), pFlow->GetOrder(), pFlow->GetPattern(), pFlow->GetSpeed(), pFlow->GetBPM());
-
-					for (int iChannel = 0; iChannel < Channels.GetNum(); iChannel++)
-					{
-						LTestChannel& rChannel = Channels[iChannel];
-
-						if (rChannel.m_bPlaying)
-						{
-							Log += FStringFormat(" | CH:%.2i I:%i S:%i V:%.2X P:%.2X R:%i T:%i",
-								iChannel,
-								rChannel.m_iInstrument,
-								rChannel.m_iSample,
-								rChannel.m_Volume,
-								rChannel.m_Panning,
-								rChannel.m_Rate,
-								rChannel.m_Tick
-							);
-						}
-
-						++rChannel.m_Tick;
-					}
-
-					Log += '\n';
 				}
-				else
-					break;
+
+				Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", FlowState.GetPlayingRow(), FlowState.GetOrder(), FlowState.GetPattern(), FlowState.GetSpeed(), FlowState.GetTempo());
+
+				for (int iChannel = 0; iChannel < Channels.GetNum(); iChannel++)
+				{
+					LTestChannel& rChannel = Channels[iChannel];
+
+					if (rChannel.m_bPlaying)
+					{
+						Log += FStringFormat(" | CH:%.2i I:%i S:%i V:%.2X P:%.2X R:%i T:%i",
+							iChannel,
+							rChannel.m_iInstrument,
+							rChannel.m_iSample,
+							rChannel.m_Volume,
+							rChannel.m_Panning,
+							rChannel.m_Rate,
+							rChannel.m_Tick
+						);
+					}
+
+					++rChannel.m_Tick;
+				}
+
+				Log += '\n';
 			}
 		}
 		else
@@ -1262,14 +1276,18 @@ void AMoudlePlayer::RunTestMode()
 			FFileReader LogFile(LogFilename);
 			FStreamUtil::ReadStream(LogFile, OldLog);
 
+			const FString FailLogFilename = LogFilename + ".fail";
+
 			if (Log == OldLog)
 			{
+				FFileSystem::FileDelete(FailLogFilename);
+
 				FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
 				FLog::Print("PASS");
 			}
 			else
 			{
-				FBlockFileWriter LogFile(LogFilename + ".fail");
+				FBlockFileWriter LogFile(FailLogFilename);
 				LogFile.Write(Log.GetPtr(), Log.GetLength());
 
 				FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
@@ -1277,7 +1295,7 @@ void AMoudlePlayer::RunTestMode()
 				nFailed++;
 			}
 		}
-	
+
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 		FLog::Print("] %s\n", Filename.GetPtr());
 	}
