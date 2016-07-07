@@ -101,7 +101,6 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 
 	// Open Stream
 	const int32 nFrames = 128;
-	const int32 nSamples = nFrames * GetNumChannels();
 
 	PaStreamParameters StreamParams;
 	StreamParams.device = Pa_GetDefaultOutputDevice();

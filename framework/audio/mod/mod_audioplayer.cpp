@@ -16,9 +16,9 @@
 // ----------------------------------------------------------------
 FModuleAudioPlayer::FModuleAudioPlayer(FAudioDriver* pAudioDrv)
 	: m_pAudioDrv(pAudioDrv)
+	, m_pSend(nullptr)
 	, m_SampleCounter(0)
 	, m_bPlaying(false)
-	, m_pSend(nullptr)
 {
 }
 
