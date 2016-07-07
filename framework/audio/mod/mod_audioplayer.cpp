@@ -13,7 +13,11 @@
 // Function:	FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioPlayer::FModuleAudioPlayer(FAudioDriver* pAudioDrv) : m_pAudioDrv(pAudioDrv), m_SampleCounter(0), m_bPlaying(false)
+FModuleAudioPlayer::FModuleAudioPlayer(FAudioDriver* pAudioDrv)
+	: m_pAudioDrv(pAudioDrv)
+	, m_SampleCounter(0)
+	, m_bPlaying(false)
+	, m_pSend(nullptr)
 {
 }
 
@@ -40,6 +44,7 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int Flags, FSubmixVoic
 		return true;
 	}
 
+	m_pSend = &rSend;
 	m_bPlaying = true;
 	m_SampleCounter = 0;
 
@@ -52,6 +57,7 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int Flags, FSubmixVoic
 	m_VoiceGroup.Create("Module Player", m_pAudioDrv->GetMixer(), rSend, pModule->GetNumChannels() * 2);
 
 	// Set background callback
+	m_pSend->SetEnabled(true);
 	m_pAudioDrv->GetMixer().SetCallback(this);
 
 	return false;
@@ -69,6 +75,17 @@ void FModuleAudioPlayer::Stop()
 	m_ChannelInfos.Clear();
 	m_VoiceGroup.Destroy();
 	m_bPlaying = false;
+	m_pSend = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	TogglePause
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::TogglePause()
+{
+	if (m_bPlaying)
+		m_pSend->SetEnabled(!m_pSend->IsEnabled());
 }
 
 // ----------------------------------------------------------------
@@ -87,6 +104,9 @@ FModuleAudioPlayer::LChannelInfo FModuleAudioPlayer::GetChannelInfo(int i) const
 // ----------------------------------------------------------------
 bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 {
+	if (!m_pSend->IsEnabled())
+		return false;
+
 	// Mixing rate to BPM conversion
 	const int SampleCounterTarget = SampleRate * 5;
 	m_SampleCounter += nFrames * m_Replayer.GetTempo() << 1;

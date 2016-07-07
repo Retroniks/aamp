@@ -29,6 +29,11 @@ public:
 
 	// Set gain in dB
 	void SetGain(fp32 dB);
+	// Set enable/disable flag
+	void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }
+	// Returns true if enabled
+	bool IsEnabled() const { return m_bEnabled; }
+
 	// Mix audio
 	void Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, bool bMasterSubmix);
 
@@ -45,4 +50,5 @@ private:
 	FSubmixVoice* m_pSend;
 	FMutex m_Mutex;
 	fp32 m_LinearGain;
+	bool m_bEnabled;
 };

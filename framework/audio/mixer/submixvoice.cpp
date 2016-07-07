@@ -13,7 +13,7 @@
 // Function:	FSubmixVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FSubmixVoice::FSubmixVoice(FSubmixVoice* pSend) : m_pSend(pSend), m_LinearGain(1.0f)
+FSubmixVoice::FSubmixVoice(FSubmixVoice* pSend) : m_pSend(pSend), m_LinearGain(1.0f), m_bEnabled(true)
 {
 	if (pSend)
 		pSend->Add(this);
@@ -87,6 +87,9 @@ void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
 // ----------------------------------------------------------------
 void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, bool bMasterSubmix)
 {
+	if (!m_bEnabled)
+		return;
+
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	fp32* pMixBuffer = pBuffer;

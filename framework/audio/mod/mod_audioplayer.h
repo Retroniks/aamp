@@ -54,6 +54,8 @@ public:
 	bool Play(const FModuleSong*, int Flags, FSubmixVoice& rSend);
 	// Stop module
 	void Stop();
+	// Toggle pause on/off
+	void TogglePause();
 
 	// Lock mutex before accessing voice data
 	void Lock() { m_Mutex.Lock(); }
@@ -75,6 +77,7 @@ private:
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
 	FAudioDriver* m_pAudioDrv;
+	FSubmixVoice* m_pSend;
 	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;
 	int m_SampleCounter;
