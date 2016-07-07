@@ -158,10 +158,9 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int nChannels)
 {
 	const auto PatternHeaderSize = rStream.ReadLE<uint32>();
-	const auto PatternPackingType = rStream.ReadLE<uint8>();
+	const auto F_UNUSED PatternPackingType = rStream.ReadLE<uint8>();
 	const auto PatternLength = rStream.ReadLE<uint16>();
 	const auto PatternDataSize = rStream.ReadLE<uint16>();
-	(void)PatternPackingType; // Unused
 
 	if (PatternDataSize > 0)
 	{
