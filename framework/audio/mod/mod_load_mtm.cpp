@@ -195,7 +195,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Read tracks
 	FFixedArray<MTM_Track> Tracks(Header.m_nTracks + 1);
-	FMemory::Zero(&Tracks[0], sizeof MTM_Track); // Track 0 is the empty track
+	FMemory::Zero(&Tracks[0], sizeof(MTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetNum(); i++)
 		rStream.Read(Tracks[i].m_aaData, 64*3);
@@ -280,10 +280,10 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Format = "MultiTracker Module (MTM)";
-		pModuleInfo->m_Name.SetLength(sizeof Header.m_aSongName);
+		pModuleInfo->m_Name.SetLength(sizeof(Header.m_aSongName));
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
 
-		FMemory::Copy(pModuleInfo->m_Name.GetPtr(), Header.m_aSongName, sizeof Header.m_aSongName);
+		FMemory::Copy(pModuleInfo->m_Name.GetPtr(), Header.m_aSongName, sizeof(Header.m_aSongName));
 
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_Comment.Trim();

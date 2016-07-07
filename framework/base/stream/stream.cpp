@@ -44,7 +44,7 @@ fint FOutputStream::Write(FInputStream& rInputStream, fint nBytes)
 
 	while (nBytesLeft > 0)
 	{
-		const fint ReadBlockSize = FMin(nBytesLeft, sizeof Buffer);
+		const fint ReadBlockSize = FMin(nBytesLeft, sizeof(Buffer));
 		const fint nBytesRead = rInputStream.Read(Buffer, ReadBlockSize);
 
 		if (nBytesRead == 0)

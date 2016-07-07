@@ -158,9 +158,10 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int nChannels)
 {
 	const auto PatternHeaderSize = rStream.ReadLE<uint32>();
-	const auto PatternPackingType = rStream.ReadLE<uint8>(); F_UNUSED(PatternPackingType);
+	const auto PatternPackingType = rStream.ReadLE<uint8>();
 	const auto PatternLength = rStream.ReadLE<uint16>();
 	const auto PatternDataSize = rStream.ReadLE<uint16>();
+	(void)PatternPackingType; // Unused
 
 	if (PatternDataSize > 0)
 	{
@@ -447,7 +448,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	FByteSwapLEtoCPU(Header.m_Tempo);
 
 	// Check identifier
-	if (FStringTools::Compare(Header.m_aIdentifier, "Extended Module: ", sizeof Header.m_aIdentifier))
+	if (FStringTools::Compare(Header.m_aIdentifier, "Extended Module: ", sizeof(Header.m_aIdentifier)))
 		return false;
 
 	// Check 0x1A
@@ -526,11 +527,11 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		pModuleInfo->m_Format = "FastTracker 2";
 		pModuleInfo->m_Comment = "N/A";
-		pModuleInfo->m_Name.SetLength(sizeof Header.m_aSongName);
-		pModuleInfo->m_TrackerName.SetLength(sizeof Header.m_aTrackerName);
+		pModuleInfo->m_Name.SetLength(sizeof(Header.m_aSongName));
+		pModuleInfo->m_TrackerName.SetLength(sizeof(Header.m_aTrackerName));
 
-		FMemory::Copy(pModuleInfo->m_Name.GetPtr(), Header.m_aSongName, sizeof Header.m_aSongName);
-		FMemory::Copy(pModuleInfo->m_TrackerName.GetPtr(), Header.m_aTrackerName, sizeof Header.m_aTrackerName);
+		FMemory::Copy(pModuleInfo->m_Name.GetPtr(), Header.m_aSongName, sizeof(Header.m_aSongName));
+		FMemory::Copy(pModuleInfo->m_TrackerName.GetPtr(), Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
 
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_TrackerName.Trim();
