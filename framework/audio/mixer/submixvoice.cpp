@@ -13,7 +13,12 @@
 // Function:	FSubmixVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FSubmixVoice::FSubmixVoice(FSubmixVoice* pSend) : m_pSend(pSend), m_LinearGain(1.0f), m_bEnabled(true)
+FSubmixVoice::FSubmixVoice(FSubmixVoice* pSend, int MixingSampleRate)
+	: m_pCallback(nullptr)
+	, m_pSend(pSend)
+	, m_LinearGain(1.0f)
+	, m_MixingSampleRate(MixingSampleRate)
+	, m_bEnabled(true)
 {
 	if (pSend)
 		pSend->Add(this);
@@ -40,45 +45,13 @@ void FSubmixVoice::SetGain(fp32 dB)
 }
 
 // ----------------------------------------------------------------
-// Function:	Add
+// Function:	SetCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Add(FVoice* pVoice)
+void FSubmixVoice::SetCallback(FMixerCallback* pCallback)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	F_ASSERT(m_Voices.Find(pVoice) == F_ARRAY_INVALID_POSITION);
-	m_Voices.PushBack(pVoice);
-}
-
-// ----------------------------------------------------------------
-// Function:	Add
-// Description: N/A
-// ----------------------------------------------------------------
-void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	F_ASSERT(m_SubmixVoices.Find(pSubmixVoice) == F_ARRAY_INVALID_POSITION);
-	m_SubmixVoices.PushBack(pSubmixVoice);
-}
-
-// ----------------------------------------------------------------
-// Function:	Remove
-// Description: N/A
-// ----------------------------------------------------------------
-void FSubmixVoice::Remove(FVoice* pVoice)
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_Voices.RemoveSwap(pVoice);
-}
-
-// ----------------------------------------------------------------
-// Function:	Remove
-// Description: N/A
-// ----------------------------------------------------------------
-void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_SubmixVoices.RemoveSwap(pSubmixVoice);
+	m_pCallback = pCallback;
 }
 
 // ----------------------------------------------------------------
@@ -91,6 +64,10 @@ void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, 
 		return;
 
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	// Handle callback
+	if (m_pCallback)
+		m_pCallback->MixCallback(nFrames, m_MixingSampleRate);
 
 	fp32* pMixBuffer = pBuffer;
 
@@ -135,4 +112,46 @@ void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, 
 			}
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Add
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::Add(FVoice* pVoice)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	F_ASSERT(m_Voices.Find(pVoice) == F_ARRAY_INVALID_POSITION);
+	m_Voices.PushBack(pVoice);
+}
+
+// ----------------------------------------------------------------
+// Function:	Add
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	F_ASSERT(m_SubmixVoices.Find(pSubmixVoice) == F_ARRAY_INVALID_POSITION);
+	m_SubmixVoices.PushBack(pSubmixVoice);
+}
+
+// ----------------------------------------------------------------
+// Function:	Remove
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::Remove(FVoice* pVoice)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_Voices.RemoveSwap(pVoice);
+}
+
+// ----------------------------------------------------------------
+// Function:	Remove
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_SubmixVoices.RemoveSwap(pSubmixVoice);
 }

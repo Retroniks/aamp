@@ -7,6 +7,7 @@
 #include <audio/audiodrv.h>
 #include <audio/mixer/mixer.h>
 #include <audio/mixer/voice.h>
+#include <audio/mixer/submixvoice.h>
 #include "mod_audioplayer.h"
 
 // ----------------------------------------------------------------
@@ -58,7 +59,7 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int Flags, FSubmixVoic
 
 	// Set background callback
 	m_pSend->SetEnabled(true);
-	m_pAudioDrv->GetMixer().SetCallback(this);
+	m_pSend->SetCallback(this);
 
 	return false;
 }
@@ -71,11 +72,15 @@ void FModuleAudioPlayer::Stop()
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	m_pAudioDrv->GetMixer().SetCallback(nullptr);
+	if (m_pSend)
+	{
+		m_pSend->SetCallback(nullptr);
+		m_pSend = nullptr;
+	}
+
 	m_ChannelInfos.Clear();
 	m_VoiceGroup.Destroy();
 	m_bPlaying = false;
-	m_pSend = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -104,9 +109,6 @@ FModuleAudioPlayer::LChannelInfo FModuleAudioPlayer::GetChannelInfo(int i) const
 // ----------------------------------------------------------------
 bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 {
-	if (!m_pSend->IsEnabled())
-		return false;
-
 	// Mixing rate to BPM conversion
 	const int SampleCounterTarget = SampleRate * 5;
 	m_SampleCounter += nFrames * m_Replayer.GetTempo() << 1;
