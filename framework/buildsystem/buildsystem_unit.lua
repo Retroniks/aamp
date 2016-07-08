@@ -118,7 +118,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function DefaultIncludeInBuild(self, settings)
-	return false
+	return true
 end
 
 -- -----------------------------------------------------------------
