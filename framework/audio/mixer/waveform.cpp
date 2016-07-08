@@ -16,7 +16,7 @@ FWaveform::FWaveform()
 	, m_nSamples(0)
 	, m_LoopStart(0)
 	, m_LoopEnd(0)
-	, m_PlayMode(PLAYMODE_ONE_SHOT)
+	, m_LoopMode(LOOP_NONE)
 {
 }
 
@@ -68,26 +68,26 @@ void FWaveform::Allocate(const int16* pPCM, uint nSamples)
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FWaveform::Create(LPlayMode PlayMode, uint LoopStart, uint LoopEnd)
+void FWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
 {
 	F_ASSERT(m_pPCM != nullptr);
 
-	if (PlayMode != PLAYMODE_ONE_SHOT)
+	if (LoopMode != LOOP_NONE)
 		F_ASSERT(LoopStart < LoopEnd);
 
 	m_LoopStart = LoopStart;
 	m_LoopEnd = LoopEnd;
-	m_PlayMode = PlayMode;
+	m_LoopMode = LoopMode;
 
 	// Padding needed by linear interpolation
 	m_pPCM[m_nSamples] = m_pPCM[m_nSamples - 1];
 
-	if (PlayMode == PLAYMODE_LOOP_FORWARD)
+	if (LoopMode == LOOP_FORWARD)
 	{
 		F_ASSERT(LoopStart < LoopEnd && LoopStart < m_nSamples && LoopEnd < m_nSamples + 1);
 		m_pPCM[LoopEnd] = m_pPCM[LoopStart];
 	}
-	else if (PlayMode == PLAYMODE_LOOP_PINGPONG)
+	else if (LoopMode == LOOP_BIDIRECTIONAL)
 	{
 		F_ASSERT(LoopStart < LoopEnd && LoopStart < m_nSamples && LoopEnd < m_nSamples + 1);
 		m_pPCM[LoopEnd] = m_pPCM[LoopEnd - 1];

@@ -140,9 +140,9 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 			FLog::Warning("S3M: Sample length > 64000, non-standard S3M");
 
 		if (Sample.m_Flags & S3M_SAMPLE_FLAG_LOOP)
-			rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
+			rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
 		else
-			rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
+			rSample.m_LoopMode = FWaveform::LOOP_NONE;
 
 		// Read sample data
 		rStream.Seek(F_SEEK_BEGIN, (fint(Sample.m_MemSegHigh) << 16 | fint(Sample.m_MemSegLow)) << 4);

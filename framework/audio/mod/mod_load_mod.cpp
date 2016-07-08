@@ -147,9 +147,9 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 		rSample.m_LoopEnd = rSample.m_nSamples;
 
 	if (MODSample.m_LoopLength > 2)
-		rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
+		rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
 	else
-		rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
+		rSample.m_LoopMode = FWaveform::LOOP_NONE;
 
 	return true;
 }

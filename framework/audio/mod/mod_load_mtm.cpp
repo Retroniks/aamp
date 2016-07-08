@@ -101,9 +101,9 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	rSample.m_RelativeNote	= 0;
 
 	if (MTMSample.m_LoopEnd - MTMSample.m_LoopStart > 2)
-		rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
+		rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
 	else
-		rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
+		rSample.m_LoopMode = FWaveform::LOOP_NONE;
 
 	return true;
 }

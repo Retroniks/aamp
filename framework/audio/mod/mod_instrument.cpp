@@ -14,7 +14,7 @@
 // ----------------------------------------------------------------
 FModuleSample::FModuleSample()
 {
-	m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
+	m_LoopMode = FWaveform::LOOP_NONE;
 	m_nSamples = 0;
 	m_LoopStart = 0;
 	m_LoopEnd = 0;
@@ -46,12 +46,12 @@ void FModuleSample::Prepare()
 	}
 
 	// Sanity checks
-	if (m_PlayMode != FWaveform::PLAYMODE_ONE_SHOT)
+	if (m_LoopMode != FWaveform::LOOP_NONE)
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
 			FLog::Warning("Invalid loop points, disable looping");
-			m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
+			m_LoopMode = FWaveform::LOOP_NONE;
 		}
 
 		if (m_LoopEnd > m_nSamples)
@@ -61,7 +61,7 @@ void FModuleSample::Prepare()
 		}
 	}
 
-	m_Waveform.Create(m_PlayMode, m_LoopStart, m_LoopEnd);
+	m_Waveform.Create(m_LoopMode, m_LoopStart, m_LoopEnd);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

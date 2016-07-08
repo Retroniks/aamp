@@ -340,11 +340,11 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 				rSample.m_RelativeNote = pXMSamples[j].m_RelativeNote;
 
 				if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_FORWARD_LOOP)
-					rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_FORWARD;
+					rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
 				else if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_PINGPONG_LOOP)
-					rSample.m_PlayMode = FWaveform::PLAYMODE_LOOP_PINGPONG;
+					rSample.m_LoopMode = FWaveform::LOOP_BIDIRECTIONAL;
 				else
-					rSample.m_PlayMode = FWaveform::PLAYMODE_ONE_SHOT;
+					rSample.m_LoopMode = FWaveform::LOOP_NONE;
 			}
 			else
 				rSample.m_bValid = false;

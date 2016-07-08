@@ -664,7 +664,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_PlayMode != FWaveform::PLAYMODE_ONE_SHOT)
+		if (m_pSample->m_LoopMode != FWaveform::LOOP_NONE)
 		{
 			if (m_SampleOffset >= m_pSample->m_LoopEnd)
 			{

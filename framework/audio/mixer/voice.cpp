@@ -346,11 +346,11 @@ void FVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels)
 
 	fp32 Sample;
 
-	switch (m_pWaveform->GetPlayMode())
+	switch (m_pWaveform->GetLoopMode())
 	{
-	case FWaveform::PLAYMODE_ONE_SHOT:		if (bRamping) { F_MIX_ONE_SHOT_RAMP } else { F_MIX_ONE_SHOT } break;
-	case FWaveform::PLAYMODE_LOOP_FORWARD:	if (bRamping) { F_MIX_LOOP_FORWARD_RAMP } else { F_MIX_LOOP_FORWARD } break;
-	case FWaveform::PLAYMODE_LOOP_PINGPONG:	if (bRamping) { F_MIX_LOOP_PING_PONG_RAMP } else { F_MIX_LOOP_PING_PONG } break;
+	case FWaveform::LOOP_NONE:		if (bRamping) { F_MIX_ONE_SHOT_RAMP } else { F_MIX_ONE_SHOT } break;
+	case FWaveform::LOOP_FORWARD:	if (bRamping) { F_MIX_LOOP_FORWARD_RAMP } else { F_MIX_LOOP_FORWARD } break;
+	case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX_LOOP_PING_PONG_RAMP } else { F_MIX_LOOP_PING_PONG } break;
 	}
 
 	m_CurrentVolumeL = CurrentVolumeL;

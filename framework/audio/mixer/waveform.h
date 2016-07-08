@@ -15,11 +15,11 @@
 class FWaveform
 {
 public:
-	enum LPlayMode
+	enum LLoopMode
 	{
-		PLAYMODE_ONE_SHOT,
-		PLAYMODE_LOOP_FORWARD,
-		PLAYMODE_LOOP_PINGPONG
+		LOOP_NONE,
+		LOOP_FORWARD,
+		LOOP_BIDIRECTIONAL
 	};
 
 	FWaveform();
@@ -30,14 +30,14 @@ public:
 	// Allocate from signed 16 bit PCM
 	void Allocate(const int16* pPCM, uint nSamples);
 	// Create must be called after Allocate
-	void Create(LPlayMode, uint LoopStart, uint LoopEnd);
+	void Create(LLoopMode, uint LoopStart, uint LoopEnd);
 	// Free memory
 	void Destroy();
 
 	// Returns pointer to PCM data
 	const int16* GetPCM() const { return m_pPCM; }
-	// Returns the play-mode
-	LPlayMode GetPlayMode() const { return m_PlayMode; }
+	// Returns the loop mode
+	LLoopMode GetLoopMode() const { return m_LoopMode; }
 	// Returns the number of samples
 	uint GetNumSamples() const { return m_nSamples; }
 	// Returns the loop start sample position
@@ -50,5 +50,5 @@ private:
 	uint32 m_nSamples;
 	uint32 m_LoopStart;
 	uint32 m_LoopEnd;
-	LPlayMode m_PlayMode;
+	LLoopMode m_LoopMode;
 };

@@ -23,7 +23,7 @@ public:
 	void Prepare();
 
 	FWaveform m_Waveform;				// Waveform is created with the parameters below
-	FWaveform::LPlayMode m_PlayMode;	// One-shot or looping
+	FWaveform::LLoopMode m_LoopMode;	// Loop mode
 	uint32 m_nSamples;					// Number of PCM samples
 	uint32 m_LoopStart;					// Loop start sample position
 	uint32 m_LoopEnd;					// Loop end sample position
