@@ -84,15 +84,17 @@ end
 -- Function:	BuildPatchList
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildPatchList(unit, units)
+function BuildPatchList(unit, units, target)
 	local list = {}
 	for _,inc in ipairs(unit.using_table) do
 		local other_unit = units[inc]
-		local sublist = BuildPatchList(other_unit, units)
-		table.insert(sublist, inc)
-		for _,dep in ipairs(sublist) do
-			if not table.contains(list, dep) then
-				table.insert(list, dep)
+		if other_unit:IncludeInTarget(target) then
+			local sublist = BuildPatchList(other_unit, units, target)
+			table.insert(sublist, inc)
+			for _,dep in ipairs(sublist) do
+				if not table.contains(list, dep) then
+					table.insert(list, dep)
+				end
 			end
 		end
 	end
@@ -180,8 +182,8 @@ function BuildUnits()
 			for path,unit in pairs(buildsystem.units) do
 				unit.settings = config.settings:Copy()
 
-				if unit:IncludeInBuild(unit.settings) then
-					local patch_list = BuildPatchList(unit, buildsystem.units)
+				if unit:IncludeInTarget(target) then
+					local patch_list = BuildPatchList(unit, buildsystem.units, target)
 
 					if printunits then
 						print("Unit " .. path)
@@ -207,7 +209,7 @@ function BuildUnits()
 			end
 
 			for path,unit in pairs(buildsystem.units) do
-				if unit:IncludeInBuild(unit.settings) then
+				if unit:IncludeInTarget(target) then
 					unit:Build()
 				end
 			end

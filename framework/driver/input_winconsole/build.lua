@@ -1,5 +1,5 @@
 Unit:Using("../../input")
 
-function Unit:IncludeInBuild(settings)
-	return family == "windows"
+function Unit:IncludeInTarget(target)
+	return target.name == "win32" or target.name == "win64"
 end
