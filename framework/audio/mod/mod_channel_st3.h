@@ -63,11 +63,13 @@ public:
 		m_TrigPeriod = -1;
 		m_LastEffectParam = 0;
 		m_TonePortaPeriod = 0;
+		m_GlissandoControl = 0;
 		m_VibratoPosition = 0;
+		m_VibratoControl = 0;
 		m_VibratoSpeed = 0;
 		m_VibratoDepth = 0;
 		m_TremoloPosition = 0;
-		m_WaveControl = 0;
+		m_TremoloControl = 0;
 		m_SampleOffset = 0;
 		m_RetrigTick = 0;
 		m_TremorTick = 0;
@@ -132,10 +134,10 @@ public:
 		m_LastNoteNumber = m_Note.m_NoteNumber;
 
 		// Effects
-		if ((m_WaveControl & 0xF) < 4)
+		if (m_VibratoControl < 4)
 			m_VibratoPosition = 0;
 
-		if ((m_WaveControl >> 4) < 4)
+		if (m_TremoloControl < 4)
 			m_TremoloPosition = 0;
 
 		// Period & Sample
@@ -242,16 +244,15 @@ public:
 				switch (EffectParam0)
 				{
 					case EFFECT_S_SET_GLISSANDO:
+						m_GlissandoControl = EffectParam1;
 						break;
 
 					case EFFECT_S_SET_VIBRATO_WAVEFORM:
-						m_WaveControl &= 0xF0;
-						m_WaveControl |= EffectParam1;
+						m_VibratoControl = EffectParam1;
 						break;
 
 					case EFFECT_S_SET_TREMOLO_WAVEFORM:
-						m_WaveControl &= 0x0F;
-						m_WaveControl |= EffectParam1 << 4;
+						m_TremoloControl = EffectParam1;
 						break;
 
 					case EFFECT_S_SET_PANNING:
@@ -707,7 +708,7 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateVibrato()
 	{
-		switch (m_WaveControl & 3)
+		switch (m_VibratoControl & 3)
 		{
 			case 0: // Sine
 				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
@@ -735,7 +736,7 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateFineVibrato()
 	{
-		switch (m_WaveControl & 3)
+		switch (m_VibratoControl & 3)
 		{
 			case 0: // Sine
 				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
@@ -765,7 +766,7 @@ public:
 		const int TremoloSpeed = m_LastEffectParam >> 4;
 		const int TremoloDepth = m_LastEffectParam & 0xF;
 
-		switch ((m_WaveControl >> 4) & 3)
+		switch (m_TremoloControl & 3)
 		{
 			case 0: // Sine
 				SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 7);
@@ -1045,11 +1046,13 @@ private:
 	int16 m_TrigPeriod;
 	int16 m_TonePortaPeriod;
 	uint8 m_LastEffectParam;
+	uint8 m_GlissandoControl;
 	uint8 m_VibratoPosition;
+	uint8 m_VibratoControl;
 	uint8 m_VibratoSpeed;
 	uint8 m_VibratoDepth;
 	uint8 m_TremoloPosition;
-	uint8 m_WaveControl;
+	uint8 m_TremoloControl;
 	uint8 m_RetrigTick;
 	uint8 m_TremorTick;
 	uint8 m_0VolOptimization; // Counter

@@ -97,13 +97,15 @@ public:
 		m_GlobalVolumeSlideSpeed = 0;
 		m_PanSlideSpeed = 0;
 		m_FineVolumeSlideSpeed = 0;
+		m_GlissandoControl = 0;
 		m_VibratoPosition = 32;
+		m_VibratoControl = 0;
 		m_VibratoSpeed = 0;
 		m_VibratoDepth = 0;
 		m_TremoloPosition = 32;
+		m_TremoloControl = 0;
 		m_TremoloSpeed = 0;
 		m_TremoloDepth = 0;
-		m_WaveControl = 0;
 		m_SampleOffset = 0;
 		m_MultiRetrigTick = 0;
 		m_MultiRetrigRate = 1;
@@ -359,9 +361,12 @@ public:
 							DoFinePortaDown(EffectParam1);
 							break;
 
+						case EFFECT_E_SET_GLISSANDO_CTRL:
+							m_GlissandoControl = EffectParam1;
+							break;
+
 						case EFFECT_E_SET_VIBRATO_CTRL:
-							m_WaveControl &= 0xF0;
-							m_WaveControl |= EffectParam1;
+							m_VibratoControl = EffectParam1;
 							break;
 
 						case EFFECT_E_PATTERN_REPEAT:
@@ -375,8 +380,7 @@ public:
 						}
 
 						case EFFECT_E_SET_TREMOLO_CTRL:
-							m_WaveControl &= 0x0F;
-							m_WaveControl |= EffectParam1 << 4;
+							m_TremoloControl = EffectParam1;
 							break;
 
 						case EFFECT_E_RETRIG:
@@ -876,10 +880,10 @@ public:
 		}
 
 		// Wave control
-		if ((m_WaveControl & 0xF) < 4)
+		if (m_VibratoControl < 4)
 			m_VibratoPosition = 32;
 
-		if ((m_WaveControl >> 4) < 4)
+		if (m_TremoloControl < 4)
 			m_TremoloPosition = 32;
 
 		// Effects
@@ -1242,7 +1246,7 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateVibrato()
 	{
-		switch (m_WaveControl & 3)
+		switch (m_VibratoControl & 3)
 		{
 			case 0: // Sine
 				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
@@ -1283,7 +1287,7 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTremolo()
 	{
-		switch ((m_WaveControl >> 4) & 3)
+		switch (m_TremoloControl & 3)
 		{
 			case 0: // Sine
 				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 6);
@@ -1532,13 +1536,15 @@ private:
 	uint8 m_FinePortaDownSpeed;
 	uint8 m_ExtraFinePortaUpSpeed;
 	uint8 m_ExtraFinePortaDownSpeed;
+	uint8 m_GlissandoControl;
+	uint8 m_VibratoPosition;
+	uint8 m_VibratoControl;
 	uint8 m_VibratoSpeed;
 	uint8 m_VibratoDepth;
-	uint8 m_VibratoPosition;
+	uint8 m_TremoloPosition;
+	uint8 m_TremoloControl;
 	uint8 m_TremoloSpeed;
 	uint8 m_TremoloDepth;
-	uint8 m_TremoloPosition;
-	uint8 m_WaveControl;
 	uint8 m_MultiRetrigTick;
 	uint8 m_MultiRetrigRate;
 	uint8 m_MultiRetrigVol;
