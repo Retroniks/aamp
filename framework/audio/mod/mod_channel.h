@@ -26,8 +26,6 @@ public:
 	// Called every time tick is > 0
 	virtual void ProcessEffects(FModuleFlowState*) pure;
 
-	// Compute period value from note and fine-tune
-	virtual int ComputePeriod(int Note, int FineTune) const pure;
 	// Compute frequency value from period value
 	virtual int ComputeFrequency(int Period) const pure;
 	// Compute final volume

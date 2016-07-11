@@ -141,15 +141,14 @@ public:
 			m_TremoloPosition = 0;
 
 		// Period & Sample
-		const bool bTonePorta = IsTonePortamento();
 		int16 Period = 0;
 
 		if (m_pSample)
 		{
 			// Calculate period value from note number and finetune
-			Period = ComputePeriod(m_LastNoteNumber, GetFineTune());
+			Period = ComputePeriod(m_Note.m_NoteNumber, GetFineTune());
 
-			if (!bTonePorta || GetPeriod() == 0)
+			if (!IsTonePortamento() || GetPeriod() == 0)
 			{
 				SetPeriod(Period);
 				if (!m_bKeyOff)
@@ -400,7 +399,7 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputePeriod(int Note, int FineTune) const override
+	int ComputePeriod(int Note, int FineTune) const
 	{
 		return (8363 * 16 * FModuleUtil::ms_aS3MPeriodTable[Note % 12] >> (Note / 12)) / FineTune;
 	}

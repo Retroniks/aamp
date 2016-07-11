@@ -135,8 +135,6 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
-		m_LastNoteNumber = m_Note.m_NoteNumber;
-
 		// Effects
 		if (m_VibratoControl < 4)
 			m_VibratoPosition = 32;
@@ -145,11 +143,12 @@ public:
 			m_TremoloPosition = 32;
 
 		// Period & Sample
-		const bool bTonePorta = IsTonePortamento();
-		const int16 Period = ComputePeriod(m_LastNoteNumber, GetFineTune());
+		const int16 Period = ComputePeriod(m_Note.m_NoteNumber, GetFineTune());
 
-		if (!bTonePorta)
+		if (!IsTonePortamento())
 		{
+			m_LastNoteNumber = m_Note.m_NoteNumber;
+	
 			SetPeriod(Period);
 			SetPeriodAdd(0);
 
@@ -368,7 +367,7 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputePeriod(int Note, int FineTune) const override
+	int ComputePeriod(int Note, int FineTune) const
 	{
 		return FModuleUtil::ms_aaMODPeriodTable[FineTune][Note];
 	}

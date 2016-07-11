@@ -84,19 +84,22 @@ public:
 	// ----------------------------------------------------------------
 	FModuleChannel_FT2()
 	{
+		m_LastFineTune = 0;
+
+		m_TrigPeriod = -1;
+
+		m_SampleOffset = 0;
+		m_PatternRepeatStart = 0;
+		m_PatternRepeatCount = -1;
 		m_PortaUpSpeed = 0;
 		m_PortaDownSpeed = 0;
+		m_TonePortaSpeed = 0;
+		m_TonePortaPeriod = 0;
 		m_FinePortaUpSpeed = 0;
 		m_FinePortaDownSpeed = 0;
 		m_ExtraFinePortaUpSpeed = 0;
 		m_ExtraFinePortaDownSpeed = 0;
-		m_TonePortaPeriod = 0;
-		m_TonePortaSpeed = 0;
-
-		m_VolumeSlideSpeed = 0;
-		m_GlobalVolumeSlideSpeed = 0;
-		m_PanSlideSpeed = 0;
-		m_FineVolumeSlideSpeed = 0;
+		m_GlissandoPeriod = 0;
 		m_GlissandoControl = 0;
 		m_VibratoPosition = 32;
 		m_VibratoControl = 0;
@@ -106,17 +109,16 @@ public:
 		m_TremoloControl = 0;
 		m_TremoloSpeed = 0;
 		m_TremoloDepth = 0;
-		m_SampleOffset = 0;
 		m_MultiRetrigTick = 0;
 		m_MultiRetrigRate = 1;
 		m_MultiRetrigVol = 0;
 		m_TremorTick = 0;
 		m_TremorOn = 1;
 		m_TremorOff = 1;
-		m_PatternRepeatStart = 0;
-		m_PatternRepeatCount = -1;
-
-		m_TrigPeriod = -1;
+		m_VolumeSlideSpeed = 0;
+		m_FineVolumeSlideSpeed = 0;
+		m_PanSlideSpeed = 0;
+		m_GlobalVolumeSlideSpeed = 0;
 
 		ResetInstrument();
 	}
@@ -177,23 +179,23 @@ public:
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
 	{
-		m_LastNoteNumber = m_Note.m_NoteNumber;
-
 		// Period & Sample
 		const bool bTonePorta = IsTonePortamento();
 		int16 Period = 0;
 
 		if (!bTonePorta)
 		{
+			m_LastNoteNumber = m_Note.m_NoteNumber;
+
 			// What sample is used to play this note on this instrument
-			if (!IsValidNote(m_iLastInstrument, m_LastNoteNumber))
+			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
 			{
 				StopVoice();
 				return 0;
 			}
 
 			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
-			m_iLastSample = m_pInstrument->GetSampleIndexForNote(m_LastNoteNumber);
+			m_iLastSample = m_pInstrument->GetSampleIndexForNote(m_Note.m_NoteNumber);
 			m_pSample = &m_pInstrument->GetSample(m_iLastSample);
 
 			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolumeEnvelope.m_TableSize - 1);
@@ -202,13 +204,15 @@ public:
 
 		if (m_pSample)
 		{
-			// Note to play
-			const int RealNote = FClamp(m_LastNoteNumber + m_pSample->m_RelativeNote, 0, 118);
+			const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_Note.m_NoteNumber);
 
-			// Calculate period value from note number and finetune
-			Period = ComputePeriod(RealNote, GetFineTune());
+			// Store fine-tune
+			m_LastFineTune = GetFineTune();
 
-			if (!IsValidNote(m_iLastInstrument, m_LastNoteNumber))
+			// Calculate period value from note number and fine-tune
+			Period = ComputePeriod(AbsoluteNoteNumber, m_LastFineTune);
+
+			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
 				return Period;
 
 			if (!bTonePorta)
@@ -785,7 +789,7 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputePeriod(int Note, int FineTune) const override
+	int ComputePeriod(int Note, int FineTune) const
 	{
 		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
 		{
@@ -1065,6 +1069,13 @@ public:
 
 		if (Speed)
 			m_TonePortaSpeed = Speed << 2;
+
+		//if (m_GlissandoControl)
+		//{
+		//	const int DeltaNote = FMath::Sign(GetPeriod() - m_TonePortaPeriod);
+		//	const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_LastNoteNumber + DeltaNote);
+		//	m_GlissandoPeriod = ComputePeriod(AbsoluteNoteNumber, m_LastFineTune);
+		//}
 	}
 
 	// ----------------------------------------------------------------
@@ -1520,7 +1531,18 @@ public:
 			return m_pSample->m_FineTune;
 	}
 
+	// ----------------------------------------------------------------
+	// Function:	GetAbsoluteNoteNumber
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int GetAbsoluteNoteNumber(int NoteNumber) const
+	{
+		return FClamp(NoteNumber + m_pSample->m_RelativeNote, 0, 118);
+	}
+
 private:
+	int32 m_LastFineTune;
+
 	// Remember the unaltered period (no portamento, etc). Used for retrig
 	int16 m_TrigPeriod;
 
@@ -1530,8 +1552,9 @@ private:
 	int16 m_PatternRepeatCount;
 	int16 m_PortaUpSpeed;
 	int16 m_PortaDownSpeed;
-	int16 m_TonePortaPeriod;
 	int16 m_TonePortaSpeed;
+	int16 m_TonePortaPeriod;
+	int16 m_GlissandoPeriod;
 	uint8 m_FinePortaUpSpeed;
 	uint8 m_FinePortaDownSpeed;
 	uint8 m_ExtraFinePortaUpSpeed;
