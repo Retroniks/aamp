@@ -89,7 +89,7 @@ public:
 		if (IsNoteDelay())
 			return;
 
-		int16 Period = 0;
+		int Period = 0;
 
 		// Instrument number
 		if (m_Note.m_iInstrument != -1)
@@ -133,7 +133,7 @@ public:
 	// Function:	HandleNewNote
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int16 HandleNewNote()
+	int HandleNewNote()
 	{
 		// Effects
 		if (m_VibratoControl < 4)
@@ -143,7 +143,7 @@ public:
 			m_TremoloPosition = 32;
 
 		// Period & Sample
-		const int16 Period = ComputePeriod(m_Note.m_NoteNumber, GetFineTune());
+		const int Period = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
 
 		if (!IsTonePortamento())
 		{
@@ -364,39 +364,49 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ComputePeriod
+	// Function:	ComputeFinalVolume
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputePeriod(int Note, int FineTune) const
-	{
-		return FModuleUtil::ms_aaMODPeriodTable[FineTune][Note];
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeFrequency
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeFrequency(int Period) const override
-	{
-		return 3546895 / Period;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeChannelVolume
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeChannelVolume() const override
+	virtual int ComputeFinalVolume() const override
 	{
 		return FClamp(GetVolume() + GetVolumeAdd(), 0, 64);
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ComputeChannelPanning
+	// Function:	ComputeFinalPanning
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputeChannelPanning()	const override
+	virtual int ComputeFinalPanning()	const override
 	{
 		return GetPanning();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeFinalFrequency
+	// Description: N/A
+	// ----------------------------------------------------------------
+	virtual int ComputeFinalFrequency() const override
+	{
+		const int Period = ComputeFinalPeriod();
+		return 3546895 / Period;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeFinalPeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int ComputeFinalPeriod() const
+	{
+		return FMax(1, GetPeriod() + GetPeriodAdd());
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeNotePeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int ComputeNotePeriod(int Note, int FineTune) const
+	{
+		return FModuleUtil::ms_aaMODPeriodTable[FineTune][Note];
 	}
 
 	// ----------------------------------------------------------------

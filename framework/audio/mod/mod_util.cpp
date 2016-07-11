@@ -123,7 +123,7 @@ int16 FModuleUtil::ms_aaMODPeriodTable[16][60] = {
 // octave lower (twice as large numbers) for better precision.
 // Generated with: lutgen.py "int(107*2**(8 - i/12.0/8)+0.5)" "12*4*8-8" "12*5*8" 12 --cols
 //
-// Update 2016-07-04: 16 times larger values to avoid shift << 4 in ComputePeriod
+// Update 2016-07-04: 16 times larger values to avoid shift << 4 in ComputeNotePeriod
 // Generated with: lutgen.py "int(16*107*2**(8 - i/12.0/8)+0.5)" "12*4*8-8" "12*5*8" 12 --cols
 //
 // Used only by XM files with Amiga periods

@@ -2,7 +2,6 @@
 // File: mod_channel_ft2.h
 //
 // Todo: Emulate FT2 E60 bug
-//       Glissando
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -84,11 +83,8 @@ public:
 	// ----------------------------------------------------------------
 	FModuleChannel_FT2()
 	{
-		m_LastFineTune = 0;
-
-		m_TrigPeriod = -1;
-
 		m_SampleOffset = 0;
+		m_TrigPeriod = -1;
 		m_PatternRepeatStart = 0;
 		m_PatternRepeatCount = -1;
 		m_PortaUpSpeed = 0;
@@ -99,8 +95,9 @@ public:
 		m_FinePortaDownSpeed = 0;
 		m_ExtraFinePortaUpSpeed = 0;
 		m_ExtraFinePortaDownSpeed = 0;
-		m_GlissandoPeriod = 0;
 		m_GlissandoControl = 0;
+		m_GlissandoPeriod = 0;
+		m_GlissandoNote = 0;
 		m_VibratoPosition = 32;
 		m_VibratoControl = 0;
 		m_VibratoSpeed = 0;
@@ -117,8 +114,9 @@ public:
 		m_TremorOff = 1;
 		m_VolumeSlideSpeed = 0;
 		m_FineVolumeSlideSpeed = 0;
-		m_PanSlideSpeed = 0;
 		m_GlobalVolumeSlideSpeed = 0;
+		m_PanSlideSpeed = 0;
+		m_LastFineTune = 0;
 
 		ResetInstrument();
 	}
@@ -138,7 +136,7 @@ public:
 		if (IsNoteDelay())
 			return;
 
-		int16 Period = 0;
+		int Period = 0;
 
 		// Instrument number
 		if (m_Note.m_iInstrument != -1)
@@ -177,16 +175,14 @@ public:
 	// Function:	HandleNewNote
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int16 HandleNewNote()
+	int HandleNewNote()
 	{
 		// Period & Sample
 		const bool bTonePorta = IsTonePortamento();
-		int16 Period = 0;
+		int Period = 0;
 
 		if (!bTonePorta)
 		{
-			m_LastNoteNumber = m_Note.m_NoteNumber;
-
 			// What sample is used to play this note on this instrument
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
 			{
@@ -206,11 +202,16 @@ public:
 		{
 			const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_Note.m_NoteNumber);
 
-			// Store fine-tune
+			// Remember last
 			m_LastFineTune = GetFineTune();
+			m_LastNoteNumber = m_Note.m_NoteNumber;
+
+			// Update glissando note
+			if (!bTonePorta)
+				m_GlissandoNote = AbsoluteNoteNumber;
 
 			// Calculate period value from note number and fine-tune
-			Period = ComputePeriod(AbsoluteNoteNumber, m_LastFineTune);
+			Period = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
 
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
 				return Period;
@@ -367,6 +368,7 @@ public:
 
 						case EFFECT_E_SET_GLISSANDO_CTRL:
 							m_GlissandoControl = EffectParam1;
+							FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
 							break;
 
 						case EFFECT_E_SET_VIBRATO_CTRL:
@@ -786,10 +788,54 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ComputePeriod
+	// Function:	ComputeFinalVolume
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputePeriod(int Note, int FineTune) const
+	virtual int ComputeFinalVolume() const override
+	{
+		return m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 21;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeFinalPanning
+	// Description: N/A
+	// ----------------------------------------------------------------
+	virtual int ComputeFinalPanning() const override
+	{
+		return GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeFinalFrequency
+	// Description: N/A
+	// ----------------------------------------------------------------
+	virtual int ComputeFinalFrequency() const override
+	{
+		const int Period = ComputeFinalPeriod();
+
+		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
+			return FModuleUtil::ms_aXMLinearFreqTable[Period % 768] >> (Period / 768);
+		else
+			return 8363*1712 / Period;
+	}
+	
+	// ----------------------------------------------------------------
+	// Function:	ComputeFinalPeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int ComputeFinalPeriod() const
+	{
+		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && GetPeriod() != m_TonePortaPeriod;
+		const int Period = bGlissando ? m_GlissandoPeriod : GetPeriod();
+
+		return FMax(1, Period + GetPeriodAdd() + GetPeriodInstrumentAdd());
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeNotePeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int ComputeNotePeriod(int Note, int FineTune) const
 	{
 		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
 		{
@@ -815,38 +861,6 @@ public:
 
 			return Period >> Octave;
 		}
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeFrequency
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeFrequency(int Period) const override
-	{
-		// Period = ((Period + 32)&~63);         Glissando test
-
-		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
-			return FModuleUtil::ms_aXMLinearFreqTable[Period % 768] >> (Period / 768);
-		else
-			return 8363*1712 / Period;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeChannelVolume
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeChannelVolume() const override
-	{
-		return m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 21;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeChannelPanning
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeChannelPanning() const override
-	{
-		return GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
 	}
 
 	// ----------------------------------------------------------------
@@ -1070,12 +1084,7 @@ public:
 		if (Speed)
 			m_TonePortaSpeed = Speed << 2;
 
-		//if (m_GlissandoControl)
-		//{
-		//	const int DeltaNote = FMath::Sign(GetPeriod() - m_TonePortaPeriod);
-		//	const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_LastNoteNumber + DeltaNote);
-		//	m_GlissandoPeriod = ComputePeriod(AbsoluteNoteNumber, m_LastFineTune);
-		//}
+		UpdateGlissando();
 	}
 
 	// ----------------------------------------------------------------
@@ -1099,6 +1108,43 @@ public:
 
 				if (GetPeriod() < m_TonePortaPeriod)
 					SetPeriod(m_TonePortaPeriod);
+			}
+	
+			UpdateGlissando();
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	UpdateGlissando
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void UpdateGlissando()
+	{
+		if (m_GlissandoControl && GetPeriod() != m_TonePortaPeriod)
+		{
+			const int Period = GetPeriod();
+
+			// This can be a costly operation. Finds the note with the period closest to the current period.
+			// Since glissando is literally never used I don't want to spend time on optimizing this.
+			while (true)
+			{
+				const int NotePeriodHigh = ComputeNotePeriod(m_GlissandoNote, m_LastFineTune);
+				const int NotePeriodLow = ComputeNotePeriod(m_GlissandoNote + 1, m_LastFineTune);
+
+				if (Period >= NotePeriodLow && Period <= NotePeriodHigh)
+				{
+					// Pick the nearest of the two
+					const int GlissandoPeriod = (Period - NotePeriodLow < NotePeriodHigh - Period) ? NotePeriodLow : NotePeriodHigh;
+					if (m_GlissandoPeriod != GlissandoPeriod)
+					{
+						m_GlissandoPeriod = GlissandoPeriod;
+						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
+					}
+					break;
+				}
+
+				// Try the next note
+				m_GlissandoNote += Period < NotePeriodHigh ? 1 : -1;
 			}
 		}
 	}
@@ -1523,12 +1569,12 @@ public:
 	// Function:	GetFineTune
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int GetFineTune() const
+	int8 GetFineTune() const
 	{
 		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
-			return m_Note.GetEffectParam1() * 256/16 - 128;
+			return int8(m_Note.GetEffectParam1() * 256/16 - 128);
 		else
-			return m_pSample->m_FineTune;
+			return int8(m_pSample->m_FineTune);
 	}
 
 	// ----------------------------------------------------------------
@@ -1541,13 +1587,8 @@ public:
 	}
 
 private:
-	int32 m_LastFineTune;
-
-	// Remember the unaltered period (no portamento, etc). Used for retrig
-	int16 m_TrigPeriod;
-
-	// Effects
 	uint32 m_SampleOffset;
+	int16 m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used for retrig
 	int16 m_PatternRepeatStart;
 	int16 m_PatternRepeatCount;
 	int16 m_PortaUpSpeed;
@@ -1560,6 +1601,7 @@ private:
 	uint8 m_ExtraFinePortaUpSpeed;
 	uint8 m_ExtraFinePortaDownSpeed;
 	uint8 m_GlissandoControl;
+	uint8 m_GlissandoNote;
 	uint8 m_VibratoPosition;
 	uint8 m_VibratoControl;
 	uint8 m_VibratoSpeed;
@@ -1576,8 +1618,9 @@ private:
 	uint8 m_TremorOff;
 	int8 m_VolumeSlideSpeed;
 	int8 m_FineVolumeSlideSpeed;
-	int8 m_PanSlideSpeed;
 	int8 m_GlobalVolumeSlideSpeed;
+	int8 m_PanSlideSpeed;
+	int8 m_LastFineTune;
 
 	// Instrument Envelope & Vibrato
 	bool m_bKeyOff;

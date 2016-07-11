@@ -26,12 +26,12 @@ public:
 	// Called every time tick is > 0
 	virtual void ProcessEffects(FModuleFlowState*) pure;
 
-	// Compute frequency value from period value
-	virtual int ComputeFrequency(int Period) const pure;
 	// Compute final volume
-	virtual int ComputeChannelVolume() const pure;
+	virtual int ComputeFinalVolume() const pure;
 	// Compute final panning
-	virtual int ComputeChannelPanning() const pure;
+	virtual int ComputeFinalPanning() const pure;
+	// Compute frequency from current period
+	virtual int ComputeFinalFrequency() const pure;
 
 	// Initialize channel
 	void Initialize(const FModuleSong* pModule, int iChannel);
@@ -72,6 +72,8 @@ public:
 	F_FORCEINLINE int16 GetPeriod() const { return m_Period; }
 	// Returns the period add
 	F_FORCEINLINE int16 GetPeriodAdd() const { return m_PeriodAdd; }
+	// Returns the period instrument add
+	F_FORCEINLINE int16 GetPeriodInstrumentAdd() const { return m_PeriodInstAdd; }
 
 	// Returns true if muted
 	F_FORCEINLINE bool IsMuted() const { return m_bMuted; }

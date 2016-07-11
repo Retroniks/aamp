@@ -97,7 +97,7 @@ public:
 		if (IsNoteDelay())
 			return;
 
-		int16 Period = 0;
+		int Period = 0;
 
 		// Instrument number
 		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
@@ -122,7 +122,7 @@ public:
 	// Function:	HandleNewNote
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int16 HandleNewNote()
+	int HandleNewNote()
 	{
 		const bool bKeyOff = m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF;
 		if (bKeyOff)
@@ -141,12 +141,12 @@ public:
 			m_TremoloPosition = 0;
 
 		// Period & Sample
-		int16 Period = 0;
+		int Period = 0;
 
 		if (m_pSample)
 		{
 			// Calculate period value from note number and finetune
-			Period = ComputePeriod(m_Note.m_NoteNumber, GetFineTune());
+			Period = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
 
 			if (!IsTonePortamento() || GetPeriod() == 0)
 			{
@@ -396,40 +396,51 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ComputePeriod
+	// Function:	ComputeFinalVolume
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputePeriod(int Note, int FineTune) const
-	{
-		return (8363 * 16 * FModuleUtil::ms_aS3MPeriodTable[Note % 12] >> (Note / 12)) / FineTune;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeFrequency
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeFrequency(int Period) const override
-	{
-		// TODO: s3m.txt says 14317056
-		return 1712*8363 / Period;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ComputeChannelVolume
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeChannelVolume() const override
+	virtual int ComputeFinalVolume() const override
 	{
 		return FClamp(GetVolume() + GetVolumeAdd(), 0, 64);
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ComputeChannelPanning
+	// Function:	ComputeFinalPanning
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputeChannelPanning() const override
+	virtual int ComputeFinalPanning() const override
 	{
 		return GetPanning();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeFinalFrequency
+	// Description: N/A
+	// ----------------------------------------------------------------
+	virtual int ComputeFinalFrequency() const override
+	{
+		const int Period = ComputeFinalPeriod();
+		
+		// TODO: s3m.txt says 14317056
+		return 1712*8363 / Period;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeFinalPeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int ComputeFinalPeriod() const
+	{
+		return FMax(1, GetPeriod() + GetPeriodAdd());
+	}
+		
+	// ----------------------------------------------------------------
+	// Function:	ComputeNotePeriod
+	// Description: N/A
+	// ----------------------------------------------------------------
+	int ComputeNotePeriod(int Note, int FineTune) const
+	{
+		return (8363 * 16 * FModuleUtil::ms_aS3MPeriodTable[Note % 12] >> (Note / 12)) / FineTune;
 	}
 
 	// ----------------------------------------------------------------
