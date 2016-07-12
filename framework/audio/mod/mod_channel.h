@@ -92,7 +92,6 @@ protected:
 	FModuleNote m_Note;						// Current note
 	int16 m_iLastSample;					// Last sample number
 	int16 m_iLastInstrument;				// Last instrument number
-	int16 m_LastNoteNumber;					// Last played note number
 	uint8 m_PrevEffect;
 	uint8 m_PrevEffectParam;
 

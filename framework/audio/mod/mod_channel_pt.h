@@ -147,8 +147,6 @@ public:
 
 		if (!IsTonePortamento())
 		{
-			m_LastNoteNumber = m_Note.m_NoteNumber;
-	
 			SetPeriod(Period);
 			SetPeriodAdd(0);
 

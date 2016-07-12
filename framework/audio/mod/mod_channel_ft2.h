@@ -97,7 +97,7 @@ public:
 		m_ExtraFinePortaDownSpeed = 0;
 		m_GlissandoControl = 0;
 		m_GlissandoPeriod = 0;
-		m_GlissandoNote = 0;
+		m_GlissandoCachedNote = 0;
 		m_VibratoPosition = 32;
 		m_VibratoControl = 0;
 		m_VibratoSpeed = 0;
@@ -177,41 +177,36 @@ public:
 	// ----------------------------------------------------------------
 	int HandleNewNote()
 	{
-		// Period & Sample
 		const bool bTonePorta = IsTonePortamento();
-		int Period = 0;
 
 		if (!bTonePorta)
 		{
-			// What sample is used to play this note on this instrument
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
 			{
 				StopVoice();
 				return 0;
 			}
 
+			// Update instrument and sample
 			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
 			m_iLastSample = m_pInstrument->GetSampleIndexForNote(m_Note.m_NoteNumber);
 			m_pSample = &m_pInstrument->GetSample(m_iLastSample);
 
+			// Clamp envelope positions
 			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolumeEnvelope.m_TableSize - 1);
 			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanningEnvelope.m_TableSize - 1);
+
+			// Update fine-tune
+			if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
+				m_LastFineTune = int8((m_Note.GetEffectParam1() << 4) - 128);
+			else
+				m_LastFineTune = int8(m_pSample->m_FineTune);
 		}
 
 		if (m_pSample)
 		{
 			const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_Note.m_NoteNumber);
-
-			// Remember last
-			m_LastFineTune = GetFineTune();
-			m_LastNoteNumber = m_Note.m_NoteNumber;
-
-			// Update glissando note
-			if (!bTonePorta)
-				m_GlissandoNote = AbsoluteNoteNumber;
-
-			// Calculate period value from note number and fine-tune
-			Period = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
+			const int Period = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
 
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
 				return Period;
@@ -223,10 +218,13 @@ public:
 				RetrigVoice();
 
 				m_TrigPeriod = Period;
+				m_GlissandoCachedNote = AbsoluteNoteNumber;
 			}
+
+			return Period;
 		}
 
-		return Period;
+		return 0;
 	}
 
 	// ----------------------------------------------------------------
@@ -276,7 +274,7 @@ public:
 					break;
 
 				case VOLCOL_SET_PANNING_POSITION:
-					SetPanning((VolumeColumnParam * 256 >> 4) + 8);
+					SetPanning((VolumeColumnParam << 4) + 8);
 					break;
 
 				case VOLCOL_PANNING_SLIDE_LEFT:
@@ -1128,8 +1126,8 @@ public:
 			// Since glissando is literally never used I don't want to spend time on optimizing this.
 			while (true)
 			{
-				const int NotePeriodHigh = ComputeNotePeriod(m_GlissandoNote, m_LastFineTune);
-				const int NotePeriodLow = ComputeNotePeriod(m_GlissandoNote + 1, m_LastFineTune);
+				const int NotePeriodHigh = ComputeNotePeriod(m_GlissandoCachedNote, m_LastFineTune);
+				const int NotePeriodLow = ComputeNotePeriod(m_GlissandoCachedNote + 1, m_LastFineTune);
 
 				if (Period >= NotePeriodLow && Period <= NotePeriodHigh)
 				{
@@ -1144,7 +1142,7 @@ public:
 				}
 
 				// Try the next note
-				m_GlissandoNote += Period < NotePeriodHigh ? 1 : -1;
+				m_GlissandoCachedNote += Period < NotePeriodHigh ? 1 : -1;
 			}
 		}
 	}
@@ -1566,18 +1564,6 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	GetFineTune
-	// Description: N/A
-	// ----------------------------------------------------------------
-	int8 GetFineTune() const
-	{
-		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
-			return int8(m_Note.GetEffectParam1() * 256/16 - 128);
-		else
-			return int8(m_pSample->m_FineTune);
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	GetAbsoluteNoteNumber
 	// Description: N/A
 	// ----------------------------------------------------------------
@@ -1601,7 +1587,7 @@ private:
 	uint8 m_ExtraFinePortaUpSpeed;
 	uint8 m_ExtraFinePortaDownSpeed;
 	uint8 m_GlissandoControl;
-	uint8 m_GlissandoNote;
+	uint8 m_GlissandoCachedNote;
 	uint8 m_VibratoPosition;
 	uint8 m_VibratoControl;
 	uint8 m_VibratoSpeed;

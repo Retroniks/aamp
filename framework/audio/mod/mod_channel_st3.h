@@ -131,8 +131,6 @@ public:
 			return 0;
 		}
 
-		m_LastNoteNumber = m_Note.m_NoteNumber;
-
 		// Effects
 		if (m_VibratoControl < 4)
 			m_VibratoPosition = 0;
@@ -255,7 +253,7 @@ public:
 						break;
 
 					case EFFECT_S_SET_PANNING:
-						SetPanning((EffectParam1 * 256 >> 4) + 8);
+						SetPanning((EffectParam1 << 4) + 8);
 						break;
 
 					case EFFECT_S_PATTERN_LOOP:

@@ -22,7 +22,6 @@ FModuleChannel::FModuleChannel()
 	m_iChannel = 0;
 	m_iLastSample = -1;
 	m_iLastInstrument = -1;
-	m_LastNoteNumber = -1;
 	m_PrevEffect = 0;
 	m_PrevEffectParam = 0;
 	m_TrigPosition = 0;
