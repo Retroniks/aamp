@@ -91,6 +91,7 @@ public:
 		m_PortaDownSpeed = 0;
 		m_TonePortaSpeed = 0;
 		m_TonePortaPeriod = 0;
+		m_TonePortaPeriodTarget = 0;
 		m_FinePortaUpSpeed = 0;
 		m_FinePortaDownSpeed = 0;
 		m_ExtraFinePortaUpSpeed = 0;
@@ -143,7 +144,7 @@ public:
 			m_iLastInstrument = m_Note.m_iInstrument;
 
 		// Note number
-		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF && m_iLastInstrument != -1)
+		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF)
 			Period = HandleNewNote();
 
 		// Handle Key Off
@@ -213,18 +214,24 @@ public:
 
 			if (!bTonePorta)
 			{
+				// Trig note
 				SetPeriod(Period);
 				SetPeriodAdd(0);
 				RetrigVoice();
 
 				m_TrigPeriod = Period;
 				m_GlissandoCachedNote = AbsoluteNoteNumber;
+
+				////if (m_TonePortaPeriod > Period)
+				////if (m_TonePortaPeriod != m_TonePortaPeriodTarget || m_TonePortaPeriod > Period)
+				//if (m_TonePortaPeriod == m_TonePortaPeriodTarget)
+				//	m_TonePortaPeriod = Period;
 			}
 
 			return Period;
 		}
 
-		return 0;
+		return ComputeNotePeriod(m_Note.m_NoteNumber, m_LastFineTune);
 	}
 
 	// ----------------------------------------------------------------
@@ -819,7 +826,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
-		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && GetPeriod() != m_TonePortaPeriod;
+		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && m_TonePortaPeriod != m_TonePortaPeriodTarget;
 		const int Period = bGlissando ? m_GlissandoPeriod : GetPeriod();
 
 		return FMax(1, Period + GetPeriodAdd() + GetPeriodInstrumentAdd());
@@ -1074,7 +1081,25 @@ public:
 	void InitTonePorta(int Period, int Speed)
 	{
 		if (Period)
-			m_TonePortaPeriod = Period;
+		{
+			if (Period != GetPeriod())
+			{
+				m_TonePortaPeriod = GetPeriod() != 0 ? GetPeriod() : Period;
+				m_TonePortaPeriodTarget = Period;
+			}
+			else
+			{
+				m_TonePortaPeriod = 0;
+				m_TonePortaPeriodTarget = 0;
+			}
+		}
+		else if (m_TonePortaPeriod != GetPeriod())
+		{
+			if (m_TonePortaPeriod == m_TonePortaPeriodTarget)
+				m_TonePortaPeriod = FMin(m_TonePortaPeriodTarget, GetPeriod());
+			else
+				m_TonePortaPeriod = FMax(m_TonePortaPeriodTarget, GetPeriod());
+		}
 
 		if (Speed)
 			m_TonePortaSpeed = Speed << 2;
@@ -1088,23 +1113,24 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTonePorta()
 	{
-		if (m_TonePortaPeriod > 0)
+		if (m_TonePortaPeriodTarget > 0)
 		{
-			if (GetPeriod() < m_TonePortaPeriod)
+			if (m_TonePortaPeriod < m_TonePortaPeriodTarget)
 			{
-				RaisePeriod(m_TonePortaSpeed);
+				m_TonePortaPeriod += m_TonePortaSpeed;
 
-				if (GetPeriod() > m_TonePortaPeriod)
-					SetPeriod(m_TonePortaPeriod);
+				if (m_TonePortaPeriod > m_TonePortaPeriodTarget)
+					m_TonePortaPeriod = m_TonePortaPeriodTarget;
 			}
-			else if (GetPeriod() > m_TonePortaPeriod)
+			else if (m_TonePortaPeriod > m_TonePortaPeriodTarget)
 			{
-				LowerPeriod(m_TonePortaSpeed);
+				m_TonePortaPeriod -= m_TonePortaSpeed;
 
-				if (GetPeriod() < m_TonePortaPeriod)
-					SetPeriod(m_TonePortaPeriod);
+				if (m_TonePortaPeriod < m_TonePortaPeriodTarget)
+					m_TonePortaPeriod = m_TonePortaPeriodTarget;
 			}
-	
+
+			SetPeriod(m_TonePortaPeriod);	
 			UpdateGlissando();
 		}
 	}
@@ -1115,7 +1141,7 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateGlissando()
 	{
-		if (m_GlissandoControl && GetPeriod() != m_TonePortaPeriod)
+		if (m_GlissandoControl)
 		{
 			const int Period = GetPeriod();
 
@@ -1247,11 +1273,9 @@ public:
 				case 0:
 					SetPeriodAdd(0);
 					break;
-
 				case 1:
 					SetPeriodAdd(-(Note0 << 6));
 					break;
-
 				case 2:
 					SetPeriodAdd(-(Note1 << 6));
 					break;
@@ -1264,11 +1288,9 @@ public:
 				case 0:
 					SetPeriodAdd(0);
 					break;
-
 				case 1:
 					SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(GetPeriod(), Note0) - GetPeriod());
 					break;
-
 				case 2:
 					SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(GetPeriod(), Note1) - GetPeriod());
 					break;
@@ -1578,6 +1600,7 @@ private:
 	int16 m_PortaDownSpeed;
 	int16 m_TonePortaSpeed;
 	int16 m_TonePortaPeriod;
+	int16 m_TonePortaPeriodTarget;
 	int16 m_GlissandoPeriod;
 	uint8 m_FinePortaUpSpeed;
 	uint8 m_FinePortaDownSpeed;
