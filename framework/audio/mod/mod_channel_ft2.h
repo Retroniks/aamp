@@ -221,11 +221,6 @@ public:
 
 				m_TrigPeriod = Period;
 				m_GlissandoCachedNote = AbsoluteNoteNumber;
-
-				////if (m_TonePortaPeriod > Period)
-				////if (m_TonePortaPeriod != m_TonePortaPeriodTarget || m_TonePortaPeriod > Period)
-				//if (m_TonePortaPeriod == m_TonePortaPeriodTarget)
-				//	m_TonePortaPeriod = Period;
 			}
 
 			return Period;
