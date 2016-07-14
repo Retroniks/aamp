@@ -135,11 +135,12 @@ public:
 	// ----------------------------------------------------------------
 	int HandleNewNote()
 	{
-		// Effects
-		if (m_VibratoControl < 4)
+		// Retrig vibrato wave form
+		if (!(m_VibratoControl & 4))
 			m_VibratoPosition = 32;
 
-		if (m_TremoloControl < 4)
+		// Retrig tremolo wave form
+		if (!(m_TremoloControl & 4))
 			m_TremoloPosition = 32;
 
 		// Period & Sample

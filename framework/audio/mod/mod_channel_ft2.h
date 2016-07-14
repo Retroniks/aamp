@@ -880,7 +880,7 @@ public:
 	// ----------------------------------------------------------------
 	void ResetInstrument()
 	{
-		// Volume and Pan
+		// Volume and panning
 		SetVolumeAdd(0);
 
 		if (m_pSample)
@@ -891,11 +891,12 @@ public:
 				SetPanning(m_pSample->m_Panning);
 		}
 
-		// Wave control
-		if (m_VibratoControl < 4)
+		// Retrig vibrato wave form
+		if (!(m_VibratoControl & 4))
 			m_VibratoPosition = 32;
 
-		if (m_TremoloControl < 4)
+		// Retrig tremolo wave form
+		if (!(m_TremoloControl & 4))
 			m_TremoloPosition = 32;
 
 		// Effects

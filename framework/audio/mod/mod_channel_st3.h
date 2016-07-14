@@ -131,11 +131,12 @@ public:
 			return 0;
 		}
 
-		// Effects
-		if (m_VibratoControl < 4)
+		// Retrig vibrato wave form
+		if (!(m_VibratoControl & 4))
 			m_VibratoPosition = 0;
 
-		if (m_TremoloControl < 4)
+		// Retrig tremolo wave form
+		if (!(m_TremoloControl & 4))
 			m_TremoloPosition = 0;
 
 		// Period & Sample
