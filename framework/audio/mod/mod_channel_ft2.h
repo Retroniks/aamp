@@ -739,10 +739,6 @@ public:
 
 		if (rPosition >= TableSize)
 			rPosition = TableSize - 1;
-
-		// Loop End
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
-			rPosition = LoopStart;
 	}
 
 	// ----------------------------------------------------------------
@@ -759,6 +755,10 @@ public:
 		const uint8* pTable		= m_pInstrument->m_PanningEnvelope.m_pTable;
 
 		uint16& rPosition		= m_InstPanEnvelopePosition;
+
+		// Loop End
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
+			rPosition = LoopStart;
 
 		// Update panning
 		const uint8 EnvelopePanning = pTable[rPosition];
@@ -779,10 +779,6 @@ public:
 
 		if (rPosition >= TableSize)
 			rPosition = TableSize - 1;
-
-		// Loop End
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition >= LoopEnd)
-			rPosition = LoopStart;
 	}
 
 	// ----------------------------------------------------------------
