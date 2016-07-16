@@ -1044,6 +1044,7 @@ public:
 	void UpdatePortaUp()
 	{
 		LowerPeriod(m_PortaUpSpeed);
+		SetPeriodAdd(0); // Disables volume column vibrato
 	}
 
 	// ----------------------------------------------------------------
@@ -1065,8 +1066,8 @@ public:
 	// ----------------------------------------------------------------
 	void UpdatePortaDown()
 	{
-		// FIXME: this doesn't sound exactly like FT2 when sliding over variable type limits
 		RaisePeriod(m_PortaDownSpeed);
+		SetPeriodAdd(0); // Disables volume column vibrato
 	}
 
 	// ----------------------------------------------------------------
