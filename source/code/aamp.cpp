@@ -1068,7 +1068,7 @@ void AMoudlePlayer::PrintPlayback()
 			// Voice pan and volume from 0 to 128
 			const auto ChannelInfo = m_Player->GetChannelInfo(iChannel);
 			VoicePan128 = ChannelInfo.m_Panning + 64;
-			VoiceVolume128 = ChannelInfo.m_pVoice != nullptr ? ChannelInfo.m_Volume : 0;
+			VoiceVolume128 = ChannelInfo.m_pVoice != nullptr ? (ChannelInfo.m_Volume >> 5) : 0;
 		}
 		m_Player->Unlock();
 
@@ -1222,7 +1222,7 @@ void AMoudlePlayer::RunTestMode()
 						Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
 						break;
 					case FModuleEvent::VOLUME:
-						Channels[Event.m_iChannel].m_Volume = Event.m_Parameter0;
+						Channels[Event.m_iChannel].m_Volume = Event.m_Parameter0 >> 5;
 						break;
 					case FModuleEvent::PANNING:
 						Channels[Event.m_iChannel].m_Panning = Event.m_Parameter0;
