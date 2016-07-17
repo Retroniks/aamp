@@ -789,7 +789,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputeFinalVolume() const override
 	{
-		return m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 21;
+		return m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
 	}
 
 	// ----------------------------------------------------------------

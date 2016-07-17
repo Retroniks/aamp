@@ -185,9 +185,9 @@ void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFra
 	{
 		if (!m_bMuted)
 		{
-			const int ChannelVolume = ComputeFinalVolume();					// 0 - 64
+			const int ChannelVolume = ComputeFinalVolume();					// 0 - 4096
 			const int GlobalVolume = pFlow->GetGlobalVolume();				// 0 - 64
-			const int VoiceVolume = GlobalVolume * ChannelVolume >> 5;		// 0 - 128
+			const int VoiceVolume = GlobalVolume * ChannelVolume >> 6;		// 0 - 4096
 
 			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, VoiceVolume, 0));
 		}

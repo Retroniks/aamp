@@ -26,9 +26,9 @@ public:
 	// Called every time tick is > 0
 	virtual void ProcessEffects(FModuleFlowState*) pure;
 
-	// Compute final volume
+	// Compute final volume (0 - 4096)
 	virtual int ComputeFinalVolume() const pure;
-	// Compute final panning
+	// Compute final panning (0 - 255)
 	virtual int ComputeFinalPanning() const pure;
 	// Compute frequency from current period
 	virtual int ComputeFinalFrequency() const pure;

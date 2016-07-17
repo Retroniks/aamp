@@ -368,7 +368,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputeFinalVolume() const override
 	{
-		return FClamp(GetVolume() + GetVolumeAdd(), 0, 64);
+		return FClamp(GetVolume() + GetVolumeAdd(), 0, 64) << 6;
 	}
 
 	// ----------------------------------------------------------------
