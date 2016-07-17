@@ -166,10 +166,10 @@ public:
 	{
 		ResetPeriodAdd();
 
-		const uint8 Effect			= m_Note.m_Effect;
-		const uint8 EffectParam		= m_Note.m_EffectParam;
-		const uint8 EffectParam0	= EffectParam >> 4;
-		const uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 Effect = m_Note.m_Effect;
+		const uint8 EffectParam = m_Note.m_EffectParam;
+		const uint8 EffectParam0 = EffectParam >> 4;
+		const uint8 EffectParam1 = EffectParam & 0xF;
 
 		if (Effect == 0 && EffectParam == 0)
 			return;

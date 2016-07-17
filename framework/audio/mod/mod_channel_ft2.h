@@ -237,17 +237,17 @@ public:
 	{
 		ResetPeriodAdd();
 
-		const uint8 Effect			= m_Note.m_Effect;
-		const uint8 EffectParam		= m_Note.m_EffectParam;
-		const uint8 EffectParam0	= EffectParam >> 4;
-		const uint8 EffectParam1	= EffectParam & 0xF;
-		const uint8 VolumeColumn	= m_Note.m_VolumeColumn;
+		const uint8 Effect = m_Note.m_Effect;
+		const uint8 EffectParam = m_Note.m_EffectParam;
+		const uint8 EffectParam0 = EffectParam >> 4;
+		const uint8 EffectParam1 = EffectParam & 0xF;
+		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 
 		if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
 			SetVolume(VolumeColumn - 0x10);
 		else if (VolumeColumn)
 		{
-			int VolumeColumnParam = VolumeColumn & 0xF;
+			const int VolumeColumnParam = VolumeColumn & 0xF;
 
 			switch (VolumeColumn >> 4)
 			{
