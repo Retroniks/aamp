@@ -327,6 +327,8 @@ public:
 					else
 						InitVolumeSlide(pFlow, -DownSpeed, true);
 
+					if (m_Note.m_Effect == EFFECT_VOLSLIDE_TONE_PORTA)
+						InitTonePorta(Period, 0);
 					break;
 				}
 
