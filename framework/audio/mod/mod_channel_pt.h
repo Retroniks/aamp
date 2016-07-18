@@ -89,7 +89,7 @@ public:
 		if (IsNoteDelay())
 			return;
 
-		int Period = 0;
+		int NotePeriod = 0;
 
 		// Instrument number
 		if (m_Note.m_iInstrument != -1)
@@ -97,14 +97,14 @@ public:
 
 		// Note number
 		if (m_Note.m_NoteNumber != -1 && m_iLastInstrument != -1)
-			Period = HandleNewNote();
+			NotePeriod = HandleNewNote();
 
 		// Reset instrument
 		if (m_Note.m_iInstrument != -1)
 			ResetInstrument();
 
 		// Effects
-		InitEffects(pFlow, Period);
+		InitEffects(pFlow, NotePeriod);
 	}
 
 	// ----------------------------------------------------------------
@@ -144,25 +144,25 @@ public:
 			m_TremoloPosition = 32;
 
 		// Period & Sample
-		const int Period = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
+		const int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
 
 		if (!IsTonePortamento())
 		{
-			SetPeriod(Period);
+			SetPeriod(NotePeriod);
 			SetPeriodAdd(0);
 
 			if (IsValidInstrument(m_iLastInstrument))
 				RetrigVoice();
 		}
 
-		return Period;
+		return NotePeriod;
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ----------------------------------------------------------------
-	void InitEffects(FModuleFlowState* pFlow, int Period)
+	void InitEffects(FModuleFlowState* pFlow, int NotePeriod)
 	{
 		ResetPeriodAdd();
 
@@ -177,7 +177,7 @@ public:
 		switch (m_Note.m_Effect)
 		{
 			case EFFECT_TONE_PORTA:
-				InitTonePorta(Period, EffectParam);
+				InitTonePorta(NotePeriod, EffectParam);
 				break;
 
 			case EFFECT_VIBRATO:
@@ -501,10 +501,10 @@ public:
 	// Function:	InitTonePorta
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTonePorta(int Period, int Speed)
+	void InitTonePorta(int NotePeriod, int Speed)
 	{
-		if (Period)
-			m_TonePortaPeriod = Period;
+		if (NotePeriod)
+			m_TonePortaPeriod = NotePeriod;
 
 		if (Speed)
 			m_TonePortaSpeed = Speed;

@@ -97,7 +97,7 @@ public:
 		if (IsNoteDelay())
 			return;
 
-		int Period = 0;
+		int NotePeriod = 0;
 
 		// Instrument number
 		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
@@ -112,10 +112,10 @@ public:
 
 		// Note number
 		if (m_Note.m_NoteNumber != -1 && m_iLastInstrument != -1)
-			Period = HandleNewNote();
+			NotePeriod = HandleNewNote();
 
 		// Effects
-		InitEffects(pFlow, Period);
+		InitEffects(pFlow, NotePeriod);
 	}
 
 	// ----------------------------------------------------------------
@@ -140,24 +140,24 @@ public:
 			m_TremoloPosition = 0;
 
 		// Period & Sample
-		int Period = 0;
+		int NotePeriod = 0;
 
 		if (m_pSample)
 		{
 			// Calculate period value from note number and finetune
-			Period = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
+			NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
 
 			if (!IsTonePortamento() || GetPeriod() == 0)
 			{
-				SetPeriod(Period);
+				SetPeriod(NotePeriod);
 				if (!m_bKeyOff)
 					RetrigVoice();
 
-				m_TrigPeriod = Period;
+				m_TrigPeriod = NotePeriod;
 			}
 		}
 
-		return Period;
+		return NotePeriod;
 	}
 
 	// ----------------------------------------------------------------

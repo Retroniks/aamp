@@ -137,7 +137,7 @@ public:
 		if (IsNoteDelay())
 			return;
 
-		int Period = 0;
+		int NotePeriod = 0;
 
 		// Instrument number
 		if (m_Note.m_iInstrument != -1)
@@ -145,7 +145,7 @@ public:
 
 		// Note number
 		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF)
-			Period = HandleNewNote();
+			NotePeriod = HandleNewNote();
 
 		// Handle Key Off
 		if (IsKeyOff())
@@ -169,7 +169,7 @@ public:
 			ResetInstrument();
 
 		// Effects
-		InitEffects(pFlow, Period);
+		InitEffects(pFlow, NotePeriod);
 	}
 
 	// ----------------------------------------------------------------
@@ -207,23 +207,23 @@ public:
 		if (m_pSample)
 		{
 			const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_Note.m_NoteNumber);
-			const int Period = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
+			const int NotePeriod = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
 
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
-				return Period;
+				return NotePeriod;
 
 			if (!bTonePorta)
 			{
 				// Trig note
-				SetPeriod(Period);
+				SetPeriod(NotePeriod);
 				SetPeriodAdd(0);
 				RetrigVoice();
 
-				m_TrigPeriod = Period;
+				m_TrigPeriod = NotePeriod;
 				m_GlissandoCachedNote = AbsoluteNoteNumber;
 			}
 
-			return Period;
+			return NotePeriod;
 		}
 
 		return ComputeNotePeriod(m_Note.m_NoteNumber, m_LastFineTune);
@@ -233,7 +233,7 @@ public:
 	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ----------------------------------------------------------------
-	void InitEffects(FModuleFlowState* pFlow, int Period)
+	void InitEffects(FModuleFlowState* pFlow, int NotePeriod)
 	{
 		ResetPeriodAdd();
 
@@ -288,7 +288,7 @@ public:
 					break;
 
 				case VOLCOL_TONE_PORTA:
-					InitTonePorta(Period, VolumeColumnParam << 4);
+					InitTonePorta(NotePeriod, VolumeColumnParam << 4);
 					break;
 			}
 		}
@@ -306,7 +306,7 @@ public:
 					break;
 
 				case EFFECT_TONE_PORTA:
-					InitTonePorta(Period, EffectParam);
+					InitTonePorta(NotePeriod, EffectParam);
 					break;
 
 				case EFFECT_VIBRATO:
@@ -328,7 +328,7 @@ public:
 						InitVolumeSlide(pFlow, -DownSpeed, true);
 
 					if (m_Note.m_Effect == EFFECT_VOLSLIDE_TONE_PORTA)
-						InitTonePorta(Period, 0);
+						InitTonePorta(NotePeriod, 0);
 					break;
 				}
 
@@ -1076,14 +1076,14 @@ public:
 	// Function:	InitTonePorta
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTonePorta(int Period, int Speed)
+	void InitTonePorta(int NotePeriod, int Speed)
 	{
-		if (Period)
+		if (NotePeriod)
 		{
-			if (Period != GetPeriod())
+			if (NotePeriod != GetPeriod())
 			{
-				m_TonePortaPeriod = GetPeriod() != 0 ? GetPeriod() : Period;
-				m_TonePortaPeriodTarget = Period;
+				m_TonePortaPeriod = GetPeriod() != 0 ? GetPeriod() : NotePeriod;
+				m_TonePortaPeriodTarget = NotePeriod;
 			}
 			else
 			{
