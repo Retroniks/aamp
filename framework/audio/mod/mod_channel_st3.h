@@ -63,6 +63,7 @@ public:
 		m_TrigPeriod = -1;
 		m_LastEffectParam = 0;
 		m_TonePortaPeriod = 0;
+		m_TonePortaSpeed = 0;
 		m_GlissandoControl = 0;
 		m_VibratoPosition = 0;
 		m_VibratoControl = 0;
@@ -127,7 +128,9 @@ public:
 		const bool bKeyOff = m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF;
 		if (bKeyOff)
 		{
-			OnKeyOff();
+			m_bKeyOff = true;
+			m_TrigPeriod = m_TonePortaPeriod = ComputeNotePeriod(0, GetFineTune());
+			StopVoice();
 			return 0;
 		}
 
@@ -139,13 +142,10 @@ public:
 		if (!(m_TremoloControl & 4))
 			m_TremoloPosition = 0;
 
-		// Period & Sample
-		int NotePeriod = 0;
-
 		if (m_pSample)
 		{
 			// Calculate period value from note number and finetune
-			NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
+			int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
 
 			if (!IsTonePortamento() || GetPeriod() == 0)
 			{
@@ -154,10 +154,13 @@ public:
 					RetrigVoice();
 
 				m_TrigPeriod = NotePeriod;
+				m_TonePortaPeriod = 0;
 			}
+
+			return NotePeriod;
 		}
 
-		return NotePeriod;
+		return 0;
 	}
 
 	// ----------------------------------------------------------------
@@ -214,7 +217,7 @@ public:
 				break;
 
 			case EFFECT_TONE_PORTA:
-				InitTonePorta(NotePeriod);
+				InitTonePorta(NotePeriod, EffectParam);
 				break;
 
 			case EFFECT_VIBRATO:
@@ -667,10 +670,13 @@ public:
 	// Function:	InitTonePorta
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTonePorta(int NotePeriod)
+	void InitTonePorta(int NotePeriod, int Speed)
 	{
 		if (NotePeriod)
 			m_TonePortaPeriod = NotePeriod;
+
+		if (Speed && GetPeriod() > 0)
+			m_TonePortaSpeed = Speed << 2;
 	}
 
 	// ----------------------------------------------------------------
@@ -683,14 +689,14 @@ public:
 		{
 			if (GetPeriod() < m_TonePortaPeriod)
 			{
-				RaisePeriod(m_LastEffectParam << 2);
+				RaisePeriod(m_TonePortaSpeed);
 
 				if (GetPeriod() > m_TonePortaPeriod)
 					SetPeriod(m_TonePortaPeriod);
 			}
 			else if (GetPeriod() > m_TonePortaPeriod)
 			{
-				LowerPeriod(m_LastEffectParam << 2);
+				LowerPeriod(m_TonePortaSpeed);
 
 				if (GetPeriod() < m_TonePortaPeriod)
 					SetPeriod(m_TonePortaPeriod);
@@ -999,16 +1005,6 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	OnKeyOff
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void OnKeyOff()
-	{
-		m_bKeyOff = true;
-		StopVoice();
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	IsTonePortamento
 	// Description: N/A
 	// ----------------------------------------------------------------
@@ -1054,6 +1050,7 @@ private:
 	int32 m_SampleOffset;
 	int16 m_TrigPeriod;
 	int16 m_TonePortaPeriod;
+	int16 m_TonePortaSpeed;
 	uint8 m_LastEffectParam;
 	uint8 m_GlissandoControl;
 	uint8 m_VibratoPosition;
