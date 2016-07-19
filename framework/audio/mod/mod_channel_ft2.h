@@ -314,6 +314,7 @@ public:
 					break;
 
 				case EFFECT_VOLSLIDE_TONE_PORTA:
+					InitTonePorta(NotePeriod, 0);
 				case EFFECT_VOLSLIDE_VIBRATO:
 				case EFFECT_VOLUME_SLIDE:
 				{
@@ -326,9 +327,6 @@ public:
 						InitVolumeSlide(pFlow, UpSpeed, true);
 					else
 						InitVolumeSlide(pFlow, -DownSpeed, true);
-
-					if (m_Note.m_Effect == EFFECT_VOLSLIDE_TONE_PORTA)
-						InitTonePorta(NotePeriod, 0);
 					break;
 				}
 
