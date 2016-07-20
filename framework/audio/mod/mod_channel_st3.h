@@ -112,7 +112,7 @@ public:
 		}
 
 		// Note number
-		if (m_Note.m_NoteNumber != -1 && m_iLastInstrument != -1)
+		if (m_Note.m_NoteNumber != -1)
 			NotePeriod = HandleNewNote();
 
 		// Effects
@@ -135,32 +135,27 @@ public:
 		}
 
 		// Retrig vibrato wave form
-		if (!(m_VibratoControl & 4))
+		//if (!(m_VibratoControl & 4))
 			m_VibratoPosition = 0;
 
 		// Retrig tremolo wave form
-		if (!(m_TremoloControl & 4))
+		//if (!(m_TremoloControl & 4))
 			m_TremoloPosition = 0;
 
-		if (m_pSample)
+		// Calculate period value from note number and finetune
+		const int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
+
+		if (!IsTonePortamento() || GetPeriod() == 0)
 		{
-			// Calculate period value from note number and finetune
-			int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
+			SetPeriod(NotePeriod);
+			if (!m_bKeyOff)
+				RetrigVoice();
 
-			if (!IsTonePortamento() || GetPeriod() == 0)
-			{
-				SetPeriod(NotePeriod);
-				if (!m_bKeyOff)
-					RetrigVoice();
-
-				m_TrigPeriod = NotePeriod;
-				m_TonePortaPeriod = 0;
-			}
-
-			return NotePeriod;
+			m_TrigPeriod = NotePeriod;
+			m_TonePortaPeriod = 0;
 		}
 
-		return 0;
+		return NotePeriod;
 	}
 
 	// ----------------------------------------------------------------
@@ -1037,13 +1032,14 @@ public:
 	// Function:	GetFineTune
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int32 GetFineTune() const
+	int GetFineTune() const
 	{
-		// Set Finetune Command
 		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
 			return FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParam1()];
-		else
+		else if (m_pSample)
 			return m_pSample->m_FineTune;
+		else
+			return 8363;
 	}
 
 private:
