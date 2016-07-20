@@ -1034,9 +1034,9 @@ public:
 	// ----------------------------------------------------------------
 	int GetFineTune() const
 	{
-		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
+		/*if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
 			return FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParam1()];
-		else if (m_pSample)
+		else*/ if (m_pSample)
 			return m_pSample->m_FineTune;
 		else
 			return 8363;
