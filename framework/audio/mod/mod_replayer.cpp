@@ -142,7 +142,10 @@ void FModuleFlowState::SetGlobalVolume(int GlobalVolume)
 	if (GlobalVolume != m_GlobalVolume)
 	{
 		m_GlobalVolume = GlobalVolume;
-		m_GlobalMixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
+
+		// Global volume is deferred in ST3
+		if (!m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
+			m_GlobalMixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
 	}
 }
 

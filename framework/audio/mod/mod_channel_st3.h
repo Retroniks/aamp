@@ -290,11 +290,6 @@ public:
 			case EFFECT_FINE_VIBRATO:
 				InitVibrato(EffectParam0, EffectParam1);
 				break;
-
-			case EFFECT_SET_GLOBAL_VOLUME:
-				// TODO
-				pFlow->SetGlobalVolume(EffectParam);
-				break;
 		}
 
 		// 0 Volume Optimization
@@ -398,6 +393,11 @@ public:
 
 			case EFFECT_FINE_VIBRATO:
 				UpdateFineVibrato();
+				break;
+
+			case EFFECT_SET_GLOBAL_VOLUME:
+				if (Tick == 1)
+					pFlow->SetGlobalVolume(EffectParam);
 				break;
 		}
 	}

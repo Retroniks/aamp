@@ -53,6 +53,10 @@ void FModuleChannel::Initialize(const FModuleSong* pSong, int iChannel)
 // ----------------------------------------------------------------
 void FModuleChannel::RetrigVoice()
 {
+	// Global volume is deferred in ST3. This will include any changes to global volume.
+	if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
+		m_MixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
+
 	m_MixerChanges |= F_MOD_MIXERCHANGE_RETRIG;
 	m_MixerChanges &= ~F_MOD_MIXERCHANGE_STOP;
 	m_bPlaying = true;
@@ -80,7 +84,8 @@ void FModuleChannel::StopVoice()
 void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFrame& rFrame)
 {
 #ifdef F_CONFIG_DEBUG
-	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
+	// Good way to detect mixer state bugs, but it breaks global volume in ST3 which is broken by design
+//	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
 #endif
 
 	// Period
