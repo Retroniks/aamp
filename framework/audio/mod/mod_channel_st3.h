@@ -60,10 +60,12 @@ public:
 	// ----------------------------------------------------------------
 	FModuleChannel_ST3()
 	{
+		m_LastC4Frequency = 8363;
+		m_SampleOffset = 0;
 		m_TrigPeriod = -1;
-		m_LastEffectParam = 0;
 		m_TonePortaPeriod = 0;
 		m_TonePortaSpeed = 0;
+		m_LastEffectParam = 0;
 		m_GlissandoControl = 0;
 		m_VibratoPosition = 0;
 		m_VibratoControl = 0;
@@ -71,7 +73,6 @@ public:
 		m_VibratoDepth = 0;
 		m_TremoloPosition = 0;
 		m_TremoloControl = 0;
-		m_SampleOffset = 0;
 		m_RetrigTick = 0;
 		m_TremorTick = 0;
 		m_0VolOptimization = 0;
@@ -101,11 +102,15 @@ public:
 		int NotePeriod = 0;
 
 		// Instrument number
-		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
+		if (m_Note.m_iInstrument != -1)
 		{
 			m_iLastInstrument = m_Note.m_iInstrument;
-			SetActiveInstrumentSample(m_iLastInstrument, 0);
-			ResetInstrument();
+
+			if (IsValidInstrument(m_iLastInstrument))
+			{
+				SetActiveInstrumentSample(m_iLastInstrument, 0);
+				ResetInstrument();
+			}
 		}
 
 		// Note number
@@ -126,8 +131,11 @@ public:
 		if (bKeyOff)
 		{
 			m_bKeyOff = true;
-			m_TrigPeriod = m_TonePortaPeriod = ComputeNotePeriod(0, GetFineTune());
+			m_TrigPeriod = m_TonePortaPeriod = ComputeNotePeriod(0, m_LastC4Frequency);
+
+			ClearActiveInstrumentSample();
 			StopVoice();
+
 			return 0;
 		}
 
@@ -139,14 +147,17 @@ public:
 		//if (!(m_TremoloControl & 4))
 			m_TremoloPosition = 0;
 
-		// Calculate period value from note number and finetune
-		const int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
+		// Calculate period value from note number and C4 frequency
+		const int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, m_LastC4Frequency);
 
 		if (!IsTonePortamento() || GetPeriod() == 0)
 		{
-			SetPeriod(NotePeriod);
-			if (!m_bKeyOff)
-				RetrigVoice();
+			if (m_iLastInstrument != -1)
+			{
+				SetPeriod(NotePeriod);
+				if (!m_bKeyOff)
+					RetrigVoice();
+			}
 
 			m_TrigPeriod = NotePeriod;
 			m_TonePortaPeriod = 0;
@@ -280,6 +291,7 @@ public:
 				break;
 
 			case EFFECT_SET_GLOBAL_VOLUME:
+				// TODO
 				pFlow->SetGlobalVolume(EffectParam);
 				break;
 		}
@@ -432,9 +444,9 @@ public:
 	// Function:	ComputeNotePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int ComputeNotePeriod(int Note, int FineTune) const
+	int ComputeNotePeriod(int Note, int C4Frequency) const
 	{
-		return (8363 * 16 * FModuleUtil::ms_aS3MPeriodTable[Note % 12] >> (Note / 12)) / FineTune;
+		return (8363 * 16 * FModuleUtil::ms_aS3MPeriodTable[Note % 12] >> (Note / 12)) / C4Frequency;
 	}
 
 	// ----------------------------------------------------------------
@@ -472,15 +484,18 @@ public:
 	// ----------------------------------------------------------------
 	void ResetInstrument()
 	{
-		if (m_bKeyOff)
-			RetrigVoice();
-
 		SetMuted(false);
 		SetVolumeAdd(0);
 
 		if (GetActiveSample())
+		{
 			SetVolume(GetActiveSample()->m_Volume);
+			m_LastC4Frequency = (uint16)GetActiveSample()->m_FineTune;
+		}
 
+		if (m_bKeyOff && GetPeriod() > 0)
+			RetrigVoice();
+		
 		m_bKeyOff = false;
 	}
 
@@ -1025,22 +1040,9 @@ public:
 		return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF;
 	}
 
-	// ----------------------------------------------------------------
-	// Function:	GetFineTune
-	// Description: N/A
-	// ----------------------------------------------------------------
-	int GetFineTune() const
-	{
-		/*if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
-			return FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParam1()];
-		else*/ if (GetActiveSample())
-			return GetActiveSample()->m_FineTune;
-		else
-			return 8363;
-	}
-
 private:
 	int32 m_SampleOffset;
+	uint16 m_LastC4Frequency;
 	int16 m_TrigPeriod;
 	int16 m_TonePortaPeriod;
 	int16 m_TonePortaSpeed;
