@@ -202,7 +202,8 @@ public:
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				pFlow->SetPatternBreak(EffectParam0 * 10 + EffectParam1);
+				if (EffectParam < 0x64)
+					pFlow->SetPatternBreak(EffectParam0 * 10 + EffectParam1);
 				break;
 
 			case EFFECT_VOLSLIDE_VIBRATO:
