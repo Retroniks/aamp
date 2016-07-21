@@ -20,8 +20,9 @@ FModuleChannel::FModuleChannel()
 	m_pSample = nullptr;
 	m_pInstrument = nullptr;
 	m_iChannel = 0;
-	m_iLastSample = -1;
 	m_iLastInstrument = -1;
+	m_iActiveInstrument = -1;
+	m_iActiveSample = -1;
 	m_PrevEffect = 0;
 	m_PrevEffectParam = 0;
 	m_TrigPosition = 0;
@@ -70,6 +71,63 @@ void FModuleChannel::StopVoice()
 	}
 
 	m_MixerChanges &= ~F_MOD_MIXERCHANGE_RETRIG;
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyMixerChanges
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFrame& rFrame)
+{
+#ifdef F_CONFIG_DEBUG
+	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
+#endif
+
+	// Period
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_PERIOD && m_Period > 0)
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RATE, m_iChannel, ComputeFinalFrequency(), 0));
+
+	// Volume
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_VOLUME)
+	{
+		if (!m_bMuted)
+		{
+			const int ChannelVolume = ComputeFinalVolume();					// 0 - 4096
+			const int GlobalVolume = pFlow->GetGlobalVolume();				// 0 - 64
+			const int VoiceVolume = GlobalVolume * ChannelVolume >> 6;		// 0 - 4096
+
+			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, VoiceVolume, 0));
+		}
+		else
+			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, 0, 0));
+	}
+
+	// Panning
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_PANNING)
+	{
+		const int ChannelPanning = ComputeFinalPanning();					// 0 - 255
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::PANNING, m_iChannel, ChannelPanning, 0));
+	}
+
+	// Retrig
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_RETRIG && m_pSample)
+	{
+		F_ASSERT(!(m_MixerChanges & F_MOD_MIXERCHANGE_STOP));
+
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::SAMPLE, m_iChannel, m_iActiveInstrument, m_iActiveSample));
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::START, m_iChannel, m_TrigPosition, 0));
+
+		m_TrigPosition = 0;
+	}
+
+	// Stop
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_STOP)
+	{
+		F_ASSERT(!(m_MixerChanges & F_MOD_MIXERCHANGE_RETRIG));
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::STOP, m_iChannel, m_TrigPosition, 0));
+	}
+
+	m_MixerChanges = 0;
 }
 
 // ----------------------------------------------------------------
@@ -167,58 +225,45 @@ void FModuleChannel::SetPeriodInstrumentAdd(int Add)
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyMixerChanges
+// Function:	SetActiveInstrumentSample
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFrame& rFrame)
+void FModuleChannel::SetActiveInstrumentSample(int iInstrument, int iSample)
 {
-#ifdef F_CONFIG_DEBUG
-	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
-#endif
+	F_ASSERT(m_pSong->IsValidInstrument(iInstrument));
+	F_ASSERT(m_pSong->GetInstrument(iInstrument).IsValidSample(iSample));
 
-	// Period
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_PERIOD && m_Period > 0)
-		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RATE, m_iChannel, ComputeFinalFrequency(), 0));
+	m_iActiveInstrument = iInstrument;
+	m_pInstrument = &m_pSong->GetInstrument(iInstrument);
 
-	// Volume
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_VOLUME)
-	{
-		if (!m_bMuted)
-		{
-			const int ChannelVolume = ComputeFinalVolume();					// 0 - 4096
-			const int GlobalVolume = pFlow->GetGlobalVolume();				// 0 - 64
-			const int VoiceVolume = GlobalVolume * ChannelVolume >> 6;		// 0 - 4096
+	m_iActiveSample = iSample;
+	m_pSample = &m_pInstrument->GetSample(iSample);
+}
 
-			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, VoiceVolume, 0));
-		}
-		else
-			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, 0, 0));
-	}
+// ----------------------------------------------------------------
+// Function:	SetActiveInstrumentSampleFromNote
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::SetActiveInstrumentSampleFromNote(int iInstrument, int Note)
+{
+	F_ASSERT(m_pSong->IsValidNote(iInstrument, Note));
 
-	// Panning
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_PANNING)
-	{
-		const int ChannelPanning = ComputeFinalPanning();					// 0 - 255
-		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::PANNING, m_iChannel, ChannelPanning, 0));
-	}
+	m_iActiveInstrument = iInstrument;
+	m_pInstrument = &m_pSong->GetInstrument(iInstrument);
 
-	// Retrig
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_RETRIG && m_pSample)
-	{
-		F_ASSERT(!(m_MixerChanges & F_MOD_MIXERCHANGE_STOP));
+	m_iActiveSample = m_pInstrument->GetSampleIndexForNote(Note);
+	m_pSample = &m_pInstrument->GetSample(m_iActiveSample);
+}
 
-		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::SAMPLE, m_iChannel, m_iLastInstrument, m_iLastSample));
-		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::START, m_iChannel, m_TrigPosition, 0));
+// ----------------------------------------------------------------
+// Function:	ClearActiveInstrumentSample
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::ClearActiveInstrumentSample()
+{
+	m_iActiveInstrument = -1;
+	m_iActiveSample = -1;
 
-		m_TrigPosition = 0;
-	}
-
-	// Stop
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_STOP)
-	{
-		F_ASSERT(!(m_MixerChanges & F_MOD_MIXERCHANGE_RETRIG));
-		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::STOP, m_iChannel, m_TrigPosition, 0));
-	}
-
-	m_MixerChanges = 0;
+	m_pInstrument = nullptr;
+	m_pSample = nullptr;
 }

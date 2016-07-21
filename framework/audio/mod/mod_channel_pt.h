@@ -116,17 +116,9 @@ public:
 		m_iLastInstrument = m_Note.m_iInstrument;
 
 		if (IsValidInstrument(m_iLastInstrument))
-		{
-			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
-			m_pSample = &m_pInstrument->GetSample(0);
-			m_iLastSample = 0;
-		}
+			SetActiveInstrumentSample(m_iLastInstrument, 0);
 		else
-		{
-			m_pInstrument = nullptr;
-			m_pSample = nullptr;
-			m_iLastSample = -1;
-		}
+			ClearActiveInstrumentSample();
 	}
 
 	// ----------------------------------------------------------------
@@ -434,8 +426,8 @@ public:
 		// Volume and Pan
 		SetVolumeAdd(0);
 
-		if (m_pSample)
-			SetVolume(m_pSample->m_Volume);
+		if (GetActiveSample())
+			SetVolume(GetActiveSample()->m_Volume);
 
 		if (!IsValidInstrument(m_iLastInstrument))
 			StopVoice();
@@ -565,7 +557,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
 	{
-		if (!m_pSample)
+		if (!GetActiveSample())
 			return;
 
 		const int Note0 = m_Note.GetEffectParam0();
@@ -669,16 +661,16 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample || m_Note.m_NoteNumber == -1)
+		if (!GetActiveSample() || m_Note.m_NoteNumber == -1)
 			return;
 
 		if (SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_LoopMode != FWaveform::LOOP_NONE)
+		if (GetActiveSample()->m_LoopMode != FWaveform::LOOP_NONE)
 		{
-			if (m_SampleOffset >= m_pSample->m_LoopEnd)
+			if (m_SampleOffset >= GetActiveSample()->m_LoopEnd)
 			{
 				StopVoice();
 				return;
@@ -686,7 +678,7 @@ public:
 		}
 
 		// Stop if >= Data Length
-		if (m_SampleOffset >= m_pSample->m_nSamples)
+		if (m_SampleOffset >= GetActiveSample()->m_nSamples)
 		{
 			StopVoice();
 			return;
@@ -755,8 +747,8 @@ public:
 		// Set Finetune Command
 		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
 			return m_Note.GetEffectParam1();
-		else if (m_pSample)
-			return m_pSample->m_FineTune;
+		else if (GetActiveSample())
+			return GetActiveSample()->m_FineTune;
 
 		return 0; // ?
 	}

@@ -61,6 +61,12 @@ public:
 	void SetPeriodInstrumentAdd(int);
 	// Set sample position to use when restarting voice
 	void SetTrigPosition(int Position) { m_TrigPosition = Position; }
+	// Set active instrument and sample
+	void SetActiveInstrumentSample(int iInstrument, int iSample);
+	// Set active instrument and sample from note number
+	void SetActiveInstrumentSampleFromNote(int iInstrument, int Note);
+	// Invalidate active instrument and sample
+	void ClearActiveInstrumentSample();
 
 	// Returns the volume
 	F_FORCEINLINE int GetVolume() const { return m_Volume; }
@@ -74,6 +80,10 @@ public:
 	F_FORCEINLINE int16 GetPeriodAdd() const { return m_PeriodAdd; }
 	// Returns the period instrument add
 	F_FORCEINLINE int16 GetPeriodInstrumentAdd() const { return m_PeriodInstAdd; }
+	// Returns a pointer to the active sample
+	const FModuleSample* GetActiveSample() const { return m_pSample; }
+	// Returns a pointer to the active instrument
+	const FModuleInstrument* GetActiveInstrument() const { return m_pInstrument; }
 
 	// Returns true if muted
 	F_FORCEINLINE bool IsMuted() const { return m_bMuted; }
@@ -86,17 +96,19 @@ public:
 
 protected:
 	const FModuleSong* m_pSong;				// Pointer to song
-	const FModuleSample* m_pSample;			// Active sample
-	const FModuleInstrument* m_pInstrument;	// Active instrument
 
 	FModuleNote m_Note;						// Current note
-	int16 m_iLastSample;					// Last sample number
 	int16 m_iLastInstrument;				// Last instrument number
 	uint8 m_PrevEffect;
 	uint8 m_PrevEffectParam;
 
 private:
+	const FModuleSample* m_pSample;			// Pointer to active sample
+	const FModuleInstrument* m_pInstrument;	// Pointer to active instrument
+
 	int32 m_TrigPosition;
+	int16 m_iActiveInstrument;				// Active instrument number
+	int16 m_iActiveSample;					// Active sample number
 	int16 m_Period;							// Current channel period
 	int16 m_PeriodAdd;						// Used by effects (vibrato & arpeggio)
 	int16 m_PeriodInstAdd;					// Used by instrument auto-vibrato
@@ -107,5 +119,4 @@ private:
 	sint8 m_VolumeAdd;						// Used by effects (tremolo)
 	bool m_bMuted;							// Channel is muted
 	bool m_bPlaying;						// Channel is playing
-
 };

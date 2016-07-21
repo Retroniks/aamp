@@ -104,10 +104,7 @@ public:
 		if (m_Note.m_iInstrument != -1 && IsValidInstrument(m_Note.m_iInstrument))
 		{
 			m_iLastInstrument = m_Note.m_iInstrument;
-			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
-			m_iLastSample = 0;
-			m_pSample = &m_pInstrument->GetSample(0);
-
+			SetActiveInstrumentSample(m_iLastInstrument, 0);
 			ResetInstrument();
 		}
 
@@ -481,8 +478,8 @@ public:
 		SetMuted(false);
 		SetVolumeAdd(0);
 
-		if (m_pSample)
-			SetVolume(m_pSample->m_Volume);
+		if (GetActiveSample())
+			SetVolume(GetActiveSample()->m_Volume);
 
 		m_bKeyOff = false;
 	}
@@ -522,7 +519,7 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateArpeggio(int Tick)
 	{
-		if (!m_pSample)
+		if (!GetActiveSample())
 			return;
 
 		const int Note0 = m_LastEffectParam >> 4;
@@ -841,21 +838,21 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample || m_Note.m_NoteNumber == -1)
+		if (!GetActiveSample() || m_Note.m_NoteNumber == -1)
 			return;
 
 		if (SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_LoopMode != FWaveform::LOOP_NONE)
+		if (GetActiveSample()->m_LoopMode != FWaveform::LOOP_NONE)
 		{
-			while (m_SampleOffset >= m_pSample->m_LoopEnd)
-				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;
+			while (m_SampleOffset >= GetActiveSample()->m_LoopEnd)
+				m_SampleOffset -= GetActiveSample()->m_LoopEnd - GetActiveSample()->m_LoopStart;
 
-			m_SampleOffset = FClamp(m_SampleOffset, 0u, m_pSample->m_nSamples);
+			m_SampleOffset = FClamp(m_SampleOffset, 0u, GetActiveSample()->m_nSamples);
 		}
-		else if (m_SampleOffset >= m_pSample->m_nSamples)
+		else if (m_SampleOffset >= GetActiveSample()->m_nSamples)
 		{
 			StopVoice();
 			return;
@@ -1036,8 +1033,8 @@ public:
 	{
 		/*if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
 			return FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParam1()];
-		else*/ if (m_pSample)
-			return m_pSample->m_FineTune;
+		else*/ if (GetActiveSample())
+			return GetActiveSample()->m_FineTune;
 		else
 			return 8363;
 	}

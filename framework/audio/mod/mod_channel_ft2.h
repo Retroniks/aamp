@@ -150,7 +150,7 @@ public:
 		// Handle Key Off
 		if (IsKeyOff())
 		{
-			if (m_pInstrument && !m_pInstrument->HasVolumeEnvelope())
+			if (GetActiveInstrument() && !GetActiveInstrument()->HasVolumeEnvelope())
 				SetVolume(0);
 
 			if (m_Note.m_iInstrument != -1)
@@ -159,7 +159,7 @@ public:
 			// Weird note delay behavior by FT2
 			if (pFlow->GetTick() > 0)
 			{
-				if (m_pInstrument && !m_pInstrument->HasVolumeEnvelope())
+				if (GetActiveInstrument() && !GetActiveInstrument()->HasVolumeEnvelope())
 					m_bKeyOff = true;
 			}
 			else
@@ -184,27 +184,26 @@ public:
 		{
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
 			{
+				ClearActiveInstrumentSample();
 				StopVoice();
 				return 0;
 			}
 
 			// Update instrument and sample
-			m_pInstrument = &m_pSong->GetInstrument(m_iLastInstrument);
-			m_iLastSample = m_pInstrument->GetSampleIndexForNote(m_Note.m_NoteNumber);
-			m_pSample = &m_pInstrument->GetSample(m_iLastSample);
+			SetActiveInstrumentSampleFromNote(m_iLastInstrument, m_Note.m_NoteNumber);
 
 			// Clamp envelope positions
-			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolumeEnvelope.m_TableSize - 1);
-			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanningEnvelope.m_TableSize - 1);
+			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, GetActiveInstrument()->m_VolumeEnvelope.m_TableSize - 1);
+			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, GetActiveInstrument()->m_PanningEnvelope.m_TableSize - 1);
 
 			// Update fine-tune
 			if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
 				m_LastFineTune = int8((m_Note.GetEffectParam1() << 4) - 128);
 			else
-				m_LastFineTune = int8(m_pSample->m_FineTune);
+				m_LastFineTune = int8(GetActiveSample()->m_FineTune);
 		}
 
-		if (m_pSample)
+		if (GetActiveSample())
 		{
 			const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_Note.m_NoteNumber);
 			const int NotePeriod = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
@@ -445,8 +444,8 @@ public:
 				}
 
 				case EFFECT_SET_ENVELOPE_POSITION:
-					if (m_pInstrument)
-						m_InstVolEnvelopePosition = FMin((int)EffectParam, m_pInstrument->m_VolumeEnvelope.m_TableSize - 1);
+					if (GetActiveInstrument())
+						m_InstVolEnvelopePosition = FMin((int)EffectParam, GetActiveInstrument()->m_VolumeEnvelope.m_TableSize - 1);
 					break;
 
 				case EFFECT_PANNING_SLIDE:
@@ -620,11 +619,12 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessInstrument()
 	{
-		if (!m_pInstrument)
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		if (!pInstrument)
 			return;
 
 		// Vibrato
-		if (m_pInstrument->m_Vibrato.m_Rate && m_pInstrument->m_Vibrato.m_Depth)
+		if (pInstrument->m_Vibrato.m_Rate && pInstrument->m_Vibrato.m_Depth)
 		{
 			ProcessInstrumentVibrato();
 		}
@@ -632,10 +632,10 @@ public:
 			SetPeriodInstrumentAdd(0);
 
 		// Volume Fade Out
-		if (m_bKeyOff && m_FadeOutVolume && m_pInstrument->m_FadeOut)
+		if (m_bKeyOff && m_FadeOutVolume && pInstrument->m_FadeOut)
 		{
-			if (m_FadeOutVolume > m_pInstrument->m_FadeOut)
-				m_FadeOutVolume -= m_pInstrument->m_FadeOut;
+			if (m_FadeOutVolume > pInstrument->m_FadeOut)
+				m_FadeOutVolume -= pInstrument->m_FadeOut;
 			else
 				m_FadeOutVolume = 0;
 
@@ -643,11 +643,11 @@ public:
 		}
 
 		// Volume Envelope
-		if (m_pInstrument->HasVolumeEnvelope())
+		if (pInstrument->HasVolumeEnvelope())
 			ProcessVolumeEnvelope();
 
 		// Panning Envelope
-		if (m_pInstrument->HasPanningEnvelope())
+		if (pInstrument->HasPanningEnvelope())
 			ProcessPanningEnvelope();
 	}
 
@@ -657,13 +657,14 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessInstrumentVibrato()
 	{
-		const int VibDepth = m_pInstrument->m_Vibrato.m_Depth;
-		const int VibSweep = m_pInstrument->m_Vibrato.m_Sweep;
-		const int VibRate  = m_pInstrument->m_Vibrato.m_Rate;
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const int VibDepth = pInstrument->m_Vibrato.m_Depth;
+		const int VibSweep = pInstrument->m_Vibrato.m_Sweep;
+		const int VibRate  = pInstrument->m_Vibrato.m_Rate;
 
 		int Depth = 0;
 
-		switch (m_pInstrument->m_Vibrato.m_Type)
+		switch (pInstrument->m_Vibrato.m_Type)
 		{
 				// Sine
 			case 0:
@@ -709,12 +710,13 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessVolumeEnvelope()
 	{
-		const int Flags			= m_pInstrument->m_VolumeEnvelope.m_Flags;
-		const int LoopStart		= m_pInstrument->m_VolumeEnvelope.m_LoopStart;
-		const int LoopEnd		= m_pInstrument->m_VolumeEnvelope.m_LoopEnd;
-		const int SustainPoint	= m_pInstrument->m_VolumeEnvelope.m_SustainPoint;
-		const int TableSize		= m_pInstrument->m_VolumeEnvelope.m_TableSize;
-		const uint8* pTable		= m_pInstrument->m_VolumeEnvelope.m_pTable;
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const int Flags			= pInstrument->m_VolumeEnvelope.m_Flags;
+		const int LoopStart		= pInstrument->m_VolumeEnvelope.m_LoopStart;
+		const int LoopEnd		= pInstrument->m_VolumeEnvelope.m_LoopEnd;
+		const int SustainPoint	= pInstrument->m_VolumeEnvelope.m_SustainPoint;
+		const int TableSize		= pInstrument->m_VolumeEnvelope.m_TableSize;
+		const uint8* pTable		= pInstrument->m_VolumeEnvelope.m_pTable;
 
 		uint16& rPosition		= m_InstVolEnvelopePosition;
 
@@ -749,12 +751,13 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessPanningEnvelope()
 	{
-		const int Flags			= m_pInstrument->m_PanningEnvelope.m_Flags;
-		const int LoopStart		= m_pInstrument->m_PanningEnvelope.m_LoopStart;
-		const int LoopEnd		= m_pInstrument->m_PanningEnvelope.m_LoopEnd;
-		const int SustainPoint	= m_pInstrument->m_PanningEnvelope.m_SustainPoint;
-		const int TableSize		= m_pInstrument->m_PanningEnvelope.m_TableSize;
-		const uint8* pTable		= m_pInstrument->m_PanningEnvelope.m_pTable;
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const int Flags			= pInstrument->m_PanningEnvelope.m_Flags;
+		const int LoopStart		= pInstrument->m_PanningEnvelope.m_LoopStart;
+		const int LoopEnd		= pInstrument->m_PanningEnvelope.m_LoopEnd;
+		const int SustainPoint	= pInstrument->m_PanningEnvelope.m_SustainPoint;
+		const int TableSize		= pInstrument->m_PanningEnvelope.m_TableSize;
+		const uint8* pTable		= pInstrument->m_PanningEnvelope.m_pTable;
 
 		uint16& rPosition		= m_InstPanEnvelopePosition;
 
@@ -885,12 +888,12 @@ public:
 		// Volume and panning
 		SetVolumeAdd(0);
 
-		if (m_pSample)
+		if (GetActiveSample())
 		{
-			SetVolume(m_pSample->m_Volume);
+			SetVolume(GetActiveSample()->m_Volume);
 
 			if (m_pSong->HasFormatFlag(FLAG_NO_PANNING_RESET) == false)
-				SetPanning(m_pSample->m_Panning);
+				SetPanning(GetActiveSample()->m_Panning);
 		}
 
 		// Retrig vibrato wave form
@@ -927,12 +930,12 @@ public:
 		// Volume and Pan
 		SetVolumeAdd(0);
 
-		if (m_pSample)
+		if (GetActiveSample())
 		{
-			SetVolume(m_pSample->m_Volume);
+			SetVolume(GetActiveSample()->m_Volume);
 
 			if (m_pSong->HasFormatFlag(FLAG_NO_PANNING_RESET) == false)
-				SetPanning(m_pSample->m_Panning);
+				SetPanning(GetActiveSample()->m_Panning);
 		}
 	}
 
@@ -1256,7 +1259,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
 	{
-		if (!m_pSample)
+		if (!GetActiveSample())
 			return;
 
 		const int Note0 = m_Note.GetEffectParam0();
@@ -1382,16 +1385,16 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample || m_Note.m_NoteNumber == -1)
+		if (!GetActiveSample() || m_Note.m_NoteNumber == -1)
 			return;
 
 		if (SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_LoopMode != FWaveform::LOOP_NONE)
+		if (GetActiveSample()->m_LoopMode != FWaveform::LOOP_NONE)
 		{
-			if (m_SampleOffset >= m_pSample->m_LoopEnd)
+			if (m_SampleOffset >= GetActiveSample()->m_LoopEnd)
 			{
 				StopVoice();
 				return;
@@ -1399,7 +1402,7 @@ public:
 		}
 
 		// Stop if >= Data Length
-		if (m_SampleOffset >= m_pSample->m_nSamples)
+		if (m_SampleOffset >= GetActiveSample()->m_nSamples)
 		{
 			StopVoice();
 			return;
@@ -1584,7 +1587,7 @@ public:
 	// ----------------------------------------------------------------
 	int GetAbsoluteNoteNumber(int NoteNumber) const
 	{
-		return FClamp(NoteNumber + m_pSample->m_RelativeNote, 0, 118);
+		return FClamp(NoteNumber + GetActiveSample()->m_RelativeNote, 0, 118);
 	}
 
 private:
