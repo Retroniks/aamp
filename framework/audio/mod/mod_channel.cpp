@@ -78,6 +78,19 @@ void FModuleChannel::StopVoice()
 }
 
 // ----------------------------------------------------------------
+// Function:	ResumeVoice
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleChannel::ResumeVoice()
+{
+	if (!m_bPlaying)
+	{
+		m_MixerChanges |= F_MOD_MIXERCHANGE_RESUME;
+		m_MixerChanges &= ~F_MOD_MIXERCHANGE_STOP;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	ApplyMixerChanges
 // Description: N/A
 // ----------------------------------------------------------------
@@ -129,7 +142,14 @@ void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFra
 	if (m_MixerChanges & F_MOD_MIXERCHANGE_STOP)
 	{
 		F_ASSERT(!(m_MixerChanges & F_MOD_MIXERCHANGE_RETRIG));
-		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::STOP, m_iChannel, m_TrigPosition, 0));
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::STOP, m_iChannel, 0, 0));
+	}
+
+	// Resume
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_RESUME)
+	{
+		F_ASSERT(!(m_MixerChanges & F_MOD_MIXERCHANGE_STOP));
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RESUME, m_iChannel, 0, 0));
 	}
 
 	m_MixerChanges = 0;

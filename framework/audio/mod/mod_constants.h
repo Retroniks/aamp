@@ -25,6 +25,7 @@ enum
 	F_MOD_MIXERCHANGE_PANNING	= F_BIT(2),
 	F_MOD_MIXERCHANGE_RETRIG	= F_BIT(3),
 	F_MOD_MIXERCHANGE_STOP		= F_BIT(4),
+	F_MOD_MIXERCHANGE_RESUME	= F_BIT(5),
 
 	// Player flags
 	F_MOD_FLOWFLAG_LOOP			= F_BIT(0),	// Rewind the song to the restart position when reached the end

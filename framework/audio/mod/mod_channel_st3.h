@@ -77,6 +77,7 @@ public:
 		m_TremorTick = 0;
 		m_0VolOptimization = 0;
 		m_bKeyOff = false;
+		m_bNoteCut = false;
 
 		m_PatternLoopStart = 0;
 		m_PatternLoopCount = -1;
@@ -127,8 +128,10 @@ public:
 	// ----------------------------------------------------------------
 	int HandleNewNote()
 	{
-		const bool bKeyOff = m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF;
-		if (bKeyOff)
+		m_bNoteCut = false;
+
+		// Handle key off
+		if (m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
 		{
 			m_bKeyOff = true;
 			m_TrigPeriod = m_TonePortaPeriod = ComputeNotePeriod(0, m_LastC4Frequency);
@@ -187,6 +190,25 @@ public:
 		if (Effect == 0)
 			m_RetrigTick = 0;
 
+		// Resume voice after note cut
+		if (m_bNoteCut)
+		{
+			switch (Effect)
+			{
+				case EFFECT_PORTA_DOWN:
+				case EFFECT_PORTA_UP:
+				case EFFECT_TONE_PORTA:
+				case EFFECT_VIBRATO:
+				case EFFECT_ARPEGGIO:
+				case EFFECT_VOLSLIDE_VIBRATO:
+				case EFFECT_VOLSLIDE_TONE_PORTA:
+				case EFFECT_FINE_VIBRATO:
+					ResumeVoice();
+					m_bNoteCut = false;
+			};
+		}
+
+		// Init effects
 		switch (Effect)
 		{
 			case 0x0:
@@ -964,7 +986,10 @@ public:
 	void DoNoteCut(int Delay, int CurrentTick)
 	{
 		if (CurrentTick == Delay)
+		{
 			StopVoice();
+			m_bNoteCut = true;
+		}
 	}
 
 	// ----------------------------------------------------------------
@@ -1059,6 +1084,7 @@ private:
 	uint8 m_TremorTick;
 	uint8 m_0VolOptimization; // Counter
 	bool m_bKeyOff;
+	bool m_bNoteCut;
 
 	// Pattern loop is global in ST3
 	static int16 m_PatternLoopStart;

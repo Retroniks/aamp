@@ -159,8 +159,14 @@ bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 			if (rChannelInfo.m_pVoice)
 			{
 				rChannelInfo.m_pVoice->Stop();
-				rChannelInfo.m_pVoice = nullptr;
+				//rChannelInfo.m_pVoice = nullptr;
 			}
+			break;
+		}
+		case FModuleEvent::RESUME:
+		{
+			if (rChannelInfo.m_pVoice)
+				rChannelInfo.m_pVoice->Resume();
 			break;
 		}
 		case FModuleEvent::RATE:

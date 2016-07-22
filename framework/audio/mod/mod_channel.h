@@ -40,6 +40,8 @@ public:
 	void RetrigVoice();
 	// Stop voice
 	void StopVoice();
+	// Resume a stopped voice
+	void ResumeVoice();
 	// Flag that a specific mixer state has changed
 	void FlagMixerChange(int Flags) { m_MixerChanges |= Flags; }
 	// Apply mixer changes to frame

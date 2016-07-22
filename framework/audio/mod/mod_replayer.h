@@ -21,6 +21,7 @@ struct FModuleEvent
 		SAMPLE,		// Set sample. Parameter0 = Instrument, Parameter1 = Sample
 		START,		// Start voice. Parameter0 = Sample offset
 		STOP,		// Stop voice. No parameters
+		RESUME,		// Resume voice. No parameters
 		RATE,		// Sample rate change. Parameter0 = Rate in Hz
 		VOLUME,		// Volume change. Parameter0 = Volume
 		PANNING,	// Panning change. Parameter0 = Panning
