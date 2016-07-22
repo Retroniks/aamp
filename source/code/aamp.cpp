@@ -51,18 +51,18 @@ enum
 	SWITCH_BACKWARD_JUMP,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
-	SWITCH_TEST_MODE,
+	SWITCH_REGRESSION_TEST,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ 'l', "latency",		"Audio latency hint in milliseconds", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
-	{ 's', "shuffle",		"Shuffle playlist", 0 },
-	{ 'r', "recursive",		"Collect files recursively", 0 },
-	{ 'j', "backward-jump",	"Allow backward jump (endless loop)", 0 },
-	{ 0,   "load-starred",	"Load starred songs", 0 },
-	{ 0,   "load-playlist",	"Load songs from text file", 0 },
-	{ 0,   "test-mode",		"", FCommandLine::SWITCHFLAG_HIDDEN },
+	{ 'l', "latency",			"Audio latency hint in milliseconds", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
+	{ 's', "shuffle",			"Shuffle playlist", 0 },
+	{ 'r', "recursive",			"Collect files recursively", 0 },
+	{ 'j', "backward-jump",		"Allow backward jump (endless loop)", 0 },
+	{ 0,   "load-starred",		"Load starred songs", 0 },
+	{ 0,   "load-playlist",		"Load songs from text file", 0 },
+	{ 0,   "regression-test",	"", FCommandLine::SWITCHFLAG_HIDDEN },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -365,7 +365,7 @@ public:
 	void PrintPlaylist();
 	void PrintPlayback();
 
-	void RunTestMode();
+	void RunRegressionTests();
 
 private:
 	void ReadStarredSongs();
@@ -475,9 +475,9 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
 		m_Playlist.Shuffle();
 
-	if (m_CommandLine.GetSwitch(SWITCH_TEST_MODE))
+	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
 	{
-		RunTestMode();
+		RunRegressionTests();
 		return false;
 	}
 
@@ -1147,16 +1147,17 @@ void AMoudlePlayer::PrintPlayback()
 }
 
 // ----------------------------------------------------------------
-// Function:	RunTestMode
+// Function:	RunRegressionTests
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::RunTestMode()
+void AMoudlePlayer::RunRegressionTests()
 {
 	struct LTestChannel
 	{
-		LTestChannel() : m_bPlaying(false), m_Rate(-1), m_Volume(-1), m_Panning(-1), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
+		LTestChannel() : m_bPlaying(false), m_bCanResume(false), m_Rate(-1), m_Volume(-1), m_Panning(-1), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
 
 		bool m_bPlaying;
+		bool m_bCanResume;
 		int m_Rate;
 		int m_Volume;
 		int m_Panning;
@@ -1213,10 +1214,19 @@ void AMoudlePlayer::RunTestMode()
 						break;
 					case FModuleEvent::START:
 						Channels[Event.m_iChannel].m_bPlaying = true;
+						Channels[Event.m_iChannel].m_bCanResume = false;
 						Channels[Event.m_iChannel].m_Tick = Event.m_Parameter0;
 						break;
 					case FModuleEvent::STOP:
 						Channels[Event.m_iChannel].m_bPlaying = false;
+						Channels[Event.m_iChannel].m_bCanResume = true;
+						break;
+					case FModuleEvent::RESUME:
+						if (Channels[Event.m_iChannel].m_bCanResume)
+						{
+							Channels[Event.m_iChannel].m_bPlaying = true;
+							Channels[Event.m_iChannel].m_bCanResume = false;
+						}
 						break;
 					case FModuleEvent::RATE:
 						Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
@@ -1249,9 +1259,9 @@ void AMoudlePlayer::RunTestMode()
 							rChannel.m_Rate,
 							rChannel.m_Tick
 						);
-					}
 
-					++rChannel.m_Tick;
+						++rChannel.m_Tick;
+					}
 				}
 
 				Log += '\n';
