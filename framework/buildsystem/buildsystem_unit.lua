@@ -101,7 +101,6 @@ function DefaultBuild(self)
 
 	-- post copy
 	if self.postcopy ~= nil and ScriptArgs["nopostcopy"] ~= "1" then
-		print("copy")
 		if type(self.postcopy) == "string" then
 			local dest = PathJoin(PathJoin(_bam_path, self.postcopy), PathFilename(output))
 			CopyFile(dest, output)
