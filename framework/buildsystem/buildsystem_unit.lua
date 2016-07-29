@@ -98,9 +98,10 @@ function DefaultBuild(self)
 			output = Link(self.settings, self.targetname, obj)
 		end
 	end
-	
+
 	-- post copy
-	if self.postcopy ~= nil and not ScriptArgs["nopostcopy"] then
+	if self.postcopy ~= nil and ScriptArgs["nopostcopy"] ~= "1" then
+		print("copy")
 		if type(self.postcopy) == "string" then
 			local dest = PathJoin(PathJoin(_bam_path, self.postcopy), PathFilename(output))
 			CopyFile(dest, output)
