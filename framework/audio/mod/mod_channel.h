@@ -59,10 +59,10 @@ public:
 	void SetPanning(int);
 	// Set period add
 	void SetPeriod(int);
-	// Set volume add (vibrato)
+	// Set period add (vibrato)
 	void SetPeriodAdd(int);
-	// Set volume instrument add (instrument vibrato)
-	void SetPeriodInstrumentAdd(int);
+	// Set second period add (instrument vibrato)
+	void SetPeriodAdd2(int);
 	// Set sample position to use when restarting voice
 	void SetTrigPosition(int Position) { m_TrigPosition = Position; }
 	// Set active instrument and sample
@@ -82,8 +82,8 @@ public:
 	F_FORCEINLINE int16 GetPeriod() const { return m_Period; }
 	// Returns the period add
 	F_FORCEINLINE int16 GetPeriodAdd() const { return m_PeriodAdd; }
-	// Returns the period instrument add
-	F_FORCEINLINE int16 GetPeriodInstrumentAdd() const { return m_PeriodInstAdd; }
+	// Returns the second period add
+	F_FORCEINLINE int16 GetPeriodAdd2() const { return m_PeriodAdd2; }
 	// Returns a pointer to the active sample
 	const FModuleSample* GetActiveSample() const { return m_pSample; }
 	// Returns a pointer to the active instrument
@@ -115,7 +115,7 @@ private:
 	int16 m_iActiveSample;					// Active sample number
 	int16 m_Period;							// Current channel period
 	int16 m_PeriodAdd;						// Used by effects (vibrato & arpeggio)
-	int16 m_PeriodInstAdd;					// Used by instrument auto-vibrato
+	int16 m_PeriodAdd2;						// Used by instrument auto-vibrato
 	uint8 m_iChannel;						// Channel index
 	uint8 m_MixerChanges;					// Mixer changes made in a tick (period, volume, pan)
 	uint8 m_Panning;						// Current channel pan (0 - 255)

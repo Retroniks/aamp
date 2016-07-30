@@ -637,7 +637,7 @@ public:
 			ProcessInstrumentVibrato();
 		}
 		else
-			SetPeriodInstrumentAdd(0);
+			SetPeriodAdd2(0);
 
 		// Volume Fade Out
 		if (m_bKeyOff && m_FadeOutVolume && pInstrument->m_FadeOut)
@@ -709,7 +709,7 @@ public:
 		// Position
 		m_InstVibPosition = (m_InstVibPosition + VibRate) & 0xFF;
 
-		SetPeriodInstrumentAdd(-Depth >> 6);
+		SetPeriodAdd2(-Depth >> 6);
 	}
 
 	// ----------------------------------------------------------------
@@ -835,7 +835,7 @@ public:
 		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && m_TonePortaPeriod != m_TonePortaPeriodTarget;
 		const int Period = bGlissando ? m_GlissandoPeriod : GetPeriod();
 
-		return FMax(1, Period + GetPeriodAdd() + GetPeriodInstrumentAdd());
+		return FMax(1, Period + GetPeriodAdd() + GetPeriodAdd2());
 	}
 
 	// ----------------------------------------------------------------

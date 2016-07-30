@@ -28,7 +28,7 @@ FModuleChannel::FModuleChannel()
 	m_TrigPosition = 0;
 	m_Period = 0;
 	m_PeriodAdd = 0;
-	m_PeriodInstAdd = 0;
+	m_PeriodAdd2 = 0;
 	m_MixerChanges = F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
 	m_Panning = 128;
 	m_Volume = 0;
@@ -237,14 +237,14 @@ void FModuleChannel::SetPeriodAdd(int Add)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetPeriodInstrumentAdd
+// Function:	SetPeriodAdd2
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleChannel::SetPeriodInstrumentAdd(int Add)
+void FModuleChannel::SetPeriodAdd2(int Add)
 {
-	if (m_PeriodInstAdd != Add)
+	if (m_PeriodAdd2 != Add)
 	{
-		m_PeriodInstAdd = Add;
+		m_PeriodAdd2 = Add;
 		m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD;
 	}
 }
