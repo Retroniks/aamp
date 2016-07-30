@@ -79,8 +79,8 @@ public:
 		m_bKeyOff = false;
 		m_bNoteCut = false;
 
-		m_PatternLoopStart = 0;
-		m_PatternLoopCount = -1;
+		ms_PatternLoopStart = 0;
+		ms_PatternLoopCount = -1;
 
 		ResetInstrument();
 	}
@@ -91,6 +91,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ResetPattern(FModuleFlowState*)
 	{
+		ms_PatternLoopStart = 0;
 	}
 
 	// ----------------------------------------------------------------
@@ -1046,21 +1047,21 @@ public:
 		if (Count == 0)
 		{
 			// Set start position
-			m_PatternLoopStart = pFlow->GetRow();
+			ms_PatternLoopStart = pFlow->GetRow();
 		}
 		else
 		{
 			// Set repeat count
-			if (m_PatternLoopCount == -1)
-				m_PatternLoopCount = Count;
+			if (ms_PatternLoopCount == -1)
+				ms_PatternLoopCount = Count;
 
 			// Jump back
-			if (m_PatternLoopCount > 0)
-				RepeatPos = m_PatternLoopStart;
+			if (ms_PatternLoopCount > 0)
+				RepeatPos = ms_PatternLoopStart;
 
  			// End of repeat
- 			if (--m_PatternLoopCount == -1)
- 				m_PatternLoopStart = pFlow->GetRow() + 1;
+ 			if (--ms_PatternLoopCount == -1)
+ 				ms_PatternLoopStart = pFlow->GetRow() + 1;
 		}
 
 		return RepeatPos;
@@ -1116,6 +1117,6 @@ private:
 	bool m_bNoteCut;
 
 	// Pattern loop is global in ST3
-	static int16 m_PatternLoopStart;
-	static int16 m_PatternLoopCount;
+	static int16 ms_PatternLoopStart;
+	static int16 ms_PatternLoopCount;
 };
