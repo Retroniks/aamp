@@ -183,8 +183,6 @@ public:
 	// ----------------------------------------------------------------
 	void InitEffects(FModuleFlowState* pFlow, int NotePeriod)
 	{
-		ResetPeriodAdd();
-
 		const uint8 Effect = m_Note.m_Effect;
 		const uint8 EffectParam = m_Note.m_EffectParam;
 		const uint8 EffectParam0 = EffectParam >> 4;
@@ -197,6 +195,8 @@ public:
 			SetVolume(VolumeColumn - 1); // Subtract 1 that was added in the loader to trigger a volume change
 		if (Effect == 0)
 			m_RetrigTick = 0;
+
+		ResetPeriodAdd(NotePeriod);
 
 		// Resume voice after note cut
 		if (m_bNoteCut)
@@ -484,19 +484,26 @@ public:
 	// Function:	ResetPeriodAdd
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void ResetPeriodAdd()
+	void ResetPeriodAdd(int NotePeriod)
 	{
-		const int p = m_PrevEffect;
-		const int e = m_Note.m_Effect;
+		const auto p = m_PrevEffect;
+		const auto e = m_Note.m_Effect;
 
 		// Portamento
-		if (IsTonePortamento() || e == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
+		if ((e == EFFECT_PORTA_DOWN || e == EFFECT_PORTA_UP) && m_LastEffectParam != 0xE0)
 		{
 			SetPeriod(GetPeriod() + GetPeriodAdd());
 			SetPeriodAdd(0);
 		}
+
+		// Tone portamento
+		if (e == EFFECT_TONE_PORTA && NotePeriod > 0 && NotePeriod != GetPeriod())
+		{
+			SetPeriodAdd(0);
+		}
+		
 		// Volume slide
-		else if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
+		if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
 		{
 			if (IsMuted())
 				SetVolume(0);
@@ -508,7 +515,9 @@ public:
 			if (e == EFFECT_VOLUME_SLIDE)
 				SetPeriodAdd(0);
 		}
-		else if (p != 0x0 && e == 0x0)
+
+		// No effect
+		if (p != 0 && e == 0)
 			SetPeriodAdd(0);
 	}
 
