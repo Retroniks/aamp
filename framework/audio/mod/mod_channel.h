@@ -21,6 +21,8 @@ public:
 	FModuleChannel();
 	virtual ~FModuleChannel() { }
 
+	// Called every time a new pattern is played
+	virtual void ResetPattern(FModuleFlowState*) pure;
 	// Called every time tick is == 0
 	virtual void ProcessRow(FModuleFlowState*, const FModuleNote&) pure;
 	// Called every time tick is > 0

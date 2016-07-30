@@ -386,6 +386,9 @@ bool FModuleReplayer::SetOrder(int iOrder, int Row)
 		return false;
 	}
 
+	for (FModuleChannel* pChannel : m_Channels)
+		pChannel->ResetPattern(&m_FlowState);
+
 	return true;
 }
 
@@ -400,6 +403,9 @@ bool FModuleReplayer::SetNextOrder()
 		m_bEndOfSong = true;
 		return false;
 	}
+
+	for (FModuleChannel* pChannel : m_Channels)
+		pChannel->ResetPattern(&m_FlowState);
 
 	return true;
 }
