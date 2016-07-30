@@ -579,7 +579,10 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 		}
 		else if (ScanCode == F_INPUT_KEY_SPACE)
 		{
-			m_Player->TogglePause();
+			if (m_AudioDriver->IsStopped())
+				m_AudioDriver->Start();
+			else
+				m_AudioDriver->Stop();
 		}
 		else if (ScanCode == F_INPUT_KEY_BACKSPACE)
 		{
