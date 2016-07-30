@@ -26,6 +26,9 @@ public:
 
 	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override;
 	virtual void Uninstall() override;
+	virtual void Start() override;
+	virtual void Stop() override;
+	virtual bool IsStopped() const override;
 	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual FAudioDriverInfo GetInfo() const override;
 
@@ -33,7 +36,7 @@ public:
 	int GetFramesFromTime(int ms) const { return m_Mixer.GetSampleRate() * ms / 1000; }
 	int GetFramesFromTime(fp32 ms) const { return FMath::RoundInt(m_Mixer.GetSampleRate() * ms / 1000.0f); }
 
-	void MixerCallback(fp32* pOutput, int nFrames);
+	void MixCallback(fp32* pOutput, int nFrames);
 
 private:
 	FMixer m_Mixer;
@@ -49,7 +52,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
 static void SDLAudioCallback(void* pUserData, uint8* pOutputBuffer, int nBytes)
 {
 	FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
-	pAudioDrv->MixerCallback((fp32*)pOutputBuffer, nBytes / (4 * pAudioDrv->GetNumChannels()));
+	pAudioDrv->MixCallback((fp32*)pOutputBuffer, nBytes / (4 * pAudioDrv->GetNumChannels()));
 }
 
 // ----------------------------------------------------------------
@@ -98,7 +101,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
 	m_Mixer.Initialize(GetNumChannels(), AudioSpecObtained.freq);
 
 	// Start stream
-	SDL_PauseAudio(false);
+	Start();
 
 	return true;
 }
@@ -109,15 +112,42 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Uninstall()
 {
-	SDL_PauseAudio(true);
+	Stop();
 	SDL_CloseAudio();
 }
 
 // ----------------------------------------------------------------
-// Function:	MixerCallback
+// Function:	Start
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioDriver_SDL::MixerCallback(fp32* pOutput, int nFrames)
+void FAudioDriver_SDL::Start()
+{
+	SDL_PauseAudio(false);
+}
+
+// ----------------------------------------------------------------
+// Function:	Stop
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioDriver_SDL::Stop()
+{
+	SDL_PauseAudio(true);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsStopped
+// Description: N/A
+// ----------------------------------------------------------------
+bool FAudioDriver_SDL::IsStopped() const
+{
+	return SDL_GetAudioStatus() != SDL_AUDIO_PLAYING;
+}
+
+// ----------------------------------------------------------------
+// Function:	MixCallback
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioDriver_SDL::MixCallback(fp32* pOutput, int nFrames)
 {
 	m_Mixer.Mix(pOutput, nFrames);
 }

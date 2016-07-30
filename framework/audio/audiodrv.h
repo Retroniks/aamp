@@ -36,10 +36,16 @@ class FAudioDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FAudioDriver, FDeviceDriver);
 
 public:
-	// Install driver
+	// Install driver and start audio processing
 	virtual bool Install(FAudioFormat Format, int SuggestedLatency = 0) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
+	// Start audio processing
+	virtual void Start() pure;
+	// Stop audio processing
+	virtual void Stop() pure;
+	// Returns true if audio is stopped
+	virtual bool IsStopped() const pure;
 	// Returns the mixer
 	virtual FMixer& GetMixer() pure;
 	// Returns info struct

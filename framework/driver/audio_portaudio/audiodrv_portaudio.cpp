@@ -33,6 +33,9 @@ public:
 
 	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override;
 	virtual void Uninstall() override;
+	virtual void Start() override;
+	virtual void Stop() override;
+	virtual bool IsStopped() const override;
 	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual FAudioDriverInfo GetInfo() const override;
 
@@ -40,7 +43,7 @@ public:
 	int GetFramesFromTime(int ms) const { return m_Mixer.GetSampleRate() * ms / 1000; }
 	int GetFramesFromTime(fp32 ms) const { return FMath::RoundInt(m_Mixer.GetSampleRate() * ms / 1000.0f); }
 
-	void MixerCallback(fp32* pOutput, int nFrames);
+	void MixCallback(fp32* pOutput, int nFrames);
 
 private:
 	FMixer m_Mixer;
@@ -57,7 +60,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pUserData)
 {
 	FAudioDriver_PortAudio* pAudioDrv = (FAudioDriver_PortAudio*)pUserData;
-	pAudioDrv->MixerCallback((fp32*)pOutputBuffer, nFrames);
+	pAudioDrv->MixCallback((fp32*)pOutputBuffer, nFrames);
 	return 0;
 }
 
@@ -149,10 +152,40 @@ void FAudioDriver_PortAudio::Uninstall()
 }
 
 // ----------------------------------------------------------------
-// Function:	MixerCallback
+// Function:	Start
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioDriver_PortAudio::MixerCallback(fp32* pOutput, int nFrames)
+void FAudioDriver_PortAudio::Start()
+{
+	F_ASSERT(m_pStream);
+	Pa_StartStream(m_pStream);
+}
+
+// ----------------------------------------------------------------
+// Function:	Stop
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioDriver_PortAudio::Stop()
+{
+	F_ASSERT(m_pStream);
+	Pa_StopStream(m_pStream);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsStopped
+// Description: N/A
+// ----------------------------------------------------------------
+bool FAudioDriver_PortAudio::IsStopped() const
+{
+	F_ASSERT(m_pStream);
+	return Pa_IsStreamStopped(m_pStream) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	MixCallback
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioDriver_PortAudio::MixCallback(fp32* pOutput, int nFrames)
 {
 	m_Mixer.Mix(pOutput, nFrames);
 }
