@@ -48,7 +48,7 @@ void FSubmixVoice::SetGain(fp32 dB)
 // Function:	SetCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::SetCallback(FMixerCallback* pCallback)
+void FSubmixVoice::SetCallback(FMixCallback* pCallback)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_pCallback = pCallback;

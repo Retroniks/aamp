@@ -107,13 +107,13 @@ FModuleAudioPlayer::LChannelInfo FModuleAudioPlayer::GetChannelInfo(int i) const
 // Function:	MixCallback
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
+void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 {
 	// Mixing rate to BPM conversion
 	const int SampleCounterTarget = SampleRate * 5;
 	m_SampleCounter += nFrames * m_Replayer.GetTempo() << 1;
 	if (m_SampleCounter < SampleCounterTarget)
-		return false;
+		return;
 	m_SampleCounter -= SampleCounterTarget;
 
 	// Render module tick
@@ -202,6 +202,4 @@ bool FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 	// Stop playback if reached end
 	if (bEndOfSong)
 		Stop();
-
-	return true;
 }

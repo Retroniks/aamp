@@ -19,7 +19,7 @@ class FAudioDriver;
 // Class:		FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-class FModuleAudioPlayer : public FMixerCallback
+class FModuleAudioPlayer : public FMixCallback
 {
 public:
 	struct LChannelInfo
@@ -69,8 +69,8 @@ public:
 	// Returns the last flow state
 	const FModuleFlowState& GetFlow() const { return m_Frame.m_FlowState; }
 
-	// Override from FMixerCallback
-	virtual bool MixCallback(int nFrames, int SampleRate) override;
+	// Override from FMixCallback
+	virtual void MixCallback(int nFrames, int SampleRate) override;
 
 private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;

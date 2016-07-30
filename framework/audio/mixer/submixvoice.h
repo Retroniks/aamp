@@ -12,15 +12,14 @@
 class FVoice;
 
 // ----------------------------------------------------------------
-// Class:		FMixerCallback
+// Class:		FMixCallback
 // Description: Callback for background music playback etc
 // ----------------------------------------------------------------
-class FMixerCallback
+class FMixCallback
 {
 public:
-	virtual ~FMixerCallback() { }
-	// Return true to update profile data, false to skip
-	virtual bool MixCallback(int nFrames, int SampleRate) pure;
+	virtual ~FMixCallback() { }
+	virtual void MixCallback(int nFrames, int SampleRate) pure;
 };
 
 // ----------------------------------------------------------------
@@ -44,7 +43,7 @@ public:
 	// Set enable/disable flag
 	void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }
 	// Set mixer callback, pass nullptr to disable
-	void SetCallback(FMixerCallback*);
+	void SetCallback(FMixCallback*);
 	// Returns true if enabled
 	bool IsEnabled() const { return m_bEnabled; }
 
@@ -61,7 +60,7 @@ private:
 	FArrayPOD<FSubmixVoice*> m_SubmixVoices;
 	FArrayPOD<FVoice*> m_Voices;
 	FArrayPOD<fp32> m_SubmixBuffer;
-	FMixerCallback* m_pCallback;
+	FMixCallback* m_pCallback;
 	FSubmixVoice* m_pSend;
 	FMutex m_Mutex;
 	fp32 m_LinearGain;
