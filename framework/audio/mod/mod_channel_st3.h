@@ -388,13 +388,13 @@ public:
 				break;
 
 			case EFFECT_VOLSLIDE_VIBRATO:
-				UpdateVolumeSlide(Tick);
-				UpdateVibrato();
+				if (UpdateVolumeSlide(Tick))
+					UpdateVibrato();
 				break;
 
 			case EFFECT_VOLSLIDE_TONE_PORTA:
-				UpdateVolumeSlide(Tick);
-				UpdateTonePorta();
+				if (UpdateVolumeSlide(Tick))
+					UpdateTonePorta();
 				break;
 
 			case EFFECT_RETRIG:
@@ -603,7 +603,7 @@ public:
 	// Function:	UpdateVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void UpdateVolumeSlide(int Tick)
+	bool UpdateVolumeSlide(int Tick)
 	{
 		/*
 		D11 = vol slide down by 1
@@ -623,19 +623,25 @@ public:
 		{
 			// Fine volume slides only on tick 0
 			if (Tick > 0)
-				return;
+				return false;
 
 			if (bFineVolSlideUp)
 			{
 				if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
 					m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
+				{
 					SetVolume(GetVolume() + a);	// Fine Volume Slide Up
+					return true;
+				}
 			}
 			else if (bFineVolSlideDown)
 			{
 				if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
 					m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
+				{
 					SetVolume(GetVolume() - b);	// Fine Volume Slide Down
+					return true;
+				}
 			}
 		}
 		else if (Tick > 0 || bST300VolumeSlides)
@@ -645,7 +651,11 @@ public:
 				SetVolume(GetVolume() - b);	// Volume Slide Down
 			else if (a)
 				SetVolume(GetVolume() + a);	// Volume Slide Up
+
+			return true;
 		}
+
+		return false;
 	}
 
 	// ----------------------------------------------------------------
