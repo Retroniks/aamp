@@ -504,6 +504,9 @@ public:
 				SetVolume(GetVolume() + GetVolumeAdd());
 
 			SetVolumeAdd(0);
+
+			if (e == EFFECT_VOLUME_SLIDE)
+				SetPeriodAdd(0);
 		}
 		else if (p != 0x0 && e == 0x0)
 			SetPeriodAdd(0);
@@ -593,7 +596,6 @@ public:
 	// ----------------------------------------------------------------
 	void InitVolumeSlide()
 	{
-		SetPeriodAdd(0);
 		UpdateVolumeSlide(0);
 	}
 
