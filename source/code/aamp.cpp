@@ -755,8 +755,10 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 // ----------------------------------------------------------------
 bool AMoudlePlayer::PlaySong()
 {
+#ifndef F_CONFIG_DEBUG
 	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING);
 	FScopeLog LogSupressScope(&LogSupress);
+#endif
 
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -1166,6 +1168,7 @@ void AMoudlePlayer::RunRegressionTests()
 		int m_Tick;
 	};
 
+	FModuleInfo Info;
 	FModuleFrame Frame;
 	FModuleReplayer Replayer;
 	FArrayPOD<LTestChannel> Channels;
@@ -1189,7 +1192,7 @@ void AMoudlePlayer::RunRegressionTests()
 		{
 			FScopeLog ScopeLog(&LoadLog);
 			FBlockFileReader File(Filename);
-			bSongLoaded = Song.Load(File);
+			bSongLoaded = Song.Load(File, &Info);
 		}
 
 		if (bSongLoaded)
@@ -1270,7 +1273,7 @@ void AMoudlePlayer::RunRegressionTests()
 		else
 			Log = LoadLog.GetLog();
 
-		if (!FFileSystem::FileExist(LogFilename))
+		if (!FFileSystem::FileExist(LogFilename) || FFileSystem::FileTimestamp(Filename) > FFileSystem::FileTimestamp(LogFilename))
 		{
 			// Generate new log file
 			FBlockFileWriter LogFile(LogFilename);
@@ -1307,7 +1310,7 @@ void AMoudlePlayer::RunRegressionTests()
 		}
 
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		FLog::Print("] %s\n", Filename.GetPtr());
+		FLog::Print("] %s (%s)\n", Filename.GetFilename().GetPtr(), Info.m_Name.GetPtr());
 	}
 
 	if (nFailed > 0)
