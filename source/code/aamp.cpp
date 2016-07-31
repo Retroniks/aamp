@@ -791,6 +791,7 @@ bool AMoudlePlayer::PlaySong()
 		// And play
 		m_Playlist.MarkAsOK(iPlayingOrder);
 		m_Player->Play(&m_Song, m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
+		m_AudioDriver->Start();
 
 		return true;
 	}
@@ -1289,8 +1290,10 @@ void AMoudlePlayer::RunRegressionTests()
 		{
 			// Compare against old log file
 			FString OldLog;
-			FFileReader LogFile(LogFilename);
-			FStreamUtil::ReadStream(LogFile, OldLog);
+			{
+				FFileReader LogFile(LogFilename);
+				FStreamUtil::ReadStream(LogFile, OldLog);
+			}
 
 			const FString FailLogFilename = LogFilename + ".fail";
 
