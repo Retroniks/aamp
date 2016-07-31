@@ -236,14 +236,8 @@ public:
 						break;
 
 					case EFFECT_E_PATTERN_REPEAT:
-					{
-						const int RepeatPos = DoPatternRepeat(pFlow, EffectParam1);
-						if (RepeatPos != -1)
-						{
-							pFlow->SetPatternRepeatPos(RepeatPos);
-						}
+						DoPatternRepeat(pFlow, EffectParam1);
 						break;
-					}
 
 					case EFFECT_E_SET_TREMOLO_CTRL:
 						m_TremoloControl = EffectParam1;
@@ -699,10 +693,8 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int DoPatternRepeat(FModuleFlowState* pFlow, int Count)
+	void DoPatternRepeat(FModuleFlowState* pFlow, int Count)
 	{
-		int RepeatPos = -1;
-
 		if (Count == 0)
 		{
 			// Set start position
@@ -716,14 +708,12 @@ public:
 
 			// Jump back
 			if (m_PatternRepeatCount > 0)
-				RepeatPos = m_PatternRepeatStart;
+				pFlow->SetPatternRepeatPos(m_PatternRepeatStart);
 
 			// End of repeat
 			if (--m_PatternRepeatCount == -1)
 				m_PatternRepeatStart = 0;
 		}
-
-		return RepeatPos;
 	}
 
 	// ----------------------------------------------------------------

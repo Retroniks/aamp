@@ -296,12 +296,8 @@ public:
 						break;
 
 					case EFFECT_S_PATTERN_LOOP:
-					{
-						const int RepeatPos = DoPatternRepeat(pFlow, EffectParam1);
-						if (RepeatPos != -1)
-							pFlow->SetPatternRepeatPos(RepeatPos);
+						DoPatternRepeat(pFlow, EffectParam1);
 						break;
-					}
 
 					case EFFECT_S_PATTERN_DELAY:
 						pFlow->SetPatternDelay(EffectParam1);
@@ -1040,10 +1036,8 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ----------------------------------------------------------------
-	int DoPatternRepeat(FModuleFlowState* pFlow, int Count)
+	void DoPatternRepeat(FModuleFlowState* pFlow, int Count)
 	{
-		int RepeatPos = -1;
-
 		if (Count == 0)
 		{
 			// Set start position
@@ -1057,14 +1051,12 @@ public:
 
 			// Jump back
 			if (ms_PatternLoopCount > 0)
-				RepeatPos = ms_PatternLoopStart;
+				pFlow->SetPatternRepeatPos(ms_PatternLoopStart);
 
  			// End of repeat
  			if (--ms_PatternLoopCount == -1)
  				ms_PatternLoopStart = pFlow->GetRow() + 1;
 		}
-
-		return RepeatPos;
 	}
 
 	// ----------------------------------------------------------------
