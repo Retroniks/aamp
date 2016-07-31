@@ -79,9 +79,7 @@ public:
 		m_bKeyOff = false;
 		m_bNoteCut = false;
 
-		ms_PatternLoopStart = 0;
-		ms_PatternLoopCount = -1;
-
+		ResetPattern(NULL);
 		ResetInstrument();
 	}
 
@@ -92,6 +90,8 @@ public:
 	virtual void ResetPattern(FModuleFlowState*)
 	{
 		ms_PatternLoopStart = 0;
+		ms_PatternLoopCount = -1;
+		ms_DeferredPatternBreak = -1;
 	}
 
 	// ----------------------------------------------------------------
@@ -233,8 +233,15 @@ public:
 				break;
 
 			case EFFECT_PATTERN_BREAK:
+				ms_DeferredPatternBreak = -1;
 				if (EffectParam < 0x64)
-					pFlow->SetPatternBreak(EffectParam0 * 10 + EffectParam1);
+				{
+					const int Position = EffectParam0 * 10 + EffectParam1;
+					if (ms_PatternLoopCount == -1)
+						pFlow->SetPatternBreak(Position);
+					else
+						ms_DeferredPatternBreak = Position;
+				}
 				break;
 
 			case EFFECT_VOLSLIDE_VIBRATO:
@@ -1055,7 +1062,15 @@ public:
 
  			// End of repeat
  			if (--ms_PatternLoopCount == -1)
+			{
  				ms_PatternLoopStart = pFlow->GetRow() + 1;
+
+				if (ms_DeferredPatternBreak != -1)
+				{
+					pFlow->SetPatternBreak(ms_DeferredPatternBreak);
+					ms_DeferredPatternBreak = -1;
+				}
+			}
 		}
 	}
 
@@ -1111,4 +1126,5 @@ private:
 	// Pattern loop is global in ST3
 	static int16 ms_PatternLoopStart;
 	static int16 ms_PatternLoopCount;
+	static int16 ms_DeferredPatternBreak;
 };
