@@ -307,7 +307,8 @@ public:
 						break;
 
 					case EFFECT_S_PATTERN_DELAY:
-						pFlow->SetPatternDelay(EffectParam1);
+						if (!pFlow->IsPatternDelay())
+							pFlow->SetPatternDelay(EffectParam1);
 						break;
 				}
 
