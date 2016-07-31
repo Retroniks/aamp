@@ -256,7 +256,7 @@ bool FVoice::Resume()
 {
 	if (m_Flags & F_VOICEFLAG_CAN_RESUME)
 	{
-		F_ASSERT(m_ResumePosition != - 1);
+		F_ASSERT(m_ResumePosition != -1);
 
 		m_Flags = m_ResumeFlags & ~F_VOICEFLAG_CAN_RESUME;
 		m_Position = m_ResumePosition;
