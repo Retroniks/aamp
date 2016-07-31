@@ -462,7 +462,7 @@ public:
 	virtual int ComputeFinalFrequency() const override
 	{
 		const int Period = ComputeFinalPeriod();
-		
+
 		// TODO: s3m.txt says 14317056
 		return 1712*8363 / Period;
 	}
@@ -473,7 +473,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
-		return FMax(1, GetPeriod() + GetPeriodAdd());
+		return FMax(64, GetPeriod() + GetPeriodAdd());
 	}
 		
 	// ----------------------------------------------------------------
@@ -564,7 +564,11 @@ public:
 	void LowerPeriod(int Delta)
 	{
 		F_ASSERT(Delta >= 0);
-		SetPeriod(FMax(1, GetPeriod() - Delta));
+		const int Period = GetPeriod() - Delta;
+		if (Period > 0)
+			SetPeriod(Period);
+		else
+			StopVoice();
  	}
 
 	// ----------------------------------------------------------------
@@ -752,19 +756,9 @@ public:
 		if (m_TonePortaPeriod > 0)
 		{
 			if (GetPeriod() < m_TonePortaPeriod)
-			{
-				RaisePeriod(m_TonePortaSpeed);
-
-				if (GetPeriod() > m_TonePortaPeriod)
-					SetPeriod(m_TonePortaPeriod);
-			}
+				SetPeriod(FMin(m_TonePortaPeriod, GetPeriod() + m_TonePortaSpeed));
 			else if (GetPeriod() > m_TonePortaPeriod)
-			{
-				LowerPeriod(m_TonePortaSpeed);
-
-				if (GetPeriod() < m_TonePortaPeriod)
-					SetPeriod(m_TonePortaPeriod);
-			}
+				SetPeriod(FMax(m_TonePortaPeriod, GetPeriod() - m_TonePortaSpeed));
 		}
 	}
 
