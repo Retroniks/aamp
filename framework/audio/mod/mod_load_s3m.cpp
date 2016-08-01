@@ -329,8 +329,6 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		FLog::Warning("S3M: \"st2tempo\" not implemented");
 	if (Header.m_Flags & S3M_FLAG_AMIGA_SLIDES)
 		FLog::Warning("S3M: \"amigaslides\" not implemented");
-	if (Header.m_Flags & S3M_FLAG_AMIGA_LIMITS)
-		FLog::Warning("S3M: \"amiga limits\" not implemented");
 	if (Header.m_Flags & S3M_FLAG_SB_FILTER)
 		FLog::Warning("S3M: \"enable filter/sfx with sb\" not implemented");
 

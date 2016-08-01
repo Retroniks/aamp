@@ -19,9 +19,9 @@ class FModuleChannel_ST3 : public FModuleChannel
 public:
 	enum
 	{
-		FLAG_0VOL_OPTIMIZATION				= 8,
-		FLAG_AMIGA_LIMITS					= 16,
-		FLAG_ST300_VOLUMESLIDES				= 64,
+		FLAG_0VOL_OPTIMIZATION				= F_BIT(3),
+		FLAG_AMIGA_LIMITS					= F_BIT(4),
+		FLAG_ST300_VOLUMESLIDES				= F_BIT(6),
 
 		EFFECT_SET_SPEED					= 0x01, // A, Param memory = Immediate
 		EFFECT_JUMP_TO_ORDER				= 0x02, // B, Param memory = Immediate
@@ -52,6 +52,9 @@ public:
 		EFFECT_S_NOTE_CUT					= 0x0C,
 		EFFECT_S_NOTE_DELAY					= 0x0D,
 		EFFECT_S_PATTERN_DELAY				= 0x0E,
+
+		AMIGA_LIMIT_MIN						= 453,	// ComputeNotePeriod(12*6 - 1, 8363)
+		AMIGA_LIMIT_MAX						= 3424,	// ComputeNotePeriod(12*3, 8363)
 	};
 
 	// ----------------------------------------------------------------
@@ -166,7 +169,7 @@ public:
 		{
 			if (m_iLastInstrument != -1)
 			{
-				SetPeriod(NotePeriod);
+				SetPeriodWithLimit(NotePeriod);
 				if (!m_bKeyOff)
 					RetrigVoice();
 			}
@@ -473,7 +476,12 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
-		return FMax(64, GetPeriod() + GetPeriodAdd());
+		const int Period = GetPeriod() + GetPeriodAdd();
+
+		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS))
+			return FClamp(Period, AMIGA_LIMIT_MIN, AMIGA_LIMIT_MAX);
+		else
+			return FMax(64, Period);
 	}
 		
 	// ----------------------------------------------------------------
@@ -497,7 +505,7 @@ public:
 		// Portamento
 		if ((e == EFFECT_PORTA_DOWN || e == EFFECT_PORTA_UP) && m_LastEffectParam != 0xE0)
 		{
-			SetPeriod(GetPeriod() + GetPeriodAdd());
+			SetPeriodWithLimit(GetPeriod() + GetPeriodAdd());
 			SetPeriodAdd(0);
 		}
 
@@ -548,13 +556,33 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	SetPeriodWithLimit
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void SetPeriodWithLimit(int Period)
+	{
+		if (Period > 0)
+		{
+			if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS))
+				SetPeriod(FClamp(Period, AMIGA_LIMIT_MIN, AMIGA_LIMIT_MAX));
+			else
+				SetPeriod(Period);
+		}
+		else
+		{
+			SetPeriod(0);
+			StopVoice();
+		}
+ 	}
+
+	// ----------------------------------------------------------------
 	// Function:	RaisePeriod
 	// Description: N/A
 	// ----------------------------------------------------------------
 	void RaisePeriod(int Delta)
 	{
 		F_ASSERT(Delta >= 0);
-		SetPeriod(GetPeriod() + Delta);
+		SetPeriodWithLimit(GetPeriod() + Delta);
  	}
 
 	// ----------------------------------------------------------------
@@ -564,11 +592,7 @@ public:
 	void LowerPeriod(int Delta)
 	{
 		F_ASSERT(Delta >= 0);
-		const int Period = GetPeriod() - Delta;
-		if (Period > 0)
-			SetPeriod(Period);
-		else
-			StopVoice();
+		SetPeriodWithLimit(GetPeriod() - Delta);
  	}
 
 	// ----------------------------------------------------------------
@@ -756,9 +780,9 @@ public:
 		if (m_TonePortaPeriod > 0)
 		{
 			if (GetPeriod() < m_TonePortaPeriod)
-				SetPeriod(FMin(m_TonePortaPeriod, GetPeriod() + m_TonePortaSpeed));
+				SetPeriodWithLimit(FMin(m_TonePortaPeriod, GetPeriod() + m_TonePortaSpeed));
 			else if (GetPeriod() > m_TonePortaPeriod)
-				SetPeriod(FMax(m_TonePortaPeriod, GetPeriod() - m_TonePortaSpeed));
+				SetPeriodWithLimit(FMax(m_TonePortaPeriod, GetPeriod() - m_TonePortaSpeed));
 		}
 	}
 
