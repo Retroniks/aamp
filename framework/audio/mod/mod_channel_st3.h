@@ -79,7 +79,7 @@ public:
 		m_bKeyOff = false;
 		m_bNoteCut = false;
 
-		ResetPattern(NULL);
+		ResetPattern(nullptr);
 		ResetInstrument();
 	}
 
@@ -87,7 +87,7 @@ public:
 	// Function:	ResetPattern
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ResetPattern(FModuleFlowState*)
+	virtual void ResetPattern(FModuleFlowState*) override
 	{
 		ms_PatternLoopStart = 0;
 		ms_PatternLoopCount = -1;

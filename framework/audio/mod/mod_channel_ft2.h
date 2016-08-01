@@ -126,7 +126,7 @@ public:
 	// Function:	ResetPattern
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ResetPattern(FModuleFlowState*)
+	virtual void ResetPattern(FModuleFlowState*) override
 	{
 	}
 
