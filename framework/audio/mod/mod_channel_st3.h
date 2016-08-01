@@ -69,7 +69,9 @@ public:
 		m_TonePortaPeriod = 0;
 		m_TonePortaSpeed = 0;
 		m_LastEffectParam = 0;
+		m_GlissandoPeriod = 0;
 		m_GlissandoControl = 0;
+		m_GlissandoCachedNote = 0;
 		m_VibratoPosition = 0;
 		m_VibratoControl = 0;
 		m_VibratoSpeed = 0;
@@ -174,6 +176,7 @@ public:
 					RetrigVoice();
 			}
 
+			m_GlissandoCachedNote = m_Note.m_NoteNumber;
 			m_TrigPeriod = NotePeriod;
 			m_TonePortaPeriod = 0;
 		}
@@ -291,6 +294,7 @@ public:
 				{
 					case EFFECT_S_SET_GLISSANDO:
 						m_GlissandoControl = EffectParam1;
+						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
 						break;
 
 					case EFFECT_S_SET_VIBRATO_WAVEFORM:
@@ -476,7 +480,8 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
-		const int Period = GetPeriod() + GetPeriodAdd();
+		const bool bGlissando = m_GlissandoControl && IsTonePortamento();
+		const int Period = (bGlissando ? m_GlissandoPeriod : GetPeriod()) + GetPeriodAdd();
 
 		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS))
 			return FClamp(Period, AMIGA_LIMIT_MIN, AMIGA_LIMIT_MAX);
@@ -769,6 +774,8 @@ public:
 
 		if (Speed && GetPeriod() > 0)
 			m_TonePortaSpeed = Speed << 2;
+
+		UpdateGlissando();
 	}
 
 	// ----------------------------------------------------------------
@@ -783,6 +790,43 @@ public:
 				SetPeriodWithLimit(FMin(m_TonePortaPeriod, GetPeriod() + m_TonePortaSpeed));
 			else if (GetPeriod() > m_TonePortaPeriod)
 				SetPeriodWithLimit(FMax(m_TonePortaPeriod, GetPeriod() - m_TonePortaSpeed));
+
+			UpdateGlissando();
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	UpdateGlissando
+	// Description: N/A
+	// ----------------------------------------------------------------
+	void UpdateGlissando()
+	{
+		if (m_GlissandoControl)
+		{
+			const int Period = GetPeriod();
+
+			// This can be a costly operation. Finds the note with the period closest to the current period.
+			// Since glissando is literally never used I don't want to spend time on optimizing this.
+			while (true)
+			{
+				const int NotePeriodHigh = ComputeNotePeriod(m_GlissandoCachedNote, m_LastC4Frequency);
+				const int NotePeriodLow = ComputeNotePeriod(m_GlissandoCachedNote + 1, m_LastC4Frequency);
+
+				if (Period >= NotePeriodLow && Period <= NotePeriodHigh)
+				{
+					// Pick the nearest of the two
+					const int GlissandoPeriod = (Period - NotePeriodLow < NotePeriodHigh - Period) ? NotePeriodLow : NotePeriodHigh;
+					if (m_GlissandoPeriod != GlissandoPeriod)
+					{
+						m_GlissandoPeriod = GlissandoPeriod;
+						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
+					}
+					break;
+				}
+
+				// Try the next note
+				m_GlissandoCachedNote += Period < NotePeriodHigh ? 1 : -1;
+			}
 		}
 	}
 
@@ -1128,8 +1172,10 @@ private:
 	int16 m_TrigPeriod;
 	int16 m_TonePortaPeriod;
 	int16 m_TonePortaSpeed;
+	int16 m_GlissandoPeriod;
 	uint8 m_LastEffectParam;
 	uint8 m_GlissandoControl;
+	uint8 m_GlissandoCachedNote;
 	uint8 m_VibratoPosition;
 	uint8 m_VibratoControl;
 	uint8 m_VibratoSpeed;
