@@ -456,7 +456,7 @@ public:
 				break;
 
 			case EFFECT_V_SET_GLOBAL_VOLUME:
-				if (Tick == 1)
+				if (Tick == 1 && EffectParam <= 64)
 					pFlow->SetGlobalVolume(EffectParam);
 				break;
 		}
