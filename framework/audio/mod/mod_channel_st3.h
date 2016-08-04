@@ -491,10 +491,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual int ComputeFinalFrequency() const override
 	{
-		const int Period = ComputeFinalPeriod();
-
-		// TODO: s3m.txt says 14317056
-		return 1712*8363 / Period;
+		return 14317056 / ComputeFinalPeriod();
 	}
 
 	// ----------------------------------------------------------------
