@@ -315,6 +315,11 @@ public:
 						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
 						break;
 
+					case EFFECT_S_SET_FINETUNE:
+						// Non-standard effect
+						m_LastC4Frequency = FModuleUtil::ms_aS3MFinetuneFreqTable[EffectParam1];
+						break;
+
 					case EFFECT_S_SET_VIBRATO_WAVEFORM:
 						m_VibratoControl = EffectParam1;
 						break;
@@ -528,7 +533,12 @@ public:
 		if (GetActiveSample())
 		{
 			SetVolume(GetActiveSample()->m_Volume);
-			m_LastC4Frequency = (uint16)GetActiveSample()->m_FineTune;
+
+			if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
+				// Non-standard effect
+				m_LastC4Frequency = FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParam1()];
+			else
+				m_LastC4Frequency = (uint16)GetActiveSample()->m_FineTune;
 		}
 
 		if (m_bKeyOff && GetPeriod() > 0)
