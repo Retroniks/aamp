@@ -193,13 +193,12 @@ public:
 		if (VolumeColumn)
 			SetVolume(VolumeColumn - 1); // Subtract 1 that was added in the loader to trigger a volume change
 
-		ResetPeriodAdd(NotePeriod);
-
 		if (Effect)
 		{
 			if (Effect == EFFECT_D_VOLUME_SLIDE)
 			{
 				m_RetrigTick = 0;
+				SetPeriodAdd(0);
 			}
 			else
 			{
@@ -221,6 +220,7 @@ public:
 		else
 		{
 			m_RetrigTick = 0;
+			SetPeriodAdd(0);
 		}
 
 		// Resume voice after note cut
@@ -517,40 +517,6 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ResetPeriodAdd
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void ResetPeriodAdd(int NotePeriod)
-	{
-		const auto p = m_PrevEffect;
-		const auto e = m_Note.m_Effect;
-
-		// Tone portamento
-		if (e == EFFECT_G_TONE_PORTA && NotePeriod > 0 && NotePeriod != GetPeriod())
-		{
-			SetPeriodAdd(0);
-		}
-		
-		// Volume slide
-		if (e == EFFECT_D_VOLUME_SLIDE || e == EFFECT_K_VOLSLIDE_VIBRATO || e == EFFECT_L_VOLSLIDE_TONE_PORTA)
-		{
-			if (IsMuted())
-				SetVolume(0);
-			else
-				SetVolume(GetVolume() + GetVolumeAdd());
-
-			SetVolumeAdd(0);
-
-			if (e == EFFECT_D_VOLUME_SLIDE)
-				SetPeriodAdd(0);
-		}
-
-		// No effect
-		if (p != 0 && e == 0)
-			SetPeriodAdd(0);
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	ResetInstrument
 	// Description: N/A
 	// ----------------------------------------------------------------
@@ -634,6 +600,8 @@ public:
 	// ----------------------------------------------------------------
 	void InitVolumeSlide()
 	{
+		SetVolume(IsMuted() ? 0 : (GetVolume() + GetVolumeAdd()));
+		SetVolumeAdd(0);
 		UpdateVolumeSlide(0);
 	}
 
@@ -791,7 +759,12 @@ public:
 		if (GetPeriod() > 0)
 		{
 			if (NotePeriod)
+			{
+				if (NotePeriod != GetPeriod())
+					SetPeriodAdd(0);
+
 				m_TonePortaPeriod = NotePeriod;
+			}
 
 			if (Speed)
 				m_TonePortaSpeed = Speed << 2;
