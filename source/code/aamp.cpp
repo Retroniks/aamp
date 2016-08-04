@@ -492,7 +492,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	}
 
 	// Set master gain
-	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(-6.0f);
+	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(-9.0f);
 
 	// Create player
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver));
