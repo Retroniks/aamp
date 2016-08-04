@@ -80,6 +80,7 @@ public:
 		m_TremoloControl = 0;
 		m_RetrigTick = 0;
 		m_TremorTick = 0;
+		m_TremorOn = 0;
 		m_0VolOptimization = 0;
 		m_bKeyOff = false;
 		m_bNoteCut = false;
@@ -200,10 +201,27 @@ public:
 			m_LastEffectParam = EffectParam;
 		if (VolumeColumn)
 			SetVolume(VolumeColumn - 1); // Subtract 1 that was added in the loader to trigger a volume change
-		if (Effect == 0)
-			m_RetrigTick = 0;
 
 		ResetPeriodAdd(NotePeriod);
+
+		if (Effect)
+		{
+			if (Effect == EFFECT_VOLUME_SLIDE)
+			{
+			}
+			else
+			{
+				if (Effect != EFFECT_TREMOR)
+				{
+					m_TremorOn = 1;
+					m_TremorTick = 0;
+				}
+			}
+		}
+		else
+		{
+			m_RetrigTick = 0;
+		}
 
 		// Resume voice after note cut
 		if (m_bNoteCut)
@@ -273,7 +291,7 @@ public:
 				break;
 
 			case EFFECT_TREMOR:
-				InitTremor();
+				UpdateTremor();
 				break;
 
 			case EFFECT_ARPEGGIO:
@@ -932,37 +950,28 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	InitTremor
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void InitTremor()
-	{
-		UpdateTremor();
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	UpdateTremor
 	// Description: N/A
 	// ----------------------------------------------------------------
 	void UpdateTremor()
 	{
-		if (m_TremorTick & 0x80)
+		if (m_TremorTick)
 		{
-			const int TremorOff = m_LastEffectParam & 0xF;
-			if ((m_TremorTick++ & 0x7F) > TremorOff)
-			{
-				SetMuted(false);
-				m_TremorTick = 1;
-			}
+			--m_TremorTick;
+			return;
+		}
+
+		if (m_TremorOn)
+		{
+			m_TremorOn = 0;
+			m_TremorTick = m_LastEffectParam & 0xF;
+			SetMuted(true);
 		}
 		else
 		{
-			const int TremorOn = m_LastEffectParam >> 4;
-			if (m_TremorTick++ > TremorOn)
-			{
-				SetMuted(true);
-				m_TremorTick = 0x81;
-			}
+			m_TremorOn = 1;
+			m_TremorTick = m_LastEffectParam >> 4;
+			SetMuted(false);
 		}
 	}
 
@@ -1184,6 +1193,7 @@ private:
 	uint8 m_TremoloControl;
 	uint8 m_RetrigTick;
 	uint8 m_TremorTick;
+	uint8 m_TremorOn;
 	uint8 m_0VolOptimization; // Counter
 	bool m_bKeyOff;
 	bool m_bNoteCut;
