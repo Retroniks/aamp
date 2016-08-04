@@ -208,6 +208,7 @@ public:
 		{
 			if (Effect == EFFECT_VOLUME_SLIDE)
 			{
+				m_RetrigTick = 0;
 			}
 			else
 			{
@@ -303,7 +304,7 @@ public:
 				break;
 
 			case EFFECT_RETRIG:
-				InitRetrig();
+				UpdateRetrig();
 				break;
 
 			case EFFECT_S_COMMANDS:
@@ -1005,15 +1006,6 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	InitRetrig
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void InitRetrig()
-	{
-		UpdateRetrig();
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	UpdateRetrig
 	// Description: N/A
 	// ----------------------------------------------------------------
@@ -1022,65 +1014,68 @@ public:
 		const int RetrigVol = m_LastEffectParam >> 4;
 		const int RetrigRate = m_LastEffectParam & 0xF;
 
-		if (RetrigRate > 0 && ++m_RetrigTick > RetrigRate)
+		if (!RetrigRate || m_RetrigTick < RetrigRate)
 		{
-			m_RetrigTick = 1;
+			++m_RetrigTick;
+			return;
+		}
 
-			if (IsPlaying() && !m_bKeyOff)
-				RetrigVoice();
+		m_RetrigTick = 1;
 
-			if (RetrigVol)
+		if (IsPlaying() && !m_bKeyOff)
+			RetrigVoice();
+
+		if (RetrigVol)
+		{
+			int NewVolume = GetVolume();
+
+			switch (RetrigVol)
 			{
-				int NewVolume = GetVolume();
+				case 1:
+					NewVolume--;
+					break;
+				case 2:
+					NewVolume -= 2;
+					break;
+				case 3:
+					NewVolume -= 4;
+					break;
+				case 4:
+					NewVolume -= 8;
+					break;
+				case 5:
+					NewVolume -= 16;
+					break;
+				case 6:
+					NewVolume = NewVolume * 2 / 3;
+					break;
+				case 7:
+					NewVolume >>= 1;
+					break;
+				case 9:
+					NewVolume++;
+					break;
+				case 0xA:
+					NewVolume += 2;
+					break;
+				case 0xB:
+					NewVolume += 4;
+					break;
+				case 0xC:
+					NewVolume += 8;
+					break;
+				case 0xD:
+					NewVolume += 16;
+					break;
+				case 0xE:
+					NewVolume = NewVolume * 3 / 2;
+					break;
+				case 0xF:
+					NewVolume <<= 1;
+					break;
+			};
 
-				switch (RetrigVol)
-				{
-					case 1:
-						NewVolume--;
-						break;
-					case 2:
-						NewVolume -= 2;
-						break;
-					case 3:
-						NewVolume -= 4;
-						break;
-					case 4:
-						NewVolume -= 8;
-						break;
-					case 5:
-						NewVolume -= 16;
-						break;
-					case 6:
-						NewVolume = NewVolume * 2 / 3;
-						break;
-					case 7:
-						NewVolume >>= 1;
-						break;
-					case 9:
-						NewVolume++;
-						break;
-					case 0xA:
-						NewVolume += 2;
-						break;
-					case 0xB:
-						NewVolume += 4;
-						break;
-					case 0xC:
-						NewVolume += 8;
-						break;
-					case 0xD:
-						NewVolume += 16;
-						break;
-					case 0xE:
-						NewVolume = NewVolume * 3 / 2;
-						break;
-					case 0xF:
-						NewVolume <<= 1;
-						break;
-				};
-
-				SetVolume(NewVolume);
-			}
+			SetVolume(NewVolume);
 		}
 	}
 
