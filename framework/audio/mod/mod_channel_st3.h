@@ -525,13 +525,6 @@ public:
 		const auto p = m_PrevEffect;
 		const auto e = m_Note.m_Effect;
 
-		// Portamento
-		if ((e == EFFECT_E_PORTA_DOWN || e == EFFECT_F_PORTA_UP) && m_LastParam != 0xE0)
-		{
-			SetPeriodWithLimit(GetPeriod() + GetPeriodAdd());
-			SetPeriodAdd(0);
-		}
-
 		// Tone portamento
 		if (e == EFFECT_G_TONE_PORTA && NotePeriod > 0 && NotePeriod != GetPeriod())
 		{
@@ -589,33 +582,13 @@ public:
 			if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS))
 				SetPeriod(FClamp(Period, AMIGA_LIMIT_MIN, AMIGA_LIMIT_MAX));
 			else
-				SetPeriod(Period);
+				SetPeriod(FMin(Period, 32767));
 		}
 		else
 		{
 			SetPeriod(0);
 			StopVoice();
 		}
- 	}
-
-	// ----------------------------------------------------------------
-	// Function:	RaisePeriod
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void RaisePeriod(int Delta)
-	{
-		F_ASSERT(Delta >= 0);
-		SetPeriodWithLimit(GetPeriod() + Delta);
- 	}
-
-	// ----------------------------------------------------------------
-	// Function:	LowerPeriod
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void LowerPeriod(int Delta)
-	{
-		F_ASSERT(Delta >= 0);
-		SetPeriodWithLimit(GetPeriod() - Delta);
  	}
 
 	// ----------------------------------------------------------------
@@ -738,18 +711,32 @@ public:
 	// ----------------------------------------------------------------
 	void UpdatePortaUp(int Tick)
 	{
-		const int a = m_LastParam >> 4;
-		const int b = m_LastParam & 0xF;
-
-		if (Tick == 0)
+		if (GetPeriod() > 0)
 		{
-			if (a == 0xF)
-				LowerPeriod(b << 2); // Fine portamento
-			else if (a == 0xE)
-				LowerPeriod(b); // Extra fine portamento
+			int Slide = 0;
+
+			if (Tick == 0)
+			{
+				if (m_LastParam <= 0xE0)
+					return;
+
+				if (m_LastParam <= 0xF0)
+					Slide = m_LastParam & 0xF; // Extra fine portamento
+				else
+					Slide = (m_LastParam & 0xF) << 2; // Fine portamento
+			}
+			else
+			{
+				if (m_LastParam >= 0xE0)
+					return;
+
+				Slide = m_LastParam << 2;
+			}
+
+			SetPeriod(GetPeriod() + GetPeriodAdd());
+			SetPeriodAdd(0);
+			SetPeriodWithLimit(GetPeriod() - Slide);
 		}
-		else if (a != 0xF && a != 0xE)
-			LowerPeriod(m_LastParam << 2);
 	}
 
 	// ----------------------------------------------------------------
@@ -767,18 +754,32 @@ public:
 	// ----------------------------------------------------------------
 	void UpdatePortaDown(int Tick)
 	{
-		const int a = m_LastParam >> 4;
-		const int b = m_LastParam & 0xF;
-
-		if (Tick == 0)
+		if (GetPeriod() > 0)
 		{
-			if (a == 0xF)
-				RaisePeriod(b << 2); // Fine portamento
-			else if (a == 0xE)
-				RaisePeriod(b); // Extra fine portamento
+			int Slide = 0;
+
+			if (Tick == 0)
+			{
+				if (m_LastParam <= 0xE0)
+					return;
+
+				if (m_LastParam <= 0xF0)
+					Slide = m_LastParam & 0xF; // Extra fine portamento
+				else
+					Slide = (m_LastParam & 0xF) << 2; // Fine portamento
+			}
+			else
+			{
+				if (m_LastParam >= 0xE0)
+					return;
+
+				Slide = m_LastParam << 2;
+			}
+
+			SetPeriod(GetPeriod() + GetPeriodAdd());
+			SetPeriodAdd(0);
+			SetPeriodWithLimit(GetPeriod() + Slide);
 		}
-		else if (a != 0xF && a != 0xE)
-			RaisePeriod(m_LastParam << 2);
 	}
 
 	// ----------------------------------------------------------------
@@ -787,13 +788,16 @@ public:
 	// ----------------------------------------------------------------
 	void InitTonePorta(int NotePeriod, int Speed)
 	{
-		if (NotePeriod)
-			m_TonePortaPeriod = NotePeriod;
+		if (GetPeriod() > 0)
+		{
+			if (NotePeriod)
+				m_TonePortaPeriod = NotePeriod;
 
-		if (Speed && GetPeriod() > 0)
-			m_TonePortaSpeed = Speed << 2;
+			if (Speed)
+				m_TonePortaSpeed = Speed << 2;
 
-		UpdateGlissando();
+			UpdateGlissando();
+		}
 	}
 
 	// ----------------------------------------------------------------
