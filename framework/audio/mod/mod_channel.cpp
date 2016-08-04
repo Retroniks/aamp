@@ -216,6 +216,8 @@ void FModuleChannel::SetPanning(int Panning)
 // ----------------------------------------------------------------
 void FModuleChannel::SetPeriod(int Period)
 {
+	F_ASSERT(Period >= 0);
+
 	if (m_Period != Period)
 	{
 		m_Period = Period;

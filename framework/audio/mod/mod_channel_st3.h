@@ -68,15 +68,13 @@ public:
 		m_TrigPeriod = -1;
 		m_TonePortaPeriod = 0;
 		m_TonePortaSpeed = 0;
-		m_LastEffectParam = 0;
+		m_LastParam = 0;
 		m_GlissandoPeriod = 0;
 		m_GlissandoControl = 0;
 		m_GlissandoCachedNote = 0;
 		m_VibratoPosition = 0;
 		m_VibratoControl = 0;
-		m_VibratoSpeed = 0;
-		m_VibratoDepth = 0;
-		m_TremoloPosition = 0;
+		m_VibratoParam = 0;
 		m_TremoloControl = 0;
 		m_RetrigTick = 0;
 		m_TremorTick = 0;
@@ -157,18 +155,10 @@ public:
 			return 0;
 		}
 
-		// Retrig vibrato wave form
-		//if (!(m_VibratoControl & 4))
-			m_VibratoPosition = 0;
-
-		// Retrig tremolo wave form
-		//if (!(m_TremoloControl & 4))
-			m_TremoloPosition = 0;
-
 		// Calculate period value from note number and C4 frequency
 		const int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, m_LastC4Frequency);
 
-		if (!IsTonePortamento() || GetPeriod() == 0)
+		if (!GetPeriod() || !IsTonePortamento())
 		{
 			if (m_iLastInstrument != -1)
 			{
@@ -180,6 +170,7 @@ public:
 			m_GlissandoCachedNote = m_Note.m_NoteNumber;
 			m_TrigPeriod = NotePeriod;
 			m_TonePortaPeriod = 0;
+			m_VibratoPosition = 0;
 		}
 
 		return NotePeriod;
@@ -198,7 +189,7 @@ public:
 		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 
 		if (EffectParam)
-			m_LastEffectParam = EffectParam;
+			m_LastParam = EffectParam;
 		if (VolumeColumn)
 			SetVolume(VolumeColumn - 1); // Subtract 1 that was added in the loader to trigger a volume change
 
@@ -216,6 +207,14 @@ public:
 				{
 					m_TremorOn = 1;
 					m_TremorTick = 0;
+				}
+
+				if (Effect != EFFECT_H_VIBRATO &&
+					Effect != EFFECT_U_FINE_VIBRATO &&
+					Effect != EFFECT_K_VOLSLIDE_VIBRATO &&
+					Effect != EFFECT_R_TREMOLO)
+				{
+					m_VibratoPosition |= 0x40;
 				}
 			}
 		}
@@ -288,7 +287,7 @@ public:
 				break;
 
 			case EFFECT_H_VIBRATO:
-				InitVibrato(EffectParam0, EffectParam1);
+				InitVibrato(EffectParam);
 				break;
 
 			case EFFECT_I_TREMOR:
@@ -300,7 +299,7 @@ public:
 				break;
 
 			case EFFECT_O_SAMPLE_OFFSET:
-				DoSampleOffset(int32(EffectParam) << 8);
+				DoSampleOffset(int(EffectParam) << 8);
 				break;
 
 			case EFFECT_Q_RETRIG:
@@ -349,7 +348,7 @@ public:
 				break;
 
 			case EFFECT_U_FINE_VIBRATO:
-				InitVibrato(EffectParam0, EffectParam1);
+				InitVibrato(EffectParam);
 				break;
 		}
 
@@ -527,7 +526,7 @@ public:
 		const auto e = m_Note.m_Effect;
 
 		// Portamento
-		if ((e == EFFECT_E_PORTA_DOWN || e == EFFECT_F_PORTA_UP) && m_LastEffectParam != 0xE0)
+		if ((e == EFFECT_E_PORTA_DOWN || e == EFFECT_F_PORTA_UP) && m_LastParam != 0xE0)
 		{
 			SetPeriodWithLimit(GetPeriod() + GetPeriodAdd());
 			SetPeriodAdd(0);
@@ -637,8 +636,8 @@ public:
 		if (!GetActiveSample())
 			return;
 
-		const int Note0 = m_LastEffectParam >> 4;
-		const int Note1 = m_LastEffectParam & 0xF;
+		const int Note0 = m_LastParam >> 4;
+		const int Note1 = m_LastParam & 0xF;
 
 		switch (Tick % 3)
 		{
@@ -678,8 +677,8 @@ public:
 		D0F = vol slide down by F
 		*/
 
-		const int a = m_LastEffectParam >> 4;
-		const int b = m_LastEffectParam & 0xF;
+		const int a = m_LastParam >> 4;
+		const int b = m_LastParam & 0xF;
 
 		const bool bFineVolSlideUp = a != 0x0 && b == 0xF;
 		const bool bFineVolSlideDown = a == 0xF && b != 0x0;
@@ -739,8 +738,8 @@ public:
 	// ----------------------------------------------------------------
 	void UpdatePortaUp(int Tick)
 	{
-		const int a = m_LastEffectParam >> 4;
-		const int b = m_LastEffectParam & 0xF;
+		const int a = m_LastParam >> 4;
+		const int b = m_LastParam & 0xF;
 
 		if (Tick == 0)
 		{
@@ -750,7 +749,7 @@ public:
 				LowerPeriod(b); // Extra fine portamento
 		}
 		else if (a != 0xF && a != 0xE)
-			LowerPeriod(m_LastEffectParam << 2);
+			LowerPeriod(m_LastParam << 2);
 	}
 
 	// ----------------------------------------------------------------
@@ -768,8 +767,8 @@ public:
 	// ----------------------------------------------------------------
 	void UpdatePortaDown(int Tick)
 	{
-		const int a = m_LastEffectParam >> 4;
-		const int b = m_LastEffectParam & 0xF;
+		const int a = m_LastParam >> 4;
+		const int b = m_LastParam & 0xF;
 
 		if (Tick == 0)
 		{
@@ -779,7 +778,7 @@ public:
 				RaisePeriod(b); // Extra fine portamento
 		}
 		else if (a != 0xF && a != 0xE)
-			RaisePeriod(m_LastEffectParam << 2);
+			RaisePeriod(m_LastParam << 2);
 	}
 
 	// ----------------------------------------------------------------
@@ -853,13 +852,15 @@ public:
 	// Function:	InitVibrato
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVibrato(int Speed, int Depth)
+	void InitVibrato(uint8 Param)
 	{
-		if (Speed)
-			m_VibratoSpeed = Speed;
+		if (!Param)
+			Param = m_VibratoParam;
 
-		if (Depth)
-			m_VibratoDepth = Depth;
+		if (!(Param & 0xF0))
+			Param = (m_VibratoParam & 0xF0) | (Param & 0x0F);
+
+		m_VibratoParam = Param;
 	}
 
 	// ----------------------------------------------------------------
@@ -868,26 +869,37 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateVibrato()
 	{
-		switch (m_VibratoControl & 3)
+		if (GetPeriod() > 0)
 		{
-			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
-				break;
+			const uint8 Speed = m_VibratoParam >> 4;
+			const uint8 Depth = m_VibratoParam & 0xF;
 
-			case 1: // Ramp down
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition - 32) >> 2);
-				break;
+			if (m_VibratoControl & 4)
+				m_VibratoPosition &= 0x3F;
+			else if (m_VibratoPosition & 0x40)
+				m_VibratoPosition = 0;
 
-			case 2: // Square
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition < 32 ? 8 : 0));
-				break;
+			switch (m_VibratoControl & 3)
+			{
+				case 0: // Sine
+					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
+					break;
 
-			case 3: // Random
-				SetPeriodAdd(m_VibratoDepth * FRandom::ms_Global.RandomUInt32(8));
-				break;
+				case 1: // Ramp down
+					SetPeriodAdd(Depth * (m_VibratoPosition - 32) >> 2);
+					break;
+
+				case 2: // Square
+					SetPeriodAdd(Depth * (m_VibratoPosition < 32 ? 8 : 0));
+					break;
+
+				case 3: // Random
+					SetPeriodAdd(Depth * FRandom::ms_Global.RandomUInt32(8));
+					break;
+			}
+
+			m_VibratoPosition = (m_VibratoPosition + Speed) & 0x3F;
 		}
-
-		m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 	}
 
 	// ----------------------------------------------------------------
@@ -896,25 +908,36 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateFineVibrato()
 	{
-		switch (m_VibratoControl & 3)
+		if (GetPeriod() > 0)
 		{
-			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
-				break;
+			const uint8 Speed = m_VibratoParam >> 4;
+			const uint8 Depth = m_VibratoParam & 0xF;
 
-			case 1: // Ramp down
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition - 32) >> 4);
-				break;
+			if (m_VibratoControl & 4)
+				m_VibratoPosition &= 0x3F;
+			else if (m_VibratoPosition & 0x40)
+				m_VibratoPosition = 0;
 
-			case 2: // Square
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition < 32 ? 2 : 0));
+			switch (m_VibratoControl & 3)
+			{
+				case 0: // Sine
+					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					break;
 
-			case 3: // Random
-				SetPeriodAdd(m_VibratoDepth * FRandom::ms_Global.RandomUInt32(2));
-				break;
+				case 1: // Ramp down
+					SetPeriodAdd(Depth * (m_VibratoPosition - 32) >> 4);
+					break;
+
+				case 2: // Square
+					SetPeriodAdd(Depth * (m_VibratoPosition < 32 ? 2 : 0));
+
+				case 3: // Random
+					SetPeriodAdd(Depth * FRandom::ms_Global.RandomUInt32(2));
+					break;
+			}
+
+			m_VibratoPosition = (m_VibratoPosition + Speed) & 0x3F;
 		}
-
-		m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 	}
 
 	// ----------------------------------------------------------------
@@ -923,31 +946,39 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTremolo()
 	{
-		const int TremoloSpeed = m_LastEffectParam >> 4;
-		const int TremoloDepth = m_LastEffectParam & 0xF;
-
-		switch (m_TremoloControl & 3)
+		if (GetVolume() > 0)
 		{
-			case 0: // Sine
-				SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 7);
-				break;
+			const int TremoloSpeed = m_LastParam >> 4;
+			const int TremoloDepth = m_LastParam & 0xF;
 
-			case 1: // Ramp down
-				SetVolumeAdd(TremoloDepth * (m_TremoloPosition - 32) >> 4);
-				break;
+			if (m_TremoloControl & 4)
+				m_VibratoPosition &= 0x3F;
+			else if (m_VibratoPosition & 0x40)
+				m_VibratoPosition = 0;
 
-			case 2: // Square
-				// This seem to be unimplemented in ST3
-				//SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition < 32 ? -2 : 0));
-				SetVolumeAdd(0);
-				break;
+			switch (m_TremoloControl & 3)
+			{
+				case 0: // Sine
+					SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					break;
 
-			case 3: // Random
-				SetVolumeAdd(-TremoloDepth * FRandom::ms_Global.RandomUInt32(2));
-				break;
+				case 1: // Ramp down
+					SetVolumeAdd(TremoloDepth * (m_VibratoPosition - 32) >> 4);
+					break;
+
+				case 2: // Square
+					// This seem to be unimplemented in ST3
+					//SetVolumeAdd(m_TremoloDepth * (m_VibratoPosition < 32 ? -2 : 0));
+					SetVolumeAdd(0);
+					break;
+
+				case 3: // Random
+					SetVolumeAdd(-TremoloDepth * FRandom::ms_Global.RandomUInt32(2));
+					break;
+			}
+
+			m_VibratoPosition = (m_VibratoPosition + TremoloSpeed) & 0x3F;
 		}
-
-		m_TremoloPosition = (m_TremoloPosition + TremoloSpeed) & 63;
 	}
 
 	// ----------------------------------------------------------------
@@ -965,13 +996,13 @@ public:
 		if (m_TremorOn)
 		{
 			m_TremorOn = 0;
-			m_TremorTick = m_LastEffectParam & 0xF;
+			m_TremorTick = m_LastParam & 0xF;
 			SetMuted(true);
 		}
 		else
 		{
 			m_TremorOn = 1;
-			m_TremorTick = m_LastEffectParam >> 4;
+			m_TremorTick = m_LastParam >> 4;
 			SetMuted(false);
 		}
 	}
@@ -1011,8 +1042,8 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateRetrig()
 	{
-		const int RetrigVol = m_LastEffectParam >> 4;
-		const int RetrigRate = m_LastEffectParam & 0xF;
+		const int RetrigVol = m_LastParam >> 4;
+		const int RetrigRate = m_LastParam & 0xF;
 
 		if (!RetrigRate || m_RetrigTick < RetrigRate)
 		{
@@ -1148,7 +1179,6 @@ public:
 	bool IsTonePortamento() const
 	{
 		const int c = m_Note.m_Effect;
-
 		return c == EFFECT_G_TONE_PORTA || c == EFFECT_L_VOLSLIDE_TONE_PORTA;
 	}
 
@@ -1177,14 +1207,12 @@ private:
 	int16 m_TonePortaPeriod;
 	int16 m_TonePortaSpeed;
 	int16 m_GlissandoPeriod;
-	uint8 m_LastEffectParam;
+	uint8 m_LastParam;
 	uint8 m_GlissandoControl;
 	uint8 m_GlissandoCachedNote;
 	uint8 m_VibratoPosition;
 	uint8 m_VibratoControl;
-	uint8 m_VibratoSpeed;
-	uint8 m_VibratoDepth;
-	uint8 m_TremoloPosition;
+	uint8 m_VibratoParam;
 	uint8 m_TremoloControl;
 	uint8 m_RetrigTick;
 	uint8 m_TremorTick;
