@@ -184,8 +184,8 @@ public:
 	{
 		const uint8 Effect = m_Note.m_Effect;
 		const uint8 EffectParam = m_Note.m_EffectParam;
-		const uint8 EffectParam0 = EffectParam >> 4;
-		const uint8 EffectParam1 = EffectParam & 0xF;
+		const uint8 EffectParamX = EffectParam >> 4;
+		const uint8 EffectParamY = EffectParam & 0xF;
 		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 
 		if (EffectParam)
@@ -260,7 +260,7 @@ public:
 				ms_DeferredPatternBreak = -1;
 				if (EffectParam < 0x64)
 				{
-					const int Position = EffectParam0 * 10 + EffectParam1;
+					const int Position = EffectParamX * 10 + EffectParamY;
 					if (ms_PatternLoopCount == -1)
 						pFlow->SetPatternBreak(Position);
 					else
@@ -308,37 +308,37 @@ public:
 
 			case EFFECT_S_COMMANDS:
 			{
-				switch (EffectParam0)
+				switch (EffectParamX)
 				{
 					case EFFECT_S_SET_GLISSANDO:
-						m_GlissandoControl = EffectParam1;
+						m_GlissandoControl = EffectParamY;
 						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
 						break;
 
 					case EFFECT_S_SET_FINETUNE:
 						// Non-standard effect
-						m_LastC4Frequency = FModuleUtil::ms_aS3MFinetuneFreqTable[EffectParam1];
+						m_LastC4Frequency = FModuleUtil::ms_aS3MFinetuneFreqTable[EffectParamY];
 						break;
 
 					case EFFECT_S_SET_VIBRATO_WAVEFORM:
-						m_VibratoControl = EffectParam1;
+						m_VibratoControl = EffectParamY;
 						break;
 
 					case EFFECT_S_SET_TREMOLO_WAVEFORM:
-						m_TremoloControl = EffectParam1;
+						m_TremoloControl = EffectParamY;
 						break;
 
 					case EFFECT_S_SET_PANNING:
-						SetPanning((EffectParam1 << 4) + 8);
+						SetPanning((EffectParamY << 4) + 8);
 						break;
 
 					case EFFECT_S_PATTERN_LOOP:
-						DoPatternRepeat(pFlow, EffectParam1);
+						DoPatternRepeat(pFlow, EffectParamY);
 						break;
 
 					case EFFECT_S_PATTERN_DELAY:
 						if (!pFlow->IsPatternDelay())
-							pFlow->SetPatternDelay(EffectParam1);
+							pFlow->SetPatternDelay(EffectParamY);
 						break;
 				}
 
@@ -379,10 +379,10 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ProcessEffects(FModuleFlowState* pFlow) override
 	{
-		const uint8 Effect			= m_Note.m_Effect;
-		const uint8 EffectParam		= m_Note.m_EffectParam;
-		const uint8 EffectParam0	= EffectParam >> 4;
-		const uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 Effect = m_Note.m_Effect;
+		const uint8 EffectParam	 = m_Note.m_EffectParam;
+		const uint8 EffectParamX = EffectParam >> 4;
+		const uint8 EffectParamY = EffectParam & 0xF;
 
 		if (Effect == 0 && EffectParam == 0)
 			return;
@@ -442,14 +442,14 @@ public:
 
 			case EFFECT_S_COMMANDS:
 			{
-				switch (EffectParam0)
+				switch (EffectParamX)
 				{
 					case EFFECT_S_NOTE_CUT:
-						DoNoteCut(EffectParam1, Tick);
+						DoNoteCut(EffectParamY, Tick);
 						break;
 
 					case EFFECT_S_NOTE_DELAY:
-						DoNoteDelay(pFlow, EffectParam1);
+						DoNoteDelay(pFlow, EffectParamY);
 						break;
 				}
 
@@ -534,9 +534,9 @@ public:
 		{
 			SetVolume(GetActiveSample()->m_Volume);
 
-			if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
+			if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParamX() == EFFECT_S_SET_FINETUNE)
 				// Non-standard effect
-				m_LastC4Frequency = FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParam1()];
+				m_LastC4Frequency = FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParamY()];
 			else
 				m_LastC4Frequency = (uint16)GetActiveSample()->m_FineTune;
 		}
@@ -1175,7 +1175,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsNoteDelay() const
 	{
-		return m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_NOTE_DELAY;
+		return m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParamX() == EFFECT_S_NOTE_DELAY;
 	}
 
 	// ----------------------------------------------------------------

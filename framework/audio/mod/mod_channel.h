@@ -79,11 +79,11 @@ public:
 	// Returns the panning
 	F_FORCEINLINE int GetPanning() const { return m_Panning; }
 	// Returns the period
-	F_FORCEINLINE int16 GetPeriod() const { return m_Period; }
+	F_FORCEINLINE int GetPeriod() const { return m_Period; }
 	// Returns the period add
-	F_FORCEINLINE int16 GetPeriodAdd() const { return m_PeriodAdd; }
+	F_FORCEINLINE int GetPeriodAdd() const { return m_PeriodAdd; }
 	// Returns the second period add
-	F_FORCEINLINE int16 GetPeriodAdd2() const { return m_PeriodAdd2; }
+	F_FORCEINLINE int GetPeriodAdd2() const { return m_PeriodAdd2; }
 	// Returns a pointer to the active sample
 	const FModuleSample* GetActiveSample() const { return m_pSample; }
 	// Returns a pointer to the active instrument
@@ -111,11 +111,11 @@ private:
 	const FModuleInstrument* m_pInstrument;	// Pointer to active instrument
 
 	int32 m_TrigPosition;
+	int32 m_Period;							// Current channel period
+	int32 m_PeriodAdd;						// Used by effects (vibrato & arpeggio)
+	int32 m_PeriodAdd2;						// Used by instrument auto-vibrato
 	int16 m_iActiveInstrument;				// Active instrument number
 	int16 m_iActiveSample;					// Active sample number
-	int16 m_Period;							// Current channel period
-	int16 m_PeriodAdd;						// Used by effects (vibrato & arpeggio)
-	int16 m_PeriodAdd2;						// Used by instrument auto-vibrato
 	uint8 m_iChannel;						// Channel index
 	uint8 m_MixerChanges;					// Mixer changes made in a tick (period, volume, pan)
 	uint8 m_Panning;						// Current channel pan (0 - 255)

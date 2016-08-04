@@ -168,8 +168,8 @@ public:
 
 		const uint8 Effect = m_Note.m_Effect;
 		const uint8 EffectParam = m_Note.m_EffectParam;
-		const uint8 EffectParam0 = EffectParam >> 4;
-		const uint8 EffectParam1 = EffectParam & 0xF;
+		const uint8 EffectParamX = EffectParam >> 4;
+		const uint8 EffectParamY = EffectParam & 0xF;
 
 		if (Effect == 0 && EffectParam == 0)
 			return;
@@ -181,7 +181,7 @@ public:
 				break;
 
 			case EFFECT_VIBRATO:
-				InitVibrato(EffectParam0, EffectParam1);
+				InitVibrato(EffectParamX, EffectParamY);
 				break;
 
 			case EFFECT_VOLSLIDE_TONE_PORTA:
@@ -191,7 +191,7 @@ public:
 				break;
 
 			case EFFECT_TREMOLO:
-				InitTremolo(EffectParam0, EffectParam1);
+				InitTremolo(EffectParamX, EffectParamY);
 				break;
 
 			case EFFECT_SET_PANNING:
@@ -213,58 +213,58 @@ public:
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				pFlow->SetPatternBreak(EffectParam0 * 10 + EffectParam1);
+				pFlow->SetPatternBreak(EffectParamX * 10 + EffectParamY);
 				break;
 
 			case EFFECT_E_COMMANDS:
-				switch (EffectParam0)
+				switch (EffectParamX)
 				{
 					case EFFECT_E_FINE_PORTA_UP:
-						DoPortaUp(EffectParam1);
+						DoPortaUp(EffectParamY);
 						break;
 
 					case EFFECT_E_FINE_PORTA_DOWN:
-						DoPortaDown(EffectParam1);
+						DoPortaDown(EffectParamY);
 						break;
 
 					case EFFECT_E_SET_GLISSANDO_CTRL:
-						m_GlissandoControl = EffectParam1;
+						m_GlissandoControl = EffectParamY;
 						break;
 
 					case EFFECT_E_SET_VIBRATO_CTRL:
-						m_VibratoControl = EffectParam1;
+						m_VibratoControl = EffectParamY;
 						break;
 
 					case EFFECT_E_PATTERN_REPEAT:
-						DoPatternRepeat(pFlow, EffectParam1);
+						DoPatternRepeat(pFlow, EffectParamY);
 						break;
 
 					case EFFECT_E_SET_TREMOLO_CTRL:
-						m_TremoloControl = EffectParam1;
+						m_TremoloControl = EffectParamY;
 						break;
 
 					case EFFECT_E_RETRIG:
-						if (EffectParam1 == 0)
+						if (EffectParamY == 0)
 							RetrigVoice();
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
 						SetVolumeAdd(0);
-						DoVolumeSlide(EffectParam1, 0);
+						DoVolumeSlide(EffectParamY, 0);
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_DOWN:
 						SetVolumeAdd(0);
-						DoVolumeSlide(0, EffectParam1);
+						DoVolumeSlide(0, EffectParamY);
 						break;
 
 					case EFFECT_E_NOTE_CUT:
-						if (EffectParam1 == 0)
+						if (EffectParamY == 0)
 							SetVolume(0);
 						break;
 
 					case EFFECT_E_PATTERN_DELAY:
-						pFlow->SetPatternDelay(EffectParam1);
+						pFlow->SetPatternDelay(EffectParamY);
 						break;
 				}
 				break;
@@ -286,10 +286,10 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ProcessEffects(FModuleFlowState* pFlow) override
 	{
-		const uint8 Effect			= m_Note.m_Effect;
-		const uint8 EffectParam		= m_Note.m_EffectParam;
-		const uint8 EffectParam0	= EffectParam >> 4;
-		const uint8 EffectParam1	= EffectParam & 0xF;
+		const uint8 Effect = m_Note.m_Effect;
+		const uint8 EffectParam = m_Note.m_EffectParam;
+		const uint8 EffectParamX = EffectParam >> 4;
+		const uint8 EffectParamY = EffectParam & 0xF;
 
 		if (Effect == 0 && EffectParam == 0)
 			return;
@@ -319,12 +319,12 @@ public:
 				break;
 
 			case EFFECT_VOLSLIDE_TONE_PORTA:
-				DoVolumeSlide(EffectParam0, EffectParam1);
+				DoVolumeSlide(EffectParamX, EffectParamY);
 				UpdateTonePorta();
 				break;
 
 			case EFFECT_VOLSLIDE_VIBRATO:
-				DoVolumeSlide(EffectParam0, EffectParam1);
+				DoVolumeSlide(EffectParamX, EffectParamY);
 				UpdateVibrato();
 				break;
 
@@ -333,23 +333,23 @@ public:
 				break;
 
 			case EFFECT_VOLUME_SLIDE:
-				DoVolumeSlide(EffectParam0, EffectParam1);
+				DoVolumeSlide(EffectParamX, EffectParamY);
 
 			case EFFECT_E_COMMANDS:
-				switch (EffectParam0)
+				switch (EffectParamX)
 				{
 					case EFFECT_E_RETRIG:
-						if (EffectParam1 && Tick % EffectParam1 == 0)
+						if (EffectParamY && Tick % EffectParamY == 0)
 							RetrigVoice();
 						break;
 
 					case EFFECT_E_NOTE_CUT:
-						DoNoteCut(EffectParam1, Tick);
+						DoNoteCut(EffectParamY, Tick);
 						break;
 
 					case EFFECT_E_NOTE_DELAY:
-						if (EffectParam1 > 0)
-							DoNoteDelay(pFlow, EffectParam1);
+						if (EffectParamY > 0)
+							DoNoteDelay(pFlow, EffectParamY);
 						break;
 				}
 				break;
@@ -562,8 +562,8 @@ public:
 		if (!GetActiveSample())
 			return;
 
-		const int Note0 = m_Note.GetEffectParam0();
-		const int Note1 = m_Note.GetEffectParam1();
+		const int Note0 = m_Note.GetEffectParamX();
+		const int Note1 = m_Note.GetEffectParamY();
 
 		switch (Tick % 3)
 		{
@@ -733,7 +733,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsNoteDelay() const
 	{
-		return m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_NOTE_DELAY && m_Note.GetEffectParam1() > 0;
+		return m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParamX() == EFFECT_E_NOTE_DELAY && m_Note.GetEffectParamY() > 0;
 	}
 
 	// ----------------------------------------------------------------
@@ -743,8 +743,8 @@ public:
 	int32 GetFineTune() const
 	{
 		// Set Finetune Command
-		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
-			return m_Note.GetEffectParam1();
+		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParamX() == EFFECT_E_SET_FINETUNE)
+			return m_Note.GetEffectParamY();
 		else if (GetActiveSample())
 			return GetActiveSample()->m_FineTune;
 

@@ -19,9 +19,9 @@ struct FModuleNote
 	// Returns true if this note is empty and does nothing
 	bool IsEmpty() const;
 	// Returns the left-most effect param
-	uint8 GetEffectParam0() const { return m_EffectParam >> 4; }
+	uint8 GetEffectParamX() const { return m_EffectParam >> 4; }
 	// Returns the right-most effect param
-	uint8 GetEffectParam1() const { return m_EffectParam & 0xF; }
+	uint8 GetEffectParamY() const { return m_EffectParam & 0xF; }
 
 	uint16 m_Index;			// Note index in the pattern
 	uint8 m_Effect;			// Effect
