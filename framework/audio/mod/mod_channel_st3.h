@@ -23,25 +23,25 @@ public:
 		FLAG_AMIGA_LIMITS					= F_BIT(4),
 		FLAG_ST300_VOLUMESLIDES				= F_BIT(6),
 
-		EFFECT_SET_SPEED					= 0x01, // A, Param memory = Immediate
-		EFFECT_JUMP_TO_ORDER				= 0x02, // B, Param memory = Immediate
-		EFFECT_PATTERN_BREAK				= 0x03, // C, Param memory = Immediate
-		EFFECT_VOLUME_SLIDE					= 0x04, // D, Param memory = Last set
-		EFFECT_PORTA_DOWN					= 0x05, // E, Param memory = Last set
-		EFFECT_PORTA_UP						= 0x06, // F, Param memory = Last set
-		EFFECT_TONE_PORTA					= 0x07, // G, Param memory = Tone portamento
-		EFFECT_VIBRATO						= 0x08, // H, Param memory = Vibrato
-		EFFECT_TREMOR						= 0x09, // I, Param memory = Last set
-		EFFECT_ARPEGGIO						= 0x0A, // J, Param memory = Last set
-		EFFECT_VOLSLIDE_VIBRATO				= 0x0B, // K, Param memory = Last set
-		EFFECT_VOLSLIDE_TONE_PORTA			= 0x0C, // L, Param memory = Last set
-		EFFECT_SAMPLE_OFFSET				= 0x0F, // O, Param memory = Sample offset
-		EFFECT_RETRIG						= 0x11, // Q, Param memory = Last set
-		EFFECT_TREMOLO						= 0x12,	// R, Param memory = Last set
-		EFFECT_S_COMMANDS					= 0x13, // S, Param memory = Immediate
-		EFFECT_SET_TEMPO					= 0x14, // T, Param memory = Immediate
-		EFFECT_FINE_VIBRATO					= 0x15, // U, Param memory = Vibrato
-		EFFECT_SET_GLOBAL_VOLUME			= 0x16, // V, Param memory = Immediate
+		EFFECT_A_SET_SPEED					= 0x01, // Param memory = Immediate
+		EFFECT_B_JUMP_TO_ORDER				= 0x02, // Param memory = Immediate
+		EFFECT_C_PATTERN_BREAK				= 0x03, // Param memory = Immediate
+		EFFECT_D_VOLUME_SLIDE				= 0x04, // Param memory = Last set
+		EFFECT_E_PORTA_DOWN					= 0x05, // Param memory = Last set
+		EFFECT_F_PORTA_UP					= 0x06, // Param memory = Last set
+		EFFECT_G_TONE_PORTA					= 0x07, // Param memory = Tone portamento
+		EFFECT_H_VIBRATO					= 0x08, // Param memory = Vibrato
+		EFFECT_I_TREMOR						= 0x09, // Param memory = Last set
+		EFFECT_J_ARPEGGIO					= 0x0A, // Param memory = Last set
+		EFFECT_K_VOLSLIDE_VIBRATO			= 0x0B, // Param memory = Last set
+		EFFECT_L_VOLSLIDE_TONE_PORTA		= 0x0C, // Param memory = Last set
+		EFFECT_O_SAMPLE_OFFSET				= 0x0F, // Param memory = Sample offset
+		EFFECT_Q_RETRIG						= 0x11, // Param memory = Last set
+		EFFECT_R_TREMOLO					= 0x12,	// Param memory = Last set
+		EFFECT_S_COMMANDS					= 0x13, // Param memory = Immediate
+		EFFECT_T_SET_TEMPO					= 0x14, // Param memory = Immediate
+		EFFECT_U_FINE_VIBRATO				= 0x15, // Param memory = Vibrato
+		EFFECT_V_SET_GLOBAL_VOLUME			= 0x16, // Param memory = Immediate
 
 		EFFECT_S_SET_GLISSANDO				= 0x01,
 		EFFECT_S_SET_FINETUNE				= 0x02,
@@ -206,13 +206,13 @@ public:
 
 		if (Effect)
 		{
-			if (Effect == EFFECT_VOLUME_SLIDE)
+			if (Effect == EFFECT_D_VOLUME_SLIDE)
 			{
 				m_RetrigTick = 0;
 			}
 			else
 			{
-				if (Effect != EFFECT_TREMOR)
+				if (Effect != EFFECT_I_TREMOR)
 				{
 					m_TremorOn = 1;
 					m_TremorTick = 0;
@@ -229,14 +229,14 @@ public:
 		{
 			switch (Effect)
 			{
-				case EFFECT_PORTA_DOWN:
-				case EFFECT_PORTA_UP:
-				case EFFECT_TONE_PORTA:
-				case EFFECT_VIBRATO:
-				case EFFECT_ARPEGGIO:
-				case EFFECT_VOLSLIDE_VIBRATO:
-				case EFFECT_VOLSLIDE_TONE_PORTA:
-				case EFFECT_FINE_VIBRATO:
+				case EFFECT_E_PORTA_DOWN:
+				case EFFECT_F_PORTA_UP:
+				case EFFECT_G_TONE_PORTA:
+				case EFFECT_H_VIBRATO:
+				case EFFECT_J_ARPEGGIO:
+				case EFFECT_K_VOLSLIDE_VIBRATO:
+				case EFFECT_L_VOLSLIDE_TONE_PORTA:
+				case EFFECT_U_FINE_VIBRATO:
 					ResumeVoice();
 					m_bNoteCut = false;
 			};
@@ -248,16 +248,16 @@ public:
 			case 0x0:
 				break;
 
-			case EFFECT_SET_SPEED:
+			case EFFECT_A_SET_SPEED:
 				if (EffectParam > 0)
 					pFlow->SetSpeed(EffectParam);
 				break;
 
-			case EFFECT_JUMP_TO_ORDER:
+			case EFFECT_B_JUMP_TO_ORDER:
 				pFlow->SetPatternJump(EffectParam);
 				break;
 
-			case EFFECT_PATTERN_BREAK:
+			case EFFECT_C_PATTERN_BREAK:
 				ms_DeferredPatternBreak = -1;
 				if (EffectParam < 0x64)
 				{
@@ -269,41 +269,41 @@ public:
 				}
 				break;
 
-			case EFFECT_VOLSLIDE_VIBRATO:
-			case EFFECT_VOLSLIDE_TONE_PORTA:
-			case EFFECT_VOLUME_SLIDE:
+			case EFFECT_K_VOLSLIDE_VIBRATO:
+			case EFFECT_L_VOLSLIDE_TONE_PORTA:
+			case EFFECT_D_VOLUME_SLIDE:
 				InitVolumeSlide();
 				break;
 
-			case EFFECT_PORTA_DOWN:
+			case EFFECT_E_PORTA_DOWN:
 				InitPortaDown();
 				break;
 
-			case EFFECT_PORTA_UP:
+			case EFFECT_F_PORTA_UP:
 				InitPortaUp();
 				break;
 
-			case EFFECT_TONE_PORTA:
+			case EFFECT_G_TONE_PORTA:
 				InitTonePorta(NotePeriod, EffectParam);
 				break;
 
-			case EFFECT_VIBRATO:
+			case EFFECT_H_VIBRATO:
 				InitVibrato(EffectParam0, EffectParam1);
 				break;
 
-			case EFFECT_TREMOR:
+			case EFFECT_I_TREMOR:
 				UpdateTremor();
 				break;
 
-			case EFFECT_ARPEGGIO:
+			case EFFECT_J_ARPEGGIO:
 				InitArpeggio();
 				break;
 
-			case EFFECT_SAMPLE_OFFSET:
+			case EFFECT_O_SAMPLE_OFFSET:
 				DoSampleOffset(int32(EffectParam) << 8);
 				break;
 
-			case EFFECT_RETRIG:
+			case EFFECT_Q_RETRIG:
 				UpdateRetrig();
 				break;
 
@@ -341,14 +341,14 @@ public:
 				break;
 			}
 
-			case EFFECT_SET_TEMPO:
+			case EFFECT_T_SET_TEMPO:
 				if (EffectParam > 0x20)
 					pFlow->SetTempo(EffectParam);
 				else
 					pFlow->SetTempo(0x7D);
 				break;
 
-			case EFFECT_FINE_VIBRATO:
+			case EFFECT_U_FINE_VIBRATO:
 				InitVibrato(EffectParam0, EffectParam1);
 				break;
 		}
@@ -390,49 +390,49 @@ public:
 			case 0x0:
 				break;
 
-			case EFFECT_VOLUME_SLIDE:
+			case EFFECT_D_VOLUME_SLIDE:
 				UpdateVolumeSlide(Tick);
 				break;
 
-			case EFFECT_PORTA_DOWN:
+			case EFFECT_E_PORTA_DOWN:
 				UpdatePortaDown(Tick);
 				break;
 
-			case EFFECT_PORTA_UP:
+			case EFFECT_F_PORTA_UP:
 				UpdatePortaUp(Tick);
 				break;
 
-			case EFFECT_TONE_PORTA:
+			case EFFECT_G_TONE_PORTA:
 				UpdateTonePorta();
 				break;
 
-			case EFFECT_VIBRATO:
+			case EFFECT_H_VIBRATO:
 				UpdateVibrato();
 				break;
 
-			case EFFECT_TREMOR:
+			case EFFECT_I_TREMOR:
 				UpdateTremor();
 				break;
 
-			case EFFECT_ARPEGGIO:
+			case EFFECT_J_ARPEGGIO:
 				UpdateArpeggio(Tick);
 				break;
 
-			case EFFECT_VOLSLIDE_VIBRATO:
+			case EFFECT_K_VOLSLIDE_VIBRATO:
 				if (UpdateVolumeSlide(Tick))
 					UpdateVibrato();
 				break;
 
-			case EFFECT_VOLSLIDE_TONE_PORTA:
+			case EFFECT_L_VOLSLIDE_TONE_PORTA:
 				if (UpdateVolumeSlide(Tick))
 					UpdateTonePorta();
 				break;
 
-			case EFFECT_RETRIG:
+			case EFFECT_Q_RETRIG:
 				UpdateRetrig();
 				break;
 
-			case EFFECT_TREMOLO:
+			case EFFECT_R_TREMOLO:
 				UpdateTremolo();
 				break;
 
@@ -452,11 +452,11 @@ public:
 				break;
 			}
 
-			case EFFECT_FINE_VIBRATO:
+			case EFFECT_U_FINE_VIBRATO:
 				UpdateFineVibrato();
 				break;
 
-			case EFFECT_SET_GLOBAL_VOLUME:
+			case EFFECT_V_SET_GLOBAL_VOLUME:
 				if (Tick == 1)
 					pFlow->SetGlobalVolume(EffectParam);
 				break;
@@ -527,20 +527,20 @@ public:
 		const auto e = m_Note.m_Effect;
 
 		// Portamento
-		if ((e == EFFECT_PORTA_DOWN || e == EFFECT_PORTA_UP) && m_LastEffectParam != 0xE0)
+		if ((e == EFFECT_E_PORTA_DOWN || e == EFFECT_F_PORTA_UP) && m_LastEffectParam != 0xE0)
 		{
 			SetPeriodWithLimit(GetPeriod() + GetPeriodAdd());
 			SetPeriodAdd(0);
 		}
 
 		// Tone portamento
-		if (e == EFFECT_TONE_PORTA && NotePeriod > 0 && NotePeriod != GetPeriod())
+		if (e == EFFECT_G_TONE_PORTA && NotePeriod > 0 && NotePeriod != GetPeriod())
 		{
 			SetPeriodAdd(0);
 		}
 		
 		// Volume slide
-		if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
+		if (e == EFFECT_D_VOLUME_SLIDE || e == EFFECT_K_VOLSLIDE_VIBRATO || e == EFFECT_L_VOLSLIDE_TONE_PORTA)
 		{
 			if (IsMuted())
 				SetVolume(0);
@@ -549,7 +549,7 @@ public:
 
 			SetVolumeAdd(0);
 
-			if (e == EFFECT_VOLUME_SLIDE)
+			if (e == EFFECT_D_VOLUME_SLIDE)
 				SetPeriodAdd(0);
 		}
 
@@ -693,8 +693,8 @@ public:
 
 			if (bFineVolSlideUp)
 			{
-				if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
-					m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
+				if (m_Note.m_Effect != EFFECT_K_VOLSLIDE_VIBRATO &&
+					m_Note.m_Effect != EFFECT_L_VOLSLIDE_TONE_PORTA) // ST3 bug
 				{
 					SetVolume(GetVolume() + a);	// Fine Volume Slide Up
 					return true;
@@ -702,8 +702,8 @@ public:
 			}
 			else if (bFineVolSlideDown)
 			{
-				if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
-					m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
+				if (m_Note.m_Effect != EFFECT_K_VOLSLIDE_VIBRATO &&
+					m_Note.m_Effect != EFFECT_L_VOLSLIDE_TONE_PORTA) // ST3 bug
 				{
 					SetVolume(GetVolume() - b);	// Fine Volume Slide Down
 					return true;
@@ -1149,7 +1149,7 @@ public:
 	{
 		const int c = m_Note.m_Effect;
 
-		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA;
+		return c == EFFECT_G_TONE_PORTA || c == EFFECT_L_VOLSLIDE_TONE_PORTA;
 	}
 
 	// ----------------------------------------------------------------
