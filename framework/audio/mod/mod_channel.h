@@ -103,8 +103,8 @@ protected:
 
 	FModuleNote m_Note;						// Current note
 	int16 m_iLastInstrument;				// Last instrument number
-	uint8 m_PrevEffect;
-	uint8 m_PrevEffectParam;
+	uint8 m_PrevEffect;						// TODO: Remove
+	uint8 m_PrevEffectParam;				// TODO: Remove
 
 private:
 	const FModuleSample* m_pSample;			// Pointer to active sample

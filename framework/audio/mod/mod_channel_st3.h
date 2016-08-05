@@ -104,12 +104,9 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ProcessRow(FModuleFlowState* pFlow, const FModuleNote& Note) override
 	{
-		m_PrevEffect = m_Note.m_Effect;
-		m_PrevEffectParam = m_Note.m_EffectParam;
 		m_Note = Note;
 
 		// If note is delayed, nothing to do
-		// Note: Potential bug combined with m_PrevEffect
 		if (IsNoteDelay())
 			return;
 
