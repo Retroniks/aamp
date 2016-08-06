@@ -107,7 +107,7 @@ public:
 		m_Note = Note;
 
 		// If note is delayed, nothing to do
-		if (IsNoteDelay())
+		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParamX() == EFFECT_S_NOTE_DELAY && m_Note.GetEffectParamY() > 0)
 			return;
 
 		int NotePeriod = 0;
@@ -1161,15 +1161,6 @@ public:
 	{
 		const int c = m_Note.m_Effect;
 		return c == EFFECT_G_TONE_PORTA || c == EFFECT_L_VOLSLIDE_TONE_PORTA;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	IsNoteDelay
-	// Description: N/A
-	// ----------------------------------------------------------------
-	bool IsNoteDelay() const
-	{
-		return m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParamX() == EFFECT_S_NOTE_DELAY;
 	}
 
 	// ----------------------------------------------------------------
