@@ -455,10 +455,22 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		pModuleInfo->m_Format = "Scream Tracker 3";
 		pModuleInfo->m_Name = aSongName;
-		pModuleInfo->m_TrackerName = "N/A";
 		pModuleInfo->m_Comment = "N/A";
-
 		pModuleInfo->m_Name.Trim();
+
+		switch (Header.m_CreatedWith >> 12)
+		{
+		case 1: pModuleInfo->m_TrackerName = "Scream Tracker"; break;
+		case 2: pModuleInfo->m_TrackerName = "Imago Orpheus"; break;
+		case 3: pModuleInfo->m_TrackerName = "Impulse Tracker"; break;
+		case 4: pModuleInfo->m_TrackerName = "Schism Tracker"; break;
+		case 5: pModuleInfo->m_TrackerName = "OpenMPT"; break;
+		case 6: pModuleInfo->m_TrackerName = "BeRoTracker"; break;
+		case 7: pModuleInfo->m_TrackerName = "Cream Tracker"; break;
+		default: pModuleInfo->m_TrackerName = "Unknown"; break;
+		}
+
+		pModuleInfo->m_TrackerName += FStringFormat(" %x.%.2x", (Header.m_CreatedWith & 0xFFF) >> 8, Header.m_CreatedWith & 0xFF);
 	}
 
 	return true;
