@@ -58,7 +58,7 @@ void FModuleChannel::RetrigVoice()
 		m_MixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
 
 	m_MixerChanges |= F_MOD_MIXERCHANGE_RETRIG;
-	m_MixerChanges &= ~F_MOD_MIXERCHANGE_STOP;
+	m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RESUME);
 	m_bPlaying = true;
 }
 
@@ -74,7 +74,7 @@ void FModuleChannel::StopVoice()
 		m_bPlaying = false;
 	}
 
-	m_MixerChanges &= ~F_MOD_MIXERCHANGE_RETRIG;
+	m_MixerChanges &= ~(F_MOD_MIXERCHANGE_RETRIG | F_MOD_MIXERCHANGE_RESUME);
 }
 
 // ----------------------------------------------------------------
@@ -86,7 +86,7 @@ void FModuleChannel::ResumeVoice()
 	if (!m_bPlaying)
 	{
 		m_MixerChanges |= F_MOD_MIXERCHANGE_RESUME;
-		m_MixerChanges &= ~F_MOD_MIXERCHANGE_STOP;
+		m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RETRIG);
 	}
 }
 
