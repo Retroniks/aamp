@@ -33,7 +33,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #	define AAMP_ARCH "x86"
 #endif
 
-#define AAMP_VERSION "version 1.1.1, " AAMP_ARCH
+#define AAMP_VERSION "version 2.0.0 ALPHA, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
@@ -49,6 +49,7 @@ enum
 	SWITCH_SHUFFLE,
 	SWITCH_RECURSIVE,
 	SWITCH_BACKWARD_JUMP,
+	SWITCH_HEADROOM,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
 	SWITCH_REGRESSION_TEST,
@@ -60,6 +61,7 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 	{ 's', "shuffle",			"Shuffle playlist", 0 },
 	{ 'r', "recursive",			"Collect files recursively", 0 },
 	{ 'j', "backward-jump",		"Allow backward jump (endless loop)", 0 },
+	{ 0,   "headroom",			"Mixing headroom in dB (default 9 dB)", 0 },
 	{ 0,   "load-starred",		"Load starred songs", 0 },
 	{ 0,   "load-playlist",		"Load songs from text file", 0 },
 	{ 0,   "regression-test",	"", FCommandLine::SWITCHFLAG_HIDDEN },
@@ -119,13 +121,15 @@ public:
 // ----------------------------------------------------------------
 class APlaylist
 {
-	enum
+public:
+	enum LStatus
 	{
-		STATUS_OK = 1,
-		STATUS_BROKEN = 2,
+		STATUS_NOT_LOADED,
+		STATUS_LOAD_OK,
+		STATUS_LOAD_WITH_WARNINGS,
+		STATUS_LOAD_FAILED
 	};
 
-public:
 	APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1) { }
 
 	void Load(const char* pFilter, bool bRecursive);
@@ -135,9 +139,7 @@ public:
 	void Shuffle();
 	void FinishLoad(const FPath& WorkingDirectory);
 
-	void MarkAsOK(int iOrder) { m_SongStatus[m_FilteredOrder[iOrder]] = STATUS_OK; }
-	void MarkAsBroken(int iOrder) { m_SongStatus[m_FilteredOrder[iOrder]] = STATUS_BROKEN; }
-
+	void SetStatus(int iOrder, LStatus Status) { m_SongStatus[m_FilteredOrder[iOrder]] = Status; }
 	bool SetNextPlaying();
 	bool SetPlaying(int iOrder);
 	void SetSelected(int iOrder);
@@ -148,12 +150,11 @@ public:
 	const FPath& GetSong(int iSong) const { return m_Songs[m_FilteredOrder[iSong]]; }
 
 	bool IsEmpty() const { return m_FilteredOrder.IsEmpty(); }
-	bool IsMarkedAsOK(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]] == STATUS_OK; }
-	bool IsMarkedAsBroken(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]] == STATUS_BROKEN; }
+	LStatus GetStatus(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]]; }
 
 private:
 	FArray<FPath> m_Songs;
-	FArray<uint8> m_SongStatus;
+	FArray<LStatus> m_SongStatus;
 	FArray<int> m_Order;
 	FArray<int> m_FilteredOrder;
 
@@ -210,7 +211,7 @@ void APlaylist::Load(const FPath* pSongs, int nSongs)
 
 	m_Order.Reserve(nSongsAfter);
 	m_Songs.Reserve(nSongsAfter);
-	m_SongStatus.SetNum(nSongsAfter, 0);
+	m_SongStatus.SetNum(nSongsAfter, STATUS_NOT_LOADED);
 
 	for (int i = 0; i < nSongs; i++)
 	{
@@ -491,8 +492,15 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
-	// Set master gain
-	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(-9.0f);
+	// Set mixing headroom
+	{
+		fp32 Headroom = 9.0f;
+		FString HeadroomStr;
+		if (m_CommandLine.GetSwitch(SWITCH_HEADROOM, &HeadroomStr))
+			Headroom = HeadroomStr.ParseFloat();
+
+		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(-Headroom);
+	}
 
 	// Create player
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver));
@@ -759,15 +767,19 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 bool AMoudlePlayer::PlaySong()
 {
 #ifndef F_CONFIG_DEBUG
-	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING);
-	FScopeLog LogSupressScope(&LogSupress);
+	const int Suppress = 0;
+#else
+	const int Suppress = FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING;
 #endif
+
+	FThreadLogger ThreadLogger(Suppress);
+	FScopeLog ScopeThreadLogger(&ThreadLogger);
 
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
 	const int iPlayingOrder = m_Playlist.GetPlaying();
 
-	if (m_Playlist.IsMarkedAsBroken(iPlayingOrder))
+	if (m_Playlist.GetStatus(iPlayingOrder) == APlaylist::STATUS_LOAD_FAILED)
 		return false;
 
 	m_Player->Stop();
@@ -788,8 +800,13 @@ bool AMoudlePlayer::PlaySong()
 		PrintPlaylist();
 		m_bRenderPlaybackFrame = true;
 
+		// Set load status
+		if (ThreadLogger.GetNumErrors() == 0 && ThreadLogger.GetNumWarnings() == 0)
+			m_Playlist.SetStatus(iPlayingOrder, APlaylist::STATUS_LOAD_OK);
+		else
+			m_Playlist.SetStatus(iPlayingOrder, APlaylist::STATUS_LOAD_WITH_WARNINGS);
+
 		// And play
-		m_Playlist.MarkAsOK(iPlayingOrder);
 		m_Player->Play(&m_Song, m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
 		m_AudioDriver->Start();
 
@@ -798,7 +815,7 @@ bool AMoudlePlayer::PlaySong()
 	else
 	{
 		// Broken file
-		m_Playlist.MarkAsBroken(iPlayingOrder);
+		m_Playlist.SetStatus(iPlayingOrder, APlaylist::STATUS_LOAD_FAILED);
 		return false;
 	}
 }
@@ -922,9 +939,11 @@ void AMoudlePlayer::PrintPlaylist()
 		// Print song name
 		if (iOrder == iPlayingOrder)
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
-		else if (m_Playlist.IsMarkedAsBroken(iOrder))
+		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_FAILED)
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
-		else if (m_Playlist.IsMarkedAsOK(iOrder))
+		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_WITH_WARNINGS)
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DGREEN);
+		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_OK)
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
