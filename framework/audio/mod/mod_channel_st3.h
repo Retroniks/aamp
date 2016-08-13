@@ -63,6 +63,7 @@ public:
 	// ----------------------------------------------------------------
 	FModuleChannel_ST3()
 	{
+		m_WaveformRandom = 0;
 		m_LastC4Frequency = 8363;
 		m_SampleOffset = 0;
 		m_TrigPeriod = -1;
@@ -93,6 +94,7 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ResetPattern(FModuleFlowState*) override
 	{
+		m_WaveformRandom = 0;
 		ms_PatternLoopStart = 0;
 		ms_PatternLoopCount = -1;
 		ms_DeferredPatternBreak = -1;
@@ -105,6 +107,7 @@ public:
 	virtual void ProcessRow(FModuleFlowState* pFlow, const FModuleNote& Note) override
 	{
 		m_Note = Note;
+		m_WaveformRandom = (((m_WaveformRandom * 0xCDEF) >> 16) + 0x1727) & 0x0000FFFF;
 
 		// If note is delayed, nothing to do
 		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParamX() == EFFECT_S_NOTE_DELAY && m_Note.GetEffectParamY() > 0)
@@ -376,6 +379,8 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ProcessEffects(FModuleFlowState* pFlow) override
 	{
+		m_WaveformRandom = (((m_WaveformRandom * 0xCDEF) >> 16) + 0x1727) & 0x0000FFFF;
+
 		const uint8 Effect = m_Note.m_Effect;
 		const uint8 EffectParam	 = m_Note.m_EffectParam;
 		const uint8 EffectParamX = EffectParam >> 4;
@@ -875,7 +880,8 @@ public:
 					break;
 
 				case 3: // Random
-					SetPeriodAdd(Depth * FRandom::ms_Global.RandomUInt32(8));
+					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
+					m_VibratoPosition += m_WaveformRandom & 0xF;
 					break;
 			}
 
@@ -911,9 +917,11 @@ public:
 
 				case 2: // Square
 					SetPeriodAdd(Depth * (m_VibratoPosition < 32 ? 2 : 0));
+					break;
 
 				case 3: // Random
-					SetPeriodAdd(Depth * FRandom::ms_Global.RandomUInt32(2));
+					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					m_VibratoPosition += m_WaveformRandom & 0xF;
 					break;
 			}
 
@@ -929,8 +937,8 @@ public:
 	{
 		if (GetVolume() > 0)
 		{
-			const int TremoloSpeed = m_LastParam >> 4;
-			const int TremoloDepth = m_LastParam & 0xF;
+			const uint8 TremoloSpeed = m_LastParam >> 4;
+			const uint8 TremoloDepth = m_LastParam & 0xF;
 
 			if (m_TremoloControl & 4)
 				m_VibratoPosition &= 0x3F;
@@ -949,12 +957,13 @@ public:
 
 				case 2: // Square
 					// This seem to be unimplemented in ST3
-					//SetVolumeAdd(m_TremoloDepth * (m_VibratoPosition < 32 ? -2 : 0));
+					//SetVolumeAdd(TremoloDepth * (m_VibratoPosition < 32 ? -2 : 0));
 					SetVolumeAdd(0);
 					break;
 
 				case 3: // Random
-					SetVolumeAdd(-TremoloDepth * FRandom::ms_Global.RandomUInt32(2));
+					SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					m_VibratoPosition += m_WaveformRandom & 0xF;
 					break;
 			}
 
@@ -1174,6 +1183,7 @@ public:
 
 private:
 	int32 m_SampleOffset;
+	uint16 m_WaveformRandom;
 	uint16 m_LastC4Frequency;
 	int16 m_TrigPeriod;
 	int16 m_TonePortaPeriod;
