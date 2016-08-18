@@ -64,6 +64,8 @@ public:
 	int GetRestartPosition() const { return m_iRestartPosition; }
 	// Returns the number of channels
 	int GetNumChannels() const { return m_nChannels; }
+	// Returns the number of patterns
+	int GetNumPatterns() const { return m_Patterns.GetNum(); }
 	// Returns the number of orders
 	int GetNumOrders() const { return m_nOrders; }
 	// Returns a pattern order by index

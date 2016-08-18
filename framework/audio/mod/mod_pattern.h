@@ -49,6 +49,8 @@ public:
 	int GetNumRows() const { return m_nRows; }
 	// Returns the note by index
 	const FModuleNote& GetNote(int Index, int& rCachedIndex) const;
+	// Returns all non-empty notes
+	const FArray<FModuleNote>& GetNotes() const { return m_Notes; }
 
 private:
 	FArray<FModuleNote> m_Notes;
