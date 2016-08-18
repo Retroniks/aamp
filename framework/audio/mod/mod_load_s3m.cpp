@@ -23,9 +23,9 @@ enum
 	S3M_FLAG_ST300_VOLUMESLIDES			= F_BIT(6),
 
 	S3M_PACKED_PATTERN_CHANNEL_MASK		= 31,
-	S3M_PACKED_PATTERN_NOTE				= 32,
-	S3M_PACKED_PATTERN_VOLUME			= 64,
-	S3M_PACKED_PATTERN_COMMAND			= 128,
+	S3M_PACKED_PATTERN_NOTE				= F_BIT(5),
+	S3M_PACKED_PATTERN_VOLUME			= F_BIT(6),
+	S3M_PACKED_PATTERN_COMMAND			= F_BIT(7),
 
 	S3M_SAMPLE_TYPE_SAMPLE				= 1,
 	S3M_SAMPLE_TYPE_ADLIB_MELODY		= 2,
@@ -38,6 +38,8 @@ enum
 	S3M_SAMPLE_FLAG_LOOP				= 1,
 	S3M_SAMPLE_FLAG_STEREO				= 2,
 	S3M_SAMPLE_FLAG_16BIT				= 4,
+
+	S3M_MASTERVOLUME_STEREO				= F_BIT(7),
 };
 
 // ----------------------------------------------------------------
@@ -314,6 +316,10 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (Header.m_nOrders > F_MOD_MAX_ORDERS)
 		return false;
 
+	// Some modules have really many patterns and appear to be corrupt
+	if (Header.m_nPatterns > 256)
+		return false;
+
 	// Check flags
 	m_FormatFlags = Header.m_Flags;
 
@@ -337,13 +343,14 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Map S3M channel index to internal channel index
 	int nChannels = 0;
 	int aChannelMap[32];
+	bool bLogAdlibWarning = true;
 
 	for (int i = 0; i < 32; i++)
 	{
-		if (aChannelSettings[i] >= 16 && aChannelSettings[i] <= 31)
+		if (bLogAdlibWarning && aChannelSettings[i] >= 16 && aChannelSettings[i] <= 31)
 		{
 			FLog::Warning("S3M: Adlib instruments not implemented");
-			return false;
+			bLogAdlibWarning = false;
 		}
 
 		if (aChannelSettings[i] < 16)
@@ -352,7 +359,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 			aChannelMap[i] = -1;
 	}
 
-	if (nChannels > F_MOD_MAX_CHANNELS)
+	if (nChannels == 0 || nChannels > F_MOD_MAX_CHANNELS)
 		return false;
 
 	// Read pattern orders
@@ -387,27 +394,36 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Set initial panning
 	{
-		uint8 aPanSettings[32] = { 0 };
-
 		// Read default pan positions only if header pan setting is 252
+		uint8 aPanSettings[32];
 		if (Header.m_DefaultPanSetting == 252)
 			rStream.Read(aPanSettings);
+		else
+			FMemory::Zero(aPanSettings);
 
-		for (int i = 0; i < nChannels; i++)
+		for (int i = 0; i < 32; i++)
 		{
-			// Default to center
-			m_aInitialPanning[i] = 128;
+			const int iChannel = aChannelMap[i];
+			if (iChannel != -1)
+			{
+				// Default to center
+				m_aInitialPanning[iChannel] = 128;
 
-			if (aPanSettings[i] & F_BIT(5))
-			{
-				// Use provided panning
-				m_aInitialPanning[i] = (aPanSettings[i] & 0xF) * 256 / 16 + 8;
-			}
-			else if (Header.m_MasterVolume & 0x80)
-			{
-				// Set default stereo panning
-				const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
-				m_aInitialPanning[i] = DefaultPanning * 256 / 16 + 8;
+				// Only set panning if stereo is enabled
+				if (Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO)
+				{
+					if (aPanSettings[i] & F_BIT(5))
+					{
+						// Use provided panning
+						m_aInitialPanning[iChannel] = (aPanSettings[i] & 0xF) * 256 / 16 + 8;
+					}
+					else
+					{
+						// Set default stereo panning
+						const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
+						m_aInitialPanning[iChannel] = DefaultPanning * 256 / 16 + 8;
+					}
+				}
 			}
 		}
 	}
