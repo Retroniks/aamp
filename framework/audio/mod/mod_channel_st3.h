@@ -360,7 +360,7 @@ public:
 		// 0 Volume Optimization
 		if (m_pSong->HasFormatFlag(FLAG_0VOL_OPTIMIZATION))
 		{
-			if (IsPlaying() && GetVolume() == 0)
+			if (IsPlaying() && GetVolume() == 0 && GetActiveSample()->m_LoopMode != FWaveform::LOOP_NONE)
 			{
 				if (m_0VolOptimization++ > 2)
 				{
@@ -544,6 +544,7 @@ public:
 			RetrigVoice();
 		
 		m_bKeyOff = false;
+		m_0VolOptimization = 0;
 	}
 
 	// ----------------------------------------------------------------
