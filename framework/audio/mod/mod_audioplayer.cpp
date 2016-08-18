@@ -14,9 +14,10 @@
 // Function:	FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioPlayer::FModuleAudioPlayer(FAudioDriver* pAudioDrv)
+FModuleAudioPlayer::FModuleAudioPlayer(FAudioDriver* pAudioDrv, int Flags)
 	: m_pAudioDrv(pAudioDrv)
 	, m_pSend(nullptr)
+	, m_Flags(Flags)
 	, m_SampleCounter(0)
 	, m_bPlaying(false)
 {
@@ -35,13 +36,13 @@ FModuleAudioPlayer::~FModuleAudioPlayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int Flags, FSubmixVoice& rSend)
+bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSubmixVoice& rSend)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	Stop();
 
-	if (!m_Replayer.Load(pModule, Flags)) {
+	if (!m_Replayer.Load(pModule, ReplayerFlags)) {
 		return true;
 	}
 
@@ -184,7 +185,7 @@ void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 		}
 		case FModuleEvent::PANNING:
 		{
-			rChannelInfo.m_Panning = Event.m_Parameter0 * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64
+			rChannelInfo.m_Panning = (m_Flags & FLAG_MONO) ? 0 : (Event.m_Parameter0 * 128 / 255 - 64); // Convert 0 - 255 to -64 - 64
 			rChannelInfo.m_VoiceVolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
 			rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
 			if (rChannelInfo.m_pVoice)

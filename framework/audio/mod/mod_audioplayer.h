@@ -22,6 +22,11 @@ class FAudioDriver;
 class FModuleAudioPlayer : public FMixCallback
 {
 public:
+	enum
+	{
+		FLAG_MONO = F_BIT(0)
+	};
+
 	struct LChannelInfo
 	{
 		LChannelInfo()
@@ -47,11 +52,11 @@ public:
 		int m_iSample;
 	};
 
-	FModuleAudioPlayer(FAudioDriver*);
+	FModuleAudioPlayer(FAudioDriver*, int Flags = 0);
 	~FModuleAudioPlayer();
 
 	// Play module
-	bool Play(const FModuleSong*, int Flags, FSubmixVoice& rSend);
+	bool Play(const FModuleSong*, int ReplayerFlags, FSubmixVoice& rSend);
 	// Stop module
 	void Stop();
 	// Toggle pause on/off
@@ -80,6 +85,7 @@ private:
 	FSubmixVoice* m_pSend;
 	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;
-	int m_SampleCounter;
+	uint m_Flags;
+	uint m_SampleCounter;
 	bool m_bPlaying;
 };
