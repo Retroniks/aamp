@@ -45,26 +45,30 @@ const char * AAMP_FILE_STARRED = "~/aamp-starred.m3u";
 
 enum
 {
-	SWITCH_LATENCY,
 	SWITCH_SHUFFLE,
 	SWITCH_RECURSIVE,
 	SWITCH_BACKWARD_JUMP,
+	SWITCH_MONO,
+	SWITCH_LATENCY,
 	SWITCH_HEADROOM,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
 	SWITCH_REGRESSION_TEST,
+	SWITCH_LOAD_TEST,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ 'l', "latency",			"Audio latency hint in milliseconds", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
 	{ 's', "shuffle",			"Shuffle playlist", 0 },
 	{ 'r', "recursive",			"Collect files recursively", 0 },
 	{ 'j', "backward-jump",		"Allow backward jump (endless loop)", 0 },
+	{ 0,   "mono",				"Force mono mixing", 0 },
+	{ 0,   "latency",			"Audio latency hint in milliseconds", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
 	{ 0,   "headroom",			"Mixing headroom in dB (default 9 dB)", 0 },
 	{ 0,   "load-starred",		"Load starred songs", 0 },
 	{ 0,   "load-playlist",		"Load songs from text file", 0 },
 	{ 0,   "regression-test",	"", FCommandLine::SWITCHFLAG_HIDDEN },
+	{ 0,   "load-test",			"", FCommandLine::SWITCHFLAG_HIDDEN },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -367,6 +371,7 @@ public:
 	void PrintPlayback();
 
 	void RunRegressionTests();
+	void RunLoadTests();
 
 private:
 	void ReadStarredSongs();
@@ -476,9 +481,16 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
 		m_Playlist.Shuffle();
 
+	// Check if we should run some tests
 	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
 	{
 		RunRegressionTests();
+		return false;
+	}
+
+	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
+	{
+		RunLoadTests();
 		return false;
 	}
 
@@ -503,7 +515,11 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 	}
 
 	// Create player
-	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver));
+	uint PlayerFlags = 0;
+	if (m_CommandLine.GetSwitch(SWITCH_MONO))
+		PlayerFlags |= FModuleAudioPlayer::FLAG_MONO;
+
+	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver, PlayerFlags));
 
 	// Play first song
 	PlayFirstSong();
@@ -1342,6 +1358,63 @@ void AMoudlePlayer::RunRegressionTests()
 	{
 		FLog::Print("\n%i tests failed!\n", nFailed);
 		F_BREAKPOINT;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	RunLoadTests
+// Description: N/A
+// ----------------------------------------------------------------
+void AMoudlePlayer::RunLoadTests()
+{
+	FBlockFileWriter LogFile("load_test.log");
+	
+	FModuleInfo Info;
+	FModuleSong Song;
+
+	for (int i = 0; i < m_Playlist.GetNum(); i++)
+	{
+		const FPath& Filename = m_Playlist.GetSong(i);
+
+		bool bSongLoaded;
+		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
+		{
+			FScopeLog ScopeLog(&LoadLog);
+			FBlockFileReader File(Filename);
+			bSongLoaded = Song.Load(File, &Info);
+		}
+
+		if (bSongLoaded)
+		{
+			// Dig out used effects
+			FUniqueArray<uint8> UsedEffects;
+			const int nPatterns = Song.GetNumPatterns();
+			for (int i = 0; i < nPatterns; i++)
+			{
+				const FModulePattern& Pattern = Song.GetPattern(i);
+				for (const FModuleNote& Note : Pattern.GetNotes())
+				{
+					if (Note.m_Effect)
+						UsedEffects.Insert(Note.m_Effect);
+				}
+			}
+
+			// Convert used effects to string
+			FString UsedEffectsString;
+			for (const uint8& Effect : UsedEffects)
+				UsedEffectsString += FStringFormat("%X ", Effect);
+
+			FStreamUtil::WriteLine(LogFile, FStringFormat("[LOAD OK] %s (Tracker: %s) (Effects: %s)", Filename.GetPtr(), Info.m_TrackerName.GetPtr(), UsedEffectsString.GetPtr()));
+		}
+		else
+			FStreamUtil::WriteLine(LogFile, FStringFormat("[LOAD FAILED] %s", Filename.GetPtr()));
+
+		// Print load warnings
+		FStreamUtil::WriteLine(LogFile, LoadLog.GetLog());
+
+		// Print progress
+		FTerminalUtil::SetCursorColumn(11);
+		FLog::Print("%i%%", 100 * i / (m_Playlist.GetNum() - 1));
 	}
 }
 
