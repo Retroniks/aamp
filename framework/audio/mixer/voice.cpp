@@ -124,34 +124,34 @@ F_FORCEINLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64
 #define F_MIX_STEP_LOOP_PING_PONG			StepLoopPingPong(Position, Flags, Speed, LoopStart, LoopEnd);
 #define F_MIX_END						}
 
-#define F_MIX_ONE_SHOT					F_MIX_BEGIN \
+#define F_MIX_MONO_NOLOOP				F_MIX_BEGIN \
 										F_MIX_OUTPUT \
 										F_MIX_STEP_ONE_SHOT \
 										F_MIX_END
 
-#define F_MIX_LOOP_FORWARD				F_MIX_BEGIN \
+#define F_MIX_MONO_FWDLOOP				F_MIX_BEGIN \
 										F_MIX_OUTPUT \
 										F_MIX_STEP_LOOP_FORWARD \
 										F_MIX_END
 
-#define F_MIX_LOOP_PING_PONG			F_MIX_BEGIN \
+#define F_MIX_MONO_BIDIRLOOP			F_MIX_BEGIN \
 										F_MIX_OUTPUT \
 										F_MIX_STEP_LOOP_PING_PONG \
 										F_MIX_END
 
-#define F_MIX_ONE_SHOT_RAMP				F_MIX_BEGIN \
+#define F_MIX_MONO_NOLOOP_RAMP			F_MIX_BEGIN \
 										F_MIX_RAMP_VOLUME \
 										F_MIX_OUTPUT \
 										F_MIX_STEP_ONE_SHOT \
 										F_MIX_END
 
-#define F_MIX_LOOP_FORWARD_RAMP			F_MIX_BEGIN \
+#define F_MIX_MONO_FWDLOOP_RAMP			F_MIX_BEGIN \
 										F_MIX_RAMP_VOLUME \
 										F_MIX_OUTPUT \
 										F_MIX_STEP_LOOP_FORWARD \
 										F_MIX_END
 
-#define F_MIX_LOOP_PING_PONG_RAMP		F_MIX_BEGIN \
+#define F_MIX_MONO_BIDIRLOOP_RAMP		F_MIX_BEGIN \
 										F_MIX_RAMP_VOLUME \
 										F_MIX_OUTPUT \
 										F_MIX_STEP_LOOP_PING_PONG \
@@ -348,9 +348,9 @@ void FVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels)
 
 	switch (m_pWaveform->GetLoopMode())
 	{
-	case FWaveform::LOOP_NONE:		if (bRamping) { F_MIX_ONE_SHOT_RAMP } else { F_MIX_ONE_SHOT } break;
-	case FWaveform::LOOP_FORWARD:	if (bRamping) { F_MIX_LOOP_FORWARD_RAMP } else { F_MIX_LOOP_FORWARD } break;
-	case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX_LOOP_PING_PONG_RAMP } else { F_MIX_LOOP_PING_PONG } break;
+	case FWaveform::LOOP_NONE:			if (bRamping) { F_MIX_MONO_NOLOOP_RAMP } else { F_MIX_MONO_NOLOOP } break;
+	case FWaveform::LOOP_FORWARD:		if (bRamping) { F_MIX_MONO_FWDLOOP_RAMP } else { F_MIX_MONO_FWDLOOP } break;
+	case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX_MONO_BIDIRLOOP_RAMP } else { F_MIX_MONO_BIDIRLOOP } break;
 	}
 
 	m_CurrentVolumeL = CurrentVolumeL;
