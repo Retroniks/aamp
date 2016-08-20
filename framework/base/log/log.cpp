@@ -90,7 +90,7 @@ void FLog::DebugInfo(const char* pFormat, ...)
 void FLog::Warning(const char* pFormat, ...)
 {
 	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
-	
+
 	va_list ArgList;
 	va_start(ArgList, pFormat);
 	InternalPrint("[WARNING] ", pFormat, ArgList, &LCallback::OnWarning, true);
@@ -104,7 +104,7 @@ void FLog::Warning(const char* pFormat, ...)
 void FLog::Error(const char* pFormat, ...)
 {
 	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
-	
+
 	va_list ArgList;
 	va_start(ArgList, pFormat);
 	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError, true);

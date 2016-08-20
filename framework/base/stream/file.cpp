@@ -121,16 +121,16 @@ fint FFileReader::Read(void* pDest, fint nBytes)
 // Function:	Seek
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileReader::Seek(FSeekOrigin Origin, fint Offset)
+bool FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	F_ASSERT(IsReady());
 
 	if (Origin == F_SEEK_BEGIN)
-		FFileSystem::FileSeekBegin(m_hFile, Offset);
+		return FFileSystem::FileSeekBegin(m_hFile, Offset);
 	else if (Origin == F_SEEK_END)
-		FFileSystem::FileSeekEnd(m_hFile, Offset);
+		return FFileSystem::FileSeekEnd(m_hFile, Offset);
 	else /*if (Origin == S_CURRENT)*/
-		FFileSystem::FileSeekCurrent(m_hFile, Offset);
+		return FFileSystem::FileSeekCurrent(m_hFile, Offset);
 }
 
 // ----------------------------------------------------------------

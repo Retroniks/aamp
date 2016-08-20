@@ -11,7 +11,7 @@
 
 enum FSeekOrigin
 {
-	F_SEEK_BEGIN,	// Seek relative to begining of stream
+	F_SEEK_BEGIN,	// Seek relative to beginning of stream
 	F_SEEK_END,		// Seek relative to end of stream
 	F_SEEK_CURRENT	// Seek relative to current position
 };
@@ -26,10 +26,10 @@ public:
 	FInputStream() { }
 	virtual ~FInputStream() { }
 
-	// Read data
+	// Read data and returns the number of bytes read
 	virtual fint Read(void* pDest, fint nBytes) pure;
 	// Seek
-	virtual void Seek(FSeekOrigin, fint Offset) { F_BREAKPOINT; /* Not implemented */ }
+	virtual bool Seek(FSeekOrigin, fint Offset) { F_BREAKPOINT; return false; /* Not implemented */ }
 
 	// End of stream
 	virtual bool IsEOF() const;
@@ -47,59 +47,74 @@ public:
 	virtual FStaticString GetDebugName() const { return ""; }
 
 	// Templated read
-	template <typename T> void Read(T& v) { F_VERIFY(Read(&v, sizeof(T)) == sizeof(T)); }
+	template <typename T> bool Read(T& v) { return Read(&v, sizeof(T)) == sizeof(T); }
 	// Templated read with LE byte-swap
-	template <typename T> void ReadLE(T& v) { Read(v); FByteSwapLEtoCPU(v); }
+	template <typename T> bool ReadLE(T& v) { if (!Read(v)) return false; FByteSwapLEtoCPU(v); return true; }
 	// Templated read with BE byte-swap
-	template <typename T> void ReadBE(T& v) { Read(v); FByteSwapBEtoCPU(v); }
+	template <typename T> bool ReadBE(T& v) { if (!Read(v)) return false; FByteSwapBEtoCPU(v); return true; }
+	// Templated array read
+	template <typename T> bool ReadArray(T* p, int n);
 	// Templated array read with LE byte-swap
-	template <typename T> void ReadArrayLE(T* p, int n);
+	template <typename T> bool ReadArrayLE(T* p, int n);
 	// Templated array read with BE byte-swap
-	template <typename T> void ReadArrayBE(T* p, int n);
-	// Templated read that returns the read value
-	template <typename T> T Read() { T v; Read(v); return v; }
-	// Templated read with LE byte-swap that returns the read value
-	template <typename T> T ReadLE() { T v; ReadLE(v); return v; }
-	// Templated read with BE byte-swap that returns the read value
-	template <typename T> T ReadBE() { T v; ReadBE(v); return v; }
+	template <typename T> bool ReadArrayBE(T* p, int n);
 
 	// Support for C++ serialize syntax
-	friend FInputStream& operator >> (FInputStream& s, bool& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, char& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, fp32& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, fp64& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int8& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int16& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int32& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int64& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint8& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint16& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint32& v) { s.ReadLE(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint64& v) { s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, bool& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, char& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, fp32& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, fp64& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int8& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int16& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int32& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int64& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint8& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint16& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint32& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint64& v) { F_VERIFY(s.ReadLE(v)); return s; }
 };
+
+// ----------------------------------------------------------------
+// Function:	ReadArray
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+bool FInputStream::ReadArray(T* p, int n)
+{
+	const fint Size = n * sizeof(T);
+	return Read(p, Size) == Size;
+}
 
 // ----------------------------------------------------------------
 // Function:	ReadArrayLE
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FInputStream::ReadArrayLE(T* p, int n)
+bool FInputStream::ReadArrayLE(T* p, int n)
 {
-	Read(p, n * sizeof(T));
+	if (!ReadArray(p, n))
+		return false;
+
 	while (n--)
 		FByteSwapLEtoCPU(*p++);
+
+	return true;
 }
-	
+
 // ----------------------------------------------------------------
 // Function:	ReadArrayBE
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FInputStream::ReadArrayBE(T* p, int n)
+bool FInputStream::ReadArrayBE(T* p, int n)
 {
-	Read(p, n * sizeof(T));
+	if (!ReadArray(p, n))
+		return false;
+
 	while (n--)
 		FByteSwapBEtoCPU(*p++);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -130,6 +145,10 @@ public:
 	template <typename T> void WriteLE(const T& v) { T c=v; FByteSwapCPUtoLE(c); Write(c); }
 	// Templated write (big endian data)
 	template <typename T> void WriteBE(const T& v) { T c=v; FByteSwapCPUtoBE(c); Write(c); }
+	// Templated array write with LE byte-swap
+	template <typename T> void WriteArrayLE(const T* p, int n);
+	// Templated array write with BE byte-swap
+	template <typename T> void WriteArrayBE(const T* p, int n);
 
 	// Write from input stream
 	fint Write(FInputStream& rInputStream, fint nBytes);
@@ -152,6 +171,28 @@ public:
 };
 
 // ----------------------------------------------------------------
+// Function:	WriteArrayLE
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FOutputStream::WriteArrayLE(const T* p, int n)
+{
+	while (n--)
+		WriteLE(*p++);
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteArrayBE
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FOutputStream::WriteArrayBE(const T* p, int n)
+{
+	while (n--)
+		WriteBE(*p++);
+}
+
+// ----------------------------------------------------------------
 // Class:		FInputStreamChain
 // Description: Stream that reads from another stream
 // ----------------------------------------------------------------
@@ -163,7 +204,7 @@ public:
 	FInputStreamChain(FInputStream* pSource) : m_pSource(pSource) { }
 
 	virtual fint Read(void* pDest, fint nBytes) override { return m_pSource->Read(pDest, nBytes); }
-	virtual void Seek(FSeekOrigin Origin, fint Offset) override { return m_pSource->Seek(Origin, Offset); }
+	virtual bool Seek(FSeekOrigin Origin, fint Offset) override { return m_pSource->Seek(Origin, Offset); }
 
 	virtual bool IsEOF() const override { return m_pSource->IsEOF(); }
 	virtual bool IsReady() const override { return m_pSource->IsReady(); }
@@ -209,7 +250,7 @@ public:
 	FInputSubstream(FInputStream& rSource, fint Offset, fint Size) : FInputStreamChain(rSource), m_Offset(Offset), m_Size(Size) { }
 
 	virtual fint Read(void* pDest, fint nBytes) override;
-	virtual void Seek(FSeekOrigin Origin, fint Offset) override;
+	virtual bool Seek(FSeekOrigin Origin, fint Offset) override;
 
 	virtual fint GetSize() const override { return m_Size; }
 	virtual fint GetPosition() const override { return FInputStreamChain::GetPosition() - m_Offset; }
@@ -230,7 +271,7 @@ public:
 	~FBlockReader();
 
 	virtual fint Read(void* pDest, fint nBytes) override;
-	virtual void Seek(FSeekOrigin, fint Offset) override;
+	virtual bool Seek(FSeekOrigin, fint Offset) override;
 
 	virtual bool IsEOF() const override;
 	virtual fint GetPosition() const override;
@@ -263,7 +304,7 @@ private:
 	int32 m_BufferPos;
 	int8* m_pBuffer;
 };
-	
+
 // ----------------------------------------------------------------
 // Class:		FBitReader
 // Description: N/A
@@ -350,7 +391,7 @@ public:
 	~FMemoryReader();
 
 	virtual fint Read(void* pDest, fint nBytes) override;
-	virtual void Seek(FSeekOrigin, fint Offset) override;
+	virtual bool Seek(FSeekOrigin, fint Offset) override;
 
 	virtual bool IsReady() const override { return m_pData != nullptr && m_Size > 0; }
 	virtual fint GetSize() const override { return m_Size; }

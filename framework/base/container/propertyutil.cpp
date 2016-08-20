@@ -226,59 +226,46 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 // ----------------------------------------------------------------
 static void ReadBinaryProperty(FInputStream& rStream, FProperty& rProperty)
 {
-	rProperty.m_Type = (FProperty::LType)rStream.ReadLE<int32>();
+	int32 Type;
+	rStream.ReadLE(Type);
+	rProperty.m_Type = (FProperty::LType)Type;
 
 	switch (rProperty.m_Type)
 	{
 	case FProperty::T_BOOL:
-		rProperty.m_Value_Bool = rStream.ReadLE<int8>() != 0;
+	{
+		int8 Value;
+		rStream.ReadLE(Value);
+		rProperty.m_Value_Bool = Value != 0;
 		break;
+	}
 	case FProperty::T_INT32:
-		rProperty.m_Value_Int32 = rStream.ReadLE<int32>();
+		rStream.ReadLE(rProperty.m_Value_Int32);
 		break;
 	case FProperty::T_INT64:
-		rProperty.m_Value_Int64 = rStream.ReadLE<int64>();
+		rStream.ReadLE(rProperty.m_Value_Int64);
 		break;
 	case FProperty::T_FLOAT32:
-		rStream.ReadLE<fp32>(rProperty.m_Value_Float);
+		rStream.ReadLE(rProperty.m_Value_Float);
 		break;
 	case FProperty::T_VEC2:
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec2[0]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec2[1]);
+		rStream.ReadArrayLE(rProperty.m_Value_Vec2, 2);
 		break;
 	case FProperty::T_VEC3:
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec3[0]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec3[1]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec3[2]);
+		rStream.ReadArrayLE(rProperty.m_Value_Vec3, 3);
 		break;
 	case FProperty::T_VEC4:
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[0]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[1]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[2]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Vec4[3]);
+		rStream.ReadArrayLE(rProperty.m_Value_Vec4, 4);
 		break;
 	case FProperty::T_MAT4:
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[0]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[1]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[2]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[3]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[4]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[5]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[6]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[7]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[8]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[9]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[10]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[11]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[12]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[13]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[14]);
-		rStream.ReadLE<fp32>(rProperty.m_Value_Mat4[15]);
+		rStream.ReadArrayLE(rProperty.m_Value_Mat4, 16);
 		break;
 	case FProperty::T_STRING:
 	{
+		int32 Length;
+		rStream.ReadLE(Length);
 		FString String;
-		String.SetLength(rStream.ReadLE<int32>());
+		String.SetLength(Length);
 		rStream.Read(String.GetPtr(), String.GetLength());
 		rProperty.SetValue(String);
 		break;
@@ -294,8 +281,7 @@ static void ReadBinaryProperty(FInputStream& rStream, FProperty& rProperty)
 // ----------------------------------------------------------------
 static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Property)
 {
-	FProperty::LType Type = Property.GetType();
-
+	const FProperty::LType Type = Property.GetType();
 	rStream.WriteLE<int32>(Type);
 
 	switch (Type)
@@ -304,52 +290,31 @@ static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Propert
 		rStream.WriteLE<int8>(Property.m_Value_Bool);
 		break;
 	case FProperty::T_INT32:
-		rStream.WriteLE<int32>(Property.m_Value_Int32);
+		rStream.WriteLE(Property.m_Value_Int32);
 		break;
 	case FProperty::T_INT64:
-		rStream.WriteLE<int64>(Property.m_Value_Int64);
+		rStream.WriteLE(Property.m_Value_Int64);
 		break;
 	case FProperty::T_FLOAT32:
-		rStream.WriteLE<fp32>(Property.m_Value_Float);
+		rStream.WriteLE(Property.m_Value_Float);
 		break;
 	case FProperty::T_VEC2:
-		rStream.WriteLE<fp32>(Property.m_Value_Vec2[0]);
-		rStream.WriteLE<fp32>(Property.m_Value_Vec2[1]);
+		rStream.WriteArrayLE(Property.m_Value_Vec2, 2);
 		break;
 	case FProperty::T_VEC3:
-		rStream.WriteLE<fp32>(Property.m_Value_Vec3[0]);
-		rStream.WriteLE<fp32>(Property.m_Value_Vec3[1]);
-		rStream.WriteLE<fp32>(Property.m_Value_Vec3[2]);
+		rStream.WriteArrayLE(Property.m_Value_Vec3, 3);
 		break;
 	case FProperty::T_VEC4:
-		rStream.WriteLE<fp32>(Property.m_Value_Vec4[0]);
-		rStream.WriteLE<fp32>(Property.m_Value_Vec4[1]);
-		rStream.WriteLE<fp32>(Property.m_Value_Vec4[2]);
-		rStream.WriteLE<fp32>(Property.m_Value_Vec4[3]);
+		rStream.WriteArrayLE(Property.m_Value_Vec4, 4);
 		break;
 	case FProperty::T_MAT4:
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[0]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[1]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[2]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[3]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[4]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[5]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[6]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[7]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[8]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[9]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[10]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[11]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[12]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[13]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[14]);
-		rStream.WriteLE<fp32>(Property.m_Value_Mat4[15]);
+		rStream.WriteArrayLE(Property.m_Value_Mat4, 16);
 		break;
 	case FProperty::T_STRING:
 	{
-		int Len = FStringTools::Length(Property.m_Value_pString);
-		rStream.WriteLE<int32>(Len);
-		rStream.Write(Property.m_Value_pString, Len);
+		const int Length = FStringTools::Length(Property.m_Value_pString);
+		rStream.WriteLE<int32>(Length);
+		rStream.Write(Property.m_Value_pString, Length);
 		break;
 	}
 	default:
@@ -364,7 +329,8 @@ static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Propert
 template <typename T>
 static void ReadBinaryPropertyValue(FInputStream& rStream, FPropertyMapValue<T>& rValue)
 {
-	const int16 nCount = rStream.ReadLE<int16>();
+	int16 nCount;
+	rStream.ReadLE(nCount);
 
 	if (nCount == -1)
 	{
@@ -436,12 +402,14 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyMapHashKey& rProp
 	rProperties.Clear();
 
 	// Read number of values
-	const int32 nValues = rStream.ReadLE<int32>();
+	int32 nValues;
+	rStream.ReadLE(nValues);
 
 	// Read values
 	for (int i = 0; i < nValues; i++)
 	{
-		const uint32 Key = rStream.ReadLE<uint32>();
+		uint32 Key;
+		rStream.ReadLE(Key);
 
 		FPropertyMapHashKey::LValue Value;
 		ReadBinaryPropertyValue(rStream, Value);

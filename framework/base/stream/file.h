@@ -30,7 +30,7 @@ public:
 	void Close();
 	
 	virtual fint Read(void* pDest, fint nBytes) override;
-	virtual void Seek(FSeekOrigin, fint Offset) override;
+	virtual bool Seek(FSeekOrigin, fint Offset) override;
 
 	virtual bool IsReady() const override { return m_hFile != F_FILE_INVALID_HANDLE; }
 	virtual fint GetSize() const override { return m_Size; }

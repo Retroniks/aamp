@@ -1094,7 +1094,8 @@ int FString::CompareCaseInsensitive(const FString& Other)
 // ----------------------------------------------------------------
 FInputStream& operator >> (FInputStream& s, FString& o)
 {
-	const uint16 Length = s.ReadLE<uint16>();
+	uint16 Length;
+	s.ReadLE(Length);
 	o.SetLength(Length);
 	s.Read(o.GetPtr(), Length);
 	return s;

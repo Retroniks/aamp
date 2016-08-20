@@ -98,7 +98,7 @@ fint FInputSubstream::Read(void* pDest, fint nBytes)
 // Function:	Seek
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputSubstream::Seek(FSeekOrigin Origin, fint Offset)
+bool FInputSubstream::Seek(FSeekOrigin Origin, fint Offset)
 {
 	if (Origin == F_SEEK_BEGIN)
 		return FInputStreamChain::Seek(Origin, m_Offset + Offset);
@@ -187,17 +187,21 @@ fint FBlockReader::Read(void* pDest, fint nBytesToRead)
 // Function:	Seek
 // Description: N/A
 // ----------------------------------------------------------------
-void FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
+bool FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
 {
+	bool bSuccess;
+
 	if (Origin == F_SEEK_BEGIN)
-		FInputStreamChain::Seek(F_SEEK_BEGIN, Offset);
+		bSuccess = FInputStreamChain::Seek(F_SEEK_BEGIN, Offset);
 	else if (Origin == F_SEEK_END)
-		FInputStreamChain::Seek(F_SEEK_END, Offset);
+		bSuccess = FInputStreamChain::Seek(F_SEEK_END, Offset);
 	else /*if (Origin == F_SEEK_CURRENT)*/
-		FInputStreamChain::Seek(F_SEEK_BEGIN, GetPosition() + Offset);
+		bSuccess = FInputStreamChain::Seek(F_SEEK_BEGIN, GetPosition() + Offset);
 
 	// Flush
 	m_BufferLeft = 0;
+
+	return bSuccess;
 }
 
 // ----------------------------------------------------------------
@@ -521,7 +525,7 @@ fint FMemoryReader::Read(void* pDest, fint nBytes)
 // Function:	Seek
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
+bool FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	switch (Origin)
 	{
@@ -536,7 +540,7 @@ void FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 			break;
 	}
 
-	F_ASSERT(m_Position >= 0 && m_Position < m_Size);
+	return m_Position >= 0 && m_Position < m_Size;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

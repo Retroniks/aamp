@@ -20,6 +20,8 @@
 #define F_STATICARRAYLENGTH(a)					(sizeof(a)/sizeof(*(a)))
 // Defines a four character constant
 #define F_FOURCC(a,b,c,d)						(((a)<<24)|((b)<<16)|((c)<<8)|(d))
+// Return false if p is true
+#define F_RETURN_FALSE_IF_NOT(p)				if (!(p)) return false
 
 // Compiler specifics
 #if defined F_COMPILER_GCC || defined F_COMPILER_CLANG

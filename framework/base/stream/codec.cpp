@@ -112,7 +112,8 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 
 	for (int i = 0; i < nBytes; i++)
 	{
-		uint8 Byte = rIn.Read<uint8>();
+		uint8 Byte;
+		rIn.Read(Byte);
 		ByteCounts[Byte]++;
 	}
 
@@ -163,7 +164,9 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 	// Write bitstream
 	while (nBytes--)
 	{
-		const uint8 Byte = rIn.Read<uint8>();
+		uint8 Byte;
+		rIn.Read(Byte);
+
 		const FString& BitCode = pBitCodes[Byte];
 		const int BitCodeLength = BitCode.GetLength();
 
@@ -184,7 +187,10 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 // ----------------------------------------------------------------
 bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 {
-	FBitReader BitReader(rIn, rIn.Read<uint8>());
+	uint8 nTrailBits;
+	rIn.Read(nTrailBits);
+
+	FBitReader BitReader(rIn, nTrailBits);
 	if (nBytes == 0)
 		return true;
 
