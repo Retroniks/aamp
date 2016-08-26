@@ -9,8 +9,8 @@
 #include <framework/base/container/string.h>
 #include "stream.h"
 
-const int STREAM_BUFFER_SIZE_READ	= F_KIBIBYTES(4);
-const int STREAM_BUFFER_SIZE_WRITE	= F_KIBIBYTES(4);
+const int STREAM_BUFFER_SIZE_READ	= F_KIBIBYTES(64);
+const int STREAM_BUFFER_SIZE_WRITE	= F_KIBIBYTES(64);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FInputStream
@@ -583,7 +583,7 @@ void FMemoryWriter::Seek(FSeekOrigin Origin, fint Offset)
 	case F_SEEK_CURRENT:
 		m_Position += (int)Offset;
 		break;
-	}	
+	}
 
 	F_ASSERT(m_Position >= 0 && m_Position <= m_Bytes.GetNum());
 }
