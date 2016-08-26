@@ -48,16 +48,16 @@ void FModuleSample::Prepare()
 	// Sanity checks
 	if (m_LoopMode != FWaveform::LOOP_NONE)
 	{
+		if (m_LoopEnd > m_nSamples)
+		{
+			FLog::Warning("Loop end out of range, clamping");
+			m_LoopEnd = m_nSamples;
+		}
+
 		if (m_LoopEnd <= m_LoopStart)
 		{
 			FLog::Warning("Invalid loop points, disable looping");
 			m_LoopMode = FWaveform::LOOP_NONE;
-		}
-
-		if (m_LoopEnd > m_nSamples)
-		{
-			FLog::Warning("'loop end' out of range");
-			m_LoopEnd = m_nSamples;
 		}
 	}
 

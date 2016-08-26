@@ -33,6 +33,16 @@ bool FModuleSong::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
 	Clear();
 
+	// Clear info
+	if (pModuleInfo)
+	{
+		pModuleInfo->m_Name.Clear();
+		pModuleInfo->m_Comment.Clear();
+		pModuleInfo->m_TrackerName.Clear();
+		pModuleInfo->m_SampleList.Clear();
+		pModuleInfo->m_Format = "";
+	}
+
 	if (!rStream.IsReady())
 		return false;
 

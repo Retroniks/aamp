@@ -32,6 +32,8 @@ enum
 	XM_PATTERN_ENTRY_EFFECT_PARAM		= F_BIT(4),
 };
 
+#pragma pack(push, 1)
+
 // ----------------------------------------------------------------
 // Struct:		XM_Header
 // Description: N/A
@@ -81,6 +83,46 @@ struct XM_EnvelopePoint
 	uint16	x;
 	uint16	y;
 };
+
+// ----------------------------------------------------------------
+// Struct:		XM_Instrument
+// Description: N/A
+// ----------------------------------------------------------------
+struct XM_Instrument
+{
+    int32 m_HeaderSize;
+	char m_aName[22];
+	uint8 m_Type;
+	uint16 m_nSamples;
+	int32 m_SampleHeaderSize;
+	uint8 m_aNoteToSample[96];
+	XM_EnvelopePoint m_aVolumeEnvelopePoints[12];
+	XM_EnvelopePoint m_aPanningEnvelopePoints[12];
+	uint8 m_nVolumeEnvelopePoints;
+	uint8 m_nPanningEnvelopePoints;
+	uint8 m_VolumeSustainPoint;
+	uint8 m_VolumeLoopStartPoint;
+	uint8 m_VolumeLoopEndPoint;
+	uint8 m_PanningSustainPoint;
+	uint8 m_PanningLoopStartPoint;
+	uint8 m_PanningLoopEndPoint;
+	uint8 m_VolumeEnvelopeType;
+	uint8 m_PanningEnvelopeType;
+	uint8 m_VibratoType;
+	uint8 m_VibratoSweep;
+	uint8 m_VibratoDepth;
+	uint8 m_VibratoRate;
+	uint16 m_FadeOut;
+	uint8 m_MIDIOn;
+	uint8 m_MIDIChannel;
+	int16 m_MIDIProgram;
+	int16 m_MIDIBend;
+	int8 m_Mute;
+	uint8 m_Reserved[15];
+	XM_Sample m_aSamples[32];
+};
+
+#pragma pack(pop)
 
 // ----------------------------------------------------------------
 // Function:	XM_ComputeEnvelopeTable
@@ -157,10 +199,15 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 // ----------------------------------------------------------------
 static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int nChannels)
 {
-	const auto F_UNUSED PatternHeaderSize = rStream.ReadLE<uint32>();
-	const auto F_UNUSED PatternPackingType = rStream.ReadLE<uint8>();
-	const auto PatternLength = rStream.ReadLE<uint16>();
-	const auto PatternDataSize = rStream.ReadLE<uint16>();
+	uint32 PatternHeaderSize;
+	uint8 PatternPackingType;
+	uint16 PatternLength;
+	uint16 PatternDataSize;
+
+	F_MOD_HANDLE_IO(rStream.ReadLE(PatternHeaderSize));
+	F_MOD_HANDLE_IO(rStream.ReadLE(PatternPackingType));
+	F_MOD_HANDLE_IO(rStream.ReadLE(PatternLength));
+	F_MOD_HANDLE_IO(rStream.ReadLE(PatternDataSize));
 
 	if (PatternDataSize > 0)
 	{
@@ -173,7 +220,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 			Note.m_Index = j;
 
 			uint8 Mask;
-			rStream.ReadLE(Mask);
+			F_MOD_HANDLE_IO(rStream.ReadLE(Mask));
 
 			if (!(Mask & XM_PATTERN_ENTRY_PACKED))
 			{
@@ -181,15 +228,21 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 				Mask = 0xFE;
 			}
 			if (Mask & XM_PATTERN_ENTRY_NOTE)
-				Note.m_NoteNumber = rStream.ReadLE<uint8>() - 1;
+			{
+				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_NoteNumber));
+				Note.m_NoteNumber--;
+			}
 			if (Mask & XM_PATTERN_ENTRY_INSTRUMENT)
-				Note.m_iInstrument = rStream.ReadLE<uint8>() - 1;
+			{
+				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_iInstrument));
+				Note.m_iInstrument--;
+			}
 			if (Mask & XM_PATTERN_ENTRY_VOLUME_COLUMN)
-				Note.m_VolumeColumn = rStream.ReadLE<uint8>();
+				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_VolumeColumn));
 			if (Mask & XM_PATTERN_ENTRY_EFFECT)
-				Note.m_Effect = rStream.ReadLE<uint8>();
+				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_Effect));
 			if (Mask & XM_PATTERN_ENTRY_EFFECT_PARAM)
-				Note.m_EffectParam = rStream.ReadLE<uint8>();
+				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_EffectParam));
 
 			// Key Off
 			if (Note.m_NoteNumber == XM_NOTE_KEY_OFF)
@@ -212,57 +265,81 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 // Function:	XM_LoadInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrument)
+static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
 {
-	fint StreamSampleOffset = rStream.GetPosition();
-	uint32 InstrumentSize;
-	int16 nSamples;
+	XM_Instrument XMInstrument;
+	FMemory::Zero(XMInstrument);
 
-	rStream.ReadLE(InstrumentSize);
-	rStream.Seek(F_SEEK_CURRENT, 23); // Skip instrument name and type
-	rStream.ReadLE(nSamples);
+	// Read header size
+	F_MOD_HANDLE_IO(rStream.ReadLE(XMInstrument.m_HeaderSize));
 
-	StreamSampleOffset += InstrumentSize;
-
-	if (nSamples > 0)
+	// Not sure what this means but at least one module had this
+	if (XMInstrument.m_HeaderSize == 0)
 	{
+		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, -4));
+		return true;
+	}
+
+	// Check for corrupt headers
+	if (XMInstrument.m_HeaderSize > 263)
+	{
+		FLog::Warning("XM: Instrument header size %i is larger than 263 (corrupt file?)", XMInstrument.m_HeaderSize);
+		return false;
+	}
+
+	// Read header
+	const int HeaderReadSize = XMInstrument.m_HeaderSize - 4;
+	if (HeaderReadSize > 0)
+		F_MOD_HANDLE_IO(rStream.Read(&XMInstrument.m_aName, HeaderReadSize) == HeaderReadSize);
+
+	// Byte swap
+	FByteSwapLEtoCPU(XMInstrument.m_nSamples);
+
+	// 32 samples is the max
+	if (XMInstrument.m_nSamples > 32)
+	{
+		FLog::Warning("XM: Instrument have more than 32 samples (corrupt file?)");
+		return false;
+	}
+
+	// Add sample info
+	if (pInfo)
+	{
+		FString Name(XMInstrument.m_aName, sizeof(XMInstrument.m_aName));
+		Name.Trim();
+		pInfo->m_SampleList.PushBack(Name);
+	}
+
+	// Read samples
+	if (XMInstrument.m_nSamples > 0)
+	{
+		// Byte swap
+		FByteSwapLEtoCPU(XMInstrument.m_SampleHeaderSize);
+		FByteSwapLEtoCPU(XMInstrument.m_FadeOut);
+
+		for (int i = 0; i < 12; i++)
+		{
+			FByteSwapLEtoCPU(XMInstrument.m_aVolumeEnvelopePoints[i].x);
+			FByteSwapLEtoCPU(XMInstrument.m_aVolumeEnvelopePoints[i].y);
+			FByteSwapLEtoCPU(XMInstrument.m_aPanningEnvelopePoints[i].x);
+			FByteSwapLEtoCPU(XMInstrument.m_aPanningEnvelopePoints[i].y);
+		}
+
+		// Copy some data from XM instrument to internal instrument
+		FMemory::Copy(rInstrument.m_aNoteToSample, XMInstrument.m_aNoteToSample, 96);
+		rInstrument.m_VolumeEnvelope.m_Flags = XMInstrument.m_VolumeEnvelopeType;
+		rInstrument.m_PanningEnvelope.m_Flags = XMInstrument.m_PanningEnvelopeType;
+		rInstrument.m_Vibrato.m_Type = XMInstrument.m_VibratoType;
+		rInstrument.m_Vibrato.m_Sweep = XMInstrument.m_VibratoSweep;
+		rInstrument.m_Vibrato.m_Depth = XMInstrument.m_VibratoDepth;
+		rInstrument.m_Vibrato.m_Rate = XMInstrument.m_VibratoRate;
+		rInstrument.m_FadeOut = XMInstrument.m_FadeOut;
 		rInstrument.m_bValid = true;
-
-		uint32 SampleHeaderSize;
-		uint8 nVolumeEnvelopePoints;
-		uint8 VolumeSustainPoint;
-		uint8 VolumeLoopStart;
-		uint8 VolumeLoopEnd;
-		uint8 nPanningEnvelopePoints;
-		uint8 PanningSustainPoint;
-		uint8 PanningLoopStart;
-		uint8 PanningLoopEnd;
-		XM_EnvelopePoint aVolumeEnvelopePoints[12], aPanningEnvelopePoints[12];
-
-		rStream.ReadLE(SampleHeaderSize);
-		rStream.Read(rInstrument.m_aNoteToSample, 96);
-		rStream.Read(aVolumeEnvelopePoints, 48);
-		rStream.Read(aPanningEnvelopePoints, 48);
-		rStream.ReadLE(nVolumeEnvelopePoints);
-		rStream.ReadLE(nPanningEnvelopePoints);
-		rStream.ReadLE(VolumeSustainPoint);
-		rStream.ReadLE(VolumeLoopStart);
-		rStream.ReadLE(VolumeLoopEnd);
-		rStream.ReadLE(PanningSustainPoint);
-		rStream.ReadLE(PanningLoopStart);
-		rStream.ReadLE(PanningLoopEnd);
-		rStream.ReadLE(rInstrument.m_VolumeEnvelope.m_Flags);
-		rStream.ReadLE(rInstrument.m_PanningEnvelope.m_Flags);
-		rStream.ReadLE(rInstrument.m_Vibrato.m_Type);
-		rStream.ReadLE(rInstrument.m_Vibrato.m_Sweep);
-		rStream.ReadLE(rInstrument.m_Vibrato.m_Depth);
-		rStream.ReadLE(rInstrument.m_Vibrato.m_Rate);
-		rStream.ReadLE(rInstrument.m_FadeOut);
 
 		// Check for invalid sample indices
 		for (int i = 0; i < 96; i++)
 		{
-			if (rInstrument.m_aNoteToSample[i] >= nSamples)
+			if (rInstrument.m_aNoteToSample[i] >= XMInstrument.m_nSamples)
 			{
 				rInstrument.m_bValid = false;
 				break;
@@ -277,71 +354,60 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		}
 
 		// Volume envelope
-		if (rInstrument.HasVolumeEnvelope() && nVolumeEnvelopePoints >= 2)
+		if (rInstrument.HasVolumeEnvelope() && XMInstrument.m_nVolumeEnvelopePoints >= 2)
 		{
-			if (!XM_ComputeEnvelopeTable(nVolumeEnvelopePoints, aVolumeEnvelopePoints, rInstrument.m_VolumeEnvelope.m_TableSize, rInstrument.m_VolumeEnvelope.m_pTable))
+			if (!XM_ComputeEnvelopeTable(XMInstrument.m_nVolumeEnvelopePoints, XMInstrument.m_aVolumeEnvelopePoints, rInstrument.m_VolumeEnvelope.m_TableSize, rInstrument.m_VolumeEnvelope.m_pTable))
 				rInstrument.m_bValid = false;
 
-			rInstrument.m_VolumeEnvelope.m_SustainPoint = aVolumeEnvelopePoints[VolumeSustainPoint].x;
-			rInstrument.m_VolumeEnvelope.m_LoopStart = aVolumeEnvelopePoints[VolumeLoopStart].x;
-			rInstrument.m_VolumeEnvelope.m_LoopEnd = aVolumeEnvelopePoints[VolumeLoopEnd].x;
+			rInstrument.m_VolumeEnvelope.m_SustainPoint = XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeSustainPoint].x;
+			rInstrument.m_VolumeEnvelope.m_LoopStart = XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeLoopStartPoint].x;
+			rInstrument.m_VolumeEnvelope.m_LoopEnd = XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeLoopEndPoint].x;
 		}
 		else
 			rInstrument.m_VolumeEnvelope.m_Flags = 0;
 
 		// Panning envelope
-		if (rInstrument.HasPanningEnvelope() && nPanningEnvelopePoints >= 2)
+		if (rInstrument.HasPanningEnvelope() && XMInstrument.m_nPanningEnvelopePoints >= 2)
 		{
-			if (!XM_ComputeEnvelopeTable(nPanningEnvelopePoints, aPanningEnvelopePoints, rInstrument.m_PanningEnvelope.m_TableSize, rInstrument.m_PanningEnvelope.m_pTable))
+			if (!XM_ComputeEnvelopeTable(XMInstrument.m_nPanningEnvelopePoints, XMInstrument.m_aPanningEnvelopePoints, rInstrument.m_PanningEnvelope.m_TableSize, rInstrument.m_PanningEnvelope.m_pTable))
 				rInstrument.m_bValid = false;
 
-			rInstrument.m_PanningEnvelope.m_SustainPoint = aPanningEnvelopePoints[PanningSustainPoint].x;
-			rInstrument.m_PanningEnvelope.m_LoopStart = aPanningEnvelopePoints[PanningLoopStart].x;
-			rInstrument.m_PanningEnvelope.m_LoopEnd = aPanningEnvelopePoints[PanningLoopEnd].x;
+			rInstrument.m_PanningEnvelope.m_SustainPoint = XMInstrument.m_aPanningEnvelopePoints[XMInstrument.m_PanningSustainPoint].x;
+			rInstrument.m_PanningEnvelope.m_LoopStart = XMInstrument.m_aPanningEnvelopePoints[XMInstrument.m_PanningLoopStartPoint].x;
+			rInstrument.m_PanningEnvelope.m_LoopEnd = XMInstrument.m_aPanningEnvelopePoints[XMInstrument.m_PanningLoopEndPoint].x;
 		}
 		else
 			rInstrument.m_PanningEnvelope.m_Flags = 0;
 
-		// Load samples
-		XM_Sample* pXMSamples = new XM_Sample [nSamples];
-
-		// Seek to sample data
-		rStream.Seek(F_SEEK_BEGIN, StreamSampleOffset);
-
 		// Allocate samples
-		rInstrument.AllocateSamples(nSamples);
+		rInstrument.AllocateSamples(XMInstrument.m_nSamples);
 
-		for (int j = 0; j < nSamples; j++)
+		for (int j = 0; j < XMInstrument.m_nSamples; j++)
 		{
+			XM_Sample& rXMSample = XMInstrument.m_aSamples[j];
+
 			// Read sample
-			rStream.Read(pXMSamples[j]);
+			F_MOD_HANDLE_IO(rStream.Read(rXMSample));
 
-			FByteSwapLEtoCPU(pXMSamples[j].m_DataLength);
-			FByteSwapLEtoCPU(pXMSamples[j].m_LoopStart);
-			FByteSwapLEtoCPU(pXMSamples[j].m_LoopLength);
-
-			// Check for unsupported stereo sample
-			if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_FLAG_STEREO)
-			{
-				FLog::Warning("XM: Non-standard stereo samples not supported");
-				return false;
-			}
+			FByteSwapLEtoCPU(rXMSample.m_DataLength);
+			FByteSwapLEtoCPU(rXMSample.m_LoopStart);
+			FByteSwapLEtoCPU(rXMSample.m_LoopLength);
 
 			FModuleSample& rSample = rInstrument.GetSample(j);
 
-			if (pXMSamples[j].m_DataLength > 0)
+			if (rXMSample.m_DataLength > 0)
 			{
 				rSample.m_bValid = true;
-				rSample.m_Volume = pXMSamples[j].m_Volume;
-				rSample.m_Panning = pXMSamples[j].m_Panning;
-				rSample.m_LoopStart = pXMSamples[j].m_LoopStart;
-				rSample.m_LoopEnd = pXMSamples[j].m_LoopStart + pXMSamples[j].m_LoopLength;
-				rSample.m_FineTune = pXMSamples[j].m_FineTune;
-				rSample.m_RelativeNote = pXMSamples[j].m_RelativeNote;
+				rSample.m_Volume = rXMSample.m_Volume;
+				rSample.m_Panning = rXMSample.m_Panning;
+				rSample.m_LoopStart = rXMSample.m_LoopStart;
+				rSample.m_LoopEnd = rXMSample.m_LoopStart + rXMSample.m_LoopLength;
+				rSample.m_FineTune = rXMSample.m_FineTune;
+				rSample.m_RelativeNote = rXMSample.m_RelativeNote;
 
-				if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_FORWARD_LOOP)
+				if (rXMSample.m_Flags & XM_SAMPLE_FLAG_FORWARD_LOOP)
 					rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
-				else if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_PINGPONG_LOOP)
+				else if (rXMSample.m_Flags & XM_SAMPLE_FLAG_PINGPONG_LOOP)
 					rSample.m_LoopMode = FWaveform::LOOP_BIDIRECTIONAL;
 				else
 					rSample.m_LoopMode = FWaveform::LOOP_NONE;
@@ -351,71 +417,77 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		}
 
 		// Sample data
-		FArrayPOD<int8> SampleData8;
-		FArrayPOD<int16> SampleData16;
+		FArrayPOD<int8> SampleData;
 
-		for (int j = 0; j < nSamples; j++)
+		for (int j = 0; j < XMInstrument.m_nSamples; j++)
 		{
-			if (pXMSamples[j].m_DataLength > 0)
+			const XM_Sample& XMSample = XMInstrument.m_aSamples[j];
+
+			if (XMSample.m_DataLength > 0)
 			{
 				FModuleSample& rSample = rInstrument.GetSample(j);
 
-				if (pXMSamples[j].m_Flags & XM_SAMPLE_FLAG_FLAG_16BIT)
+				// Non-standard XM: Check for ADPCM	sample
+				if (XMSample.m_Reserved == 0xAD && !(XMSample.m_Flags & (XM_SAMPLE_FLAG_FLAG_16BIT | XM_SAMPLE_FLAG_FLAG_STEREO)))
 				{
-					// 16-bit sample data
-					rSample.m_nSamples = pXMSamples[j].m_DataLength >> 1;
+					FLog::Warning("XM: Non-standard ADPCM samples not supported");
+					return false;
+				}
 
-					SampleData16.SetNum(rSample.m_nSamples);
-					SampleData16.SetMemoryZero();
+				// Non-standard XM: Check for stereo sample
+				if (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_STEREO)
+				{
+					FLog::Warning("XM: Non-standard stereo samples not supported");
+					return false;
+				}
 
-					rStream.Read(SampleData16.GetPtr(), 2 * rSample.m_nSamples);
+				if (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_16BIT)
+				{
+					rSample.m_nSamples = XMSample.m_DataLength >> 1;
+					rSample.m_LoopStart >>= 1;
+					rSample.m_LoopEnd >>= 1;
+
+					SampleData.SetNum(XMSample.m_DataLength);
+					SampleData.SetMemoryZero();
+
+					int16* pSampleData16 = (int16*)SampleData.GetPtr();
+					F_MOD_HANDLE_IO(rStream.Read(pSampleData16, XMSample.m_DataLength) == XMSample.m_DataLength);
 
 					// Byte swap and convert from delta to absolute
 					int16 PCM = 0;
-					for (auto& rData : SampleData16)
+					for (int s = 0; s < rSample.m_nSamples; s++)
 					{
+						int16& rData = pSampleData16[s];
 						FByteSwapLEtoCPU(rData);
 						PCM += rData;
 						rData = PCM;
 					}
 
-					// Fix loop points in 16 bit
-					rSample.m_LoopStart >>= 1;
-					rSample.m_LoopEnd >>= 1;
-
 					// Allocate waveform
-					rSample.m_Waveform.Allocate(SampleData16.GetPtr(), rSample.m_nSamples);
+					rSample.m_Waveform.Allocate(pSampleData16, rSample.m_nSamples);
 				}
 				else
 				{
-					// 8-bit sample data
-					rSample.m_nSamples = pXMSamples[j].m_DataLength;
+					rSample.m_nSamples = XMSample.m_DataLength;
 
-					SampleData8.SetNum(rSample.m_nSamples);
-					SampleData8.SetMemoryZero();
+					SampleData.SetNum(XMSample.m_DataLength);
+					SampleData.SetMemoryZero();
 
-					rStream.Read(SampleData8.GetPtr(), rSample.m_nSamples);
+					F_MOD_HANDLE_IO(rStream.Read(SampleData.GetPtr(),  XMSample.m_DataLength) == XMSample.m_DataLength);
 
 					// Convert from delta to absolute
 					int8 PCM = 0;
-					for (auto& rData : SampleData8)
+					for (int8& rData : SampleData)
 					{
 						PCM += rData;
 						rData = PCM;
 					}
 
 					// Allocate waveform
-					rSample.m_Waveform.Allocate(SampleData8.GetPtr(), rSample.m_nSamples);
+					rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 				}
 			}
 		}
-
-		F_SAFEARRAYDELETE(pXMSamples);
-	}
-	else
-	{
-		rInstrument.m_bValid = false;
-		rStream.Seek(F_SEEK_BEGIN, StreamSampleOffset);
 	}
 
 	return true;
@@ -427,13 +499,10 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 // ----------------------------------------------------------------
 bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	if (!rStream.IsReady())
-		return false;
-
 	// Read header
 	XM_Header Header;
-	rStream.Read(Header);
-	
+	F_MOD_HANDLE_IO(rStream.Read(Header));
+
 	FByteSwapLEtoCPU(Header.m_Dummy1A);
 	FByteSwapLEtoCPU(Header.m_Version);
 	FByteSwapLEtoCPU(Header.m_HeaderSize);
@@ -469,7 +538,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		return false;
 
 	// Read pattern orders
-	rStream.Read(m_aOrders, 256);
+	F_MOD_HANDLE_IO(rStream.ReadArray(m_aOrders, 256));
 
 	// Count used patterns
 	int nUsedPatterns = 0;
@@ -481,7 +550,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Load patterns
 	{
-		rStream.Seek(F_SEEK_BEGIN, 60 + Header.m_HeaderSize);
+		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, 60 + Header.m_HeaderSize));
 
 		AllocatePatterns(FMax(Header.m_nPatterns, nUsedPatterns));
 
@@ -501,7 +570,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 		for (int i = 0; i < Header.m_nInstruments; i++)
 		{
-			if (!XM_LoadInstrument(rStream, m_Instruments[i]))
+			if (!XM_LoadInstrument(rStream, m_Instruments[i], pModuleInfo))
 				return false;
 		}
 	}
@@ -524,14 +593,10 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Module info
 	if (pModuleInfo)
 	{
+		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "FastTracker 2";
 		pModuleInfo->m_Comment = "N/A";
-		pModuleInfo->m_Name.SetLength(sizeof(Header.m_aSongName));
-		pModuleInfo->m_TrackerName.SetLength(sizeof(Header.m_aTrackerName));
-
-		FMemory::Copy(pModuleInfo->m_Name.GetPtr(), Header.m_aSongName, sizeof(Header.m_aSongName));
-		FMemory::Copy(pModuleInfo->m_TrackerName.GetPtr(), Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
-
+		pModuleInfo->m_TrackerName = FString(Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_TrackerName.Trim();
 	}

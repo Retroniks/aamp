@@ -63,17 +63,25 @@ struct MTM_Track
 // Function:	MTM_LoadSample
 // Description: N/A
 // ----------------------------------------------------------------
-static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument, bool& rb16Bit)
+static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument, bool& rb16Bit, FModuleInfo* pInfo)
 {
 	// Read sample
 	MTM_Sample MTMSample;
-	rStream.Read(MTMSample.m_aName, 22);
-	rStream.ReadLE(MTMSample.m_Length);
-	rStream.ReadLE(MTMSample.m_LoopStart);
-	rStream.ReadLE(MTMSample.m_LoopEnd);
-	rStream.ReadLE(MTMSample.m_FineTune);
-	rStream.ReadLE(MTMSample.m_Volume);
-	rStream.ReadLE(MTMSample.m_Attribute);
+	F_MOD_HANDLE_IO(rStream.Read(MTMSample.m_aName));
+	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_Length));
+	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_LoopStart));
+	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_LoopEnd));
+	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_FineTune));
+	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_Volume));
+	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_Attribute));
+
+	// Add sample info
+	if (pInfo)
+	{
+		FString Name(MTMSample.m_aName, sizeof(MTMSample.m_aName));
+		Name.Trim();
+		pInfo->m_SampleList.PushBack(Name);
+	}
 
 	if (MTMSample.m_Attribute & MTM_SAMPLE_ATTRIBUTE_16BIT)
 	{
@@ -115,7 +123,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels)
 {
 	uint16 aTrackSeqData[32];
-	rStream.ReadArrayLE(aTrackSeqData, 32);
+	F_MOD_HANDLE_IO(rStream.ReadArrayLE(aTrackSeqData, 32));
 
 	FModuleNote Note;
 	FArray<FModuleNote> Notes;
@@ -153,12 +161,9 @@ static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, con
 // ----------------------------------------------------------------
 bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	if (rStream.IsReady() == false)
-		return false;
-
 	// Read header
 	MTM_Header Header;
-	rStream.Read(Header);
+	F_MOD_HANDLE_IO(rStream.Read(Header));
 
 	FByteSwapLEtoCPU(Header.m_Version);
 	FByteSwapLEtoCPU(Header.m_nTracks);
@@ -184,21 +189,21 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		if (!MTM_LoadSample(rStream, m_Instruments[i], bSample16Bit[i]))
+		if (!MTM_LoadSample(rStream, m_Instruments[i], bSample16Bit[i], pModuleInfo))
 			return false;
 
 		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
 	}
 
 	// Read pattern orders
-	rStream.Read(m_aOrders, 128);
+	F_MOD_HANDLE_IO(rStream.ReadArray(m_aOrders, 128));
 
 	// Read tracks
 	FFixedArray<MTM_Track> Tracks(Header.m_nTracks + 1);
 	FMemory::Zero(&Tracks[0], sizeof(MTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetNum(); i++)
-		rStream.Read(Tracks[i].m_aaData, 64*3);
+		F_MOD_HANDLE_IO(rStream.Read(Tracks[i].m_aaData, 64*3) == 64*3);
 
 	// Load patterns
 	{
@@ -216,10 +221,10 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Comment.SetLength(Header.m_CommentSize);
-		rStream.Read(pModuleInfo->m_Comment.GetPtr(), Header.m_CommentSize);
+		F_MOD_HANDLE_IO(rStream.ReadArray(pModuleInfo->m_Comment.GetPtr(), Header.m_CommentSize));
 	}
 	else
-		rStream.Seek(F_SEEK_CURRENT, Header.m_CommentSize);
+		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, Header.m_CommentSize));
 
 	// Load sample data
 	{
@@ -237,13 +242,10 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 			{
 				// 16-bit sample
 				SampleData16.SetNum(rSample.m_nSamples);
-				rStream.Read(SampleData16.GetPtr(), rSample.m_nSamples * 2);
+				F_MOD_HANDLE_IO(rStream.ReadArrayLE(SampleData16.GetPtr(), rSample.m_nSamples));
 
 				for (auto& rData : SampleData16)
-				{
-					FByteSwapLEtoCPU(rData);
 					rData = (uint16)rData - 0x8000;
-				}
 
 				// Allocate waveform
 				rSample.m_Waveform.Allocate(SampleData16.GetPtr(), rSample.m_nSamples);
@@ -252,7 +254,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 			{
 				// 8-bit sample
 				SampleData8.SetNum(rSample.m_nSamples);
-				rStream.Read(SampleData8.GetPtr(), rSample.m_nSamples);
+				F_MOD_HANDLE_IO(rStream.ReadArray(SampleData8.GetPtr(), rSample.m_nSamples));
 
 				for (auto& rData : SampleData8)
 					rData = (uint8)rData - 0x80;
@@ -279,12 +281,9 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Module info
 	if (pModuleInfo)
 	{
+		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "MultiTracker Module (MTM)";
-		pModuleInfo->m_Name.SetLength(sizeof(Header.m_aSongName));
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
-
-		FMemory::Copy(pModuleInfo->m_Name.GetPtr(), Header.m_aSongName, sizeof(Header.m_aSongName));
-
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_Comment.Trim();
 	}

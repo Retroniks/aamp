@@ -24,6 +24,7 @@ struct FModuleInfo
 	FString m_Name;
 	FString m_Comment;
 	FString m_TrackerName;
+	FArray<FString> m_SampleList;
 	FStaticString m_Format;
 };
 
@@ -100,7 +101,7 @@ private:
 	// Load .s3m module
 	bool LoadS3M(FInputStream&, FModuleInfo * = nullptr);
 	// Load .xm module
-	bool LoadXM (FInputStream&, FModuleInfo * = nullptr);
+	bool LoadXM(FInputStream&, FModuleInfo * = nullptr);
 
 private:
 	FArray<FModulePattern> m_Patterns;				// Pattern list
@@ -111,10 +112,12 @@ private:
 	uint16 m_FormatFlags;							// Format specific flags
 	uint16 m_iRestartPosition;						// Restart position when looping
 	uint8 m_nChannels;								// Number of channels
-	uint8 m_InitialSpeed;							// Initial speed 
+	uint8 m_InitialSpeed;							// Initial speed
 	uint8 m_InitialTempo;							// Initial tempo (BPM)
 	uint8 m_InitialGlobalVolume;					// 0 - 64
 	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS];	// Panning for all channels
 	uint8 m_aOrders[F_MOD_MAX_ORDERS];				// Pattern orders
 	bool m_bLoaded;									// If loaded
 };
+
+#define F_MOD_HANDLE_IO(p)							{ if (!(p)) { FLog::Warning("Read error"); return false; } }
