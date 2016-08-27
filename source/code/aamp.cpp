@@ -1,12 +1,16 @@
+// ----------------------------------------------------------------
+// File: aamp.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
 #include <cstdio>
 #include <framework/base/log/threadlogger.h>
 #include <framework/base/time/timer.h>
 #include <framework/base/system/system.h>
 #include <framework/base/stream/file.h>
 #include <framework/base/stream/streamutil.h>
-#include <framework/base/random/random.h>
 #include <framework/base/container/path.h>
-#include <framework/base/container/string.h>
 #include <framework/base/container/uniquearray.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/app/commandline.h>
@@ -18,6 +22,7 @@
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
 #include <framework/terminal/terminalutil.h>
+#include "playlist.h"
 
 F_CLASS_LINK(FAudioDriver_PortAudio);
 
@@ -87,16 +92,6 @@ inline void print(const char Char) { fputc(Char, stdout); }
 inline void print(const char* pString) { fputs(pString, stdout); }
 
 // ----------------------------------------------------------------
-// Function:	IsSupportedFile
-// Description: N/A
-// ----------------------------------------------------------------
-static bool IsSupportedFile(const FPath& Path)
-{
-	const FString FileExt = Path.GetFileExtension().GetLowerCase();
-	return FileExt == "xm" || FileExt == "s3m" || FileExt == "mtm" || FileExt == "mod";
-}
-
-// ----------------------------------------------------------------
 // Function:	TruncateFilename
 // Description: N/A
 // ----------------------------------------------------------------
@@ -110,258 +105,10 @@ static void TruncateFilename(FString& rFilename, int MaxLength)
 }
 
 // ----------------------------------------------------------------
-// Class:		AModuleCollectWalker
+// Class:		AMoudlePlayerApp
 // Description: N/A
 // ----------------------------------------------------------------
-class AModuleCollectWalker : public FFileCollectWalker
-{
-public:
-	AModuleCollectWalker() : FFileCollectWalker(true, 512) { }
-
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override
-	{
-		if (IsSupportedFile(Name))
-			FFileCollectWalker::OnWalkFile(ParentDirectory, Name);
-	}
-};
-
-// ----------------------------------------------------------------
-// Class:		APlaylist
-// Description: N/A
-// ----------------------------------------------------------------
-class APlaylist
-{
-public:
-	enum LStatus
-	{
-		STATUS_NOT_LOADED,
-		STATUS_LOAD_OK,
-		STATUS_LOAD_WITH_WARNINGS,
-		STATUS_LOAD_FAILED
-	};
-
-	APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1) { }
-
-	void Load(const char* pFilter, bool bRecursive);
-	void Load(const FString& PlaylistFilename);
-	void Load(const FPath* pSongs, int nSongs);
-	void Filter(const FString& Filter);
-	void Shuffle();
-	void FinishLoad(const FPath& WorkingDirectory);
-
-	void SetStatus(int iOrder, LStatus Status) { m_SongStatus[m_FilteredOrder[iOrder]] = Status; }
-	bool SetNextPlaying();
-	bool SetPlaying(int iOrder);
-	void SetSelected(int iOrder);
-	int GetPlaying() const { return m_FilteredOrder.Find(m_iPlayingSong); }
-	int GetSelected() const { return m_iSelectedOrder; }
-
-	int GetNum() const { return m_FilteredOrder.GetNum(); }
-	const FPath& GetSong(int iSong) const { return m_Songs[m_FilteredOrder[iSong]]; }
-
-	bool IsEmpty() const { return m_FilteredOrder.IsEmpty(); }
-	LStatus GetStatus(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]]; }
-
-private:
-	FArray<FPath> m_Songs;
-	FArray<LStatus> m_SongStatus;
-	FArray<int> m_Order;
-	FArray<int> m_FilteredOrder;
-
-	int m_iPlayingSong;
-	int m_iSelectedOrder;
-};
-
-// ----------------------------------------------------------------
-// Function:	Load
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::Load(const char* pFilter, bool bRecursive)
-{
-	AModuleCollectWalker ModuleCollector;
-	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
-	Load(ModuleCollector.GetPtr(), ModuleCollector.GetNum());
-}
-
-// ----------------------------------------------------------------
-// Function:	Load
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::Load(const FString& PlaylistFilename)
-{
-	FBlockFileReader File(PlaylistFilename);
-	if (File.IsReady())
-	{
-		FString Line;
-		FArray<FPath> Songs;
-		Songs.Reserve(1024);
-
-		while (!File.IsEOF())
-		{
-			FStreamUtil::ReadLine(File, Line);
-			Line.RemoveAll('"');
-
-			const FPath Song = FPath::FilenameConstruct(Line);
-			if (IsSupportedFile(Song))
-				Songs.PushBack(Song);
-		}
-
-		Load(Songs.GetPtr(), Songs.GetNum());
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	Load
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::Load(const FPath* pSongs, int nSongs)
-{
-	const int nSongsBefore = m_Songs.GetNum();
-	const int nSongsAfter = nSongsBefore + nSongs;
-
-	m_Order.Reserve(nSongsAfter);
-	m_Songs.Reserve(nSongsAfter);
-	m_SongStatus.SetNum(nSongsAfter, STATUS_NOT_LOADED);
-
-	for (int i = 0; i < nSongs; i++)
-	{
-		m_Order.PushBack(m_Order.GetNum());
-		m_Songs.PushBack(pSongs[i]);
-	}
-
-	Filter("");
-}
-
-// ----------------------------------------------------------------
-// Function:	FinishLoad
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::FinishLoad(const FPath& WorkingDirectory)
-{
-	for (FPath& rSong : m_Songs)
-	{
-		// Make path absolute
-		if (rSong.IsRelative())
-		{
-			rSong = WorkingDirectory + rSong;
-			rSong.CleanUp();
-		}
-
-		// Store every filename in lower case on Windows
-#ifdef F_PLATFORM_WINDOWS
-		rSong.MakeLowerCase();
-#endif
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	Filter
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::Filter(const FString& Filter)
-{
-	const int iSelectedSong = m_FilteredOrder.IsValidIndex(m_iSelectedOrder) ? m_FilteredOrder[m_iSelectedOrder] : -1;
-
-	FArray<FString> Keywords;
-	Filter.Split(Keywords);
-
-	m_FilteredOrder.Clear();
-	m_FilteredOrder.Reserve(m_Order.GetNum());
-
-	for (const int iSong : m_Order)
-	{
-		const FString Filename = FPath::FilenameConstruct(m_Songs[iSong]).GetFilename();
-		bool bMatch = true;
-
-		for (const FString& Keyword : Keywords)
-		{
-			if (Filename.FindNoCase(Keyword) == F_STRING_INVALID_POSITION)
-			{
-				bMatch = false;
-				break;
-			}
-		}
-
-		if (bMatch)
-			m_FilteredOrder.PushBack(iSong);
-	}
-
-	if (m_FilteredOrder.Find(iSelectedSong) == -1)
-		m_iSelectedOrder = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	Shuffle
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::Shuffle()
-{
-	FArray<int> NewOrderTable;
-	NewOrderTable.Reserve(m_Order.GetNum());
-
-	while (m_Order.GetNum() > 0)
-	{
-		const int iRandom = FRandom::ms_Global.RandomUInt32(m_Order.GetNum() - 1);
-
-		NewOrderTable.PushBack(m_Order[iRandom]);
-		m_Order.RemoveAtSwap(iRandom);
-	}
-
-	m_Order = NewOrderTable;
-
-	Filter("");
-}
-
-// ----------------------------------------------------------------
-// Function:	SetNextPlaying
-// Description: N/A
-// ----------------------------------------------------------------
-bool APlaylist::SetNextPlaying()
-{
-	if (m_Songs.IsValidIndex(m_iPlayingSong))
-	{
-		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong) + 1;
-		if (!m_FilteredOrder.IsValidIndex(iPlayingOrder))
-			return false;
-
-		m_iPlayingSong = m_FilteredOrder[iPlayingOrder];
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPlaying
-// Description: N/A
-// ----------------------------------------------------------------
-bool APlaylist::SetPlaying(int iOrder)
-{
-	if (m_FilteredOrder.IsValidIndex(iOrder))
-	{
-		m_iPlayingSong = m_FilteredOrder[iOrder];
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetSelected
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::SetSelected(int iOrder)
-{
-	m_iSelectedOrder = FClamp(iOrder, 0, m_FilteredOrder.GetNum() - 1);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Class:		AMoudlePlayer
-// Description: N/A
-// ----------------------------------------------------------------
-class AMoudlePlayer : public FConsoleApplication
+class AMoudlePlayerApp : public FConsoleApplication
 {
 public:
 	virtual bool Initialize(int nArgs, const char** ppArgs) override;
@@ -411,7 +158,7 @@ private:
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
+bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 {
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
 	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
@@ -540,7 +287,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 // Function:	Finalize
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::Finalize()
+void AMoudlePlayerApp::Finalize()
 {
 	// Wait for rendering thread to exit
 	m_RenderingThread.Wait();
@@ -559,7 +306,7 @@ void AMoudlePlayer::Finalize()
 // Function:	HandleInputEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Event)
+void AMoudlePlayerApp::OnInputEvent(const FInputState& State, const FInputEvent& Event)
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -720,7 +467,7 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 // Function:	ReadStarredSongs
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::ReadStarredSongs()
+void AMoudlePlayerApp::ReadStarredSongs()
 {
 	FBlockFileReader File(AAMP_FILE_STARRED);
 	if (File.IsReady())
@@ -738,7 +485,7 @@ void AMoudlePlayer::ReadStarredSongs()
 // Function:	WriteStarredSongs
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::WriteStarredSongs()
+void AMoudlePlayerApp::WriteStarredSongs()
 {
 	if (m_StarredSongs.IsNonEmpty())
 	{
@@ -757,9 +504,9 @@ void AMoudlePlayer::WriteStarredSongs()
 // Function:	RenderingThreadMain
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
+void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 {
-	AMoudlePlayer* pModulePlayer = (AMoudlePlayer*)pData;
+	AMoudlePlayerApp* pModulePlayer = (AMoudlePlayerApp*)pData;
 
 	while (!pModulePlayer->IsTerminating())
 	{
@@ -786,7 +533,7 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 // Function:	PlaySong
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayer::PlaySong()
+bool AMoudlePlayerApp::PlaySong()
 {
 	FThreadLogger ThreadLogger(LogSuppressFlags);
 	FScopeLog ScopeThreadLogger(&ThreadLogger);
@@ -840,7 +587,7 @@ bool AMoudlePlayer::PlaySong()
 // Function:	PlayFirstSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayer::PlayFirstSong()
+bool AMoudlePlayerApp::PlayFirstSong()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -861,7 +608,7 @@ bool AMoudlePlayer::PlayFirstSong()
 // Function:	PlayNextSong
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayer::PlayNextSong()
+bool AMoudlePlayerApp::PlayNextSong()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -878,7 +625,7 @@ bool AMoudlePlayer::PlayNextSong()
 // Function:	PrintHeading
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::PrintHeading(bool bEndScreen, bool bClearScreen)
+void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -907,7 +654,7 @@ void AMoudlePlayer::PrintHeading(bool bEndScreen, bool bClearScreen)
 // Function:	PrintPlaylist
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::PrintPlaylist()
+void AMoudlePlayerApp::PrintPlaylist()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -929,7 +676,7 @@ void AMoudlePlayer::PrintPlaylist()
 
 	FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 	FTerminalUtil::SetCursorPosition(Column, Row++);
-	printf("Playlist (%i)    ", nSongs);
+	printf("Playlist (%i)   ", nSongs);
 
 	for (int iOrder = iFirst; iOrder < iLast; iOrder++)
 	{
@@ -992,7 +739,7 @@ void AMoudlePlayer::PrintPlaylist()
 // Function:	PrintPlayback
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::PrintPlayback()
+void AMoudlePlayerApp::PrintPlayback()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -1192,7 +939,7 @@ void AMoudlePlayer::PrintPlayback()
 // Function:	RunRegressionTests
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::RunRegressionTests()
+void AMoudlePlayerApp::RunRegressionTests()
 {
 	struct LTestChannel
 	{
@@ -1366,7 +1113,7 @@ void AMoudlePlayer::RunRegressionTests()
 // Function:	RunLoadTests
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayer::RunLoadTests()
+void AMoudlePlayerApp::RunLoadTests()
 {
 	FBlockFileWriter LogFile("load_test.log");
 	FScopeLogTimer Timer(nullptr, "Finished in %s\n");
@@ -1432,6 +1179,6 @@ void AMoudlePlayer::RunLoadTests()
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	static AMoudlePlayer ModulePlayer;
+	static AMoudlePlayerApp ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
 }
