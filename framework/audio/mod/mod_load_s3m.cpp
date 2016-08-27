@@ -50,6 +50,10 @@ enum
 // ----------------------------------------------------------------
 struct S3M_Header
 {
+	char	m_aSongName[28];
+	uint8	m_1A;
+	uint8	m_Type;
+	uint8	m_aUnused[2];
 	uint16	m_nOrders;
 	uint16	m_nInstruments;
 	uint16	m_nPatterns;
@@ -289,22 +293,8 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // ----------------------------------------------------------------
 bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 {
-	// Read song name
-	char aSongName[28];
-	F_MOD_HANDLE_IO(rStream.Read(aSongName));
-
-	// Check magic numbers. 0x1A and module type 0x10
-	uint16 Magic;
-	F_MOD_HANDLE_IO(rStream.ReadLE(Magic));
-	if (Magic != 0x101A)
-	{
-		FLog::Error("S3M: Unknown magic 0x%.4X", Magic);
-		return false;
-	}
-
 	// Read header
 	S3M_Header Header;
-	F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, 0x20));
 	F_MOD_HANDLE_IO(rStream.Read(Header));
 
 	FByteSwapLEtoCPU(Header.m_nOrders);
@@ -314,6 +304,17 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	FByteSwapLEtoCPU(Header.m_CreatedWith);
 	FByteSwapLEtoCPU(Header.m_FileFormatInfo);
 	FByteSwapLEtoCPU(Header.m_Identifier);
+
+	// Check 0x1A, but don't fail on it
+	if (Header.m_1A != 0x1A)
+		FLog::Warning("S3M: 0x1A is 0x%.2X", Header.m_1A);
+
+	// Check type
+	if (Header.m_Type != 0x10)
+	{
+		FLog::Error("S3M: Unknown type 0x%.2X", Header.m_Type);
+		return false;
+	}
 
 	// Check identifier
 	if (Header.m_Identifier != S3M_ID_SCRM)
@@ -328,11 +329,9 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		FLog::Error("S3M: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS);
 		return false;
 	}
-
-	// Some modules have really many patterns and appear to be corrupt
-	if (Header.m_nPatterns > 256)
+	if (Header.m_nPatterns > F_MOD_MAX_PATTERNS)
 	{
-		FLog::Error("S3M: %i patterns, max is %i", Header.m_nPatterns, 256);
+		FLog::Error("S3M: %i patterns, max is %i", Header.m_nPatterns, F_MOD_MAX_PATTERNS);
 		return false;
 	}
 
@@ -487,7 +486,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_Name = FString(aSongName, sizeof(aSongName));
+		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "Scream Tracker 3";
 		pModuleInfo->m_Comment = "N/A";
 		pModuleInfo->m_Name.Trim();

@@ -46,7 +46,7 @@ struct XM_Header
 	char	m_aTrackerName[20];
 	uint16	m_Version;
 	uint32	m_HeaderSize;
-	uint16	m_SongLength;
+	uint16	m_nOrders;
 	uint16	m_RestartPosition;
 	uint16	m_nChannels;
 	uint16	m_nPatterns;
@@ -506,7 +506,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	FByteSwapLEtoCPU(Header.m_Dummy1A);
 	FByteSwapLEtoCPU(Header.m_Version);
 	FByteSwapLEtoCPU(Header.m_HeaderSize);
-	FByteSwapLEtoCPU(Header.m_SongLength);
+	FByteSwapLEtoCPU(Header.m_nOrders);
 	FByteSwapLEtoCPU(Header.m_RestartPosition);
 	FByteSwapLEtoCPU(Header.m_nChannels);
 	FByteSwapLEtoCPU(Header.m_nPatterns);
@@ -537,9 +537,19 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	}
 
 	// Check limits
-	if (Header.m_nChannels > F_MOD_MAX_CHANNELS || Header.m_SongLength > F_MOD_MAX_ORDERS)
+	if (Header.m_nChannels == 0 || Header.m_nChannels > F_MOD_MAX_CHANNELS)
 	{
 		FLog::Error("XM: %i channels, max is %i", Header.m_nChannels, F_MOD_MAX_CHANNELS);
+		return false;
+	}
+	if (Header.m_nOrders > F_MOD_MAX_ORDERS)
+	{
+		FLog::Error("XM: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS);
+		return false;
+	}
+	if (Header.m_nPatterns > F_MOD_MAX_PATTERNS)
+	{
+		FLog::Error("XM: %i patterns, max is %i", Header.m_nPatterns, F_MOD_MAX_PATTERNS);
 		return false;
 	}
 
@@ -548,7 +558,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Count used patterns
 	int nUsedPatterns = 0;
-	for (int i = 0; i < Header.m_SongLength; i++)
+	for (int i = 0; i < Header.m_nOrders; i++)
 	{
 		if (m_aOrders[i] + 1 > nUsedPatterns)
 			nUsedPatterns = m_aOrders[i] + 1;
@@ -588,7 +598,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Initialize
 	m_bLoaded = true;
 	m_Tracker = FModuleSong::TRACKER_FT2;
-	m_nOrders = Header.m_SongLength;
+	m_nOrders = Header.m_nOrders;
 	m_nChannels = (uint8)Header.m_nChannels;
 	m_FormatFlags = (Header.m_Flags & XM_FLAG_LINEAR_FREQUENCY_TABLE) ? FModuleChannel_FT2::FLAG_LINEAR_FREQUENCY_TABLE : 0;
 	m_InitialTempo = (uint8)Header.m_Tempo;

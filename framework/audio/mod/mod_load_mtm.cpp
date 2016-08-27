@@ -186,12 +186,26 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	FByteSwapLEtoCPU(Header.m_BeatsPerTrack);
 	FByteSwapLEtoCPU(Header.m_nChannels);
 
-	// Calculate the number of orders
-	m_nOrders = Header.m_LastOrder + 1;
+	// Calculate the number of patterns and orders
+	const int nOrders = Header.m_LastOrder + 1;
+	const int nPatterns = Header.m_LastPattern + 1;
 
 	// Check limits
-	if (Header.m_nChannels > F_MOD_MAX_CHANNELS || m_nOrders > F_MOD_MAX_ORDERS)
+	if (Header.m_nChannels == 0 || Header.m_nChannels > F_MOD_MAX_CHANNELS)
+	{
+		FLog::Error("XM: %i channels, max is %i", Header.m_nChannels, F_MOD_MAX_CHANNELS);
 		return false;
+	}
+	if (nOrders > F_MOD_MAX_ORDERS)
+	{
+		FLog::Error("XM: %i orders, max is %i", nOrders, F_MOD_MAX_ORDERS);
+		return false;
+	}
+	if (nPatterns > F_MOD_MAX_PATTERNS)
+	{
+		FLog::Error("XM: %i patterns, max is %i", nPatterns, F_MOD_MAX_PATTERNS);
+		return false;
+	}
 
 	// Load samples
 	bool bSample16Bit[256] = { false };
@@ -218,7 +232,6 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Load patterns
 	{
-		const int nPatterns = Header.m_LastPattern + 1;
 		AllocatePatterns(nPatterns);
 
 		for (int i = 0; i < nPatterns; i++)
@@ -283,6 +296,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Initialize
 	m_bLoaded = true;
 	m_Tracker = FModuleSong::TRACKER_PT;
+	m_nOrders = nOrders;
 	m_nChannels = Header.m_nChannels;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
