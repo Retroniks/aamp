@@ -123,7 +123,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 			return false;
 		}
 
-		// Check packing. I would like to implement this if I can find a module that uses it...
+		// Check packing
 		if (S3MSample.m_Pack != 0)
 		{
 			FLog::Error("S3M: Sample packing not implemented");
