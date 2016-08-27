@@ -88,7 +88,7 @@ struct S3M_Sample
 	uint32	m_C4Freq;
 	uint8	m_aUnused[12];
 	char	m_aName[28];
-	uint32	m_Id;
+	uint32	m_Identifier;
 };
 
 #pragma pack(pop)
@@ -114,11 +114,14 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		FByteSwapLEtoCPU(S3MSample.m_LoopStart);
 		FByteSwapLEtoCPU(S3MSample.m_LoopEnd);
 		FByteSwapLEtoCPU(S3MSample.m_C4Freq);
-		FByteSwapLEtoCPU(S3MSample.m_Id);
+		FByteSwapLEtoCPU(S3MSample.m_Identifier);
 
 		// Check id
-		if (S3MSample.m_Id != S3M_ID_SCRS)
+		if (S3MSample.m_Identifier != S3M_ID_SCRS)
+		{
+			FLog::Error("S3M: Unknown sample identifier 0x%.4X", S3MSample.m_Identifier);
 			return false;
+		}
 
 		// Check packing. I would like to implement this if I can find a module that uses it...
 		if (S3MSample.m_Pack != 0)
@@ -319,7 +322,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Check identifier
 	if (Header.m_Identifier != S3M_ID_SCRM)
 	{
-		FLog::Error("S3M: Unknown identifier %X", Header.m_Identifier);
+		FLog::Error("S3M: Unknown identifier 0x%.4X", Header.m_Identifier);
 		return false;
 	}
 
