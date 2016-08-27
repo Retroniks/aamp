@@ -35,6 +35,8 @@ public:
 	static void Warning(const char* pFormat, ...);
 	// Log error
 	static void Error(const char* pFormat, ...);
+	// Log fatal error
+	static void FatalError(const char* pFormat, ...);
 
 	static void AddCallback(LCallback*);
 	static void RemoveCallback(LCallback*);

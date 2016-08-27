@@ -109,6 +109,20 @@ void FLog::Error(const char* pFormat, ...)
 	va_start(ArgList, pFormat);
 	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError, true);
 	va_end(ArgList);
+}
+
+// ----------------------------------------------------------------
+// Function:	FatalError
+// Description: N/A
+// ----------------------------------------------------------------
+void FLog::FatalError(const char* pFormat, ...)
+{
+	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	InternalPrint("[FATAL ERROR] ", pFormat, ArgList, &LCallback::OnError, true);
+	va_end(ArgList);
 
 	if (FSystem::IsDebuggerPresent())
 		F_BREAKPOINT;
