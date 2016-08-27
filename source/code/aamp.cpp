@@ -1011,7 +1011,8 @@ void AMoudlePlayer::PrintPlayback()
 	const uint8 FractionToChar[nFracValues] = { '+', '+', '+' }; // Normal ASCII
 #endif
 
-	const int nChannels = m_Song.GetNumChannels();
+	// Render max 32 channels
+	const int nChannels = FMin(32, m_Song.GetNumChannels());
 
 	if (m_bRenderPlaybackFrame)
 	{
