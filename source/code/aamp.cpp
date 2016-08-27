@@ -33,7 +33,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #	define AAMP_ARCH "x86"
 #endif
 
-#define AAMP_VERSION "version 2.0.0 ALPHA, " AAMP_ARCH
+#define AAMP_VERSION "version 2.alpha, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
@@ -41,6 +41,12 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp-starred.m3u");
 #else
 const char * AAMP_FILE_STARRED = "~/aamp-starred.m3u";
+#endif
+
+#ifdef F_CONFIG_DEBUG
+	const int LogSuppressFlags = 0;
+#else
+	const int LogSuppressFlags = FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING;
 #endif
 
 enum
@@ -437,7 +443,7 @@ bool AMoudlePlayer::Initialize(int nArgs, const char** ppArgs)
 
 	const FPath& WorkingDirectory = FPath::DirectoryConstruct(FFileSystem::DirectoryGetCurrent());
 
-	FThreadLogger LogSupress(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING);
+	FThreadLogger LogSupress(LogSuppressFlags);
 	FScopeLog LogSupressScope(&LogSupress);
 
 	PrintHeading(true, false);
@@ -559,7 +565,7 @@ void AMoudlePlayer::OnInputEvent(const FInputState& State, const FInputEvent& Ev
 
 	bool bClearFind = false;
 	bool bUpdateFind = false;
-	
+
 	if (Event.IsScanCodeEvent())
 	{
 		const FInputScanCode ScanCode = Event.GetScanCodeEvent().GetScanCode();
@@ -782,13 +788,7 @@ void AMoudlePlayer::RenderingThreadMain(FThread*, void* pData)
 // ----------------------------------------------------------------
 bool AMoudlePlayer::PlaySong()
 {
-#ifndef F_CONFIG_DEBUG
-	const int Suppress = 0;
-#else
-	const int Suppress = FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING;
-#endif
-
-	FThreadLogger ThreadLogger(Suppress);
+	FThreadLogger ThreadLogger(LogSuppressFlags);
 	FScopeLog ScopeThreadLogger(&ThreadLogger);
 
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
@@ -1094,7 +1094,7 @@ void AMoudlePlayer::PrintPlayback()
 	{
 		// Voice pan and volume from 0 to 128
 		int VoicePan128;
-		int VoiceVolume128;	
+		int VoiceVolume128;
 
 		// Lock player to get voice info
 		m_Player->Lock();
@@ -1368,9 +1368,12 @@ void AMoudlePlayer::RunRegressionTests()
 void AMoudlePlayer::RunLoadTests()
 {
 	FBlockFileWriter LogFile("load_test.log");
-	
+	FScopeLogTimer Timer(nullptr, "Finished in %s\n");
+
 	FModuleInfo Info;
 	FModuleSong Song;
+
+	int LastProgress = -1;
 
 	for (int i = 0; i < m_Playlist.GetNum(); i++)
 	{
@@ -1413,8 +1416,12 @@ void AMoudlePlayer::RunLoadTests()
 		FStreamUtil::WriteLine(LogFile, LoadLog.GetLog());
 
 		// Print progress
-		FTerminalUtil::SetCursorColumn(11);
-		FLog::Print("%i%%", 100 * i / (m_Playlist.GetNum() - 1));
+		const int Progress = 100 * i / (m_Playlist.GetNum() - 1);
+		if (Progress != LastProgress)
+		{
+			printf("\rRunning load test: %i%%", Progress);
+			LastProgress = Progress;
+		}
 	}
 }
 
