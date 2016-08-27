@@ -363,9 +363,9 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(aSongName, sizeof(aSongName));
-		pModuleInfo->m_Format = nSamples == 15 ? "15 sample MOD" : "31 sample MOD";
+		pModuleInfo->m_Format = nSamples == 15 ? "MOD (15 samples)" : "MOD (31 samples)";
 		pModuleInfo->m_Comment = "N/A";
-		pModuleInfo->m_TrackerName = "N/A";
+		pModuleInfo->m_TrackerName = nSamples == 15 ? "The Ultimate SoundTracker" : FString(aSignature, 4);
 
 		pModuleInfo->m_Name.Trim();
 	}
