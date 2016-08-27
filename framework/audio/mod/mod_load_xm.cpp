@@ -595,9 +595,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	if (pModuleInfo && !rStream.IsEOF())
 	{
 		uint32 ExtSignature;
-		rStream.ReadBE(ExtSignature);
-
-		if (ExtSignature == F_FOURCC('t','e','x','t'))
+		if (rStream.ReadBE(ExtSignature) && ExtSignature == F_FOURCC('t','e','x','t'))
 		{
 			uint32 TextLength;
 			if (rStream.ReadLE(TextLength))
