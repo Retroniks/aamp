@@ -138,7 +138,10 @@ static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, con
 		{
 			const uint16 iTrack = aTrackSeqData[iChannel];
 			if (!Tracks.IsValidIndex(iTrack))
+			{
+				FLog::Warning("MTM: Track index out-of-range");
 				continue;
+			}
 
 			const uint8* pNoteData = Tracks[iTrack].m_aaData[iRow];
 

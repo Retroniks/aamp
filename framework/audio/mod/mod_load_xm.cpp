@@ -283,7 +283,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 	// Check for corrupt headers
 	if (XMInstrument.m_HeaderSize > 263)
 	{
-		FLog::Warning("XM: Instrument header size %i is larger than 263 (corrupt file?)", XMInstrument.m_HeaderSize);
+		FLog::Error("XM: Instrument header size %i is larger than 263 (corrupt file?)", XMInstrument.m_HeaderSize);
 		return false;
 	}
 
@@ -298,7 +298,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 	// 32 samples is the max
 	if (XMInstrument.m_nSamples > 32)
 	{
-		FLog::Warning("XM: Instrument have more than 32 samples (corrupt file?)");
+		FLog::Error("XM: Instrument have more than 32 samples (corrupt file?)");
 		return false;
 	}
 
@@ -430,14 +430,14 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 				// Non-standard XM: Check for ADPCM	sample
 				if (XMSample.m_Reserved == 0xAD && !(XMSample.m_Flags & (XM_SAMPLE_FLAG_FLAG_16BIT | XM_SAMPLE_FLAG_FLAG_STEREO)))
 				{
-					FLog::Warning("XM: Non-standard ADPCM samples not supported");
+					FLog::Error("XM: Non-standard ADPCM samples not supported");
 					return false;
 				}
 
 				// Non-standard XM: Check for stereo sample
 				if (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_STEREO)
 				{
-					FLog::Warning("XM: Non-standard stereo samples not supported");
+					FLog::Error("XM: Non-standard stereo samples not supported");
 					return false;
 				}
 
@@ -517,25 +517,31 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Check identifier
 	if (FStringTools::Compare(Header.m_aIdentifier, "Extended Module: ", sizeof(Header.m_aIdentifier)))
+	{
+		FLog::Error("XM: Not an XM file");
 		return false;
+	}
 
 	// Check 0x1A
 	if (Header.m_Dummy1A != 0x1A)
 	{
-		FLog::Warning("XM: 0x1A is 0x%X", Header.m_Dummy1A);
+		FLog::Error("XM: 0x1A is 0x%X", Header.m_Dummy1A);
 		return false;
 	}
 
 	// Check version
 	if (Header.m_Version != 0x0104)
 	{
-		FLog::Warning("XM: Unsupported version (0x%X)", Header.m_Version);
+		FLog::Error("XM: Unsupported version (0x%X)", Header.m_Version);
 		return false;
 	}
 
 	// Check limits
 	if (Header.m_nChannels > F_MOD_MAX_CHANNELS || Header.m_SongLength > F_MOD_MAX_ORDERS)
+	{
+		FLog::Error("XM: %i channels, max is %i", Header.m_nChannels, F_MOD_MAX_CHANNELS);
 		return false;
+	}
 
 	// Read pattern orders
 	F_MOD_HANDLE_IO(rStream.ReadArray(m_aOrders, 256));

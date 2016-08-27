@@ -120,4 +120,4 @@ private:
 	bool m_bLoaded;									// If loaded
 };
 
-#define F_MOD_HANDLE_IO(p)							{ if (!(p)) { FLog::Warning("Read error"); return false; } }
+#define F_MOD_HANDLE_IO(p)							{ if (!(p)) { FLog::Error("Read error"); return false; } }

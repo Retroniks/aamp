@@ -119,7 +119,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		// Check packing. I would like to implement this if I can find a module that uses it...
 		if (S3MSample.m_Pack != 0)
 		{
-			FLog::Warning("S3M: Sample packing not implemented");
+			FLog::Error("S3M: Sample packing not implemented");
 			return false;
 		}
 
@@ -156,7 +156,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 
 		if (S3MSample.m_Flags & S3M_SAMPLE_FLAG_STEREO)
 		{
-			FLog::Warning("S3M: Stereo samples not implemented");
+			FLog::Error("S3M: Stereo samples not implemented");
 			return false;
 		}
 
@@ -297,7 +297,10 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	uint16 Magic;
 	F_MOD_HANDLE_IO(rStream.ReadLE(Magic));
 	if (Magic != 0x101A)
+	{
+		FLog::Error("S3M: Unknown magic 0x%.4X", Magic);
 		return false;
+	}
 
 	// Read header
 	S3M_Header Header;
@@ -314,15 +317,24 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 	// Check identifier
 	if (Header.m_Identifier != S3M_ID_SCRM)
+	{
+		FLog::Error("S3M: Unknown identifier %X", Header.m_Identifier);
 		return false;
+	}
 
 	// Check limits
 	if (Header.m_nOrders > F_MOD_MAX_ORDERS)
+	{
+		FLog::Error("S3M: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS);
 		return false;
+	}
 
 	// Some modules have really many patterns and appear to be corrupt
 	if (Header.m_nPatterns > 256)
+	{
+		FLog::Error("S3M: %i patterns, max is %i", Header.m_nPatterns, 256);
 		return false;
+	}
 
 	// Check flags
 	m_FormatFlags = Header.m_Flags;
@@ -364,7 +376,10 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	}
 
 	if (nChannels == 0 || nChannels > F_MOD_MAX_CHANNELS)
+	{
+		FLog::Error("S3M: %i channels, max is %i", nChannels, F_MOD_MAX_CHANNELS);
 		return false;
+	}
 
 	// Read pattern orders
 	{

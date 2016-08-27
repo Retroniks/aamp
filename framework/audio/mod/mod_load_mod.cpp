@@ -212,7 +212,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 
 				if (NoteNumber == -1)
 				{
-					FLog::Warning("MOD: No matching note found for period '%d'", Period);
+					FLog::Error("MOD: No matching note found for period '%d'", Period);
 					return false;
 				}
 				else
@@ -256,7 +256,10 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	F_MOD_HANDLE_IO(rStream.Read(aSignature));
 
 	if (!MOD_Identify(aSignature, nSamples, nChannels, TrackerEmulation))
+	{
+		FLog::Error("MOD: Could not identify module");
 		return false;
+	}
 
 	// Read song name
 	char aSongName[20];
@@ -285,7 +288,10 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	m_iRestartPosition = 0;
 
 	if (m_nOrders > F_MOD_MAX_ORDERS)
+	{
+		FLog::Error("MOD: %i orders, max is %i", m_nOrders, F_MOD_MAX_ORDERS);
 		return false;
+	}
 
 	// Read pattern orders
 	F_MOD_HANDLE_IO(rStream.ReadArray(m_aOrders, 128));
