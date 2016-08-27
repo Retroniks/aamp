@@ -124,27 +124,33 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 // ----------------------------------------------------------------
 static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels)
 {
+	F_ASSERT(nChannels <= 32);
+
 	uint16 aTrackSeqData[32];
 	F_MOD_HANDLE_IO(rStream.ReadArrayLE(aTrackSeqData, 32));
 
 	FModuleNote Note;
 	FArray<FModuleNote> Notes;
 
-	for (int j = 0; j < 64; j++)
+	for (int iRow = 0; iRow < 64; iRow++)
 	{
-		for (int k = 0; k < nChannels; k++)
+		for (int iChannel = 0; iChannel < nChannels; iChannel++)
 		{
-			const uint8* b = Tracks[aTrackSeqData[k]].m_aaData[j];
+			const uint16 iTrack = aTrackSeqData[iChannel];
+			if (!Tracks.IsValidIndex(iTrack))
+				continue;
 
-			Note.m_NoteNumber	= (b[0] >> 2) - 1;
-			Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
-			Note.m_Effect		= b[1] & 0xF;
-			Note.m_EffectParam	= b[2];
+			const uint8* pNoteData = Tracks[iTrack].m_aaData[iRow];
+
+			Note.m_NoteNumber	= (pNoteData[0] >> 2) - 1;
+			Note.m_iInstrument	= (((pNoteData[0] & 3) << 4) | (pNoteData[1] >> 4)) - 1;
+			Note.m_Effect		= pNoteData[1] & 0xF;
+			Note.m_EffectParam	= pNoteData[2];
 			Note.m_VolumeColumn	= 0;
-			Note.m_Index		= j*nChannels+k;
+			Note.m_Index		= iRow * nChannels + iChannel;
 
 			if (Note.m_NoteNumber != -1)
-				Note.m_NoteNumber++; // Why is this needed anyway...
+				Note.m_NoteNumber++;
 
 			// Only add non-empty nodes
 			if (!Note.IsEmpty())
