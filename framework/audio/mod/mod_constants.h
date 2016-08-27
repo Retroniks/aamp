@@ -12,7 +12,7 @@
 enum
 {
 	// Limits
-	F_MOD_MAX_CHANNELS			= 32,
+	F_MOD_MAX_CHANNELS			= 64,
 	F_MOD_MAX_ORDERS			= 256,
 	F_MOD_MAX_PATTERNS			= 256,
 	F_MOD_MAX_NOTES				= 96,		// 8 octaves

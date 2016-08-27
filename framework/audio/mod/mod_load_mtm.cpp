@@ -124,8 +124,6 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 // ----------------------------------------------------------------
 static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels)
 {
-	F_ASSERT(nChannels <= 32);
-
 	uint16 aTrackSeqData[32];
 	F_MOD_HANDLE_IO(rStream.ReadArrayLE(aTrackSeqData, 32));
 
@@ -191,9 +189,9 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	const int nPatterns = Header.m_LastPattern + 1;
 
 	// Check limits
-	if (Header.m_nChannels == 0 || Header.m_nChannels > F_MOD_MAX_CHANNELS)
+	if (Header.m_nChannels == 0 || Header.m_nChannels > 32)
 	{
-		FLog::Error("XM: %i channels, max is %i", Header.m_nChannels, F_MOD_MAX_CHANNELS);
+		FLog::Error("XM: %i channels, max is 32", Header.m_nChannels);
 		return false;
 	}
 	if (nOrders > F_MOD_MAX_ORDERS)

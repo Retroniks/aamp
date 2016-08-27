@@ -591,6 +591,23 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		}
 	}
 
+	// Non-standard XM: Read comment if available
+	if (pModuleInfo && !rStream.IsEOF())
+	{
+		uint32 ExtSignature;
+		rStream.ReadBE(ExtSignature);
+
+		if (ExtSignature == F_FOURCC('t','e','x','t'))
+		{
+			uint32 TextLength;
+			if (rStream.ReadLE(TextLength))
+			{
+				pModuleInfo->m_Comment.SetLength(TextLength);
+				rStream.Read(pModuleInfo->m_Comment.GetPtr(), TextLength);
+			}
+		}
+	}
+
 	// Set initial panning
 	for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
 		m_aInitialPanning[i] = 128;
@@ -611,7 +628,6 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "FastTracker 2";
-		pModuleInfo->m_Comment = "N/A";
 		pModuleInfo->m_TrackerName = FString(Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_TrackerName.Trim();
