@@ -322,7 +322,7 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 	}
 
 	if (iUnit == 0)
-		return FStringFormat("%FindStart %s", (int)Bytes, ppUnits[iUnit]);
+		return FStringFormat("%i %s", (int)Bytes, ppUnits[iUnit]);
 	else
 		return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
 }
@@ -336,7 +336,7 @@ FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
 	if (ElapsedTime < 1.0)
 	{
 		// Miliseconds
-		return FStringFormat("%FindStart milliseconds", int(ElapsedTime * 1000.0 + 0.5));
+		return FStringFormat("%i milliseconds", int(ElapsedTime * 1000.0 + 0.5));
 	}
 	else if (ElapsedTime < 60.0)
 	{
@@ -346,12 +346,12 @@ FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
 	else if (ElapsedTime < 3600.0)
 	{
 		// Minutes
-		return FStringFormat("%FindStart minutes %FindStart seconds", int(ElapsedTime) / 60, int(ElapsedTime) % 60);
+		return FStringFormat("%i minutes %i seconds", int(ElapsedTime) / 60, int(ElapsedTime) % 60);
 	}
 	else
 	{
 		// Hours
-		return FStringFormat("%FindStart hours %FindStart minutes %FindStart seconds", int(ElapsedTime) / 3600, int(ElapsedTime) / 60 % 60, int(ElapsedTime) % 60);
+		return FStringFormat("%i hours %i minutes %i seconds", int(ElapsedTime) / 3600, int(ElapsedTime) / 60 % 60, int(ElapsedTime) % 60);
 	}
 }
 
