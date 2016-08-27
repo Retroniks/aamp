@@ -15,6 +15,8 @@ enum
 	MTM_SAMPLE_ATTRIBUTE_16BIT	= F_BIT(0),
 };
 
+#pragma pack(push, 1)
+
 // ----------------------------------------------------------------
 // Struct:		MTM_Header
 // Description: N/A
@@ -59,6 +61,8 @@ struct MTM_Track
 	uint8	m_aaData[64][3];
 };
 
+#pragma pack(pop)
+
 // ----------------------------------------------------------------
 // Function:	MTM_LoadSample
 // Description: N/A
@@ -67,13 +71,11 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 {
 	// Read sample
 	MTM_Sample MTMSample;
-	F_MOD_HANDLE_IO(rStream.Read(MTMSample.m_aName));
-	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_Length));
-	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_LoopStart));
-	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_LoopEnd));
-	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_FineTune));
-	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_Volume));
-	F_MOD_HANDLE_IO(rStream.ReadLE(MTMSample.m_Attribute));
+	F_MOD_HANDLE_IO(rStream.Read(MTMSample));
+
+	FByteSwapLEtoCPU(MTMSample.m_Length);
+	FByteSwapLEtoCPU(MTMSample.m_LoopStart);
+	FByteSwapLEtoCPU(MTMSample.m_LoopEnd);
 
 	// Add sample info
 	if (pInfo)

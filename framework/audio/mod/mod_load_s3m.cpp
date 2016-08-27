@@ -42,6 +42,8 @@ enum
 	S3M_MASTERVOLUME_STEREO				= F_BIT(7),
 };
 
+#pragma pack(push, 1)
+
 // ----------------------------------------------------------------
 // Struct:		S3M_Header
 // Description: N/A
@@ -76,12 +78,16 @@ struct S3M_Sample
 	uint32	m_LoopStart;
 	uint32	m_LoopEnd;
 	uint8	m_Volume;
+	uint8	m_Unused;
 	uint8	m_Pack;
 	uint8	m_Flags;
 	uint32	m_C4Freq;
+	uint8	m_aUnused[12];
 	char	m_aName[28];
 	uint32	m_Id;
 };
+
+#pragma pack(pop)
 
 // ----------------------------------------------------------------
 // Function:	S3M_LoadInstrument
@@ -97,20 +103,14 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 	{
 		// Read sample
 		S3M_Sample S3MSample;
-		F_MOD_HANDLE_IO(rStream.Read(S3MSample.m_aFilename));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_MemSegHigh));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_MemSegLow));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_Length));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_LoopStart));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_LoopEnd));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_Volume));
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, 1));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_Pack));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_Flags));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_C4Freq));
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, 12));
-		F_MOD_HANDLE_IO(rStream.Read(S3MSample.m_aName));
-		F_MOD_HANDLE_IO(rStream.ReadLE(S3MSample.m_Id));
+		F_MOD_HANDLE_IO(rStream.Read(S3MSample));
+
+		FByteSwapLEtoCPU(S3MSample.m_MemSegLow);
+		FByteSwapLEtoCPU(S3MSample.m_Length);
+		FByteSwapLEtoCPU(S3MSample.m_LoopStart);
+		FByteSwapLEtoCPU(S3MSample.m_LoopEnd);
+		FByteSwapLEtoCPU(S3MSample.m_C4Freq);
+		FByteSwapLEtoCPU(S3MSample.m_Id);
 
 		// Check id
 		if (S3MSample.m_Id != S3M_ID_SCRS)
@@ -119,7 +119,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		// Check packing. I would like to implement this if I can find a module that uses it...
 		if (S3MSample.m_Pack != 0)
 		{
-			FLog::Warning("S3M: S3MSample packing not implemented");
+			FLog::Warning("S3M: Sample packing not implemented");
 			return false;
 		}
 

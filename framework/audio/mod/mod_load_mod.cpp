@@ -8,6 +8,8 @@
 #include "mod_channel_ft2.h"
 #include "mod.h"
 
+#pragma pack(push, 1)
+
 // ----------------------------------------------------------------
 // Struct:		MOD_Sample
 // Description: N/A
@@ -21,6 +23,8 @@ struct MOD_Sample
 	uint16	m_LoopStart;
 	uint16	m_LoopLength;
 };
+
+#pragma pack(pop)
 
 // ----------------------------------------------------------------
 // Function:	MOD_Identify
