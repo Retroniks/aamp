@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include <framework/gpu/gpu_texture.h>
-//#include <framework/graphics/text/font.h> // TEMP!!!!!
 #include "canvas.h"
 
 // ----------------------------------------------------------------
