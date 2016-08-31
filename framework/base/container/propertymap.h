@@ -138,7 +138,7 @@ bool FPropertyMapValue<TKey>::operator == (const FPropertyMapValue<TKey>& Other)
 
 		for (int i = 0; i < m_nArrayLength; i++)
 		{
-			if (m_pProperty[i] != Other.m_pProperty[i])
+			if (m_pArray[i] != Other.m_pArray[i])
 				return false;
 		}
 
