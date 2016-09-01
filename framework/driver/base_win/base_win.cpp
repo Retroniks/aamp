@@ -12,7 +12,7 @@
 
 #include <framework/base/memory/memory.h>
 #include <framework/base/system/system.h>
-#include <framework/base/stream/filesystem.h>
+#include <framework/base/system/filesystem.h>
 #include <framework/base/container/path.h>
 
 // Feel the pain of including windows.h, ARGH

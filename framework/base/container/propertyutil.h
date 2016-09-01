@@ -9,7 +9,6 @@
 #include <framework/base/stream/file.h>
 #include <framework/base/stream/stream.h>
 #include <framework/base/stream/streamutil.h>
-#include <framework/base/stream/filesystem.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/string.h>

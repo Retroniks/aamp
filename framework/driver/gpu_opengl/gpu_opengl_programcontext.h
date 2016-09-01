@@ -8,7 +8,7 @@
 
 #include <framework/base/stream/file.h>
 #include <framework/base/stream/streamutil.h>
-#include <framework/base/stream/filesystem.h>
+#include <framework/base/system/filesystem.h>
 #include <framework/base/container/map.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/propertymap.h>
@@ -26,7 +26,7 @@ public:
 	~FGpuProgram_OpenGL();
 
 	void Load(const FString& Filename);
-	
+
 	GLuint GetAPIHandle() const { return m_hProgram;  }
 
 private:

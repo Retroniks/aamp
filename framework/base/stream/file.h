@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "filesystem.h"
+#include <framework/base/system/filesystem.h>
 #include "stream.h"
 #include "string.h"
 
@@ -28,7 +28,7 @@ public:
 
 	bool Open(const FString& Filename);
 	void Close();
-	
+
 	virtual fint Read(void* pDest, fint nBytes) override;
 	virtual bool Seek(FSeekOrigin, fint Offset) override;
 

@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <framework/base/container/path.h>
 #include "filesystem.h"
-#include "file.h"
 
 // ----------------------------------------------------------------
 // Function:	FileOpen
@@ -125,8 +124,12 @@ fint FFileSystem::FilePosition(FFileHandle hFile)
 // ----------------------------------------------------------------
 bool FFileSystem::FileExist(const FString& File)
 {
-	FFileReader FileReader;
-	return FileReader.Open(File);
+	const FFileHandle hFile = FileOpen(File, LOpenMode::READ);
+	if (hFile == F_FILE_INVALID_HANDLE)
+		return false;
+
+	FileClose(hFile);
+	return true;
 }
 
 // ----------------------------------------------------------------
