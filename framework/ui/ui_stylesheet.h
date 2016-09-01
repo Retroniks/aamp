@@ -110,7 +110,7 @@ struct FStyle
 
 	enum LTextStyle							// Generic flags that may or may not used for text content
 	{
-		TEXTSTYLE_ALIGN_CENTER	= F_BIT(0),	
+		TEXTSTYLE_ALIGN_CENTER	= F_BIT(0),
 		TEXTSTYLE_ALIGN_RIGHT	= F_BIT(1),
 		TEXTSTYLE_WORDWRAP		= F_BIT(2),
 	};

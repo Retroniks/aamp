@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/time/timer.h>
+#include <framework/base/time/stepinfo.h>
 #include <framework/base/debug/profile.h>
 #include <framework/base/system/system.h>
 #include <framework/base/container/propertyutil.h>
@@ -44,6 +45,7 @@ FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 {
 	m_ThreadId = FSystem::GetCallingThreadId();
 	m_InvalidatedFrameCounter = 0;
+	m_DoubleClickTimer = 0.0f;
 	m_bCanBeginDrag = false;
 
 	InvalidateScreen();
@@ -89,6 +91,10 @@ void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_PROFILER_SCOPE();
+
+	// Decrease double click timer
+	if (m_DoubleClickTimer > 0.0f)
+		m_DoubleClickTimer -= StepInfo.GetDeltaTime();
 
 	// Set focused widget from pending
 	{
@@ -161,10 +167,13 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 // ----------------------------------------------------------------
 void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport)
 {
+	if (!m_RootWidget)
+		return;
+
 	F_PROFILER_SCOPE();
 
 	pCanvas->PushViewport(Viewport);
-	
+
 	// Paint arranged widgets
 	PaintRecursively(pStyleSheet, m_RootWidget, pCanvas);
 
@@ -340,7 +349,12 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 			if (ScanCode >= F_INPUT_MOUSE_0 && ScanCode <= F_INPUT_MOUSE_7)
 			{
 				if (ScanCodeEvent.IsPress())
-					HandleMouseClick(InputState, ScanCode);
+				{
+					if (m_DoubleClickTimer > 0.0f)
+						HandleMouseDbClick(InputState, ScanCode);
+					else
+						HandleMouseClick(InputState, ScanCode);
+				}
 				else if (ScanCodeEvent.IsRelease())
 					HandleMouseRelease(InputState, ScanCode);
 			}
@@ -472,9 +486,7 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 	const FStyle& WidgetStyle = pWidget->GetStyle(pStyleSheet);
 
 	if (WidgetStyle.m_ShadowBrushName)
-	{
 		pStyleSheet->PaintBrush(pCanvas, WidgetStyle.m_ShadowBrushName, WidgetRect);
-	}
 
 	if (IsRectInvalidiated(ArrangedWidget.GetRect()))
 	{
@@ -609,6 +621,28 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 	}
 
 	m_bCanBeginDrag = true;
+	m_DoubleClickTimer = 0.35f;
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleMouseDbClick
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Button)
+{
+	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
+	if (HoveredWidget)
+	{
+		SetFocusedWidget(HoveredWidget);
+
+		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+		{
+			if (Widget->OnMouseDblClick(InputState, Button))
+				break;
+		}
+	}
+
+	m_DoubleClickTimer = 0.0f;
 }
 
 // ----------------------------------------------------------------
@@ -648,7 +682,7 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 		const FArrangedWidget& NewHoveredWidgetArranged = NewHoveredWidget->GetArranged();
 		const FArrangedWidget& OldHoveredWidgetArranged = OldHoveredWidget->GetArranged();
 		FSharedPtr<FWidget> Parent;
-		
+
 		Parent = OldHoveredWidgetArranged.GetParent().Lock();
 		while (Parent && !NewHoveredWidgetArranged.FindParent(Parent))
 		{
@@ -663,6 +697,8 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 			Parent = Parent->GetArranged().GetParent().Lock();
 		}
 	}
+
+	m_DoubleClickTimer = 0.0f;
 }
 
 // ----------------------------------------------------------------
@@ -712,7 +748,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			// Call OnDrag
 			for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
 			{
-				m_DragWidgets = Widget->OnDrag(); 
+				m_DragWidgets = Widget->OnDrag();
 				if (m_DragWidgets.IsNonEmpty())
 					break;
 			}

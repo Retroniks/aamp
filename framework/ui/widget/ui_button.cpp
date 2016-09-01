@@ -92,7 +92,7 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.HINT", Rect, Color);
 		}
 	}
-		
+
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FColor32& TextColor = GetTextColor(pStyleSheet);
 

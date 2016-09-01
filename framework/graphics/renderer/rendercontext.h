@@ -69,7 +69,7 @@ class FRenderPassContext
 	F_DISALLOW_COPY_AND_ASSIGN(FRenderPassContext);
 
 public:
-	FRenderPassContext() { Clear(); }
+	FRenderPassContext();
 
 	// Returns true if the pass is empty
 	bool IsEmpty() const { return m_nCommands == 0; }
@@ -80,8 +80,8 @@ public:
 
 	// Clear pass
 	void Clear();
-	// Create pass
-	void Create(const char* pName, int nMaxCommands, bool bSort);
+	// Declare pass
+	void Declare(const char* pName, int nMaxCommands, bool bSort);
 	// Add command
 	void Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pCommand);
 	// Submit to thread for rendering
@@ -121,14 +121,14 @@ class FRenderContext
 {
 public:
 	FRenderContext();
-	FRenderContext(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, int ConstantBufferMem, void* pUserData);
 	virtual ~FRenderContext();
 
+	void Create(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, int ConstantBufferMem, void* pUserData);
 	// Clear after a complete frame
 	void Clear();
 
-	// Create a pass
-	void CreatePass(int iPass, const char* pName, int nMaxCommands, bool bSort);
+	// Declare a pass
+	void DeclarePass(int iPass, const char* pName, int nMaxCommands, bool bSort);
 	// Submit pass to GPU driver
 	void SubmitPass(int iPass, FGpuThread&, FGpuContext*);
 	// Returns true if the specified pass is empty
@@ -142,6 +142,8 @@ public:
 	void AddGeometry(int iPass, int32 Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry);
 	// Helper: Adds a set render target command
 	void AddSetFramebuffer(int iPass, int32 Priority, const FGpuFramebuffer*, int iMipLevel = 0);
+	// Helper: Adds a page-flip command
+	void AddPageFlip(int iPass, int32 Priority);
 
 	// Push viewport to stack
 	void PushViewport(const FViewport&);

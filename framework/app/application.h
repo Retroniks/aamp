@@ -14,7 +14,7 @@
 #include <framework/input/inputdrv.h>
 
 class FWindow;
-struct FWindowCreateInfo;
+struct FWindowInfo;
 
 // ----------------------------------------------------------------
 // Class:		FApplication
@@ -35,8 +35,10 @@ public:
 	virtual bool Initialize();
 	// Finalize
 	virtual void Finalize();
-	// Tick every frame
-	virtual void Tick(const FStepInfo&);
+	// Update frame
+	virtual void Update(const FStepInfo&);
+	// Render frame
+	virtual void Render(const FStepInfo&);
 
 	// Called when a input event is received
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
@@ -44,7 +46,7 @@ public:
 	virtual void OnSystemMessage(const FSystemMessage&) override;
 
 	// Create new window
-	virtual FSharedPtr<FWindow> CreateWindow(const FWindowCreateInfo&);
+	virtual FSharedPtr<FWindow> CreateWindow(const FWindowInfo&);
 
 	// Terminate application
 	void Terminate();

@@ -12,7 +12,7 @@
 // Function:	FWindow_SDL
 // Description: N/A
 // ----------------------------------------------------------------
-FWindow_SDL::FWindow_SDL(const FWindowCreateInfo& Info)
+FWindow_SDL::FWindow_SDL(const FWindowInfo& Info)
 {
 	uint32 Flags = SDL_WINDOW_OPENGL;
 
@@ -118,9 +118,12 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 	case SDL_WINDOWEVENT_CLOSE:
 		m_OnClose();
 		break;
+
 	case SDL_WINDOWEVENT_RESIZED:
+	case SDL_WINDOWEVENT_SIZE_CHANGED:
 		if (m_pGpuContext)
 			m_pGpuContext->OnWindowResize(this);
+
 		m_OnResize(ivec2(Event.data1, Event.data2));
 		break;
 	}

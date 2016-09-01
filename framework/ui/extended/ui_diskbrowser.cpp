@@ -82,26 +82,19 @@ class FFileListWidget : public FIconStringListWidget
 	F_CLASS_DECLARE(FFileListWidget, FIconStringListWidget);
 
 public:
-	virtual bool OnMouseRelease(const FInputState&, int Button) override
+	virtual void OnSelect(FSelectableWidgetGroup*) override
 	{
-		InvokeEvent("FDiskBrowser:OnSelect", new FWidgetEvent_Select(F_WIDGET_SELECT_MODE_SET));
-		return true;
+		InvokeEvent("FDiskBrowser:OnSelect", new FWidgetEvent);
 	}
 
-	virtual bool OnMouseMove(const FInputState& InputState) override
+	virtual void OnDeselect(FSelectableWidgetGroup*) override
 	{
-		if (InputState.IsDown(F_INPUT_MOUSE_0))
-		{
-			Select(GetUserInterface(), F_WIDGET_SELECT_MODE_SET);
-			return true;
-		}
-
-		return false;
+		InvokeEvent("FDiskBrowser:OnDeselect", new FWidgetEvent);
 	}
 
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override
 	{
-		InvokeEvent("FDiskBrowser:OnOK", nullptr);
+		InvokeEvent("FDiskBrowser:OnDblClick", new FWidgetEvent);
 		return true;
 	}
 };
@@ -142,6 +135,8 @@ bool FDiskBrowser::Construct(const FPropertyMapStringKey& Properties)
 	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
 	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
 	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
+	m_EventHandler.Register("FDiskBrowser:OnDeselect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDeselect>(this));
+	m_EventHandler.Register("FDiskBrowser:OnDblClick", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDblClick>(this));
 	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
 
 	return true;
@@ -244,13 +239,16 @@ void FDiskBrowser::UpdateFromListingResult()
 	}
 
 	// Add files
-	for (int i = 0; i < m_ListingResult.m_Files.GetNum(); i++)
+	if (!m_ParamsIn.m_bBrowseDirectories)
 	{
-		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
-		Item->SetText(m_ListingResult.m_Files[i]);
-		Item->SetIcon(FileIcon);
+		for (int i = 0; i < m_ListingResult.m_Files.GetNum(); i++)
+		{
+			FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+			Item->SetText(m_ListingResult.m_Files[i]);
+			Item->SetIcon(FileIcon);
 
-		m_pFileListWidget->AddListItem(Item);
+			m_pFileListWidget->AddListItem(Item);
+		}
 	}
 
 	m_ListingResult.m_Subdirectories.Clear();
@@ -264,6 +262,14 @@ void FDiskBrowser::UpdateFromListingResult()
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
+	if (m_ParamsIn.m_bBrowseDirectories && m_RelativePath.IsFilePath())
+	{
+		// In directory mode we have to convert the filename, which actually is a directory name, to a directory path object
+		const FString Filename = m_RelativePath.GetFilename();
+		m_RelativePath.StripFilename();
+		m_RelativePath += FPath::DirectoryConstruct(Filename);
+	}
+
 	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
 	m_ParamsOut.m_RelativePath = m_RelativePath;
 
@@ -291,8 +297,39 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 {
 	if (m_pThreadPool->TryWaitJob(m_hListingJob))
 	{
-		FSharedPtr<FFileListWidget> Item = Event->GetSource();
-		bool bDirectory = Item->GetIcon() == DirectoryIcon;
+		const FSharedPtr<FFileListWidget> Item = Event->GetSource();
+		const bool bDirectory = Item->GetIcon() == DirectoryIcon;
+
+		if (bDirectory && m_ParamsIn.m_bBrowseDirectories || !bDirectory && !m_ParamsIn.m_bBrowseDirectories)
+		{
+			m_RelativePath.StripFilename();
+			m_RelativePath += FPath::FilenameConstruct(Item->GetText());
+			m_pPathWidget->SetText(m_RelativePath);
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnDeselect
+// Description: N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::Event_OnDeselect(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnDblClick
+// Description: N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (m_pThreadPool->TryWaitJob(m_hListingJob))
+	{
+		const FSharedPtr<FFileListWidget> Item = Event->GetSource();
+		const bool bDirectory = Item->GetIcon() == DirectoryIcon;
 
 		if (bDirectory)
 		{
@@ -301,12 +338,6 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 			m_RelativePath.CleanUp();
 
 			ScheduleListingJob();
-		}
-		else
-		{
-			m_RelativePath.StripFilename();
-			m_RelativePath += FPath::FilenameConstruct(Item->GetText());
-			m_pPathWidget->SetText(m_RelativePath);
 		}
 	}
 
@@ -349,6 +380,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 	const auto& Layout = pUI->GetLayout("ui_diskbrowser");
 
 	FSharedPtr<FDiskBrowser> DiskBrowser = CreateFromLayout(Layout);
+	DiskBrowser->m_ParamsIn = ParamsIn;
 	DiskBrowser->m_RootPath = ParamsIn.m_RootPath;
 	DiskBrowser->m_RootPath.CleanUp();
 	DiskBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;

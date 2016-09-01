@@ -40,14 +40,14 @@ public:
 	virtual void OnWindowResize(FWindow*) override;
 
 	virtual int GetFeature(FGpuFeature) override;
-	virtual ivec2 GetBackbufferDimensions() const override { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
+	virtual ivec2 GetBackbufferSize() const override { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual FGpuVendor GetVendor() const override { return m_Vendor; };
 	virtual const FGpuContextStats& GetInfo() const override { return m_Stat; }
 
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Clear(int ClearFlags);
-	void SetFramebuffer(FGpuCommand_SetFramebuffer*);
+	void SetFramebuffer(const FGpuCommand_SetFramebuffer*);
 	void RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
 
 	static int TranslateUsage(FGpuUsage);

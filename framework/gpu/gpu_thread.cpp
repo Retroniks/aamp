@@ -89,7 +89,7 @@ void FGpuThread::Terminate()
 	m_QueueMutex.Lock();
 	m_QueueNotEmpty.Signal();
 	m_QueueMutex.Unlock();
-	
+
 	FThread::Wait();
 }
 

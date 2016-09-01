@@ -21,7 +21,7 @@ struct FMessageBoxParams
 	// Message
 	FString m_Message;
 };
-	
+
 // ----------------------------------------------------------------
 // Class:		FMessageBox
 // Description: N/A

@@ -59,7 +59,7 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);
 
-		// If no space is left just return	
+		// If no space is left just return
 		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)
 			return;
 	}

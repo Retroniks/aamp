@@ -19,11 +19,6 @@ class FStackLayout : public FCompoundWidgetLinear
 {
 	F_CLASS_DECLARE(FStackLayout, FCompoundWidgetLinear);
 
-	enum LStackLayoutFlag
-	{
-		STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT = F_BIT(0), // When this flag is set the height of all items is assumed to be identical. Used as an optimization
-	};
-
 public:
 	FStackLayout();
 	~FStackLayout() { }
@@ -43,6 +38,8 @@ public:
 
 	// Set an optional scrollbar
 	void SetScrollBar(const FSharedPtr<FScrollBar>& ScrollBar) { m_ScrollBar = ScrollBar; }
+	// Set same height optimization on/off
+	void SetSameHeightOptimization(bool bSameHeightOptimization) { m_bSameHeightOptimization = bSameHeightOptimization; }
 
 private:
 	// Scroll to the specified item
@@ -57,5 +54,5 @@ private:
 private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<FScrollBar> m_ScrollBar;
-	FFlagField<LStackLayoutFlag> m_StackLayoutFlags;
+	bool m_bSameHeightOptimization;
 };

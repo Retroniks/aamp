@@ -17,7 +17,7 @@ class FWindow_SDL : public FWindow
 	F_CLASS_DECLARE(FWindow_SDL, FWindow);
 
 public:
-	FWindow_SDL(const FWindowCreateInfo&);
+	FWindow_SDL(const FWindowInfo&);
 	~FWindow_SDL();
 
 	// Show window

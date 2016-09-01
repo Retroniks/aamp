@@ -63,7 +63,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	{
 		BorderBrush.Paint(pCanvas, Rect);
 	}
-	
+
 	// Paint highlight
 	if (bFocused)
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);

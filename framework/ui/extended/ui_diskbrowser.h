@@ -37,6 +37,8 @@ class FDiskBrowser : public FPopupWindow
 public:
 	struct LOpenParamsIn
 	{
+		LOpenParamsIn() : m_bBrowseDirectories(false) { }
+
 		// Parent widget
 		FSharedPtr<FLayerLayout> m_Layer;
 		// Align relative to
@@ -47,6 +49,8 @@ public:
 		FPath m_InitialPathRelative;
 		// Only show these file types unless empty
 		FArray<FString> m_ListFileTypes;
+		// Browse for directories as opposed to files
+		bool m_bBrowseDirectories;
 	};
 
 	struct LOpenParamsOut
@@ -86,6 +90,10 @@ private:
 	bool Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// When selecting a item in the list view
 	bool Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// When de-selecting a item in the list view
+	bool Event_OnDeselect(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// When double clicking a item in the list view
+	bool Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// When typing in path textbox
 	bool Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
@@ -105,7 +113,7 @@ private:
 	FThreadPool* m_pThreadPool;
 	// Event handler
 	FWidgetEventHandler m_EventHandler;
-	
+
 	// Mutex for listing job
 	FMutex m_ListingMutex;
 	// Result from last listing
@@ -115,6 +123,8 @@ private:
 	// True if a new listing is needed
 	bool m_bNeedRefresh;
 
+	// Input parameters
+	LOpenParamsIn m_ParamsIn;
 	// Output parameters
 	LOpenParamsOut m_ParamsOut;
 };

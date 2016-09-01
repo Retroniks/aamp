@@ -661,14 +661,14 @@ void FGpuContext_OpenGL::Submit(const FGpuCommandBufferDesc& Buffer)
 		{
 			case F_GPU_COMMAND_CHAIN:
 			{
-				FGpuCommand_Chain* pCommandData = (FGpuCommand_Chain*)pCommand;
+				const FGpuCommand_Chain* pCommandData = (FGpuCommand_Chain*)pCommand;
 				Submit(FGpuCommandBufferDesc(pCommandData->m_ppCommands, pCommandData->m_nCommands, 0));
 				break;
 			}
 			case F_GPU_COMMAND_CLEAR:
 			{
-				FGpuCommand_Clear* pCommandData = (FGpuCommand_Clear*)pCommand;
-				uint8 ClearFlags = pCommandData->m_ClearFlags;
+				const FGpuCommand_Clear* pCommandData = (FGpuCommand_Clear*)pCommand;
+				const uint8 ClearFlags = pCommandData->m_ClearFlags;
 				if (ClearFlags & F_GPU_CLEAR_COLOR)
 					glClearColor(pCommandData->m_Color.GetRedF32(), pCommandData->m_Color.GetGreenF32(), pCommandData->m_Color.GetBlueF32(), pCommandData->m_Color.GetAlphaF32());
 				if (ClearFlags & F_GPU_CLEAR_DEPTH)
@@ -680,14 +680,14 @@ void FGpuContext_OpenGL::Submit(const FGpuCommandBufferDesc& Buffer)
 			}
 			case F_GPU_COMMAND_SETFRAMEBUFFER:
 			{
-				FGpuCommand_SetFramebuffer* pCommandData = (FGpuCommand_SetFramebuffer*)pCommand;
+				const FGpuCommand_SetFramebuffer* pCommandData = (FGpuCommand_SetFramebuffer*)pCommand;
 				SetFramebuffer(pCommandData);
 				Viewport = 0; // Reset viewport
 				break;
 			}
 			case F_GPU_COMMAND_RENDER:
 			{
-				FGpuCommand_Render* pCommandData = (FGpuCommand_Render*)pCommand;
+				const FGpuCommand_Render* pCommandData = (FGpuCommand_Render*)pCommand;
 				RenderGeometry(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
 				break;
 			}
@@ -1021,7 +1021,7 @@ void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensi
 // Function:	SetFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::SetFramebuffer(FGpuCommand_SetFramebuffer* pCmd)
+void FGpuContext_OpenGL::SetFramebuffer(const FGpuCommand_SetFramebuffer* pCmd)
 {
 	FGpuFramebuffer* pFramebuffer = pCmd->m_pFramebuffer;
 

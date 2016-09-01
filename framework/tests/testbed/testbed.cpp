@@ -36,13 +36,13 @@ public:
 		m_bCloseSecondary = false;
 
 		// Create main window
-		FWindowCreateInfo MainWindowInfo;
+		FWindowInfo MainWindowInfo;
 		MainWindowInfo.m_GpuContextName = "OpenGLDrv";
 		m_MainWindow = CreateWindow(MainWindowInfo);
 		m_MainWindow->m_OnClose += FDelegate0<>::MemberConstruct<LThisClass, &LThisClass::OnCloseMainWindow>(this);
 
 		// Create secondary window
-		FWindowCreateInfo SecondaryWindowInfo;
+		FWindowInfo SecondaryWindowInfo;
 		SecondaryWindowInfo.m_Width = 300;
 		SecondaryWindowInfo.m_Height = 720;
 		SecondaryWindowInfo.m_bShareContext = true;

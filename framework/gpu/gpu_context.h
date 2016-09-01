@@ -83,7 +83,7 @@ public:
 	// Returns the value of the specified feature
 	virtual int GetFeature(FGpuFeature) pure;
 	// Returns the dimensions of the backbuffer
-	virtual ivec2 GetBackbufferDimensions() const pure;
+	virtual ivec2 GetBackbufferSize() const pure;
 	// Returns the backend vendor
 	virtual FGpuVendor GetVendor() const pure;
 	// Returns the number of draw calls since the last page flip

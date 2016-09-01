@@ -69,7 +69,8 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		while (m_InputState->PollEvent(Event))
 			OnInputEvent(*m_InputState, Event);
 
-		Tick(m_StepInfo);
+		Update(m_StepInfo);
+		Render(m_StepInfo);
 
 		// Limit frame time
 		if (m_DesiredFrameTime > 0)
@@ -90,13 +91,21 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 }
 
 // ----------------------------------------------------------------
+// Function:	Render
+// Description: N/A
+// ----------------------------------------------------------------
+void FApplication::Render(const FStepInfo&)
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	OnSystemMessage
 // Description: N/A
 // ----------------------------------------------------------------
 void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 {
 	switch (Msg.m_Type)
-	{				
+	{
 	case F_SYSTEM_MSG_TERMINATE:
 		m_bTerminate = true;
 		break;

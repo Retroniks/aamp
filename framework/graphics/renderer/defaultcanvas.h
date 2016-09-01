@@ -12,6 +12,8 @@
 #include <framework/graphics/text/glyphcache.h>
 #include <framework/graphics/text/textprocessor.h>
 
+class FRenderContext;
+
 // ----------------------------------------------------------------
 // Class:		FDefaultCanvas
 // Description: Default GPU implementation

@@ -103,7 +103,7 @@ bool FBitmap::Read(FInputStream& rStream)
 	if (!rStream.IsReady())
 		return false;
 
-	uint32 FormatHash = rStream.GetFormatHash();
+	const uint32 FormatHash = rStream.GetFormatHash();
 
 	if (FormatHash == g_Hash_BMP || FormatHash == g_Hash_TGA || FormatHash == g_Hash_PNG || FormatHash == g_Hash_JPG || FormatHash == g_Hash_JPEG)
 	{
@@ -448,7 +448,7 @@ bool FBitmap::IsValid() const
 // ----------------------------------------------------------------
 void FBitmap::SetPalette(const FSharedPtr<FPalette>& Palette)
 {
-	m_Palette = Palette;	
+	m_Palette = Palette;
 }
 
 // ----------------------------------------------------------------

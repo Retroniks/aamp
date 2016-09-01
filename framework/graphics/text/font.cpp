@@ -221,9 +221,9 @@ int FFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const
 // ----------------------------------------------------------------
 uint64 FFont::GetGlyphKey(uint32 Char) const
 {
-	uint64 Size = m_Size;
-	uint64 iGlyph = FT_Get_Char_Index(m_TypeFace->m_pPrivateData->m_FTFace, Char);
-	uint64 TypeFaceId = m_TypeFace->m_UniqueId;
+	const uint64 Size = m_Size;
+	const uint64 iGlyph = FT_Get_Char_Index(m_TypeFace->m_pPrivateData->m_FTFace, Char);
+	const uint64 TypeFaceId = m_TypeFace->m_UniqueId;
 
 	return (iGlyph << 32) | (TypeFaceId << 16) | Size;
 }

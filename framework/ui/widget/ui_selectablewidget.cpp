@@ -22,11 +22,7 @@ FStringHash FSelectableWidget::m_SelectRangeEvent	= "SelectableWidget:SelectRang
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 {
-	m_bSelectOnMouseRelease = IsSelected();
-
-	if (!m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(GetUserInterface(), InputState);
-
+	SelectFromMouseEvent(GetUserInterface(), InputState);
 	return false;
 }
 
@@ -36,9 +32,6 @@ bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseRelease(const FInputState& InputState, int Button)
 {
-	if (m_bSelectOnMouseRelease)
-		SelectFromMouseEvent(GetUserInterface(), InputState);
-
 	return false;
 }
 
@@ -230,11 +223,11 @@ void FSelectableWidgetGroup::SelectNone(bool bInvokeEvent)
 void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent)
 {
 	FUserInterface* pUI = GetUserInterface();
-	
+
 	if (Mode == F_WIDGET_SELECT_MODE_MULTI && !m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
 	{
 		// Multi-select is disabled
-		return;
+		Mode = F_WIDGET_SELECT_MODE_SET;
 	}
 
 	bool bAnyChanged = false;
@@ -259,12 +252,14 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 			// Remove from selection
 			m_Selected.Remove(Widget);
 			Widget->SetSelectedFlag(false);
+			Widget->OnDeselect(this);
 		}
 		else if (!Widget->IsSelected() && Mode == F_WIDGET_SELECT_MODE_MULTI || Mode == F_WIDGET_SELECT_MODE_SET)
 		{
 			// Add to selection
 			m_Selected.PushBack(Widget);
 			Widget->SetSelectedFlag(true);
+			Widget->OnSelect(this);
 		}
 
 		if (pUI)

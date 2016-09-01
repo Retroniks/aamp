@@ -20,6 +20,7 @@ FStackLayout::FStackLayout()
 	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
 	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
 	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
+	m_bSameHeightOptimization = false;
 }
 
 // ----------------------------------------------------------------
@@ -31,8 +32,7 @@ bool FStackLayout::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	const char* ppFlagStrings[] = { "assume_same_height", nullptr };
-	Properties.ParseFlags("STACKLAYOUTFLAGS", ppFlagStrings, m_StackLayoutFlags);
+	m_bSameHeightOptimization = Properties.GetPropertyValue("BSAMEHEIGHTOPTIMIZATION", false);
 
 	return true;
 }
@@ -66,7 +66,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 		if (m_ScrollBar)
 			ScrollOffset = -m_ScrollBar->GetWindowPosition();
 
-		if (m_StackLayoutFlags.IsSet(STACKLAYOUTFLAG_ASSUME_SAME_HEIGHT))
+		if (m_bSameHeightOptimization)
 		{
 			const int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 			const int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;
@@ -105,7 +105,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
-		
+
 				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
 			}
 		}
@@ -220,16 +220,14 @@ bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidg
 	}
 
 	// If we have two valid indices, select that range
-	if (iSelectFrom >= 0 && iSelectTo >= 0)
+	if (iSelectFrom >= 0 && iSelectTo >= 0 && iSelectFrom != iSelectTo)
 	{
 		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SET;
 
-		const int iMin = FMin(iSelectFrom, iSelectTo);
-		const int iMax = FMax(iSelectFrom, iSelectTo);
-
-		for (int i = iMin; i <= iMax; i++)
+		const int Direction = FMath::Sign(iSelectTo - iSelectFrom);
+		for (int iSelect = iSelectFrom; iSelect != iSelectTo + Direction; iSelect += Direction)
 		{
-			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(m_Children[i]);
+			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(m_Children[iSelect]);
 			if (Selectable)
 			{
 				Selectable->Select(pUI, Mode);

@@ -18,7 +18,7 @@ FScanner::FScanner(FInputStream& rStream)
 	m_SourceName = rStream.GetDebugName();
 
 	F_VERIFY(rStream.Read(m_Source.GetPtr(), Size) == Size);
-	
+
 	m_pCursor = m_Source.GetPtr();
 	m_pLimit = m_Source.GetPtr() + m_Source.GetLength();
 	m_LineNumber = 1;
@@ -30,5 +30,5 @@ FScanner::FScanner(FInputStream& rStream)
 // ----------------------------------------------------------------
 void FScanner::LogError(const FString& Message)
 {
-	FLog::Error("%s(%i) : error : %s", m_SourceName.GetPtr(), m_LineNumber, Message.GetPtr());
+	FLog::FatalError("%s(%i) : error : %s", m_SourceName.GetPtr(), m_LineNumber, Message.GetPtr());
 }

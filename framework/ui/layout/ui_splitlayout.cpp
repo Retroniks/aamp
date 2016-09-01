@@ -153,7 +153,7 @@ void FSplitLayoutHorizontal::OnArrange(const FStyleSheet* pStyleSheet, FTextProc
 	FCanvasRect Rect1 = LayoutRect;
 
 	int DividerPosition = 0;
-	
+
 	if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
 		DividerPosition = FMath::RoundInt(m_FixedPercentage * LayoutRect.GetWidth());
 	else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)

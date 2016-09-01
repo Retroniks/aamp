@@ -197,9 +197,9 @@ public:
 	bool IsValidIndex(int Index) const;
 
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
-	int Compare(const FString& Other);
+	int Compare(const FString& Other) const;
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
-	int CompareCaseInsensitive(const FString& Other);
+	int CompareCaseInsensitive(const FString& Other) const;
 
 	// Copies the content of another string to this string
 	void operator = (const FString&);

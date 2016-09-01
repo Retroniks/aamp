@@ -84,10 +84,10 @@ FGpuBuffer* UGpuBufferAllocator::Alloc(FRenderContext* pRC, FGpuBufferType Type,
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	Clear
+// Function:	FRenderPassContext
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderPassContext::Clear()
+FRenderPassContext::FRenderPassContext()
 {
 	m_ppCommands = nullptr;
 	m_nCommands = 0;
@@ -97,12 +97,25 @@ void FRenderPassContext::Clear()
 }
 
 // ----------------------------------------------------------------
-// Function:	Create
+// Function:	Clear
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderPassContext::Create(const char* pName, int nMaxCommands, bool bSort)
+void FRenderPassContext::Clear()
+{
+	m_ppCommands = nullptr;
+	m_nCommands = 0;
+	m_bSubmitted = false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Declare
+// Description: N/A
+// ----------------------------------------------------------------
+void FRenderPassContext::Declare(const char* pName, int nMaxCommands, bool bSort)
 {
 	F_ASSERT2(!IsCreated(), "Pass already created");
+
+	Clear();
 
 	m_Name = pName;
 	m_bSort = bSort;
@@ -119,7 +132,7 @@ void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pC
 	F_ASSERT(!IsSubmitted());
 	F_ASSERT2(m_nCommands < m_nMaxCommands, "Max render commands reached");
 
-	uint32 iCommand = m_nCommands++;
+	const uint32 iCommand = m_nCommands++;
 
 	if (iCommand >= m_nMaxCommands)
 	{
@@ -172,21 +185,6 @@ FRenderContext::FRenderContext()
 }
 
 // ----------------------------------------------------------------
-// Function:	FRenderContext
-// Description: N/A
-// ----------------------------------------------------------------
-FRenderContext::FRenderContext(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, int ConstantBufferMem, void* pUserData)
-{
-	m_bFork = false;
-  	m_pSharedData = new FRenderContextSharedData;
-	m_pSharedData->m_pUserData = pUserData;
-	m_pSharedData->m_BufferAllocator.Reset(new UGpuBufferAllocator(pGpuContext, VertexBufferMem, IndexBufferMem, ConstantBufferMem));
-	m_pSharedData->m_Allocator.Create(SysMem, 16);
-
-	Clear();
-}
-
-// ----------------------------------------------------------------
 // Function:	~FRenderContext
 // Description: N/A
 // ----------------------------------------------------------------
@@ -196,6 +194,20 @@ FRenderContext::~FRenderContext()
 	{
 		F_SAFEDELETE(m_pSharedData);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Create
+// Description: N/A
+// ----------------------------------------------------------------
+void FRenderContext::Create(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, int ConstantBufferMem, void* pUserData)
+{
+	F_ASSERT(m_pSharedData == nullptr);
+
+  	m_pSharedData = new FRenderContextSharedData;
+	m_pSharedData->m_pUserData = pUserData;
+	m_pSharedData->m_BufferAllocator.Reset(new UGpuBufferAllocator(pGpuContext, VertexBufferMem, IndexBufferMem, ConstantBufferMem));
+	m_pSharedData->m_Allocator.Create(SysMem, 16);
 }
 
 // ----------------------------------------------------------------
@@ -222,15 +234,15 @@ void FRenderContext::Clear()
 }
 
 // ----------------------------------------------------------------
-// Function:	CreatePass
+// Function:	DeclarePass
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderContext::CreatePass(int iPass, const char* pName, int nMaxCommands, bool bSort)
+void FRenderContext::DeclarePass(int iPass, const char* pName, int nMaxCommands, bool bSort)
 {
 	F_ASSERT(!m_bFork);
 	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
 
-	m_pSharedData->m_aPasses[iPass].Create(pName, nMaxCommands, bSort);
+	m_pSharedData->m_aPasses[iPass].Declare(pName, nMaxCommands, bSort);
 }
 
 // ----------------------------------------------------------------
@@ -327,6 +339,17 @@ void FRenderContext::AddSetFramebuffer(int iPass, int32 Priority, const FGpuFram
 	pCommand->m_ColorAttachmentMipLevel = iMipLevel;
 
 	Add(iPass, pCommand);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddPageFlip
+// Description: N/A
+// ----------------------------------------------------------------
+void FRenderContext::AddPageFlip(int iPass, int32 Priority)
+{
+	FGpuCommand_PageFlip* pCommand = Alloc<FGpuCommand_PageFlip>();
+	pCommand->SetPriority(Priority);
+	Add(0, pCommand);
 }
 
 // ----------------------------------------------------------------

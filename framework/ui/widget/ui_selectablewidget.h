@@ -54,7 +54,7 @@ class FSelectableWidget : public FWidget
 	friend class FSelectableWidgetGroup;
 
 public:
-	FSelectableWidget() : m_bSelectOnMouseRelease(false), m_bSelected(false) { }
+	FSelectableWidget() : m_bSelected(false) { }
 	~FSelectableWidget() { }
 
 	// Click event
@@ -65,6 +65,10 @@ public:
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	// Called when begin dragging
 	virtual FSharedPtr<FWidget> OnDragSelectable() { return nullptr; }
+	// Called when selected
+	virtual void OnSelect(FSelectableWidgetGroup*) { }
+	// Called when de-selected
+	virtual void OnDeselect(FSelectableWidgetGroup*) { }
 
 	// Selects this widget
 	void Select(FUserInterface*, FWidgetSelectMode);
@@ -104,7 +108,6 @@ protected:
 
 private:
 	FWeakPtr<FClass> m_UserData;
-	bool m_bSelectOnMouseRelease;
 	bool m_bSelected;
 };
 

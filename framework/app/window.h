@@ -15,12 +15,12 @@ class FString;
 class FGpuContext;
 
 // ----------------------------------------------------------------
-// Struct:		FWindowCreateInfo
+// Struct:		FWindowInfo
 // Description: N/A
 // ----------------------------------------------------------------
-struct FWindowCreateInfo
+struct FWindowInfo
 {
-	FWindowCreateInfo()
+	FWindowInfo()
 	{
 		m_Caption = "Window";
 		m_Width = 1280;

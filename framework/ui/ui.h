@@ -106,6 +106,8 @@ private:
 	void HandleMouseWheel(const FInputState&, int Value);
 	// Handle mouse click event
 	void HandleMouseClick(const FInputState&, int Button);
+	// Handle mouse double click event
+	void HandleMouseDbClick(const FInputState&, int Button);
 	// Handle mouse release event
 	void HandleMouseRelease(const FInputState&, int Button);
 	// Handle mouse enter/leave event
@@ -125,7 +127,7 @@ private:
 	FSharedPtr<FWidget> FindHoveredWidgetHelper(const FWidget*);
 
 private:
-	// Returns true if the 
+	// Returns true if the
 	bool IsRectInvalidiated(const FCanvasRect&);
 
 private:
@@ -163,6 +165,8 @@ private:
 	FThreadId m_ThreadId;
 	// Dirty rect clear counter
 	int m_InvalidatedFrameCounter;
+	// Double click timer
+	fp32 m_DoubleClickTimer;
 	// True if drag and drop should can be started
 	bool m_bCanBeginDrag;
 };

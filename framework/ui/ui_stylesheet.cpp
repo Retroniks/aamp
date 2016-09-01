@@ -200,7 +200,7 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 
 	Properties.ParseFlags("ANIMATION", g_aAnimationFlagStrings, m_Animation);
 	Properties.ParseFlags("TEXTSTYLE", g_aTextStyleFlagStrings, m_TextStyle);
-	
+
 	m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin);
 	m_Border = FPropertyUtil::ParseMargin(Properties, FHashKey("BORDER"), DefaultMargin);
 	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
