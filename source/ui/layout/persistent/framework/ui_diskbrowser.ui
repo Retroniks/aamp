@@ -1,0 +1,55 @@
+"ClassName": "FDiskBrowser",
+
+sequential:
+{
+	"ClassName": "FSplitLayoutVertical",
+	"SplitPosition": "second",
+	"Style": "FDiskBrowser.Content",
+
+	sequential:
+	{
+		"ClassName": "FSelectableWidgetGroup",
+		"Name": "FDiskBrowser.SelectionGroup",
+		//"SelectFlags": "+multiselect",
+
+		sequential:
+		{
+			"ClassName": "FListView",
+			"Style": "FDiskBrowser.FileList",
+			"Name": "FDiskBrowser.FileList"
+		}
+	},
+
+	sequential:
+	{
+		"ClassName": "FSplitLayoutHorizontal",
+		"SplitPosition": "second",
+
+		sequential:
+		{
+			"ClassName": "FTextBox",
+			"TypeEvent": "FDiskBrowser:OnTypePath",
+			"Style": "FDiskBrowser.Path",
+			"Name": "FDiskBrowser.Path"
+		},
+		sequential:
+		{
+			"ClassName": "FFlowLayoutHorizontal",
+
+			sequential:
+			{
+				"ClassName": "FButton",
+				"Event": "FDiskBrowser:OnOK",
+				"Style": "FDiskBrowser.OK",
+				"Text": "OK"
+			},
+			sequential:
+			{
+				"ClassName": "FButton",
+				"Event": "FDiskBrowser:OnCancel",
+				"Style": "FDiskBrowser.Cancel",
+				"Text": "Cancel"
+			}
+		}
+	}
+}

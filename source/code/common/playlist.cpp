@@ -10,6 +10,12 @@
 #include <framework/base/stream/streamutil.h>
 #include "playlist.h"
 
+#ifdef F_PLATFORM_WINDOWS
+const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp-starred.m3u");
+#else
+const char * AAMP_FILE_STARRED = "~/aamp-starred.m3u";
+#endif
+
 // ----------------------------------------------------------------
 // Function:	IsSupportedFile
 // Description: N/A
@@ -37,13 +43,42 @@ public:
 };
 
 // ----------------------------------------------------------------
+// Function:	APlaylist
+// Description: N/A
+// ----------------------------------------------------------------
+APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1)
+{
+	ReadStarredSongs();
+}
+
+// ----------------------------------------------------------------
+// Function:	~APlaylist
+// Description: N/A
+// ----------------------------------------------------------------
+APlaylist::~APlaylist()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	Clear
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::Clear()
+{
+	m_Songs.Clear();
+	m_SongStatus.Clear();
+	m_Order.Clear();
+	m_FilteredOrder.Clear();
+}
+
+// ----------------------------------------------------------------
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-void APlaylist::Load(const char* pFilter, bool bRecursive)
+void APlaylist::Load(const FString& Filter, bool bRecursive)
 {
 	AModuleCollectWalker ModuleCollector;
-	FFileSystem::Walk(FPath::FilenameConstruct(pFilter), bRecursive, &ModuleCollector);
+	FFileSystem::Walk(FPath::FilenameConstruct(Filter), bRecursive, &ModuleCollector);
 	Load(ModuleCollector.GetPtr(), ModuleCollector.GetNum());
 }
 
@@ -96,6 +131,16 @@ void APlaylist::Load(const FPath* pSongs, int nSongs)
 	Filter("");
 }
 
+
+// ----------------------------------------------------------------
+// Function:	LoadStarred
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::LoadStarred()
+{
+	Load(m_StarredSongs.GetPtr(), m_StarredSongs.GetNum());
+}
+
 // ----------------------------------------------------------------
 // Function:	FinishLoad
 // Description: N/A
@@ -119,6 +164,34 @@ void APlaylist::FinishLoad(const FPath& WorkingDirectory)
 }
 
 // ----------------------------------------------------------------
+// Function:	StarPlaying
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::StarPlaying()
+{
+	const int iPlaying = GetPlaying();
+	if (iPlaying < GetNum())
+	{
+		const FPath& Song = GetSong(iPlaying);
+		if (m_StarredSongs.Exists(Song))
+			m_StarredSongs.Remove(Song);
+		else
+			m_StarredSongs.Insert(Song);
+
+		WriteStarredSongs();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	IsStarredSong
+// Description: N/A
+// ----------------------------------------------------------------
+bool APlaylist::IsStarredSong(int iOrder)
+{
+	return m_StarredSongs.Exists(GetSong(iOrder));
+}
+
+// ----------------------------------------------------------------
 // Function:	Filter
 // Description: N/A
 // ----------------------------------------------------------------
@@ -129,6 +202,7 @@ void APlaylist::Filter(const FString& Filter)
 	FArray<FString> Keywords;
 	Filter.Split(Keywords);
 
+	m_LastFilter = Filter;
 	m_FilteredOrder.Clear();
 	m_FilteredOrder.Reserve(m_Order.GetNum());
 
@@ -173,7 +247,51 @@ void APlaylist::Shuffle()
 
 	m_Order = NewOrderTable;
 
-	Filter("");
+	Filter(m_LastFilter);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareByName
+// Description: N/A
+// ----------------------------------------------------------------
+static bool CompareByName(const int& a, const int& b, void* pContext)
+{
+	const APlaylist* pPlaylist = (APlaylist*)pContext;
+	return pPlaylist->m_Songs[a].GetFilename().GetString().CompareCaseInsensitive(pPlaylist->m_Songs[b].GetFilename()) < 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	SortByName
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::SortByName()
+{
+	m_Order.Sort(CompareByName, this);
+	Filter(m_LastFilter);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareByFormat
+// Description: N/A
+// ----------------------------------------------------------------
+bool CompareByFormat(const int& a, const int& b, void* pContext)
+{
+	const APlaylist* pPlaylist = (APlaylist*)pContext;
+	const int Result = pPlaylist->m_Songs[a].GetFileExtension().CompareCaseInsensitive(pPlaylist->m_Songs[b].GetFileExtension());
+	if (Result)
+		return Result < 0;
+
+	return CompareByName(a, b, pContext);
+}
+
+// ----------------------------------------------------------------
+// Function:	SortByFormat
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::SortByFormat()
+{
+	m_Order.Sort(CompareByFormat, this);
+	Filter(m_LastFilter);
 }
 
 // ----------------------------------------------------------------
@@ -217,4 +335,41 @@ bool APlaylist::SetPlaying(int iOrder)
 void APlaylist::SetSelected(int iOrder)
 {
 	m_iSelectedOrder = FClamp(iOrder, 0, m_FilteredOrder.GetNum() - 1);
+}
+
+// ----------------------------------------------------------------
+// Function:	ReadStarredSongs
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::ReadStarredSongs()
+{
+	FBlockFileReader File(AAMP_FILE_STARRED);
+	if (File.IsReady())
+	{
+		FString Line;
+		while (!File.IsEOF())
+		{
+			FStreamUtil::ReadLine(File, Line);
+			m_StarredSongs.Insert(FPath::FilenameConstruct(Line));
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteStarredSongs
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::WriteStarredSongs()
+{
+	if (m_StarredSongs.IsNonEmpty())
+	{
+		FBlockFileWriter File(AAMP_FILE_STARRED);
+		if (File.IsReady())
+		{
+			for (const auto& Song : m_StarredSongs)
+				FStreamUtil::WriteLine(File, Song);
+		}
+	}
+	else
+		FFileSystem::FileDelete(AAMP_FILE_STARRED);
 }

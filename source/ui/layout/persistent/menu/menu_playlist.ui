@@ -1,0 +1,54 @@
+"ClassName": "FStackLayout",
+
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Event": "MainFrame:AddFiles",
+	"Text": "Add Files"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Event": "MainFrame:AddDirectory",
+	"Text": "Add Directory"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Event": "MainFrame:AddStarred",
+	"Text": "Add Starred"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Event": "MainFrame:Save",
+	"Text": "Save"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Event": "MainFrame:Clear",
+	"Text": "Clear"
+},
+sequential:
+{
+	"ClassName": "FMenuItemSeparator"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Text": "Shuffle",
+	"Event": "MainFrame:Shuffle"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Text": "Sort by Name",
+	"Event": "MainFrame:SortByName"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Text": "Sort by Format",
+	"Event": "MainFrame:SortByFormat"
+}

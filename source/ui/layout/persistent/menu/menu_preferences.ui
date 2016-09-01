@@ -1,0 +1,7 @@
+"ClassName": "FStackLayout",
+
+sequential:
+{
+	"ClassName": "FMenuItemCheckBox",
+	"Text": "Mono"
+}

@@ -1,0 +1,210 @@
+// ----------------------------------------------------------------
+// File: aamp_gui.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/base/container/path.h>
+#include <framework/app/application.h>
+#include <framework/app/window.h>
+#include <framework/ui/ui.h>
+#include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/classlink.h>
+#include <framework/gpu/gpu_context.h>
+#include <framework/gpu/gpu_command.h>
+#include <framework/gpu/gpu_thread.h>
+#include <framework/graphics/renderer/defaultcanvas.h>
+#include <framework/graphics/renderer/rendercontext.h>
+#include "mainframe.h"
+
+F_CLASS_LINK(FInputDriver_SDL);
+F_CLASS_LINK(FGpuContext_OpenGL_SDL);
+F_CLASS_LINK(FAudioDriver_PortAudio);
+
+// ----------------------------------------------------------------
+// Class:		FModulePlayerGUIApp
+// Description: N/A
+// ----------------------------------------------------------------
+class FModulePlayerGUIApp : public FApplication
+{
+	F_CLASS_DECLARE(FModulePlayerGUIApp, FApplication);
+
+public:
+	virtual bool Initialize() override;
+	virtual void Finalize() override;
+	virtual void Update(const FStepInfo& StepInfo) override;
+	virtual void Render(const FStepInfo& StepInfo) override;
+	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
+
+	void RefreshPlaylistWidget();
+
+private:
+	void LoadMenus();
+	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
+	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
+
+	FSharedPtr<FWindow> m_MainWindow;
+	FRenderContext m_RenderContext;
+	FUserInterface m_UserInterface;
+	FDefaultCanvas m_Canvas;
+	FStyleSheet m_StyleSheet;
+	FGpuThread m_GpuThread;
+};
+
+// ----------------------------------------------------------------
+// Function:	Initialize
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModulePlayerGUIApp::Initialize()
+{
+	if (!LSuperClass::Initialize())
+		return false;
+
+	SetMaxFPS(64);
+
+	// Initialize user interface
+	{
+		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
+		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
+		m_StyleSheet.Load("ui/default.uistyle", BitmapLoader, TypeFaceLoader);
+
+		FSharedPtr<FWidget> RootWidget = FWidget::CreateFromLayoutFile("ui/layout/main.ui");
+		m_UserInterface.SetRootWidget(RootWidget);
+
+		LoadMenus();
+	}
+
+	// Create main window
+	FWindowInfo MainWindowInfo;
+	MainWindowInfo.m_Width = 800;
+	MainWindowInfo.m_Height = 400;
+	MainWindowInfo.m_Caption = "aamp";
+	MainWindowInfo.m_bResizeable = true;
+	MainWindowInfo.m_GpuContextName = "OpenGLDrv";
+	m_MainWindow = CreateWindow(MainWindowInfo);
+
+	// Load shaders
+	m_MainWindow->GetGpuContext()->LoadPrograms("ui/shader/");
+
+	// Create render context
+	m_RenderContext.Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(512), F_KIBIBYTES(512), F_KIBIBYTES(512), nullptr);
+	m_RenderContext.DeclarePass(0, "UI", 512, false);
+
+	// Create render thread
+	m_MainWindow->GetGpuContext()->Deactivate();
+	m_GpuThread.Create();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Finalize
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::Finalize()
+{
+	LSuperClass::Finalize();
+
+	m_GpuThread.Terminate();
+}
+
+// ----------------------------------------------------------------
+// Function:	Update
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
+{
+	LSuperClass::Update(StepInfo);
+}
+
+// ----------------------------------------------------------------
+// Function:	Render
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::Render(const FStepInfo& StepInfo)
+{
+	LSuperClass::Render(StepInfo);
+
+	FViewport Viewport(m_MainWindow->GetGpuContext()->GetBackbufferSize());
+	Viewport.SetOrthographicProjection();
+
+	// Update UI
+	m_UserInterface.UpdateAndPaint(&m_StyleSheet, &m_Canvas, Viewport.GetRect(), GetInputState(), StepInfo);
+
+	// Render
+	{
+		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+
+		// Sync with previous frame
+		m_GpuThread.Wait();
+
+		m_RenderContext.Clear();
+		m_RenderContext.PushViewport(&Viewport);
+
+		m_Canvas.Render(&m_RenderContext, 0, 0, 1000);
+
+		m_RenderContext.AddPageFlip(0, F_INT32_MAX);
+		m_RenderContext.SubmitPass(0, m_GpuThread, pGpuContext);
+		m_RenderContext.PopViewport();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	OnInputEvent
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
+{
+	m_UserInterface.HandleInputEvent(InputState, InputEvent);
+
+	FSharedPtr<AMainFrame> MainFrame = m_UserInterface.GetRootWidget();
+	MainFrame->HandleInputEvent(InputState, InputEvent);
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadMenus
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::LoadMenus()
+{
+	const FPath Path = FPath::FilenameConstruct("ui/layout/persistent/*.ui");
+
+	FFileCollectWalker FileCollector(true);
+	FFileSystem::Walk(Path, true, &FileCollector);
+
+	for (int i = 0; i < FileCollector.GetNum(); i++)
+		F_VERIFY(m_UserInterface.LoadLayout(FileCollector.GetFile(i)));
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadBitmap
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
+{
+	return rBitmap.Read(Filename);
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadTypeFace
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<const FTypeFace> FModulePlayerGUIApp::LoadTypeFace(const FString& Name)
+{
+	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
+	FBlockFileReader File(Name);
+	if (TypeFace->Load(File))
+		return TypeFace;
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	FMain
+// Description: N/A
+// ----------------------------------------------------------------
+int FMain(int nArgs, const char** ppArgs)
+{
+	FModulePlayerGUIApp App;
+	return App.Main(nArgs, ppArgs);
+}

@@ -1,0 +1,99 @@
+"ClassName": "AMainFrame",
+"Style": "MainFrame",
+
+sequential:
+{
+	"ClassName": "FLayerLayout",
+	"Name": "MainFrame.LayerLayout",
+
+	sequential:
+	{
+		"ClassName": "FSplitLayoutVertical",
+		"SplitPosition": "first",
+		"Style": "MainFrame.VerticalSplit",
+		"Name": "MainFrame.VerticalSplit",
+
+		sequential:
+		{
+			"ClassName": "FMenuBar",
+			"Style": "MainFrame.MenuBar",
+
+			sequential:
+			{
+				"ClassName": "FMenuBarItem",
+				"Text": "Playlist",
+				"Menu": "menu_playlist"
+			},
+			sequential:
+			{
+				"ClassName": "FMenuBarItem",
+				"Text": "Preferences",
+				"Menu": "menu_preferences"
+			},
+			sequential:
+			{
+				"ClassName": "FButton",
+				"Style": "MainFrame.Play",
+				"Text": "Play"
+			},
+			sequential:
+			{
+				"ClassName": "FButton",
+				"Style": "MainFrame.Pause",
+				"Text": "Pause"
+			}
+		},
+		sequential:
+		{
+			"ClassName": "FSplitLayoutHorizontal",
+			"SplitPosition": "fixed",
+			"SplitPercentage": float "25",
+
+			sequential:
+			{
+				"ClassName":  "FSplitLayoutVertical",
+				"SplitPosition": "second",
+				"Style": "MainFrame.PlaylistLayout",
+
+				sequential:
+				{
+					"ClassName": "FSelectableWidgetGroup",
+
+					sequential:
+					{
+						"ClassName": "FListView",
+						"Style": "MainFrame.Playlist",
+						"Name": "MainFrame.Playlist",
+						"bSameHeightOptimization": bool "true"
+					}
+				},
+				sequential:
+				{
+					"ClassName": "FTextBox",
+					"Style": "MainFrame.PlaylistFilter",
+					"Name": "MainFrame.PlaylistFilter",
+					"TypeEvent": "MainFrame.PlaylistFilter:Type"
+				}
+			},
+			sequential:
+			{
+				"ClassName": "FTabLayout",
+				"Style": "MainFrame.TabLayout",
+				"Name": "MainFrame.TabLayout",
+
+				sequential:
+				{
+					"LayoutTabName": "Channel View",
+					"ClassName": "FListView",
+					"Style": "WorldFrame.NodeTree"
+				},
+				sequential:
+				{
+					"LayoutTabName": "Info View",
+					"ClassName": "FListView",
+					"Style": "WorldFrame.NodeTree"
+				}
+			}
+		}
+	}
+}

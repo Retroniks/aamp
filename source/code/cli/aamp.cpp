@@ -22,7 +22,7 @@
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
 #include <framework/terminal/terminalutil.h>
-#include "playlist.h"
+#include "../common/playlist.h"
 
 F_CLASS_LINK(FAudioDriver_PortAudio);
 
@@ -41,12 +41,6 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #define AAMP_VERSION "version 2.alpha, " AAMP_ARCH
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
-
-#ifdef F_PLATFORM_WINDOWS
-const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp-starred.m3u");
-#else
-const char * AAMP_FILE_STARRED = "~/aamp-starred.m3u";
-#endif
 
 #ifdef F_CONFIG_DEBUG
 	const int LogSuppressFlags = 0;
@@ -127,9 +121,6 @@ public:
 	void RunLoadTests();
 
 private:
-	void ReadStarredSongs();
-	void WriteStarredSongs();
-
 	static void RenderingThreadMain(FThread*, void*);
 
 	FCommandLine m_CommandLine;
@@ -141,7 +132,6 @@ private:
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
 	FString m_FindFilter;
-	FUniqueArray<FPath> m_StarredSongs;
 
 	FThread m_RenderingThread;
 	FMutex m_RenderingMutex;
@@ -200,13 +190,10 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	m_bFinding = false;
 	m_bBackwardJump = m_CommandLine.GetSwitch(SWITCH_BACKWARD_JUMP);
 
-	// Read starred songs
-	ReadStarredSongs();
-
 	if (bLoadStarred)
 	{
 		// Load playlist with starred songs
-		m_Playlist.Load(m_StarredSongs.GetPtr(), m_StarredSongs.GetNum());
+		m_Playlist.LoadStarred();
 	}
 	else if (bLoadPlaylist)
 	{
@@ -408,18 +395,8 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState& State, const FInputEvent&
 		}
 		else if (Char == '*')
 		{
-			const int iPlaying = m_Playlist.GetPlaying();
-			if (iPlaying < m_Playlist.GetNum())
-			{
-				const FPath& Song = m_Playlist.GetSong(iPlaying);
-				if (m_StarredSongs.Exists(Song))
-					m_StarredSongs.Remove(Song);
-				else
-					m_StarredSongs.Insert(Song);
-
-				WriteStarredSongs();
-				PrintPlaylist();
-			}
+			m_Playlist.StarPlaying();
+			PrintPlaylist();
 		}
 		else if (Char == 'q')
 		{
@@ -461,43 +438,6 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState& State, const FInputEvent&
 
 		PrintPlaylist();
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	ReadStarredSongs
-// Description: N/A
-// ----------------------------------------------------------------
-void AMoudlePlayerApp::ReadStarredSongs()
-{
-	FBlockFileReader File(AAMP_FILE_STARRED);
-	if (File.IsReady())
-	{
-		FString Line;
-		while (!File.IsEOF())
-		{
-			FStreamUtil::ReadLine(File, Line);
-			m_StarredSongs.Insert(FPath::FilenameConstruct(Line));
-		}
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	WriteStarredSongs
-// Description: N/A
-// ----------------------------------------------------------------
-void AMoudlePlayerApp::WriteStarredSongs()
-{
-	if (m_StarredSongs.IsNonEmpty())
-	{
-		FBlockFileWriter File(AAMP_FILE_STARRED);
-		if (File.IsReady())
-		{
-			for (const auto& Song : m_StarredSongs)
-				FStreamUtil::WriteLine(File, Song);
-		}
-	}
-	else
-		FFileSystem::FileDelete(AAMP_FILE_STARRED);
 }
 
 // ----------------------------------------------------------------
@@ -697,7 +637,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 
 		// Starred
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_CYAN);
-		print(m_StarredSongs.Exists(Song) ? "*" : " ");
+		print(m_Playlist.IsStarredSong(iOrder) ? "*" : " ");
 
 		// Print song name
 		if (iOrder == iPlayingOrder)

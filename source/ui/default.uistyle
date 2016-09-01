@@ -1,0 +1,445 @@
+"Flags": "+animate",
+
+// Color palette
+"Palette":
+{
+	"TextDefault":			vec4 "224, 224, 224, 255",
+	"TextBlack":			vec4 "0, 0, 0, 255",
+
+	"Selection":			vec4 "64, 128, 255, 96",
+	"SelectionInactive":	vec4 "255, 255, 255, 64",
+	"DropTargetValid":		vec4 "168, 255, 192, 32",
+	"DropTargetInvalid":	vec4 "226, 46, 46, 32",
+
+	"EngineViewHighlight":	vec4 "255, 192, 0, 255"
+},
+
+// Font data
+"Fonts":
+{
+	"Default":
+	{
+		"Filename": "ui/font/segoeui.ttf",
+		"Size": int "11"
+	},
+	"Heading":
+	{
+		join: "Default",
+		"Size": int "11"
+	},
+	"Italic":
+	{
+		"Filename": "ui/font/segoeuii.ttf",
+		"Size": int "13"
+	},
+	"Monospace":
+	{
+		"Filename": "ui/font/consola.ttf",
+		"Size": int "13"
+	}
+},
+
+// Style list
+"Styles":
+{
+	//
+	// Native classes
+	//
+	"FLabel":
+	{
+	},
+	"FButton":
+	{
+		"Padding": "16pt, 30%, 16pt, 30%"
+	},
+	"FTextBox":
+	{
+	},
+	"FGroupBox":
+	{
+		"Font": "Heading",
+		"Margin": "4",
+		"Padding": "4"
+	},
+	"FComboBox":
+	{
+		"Padding": "8pt, 30%, 24pt, 30%"
+	},
+	"FListView":
+	{
+	},
+	"FListView.StackLayout":
+	{
+		"Margin": "4"
+	},
+	"FListView.VerticalScrollBar":
+	{
+		"Margin": "2"
+	},
+	"FTabLayout.Tab":
+	{
+		"Font": "Heading",
+		"Padding": "16pt, 25%, 16pt, 25%"
+	},
+	"FTabLayout.TabBackground":
+	{
+		"Brush": "Tab.Background"
+	},
+	"FSeparatorVertical":
+	{
+		"Brush": "Menu.Separator",
+		"Margin": "0, 8"
+	},
+
+	//
+	// Menus
+	//
+	"FMenu":
+	{
+		"Brush": "Window",
+		"ShadowBrush": "Shadow",
+		"VerticalAlignment": "below",
+		"HorizontalAlignment": "left",
+		"Padding": "2"
+	},
+	"FMenuItem":
+	{
+		"Padding": "16pt, 30%, 16pt, 30%",
+		"Border": "0, 0, 100%, 0"
+	},
+	"FMenuItem:Hovered":
+	{
+		join: "FMenuItem",
+		"Brush": "Button.Up"
+	},
+	"FMenuItemButton":
+	{
+		join: "FMenuItem"
+	},
+	"FMenuItemCheckBox":
+	{
+		join: "FMenuItem"
+	},
+	"FMenuItemCheckBox.Checkbox":
+	{
+		"HorizontalAlignment": "right"
+	},
+	"FMenuBarItem":
+	{
+		"Margin": "0, 0, 8, 0",
+		"Padding": "8, 2"
+	},
+	"FMenuBarItem:Hovered":
+	{
+		join: "FMenuBarItem",
+		"Brush": "Button.Up"
+	},
+	"FMenuBarItem:Open":
+	{
+		join: "FMenuBarItem",
+		"Brush": "MenuBarItem.Open",
+		"TextColor": "TextBlack"
+	},
+
+	//
+	// MessageBox
+	//
+	"FMessageBox":
+	{
+		"SizeRule": "auto",
+		"Brush": "Window",
+		"ShadowBrush": "Shadow",
+		"Animation": "+fade",
+		"VerticalAlignment": "center",
+		"HorizontalAlignment": "center",
+		"Padding": "6",
+		"MinWidth": int "200",
+		"MaxWidth": int "400",
+		"MinHeight": int "75"
+	},
+	"FMessageBox.Button":
+	{
+		join: "FButton",
+		"HorizontalAlignment": "right"
+	},
+	"FMessageBox.Message":
+	{
+		join: "FLabel",
+		"Margin": "8",
+		"TextStyle": "+wordwrap"
+	},
+
+	//
+	// Disk browser
+	//
+	"FDiskBrowser":
+	{
+		"Brush": "Window",
+		"ShadowBrush": "Shadow",
+		"Animation": "+fade",
+		"VerticalAlignment": "center",
+		"HorizontalAlignment": "center",
+		"Padding": "6",
+		"Margin": "25%, 25%"
+	},
+	"FDiskBrowser.FileList":
+	{
+		join: "FListView",
+		"Margin": "0, 0, 0, 4"
+	},
+	"FDiskBrowser.Path":
+	{
+		join: "FTextBox",
+		"SizeRule": "auto_vertical",
+		"VerticalAlignment": "center"
+	},
+	"FDiskBrowser.OK":
+	{
+		join: "FButton",
+		"HorizontalAlignment": "right",
+		"Margin": "4, 0, 0, 0"
+	},
+	"FDiskBrowser.Cancel":
+	{
+		join: "FButton",
+		"HorizontalAlignment": "right",
+		"Margin": "4, 0, 0, 0"
+	},
+
+	//
+	// Mainframe components
+	//
+	"MainFrame":
+	{
+		"Brush": "Background"
+	},
+	"MainFrame.MenuBar":
+	{
+		"Margin": vec4 "0, 0, 0, 4"
+	},
+	"MainFrame.VerticalSplit":
+	{
+		"Margin": int "6"
+	},
+	"MainFrame.TabLayout":
+	{
+	},
+	"MainFrame.PlaylistLayout":
+	{
+		"Margin": vec4 "0, 0, 6, 0"
+	},
+	"MainFrame.Playlist":
+	{
+		"FixedWidth": int "300",
+		"Margin": vec4 "0, 0, 0, 4"
+	},
+	"MainFrame.Open":
+	{
+		join: "FButton"
+	},
+	"MainFrame.Play":
+	{
+		join: "FButton",
+		"Margin": vec4 "32, 0, 0, 0"
+	},
+	"MainFrame.Pause":
+	{
+		join: "FButton"
+	}
+},
+
+// Brush list
+"Brushes":
+{
+	"Background":
+	{
+		"Bitmap": "ui/texture/background.png"
+	},
+	"Highlight":
+	{
+		"Bitmap": "ui/texture/highlight.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+	"Shadow":
+	{
+		"Bitmap": "ui/texture/shadow.png",
+		"Type": "outerborder",
+		"Margin": int "16"
+	},
+	"Selection.Active":
+	{
+		"Bitmap": "ui/texture/selection.png",
+		"Type": "box",
+		"Color": vec4 "0.25, 0.5, 1, 0.5",
+		"Margin": int "4"
+	},
+	"Selection.Inactive":
+	{
+		"Bitmap": "ui/texture/selection.png",
+		"Type": "box",
+		"Color": vec4 "0.25, 0.5, 1, 0.25",
+		"Margin": int "4"
+	},
+
+	// Menus
+	"Menu.Separator":
+	{
+		"Bitmap": "ui/texture/vertical_separator.png",
+		"Type": "box"
+	},
+	"MenuBarItem.Hovered":
+	{
+		"Bitmap": "ui/texture/button_up.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+	"MenuBarItem.Clicked":
+	{
+		"Bitmap": "ui/texture/button_down.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+	"MenuBarItem.Open":
+	{
+		"Bitmap": "ui/texture/menubaritem_open.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+
+	// Window
+	"Window":
+	{
+		"Bitmap": "ui/texture/window.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+
+	// Button
+	"Button.Up":
+	{
+		"Bitmap": "ui/texture/button_up.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+	"Button.Down":
+	{
+		"Bitmap": "ui/texture/button_down.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+	"Button.Hint":
+	{
+		"Bitmap": "ui/texture/button_hint.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+
+	// Tab
+	"Tab.Background":
+	{
+		"Bitmap": "ui/texture/tab_background.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+	"Tab.Button":
+	{
+		"Bitmap": "ui/texture/tab_button.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+
+	// TextBox
+	"TextBox":
+	{
+		"Bitmap": "ui/texture/textbox.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+
+	// ListView
+	"ListView":
+	{
+		"Bitmap": "ui/texture/textbox.png",
+		"Type": "box",
+		"Margin": int "8"
+	},
+
+	// ScrollBar
+	"ScrollBar.Vertical.Background":
+	{
+		"Bitmap": "ui/texture/scrollbar_background.png",
+		"Type": "box",
+		"Margin": vec2 "0, 4"
+	},
+	"ScrollBar.Vertical.Thumb":
+	{
+		"Bitmap": "ui/texture/scrollbar_thumb.png",
+		"Type": "box",
+		"Margin": vec2 "0, 4"
+	},
+	"ScrollBar.Vertical.Thumb.Usable":
+	{
+		"Bitmap": "ui/texture/scrollbar_thumb_markings.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "center",
+		"VerticalAlignment": "center"
+	},
+
+	// TreeView
+	"TreeView.Collapse":
+	{
+		"Bitmap": "ui/texture/collapse.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
+	"TreeView.Expand":
+	{
+		"Bitmap": "ui/texture/expand.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
+
+	// Checkbox
+	"CheckBox.Checked":
+	{
+		"Bitmap": "ui/texture/checkbox_checked.png",
+		"Type": "unscaled"
+	},
+	"CheckBox.Unchecked":
+	{
+		"Bitmap": "ui/texture/checkbox_unchecked.png",
+		"Type": "unscaled"
+	},
+
+	// Combobox
+	"ComboBox.Arrow":
+	{
+		"Bitmap": "ui/texture/combobox_arrow.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "right",
+		"VerticalAlignment": "center"
+	},
+
+	// Icons
+	"Icon.MOD":
+	{
+		"Bitmap": "ui/texture/icon_mod.png",
+		"Type": "unscaled"
+	},
+	"Icon.MTM":
+	{
+		"Bitmap": "ui/texture/icon_mtm.png",
+		"Type": "unscaled"
+	},
+	"Icon.S3M":
+	{
+		"Bitmap": "ui/texture/icon_s3m.png",
+		"Type": "unscaled"
+	},
+	"Icon.XM":
+	{
+		"Bitmap": "ui/texture/icon_xm.png",
+		"Type": "unscaled"
+	}
+}

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include <framework/base/container/uniquearray.h>
 
 // ----------------------------------------------------------------
 // Class:		APlaylist
@@ -14,6 +15,9 @@
 // ----------------------------------------------------------------
 class APlaylist
 {
+	friend bool CompareByName(const int& a, const int& b, void* pContext);
+	friend bool CompareByFormat(const int& a, const int& b, void* pContext);
+
 public:
 	enum LStatus
 	{
@@ -23,14 +27,22 @@ public:
 		STATUS_LOAD_FAILED
 	};
 
-	APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1) { }
+	APlaylist();
+	~APlaylist();
 
-	void Load(const char* pFilter, bool bRecursive);
+	void Clear();
+	void Load(const FString& Filter, bool bRecursive);
 	void Load(const FString& PlaylistFilename);
 	void Load(const FPath* pSongs, int nSongs);
+	void LoadStarred();
 	void Filter(const FString& Filter);
 	void Shuffle();
+	void SortByName();
+	void SortByFormat();
 	void FinishLoad(const FPath& WorkingDirectory);
+
+	void StarPlaying();
+	bool IsStarredSong(int iOrder);
 
 	void SetStatus(int iOrder, LStatus Status) { m_SongStatus[m_FilteredOrder[iOrder]] = Status; }
 	bool SetNextPlaying();
@@ -46,10 +58,16 @@ public:
 	LStatus GetStatus(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]]; }
 
 private:
+	void ReadStarredSongs();
+	void WriteStarredSongs();
+
+private:
 	FArray<FPath> m_Songs;
 	FArray<LStatus> m_SongStatus;
 	FArray<int> m_Order;
 	FArray<int> m_FilteredOrder;
+	FUniqueArray<FPath> m_StarredSongs;
+	FString m_LastFilter;
 
 	int m_iPlayingSong;
 	int m_iSelectedOrder;
