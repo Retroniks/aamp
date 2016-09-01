@@ -63,7 +63,7 @@ void FGpuProgramContext_OpenGL::LoadPrograms(const FString& Path)
 {
 	FLog::Print("[OpenGLDrv] Loading programs from '%s'\n", Path.GetPtr());
 
-	FFileSystem::Walk(FPath::DirectoryConstruct(Path), true, this);
+	FFileSystem::Walk(FPath::ConstructDirectory(Path), true, this);
 
 	// Clear temp buffers
 	m_VertexProgramTempSource.Clear();
@@ -84,7 +84,7 @@ void FGpuProgramContext_OpenGL::ReloadPrograms()
 	DeletePrograms();
 
 	for (int i = 0; i < m_Filenames.GetNum(); i++)
-		LoadProgram(FPath::FilenameConstruct(m_Filenames[i]));
+		LoadProgram(FPath::ConstructFilename(m_Filenames[i]));
 #endif
 }
 
@@ -270,9 +270,9 @@ bool FGpuProgramContext_OpenGL::ResolveIncludes(const FString& Filename, FString
 		IncludeFilename.RemoveAll('"');
 		IncludeFilename.RemoveAll('\r');
 
-		FPath IncludePath = FPath::FilenameConstruct(Filename);
+		FPath IncludePath = FPath::ConstructFilename(Filename);
 		IncludePath.StripFilename();
-		IncludePath.Concatenate(FPath::FilenameConstruct(IncludeFilename));
+		IncludePath.Concatenate(FPath::ConstructFilename(IncludeFilename));
 
 		rSource.RemoveRange(iIncludeDirective, iNewLine - 1);
 

@@ -267,7 +267,7 @@ bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 		// In directory mode we have to convert the filename, which actually is a directory name, to a directory path object
 		const FString Filename = m_RelativePath.GetFilename();
 		m_RelativePath.StripFilename();
-		m_RelativePath += FPath::DirectoryConstruct(Filename);
+		m_RelativePath += FPath::ConstructDirectory(Filename);
 	}
 
 	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
@@ -303,7 +303,7 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 		if (bDirectory && m_ParamsIn.m_bBrowseDirectories || !bDirectory && !m_ParamsIn.m_bBrowseDirectories)
 		{
 			m_RelativePath.StripFilename();
-			m_RelativePath += FPath::FilenameConstruct(Item->GetText());
+			m_RelativePath += FPath::ConstructFilename(Item->GetText());
 			m_pPathWidget->SetText(m_RelativePath);
 		}
 	}
@@ -334,7 +334,7 @@ bool FDiskBrowser::Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEve
 		if (bDirectory)
 		{
 			m_RelativePath.StripFilename();
-			m_RelativePath += FPath::DirectoryConstruct(Item->GetText());
+			m_RelativePath += FPath::ConstructDirectory(Item->GetText());
 			m_RelativePath.CleanUp();
 
 			ScheduleListingJob();
@@ -354,14 +354,14 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 
 	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
 	{
-		m_RelativePath = FPath::DirectoryConstruct(m_pPathWidget->GetText());
+		m_RelativePath = FPath::ConstructDirectory(m_pPathWidget->GetText());
 		m_RelativePath.CleanUp();
 
 		while (!FFileSystem::DirectoryExists(m_RelativePath) && m_RelativePath.GetNumDirectories() > 0)
 			m_RelativePath.PopDirectory();
 
 		if (!FFileSystem::DirectoryExists(m_RelativePath))
-			m_RelativePath = FPath::DirectoryConstruct(FFileSystem::DirectoryGetCurrent());
+			m_RelativePath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
 
 		ScheduleListingJob();
 	}

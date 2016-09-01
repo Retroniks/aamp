@@ -334,7 +334,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnWalkFile(DirectoryPath, FPath::FilenameConstruct(File.cFileName));
+			pCallback->OnWalkFile(DirectoryPath, FPath::ConstructFilename(File.cFileName));
 		}
 		while (FindNextFileA(hHandle, &File));
 
@@ -350,7 +350,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			if (File.cFileName[0] == '\0' || File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			FPath Directory = FPath::DirectoryConstruct(File.cFileName);
+			FPath Directory = FPath::ConstructDirectory(File.cFileName);
 
 			pCallback->OnEnterDirectory(DirectoryPath, Directory);
 

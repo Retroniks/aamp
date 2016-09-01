@@ -106,7 +106,7 @@ void FPath::MakeLowerCase()
 // ----------------------------------------------------------------
 void FPath::StripDirectories()
 {
-	int DelimiterPosition = m_Path.FindReverse('/');
+	const int DelimiterPosition = m_Path.FindReverse('/');
 
 	if (DelimiterPosition != -1)
 		m_Path = FString(m_Path.GetPtr() + DelimiterPosition + 1);
@@ -142,8 +142,8 @@ void FPath::StripFileExtension()
 	if (IsDirectoryPath())
 		return;
 
-	int iPoint = m_Path.FindReverse('.');
-	int iSlash = m_Path.FindReverse('/');
+	const int iPoint = m_Path.FindReverse('.');
+	const int iSlash = m_Path.FindReverse('/');
 
 	if (iPoint >= 0 && iPoint > iSlash)
 	{
@@ -209,7 +209,7 @@ void FPath::SetFileExtension(const FString& Ext)
 FPath FPath::GetFilename() const
 {
 	if (IsDirectoryPath())
-		return FilenameConstruct("");
+		return ConstructFilename("");
 
 	int i0 = m_Path.FindReverse('/');
 	int i1 = m_Path.GetLength();
@@ -238,12 +238,12 @@ FPath FPath::GetDirectory() const
 FPath FPath::GetFilenameWithoutExtension() const
 {
 	if (IsDirectoryPath())
-		return FPath::FilenameConstruct("");
+		return FPath::ConstructFilename("");
 
 	const int i0 = m_Path.FindReverse('/');
 	const int i1 = m_Path.FindReverse('.');
 
-	return FPath::FilenameConstruct(m_Path.GetSubstring(i0+1, i1));
+	return FPath::ConstructFilename(m_Path.GetSubstring(i0+1, i1));
 }
 
 // ----------------------------------------------------------------
@@ -271,7 +271,7 @@ FPath FPath::GetDirectories() const
 	int i = m_Path.FindReverse('/');
 
 	if (i == F_STRING_INVALID_POSITION)
-		return DirectoryConstruct("");
+		return ConstructDirectory("");
 
 	return m_Path.GetSubstring(0, i+1);
 }

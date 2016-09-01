@@ -21,9 +21,9 @@ public:
 	~FPath() { }
 
 	// Construct a path to a file
-	static FPath FilenameConstruct(const FString& String) { return FPath(String, true); }
+	static FPath ConstructFilename(const FString& String) { return FPath(String, true); }
 	// Construct a path to a directory
-	static FPath DirectoryConstruct(const FString& String) { return FPath(String, false); }
+	static FPath ConstructDirectory(const FString& String) { return FPath(String, false); }
 
 	// Make empty
 	void Clear();
@@ -31,7 +31,7 @@ public:
 	void CleanUp();
 	// Concatenate
 	void Concatenate(const FPath&);
-	// Replaces a sub path with another path and returns true if successfull
+	// Replaces a sub path with another path and returns true on success
 	bool Replace(const FPath& OldPath, const FPath& NewPath);
 	// Convert path to lower case
 	void MakeLowerCase();
@@ -50,7 +50,7 @@ public:
 	// Replace file extension
 	void SetFileExtension(const FString&);
 
-	// Create all directores in the path on disk
+	// Create all directories in the path on disk
 	bool CreateDirectoriesOnDisk();
 
 	// Returns just the filename

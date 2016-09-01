@@ -149,7 +149,7 @@ const FInputState& FApplication::GetInputState() const
 // ----------------------------------------------------------------
 void FApplication::CreateFileLogger(const char* pExePath)
 {
-	FPath LogPath = FPath::FilenameConstruct(pExePath);
+	FPath LogPath = FPath::ConstructFilename(pExePath);
 	LogPath.StripDirectories();
 	LogPath.SetFileExtension("log");
 

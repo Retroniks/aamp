@@ -245,7 +245,7 @@ int main(int nArgs, const char** ppArgs)
 
 	// Update executable path
 	FSystemInfo& rSysInfo = const_cast<FSystemInfo&>(FSystem::GetInstance().GetInfo());
-	rSysInfo.m_ExeDirectoryPath = FPath::FilenameConstruct(ppArgs[0]).GetDirectories();
+	rSysInfo.m_ExeDirectoryPath = FPath::ConstructFilename(ppArgs[0]).GetDirectories();
 
 	// Set platform string
 #if defined F_PLATFORM_WINDOWS

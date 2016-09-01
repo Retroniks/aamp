@@ -168,7 +168,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 			if (!S_ISDIR(Stat.st_mode))
 			{
-				FPath Filename = FPath::FilenameConstruct(pEntry).GetFilename();
+				FPath Filename = FPath::ConstructFilename(pEntry).GetFilename();
 				pCallback->OnWalkFile(DirectoryPath, Filename);
 			}
 		}
@@ -197,13 +197,13 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 			if (S_ISDIR(Stat.st_mode))
 			{
-				FPath Directory = FPath::DirectoryConstruct(pEntry->d_name);
+				FPath Directory = FPath::ConstructDirectory(pEntry->d_name);
 
 				pCallback->OnEnterDirectory(DirectoryPath, Directory);
 
 				if (bRecursive)
 				{
-					FPath NewPathPattern = FPath::DirectoryConstruct(StatPath);
+					FPath NewPathPattern = FPath::ConstructDirectory(StatPath);
 					NewPathPattern.SetFilename(Pattern);
 					FFileSystem::Walk(NewPathPattern, true, pCallback);
 				}

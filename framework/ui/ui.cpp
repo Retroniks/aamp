@@ -394,7 +394,7 @@ bool FUserInterface::LoadLayout(const FString& Filename)
 
 	if (FPropertyUtil::ParseText(Filename, Properties))
 	{
-		const FPath Path = FPath::FilenameConstruct(Filename);
+		const FPath Path = FPath::ConstructFilename(Filename);
 		const FPath Key = Path.GetFilenameWithoutExtension();
 
 		F_ASSERT(!m_Layouts.IsKeyUsed(Key.GetString()));

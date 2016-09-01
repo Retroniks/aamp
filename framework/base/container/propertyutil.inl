@@ -18,7 +18,7 @@ bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropert
 	LLoadContext Context;
 	if (!pContext)
 		pContext = &Context;
-	pContext->m_Path = FPath::FilenameConstruct(Filename).GetDirectories();
+	pContext->m_Path = FPath::ConstructFilename(Filename).GetDirectories();
 
 	FScanner_PropertyFile Scanner(File);
 	FArray<FPropertyMap<T>*> PropertyMapStack;
