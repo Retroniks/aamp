@@ -66,9 +66,9 @@ public:
 	// Called when begin dragging
 	virtual FSharedPtr<FWidget> OnDragSelectable() { return nullptr; }
 	// Called when selected
-	virtual void OnSelect(FSelectableWidgetGroup*) { }
+	virtual void OnSelect(class FSelectableWidgetGroup*) { }
 	// Called when de-selected
-	virtual void OnDeselect(FSelectableWidgetGroup*) { }
+	virtual void OnDeselect(class FSelectableWidgetGroup*) { }
 
 	// Selects this widget
 	void Select(FUserInterface*, FWidgetSelectMode);
