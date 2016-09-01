@@ -54,6 +54,8 @@ void AMainFrame::HandleInputEvent(const FInputState& State, const FInputEvent& E
 			if (bCtrl)
 				GetUserInterface()->SetFocusedWidget(FindChild("MainFrame.PlaylistFilter"));
 			break;
+		default:
+			break;
 		}
 	}
 }
