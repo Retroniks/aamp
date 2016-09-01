@@ -58,7 +58,7 @@ public:
 	static bool FileRename(const FString& OldFile, const FString& NewFile);
 	// Returns file timestamp
 	static uint64 FileTimestamp(const FString& File);
-	
+
 	// Check if a directory exists
 	static bool DirectoryExists(const FString& Path);
 	// Create a new directory
@@ -69,6 +69,9 @@ public:
 	static void DirectoryChange(const FString& Path);
 	// Returns the current working directory
 	static FString DirectoryGetCurrent();
+
+	// Enumerate drives (C: etc on Windows)
+	static FArray<FString> EnumerateDrives();
 };
 
 // ----------------------------------------------------------------

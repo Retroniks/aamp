@@ -116,7 +116,7 @@ FString FSystem::GetClipboardText()
 	FString Text;
 
 	HWND hWnd = GetTopWindow(GetDesktopWindow());
-	if (OpenClipboard(hWnd)) 
+	if (OpenClipboard(hWnd))
 	{
 		HANDLE hData = GetClipboardData(CF_TEXT);
 		Text = (const char*)GlobalLock(hData);
@@ -473,6 +473,24 @@ uint64 FFileSystem::FileTimestamp(const FString& File)
 	}
 
 	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	EnumerateDrives
+// Description: N/A
+// ----------------------------------------------------------------
+FArray<FString> FFileSystem::EnumerateDrives()
+{
+	FArray<FString> Drives;
+
+	DWORD Mask = GetLogicalDrives();
+	for (char Drive = 'A'; Drive <= 'Z'; Drive++, Mask >>= 1)
+	{
+		if (Mask & 1)
+			Drives.PushBack(FStringFormat("%c:", Drive));
+	}
+
+	return Drives;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

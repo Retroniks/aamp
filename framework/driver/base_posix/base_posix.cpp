@@ -324,4 +324,13 @@ uint64 FFileSystem::FileTimestamp(const FString& File)
 	return 0;
 }
 
+// ----------------------------------------------------------------
+// Function:	EnumerateDrives
+// Description: N/A
+// ----------------------------------------------------------------
+FArray<FString> FFileSystem::EnumerateDrives()
+{
+	return FArray<FString>();
+}
+
 #endif
