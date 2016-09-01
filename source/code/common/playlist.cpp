@@ -254,7 +254,7 @@ void APlaylist::Shuffle()
 // Function:	CompareByName
 // Description: N/A
 // ----------------------------------------------------------------
-static bool CompareByName(const int& a, const int& b, void* pContext)
+bool CompareByName(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
 	return pPlaylist->m_Songs[a].GetFilename().GetString().CompareCaseInsensitive(pPlaylist->m_Songs[b].GetFilename()) < 0;
