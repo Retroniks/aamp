@@ -96,6 +96,8 @@ private:
 	bool Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// When typing in path textbox
 	bool Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Set drive
+	bool Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	// Root path

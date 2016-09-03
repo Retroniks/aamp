@@ -76,7 +76,7 @@ void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 {
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	const FStyle& Style = GetChild()->GetStyle(pStyleSheet);
-	
+
 	if (bAnimateEnabled && Style.m_Animation.IsSet(FStyle::ANIMATION_FADE))
 	{
 		pCanvas->PopColor();
@@ -94,10 +94,10 @@ void FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* p
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	if (bAnimateEnabled && Style.m_Animation.IsAnySet(FStyle::ANIMATION_WIDTH | FStyle::ANIMATION_HEIGHT))
 	{
-		FTime TimeSinceOpen = m_AddedTime;
+		const FTime TimeSinceOpen = m_AddedTime;
 		if (TimeSinceOpen < 0.2)
 		{
-			fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceOpen);
+			const fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceOpen);
 			if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
 				LayerRect.SetWidth( FMath::RoundInt(LayerRect.GetWidth() * AnimTime) );
 			if (Style.m_Animation.IsSet(FStyle::ANIMATION_HEIGHT))

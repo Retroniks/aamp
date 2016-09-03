@@ -53,6 +53,8 @@ public:
 	F_FORCEINLINE const T* GetPtr() const { return m_Array.GetPtr(); }
 	// Returns the number of elements in the array
 	F_FORCEINLINE int GetNum() const { return m_Array.GetNum(); }
+	// Returns the internal array
+	F_FORCEINLINE const TArray& GetArray() const { return m_Array; }
 	// Returns true if this array is empty
 	F_FORCEINLINE bool IsEmpty() const { return m_Array.IsEmpty(); }
 	// Returns true if this array is non-empty

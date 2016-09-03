@@ -138,9 +138,9 @@ public:
 	// Clear selection
 	void SelectNone(bool bInvokeEvent);
 	// Set selected widget
-	void Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bInvokeEvent);
+	void Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bSetFocus, bool bInvokeEvent);
 	// Set selected widget from user data
-	void SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bInvokeEvent);
+	void SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bSetFocus, bool bInvokeEvent);
 	// Returns the first selected widget
 	FSharedPtr<FSelectableWidget> GetFirstSelected() const;
 	// Returns the all selected widgets
@@ -148,7 +148,7 @@ public:
 
 private:
 	// Set selected widget from user data. Returns true on success
-	bool SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bInvokeEvent);
+	bool SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bSetFocus, bool bInvokeEvent);
 	// Called when a child widget is selected
 	bool Event_Select(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event);
 

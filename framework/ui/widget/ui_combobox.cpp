@@ -40,6 +40,7 @@ bool FComboBox::Construct(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
+	m_DropDownStyle = Properties.GetPropertyValue<FString>("DROPDOWNSTYLE", "FMenu");
 
 	Properties.GetArrayValues("VALUES", m_Values);
 
@@ -140,7 +141,7 @@ ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		ivec2 Measure = ivec2(0, 0);
-		
+
 		if (m_Values.IsValidIndex(m_iSelected))
 			Measure = pTextProcessor->Measure(m_Values[m_iSelected], pFont, 0);
 
@@ -204,6 +205,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 
 	auto Menu = FClassFactory::Create<FMenu>();
 	Menu->SetChild(StackLayout);
+	Menu->SetStyle(m_DropDownStyle);
 
 	return Menu;
 }

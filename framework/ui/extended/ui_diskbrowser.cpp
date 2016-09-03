@@ -10,6 +10,7 @@
 #include <framework/input/inputdrv.h>
 #include <framework/ui/widget/ui_button.h>
 #include <framework/ui/widget/ui_textbox.h>
+#include <framework/ui/widget/ui_combobox.h>
 #include <framework/ui/widget/ui_listview.h>
 #include <framework/ui/widget/ui_listwidgets.h>
 #include <framework/ui/ui_commonevents.h>
@@ -18,6 +19,7 @@
 
 F_CLASS_REGISTER(FDiskBrowser);
 
+const FHashKey DriveIcon		= "FDISKBROWSER.ICON.DRIVE";
 const FHashKey FileIcon			= "FDISKBROWSER.ICON.FILE";
 const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 
@@ -138,6 +140,17 @@ bool FDiskBrowser::Construct(const FPropertyMapStringKey& Properties)
 	m_EventHandler.Register("FDiskBrowser:OnDeselect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDeselect>(this));
 	m_EventHandler.Register("FDiskBrowser:OnDblClick", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDblClick>(this));
 	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
+	m_EventHandler.Register("FDiskBrowser:OnSetDrive", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSetDrive>(this));
+
+	// Add drives
+	FSharedPtr<FComboBox> DriveWidget = FindChild("FDiskBrowser.Drive");
+	if (DriveWidget)
+	{
+		const FArray<FString>& Drives = FFileSystem::EnumerateDrives();
+		DriveWidget->SetDropDownValues(Drives);
+		DriveWidget->SetSelected(0);
+		//DriveWidget->SetStyle("HIDDEN");
+	}
 
 	return true;
 }
@@ -365,6 +378,18 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 
 		ScheduleListingJob();
 	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnSetDrive
+// Description: N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	FSharedPtr<FComboBox> ComboBox = Event->GetSource();
+	const FString& Drive = ComboBox->GetSelectedValue();
 
 	return true;
 }

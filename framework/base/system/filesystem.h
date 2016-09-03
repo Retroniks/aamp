@@ -105,8 +105,8 @@ public:
 	int GetNum() const { return m_Files.GetNum(); }
 	// Returns a collected file by index
 	const FPath& GetFile(int iFile) const { return m_Files[iFile]; }
-	// Returns a collected file by index
-	const FPath* GetPtr() const { return m_Files.GetPtr(); }
+	// Returns all files
+	const FArray<FPath>& GetFiles() const { return m_Files; }
 
 private:
 	FArray<FPath> m_Files;

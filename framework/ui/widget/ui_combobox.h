@@ -62,6 +62,7 @@ private:
 	FSharedPtr<FMenu> m_Menu;
 	FArray<FString> m_Values;
 	FStringHash m_Event;
+	FHashKey m_DropDownStyle;
 
 	// Index to the selected value or -1 for a user-entered value
 	int m_iSelected;

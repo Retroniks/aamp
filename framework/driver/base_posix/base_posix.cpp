@@ -212,7 +212,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			}
 		}
 
-		closedir(hDir);		
+		closedir(hDir);
 	}
 
 	return true;
@@ -330,7 +330,7 @@ uint64 FFileSystem::FileTimestamp(const FString& File)
 // ----------------------------------------------------------------
 FArray<FString> FFileSystem::EnumerateDrives()
 {
-	return FArray<FString>();
+	return FArray<FString>(1, "/");
 }
 
 #endif
