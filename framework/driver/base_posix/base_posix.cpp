@@ -20,7 +20,7 @@
 
 #include <framework/base/container/path.h>
 #include <framework/base/system/system.h>
-#include <framework/base/stream/filesystem.h>
+#include <framework/base/system/filesystem.h>
 
 static void SetupSignalCallbacks();
 
