@@ -388,8 +388,8 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	FSharedPtr<FComboBox> ComboBox = Event->GetSource();
-	const FString& Drive = ComboBox->GetSelectedValue();
+	//FSharedPtr<FComboBox> ComboBox = Event->GetSource();
+	//const FString& Drive = ComboBox->GetSelectedValue();
 
 	return true;
 }

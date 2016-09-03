@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/types/guid.h>
-#include <framework/base/stream/filesystem.h>
+#include <framework/base/system/filesystem.h>
 #include "unittester.h"
 
 // ----------------------------------------------------------------
@@ -20,7 +20,7 @@ static int FUnitTest_FileSystem()
 
 	const FString TempName0 = aGuid[0].GetStringValue();
 	const FString TempName1 = aGuid[1].GetStringValue();
-	
+
 	// Test FileTouch without creating files
 	FFileSystem::FileTouch(TempName0, false);
 	if (FFileSystem::FileExist(TempName0))
@@ -39,7 +39,7 @@ static int FUnitTest_FileSystem()
 	// Touch
 	FFileSystem::FileTouch(TempName0, true);
 
-	// Verify what we wrote is still there 
+	// Verify what we wrote is still there
 	hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::LOpenMode::READ);
 	FFileSystem::FileSeekEnd(hTempFile, 0);
 	const fint FileSize = FFileSystem::FilePosition(hTempFile);
