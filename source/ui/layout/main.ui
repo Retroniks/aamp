@@ -32,15 +32,30 @@ sequential:
 			},
 			sequential:
 			{
+				"ClassName": "FMenuBarItem",
+				"Text": "About",
+				"Menu": "menu_about"
+			},
+			sequential:
+			{
 				"ClassName": "FButton",
 				"Style": "MainFrame.Play",
+				"Event": "MainFrame.Play",
 				"Text": "Play"
 			},
 			sequential:
 			{
 				"ClassName": "FButton",
-				"Style": "MainFrame.Pause",
-				"Text": "Pause"
+				"Style": "MainFrame.Stop",
+				"Event": "MainFrame.Stop",
+				"Text": "Stop"
+			},
+			sequential:
+			{
+				"ClassName": "FButton",
+				"Style": "MainFrame.Star",
+				"Event": "MainFrame.Star",
+				"Text": "Star"
 			}
 		},
 		sequential:
@@ -57,11 +72,14 @@ sequential:
 
 				sequential:
 				{
+					"Event": "MainFrame.Play",
 					"ClassName": "FSelectableWidgetGroup",
+					"Name": "MainFrame.PlaylistSelectionGroup",
 
 					sequential:
 					{
 						"ClassName": "FListView",
+						"Event": "MainFrame.Stop",
 						"Style": "MainFrame.Playlist",
 						"Name": "MainFrame.Playlist",
 						"bSameHeightOptimization": bool "true"

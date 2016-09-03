@@ -16,9 +16,6 @@
 #include <framework/app/commandline.h>
 #include <framework/app/consoleapplication.h>
 #include <framework/audio/audiodrv.h>
-#include <framework/audio/mixer/voice.h>
-#include <framework/audio/mod/mod.h>
-#include <framework/audio/mod/mod_channel.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
 #include <framework/terminal/terminalutil.h>
@@ -178,8 +175,6 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
-	const FPath& WorkingDirectory = FPath::DirectoryConstruct(FFileSystem::DirectoryGetCurrent());
-
 	FThreadLogger LogSupress(LogSuppressFlags);
 	FScopeLog LogSupressScope(&LogSupress);
 
@@ -199,15 +194,12 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	{
 		// Load playlist from text file
 		m_Playlist.Load(Arguments[0]);
-		m_Playlist.FinishLoad(WorkingDirectory);
 	}
 	else
 	{
 		// Load playlist using all file filters
 		for (int i = 0; i < Arguments.GetNum(); i++)
 			m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
-
-		m_Playlist.FinishLoad(WorkingDirectory);
 	}
 
 	// Exit if there are not files to play
@@ -234,7 +226,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
-	// Create audio device
+	// Create audio driver
 	FString SuggestedLatency = "0";
 	m_CommandLine.GetSwitch(SWITCH_LATENCY, &SuggestedLatency);
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
@@ -659,7 +651,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 		else
 		{
 			const int MaxFilenameLength = 18 - FMath::Log10(iOrder + 1);
-			FString Filename = FPath::FilenameConstruct(Song).GetFilename();
+			FString Filename = FPath::ConstructFilename(Song).GetFilename();
 			TruncateFilename(Filename, MaxFilenameLength);
 			print(Filename.GetPtr());
 		}
@@ -705,7 +697,7 @@ void AMoudlePlayerApp::PrintPlayback()
 	{
 		const int iPlaying = m_Playlist.GetPlaying();
 		const FString& PlayingSongPath = m_Playlist.GetSong(iPlaying);
-		FString PlayingSongFilename = FPath::FilenameConstruct(PlayingSongPath).GetFilename();
+		FString PlayingSongFilename = FPath::ConstructFilename(PlayingSongPath).GetFilename();
 		TruncateFilename(PlayingSongFilename, 60);
 
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
@@ -1063,9 +1055,9 @@ void AMoudlePlayerApp::RunLoadTests()
 
 	int LastProgress = -1;
 
-	for (int i = 0; i < m_Playlist.GetNum(); i++)
+	for (int iSong = 0; iSong < m_Playlist.GetNum(); iSong++)
 	{
-		const FPath& Filename = m_Playlist.GetSong(i);
+		const FPath& Filename = m_Playlist.GetSong(iSong);
 
 		bool bSongLoaded;
 		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
@@ -1080,9 +1072,9 @@ void AMoudlePlayerApp::RunLoadTests()
 			// Dig out used effects
 			FUniqueArray<uint8> UsedEffects;
 			const int nPatterns = Song.GetNumPatterns();
-			for (int i = 0; i < nPatterns; i++)
+			for (int iPattern = 0; iPattern < nPatterns; iPattern++)
 			{
-				const FModulePattern& Pattern = Song.GetPattern(i);
+				const FModulePattern& Pattern = Song.GetPattern(iPattern);
 				for (const FModuleNote& Note : Pattern.GetNotes())
 				{
 					if (Note.m_Effect)
@@ -1104,7 +1096,7 @@ void AMoudlePlayerApp::RunLoadTests()
 		FStreamUtil::WriteLine(LogFile, LoadLog.GetLog());
 
 		// Print progress
-		const int Progress = 100 * i / (m_Playlist.GetNum() - 1);
+		const int Progress = 100 * iSong / (m_Playlist.GetNum() - 1);
 		if (Progress != LastProgress)
 		{
 			printf("\rRunning load test: %i%%", Progress);

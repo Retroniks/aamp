@@ -4,14 +4,11 @@
 "Palette":
 {
 	"TextDefault":			vec4 "224, 224, 224, 255",
+	"TextStarred":			vec4 "255, 224, 64, 255",
 	"TextBlack":			vec4 "0, 0, 0, 255",
 
 	"Selection":			vec4 "64, 128, 255, 96",
-	"SelectionInactive":	vec4 "255, 255, 255, 64",
-	"DropTargetValid":		vec4 "168, 255, 192, 32",
-	"DropTargetInvalid":	vec4 "226, 46, 46, 32",
-
-	"EngineViewHighlight":	vec4 "255, 192, 0, 255"
+	"SelectionInactive":	vec4 "255, 255, 255, 64"
 },
 
 // Font data
@@ -26,22 +23,18 @@
 	{
 		join: "Default",
 		"Size": int "11"
-	},
-	"Italic":
-	{
-		"Filename": "ui/font/segoeuii.ttf",
-		"Size": int "13"
-	},
-	"Monospace":
-	{
-		"Filename": "ui/font/consola.ttf",
-		"Size": int "13"
 	}
 },
 
 // Style list
 "Styles":
 {
+	"Hidden":
+	{
+		"MaxWidth": int "0",
+		"MaxHeight": int "0"
+	},
+
 	//
 	// Native classes
 	//
@@ -105,7 +98,7 @@
 	"FMenuItem":
 	{
 		"Padding": "16pt, 30%, 16pt, 30%",
-		"Border": "0, 0, 100%, 0"
+		"Border": "0, 0, 50pt, 0"
 	},
 	"FMenuItem:Hovered":
 	{
@@ -187,6 +180,16 @@
 		join: "FListView",
 		"Margin": "0, 0, 0, 4"
 	},
+	"FDiskBrowser.Drive":
+	{
+		join: "FComboBox",
+		"Margin": "0, 0, 4, 0"
+	},
+	"FDiskBrowser.DriveList":
+	{
+		join: "FMenu",
+		"VerticalAlignment": "above"
+	},
 	"FDiskBrowser.Path":
 	{
 		join: "FTextBox",
@@ -242,9 +245,30 @@
 		join: "FButton",
 		"Margin": vec4 "32, 0, 0, 0"
 	},
-	"MainFrame.Pause":
+	"MainFrame.Stop":
 	{
 		join: "FButton"
+	},
+	"MainFrame.Star":
+	{
+		join: "FButton"
+	},
+
+	//
+	// Playlist
+	//
+	"Playlist.Starred":
+	{
+		"TextColor": "TextStarred"
+	},
+
+	//
+	// About
+	//
+	"About":
+	{
+		join: "FLabel",
+		"Margin": int "8"
 	}
 },
 

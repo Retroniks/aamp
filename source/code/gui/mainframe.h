@@ -8,7 +8,11 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/layout/ui_filllayout.h>
+#include <framework/audio/audiodrv.h>
+#include <framework/audio/mod/mod_audioplayer.h>
 #include "../common/playlist.h"
+
+class FSelectableWidgetGroup;
 
 // ----------------------------------------------------------------
 // Class:		AMainFrame
@@ -22,23 +26,34 @@ public:
 	AMainFrame();
 	~AMainFrame();
 
-	void HandleInputEvent(const FInputState&, const FInputEvent&);
-
+	virtual bool Construct(const FPropertyMapStringKey&) override;
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
-private:
-	bool Event_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_AddFiles(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_AddDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_AddStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	void HandleInputEvent(const FInputState&, const FInputEvent&);
 
+private:
+	bool InitializeAudio();
 	void RefreshPlaylistView();
+
+	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_AddFiles(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_AddDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_AddStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	FWidgetEventHandler m_EventHandler;
+	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
 	APlaylist m_Playlist;
+
+	FSharedPtr<FAudioDriver> m_AudioDriver;
+	FUniquePtr<FModuleAudioPlayer> m_Player;
+	FModuleSong m_Song;
+	FModuleInfo m_Info;
 };

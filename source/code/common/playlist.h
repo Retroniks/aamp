@@ -27,24 +27,33 @@ public:
 		STATUS_LOAD_FAILED
 	};
 
+	struct LSong
+	{
+		LSong() : m_Status(STATUS_NOT_LOADED) { }
+		LSong(const FPath& Path) : m_Path(Path), m_Status(STATUS_NOT_LOADED) { }
+
+		FPath m_Path;
+		LStatus m_Status;
+	};
+
 	APlaylist();
 	~APlaylist();
 
 	void Clear();
+	void Load(const FArray<FPath>& Songs);
 	void Load(const FString& Filter, bool bRecursive);
 	void Load(const FString& PlaylistFilename);
-	void Load(const FPath* pSongs, int nSongs);
 	void LoadStarred();
+
 	void Filter(const FString& Filter);
 	void Shuffle();
 	void SortByName();
 	void SortByFormat();
-	void FinishLoad(const FPath& WorkingDirectory);
 
 	void StarPlaying();
 	bool IsStarredSong(int iOrder);
 
-	void SetStatus(int iOrder, LStatus Status) { m_SongStatus[m_FilteredOrder[iOrder]] = Status; }
+	void SetStatus(int iOrder, LStatus Status) { m_Songs[m_FilteredOrder[iOrder]].m_Status = Status; }
 	bool SetNextPlaying();
 	bool SetPlaying(int iOrder);
 	void SetSelected(int iOrder);
@@ -52,22 +61,23 @@ public:
 	int GetSelected() const { return m_iSelectedOrder; }
 
 	int GetNum() const { return m_FilteredOrder.GetNum(); }
-	const FPath& GetSong(int iSong) const { return m_Songs[m_FilteredOrder[iSong]]; }
+	int GetSongIndex(int iOrder) const { return m_FilteredOrder[iOrder]; }
+	const FPath& GetSong(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Path; }
 
 	bool IsEmpty() const { return m_FilteredOrder.IsEmpty(); }
-	LStatus GetStatus(int iSong) const { return m_SongStatus[m_FilteredOrder[iSong]]; }
+	LStatus GetStatus(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Status; }
 
 private:
 	void ReadStarredSongs();
 	void WriteStarredSongs();
 
 private:
-	FArray<FPath> m_Songs;
-	FArray<LStatus> m_SongStatus;
+	FArray<LSong> m_Songs;
 	FArray<int> m_Order;
 	FArray<int> m_FilteredOrder;
 	FUniqueArray<FPath> m_StarredSongs;
 	FString m_LastFilter;
+	FPath m_WorkingDirectory;
 
 	int m_iPlayingSong;
 	int m_iSelectedOrder;

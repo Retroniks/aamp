@@ -6,8 +6,8 @@
 
 #include <framework/base/random/random.h>
 #include <framework/base/stream/file.h>
-#include <framework/base/stream/filesystem.h>
 #include <framework/base/stream/streamutil.h>
+#include <framework/base/system/filesystem.h>
 #include "playlist.h"
 
 #ifdef F_PLATFORM_WINDOWS
@@ -48,6 +48,8 @@ public:
 // ----------------------------------------------------------------
 APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1)
 {
+	m_WorkingDirectory = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
+
 	ReadStarredSongs();
 }
 
@@ -66,9 +68,43 @@ APlaylist::~APlaylist()
 void APlaylist::Clear()
 {
 	m_Songs.Clear();
-	m_SongStatus.Clear();
 	m_Order.Clear();
 	m_FilteredOrder.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Load
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::Load(const FArray<FPath>& Songs)
+{
+	const int nSongsBefore = m_Songs.GetNum();
+	const int nSongsAfter = nSongsBefore + Songs.GetNum();
+
+	m_Order.Reserve(nSongsAfter);
+	m_Songs.Reserve(nSongsAfter);
+
+	for (const auto& Song : Songs)
+	{
+		FPath Path = Song;
+
+		// Make path absolute
+		if (Path.IsRelative())
+		{
+			Path = m_WorkingDirectory + Path;
+			Path.CleanUp();
+		}
+
+		// Store every filename in lower case on Windows
+#ifdef F_PLATFORM_WINDOWS
+		Path.MakeLowerCase();
+#endif
+
+		m_Order.PushBack(m_Order.GetNum());
+		m_Songs.PushBack(Path);
+	}
+
+	Filter("");
 }
 
 // ----------------------------------------------------------------
@@ -78,8 +114,8 @@ void APlaylist::Clear()
 void APlaylist::Load(const FString& Filter, bool bRecursive)
 {
 	AModuleCollectWalker ModuleCollector;
-	FFileSystem::Walk(FPath::FilenameConstruct(Filter), bRecursive, &ModuleCollector);
-	Load(ModuleCollector.GetPtr(), ModuleCollector.GetNum());
+	FFileSystem::Walk(FPath::ConstructFilename(Filter), bRecursive, &ModuleCollector);
+	Load(ModuleCollector.GetFiles());
 }
 
 // ----------------------------------------------------------------
@@ -100,37 +136,14 @@ void APlaylist::Load(const FString& PlaylistFilename)
 			FStreamUtil::ReadLine(File, Line);
 			Line.RemoveAll('"');
 
-			const FPath Song = FPath::FilenameConstruct(Line);
+			const FPath Song = FPath::ConstructFilename(Line);
 			if (IsSupportedFile(Song))
 				Songs.PushBack(Song);
 		}
 
-		Load(Songs.GetPtr(), Songs.GetNum());
+		Load(Songs);
 	}
 }
-
-// ----------------------------------------------------------------
-// Function:	Load
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::Load(const FPath* pSongs, int nSongs)
-{
-	const int nSongsBefore = m_Songs.GetNum();
-	const int nSongsAfter = nSongsBefore + nSongs;
-
-	m_Order.Reserve(nSongsAfter);
-	m_Songs.Reserve(nSongsAfter);
-	m_SongStatus.SetNum(nSongsAfter, STATUS_NOT_LOADED);
-
-	for (int i = 0; i < nSongs; i++)
-	{
-		m_Order.PushBack(m_Order.GetNum());
-		m_Songs.PushBack(pSongs[i]);
-	}
-
-	Filter("");
-}
-
 
 // ----------------------------------------------------------------
 // Function:	LoadStarred
@@ -138,29 +151,7 @@ void APlaylist::Load(const FPath* pSongs, int nSongs)
 // ----------------------------------------------------------------
 void APlaylist::LoadStarred()
 {
-	Load(m_StarredSongs.GetPtr(), m_StarredSongs.GetNum());
-}
-
-// ----------------------------------------------------------------
-// Function:	FinishLoad
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::FinishLoad(const FPath& WorkingDirectory)
-{
-	for (FPath& rSong : m_Songs)
-	{
-		// Make path absolute
-		if (rSong.IsRelative())
-		{
-			rSong = WorkingDirectory + rSong;
-			rSong.CleanUp();
-		}
-
-		// Store every filename in lower case on Windows
-#ifdef F_PLATFORM_WINDOWS
-		rSong.MakeLowerCase();
-#endif
-	}
+	Load(m_StarredSongs.GetArray());
 }
 
 // ----------------------------------------------------------------
@@ -208,7 +199,7 @@ void APlaylist::Filter(const FString& Filter)
 
 	for (const int iSong : m_Order)
 	{
-		const FString Filename = FPath::FilenameConstruct(m_Songs[iSong]).GetFilename();
+		const FString Filename = m_Songs[iSong].m_Path.GetFilename();
 		bool bMatch = true;
 
 		for (const FString& Keyword : Keywords)
@@ -257,7 +248,7 @@ void APlaylist::Shuffle()
 bool CompareByName(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
-	return pPlaylist->m_Songs[a].GetFilename().GetString().CompareCaseInsensitive(pPlaylist->m_Songs[b].GetFilename()) < 0;
+	return pPlaylist->m_Songs[a].m_Path.GetFilename().GetString().CompareCaseInsensitive(pPlaylist->m_Songs[b].m_Path.GetFilename()) < 0;
 }
 
 // ----------------------------------------------------------------
@@ -277,7 +268,7 @@ void APlaylist::SortByName()
 bool CompareByFormat(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
-	const int Result = pPlaylist->m_Songs[a].GetFileExtension().CompareCaseInsensitive(pPlaylist->m_Songs[b].GetFileExtension());
+	const int Result = pPlaylist->m_Songs[a].m_Path.GetFileExtension().CompareCaseInsensitive(pPlaylist->m_Songs[b].m_Path.GetFileExtension());
 	if (Result)
 		return Result < 0;
 
@@ -350,7 +341,7 @@ void APlaylist::ReadStarredSongs()
 		while (!File.IsEOF())
 		{
 			FStreamUtil::ReadLine(File, Line);
-			m_StarredSongs.Insert(FPath::FilenameConstruct(Line));
+			m_StarredSongs.Insert(FPath::ConstructFilename(Line));
 		}
 	}
 }

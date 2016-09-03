@@ -167,7 +167,7 @@ void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::LoadMenus()
 {
-	const FPath Path = FPath::FilenameConstruct("ui/layout/persistent/*.ui");
+	const FPath Path = FPath::ConstructFilename("ui/layout/persistent/*.ui");
 
 	FFileCollectWalker FileCollector(true);
 	FFileSystem::Walk(Path, true, &FileCollector);

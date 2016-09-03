@@ -3,32 +3,26 @@
 sequential:
 {
 	"ClassName": "FMenuItemButton",
-	"Event": "MainFrame:AddFiles",
+	"Event": "MainFrame.Playlist:Clear",
+	"Text": "Clear"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:AddFiles",
 	"Text": "Add Files"
 },
 sequential:
 {
 	"ClassName": "FMenuItemButton",
-	"Event": "MainFrame:AddDirectory",
+	"Event": "MainFrame.Playlist:AddDirectory",
 	"Text": "Add Directory"
 },
 sequential:
 {
 	"ClassName": "FMenuItemButton",
-	"Event": "MainFrame:AddStarred",
+	"Event": "MainFrame.Playlist:AddStarred",
 	"Text": "Add Starred"
-},
-sequential:
-{
-	"ClassName": "FMenuItemButton",
-	"Event": "MainFrame:Save",
-	"Text": "Save"
-},
-sequential:
-{
-	"ClassName": "FMenuItemButton",
-	"Event": "MainFrame:Clear",
-	"Text": "Clear"
 },
 sequential:
 {
@@ -38,17 +32,27 @@ sequential:
 {
 	"ClassName": "FMenuItemButton",
 	"Text": "Shuffle",
-	"Event": "MainFrame:Shuffle"
+	"Event": "MainFrame.Playlist:Shuffle"
 },
 sequential:
 {
 	"ClassName": "FMenuItemButton",
 	"Text": "Sort by Name",
-	"Event": "MainFrame:SortByName"
+	"Event": "MainFrame.Playlist:SortByName"
 },
 sequential:
 {
 	"ClassName": "FMenuItemButton",
 	"Text": "Sort by Format",
-	"Event": "MainFrame:SortByFormat"
+	"Event": "MainFrame.Playlist:SortByFormat"
+},
+sequential:
+{
+	"ClassName": "FMenuItemSeparator"
+},
+sequential:
+{
+	"ClassName": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:Save",
+	"Text": "Save"
 }

@@ -3,5 +3,15 @@
 sequential:
 {
 	"ClassName": "FMenuItemCheckBox",
-	"Text": "Mono"
+	"Text": "Stereo"
+},
+sequential:
+{
+	"ClassName": "FMenuItemCheckBox",
+	"Text": "Allow backward jumps"
+},
+sequential:
+{
+	"ClassName": "FMenuItemCheckBox",
+	"Text": "Use FT2 replayer for extended MOD files"
 }

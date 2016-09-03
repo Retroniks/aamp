@@ -27,10 +27,24 @@ sequential:
 
 		sequential:
 		{
-			"ClassName": "FTextBox",
-			"TypeEvent": "FDiskBrowser:OnTypePath",
-			"Style": "FDiskBrowser.Path",
-			"Name": "FDiskBrowser.Path"
+			"ClassName": "FSplitLayoutHorizontal",
+			"SplitPosition": "first",
+
+			sequential:
+			{
+				"ClassName": "FComboBox",
+				"Style": "FDiskBrowser.Drive",
+				"Name": "FDiskBrowser.Drive",
+				"Event": "FDiskBrowser:OnSetDrive",
+				"DropDownStyle": "FDiskBrowser.DriveList"
+			},
+			sequential:
+			{
+				"ClassName": "FTextBox",
+				"TypeEvent": "FDiskBrowser:OnTypePath",
+				"Style": "FDiskBrowser.Path",
+				"Name": "FDiskBrowser.Path"
+			}
 		},
 		sequential:
 		{
