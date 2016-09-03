@@ -4,3 +4,5 @@
 .hgignore
 .bam
 workspace/*
+*.exe
+*.log
