@@ -17,6 +17,7 @@ sequential:
 		{
 			"ClassName": "FMenuBar",
 			"Style": "MainFrame.MenuBar",
+			"bLineBreak": bool "false",
 
 			sequential:
 			{
@@ -102,14 +103,14 @@ sequential:
 				sequential:
 				{
 					"LayoutTabName": "Channel View",
-					"ClassName": "FListView",
-					"Style": "WorldFrame.NodeTree"
+					"ClassName": "AChannelView",
+					"Name": "MainFrame.ChannelView"
 				},
 				sequential:
 				{
 					"LayoutTabName": "Info View",
 					"ClassName": "FListView",
-					"Style": "WorldFrame.NodeTree"
+					"Name": "MainFrame.InfoView"
 				}
 			}
 		}

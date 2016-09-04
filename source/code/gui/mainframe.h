@@ -11,6 +11,7 @@
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include "../common/playlist.h"
+#include "channelview.h"
 
 class FSelectableWidgetGroup;
 
