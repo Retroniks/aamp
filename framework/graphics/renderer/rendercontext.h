@@ -85,7 +85,7 @@ public:
 	// Add command
 	void Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pCommand);
 	// Submit to thread for rendering
-	void Submit(FRenderContext*, FGpuThread&, FGpuContext*);
+	void Submit(FRenderContext*, FGpuThread*, FGpuContext*);
 
 private:
 	FStaticString m_Name;
@@ -129,7 +129,9 @@ public:
 
 	// Declare a pass
 	void DeclarePass(int iPass, const char* pName, int nMaxCommands, bool bSort);
-	// Submit pass to GPU driver
+	// Submit pass to GPU context on calling thread
+	void SubmitPass(int iPass, FGpuContext*);
+	// Submit pass to GPU thread
 	void SubmitPass(int iPass, FGpuThread&, FGpuContext*);
 	// Returns true if the specified pass is empty
 	bool IsEmptyPass(int iPass) const;

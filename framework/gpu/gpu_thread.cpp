@@ -31,7 +31,7 @@ FGpuThread::~FGpuThread()
 // ----------------------------------------------------------------
 void FGpuThread::Create()
 {
-	FThread::Create("GPU Submit");
+	FThread::Create("GPU Dispatch");
 }
 
 // ----------------------------------------------------------------
@@ -135,8 +135,8 @@ void FGpuThread::VirtualEntry()
 			pActiveContext->Activate();
 		}
 
-		// Submit commands
-		pActiveContext->Submit(*SubmitInfo.m_pCommandBufferDesc);
+		// Dispatch commands
+		pActiveContext->Dispatch(*SubmitInfo.m_pCommandBufferDesc);
 
 		// Reload programs
 		if (m_bReloadPrograms)

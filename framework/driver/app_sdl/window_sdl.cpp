@@ -12,31 +12,12 @@
 // Function:	FWindow_SDL
 // Description: N/A
 // ----------------------------------------------------------------
-FWindow_SDL::FWindow_SDL(const FWindowInfo& Info)
+FWindow_SDL::FWindow_SDL()
 {
-	uint32 Flags = SDL_WINDOW_OPENGL;
-
-	if (Info.m_bHidden)
-		Flags |= SDL_WINDOW_HIDDEN;
-	if (Info.m_bResizeable)
-		Flags |= SDL_WINDOW_RESIZABLE;
-
-	// Create window
-	m_pWindow = SDL_CreateWindow(Info.m_Caption.GetPtr(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Info.m_Width, Info.m_Height, Flags);
+	m_pWindow = nullptr;
 	m_pGpuContext = nullptr;
-
-	SDL_SetWindowData(m_pWindow, "FWindow", this);
-
-	// Create GPU context
-	if (Info.m_GpuContextName)
-	{
-		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextName));
-		if (!m_pGpuContext->Create(this, Info.m_bShareContext))
-		{
-			m_pGpuContext = nullptr;
-			delete m_pGpuContext;
-		}
-	}
+	m_bMouseFocus = false;
+	m_bKeyboardFocus = true;
 }
 
 // ----------------------------------------------------------------
@@ -108,6 +89,36 @@ ivec2 FWindow_SDL::GetDrawableSize() const
 }
 
 // ----------------------------------------------------------------
+// Function:	Create
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::Create(const FWindowInfo& Info)
+{
+	uint32 Flags = SDL_WINDOW_OPENGL;
+
+	if (Info.m_bHidden)
+		Flags |= SDL_WINDOW_HIDDEN;
+	if (Info.m_bResizeable)
+		Flags |= SDL_WINDOW_RESIZABLE;
+
+	// Create window
+	m_pWindow = SDL_CreateWindow(Info.m_Caption.GetPtr(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Info.m_Width, Info.m_Height, Flags);
+
+	SDL_SetWindowData(m_pWindow, "FWindow", this);
+
+	// Create GPU context
+	if (Info.m_GpuContextName)
+	{
+		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextName));
+		if (!m_pGpuContext->Create(this, Info.m_bShareContext))
+		{
+			m_pGpuContext = nullptr;
+			delete m_pGpuContext;
+		}
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	OnEvent
 // Description: N/A
 // ----------------------------------------------------------------
@@ -117,6 +128,19 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 	{
 	case SDL_WINDOWEVENT_CLOSE:
 		m_OnClose();
+		break;
+
+	case SDL_WINDOWEVENT_ENTER:
+		m_bMouseFocus = true;
+		break;
+    case SDL_WINDOWEVENT_LEAVE:
+		m_bMouseFocus = false;
+		break;
+    case SDL_WINDOWEVENT_FOCUS_GAINED:
+		m_bKeyboardFocus = true;
+		break;
+	case SDL_WINDOWEVENT_FOCUS_LOST:
+		m_bKeyboardFocus = false;
 		break;
 
 	case SDL_WINDOWEVENT_RESIZED:

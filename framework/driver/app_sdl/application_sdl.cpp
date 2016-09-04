@@ -10,25 +10,36 @@
 #include <framework/driver/input_sdl/inputdrv_sdl.h>
 #include "window_sdl.h"
 
-//// ----------------------------------------------------------------
-//// Function:	SDLEventFilter
-//// Description: N/A
-//// ----------------------------------------------------------------
-//static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
-//{
-//	if (pEvent->type == SDL_WINDOWEVENT)
-//	{
-//		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(pEvent->window.windowID), "FWindow");
-//		pWindow->OnEvent(pEvent->window);
-//
-//		if (pEvent->window.event == SDL_WINDOWEVENT_RESIZED || pEvent->window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
-//			static_cast<FApplication*>(pUserdata)->Render(FStepInfo());
-//
-//		return 0;
-//	}
-//
-//	return 1;
-//}
+#if defined F_PLATFORM_WINDOWS
+// ----------------------------------------------------------------
+// Function:	SDLEventFilter
+// Description: N/A
+// ----------------------------------------------------------------
+static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
+{
+	if (pEvent->type == SDL_WINDOWEVENT)
+	{
+		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(pEvent->window.windowID), "FWindow");
+		if (pWindow)
+		{
+			pWindow->OnEvent(pEvent->window);
+
+			if (pEvent->window.event == SDL_WINDOWEVENT_RESIZED || pEvent->window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+			{
+				static_cast<FApplication*>(pUserdata)->Render(pWindow, FStepInfo());
+
+				// I really do not know why this sleep is needed, but it fixes rendering glitches when resizing the window.
+				// What also work is to dispatch all GL commands on this thread.
+				FSystem::ThreadSleep(1.0f / 120.0f);
+			}
+		}
+
+		return 0;
+	}
+
+	return 1;
+}
+#endif
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -37,7 +48,9 @@
 bool FApplication::Initialize()
 {
 	SDL_Init(SDL_INIT_VIDEO);
-	//SDL_SetEventFilter(SDLEventFilter, this);
+#if defined F_PLATFORM_WINDOWS
+	SDL_SetEventFilter(SDLEventFilter, this);
+#endif
 
 	m_InputDrv.Reset(new FInputDriver_SDL);
 	m_InputDrv->Install();
@@ -74,8 +87,10 @@ void FApplication::Update(const FStepInfo&)
 			break;
 		case SDL_WINDOWEVENT:
 		{
+#if !defined F_PLATFORM_WINDOWS
 			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(Event.window.windowID), "FWindow");
 			pWindow->OnEvent(Event.window);
+#endif
 			break;
 		}
 		default:
@@ -91,5 +106,8 @@ void FApplication::Update(const FStepInfo&)
 // ----------------------------------------------------------------
 FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowInfo& Info)
 {
-	return FSharedPtr<FWindow>(new FWindow_SDL(Info));
+	FSharedPtr<FWindow_SDL> Window(new FWindow_SDL);
+	Window->Create(Info);
+	m_Windows.PushBack(Window);
+	return Window;
 }

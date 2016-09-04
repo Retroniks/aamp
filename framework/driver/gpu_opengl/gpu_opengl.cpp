@@ -424,7 +424,7 @@ static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLen
 	else if (severity == GL_DEBUG_SEVERITY_LOW)
 		pSeverity = "LOW";
 
-	FLog::Print("[OpenGLDrv] Debug message (%s) '%s'\n", pSeverity, message);
+	FLog::Info("[OpenGLDrv] Debug message (%s) '%s'", pSeverity, message);
 }
 
 // ----------------------------------------------------------------
@@ -495,7 +495,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, bool bShared)
 
 	if (ogl_LoadFunctions() == ogl_LOAD_FAILED)
 	{
-		FLog::Print("[OpenGLDrv] Loading core function pointers failed\n");
+		FLog::Info("[OpenGLDrv] Loading core function pointers failed");
 		return false;
 	}
 
@@ -511,9 +511,9 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, bool bShared)
 	else
 		m_Vendor = F_GPU_VENDOR_UNKNOWN;
 
-	FLog::Print("[OpenGLDrv] GL_VENDOR: %s\n", pVendorString);
-	FLog::Print("[OpenGLDrv] GL_VERSION: %s\n", glGetString(GL_VERSION));
-	FLog::Print("[OpenGLDrv] GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+	FLog::Info("[OpenGLDrv] GL_VENDOR: %s", pVendorString);
+	FLog::Info("[OpenGLDrv] GL_VERSION: %s", glGetString(GL_VERSION));
+	FLog::Info("[OpenGLDrv] GL_RENDERER: %s", glGetString(GL_RENDERER));
 
 	// Enable debug output
 	if (m_bDebugContext)
@@ -635,12 +635,12 @@ void FGpuContext_OpenGL::Clear(int ClearFlags)
 }
 
 // ----------------------------------------------------------------
-// Function:	Submit
+// Function:	Dispatch
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::Submit(const FGpuCommandBufferDesc& Buffer)
+void FGpuContext_OpenGL::Dispatch(const FGpuCommandBufferDesc& Buffer)
 {
-	uint64 Viewport = 0;	
+	uint64 Viewport = 0;
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SORT)
 		qsort((void*)Buffer.m_ppCommands, Buffer.m_nCommands, sizeof(FGpuCommand*), CompareCommand);
@@ -662,7 +662,7 @@ void FGpuContext_OpenGL::Submit(const FGpuCommandBufferDesc& Buffer)
 			case F_GPU_COMMAND_CHAIN:
 			{
 				const FGpuCommand_Chain* pCommandData = (FGpuCommand_Chain*)pCommand;
-				Submit(FGpuCommandBufferDesc(pCommandData->m_ppCommands, pCommandData->m_nCommands, 0));
+				Dispatch(FGpuCommandBufferDesc(pCommandData->m_ppCommands, pCommandData->m_nCommands, 0));
 				break;
 			}
 			case F_GPU_COMMAND_CLEAR:
@@ -721,7 +721,7 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGp
 
 		ReplicateAttrib(pGeometry, pAttrib);
 
-		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(pint)(pGeometry->m_pIB->m_ByteOffset + pGeometry->m_iFirst*2));	
+		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(pint)(pGeometry->m_pIB->m_ByteOffset + pGeometry->m_iFirst*2));
 	}
 	else
 	{
@@ -769,7 +769,7 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 #ifdef F_CONFIG_DEBUG
 		if (!bForce && !pProgram)
 		{
-			FLog::Print("[OpenGLDrv] Shader '%s' not found\n", pAttrib->m_Program.GetString().GetPtr());
+			FLog::Warning("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Program.GetString().GetPtr());
 			return;
 		}
 #endif

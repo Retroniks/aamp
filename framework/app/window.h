@@ -69,6 +69,10 @@ public:
 	virtual ivec2 GetDrawableSize() const pure;
 	// Returns the GPU rendering context or nullptr if not created
 	virtual FGpuContext* GetGpuContext() pure;
+	// Returns true if window have mouse focus
+	virtual bool HaveMouseFocus() const pure;
+	// Returns true if window have keyboard focus
+	virtual bool HaveKeyboardFocus() const pure;
 
 	// On close window
 	FMulticastDelegate0 m_OnClose;

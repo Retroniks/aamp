@@ -69,8 +69,8 @@ public:
 	// Clears the active context for the the calling thread
 	virtual void Deactivate() pure;
 
-	// Submit command buffer
-	virtual void Submit(const FGpuCommandBufferDesc&) pure;
+	// Dispatch command buffer
+	virtual void Dispatch(const FGpuCommandBufferDesc&) pure;
 
 	// Loads all programs from the specified path
 	virtual void LoadPrograms(const FString& Path) pure;

@@ -9,6 +9,7 @@
 #include <framework/base/system/system.h>
 #include <framework/base/debug/profile.h>
 #include <framework/input/inputdrv.h>
+#include <framework/app/window.h>
 #include "application.h"
 
 // ----------------------------------------------------------------
@@ -69,8 +70,18 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		while (m_InputState->PollEvent(Event))
 			OnInputEvent(*m_InputState, Event);
 
+		// Update
 		Update(m_StepInfo);
-		Render(m_StepInfo);
+
+		// Render windows
+		for (int i = m_Windows.GetNum(); i--;)
+		{
+			FSharedPtr<FWindow> Window = m_Windows[i].Lock();
+			if (Window)
+				Render(Window, m_StepInfo);
+			else
+				m_Windows.RemoveAtSwap(i);
+		}
 
 		// Limit frame time
 		if (m_DesiredFrameTime > 0)
@@ -88,14 +99,6 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 	Finalize();
 
 	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	Render
-// Description: N/A
-// ----------------------------------------------------------------
-void FApplication::Render(const FStepInfo&)
-{
 }
 
 // ----------------------------------------------------------------

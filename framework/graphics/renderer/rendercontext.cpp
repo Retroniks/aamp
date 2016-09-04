@@ -154,7 +154,7 @@ void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pC
 // Function:	Submit
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderPassContext::Submit(FRenderContext* pRC, FGpuThread& rGpuThread, FGpuContext* pGpuContext)
+void FRenderPassContext::Submit(FRenderContext* pRC, FGpuThread* pGpuThread, FGpuContext* pGpuContext)
 {
 	F_ASSERT(IsCreated());
 
@@ -164,7 +164,11 @@ void FRenderPassContext::Submit(FRenderContext* pRC, FGpuThread& rGpuThread, FGp
 		pCommandBufferDesc->m_ppCommands = m_ppCommands;
 		pCommandBufferDesc->m_nCommands = m_nCommands;
 		pCommandBufferDesc->m_Flags = m_bSort ? F_GPU_CMDBUFFERFLAG_SORT : 0;
-		rGpuThread.Submit(pGpuContext, pCommandBufferDesc);
+
+		if (pGpuThread)
+			pGpuThread->Submit(pGpuContext, pCommandBufferDesc);
+		else
+			pGpuContext->Dispatch(*pCommandBufferDesc);
 	}
 
 	m_bSubmitted = true;
@@ -249,12 +253,24 @@ void FRenderContext::DeclarePass(int iPass, const char* pName, int nMaxCommands,
 // Function:	SubmitPass
 // Description: N/A
 // ----------------------------------------------------------------
+void FRenderContext::SubmitPass(int iPass, FGpuContext* pGpuContext)
+{
+	F_ASSERT(!m_bFork);
+	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
+
+	m_pSharedData->m_aPasses[iPass].Submit(this, NULL, pGpuContext);
+}
+
+// ----------------------------------------------------------------
+// Function:	SubmitPass
+// Description: N/A
+// ----------------------------------------------------------------
 void FRenderContext::SubmitPass(int iPass, FGpuThread& rGpuThread, FGpuContext* pGpuContext)
 {
 	F_ASSERT(!m_bFork);
 	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
 
-	m_pSharedData->m_aPasses[iPass].Submit(this, rGpuThread, pGpuContext);
+	m_pSharedData->m_aPasses[iPass].Submit(this, &rGpuThread, pGpuContext);
 }
 
 // ----------------------------------------------------------------

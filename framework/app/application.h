@@ -37,8 +37,8 @@ public:
 	virtual void Finalize();
 	// Update frame
 	virtual void Update(const FStepInfo&);
-	// Render frame
-	virtual void Render(const FStepInfo&);
+	// Render window
+	virtual void Render(FWindow*, const FStepInfo&) pure;
 
 	// Called when a input event is received
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
@@ -65,6 +65,7 @@ public:
 private:
 	void CreateFileLogger(const char* pExePath);
 
+	FArray<FWeakPtr<FWindow>> m_Windows;
 	FUniquePtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
 	FAtomicFlag m_bTerminate;

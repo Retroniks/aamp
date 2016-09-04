@@ -31,7 +31,7 @@ public:
 	virtual bool Create(FWindow*, bool bShared) override;
 	virtual void Destroy() override;
 
-	virtual void Submit(const FGpuCommandBufferDesc&) override;
+	virtual void Dispatch(const FGpuCommandBufferDesc&) override;
 	virtual void PageFlip();
 
 	virtual void LoadPrograms(const FString& Path) override;

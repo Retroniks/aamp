@@ -61,7 +61,7 @@ void FGpuProgramContext_OpenGL::Initialize(FGpuContext* pGpuContext)
 // ----------------------------------------------------------------
 void FGpuProgramContext_OpenGL::LoadPrograms(const FString& Path)
 {
-	FLog::Print("[OpenGLDrv] Loading programs from '%s'\n", Path.GetPtr());
+	FLog::Info("[OpenGLDrv] Loading programs from '%s'", Path.GetPtr());
 
 	FFileSystem::Walk(FPath::ConstructDirectory(Path), true, this);
 

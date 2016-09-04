@@ -114,7 +114,7 @@ public:
 
 	// Trace message (stdout and loggers)
 	static void Trace(const char* pMsg);
-	
+
 	// Capture current stack trace
 	static FStackTrace StackTraceCapture();
 	// Free a captured stack trace
