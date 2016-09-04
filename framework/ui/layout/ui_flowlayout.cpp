@@ -11,6 +11,20 @@ F_CLASS_REGISTER(FFlowLayoutVertical);
 F_CLASS_REGISTER(FFlowLayoutHorizontal);
 
 // ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+bool FFlowLayout::Construct(const FPropertyMapStringKey& Properties)
+{
+	if (!LSuperClass::Construct(Properties))
+		return false;
+
+	Properties.GetPropertyValue("BLINEBREAK", m_bLineBreak, true);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
@@ -36,7 +50,7 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		const FWidget* pChild = m_Children[i];
 		const ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSizeLeft);
 
-		if (DesiredSize[iPrimaryAxis] > LayoutSizeLeft[iPrimaryAxis])
+		if (m_bLineBreak && DesiredSize[iPrimaryAxis] > LayoutSizeLeft[iPrimaryAxis])
 		{
 			if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
 			{
@@ -198,7 +212,7 @@ ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 
 		RunningMaxSize[iPrimaryAxis] += ChildDesiredSize[iPrimaryAxis];
 
-		if (RunningMaxSize[iPrimaryAxis] > LayoutSize[iPrimaryAxis])
+		if (m_bLineBreak && RunningMaxSize[iPrimaryAxis] > LayoutSize[iPrimaryAxis])
 		{
 			// We went past the layout size	so line break
 			DesiredSize[iPrimaryAxis] = LayoutSize[iPrimaryAxis];

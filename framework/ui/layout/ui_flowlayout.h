@@ -29,6 +29,10 @@ public:
 		DIRECTION_VERTICAL,
 	};
 
+	FFlowLayout() : m_bLineBreak(true) { }
+
+	// Construct widget
+	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Calculate desired size
@@ -47,6 +51,8 @@ private:
 protected:
 	// The direction we are arranging along
 	LDirection m_ArrangeDirection;
+	// No line break
+	bool m_bLineBreak;
 };
 
 // ----------------------------------------------------------------
