@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/system/system.h>
 #include <framework/base/container/path.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
@@ -21,6 +22,8 @@ F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FGpuContext_OpenGL_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
 
+//#define AAMP_USE_GPU_THREAD
+
 // ----------------------------------------------------------------
 // Class:		FModulePlayerGUIApp
 // Description: N/A
@@ -32,8 +35,8 @@ class FModulePlayerGUIApp : public FApplication
 public:
 	virtual bool Initialize() override;
 	virtual void Finalize() override;
-	virtual void Update(const FStepInfo& StepInfo) override;
-	virtual void Render(const FStepInfo& StepInfo) override;
+	virtual void Update(const FStepInfo&) override;
+	virtual void Render(FWindow*, const FStepInfo&) override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
 	void RefreshPlaylistWidget();
@@ -59,8 +62,6 @@ bool FModulePlayerGUIApp::Initialize()
 {
 	if (!LSuperClass::Initialize())
 		return false;
-
-	SetMaxFPS(64);
 
 	// Initialize user interface
 	{
@@ -91,8 +92,10 @@ bool FModulePlayerGUIApp::Initialize()
 	m_RenderContext.DeclarePass(0, "UI", 512, false);
 
 	// Create render thread
+#if defined AAMP_USE_GPU_THREAD
 	m_MainWindow->GetGpuContext()->Deactivate();
 	m_GpuThread.Create();
+#endif
 
 	return true;
 }
@@ -115,38 +118,46 @@ void FModulePlayerGUIApp::Finalize()
 void FModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 {
 	LSuperClass::Update(StepInfo);
+
+	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
+	SetMaxFPS(bFocus ? 64 : 32);
+
+	//FProcessInfo ProcessInfo = FSystem::GetProcessInfo();
+	//FLog::Print("CPU: %i%%, Mem: %iK\n", ProcessInfo.m_CPUUsage, ProcessInfo.m_MemoryUsageKB);
 }
 
 // ----------------------------------------------------------------
 // Function:	Render
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::Render(const FStepInfo& StepInfo)
+void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 {
-	LSuperClass::Render(StepInfo);
+	FGpuContext* pGpuContext = pWindow->GetGpuContext();
 
-	FViewport Viewport(m_MainWindow->GetGpuContext()->GetBackbufferSize());
+	// Viewport
+	FViewport Viewport(pGpuContext->GetBackbufferSize());
 	Viewport.SetOrthographicProjection();
 
 	// Update UI
 	m_UserInterface.UpdateAndPaint(&m_StyleSheet, &m_Canvas, Viewport.GetRect(), GetInputState(), StepInfo);
 
-	// Render
-	{
-		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+	// Sync with previous frame
+#if defined AAMP_USE_GPU_THREAD
+	m_GpuThread.Wait();
+#endif
 
-		// Sync with previous frame
-		m_GpuThread.Wait();
+	m_RenderContext.Clear();
+	m_RenderContext.PushViewport(&Viewport);
 
-		m_RenderContext.Clear();
-		m_RenderContext.PushViewport(&Viewport);
+	m_Canvas.Render(&m_RenderContext, 0, 0, 1000);
 
-		m_Canvas.Render(&m_RenderContext, 0, 0, 1000);
+	m_RenderContext.AddPageFlip(0, F_INT32_MAX);
 
-		m_RenderContext.AddPageFlip(0, F_INT32_MAX);
-		m_RenderContext.SubmitPass(0, m_GpuThread, pGpuContext);
-		m_RenderContext.PopViewport();
-	}
+#if defined AAMP_USE_GPU_THREAD
+	m_RenderContext.SubmitPass(0, m_GpuThread, pGpuContext);
+#else
+	m_RenderContext.SubmitPass(0, pGpuContext);
+#endif
 }
 
 // ----------------------------------------------------------------
