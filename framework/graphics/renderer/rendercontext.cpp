@@ -258,7 +258,7 @@ void FRenderContext::SubmitPass(int iPass, FGpuContext* pGpuContext)
 	F_ASSERT(!m_bFork);
 	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
 
-	m_pSharedData->m_aPasses[iPass].Submit(this, NULL, pGpuContext);
+	m_pSharedData->m_aPasses[iPass].Submit(this, nullptr, pGpuContext);
 }
 
 // ----------------------------------------------------------------
