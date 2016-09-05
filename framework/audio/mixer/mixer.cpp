@@ -52,9 +52,6 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 {
 	const int nSamples = nFrames * m_nChannels;
 
-	F_ASSERT_ALIGNED_16(pBuffer);
-	F_ASSERT_ALIGNED_16(nSamples);
-
 #ifdef F_ENABLE_PROFILE
 	const auto StartTime = FSystem::GetPerformanceCounter();
 #endif

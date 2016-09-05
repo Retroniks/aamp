@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/cpu/v128.h>
 #include <framework/audio/audioutil.h>
 #include "submixvoice.h"
 #include "voice.h"
@@ -91,26 +90,40 @@ void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, 
 	// Apply gain
 	if (bApplyGain)
 	{
-		const v128 LinearGain = v128_Scalar(m_LinearGain);
+		const fp32 LinearGain = m_LinearGain;
 		const fp32* pBufferEnd = pBuffer + nSamples;
 
 		if (bMasterSubmix)
 		{
 			while (pBuffer < pBufferEnd)
-			{
-				v128_Store(v128_Mul(v128_Load(pBuffer), LinearGain), pBuffer);
-				pBuffer += 4;
-			}
+				*pBuffer++ *= LinearGain;
 		}
 		else
 		{
 			while (pBuffer < pBufferEnd)
-			{
-				v128_Store(v128_Mul(v128_Load(pMixBuffer), LinearGain), pBuffer);
-				pMixBuffer += 4;
-				pBuffer += 4;
-			}
+				*pBuffer++ = *pMixBuffer++ * LinearGain;
 		}
+
+		//const v128 LinearGain = v128_Scalar(m_LinearGain);
+		//const fp32* pBufferEnd = pBuffer + nSamples;
+
+		//if (bMasterSubmix)
+		//{
+		//	while (pBuffer < pBufferEnd)
+		//	{
+		//		v128_Store(v128_Mul(v128_Load(pBuffer), LinearGain), pBuffer);
+		//		pBuffer += 4;
+		//	}
+		//}
+		//else
+		//{
+		//	while (pBuffer < pBufferEnd)
+		//	{
+		//		v128_Store(v128_Mul(v128_Load(pMixBuffer), LinearGain), pBuffer);
+		//		pMixBuffer += 4;
+		//		pBuffer += 4;
+		//	}
+		//}
 	}
 }
 

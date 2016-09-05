@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/cpu/v128.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/audioutil.h>
 #include "waveform.h"
