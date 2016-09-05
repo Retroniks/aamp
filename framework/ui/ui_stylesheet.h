@@ -36,9 +36,10 @@ class FUIBrush
 public:
 	enum LType
 	{
-		TYPE_UNSCALED,			// Unscaled texture aligned in the input rectangle
+		TYPE_UNSCALED,		// Unscaled texture aligned in the input rectangle
 		TYPE_TILE,			// Tile the entire texture inside of the input rectangle
 		TYPE_BOX,			// A 3x3 box where the sides and the middle stretch based on the margin
+		TYPE_BOX_HOLLOW,	// A 3x3 box where the sides stretch based on the margin. The middle is not painted
 		TYPE_OUTERBORDER,	// A 3x3 border outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
 	};
 
@@ -56,6 +57,8 @@ public:
 	void PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 	// Paint as TYPE_BOX
 	void PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_BOX_HOLLOW
+	void PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 	// Paint as TYPE_OUTERBORDER
 	void PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
@@ -79,6 +82,8 @@ public:
 	FCanvasRect m_TextureRect;
 	// Texture margin
 	FCanvasMargin m_TextureMargin;
+	// Offset
+	ivec2 m_Offset;
 	// Mul color
 	FColor32 m_Color;
 	// Vertical alignment

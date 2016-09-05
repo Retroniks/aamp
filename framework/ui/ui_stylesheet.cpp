@@ -27,10 +27,11 @@ const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 // ----------------------------------------------------------------
 void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 {
-	const char* ppBrushTypeTable[] = { "unscaled", "tile", "box", "outerborder", nullptr };
+	const char* ppBrushTypeTable[] = { "unscaled", "tile", "box", "box_hollow", "outerborder", nullptr };
 
 	m_Type = Properties.ParseEnum<FUIBrush::LType>("TYPE", ppBrushTypeTable, FUIBrush::TYPE_BOX);
 	m_Color = Properties.GetPropertyValue<vec4>("COLOR", vec4(1.0f));
+	m_Offset = Properties.GetPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
 	m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, F_RECT_HALIGN_LEFT);
@@ -56,6 +57,9 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 	case TYPE_BOX:
 		PaintBox(pCanvas, Rect, Color);
 		break;
+	case TYPE_BOX_HOLLOW:
+		PaintBoxHollow(pCanvas, Rect, Color);
+		break;
 	case TYPE_OUTERBORDER:
 		PaintOuterBorder(pCanvas, Rect, Color);
 		break;
@@ -70,7 +74,7 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 // ----------------------------------------------------------------
 void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	pCanvas->PaintTextureTiled(Rect, m_TextureRect, m_pTexture, m_Color * Color);
+	pCanvas->PaintTextureTiled(Rect, m_TextureRect + m_Offset, m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
@@ -82,7 +86,7 @@ void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 	FCanvasRect AlignedRect = m_TextureRect;
 	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
 
-	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect, m_pTexture, m_Color * Color);
+	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect + m_Offset, m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
@@ -91,7 +95,16 @@ void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 // ----------------------------------------------------------------
 void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	PaintBoxInternal(pCanvas, Rect, Color, true);
+	PaintBoxInternal(pCanvas, Rect + m_Offset, Color, true);
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintBoxHollow
+// Description: N/A
+// ----------------------------------------------------------------
+void FUIBrush::PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+{
+	PaintBoxInternal(pCanvas, Rect + m_Offset, Color, false);
 }
 
 // ----------------------------------------------------------------
@@ -100,7 +113,7 @@ void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 // ----------------------------------------------------------------
 void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	PaintBoxInternal(pCanvas, Rect + m_TextureMargin, Color, false);
+	PaintBoxInternal(pCanvas, Rect + m_TextureMargin + m_Offset, Color, false);
 }
 
 // ----------------------------------------------------------------
@@ -109,7 +122,7 @@ void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const
 // ----------------------------------------------------------------
 void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
 {
-	FGpuBlendMode BlendMode = F_GPU_BLENDMODE_ALPHABLEND;
+	const FGpuBlendMode BlendMode = F_GPU_BLENDMODE_ALPHABLEND;
 
 	const int x = Rect.GetTopLeftPosition().x;
 	const int y = Rect.GetTopLeftPosition().y;
@@ -136,7 +149,7 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - RightM, v1 - BottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
-	// Strech horizontal sides
+	// Stretch horizontal sides
 	{
 		const int Start = x + LeftM;
 		const int Width = w - LeftM - RightM;
@@ -145,7 +158,7 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 		pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + LeftM, v1 - BottomM, u1 - RightM, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
-	// Strech vertical sides
+	// Stretch vertical sides
 	{
 		const int Start = y + TopM;
 		const int Height = h - TopM - BottomM;
