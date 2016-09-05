@@ -288,7 +288,8 @@
 	"Shadow":
 	{
 		"Bitmap": "ui/texture/shadow.png",
-		"Type": "outerborder",
+		"Type": "box_hollow",
+		"Offset": vec2 "10, 10",
 		"Margin": int "16"
 	},
 	"Selection.Active":
