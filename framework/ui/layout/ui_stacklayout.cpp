@@ -46,7 +46,7 @@ void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 	m_ScrollBar->OnUpdate(StepInfo);
 
 	if (m_ScrollBar->GetScrollSpeed() != 0.0f)
-		InvalidateRect();
+		Repaint();
 }
 
 // ----------------------------------------------------------------

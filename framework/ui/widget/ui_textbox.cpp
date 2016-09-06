@@ -82,7 +82,10 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 
 		// Caret blink
 		if (TextEditParams.m_bPaintCaret)
+		{
 			TextEditParams.m_bPaintCaret &= FMath::Modulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
+			Repaint(); // TEMP
+		}
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
 		ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet), &TextEditParams);
@@ -100,6 +103,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 bool FTextBox::OnMouseClick(const FInputState&, int Button)
 {
 	m_CaretBlinkStart = FSystem::GetTime();
+	Repaint();
 	return true;
 }
 
@@ -119,6 +123,9 @@ bool FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, cons
 
 	// Invoke event
 	InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
+
+	// Repaint
+	Repaint();
 
 	m_CaretBlinkStart = FSystem::GetTime();
 
@@ -228,6 +235,9 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 	// Invoke event
 	InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
+	// Repaint
+	Repaint();
+
 	m_CaretBlinkStart = FSystem::GetTime();
 
 	return true;
@@ -271,6 +281,8 @@ void FTextBox::SetCaretPosition(int Position)
 
 	if (!m_bDoSelect)
 		m_SelectionStart = m_CaretPosition;
+
+	Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -281,6 +293,8 @@ void FTextBox::RemoveSelection()
 {
 	m_bDoSelect = false;
 	m_SelectionStart = m_CaretPosition;
+
+	Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -313,6 +327,7 @@ void FTextBox::SetText(const FString& Text)
 
 	RemoveSelection();
 	SetCaretPosition(m_Text.GetLength());
+	Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -325,6 +340,7 @@ void FTextBox::InsertText(const FString& Text)
 	m_Text.InsertAt(m_CaretPosition, Text);
 	m_CachedDesiredSize.MarkDirty();
 	SetCaretPosition(m_CaretPosition + Text.GetLength());
+	Repaint();
 }
 
 // ----------------------------------------------------------------

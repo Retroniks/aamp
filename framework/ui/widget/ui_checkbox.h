@@ -44,7 +44,7 @@ public:
 	// Set event to trigger when status is changed
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Set current status
-	void SetStatus(LStatus Status) { m_Status = Status; }
+	void SetStatus(LStatus Status);
 	// Returns the current status
 	LStatus GetStatus() const { return m_Status; }
 
@@ -52,6 +52,6 @@ private:
 	LStatus m_Status;
 	FString m_Text;
 	FStringHash m_Event;
-	
+
 	mutable FCachedDesiredSize m_CachedDesiredSize;
 };

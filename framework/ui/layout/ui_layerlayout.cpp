@@ -34,7 +34,10 @@ void FLayer::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	{
 		FTime TimeSinceOpen = m_AddedTime;
 		if (TimeSinceOpen < 0.2 && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
+		{
 			Color.SetAlphaF32(fp32(TimeSinceOpen) * 5.0f);
+			Repaint(); // Keep repainting
+		}
 
 		pCanvas->PushColor(Color);
 	}

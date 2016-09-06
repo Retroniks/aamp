@@ -71,6 +71,8 @@ public:
 	FUserInterface* GetUserInterface() const { return m_pUI; }
 	// Returns true if widget currently is arranged in a user interface
 	bool IsArranged() const { return m_pUI != nullptr; }
+	// Compare used for repainting
+	bool FArrangedWidget::operator != (const FArrangedWidget&) const;
 
 private:
 	FWidget* m_pWidget;
@@ -172,7 +174,7 @@ public:
 	// Invoke event
 	bool InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWidgetEvent* pEvent);
 	// Invalidate rectangle
-	void InvalidateRect() const;
+	void Repaint() const;
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_DefaultStyleName = Style; }

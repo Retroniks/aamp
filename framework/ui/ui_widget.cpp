@@ -25,7 +25,6 @@ FArrangedWidget::FArrangedWidget(FWidget* pWidget) : m_pWidget(pWidget), m_pUI(n
 // ----------------------------------------------------------------
 FArrangedWidget::~FArrangedWidget()
 {
-	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -34,8 +33,8 @@ FArrangedWidget::~FArrangedWidget()
 // ----------------------------------------------------------------
 void FArrangedWidget::Clear()
 {
-	for (int i = 0; i < m_Children.GetNum(); i++)
-		m_Children[i]->m_ArrangedWidget.Clear();
+	//for (int i = 0; i < m_Children.GetNum(); i++)
+	//	m_Children[i]->m_ArrangedWidget.Clear();
 
 	m_pUI = nullptr;
 	m_Parent.Reset();
@@ -48,12 +47,17 @@ void FArrangedWidget::Clear()
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
 {
+	FArrangedWidget Previous = *this;
+
 	Clear();
 
 	m_pUI = pUI;
 	m_Rect = Rect;
 
 	Root->OnArrange(pStyleSheet, pTextProcessor, *this);
+
+	if (*this != Previous)
+		m_pUI->RepaintRect(Rect);
 }
 
 // ----------------------------------------------------------------
@@ -64,11 +68,13 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 {
  	F_ASSERT(Child != nullptr);
 
-	FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
+	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
 		FArrangedWidget& rArrangedChild = Child->m_ArrangedWidget;
+		FArrangedWidget Previous = rArrangedChild;
+
 		rArrangedChild.Clear();
 		rArrangedChild.m_pUI = m_pUI;
 		rArrangedChild.m_Rect = AlignedRect;
@@ -77,6 +83,9 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 		m_Children.PushBack(Child);
 
 		Child->OnArrange(pStyleSheet, pTextProcessor, rArrangedChild);
+
+		if (rArrangedChild != Previous)
+			m_pUI->RepaintRect(Rect);
 	}
 }
 
@@ -87,6 +96,20 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 {
 	return m_pWidget->GetContentRect(pStyleSheet, m_Rect);
+}
+
+// ----------------------------------------------------------------
+// Function:	operator !=
+// Description: N/A
+// ----------------------------------------------------------------
+bool FArrangedWidget::operator != (const FArrangedWidget& Other) const
+{
+	return
+		m_pUI != Other.m_pUI ||
+		m_pWidget != Other.m_pWidget ||
+		m_Parent != Other.m_Parent ||
+		m_Rect != Other.m_Rect ||
+		m_Children != Other.m_Children;
 }
 
 // ----------------------------------------------------------------
@@ -307,15 +330,13 @@ bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWi
 }
 
 // ----------------------------------------------------------------
-// Function:	InvalidateRect
+// Function:	Repaint
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::InvalidateRect() const
+void FWidget::Repaint() const
 {
 	if (IsArranged())
-	{
-		m_ArrangedWidget.GetUserInterface()->InvalidateRect(m_ArrangedWidget.GetRect());
-	}
+		GetUserInterface()->RepaintRect(m_ArrangedWidget.GetRect());
 }
 
 // ----------------------------------------------------------------
@@ -479,6 +500,5 @@ const FArrangedWidget& FWidget::GetArranged() const
 // ----------------------------------------------------------------
 FUserInterface* FWidget::GetUserInterface() const
 {
-	F_ASSERT(IsArranged());
-	return m_ArrangedWidget.GetUserInterface();
+	return GetArranged().GetUserInterface();
 }

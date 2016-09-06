@@ -15,7 +15,7 @@
 #include "ui_stylesheet.h"
 #include "ui.h"
 
-const int UI_INVALIDATE_FRAMES	= 3;
+const int UI_REPAINT_FRAMES		= 3; // Support triple buffered swap chains
 const int UI_THREAD_POOL_SIZE	= 2;
 
 // ----------------------------------------------------------------
@@ -44,11 +44,11 @@ public:
 FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 {
 	m_ThreadId = FSystem::GetCallingThreadId();
-	m_InvalidatedFrameCounter = 0;
+	m_DirtyRectFrameCounter = 0;
 	m_DoubleClickTimer = 0.0f;
 	m_bCanBeginDrag = false;
 
-	InvalidateScreen();
+	RepaintScreen();
 }
 
 // ----------------------------------------------------------------
@@ -173,6 +173,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	F_PROFILER_SCOPE();
 
 	pCanvas->PushViewport(Viewport);
+	pCanvas->PushViewport(m_DirtyRect);
 
 	// Paint arranged widgets
 	PaintRecursively(pStyleSheet, m_RootWidget, pCanvas);
@@ -198,32 +199,32 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	//}
 
 	pCanvas->PopViewport();
+	pCanvas->PopViewport();
 
 	// Clear invalidated rects
-	if (m_InvalidatedFrameCounter > 0)
-	{
-		if (--m_InvalidatedFrameCounter == 0)
-			m_InvalidatedRects.Clear();
-	}
+	if (m_DirtyRectFrameCounter > 0)
+		m_DirtyRectFrameCounter--;
+	else
+		m_DirtyRect.Invalidate();
 }
 
 // ----------------------------------------------------------------
-// Function:	InvalidateRect
+// Function:	RepaintRect
 // Description: N/A
 // ----------------------------------------------------------------
-void FUserInterface::InvalidateRect(const FCanvasRect& Rect)
+void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 {
-	m_InvalidatedRects.PushBack(Rect);
-	m_InvalidatedFrameCounter = UI_INVALIDATE_FRAMES;
+	m_DirtyRect.Union(Rect);
+	m_DirtyRectFrameCounter = UI_REPAINT_FRAMES;
 }
 
 // ----------------------------------------------------------------
-// Function:	InvalidateScreen
+// Function:	RepaintScreen
 // Description: N/A
 // ----------------------------------------------------------------
-void FUserInterface::InvalidateScreen()
+void FUserInterface::RepaintScreen()
 {
-	InvalidateRect(FCanvasRect(F_INT32_MIN, F_INT32_MIN, F_INT32_MAX, F_INT32_MAX));
+	RepaintRect(FCanvasRect(F_INT32_MIN, F_INT32_MIN, F_INT32_MAX, F_INT32_MAX));
 }
 
 // ----------------------------------------------------------------
@@ -468,8 +469,8 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor
 
 	for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 	{
-		ivec2 DesiredSize = m_DragWidgets[i]->GetDesiredSize(pStyleSheet, pTextProcessor, Viewport.GetDimensions());
-		FCanvasRect Rect = FCanvasRect::SizeConstruct(m_MousePosition - m_DragWidgetOffsets[i], DesiredSize);
+		const ivec2 DesiredSize = m_DragWidgets[i]->GetDesiredSize(pStyleSheet, pTextProcessor, Viewport.GetDimensions());
+		const FCanvasRect Rect = FCanvasRect::SizeConstruct(m_MousePosition - m_DragWidgetOffsets[i], DesiredSize);
 
 		rArrangedRoot.ArrangeChild(pStyleSheet, pTextProcessor, m_DragWidgets[i], Rect);
 	}
@@ -488,7 +489,7 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 	if (WidgetStyle.m_ShadowBrushName)
 		pStyleSheet->PaintBrush(pCanvas, WidgetStyle.m_ShadowBrushName, WidgetRect);
 
-	if (IsRectInvalidiated(ArrangedWidget.GetRect()))
+	if (m_DirtyRect.Overlaps(WidgetRect))
 	{
 		const bool bNoClip = pWidget->GetFlags().IsSet(FWidget::FLAG_NO_CLIP);
 
@@ -511,7 +512,7 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 		pWidget->OnPostPaintChildren(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
 
 		if (!bNoClip)
-		pCanvas->PopViewport();
+			pCanvas->PopViewport();
 	}
 }
 
@@ -798,22 +799,6 @@ void FUserInterface::HandleDrop()
 	}
 
 	m_DragWidgets.Clear();
-}
-
-// ----------------------------------------------------------------
-// Function:	IsRectInvalidiated
-// Description: N/A
-// ----------------------------------------------------------------
-bool FUserInterface::IsRectInvalidiated(const FCanvasRect& Rect)
-{
-	return true; // Until fixed
-	for (int i = m_InvalidatedRects.GetNum(); i--;)
-	{
-		if (m_InvalidatedRects[i].Overlaps(Rect))
-			return true;
-	}
-
-	return false;
 }
 
 // ----------------------------------------------------------------

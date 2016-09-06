@@ -192,7 +192,11 @@ bool FMenuItem::Construct(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 bool FMenuItem::OnMouseMove(const FInputState&)
 {
-	m_bHovered = true;
+	if (!m_bHovered)
+	{
+		Repaint();
+		m_bHovered = true;
+	}
 	return true;
 }
 
@@ -202,6 +206,7 @@ bool FMenuItem::OnMouseMove(const FInputState&)
 // ----------------------------------------------------------------
 void FMenuItem::OnMouseLeave(const FInputState&)
 {
+	Repaint();
 	m_bHovered = false;
 }
 
@@ -373,6 +378,7 @@ void FMenuBarItem::OnMouseEnter(const FInputState&)
 {
 	FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
 	InvokeEvent(MenuBarItemHoverEvent, pEvent);
+	Repaint();
 
 	m_bHovered = true;
 }
@@ -383,6 +389,8 @@ void FMenuBarItem::OnMouseEnter(const FInputState&)
 // ----------------------------------------------------------------
 void FMenuBarItem::OnMouseLeave(const FInputState&)
 {
+	Repaint();
+
 	m_bHovered = false;
 }
 
@@ -424,7 +432,7 @@ void FMenuBarItem::OpenMenu(FUserInterface* pUI)
 	//F_ASSERT(m_OpenMenu == nullptr);
 
 	FSharedPtr<FLayerLayout> Layer = FLayerLayout::FindParentLayerLayout(pUI, GetThis());
-	
+
 	// Open menu
 	FSharedPtr<FMenu> Menu = FMenu::New(pUI, m_MenuLayout);
 	Menu->Open(Layer, GetThis());

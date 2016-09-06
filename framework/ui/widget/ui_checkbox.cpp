@@ -76,15 +76,28 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 }
 
 // ----------------------------------------------------------------
+// Function:	SetStatus
+// Description: N/A
+// ----------------------------------------------------------------
+void FCheckBox::SetStatus(LStatus Status)
+{
+	if (Status != m_Status)
+	{
+		m_Status = Status;
+		Repaint();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
 bool FCheckBox::OnMouseClick(const FInputState&, int Button)
 {
 	if (m_Status == STATUS_CHECKED)
-		m_Status = STATUS_UNCHECKED;
+		SetStatus(STATUS_UNCHECKED);
 	else
-		m_Status = STATUS_CHECKED;
+		SetStatus(STATUS_CHECKED);
 
 	InvokeEvent(m_Event, new LEventClass(m_Status));
 

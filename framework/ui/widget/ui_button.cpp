@@ -121,7 +121,7 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 			break;
 	}
 
-	InvalidateRect();
+	Repaint();
 
 	return true;
 }
@@ -147,7 +147,7 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 		break;
 	}
 
-	InvalidateRect();
+	Repaint();
 
 	return true;
 }
@@ -162,7 +162,7 @@ void FButton::OnMouseLeave(const FInputState&)
 	{
 		m_Status = STATUS_UP;
 
-		InvalidateRect();
+		Repaint();
 	}
 }
 

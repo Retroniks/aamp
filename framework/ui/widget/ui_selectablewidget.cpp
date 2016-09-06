@@ -120,6 +120,19 @@ void FSelectableWidget::SelectFromMouseEvent(FUserInterface* pUI, const FInputSt
 }
 
 // ----------------------------------------------------------------
+// Function:	SetSelectedFlag
+// Description: N/A
+// ----------------------------------------------------------------
+void FSelectableWidget::SetSelectedFlag(bool bSelected)
+{
+	if (bSelected != m_bSelected)
+	{
+		m_bSelected = bSelected;
+		Repaint();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	Select
 // Description: N/A
 // ----------------------------------------------------------------

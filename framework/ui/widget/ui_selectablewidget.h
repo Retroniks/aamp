@@ -104,7 +104,7 @@ protected:
 	// Use by mouse click and release events
 	void SelectFromMouseEvent(FUserInterface*, const FInputState&);
 	// Sets the selected status flag
-	void SetSelectedFlag(bool bSelected) { m_bSelected = bSelected; }
+	void SetSelectedFlag(bool bSelected);
 
 private:
 	FWeakPtr<FClass> m_UserData;

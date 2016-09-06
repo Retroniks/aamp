@@ -197,6 +197,8 @@ void FScrollBar::Scroll(fp32 Amount)
 		m_Speed += Acceleration;
 	else
 		m_Speed *= 0.1f;
+
+	Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -207,7 +209,7 @@ void FScrollBar::SetWindowPosition(int WindowPosition)
 {
 	m_WindowPosition = FClamp(WindowPosition, 0, FMax(0, m_ContentHeight - m_WindowHeight));
 
-	//ArrangedWidget.InvalidateRect();
+	Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -216,17 +218,21 @@ void FScrollBar::SetWindowPosition(int WindowPosition)
 // ----------------------------------------------------------------
 void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight)
 {
-	bool bWindowAtEnd = m_WindowPosition == m_ContentHeight - m_WindowHeight;
+	if (WindowHeight != m_WindowHeight || ContentHeight != m_ContentHeight)
+	{
+		m_WindowHeight = WindowHeight;
+		m_ContentHeight = ContentHeight;
 
-	m_WindowHeight = WindowHeight;
-	m_ContentHeight = ContentHeight;
+		// If the window is at the end, keep it that way
+		const bool bWindowAtEnd = m_WindowPosition == m_ContentHeight - m_WindowHeight;
+		if (bWindowAtEnd)
+			m_WindowPosition = FMax(0, ContentHeight - m_WindowHeight);
+		else
+			m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, ContentHeight - m_WindowHeight));
 
-	// If the window is at the end, keep it that way
-	if (bWindowAtEnd)
-		m_WindowPosition = FMax(0, ContentHeight - m_WindowHeight);
-	else
-		m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, ContentHeight - m_WindowHeight));
-}		
+		Repaint();
+	}
+}
 
 // ----------------------------------------------------------------
 // Function:	GetWindowPosition
@@ -263,7 +269,7 @@ void FScrollBarVertical::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 
 	if (m_Speed > SCROLL_DEADZONE)
 		ThumbRect.MoveTopEdge(FMath::RoundInt(m_Speed*-SCROLL_STICKINESS));
-	else if (m_Speed < -SCROLL_DEADZONE) 
+	else if (m_Speed < -SCROLL_DEADZONE)
 		ThumbRect.MoveBottomEdge(FMath::RoundInt(m_Speed*-SCROLL_STICKINESS));
 
 	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.BACKGROUND", Rect);

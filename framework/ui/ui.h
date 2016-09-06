@@ -35,9 +35,9 @@ public:
 	// Update and paint
 	void UpdateAndPaint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Invalidate a screen-space rectangle to force a repaint of that particular area
-	void InvalidateRect(const FCanvasRect&);
+	void RepaintRect(const FCanvasRect&);
 	// Invalidate entire screen to force a repaint of everything
-	void InvalidateScreen();
+	void RepaintScreen();
 	// Invoke event
 	bool InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event);
 
@@ -127,14 +127,10 @@ private:
 	FSharedPtr<FWidget> FindHoveredWidgetHelper(const FWidget*);
 
 private:
-	// Returns true if the
-	bool IsRectInvalidiated(const FCanvasRect&);
-
-private:
 	// Loaded layouts
 	FMap<FStringHash, FPropertyMapStringKey> m_Layouts;
-	// List of all dirty rectangles
-	FArrayPOD<FCanvasRect> m_InvalidatedRects;
+	// Combined dirty rectangles
+	FCanvasRect m_DirtyRect;
 	// Queued events from other threads
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
 	// Mutex for the queue aboive
@@ -164,7 +160,7 @@ private:
 	// Thread ID
 	FThreadId m_ThreadId;
 	// Dirty rect clear counter
-	int m_InvalidatedFrameCounter;
+	int m_DirtyRectFrameCounter;
 	// Double click timer
 	fp32 m_DoubleClickTimer;
 	// True if drag and drop should can be started
