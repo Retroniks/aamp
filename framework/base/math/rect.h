@@ -126,6 +126,8 @@ public:
 	void operator -= (const LVec2& Offset) { m_Left -= Offset[0]; m_Top -= Offset[1]; m_Right -= Offset[0]; m_Bottom -= Offset[1]; }
 	// Returns true if the rects are equal
 	bool operator == (const FRect<T>& Rect) const { return m_Top == Rect.m_Top && m_Left == Rect.m_Left && m_Right == Rect.m_Right && m_Bottom == Rect.m_Bottom; }
+	// Returns true if the rects are not equal
+	bool operator != (const FRect<T>& Rect) const { return !(*this == Rect); }
 
 //private:
 	T m_Left;
