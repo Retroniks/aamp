@@ -308,7 +308,17 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		pModuleInfo->m_Format = "MultiTracker Module (MTM)";
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
 		pModuleInfo->m_Name.Trim();
-		pModuleInfo->m_Comment.Trim();
+
+		// Comment is in rows of 40 characters including a null termination
+		// Replace null termination with a line break
+		for (int i = 39; i < pModuleInfo->m_Comment.GetLength(); i += 40)
+		{
+			F_ASSERT(pModuleInfo->m_Comment[i] == 0);
+			pModuleInfo->m_Comment[i] = '\n';
+		}
+
+		// Replace remaining null terminators with spaces
+		pModuleInfo->m_Comment.Replace(FString("\0", 1), " ");
 	}
 
 	return true;
