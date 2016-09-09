@@ -140,7 +140,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 						{
 							// Line break
 							bLineBreak = true;
-							// Ignore leading word-wrap glyphs (sush as space)
+							// Ignore leading word-wrap glyphs (such as space)
 							bIgnoreWordWrapGlyphs = true;
 						}
 					}
@@ -215,8 +215,8 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 			bIgnoreLine = false;
 			nLines++;
 
-			// Abort if we have went passed the layout rect
-			if (pLayoutRect && PenY > pLayoutRect->GetHeight())
+			// Abort if we have went passed the layout rect, but not if we are measuring
+			if (pTextGeometry && pLayoutRect && PenY > pLayoutRect->GetHeight())
 				break;
 		}
 	}
