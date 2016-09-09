@@ -264,8 +264,7 @@
 	},
 	"MainFrame.Comment":
 	{
-		"Font": "FixedSys",
-		"TextStyle": "+wordwrap"
+		"Font": "FixedSys"
 	},
 
 	//

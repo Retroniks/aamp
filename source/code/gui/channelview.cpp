@@ -49,7 +49,7 @@ void AChannelView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 	if (m_pPlayer->IsPlaying())
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const FModuleFlowState& FlowState = m_pPlayer->GetFlow();
+		//const FModuleFlowState& FlowState = m_pPlayer->GetFlow();
 		const int nChannels = m_pPlayer->GetNumChannels();
 
 		FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(32, 128);

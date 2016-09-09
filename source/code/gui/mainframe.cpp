@@ -81,11 +81,6 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 	FSharedPtr<AChannelView> ChannelView = FindChild("MainFrame.ChannelView");
 	ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
 
-
-	// TEMP
-	m_Playlist.Load("z:/media/modules/fasttracker 2/xcerx/*", true);
-	RefreshPlaylistView();
-
 	return true;
 }
 
