@@ -137,7 +137,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	{
 		FString Name(MODSample.m_aName, sizeof(MODSample.m_aName));
 		Name.Trim();
-		pInfo->m_SampleList.PushBack(Name);
+		pInfo->m_InstrumentNames.PushBack(Name);
 	}
 
 	// Allocate sample
@@ -370,7 +370,7 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(aSongName, sizeof(aSongName));
 		pModuleInfo->m_Format = nSamples == 15 ? "MOD (15 samples)" : "MOD (31 samples)";
-		pModuleInfo->m_Comment = "N/A";
+		pModuleInfo->m_Comment = "";
 		pModuleInfo->m_TrackerName = nSamples == 15 ? "The Ultimate SoundTracker" : FString(aSignature, 4);
 
 		pModuleInfo->m_Name.Trim();

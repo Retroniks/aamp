@@ -307,7 +307,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 	{
 		FString Name(XMInstrument.m_aName, sizeof(XMInstrument.m_aName));
 		Name.Trim();
-		pInfo->m_SampleList.PushBack(Name);
+		pInfo->m_InstrumentNames.PushBack(Name);
 	}
 
 	// Read samples

@@ -135,7 +135,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 		{
 			FString Name(S3MSample.m_aName, sizeof(S3MSample.m_aName));
 			Name.Trim();
-			pInfo->m_SampleList.PushBack(Name);
+			pInfo->m_InstrumentNames.PushBack(Name);
 		}
 
 		// Allocate sample
@@ -491,7 +491,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "Scream Tracker 3";
-		pModuleInfo->m_Comment = "N/A";
+		pModuleInfo->m_Comment = "";
 		pModuleInfo->m_Name.Trim();
 
 		switch (Header.m_CreatedWith >> 12)

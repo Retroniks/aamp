@@ -17,14 +17,14 @@ class FInputStream;
 
 // ----------------------------------------------------------------
 // Class:		FModuleInfo
-// Description: Optional Module Information
+// Description: Optional module information
 // ----------------------------------------------------------------
 struct FModuleInfo
 {
 	FString m_Name;
 	FString m_Comment;
 	FString m_TrackerName;
-	FArray<FString> m_SampleList;
+	FArray<FString> m_InstrumentNames;
 	FStaticString m_Format;
 };
 

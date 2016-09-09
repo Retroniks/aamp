@@ -39,7 +39,7 @@ bool FModuleSong::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		pModuleInfo->m_Name.Clear();
 		pModuleInfo->m_Comment.Clear();
 		pModuleInfo->m_TrackerName.Clear();
-		pModuleInfo->m_SampleList.Clear();
+		pModuleInfo->m_InstrumentNames.Clear();
 		pModuleInfo->m_Format = "";
 	}
 

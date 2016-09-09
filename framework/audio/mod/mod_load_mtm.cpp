@@ -82,7 +82,7 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	{
 		FString Name(MTMSample.m_aName, sizeof(MTMSample.m_aName));
 		Name.Trim();
-		pInfo->m_SampleList.PushBack(Name);
+		pInfo->m_InstrumentNames.PushBack(Name);
 	}
 
 	if (MTMSample.m_Attribute & MTM_SAMPLE_ATTRIBUTE_16BIT)
