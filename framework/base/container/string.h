@@ -124,6 +124,8 @@ public:
 
 	// Remove leading and trailing whitespaces
 	void Trim();
+	// Remove trailing whitespaces
+	void TrimTrailing();
 	// Set zero-length string
 	void Clear();
 	// Tries to reduce the capacity to avoid wasting storage
