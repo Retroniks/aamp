@@ -72,7 +72,7 @@ public:
 	// Returns true if widget currently is arranged in a user interface
 	bool IsArranged() const { return m_pUI != nullptr; }
 	// Compare used for repainting
-	bool FArrangedWidget::operator != (const FArrangedWidget&) const;
+	bool operator != (const FArrangedWidget&) const;
 
 private:
 	FWidget* m_pWidget;

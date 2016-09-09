@@ -56,6 +56,7 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 
 	Root->OnArrange(pStyleSheet, pTextProcessor, *this);
 
+	// Repaint if the arranged widget has changed
 	if (*this != Previous)
 		m_pUI->RepaintRect(Rect);
 }
@@ -84,6 +85,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 		Child->OnArrange(pStyleSheet, pTextProcessor, rArrangedChild);
 
+		// Repaint if the arranged widget has changed
 		if (rArrangedChild != Previous)
 			m_pUI->RepaintRect(Rect);
 	}
