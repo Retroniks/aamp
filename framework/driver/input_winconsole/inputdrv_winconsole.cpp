@@ -96,7 +96,7 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 	{
 		FInputEvent Event;
 
-		if (FStringTools::IsGraph(Char) || FStringTools::IsSpace(Char))
+		if (FStringTools::IsPrint(Char))
 		{
 			Event.ConstructTextEvent(0, Char);
 			m_State->AddEvent(Event);
