@@ -26,12 +26,30 @@
 const FString F_STRING_EMPTY;
 
 // ----------------------------------------------------------------
+// Function:	IsPrint
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsPrint(int Char)
+{
+	return Char >= 0 && Char < 256 && isprint(Char) != 0;
+}
+
+// ----------------------------------------------------------------
 // Function:	IsGraph
 // Description: N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsGraph(int Char)
 {
 	return Char >= 0 && Char < 256 && isgraph(Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsSpace
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsSpace(int Char)
+{
+	return isspace(Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -44,21 +62,21 @@ bool FStringTools::IsAlpha(int Char)
 }
 
 // ----------------------------------------------------------------
-// Function:	IsSpace
-// Description: N/A
-// ----------------------------------------------------------------
-bool FStringTools::IsSpace(int Char)
-{
-	return Char == ' ' || Char == '\t';
-}
-
-// ----------------------------------------------------------------
 // Function:	IsNumeric
 // Description: N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsNumeric(int Char)
 {
 	return isdigit(Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlphanumeric
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsAlphanumeric(int Char)
+{
+	return isalpha(Char) != 0 || isdigit(Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -397,16 +415,16 @@ bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
 
 	const char *mp = nullptr;
 	const char *cp = nullptr;
- 
-	while (*pString) 
+
+	while (*pString)
 	{
-		if (*pPattern == '*') 
+		if (*pPattern == '*')
 		{
-			if (!*++pPattern) 
+			if (!*++pPattern)
 				return true;
 			mp = pPattern;
 			cp = pString + 1;
-		} 
+		}
 		else if (*pPattern == '?' || *pPattern == *pString)
 		{
 			pPattern++;
@@ -414,16 +432,16 @@ bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
 		}
 		else if (!cp)
 			return false;
-		else 
+		else
 		{
 			pPattern = mp;
 			pString = cp++;
 		}
 	}
- 
+
 	while (*pPattern == '*')
 		pPattern++;
- 
+
 	return !*pPattern;
 }
 
@@ -658,7 +676,7 @@ void FString::InsertAt(int Index, int Char)
 void FString::InsertAt(int Index, const FString& Text)
 {
 	const int Length = Text.GetLength();
-	
+
 	for (int i = 0; i < Length; i++)
 		m_Array.InsertAt(Index + i, Text[i]);
 }
@@ -918,6 +936,8 @@ int FString::FindReverse(char Char, int Start) const
 // ----------------------------------------------------------------
 bool FString::Replace(const FString& Replace, const FString& With)
 {
+	F_ASSERT(Replace.IsNonEmpty());
+
 	bool bReplaced = false;
 	int Position = 0;
 

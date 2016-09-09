@@ -27,14 +27,18 @@ enum
 class FStringTools
 {
 public:
-	// Returns true if the parameter is any printable character other than a space
+	// Returns true if the parameter is any printable character including space
+	static bool IsPrint(int Char);
+	// Returns true if the parameter is any printable character not including whitespace
 	static bool IsGraph(int Char);
-	// Returns true if the parameter is a alphabetic character
-	static bool IsAlpha(int Char);
 	// Returns true if the parameter is a whitespace space character, including tab
 	static bool IsSpace(int Char);
+	// Returns true if the parameter is a alphabetic character
+	static bool IsAlpha(int Char);
 	// Returns true if the parameter is a numeric character
 	static bool IsNumeric(int Char);
+	// Returns true if the parameter is a alphabetic or numeric character
+	static bool IsAlphanumeric(int Char);
 	// Returns true if the parameter is an uppercase alphabetic letter
 	static bool IsUpper(int Char);
 	// Returns true if the parameter is an lowercase alphabetic letter
@@ -118,7 +122,7 @@ public:
 	// Destruct string
 	~FString();
 
-	// Remove heading and trailing spaces/tabs
+	// Remove leading and trailing whitespaces
 	void Trim();
 	// Set zero-length string
 	void Clear();
