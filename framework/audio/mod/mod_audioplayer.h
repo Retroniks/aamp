@@ -69,6 +69,8 @@ public:
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
+	// Returns the number of channels in the current module
+	int GetNumChannels() const { return m_ChannelInfos.GetNum(); }
 	// Returns channel info for the specified channel
 	LChannelInfo GetChannelInfo(int i) const;
 	// Returns the last flow state

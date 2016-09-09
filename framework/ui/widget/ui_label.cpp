@@ -42,7 +42,7 @@ void FLabel::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	
+
 	pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet));
 }
 
@@ -54,6 +54,8 @@ void FLabel::SetText(const FString& Text)
 {
 	m_Text = Text;
 	m_CachedDesiredSize.MarkDirty();
+
+	Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -67,7 +69,7 @@ ivec2 FLabel::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcesso
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet) || (TextStyle & F_TEXTSTYLE_WORDWRAP))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, TextStyle, &LayoutSize);
+		const ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, TextStyle, &LayoutSize);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
 	}

@@ -65,7 +65,7 @@ void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	}
 
 	// Paint highlight
-	if (bFocused)
+	if (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	// Paint text
