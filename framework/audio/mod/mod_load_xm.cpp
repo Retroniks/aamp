@@ -629,6 +629,8 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		pModuleInfo->m_TrackerName = FString(Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_TrackerName.Trim();
+		pModuleInfo->m_Comment.Replace("\r", "\n");
+		pModuleInfo->m_Comment.TrimTrailing();
 	}
 
 	return true;

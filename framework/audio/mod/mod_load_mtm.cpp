@@ -319,6 +319,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 
 		// Replace remaining null terminators with spaces
 		pModuleInfo->m_Comment.Replace(FString("\0", 1), " ");
+		pModuleInfo->m_Comment.TrimTrailing();
 	}
 
 	return true;
