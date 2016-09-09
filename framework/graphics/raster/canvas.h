@@ -67,9 +67,9 @@ public:
 	virtual void PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32&, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a tiled texture with custom texture coordinates
 	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
-	// Paints a streched texture
+	// Paints a stretched texture
 	virtual void PaintTextureStretched(const FCanvasRect& Rect, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
-	// Paints a streched texture with custom texture coordinates
+	// Paints a stretched texture with custom texture coordinates
 	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a rectangle with custom attributes
 	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib) pure;

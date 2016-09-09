@@ -36,7 +36,7 @@ static FColor32 HSVToRGB(const vec3& HSV)
 // Description: N/A
 // ----------------------------------------------------------------
 static vec3 RGBToHSV(const FColor32& Color)
-{ 
+{
 	const fp32 R = Color.GetRedF32();
 	const fp32 G = Color.GetGreenF32();
 	const fp32 B = Color.GetBlueF32();
@@ -50,14 +50,14 @@ static vec3 RGBToHSV(const FColor32& Color)
 	{
 		if (R == Max)
 		{
-			HSV[0] = (G - B) / Chroma; // between yellow & magenta 
+			HSV[0] = (G - B) / Chroma; // between yellow & magenta
 
-			if (HSV[0] < 0.0f) 
+			if (HSV[0] < 0.0f)
 				HSV[0] += 6.0f;
 		}
 		else if (G == Max)
 		{
-			HSV[0] = 2 + (B - R) / Chroma; // between cyan & yellow 
+			HSV[0] = 2 + (B - R) / Chroma; // between cyan & yellow
 		}
 		else //if (B == Max)
 		{
@@ -70,7 +70,7 @@ static vec3 RGBToHSV(const FColor32& Color)
 	else
 	{
 		HSV[0] = 0.0f;
-		HSV[1] = 0.0f; 
+		HSV[1] = 0.0f;
 	}
 
 	HSV[2] = Max;
@@ -237,7 +237,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int B
 	const FCanvasRect& Rect = ArrangedWidget.GetRect();
 
 	ivec2 MousePosition = InputState.GetMousePosition();
-	
+
 	m_bPicking = true;
 	m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
@@ -273,7 +273,7 @@ bool FColorPickerHSVComponent::OnMouseMove(const FInputState& InputState)
 
 		ivec2 MousePosition = InputState.GetMousePosition();
 		MousePosition = ivec2::Clamp(MousePosition, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition());
-		
+
 		m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
 		InvokeEvent(m_Event, new FWidgetEvent);

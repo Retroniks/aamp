@@ -54,7 +54,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 	for (int i = 0; i < nTabs; i++)
 	{
 		FButton* pButton = m_Tabs[i].m_Button;
-		ivec2 DesiredSize = pButton->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
+		const ivec2 DesiredSize = pButton->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 
 		FCanvasRect TabRect = FCanvasRect::SizeConstruct(DesiredSize);
 		TabRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, TabBounds.GetWidth());

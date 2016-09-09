@@ -80,7 +80,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 				iStart = 0;
 			}
 
-			int iEnd = FMin(nChildren, iStart + nVisible);
+			const int iEnd = FMin(nChildren, iStart + nVisible);
 
 			StackHeight = nChildren * ChildHeight;
 

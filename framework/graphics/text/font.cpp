@@ -116,7 +116,7 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
 // ----------------------------------------------------------------
 FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(TypeFace), m_Size(Size)
 {
-	FT_Face& FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
+	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
 
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
 
@@ -139,9 +139,8 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(Type
 // ----------------------------------------------------------------
 bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 {
-	FT_Face& FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
-
-	uint32 iGlyph = FT_Get_Char_Index(FTFace, Char);
+	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
+	const uint32 iGlyph = FT_Get_Char_Index(FTFace, Char);
 
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
 	FT_VERIFY( FT_Load_Glyph(FTFace, iGlyph, FT_LOAD_RENDER) );

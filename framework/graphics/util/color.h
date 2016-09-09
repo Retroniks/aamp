@@ -125,7 +125,7 @@ public:
 		m_B = (uint8)FClamp(int(m_B*s), 0, 255);
 		m_A = (uint8)FClamp(int(m_A*s), 0, 255);
 	}
-	
+
 	// operator *=
 	void operator *= (const FColor32& c) { *this = *this * c; }
 	// operator +=

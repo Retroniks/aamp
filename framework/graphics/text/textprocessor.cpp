@@ -16,7 +16,7 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextS
 {
 	if (pLayoutSize)
 	{
-		FRect<int> LayoutRect = FRect<int>::SizeConstruct(*pLayoutSize);
+		const FRect<int> LayoutRect = FRect<int>::SizeConstruct(*pLayoutSize);
 		return InternalProcess(Text, pFont, TextStyle, &LayoutRect, nullptr, nullptr);
 	}
 	else
