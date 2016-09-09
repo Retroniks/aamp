@@ -32,7 +32,7 @@ public:
 	int Main(int nArgs, const char** ppArgs);
 
 	// Initialize
-	virtual bool Initialize();
+	virtual bool Initialize(int nArgs, const char** ppArgs);
 	// Finalize
 	virtual void Finalize();
 	// Update frame

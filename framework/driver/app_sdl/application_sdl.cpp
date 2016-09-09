@@ -48,7 +48,7 @@ static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool FApplication::Initialize()
+bool FApplication::Initialize(int nArgs, const char** ppArgs)
 {
 	SDL_Init(SDL_INIT_VIDEO);
 #if defined WINDOW_RESIZE_HACK

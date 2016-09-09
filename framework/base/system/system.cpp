@@ -291,5 +291,5 @@ int main(int nArgs, const char** ppArgs)
 #endif
 
 	// Call main
-	return FMain(nArgs, ppArgs);	
+	return FMain(nArgs, ppArgs);
 }
