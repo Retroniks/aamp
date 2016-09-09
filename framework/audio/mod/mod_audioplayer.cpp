@@ -38,8 +38,6 @@ FModuleAudioPlayer::~FModuleAudioPlayer()
 // ----------------------------------------------------------------
 bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSubmixVoice& rSend)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
 	Stop();
 
 	if (!m_Replayer.Load(pModule, ReplayerFlags)) {
@@ -71,8 +69,6 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSu
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::Stop()
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
 	if (m_pSend)
 	{
 		m_pSend->SetCallback(nullptr);
@@ -118,10 +114,11 @@ void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 	m_SampleCounter -= SampleCounterTarget;
 
 	// Render module tick
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	const bool bEndOfSong = !m_Replayer.RenderFrame(m_Frame);
 
 	// Update voices
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
 	for (const FModuleEvent& Event : m_Frame.m_Events)
 	{
 		LChannelInfo& rChannelInfo = m_ChannelInfos[Event.m_iChannel];
