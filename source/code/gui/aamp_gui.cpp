@@ -33,7 +33,7 @@ class FModulePlayerGUIApp : public FApplication
 	F_CLASS_DECLARE(FModulePlayerGUIApp, FApplication);
 
 public:
-	virtual bool Initialize() override;
+	virtual bool Initialize(int nArgs, const char** ppArgs) override;
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
 	virtual void Render(FWindow*, const FStepInfo&) override;
@@ -58,9 +58,9 @@ private:
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModulePlayerGUIApp::Initialize()
+bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 {
-	if (!LSuperClass::Initialize())
+	if (!LSuperClass::Initialize(nArgs, ppArgs))
 		return false;
 
 	// Initialize user interface

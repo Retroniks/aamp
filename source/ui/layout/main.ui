@@ -102,15 +102,30 @@ sequential:
 
 				sequential:
 				{
-					"LayoutTabName": "Channel View",
+					"LayoutTabName": "Channels",
 					"ClassName": "AChannelView",
+					"Style": "MainFrame.ChannelView",
 					"Name": "MainFrame.ChannelView"
 				},
 				sequential:
 				{
-					"LayoutTabName": "Info View",
+					"LayoutTabName": "Comment",
 					"ClassName": "FListView",
-					"Name": "MainFrame.InfoView"
+					"Name": "MainFrame.TextView",
+
+					sequential:
+					{
+						"ClassName": "FLabel",
+						"Style": "MainFrame.Comment",
+						"Name": "MainFrame.Comment",
+						"Text": ""
+					}
+				},
+				sequential:
+				{
+					"LayoutTabName": "Samples",
+					"ClassName": "FListView",
+					"Name": "MainFrame.SampleView"
 				}
 			}
 		}

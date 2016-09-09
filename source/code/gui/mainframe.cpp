@@ -7,6 +7,7 @@
 #include <framework/base/stream/file.h>
 #include <framework/input/inputdrv.h>
 #include <framework/ui/ui.h>
+#include <framework/ui/widget/ui_label.h>
 #include <framework/ui/widget/ui_textbox.h>
 #include <framework/ui/widget/ui_listview.h>
 #include <framework/ui/widget/ui_listwidgets.h>
@@ -74,7 +75,16 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
+	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
+
+	FSharedPtr<AChannelView> ChannelView = FindChild("MainFrame.ChannelView");
+	ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
+
+
+	// TEMP
+	m_Playlist.Load("z:/media/modules/fasttracker 2/xcerx/*", true);
+	RefreshPlaylistView();
 
 	return true;
 }
@@ -333,6 +343,8 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 		FBlockFileReader Reader(m_Playlist.GetSong(iOrder));
 		if (m_Song.Load(Reader, &m_Info))
 		{
+			m_CommentWidget->SetText(m_Info.m_Comment);
+
 			m_Player->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
 			m_AudioDriver->Start();
 		}

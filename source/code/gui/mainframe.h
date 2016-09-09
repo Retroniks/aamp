@@ -13,6 +13,7 @@
 #include "../common/playlist.h"
 #include "channelview.h"
 
+class FLabel;
 class FSelectableWidgetGroup;
 
 // ----------------------------------------------------------------
@@ -51,6 +52,7 @@ private:
 private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
+	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;

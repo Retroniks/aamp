@@ -19,10 +19,14 @@
 		"Filename": "ui/font/segoeui.ttf",
 		"Size": int "11"
 	},
+	"FixedSys":
+	{
+		"Filename": "ui/font/fixedsys.ttf",
+		"Size": int "15"
+	},
 	"Heading":
 	{
-		join: "Default",
-		"Size": int "11"
+		join: "Default"
 	}
 },
 
@@ -252,6 +256,16 @@
 	"MainFrame.Star":
 	{
 		join: "FButton"
+	},
+	"MainFrame.ChannelView":
+	{
+		"Margin": int "8",
+		"Font": "FixedSys"
+	},
+	"MainFrame.Comment":
+	{
+		"Font": "FixedSys",
+		"TextStyle": "+wordwrap"
 	},
 
 	//
