@@ -72,7 +72,9 @@ public:
 	void Align(const FRect<T>& LayoutRect, FRectHorizontalAlign, FRectVerticalAlign, T HorizontalOffset = 0, T VerticalOffset = 0);
 
 	// Uniformly move all edges by the specified offset
-	void Enlarge(T Delta) { m_Left -= Delta; m_Top -= Delta; m_Right += Delta; m_Bottom += Delta; }
+	void Resize(T Delta) { m_Left -= Delta; m_Top -= Delta; m_Right += Delta; m_Bottom += Delta; }
+	// Non-uniformly move all edges by the specified offset
+	void Resize(const LVec2& Delta) { m_Left -= Delta.x; m_Top -= Delta.y; m_Right += Delta.x; m_Bottom += Delta.y; }
 	// Move top edge by the specified offset
 	void MoveTopEdge(T Delta) { m_Top = FMin(m_Top + Delta, m_Bottom); }
 	// Move left edge by the specified offset
