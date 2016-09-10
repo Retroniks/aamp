@@ -62,7 +62,7 @@ const FModuleNote& FModulePattern::GetNote(int Index, int& rCachedIndex) const
 	static FModuleNote EmptyNote;
 
 	// If the caches index is wrong, begin search from 0
-	if (rCachedIndex >= m_Notes.GetNum() || m_Notes[rCachedIndex].m_Index > Index)
+	if (rCachedIndex < 0 || rCachedIndex >= m_Notes.GetNum() || m_Notes[rCachedIndex].m_Index > Index)
 		rCachedIndex = 0;
 
 	// Search for this note

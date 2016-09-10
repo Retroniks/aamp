@@ -45,7 +45,6 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSu
 	}
 
 	m_pSend = &rSend;
-	m_bPlaying = true;
 	m_SampleCounter = 0;
 
 	// Initialize channel info
@@ -75,6 +74,7 @@ void FModuleAudioPlayer::Stop()
 		m_pSend = nullptr;
 	}
 
+	m_Frame = FModuleFrame();
 	m_ChannelInfos.Clear();
 	m_VoiceGroup.Destroy();
 	m_bPlaying = false;
@@ -193,6 +193,8 @@ void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 			F_BREAKPOINT;
 		}
 	}
+
+	m_bPlaying = true;
 
 	// Stop playback if reached end
 	if (bEndOfSong)

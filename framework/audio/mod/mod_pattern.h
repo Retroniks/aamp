@@ -45,7 +45,7 @@ public:
 	void Construct(const FArray<FModuleNote>& Notes, int nRows);
 	// Construct a pattern with no notes
 	void ConstructEmpty(int nRows);
-	// Returns the number of rows 
+	// Returns the number of rows
 	int GetNumRows() const { return m_nRows; }
 	// Returns the note by index
 	const FModuleNote& GetNote(int Index, int& rCachedIndex) const;
