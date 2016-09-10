@@ -13,7 +13,7 @@
 F_CLASS_REGISTER(AChannelView);
 F_CLASS_REGISTER(AChannelWidget);
 
-const char* aNotes[12] = { "C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-" };
+const char* aNotes[12] = { "C-%X", "C#%X", "D-%X", "D#%X", "E-%X", "F-%X", "F#%X", "G-%X", "G#%X", "A-%X", "A#%X", "B-%X" };
 
 const vec3 aColors[64] = {
 	{ 0.0000, 1.0000, 0.0000 }, { 0.0314, 1.0000, 0.0000 }, { 0.0627, 1.0000, 0.0000 }, { 0.0941, 1.0000, 0.0000 },
@@ -55,12 +55,22 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 
 	RemoveAllChildren();
 
-	for (int i = 0; i < pPlayer->GetNumChannels(); i++)
+	for (int i = -1; i < pPlayer->GetNumChannels(); i++)
 	{
 		FSharedPtr<AChannelWidget> ChannelWidget = FClassFactory::Create<AChannelWidget>();
 		ChannelWidget->Initialize(this, i);
 		AddChild(ChannelWidget);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	OnArrange
+// Description: N/A
+// ----------------------------------------------------------------
+void AChannelView::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+{
+	if (m_pPlayer && m_pPlayer->IsPlaying())
+		LSuperClass::OnArrange(pStyleSheet, pTextProcessor, rArrangedWidget);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -82,30 +92,78 @@ void AChannelWidget::Initialize(const AChannelView* pView, int iChannel)
 void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FModuleSong* pSong = m_pView->m_pPlayer->GetSong();
+	const FModuleFlowState& FlowState = m_pView->m_pPlayer->GetFlow();
+	const int FontSize = pFont->GetSize();
 
-	const FModuleAudioPlayer::LChannelInfo ChannelInfo = m_pView->m_pPlayer->GetChannelInfo(m_iChannel);
-	const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 63 + 0.5f);
-	const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 63 + 0.5f);
-
-	m_VolumeL = (m_VolumeL + VolumeL) >> 1;
-	m_VolumeR = (m_VolumeR + VolumeR) >> 1;
-
-	pCanvas->PaintRect(Rect, FColor32(32, 32, 32));
-
-	if (m_VolumeL > 0 || m_VolumeR > 0)
+	// Volume and channel number
+	if (m_iChannel != -1)
 	{
-		FCanvasRect VolumeLRect(0, 0, 16, m_VolumeL);
-		FCanvasRect VolumeRRect(0, 0, 16, m_VolumeR);
+		const FModuleAudioPlayer::LChannelInfo ChannelInfo = m_pView->m_pPlayer->GetChannelInfo(m_iChannel);
+		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 63 + 0.5f);
+		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 63 + 0.5f);
 
-		VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-		VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
+		m_VolumeL = (m_VolumeL + VolumeL) >> 1;
+		m_VolumeR = (m_VolumeR + VolumeR) >> 1;
 
-		pCanvas->PaintComplex(VolumeLRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeL]);
-		pCanvas->PaintComplex(VolumeRRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeR]);
+		pCanvas->PaintRect(Rect, FColor32(32, 32, 32));
+
+		if (m_VolumeL > 0 || m_VolumeR > 0)
+		{
+			FCanvasRect VolumeLRect(0, 0, 12, m_VolumeL);
+			FCanvasRect VolumeRRect(0, 0, 12, m_VolumeR);
+
+			VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
+			VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
+
+			pCanvas->PaintComplex(VolumeLRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeL]);
+			pCanvas->PaintComplex(VolumeRRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeR]);
+		}
+
+		const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;
+		pCanvas->PaintText(Rect, FStringFormat("%.2i", m_iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 	}
 
-	const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;
-	pCanvas->PaintText(Rect, FStringFormat("%.2i", m_iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+	// Notes
+	{
+		FCanvasRect TextRect = Rect;
+		TextRect.MoveTopEdge(FontSize);
+		TextRect.MoveBottomEdge(-64);
+
+		const FModulePattern& Pattern = pSong->GetPattern(FlowState.GetPattern());
+		const int nVisibleRows = TextRect.GetHeight() /	FontSize;
+		const int PlayingRow = FlowState.GetPlayingRow();
+		const int StartRow = FlowState.GetPlayingRow() - nVisibleRows/2;
+		const int EndRow = FlowState.GetPlayingRow() + nVisibleRows/2;
+		const int nRows = Pattern.GetNumRows();
+		const int nChannels = pSong->GetNumChannels();
+
+		for (int i = StartRow; i <= EndRow; i++)
+		{
+			if (i >= 0 && i < nRows)
+			{
+				const FColor32 TextColor = i == PlayingRow ? FColor32(255, 255, 0) : ((i & 7) == 0 ? F_COLOR_WHITE : F_COLOR_GREY);
+
+				if (m_iChannel != -1)
+				{
+					const int iNote = i * nChannels + m_iChannel;
+					const FModuleNote& Note = Pattern.GetNote(iNote, m_NoteCache);
+
+					if (Note.m_NoteNumber >= 0)
+					{
+						if (Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
+							pCanvas->PaintText(TextRect, "^^^", pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+						else
+							pCanvas->PaintText(TextRect, FStringFormat(aNotes[Note.m_NoteNumber % 12], Note.m_NoteNumber / 12), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+					}
+				}
+				else
+					pCanvas->PaintText(TextRect, FStringFormat("%.2X", i), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+			}
+
+			TextRect += ivec2(0, FontSize);
+		}
+	}
 
 	Repaint();
 }
@@ -116,5 +174,5 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 // ----------------------------------------------------------------
 ivec2 AChannelWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	return ivec2(32, 64);
+	return ivec2(24, LayoutSize.y);
 }

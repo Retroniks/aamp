@@ -276,7 +276,7 @@
 	},
 	"AChannelWidget":
 	{
-		"Margin": int "2",
+		"Margin": int "1",
 		"Font": "FixedSys"
 	},
 

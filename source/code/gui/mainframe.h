@@ -36,7 +36,10 @@ public:
 
 private:
 	bool InitializeAudio();
-	void RefreshPlaylistView();
+	void RefreshSongWidgets();
+	void RefreshPlaylistWidget();
+	void Play(FUserInterface*);
+	void Stop(FUserInterface*);
 
 	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_AddFiles(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

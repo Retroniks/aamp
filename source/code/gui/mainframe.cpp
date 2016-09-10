@@ -133,11 +133,36 @@ bool AMainFrame::InitializeAudio()
 }
 
 // ----------------------------------------------------------------
-// Function:	RefreshPlaylistView
+// Function:	RefreshSongWidgets
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::RefreshPlaylistView()
+void AMainFrame::RefreshSongWidgets()
 {
+	GetUserInterface()->LockMutex();
+
+	m_ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
+	m_CommentWidget->SetText(m_Info.m_Comment);
+
+	m_InstrumentsWidget->ClearList();
+	for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
+	{
+		FSharedPtr<FIconStringListWidget> Item = FClassFactory::Create<FIconStringListWidget>();
+		Item->SetText(FStringFormat("%.2X: ", i) + m_Info.m_InstrumentNames[i]);
+		Item->SetStyle("MAINFRAME.INSTRUMENTNAME");
+		m_InstrumentsWidget->AddListItem(Item);
+	}
+
+	GetUserInterface()->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	RefreshPlaylistWidget
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::RefreshPlaylistWidget()
+{
+	GetUserInterface()->LockMutex();
+
 	// Save selection
 	int iSelectedSong = -1;
 	{
@@ -190,6 +215,34 @@ void AMainFrame::RefreshPlaylistView()
 			iSelectedSong = -1;
 		}
 	}
+
+	GetUserInterface()->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	Play
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::Play(FUserInterface* pUI)
+{
+	Stop(pUI);
+
+
+	RefreshSongWidgets();
+}
+
+// ----------------------------------------------------------------
+// Function:	Stop
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::Stop(FUserInterface* pUI)
+{
+	pUI->LockMutex();
+
+	m_ChannelView->RemoveAllChildren();
+	m_Player->Stop();
+
+	pUI->UnlockMutex();
 }
 
 // ----------------------------------------------------------------
@@ -199,7 +252,7 @@ void AMainFrame::RefreshPlaylistView()
 bool AMainFrame::Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Playlist.Clear();
-	RefreshPlaylistView();
+	RefreshPlaylistWidget();
 	return true;
 }
 
@@ -227,7 +280,7 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_RelativePath.IsFilePath())
 	{
 		m_Playlist.Load(Result.m_Path, false);
-		RefreshPlaylistView();
+		RefreshPlaylistWidget();
 		return true;
 	}
 
@@ -257,7 +310,7 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 		FPath Pattern = Result.m_Path;
 		Pattern.SetFilename("*.*");
 		m_Playlist.Load(Pattern, true);
-		RefreshPlaylistView();
+		RefreshPlaylistWidget();
 		return true;
 	}
 
@@ -271,7 +324,7 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 bool AMainFrame::Event_Playlist_AddStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Playlist.LoadStarred();
-	RefreshPlaylistView();
+	RefreshPlaylistWidget();
 	return true;
 }
 
@@ -282,7 +335,7 @@ bool AMainFrame::Event_Playlist_AddStarred(FUserInterface*, const FSharedPtr<FWi
 bool AMainFrame::Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Playlist.Shuffle();
-	RefreshPlaylistView();
+	RefreshPlaylistWidget();
 	return true;
 }
 
@@ -293,7 +346,7 @@ bool AMainFrame::Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidge
 bool AMainFrame::Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Playlist.SortByName();
-	RefreshPlaylistView();
+	RefreshPlaylistWidget();
 	return true;
 }
 
@@ -304,7 +357,7 @@ bool AMainFrame::Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWi
 bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	m_Playlist.SortByFormat();
-	RefreshPlaylistView();
+	RefreshPlaylistWidget();
 	return true;
 }
 
@@ -316,7 +369,7 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 {
 	FSharedPtr<FTextBox> FilterTextBox = Event->GetSource();
 	m_Playlist.Filter(FilterTextBox->GetText());
-	RefreshPlaylistView();
+	RefreshPlaylistWidget();
 	return true;
 }
 
@@ -326,16 +379,13 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Play(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
+	Stop(pUI);
+
 	const FSharedPtr<APlaylistSongWidget>& Selected = m_PlaylistSelectionGroup->GetFirstSelected();
 	if (Selected)
 	{
 		const int iOrder = Selected->m_iOrder;
 
-		pUI->LockMutex();
-		m_ChannelView->RemoveAllChildren();
-		pUI->UnlockMutex();
-
-		m_Player->Stop();
 		m_Playlist.SetPlaying(iOrder);
 
 		FBlockFileReader Reader(m_Playlist.GetSong(iOrder));
@@ -344,19 +394,7 @@ bool AMainFrame::Event_Play(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&
 			m_Player->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
 			m_AudioDriver->Start();
 
-			pUI->LockMutex();
-			m_ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
-			m_CommentWidget->SetText(m_Info.m_Comment);
-
-			m_InstrumentsWidget->ClearList();
-			for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
-			{
-				FSharedPtr<FIconStringListWidget> Item = FClassFactory::Create<FIconStringListWidget>();
-				Item->SetText(FStringFormat("%.2X: ", i) + m_Info.m_InstrumentNames[i]);
-				Item->SetStyle("MAINFRAME.INSTRUMENTNAME");
-				m_InstrumentsWidget->AddListItem(Item);
-			}
-			pUI->UnlockMutex();
+			RefreshSongWidgets();
 		}
 	}
 
@@ -367,9 +405,9 @@ bool AMainFrame::Event_Play(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&
 // Function:	Event_Stop
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Stop(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Player->Stop();
+	Stop(pUI);
 	return true;
 }
 
@@ -382,7 +420,7 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 	if (m_Player->IsPlaying())
 	{
 		m_Playlist.StarPlaying();
-		RefreshPlaylistView();
+		RefreshPlaylistWidget();
 	}
 	return true;
 }

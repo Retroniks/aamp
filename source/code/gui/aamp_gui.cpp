@@ -39,8 +39,6 @@ public:
 	virtual void Render(FWindow*, const FStepInfo&) override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
-	void RefreshPlaylistWidget();
-
 private:
 	void LoadMenus();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
