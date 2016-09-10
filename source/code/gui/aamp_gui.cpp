@@ -81,7 +81,8 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	MainWindowInfo.m_Height = 400;
 	MainWindowInfo.m_Caption = "aamp";
 	MainWindowInfo.m_bResizeable = true;
-	MainWindowInfo.m_GpuContextName = "OpenGLDrv";
+	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGLDrv";
+	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
 	m_MainWindow = CreateWindow(MainWindowInfo);
 
 	// Load shaders
@@ -120,7 +121,7 @@ void FModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 	LSuperClass::Update(StepInfo);
 
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
-	SetMaxFPS(bFocus ? 64 : 32);
+	SetMaxFPS(bFocus ? 65 : 35);
 
 	//FProcessInfo ProcessInfo = FSystem::GetProcessInfo();
 	//FLog::Print("CPU: %i%%, Mem: %iK\n", ProcessInfo.m_CPUUsage, ProcessInfo.m_MemoryUsageKB);

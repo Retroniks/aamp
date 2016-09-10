@@ -104,8 +104,13 @@ sequential:
 				{
 					"LayoutTabName": "Channels",
 					"ClassName": "AChannelView",
-					"Style": "MainFrame.ChannelView",
 					"Name": "MainFrame.ChannelView"
+				},
+				sequential:
+				{
+					"LayoutTabName": "Instruments",
+					"ClassName": "FListView",
+					"Name": "MainFrame.Instruments"
 				},
 				sequential:
 				{
@@ -120,12 +125,6 @@ sequential:
 						"Name": "MainFrame.Comment",
 						"Text": ""
 					}
-				},
-				sequential:
-				{
-					"LayoutTabName": "Samples",
-					"ClassName": "FListView",
-					"Name": "MainFrame.SampleView"
 				}
 			}
 		}

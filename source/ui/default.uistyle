@@ -257,13 +257,26 @@
 	{
 		join: "FButton"
 	},
-	"MainFrame.ChannelView":
-	{
-		"Margin": int "8",
-		"Font": "FixedSys"
-	},
 	"MainFrame.Comment":
 	{
+		"Font": "FixedSys"
+	},
+	"MainFrame.InstrumentName":
+	{
+		"Font": "FixedSys"
+	},
+
+	//
+	// Channel View
+	//
+	"AChannelView":
+	{
+		"Margin": int "4",
+		"Font": "FixedSys"
+	},
+	"AChannelWidget":
+	{
+		"Margin": int "2",
 		"Font": "FixedSys"
 	},
 

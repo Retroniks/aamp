@@ -44,12 +44,12 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:AddFiles", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddFiles>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:AddDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddDirectory>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:AddStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddStarred>(this));
+	m_EventHandler.Register("MainFrame.Playlist:AddStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddStarred>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterType>(this));
-	m_EventHandler.Register("MainFrame.Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this));
+	m_EventHandler.Register("MainFrame.Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this), true);
 	m_EventHandler.Register("MainFrame.Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
 	m_EventHandler.Register("MainFrame.Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 
@@ -76,10 +76,9 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_CommentWidget = FindChild("MainFrame.Comment");
+	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
-
-	FSharedPtr<AChannelView> ChannelView = FindChild("MainFrame.ChannelView");
-	ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
+	m_ChannelView = FindChild("MainFrame.ChannelView");
 
 	return true;
 }
@@ -203,7 +202,7 @@ bool AMainFrame::Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetE
 	RefreshPlaylistView();
 	return true;
 }
-#include <framework/base/system/system.h>
+
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_AddFiles
 // Description: N/A
@@ -213,7 +212,7 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	FDiskBrowser::LOpenParamsIn Parameters;
 	FDiskBrowser::LOpenParamsOut Result;
 
-	FPath ExePath = FSystem::GetInstance().GetInfo().m_ExeDirectoryPath;
+	//FPath ExePath = FSystem::GetInstance().GetInfo().m_ExeDirectoryPath;
 
 	Parameters.m_Layer = FindChild("MainFrame.LayerLayout");
 	//Parameters.m_RootPath = FPath::ConstructDirectory("/");
@@ -325,12 +324,16 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 // Function:	Event_Play
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Play(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
 	const FSharedPtr<APlaylistSongWidget>& Selected = m_PlaylistSelectionGroup->GetFirstSelected();
 	if (Selected)
 	{
 		const int iOrder = Selected->m_iOrder;
+
+		pUI->LockMutex();
+		m_ChannelView->RemoveAllChildren();
+		pUI->UnlockMutex();
 
 		m_Player->Stop();
 		m_Playlist.SetPlaying(iOrder);
@@ -338,10 +341,22 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 		FBlockFileReader Reader(m_Playlist.GetSong(iOrder));
 		if (m_Song.Load(Reader, &m_Info))
 		{
-			m_CommentWidget->SetText(m_Info.m_Comment);
-
 			m_Player->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
 			m_AudioDriver->Start();
+
+			pUI->LockMutex();
+			m_ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
+			m_CommentWidget->SetText(m_Info.m_Comment);
+
+			m_InstrumentsWidget->ClearList();
+			for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
+			{
+				FSharedPtr<FIconStringListWidget> Item = FClassFactory::Create<FIconStringListWidget>();
+				Item->SetText(FStringFormat("%.2X: ", i) + m_Info.m_InstrumentNames[i]);
+				Item->SetStyle("MAINFRAME.INSTRUMENTNAME");
+				m_InstrumentsWidget->AddListItem(Item);
+			}
+			pUI->UnlockMutex();
 		}
 	}
 

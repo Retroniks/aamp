@@ -14,6 +14,7 @@
 #include "channelview.h"
 
 class FLabel;
+class FListView;
 class FSelectableWidgetGroup;
 
 // ----------------------------------------------------------------
@@ -51,7 +52,9 @@ private:
 
 private:
 	FWidgetEventHandler m_EventHandler;
+	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
+	FSharedPtr<FListView> m_InstrumentsWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
 
