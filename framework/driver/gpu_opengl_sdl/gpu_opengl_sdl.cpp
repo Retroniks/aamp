@@ -27,7 +27,7 @@ class FGpuContext_OpenGL_SDL : public FGpuContext_OpenGL
 public:
 	FGpuContext_OpenGL_SDL() : m_pWindow(nullptr), m_pGLContext(nullptr) { }
 
-	virtual bool Create(FWindow*, bool bShare) override;
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override;
 	virtual void Destroy() override;
 	virtual void Activate() override;
 	virtual void Deactivate() override;
@@ -44,7 +44,7 @@ F_CLASS_REGISTER_EX(FGpuContext_OpenGL_SDL, "OpenGLDrv");
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, bool bShare)
+bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
 #if defined F_CONFIG_DEBUG
 	m_bDebugContext = true;
@@ -53,13 +53,13 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, bool bShare)
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
 	if (m_bDebugContext)
-		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG; 
+		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG;
 
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
-	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, bShare);
+	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, Info.m_bShare);
 
 	m_pGLContext = SDL_GL_CreateContext(m_pWindow);
 	if (m_pGLContext == nullptr)
@@ -68,7 +68,9 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, bool bShare)
 		return false;
 	}
 
-	return LSuperClass::Create(pWindow, bShare);
+	SDL_GL_SetSwapInterval(Info.m_SwapInterval);
+
+	return LSuperClass::Create(pWindow, Info);
 }
 
 // ----------------------------------------------------------------

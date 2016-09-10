@@ -8,11 +8,11 @@
 
 #include <framework/base/math/vec2.h>
 #include <framework/base/container/staticstring.h>
+#include <framework/app/window.h>
 #include <framework/driver/devicedriver.h>
 #include "gpu_types.h"
 
 class FString;
-class FWindow;
 class FGpuCommand;
 class FGpuResource;
 
@@ -60,7 +60,7 @@ class FGpuContext : public FDeviceDriver
 
 public:
 	// Create context and optionally share resources with the active context
-	virtual bool Create(FWindow*, bool bShared) pure;
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) pure;
 	// Destroy context
 	virtual void Destroy() pure;
 

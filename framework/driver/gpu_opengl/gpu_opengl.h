@@ -28,7 +28,7 @@ public:
 	FGpuContext_OpenGL();
 	~FGpuContext_OpenGL();
 
-	virtual bool Create(FWindow*, bool bShared) override;
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override;
 	virtual void Destroy() override;
 
 	virtual void Dispatch(const FGpuCommandBufferDesc&) override;

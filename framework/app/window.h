@@ -11,8 +11,27 @@
 #include <framework/base/types/delegate.h>
 #include <framework/base/container/staticstring.h>
 
-class FString;
 class FGpuContext;
+
+// ----------------------------------------------------------------
+// Struct:		FWindowGpuContextInfo
+// Description: N/A
+// ----------------------------------------------------------------
+struct FWindowGpuContextInfo
+{
+	FWindowGpuContextInfo()
+	{
+		m_SwapInterval = 0;
+		m_bShare = false;
+	}
+
+	// Name GPU context class
+	FStringHash m_ClassName;
+	// Default swap interval
+	int m_SwapInterval;
+	// Set to true to share resources with active context
+	bool m_bShare;
+};
 
 // ----------------------------------------------------------------
 // Struct:		FWindowInfo
@@ -27,25 +46,23 @@ struct FWindowInfo
 		m_Height = 720;
 		m_bHidden = false;
 		m_bResizeable = false;
-		m_bShareContext = false;
 	}
 
 	// Window caption
 	FString m_Caption;
-	// Name GPU context class
-	FStringHash m_GpuContextName;
 
 	// Window width
 	int m_Width;
 	// Window height
 	int m_Height;
 
-	// Set to true to share resources with active context
-	bool m_bShareContext;
 	// Window is resizable
 	bool m_bResizeable;
 	// Window is created as hidden
 	bool m_bHidden;
+
+	// GPU context info
+	FWindowGpuContextInfo m_GpuContextInfo;
 };
 
 // ----------------------------------------------------------------
