@@ -484,13 +484,10 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 {
 	const FArrangedWidget& ArrangedWidget = pWidget->GetArranged();
 	const FCanvasRect& WidgetRect = ArrangedWidget.GetRect();
-	const FStyle& WidgetStyle = pWidget->GetStyle(pStyleSheet);
-
-	if (WidgetStyle.m_ShadowBrushName)
-		pStyleSheet->PaintBrush(pCanvas, WidgetStyle.m_ShadowBrushName, WidgetRect);
 
 	if (m_DirtyRect.Overlaps(WidgetRect))
 	{
+		const FStyle& WidgetStyle = pWidget->GetStyle(pStyleSheet);
 		const bool bNoClip = pWidget->GetFlags().IsSet(FWidget::FLAG_NO_CLIP);
 
 		int PaintFlags = 0;
@@ -498,6 +495,9 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 			PaintFlags |= FWidget::PAINTFLAG_FOCUSED;
 		if (m_HoveredWidget.Lock() == pWidget)
 			PaintFlags |= FWidget::PAINTFLAG_HOVERED;
+
+		if (WidgetStyle.m_ShadowBrushName)
+			pStyleSheet->PaintBrush(pCanvas, WidgetStyle.m_ShadowBrushName, WidgetRect);
 
 		if (!bNoClip)
 			pCanvas->PushViewport(WidgetRect);
