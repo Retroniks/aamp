@@ -218,6 +218,10 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 			// Abort if we have went passed the layout rect, but not if we are measuring
 			if (pTextGeometry && pLayoutRect && PenY > pLayoutRect->GetHeight())
 				break;
+
+			// Abort on null termination
+			if (bTerminator)
+				break;
 		}
 	}
 
