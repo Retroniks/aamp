@@ -8,8 +8,30 @@
 
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/layout/ui_flowlayout.h>
+#include <framework/gpu/gpu_attribute.h>
 
 class FModuleAudioPlayer;
+
+// ----------------------------------------------------------------
+// Class:		AChannelView
+// Description: N/A
+// ----------------------------------------------------------------
+class AChannelView : public FFlowLayoutHorizontal
+{
+	F_CLASS_DECLARE(AChannelView, FWidget);
+
+	friend class AChannelWidget;
+
+public:
+	AChannelView();
+
+	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*);
+
+private:
+	const FModuleAudioPlayer* m_pPlayer;
+	const FModuleInfo* m_pInfo;
+	FGpuAttrib m_Attrib;
+};
 
 // ----------------------------------------------------------------
 // Class:		AChannelWidget
@@ -20,33 +42,16 @@ class AChannelWidget : public FWidget
 	F_CLASS_DECLARE(AChannelWidget, FWidget);
 
 public:
-	AChannelWidget() : m_pPlayer(nullptr), m_pInfo(nullptr), m_iChannel(-1) { }
+	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_VolumeL(0), m_VolumeR(0) { }
 
-	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*, int iChannel);
+	void Initialize(const AChannelView*, int iChannel);
 
 	virtual void OnPaint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
-	const FModuleAudioPlayer* m_pPlayer;
-	const FModuleInfo* m_pInfo;
+	const AChannelView* m_pView;
 	int m_iChannel;
-};
-
-// ----------------------------------------------------------------
-// Class:		AChannelView
-// Description: N/A
-// ----------------------------------------------------------------
-class AChannelView : public FFlowLayoutHorizontal
-{
-	F_CLASS_DECLARE(AChannelView, FWidget);
-
-public:
-	AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr) { }
-
-	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*);
-
-private:
-	const FModuleAudioPlayer* m_pPlayer;
-	const FModuleInfo* m_pInfo;
+	mutable int m_VolumeL;
+	mutable int m_VolumeR;
 };

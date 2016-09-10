@@ -7,6 +7,7 @@
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/graphics/renderer/commonprogramconstants.h>
 #include "channelview.h"
 
 F_CLASS_REGISTER(AChannelView);
@@ -33,62 +34,15 @@ const vec3 aColors[64] = {
 	{ 1.0000, 0.0941, 0.0000 }, { 1.0000, 0.0627, 0.0000 }, { 1.0000, 0.0314, 0.0000 }, { 1.0000, 0.0000, 0.0000 }
 };
 
-
 // ----------------------------------------------------------------
-// Function:	Initialize
+// Function:	AChannelView
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelWidget::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo, int iChannel)
+AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr)
 {
-	m_pPlayer = pPlayer;
-	m_pInfo = pInfo;
-	m_iChannel = iChannel;
+	m_Attrib.SetProgram("vu");
+	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_REPLACE);
 }
-
-// ----------------------------------------------------------------
-// Function:	OnPaint
-// Description: N/A
-// ----------------------------------------------------------------
-void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
-{
-	const FModuleAudioPlayer::LChannelInfo ChannelInfo = m_pPlayer->GetChannelInfo(m_iChannel);
-	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-
-	const bool bPlaying = ChannelInfo.m_pVoice && ChannelInfo.m_Volume > 0;
-	const FColor32 TextColor = bPlaying ? F_COLOR_WHITE : F_COLOR_GREY;
-
-	pCanvas->PaintRect(Rect, FColor32(32, 32, 32));
-
-	if (bPlaying)
-	{
-		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 63 + 0.5f);
-		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 63 + 0.5f);
-
-		FCanvasRect VolumeLRect(0, 0, 16, VolumeL);
-		FCanvasRect VolumeRRect(0, 0, 16, VolumeR);
-
-		VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-		VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
-
-		pCanvas->PaintRect(VolumeLRect, aColors[VolumeL], F_GPU_BLENDMODE_REPLACE);
-		pCanvas->PaintRect(VolumeRRect, aColors[VolumeR], F_GPU_BLENDMODE_REPLACE);
-	}
-
-	pCanvas->PaintText(Rect, FStringFormat("%.2i", m_iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-
-	Repaint();
-}
-
-// ----------------------------------------------------------------
-// Function:	CalculateDesiredSize
-// Description: N/A
-// ----------------------------------------------------------------
-ivec2 AChannelWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
-{
-	return ivec2(32, 64);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -104,7 +58,63 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 	for (int i = 0; i < pPlayer->GetNumChannels(); i++)
 	{
 		FSharedPtr<AChannelWidget> ChannelWidget = FClassFactory::Create<AChannelWidget>();
-		ChannelWidget->Initialize(pPlayer, pInfo, i);
+		ChannelWidget->Initialize(this, i);
 		AddChild(ChannelWidget);
 	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	Initialize
+// Description: N/A
+// ----------------------------------------------------------------
+void AChannelWidget::Initialize(const AChannelView* pView, int iChannel)
+{
+	m_pView = pView;
+	m_iChannel = iChannel;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnPaint
+// Description: N/A
+// ----------------------------------------------------------------
+void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+
+	const FModuleAudioPlayer::LChannelInfo ChannelInfo = m_pView->m_pPlayer->GetChannelInfo(m_iChannel);
+	const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 63 + 0.5f);
+	const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 63 + 0.5f);
+
+	m_VolumeL = (m_VolumeL + VolumeL) >> 1;
+	m_VolumeR = (m_VolumeR + VolumeR) >> 1;
+
+	pCanvas->PaintRect(Rect, FColor32(32, 32, 32));
+
+	if (m_VolumeL > 0 || m_VolumeR > 0)
+	{
+		FCanvasRect VolumeLRect(0, 0, 16, m_VolumeL);
+		FCanvasRect VolumeRRect(0, 0, 16, m_VolumeR);
+
+		VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
+		VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
+
+		pCanvas->PaintComplex(VolumeLRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeL]);
+		pCanvas->PaintComplex(VolumeRRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeR]);
+	}
+
+	const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;
+	pCanvas->PaintText(Rect, FStringFormat("%.2i", m_iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+
+	Repaint();
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 AChannelWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	return ivec2(32, 64);
 }
