@@ -80,7 +80,7 @@ public:
 	virtual void PaintRect(const FCanvasRect& Rect, const FColor32&, FGpuBlendMode) override;
 	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32&, FGpuBlendMode) override;
 	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32&, FGpuBlendMode) override;
-	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib) override;
+	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32&) override;
 
 	virtual FTextProcessor& GetTextProcessor() override { return m_TextProcessor; }
 
@@ -92,7 +92,7 @@ private:
 
 	void RenderBatch(FRenderContext*, int iPass, LBatch*, int Priority);
 
-	LBatch* CreateBatch(const FGpuAttrib*);
+	LBatch* CreateBatch(const FGpuAttrib*, const FColor32&);
 	LBatch* CreateBatch(LBatchType, FGpuTexture*, const FColor32&, FGpuBlendMode);
 
 	const FCanvasRect& GetViewport() const { return m_ViewportStack.GetLast(); }

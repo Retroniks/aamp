@@ -72,7 +72,7 @@ public:
 	// Paints a stretched texture with custom texture coordinates
 	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND) pure;
 	// Paints a rectangle with custom attributes
-	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib) pure;
+	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& = F_COLOR_WHITE) pure;
 
 	// Returns text processor instance
 	virtual FTextProcessor& GetTextProcessor() pure;

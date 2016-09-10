@@ -223,7 +223,7 @@ bool FColorPickerHSVComponent::Construct(const FPropertyMapStringKey& Properties
 // ----------------------------------------------------------------
 void FColorPickerHSVComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	FCanvasRect RectUV = FCanvasRect::SizeConstruct(1, 1);
+	const FCanvasRect RectUV = FCanvasRect::SizeConstruct(1, 1);
 	pCanvas->PaintComplex(Rect, RectUV, &m_Attrib);
 }
 
@@ -235,8 +235,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int B
 {
 	const FArrangedWidget& ArrangedWidget = GetArranged();
 	const FCanvasRect& Rect = ArrangedWidget.GetRect();
-
-	ivec2 MousePosition = InputState.GetMousePosition();
+	const ivec2 MousePosition = InputState.GetMousePosition();
 
 	m_bPicking = true;
 	m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());

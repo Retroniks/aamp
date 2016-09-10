@@ -191,9 +191,9 @@ void FDefaultCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanva
 // Function:	PaintComplex
 // Description: N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib)
+void FDefaultCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
 {
-	LBatch* pBatch = CreateBatch(pAttrib);
+	LBatch* pBatch = CreateBatch(pAttrib, Color);
 	AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
 }
 
@@ -395,11 +395,15 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 // Function:	CreateBatch
 // Description: N/A
 // ----------------------------------------------------------------
-FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAttrib)
+FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAttrib, const FColor32& Color)
 {
 	const FCanvasRect& Viewport = GetViewport();
 	const FCanvasLayer Layer = m_LayerStack.GetLast();
 	const int nBatches = m_Batches.GetNum();
+
+	FColor32 FinalColor = Color;
+	if (m_ColorStack.IsNonEmpty())
+		FinalColor *= m_ColorStack.GetLast();
 
 	// Check if last batch can be reused
 	if (nBatches > 0)
@@ -410,6 +414,7 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAtt
 			rBatch.m_Layer == Layer &&
 			rBatch.m_Viewport == Viewport &&
 			rBatch.m_Priority == m_CurrentPriority - 1 &&
+			rBatch.m_Color == FinalColor &&
 			rBatch.m_pCustomAttrib == pCustomAttrib)
 			return &rBatch;
 	}
@@ -426,6 +431,7 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAtt
 	rBatch.m_iFirstVertex = m_Vertices.GetNum();
 	rBatch.m_nIndices = 0;
 	rBatch.m_nVertices = 0;
+	rBatch.m_Color = FinalColor;
 	rBatch.m_pCustomAttrib = pCustomAttrib;
 
 	return &rBatch;
