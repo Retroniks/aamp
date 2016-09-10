@@ -77,11 +77,11 @@ static bool MTM_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	FByteSwapLEtoCPU(MTMSample.m_LoopStart);
 	FByteSwapLEtoCPU(MTMSample.m_LoopEnd);
 
-	// Add sample info
+	// Add instrument info
 	if (pInfo)
 	{
 		FString Name(MTMSample.m_aName, sizeof(MTMSample.m_aName));
-		Name.Trim();
+		Name.TrimTrailing();
 		pInfo->m_InstrumentNames.PushBack(Name);
 	}
 

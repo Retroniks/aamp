@@ -130,11 +130,11 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 			return false;
 		}
 
-		// Add sample info
+		// Add instrument info
 		if (pInfo)
 		{
 			FString Name(S3MSample.m_aName, sizeof(S3MSample.m_aName));
-			Name.Trim();
+			Name.TrimTrailing();
 			pInfo->m_InstrumentNames.PushBack(Name);
 		}
 

@@ -132,11 +132,11 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 	FByteSwapBEtoCPU(MODSample.m_LoopStart);
 	FByteSwapBEtoCPU(MODSample.m_LoopLength);
 
-	// Add sample info
+	// Add instrument info
 	if (pInfo)
 	{
 		FString Name(MODSample.m_aName, sizeof(MODSample.m_aName));
-		Name.Trim();
+		Name.TrimTrailing();
 		pInfo->m_InstrumentNames.PushBack(Name);
 	}
 

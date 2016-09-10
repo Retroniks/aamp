@@ -302,11 +302,11 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 		return false;
 	}
 
-	// Add sample info
+	// Add instrument info
 	if (pInfo)
 	{
 		FString Name(XMInstrument.m_aName, sizeof(XMInstrument.m_aName));
-		Name.Trim();
+		Name.TrimTrailing();
 		pInfo->m_InstrumentNames.PushBack(Name);
 	}
 
