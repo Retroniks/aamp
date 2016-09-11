@@ -54,20 +54,24 @@ bool FGridLayout::Construct(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	const FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
+	const int Top = LayoutRect.GetTop();
+	const int Left = LayoutRect.GetLeft();
 	const int RectWidth = LayoutRect.GetWidth();
 	const int RectHeight = LayoutRect.GetHeight();
-	const int GridWidth = RectWidth / m_nColumns;
-	const int GridHeight = RectHeight / m_nRows;
 
 	for (auto It = m_Children.GetIterator(); It; ++It)
 	{
 		const int GridNumber = It.GetKey();
-		const int GridX = (GridNumber % m_nColumns) * GridWidth + LayoutRect.GetLeft();
-		const int GridY = (GridNumber / m_nColumns) * GridHeight + LayoutRect.GetTop();
+		const int GridColumn = GridNumber % m_nColumns;
+		const int GridRow = GridNumber / m_nColumns;
+		const int GridLeft = Left + GridColumn * RectWidth / m_nColumns;
+		const int GridTop = Top  + GridRow * RectHeight / m_nRows;
+		const int GridRight = Left + (GridColumn + 1) * RectWidth / m_nColumns;
+		const int GridBottom = Top + (GridRow + 1) * RectHeight / m_nRows;
 
-		const FCanvasRect ChildRect = FCanvasRect::SizeConstruct(GridX, GridY, GridWidth, GridHeight);
+		const FCanvasRect ChildRect = FCanvasRect::PositionConstruct(GridLeft, GridTop, GridRight, GridBottom);
 		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, *It, ChildRect);
 	}
 }
@@ -89,21 +93,21 @@ ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 		const FWidget* pChild = *It;
 
 		const int GridNumber = It.GetKey();
-		const int iRow = (GridNumber / m_nColumns);
-		const int iColumn = (GridNumber % m_nColumns);
+		const int GridColumn = GridNumber % m_nColumns;
+		const int GridRow = GridNumber / m_nColumns;
 
 		const ivec2 ChildDesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
-	
-		RowHeight[iRow] = FMax(RowHeight[iRow], ChildDesiredSize.y);
-		ColumnWidth[iColumn] = FMax(ColumnWidth[iColumn], ChildDesiredSize.x);
+
+		RowHeight[GridRow] = FMax(RowHeight[GridRow], ChildDesiredSize.y);
+		ColumnWidth[GridColumn] = FMax(ColumnWidth[GridColumn], ChildDesiredSize.x);
 	}
 
 	ivec2 DesiredSize(0, 0);
 
 	for (int i = 0; i < m_nColumns; i++)
-		DesiredSize[0] += ColumnWidth[i];	
+		DesiredSize[0] += ColumnWidth[i];
 	for (int i = 0; i < m_nRows; i++)
-		DesiredSize[1] += RowHeight[i];	
+		DesiredSize[1] += RowHeight[i];
 
 	return DesiredSize;
 }
