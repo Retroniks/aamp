@@ -15,6 +15,8 @@
 #include "ui_stylesheet.h"
 #include "ui.h"
 
+#define F_UI_FORCE_REPAINT
+
 const int UI_REPAINT_FRAMES		= 3; // Support triple buffered swap chains
 const int UI_THREAD_POOL_SIZE	= 2;
 
@@ -171,6 +173,10 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		return;
 
 	F_PROFILER_SCOPE();
+
+#if defined F_UI_FORCE_REPAINT
+	RepaintScreen();
+#endif
 
 	pCanvas->PushViewport(Viewport);
 	pCanvas->PushViewport(m_DirtyRect);

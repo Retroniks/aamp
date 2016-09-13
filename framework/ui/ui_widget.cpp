@@ -87,7 +87,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 		// Repaint if the arranged widget has changed
 		if (rArrangedChild != Previous)
-			m_pUI->RepaintRect(Rect);
+			m_pUI->RepaintRect(AlignedRect);
 	}
 }
 

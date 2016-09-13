@@ -28,7 +28,7 @@ FScrollBar::FScrollBar()
 	m_WindowPosition = 0;
 	m_Speed = 0.0f;
 	m_Error = 0.0f;
-	m_Sensitivity = 3;
+	m_Sensitivity = 5;
 	m_bDraggingThumb = false;
 	m_ThumbClickOffset = 0;
 
