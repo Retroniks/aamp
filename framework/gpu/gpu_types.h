@@ -21,7 +21,7 @@ enum FGpuVendor
 enum FGpuFeature
 {
 	F_GPU_FEATURE_PROGRAM_GEOMETRY,												// Geometry program support
-	F_GPU_FEATURE_PROGRAM_TESSELLATION,											// Tessellation program support 
+	F_GPU_FEATURE_PROGRAM_TESSELLATION,											// Tessellation program support
 	F_GPU_FEATURE_ALIGNMENT_INDEXBUFFER,										// All index buffers must be aligned to this value
 	F_GPU_FEATURE_ALIGNMENT_VERTEXBUFFER,										// All vertex buffers must be aligned to this value
 	F_GPU_FEATURE_ALIGNMENT_CONSTANTBUFFER,										// All constant buffers must be aligned to this value
@@ -166,7 +166,7 @@ enum FGpuBlendMode
 	F_GPU_BLENDMODE_ADD,														// sc + dc
 	F_GPU_BLENDMODE_SCREEN,														// sc + dc*(1-sc)
 	F_GPU_BLENDMODE_MODULATE,													// sc * dc
-	F_GPU_BLENDMODE_ALPHAADD,													// sc*sa + dc)
+	F_GPU_BLENDMODE_ALPHAADD,													// sc*sa + dc
 	F_GPU_BLENDMODE_ALPHABLEND,													// sc*sa + dc*(1-sa)
 	F_GPU_BLENDMODE_ALPHABLEND_PREMULT,											// sc + dc*(1-sa)
 };
