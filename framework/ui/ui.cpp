@@ -15,7 +15,7 @@
 #include "ui_stylesheet.h"
 #include "ui.h"
 
-#define F_UI_FORCE_REPAINT
+//#define F_UI_FORCE_REPAINT
 
 const int UI_REPAINT_FRAMES		= 3; // Support triple buffered swap chains
 const int UI_THREAD_POOL_SIZE	= 2;
