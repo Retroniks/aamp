@@ -119,7 +119,7 @@ void FDefaultCanvas::PopViewport()
 // ----------------------------------------------------------------
 ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont* pFont, const FColor32& Color, int TextStyle, FTextEditParams* pTextEditParams, FGpuBlendMode BlendMode)
 {
-	ivec2 Measure = m_TextProcessor.BuildGeometry(LayoutRect, Text, pFont, TextStyle, m_TextGeometry, pTextEditParams);
+	const ivec2 Measure = m_TextProcessor.BuildGeometry(LayoutRect, Text, pFont, TextStyle, m_TextGeometry, pTextEditParams);
 
 	const int nTextGeometry = m_TextGeometry.GetNum();
 	if (nTextGeometry > 0)
