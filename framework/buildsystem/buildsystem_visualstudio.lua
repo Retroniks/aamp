@@ -158,7 +158,7 @@ function GenerateVisualStudioProject(name, source_path, file_filters, buildinfo)
 
 				-- add output info
 				local output = buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
-				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', WinPath(output))
+				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', "$(ProjectDir)\\" .. WinPath(output))
 
 				-- add debug setup
 				local working_directory = WinPath(buildinfo["workingdirectory"] or "$(ProjectDir)")
