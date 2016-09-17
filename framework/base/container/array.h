@@ -970,7 +970,7 @@ FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>::FArrayInplace(FArrayInplace<T,
 	rOther.m_Capacity = 0;
 	rOther.m_pData = nullptr;
 }
-	
+
 // Define POD variations
 template <typename T> using FArrayPOD = FArray<T, true>;
 template <typename T, int TCapacity, bool THeapGrow> using FArrayInplacePOD = FArrayInplace<T, TCapacity, THeapGrow, true>;

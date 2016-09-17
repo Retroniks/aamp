@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #pragma once
-						
+
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/container/map.h>
