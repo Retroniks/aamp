@@ -40,19 +40,23 @@ public:
 
 private:
 	// Arrange a sequence of left-aligned children
-	void ArrangeSequenceLeftAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceHeight);
+	void ArrangeSequenceLeftAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
 	// Arrange a sequence of right-aligned children
-	void ArrangeSequenceRightAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceHeight);
+	void ArrangeSequenceRightAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
 	// Arrange a sequence of top-aligned children
-	void ArrangeSequenceTopAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceWidth);
+	void ArrangeSequenceTopAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
 	// Arrange a sequence of bottom-aligned children
-	void ArrangeSequenceBottomAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceWidth);
+	void ArrangeSequenceBottomAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
 
 protected:
 	// The direction we are arranging along
 	LDirection m_ArrangeDirection;
 	// No line break
 	bool m_bLineBreak;
+
+	// These are stored as a member only to no reallocate every OnArrange
+	FArrayPOD<LChildRectPair> m_LeftAlignedRects;
+	FArrayPOD<LChildRectPair> m_RightAlignedRects;
 };
 
 // ----------------------------------------------------------------

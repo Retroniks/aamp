@@ -103,7 +103,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 	vec4 SampleWeights(Weights[0], Weights[1] + Weights[2], Weights[3] + Weights[4], Weights[5] + Weights[6]);
 
 	UProgramConstants_GaussianBlur* pParams = pRC->Alloc<UProgramConstants_GaussianBlur>();
-	FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, pParams, sizeof(*pParams));
+	FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(*pParams), pParams);
 	pParams->m_Weights = SampleWeights;
 	pParams->m_Samples0 = vec2(OffsetX0, OffsetY0);
 	pParams->m_Samples1 = vec2(OffsetX1, OffsetY1);
@@ -360,8 +360,8 @@ FGpuGeometry* FRenderUtil::CreateDynamicBillboard(FRenderContext* pRC, const vec
 	pV[3].m_TexCoord = vec2(1, 0);
 
 	// Create geometry
-	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, pI, IBSize);
-	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, pV, VBSize);
+	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, IBSize, pI);
+	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, VBSize, pV);
 	FGpuGeometry* pGeometry = pRC->AllocGeometry();
 
 	pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_STRIP, pVB, pIB, false, sizeof(LBillboardVertex), 0, 4);

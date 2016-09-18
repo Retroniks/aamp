@@ -17,6 +17,8 @@ class FIconStringListWidget : public FSelectableWidget
 	F_CLASS_DECLARE(FIconStringListWidget, FSelectableWidget);
 
 public:
+	FIconStringListWidget();
+
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 

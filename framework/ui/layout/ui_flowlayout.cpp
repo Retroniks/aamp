@@ -30,6 +30,9 @@ bool FFlowLayout::Construct(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
 {
+	F_ASSERT(m_LeftAlignedRects.IsEmpty());
+	F_ASSERT(m_RightAlignedRects.IsEmpty());
+
 	const FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
 
 	const int nChildren = m_Children.GetNum();
@@ -42,8 +45,6 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 	int RowHeight = 0;
 
 	LChildRectPair ChildRectPair;
-	FArrayInplace<LChildRectPair, 32, true> LeftAlignedRects;
-	FArrayInplace<LChildRectPair, 32, true> RightAlignedRects;
 
 	for (int i = 0; i < nChildren; i++)
 	{
@@ -54,17 +55,17 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		{
 			if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
 			{
-				ArrangeSequenceLeftAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, LeftAlignedRects, RowHeight);
-				ArrangeSequenceRightAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, RightAlignedRects, RowHeight);
+				ArrangeSequenceLeftAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_LeftAlignedRects, RowHeight);
+				ArrangeSequenceRightAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_RightAlignedRects, RowHeight);
 			}
 			else
 			{
-				ArrangeSequenceTopAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, LeftAlignedRects, RowHeight);
-				ArrangeSequenceBottomAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, RightAlignedRects, RowHeight);
+				ArrangeSequenceTopAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_LeftAlignedRects, RowHeight);
+				ArrangeSequenceBottomAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_RightAlignedRects, RowHeight);
 			}
 
-			RightAlignedRects.Clear();
-			LeftAlignedRects.Clear();
+			m_RightAlignedRects.Clear();
+			m_LeftAlignedRects.Clear();
 
 			LayoutSizeLeft[iPrimaryAxis] = LayoutSize[iPrimaryAxis];
 			LayoutSizeLeft[iSecondaryAxis] -= RowHeight;
@@ -80,16 +81,16 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
 		{
 			if (Style.m_HorizontalAlignment == F_RECT_HALIGN_RIGHT)
-				RightAlignedRects.PushBack(ChildRectPair);
+				m_RightAlignedRects.PushBack(ChildRectPair);
 			else
-				LeftAlignedRects.PushBack(ChildRectPair);
+				m_LeftAlignedRects.PushBack(ChildRectPair);
 		}
 		else
 		{
 			if (Style.m_VerticalAlignment == F_RECT_VALIGN_BOTTOM)
-				RightAlignedRects.PushBack(ChildRectPair);
+				m_RightAlignedRects.PushBack(ChildRectPair);
 			else
-				LeftAlignedRects.PushBack(ChildRectPair);
+				m_LeftAlignedRects.PushBack(ChildRectPair);
 		}
 
 		LayoutSizeLeft[iPrimaryAxis] -= DesiredSize[iPrimaryAxis];
@@ -98,21 +99,24 @@ void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 
 	if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
 	{
-		ArrangeSequenceLeftAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, LeftAlignedRects, RowHeight);
-		ArrangeSequenceRightAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, RightAlignedRects, RowHeight);
+		ArrangeSequenceLeftAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_LeftAlignedRects, RowHeight);
+		ArrangeSequenceRightAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_RightAlignedRects, RowHeight);
 	}
 	else
 	{
-		ArrangeSequenceTopAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, LeftAlignedRects, RowHeight);
-		ArrangeSequenceBottomAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, RightAlignedRects, RowHeight);
+		ArrangeSequenceTopAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_LeftAlignedRects, RowHeight);
+		ArrangeSequenceBottomAlign(pStyleSheet, pTextProcessor, rArrangedWidget, LayoutRect, m_RightAlignedRects, RowHeight);
 	}
+
+	m_LeftAlignedRects.Clear();
+	m_RightAlignedRects.Clear();
 }
 
 // ----------------------------------------------------------------
 // Function:	ArrangeSequenceLeftAlign
 // Description: N/A
 // ----------------------------------------------------------------
-void FFlowLayout::ArrangeSequenceLeftAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceHeight)
+void FFlowLayout::ArrangeSequenceLeftAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight)
 {
 	int Offset = 0;
 	for (int i = 0; i < ChildRects.GetNum(); i++)
@@ -133,7 +137,7 @@ void FFlowLayout::ArrangeSequenceLeftAlign(const FStyleSheet* pStyleSheet, FText
 // Function:	ArrangeSequenceRightAlign
 // Description: N/A
 // ----------------------------------------------------------------
-void FFlowLayout::ArrangeSequenceRightAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceHeight)
+void FFlowLayout::ArrangeSequenceRightAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight)
 {
 	int Offset = 0;
 	for (int i = ChildRects.GetNum(); i--;)
@@ -154,7 +158,7 @@ void FFlowLayout::ArrangeSequenceRightAlign(const FStyleSheet* pStyleSheet, FTex
 // Function:	ArrangeSequenceTopAlign
 // Description: N/A
 // ----------------------------------------------------------------
-void FFlowLayout::ArrangeSequenceTopAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceWidth)
+void FFlowLayout::ArrangeSequenceTopAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth)
 {
 	int Offset = 0;
 	for (int i = 0; i < ChildRects.GetNum(); i++)
@@ -175,7 +179,7 @@ void FFlowLayout::ArrangeSequenceTopAlign(const FStyleSheet* pStyleSheet, FTextP
 // Function:	ArrangeSequenceBottomAlign
 // Description: N/A
 // ----------------------------------------------------------------
-void FFlowLayout::ArrangeSequenceBottomAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRects, int SequenceWidth)
+void FFlowLayout::ArrangeSequenceBottomAlign(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth)
 {
 	int Offset = 0;
 	for (int i = ChildRects.GetNum(); i--;)

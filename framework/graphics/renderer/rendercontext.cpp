@@ -59,7 +59,7 @@ void UGpuBufferAllocator::Clear()
 // Function:	Alloc
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuBuffer* UGpuBufferAllocator::Alloc(FRenderContext* pRC, FGpuBufferType Type, int Size, int Flags)
+FGpuBuffer* UGpuBufferAllocator::Alloc(FRenderContext* pRC, FGpuBufferType Type, int Size)
 {
 	FGpuBuffer* pBuffer = FGpuBuffer::PlacementNew(pRC->Alloc(sizeof(FGpuBuffer)));
 
@@ -528,7 +528,7 @@ FGpuAttrib* FRenderContext::AllocAttrib(const FGpuAttrib* pTemplate)
 // Function:	AllocBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuBuffer* FRenderContext::AllocBuffer(FGpuBufferType Type, const void* pData, int nBytes, int Flags)
+FGpuBuffer* FRenderContext::AllocBuffer(FGpuBufferType Type, int nBytes, const void* pData)
 {
 	FGpuBuffer* pBuffer = m_pSharedData->m_BufferAllocator->Alloc(this, Type, nBytes);
 	pBuffer->Update(F_GPU_LOCALDATA_STATIC, pData);

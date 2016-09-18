@@ -33,9 +33,6 @@ FArrangedWidget::~FArrangedWidget()
 // ----------------------------------------------------------------
 void FArrangedWidget::Clear()
 {
-	//for (int i = 0; i < m_Children.GetNum(); i++)
-	//	m_Children[i]->m_ArrangedWidget.Clear();
-
 	m_pUI = nullptr;
 	m_Parent.Reset();
 	m_Children.Clear();
@@ -47,7 +44,7 @@ void FArrangedWidget::Clear()
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
 {
-	FArrangedWidget Previous = *this;
+	Root->m_PreviousArrangedWidget = *this;
 
 	Clear();
 
@@ -57,8 +54,10 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 	Root->OnArrange(pStyleSheet, pTextProcessor, *this);
 
 	// Repaint if the arranged widget has changed
-	if (*this != Previous)
+	if (*this != Root->m_PreviousArrangedWidget)
 		m_pUI->RepaintRect(Rect);
+
+	Root->m_PreviousArrangedWidget.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -74,7 +73,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
 		FArrangedWidget& rArrangedChild = Child->m_ArrangedWidget;
-		FArrangedWidget Previous = rArrangedChild;
+		Child->m_PreviousArrangedWidget = rArrangedChild;
 
 		rArrangedChild.Clear();
 		rArrangedChild.m_pUI = m_pUI;
@@ -86,8 +85,10 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 		Child->OnArrange(pStyleSheet, pTextProcessor, rArrangedChild);
 
 		// Repaint if the arranged widget has changed
-		if (rArrangedChild != Previous)
+		if (rArrangedChild != Child->m_PreviousArrangedWidget)
 			m_pUI->RepaintRect(AlignedRect);
+
+		Child->m_PreviousArrangedWidget.Clear();
 	}
 }
 
@@ -171,7 +172,7 @@ FSharedPtr<FWidget> FArrangedWidget::FindParent(const FStringHash& Name) const
 // Function:	FWidget
 // Description: N/A
 // ----------------------------------------------------------------
-FWidget::FWidget() : m_ArrangedWidget(this)
+FWidget::FWidget() : m_ArrangedWidget(this), m_PreviousArrangedWidget(nullptr)
 {
 }
 

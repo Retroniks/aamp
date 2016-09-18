@@ -69,7 +69,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 		if (m_bSameHeightOptimization)
 		{
 			const int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
-			const int nVisible = LayoutRect.GetHeight() / ChildHeight + 1;
+			const int nVisible = LayoutRect.GetHeight() / ChildHeight + 2;
 
 			int PositionOffset = ScrollOffset % ChildHeight;
 			int iStart = -ScrollOffset / ChildHeight;

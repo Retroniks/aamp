@@ -178,11 +178,29 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	RepaintScreen();
 #endif
 
+	// Update dirty rects
+	if (m_DirtyRects.IsEmpty())
+		return;
+
+	FCanvasRect CombinedDirtyRect;
+	for (int i = m_DirtyRects.GetNum(); i--;)
+	{
+		LDirtyRect& rDirtyRect = m_DirtyRects[i];
+		if (rDirtyRect.m_FrameCounter > 0)
+		{
+			rDirtyRect.m_FrameCounter--;
+			CombinedDirtyRect.Union(rDirtyRect.m_Rect);
+		}
+		else
+			m_DirtyRects.RemoveAtSwap(i);
+	}
+
+	// Push viewports
 	pCanvas->PushViewport(Viewport);
-	pCanvas->PushViewport(m_DirtyRect);
+	pCanvas->PushViewport(CombinedDirtyRect);
 
 	// Paint arranged widgets
-	PaintRecursively(pStyleSheet, m_RootWidget, pCanvas);
+	PaintRecursively(pStyleSheet, m_RootWidget, pCanvas, CombinedDirtyRect);
 
 	// Paint drop highlights
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
@@ -206,12 +224,6 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 	pCanvas->PopViewport();
 	pCanvas->PopViewport();
-
-	// Clear invalidated rects
-	if (m_DirtyRectFrameCounter > 0)
-		m_DirtyRectFrameCounter--;
-	else
-		m_DirtyRect.Invalidate();
 }
 
 // ----------------------------------------------------------------
@@ -220,8 +232,19 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 // ----------------------------------------------------------------
 void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 {
-	m_DirtyRect.Union(Rect);
-	m_DirtyRectFrameCounter = UI_REPAINT_FRAMES;
+	for (LDirtyRect& rDirtyRect : m_DirtyRects)
+	{
+		if (rDirtyRect.m_Rect == Rect)
+		{
+			rDirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
+			return;
+		}
+	}
+
+	LDirtyRect DirtyRect;
+	DirtyRect.m_Rect = Rect;
+	DirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
+	m_DirtyRects.PushBack(DirtyRect);
 }
 
 // ----------------------------------------------------------------
@@ -486,15 +509,16 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor
 // Function:	PaintRecursively
 // Description: N/A
 // ----------------------------------------------------------------
-void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget, FCanvas* pCanvas)
+void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget, FCanvas* pCanvas, const FCanvasRect& DirtyRect)
 {
 	const FArrangedWidget& ArrangedWidget = pWidget->GetArranged();
 	const FCanvasRect& WidgetRect = ArrangedWidget.GetRect();
 
-	if (m_DirtyRect.Overlaps(WidgetRect))
+	if (DirtyRect.Overlaps(WidgetRect))
 	{
 		const FStyle& WidgetStyle = pWidget->GetStyle(pStyleSheet);
 		const bool bNoClip = pWidget->GetFlags().IsSet(FWidget::FLAG_NO_CLIP);
+		const bool bNoNewLayer = pWidget->GetFlags().IsSet(FWidget::FLAG_NO_NEW_LAYER);
 
 		int PaintFlags = 0;
 		if (m_FocusedWidget.Lock() == pWidget)
@@ -507,13 +531,15 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 
 		if (!bNoClip)
 			pCanvas->PushViewport(WidgetRect);
+		if (!bNoNewLayer)
+			pCanvas->NewLayer();
 
 		pWidget->OnPaint(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
 
 		// Paint children
 		const int nChildren = ArrangedWidget.GetNumChildren();
 		for (int i = 0; i < nChildren; i++)
-			PaintRecursively(pStyleSheet, ArrangedWidget.GetChild(i), pCanvas);
+			PaintRecursively(pStyleSheet, ArrangedWidget.GetChild(i), pCanvas, DirtyRect);
 
 		pWidget->OnPostPaintChildren(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
 

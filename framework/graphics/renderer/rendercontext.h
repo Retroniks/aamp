@@ -48,7 +48,7 @@ public:
 	// Clear memory
 	void Clear();
 	// Allocates a dynamic buffer. Only valid for one frame
-	FGpuBuffer* Alloc(class FRenderContext* pRC, FGpuBufferType Type, int ByteWidth, int Flags = 0);
+	FGpuBuffer* Alloc(class FRenderContext* pRC, FGpuBufferType Type, int ByteWidth);
 
 private:
 	FGpuBufferUniquePtr m_VB; // Vertex Buffer
@@ -180,7 +180,7 @@ public:
 	// Helper: Allocates an attrib
 	FGpuAttrib* AllocAttrib(const FGpuAttrib* pTemplate = nullptr);
 	// Helper: Allocates a dynamic buffer
-	FGpuBuffer* AllocBuffer(FGpuBufferType Type, const void* pData, int nBytes, int Flags = 0);
+	FGpuBuffer* AllocBuffer(FGpuBufferType Type, int nBytes, const void* pData);
 	// Helper: Allocates a geometry
 	FGpuGeometry* AllocGeometry();
 	// Helper: Allocates a command chain

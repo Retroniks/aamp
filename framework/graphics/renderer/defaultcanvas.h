@@ -12,6 +12,7 @@
 #include <framework/graphics/text/glyphcache.h>
 #include <framework/graphics/text/textprocessor.h>
 
+class FGpuBuffer;
 class FRenderContext;
 
 // ----------------------------------------------------------------
@@ -36,17 +37,15 @@ class FDefaultCanvas : public FCanvas
 
 	struct LBatch
 	{
+		LBatch() : m_IndicesDeallocateCounter(0) { }
+
+		FArrayPOD<uint16> m_Indices;
 		LBatchType m_Type;
-
 		FCanvasRect m_Viewport;
-		FCanvasLayer m_Layer;
+		FCanvasBaseLayer m_Layer;
 		FColor32 m_Color;
-
 		int32 m_Priority;
-		int32 m_iFirstIndex;
-		int32 m_iFirstVertex;
-		int32 m_nIndices;
-		int32 m_nVertices;
+		uint8 m_IndicesDeallocateCounter;
 
 		union
 		{
@@ -61,13 +60,14 @@ class FDefaultCanvas : public FCanvas
 	};
 
 public:
-	FDefaultCanvas();
+	FDefaultCanvas(int nMaxBatches);
 	~FDefaultCanvas();
 
 	void Render(FRenderContext*, int iPass, int BackPriority, int ForePriority);
 
-	virtual void PushLayer(FCanvasLayer) override;
-	virtual void PopLayer() override;
+	virtual void PushBaseLayer(FCanvasBaseLayer) override;
+	virtual void PopBaseLayer() override;
+	virtual void NewLayer() override;
 
 	virtual void PushColor(const FColor32&) override;
 	virtual void PopColor() override;
@@ -84,13 +84,11 @@ public:
 
 	virtual FTextProcessor& GetTextProcessor() override { return m_TextProcessor; }
 
-	int GetNextPriority() { return m_CurrentPriority++; }
-
 private:
 	void AddLine(LBatch*, const ivec2& p0, const ivec2& p1, const FColor32& Color);
 	void AddQuad(LBatch*, const ivec2& Min, const ivec2& Max, const ivec2& MinUV, const ivec2& MaxUV);
 
-	void RenderBatch(FRenderContext*, int iPass, LBatch*, int Priority);
+	void RenderBatch(FRenderContext*, int iPass, LBatch*, FGpuBuffer* pVB, int Priority);
 
 	LBatch* CreateBatch(const FGpuAttrib*, const FColor32&);
 	LBatch* CreateBatch(LBatchType, FGpuTexture*, const FColor32&, FGpuBlendMode);
@@ -100,15 +98,15 @@ private:
 private:
 	FGlyphCache m_GlyphCache;
 	FTextProcessor m_TextProcessor;
-	FArray<LBatch> m_Batches;
-	FArrayPOD<uint16> m_Indices;
+	FGpuTextureUniquePtr m_TextureWhite;
+
 	FArrayPOD<LVertex> m_Vertices;
 	FArrayPOD<FColor32> m_ColorStack;
 	FArrayPOD<FCanvasRect> m_ViewportStack;
-	FArrayPOD<FCanvasLayer> m_LayerStack;
+	FArrayPOD<FCanvasBaseLayer> m_LayerStack;
 	FArrayPOD<FTextProcessor::LTextGeometry> m_TextGeometry;
+	FFixedArray<LBatch> m_Batches;
 
-	FGpuTextureUniquePtr m_TextureWhite;
-
+	int m_nBatches;
 	int m_CurrentPriority;
 };

@@ -42,9 +42,9 @@ void FWireRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZTe
 	const void* pVBData = pRC->Alloc(nVBBytes, m_Vertices.GetPtr());
 	const void* pCBData = pRC->Alloc(sizeof(mat4), &pRC->GetViewProjectionTransform());
 
-	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, pIBData, nIBBytes);
-	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, pVBData, nVBBytes);
-	FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, pCBData, sizeof(mat4));
+	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, nIBBytes, pIBData);
+	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, nVBBytes, pVBData);
+	FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(mat4), pCBData);
 	FGpuAttrib* pAttrib = pRC->AllocAttrib();
 	FGpuGeometry* pGeometry = pRC->AllocGeometry();
 
@@ -119,7 +119,7 @@ void FWireRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool 
 		pCBData->m_ProjMat = pRC->GetViewProjectionTransform() * Entry.m_Transform;
 		pCBData->m_Color = Entry.m_Color;
 
-		FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, pCBData, sizeof(FGpuProgramConstants_ConstantColor));
+		FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(FGpuProgramConstants_ConstantColor), pCBData);
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
 
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);

@@ -103,6 +103,7 @@ public:
 		FLAG_UPDATE				= F_BIT(0),	// Update this widget
 		FLAG_UPDATE_IN_FOCUS	= F_BIT(1),	// Update this widget only if it's in focus
 		FLAG_NO_CLIP			= F_BIT(2), // Skip bounds clipping when painting
+		FLAG_NO_NEW_LAYER		= F_BIT(3), // Paint on existing layer
 	};
 
 	enum LPaintFlags
@@ -241,6 +242,8 @@ private:
 	FStringHash m_FocusLostEvent;
 	// Arranged form
 	FArrangedWidget m_ArrangedWidget;
+	// Previous arranged form
+	FArrangedWidget m_PreviousArrangedWidget;
 };
 
 // ----------------------------------------------------------------

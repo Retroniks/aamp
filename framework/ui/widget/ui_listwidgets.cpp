@@ -11,6 +11,17 @@
 F_CLASS_REGISTER(FIconStringListWidget);
 
 // ----------------------------------------------------------------
+// Function:	FIconStringListWidget
+// Description: N/A
+// ----------------------------------------------------------------
+FIconStringListWidget::FIconStringListWidget()
+{
+	// Optimize for rendering speed
+	GetFlagsRef().Add(FLAG_NO_CLIP);
+	GetFlagsRef().Add(FLAG_NO_NEW_LAYER);
+}
+
+// ----------------------------------------------------------------
 // Function:	OnPaint
 // Description: N/A
 // ----------------------------------------------------------------
@@ -18,10 +29,9 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 {
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-
-	FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
+	const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
+	const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
 
 	FCanvasRect IconRect = ContentRect;
 	IconRect.SetRight(IconRect.GetLeft() + Brush.GetWidth());
@@ -43,9 +53,9 @@ ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
-
 		const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
+
+		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
 		DesiredSize.x += Brush.GetWidth() + 4;
 		DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
 

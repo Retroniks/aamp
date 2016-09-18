@@ -26,6 +26,12 @@ class FUserInterface
 		FSharedPtr<FWidgetEvent> m_Event;
 	};
 
+	struct LDirtyRect
+	{
+		FCanvasRect m_Rect;
+		int m_FrameCounter;
+	};
+
 public:
 	FUserInterface();
 	~FUserInterface();
@@ -67,6 +73,7 @@ public:
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget);
 	// Sets the currently focused widget
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget);
+
 	// Returns the root widget
 	FSharedPtr<FWidget> GetRootWidget() const { return m_RootWidget; }
 	// Returns the currently focused widget
@@ -92,7 +99,7 @@ private:
 	// Arrange widgets recursively
 	void ArrangeRecursively(FStyleSheet*, FTextProcessor*, const FCanvasRect& Viewport);
 	// Paint widgets recursively
-	void PaintRecursively(FStyleSheet*, FWidget*, FCanvas*);
+	void PaintRecursively(FStyleSheet*, FWidget*, FCanvas*, const FCanvasRect& DirtyRect);
 	// Notify widgets that they are removed from this user interface
 	void NotifyRemovedRecursively(const FSharedPtr<FWidget>&);
 
@@ -129,8 +136,8 @@ private:
 private:
 	// Loaded layouts
 	FMap<FStringHash, FPropertyMapStringKey> m_Layouts;
-	// Combined dirty rectangles
-	FCanvasRect m_DirtyRect;
+	// Dirty rectangles
+	FArrayPOD<LDirtyRect> m_DirtyRects;
 	// Queued events from other threads
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
 	// Mutex for the queue aboive

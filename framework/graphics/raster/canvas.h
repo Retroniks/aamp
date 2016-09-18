@@ -27,10 +27,10 @@ enum FCanvasSpace
 	F_CANVAS_SPACE_SCREEN,	// Screen-space for pixel perfect rendering
 };
 
-enum FCanvasLayer
+enum FCanvasBaseLayer
 {
-	F_CANVAS_LAYER_BACK,	// Back
-	F_CANVAS_LAYER_FORE,	// Fore
+	F_CANVAS_BASELAYER_BACK,	// Back
+	F_CANVAS_BASELAYER_FORE,	// Fore
 };
 
 // ----------------------------------------------------------------
@@ -43,9 +43,11 @@ public:
 	virtual ~FCanvas() { }
 
 	// Push layer
-	virtual void PushLayer(FCanvasLayer) pure;
+	virtual void PushBaseLayer(FCanvasBaseLayer) pure;
 	// Pop layer
-	virtual void PopLayer() pure;
+	virtual void PopBaseLayer() pure;
+	// Creating a new layer means that no previous draw calls will be reused
+	virtual void NewLayer() pure;
 
 	// Push color multiplied with the top of the stack
 	virtual void PushColor(const FColor32&) pure;
