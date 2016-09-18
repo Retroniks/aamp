@@ -36,38 +36,17 @@ sequential:
 				"ClassName": "FMenuBarItem",
 				"Text": "About",
 				"Menu": "menu_about"
-			},
-			sequential:
-			{
-				"ClassName": "FButton",
-				"Style": "MainFrame.Play",
-				"Event": "MainFrame.Play",
-				"Text": "Play"
-			},
-			sequential:
-			{
-				"ClassName": "FButton",
-				"Style": "MainFrame.Stop",
-				"Event": "MainFrame.Stop",
-				"Text": "Stop"
-			},
-			sequential:
-			{
-				"ClassName": "FButton",
-				"Style": "MainFrame.Star",
-				"Event": "MainFrame.Star",
-				"Text": "Star"
 			}
 		},
 		sequential:
 		{
 			"ClassName": "FSplitLayoutHorizontal",
-			"SplitPosition": "fixed",
+			"SplitPosition": "first",
 			"SplitPercentage": float "25",
 
 			sequential:
 			{
-				"ClassName":  "FSplitLayoutVertical",
+				"ClassName": "FSplitLayoutVertical",
 				"SplitPosition": "second",
 				"Style": "MainFrame.PlaylistLayout",
 
@@ -88,10 +67,46 @@ sequential:
 				},
 				sequential:
 				{
-					"ClassName": "FTextBox",
-					"Style": "MainFrame.PlaylistFilter",
-					"Name": "MainFrame.PlaylistFilter",
-					"TypeEvent": "MainFrame.PlaylistFilter:Type"
+					"ClassName": "FStackLayout",
+
+					sequential:
+					{
+						"ClassName": "FTextBox",
+						"Style": "MainFrame.PlaylistFilter",
+						"Name": "MainFrame.PlaylistFilter",
+						"TypeEvent": "MainFrame.PlaylistFilter:Type"
+					},
+					sequential:
+					{
+						"ClassName": "FGridLayout",
+						"LayoutRows": int "1",
+						"LayoutColumns": int "3",
+	
+						sequential:
+						{
+							"LayoutSlot": int "0",
+							"ClassName": "FButton",
+							"Style": "MainFrame.Play",
+							"Event": "MainFrame.Play",
+							"Text": "Play"
+						},
+						sequential:
+						{
+							"LayoutSlot": int "1",
+							"ClassName": "FButton",
+							"Style": "MainFrame.Stop",
+							"Event": "MainFrame.Stop",
+							"Text": "Stop"
+						},
+						sequential:
+						{
+							"LayoutSlot": int "2",
+							"ClassName": "FButton",
+							"Style": "MainFrame.Star",
+							"Event": "MainFrame.Star",
+							"Text": "Star"
+						}
+					}
 				}
 			},
 			sequential:

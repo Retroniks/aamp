@@ -41,7 +41,7 @@ const vec3 aColors[64] = {
 AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr)
 {
 	m_Attrib.SetProgram("vu");
-	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_REPLACE);
+	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHAADD);
 }
 
 // ----------------------------------------------------------------
@@ -81,6 +81,9 @@ void AChannelView::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // ----------------------------------------------------------------
 void AChannelWidget::Initialize(const AChannelView* pView, int iChannel)
 {
+	GetFlagsRef().Add(FWidget::FLAG_NO_CLIP);
+	GetFlagsRef().Add(FWidget::FLAG_NO_NEW_LAYER);
+
 	m_pView = pView;
 	m_iChannel = iChannel;
 }
@@ -116,8 +119,9 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 			VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
 			VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
 
-			pCanvas->PaintComplex(VolumeLRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeL]);
-			pCanvas->PaintComplex(VolumeRRect, FCanvasRect::SizeConstruct(1, 1), &m_pView->m_Attrib, aColors[VolumeR]);
+			static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
+			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, aColors[VolumeL]);
+			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, aColors[VolumeR]);
 		}
 
 		const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;
@@ -156,6 +160,8 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 						else
 							pCanvas->PaintText(TextRect, FStringFormat(aNotes[Note.m_NoteNumber % 12], Note.m_NoteNumber / 12), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 					}
+					//else if (Note.m_Effect != 0)
+					//	pCanvas->PaintText(TextRect, FStringFormat("%X%.2X", Note.m_Effect & 15, Note.m_EffectParam), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 				}
 				else
 					pCanvas->PaintText(TextRect, FStringFormat("%.2X", i), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
@@ -164,6 +170,9 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 			TextRect += ivec2(0, FontSize);
 		}
 	}
+
+	if (m_iChannel == -1)
+		pCanvas->NewLayer();
 
 	Repaint();
 }

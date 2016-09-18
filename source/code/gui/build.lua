@@ -10,7 +10,7 @@ Unit:Using("../../framework/driver/audio_portaudio")
 function Unit:Init()
 	self.executable = true
 	self.targetname = "aampg"
-	self.postcopy = ""
+	self.postcopy = "workspace"
 end
 
 function Unit:Patch(settings)

@@ -237,8 +237,11 @@
 	},
 	"MainFrame.Playlist":
 	{
-		"FixedWidth": int "300",
-		"Margin": vec4 "0, 0, 0, 4"
+		"FixedWidth": int "250"
+	},
+	"MainFrame.PlaylistFilter":
+	{
+		"Margin": vec2 "0, 4"
 	},
 	"MainFrame.Open":
 	{
@@ -246,8 +249,7 @@
 	},
 	"MainFrame.Play":
 	{
-		join: "FButton",
-		"Margin": vec4 "32, 0, 0, 0"
+		join: "FButton"
 	},
 	"MainFrame.Stop":
 	{

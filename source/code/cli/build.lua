@@ -9,7 +9,7 @@ Unit:Using("../../framework/driver/input_nixconsole")
 function Unit:Init()
 	self.executable = true
 	self.targetname = "aamp"
-	self.postcopy = ""
+	self.postcopy = "workspace"
 end
 
 function Unit:Patch(settings)

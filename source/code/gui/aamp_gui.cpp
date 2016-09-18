@@ -6,6 +6,7 @@
 
 #include <framework/base/system/system.h>
 #include <framework/base/container/path.h>
+#include <framework/app/commandline.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
 #include <framework/ui/ui.h>
@@ -24,6 +25,23 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 
 //#define AAMP_USE_GPU_THREAD
 
+enum
+{
+	SWITCH_BASEPATH,
+};
+
+const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
+{
+	{ 0, "basepath", "Set base path", FCommandLine::SWITCHFLAG_REQUIRE_VALUE }
+};
+
+const FCommandLine::LDeclaration g_CommandLineDecl =
+{
+	nullptr, 0,
+	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
+};
+
+
 // ----------------------------------------------------------------
 // Class:		FModulePlayerGUIApp
 // Description: N/A
@@ -33,6 +51,8 @@ class FModulePlayerGUIApp : public FApplication
 	F_CLASS_DECLARE(FModulePlayerGUIApp, FApplication);
 
 public:
+	FModulePlayerGUIApp() : m_Canvas(128) { }
+
 	virtual bool Initialize(int nArgs, const char** ppArgs) override;
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
@@ -43,6 +63,7 @@ private:
 	void LoadMenus();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
+	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
 
 	FSharedPtr<FWindow> m_MainWindow;
 	FRenderContext m_RenderContext;
@@ -50,6 +71,7 @@ private:
 	FDefaultCanvas m_Canvas;
 	FStyleSheet m_StyleSheet;
 	FGpuThread m_GpuThread;
+	FPath m_BasePath;
 };
 
 // ----------------------------------------------------------------
@@ -61,13 +83,23 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	if (!LSuperClass::Initialize(nArgs, ppArgs))
 		return false;
 
+	FCommandLine CommandLine;
+	if (CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl))
+	{
+		FString BasePath;
+		if (CommandLine.GetSwitch(SWITCH_BASEPATH, &BasePath))
+			m_BasePath = FPath::ConstructDirectory(BasePath);
+	}
+	else
+		return false;
+
 	// Initialize user interface
 	{
 		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
 		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
-		m_StyleSheet.Load("ui/default.uistyle", BitmapLoader, TypeFaceLoader);
+		m_StyleSheet.Load(ResolvePath("ui/default.uistyle"), BitmapLoader, TypeFaceLoader);
 
-		FSharedPtr<FWidget> RootWidget = FWidget::CreateFromLayoutFile("ui/layout/main.ui");
+		FSharedPtr<FWidget> RootWidget = FWidget::CreateFromLayoutFile(ResolvePath("ui/layout/main.ui"));
 		m_UserInterface.SetRootWidget(RootWidget);
 
 		LoadMenus();
@@ -84,10 +116,10 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	m_MainWindow = CreateWindow(MainWindowInfo);
 
 	// Load shaders
-	m_MainWindow->GetGpuContext()->LoadPrograms("ui/shader/");
+	m_MainWindow->GetGpuContext()->LoadPrograms(ResolvePath("ui/shader/"));
 
 	// Create render context
-	m_RenderContext.Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(512), F_KIBIBYTES(512), F_KIBIBYTES(512), nullptr);
+	m_RenderContext.Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(2048), F_KIBIBYTES(512), F_KIBIBYTES(64), nullptr);
 	m_RenderContext.DeclarePass(0, "UI", 512, false);
 
 	// Create render thread
@@ -177,7 +209,7 @@ void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::LoadMenus()
 {
-	const FPath Path = FPath::ConstructFilename("ui/layout/persistent/*.ui");
+	const FPath Path = FPath::ConstructFilename(ResolvePath("ui/layout/persistent/*.ui"));
 
 	FFileCollectWalker FileCollector(true);
 	FFileSystem::Walk(Path, true, &FileCollector);
@@ -192,7 +224,7 @@ void FModulePlayerGUIApp::LoadMenus()
 // ----------------------------------------------------------------
 bool FModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 {
-	return rBitmap.Read(Filename);
+	return rBitmap.Read(ResolvePath(Filename));
 }
 
 // ----------------------------------------------------------------
@@ -202,7 +234,7 @@ bool FModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 FSharedPtr<const FTypeFace> FModulePlayerGUIApp::LoadTypeFace(const FString& Name)
 {
 	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-	FBlockFileReader File(Name);
+	FBlockFileReader File(ResolvePath(Name));
 	if (TypeFace->Load(File))
 		return TypeFace;
 

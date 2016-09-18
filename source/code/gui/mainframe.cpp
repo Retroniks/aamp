@@ -7,6 +7,7 @@
 #include <framework/base/stream/file.h>
 #include <framework/input/inputdrv.h>
 #include <framework/ui/ui.h>
+#include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widget/ui_label.h>
 #include <framework/ui/widget/ui_textbox.h>
 #include <framework/ui/widget/ui_listview.h>
@@ -28,6 +29,25 @@ class APlaylistSongWidget : public FIconStringListWidget
 	{
 		InvokeEvent("MainFrame.Play", new FWidgetEvent);
 		return true;
+	}
+
+	virtual bool OnKeyboardScanCode(const FInputState& State, const FInputEvent& Event, const FInputEventScanCode& ScanCode)
+	{
+		if (ScanCode.IsPress())
+		{
+			if (ScanCode.GetScanCode() == F_INPUT_KEY_RETURN)
+			{
+				InvokeEvent("MainFrame.Play", new FWidgetEvent);
+				return true;
+			}
+			else if (ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
+			{
+				InvokeEvent("MainFrame.Stop", new FWidgetEvent);
+				return true;
+			}
+		}
+
+		return LSuperClass::OnKeyboardScanCode(State, Event, ScanCode);
 	}
 
 public:
@@ -75,9 +95,10 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Construct(Properties))
 		return false;
 
-	m_CommentWidget = FindChild("MainFrame.Comment");
-	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
+	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
+	m_PlaylistWidget = FindChild("MainFrame.Playlist");
+	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
 
 	return true;
@@ -172,8 +193,7 @@ void AMainFrame::RefreshPlaylistWidget()
 	}
 
 	// Clear listview
-	FSharedPtr<FListView> PlaylistWidget = FindChild("MainFrame.Playlist");
-	PlaylistWidget->ClearList();
+	m_PlaylistWidget->ClearList();
 
 	// Add songs
 	const int nSongs = m_Playlist.GetNum();
@@ -206,7 +226,7 @@ void AMainFrame::RefreshPlaylistWidget()
 			Item->SetStyle("PLAYLIST.STARRED");
 
 		// Add item
-		PlaylistWidget->AddListItem(Item);
+		m_PlaylistWidget->AddListItem(Item);
 
 		// Restore selection
 		if (iSelectedSong != -1 && iSelectedSong == Item->m_iSong)
@@ -367,9 +387,32 @@ bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<F
 // ----------------------------------------------------------------
 bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
+	const FSharedPtr<FWidgetEvent_Input> EventInput = Event;
+	const FInputEvent& InputEvent = EventInput->GetInputEvent();
+
 	FSharedPtr<FTextBox> FilterTextBox = Event->GetSource();
+
 	m_Playlist.Filter(FilterTextBox->GetText());
 	RefreshPlaylistWidget();
+
+	if (InputEvent.IsScanCodeEvent())
+	{
+		const FInputEventScanCode& ScanCode = InputEvent.GetScanCodeEvent();
+
+		// Check if enter was pressed
+		if (ScanCode.IsPress() && ScanCode.GetScanCode() == F_INPUT_KEY_RETURN)
+		{
+			if (m_PlaylistWidget->GetNumListItems() > 0)
+				m_PlaylistSelectionGroup->Select(m_PlaylistWidget->GetListItem(0), F_WIDGET_SELECT_MODE_SET, true, true);
+		}
+		else if (ScanCode.IsPress() && ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
+		{
+			FilterTextBox->SetText("");
+			m_Playlist.Filter(FilterTextBox->GetText());
+			RefreshPlaylistWidget();
+		}
+	}
+
 	return true;
 }
 
