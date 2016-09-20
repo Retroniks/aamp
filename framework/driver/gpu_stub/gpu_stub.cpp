@@ -15,7 +15,7 @@ class FGpuContext_Stub : public FGpuContext
 	F_CLASS_DECLARE(FGpuContext_Stub, FGpuContext);
 
 public:
-	virtual bool Create(FWindow*, bool bShared) override { return true; }
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override { return true; }
 	virtual void Destroy() override { }
 
 	virtual void Activate() override { }
