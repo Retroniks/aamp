@@ -205,7 +205,9 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 
 	auto Menu = FClassFactory::Create<FMenu>();
 	Menu->SetChild(StackLayout);
-	Menu->SetStyle(m_DropDownStyle);
+
+	if (m_DropDownStyle)
+		Menu->SetStyle(m_DropDownStyle);
 
 	return Menu;
 }
