@@ -42,9 +42,9 @@ class FDefaultCanvas : public FCanvas
 		FArrayPOD<uint16> m_Indices;
 		LBatchType m_Type;
 		FCanvasRect m_Viewport;
-		FCanvasBaseLayer m_Layer;
+		FCanvasBaseLayer m_BaseLayer;
 		FColor32 m_Color;
-		int32 m_Priority;
+		int32 m_Layer;
 		uint8 m_IndicesDeallocateCounter;
 
 		union
@@ -103,10 +103,10 @@ private:
 	FArrayPOD<LVertex> m_Vertices;
 	FArrayPOD<FColor32> m_ColorStack;
 	FArrayPOD<FCanvasRect> m_ViewportStack;
-	FArrayPOD<FCanvasBaseLayer> m_LayerStack;
+	FArrayPOD<FCanvasBaseLayer> m_BaseLayerStack;
 	FArrayPOD<FTextProcessor::LTextGeometry> m_TextGeometry;
 	FFixedArray<LBatch> m_Batches;
 
 	int m_nBatches;
-	int m_CurrentPriority;
+	int m_CurrentLayer;
 };

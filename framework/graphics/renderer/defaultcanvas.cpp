@@ -22,8 +22,8 @@ FDefaultCanvas::FDefaultCanvas(int nMaxBatches)
 	m_nBatches = 0;
 	m_Batches.SetNum(nMaxBatches);
 
-	m_CurrentPriority = 0;
-	m_LayerStack.PushBack(F_CANVAS_BASELAYER_BACK);
+	m_CurrentLayer = 0;
+	m_BaseLayerStack.PushBack(F_CANVAS_BASELAYER_BACK);
 
 	// Create font cache
 	m_GlyphCache.Create(256, 256);
@@ -53,7 +53,7 @@ FDefaultCanvas::~FDefaultCanvas()
 // ----------------------------------------------------------------
 void FDefaultCanvas::PushBaseLayer(FCanvasBaseLayer Layer)
 {
-	m_LayerStack.PushBack(Layer);
+	m_BaseLayerStack.PushBack(Layer);
 }
 
 // ----------------------------------------------------------------
@@ -62,8 +62,8 @@ void FDefaultCanvas::PushBaseLayer(FCanvasBaseLayer Layer)
 // ----------------------------------------------------------------
 void FDefaultCanvas::PopBaseLayer()
 {
-	F_ASSERT(m_LayerStack.GetNum() > 1);
-	m_LayerStack.PopBack();
+	F_ASSERT(m_BaseLayerStack.GetNum() > 1);
+	m_BaseLayerStack.PopBack();
 }
 
 // ----------------------------------------------------------------
@@ -72,7 +72,7 @@ void FDefaultCanvas::PopBaseLayer()
 // ----------------------------------------------------------------
 void FDefaultCanvas::NewLayer()
 {
-	++m_CurrentPriority;
+	++m_CurrentLayer;
 }
 
 // ----------------------------------------------------------------
@@ -224,14 +224,14 @@ void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, in
 	m_GlyphCache.BuildTexture();
 
 	// Allocate vertex buffer
-	void* pIBData = pRC->Alloc(m_Vertices.GetByteSize(), m_Vertices.GetPtr());
-	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, m_Vertices.GetByteSize(), pIBData);
+	void* pVBData = pRC->Alloc(m_Vertices.GetByteSize(), m_Vertices.GetPtr());
+	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, m_Vertices.GetByteSize(), pVBData);
 
 	// Render batches
 	for (int iBatch = 0; iBatch < m_nBatches; iBatch++)
 	{
-		int Priority = m_Batches[iBatch].m_Layer == F_CANVAS_BASELAYER_BACK ? BackPriority : ForePriority;
-		Priority += m_Batches[iBatch].m_Priority;
+		int Priority = m_Batches[iBatch].m_BaseLayer == F_CANVAS_BASELAYER_BACK ? BackPriority : ForePriority;
+		Priority += iBatch;
 
 		RenderBatch(pRC, iPass, &m_Batches[iBatch], pVB, Priority);
 	}
@@ -240,11 +240,11 @@ void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, in
 	m_TextGeometry.Clear();
 	m_ViewportStack.Clear();
 	m_ColorStack.Clear();
-	m_LayerStack.Clear();
-	m_LayerStack.PushBack(F_CANVAS_BASELAYER_BACK);
+	m_BaseLayerStack.Clear();
+	m_BaseLayerStack.PushBack(F_CANVAS_BASELAYER_BACK);
 
 	m_nBatches = 0;
-	m_CurrentPriority = 0;
+	m_CurrentLayer = 0;
 }
 
 // ----------------------------------------------------------------
@@ -320,7 +320,7 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 	const LBatchType BatchType = pBatch->m_Type;
 
 	const int nIndices = pBatch->m_Indices.GetNum();
-	const int nIBBytes = nIndices * 2;
+	const int nIBBytes = pBatch->m_Indices.GetByteSize();
 
 	if (nIndices == 0)
 		return;
@@ -422,7 +422,7 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAttrib, const FColor32& Color)
 {
 	const FCanvasRect& Viewport = GetViewport();
-	const FCanvasBaseLayer Layer = m_LayerStack.GetLast();
+	const FCanvasBaseLayer BaseLayer = m_BaseLayerStack.GetLast();
 
 	FColor32 FinalColor = Color;
 	if (m_ColorStack.IsNonEmpty())
@@ -433,10 +433,10 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAtt
 	{
 		LBatch& rBatch = m_Batches[i];
 
-		if (rBatch.m_Priority < m_CurrentPriority)
+		if (rBatch.m_Layer < m_CurrentLayer)
 			break;
 		if (rBatch.m_Type == BATCHTYPE_CUSTOM &&
-			rBatch.m_Layer == Layer &&
+			rBatch.m_BaseLayer == BaseLayer &&
 			rBatch.m_Viewport == Viewport &&
 			rBatch.m_Color == FinalColor &&
 			rBatch.m_pCustomAttrib == pCustomAttrib)
@@ -447,9 +447,9 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAtt
 	F_ASSERT(m_nBatches < m_Batches.GetNum());
 	LBatch& rBatch = m_Batches[m_nBatches++];
 	rBatch.m_Type = BATCHTYPE_CUSTOM;
-	rBatch.m_Layer = Layer;
+	rBatch.m_BaseLayer = BaseLayer;
 	rBatch.m_Viewport = Viewport;
-	rBatch.m_Priority = m_CurrentPriority;
+	rBatch.m_Layer = m_CurrentLayer;
 	rBatch.m_Color = FinalColor;
 	rBatch.m_pCustomAttrib = pCustomAttrib;
 	rBatch.m_Indices.Clear();
@@ -466,7 +466,7 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(LBatchType Type, FGpuTexture
 	F_ASSERT(Type != BATCHTYPE_CUSTOM);
 
 	const FCanvasRect& Viewport = GetViewport();
-	const FCanvasBaseLayer Layer = m_LayerStack.GetLast();
+	const FCanvasBaseLayer Layer = m_BaseLayerStack.GetLast();
 
 	FColor32 FinalColor = Color;
 	if (m_ColorStack.IsNonEmpty())
@@ -477,10 +477,10 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(LBatchType Type, FGpuTexture
 	{
 		LBatch& rBatch = m_Batches[i];
 
-		if (rBatch.m_Priority < m_CurrentPriority)
+		if (rBatch.m_Layer < m_CurrentLayer)
 			break;
 		if (rBatch.m_Type == Type &&
-			rBatch.m_Layer == Layer &&
+			rBatch.m_BaseLayer == Layer &&
 			rBatch.m_Viewport == Viewport &&
 			rBatch.m_pTexture == pTexture &&
 			rBatch.m_Color == FinalColor &&
@@ -492,9 +492,9 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(LBatchType Type, FGpuTexture
 	F_ASSERT(m_nBatches < m_Batches.GetNum());
 	LBatch& rBatch = m_Batches[m_nBatches++];
 	rBatch.m_Type = Type;
-	rBatch.m_Layer = Layer;
+	rBatch.m_BaseLayer = Layer;
 	rBatch.m_Viewport = Viewport;
-	rBatch.m_Priority = m_CurrentPriority;
+	rBatch.m_Layer = m_CurrentLayer;
 	rBatch.m_Color = FinalColor;
 	rBatch.m_pTexture = pTexture;
 	rBatch.m_BlendMode = BlendMode;
