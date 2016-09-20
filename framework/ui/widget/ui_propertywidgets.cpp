@@ -259,6 +259,8 @@ void FPropertyWidget::OnPropertyChanged()
 	else
 		m_Label->SetStyle("FPROPERTYWIDGET.KEY");
 
+	Repaint();
+
 	m_bUnknown = false;
 }
 
