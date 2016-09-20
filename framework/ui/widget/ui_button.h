@@ -62,7 +62,7 @@ public:
 	LStatus GetStatus() const { return m_Status; }
 
 	// Begin hint flashing
-	void BeginHintFlash() { m_FlashTimestamp.Snapshot(); }
+	void BeginHintFlash();
 
 	// A delegate that return true if a toggle button is pressed
 	FDelegate0<bool> m_IsTogglePressed;

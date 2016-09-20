@@ -90,6 +90,8 @@ void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 			const FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.HINT", Rect, Color);
+
+			Repaint();
 		}
 	}
 
@@ -191,4 +193,14 @@ void FButton::SetText(const FString& Text)
 {
 	m_Text = Text;
 	m_CachedDesiredSize.MarkDirty();
+}
+
+// ----------------------------------------------------------------
+// Function:	BeginHintFlash
+// Description: N/A
+// ----------------------------------------------------------------
+void FButton::BeginHintFlash()
+{
+	m_FlashTimestamp.Snapshot();
+	Repaint();
 }
