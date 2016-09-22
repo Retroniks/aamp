@@ -37,9 +37,6 @@ bool FListView::Construct(const FPropertyMapStringKey& Properties)
 	m_StackLayout->Construct(Properties.GetMap("LISTVIEW.STACKLAYOUT"));
 	m_VerticalScrollBar->Construct(Properties.GetMap("LISTVIEW.SCROLLBAR"));
 
-	if (Properties.GetPropertyValue("BSAMEHEIGHTOPTIMIZATION", false))
-		m_StackLayout->SetSameHeightOptimization(true);
-
 	return true;
 }
 
