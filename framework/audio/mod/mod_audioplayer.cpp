@@ -55,7 +55,11 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSu
 	// Create voice group
 	m_VoiceGroup.Create("Module Player", m_pAudioDrv->GetMixer(), rSend, pModule->GetNumChannels() * 2);
 
-	// Set background callback
+	// Render first frame
+	RenderFrame();
+	m_bPlaying = true;
+
+	// Enable background callback
 	m_pSend->SetEnabled(true);
 	m_pSend->SetCallback(this);
 
@@ -113,6 +117,16 @@ void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 		return;
 	m_SampleCounter -= SampleCounterTarget;
 
+	// Render next frame
+	RenderFrame();
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderFrame
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::RenderFrame()
+{
 	// Render module tick
 	const bool bEndOfSong = !m_Replayer.RenderFrame(m_Frame);
 
@@ -193,8 +207,6 @@ void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 			F_BREAKPOINT;
 		}
 	}
-
-	m_bPlaying = true;
 
 	// Stop playback if reached end
 	if (bEndOfSong)

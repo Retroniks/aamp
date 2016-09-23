@@ -78,8 +78,11 @@ public:
 	// Returns the last flow state
 	const FModuleFlowState& GetFlow() const { return m_Frame.m_FlowState; }
 
+private:
 	// Override from FMixCallback
 	virtual void MixCallback(int nFrames, int SampleRate) override;
+	// Render module frame
+	void RenderFrame();
 
 private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;
