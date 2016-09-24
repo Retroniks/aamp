@@ -159,9 +159,9 @@ bool FDiskBrowser::Construct(const FPropertyMapStringKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
-	m_pThreadPool = rArrangedWidget.GetUserInterface()->GetThreadPool();
+	m_pThreadPool = m_Arranged.GetUserInterface()->GetThreadPool();
 
 	if (m_bNeedRefresh)
 	{
@@ -171,7 +171,7 @@ void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 	UpdateFromListingResult();
 
-	LSuperClass::OnArrange(pStyleSheet, pTextProcessor, rArrangedWidget);
+	LSuperClass::OnArrange(pStyleSheet, pTextProcessor);
 }
 
 // ----------------------------------------------------------------

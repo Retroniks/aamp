@@ -14,9 +14,9 @@ F_CLASS_REGISTER(FDockLayout);
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
 	const int nChildren = m_Children.GetNum();
@@ -57,7 +57,7 @@ void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 			F_ASSERT(false);
 		}
 
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);
 
 		// If no space is left just return
 		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)

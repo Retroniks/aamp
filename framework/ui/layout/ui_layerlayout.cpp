@@ -52,11 +52,11 @@ void FLayer::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayer::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FLayer::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	if (m_Child)
 	{
-		FCanvasRect LayerRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+		FCanvasRect LayerRect = m_Arranged.GetLayoutRect(pStyleSheet);
 
 		if (m_LayerSizeRule == LAYERSIZERULE_DESIRED && m_LayerFlags.IsSet(FLAG_MODAL))
 		{
@@ -64,10 +64,10 @@ void FLayer::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProc
 			const ivec2 DesiredSize = m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayerRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
 
-			AnimateAndAlignRect(rArrangedWidget.GetUserInterface(), pStyleSheet, LayerRect);
+			AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect);
 		}
 
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, LayerRect);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, LayerRect);
 	}
 }
 
@@ -123,11 +123,11 @@ void FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* p
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	const FCanvasRect& LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 
 	for (int i = 0; i < m_Layers.GetNum(); i++)
 	{
@@ -140,10 +140,10 @@ void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			// LAYERSIZERULE_DESIRED && !FLAG_MODAL
 			const ivec2 DesiredSize = Layer->GetChild()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
-			Layer->AnimateAndAlignRect(rArrangedWidget.GetUserInterface(), pStyleSheet, LayerRect);
+			Layer->AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect);
 		}
 
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Layer, LayerRect);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, Layer, LayerRect);
 	}
 }
 

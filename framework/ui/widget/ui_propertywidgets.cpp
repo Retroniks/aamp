@@ -101,15 +101,15 @@ FPropertyWidget::FPropertyWidget()
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
 
-	CalculateKeyAndValueRects(pStyleSheet, rArrangedWidget.GetRect(), KeyRect, ValueRect);
+	CalculateKeyAndValueRects(pStyleSheet, m_Arranged.GetRect(), KeyRect, ValueRect);
 
-	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Label, KeyRect);
-	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetValueWidget(), ValueRect);
+	m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Label, KeyRect);
+	m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetValueWidget(), ValueRect);
 }
 
 // ----------------------------------------------------------------

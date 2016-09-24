@@ -13,12 +13,12 @@ F_CLASS_REGISTER(FFillLayout);
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FFillLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FFillLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	if (m_Child)
 	{
-		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, LayoutRect);
+		FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, LayoutRect);
 	}
 }
 

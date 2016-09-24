@@ -60,7 +60,7 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override;
 	// Adds a child widget

@@ -84,9 +84,9 @@ bool FPropertyGrid::Construct(const FPropertyMapStringKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyGrid::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FPropertyGrid::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
-	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_TreeWidget, rArrangedWidget.GetLayoutRect(pStyleSheet));
+	m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_TreeWidget, m_Arranged.GetLayoutRect(pStyleSheet));
 }
 
 // ----------------------------------------------------------------

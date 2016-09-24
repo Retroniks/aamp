@@ -70,7 +70,7 @@ public:
 	// Construct
 	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Arrange
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 

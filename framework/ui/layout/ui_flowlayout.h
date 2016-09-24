@@ -34,19 +34,19 @@ public:
 	// Construct widget
 	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
 	// Arrange a sequence of left-aligned children
-	void ArrangeSequenceLeftAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
+	void ArrangeSequenceLeftAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
 	// Arrange a sequence of right-aligned children
-	void ArrangeSequenceRightAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
+	void ArrangeSequenceRightAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
 	// Arrange a sequence of top-aligned children
-	void ArrangeSequenceTopAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
+	void ArrangeSequenceTopAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
 	// Arrange a sequence of bottom-aligned children
-	void ArrangeSequenceBottomAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, FArrangedWidget&, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
+	void ArrangeSequenceBottomAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
 
 protected:
 	// The direction we are arranging along

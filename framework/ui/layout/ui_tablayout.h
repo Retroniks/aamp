@@ -35,7 +35,7 @@ public:
 	// Construct
 	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Returns all children
 	virtual void GetChildren(FArray<FSharedPtr<FWidget>>&) const override;
 	// Returns the UI event handler

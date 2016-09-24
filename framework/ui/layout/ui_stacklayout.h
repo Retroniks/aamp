@@ -28,7 +28,7 @@ public:
 	// Update scrolling
 	virtual void OnUpdate(const FStepInfo&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Called when dragging something over this widget
 	virtual bool OnDragOver(const FInputState&) override;
 	// Called when the mouse wheel moves. Returns true if handled otherwise false

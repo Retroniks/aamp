@@ -42,9 +42,9 @@ bool FTabLayout::Construct(const FPropertyMapStringKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
-	const FCanvasRect& LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	const FCanvasRect& LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	const int nTabs = m_Tabs.GetNum();
 
 	FCanvasRect TabBounds;
@@ -66,17 +66,17 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 	TabBounds.SetLeft(LayoutRect.GetLeft());
 	TabBounds.SetRight(LayoutRect.GetRight());
 
-	rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_BackgroundWidget, TabBounds);
+	m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_BackgroundWidget, TabBounds);
 
 	for (int i = 0; i < nTabs; i++)
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Tabs[i].m_Button, m_Tabs[i].m_Rect);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Tabs[i].m_Button, m_Tabs[i].m_Rect);
 
 	// Arrange tab content
 	if (m_Tabs.IsValidIndex(m_iActiveTab))
 	{
 		FCanvasRect ChildRect = LayoutRect;
 		ChildRect.MoveTopEdge(TabBounds.GetHeight());
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
 	}
 }
 

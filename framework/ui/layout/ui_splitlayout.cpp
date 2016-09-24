@@ -60,7 +60,7 @@ class FSplitLayoutVertical : public FSplitLayout
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };
@@ -71,12 +71,12 @@ F_CLASS_REGISTER(FSplitLayoutVertical);
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FSplitLayoutVertical::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FSplitLayoutVertical::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = GetNumChildren();
 	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");
 
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect Rect0 = LayoutRect;
 	FCanvasRect Rect1 = LayoutRect;
 
@@ -93,9 +93,9 @@ void FSplitLayoutVertical::OnArrange(const FStyleSheet* pStyleSheet, FTextProces
 	Rect1.MoveTopEdge(DividerPosition);
 
 	if (nChildren > 0)
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
 	if (nChildren > 1)
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(1), Rect1);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(1), Rect1);
 }
 
 // ----------------------------------------------------------------
@@ -132,7 +132,7 @@ class FSplitLayoutHorizontal : public FSplitLayout
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };
@@ -143,12 +143,12 @@ F_CLASS_REGISTER(FSplitLayoutHorizontal);
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FSplitLayoutHorizontal::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FSplitLayoutHorizontal::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = GetNumChildren();
 	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");
 
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect Rect0 = LayoutRect;
 	FCanvasRect Rect1 = LayoutRect;
 
@@ -165,9 +165,9 @@ void FSplitLayoutHorizontal::OnArrange(const FStyleSheet* pStyleSheet, FTextProc
 	Rect1.MoveLeftEdge(DividerPosition);
 
 	if (nChildren > 0)
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
 	if (nChildren > 1)
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(1), Rect1);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(1), Rect1);
 }
 
 // ----------------------------------------------------------------

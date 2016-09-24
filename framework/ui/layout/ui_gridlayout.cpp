@@ -20,7 +20,7 @@ public:
 	// Construct grid layout
 	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 
 protected:
 	// Calculates the desired size of all childs
@@ -52,9 +52,9 @@ bool FGridLayout::Construct(const FPropertyMapStringKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
-	const FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 
 	const int Top = LayoutRect.GetTop();
 	const int Left = LayoutRect.GetLeft();
@@ -72,7 +72,7 @@ void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		const int GridBottom = Top + (GridRow + 1) * RectHeight / m_nRows;
 
 		const FCanvasRect ChildRect = FCanvasRect::PositionConstruct(GridLeft, GridTop, GridRight, GridBottom);
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, *It, ChildRect);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, *It, ChildRect);
 	}
 }
 

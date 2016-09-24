@@ -48,7 +48,7 @@ public:
 	// Construct property grid
 	virtual bool Construct(const FPropertyMapStringKey& Properties) override;
 	// Arrange tree
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Return m_TreeWidget
 	virtual void GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const override;
 	// Calculates the desired size

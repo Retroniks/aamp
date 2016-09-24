@@ -493,7 +493,7 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, FWidget* pWidge
 // ----------------------------------------------------------------
 void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport)
 {
-	FArrangedWidget& rArrangedRoot = m_RootWidget->m_ArrangedWidget;
+	FArrangedWidget& rArrangedRoot = m_RootWidget->m_Arranged;
 	rArrangedRoot.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
 
 	for (int i = 0; i < m_DragWidgets.GetNum(); i++)

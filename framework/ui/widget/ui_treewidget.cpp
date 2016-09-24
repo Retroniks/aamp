@@ -104,9 +104,9 @@ bool FTreeWidget::Construct(const FPropertyMapStringKey& Properties)
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
-	FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
 	const int nChildren = m_Children.GetNum();
@@ -124,16 +124,16 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 			ButtonRect.SetRight(LayoutRect.GetLeft() + Brush.GetWidth());
 
 			if (m_Children.IsNonEmpty())
-				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_State, ButtonRect);
+				m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_State, ButtonRect);
 
 			LayoutRect.MoveLeftEdge(ButtonRect.GetWidth());
 		}
 
 		// Arrange widget
-		{	
+		{
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), WidgetDesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-			rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_RootWidget, ChildRect);
+			m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_RootWidget, ChildRect);
 		}
 	}
 
@@ -150,7 +150,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), DesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, 0, VerticalOffset);
-			rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);
+			m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, Child, ChildRect);
 
 			VerticalOffset += ChildRect.GetHeight();
 		}
@@ -330,7 +330,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
-	
+
 	FArrayInplace<FSharedPtr<FWidget>, 128, true> FlattenedList;
 	GetFlattenedArray(FlattenedList);
 

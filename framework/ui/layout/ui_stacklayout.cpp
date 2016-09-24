@@ -50,10 +50,10 @@ void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = m_Children.GetNum();
-	const FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+	const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 
 	int StackHeight = 0;
 	int ScrollOffset = 0;
@@ -86,7 +86,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
 
-				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
+				m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
 
 				PositionOffset += ChildHeight;
 			}
@@ -103,7 +103,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
 
-				rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
+				m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[i], ChildRect);
 			}
 		}
 	}

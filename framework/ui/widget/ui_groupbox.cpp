@@ -39,16 +39,16 @@ void FGroupBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FGroupBox::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void FGroupBox::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	FSharedPtr<FWidget> Child = GetChild();
 	if (Child)
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 
-		FCanvasRect LayoutRect = rArrangedWidget.GetLayoutRect(pStyleSheet);
+		FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 		LayoutRect.MoveTopEdge(pFont->GetMetrics().m_Height);
-		rArrangedWidget.ArrangeChild(pStyleSheet, pTextProcessor, Child, LayoutRect);
+		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, Child, LayoutRect);
 	}
 }
 

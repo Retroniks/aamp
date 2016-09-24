@@ -46,21 +46,21 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 {
 	if (m_bRearrange || Rect != m_Rect)
 	{
-		Root->m_PreviousArrangedWidget = *this;
+		Root->m_PreviousArranged = *this;
 
 		Clear();
 
 		m_pUI = pUI;
 		m_Rect = Rect;
 
-		Root->OnArrange(pStyleSheet, pTextProcessor, *this);
+		Root->OnArrange(pStyleSheet, pTextProcessor);
 
 		// Repaint if the arranged widget has changed
-		if (*this != Root->m_PreviousArrangedWidget)
+		if (*this != Root->m_PreviousArranged)
 			m_pUI->RepaintRect(Rect);
 
 		m_bRearrange = false;
-		Root->m_PreviousArrangedWidget.Clear();
+		Root->m_PreviousArranged.Clear();
 	}
 }
 
@@ -74,10 +74,10 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 
-	FArrangedWidget& rArrangedChild = Child->m_ArrangedWidget;
+	FArrangedWidget& rArrangedChild = Child->m_Arranged;
 	if (rArrangedChild.m_bRearrange || rArrangedChild.m_Rect != AlignedRect || GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
-		Child->m_PreviousArrangedWidget = rArrangedChild;
+		Child->m_PreviousArranged = rArrangedChild;
 
 		rArrangedChild.Clear();
 		rArrangedChild.m_pUI = m_pUI;
@@ -86,14 +86,14 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 		m_Children.PushBack(Child);
 
-		Child->OnArrange(pStyleSheet, pTextProcessor, rArrangedChild);
+		Child->OnArrange(pStyleSheet, pTextProcessor);
 
 		// Repaint if the arranged widget has changed
-		if (rArrangedChild != Child->m_PreviousArrangedWidget)
+		if (rArrangedChild != Child->m_PreviousArranged)
 			m_pUI->RepaintRect(AlignedRect);
 
 		rArrangedChild.m_bRearrange = false;
-		Child->m_PreviousArrangedWidget.Clear();
+		Child->m_PreviousArranged.Clear();
 	}
 }
 
@@ -177,7 +177,7 @@ FSharedPtr<FWidget> FArrangedWidget::FindParent(const FStringHash& Name) const
 // Function:	FWidget
 // Description: N/A
 // ----------------------------------------------------------------
-FWidget::FWidget() : m_ArrangedWidget(this), m_PreviousArrangedWidget(nullptr)
+FWidget::FWidget() : m_Arranged(this), m_PreviousArranged(nullptr)
 {
 }
 
@@ -344,7 +344,7 @@ bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWi
 void FWidget::Repaint() const
 {
 	if (IsArranged())
-		GetUserInterface()->RepaintRect(m_ArrangedWidget.GetRect());
+		GetUserInterface()->RepaintRect(m_Arranged.GetRect());
 }
 
 // ----------------------------------------------------------------
@@ -353,9 +353,9 @@ void FWidget::Repaint() const
 // ----------------------------------------------------------------
 void FWidget::Rearrange()
 {
-	m_ArrangedWidget.Rearrange();
+	m_Arranged.Rearrange();
 
-	auto Parent = m_ArrangedWidget.GetParent().Lock();
+	auto Parent = m_Arranged.GetParent().Lock();
 	if (Parent)
 		Parent->Rearrange();
 
@@ -503,8 +503,8 @@ const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
 // ----------------------------------------------------------------
 FArrangedWidget& FWidget::GetArranged()
 {
-	F_ASSERT(m_ArrangedWidget.IsArranged());
-	return m_ArrangedWidget;
+	F_ASSERT(m_Arranged.IsArranged());
+	return m_Arranged;
 }
 
 // ----------------------------------------------------------------
@@ -513,8 +513,8 @@ FArrangedWidget& FWidget::GetArranged()
 // ----------------------------------------------------------------
 const FArrangedWidget& FWidget::GetArranged() const
 {
-	F_ASSERT(m_ArrangedWidget.IsArranged());
-	return m_ArrangedWidget;
+	F_ASSERT(m_Arranged.IsArranged());
+	return m_Arranged;
 }
 
 // ----------------------------------------------------------------

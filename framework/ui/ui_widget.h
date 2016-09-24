@@ -127,7 +127,7 @@ public:
 	// Update
 	virtual void OnUpdate(const FStepInfo&) { }
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) { }
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) { }
 	// Paint this widget
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Called after all children have been painted
@@ -206,7 +206,7 @@ public:
 	// Returns the flag field
 	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
 	// Returns true if widget currently is arranged in a user interface
-	bool IsArranged() const { return m_ArrangedWidget.IsArranged();  }
+	bool IsArranged() const { return m_Arranged.IsArranged();  }
 	// Returns the arranged widget
 	FArrangedWidget& GetArranged();
 	// Returns the arranged widget
@@ -238,6 +238,8 @@ protected:
 	FCachedStyle m_CachedStyle;
 	// Generic flags
 	FFlagField<LFlags> m_Flags;
+	// Arranged form
+	FArrangedWidget m_Arranged;
 
 private:
 	// Widget name for identification
@@ -246,10 +248,8 @@ private:
 	FStringHash m_FocusEvent;
 	// Focus lost event
 	FStringHash m_FocusLostEvent;
-	// Arranged form
-	FArrangedWidget m_ArrangedWidget;
 	// Previous arranged form
-	FArrangedWidget m_PreviousArrangedWidget;
+	FArrangedWidget m_PreviousArranged;
 };
 
 // ----------------------------------------------------------------
