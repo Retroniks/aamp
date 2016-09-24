@@ -869,6 +869,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 		if (PreviousFocusedWidget)
 		{
 			PreviousFocusedWidget->OnFocusLost(Widget);
+			PreviousFocusedWidget->Repaint();
 
 			// Call OnChildFocusLost
 			if (PreviousFocusedWidget->IsArranged())
@@ -886,6 +887,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 		if (Widget)
 		{
 			Widget->OnFocus();
+			Widget->Repaint();
 
 			// Call OnChildFocus
 			if (Widget->IsArranged())
