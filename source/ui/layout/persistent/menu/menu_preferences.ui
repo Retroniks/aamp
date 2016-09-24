@@ -14,4 +14,9 @@ sequential:
 {
 	"ClassName": "FMenuItemCheckBox",
 	"Text": "Use FT2 replayer for extended MOD files"
+},
+sequential:
+{
+	"ClassName": "FMenuItemCheckBox",
+	"Text": "Use 8bitbubsy replayers (no vis)"
 }

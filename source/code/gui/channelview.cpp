@@ -67,10 +67,10 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelView::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget)
+void AChannelView::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	if (m_pPlayer && m_pPlayer->IsPlaying())
-		LSuperClass::OnArrange(pStyleSheet, pTextProcessor, rArrangedWidget);
+		LSuperClass::OnArrange(pStyleSheet, pTextProcessor);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

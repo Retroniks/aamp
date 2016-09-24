@@ -69,7 +69,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterType>(this));
-	m_EventHandler.Register("MainFrame.Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this), true);
+	m_EventHandler.Register("MainFrame.Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this));
 	m_EventHandler.Register("MainFrame.Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
 	m_EventHandler.Register("MainFrame.Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 
@@ -247,7 +247,6 @@ void AMainFrame::Play(FUserInterface* pUI)
 {
 	Stop(pUI);
 
-
 	RefreshSongWidgets();
 }
 
@@ -260,6 +259,7 @@ void AMainFrame::Stop(FUserInterface* pUI)
 	pUI->LockMutex();
 
 	m_ChannelView->RemoveAllChildren();
+	m_AudioDriver->Stop();
 	m_Player->Stop();
 
 	pUI->UnlockMutex();

@@ -62,7 +62,11 @@ sequential:
 						"Event": "MainFrame.Stop",
 						"Style": "MainFrame.Playlist",
 						"Name": "MainFrame.Playlist",
-						"bSameHeightOptimization": bool "true"
+
+						"ListView.StackLayout":
+						{
+							"bSameHeightOptimization": bool "true"
+						}
 					}
 				},
 				sequential:
@@ -126,7 +130,12 @@ sequential:
 				{
 					"LayoutTabName": "Instruments",
 					"ClassName": "FListView",
-					"Name": "MainFrame.Instruments"
+					"Name": "MainFrame.Instruments",
+
+					"ListView.StackLayout":
+					{
+						"bSameHeightOptimization": bool "true"
+					}
 				},
 				sequential:
 				{

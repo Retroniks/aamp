@@ -27,7 +27,7 @@ public:
 
 	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*);
 
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
+	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 
 private:
 	const FModuleAudioPlayer* m_pPlayer;

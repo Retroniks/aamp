@@ -41,7 +41,6 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
 
-
 // ----------------------------------------------------------------
 // Class:		FModulePlayerGUIApp
 // Description: N/A
@@ -110,6 +109,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	MainWindowInfo.m_Width = 800;
 	MainWindowInfo.m_Height = 400;
 	MainWindowInfo.m_Caption = "aamp";
+	MainWindowInfo.m_bHidden = true;
 	MainWindowInfo.m_bResizeable = true;
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGLDrv";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
@@ -182,13 +182,24 @@ void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 
 	m_Canvas.Render(&m_RenderContext, 0, 0, 1000);
 
-	m_RenderContext.AddPageFlip(0, F_INT32_MAX);
+	if (!m_RenderContext.IsEmptyPass(0))
+	{
+		m_RenderContext.AddPageFlip(0, F_INT32_MAX);
 
-#if defined AAMP_USE_GPU_THREAD
-	m_RenderContext.SubmitPass(0, m_GpuThread, pGpuContext);
+#if	defined AAMP_USE_GPU_THREAD
+		m_RenderContext.SubmitPass(0, m_GpuThread, pGpuContext);
 #else
-	m_RenderContext.SubmitPass(0, pGpuContext);
+		m_RenderContext.SubmitPass(0, pGpuContext);
 #endif
+
+		// Show window after first page flip
+		static bool bFirstRender = true;
+		if (bFirstRender)
+		{
+			bFirstRender = false;
+			m_MainWindow->Show();
+		}
+	}
 }
 
 // ----------------------------------------------------------------
