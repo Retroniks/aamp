@@ -127,6 +127,8 @@ private:
 	void HandleDrag(const FInputState&, FStyleSheet*);
 	// Handle drop event
 	void HandleDrop();
+	// Clear current drag
+	void ClearDrag();
 
 	// Returns the hovered widget
 	FSharedPtr<FWidget> FindHoveredWidget();
@@ -152,6 +154,8 @@ private:
 	FWeakPtr<FWidget> m_HoveredWidget;
 	// Locked focus widget
 	FSharedPtr<FWidget> m_LockedFocusWidget;
+	// m_DragWidgets source
+	FWeakPtr<FWidget> m_DragParent;
 	// Widgets currently being dragged
 	FArray<FSharedPtr<FWidget>> m_DragWidgets;
 	// Offset from widget corner

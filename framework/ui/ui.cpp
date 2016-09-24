@@ -214,6 +214,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
 		pCanvas->PaintRect(HoveredWidget->GetArranged().GetRect(), Color);
+		HoveredWidget->Repaint();
 	}
 
 	//// Debug
@@ -502,6 +503,7 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor
 		const FCanvasRect Rect = FCanvasRect::SizeConstruct(m_MousePosition - m_DragWidgetOffsets[i], DesiredSize);
 
 		rArrangedRoot.ArrangeChild(pStyleSheet, pTextProcessor, m_DragWidgets[i], Rect);
+		m_DragWidgets[i]->Rearrange();
 	}
 }
 
@@ -754,7 +756,7 @@ void FUserInterface::HandleKeyboardType(const FInputState& InputState, const FIn
 void FUserInterface::HandleKeyboardScanCode(const FInputState& InputState, const FInputEvent& InputEvent, const FInputEventScanCode& ScanCodeEvent)
 {
 	if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
-		m_DragWidgets.Clear();
+		ClearDrag();
 
 	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
 	{
@@ -783,7 +785,10 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			{
 				m_DragWidgets = Widget->OnDrag();
 				if (m_DragWidgets.IsNonEmpty())
+				{
+					m_DragParent = Widget->GetArranged().GetParent();
 					break;
+				}
 			}
 
 			// Find offsets used to paint drag widgets
@@ -830,6 +835,20 @@ void FUserInterface::HandleDrop()
 		}
 	}
 
+	ClearDrag();
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearDrag
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::ClearDrag()
+{
+	auto DragSource = m_DragParent.Lock();
+	if (DragSource)
+		DragSource->Rearrange();
+
+	m_DragParent.Reset();
 	m_DragWidgets.Clear();
 }
 
