@@ -24,7 +24,7 @@ class FTreeWidgetState : public FWidget
 public:
 	FTreeWidgetState() : m_pTreeWidget(nullptr), m_ChangedTimestamp(FTime::ms_Origin), m_bExpanded(false) { }
 	~FTreeWidgetState() { }
-	
+
 	// Paint button
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
@@ -95,6 +95,9 @@ public:
 	int GetNumChildren() const { return m_Children.GetNum(); }
 
 private:
+	// Returns current animation time for expand/collapse
+	fp32 GetAnimTime() const;
+
 	// Event sent by FSelectableWidget
 	bool Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
@@ -112,7 +115,7 @@ private:
 	// Wrapped widget
 	FSharedPtr<FWidget> m_RootWidget;
 	// Child tree widgets
-	FArray< FSharedPtr<FWidget> > m_Children;
+	FArray<FSharedPtr<FWidget>> m_Children;
 	// Expanded / Collapsed state
 	FSharedPtr<FTreeWidgetState> m_State;
 };

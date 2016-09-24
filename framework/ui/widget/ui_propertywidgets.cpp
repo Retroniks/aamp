@@ -106,7 +106,8 @@ void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* 
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
 
-	CalculateKeyAndValueRects(pStyleSheet, m_Arranged.GetRect(), KeyRect, ValueRect);
+	if (CalculateKeyAndValueRects(pStyleSheet, m_Arranged.GetRect(), KeyRect, ValueRect))
+		Rearrange();
 
 	m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Label, KeyRect);
 	m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetValueWidget(), ValueRect);
@@ -138,7 +139,7 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 	else
 	{
 		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", KeyRect);
-		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);		
+		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);
 	}
 }
 
@@ -148,8 +149,8 @@ void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 // ----------------------------------------------------------------
 ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
-	ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+	const ivec2 NameDesiredSize = m_Label->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+	const ivec2 ValueDesiredSize = GetValueWidget()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 
 	return ivec2(LayoutSize.x, FMax(NameDesiredSize.y, ValueDesiredSize.y));
 }
@@ -169,22 +170,23 @@ void FPropertyWidget::GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const
 // Function:	CalculateKeyAndValueRects
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
+bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
 	FTimestamp ExpandTimestamp = FTime::ms_Origin;
 	const bool bExpandedView = GetExpandedView(ExpandTimestamp);
 
 	int KeyWidth = Rect.GetWidth() / 2;
+	fp32 AnimTime = 1.0f;
 
 	if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 	{
-		FTime TimeSinceExpand = ExpandTimestamp;
-		fp32 AnimTime = FMath::SinStep(0.0f, 0.25f, (fp32)TimeSinceExpand);
+		const FTime TimeSinceExpand = ExpandTimestamp;
+		AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceExpand);
 
 		if (bExpandedView)
-			KeyWidth = FMath::RoundInt( KeyWidth * (1.0f - AnimTime) );
+			KeyWidth = FMath::RoundInt(KeyWidth * (1.0f - AnimTime));
 		else
-			KeyWidth = FMath::RoundInt( KeyWidth * AnimTime );
+			KeyWidth = FMath::RoundInt(KeyWidth * AnimTime);
 	}
 	else if (bExpandedView)
 	{
@@ -196,6 +198,8 @@ void FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 
 	rValueRect = Rect;
 	rValueRect.MoveLeftEdge(rKeyRect.GetWidth());
+
+	return AnimTime < 1.0f;
 }
 
 // ----------------------------------------------------------------
@@ -354,6 +358,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 	{
 		m_bExpandedView = true;
 		m_ExpandTimestamp.Snapshot();
+		Rearrange();
 	}
 
 	return true;
@@ -370,6 +375,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPt
 	{
 		m_bExpandedView = true;
 		m_ExpandTimestamp.Snapshot();
+		Rearrange();
 	}
 	return true;
 }
@@ -385,6 +391,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 	{
 		m_bExpandedView = false;
 		m_ExpandTimestamp.Snapshot();
+		Rearrange();
 	}
 	return true;
 }

@@ -65,6 +65,8 @@ void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 	m_bExpanded = bExpanded;
 	if (bAnimate)
 		m_ChangedTimestamp.Snapshot();
+
+	 Rearrange();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -113,7 +115,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 
 	if (m_RootWidget)
 	{
-		ivec2 WidgetDesiredSize = m_RootWidget->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
+		const ivec2 WidgetDesiredSize = m_RootWidget->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 
 		// Arrange expand/collapse button
 		{
@@ -145,8 +147,7 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 		for (int i = 0; i < nChildren; i++)
 		{
 			const FSharedPtr<FWidget>& Child = m_Children[i];
-
-			ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
+			const ivec2 DesiredSize = Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 
 			ChildRect = FCanvasRect::SizeConstruct(LayoutRect.GetWidth(), DesiredSize.y);
 			ChildRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP, 0, VerticalOffset);
@@ -155,6 +156,9 @@ void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 			VerticalOffset += ChildRect.GetHeight();
 		}
 	}
+
+	if (GetAnimTime() < 1.0f)
+		Rearrange();
 }
 
 // ----------------------------------------------------------------
@@ -201,8 +205,8 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	if (m_RootWidget)
 		Height += m_RootWidget->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize).y;
 
-	bool bCollapsed = m_RootWidget && !m_State->IsExpanded();
-	FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
+	const bool bCollapsed = m_RootWidget && !m_State->IsExpanded();
+	const FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
 
 	if (!bCollapsed || bCollapsed && TimeSinceChange > 0.0)
 	{
@@ -214,7 +218,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 		// Animate some
 		if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
-			fp32 AnimTime = FMath::SinStep(0.0f, 0.15f, (fp32)TimeSinceChange);
+			fp32 AnimTime = GetAnimTime();
 
 			if (bCollapsed)
 				AnimTime = 1.0f - AnimTime;
@@ -236,6 +240,8 @@ void FTreeWidget::Clear()
 {
 	m_RootWidget.Reset();
 	m_Children.Clear();
+
+	Rearrange();
 }
 
 // ----------------------------------------------------------------
@@ -245,6 +251,8 @@ void FTreeWidget::Clear()
 void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
 {
 	m_Children.PushBack(Widget);
+
+	Rearrange();
 }
 
 // ----------------------------------------------------------------
@@ -320,6 +328,16 @@ void FTreeWidget::GetFlattenedArray(FArray< FSharedPtr<FWidget> >& rList)
 				rList.PushBack(m_Children[i]);
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetAnimTime
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FTreeWidget::GetAnimTime() const
+{
+	const FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
+	return FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceChange);
 }
 
 // ----------------------------------------------------------------

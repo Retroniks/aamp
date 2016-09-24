@@ -57,7 +57,7 @@ public:
 	virtual bool SetWidgetProperties(const FPropertyMapStringKey&) { return true; }
 	// Callback when a property is changed
 	virtual void OnPropertyChanged();
-	// Returns true the value widget is expanded across the entire property field
+	// Returns true if the value widget is expanded across the entire property field
 	virtual bool GetExpandedView(FTimestamp& rTimestamp) const { return false; }
 	// Returns the widget used for editing or displaying the property value
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
@@ -66,8 +66,8 @@ public:
 	void SetProperty(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown);
 	// Set constraint
 	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
-	// Calculates the rectangles for the key and value widgets
-	void CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const;
+	// Calculates the rectangles for the key and value widgets. Returns true if an animation is ongoing
+	bool CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const;
 
 	// Set property value
 	template <typename T> void SetPropertyValue(const T& Value);
