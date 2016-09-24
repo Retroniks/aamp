@@ -52,6 +52,16 @@ void FListView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 }
 
 // ----------------------------------------------------------------
+// Function:	Rearrange
+// Description: N/A
+// ----------------------------------------------------------------
+void FListView::Rearrange(bool bRepaint)
+{
+	LSuperClass::Rearrange(bRepaint);
+	m_StackLayout->Rearrange();
+}
+
+// ----------------------------------------------------------------
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------

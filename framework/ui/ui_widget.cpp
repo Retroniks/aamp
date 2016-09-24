@@ -33,7 +33,6 @@ FArrangedWidget::~FArrangedWidget()
 // ----------------------------------------------------------------
 void FArrangedWidget::Clear()
 {
-	m_pUI = nullptr;
 	m_Parent.Reset();
 	m_Children.Clear();
 }
@@ -52,6 +51,7 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 
 		m_pUI = pUI;
 		m_Rect = Rect;
+		m_bRearrange = false;
 
 		Root->OnArrange(pStyleSheet, pTextProcessor);
 
@@ -59,7 +59,6 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 		if (*this != Root->m_PreviousArranged)
 			m_pUI->RepaintRect(Rect);
 
-		m_bRearrange = false;
 		Root->m_PreviousArranged.Clear();
 	}
 }
@@ -70,30 +69,60 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect)
 {
- 	F_ASSERT(Child != nullptr);
-
-	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
+ 	F_ASSERT(Child != nullptr && m_pUI != nullptr);
 
 	FArrangedWidget& rArrangedChild = Child->m_Arranged;
-	if (rArrangedChild.m_bRearrange || rArrangedChild.m_Rect != AlignedRect || GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
+	rArrangedChild.m_pUI = m_pUI;
+
+	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
+	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
-		Child->m_PreviousArranged = rArrangedChild;
-
-		rArrangedChild.Clear();
-		rArrangedChild.m_pUI = m_pUI;
-		rArrangedChild.m_Rect = AlignedRect;
-		rArrangedChild.m_Parent = m_pWidget->GetThisWeak();
-
 		m_Children.PushBack(Child);
 
-		Child->OnArrange(pStyleSheet, pTextProcessor);
+		const bool bRearrange = rArrangedChild.m_bRearrange || rArrangedChild.m_Rect != AlignedRect;
+		if (bRearrange)
+		{
+			Child->m_PreviousArranged = rArrangedChild;
 
-		// Repaint if the arranged widget has changed
-		if (rArrangedChild != Child->m_PreviousArranged)
-			m_pUI->RepaintRect(AlignedRect);
+			rArrangedChild.Clear();
+			rArrangedChild.m_Rect = AlignedRect;
+			rArrangedChild.m_Parent = m_pWidget->GetThisWeak();
+			rArrangedChild.m_bRearrange = false;
 
-		rArrangedChild.m_bRearrange = false;
-		Child->m_PreviousArranged.Clear();
+			Child->OnArrange(pStyleSheet, pTextProcessor);
+
+			// Repaint if the arranged widget has changed
+			if (rArrangedChild != Child->m_PreviousArranged)
+				m_pUI->RepaintRect(AlignedRect);
+
+			Child->m_PreviousArranged.Clear();
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Repaint
+// Description: N/A
+// ----------------------------------------------------------------
+void FArrangedWidget::Repaint() const
+{
+	if (m_pUI)
+		m_pUI->RepaintRect(m_Rect);
+}
+
+// ----------------------------------------------------------------
+// Function:	Rearrange
+// Description: N/A
+// ----------------------------------------------------------------
+void FArrangedWidget::Rearrange()
+{
+	if (!m_bRearrange)
+	{
+		m_bRearrange = true;
+
+		auto Parent = GetParent().Lock();
+		if (Parent)
+			Parent->Rearrange(false);
 	}
 }
 
@@ -335,31 +364,6 @@ bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWi
 	}
 
 	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	Repaint
-// Description: N/A
-// ----------------------------------------------------------------
-void FWidget::Repaint() const
-{
-	if (IsArranged())
-		GetUserInterface()->RepaintRect(m_Arranged.GetRect());
-}
-
-// ----------------------------------------------------------------
-// Function:	Rearrange
-// Description: N/A
-// ----------------------------------------------------------------
-void FWidget::Rearrange()
-{
-	m_Arranged.Rearrange();
-
-	auto Parent = m_Arranged.GetParent().Lock();
-	if (Parent)
-		Parent->Rearrange();
-
-	Repaint();
 }
 
 // ----------------------------------------------------------------

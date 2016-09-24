@@ -43,8 +43,10 @@ public:
 	void ArrangeRoot(FUserInterface* pUI, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
 	// Arrange a child
 	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect);
+	// Repaint this area next frame
+	void Repaint() const;
 	// Mark for rearrange
-	void Rearrange() { m_bRearrange = true; }
+	void Rearrange();
 
 	// Returns true if the widgets if found by searching downwards
 	bool FindChild(const FWidget*) const;
@@ -174,14 +176,15 @@ public:
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() { return nullptr; }
 
+	// Rearrange this widget next update
+	virtual void Rearrange(bool bRepaint = true) { m_Arranged.Rearrange(); if (bRepaint) Repaint(); }
+	// Repaint this area next frame
+	void Repaint() const { m_Arranged.Repaint(); }
+
 	// Invoke event
 	bool InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent);
 	// Invoke event
 	bool InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWidgetEvent* pEvent);
-	// Repaint this area next frame
-	void Repaint() const;
-	// Rearrange this widget next update
-	void Rearrange();
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_DefaultStyleName = Style; }
