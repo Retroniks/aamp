@@ -23,9 +23,9 @@ public:
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 	// Set text
-	void SetText(const FString& Text) { m_Text = Text; }
+	void SetText(const FString& Text) { m_Text = Text; m_CachedDesiredSize.MarkDirty(); }
 	// Set icon brush name
-	void SetIcon(const FHashKey& Name) { m_IconName = Name; }
+	void SetIcon(const FHashKey& Name) { m_IconName = Name; m_CachedDesiredSize.MarkDirty(); }
 	// Returns current text
 	const FString& GetText() const { return m_Text; }
 	// Returns current icon
