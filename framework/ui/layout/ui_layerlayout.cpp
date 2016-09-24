@@ -64,7 +64,8 @@ void FLayer::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProc
 			const ivec2 DesiredSize = m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayerRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
 
-			AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect);
+			if (AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect))
+				Rearrange();
 		}
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Child, LayerRect);
@@ -90,22 +91,22 @@ void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 // Function:	OnArrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect)
+bool FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect)
 {
+	fp32 AnimTime = 1.0f;
+
 	// Animate
 	const FStyle& Style = m_Child->GetStyle(pStyleSheet);
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	if (bAnimateEnabled && Style.m_Animation.IsAnySet(FStyle::ANIMATION_WIDTH | FStyle::ANIMATION_HEIGHT))
 	{
 		const FTime TimeSinceOpen = m_AddedTime;
-		if (TimeSinceOpen < 0.2)
-		{
-			const fp32 AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceOpen);
-			if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
-				LayerRect.SetWidth( FMath::RoundInt(LayerRect.GetWidth() * AnimTime) );
-			if (Style.m_Animation.IsSet(FStyle::ANIMATION_HEIGHT))
-				LayerRect.SetHeight( FMath::RoundInt(LayerRect.GetHeight() * AnimTime) );
-		}
+		AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceOpen);
+
+		if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
+			LayerRect.SetWidth( FMath::RoundInt(LayerRect.GetWidth() * AnimTime) );
+		if (Style.m_Animation.IsSet(FStyle::ANIMATION_HEIGHT))
+			LayerRect.SetHeight( FMath::RoundInt(LayerRect.GetHeight() * AnimTime) );
 	}
 
 	// Align
@@ -115,6 +116,8 @@ void FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* p
 		const FArrangedWidget& AlignRelativeArranged = AlignRelative->GetArranged();
 		LayerRect.Align(AlignRelativeArranged.GetRect(), Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
 	}
+
+	return AnimTime < 1.0f;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -140,7 +143,8 @@ void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			// LAYERSIZERULE_DESIRED && !FLAG_MODAL
 			const ivec2 DesiredSize = Layer->GetChild()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
-			Layer->AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect);
+			if (Layer->AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect))
+				Rearrange();
 		}
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, Layer, LayerRect);

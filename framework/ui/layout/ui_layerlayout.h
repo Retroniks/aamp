@@ -43,8 +43,8 @@ public:
 	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 private:
-	// Utility function to animate and align the arranged rectangle
-	void AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect);
+	// Utility function to animate and align the arranged rectangle. Returns true if an animation is ongoing
+	bool AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect);
 
 	FWeakPtr<FWidget> m_AlignRelative;
 	FFlagField<LLayerFlags> m_LayerFlags;
