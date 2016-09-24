@@ -43,7 +43,7 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >&) const override;
 
 	// Set child widget
-	void SetChild(const FSharedPtr<FWidget>& Widget) { m_Child = Widget; }
+	void SetChild(const FSharedPtr<FWidget>&);
 	// Returns child widget
 	const FSharedPtr<FWidget>& GetChild() const { return m_Child; }
 
@@ -68,13 +68,13 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const override { rArray = m_Children; }
 
 	// Add a child at the end
-	void AddChild(const FSharedPtr<FWidget>& Widget) { m_Children.PushBack(Widget); }
-	// Remove child and returns true if successfull
-	bool RemoveChild(const FSharedPtr<FWidget>& Widget) { return m_Children.Remove(Widget); }
+	void AddChild(const FSharedPtr<FWidget>& Widget) { Rearrange(); m_Children.PushBack(Widget); }
+	// Remove child and returns true if successful
+	bool RemoveChild(const FSharedPtr<FWidget>& Widget) { Rearrange(); return m_Children.Remove(Widget); }
 	// Remove child with the specified index
-	void RemoveChild(int iChild) { m_Children.RemoveAt(iChild); }
+	void RemoveChild(int iChild) { Rearrange(); m_Children.RemoveAt(iChild); }
 	// Remove all children
-	void RemoveAllChildren() { m_Children.Clear(); }
+	void RemoveAllChildren() { Rearrange(); m_Children.Clear(); }
 	// Return the number of children
 	int GetNumChildren() const { return m_Children.GetNum(); }
 	// Return child with the specified index

@@ -198,7 +198,7 @@ void FScrollBar::Scroll(fp32 Amount)
 	else
 		m_Speed *= 0.1f;
 
-	Repaint();
+	Rearrange();
 }
 
 // ----------------------------------------------------------------
@@ -209,7 +209,7 @@ void FScrollBar::SetWindowPosition(int WindowPosition)
 {
 	m_WindowPosition = FClamp(WindowPosition, 0, FMax(0, m_ContentHeight - m_WindowHeight));
 
-	Repaint();
+	Rearrange();
 }
 
 // ----------------------------------------------------------------
@@ -230,7 +230,7 @@ void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight)
 		else
 			m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, ContentHeight - m_WindowHeight));
 
-		Repaint();
+		Rearrange();
 	}
 }
 

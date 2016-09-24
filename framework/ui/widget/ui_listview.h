@@ -27,8 +27,6 @@ public:
 	virtual bool Construct(const FPropertyMapStringKey&) override;
 	// Paint list view
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
-	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(const FInputState&, int Delta) override;
 
 	// Clear all items from the list
 	void ClearList() { m_StackLayout->RemoveAllChildren(); }

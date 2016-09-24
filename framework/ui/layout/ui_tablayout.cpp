@@ -86,8 +86,7 @@ void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // ----------------------------------------------------------------
 void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
-	FString TabName = Properties.GetPropertyValue<FString>("LAYOUTTABNAME");
-
+	const FString TabName = Properties.GetPropertyValue<FString>("LAYOUTTABNAME");
 	AddTab(TabName, Widget, false);
 }
 
@@ -113,6 +112,8 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 	if (m_iActiveTab == -1)
 		SetActiveTab(0);
 
+	Rearrange();
+
 	return m_Tabs.GetNum() - 1;
 }
 
@@ -129,6 +130,8 @@ bool FTabLayout::RemoveTab(int iTab)
 
 	if (m_iActiveTab >= iTab)
 		SetActiveTab(m_iActiveTab - 1);
+	else
+		Rearrange();
 
 	return true;
 }
@@ -141,6 +144,7 @@ void FTabLayout::SetActiveTab(int iTab)
 {
 	m_iActiveTab = iTab;
 	UpdateButtonStatus();
+	Rearrange();
 }
 
 // ----------------------------------------------------------------

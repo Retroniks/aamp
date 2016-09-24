@@ -84,7 +84,7 @@ bool FMenu::Close()
 	FSharedPtr<FLayerLayout> LayerLayout = m_LayerLayout.Lock();
 	if (LayerLayout && LayerLayout->IsLastLayer(m_Layer.Lock()))
 	{
-		F_VERIFY( LayerLayout->RemoveLayer(m_Layer.Lock()) );
+		F_VERIFY(LayerLayout->RemoveLayer(m_Layer.Lock()));
 		m_LayerLayout.Reset();
 		m_Layer.Reset();
 
@@ -254,7 +254,7 @@ bool FMenuItemButton::Construct(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 bool FMenuItemButton::OnMouseClick(const FInputState&, int Button)
 {
-	F_VERIFY( CloseMenu() );
+	F_VERIFY(CloseMenu());
 
 	InvokeEvent(m_Event, new FWidgetEvent);
 

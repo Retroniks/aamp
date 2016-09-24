@@ -198,6 +198,8 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 	if (IsArranged())
 		GetUserInterface()->SetFocusedWidget(Widget);
 
+	Rearrange();
+
 	return Layer;
 }
 
@@ -208,6 +210,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	Rearrange();
 	return m_Layers.Remove(Layer);
 }
 

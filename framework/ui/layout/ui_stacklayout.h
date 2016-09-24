@@ -31,6 +31,8 @@ public:
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, FArrangedWidget& rArrangedWidget) override;
 	// Called when dragging something over this widget
 	virtual bool OnDragOver(const FInputState&) override;
+	// Called when the mouse wheel moves. Returns true if handled otherwise false
+	virtual bool OnMouseWheel(const FInputState&, int Delta) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 	// Calculate desired stack size

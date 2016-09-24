@@ -44,9 +44,6 @@ bool FStackLayout::Construct(const FPropertyMapStringKey& Properties)
 void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
 {
 	m_ScrollBar->OnUpdate(StepInfo);
-
-	if (m_ScrollBar->GetScrollSpeed() != 0.0f)
-		Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -137,6 +134,18 @@ bool FStackLayout::OnDragOver(const FInputState& InputState)
 
 		return true;
 	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseWheel
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStackLayout::OnMouseWheel(const FInputState& InputState, int Delta)
+{
+	if (m_ScrollBar)
+		return m_ScrollBar->OnMouseWheel(InputState, Delta);
 
 	return false;
 }

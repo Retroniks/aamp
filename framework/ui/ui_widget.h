@@ -43,6 +43,8 @@ public:
 	void ArrangeRoot(FUserInterface* pUI, const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect);
 	// Arrange a child
 	void ArrangeChild(const FStyleSheet*, FTextProcessor*, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect);
+	// Mark for rearrange
+	void Rearrange() { m_bRearrange = true; }
 
 	// Returns true if the widgets if found by searching downwards
 	bool FindChild(const FWidget*) const;
@@ -84,6 +86,8 @@ private:
 	FWeakPtr<FWidget> m_Parent;
 	// Children
 	FArray<FSharedPtr<FWidget>> m_Children;
+	// Rearrange next frame
+	bool m_bRearrange;
 };
 
 // ----------------------------------------------------------------
@@ -174,8 +178,10 @@ public:
 	bool InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent);
 	// Invoke event
 	bool InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWidgetEvent* pEvent);
-	// Invalidate rectangle
+	// Repaint this area next frame
 	void Repaint() const;
+	// Rearrange this widget next update
+	void Rearrange();
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style) { m_DefaultStyleName = Style; }
