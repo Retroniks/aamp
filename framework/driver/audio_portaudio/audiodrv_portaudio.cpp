@@ -134,9 +134,6 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	// Initialize mixer
 	m_Mixer.Initialize(GetNumChannels(), FMath::RoundInt(pStreamInfo->sampleRate));
 
-	// Start stream
-	Pa_StartStream(m_pStream);
-
 	return true;
 }
 
@@ -149,6 +146,8 @@ void FAudioDriver_PortAudio::Uninstall()
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();
+
+	m_pStream = nullptr;
 }
 
 // ----------------------------------------------------------------

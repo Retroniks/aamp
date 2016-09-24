@@ -100,9 +100,6 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
 	// Initialize Mixer
 	m_Mixer.Initialize(GetNumChannels(), AudioSpecObtained.freq);
 
-	// Start stream
-	Start();
-
 	return true;
 }
 
