@@ -13,6 +13,32 @@
 class FModuleAudioPlayer;
 
 // ----------------------------------------------------------------
+// Class:		APatternVis
+// Description: N/A
+// ----------------------------------------------------------------
+class APatternVis
+{
+public:
+	struct ANote
+	{
+		char m_aText[4];
+	};
+
+	APatternVis() { Clear(); }
+
+	void Clear();
+	void Update(const FModuleSong*, const FModuleFlowState&);
+
+	int GetNumRows() const { return m_nRows; }
+	const char* GetNoteText(int iNote) const { return m_Notes[iNote].m_aText; }
+
+private:
+	FArrayPOD<ANote> m_Notes;
+	int m_iPattern;
+	int m_nRows;
+};
+
+// ----------------------------------------------------------------
 // Class:		AChannelView
 // Description: N/A
 // ----------------------------------------------------------------
@@ -28,11 +54,15 @@ public:
 	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*);
 
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void OnPaint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
 
 private:
 	const FModuleAudioPlayer* m_pPlayer;
 	const FModuleInfo* m_pInfo;
 	FGpuAttrib m_Attrib;
+
+	mutable FModuleFlowState m_FlowState;
+	mutable APatternVis m_Pattern;
 };
 
 // ----------------------------------------------------------------
@@ -44,7 +74,7 @@ class AChannelWidget : public FWidget
 	F_CLASS_DECLARE(AChannelWidget, FWidget);
 
 public:
-	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_VolumeL(0), m_VolumeR(0), m_NoteCache(0) { }
+	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_VolumeL(0), m_VolumeR(0) { }
 
 	void Initialize(const AChannelView*, int iChannel);
 
@@ -56,5 +86,4 @@ private:
 	int m_iChannel;
 	mutable int m_VolumeL;
 	mutable int m_VolumeR;
-	mutable int m_NoteCache;
 };

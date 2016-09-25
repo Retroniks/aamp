@@ -110,6 +110,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	MainWindowInfo.m_Caption = "aamp";
 	MainWindowInfo.m_bHidden = true;
 	MainWindowInfo.m_bResizeable = true;
+	MainWindowInfo.m_bResizeContent = true;
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGLDrv";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
 	m_MainWindow = CreateWindow(MainWindowInfo);
