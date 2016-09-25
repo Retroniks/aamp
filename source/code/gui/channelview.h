@@ -30,11 +30,13 @@ public:
 	void Update(const FModuleSong*, const FModuleFlowState&);
 
 	int GetNumRows() const { return m_nRows; }
+	int GetNumChannels() const { return m_nChannels; }
 	const char* GetNoteText(int iNote) const { return m_Notes[iNote].m_aText; }
 
 private:
 	FArrayPOD<ANote> m_Notes;
 	int m_iPattern;
+	int m_nChannels;
 	int m_nRows;
 };
 
@@ -61,8 +63,9 @@ private:
 	const FModuleInfo* m_pInfo;
 	FGpuAttrib m_Attrib;
 
+	mutable APatternVis m_PatternVis;
 	mutable FModuleFlowState m_FlowState;
-	mutable APatternVis m_Pattern;
+	mutable FModuleAudioPlayer::LChannelInfo m_aChannelInfo[F_MOD_MAX_CHANNELS];
 };
 
 // ----------------------------------------------------------------

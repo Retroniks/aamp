@@ -42,6 +42,7 @@ void APatternVis::Clear()
 {
 	m_Notes.Clear();
 	m_iPattern = -1;
+	m_nChannels = 0;
 	m_nRows = 0;
 }
 
@@ -58,8 +59,9 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowS
 	const FModulePattern& Pattern = pSong->GetPattern(iPlayingPattern);
 
 	m_iPattern = iPlayingPattern;
+	m_nChannels = pSong->GetNumChannels();
 	m_nRows = Pattern.GetNumRows();
-	m_Notes.SetNum(m_nRows * pSong->GetNumChannels());
+	m_Notes.SetNum(m_nRows * m_nChannels);
 	m_Notes.SetMemoryZero();
 
 	for (const FModuleNote& Note : Pattern.GetNotes())
@@ -94,7 +96,7 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 {
 	m_pPlayer = pPlayer;
 	m_pInfo = pInfo;
-	m_Pattern.Clear();
+	m_PatternVis.Clear();
 
 	RemoveAllChildren();
 
@@ -122,10 +124,20 @@ void AChannelView::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // ----------------------------------------------------------------
 void AChannelView::OnPaint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const
 {
-	if (m_pPlayer && m_pPlayer->IsPlaying())
+	if (m_pPlayer)
 	{
-		m_FlowState = m_pPlayer->GetFlow();
-		m_Pattern.Update(m_pPlayer->GetSong(), m_FlowState);
+		m_pPlayer->Lock();
+
+		if (m_pPlayer->IsPlaying())
+		{
+			m_FlowState = m_pPlayer->GetFlow();
+
+			for (int i = m_pPlayer->GetNumChannels(); i--;)
+				m_aChannelInfo[i] = m_pPlayer->GetChannelInfo(i);
+		}
+
+		m_pPlayer->Unlock();
+		m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
 	}
 }
 
@@ -151,14 +163,12 @@ void AChannelWidget::Initialize(const AChannelView* pView, int iChannel)
 void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FModuleSong* pSong = m_pView->m_pPlayer->GetSong();
-	const FModuleFlowState& FlowState = m_pView->m_FlowState;
 	const int FontSize = pFont->GetSize();
 
 	// Volume and channel number
 	if (m_iChannel != -1)
 	{
-		const FModuleAudioPlayer::LChannelInfo ChannelInfo = m_pView->m_pPlayer->GetChannelInfo(m_iChannel);
+		const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_pView->m_aChannelInfo[m_iChannel];
 		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 127 + 0.5f);
 		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 127 + 0.5f);
 
@@ -189,12 +199,13 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 		FCanvasRect TextRect = Rect;
 		TextRect.MoveTopEdge(FontSize);
 
+		const FModuleFlowState& FlowState = m_pView->m_FlowState;
 		const int nVisibleRows = TextRect.GetHeight() /	FontSize;
 		const int PlayingRow = FlowState.GetPlayingRow();
 		const int StartRow = FlowState.GetPlayingRow() - nVisibleRows/2;
 		const int EndRow = FlowState.GetPlayingRow() + nVisibleRows/2;
-		const int nRows = m_pView->m_Pattern.GetNumRows();
-		const int nChannels = pSong->GetNumChannels();
+		const int nRows = m_pView->m_PatternVis.GetNumRows();
+		const int nChannels = m_pView->m_PatternVis.GetNumChannels();
 
 		for (int i = StartRow; i <= EndRow; i++)
 		{
@@ -205,7 +216,7 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 				if (m_iChannel != -1)
 				{
 					const int iNote = i * nChannels + m_iChannel;
-					pCanvas->PaintText(TextRect, m_pView->m_Pattern.GetNoteText(iNote), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+					pCanvas->PaintText(TextRect, m_pView->m_PatternVis.GetNoteText(iNote), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 				}
 				else
 					pCanvas->PaintText(TextRect, FStringFormat("%.2X", i), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
