@@ -15,7 +15,7 @@ const fp32 SCROLL_SPEED = 50.0f;
 const fp32 SCROLL_DAMPING = 4.0f;
 const fp32 SCROLL_DEADZONE = 0.5f;
 const fp32 SCROLL_ELASTICITY = 1.5f;
-const fp32 SCROLL_STICKINESS = 0.25f;
+const fp32 SCROLL_STICKINESS = 0.5f;
 
 // ----------------------------------------------------------------
 // Function:	FScrollBar
@@ -104,7 +104,7 @@ bool FScrollBar::OnMouseMove(const FInputState& InputState)
 		const ivec2 MousePosition = InputState.GetMousePosition();
 		const ivec2 LocalMousePosition = ArrangedWidget.GetLocalPosition(MousePosition);
 
-		int WindowPosition = m_ContentHeight * (LocalMousePosition[1] - m_ThumbClickOffset) / ArrangedRect.GetDimensions()[1];
+		const int WindowPosition = m_ContentHeight * (LocalMousePosition[1] - m_ThumbClickOffset) / ArrangedRect.GetDimensions()[1];
 
 		SetWindowPosition(WindowPosition);
 	}
