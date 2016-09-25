@@ -243,22 +243,6 @@
 	{
 		"Margin": vec2 "0, 4"
 	},
-	"MainFrame.Open":
-	{
-		join: "FButton"
-	},
-	"MainFrame.Play":
-	{
-		join: "FButton"
-	},
-	"MainFrame.Stop":
-	{
-		join: "FButton"
-	},
-	"MainFrame.Star":
-	{
-		join: "FButton"
-	},
 	"MainFrame.Comment":
 	{
 		"Font": "FixedSys"

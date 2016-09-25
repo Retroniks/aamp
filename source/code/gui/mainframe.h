@@ -30,9 +30,8 @@ public:
 	~AMainFrame();
 
 	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
-
-	void HandleInputEvent(const FInputState&, const FInputEvent&);
 
 private:
 	bool InitializeAudio();
@@ -40,6 +39,8 @@ private:
 	void RefreshPlaylistWidget();
 	void Play(FUserInterface*);
 	void Stop(FUserInterface*);
+	void Pause();
+	bool IsPaused() { return m_bPaused; }
 
 	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_AddFiles(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
@@ -50,6 +51,7 @@ private:
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
@@ -66,4 +68,6 @@ private:
 	FUniquePtr<FModuleAudioPlayer> m_Player;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
+
+	bool m_bPaused;
 };

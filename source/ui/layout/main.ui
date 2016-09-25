@@ -65,7 +65,7 @@ sequential:
 
 						"ListView.StackLayout":
 						{
-							"bSameHeightOptimization": bool "true"
+							"bSameHeightOptimization": bool "false"
 						}
 					}
 				},
@@ -84,13 +84,12 @@ sequential:
 					{
 						"ClassName": "FGridLayout",
 						"LayoutRows": int "1",
-						"LayoutColumns": int "3",
+						"LayoutColumns": int "4",
 	
 						sequential:
 						{
 							"LayoutSlot": int "0",
 							"ClassName": "FButton",
-							"Style": "MainFrame.Play",
 							"Event": "MainFrame.Play",
 							"Text": "Play"
 						},
@@ -98,15 +97,22 @@ sequential:
 						{
 							"LayoutSlot": int "1",
 							"ClassName": "FButton",
-							"Style": "MainFrame.Stop",
-							"Event": "MainFrame.Stop",
-							"Text": "Stop"
+							"Event": "MainFrame.Pause",
+							"Name": "MainFrame.Pause",
+							"Text": "Pause",
+							"Type": "Toggle"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "2",
 							"ClassName": "FButton",
-							"Style": "MainFrame.Star",
+							"Event": "MainFrame.Stop",
+							"Text": "Stop"
+						},
+						sequential:
+						{
+							"LayoutSlot": int "3",
+							"ClassName": "FButton",
 							"Event": "MainFrame.Star",
 							"Text": "Star"
 						}

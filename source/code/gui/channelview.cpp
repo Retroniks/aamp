@@ -103,8 +103,8 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 	if (m_iChannel != -1)
 	{
 		const FModuleAudioPlayer::LChannelInfo ChannelInfo = m_pView->m_pPlayer->GetChannelInfo(m_iChannel);
-		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 63 + 0.5f);
-		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 63 + 0.5f);
+		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 127 + 0.5f);
+		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 127 + 0.5f);
 
 		m_VolumeL = (m_VolumeL + VolumeL) >> 1;
 		m_VolumeR = (m_VolumeR + VolumeR) >> 1;
@@ -120,8 +120,8 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 			VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
 
 			static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
-			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, aColors[VolumeL]);
-			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, aColors[VolumeR]);
+			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, aColors[VolumeL >> 1]);
+			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, aColors[VolumeR >> 1]);
 		}
 
 		const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;
@@ -132,7 +132,6 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 	{
 		FCanvasRect TextRect = Rect;
 		TextRect.MoveTopEdge(FontSize);
-		TextRect.MoveBottomEdge(-64);
 
 		const FModulePattern& Pattern = pSong->GetPattern(FlowState.GetPattern());
 		const int nVisibleRows = TextRect.GetHeight() /	FontSize;

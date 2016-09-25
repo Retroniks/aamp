@@ -9,6 +9,7 @@
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widget/ui_label.h>
+#include <framework/ui/widget/ui_button.h>
 #include <framework/ui/widget/ui_textbox.h>
 #include <framework/ui/widget/ui_listview.h>
 #include <framework/ui/widget/ui_listwidgets.h>
@@ -61,6 +62,8 @@ public:
 // ----------------------------------------------------------------
 AMainFrame::AMainFrame()
 {
+	m_bPaused = false;
+
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:AddFiles", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddFiles>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:AddDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddDirectory>(this), true);
@@ -70,6 +73,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterType>(this));
 	m_EventHandler.Register("MainFrame.Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this));
+	m_EventHandler.Register("MainFrame.Pause", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Pause>(this));
 	m_EventHandler.Register("MainFrame.Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
 	m_EventHandler.Register("MainFrame.Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 
@@ -101,16 +105,19 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
 
+	FSharedPtr<FButton> PauseButton = FindChild("MainFrame.Pause");
+	PauseButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPaused>( GetThis() );
+
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	HandleInputEvent
+// Function:	OnKeyboardScanCode
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::HandleInputEvent(const FInputState& State, const FInputEvent& Event)
+bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
-	if (Event.IsScanCodeEvent())
+	if (ScanCodeEvent.IsPress())
 	{
 		const bool bCtrl = State.IsDown(F_INPUT_KEY_LCTRL);
 
@@ -120,10 +127,15 @@ void AMainFrame::HandleInputEvent(const FInputState& State, const FInputEvent& E
 			if (bCtrl)
 				GetUserInterface()->SetFocusedWidget(FindChild("MainFrame.PlaylistFilter"));
 			break;
+		case F_INPUT_KEY_SPACE:
+			Pause();
+			break;
 		default:
 			break;
 		}
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -261,8 +273,30 @@ void AMainFrame::Stop(FUserInterface* pUI)
 	m_ChannelView->RemoveAllChildren();
 	m_AudioDriver->Stop();
 	m_Player->Stop();
+	m_bPaused = false;
 
 	pUI->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	Pause
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::Pause()
+{
+	if (m_Player->IsPlaying())
+	{
+		if (m_bPaused)
+		{
+			m_AudioDriver->Start();
+			m_bPaused = false;
+		}
+		else
+		{
+			m_AudioDriver->Stop();
+			m_bPaused = true;
+		}
+	}
 }
 
 // ----------------------------------------------------------------
@@ -403,7 +437,10 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 		if (ScanCode.IsPress() && ScanCode.GetScanCode() == F_INPUT_KEY_RETURN)
 		{
 			if (m_PlaylistWidget->GetNumListItems() > 0)
+			{
+				m_PlaylistWidget->ScrollTo(0);
 				m_PlaylistSelectionGroup->Select(m_PlaylistWidget->GetListItem(0), F_WIDGET_SELECT_MODE_SET, true, true);
+			}
 		}
 		else if (ScanCode.IsPress() && ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
 		{
@@ -441,6 +478,16 @@ bool AMainFrame::Event_Play(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&
 		}
 	}
 
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Pause
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	Pause();
 	return true;
 }
 

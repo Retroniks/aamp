@@ -17,7 +17,6 @@
 #include <framework/gpu/gpu_thread.h>
 #include <framework/graphics/renderer/defaultcanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
-#include "mainframe.h"
 
 F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FGpuContext_OpenGL_SDL);
@@ -209,9 +208,6 @@ void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
 	m_UserInterface.HandleInputEvent(InputState, InputEvent);
-
-	FSharedPtr<AMainFrame> MainFrame = m_UserInterface.GetRootWidget();
-	MainFrame->HandleInputEvent(InputState, InputEvent);
 }
 
 // ----------------------------------------------------------------
