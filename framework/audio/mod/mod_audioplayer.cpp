@@ -95,30 +95,6 @@ void FModuleAudioPlayer::TogglePause()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetChannelInfo
-// Description: N/A
-// ----------------------------------------------------------------
-FModuleAudioPlayer::LChannelInfo FModuleAudioPlayer::GetChannelInfo(int i) const
-{
-	m_Mutex.Lock();
-	auto Temp = m_ChannelInfos[i];
-	m_Mutex.Unlock();
-	return Temp;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetFlow
-// Description: N/A
-// ----------------------------------------------------------------
-FModuleFlowState FModuleAudioPlayer::GetFlow() const
-{
-	m_Mutex.Lock();
-	auto Temp = m_Frame.m_FlowState;
-	m_Mutex.Unlock();
-	return Temp;
-}
-
-// ----------------------------------------------------------------
 // Function:	MixCallback
 // Description: N/A
 // ----------------------------------------------------------------
@@ -141,12 +117,12 @@ void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::RenderFrame()
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
 	// Render module tick
 	const bool bEndOfSong = !m_Replayer.RenderFrame(m_Frame);
 
 	// Update voices
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
 	for (const FModuleEvent& Event : m_Frame.m_Events)
 	{
 		LChannelInfo& rChannelInfo = m_ChannelInfos[Event.m_iChannel];

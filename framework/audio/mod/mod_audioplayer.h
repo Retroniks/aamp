@@ -63,18 +63,18 @@ public:
 	void TogglePause();
 
 	// Lock mutex before accessing voice data
-	void Lock() { m_Mutex.Lock(); }
+	void Lock() const { m_Mutex.Lock(); }
 	// Unlock mutex after locking
-	void Unlock() { m_Mutex.Unlock(); }
+	void Unlock() const { m_Mutex.Unlock(); }
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
 	// Returns the number of channels in the current module
 	int GetNumChannels() const { return m_ChannelInfos.GetNum(); }
 	// Returns channel info for the specified channel
-	LChannelInfo GetChannelInfo(int i) const;
+	const LChannelInfo& GetChannelInfo(int i) const { return m_ChannelInfos[i]; }
 	// Returns the last flow state
-	FModuleFlowState GetFlow() const;
+	const FModuleFlowState& GetFlow() const { return m_Frame.m_FlowState; }
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_Replayer.GetSong(); }
 
