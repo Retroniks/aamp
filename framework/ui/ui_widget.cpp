@@ -73,6 +73,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 	FArrangedWidget& rArrangedChild = Child->m_Arranged;
 	rArrangedChild.m_pUI = m_pUI;
+	rArrangedChild.m_Parent = m_pWidget->GetThisWeak();
 
 	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
@@ -84,9 +85,9 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 		{
 			Child->m_PreviousArranged = rArrangedChild;
 
-			rArrangedChild.Clear();
 			rArrangedChild.m_Rect = AlignedRect;
 			rArrangedChild.m_Parent = m_pWidget->GetThisWeak();
+			rArrangedChild.m_Children.Clear();
 			rArrangedChild.m_bRearrange = false;
 
 			Child->OnArrange(pStyleSheet, pTextProcessor);
