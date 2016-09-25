@@ -49,7 +49,7 @@ void FButton::OnUpdate(const FStepInfo&)
 
 	// Update status
 	if (m_IsTogglePressed)
-		m_Status = m_IsTogglePressed() ? STATUS_DOWN : STATUS_UP;
+		SetStatus(m_IsTogglePressed() ? STATUS_DOWN : STATUS_UP);
 }
 
 // ----------------------------------------------------------------
@@ -111,19 +111,17 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 	{
 		case TYPE_STANDARD:
 			if (Button == 0)
-				m_Status = STATUS_DOWN;
+				SetStatus(STATUS_DOWN);
 			break;
 		case TYPE_TOGGLE:
 			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 		case TYPE_TAB:
 			if (Button == 0)
-				m_Status = STATUS_DOWN;
+				SetStatus(STATUS_DOWN);
 			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 	}
-
-	Repaint();
 
 	return true;
 }
@@ -140,7 +138,7 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 		if (m_Status == STATUS_DOWN)
 		{
 			InvokeEvent(m_Event, new FWidgetEvent_Click(false, Button));
-			m_Status = STATUS_UP;
+			SetStatus(STATUS_UP);
 		}
 		break;
 	case TYPE_TOGGLE:
@@ -148,8 +146,6 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 	case TYPE_TAB:
 		break;
 	}
-
-	Repaint();
 
 	return true;
 }
@@ -161,11 +157,7 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 void FButton::OnMouseLeave(const FInputState&)
 {
 	if (m_Type == TYPE_STANDARD)
-	{
-		m_Status = STATUS_UP;
-
-		Repaint();
-	}
+		SetStatus(STATUS_UP);
 }
 
 // ----------------------------------------------------------------
@@ -193,6 +185,22 @@ void FButton::SetText(const FString& Text)
 {
 	m_Text = Text;
 	m_CachedDesiredSize.MarkDirty();
+
+	Repaint();
+}
+
+// ----------------------------------------------------------------
+// Function:	SetStatus
+// Description: N/A
+// ----------------------------------------------------------------
+void FButton::SetStatus(LStatus Status)
+{
+	if (Status != m_Status)
+	{
+		m_Status = Status;
+
+		Repaint();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -202,5 +210,6 @@ void FButton::SetText(const FString& Text)
 void FButton::BeginHintFlash()
 {
 	m_FlashTimestamp.Snapshot();
+
 	Repaint();
 }

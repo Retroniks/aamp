@@ -53,7 +53,7 @@ public:
 	// Set button type
 	void SetType(LType Type) { m_Type = Type; }
 	// Set button status
-	void SetStatus(LStatus Status) { m_Status = Status; }
+	void SetStatus(LStatus Status);
 	// Sets the event to invoke when clicking this button
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Returns the button text
