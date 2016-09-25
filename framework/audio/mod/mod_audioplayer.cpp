@@ -100,8 +100,22 @@ void FModuleAudioPlayer::TogglePause()
 // ----------------------------------------------------------------
 FModuleAudioPlayer::LChannelInfo FModuleAudioPlayer::GetChannelInfo(int i) const
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	return m_ChannelInfos[i];
+	m_Mutex.Lock();
+	auto Temp = m_ChannelInfos[i];
+	m_Mutex.Unlock();
+	return Temp;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFlow
+// Description: N/A
+// ----------------------------------------------------------------
+FModuleFlowState FModuleAudioPlayer::GetFlow() const
+{
+	m_Mutex.Lock();
+	auto Temp = m_Frame.m_FlowState;
+	m_Mutex.Unlock();
+	return Temp;
 }
 
 // ----------------------------------------------------------------

@@ -73,10 +73,10 @@ public:
 	int GetNumChannels() const { return m_ChannelInfos.GetNum(); }
 	// Returns channel info for the specified channel
 	LChannelInfo GetChannelInfo(int i) const;
+	// Returns the last flow state
+	FModuleFlowState GetFlow() const;
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_Replayer.GetSong(); }
-	// Returns the last flow state
-	const FModuleFlowState& GetFlow() const { return m_Frame.m_FlowState; }
 
 private:
 	// Override from FMixCallback
