@@ -41,7 +41,10 @@ public:
 	// Return the number of items in the list
 	int GetNumListItems() const { return m_StackLayout->GetNumChildren(); }
 	// Return a list item by index
-	FSharedPtr<FWidget> GetListItem(int iIndex) { return m_StackLayout->GetChild(iIndex); }
+	FSharedPtr<FWidget> GetListItem(int iItem) { return m_StackLayout->GetChild(iItem); }
+
+	// Scroll to item
+	void ScrollTo(int iItem) { m_StackLayout->ScrollTo(iItem); }
 
 private:
 	// Adds a child to the stack panel

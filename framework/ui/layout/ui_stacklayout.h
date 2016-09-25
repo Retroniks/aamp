@@ -43,9 +43,10 @@ public:
 	// Set same height optimization on/off
 	void SetSameHeightOptimization(bool bSameHeightOptimization) { m_bSameHeightOptimization = bSameHeightOptimization; }
 
+	// Scroll to item
+	void ScrollTo(int iItem);
+
 private:
-	// Scroll to the specified item
-	void ScrollToItem(const FSharedPtr<FWidget>&);
 	// Event sent by FSelectableWidget
 	bool Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
@@ -56,5 +57,6 @@ private:
 private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<FScrollBar> m_ScrollBar;
+	int m_iScrollTo;
 	bool m_bSameHeightOptimization;
 };
