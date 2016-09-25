@@ -52,6 +52,10 @@ private:
 	// Event sent by FSelectableWidget
 	bool Event_SelectDown(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Event sent by FSelectableWidget
+	bool Event_SelectFirst(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Event sent by FSelectableWidget
+	bool Event_SelectLast(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Event sent by FSelectableWidget
 	bool Event_SelectRange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:

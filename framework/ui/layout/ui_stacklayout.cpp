@@ -19,6 +19,8 @@ FStackLayout::FStackLayout()
 {
 	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
 	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectFirstEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectFirst>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectLastEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLast>(this));
 	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
 	m_bSameHeightOptimization = false;
 	m_iScrollTo = -1;
@@ -226,6 +228,54 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 
 			return true;
 		}
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_SelectFirst
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStackLayout::Event_SelectFirst(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (GetNumChildren() > 0)
+	{
+		FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
+		FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(GetChild(0));
+
+		if (NewSelected)
+		{
+			NewSelected->Select(pUI, SelectEvent->GetMode());
+			ScrollTo(0);
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_SelectLast
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStackLayout::Event_SelectLast(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (GetNumChildren() > 0)
+	{
+		const int iLast = GetNumChildren() - 1;
+
+		FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
+		FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(GetChild(iLast));
+
+		if (NewSelected)
+		{
+			NewSelected->Select(pUI, SelectEvent->GetMode());
+			ScrollTo(iLast);
+		}
+
+		return true;
 	}
 
 	return false;

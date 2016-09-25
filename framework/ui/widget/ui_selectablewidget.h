@@ -95,6 +95,10 @@ public:
 	static FStringHash m_SelectLeftEvent;
 	// Select right event name
 	static FStringHash m_SelectRightEvent;
+	// Select first event name
+	static FStringHash m_SelectFirstEvent;
+	// Select last event name
+	static FStringHash m_SelectLastEvent;
 	// Select range event name
 	static FStringHash m_SelectRangeEvent;
 

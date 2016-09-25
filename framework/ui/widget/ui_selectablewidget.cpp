@@ -14,6 +14,8 @@ FStringHash FSelectableWidget::m_SelectUpEvent		= "SelectableWidget:SelectUp";
 FStringHash FSelectableWidget::m_SelectDownEvent	= "SelectableWidget:SelectDown";
 FStringHash FSelectableWidget::m_SelectLeftEvent	= "SelectableWidget:SelectLeft";
 FStringHash FSelectableWidget::m_SelectRightEvent	= "SelectableWidget:SelectRight";
+FStringHash FSelectableWidget::m_SelectFirstEvent	= "SelectableWidget:SelectFirst";
+FStringHash FSelectableWidget::m_SelectLastEvent	= "SelectableWidget:SelectLast";
 FStringHash FSelectableWidget::m_SelectRangeEvent	= "SelectableWidget:SelectRange";
 
 // ----------------------------------------------------------------
@@ -73,6 +75,16 @@ bool FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 		else if (ScanCode.GetScanCode() == F_INPUT_KEY_RIGHT)
 		{
 			InvokeEvent(m_SelectRightEvent, new FWidgetEvent_Select(Mode));
+			return true;
+		}
+		else if (ScanCode.GetScanCode() == F_INPUT_KEY_HOME)
+		{
+			InvokeEvent(m_SelectFirstEvent, new FWidgetEvent_Select(Mode));
+			return true;
+		}
+		else if (ScanCode.GetScanCode() == F_INPUT_KEY_END)
+		{
+			InvokeEvent(m_SelectLastEvent, new FWidgetEvent_Select(Mode));
 			return true;
 		}
 	}
