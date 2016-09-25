@@ -30,6 +30,7 @@ public:
 	~AMainFrame();
 
 	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual void OnUpdate(const FStepInfo&);
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
@@ -37,8 +38,8 @@ private:
 	bool InitializeAudio();
 	void RefreshSongWidgets();
 	void RefreshPlaylistWidget();
-	void Play(FUserInterface*);
-	void Stop(FUserInterface*);
+	void Play();
+	void Stop();
 	void Pause();
 	bool IsPaused() { return m_bPaused; }
 
@@ -59,6 +60,9 @@ private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
+	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
+	FSharedPtr<FTextBox> m_TrackerNameWidget;
+	FSharedPtr<FTextBox> m_ModuleNameWidget;
 	FSharedPtr<FListView> m_PlaylistWidget;
 	FSharedPtr<FListView> m_InstrumentsWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
@@ -69,5 +73,6 @@ private:
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
 
+	bool m_bPlaying;
 	bool m_bPaused;
 };

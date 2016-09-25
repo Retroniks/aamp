@@ -62,7 +62,10 @@ public:
 // ----------------------------------------------------------------
 AMainFrame::AMainFrame()
 {
+	m_bPlaying = false;
 	m_bPaused = false;
+
+	m_Flags.Add(FWidget::FLAG_UPDATE);
 
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:AddFiles", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddFiles>(this), true);
@@ -77,7 +80,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
 	m_EventHandler.Register("MainFrame.Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 
-	InitializeAudio();
+InitializeAudio();
 }
 
 // ----------------------------------------------------------------
@@ -100,7 +103,10 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
+	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
 	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
+	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
+	m_ModuleNameWidget = FindChild("MainFrame.ModuleName");
 	m_PlaylistWidget = FindChild("MainFrame.Playlist");
 	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
@@ -109,6 +115,33 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 	PauseButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPaused>( GetThis() );
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnUpdate
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::OnUpdate(const FStepInfo&)
+{
+	if (m_bPlaying && !m_Player->IsPlaying())
+	{
+		if (m_Playlist.SetNextPlaying())
+			Play();
+		else
+			Stop();
+	}
+
+	if (m_bPlaying)
+	{
+		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
+
+		m_PlaybackInfoWidget->SetText(FStringFormat(
+			"Pos:%.2X/%.2X Pat:%.2X/%.2X Spd:%.02X BPM:%i",
+			FlowState.GetOrder(), m_Song.GetNumOrders(),
+			FlowState.GetPattern(), m_Song.GetNumPatterns(),
+			FlowState.GetSpeed(), FlowState.GetTempo()
+		));
+	}
 }
 
 // ----------------------------------------------------------------
@@ -175,6 +208,9 @@ void AMainFrame::RefreshSongWidgets()
 
 	m_ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
 	m_CommentWidget->SetText(m_Info.m_Comment);
+	m_ModuleNameWidget->SetText(m_Info.m_Name);
+	m_TrackerNameWidget->SetText(m_Info.m_TrackerName);
+	m_PlaybackInfoWidget->SetText("");
 
 	m_InstrumentsWidget->ClearList();
 	for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
@@ -255,27 +291,49 @@ void AMainFrame::RefreshPlaylistWidget()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::Play(FUserInterface* pUI)
+void AMainFrame::Play()
 {
-	Stop(pUI);
+	Stop();
 
-	RefreshSongWidgets();
+	FBlockFileReader Reader(m_Playlist.GetSong(m_Playlist.GetPlaying()));
+	if (m_Song.Load(Reader, &m_Info))
+	{
+		m_Player->Lock();
+		m_Player->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
+		m_AudioDriver->Start();
+		m_Player->Unlock();
+		m_bPlaying = true;
+		m_bPaused = false;
+
+		RefreshSongWidgets();
+	}
 }
 
 // ----------------------------------------------------------------
 // Function:	Stop
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::Stop(FUserInterface* pUI)
+void AMainFrame::Stop()
 {
-	pUI->LockMutex();
+	GetUserInterface()->LockMutex();
 
-	m_ChannelView->RemoveAllChildren();
+	// Stop audio
 	m_AudioDriver->Stop();
 	m_Player->Stop();
+
+	// Clear song widgets
+	m_CommentWidget->SetText("");
+	m_ModuleNameWidget->SetText("");
+	m_TrackerNameWidget->SetText("");
+	m_PlaybackInfoWidget->SetText("");
+	m_InstrumentsWidget->ClearList();
+	m_ChannelView->RemoveAllChildren();
+
+	// Update status
+	m_bPlaying = false;
 	m_bPaused = false;
 
-	pUI->UnlockMutex();
+	GetUserInterface()->UnlockMutex();
 }
 
 // ----------------------------------------------------------------
@@ -284,7 +342,7 @@ void AMainFrame::Stop(FUserInterface* pUI)
 // ----------------------------------------------------------------
 void AMainFrame::Pause()
 {
-	if (m_Player->IsPlaying())
+	if (m_bPlaying)
 	{
 		if (m_bPaused)
 		{
@@ -457,10 +515,8 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 // Function:	Event_Play
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Play(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	Stop(pUI);
-
 	const FSharedPtr<APlaylistSongWidget>& Selected = m_PlaylistSelectionGroup->GetFirstSelected();
 	if (Selected)
 	{
@@ -468,14 +524,7 @@ bool AMainFrame::Event_Play(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&
 
 		m_Playlist.SetPlaying(iOrder);
 
-		FBlockFileReader Reader(m_Playlist.GetSong(iOrder));
-		if (m_Song.Load(Reader, &m_Info))
-		{
-			m_Player->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
-			m_AudioDriver->Start();
-
-			RefreshSongWidgets();
-		}
+		Play();
 	}
 
 	return true;
@@ -495,9 +544,9 @@ bool AMainFrame::Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // Function:	Event_Stop
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Stop(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	Stop(pUI);
+	Stop();
 	return true;
 }
 

@@ -13,27 +13,6 @@
 F_CLASS_REGISTER(AChannelView);
 F_CLASS_REGISTER(AChannelWidget);
 
-const char* g_aNotes[12] = { "C-%X", "C#%X", "D-%X", "D#%X", "E-%X", "F-%X", "F#%X", "G-%X", "G#%X", "A-%X", "A#%X", "B-%X" };
-
-const vec3 g_aColors[64] = {
-	{ 0.0000, 1.0000, 0.0000 }, { 0.0314, 1.0000, 0.0000 }, { 0.0627, 1.0000, 0.0000 }, { 0.0941, 1.0000, 0.0000 },
-	{ 0.1255, 1.0000, 0.0000 }, { 0.1569, 1.0000, 0.0000 }, { 0.1882, 1.0000, 0.0000 }, { 0.2196, 1.0000, 0.0000 },
-	{ 0.2510, 1.0000, 0.0000 }, { 0.2824, 1.0000, 0.0000 }, { 0.3137, 1.0000, 0.0000 }, { 0.3490, 1.0000, 0.0000 },
-	{ 0.3804, 1.0000, 0.0000 }, { 0.4118, 1.0000, 0.0000 }, { 0.4431, 1.0000, 0.0000 }, { 0.4745, 1.0000, 0.0000 },
-	{ 0.5059, 1.0000, 0.0000 }, { 0.5373, 1.0000, 0.0000 }, { 0.5686, 1.0000, 0.0000 }, { 0.6000, 1.0000, 0.0000 },
-	{ 0.6314, 1.0000, 0.0000 }, { 0.6627, 1.0000, 0.0000 }, { 0.6980, 1.0000, 0.0000 }, { 0.7294, 1.0000, 0.0000 },
-	{ 0.7608, 1.0000, 0.0000 }, { 0.7922, 1.0000, 0.0000 }, { 0.8235, 1.0000, 0.0000 }, { 0.8549, 1.0000, 0.0000 },
-	{ 0.8863, 1.0000, 0.0000 }, { 0.9176, 1.0000, 0.0000 }, { 0.9490, 1.0000, 0.0000 }, { 0.9804, 1.0000, 0.0000 },
-	{ 1.0000, 0.9804, 0.0000 }, { 1.0000, 0.9490, 0.0000 }, { 1.0000, 0.9176, 0.0000 }, { 1.0000, 0.8863, 0.0000 },
-	{ 1.0000, 0.8549, 0.0000 }, { 1.0000, 0.8235, 0.0000 }, { 1.0000, 0.7922, 0.0000 }, { 1.0000, 0.7608, 0.0000 },
-	{ 1.0000, 0.7294, 0.0000 }, { 1.0000, 0.6980, 0.0000 }, { 1.0000, 0.6627, 0.0000 }, { 1.0000, 0.6314, 0.0000 },
-	{ 1.0000, 0.6000, 0.0000 }, { 1.0000, 0.5686, 0.0000 }, { 1.0000, 0.5373, 0.0000 }, { 1.0000, 0.5059, 0.0000 },
-	{ 1.0000, 0.4745, 0.0000 }, { 1.0000, 0.4431, 0.0000 }, { 1.0000, 0.4118, 0.0000 }, { 1.0000, 0.3804, 0.0000 },
-	{ 1.0000, 0.3490, 0.0000 }, { 1.0000, 0.3137, 0.0000 }, { 1.0000, 0.2824, 0.0000 }, { 1.0000, 0.2510, 0.0000 },
-	{ 1.0000, 0.2196, 0.0000 }, { 1.0000, 0.1882, 0.0000 }, { 1.0000, 0.1569, 0.0000 }, { 1.0000, 0.1255, 0.0000 },
-	{ 1.0000, 0.0941, 0.0000 }, { 1.0000, 0.0627, 0.0000 }, { 1.0000, 0.0314, 0.0000 }, { 1.0000, 0.0000, 0.0000 }
-};
-
 // ----------------------------------------------------------------
 // Function:	Clear
 // Description: N/A
@@ -52,6 +31,8 @@ void APatternVis::Clear()
 // ----------------------------------------------------------------
 void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowState)
 {
+	static const char* aNotes[12] = { "C-%X", "C#%X", "D-%X", "D#%X", "E-%X", "F-%X", "F#%X", "G-%X", "G#%X", "A-%X", "A#%X", "B-%X" };
+
 	const int iPlayingPattern = FlowState.GetPattern();
 	if (iPlayingPattern == m_iPattern)
 		return;
@@ -71,7 +52,7 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowS
 			if (Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
 				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, "^^^", 4);
 			else
-				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, FStringFormat(g_aNotes[Note.m_NoteNumber % 12], Note.m_NoteNumber / 12).GetPtr(), 4);
+				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, FStringFormat(aNotes[Note.m_NoteNumber % 12], Note.m_NoteNumber / 12).GetPtr(), 4);
 		}
 	}
 }
@@ -169,8 +150,8 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 	if (m_iChannel != -1)
 	{
 		const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_pView->m_aChannelInfo[m_iChannel];
-		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 127 + 0.5f);
-		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 127 + 0.5f);
+		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 128 + 0.5f);
+		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 128 + 0.5f);
 
 		m_VolumeL = (m_VolumeL + VolumeL) >> 1;
 		m_VolumeR = (m_VolumeR + VolumeR) >> 1;
@@ -186,8 +167,8 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 			VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
 
 			static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
-			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, g_aColors[VolumeL >> 1]);
-			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, g_aColors[VolumeR >> 1]);
+			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(255, 192, 64, 64 + VolumeL));
+			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(255, 192, 64, 64 + VolumeR));
 		}
 
 		const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;

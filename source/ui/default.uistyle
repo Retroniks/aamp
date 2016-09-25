@@ -4,7 +4,7 @@
 "Palette":
 {
 	"TextDefault":			vec4 "224, 224, 224, 255",
-	"TextStarred":			vec4 "255, 224, 64, 255",
+	"TextStarred":			vec4 "255, 192, 64, 255",
 	"TextBlack":			vec4 "0, 0, 0, 255",
 
 	"Selection":			vec4 "64, 128, 255, 96",
@@ -226,14 +226,15 @@
 	},
 	"MainFrame.VerticalSplit":
 	{
-		"Margin": int "6"
+		"Margin": int "4"
 	},
 	"MainFrame.TabLayout":
 	{
+		"Margin": "0, 0, 0, 4"
 	},
 	"MainFrame.PlaylistLayout":
 	{
-		"Margin": vec4 "0, 0, 6, 0"
+		"Margin": vec4 "0, 0, 4, 0"
 	},
 	"MainFrame.Playlist":
 	{
@@ -243,13 +244,30 @@
 	{
 		"Margin": vec2 "0, 4"
 	},
+	"MainFrame.InstrumentName":
+	{
+		"Font": "FixedSys"
+	},
 	"MainFrame.Comment":
 	{
 		"Font": "FixedSys"
 	},
-	"MainFrame.InstrumentName":
+	"MainFrame.PlaybackInfo":
 	{
-		"Font": "FixedSys"
+		"Margin": "0, 0, 4, 0",
+		"Font": "FixedSys",
+		"HorizontalAlignment": "left"
+	},
+	"MainFrame.ModuleName":
+	{
+		"Margin": "0, 0, 4, 0",
+		"Font": "FixedSys",
+		"HorizontalAlignment": "right"
+	},
+	"MainFrame.TrackerName":
+	{
+		"Font": "FixedSys",
+		"HorizontalAlignment": "right"
 	},
 
 	//

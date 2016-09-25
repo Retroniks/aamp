@@ -58,6 +58,8 @@ public:
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	virtual void OnPaint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
 
+	const FModuleFlowState& GetFlowState() const { return m_FlowState; }
+
 private:
 	const FModuleAudioPlayer* m_pPlayer;
 	const FModuleInfo* m_pInfo;

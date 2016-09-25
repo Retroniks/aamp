@@ -105,7 +105,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Create main window
 	FWindowInfo MainWindowInfo;
-	MainWindowInfo.m_Width = 800;
+	MainWindowInfo.m_Width = 900;
 	MainWindowInfo.m_Height = 400;
 	MainWindowInfo.m_Caption = "aamp";
 	MainWindowInfo.m_bHidden = true;

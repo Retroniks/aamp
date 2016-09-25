@@ -121,40 +121,75 @@ sequential:
 			},
 			sequential:
 			{
-				"ClassName": "FTabLayout",
-				"Style": "MainFrame.TabLayout",
-				"Name": "MainFrame.TabLayout",
+				"ClassName": "FSplitLayoutVertical",
+				"SplitPosition": "second",
 
 				sequential:
 				{
-					"LayoutTabName": "Channels",
-					"ClassName": "AChannelView",
-					"Name": "MainFrame.ChannelView",
-					"bLineBreak": bool "false"
-				},
-				sequential:
-				{
-					"LayoutTabName": "Instruments",
-					"ClassName": "FListView",
-					"Name": "MainFrame.Instruments",
+					"ClassName": "FTabLayout",
+					"Style": "MainFrame.TabLayout",
+					"Name": "MainFrame.TabLayout",
 
-					"ListView.StackLayout":
+					sequential:
 					{
-						"bSameHeightOptimization": bool "true"
+						"LayoutTabName": "Channels",
+						"ClassName": "AChannelView",
+						"Name": "MainFrame.ChannelView",
+						"bLineBreak": bool "false"
+					},
+					sequential:
+					{
+						"LayoutTabName": "Instruments",
+						"ClassName": "FListView",
+						"Name": "MainFrame.Instruments",
+
+						"ListView.StackLayout":
+						{
+							"bSameHeightOptimization": bool "true"
+						}
+					},
+					sequential:
+					{
+						"LayoutTabName": "Comment",
+						"ClassName": "FListView",
+						"Name": "MainFrame.TextView",
+
+						sequential:
+						{
+							"ClassName": "FLabel",
+							"Style": "MainFrame.Comment",
+							"Name": "MainFrame.Comment",
+							"Text": ""
+						}
 					}
 				},
 				sequential:
 				{
-					"LayoutTabName": "Comment",
-					"ClassName": "FListView",
-					"Name": "MainFrame.TextView",
+					"ClassName": "FFlowLayoutHorizontal",
 
 					sequential:
 					{
-						"ClassName": "FLabel",
-						"Style": "MainFrame.Comment",
-						"Name": "MainFrame.Comment",
-						"Text": ""
+						"ClassName": "FTextBox",
+						"Style": "MainFrame.PlaybackInfo",
+						"Name": "MainFrame.PlaybackInfo",
+						"Text": "",
+						"TextBoxFlags": "+readonly"
+					},
+					sequential:
+					{
+						"ClassName": "FTextBox",
+						"Style": "MainFrame.ModuleName",
+						"Name": "MainFrame.ModuleName",
+						"Text": "",
+						"TextBoxFlags": "+readonly"
+					},
+					sequential:
+					{
+						"ClassName": "FTextBox",
+						"Style": "MainFrame.TrackerName",
+						"Name": "MainFrame.TrackerName",
+						"Text": "",
+						"TextBoxFlags": "+readonly"
 					}
 				}
 			}
