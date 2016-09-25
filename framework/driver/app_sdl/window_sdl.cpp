@@ -14,10 +14,11 @@
 // ----------------------------------------------------------------
 FWindow_SDL::FWindow_SDL()
 {
-	m_pWindow = nullptr;
+	m_pSDLWindow = nullptr;
 	m_pGpuContext = nullptr;
 	m_bMouseFocus = false;
 	m_bKeyboardFocus = true;
+	m_bResizeContent = false;
 }
 
 // ----------------------------------------------------------------
@@ -33,8 +34,8 @@ FWindow_SDL::~FWindow_SDL()
 		m_pGpuContext = nullptr;
 	}
 
-	SDL_DestroyWindow(m_pWindow);
-	m_pWindow = nullptr;
+	SDL_DestroyWindow(m_pSDLWindow);
+	m_pSDLWindow = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -43,7 +44,7 @@ FWindow_SDL::~FWindow_SDL()
 // ----------------------------------------------------------------
 void FWindow_SDL::Show()
 {
-	SDL_ShowWindow(m_pWindow);
+	SDL_ShowWindow(m_pSDLWindow);
 }
 
 // ----------------------------------------------------------------
@@ -52,7 +53,7 @@ void FWindow_SDL::Show()
 // ----------------------------------------------------------------
 void FWindow_SDL::Hide()
 {
-	SDL_HideWindow(m_pWindow);
+	SDL_HideWindow(m_pSDLWindow);
 }
 
 // ----------------------------------------------------------------
@@ -61,7 +62,7 @@ void FWindow_SDL::Hide()
 // ----------------------------------------------------------------
 void FWindow_SDL::SetCaption(const FString& Caption)
 {
-	SDL_SetWindowTitle(m_pWindow, Caption.GetPtr());
+	SDL_SetWindowTitle(m_pSDLWindow, Caption.GetPtr());
 }
 
 // ----------------------------------------------------------------
@@ -72,7 +73,7 @@ ivec2 FWindow_SDL::GetSize() const
 {
 	int Width = 0;
 	int Height = 0;
-	SDL_GetWindowSize(m_pWindow, &Width, &Height);
+	SDL_GetWindowSize(m_pSDLWindow, &Width, &Height);
 	return ivec2(Width, Height);
 }
 
@@ -84,7 +85,7 @@ ivec2 FWindow_SDL::GetDrawableSize() const
 {
 	int Width = 0;
 	int Height = 0;
-	SDL_GL_GetDrawableSize(m_pWindow, &Width, &Height);
+	SDL_GL_GetDrawableSize(m_pSDLWindow, &Width, &Height);
 	return ivec2(Width, Height);
 }
 
@@ -102,9 +103,10 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 		Flags |= SDL_WINDOW_RESIZABLE;
 
 	// Create window
-	m_pWindow = SDL_CreateWindow(Info.m_Caption.GetPtr(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Info.m_Width, Info.m_Height, Flags);
+	m_bResizeContent = Info.m_bResizeContent;
+	m_pSDLWindow = SDL_CreateWindow(Info.m_Caption.GetPtr(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Info.m_Width, Info.m_Height, Flags);
 
-	SDL_SetWindowData(m_pWindow, "FWindow", this);
+	SDL_SetWindowData(m_pSDLWindow, "FWindow", this);
 
 	// Create GPU context
 	if (Info.m_GpuContextInfo.m_ClassName)

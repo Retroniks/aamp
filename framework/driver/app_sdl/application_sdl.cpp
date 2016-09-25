@@ -10,7 +10,7 @@
 #include <framework/driver/input_sdl/inputdrv_sdl.h>
 #include "window_sdl.h"
 
-//#define WINDOW_RESIZE_HACK
+#define WINDOW_RESIZE_HACK
 
 #if defined WINDOW_RESIZE_HACK
 // ----------------------------------------------------------------
@@ -22,7 +22,7 @@ static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 	if (pEvent->type == SDL_WINDOWEVENT)
 	{
 		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(pEvent->window.windowID), "FWindow");
-		if (pWindow)
+		if (pWindow && pWindow->m_bResizeContent)
 		{
 			pWindow->OnEvent(pEvent->window);
 
@@ -33,11 +33,11 @@ static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 				// I really do not know why this sleep is needed, but it fixes rendering glitches when resizing the window.
 				// What also work is to dispatch all GL commands on this thread.
 				// Note: NVIDIA only
-				FSystem::ThreadSleep(1.0f / 120.0f);
+				//FSystem::ThreadSleep(1.0f / 120.0f);
 			}
-		}
 
-		return 0;
+			return 0;
+		}
 	}
 
 	return 1;
@@ -90,10 +90,11 @@ void FApplication::Update(const FStepInfo&)
 			break;
 		case SDL_WINDOWEVENT:
 		{
-#if !defined WINDOW_RESIZE_HACK
 			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(Event.window.windowID), "FWindow");
-			pWindow->OnEvent(Event.window);
+#if defined WINDOW_RESIZE_HACK
+			if (!pWindow->m_bResizeContent)
 #endif
+				pWindow->OnEvent(Event.window);
 			break;
 		}
 		default:

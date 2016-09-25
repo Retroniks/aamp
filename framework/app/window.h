@@ -46,6 +46,7 @@ struct FWindowInfo
 		m_Height = 720;
 		m_bHidden = false;
 		m_bResizeable = false;
+		m_bResizeContent = false;
 	}
 
 	// Window caption
@@ -58,6 +59,8 @@ struct FWindowInfo
 
 	// Window is resizable
 	bool m_bResizeable;
+	// Attempt to render window content during resize, might not work on all platforms
+	bool m_bResizeContent;
 	// Window is created as hidden
 	bool m_bHidden;
 

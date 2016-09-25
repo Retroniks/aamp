@@ -41,13 +41,12 @@ public:
 	void Create(const FWindowInfo&);
 	// Handle window event
 	void OnEvent(const SDL_WindowEvent&);
-	// Returns the SDL window pointer
-	SDL_Window* GetSDLWindow() { return m_pWindow; }
 
-private:
-	SDL_Window* m_pWindow;
+public:
+	SDL_Window* m_pSDLWindow;
 	FGpuContext* m_pGpuContext;
 
 	bool m_bMouseFocus;
 	bool m_bKeyboardFocus;
+	bool m_bResizeContent;
 };

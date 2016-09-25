@@ -25,7 +25,7 @@ class FGpuContext_OpenGL_SDL : public FGpuContext_OpenGL
 	F_CLASS_DECLARE(FGpuContext_OpenGL_SDL, FGpuContext_OpenGL);
 
 public:
-	FGpuContext_OpenGL_SDL() : m_pWindow(nullptr), m_pGLContext(nullptr) { }
+	FGpuContext_OpenGL_SDL() : m_pSDLWindow(nullptr), m_pSDLGLContext(nullptr) { }
 
 	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override;
 	virtual void Destroy() override;
@@ -34,8 +34,8 @@ public:
 	virtual void PageFlip() override;
 
 private:
-	SDL_Window* m_pWindow;
-	SDL_GLContext m_pGLContext;
+	SDL_Window* m_pSDLWindow;
+	SDL_GLContext m_pSDLGLContext;
 };
 
 F_CLASS_REGISTER_EX(FGpuContext_OpenGL_SDL, "OpenGLDrv");
@@ -49,7 +49,7 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 #if defined F_CONFIG_DEBUG
 	m_bDebugContext = true;
 #endif
-	m_pWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
+	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
 	if (m_bDebugContext)
@@ -61,8 +61,8 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
 	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, Info.m_bShare);
 
-	m_pGLContext = SDL_GL_CreateContext(m_pWindow);
-	if (m_pGLContext == nullptr)
+	m_pSDLGLContext = SDL_GL_CreateContext(m_pSDLWindow);
+	if (m_pSDLGLContext == nullptr)
 	{
 		FLog::Print("[OpenGLDrv] Context creation failed with error message '%s'\n", SDL_GetError());
 		return false;
@@ -81,11 +81,11 @@ void FGpuContext_OpenGL_SDL::Destroy()
 {
 	LSuperClass::Destroy();
 
-	if (m_pGLContext)
-		SDL_GL_DeleteContext(m_pGLContext);
+	if (m_pSDLGLContext)
+		SDL_GL_DeleteContext(m_pSDLGLContext);
 
-	m_pGLContext = nullptr;
-	m_pWindow = nullptr;
+	m_pSDLGLContext = nullptr;
+	m_pSDLWindow = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -94,8 +94,8 @@ void FGpuContext_OpenGL_SDL::Destroy()
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL_SDL::Activate()
 {
-	F_ASSERT(m_pGLContext != nullptr);
-	SDL_GL_MakeCurrent(m_pWindow, m_pGLContext);
+	F_ASSERT(m_pSDLGLContext != nullptr);
+	SDL_GL_MakeCurrent(m_pSDLWindow, m_pSDLGLContext);
 }
 
 // ----------------------------------------------------------------
@@ -104,7 +104,7 @@ void FGpuContext_OpenGL_SDL::Activate()
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL_SDL::Deactivate()
 {
-	SDL_GL_MakeCurrent(m_pWindow, nullptr);
+	SDL_GL_MakeCurrent(m_pSDLWindow, nullptr);
 }
 
 // ----------------------------------------------------------------
@@ -113,11 +113,11 @@ void FGpuContext_OpenGL_SDL::Deactivate()
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL_SDL::PageFlip()
 {
-	F_ASSERT(m_pGLContext != nullptr);
+	F_ASSERT(m_pSDLGLContext != nullptr);
 	F_PROFILER_SCOPE();
 
 	// Page flip
-	SDL_GL_SwapWindow(m_pWindow);
+	SDL_GL_SwapWindow(m_pSDLWindow);
 
 	LSuperClass::PageFlip();
 }
