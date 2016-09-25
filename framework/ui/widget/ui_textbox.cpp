@@ -124,9 +124,6 @@ bool FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, cons
 	// Invoke event
 	InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
-	// Repaint
-	Repaint();
-
 	m_CaretBlinkStart = FSystem::GetTime();
 
 	return true;
@@ -294,7 +291,7 @@ void FTextBox::RemoveSelection()
 	m_bDoSelect = false;
 	m_SelectionStart = m_CaretPosition;
 
-	Repaint();
+	Rearrange();
 }
 
 // ----------------------------------------------------------------
@@ -322,12 +319,15 @@ void FTextBox::EraseSelection()
 // ----------------------------------------------------------------
 void FTextBox::SetText(const FString& Text)
 {
-	m_Text = Text;
-	m_CachedDesiredSize.MarkDirty();
+	if (Text != m_Text)
+	{
+		m_Text = Text;
+		m_CachedDesiredSize.MarkDirty();
 
-	RemoveSelection();
-	SetCaretPosition(m_Text.GetLength());
-	Repaint();
+		RemoveSelection();
+		SetCaretPosition(m_Text.GetLength());
+		Rearrange();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -340,7 +340,8 @@ void FTextBox::InsertText(const FString& Text)
 	m_Text.InsertAt(m_CaretPosition, Text);
 	m_CachedDesiredSize.MarkDirty();
 	SetCaretPosition(m_CaretPosition + Text.GetLength());
-	Repaint();
+
+	Rearrange();
 }
 
 // ----------------------------------------------------------------
