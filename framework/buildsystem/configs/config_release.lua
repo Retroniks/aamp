@@ -7,6 +7,7 @@ function Config.Execute()
 		config.settings.cc.flags:Add("/O2")				-- maximize speed
 		config.settings.cc.flags:Add("/GR-")			-- disable rtti
 		config.settings.cc.flags:Add("/GS-")			-- disable security checks
+		config.settings.cc.flags:Add("/Ob1")			-- Fixes VS2015 C1001 error (REMOVE WHEN POSSIBLE)
 
 		config.settings.cc.flags:Add("/GL")				-- global optimizations
 		config.settings.lib.flags:Add("/LTCG")			-- link-time code generation
