@@ -103,7 +103,7 @@ void FInputDriver_NixConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 		if (FStringTools::IsGraph(Key))
 		{
 			FInputEvent Event;
-			Event.ConstructTextEvent(0, (char)Key);
+			Event.ConstructTextEvent(0, F_INPUT_INVALID_WINDOW, (char)Key);
 			m_State->AddEvent(Event);
 		}
 	}
