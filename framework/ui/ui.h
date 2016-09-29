@@ -40,19 +40,16 @@ public:
 	void Clear();
 	// Update and paint
 	void UpdateAndPaint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	// Handle and dispatch input events
+	void HandleInputEvent(const FInputState&, const FInputEvent&);
+
 	// Invalidate a screen-space rectangle to force a repaint of that particular area
 	void RepaintRect(const FCanvasRect&);
 	// Invalidate entire screen to force a repaint of everything
-	void RepaintScreen();
+	void RepaintAll();
+
 	// Invoke event
 	bool InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event);
-
-	// Handle and dispatch input events
-	void HandleInputEvent(const FInputState&, const FInputEvent&);
-	// Start text input
-	void StartTextInput();
-	// Stop text input
-	void StopTextInput();
 
 	// Load a layout file
 	bool LoadLayout(const FString& Filename);

@@ -50,7 +50,7 @@ FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
 	m_DoubleClickTimer = 0.0f;
 	m_bCanBeginDrag = false;
 
-	RepaintScreen();
+	RepaintAll();
 }
 
 // ----------------------------------------------------------------
@@ -175,7 +175,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	F_PROFILER_SCOPE();
 
 #if defined F_UI_FORCE_REPAINT
-	RepaintScreen();
+	RepaintAll();
 #endif
 
 	// Update dirty rects
@@ -249,10 +249,10 @@ void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 }
 
 // ----------------------------------------------------------------
-// Function:	RepaintScreen
+// Function:	RepaintAll
 // Description: N/A
 // ----------------------------------------------------------------
-void FUserInterface::RepaintScreen()
+void FUserInterface::RepaintAll()
 {
 	RepaintRect(FCanvasRect(F_INT32_MIN, F_INT32_MIN, F_INT32_MAX, F_INT32_MAX));
 }
@@ -397,22 +397,6 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 	}
 	else if (InputEvent.IsTextEvent())
 		HandleKeyboardType(InputState, InputEvent, InputEvent.GetTextEvent().GetText());
-}
-
-// ----------------------------------------------------------------
-// Function:	StartTextInput
-// Description: N/A
-// ----------------------------------------------------------------
-void FUserInterface::StartTextInput()
-{
-}
-
-// ----------------------------------------------------------------
-// Function:	StopTextInput
-// Description: N/A
-// ----------------------------------------------------------------
-void FUserInterface::StopTextInput()
-{
 }
 
 // ----------------------------------------------------------------
