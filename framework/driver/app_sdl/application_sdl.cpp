@@ -115,3 +115,16 @@ FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowInfo& Info)
 	m_Windows.PushBack(Window);
 	return Window;
 }
+
+// ----------------------------------------------------------------
+// Function:	CreateWindow
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWindow> FApplication::GetWindowFromHandle(int hWindow) const
+{
+	FClass* pWindow = (FWindow*)SDL_GetWindowData(SDL_GetWindowFromID(hWindow), "FWindow");
+	if (pWindow)
+		pWindow->GetThis();
+
+	return nullptr;
+}

@@ -30,6 +30,8 @@ enum
 	F_INPUT_VALUE_ZERO				= 0x0000,
 	F_INPUT_VALUE_HALF				= 0x7FFF,
 	F_INPUT_VALUE_ONE				= 0xFFFF,
+
+	F_INPUT_INVALID_WINDOW			= -1,
 };
 
 // Scan codes
@@ -244,11 +246,11 @@ class FInputEvent
 {
 public:
 	// Construct scan code event
-	void ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, uint16 Value, uint8 Flags);
-	// Constrcut text event
-	void ConstructTextEvent(int iDevice, const char Char);
-	// Constrcut text event
-	void ConstructTextEvent(int iDevice, const char* pText);
+	void ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, uint16 Value, uint8 Flags);
+	// Construct text event
+	void ConstructTextEvent(int iDevice, int hWindow, const char Char);
+	// Construct text event
+	void ConstructTextEvent(int iDevice, int hWindow, const char* pText);
 
 	// Returns the device index that emitted this event
 	int GetDeviceIndex() const { return m_iDevice; }
@@ -264,8 +266,9 @@ public:
 	const FInputEventText& GetTextEvent() const;
 
 private:
-	FInputEventType m_Type : 4;
 	uint8 m_iDevice : 4;
+	uint32 m_hWindow : 16;
+	FInputEventType m_Type : 4;
 
 	union
 	{
@@ -287,10 +290,11 @@ class FInputState
 
 	struct LRepeatState
 	{
-		LRepeatState() : m_Key(-1), m_iDevice(0), m_TimeLeft(0.0f) { }
+		LRepeatState() : m_Key(-1), m_iDevice(0), m_hWindow(-1), m_TimeLeft(0.0f) { }
 
 		int16 m_Key;
 		int16 m_iDevice;
+		int16 m_hWindow;
 		fp32 m_TimeLeft;
 	};
 
@@ -328,18 +332,18 @@ public:
 	void ClearEvents();
 
 	// Update mouse movement
-	void UpdateMouse(int iDevice, const ivec2& Position, const ivec2& Movement);
+	void UpdateMouse(int iDevice, int hWindow, const ivec2& Position, const ivec2& Movement);
 	// Update scan code state
-	void UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease = 0);
+	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease = 0);
 
 	// Start emitting char repeat events if enabled
-	void RepeatStart(int iDevice, char Char);
+	void RepeatStart(int iDevice, int hWindow, char Char);
 	// Stop emitting char repeat events if enabled. Pass 0 as char to force
-	void RepeatStop(int iDevice, char Char);
+	void RepeatStop(int iDevice, int hWindow, char Char);
 	// Start emitting scan code repeat events if enabled
-	void RepeatStart(int iDevice, FInputScanCode ScanCode);
+	void RepeatStart(int iDevice, int hWindow, FInputScanCode ScanCode);
 	// Stop emitting scan code repeat events if enabled
-	void RepeatStop(int iDevice, FInputScanCode ScanCode);
+	void RepeatStop(int iDevice, int hWindow, FInputScanCode ScanCode);
 
 private:
 	// Sent repeat event

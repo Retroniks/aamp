@@ -46,7 +46,9 @@ public:
 	virtual void OnSystemMessage(const FSystemMessage&) override;
 
 	// Create new window
-	virtual FSharedPtr<FWindow> CreateWindow(const FWindowInfo&);
+	FSharedPtr<FWindow> CreateWindow(const FWindowInfo&);
+	// Returns pointer to window from handle
+	FSharedPtr<FWindow> GetWindowFromHandle(int hWindow) const;
 
 	// Terminate application
 	void Terminate();

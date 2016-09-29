@@ -17,7 +17,7 @@ struct FInputScanCodeName
 };
 
 // Table for translating between scancode and name
-FInputScanCodeName g_ScanCodeTable[] = 
+FInputScanCodeName g_ScanCodeTable[] =
 {
 	{ F_INPUT_MOUSE_0,			"mouse0" },
 	{ F_INPUT_MOUSE_1,			"mouse1" },
@@ -35,7 +35,7 @@ FInputScanCodeName g_ScanCodeTable[] =
 	{ F_INPUT_MOUSE_REL_Y_NEG,	"mouse_rel_y_neg" },
 	{ F_INPUT_MOUSE_WHEEL_POS,	"mouse_wheel_pos" },
 	{ F_INPUT_MOUSE_WHEEL_NEG,	"mouse_wheel_neg" },
- 
+
 	{ F_INPUT_JOY_0,			"joy0" },
 	{ F_INPUT_JOY_1,			"joy1" },
 	{ F_INPUT_JOY_2,			"joy2" },
@@ -189,7 +189,7 @@ bool FInputState::IsDown(FInputScanCode ScanCode, int iDevice) const
 // ----------------------------------------------------------------
 bool FInputState::IsPressed(FInputScanCode ScanCode, int iDevice) const
 {
-	return (m_ScanCodeState[ScanCode][iDevice] & KEYSTATE_DOWN) && 
+	return (m_ScanCodeState[ScanCode][iDevice] & KEYSTATE_DOWN) &&
 		m_ScanCodeFrame[ScanCode][iDevice] == m_Frame;
 }
 
@@ -307,15 +307,15 @@ void FInputState::ClearEvents()
 // Function:	UpdateScanCode
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease)
+void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease)
 {
-	int ValueOld = m_ScanCodeValue[ScanCode][iDevice];
+	const int ValueOld = m_ScanCodeValue[ScanCode][iDevice];
 
 	if (Value == ValueOld && !ForcePressOrRelease)
 		return;
 
-	int bLessThanHalf = Value < F_INPUT_VALUE_HALF;
-	int bLessThanHalfOld = ValueOld < F_INPUT_VALUE_HALF;
+	const int bLessThanHalf = Value < F_INPUT_VALUE_HALF;
+	const int bLessThanHalfOld = ValueOld < F_INPUT_VALUE_HALF;
 
 	if ((bLessThanHalfOld && !bLessThanHalf) || (ForcePressOrRelease & F_INPUT_FLAG_PRESS))
 	{
@@ -324,7 +324,7 @@ void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Va
 		m_ScanCodeFrame[ScanCode][iDevice] = m_Frame;
 
 		FInputEvent Event;
-		Event.ConstructScanCodeEvent(iDevice, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_VALUECHANGED);
+		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_VALUECHANGED);
 		AddEvent(Event);
 	}
 	else if ((!bLessThanHalfOld && bLessThanHalf) || (ForcePressOrRelease & F_INPUT_FLAG_RELEASE))
@@ -334,14 +334,14 @@ void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Va
 		m_ScanCodeFrame[ScanCode][iDevice] = m_Frame;
 
 		FInputEvent Event;
-		Event.ConstructScanCodeEvent(iDevice, ScanCode, Value, F_INPUT_FLAG_RELEASE | F_INPUT_FLAG_VALUECHANGED);
+		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_RELEASE | F_INPUT_FLAG_VALUECHANGED);
 		AddEvent(Event);
 	}
 	else
 	{
 		// No press or release just a change in the analog value
 		FInputEvent Event;
-		Event.ConstructScanCodeEvent(iDevice, ScanCode, Value, F_INPUT_FLAG_VALUECHANGED);
+		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_VALUECHANGED);
 		AddEvent(Event);
 	}
 
@@ -352,33 +352,33 @@ void FInputState::UpdateScanCode(int iDevice, FInputScanCode ScanCode, uint16 Va
 // Function:	UpdateMouse
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputState::UpdateMouse(int iDevice, const ivec2& Position, const ivec2& Movement)
+void FInputState::UpdateMouse(int iDevice, int hWindow, const ivec2& Position, const ivec2& Movement)
 {
-	UpdateScanCode(iDevice, F_INPUT_MOUSE_ABS_X, Position.x);
-	UpdateScanCode(iDevice, F_INPUT_MOUSE_ABS_Y, Position.y);
+	UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_X, Position.x);
+	UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_Y, Position.y);
 
 	// X
 	if (Movement.x > 0)
 	{
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_POS, Movement.x);
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_NEG, 0);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_POS, Movement.x);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_NEG, 0);
 	}
 	else
 	{
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_POS, 0);
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_X_NEG, -Movement.x);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_POS, 0);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_NEG, -Movement.x);
 	}
 
 	// X
 	if (Movement.y > 0)
 	{
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_POS, Movement.y);
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_NEG, 0);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_POS, Movement.y);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_NEG, 0);
 	}
 	else
 	{
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_POS, 0);
-		UpdateScanCode(iDevice, F_INPUT_MOUSE_REL_Y_NEG, -Movement.y);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_POS, 0);
+		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_NEG, -Movement.y);
 	}
 }
 
@@ -386,10 +386,11 @@ void FInputState::UpdateMouse(int iDevice, const ivec2& Position, const ivec2& M
 // Function:	RepeatStart
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputState::RepeatStart(int iDevice, char Char)
+void FInputState::RepeatStart(int iDevice, int hWindow, char Char)
 {
 	m_RepeatChar.m_Key = (int32)Char;
 	m_RepeatChar.m_iDevice = iDevice;
+	m_RepeatChar.m_hWindow = hWindow;
 	m_RepeatChar.m_TimeLeft = F_INPUT_REPEAT_DELAY;
 }
 
@@ -397,9 +398,11 @@ void FInputState::RepeatStart(int iDevice, char Char)
 // Function:	RepeatStop
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputState::RepeatStop(int iDevice, char Char)
+void FInputState::RepeatStop(int iDevice, int hWindow, char Char)
 {
-	if (!Char || (int32)Char == m_RepeatChar.m_Key)
+	if ((!Char || (int32)Char == m_RepeatChar.m_Key) &&
+		iDevice == m_RepeatChar.m_iDevice &&
+		hWindow == m_RepeatChar.m_hWindow)
 		m_RepeatChar.m_Key = -1;
 }
 
@@ -407,10 +410,11 @@ void FInputState::RepeatStop(int iDevice, char Char)
 // Function:	RepeatStart
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputState::RepeatStart(int iDevice, FInputScanCode ScanCode)
+void FInputState::RepeatStart(int iDevice, int hWindow, FInputScanCode ScanCode)
 {
 	m_RepeatScanCode.m_Key = (int32)ScanCode;
 	m_RepeatScanCode.m_iDevice = iDevice;
+	m_RepeatScanCode.m_hWindow = hWindow;
 	m_RepeatScanCode.m_TimeLeft = F_INPUT_REPEAT_DELAY;
 }
 
@@ -418,9 +422,11 @@ void FInputState::RepeatStart(int iDevice, FInputScanCode ScanCode)
 // Function:	RepeatStop
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputState::RepeatStop(int iDevice, FInputScanCode ScanCode)
+void FInputState::RepeatStop(int iDevice, int hWindow, FInputScanCode ScanCode)
 {
-	if ((int32)ScanCode == m_RepeatScanCode.m_Key)
+	if ((int32)ScanCode == m_RepeatScanCode.m_Key &&
+		iDevice == m_RepeatScanCode.m_iDevice &&
+		hWindow == m_RepeatScanCode.m_hWindow)
 		m_RepeatScanCode.m_Key = -1;
 }
 
@@ -438,7 +444,7 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 		if (m_RepeatChar.m_TimeLeft <= 0.0f)
 		{
 			FInputEvent Event;
-			Event.ConstructTextEvent(m_RepeatChar.m_iDevice, (char)m_RepeatChar.m_Key);
+			Event.ConstructTextEvent(m_RepeatChar.m_iDevice, m_RepeatChar.m_hWindow, (char)m_RepeatChar.m_Key);
 
 			AddEvent(Event);
 
@@ -453,11 +459,11 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 
 		if (m_RepeatScanCode.m_TimeLeft <= 0.0f)
 		{
-			FInputScanCode ScanCode = (FInputScanCode)m_RepeatScanCode.m_Key;
-			uint16 Value = m_ScanCodeValue[ScanCode][m_RepeatScanCode.m_iDevice];
+			const FInputScanCode ScanCode = (FInputScanCode)m_RepeatScanCode.m_Key;
+			const uint16 Value = m_ScanCodeValue[ScanCode][m_RepeatScanCode.m_iDevice];
 
 			FInputEvent Event;
-			Event.ConstructScanCodeEvent(m_RepeatScanCode.m_iDevice, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
+			Event.ConstructScanCodeEvent(m_RepeatScanCode.m_iDevice, m_RepeatScanCode.m_hWindow, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
 
 			AddEvent(Event);
 
@@ -541,10 +547,11 @@ void FInputEventText::Construct(const char* pText)
 // Function:	ConstructScanCodeEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputEvent::ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, uint16 Value, uint8 Flags)
+void FInputEvent::ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, uint16 Value, uint8 Flags)
 {
 	m_Type = F_INPUT_EVENTTYPE_SCANCODE;
 	m_iDevice = iDevice;
+	m_hWindow = hWindow;
 	m_ScanCodeEvent.Construct(ScanCode, Value, Flags);
 }
 
@@ -552,10 +559,11 @@ void FInputEvent::ConstructScanCodeEvent(int iDevice, FInputScanCode ScanCode, u
 // Function:	ConstructCharEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputEvent::ConstructTextEvent(int iDevice, char Char)
+void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, char Char)
 {
 	m_Type = F_INPUT_EVENTTYPE_TEXT;
 	m_iDevice = iDevice;
+	m_hWindow = hWindow;
 	m_TextEvent.Construct(Char);
 }
 
@@ -563,10 +571,11 @@ void FInputEvent::ConstructTextEvent(int iDevice, char Char)
 // Function:	ConstructTextEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputEvent::ConstructTextEvent(int iDevice, const char* pText)
+void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, const char* pText)
 {
 	m_Type = F_INPUT_EVENTTYPE_TEXT;
 	m_iDevice = iDevice;
+	m_hWindow = hWindow;
 	m_TextEvent.Construct(pText);
 }
 

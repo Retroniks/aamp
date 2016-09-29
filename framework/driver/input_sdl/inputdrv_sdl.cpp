@@ -142,7 +142,7 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 	switch (Event.type)
 	{
 		case SDL_TEXTINPUT:
-			InputEvent.ConstructTextEvent(0, Event.text.text);
+			InputEvent.ConstructTextEvent(0, Event.text.windowID, Event.text.text);
 			m_State->AddEvent(InputEvent);
 			return true;
 		case SDL_KEYUP:
@@ -153,32 +153,32 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 			{
 				if (Event.type == SDL_KEYDOWN)
 				{
-					m_State->UpdateScanCode(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE);
+					m_State->UpdateScanCode(0, Event.key.windowID, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE);
 
 					if (Event.key.repeat)
 					{
-						InputEvent.ConstructScanCodeEvent(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
+						InputEvent.ConstructScanCodeEvent(0, Event.key.windowID, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
 						m_State->AddEvent(InputEvent);
 					}
 				}
 				else if (Event.type == SDL_KEYUP)
-					m_State->UpdateScanCode(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ZERO);
+					m_State->UpdateScanCode(0, Event.key.windowID, (FInputScanCode)ScanCode, F_INPUT_VALUE_ZERO);
 			}
 			return true;
 		}
 		case SDL_MOUSEMOTION:
-			m_State->UpdateMouse(Event.motion.which, ivec2(Event.motion.x, Event.motion.y), ivec2(Event.motion.xrel, Event.motion.yrel));
+			m_State->UpdateMouse(Event.motion.which, Event.motion.windowID, ivec2(Event.motion.x, Event.motion.y), ivec2(Event.motion.xrel, Event.motion.yrel));
 			return true;
 		case SDL_MOUSEWHEEL:
 			if (Event.wheel.y > 0)
 			{
-				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, Event.wheel.y, F_INPUT_FLAG_PRESS);
-				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
+				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_POS, Event.wheel.y, F_INPUT_FLAG_PRESS);
+				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
 			}
 			else if (Event.wheel.y < 0)
 			{
-				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, -Event.wheel.y, F_INPUT_FLAG_PRESS);
-				m_State->UpdateScanCode(0, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
+				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_NEG, -Event.wheel.y, F_INPUT_FLAG_PRESS);
+				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
 			}
 			return true;
 		case SDL_MOUSEBUTTONUP:
@@ -189,9 +189,9 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 			if (Button == 2 || Button == 3)
 				Button ^= 1;
 
-			uint16 Value = Event.type == SDL_MOUSEBUTTONDOWN ? F_INPUT_VALUE_ONE : F_INPUT_VALUE_ZERO;
-			m_State->UpdateScanCode(Event.button.which,	FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value);
-			
+			const uint16 Value = Event.type == SDL_MOUSEBUTTONDOWN ? F_INPUT_VALUE_ONE : F_INPUT_VALUE_ZERO;
+			m_State->UpdateScanCode(Event.button.which,	Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value);
+
 			return true;
 		}
 	}

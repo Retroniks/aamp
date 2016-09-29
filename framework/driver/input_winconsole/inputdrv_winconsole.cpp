@@ -98,14 +98,14 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 
 		if (FStringTools::IsPrint(Char))
 		{
-			Event.ConstructTextEvent(0, Char);
+			Event.ConstructTextEvent(0, F_INPUT_INVALID_WINDOW, Char);
 			m_State->AddEvent(Event);
 		}
 
 		const int ScanCode = TranslateWindowsKeyCode(KeyCode);
 		if (ScanCode != -1)
 		{
-			Event.ConstructScanCodeEvent(0, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS);
+			Event.ConstructScanCodeEvent(0, F_INPUT_INVALID_WINDOW, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS);
 			m_State->AddEvent(Event);
 		}
 	}
