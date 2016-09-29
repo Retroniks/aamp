@@ -11,6 +11,7 @@
 #include <framework/base/types/delegate.h>
 #include <framework/base/container/staticstring.h>
 
+class FWindow;
 class FGpuContext;
 
 // ----------------------------------------------------------------
@@ -69,6 +70,23 @@ struct FWindowInfo
 };
 
 // ----------------------------------------------------------------
+// Class:		FWindowCallbacks
+// Description: N/a
+// ----------------------------------------------------------------
+class FWindowCallbacks : public FClass
+{
+	F_CLASS_DECLARE(FWindowCallbacks, FClass);
+
+public:
+	// On close window
+	virtual void OnClose(FWindow*) pure;
+	// On window exposed (needs repaint)
+	virtual void OnExposed(FWindow*) pure;
+	// On resize window
+	virtual void OnResize(FWindow*, const ivec2& NewSize) pure;
+};
+
+// ----------------------------------------------------------------
 // Class:		FWindow
 // Description: N/a
 // ----------------------------------------------------------------
@@ -77,6 +95,8 @@ class FWindow : public FClass
 	F_CLASS_DECLARE(FWindow, FClass);
 
 public:
+	FWindow() : m_pCallbacks(nullptr) { }
+
 	// Show window
 	virtual void Show() pure;
 	// Hide window
@@ -94,8 +114,9 @@ public:
 	// Returns true if window have keyboard focus
 	virtual bool HaveKeyboardFocus() const pure;
 
-	// On close window
-	FMulticastDelegate0 m_OnClose;
-	// On resize window
-	FMulticastDelegate1<ivec2> m_OnResize;
+	// Set window callback handler
+	void SetCallbacks(FWindowCallbacks* pCallbacks) { m_pCallbacks = pCallbacks; }
+
+protected:
+	FWindowCallbacks* m_pCallbacks;
 };
