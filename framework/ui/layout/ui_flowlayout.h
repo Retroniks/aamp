@@ -40,13 +40,9 @@ public:
 
 private:
 	// Arrange a sequence of left-aligned children
-	void ArrangeSequenceLeftAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
-	// Arrange a sequence of right-aligned children
-	void ArrangeSequenceRightAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceHeight);
+	void ArrangeHorizontalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRectsLeft, FArrayPOD<LChildRectPair>& ChildRectsRight, int SequenceHeight);
 	// Arrange a sequence of top-aligned children
-	void ArrangeSequenceTopAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
-	// Arrange a sequence of bottom-aligned children
-	void ArrangeSequenceBottomAlign(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRects, int SequenceWidth);
+	void ArrangeVerticalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRectsTop, FArrayPOD<LChildRectPair>& ChildRectsBottom, int SequenceWidth);
 
 protected:
 	// The direction we are arranging along
