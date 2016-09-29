@@ -52,10 +52,13 @@ void FLabel::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 // ----------------------------------------------------------------
 void FLabel::SetText(const FString& Text)
 {
-	m_Text = Text;
-	m_CachedDesiredSize.MarkDirty();
+	if (Text != m_Text)
+	{
+		m_Text = Text;
+		m_CachedDesiredSize.MarkDirty();
 
-	Repaint();
+		Rearrange();
+	}
 }
 
 // ----------------------------------------------------------------
