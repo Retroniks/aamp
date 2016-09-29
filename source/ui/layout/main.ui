@@ -36,6 +36,14 @@ sequential:
 				"ClassName": "FMenuBarItem",
 				"Text": "About",
 				"Menu": "menu_about"
+			},
+			sequential:
+			{
+				"ClassName": "FTextBox",
+				"Style": "MainFrame.PlaybackInfo",
+				"Name": "MainFrame.PlaybackInfo",
+				"Text": "",
+				"TextBoxFlags": "+readonly"
 			}
 		},
 		sequential:
@@ -167,14 +175,6 @@ sequential:
 				{
 					"ClassName": "FFlowLayoutHorizontal",
 
-					sequential:
-					{
-						"ClassName": "FTextBox",
-						"Style": "MainFrame.PlaybackInfo",
-						"Name": "MainFrame.PlaybackInfo",
-						"Text": "",
-						"TextBoxFlags": "+readonly"
-					},
 					sequential:
 					{
 						"ClassName": "FTextBox",

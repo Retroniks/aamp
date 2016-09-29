@@ -254,9 +254,8 @@
 	},
 	"MainFrame.PlaybackInfo":
 	{
-		"Margin": "0, 0, 4, 0",
 		"Font": "FixedSys",
-		"HorizontalAlignment": "left"
+		"HorizontalAlignment": "right"
 	},
 	"MainFrame.ModuleName":
 	{

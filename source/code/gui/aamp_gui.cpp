@@ -44,7 +44,7 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 // Class:		FModulePlayerGUIApp
 // Description: N/A
 // ----------------------------------------------------------------
-class FModulePlayerGUIApp : public FApplication
+class FModulePlayerGUIApp : public FApplication, public FWindowCallbacks
 {
 	F_CLASS_DECLARE(FModulePlayerGUIApp, FApplication);
 
@@ -58,11 +58,16 @@ public:
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
 private:
+	virtual void OnClose(FWindow*) override { }
+	virtual void OnExposed(FWindow*) override;
+	virtual void OnResize(FWindow*, const ivec2&) override { }
+
 	void LoadMenus();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
 	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
 
+private:
 	FSharedPtr<FWindow> m_MainWindow;
 	FRenderContext m_RenderContext;
 	FUserInterface m_UserInterface;
@@ -114,6 +119,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGLDrv";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
 	m_MainWindow = CreateWindow(MainWindowInfo);
+	m_MainWindow->SetCallbacks(this);
 
 	// Load shaders
 	m_MainWindow->GetGpuContext()->LoadPrograms(ResolvePath("ui/shader/"));
@@ -209,6 +215,15 @@ void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
 	m_UserInterface.HandleInputEvent(InputState, InputEvent);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnExposed
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::OnExposed(FWindow*)
+{
+	m_UserInterface.RepaintAll();
 }
 
 // ----------------------------------------------------------------
