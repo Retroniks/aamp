@@ -59,8 +59,14 @@ private:
 	bool Event_SelectRange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
+	// Event handler
 	FWidgetEventHandler m_EventHandler;
+	// Optional scroll bar
 	FSharedPtr<FScrollBar> m_ScrollBar;
+	// Item to scroll to during next OnArrange if != -1
 	int m_iScrollTo;
+	// Assumes that all children have the same height. This considerably OnArrange for large stacks
 	bool m_bSameHeightOptimization;
+	// Keep the scroll window at the end when adding new children
+	bool m_bKeepScrollWindowAtEnd;
 };

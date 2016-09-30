@@ -23,12 +23,12 @@ const fp32 SCROLL_STICKINESS = 0.5f;
 // ----------------------------------------------------------------
 FScrollBar::FScrollBar()
 {
+	m_Speed = 0.0f;
+	m_Error = 0.0f;
+	m_Sensitivity = 5.0f;
 	m_WindowHeight = 0;
 	m_ContentHeight = 0;
 	m_WindowPosition = 0;
-	m_Speed = 0.0f;
-	m_Error = 0.0f;
-	m_Sensitivity = 5;
 	m_bDraggingThumb = false;
 	m_ThumbClickOffset = 0;
 
@@ -216,16 +216,15 @@ void FScrollBar::SetWindowPosition(int WindowPosition)
 // Function:	SetContentHeight
 // Description: N/A
 // ----------------------------------------------------------------
-void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight)
+void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight, bool bKeepWindowAtEnd)
 {
 	if (WindowHeight != m_WindowHeight || ContentHeight != m_ContentHeight)
 	{
-		const bool bWindowAtEnd = m_WindowPosition >= m_ContentHeight - m_WindowHeight;
+		const bool bWindowAtEnd = bKeepWindowAtEnd && m_WindowPosition >= m_ContentHeight - m_WindowHeight;
 
 		m_WindowHeight = WindowHeight;
 		m_ContentHeight = ContentHeight;
 
-		// If the window was at the end, keep it that way
 		if (bWindowAtEnd)
 			m_WindowPosition = FMax(0, ContentHeight - WindowHeight);
 		else

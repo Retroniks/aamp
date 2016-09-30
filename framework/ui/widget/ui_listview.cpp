@@ -62,6 +62,51 @@ void FListView::Rearrange(bool bRepaint)
 }
 
 // ----------------------------------------------------------------
+// Function:	ClearList
+// Description: N/A
+// ----------------------------------------------------------------
+void FListView::ClearList()
+{
+	Rearrange();
+
+	m_StackLayout->RemoveAllChildren();
+	m_VerticalScrollBar->SetWindowPosition(0);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddListItem
+// Description: N/A
+// ----------------------------------------------------------------
+void FListView::AddListItem(const FSharedPtr<FWidget>& Widget)
+{
+	Rearrange();
+
+	m_StackLayout->AddChild(Widget);
+}
+
+// ----------------------------------------------------------------
+// Function:	RemoveListItem
+// Description: N/A
+// ----------------------------------------------------------------
+bool FListView::RemoveListItem(const FSharedPtr<FWidget>& Widget)
+{
+	Rearrange();
+
+	return m_StackLayout->RemoveChild(Widget);
+}
+
+// ----------------------------------------------------------------
+// Function:	RemoveListItem
+// Description: N/A
+// ----------------------------------------------------------------
+void FListView::RemoveListItem(int iItem)
+{
+	Rearrange();
+
+	m_StackLayout->RemoveChild(iItem);
+}
+
+// ----------------------------------------------------------------
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------

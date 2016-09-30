@@ -37,17 +37,17 @@ public:
 
 	// Scroll n units
 	void Scroll(fp32 Amount);
-	// Set current window and virtual height
-	void SetContentHeight(int WindowHeight, int ContentHeight);
 	// Set scroll sensitivity
 	void SetSensitivity(fp32 Sensitivity) { m_Sensitivity = Sensitivity; }
+	// Set current window and virtual height
+	void SetContentHeight(int WindowHeight, int ContentHeight, bool bKeepWindowAtEnd);
 	// Set the position of the thumb anywhere within the virtual height
 	void SetWindowPosition(int WindowPosition);
 	// Returns the visible window height
 	int GetWindowHeight() const { return m_WindowHeight; }
 	// Returns the visible window top position
 	int GetWindowPosition() const;
-	// Returns the scoll speed
+	// Returns the scroll speed
 	fp32 GetScrollSpeed() const { return m_Speed; }
 
 protected:
@@ -62,11 +62,11 @@ protected:
 protected:
 	// Current scroll speed
 	fp32 m_Speed;
-	// Current error in scroll speed when trucating to integer
+	// Current error in scroll speed when truncating to integer
 	fp32 m_Error;
-
 	// Scroll sensitivity
 	fp32 m_Sensitivity;
+
 	// The height within m_ContentHeight that are visible
 	int m_WindowHeight;
 	// The starting position of the window within m_ContentHeight

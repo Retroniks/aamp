@@ -23,6 +23,7 @@ FStackLayout::FStackLayout()
 	m_EventHandler.Register(FSelectableWidget::m_SelectLastEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLast>(this));
 	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
 	m_bSameHeightOptimization = false;
+	m_bKeepScrollWindowAtEnd = false;
 	m_iScrollTo = -1;
 }
 
@@ -36,6 +37,7 @@ bool FStackLayout::Construct(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_bSameHeightOptimization = Properties.GetPropertyValue("BSAMEHEIGHTOPTIMIZATION", false);
+	m_bKeepScrollWindowAtEnd = Properties.GetPropertyValue("BKEEPSCROLLWINDOWATEND", false);
 
 	return true;
 }
@@ -134,7 +136,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 	// Update scrollbar
 	if (m_ScrollBar)
-		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackHeight);
+		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackHeight, m_bKeepScrollWindowAtEnd);
 
 	// Reset scroll to
 	m_iScrollTo = -1;

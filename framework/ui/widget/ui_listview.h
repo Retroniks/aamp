@@ -31,13 +31,13 @@ public:
 	virtual void Rearrange(bool bRepaint = true) override;
 
 	// Clear all items from the list
-	void ClearList() { Rearrange(); m_StackLayout->RemoveAllChildren(); }
+	void ClearList();
 	// Add an item to the end of the list
-	void AddListItem(const FSharedPtr<FWidget>& Widget) { Rearrange(); m_StackLayout->AddChild(Widget); }
+	void AddListItem(const FSharedPtr<FWidget>& Widget);
 	// Remove item and returns true if successful
-	bool RemoveListItem(const FSharedPtr<FWidget>& Widget) { Rearrange(); return m_StackLayout->RemoveChild(Widget); }
+	bool RemoveListItem(const FSharedPtr<FWidget>& Widget);
 	// Remove item with the specified index
-	void RemoveListItem(int iItem) { Rearrange(); m_StackLayout->RemoveChild(iItem); }
+	void RemoveListItem(int iItem);
 	// Return the number of items in the list
 	int GetNumListItems() const { return m_StackLayout->GetNumChildren(); }
 	// Return a list item by index
