@@ -220,15 +220,16 @@ void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight)
 {
 	if (WindowHeight != m_WindowHeight || ContentHeight != m_ContentHeight)
 	{
+		const bool bWindowAtEnd = m_WindowPosition >= m_ContentHeight - m_WindowHeight;
+
 		m_WindowHeight = WindowHeight;
 		m_ContentHeight = ContentHeight;
 
-		// If the window is at the end, keep it that way
-		const bool bWindowAtEnd = m_WindowPosition == m_ContentHeight - m_WindowHeight;
+		// If the window was at the end, keep it that way
 		if (bWindowAtEnd)
-			m_WindowPosition = FMax(0, ContentHeight - m_WindowHeight);
+			m_WindowPosition = FMax(0, ContentHeight - WindowHeight);
 		else
-			m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, ContentHeight - m_WindowHeight));
+			m_WindowPosition = FClamp(m_WindowPosition, 0, FMax(0, ContentHeight - WindowHeight));
 
 		Rearrange();
 	}
