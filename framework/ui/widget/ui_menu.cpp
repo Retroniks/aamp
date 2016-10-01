@@ -88,6 +88,11 @@ bool FMenu::Close()
 		m_LayerLayout.Reset();
 		m_Layer.Reset();
 
+		// Set focus to event receiver
+		auto EventReceiver = m_EventReceiver.Lock();
+		if (EventReceiver)
+			GetUserInterface()->SetFocusedWidget(EventReceiver);
+
 		return true;
 	}
 
