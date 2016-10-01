@@ -57,6 +57,8 @@ public:
 	virtual void Render(FWindow*, const FStepInfo&) override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
+	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
+
 private:
 	virtual void OnClose(FWindow*) override { }
 	virtual void OnExposed(FWindow*) override;
@@ -65,7 +67,6 @@ private:
 	void LoadMenus();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
-	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
 
 private:
 	FSharedPtr<FWindow> m_MainWindow;
@@ -112,7 +113,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	FWindowInfo MainWindowInfo;
 	MainWindowInfo.m_Width = 900;
 	MainWindowInfo.m_Height = 400;
-	MainWindowInfo.m_Caption = "aamp";
+	MainWindowInfo.m_Caption = "aamp GUI";
 	MainWindowInfo.m_bHidden = true;
 	MainWindowInfo.m_bResizeable = true;
 	MainWindowInfo.m_bResizeContent = true;

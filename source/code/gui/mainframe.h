@@ -50,6 +50,7 @@ private:
 	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_FilterClear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
@@ -60,6 +61,7 @@ private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
+	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
 	FSharedPtr<FTextBox> m_ModuleNameWidget;

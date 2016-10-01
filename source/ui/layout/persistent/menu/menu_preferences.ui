@@ -1,22 +1,8 @@
-"ClassName": "FStackLayout",
+"ClassName": "APreferences",
+"Style": "Menu.Preferences",
 
 sequential:
 {
-	"ClassName": "FMenuItemCheckBox",
-	"Text": "Stereo"
-},
-sequential:
-{
-	"ClassName": "FMenuItemCheckBox",
-	"Text": "Allow backward jumps"
-},
-sequential:
-{
-	"ClassName": "FMenuItemCheckBox",
-	"Text": "Use FT2 replayer for extended MOD files"
-},
-sequential:
-{
-	"ClassName": "FMenuItemCheckBox",
-	"Text": "Use 8bitbubsy replayers (no vis)"
+	"ClassName": "FPropertyGrid",
+	"Name": "Menu.Preferences.PropertyGrid"
 }

@@ -31,12 +31,14 @@ sequential:
 				"Text": "Preferences",
 				"Menu": "menu_preferences"
 			},
+			/*
 			sequential:
 			{
 				"ClassName": "FMenuBarItem",
 				"Text": "About",
 				"Menu": "menu_about"
 			},
+			*/
 			sequential:
 			{
 				"ClassName": "FTextBox",

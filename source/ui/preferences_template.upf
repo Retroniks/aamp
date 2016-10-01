@@ -1,0 +1,66 @@
+// Appearance
+sequential:
+{
+	"Key": "Appearance"
+},
+sequential:
+{
+	"Key": "Theme",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"Default"
+		]
+	}
+},
+// Replayer
+sequential:
+{
+	"Key": "Replayer"
+},
+sequential:
+{
+	"Key": "Stereo",
+	"Value": bool "true"
+},
+sequential:
+{
+	"Key": "No infinite loops",
+	"Value": bool "true"
+},
+sequential:
+{
+	"Key": "Stereo Separation",
+	"Value": int "100",
+
+	"Constraint":
+	{
+		"Type": "Clamp",
+		"Min": int "0",
+		"Max": int "100"
+	}
+},
+// Mixer
+sequential:
+{
+	"Key": "Mixer"
+},
+sequential:
+{
+	"Key": "Headroom",
+	"Value": int "1",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"3 dB",
+			"6 dB",
+			"9 dB",
+			"12 dB"
+		]
+	}
+}

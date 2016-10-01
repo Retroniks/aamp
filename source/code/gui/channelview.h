@@ -65,6 +65,12 @@ private:
 	const FModuleInfo* m_pInfo;
 	FGpuAttrib m_Attrib;
 
+	mutable FColor32 m_ColorRow;
+	mutable FColor32 m_ColorRowLight;
+	mutable FColor32 m_ColorRowPlaying;
+	mutable FColor32 m_ColorVUMeter;
+	mutable FColor32 m_ColorChannelFrame;
+
 	mutable APatternVis m_PatternVis;
 	mutable FModuleFlowState m_FlowState;
 	mutable FModuleAudioPlayer::LChannelInfo m_aChannelInfo[F_MOD_MAX_CHANNELS];

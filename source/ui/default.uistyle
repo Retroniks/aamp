@@ -4,11 +4,16 @@
 "Palette":
 {
 	"TextDefault":			vec4 "224, 224, 224, 255",
-	"TextStarred":			vec4 "255, 192, 64, 255",
-	"TextBlack":			vec4 "0, 0, 0, 255",
+	"TextOpenMenu":			vec4 "16, 16, 16, 255",
 
 	"Selection":			vec4 "64, 128, 255, 96",
-	"SelectionInactive":	vec4 "255, 255, 255, 64"
+	"SelectionInactive":	vec4 "255, 255, 255, 64",
+
+	"ChannelFrame":			vec4 "32, 32, 32, 255",
+	"VUMeter":				vec4 "246, 150, 0, 255",
+	"Row":					vec4 "128, 128, 128, 255",
+	"RowLight":				vec4 "224, 224, 224, 255",
+	"RowPlaying":			vec4 "246, 180, 0, 255"
 },
 
 // Font data
@@ -17,16 +22,12 @@
 	"Default":
 	{
 		"Filename": "ui/font/segoeui.ttf",
-		"Size": int "11"
+		"Size": int "12"
 	},
 	"FixedSys":
 	{
 		"Filename": "ui/font/fixedsys.ttf",
 		"Size": int "15"
-	},
-	"Heading":
-	{
-		join: "Default"
 	}
 },
 
@@ -54,7 +55,7 @@
 	},
 	"FGroupBox":
 	{
-		"Font": "Heading",
+		"Font": "Default",
 		"Margin": "4",
 		"Padding": "4"
 	},
@@ -75,12 +76,52 @@
 	},
 	"FTabLayout.Tab":
 	{
-		"Font": "Heading",
+		"Font": "Default",
 		"Padding": "16pt, 25%, 16pt, 25%"
 	},
 	"FTabLayout.TabBackground":
 	{
 		"Brush": "Tab.Background"
+	},
+	"FPropertyGrid.Category":
+	{
+		"Brush": "PROPERTYWIDGET",
+		"Padding": "10, 25%",
+		"Margin": "0, 20%, 0, 0",
+		"Font": "Default" // "Heading"
+	},
+	"FPropertyWidget":
+	{
+	},
+	"FPropertyWidget.Key":
+	{
+		"Margin": "4, 2",
+		"TextStyle": "+align_right"
+	},
+	"FPropertyWidget.Key.Changed":
+	{
+		join: "FPropertyWidget.Key",
+		"Font": "Default" // "Italic"
+	},
+	"FPropertyWidget.Value":
+	{
+		"Margin": "4, 2"
+	},
+	"FPropertyWidgetTextBox":
+	{
+		join: "FPropertyWidget"
+	},
+	"FPropertyWidgetCheckBox":
+	{
+		join: "FPropertyWidget"
+	},
+	"FPropertyWidgetFloat":
+	{
+		join: "FPropertyWidget"
+	},
+	"FPropertyWidgetColor":
+	{
+		join: "FPropertyWidget"
 	},
 	"FSeparatorVertical":
 	{
@@ -98,6 +139,7 @@
 		"VerticalAlignment": "below",
 		"HorizontalAlignment": "left",
 		"Padding": "2"
+		//"Animation": "+height"
 	},
 	"FMenuItem":
 	{
@@ -113,14 +155,6 @@
 	{
 		join: "FMenuItem"
 	},
-	"FMenuItemCheckBox":
-	{
-		join: "FMenuItem"
-	},
-	"FMenuItemCheckBox.Checkbox":
-	{
-		"HorizontalAlignment": "right"
-	},
 	"FMenuBarItem":
 	{
 		"Margin": "0, 0, 8, 0",
@@ -135,7 +169,7 @@
 	{
 		join: "FMenuBarItem",
 		"Brush": "MenuBarItem.Open",
-		"TextColor": "TextBlack"
+		"TextColor": "TextOpenMenu"
 	},
 
 	//
@@ -286,15 +320,21 @@
 	//
 	// Playlist
 	//
-	"Playlist.Starred":
+
+	//
+	// Preferences
+	//
+	"Menu.Preferences":
 	{
-		"TextColor": "TextStarred"
+		"Margin": int "1",
+		"FixedWidth": int "300",
+		"FixedHeight": int "250"
 	},
 
 	//
 	// About
 	//
-	"About":
+	"Menu.About":
 	{
 		join: "FLabel",
 		"Margin": int "8"
@@ -473,6 +513,18 @@
 		"Type": "unscaled",
 		"HorizontalAlignment": "right",
 		"VerticalAlignment": "center"
+	},
+
+	// PropertyWidget
+	"PropertyWidget":
+	{
+		"Bitmap": "ui/texture/propertywidget.png",
+		"Type": "box",
+		"Margin": int "4"
+	},
+	"PropertyWidget.ReadOnly":
+	{
+		join: "PropertyWidget"
 	},
 
 	// Icons

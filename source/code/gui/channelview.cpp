@@ -103,7 +103,7 @@ void AChannelView::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 // Function:	OnPaint
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelView::OnPaint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const
+void AChannelView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvasRect&, int PaintFlags) const
 {
 	if (m_pPlayer)
 	{
@@ -120,6 +120,13 @@ void AChannelView::OnPaint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int
 		m_pPlayer->Unlock();
 		m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
 	}
+
+	// Cache colors to avoid getting them for every channel
+	m_ColorRow = pStyleSheet->GetColor("ROW");
+	m_ColorRowLight = pStyleSheet->GetColor("ROWLIGHT");
+	m_ColorRowPlaying = pStyleSheet->GetColor("ROWPLAYING");
+	m_ColorVUMeter = pStyleSheet->GetColor("VUMETER");
+	m_ColorChannelFrame = pStyleSheet->GetColor("CHANNELFRAME");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -156,10 +163,12 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 		m_VolumeL = (m_VolumeL + VolumeL) >> 1;
 		m_VolumeR = (m_VolumeR + VolumeR) >> 1;
 
-		pCanvas->PaintRect(Rect, FColor32(32, 32, 32));
+		pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
 
 		if (m_VolumeL > 0 || m_VolumeR > 0)
 		{
+			const FColor32 VUColor = m_pView->m_ColorVUMeter;
+
 			FCanvasRect VolumeLRect(0, 0, 12, m_VolumeL);
 			FCanvasRect VolumeRRect(0, 0, 12, m_VolumeR);
 
@@ -167,8 +176,8 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 			VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
 
 			static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
-			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(255, 192, 64, 64 + VolumeL));
-			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(255, 192, 64, 64 + VolumeR));
+			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + VolumeL)));
+			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + VolumeR)));
 		}
 
 		const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;
@@ -188,11 +197,15 @@ void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 		const int nRows = m_pView->m_PatternVis.GetNumRows();
 		const int nChannels = m_pView->m_PatternVis.GetNumChannels();
 
+		const FColor32 ColorRow = m_pView->m_ColorRow;
+		const FColor32 ColorRowLight = m_pView->m_ColorRowLight;
+		const FColor32 ColorRowPlaying = m_pView->m_ColorRowPlaying;
+
 		for (int i = StartRow; i <= EndRow; i++)
 		{
 			if (i >= 0 && i < nRows)
 			{
-				const FColor32 TextColor = i == PlayingRow ? FColor32(255, 255, 0) : ((i & 7) == 0 ? F_COLOR_WHITE : F_COLOR_GREY);
+				const FColor32& TextColor = i == PlayingRow ? ColorRowPlaying : ((i & 7) == 0 ? ColorRowLight : ColorRow);
 
 				if (m_iChannel != -1)
 				{

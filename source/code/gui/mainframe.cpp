@@ -43,7 +43,7 @@ class APlaylistSongWidget : public FIconStringListWidget
 			}
 			else if (ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
 			{
-				InvokeEvent("MainFrame.Stop", new FWidgetEvent);
+				InvokeEvent("MainFrame.PlaylistFilter:Clear", new FWidgetEvent);
 				return true;
 			}
 		}
@@ -74,13 +74,14 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
+	m_EventHandler.Register("MainFrame.PlaylistFilter:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterClear>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterType>(this));
 	m_EventHandler.Register("MainFrame.Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this));
 	m_EventHandler.Register("MainFrame.Pause", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Pause>(this));
 	m_EventHandler.Register("MainFrame.Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
 	m_EventHandler.Register("MainFrame.Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 
-InitializeAudio();
+	InitializeAudio();
 }
 
 // ----------------------------------------------------------------
@@ -103,6 +104,7 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
+	m_PlaylistFilterWidget = FindChild("MainFrame.PlaylistFilter");
 	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
 	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
@@ -271,7 +273,7 @@ void AMainFrame::RefreshPlaylistWidget()
 
 		// Set style
 		if (m_Playlist.IsStarredSong(i))
-			Item->SetStyle("PLAYLIST.STARRED");
+			Item->SetText("* " + Filename.GetString());
 
 		// Add item
 		m_PlaylistWidget->AddListItem(Item);
@@ -474,6 +476,20 @@ bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<F
 }
 
 // ----------------------------------------------------------------
+// Function:	Event_FilterClear
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_FilterClear(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	m_PlaylistFilterWidget->SetText("");
+	m_Playlist.Filter("");
+
+	RefreshPlaylistWidget();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	Event_FilterType
 // Description: N/A
 // ----------------------------------------------------------------
@@ -482,9 +498,7 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 	const FSharedPtr<FWidgetEvent_Input> EventInput = Event;
 	const FInputEvent& InputEvent = EventInput->GetInputEvent();
 
-	FSharedPtr<FTextBox> FilterTextBox = Event->GetSource();
-
-	m_Playlist.Filter(FilterTextBox->GetText());
+	m_Playlist.Filter(m_PlaylistFilterWidget->GetText());
 	RefreshPlaylistWidget();
 
 	if (InputEvent.IsScanCodeEvent())
@@ -502,8 +516,8 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 		}
 		else if (ScanCode.IsPress() && ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
 		{
-			FilterTextBox->SetText("");
-			m_Playlist.Filter(FilterTextBox->GetText());
+			m_PlaylistFilterWidget->SetText("");
+			m_Playlist.Filter("");
 			RefreshPlaylistWidget();
 		}
 	}
