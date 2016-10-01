@@ -49,8 +49,6 @@ public:
 private:
 	// Adds a child to the stack panel
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties) override;
-	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
 	FSharedPtr<FStackLayout> m_StackLayout;

@@ -114,12 +114,3 @@ void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const 
 {
 	m_StackLayout->AddChildFromProperties(Widget, Properties);
 }
-
-// ----------------------------------------------------------------
-// Function:	CalculateDesiredSize
-// Description: N/A
-// ----------------------------------------------------------------
-ivec2 FListView::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
-{
-	return LayoutSize;
-}
