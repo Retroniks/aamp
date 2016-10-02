@@ -19,4 +19,11 @@ class APreferences : public FListView
 
 public:
 	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
+
+private:
+	bool Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+
+private:
+	FWidgetEventHandler m_EventHandler;
 };

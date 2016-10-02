@@ -38,7 +38,7 @@ public:
 
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button)
 	{
-		InvokeEvent("MainFrame.Play", new FWidgetEvent);
+		InvokeEvent("MainFrame:Play", new FWidgetEvent);
 		return true;
 	}
 
@@ -48,7 +48,7 @@ public:
 		{
 			if (ScanCode.GetScanCode() == F_INPUT_KEY_RETURN)
 			{
-				InvokeEvent("MainFrame.Play", new FWidgetEvent);
+				InvokeEvent("MainFrame:Play", new FWidgetEvent);
 				return true;
 			}
 			else if (ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
@@ -142,10 +142,10 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterClear>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterType>(this));
-	m_EventHandler.Register("MainFrame.Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this));
-	m_EventHandler.Register("MainFrame.Pause", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Pause>(this));
-	m_EventHandler.Register("MainFrame.Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
-	m_EventHandler.Register("MainFrame.Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
+	m_EventHandler.Register("MainFrame:Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this));
+	m_EventHandler.Register("MainFrame:Pause", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Pause>(this));
+	m_EventHandler.Register("MainFrame:Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
+	m_EventHandler.Register("MainFrame:Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 
 	InitializeAudio();
 }

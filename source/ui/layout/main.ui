@@ -62,7 +62,6 @@ sequential:
 
 				sequential:
 				{
-					"Event": "MainFrame.Play",
 					"ClassName": "FSelectableWidgetGroup",
 					"Name": "MainFrame.PlaylistSelectionGroup",
 
@@ -100,14 +99,14 @@ sequential:
 						{
 							"LayoutSlot": int "0",
 							"ClassName": "FButton",
-							"Event": "MainFrame.Play",
+							"Event": "MainFrame:Play",
 							"Text": "Play"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "1",
 							"ClassName": "FButton",
-							"Event": "MainFrame.Pause",
+							"Event": "MainFrame:Pause",
 							"Name": "MainFrame.Pause",
 							"Text": "Pause",
 							"Type": "Toggle"
@@ -116,14 +115,14 @@ sequential:
 						{
 							"LayoutSlot": int "2",
 							"ClassName": "FButton",
-							"Event": "MainFrame.Stop",
+							"Event": "MainFrame:Stop",
 							"Text": "Stop"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "3",
 							"ClassName": "FButton",
-							"Event": "MainFrame.Star",
+							"Event": "MainFrame:Star",
 							"Text": "Star"
 						}
 					}
