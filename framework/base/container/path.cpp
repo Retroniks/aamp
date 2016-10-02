@@ -66,7 +66,7 @@ void FPath::CleanUp()
 
 	// Remove /./
 	m_Path.Replace("/./", "");
-	if (m_Path.BeginsWith("./"))
+	if (m_Path.BeginsWith("./", true))
 		m_Path.RemoveRange(0, 2);
 }
 
@@ -76,6 +76,12 @@ void FPath::CleanUp()
 // ----------------------------------------------------------------
 void FPath::Concatenate(const FPath& Path)
 {
+	if (IsEmpty())
+	{
+		m_Path = Path;
+		return;
+	}
+
 	F_ASSERT(IsDirectoryPath());
 	F_ASSERT(!Path.BeginsWithSlash());
 

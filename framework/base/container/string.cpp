@@ -618,44 +618,60 @@ void FString::operator += (const FString& String)
 // Function:	BeginsWith
 // Description: N/A
 // ----------------------------------------------------------------
-bool FString::BeginsWith(const FString& Substring) const
+bool FString::BeginsWith(const FString& Substring, bool bCaseSensitive) const
 {
 	const int SubLength = Substring.GetLength();
 	if (SubLength == 0)
 		return true;
 
-	int Length = GetLength();
+	const int Length = GetLength();
 	if (SubLength > Length)
 		return false;
 
 	const char* pString = m_Array.GetPtr();
-
-	for (int i = 0; i < SubLength; i++)
-		if (pString[i] != Substring[i])
-			return false;
+	if (bCaseSensitive)
+	{
+		for (int i = 0; i < SubLength; i++)
+			if (pString[i] != Substring[i])
+				return false;
+	}
+	else
+	{
+		for (int i = 0; i < SubLength; i++)
+			if (FStringTools::ToLower(pString[i]) != FStringTools::ToLower(Substring[i]))
+				return false;
+	}
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	BeginsWith
+// Function:	EndsWith
 // Description: N/A
 // ----------------------------------------------------------------
-bool FString::EndsWith(const FString& Substring) const
+bool FString::EndsWith(const FString& Substring, bool bCaseSensitive) const
 {
 	const int SubLength = Substring.GetLength();
 	if (SubLength == 0)
 		return true;
 
-	int Length = GetLength();
+	const int Length = GetLength();
 	if (SubLength > Length)
 		return false;
 
 	const char* pString = &m_Array[Length - SubLength];
-
-	for (int i = 0; i < SubLength; i++)
-		if (pString[i] != Substring[i])
-			return false;
+	if (bCaseSensitive)
+	{
+		for (int i = 0; i < SubLength; i++)
+			if (pString[i] != Substring[i])
+				return false;
+	}
+	else
+	{
+		for (int i = 0; i < SubLength; i++)
+			if (FStringTools::ToLower(pString[i]) != FStringTools::ToLower(Substring[i]))
+				return false;
+	}
 
 	return true;
 }
@@ -882,10 +898,10 @@ int FString::Find(const FString& String, int Start) const
 }
 
 // ----------------------------------------------------------------
-// Function:	FindNoCase
+// Function:	FindCaseInsensitive
 // Description: N/A
 // ----------------------------------------------------------------
-int FString::FindNoCase(const FString& String, int Start) const
+int FString::FindCaseInsensitive(const FString& String, int Start) const
 {
 	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
 	{

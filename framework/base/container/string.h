@@ -148,7 +148,7 @@ public:
 	// Find the specified substring, returns F_STRING_INVALID_POSITION if not found
 	int Find(const FString& String, int Start = 0) const;
 	// Find the specified substring ignoring casing, returns F_STRING_INVALID_POSITION if not found
-	int FindNoCase(const FString& String, int Start = 0) const;
+	int FindCaseInsensitive(const FString& String, int Start = 0) const;
 	// Find the specified char, returns F_STRING_INVALID_POSITION if not found
 	int Find(char Char, int Start = 0) const;
 	// Find the specified char beginning from the end, returns F_STRING_INVALID_POSITION if not found
@@ -192,9 +192,9 @@ public:
 	bool GetSubstringBySeparator(int& iStart, char Separator, FString& rSubstring) const;
 
 	// Returns true if this string begins with the specified substring
-	bool BeginsWith(const FString& Substring) const;
+	bool BeginsWith(const FString& Substring, bool bCaseSensitive) const;
 	// Returns true if this string ends with the specified substring
-	bool EndsWith(const FString& Substring) const;
+	bool EndsWith(const FString& Substring, bool bCaseSensitive) const;
 	// Returns true if the string is empty otherwise false
 	bool IsEmpty() const;
 	// Returns false if the string is empty otherwise true

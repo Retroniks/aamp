@@ -147,9 +147,8 @@ bool FBitmap::Read(const FString& Filename)
 // ----------------------------------------------------------------
 bool FBitmap::Write(const FString& Filename) const
 {
-	const FString LowerFilename = Filename.GetLowerCase();
-	const bool bTGA = LowerFilename.EndsWith(".tga");
-	const bool bBMP = LowerFilename.EndsWith(".bmp");
+	const bool bTGA = Filename.EndsWith(".tga", false);
+	const bool bBMP = Filename.EndsWith(".bmp", false);
 
 	if (bTGA || bBMP)
 	{
