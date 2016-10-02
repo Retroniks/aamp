@@ -30,15 +30,23 @@ void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
 	const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
 
-	FCanvasRect IconRect = ContentRect;
-	IconRect.SetRight(IconRect.GetLeft() + Brush.GetWidth());
-	Brush.Paint(pCanvas, IconRect);
-
 	FCanvasRect TextRect = ContentRect;
-	TextRect.MoveLeftEdge(Brush.GetWidth() + 4);
+
+	if (m_IconName)
+	{
+		const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
+		if (Brush.GetWidth() > 0)
+		{
+			FCanvasRect IconRect = ContentRect;
+			IconRect.SetRight(IconRect.GetLeft() + Brush.GetWidth());
+			Brush.Paint(pCanvas, IconRect);
+
+			TextRect.MoveLeftEdge(Brush.GetWidth() + 4);
+		}
+	}
+
 	pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
 
 	PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
@@ -53,11 +61,17 @@ ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
-
 		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
-		DesiredSize.x += Brush.GetWidth() + 4;
-		DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+
+		if (m_IconName)
+		{
+			const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
+			if (Brush.GetWidth() > 0)
+			{
+				DesiredSize.x += Brush.GetWidth() + 4;
+				DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+			}
+		}
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
 	}
