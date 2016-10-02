@@ -34,9 +34,9 @@ FComboBox::~FComboBox()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FComboBox::Construct(const FPropertyMapStringKey& Properties)
+bool FComboBox::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");

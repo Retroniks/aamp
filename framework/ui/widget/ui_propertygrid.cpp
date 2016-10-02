@@ -70,9 +70,9 @@ FPropertyGrid::~FPropertyGrid()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyGrid::Construct(const FPropertyMapStringKey& Properties)
+bool FPropertyGrid::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_ChangeEvent = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");

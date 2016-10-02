@@ -140,7 +140,7 @@ bool FMenu::Event_OnAny(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Eve
 FSharedPtr<FMenu> FMenu::New(FUserInterface* pUI, const FStringHash& MenuName)
 {
 	FSharedPtr<FMenu> Menu = FClassFactory::Create<FMenu>();
-	Menu->SetChild(CreateFromLayout(pUI->GetLayout(MenuName)));
+	Menu->SetChild(CreateFromLayout(pUI, pUI->GetLayout(MenuName)));
 	return Menu;
 }
 
@@ -168,9 +168,9 @@ FMenuItem::~FMenuItem()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItem::Construct(const FPropertyMapStringKey& Properties)
+bool FMenuItem::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	FString Text;
@@ -243,9 +243,9 @@ bool FMenuItem::CloseMenu()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemButton::Construct(const FPropertyMapStringKey& Properties)
+bool FMenuItemButton::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
@@ -285,9 +285,9 @@ bool FMenuItemButton::OnMouseRelease(const FInputState&, int Button)
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemCheckBox::Construct(const FPropertyMapStringKey& Properties)
+bool FMenuItemCheckBox::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	FSharedPtr<FCheckBox> CheckBox = FClassFactory::Create<FCheckBox>();
@@ -312,9 +312,9 @@ bool FMenuItemCheckBox::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemSeparator::Construct(const FPropertyMapStringKey& Properties)
+bool FMenuItemSeparator::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	return true;
@@ -358,9 +358,9 @@ FMenuBarItem::FMenuBarItem()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuBarItem::Construct(const FPropertyMapStringKey& Properties)
+bool FMenuBarItem::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	FString Style;

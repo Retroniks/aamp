@@ -30,9 +30,9 @@ FPopupWindow::~FPopupWindow()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPopupWindow::Construct(const FPropertyMapStringKey& Properties)
+bool FPopupWindow::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	//m_Caption = Properties.GetValue<FString>("CAPTION", "<Window>");

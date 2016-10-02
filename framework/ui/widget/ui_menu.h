@@ -69,7 +69,7 @@ public:
 	~FMenuItem();
 
 	// Construct menu item
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Called when the mouse moves. Returns true if handled otherwise false
 	virtual bool OnMouseMove(const FInputState&) override;
 	// Called when the mouse position leaves this widget
@@ -95,7 +95,7 @@ class FMenuItemButton : public FMenuItem
 
 public:
 	// Construct menu item
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Called when a mouse button is released. Returns true if handled otherwise false
@@ -118,7 +118,7 @@ class FMenuItemCheckBox : public FMenuItem
 
 public:
 	// Construct menu item
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 };
@@ -133,7 +133,7 @@ class FMenuItemSeparator : public FWidget
 
 public:
 	// Construct
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
@@ -155,7 +155,7 @@ public:
 	~FMenuBarItem() { }
 
 	// Construct menu
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Called when the mouse position enters this widget
 	virtual void OnMouseEnter(const FInputState&) override;
 	// Called when the mouse position leaves this widget

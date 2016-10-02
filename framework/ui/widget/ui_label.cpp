@@ -22,9 +22,9 @@ FLabel::FLabel()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FLabel::Construct(const FPropertyMapStringKey& Properties)
+bool FLabel::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_Text = Properties.GetPropertyValue<FString>("TEXT", "<Label>");

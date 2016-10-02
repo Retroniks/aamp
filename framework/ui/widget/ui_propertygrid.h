@@ -46,7 +46,7 @@ public:
 	~FPropertyGrid();
 
 	// Construct property grid
-	virtual bool Construct(const FPropertyMapStringKey& Properties) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties) override;
 	// Arrange tree
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Return m_TreeWidget

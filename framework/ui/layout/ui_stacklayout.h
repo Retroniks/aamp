@@ -24,7 +24,7 @@ public:
 	~FStackLayout() { }
 
 	// Construct stack layout
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Update scrolling
 	virtual void OnUpdate(const FStepInfo&) override;
 	// Arrange children

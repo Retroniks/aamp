@@ -39,9 +39,9 @@ FScrollBar::FScrollBar()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FScrollBar::Construct(const FPropertyMapStringKey& Properties)
+bool FScrollBar::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("SENSITIVITY", m_Sensitivity);

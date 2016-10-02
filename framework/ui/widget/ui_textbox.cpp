@@ -31,9 +31,9 @@ FTextBox::FTextBox()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTextBox::Construct(const FPropertyMapStringKey& Properties)
+bool FTextBox::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	const char* ppTextBoxFlagStrings[] = { "readonly", "multiline", "compact", nullptr };

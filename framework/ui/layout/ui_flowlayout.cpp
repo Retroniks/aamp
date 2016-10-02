@@ -14,9 +14,9 @@ F_CLASS_REGISTER(FFlowLayoutHorizontal);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFlowLayout::Construct(const FPropertyMapStringKey& Properties)
+bool FFlowLayout::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("BLINEBREAK", m_bLineBreak, true);

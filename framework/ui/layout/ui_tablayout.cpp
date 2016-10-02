@@ -27,12 +27,12 @@ FTabLayout::FTabLayout()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTabLayout::Construct(const FPropertyMapStringKey& Properties)
+bool FTabLayout::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
-	m_BackgroundWidget->Construct(Properties.GetMap("TABLAYOUT.BACKGROUND"));
+	m_BackgroundWidget->Construct(pUI, Properties.GetMap("TABLAYOUT.BACKGROUND"));
 	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ClickTab>(this));
 
 	return true;

@@ -234,7 +234,7 @@ void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWidget::Construct(const FPropertyMapStringKey& Properties)
+bool FWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
 	const char* ppFlagStrings[] = { nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
@@ -455,14 +455,14 @@ FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanva
 // Function:	CreateFromLayoutFile
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
+FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(FUserInterface* pUI, const FString& Filename)
 {
 	FPropertyMapStringKey Properties;
 
 	if (FPropertyUtil::ParseText(Filename, Properties))
 	{
 		// Create widgets
-		FSharedPtr<FWidget> Widget = CreateFromLayout(Properties);
+		FSharedPtr<FWidget> Widget = CreateFromLayout(pUI, Properties);
 		return Widget;
 	}
 
@@ -473,7 +473,7 @@ FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(const FString& Filename)
 // Function:	CreateFromLayout
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyMapStringKey& Properties)
+FSharedPtr<FWidget> FWidget::CreateFromLayout(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
 	FString ClassName;
 	FSharedPtr<FWidget> Widget;
@@ -486,7 +486,7 @@ FSharedPtr<FWidget> FWidget::CreateFromLayout(const FPropertyMapStringKey& Prope
 		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
 
 		// Construct widget
-		if (!Widget->Construct(Properties))
+		if (!Widget->Construct(pUI, Properties))
 			Widget.Reset(); // Failed
 	}
 

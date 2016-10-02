@@ -56,7 +56,7 @@ public:
 	static LReturnCode Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
 
 	// Construct
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 

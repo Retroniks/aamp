@@ -19,7 +19,7 @@ int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 {
 	const auto& Layout = pUI->GetLayout("ui_messagebox");
 
-	FSharedPtr<FMessageBox> MessageBox = CreateFromLayout(Layout);
+	FSharedPtr<FMessageBox> MessageBox = CreateFromLayout(pUI, Layout);
 	MessageBox->ApplyParams(Params);
 	MessageBox->OpenWindow(pUI, Params.m_LayerLayout, nullptr, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
 

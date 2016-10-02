@@ -97,9 +97,9 @@ FColorWidget::FColorWidget()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::Construct(const FPropertyMapStringKey& Properties)
+bool FColorWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("PICKABLE", m_bPickable);
@@ -207,9 +207,9 @@ FColorPickerHSVComponent::FColorPickerHSVComponent()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::Construct(const FPropertyMapStringKey& Properties)
+bool FColorPickerHSVComponent::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");
@@ -401,9 +401,9 @@ F_CLASS_REGISTER(FColorPicker);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPicker::Construct(const FPropertyMapStringKey& Properties)
+bool FColorPicker::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_PickerH = FindChild("FColorPicker.H");
@@ -571,5 +571,5 @@ bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEv
 FSharedPtr<FColorPicker> FColorPicker::New(FUserInterface* pUI)
 {
 	const auto& Layout = pUI->GetLayout("ui_colorpicker");
-	return CreateFromLayout(Layout);
+	return CreateFromLayout(pUI, Layout);
 }

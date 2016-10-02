@@ -18,7 +18,7 @@ class FCompoundWidget : public FWidget
 
 public:
 	// Construct widget
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Adds a child widget
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyMapStringKey&) { }
 	// Returns all children

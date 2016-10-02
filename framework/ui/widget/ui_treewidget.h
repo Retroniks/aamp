@@ -58,7 +58,7 @@ public:
 	~FTreeWidget() { }
 
 	// Construct widget
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false

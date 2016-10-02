@@ -185,11 +185,11 @@ FSelectableWidgetGroup::FSelectableWidgetGroup()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidgetGroup::Construct(const FPropertyMapStringKey& Properties)
+bool FSelectableWidgetGroup::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
 	const char* ppSelectFlagStrings[] = { "multiselect", nullptr };
 
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_SelectEvent = Properties.GetPropertyValue<FString>("SELECTEVENT", "");

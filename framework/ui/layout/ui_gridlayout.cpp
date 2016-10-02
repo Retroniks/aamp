@@ -18,7 +18,7 @@ public:
 	FGridLayout() : m_nRows(1), m_nColumns(1) { }
 
 	// Construct grid layout
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 
@@ -37,9 +37,9 @@ F_CLASS_REGISTER(FGridLayout);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGridLayout::Construct(const FPropertyMapStringKey& Properties)
+bool FGridLayout::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("LAYOUTROWS", m_nRows);

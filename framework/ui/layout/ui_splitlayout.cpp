@@ -24,7 +24,7 @@ public:
 	};
 
 	// Construct
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 
 protected:
 	LSplitPosition m_SplitPosition;
@@ -35,9 +35,9 @@ protected:
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSplitLayout::Construct(const FPropertyMapStringKey& Properties)
+bool FSplitLayout::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second" };

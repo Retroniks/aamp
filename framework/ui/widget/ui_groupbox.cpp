@@ -14,9 +14,9 @@ F_CLASS_REGISTER(FGroupBox);
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGroupBox::Construct(const FPropertyMapStringKey& Properties)
+bool FGroupBox::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("CAPTION", m_Caption);

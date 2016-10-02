@@ -91,9 +91,9 @@ FTreeWidget::FTreeWidget()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Construct(const FPropertyMapStringKey& Properties)
+bool FTreeWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	if (Properties.GetPropertyValue<bool>("bExpanded", false))

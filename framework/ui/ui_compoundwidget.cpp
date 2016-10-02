@@ -11,9 +11,9 @@
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCompoundWidget::Construct(const FPropertyMapStringKey& Properties)
+bool FCompoundWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	// Create children
@@ -23,7 +23,7 @@ bool FCompoundWidget::Construct(const FPropertyMapStringKey& Properties)
 			if (It->IsMap())
 			{
 				const auto& Map = It->GetMap();
-				auto Widget = FWidget::CreateFromLayout(Map);
+				auto Widget = FWidget::CreateFromLayout(pUI, Map);
 
 				if (Widget)
 					AddChildFromProperties(Widget, Map);

@@ -29,13 +29,13 @@ FListView::FListView()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FListView::Construct(const FPropertyMapStringKey& Properties)
+bool FListView::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
-	m_StackLayout->Construct(Properties.GetMap("LISTVIEW.STACKLAYOUT"));
-	m_VerticalScrollBar->Construct(Properties.GetMap("LISTVIEW.SCROLLBAR"));
+	m_StackLayout->Construct(pUI, Properties.GetMap("LISTVIEW.STACKLAYOUT"));
+	m_VerticalScrollBar->Construct(pUI, Properties.GetMap("LISTVIEW.SCROLLBAR"));
 
 	return true;
 }

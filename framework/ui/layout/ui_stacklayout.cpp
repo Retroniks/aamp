@@ -31,9 +31,9 @@ FStackLayout::FStackLayout()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Construct(const FPropertyMapStringKey& Properties)
+bool FStackLayout::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_bSameHeightOptimization = Properties.GetPropertyValue("BSAMEHEIGHTOPTIMIZATION", false);

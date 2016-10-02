@@ -16,9 +16,9 @@ const int CHECKBOX_TEXTSPACING = 4;
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCheckBox::Construct(const FPropertyMapStringKey& Properties)
+bool FCheckBox::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_Text = Properties.GetPropertyValue<FString>("TEXT", "");

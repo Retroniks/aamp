@@ -131,9 +131,9 @@ FDiskBrowser::~FDiskBrowser()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool FDiskBrowser::Construct(const FPropertyMapStringKey& Properties)
+bool FDiskBrowser::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	// Find widgets
@@ -421,7 +421,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 
 	const auto& Layout = pUI->GetLayout("ui_diskbrowser");
 
-	FSharedPtr<FDiskBrowser> DiskBrowser = CreateFromLayout(Layout);
+	FSharedPtr<FDiskBrowser> DiskBrowser = CreateFromLayout(pUI, Layout);
 	return DiskBrowser->OpenHelper(pUI, ParamsIn, rParamsOut);
 }
 
