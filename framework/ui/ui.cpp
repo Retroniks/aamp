@@ -840,7 +840,7 @@ void FUserInterface::ClearDrag()
 // Function:	SetRootWidget
 // Description: N/A
 // ----------------------------------------------------------------
-void FUserInterface::SetRootWidget(const FSharedPtr<FWidget>& Widget)
+void FUserInterface::SetRootWidget(const FSharedPtr<FCompoundWidget>& Widget)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 

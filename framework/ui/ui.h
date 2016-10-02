@@ -9,9 +9,9 @@
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/graphics/raster/canvas.h>
+#include "ui_compoundwidget.h"
 #include "ui_event.h"
 
-class FWidget;
 class FStyleSheet;
 
 // ----------------------------------------------------------------
@@ -67,12 +67,12 @@ public:
 	void UnlockMutex() { m_Mutex.Unlock(); }
 
 	// Sets the root widget
-	void SetRootWidget(const FSharedPtr<FWidget>& Widget);
+	void SetRootWidget(const FSharedPtr<FCompoundWidget>& Widget);
 	// Sets the currently focused widget
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget);
 
 	// Returns the root widget
-	FSharedPtr<FWidget> GetRootWidget() const { return m_RootWidget; }
+	FSharedPtr<FCompoundWidget> GetRootWidget() const { return m_RootWidget; }
 	// Returns the currently focused widget
 	FSharedPtr<FWidget> GetFocusedWidget() const { return m_FocusedWidget.Lock(); }
 	// Returns the previous focused widget
@@ -158,7 +158,7 @@ private:
 	// Offset from widget corner
 	FArray<ivec2> m_DragWidgetOffsets;
 	// Root widget
-	FSharedPtr<FWidget> m_RootWidget;
+	FSharedPtr<FCompoundWidget> m_RootWidget;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Lock for thread safe handling of widgets
