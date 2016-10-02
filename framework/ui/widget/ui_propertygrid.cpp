@@ -297,6 +297,17 @@ const FProperty& FPropertyGrid::GetProperty(const FString& Key)
 }
 
 // ----------------------------------------------------------------
+// Function:	GetFinalProperties
+// Description: N/A
+// ----------------------------------------------------------------
+const FPropertyMapStringKey FPropertyGrid::GetFinalProperties() const
+{
+	FPropertyMapStringKey FinalProperties = m_ChangedProperties;
+	FinalProperties.Join(m_DefaultProperties);
+	return FinalProperties;
+}
+
+// ----------------------------------------------------------------
 // Function:	IsPropertyChanged
 // Description: N/A
 // ----------------------------------------------------------------

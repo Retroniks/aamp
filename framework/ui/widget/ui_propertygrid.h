@@ -68,6 +68,16 @@ public:
 	// Returns an existing property
 	const FProperty& GetProperty(const FString& Key);
 
+	// Returns the changed properties
+	const FPropertyMapStringKey& GetChangedProperties() const { return m_ChangedProperties; }
+	// Returns the default properties
+	const FPropertyMapStringKey& GetDefaultProperties() const { return m_DefaultProperties; }
+	// Returns the merged changed and default properties
+	const FPropertyMapStringKey GetFinalProperties() const;
+
+	// Set property changed event
+	void SetChangeEvent(const FStringHash& Event) { m_ChangeEvent = Event; }
+
 private:
 	// Add a property from the template
 	void AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& Template, FSharedPtr<FTreeWidget>& rParent);
@@ -78,7 +88,7 @@ private:
 	// These are all changed properties, empty if all are set to default
 	FPropertyMapStringKey m_ChangedProperties;
 	// Tree widget
-	FSharedPtr<FTreeWidget> m_TreeWidget;	
+	FSharedPtr<FTreeWidget> m_TreeWidget;
 	// Event to trigger when a property is changed
 	FStringHash m_ChangeEvent;
 };
