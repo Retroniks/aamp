@@ -4,7 +4,9 @@
 "Palette":
 {
 	"TextDefault":			vec4 "224, 224, 224, 255",
-	"TextOpenMenu":			vec4 "16, 16, 16, 255",
+	"TextDark":				vec4 "16, 16, 16, 255",
+	"TextWarning":			vec4 "255, 255, 0, 255",
+	"TextError":			vec4 "255, 0, 0, 255",
 
 	"Selection":			vec4 "64, 128, 255, 96",
 	"SelectionInactive":	vec4 "255, 255, 255, 64",
@@ -169,7 +171,7 @@
 	{
 		join: "FMenuBarItem",
 		"Brush": "MenuBarItem.Open",
-		"TextColor": "TextOpenMenu"
+		"TextColor": "TextDark"
 	},
 
 	//
@@ -316,10 +318,6 @@
 		"Margin": int "1",
 		"Font": "FixedSys"
 	},
-
-	//
-	// Playlist
-	//
 
 	//
 	// Preferences
@@ -538,24 +536,34 @@
 		"Bitmap": "ui/texture/icon_file.png",
 		"Type": "unscaled"
 	},
+	"Icon.Starred":
+	{
+		"Bitmap": "ui/texture/icon_starred.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
 	"Icon.MOD":
 	{
 		"Bitmap": "ui/texture/icon_mod.png",
-		"Type": "unscaled"
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
 	},
 	"Icon.MTM":
 	{
 		"Bitmap": "ui/texture/icon_mtm.png",
-		"Type": "unscaled"
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
 	},
 	"Icon.S3M":
 	{
 		"Bitmap": "ui/texture/icon_s3m.png",
-		"Type": "unscaled"
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
 	},
 	"Icon.XM":
 	{
 		"Bitmap": "ui/texture/icon_xm.png",
-		"Type": "unscaled"
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
 	}
 }

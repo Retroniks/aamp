@@ -7,6 +7,7 @@
 #include <framework/base/stream/file.h>
 #include <framework/input/inputdrv.h>
 #include <framework/ui/ui.h>
+#include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widget/ui_label.h>
 #include <framework/ui/widget/ui_button.h>
@@ -14,6 +15,7 @@
 #include <framework/ui/widget/ui_listview.h>
 #include <framework/ui/widget/ui_listwidgets.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
+#include <framework/graphics/text/textprocessor.h>
 #include "mainframe.h"
 
 F_CLASS_REGISTER(AMainFrame);
@@ -22,9 +24,17 @@ F_CLASS_REGISTER(AMainFrame);
 // Class:		FIconStringListWidget
 // Description: N/A
 // ----------------------------------------------------------------
-class APlaylistSongWidget : public FIconStringListWidget
+class APlaylistSongWidget : public FSelectableWidget
 {
-	F_CLASS_DECLARE(APlaylistSongWidget, FIconStringListWidget);
+	F_CLASS_DECLARE(APlaylistSongWidget, FSelectableWidget);
+
+public:
+	APlaylistSongWidget()
+	{
+		// Optimize for rendering speed
+		GetFlagsRef().Add(FLAG_NO_CLIP);
+		GetFlagsRef().Add(FLAG_NO_NEW_LAYER);
+	}
 
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button)
 	{
@@ -51,9 +61,65 @@ class APlaylistSongWidget : public FIconStringListWidget
 		return LSuperClass::OnKeyboardScanCode(State, Event, ScanCode);
 	}
 
+	void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+	{
+		LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
+
+		FCanvasRect TextRect = ContentRect;
+
+		const FUIBrush& Brush = pStyleSheet->FindBrush(m_FormatIcon);
+		Brush.Paint(pCanvas, TextRect);
+		TextRect.MoveLeftEdge(Brush.GetWidth() + 2);
+
+		if (m_AdditionalIcon)
+		{
+			const FUIBrush& Brush = pStyleSheet->FindBrush(m_AdditionalIcon);
+			Brush.Paint(pCanvas, TextRect);
+			TextRect.MoveLeftEdge(Brush.GetWidth() + 2);
+		}
+
+		pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+
+		PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
+	}
+
+	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+	{
+		if (m_CachedDesiredSize.IsDirty(pStyleSheet))
+		{
+			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+			ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
+
+			const FUIBrush& Brush = pStyleSheet->FindBrush(m_FormatIcon);
+			DesiredSize.x += Brush.GetWidth() + 2;
+			DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+
+			if (m_AdditionalIcon)
+			{
+				const FUIBrush& Brush = pStyleSheet->FindBrush(m_AdditionalIcon);
+				DesiredSize.x += Brush.GetWidth() + 2;
+				DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+			}
+
+			m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
+		}
+
+		return m_CachedDesiredSize;
+	}
+
 public:
+	FString m_Text;
+	FHashKey m_FormatIcon;
+	FHashKey m_AdditionalIcon;
+
 	int m_iOrder;
 	int m_iSong;
+
+private:
+	mutable FCachedDesiredSize m_CachedDesiredSize;
 };
 
 // ----------------------------------------------------------------
@@ -257,24 +323,21 @@ void AMainFrame::RefreshPlaylistWidget()
 
 		// Create item
 		FSharedPtr<APlaylistSongWidget> Item = FClassFactory::Create<APlaylistSongWidget>();
+		Item->m_Text = Filename;
 		Item->m_iOrder = i;
 		Item->m_iSong = m_Playlist.GetSongIndex(i);
 
 		// Set icon
 		if (Extension == "mod")
-			Item->SetIcon("ICON.MOD");
+			Item->m_FormatIcon = "ICON.MOD";
 		else if (Extension == "mtm")
-			Item->SetIcon("ICON.MTM");
+			Item->m_FormatIcon = "ICON.MTM";
 		else if (Extension == "s3m")
-			Item->SetIcon("ICON.S3M");
+			Item->m_FormatIcon = "ICON.S3M";
 		else if (Extension == "xm")
-			Item->SetIcon("ICON.XM");
-
-		// Set text
+			Item->m_FormatIcon = "ICON.XM";
 		if (m_Playlist.IsStarredSong(i))
-			Item->SetText("* " + Filename.GetString());
-		else
-			Item->SetText(Filename);
+			Item->m_AdditionalIcon = "ICON.STARRED";
 
 		// Add item
 		m_PlaylistWidget->AddListItem(Item);
@@ -298,7 +361,8 @@ void AMainFrame::Play()
 {
 	Stop();
 
-	FBlockFileReader Reader(m_Playlist.GetSong(m_Playlist.GetPlaying()));
+	const int iPlaying = m_Playlist.GetPlaying();
+	FBlockFileReader Reader(m_Playlist.GetSong(iPlaying));
 	if (m_Song.Load(Reader, &m_Info))
 	{
 		m_Player->Lock();
