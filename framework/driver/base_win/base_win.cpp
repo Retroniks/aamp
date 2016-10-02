@@ -487,7 +487,7 @@ FArray<FString> FFileSystem::EnumerateDrives()
 	for (char Drive = 'A'; Drive <= 'Z'; Drive++, Mask >>= 1)
 	{
 		if (Mask & 1)
-			Drives.PushBack(FStringFormat("%c:", Drive));
+			Drives.PushBack(FStringFormat("%c:/", Drive));
 	}
 
 	return Drives;
