@@ -75,7 +75,7 @@ sequential:
 
 						"ListView.StackLayout":
 						{
-							"bSameHeightOptimization": bool "false"
+							"bSameHeightOptimization": bool "true"
 						}
 					}
 				},

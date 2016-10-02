@@ -528,6 +528,16 @@
 	},
 
 	// Icons
+	"FDiskBrowser.Icon.Directory":
+	{
+		"Bitmap": "ui/texture/icon_folder.png",
+		"Type": "unscaled"
+	},
+	"FDiskBrowser.Icon.File":
+	{
+		"Bitmap": "ui/texture/icon_file.png",
+		"Type": "unscaled"
+	},
 	"Icon.MOD":
 	{
 		"Bitmap": "ui/texture/icon_mod.png",

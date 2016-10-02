@@ -108,23 +108,12 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 }
 
 // ----------------------------------------------------------------
-// Function:	Load
+// Function:	LoadM3U
 // Description: N/A
 // ----------------------------------------------------------------
-void APlaylist::Load(const FString& Filter, bool bRecursive)
+void APlaylist::LoadM3U(const FString& Filename)
 {
-	AModuleCollectWalker ModuleCollector;
-	FFileSystem::Walk(FPath::ConstructFilename(Filter), bRecursive, &ModuleCollector);
-	Load(ModuleCollector.GetFiles());
-}
-
-// ----------------------------------------------------------------
-// Function:	Load
-// Description: N/A
-// ----------------------------------------------------------------
-void APlaylist::Load(const FString& PlaylistFilename)
-{
-	FBlockFileReader File(PlaylistFilename);
+	FBlockFileReader File(Filename);
 	if (File.IsReady())
 	{
 		FString Line;
@@ -143,6 +132,17 @@ void APlaylist::Load(const FString& PlaylistFilename)
 
 		Load(Songs);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadPattern
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::LoadPattern(const FString& Filter, bool bRecursive)
+{
+	AModuleCollectWalker ModuleCollector;
+	FFileSystem::Walk(FPath::ConstructFilename(Filter), bRecursive, &ModuleCollector);
+	Load(ModuleCollector.GetFiles());
 }
 
 // ----------------------------------------------------------------
@@ -204,7 +204,7 @@ void APlaylist::Filter(const FString& Filter)
 
 		for (const FString& Keyword : Keywords)
 		{
-			if (Filename.FindNoCase(Keyword) == F_STRING_INVALID_POSITION)
+			if (Filename.FindCaseInsensitive(Keyword) == F_STRING_INVALID_POSITION)
 			{
 				bMatch = false;
 				break;

@@ -257,7 +257,6 @@ void AMainFrame::RefreshPlaylistWidget()
 
 		// Create item
 		FSharedPtr<APlaylistSongWidget> Item = FClassFactory::Create<APlaylistSongWidget>();
-		Item->SetText(Filename);
 		Item->m_iOrder = i;
 		Item->m_iSong = m_Playlist.GetSongIndex(i);
 
@@ -271,9 +270,11 @@ void AMainFrame::RefreshPlaylistWidget()
 		else if (Extension == "xm")
 			Item->SetIcon("ICON.XM");
 
-		// Set style
+		// Set text
 		if (m_Playlist.IsStarredSong(i))
 			Item->SetText("* " + Filename.GetString());
+		else
+			Item->SetText(Filename);
 
 		// Add item
 		m_PlaylistWidget->AddListItem(Item);
@@ -382,7 +383,6 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	//FPath ExePath = FSystem::GetInstance().GetInfo().m_ExeDirectoryPath;
 
 	Parameters.m_Layer = FindChild("MainFrame.LayerLayout");
-	//Parameters.m_RootPath = FPath::ConstructDirectory("/");
 	//Parameters.m_InitialPathRelative = ;
 	Parameters.m_ListFileTypes.PushBack(".m3u");
 	Parameters.m_ListFileTypes.PushBack(".mod");
@@ -391,10 +391,15 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	Parameters.m_ListFileTypes.PushBack(".xm");
 
 	// Open dialog
-	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_RelativePath.IsFilePath())
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
 	{
-		m_Playlist.Load(Result.m_Path, false);
+		if (Result.m_Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0)
+			m_Playlist.LoadM3U(Result.m_Path);
+		else
+			m_Playlist.LoadPattern(Result.m_Path, false);
+
 		RefreshPlaylistWidget();
+
 		return true;
 	}
 
@@ -419,11 +424,11 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 	Parameters.m_bBrowseDirectories = true;
 
 	// Open dialog
-	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_RelativePath.IsDirectoryPath())
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
 	{
 		FPath Pattern = Result.m_Path;
 		Pattern.SetFilename("*.*");
-		m_Playlist.Load(Pattern, true);
+		m_Playlist.LoadPattern(Pattern, true);
 		RefreshPlaylistWidget();
 		return true;
 	}

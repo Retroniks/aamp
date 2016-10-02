@@ -41,8 +41,8 @@ public:
 
 	void Clear();
 	void Load(const FArray<FPath>& Songs);
-	void Load(const FString& Filter, bool bRecursive);
-	void Load(const FString& PlaylistFilename);
+	void LoadM3U(const FString& Filename);
+	void LoadPattern(const FString& Filter, bool bRecursive);
 	void LoadStarred();
 
 	void Filter(const FString& Filter);

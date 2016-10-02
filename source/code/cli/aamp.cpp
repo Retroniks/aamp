@@ -193,13 +193,13 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	else if (bLoadPlaylist)
 	{
 		// Load playlist from text file
-		m_Playlist.Load(Arguments[0]);
+		m_Playlist.LoadM3U(Arguments[0]);
 	}
 	else
 	{
 		// Load playlist using all file filters
 		for (int i = 0; i < Arguments.GetNum(); i++)
-			m_Playlist.Load(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
+			m_Playlist.LoadPattern(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
 	}
 
 	// Exit if there are not files to play
