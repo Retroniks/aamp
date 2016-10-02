@@ -46,10 +46,6 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 			// Run job
 			(*pJob)();
 
-			// Signal
-			if (pJob->m_FinishedCallback)
-				pJob->m_FinishedCallback(pJob);
-
 			// Delete
 			delete pJob;
 
@@ -147,8 +143,6 @@ int32 FThreadPool::ScheduleJob(FJob* pJob)
 	{
 		// Execute intermediately
 		(*pJob)();
-		if (pJob->m_FinishedCallback)
-			pJob->m_FinishedCallback(pJob);
 		delete pJob;
 		return F_THREADPOOL_INVALID_JOB;
 	}

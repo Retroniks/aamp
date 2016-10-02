@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/types/sharedptr.h>
-#include <framework/base/types/delegate.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
@@ -42,11 +41,8 @@ public:
 
 	// Set job priority, must be set before scheduling
 	void SetPriority(FThreadPoolPriority Priority) { m_Priority = Priority; }
-	// Set finished callback, must be set before scheduling
-	void SetFinishedCallback(const FDelegate1<FJob*>& FinishedCallback) { m_FinishedCallback = FinishedCallback; }
 
 private:
-	FDelegate1<FJob*> m_FinishedCallback;
 	int32 m_Priority;
 	int32 m_hJob;
 };
@@ -59,7 +55,7 @@ class FJobList
 {
 public:
 	FJobList() : m_nJobs(0) { }
-	
+
 	void operator += (int32 hJob)
 	{
 		F_ASSERT2(m_nJobs < m_nMaxJobs, "Job list too small");
