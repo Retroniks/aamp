@@ -134,11 +134,11 @@ struct FStyle
 	FHashKey m_ShadowBrushName;
 	// Text color
 	FHashKey m_TextColor;
-	// The empty space around this widgets
+	// The empty space around a widget
 	FCanvasMargin m_Margin;
 	// The filled space between the margin and padding
 	FCanvasMargin m_Border;
-	// The inner space from the border to the first child widget
+	// The inner space from the border to the child widgets
 	FCanvasMargin m_Padding;
 	// Vertical alignment
 	FRectVerticalAlign m_VerticalAlignment;
@@ -178,7 +178,7 @@ public:
 	bool Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader);
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
-	// Paint a brush centered arond the specified position
+	// Paint a brush centered around the specified position
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color = F_COLOR_WHITE) const;
 	// Find a image by name
 	const FUIBrush& FindBrush(const FHashKey& NameHash) const;
