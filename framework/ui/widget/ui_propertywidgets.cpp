@@ -581,7 +581,7 @@ bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyMapStringKey& P
 	if (!Propeties.GetArrayValues("VALUES", Values))
 		return false;
 
-	m_ComboBox->SetDropDownValues(Values);
+	m_ComboBox->SetValues(Values);
 
 	return true;
 }

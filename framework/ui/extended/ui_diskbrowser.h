@@ -12,10 +12,11 @@
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
 
+class FJob;
 class FTextBox;
+class FComboBox;
 class FListView;
 class FThreadPool;
-class FJob;
 
 // ----------------------------------------------------------------
 // Class:		FDiskBrowser
@@ -24,15 +25,6 @@ class FJob;
 class FDiskBrowser : public FPopupWindow
 {
 	F_CLASS_DECLARE(FDiskBrowser, FPopupWindow);
-
-	struct LListingResult
-	{
-		LListingResult() : m_bFresh(false) { }
-
-		FArray<FString> m_Subdirectories;
-		FArray<FString> m_Files;
-		bool m_bFresh;
-	};
 
 public:
 	struct LOpenParamsIn
@@ -43,10 +35,8 @@ public:
 		FSharedPtr<FLayerLayout> m_Layer;
 		// Align relative to
 		FSharedPtr<FWidget> m_AlignRelative;
-		// Root path
-		FPath m_RootPath;
 		// Initial path relative to root
-		FPath m_InitialPathRelative;
+		FPath m_InitialPath;
 		// Only show these file types unless empty
 		FArray<FString> m_ListFileTypes;
 		// Browse for directories as opposed to files
@@ -57,8 +47,6 @@ public:
 	{
 		// File or directory that was selected
 		FPath m_Path;
-		// File or directory that was selected, relative to root input path
-		FPath m_RelativePath;
 	};
 
 	FDiskBrowser();
@@ -69,20 +57,25 @@ public:
 
 	// Construct
 	virtual bool Construct(const FPropertyMapStringKey&) override;
-	// Arrange
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 private:
+	// Open window
+	LReturnCode OpenHelper(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
+
 	// Wait for listing job
 	void WaitListingJob();
 	// Schedule a new listing job
 	void ScheduleListingJob();
 	// Callback when listing is finished
 	void OnListingFinished(FJob* pJob);
-	// Builds item list from listing result
-	void UpdateFromListingResult();
+	// Callback when listing is finished
+	void OnListFile(const FPath& Name);
+	void OnListDirectory(const FPath& Name);
+
+	// Helper function
+	bool SetDriveFromPath();
 
 	// Pressing OK
 	bool Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
@@ -100,33 +93,27 @@ private:
 	bool Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
-	// Root path
-	FPath m_RootPath;
 	// Current relative path
-	FPath m_RelativePath;
+	FPath m_CurrentPath;
 	// Only show these file types unless empty
 	FArray<FString> m_ListFileTypes;
 
 	// Path widget
 	FTextBox* m_pPathWidget;
+	// Drive widget
+	FComboBox* m_pDriveWidget;
 	// File list widget
 	FListView* m_pFileListWidget;
 	// User-interface thread pool
 	FThreadPool* m_pThreadPool;
 	// Event handler
 	FWidgetEventHandler m_EventHandler;
+	// TBA
+	FUserInterface* m_pUserInterface;
 
-	// Mutex for listing job
-	FMutex m_ListingMutex;
-	// Result from last listing
-	LListingResult m_ListingResult;
 	// Current listing job
 	int32 m_hListingJob;
-	// True if a new listing is needed
-	bool m_bNeedRefresh;
 
 	// Input parameters
 	LOpenParamsIn m_ParamsIn;
-	// Output parameters
-	LOpenParamsOut m_ParamsOut;
 };

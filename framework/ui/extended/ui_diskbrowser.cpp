@@ -19,7 +19,6 @@
 
 F_CLASS_REGISTER(FDiskBrowser);
 
-const FHashKey DriveIcon		= "FDISKBROWSER.ICON.DRIVE";
 const FHashKey FileIcon			= "FDISKBROWSER.ICON.FILE";
 const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 
@@ -37,6 +36,8 @@ public:
 	virtual void operator() ()
 	{
 		FFileSystem::Walk(m_Path, false, this);
+
+		m_FinishedCallback(this);
 	}
 
 	virtual void OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
@@ -44,15 +45,13 @@ public:
 		if (m_ListFileTypes.IsNonEmpty())
 		{
 			// Only list files with a type that can be found in m_ListFileTypes
-			FString NameLower = Name;
-			NameLower.MakeLowerCase();
-
 			for (int i = 0; i < m_ListFileTypes.GetNum(); i++)
 			{
-				if (NameLower.Find(m_ListFileTypes[i]) != -1)
+				if (Name.GetString().FindCaseInsensitive(m_ListFileTypes[i]) != -1)
 				{
 					// Found
 					m_Files.PushBack(Name);
+					//m_OnListFile(Name);
 					break;
 				}
 			}
@@ -61,18 +60,23 @@ public:
 		{
 			// List every file
 			m_Files.PushBack(Name);
+			//m_OnListFile(Name);
 		}
 	}
 
 	virtual void OnEnterDirectory(const FPath& ParentDirectory, const FPath& Name)
 	{
 		m_Subdirectories.PushBack(Name);
+		//m_OnListDirectory(Name);
 	}
 
 	FPath m_Path;
 	FArray<FString> m_ListFileTypes;
 	FArray<FString> m_Files;
 	FArray<FString> m_Subdirectories;
+	FDelegate1<FJob*> m_FinishedCallback;
+	FDelegate1<const FPath&> m_OnListFile;
+	FDelegate1<const FPath&> m_OnListDirectory;
 };
 
 // ----------------------------------------------------------------
@@ -107,9 +111,12 @@ public:
 // ----------------------------------------------------------------
 FDiskBrowser::FDiskBrowser()
 {
+	m_pPathWidget = nullptr;
+	m_pDriveWidget = nullptr;
+	m_pFileListWidget = nullptr;
 	m_pThreadPool = nullptr;
+	m_pUserInterface = nullptr;
 	m_hListingJob = F_THREADPOOL_INVALID_JOB;
-	m_bNeedRefresh = true;
 }
 
 // ----------------------------------------------------------------
@@ -131,6 +138,7 @@ bool FDiskBrowser::Construct(const FPropertyMapStringKey& Properties)
 
 	// Find widgets
 	m_pPathWidget = FSafeCast<FTextBox>(FindChild("FDiskBrowser.Path"));
+	m_pDriveWidget = FSafeCast<FComboBox>(FindChild("FDiskBrowser.Drive"));
 	m_pFileListWidget = FSafeCast<FListView>(FindChild("FDiskBrowser.FileList"));
 
 	// Register events
@@ -142,36 +150,7 @@ bool FDiskBrowser::Construct(const FPropertyMapStringKey& Properties)
 	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
 	m_EventHandler.Register("FDiskBrowser:OnSetDrive", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSetDrive>(this));
 
-	// Add drives
-	FSharedPtr<FComboBox> DriveWidget = FindChild("FDiskBrowser.Drive");
-	if (DriveWidget)
-	{
-		const FArray<FString>& Drives = FFileSystem::EnumerateDrives();
-		DriveWidget->SetDropDownValues(Drives);
-		DriveWidget->SetSelected(0);
-		//DriveWidget->SetStyle("HIDDEN");
-	}
-
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	OnArrange
-// Description: N/A
-// ----------------------------------------------------------------
-void FDiskBrowser::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
-{
-	m_pThreadPool = m_Arranged.GetUserInterface()->GetThreadPool();
-
-	if (m_bNeedRefresh)
-	{
-		m_bNeedRefresh = false;
-		ScheduleListingJob();
-	}
-
-	UpdateFromListingResult();
-
-	LSuperClass::OnArrange(pStyleSheet, pTextProcessor);
 }
 
 // ----------------------------------------------------------------
@@ -182,6 +161,7 @@ void FDiskBrowser::WaitListingJob()
 {
 	F_ASSERT(m_pThreadPool != nullptr);
 	m_pThreadPool->WaitJob(m_hListingJob);
+	m_hListingJob = F_THREADPOOL_INVALID_JOB;
 }
 
 // ----------------------------------------------------------------
@@ -194,11 +174,30 @@ void FDiskBrowser::ScheduleListingJob()
 
 	WaitListingJob();
 
-	FDelegate1<FJob*> FinishedCallback = FDelegate1<FJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(this);
+	if (!SetDriveFromPath())
+		m_CurrentPath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
 
-	FPath Path = m_RootPath + m_RelativePath;
-	FFileListingJob* pJob = new FFileListingJob(Path.GetDirectories(), m_ListFileTypes);
-	pJob->SetFinishedCallback(FinishedCallback);
+	while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath))
+		m_CurrentPath.PopDirectory();
+
+	m_pPathWidget->SetText(m_CurrentPath);
+	m_pFileListWidget->ClearList();
+
+	// Add ".."
+	if (m_CurrentPath.GetNumDirectories() > 0)
+	{
+		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+		Item->SetText("..");
+		Item->SetIcon(DirectoryIcon);
+
+		m_pFileListWidget->AddListItem(Item);
+	}
+
+	// Schedule job
+	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetDirectories(), m_ListFileTypes);
+	pJob->m_FinishedCallback = FDelegate1<FJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(GetThis());
+	pJob->m_OnListFile = FDelegate1<const FPath&>::MemberConstruct<LThisClass, &LThisClass::OnListFile>(GetThis());
+	pJob->m_OnListDirectory = FDelegate1<const FPath&>::MemberConstruct<LThisClass, &LThisClass::OnListDirectory>(GetThis());
 
 	m_hListingJob = m_pThreadPool->ScheduleJob(pJob);
 }
@@ -209,43 +208,15 @@ void FDiskBrowser::ScheduleListingJob()
 // ----------------------------------------------------------------
 void FDiskBrowser::OnListingFinished(FJob* pJob)
 {
-	F_CRITICAL_SECTION_SCOPE(m_ListingMutex);
+	FFileListingJob* pListingJob = (FFileListingJob*)pJob;
 
-	FFileListingJob* pListJob = (FFileListingJob*)pJob;
-	m_ListingResult.m_Subdirectories = pListJob->m_Subdirectories;
-	m_ListingResult.m_Files = pListJob->m_Files;
-	m_ListingResult.m_bFresh = true;
-}
-
-// ----------------------------------------------------------------
-// Function:	UpdateFromListingResult
-// Description: N/A
-// ----------------------------------------------------------------
-void FDiskBrowser::UpdateFromListingResult()
-{
-	F_CRITICAL_SECTION_SCOPE(m_ListingMutex);
-
-	if (!m_ListingResult.m_bFresh)
-		return;
-
-	m_pPathWidget->SetText(m_RelativePath);
-	m_pFileListWidget->ClearList();
-
-	// Add ".."
-	if (m_RelativePath.GetNumDirectories() > 0)
-	{
-		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
-		Item->SetText("..");
-		Item->SetIcon(DirectoryIcon);
-
-		m_pFileListWidget->AddListItem(Item);
-	}
+	m_pUserInterface->LockMutex();
 
 	// Add directories
-	for (int i = 0; i < m_ListingResult.m_Subdirectories.GetNum(); i++)
+	for (int i = 0; i < pListingJob->m_Subdirectories.GetNum(); i++)
 	{
 		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
-		Item->SetText(m_ListingResult.m_Subdirectories[i]);
+		Item->SetText(pListingJob->m_Subdirectories[i]);
 		Item->SetIcon(DirectoryIcon);
 
 		m_pFileListWidget->AddListItem(Item);
@@ -254,19 +225,66 @@ void FDiskBrowser::UpdateFromListingResult()
 	// Add files
 	if (!m_ParamsIn.m_bBrowseDirectories)
 	{
-		for (int i = 0; i < m_ListingResult.m_Files.GetNum(); i++)
+		for (int i = 0; i < pListingJob->m_Files.GetNum(); i++)
 		{
 			FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
-			Item->SetText(m_ListingResult.m_Files[i]);
+			Item->SetText(pListingJob->m_Files[i]);
 			Item->SetIcon(FileIcon);
 
 			m_pFileListWidget->AddListItem(Item);
 		}
 	}
 
-	m_ListingResult.m_Subdirectories.Clear();
-	m_ListingResult.m_Files.Clear();
-	m_ListingResult.m_bFresh = false;
+	m_pUserInterface->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnListFile
+// Description: N/A
+// ----------------------------------------------------------------
+void FDiskBrowser::OnListFile(const FPath& Name)
+{
+	FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+	Item->SetText(Name);
+	Item->SetIcon(FileIcon);
+
+	m_pUserInterface->LockMutex();
+	m_pFileListWidget->AddListItem(Item);
+	m_pUserInterface->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnListDirectory
+// Description: N/A
+// ----------------------------------------------------------------
+void FDiskBrowser::OnListDirectory(const FPath& Name)
+{
+	FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+	Item->SetText(Name);
+	Item->SetIcon(DirectoryIcon);
+
+	m_pUserInterface->LockMutex();
+	m_pFileListWidget->AddListItem(Item);
+	m_pUserInterface->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	SetDriveFromPath
+// Description: N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::SetDriveFromPath()
+{
+	const auto& Drives = m_pDriveWidget->GetValues();
+	for (int i = Drives.GetNum(); i--;)
+	{
+		if (m_CurrentPath.GetString().BeginsWith(Drives[i], false))
+		{
+			m_pDriveWidget->SetSelected(i);
+			return true;
+		}
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -275,16 +293,13 @@ void FDiskBrowser::UpdateFromListingResult()
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	if (m_ParamsIn.m_bBrowseDirectories && m_RelativePath.IsFilePath())
+	if (m_ParamsIn.m_bBrowseDirectories && m_CurrentPath.IsFilePath())
 	{
 		// In directory mode we have to convert the filename, which actually is a directory name, to a directory path object
-		const FString Filename = m_RelativePath.GetFilename();
-		m_RelativePath.StripFilename();
-		m_RelativePath += FPath::ConstructDirectory(Filename);
+		const FString Filename = m_CurrentPath.GetFilename();
+		m_CurrentPath.StripFilename();
+		m_CurrentPath += FPath::ConstructDirectory(Filename);
 	}
-
-	m_ParamsOut.m_Path = m_RootPath + m_RelativePath;
-	m_ParamsOut.m_RelativePath = m_RelativePath;
 
 	CloseWindow(RETURNCODE_OK);
 
@@ -315,9 +330,9 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 
 		if (bDirectory && m_ParamsIn.m_bBrowseDirectories || !bDirectory && !m_ParamsIn.m_bBrowseDirectories)
 		{
-			m_RelativePath.StripFilename();
-			m_RelativePath += FPath::ConstructFilename(Item->GetText());
-			m_pPathWidget->SetText(m_RelativePath);
+			m_CurrentPath.StripFilename();
+			m_CurrentPath += FPath::ConstructFilename(Item->GetText());
+			m_pPathWidget->SetText(m_CurrentPath);
 		}
 	}
 
@@ -346,9 +361,9 @@ bool FDiskBrowser::Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEve
 
 		if (bDirectory)
 		{
-			m_RelativePath.StripFilename();
-			m_RelativePath += FPath::ConstructDirectory(Item->GetText());
-			m_RelativePath.CleanUp();
+			m_CurrentPath.StripFilename();
+			m_CurrentPath += FPath::ConstructDirectory(Item->GetText());
+			m_CurrentPath.CleanUp();
 
 			ScheduleListingJob();
 		}
@@ -367,14 +382,8 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 
 	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
 	{
-		m_RelativePath = FPath::ConstructDirectory(m_pPathWidget->GetText());
-		m_RelativePath.CleanUp();
-
-		while (!FFileSystem::DirectoryExists(m_RelativePath) && m_RelativePath.GetNumDirectories() > 0)
-			m_RelativePath.PopDirectory();
-
-		if (!FFileSystem::DirectoryExists(m_RelativePath))
-			m_RelativePath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
+		m_CurrentPath = FPath::ConstructDirectory(m_pPathWidget->GetText());
+		m_CurrentPath.CleanUp();
 
 		ScheduleListingJob();
 	}
@@ -388,8 +397,12 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	//FSharedPtr<FComboBox> ComboBox = Event->GetSource();
-	//const FString& Drive = ComboBox->GetSelectedValue();
+	const FSharedPtr<FComboBox> ComboBox = Event->GetSource();
+	const FString& Drive = ComboBox->GetSelectedValue();
+
+	m_CurrentPath = FPath::ConstructDirectory(Drive);
+
+	ScheduleListingJob();
 
 	return true;
 }
@@ -405,15 +418,38 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 	const auto& Layout = pUI->GetLayout("ui_diskbrowser");
 
 	FSharedPtr<FDiskBrowser> DiskBrowser = CreateFromLayout(Layout);
-	DiskBrowser->m_ParamsIn = ParamsIn;
-	DiskBrowser->m_RootPath = ParamsIn.m_RootPath;
-	DiskBrowser->m_RootPath.CleanUp();
-	DiskBrowser->m_RelativePath = ParamsIn.m_InitialPathRelative;
-	DiskBrowser->m_RelativePath.CleanUp();
-	DiskBrowser->m_ListFileTypes = ParamsIn.m_ListFileTypes;
-	DiskBrowser->OpenWindow(pUI, ParamsIn.m_Layer, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
+	return DiskBrowser->OpenHelper(pUI, ParamsIn, rParamsOut);
+}
 
-	rParamsOut = DiskBrowser->m_ParamsOut;
+// ----------------------------------------------------------------
+// Function:	OpenHelper
+// Description: N/A
+// ----------------------------------------------------------------
+FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
+{
+	m_ParamsIn = ParamsIn;
+	m_CurrentPath = ParamsIn.m_InitialPath;
+	m_CurrentPath.CleanUp();
+	m_ListFileTypes = ParamsIn.m_ListFileTypes;
+	m_pThreadPool = pUI->GetThreadPool();
+	m_pUserInterface = pUI;
 
-	return DiskBrowser->GetReturnCode();
+	if (m_CurrentPath.IsEmpty())
+		m_CurrentPath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
+
+	// Add drives
+	const FArray<FString>& Drives = FFileSystem::EnumerateDrives();
+	if (Drives.IsEmpty())
+		m_pDriveWidget->SetStyle("HIDDEN");
+	else
+		m_pDriveWidget->SetValues(Drives);
+
+	ScheduleListingJob();
+
+	// Open window and wait until closed
+	OpenWindow(pUI, ParamsIn.m_Layer, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
+
+	rParamsOut.m_Path = m_CurrentPath;
+
+	return GetReturnCode();
 }

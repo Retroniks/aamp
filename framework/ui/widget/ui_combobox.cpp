@@ -122,10 +122,10 @@ void FComboBox::SetSelected(const FString& Value)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetDropDownValues
+// Function:	SetValues
 // Description: N/A
 // ----------------------------------------------------------------
-void FComboBox::SetDropDownValues(const FArray<FString>& Values)
+void FComboBox::SetValues(const FArray<FString>& Values)
 {
 	m_Values = Values;
 	m_CachedDesiredSize.MarkDirty();

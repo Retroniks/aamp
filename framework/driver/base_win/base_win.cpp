@@ -317,7 +317,7 @@ void Mutex_Unlock(MutexT hMutex)
 // ----------------------------------------------------------------
 bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
-	FPath DirectoryPath = PathPattern.GetDirectories();
+	const FPath DirectoryPath = PathPattern.GetDirectories();
 	FString Pattern = PathPattern.GetFilename();
 
 	if (Pattern.IsEmpty())
@@ -327,7 +327,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 	// Find files
 	{
-		HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + Pattern).GetPtr(), &File);
+		const HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + Pattern).GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
@@ -343,14 +343,14 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 	// Find directories
 	{
-		HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + "*.").GetPtr(), &File);
+		const HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + "*.").GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
 			if (File.cFileName[0] == '\0' || File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			FPath Directory = FPath::ConstructDirectory(File.cFileName);
+			const FPath Directory = FPath::ConstructDirectory(File.cFileName);
 
 			pCallback->OnEnterDirectory(DirectoryPath, Directory);
 
