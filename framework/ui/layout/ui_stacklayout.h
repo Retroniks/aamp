@@ -45,6 +45,8 @@ public:
 
 	// Scroll to item
 	void ScrollTo(int iItem);
+	// Scroll to item
+	void ScrollTo(const FSharedPtr<FWidget>& Widget);
 
 private:
 	// Event sent by FSelectableWidget

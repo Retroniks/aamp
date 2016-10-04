@@ -60,16 +60,17 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 	const int nChildren = m_Children.GetNum();
 	const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 
-	int StackHeight = 0;
-
 	if (nChildren > 0)
 	{
 		if (m_bSameHeightOptimization)
 		{
 			const int ChildHeight = m_Children[0]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 			const int nVisible = LayoutRect.GetHeight() / ChildHeight + 2;
+			const int StackHeight = nChildren * ChildHeight;
 
-			StackHeight = nChildren * ChildHeight;
+			// Update scrollbar content height
+			if (m_ScrollBar)
+				m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackHeight, m_bKeepScrollWindowAtEnd);
 
 			// Handle scroll to
 			if (m_Children.IsValidIndex(m_iScrollTo) && m_ScrollBar)
@@ -101,6 +102,22 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 		}
 		else
 		{
+			// Calculate height of all children
+			int StackHeight = 0;
+			FArrayInplacePOD<int, 128, true> ChildrenHeight;
+			ChildrenHeight.SetNum(nChildren);
+
+			for (int i = 0; i < nChildren; i++)
+			{
+				const int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+				StackHeight += ChildHeight;
+				ChildrenHeight[i] = ChildHeight;
+			}
+
+			// Update scrollbar content height
+			if (m_ScrollBar)
+				m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackHeight, m_bKeepScrollWindowAtEnd);
+
 			// Handle scroll to
 			if (m_Children.IsValidIndex(m_iScrollTo) && m_ScrollBar)
 			{
@@ -109,7 +126,7 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 
 				for (int i = 0; i < m_iScrollTo; i++)
 				{
-					ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+					ChildHeight = ChildrenHeight[i];
 					Height += ChildHeight;
 				}
 
@@ -119,12 +136,12 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			// Arrange children
 			const int WindowPosition = m_ScrollBar ? m_ScrollBar->GetWindowPosition() : 0;
 
-			for (int i = 0; i < nChildren; i++)
+			for (int ArrangeHeight = 0, i = 0; i < nChildren; i++)
 			{
-				const int ChildHeight = m_Children[i]->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
-				const int PositionOffset = StackHeight - WindowPosition;
+				const int ChildHeight = ChildrenHeight[i];
+				const int PositionOffset = ArrangeHeight - WindowPosition;
 
-				StackHeight += ChildHeight;
+				ArrangeHeight += ChildHeight;
 
 				FCanvasRect ChildRect = FCanvasRect::SizeConstruct(ivec2(LayoutRect.GetWidth(), ChildHeight));
 				ChildRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_TOP, 0, PositionOffset);
@@ -133,10 +150,6 @@ void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			}
 		}
 	}
-
-	// Update scrollbar
-	if (m_ScrollBar)
-		m_ScrollBar->SetContentHeight(LayoutRect.GetHeight(), StackHeight, m_bKeepScrollWindowAtEnd);
 
 	// Reset scroll to
 	m_iScrollTo = -1;
@@ -336,6 +349,17 @@ void FStackLayout::ScrollTo(int iItem)
 	m_iScrollTo = iItem;
 
 	Rearrange();
+}
+
+// ----------------------------------------------------------------
+// Function:	ScrollTo
+// Description: N/A
+// ----------------------------------------------------------------
+void FStackLayout::ScrollTo(const FSharedPtr<FWidget>& Widget)
+{
+	const int iChild = m_Children.Find(Widget);
+	if (iChild != F_ARRAY_INVALID_POSITION)
+		ScrollTo(iChild);
 }
 
 // ----------------------------------------------------------------

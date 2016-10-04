@@ -45,6 +45,8 @@ public:
 
 	// Scroll to item
 	void ScrollTo(int iItem) { m_StackLayout->ScrollTo(iItem); }
+	// Scroll to item
+	void ScrollTo(const FSharedPtr<FWidget>& Widget) { m_StackLayout->ScrollTo(Widget); }
 
 private:
 	// Adds a child to the stack panel
