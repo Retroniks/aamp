@@ -105,8 +105,14 @@ void FComboBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 void FComboBox::SetSelected(const int iValue)
 {
 	F_ASSERT(m_Values.IsValidIndex(iValue));
-	m_iSelected = iValue;
-	m_CachedDesiredSize.MarkDirty();
+
+	if (iValue != m_iSelected)
+	{
+		m_iSelected = iValue;
+		m_CachedDesiredSize.MarkDirty();
+
+		Rearrange();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -115,10 +121,7 @@ void FComboBox::SetSelected(const int iValue)
 // ----------------------------------------------------------------
 void FComboBox::SetSelected(const FString& Value)
 {
-	m_iSelected = m_Values.Find(Value);
-	F_ASSERT(m_iSelected != F_ARRAY_INVALID_POSITION);
-
-	m_CachedDesiredSize.MarkDirty();
+	SetSelected(m_Values.Find(Value));
 }
 
 // ----------------------------------------------------------------
@@ -129,6 +132,8 @@ void FComboBox::SetValues(const FArray<FString>& Values)
 {
 	m_Values = Values;
 	m_CachedDesiredSize.MarkDirty();
+
+	Rearrange();
 }
 
 // ----------------------------------------------------------------
