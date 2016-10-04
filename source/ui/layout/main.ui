@@ -106,6 +106,13 @@ sequential:
 						{
 							"LayoutSlot": int "1",
 							"ClassName": "FButton",
+							"Event": "MainFrame:Stop",
+							"Text": "Stop"
+						},
+						sequential:
+						{
+							"LayoutSlot": int "2",
+							"ClassName": "FButton",
 							"Event": "MainFrame:Pause",
 							"Name": "MainFrame.Pause",
 							"Text": "Pause",
@@ -113,17 +120,12 @@ sequential:
 						},
 						sequential:
 						{
-							"LayoutSlot": int "2",
-							"ClassName": "FButton",
-							"Event": "MainFrame:Stop",
-							"Text": "Stop"
-						},
-						sequential:
-						{
 							"LayoutSlot": int "3",
 							"ClassName": "FButton",
 							"Event": "MainFrame:Star",
-							"Text": "Star"
+							"Name": "MainFrame.Star",
+							"Text": "Star",
+							"Type": "Toggle"
 						}
 					}
 				}

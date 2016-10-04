@@ -158,19 +158,25 @@ void APlaylist::LoadStarred()
 // Function:	StarPlaying
 // Description: N/A
 // ----------------------------------------------------------------
-void APlaylist::StarPlaying()
+bool APlaylist::StarPlaying()
 {
 	const int iPlaying = GetPlaying();
 	if (iPlaying < GetNum())
 	{
 		const FPath& Song = GetSong(iPlaying);
-		if (m_StarredSongs.Exists(Song))
+		const bool bStarred = m_StarredSongs.Exists(Song);
+
+		if (bStarred)
 			m_StarredSongs.Remove(Song);
 		else
 			m_StarredSongs.Insert(Song);
 
 		WriteStarredSongs();
+
+		return !bStarred;
 	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

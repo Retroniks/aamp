@@ -50,7 +50,7 @@ public:
 	void SortByName();
 	void SortByFormat();
 
-	void StarPlaying();
+	bool StarPlaying();
 	bool IsStarredSong(int iOrder);
 
 	void SetStatus(int iOrder, LStatus Status) { m_Songs[m_FilteredOrder[iOrder]].m_Status = Status; }

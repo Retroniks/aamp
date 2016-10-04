@@ -9,8 +9,7 @@
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/layout/ui_flowlayout.h>
 #include <framework/gpu/gpu_attribute.h>
-
-class FModuleAudioPlayer;
+#include <framework/audio/mod/mod_audioplayer.h>
 
 // ----------------------------------------------------------------
 // Class:		APatternVis

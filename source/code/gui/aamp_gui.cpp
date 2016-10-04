@@ -103,7 +103,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
 		m_StyleSheet.Load(ResolvePath("ui/default.uistyle"), BitmapLoader, TypeFaceLoader);
 
-		FSharedPtr<FWidget> RootWidget = FWidget::CreateFromLayoutFile(ResolvePath("ui/layout/main.ui"));
+		FSharedPtr<FWidget> RootWidget = FWidget::CreateFromLayoutFile(&m_UserInterface, ResolvePath("ui/layout/main.ui"));
 		m_UserInterface.SetRootWidget(RootWidget);
 
 		LoadMenus();

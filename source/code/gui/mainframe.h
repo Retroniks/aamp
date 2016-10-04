@@ -11,11 +11,12 @@
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include "../common/playlist.h"
-#include "channelview.h"
 
 class FLabel;
+class FTextBox;
 class FListView;
 class FSelectableWidgetGroup;
+class AChannelView;
 
 // ----------------------------------------------------------------
 // Class:		AMainFrame
@@ -29,7 +30,7 @@ public:
 	AMainFrame();
 	~AMainFrame();
 
-	virtual bool Construct(const FPropertyMapStringKey&) override;
+	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	virtual void OnUpdate(const FStepInfo&);
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
@@ -42,6 +43,7 @@ private:
 	void Stop();
 	void Pause();
 	bool IsPaused() { return m_bPaused; }
+	bool IsStarred() { return m_bStarred; }
 
 	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_AddFiles(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
@@ -77,4 +79,5 @@ private:
 
 	bool m_bPlaying;
 	bool m_bPaused;
+	bool m_bStarred;
 };

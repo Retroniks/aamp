@@ -16,6 +16,7 @@
 #include <framework/ui/widget/ui_listwidgets.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
+#include "channelview.h"
 #include "mainframe.h"
 
 F_CLASS_REGISTER(AMainFrame);
@@ -130,6 +131,7 @@ AMainFrame::AMainFrame()
 {
 	m_bPlaying = false;
 	m_bPaused = false;
+	m_bStarred = false;
 
 	m_Flags.Add(FWidget::FLAG_UPDATE);
 
@@ -164,9 +166,9 @@ AMainFrame::~AMainFrame()
 // Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
+bool AMainFrame::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(Properties))
+	if (!LSuperClass::Construct(pUI, Properties))
 		return false;
 
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
@@ -181,6 +183,9 @@ bool AMainFrame::Construct(const FPropertyMapStringKey& Properties)
 
 	FSharedPtr<FButton> PauseButton = FindChild("MainFrame.Pause");
 	PauseButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPaused>( GetThis() );
+
+	FSharedPtr<FButton> StarButton = FindChild("MainFrame.Star");
+	StarButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsStarred>( GetThis() );
 
 	return true;
 }
@@ -371,6 +376,7 @@ void AMainFrame::Play()
 		m_Player->Unlock();
 		m_bPlaying = true;
 		m_bPaused = false;
+		m_bStarred = m_Playlist.IsStarredSong(iPlaying);
 
 		RefreshSongWidgets();
 	}
@@ -548,12 +554,19 @@ bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<F
 // Function:	Event_FilterClear
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_FilterClear(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+bool AMainFrame::Event_FilterClear(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
 	m_PlaylistFilterWidget->SetText("");
 	m_Playlist.Filter("");
 
 	RefreshPlaylistWidget();
+
+	const auto FirstSelected = m_PlaylistSelectionGroup->GetFirstSelected();
+	if (FirstSelected)
+	{
+		m_PlaylistWidget->ScrollTo(FirstSelected);
+		pUI->SetFocusedWidget(FirstSelected);
+	}
 
 	return true;
 }
@@ -641,7 +654,7 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	if (m_Player->IsPlaying())
 	{
-		m_Playlist.StarPlaying();
+		m_bStarred = m_Playlist.StarPlaying();
 		RefreshPlaylistWidget();
 	}
 	return true;
