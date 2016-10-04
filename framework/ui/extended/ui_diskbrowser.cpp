@@ -175,7 +175,13 @@ void FDiskBrowser::ScheduleListingJob()
 	WaitListingJob();
 
 	if (!SetDriveFromPath())
-		m_CurrentPath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
+	{
+		// Resolve a relative path
+		m_CurrentPath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent()) + m_CurrentPath;
+		F_VERIFY(SetDriveFromPath());
+	}
+
+	m_CurrentPath.CleanUp();
 
 	while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath))
 		m_CurrentPath.PopDirectory();
@@ -363,7 +369,6 @@ bool FDiskBrowser::Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEve
 		{
 			m_CurrentPath.StripFilename();
 			m_CurrentPath += FPath::ConstructDirectory(Item->GetText());
-			m_CurrentPath.CleanUp();
 
 			ScheduleListingJob();
 		}
@@ -383,7 +388,6 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
 	{
 		m_CurrentPath = FPath::ConstructDirectory(m_pPathWidget->GetText());
-		m_CurrentPath.CleanUp();
 
 		ScheduleListingJob();
 	}
@@ -429,7 +433,6 @@ FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LO
 {
 	m_ParamsIn = ParamsIn;
 	m_CurrentPath = ParamsIn.m_InitialPath;
-	m_CurrentPath.CleanUp();
 	m_ListFileTypes = ParamsIn.m_ListFileTypes;
 	m_pThreadPool = pUI->GetThreadPool();
 	m_pUserInterface = pUI;
