@@ -1,20 +1,20 @@
-string ClassName "FMessageBox"
+"ClassName": "FMessageBox",
 
-struct
+sequential:
 {
-	string ClassName "FVerticalSplitLayout"
-	string SplitPosition "second"
+	"ClassName": "FSplitLayoutVertical",
+	"SplitPosition": "second",
 
-	struct
+	sequential:
 	{
-		string ClassName "FLabel"
-		string Style "FMessageBox.Message"
-		string Name "FMessageBox.Message"
-	}
+		"ClassName": "FLabel",
+		"Style": "FMessageBox.Message",
+		"Name": "FMessageBox.Message"
+	},
 
-	struct
+	sequential:
 	{
-		string ClassName "FFlowLayoutHorizontal"
-		string Name "FMessageBox.ButtonLayout"
+		"ClassName": "FFlowLayoutHorizontal",
+		"Name": "FMessageBox.ButtonLayout"
 	}
 }

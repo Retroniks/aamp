@@ -1,53 +1,68 @@
-string ClassName "FDiskBrowser"
+"ClassName": "FDiskBrowser",
 
-struct
+sequential:
 {
-	string ClassName "FVerticalSplitLayout"
-	string SplitPosition "second"
-	string Style "FDiskBrowser.Content"
+	"ClassName": "FSplitLayoutVertical",
+	"SplitPosition": "second",
+	"Style": "FDiskBrowser.Content",
 
-	struct
+	sequential:
 	{
-		string ClassName "FSelectableWidgetGroup"
-		string Name "FDiskBrowser.SelectionGroup"
+		"ClassName": "FSelectableWidgetGroup",
+		"Name": "FDiskBrowser.SelectionGroup",
+		//"SelectFlags": "+multiselect",
 
-		struct
+		sequential:
 		{
-			string ClassName "FListView"
-			string Style "FDiskBrowser.FileList"
-			string Name "FDiskBrowser.FileList"
+			"ClassName": "FListView",
+			"Style": "FDiskBrowser.FileList",
+			"Name": "FDiskBrowser.FileList"
 		}
-	}
+	},
 
-	struct
+	sequential:
 	{
-		string ClassName "FHorizontalSplitLayout"
-		string SplitPosition "second"
+		"ClassName": "FSplitLayoutHorizontal",
+		"SplitPosition": "second",
 
-		struct
+		sequential:
 		{
-			string ClassName "FTextBox"
-			string TypeEvent "FDiskBrowser:OnTypePath"
-			string Style "FDiskBrowser.Path"
-			string Name "FDiskBrowser.Path"
-		}
-		struct
-		{
-			string ClassName "FFlowLayoutHorizontal"
+			"ClassName": "FSplitLayoutHorizontal",
+			"SplitPosition": "first",
 
-			struct
+			sequential:
 			{
-				string ClassName "FButton"
-				string Event "FDiskBrowser:OnOK"
-				string Style "FDiskBrowser.OK"
-				string Text "OK"
+				"ClassName": "FComboBox",
+				"Style": "FDiskBrowser.Drive",
+				"Name": "FDiskBrowser.Drive",
+				"Event": "FDiskBrowser:OnSetDrive",
+				"DropDownStyle": "FDiskBrowser.DriveList"
+			},
+			sequential:
+			{
+				"ClassName": "FTextBox",
+				"TypeEvent": "FDiskBrowser:OnTypePath",
+				"Style": "FDiskBrowser.Path",
+				"Name": "FDiskBrowser.Path"
 			}
-			struct
+		},
+		sequential:
+		{
+			"ClassName": "FFlowLayoutHorizontal",
+
+			sequential:
 			{
-				string ClassName "FButton"
-				string Event "FDiskBrowser:OnCancel"
-				string Style "FDiskBrowser.Cancel"
-				string Text "Cancel"
+				"ClassName": "FButton",
+				"Event": "FDiskBrowser:OnOK",
+				"Style": "FDiskBrowser.OK",
+				"Text": "OK"
+			},
+			sequential:
+			{
+				"ClassName": "FButton",
+				"Event": "FDiskBrowser:OnCancel",
+				"Style": "FDiskBrowser.Cancel",
+				"Text": "Cancel"
 			}
 		}
 	}
