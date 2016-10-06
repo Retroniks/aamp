@@ -249,44 +249,6 @@ bool FWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Proper
 }
 
 // ----------------------------------------------------------------
-// Function:	Align
-// Description: N/A
-// ----------------------------------------------------------------
-FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect)
-{
-	const FStyle& Style = GetStyle(pStyleSheet);
-	FCanvasRect Rect;
-
-	switch (Style.m_SizeRule)
-	{
-	case FStyle::SIZERULE_AUTO:
-		Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions()) );
-		Rect.Align(LayoutRect, Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
-		break;
-	case FStyle::SIZERULE_AUTO_VERTICAL:
-		Rect = LayoutRect;
-		Rect.SetTop(0);
-		Rect.SetBottom( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y );
-		Rect.Align(LayoutRect, F_RECT_HALIGN_NONE, Style.m_VerticalAlignment);
-		break;
-	case FStyle::SIZERULE_AUTO_HORIZONTAL:
-		Rect = LayoutRect;
-		Rect.SetLeft(0);
-		Rect.SetRight( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x );
-		Rect.Align(LayoutRect, Style.m_HorizontalAlignment, F_RECT_VALIGN_NONE);
-		break;
-	case FStyle::SIZERULE_FILL:
-		// Fill the entire layout rect
-		Rect = LayoutRect;
-		break;
-	}
-
-	Rect -= GetMargin(pStyleSheet);
-
-	return Rect;
-}
-
-// ----------------------------------------------------------------
 // Function:	OnPaint
 // Description: N/A
 // ----------------------------------------------------------------
@@ -491,6 +453,44 @@ FSharedPtr<FWidget> FWidget::CreateFromLayout(FUserInterface* pUI, const FProper
 	}
 
 	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	Align
+// Description: N/A
+// ----------------------------------------------------------------
+FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect)
+{
+	const FStyle& Style = GetStyle(pStyleSheet);
+	FCanvasRect Rect;
+
+	switch (Style.m_SizeRule)
+	{
+	case FStyle::SIZERULE_AUTO:
+		Rect = FCanvasRect::SizeConstruct( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions()) );
+		Rect.Align(LayoutRect, Style.m_HorizontalAlignment, Style.m_VerticalAlignment);
+		break;
+	case FStyle::SIZERULE_AUTO_VERTICAL:
+		Rect = LayoutRect;
+		Rect.SetTop(0);
+		Rect.SetBottom( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y );
+		Rect.Align(LayoutRect, F_RECT_HALIGN_NONE, Style.m_VerticalAlignment);
+		break;
+	case FStyle::SIZERULE_AUTO_HORIZONTAL:
+		Rect = LayoutRect;
+		Rect.SetLeft(0);
+		Rect.SetRight( GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x );
+		Rect.Align(LayoutRect, Style.m_HorizontalAlignment, F_RECT_VALIGN_NONE);
+		break;
+	case FStyle::SIZERULE_FILL:
+		// Fill the entire layout rect
+		Rect = LayoutRect;
+		break;
+	}
+
+	Rect -= GetMargin(pStyleSheet);
+
+	return Rect;
 }
 
 // ----------------------------------------------------------------

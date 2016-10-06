@@ -123,8 +123,6 @@ public:
 
 	// Construct widget
 	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&);
-	// Align widget to the layout rectangle
-	virtual FCanvasRect Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect);
 
 	// Update
 	virtual void OnUpdate(const FStepInfo&) { }
@@ -231,6 +229,8 @@ protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
+	// Align widget to the layout rectangle
+	FCanvasRect Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect);
 	// Returns the text color from the style
 	const FColor32& GetTextColor(const FStyleSheet* pStyleSheet) const;
 
