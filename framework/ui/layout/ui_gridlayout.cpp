@@ -17,8 +17,8 @@ class FGridLayout : public FCompoundWidgetMapped
 public:
 	FGridLayout() : m_nRows(1), m_nColumns(1) { }
 
-	// Construct grid layout
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup grid layout
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 
@@ -34,12 +34,12 @@ private:
 F_CLASS_REGISTER(FGridLayout);
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGridLayout::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FGridLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("LAYOUTROWS", m_nRows);

@@ -88,12 +88,12 @@ FTreeWidget::FTreeWidget()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FTreeWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	if (Properties.GetPropertyValue<bool>("bExpanded", false))

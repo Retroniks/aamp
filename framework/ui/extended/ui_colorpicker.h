@@ -26,8 +26,8 @@ public:
 	FColorWidget();
 	~FColorWidget() { }
 
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
@@ -73,8 +73,8 @@ public:
 	FColorPickerHSVComponent();
 	~FColorPickerHSVComponent() { }
 
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Paint
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Mouse click event
@@ -152,8 +152,8 @@ class FColorPicker : public FPopupWindow
 	F_CLASS_DECLARE(FColorPicker, FPopupWindow);
 
 public:
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 

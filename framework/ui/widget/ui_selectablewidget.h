@@ -132,8 +132,8 @@ public:
 	FSelectableWidgetGroup();
 	~FSelectableWidgetGroup() { }
 
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Called when begin dragging
 	virtual FArray<FSharedPtr<FWidget>> OnDrag() override;
 	// Returns the event handler

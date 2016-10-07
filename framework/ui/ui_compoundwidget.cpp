@@ -8,12 +8,12 @@
 #include "ui_compoundwidget.h"
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCompoundWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FCompoundWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	// Create children

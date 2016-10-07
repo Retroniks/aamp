@@ -23,8 +23,8 @@ public:
 	FComboBox();
 	~FComboBox();
 
-	// Construct combo box
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup combo box
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Mouse click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Paint combo box

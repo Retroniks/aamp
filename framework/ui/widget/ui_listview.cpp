@@ -10,10 +10,10 @@
 F_CLASS_REGISTER(FListView);
 
 // ----------------------------------------------------------------
-// Function:	ConstructClass
+// Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-void FListView::ConstructClass()
+void FListView::Construct()
 {
 	m_VerticalScrollBar = FWidget::New<FScrollBarVertical>(this);
 	m_VerticalScrollBar->SetStyle("FLISTVIEW.VERTICALSCROLLBAR");
@@ -26,16 +26,16 @@ void FListView::ConstructClass()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FListView::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FListView::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
-	m_StackLayout->Construct(pUI, Properties.GetMap("LISTVIEW.STACKLAYOUT"));
-	m_VerticalScrollBar->Construct(pUI, Properties.GetMap("LISTVIEW.SCROLLBAR"));
+	m_StackLayout->Setup(pUI, Properties.GetMap("LISTVIEW.STACKLAYOUT"));
+	m_VerticalScrollBar->Setup(pUI, Properties.GetMap("LISTVIEW.SCROLLBAR"));
 
 	return true;
 }

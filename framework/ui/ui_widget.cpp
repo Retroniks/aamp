@@ -232,10 +232,10 @@ void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
 	const char* ppFlagStrings[] = { nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
@@ -458,8 +458,8 @@ FSharedPtr<FWidget> FWidget::CreateFromLayout(FUserInterface* pUI, const FProper
 
 		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
 
-		// Construct widget
-		if (!Widget->Construct(pUI, Properties))
+		// Setup widget
+		if (!Widget->Setup(pUI, Properties))
 			Widget.Reset(); // Failed
 	}
 
@@ -514,7 +514,7 @@ FSharedPtr<FWidget> FWidget::New(const FString& ClassName, FWidget* pParent)
 
 	FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
 	Widget->m_pUserInterface = pParent->GetUserInterface();
-	Widget->ConstructClass();
+	Widget->Construct();
 
 	return Widget;
 }
@@ -529,7 +529,7 @@ FSharedPtr<FWidget> FWidget::New(const FString& ClassName, FUserInterface* pUser
 
 	FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
 	Widget->m_pUserInterface = pUserInterface;
-	Widget->ConstructClass();
+	Widget->Construct();
 
 	return Widget;
 }

@@ -55,8 +55,8 @@ public:
 	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
 	static LReturnCode Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
 
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 

@@ -11,12 +11,12 @@
 F_CLASS_REGISTER(FGroupBox);
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGroupBox::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FGroupBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("CAPTION", m_Caption);

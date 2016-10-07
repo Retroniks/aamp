@@ -31,8 +31,8 @@ public:
 
 	FFlowLayout() : m_bLineBreak(true) { }
 
-	// Construct widget
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup widget
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size

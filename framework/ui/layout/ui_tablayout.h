@@ -32,8 +32,8 @@ public:
 	FTabLayout();
 	~FTabLayout() { }
 
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Returns all children

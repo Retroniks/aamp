@@ -23,8 +23,8 @@ public:
 		SPLIT_SECOND_DECIDES,
 	};
 
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 
 protected:
 	LSplitPosition m_SplitPosition;
@@ -32,12 +32,12 @@ protected:
 };
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSplitLayout::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FSplitLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second" };

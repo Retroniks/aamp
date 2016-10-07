@@ -21,9 +21,9 @@ class FListView : public FDockLayout
 
 public:
 	// Construct list view
-	virtual void ConstructClass() override;
-	// Construct list view
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual void Construct() override;
+	// Setup list view
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Paint list view
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Rearrange stack layout

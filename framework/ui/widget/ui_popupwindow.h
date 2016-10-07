@@ -28,8 +28,8 @@ public:
 	FPopupWindow();
 	~FPopupWindow();
 
-	// Construct
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Called when removed from user-interface
 	virtual void OnRemoved(FUserInterface*) override;
 	// Called when a key is pressed which is not considered as text input

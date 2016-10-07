@@ -19,12 +19,12 @@ FLabel::FLabel()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FLabel::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FLabel::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	m_Text = Properties.GetPropertyValue<FString>("TEXT", "<Label>");

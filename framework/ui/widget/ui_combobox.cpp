@@ -31,12 +31,12 @@ FComboBox::~FComboBox()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FComboBox::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FComboBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");

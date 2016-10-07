@@ -30,8 +30,8 @@ public:
 	FTextBox();
 	~FTextBox() { }
 
-	// Construct text box
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup text box
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Paint text box
 	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event

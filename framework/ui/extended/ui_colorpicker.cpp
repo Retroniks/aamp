@@ -94,12 +94,12 @@ FColorWidget::FColorWidget()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FColorWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	Properties.GetPropertyValue("PICKABLE", m_bPickable);
@@ -204,12 +204,12 @@ FColorPickerHSVComponent::FColorPickerHSVComponent()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FColorPickerHSVComponent::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");
@@ -398,12 +398,12 @@ vec2 FColorPickerSVComponent::GetSV() const
 F_CLASS_REGISTER(FColorPicker);
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPicker::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FColorPicker::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	m_PickerH = FindChild("FColorPicker.H");

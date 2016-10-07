@@ -128,12 +128,12 @@ FDiskBrowser::~FDiskBrowser()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FDiskBrowser::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FDiskBrowser::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	// Find widgets

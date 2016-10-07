@@ -122,9 +122,9 @@ public:
 	~FWidget();
 
 	// Construct widget
-	virtual void ConstructClass() { }
-	// Construct widget
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&);
+	virtual void Construct() { }
+	// Setup widget
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&);
 
 	// Update
 	virtual void OnUpdate(const FStepInfo&) { }
@@ -283,7 +283,7 @@ FSharedPtr<T> FWidget::New(FWidget* pParent)
 	FSharedPtr<T> Widget = FClassFactory::Create<T>();
 	Widget->m_Parent = pParent->GetThis();
 	Widget->m_pUserInterface = pParent->GetUserInterface();
-	Widget->ConstructClass();
+	Widget->Construct();
 
 	return Widget;
 }
@@ -299,7 +299,7 @@ FSharedPtr<T> FWidget::New(FUserInterface* pUserInterface)
 
 	FSharedPtr<T> Widget = FClassFactory::Create<T>();
 	Widget->m_pUserInterface = pUserInterface;
-	Widget->ConstructClass();
+	Widget->Construct();
 
 	return Widget;
 }

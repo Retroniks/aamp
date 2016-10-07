@@ -20,8 +20,8 @@ public:
 	FScrollBar();
 	~FScrollBar() { }
 
-	// Construct scroll bar
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	// Setup scroll bar
+	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Update smooth scrolling
 	virtual void OnUpdate(const FStepInfo&) override;
 	// Scroll event

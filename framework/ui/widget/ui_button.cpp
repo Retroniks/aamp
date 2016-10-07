@@ -14,14 +14,14 @@
 F_CLASS_REGISTER(FButton);
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FButton::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FButton::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 {
 	const char* pTypeNames[] = { "standard", "toggle" };
 
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(pUI, Properties))
 		return false;
 
 	m_Type = Properties.ParseEnum<LType>("TYPE", pTypeNames, m_Type);
