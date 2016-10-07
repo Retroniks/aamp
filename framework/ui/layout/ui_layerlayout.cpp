@@ -191,6 +191,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 
 	FSharedPtr<FLayer> Layer = FClassFactory::Create<FLayer>();
 	Layer->SetChild(Widget);
+	Layer->SetParent(this);
 	Layer->m_LayerSizeRule = SizeRule;
 	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
 	Layer->m_AlignRelative = AlignRelative;

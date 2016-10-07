@@ -122,6 +122,8 @@ public:
 	~FWidget();
 
 	// Construct widget
+	virtual void ConstructClass() { }
+	// Construct widget
 	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&);
 
 	// Update
@@ -192,10 +194,13 @@ public:
 	void SetFocusEvent(const FStringHash& Event) { m_FocusEvent = Event; }
 	// Set focus lost event
 	void SetFocusLostEvent(const FStringHash& Event) { m_FocusLostEvent = Event; }
-	// Returns the widgets desired size including the margin
-	ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal = true, bool bCalculateVertical = true) const;
+	// Set parent widget
+	void SetParent(FWidget* pWidget);
+
 	// Returns the widget name
 	const FStringHash& GetName() const { return m_Name; }
+	// Returns the parent widget
+	const FSharedPtr<FWidget> GetParent() const { return m_Parent.Lock(); }
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin(const FStyleSheet*) const;
 	// Returns the border
@@ -213,8 +218,10 @@ public:
 	// Returns the arranged widget
 	const FArrangedWidget& GetArranged() const;
 	// Returns the user interface
-	FUserInterface* GetUserInterface() const;
+	FUserInterface* GetUserInterface() const { return m_pUserInterface; }
 
+	// Returns the widgets desired size including the margin
+	ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal = true, bool bCalculateVertical = true) const;
 	// Returns the input rectangle but with padding subtracted
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;
 
@@ -222,6 +229,11 @@ public:
 	static FSharedPtr<FWidget> CreateFromLayoutFile(FUserInterface* pUI, const FString& Filename);
 	// Create widgets from markup properties
 	static FSharedPtr<FWidget> CreateFromLayout(FUserInterface* pUI, const FPropertyMapStringKey& PropertyTree);
+
+	static FSharedPtr<FWidget> New(const FString& ClassName, FWidget* pParent);
+	static FSharedPtr<FWidget> New(const FString& ClassName, FUserInterface* pUserInterface);
+	template <typename T> static FSharedPtr<T> New(FWidget* pParent);
+	template <typename T> static FSharedPtr<T> New(FUserInterface* pUserInterface);
 
 protected:
 	// Called when the FClass is instanced
@@ -253,7 +265,44 @@ private:
 	FStringHash m_FocusLostEvent;
 	// Previous arranged form
 	FArrangedWidget m_PreviousArranged;
+	// Parent widget
+	FWeakPtr<FWidget> m_Parent;
+	// Pointer to user interface
+	FUserInterface* m_pUserInterface;
 };
+
+// ----------------------------------------------------------------
+// Function:	New
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FSharedPtr<T> FWidget::New(FWidget* pParent)
+{
+	F_ASSERT(pParent != nullptr && pParent->GetThis() != nullptr && pParent->GetUserInterface() != nullptr);
+
+	FSharedPtr<T> Widget = FClassFactory::Create<T>();
+	Widget->m_Parent = pParent->GetThis();
+	Widget->m_pUserInterface = pParent->GetUserInterface();
+	Widget->ConstructClass();
+
+	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	New
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FSharedPtr<T> FWidget::New(FUserInterface* pUserInterface)
+{
+	F_ASSERT(pUI != nullptr);
+
+	FSharedPtr<T> Widget = FClassFactory::Create<T>();
+	Widget->m_pUserInterface = pUserInterface;
+	Widget->ConstructClass();
+
+	return Widget;
+}
 
 // ----------------------------------------------------------------
 // Function:	FindParent

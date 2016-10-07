@@ -10,14 +10,14 @@
 F_CLASS_REGISTER(FListView);
 
 // ----------------------------------------------------------------
-// Function:	FListView
+// Function:	ConstructClass
 // Description: N/A
 // ----------------------------------------------------------------
-FListView::FListView()
+void FListView::ConstructClass()
 {
-	m_VerticalScrollBar = FClassFactory::Create<FScrollBarVertical>();
+	m_VerticalScrollBar = FWidget::New<FScrollBarVertical>(this);
 	m_VerticalScrollBar->SetStyle("FLISTVIEW.VERTICALSCROLLBAR");
-	m_StackLayout = FClassFactory::Create<FStackLayout>();
+	m_StackLayout = FWidget::New<FStackLayout>(this);
 	m_StackLayout->SetStyle("FLISTVIEW.STACKLAYOUT");
 	m_StackLayout->SetScrollBar(m_VerticalScrollBar);
 

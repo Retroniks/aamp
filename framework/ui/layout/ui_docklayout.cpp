@@ -84,6 +84,8 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 {
 	if (Dock != DOCK_UNASSIGNED)
 	{
+		Widget->SetParent(this);
+
 		m_Children.PushBack(Widget);
 		m_ChildrenDock.PushBack(Dock);
 	}

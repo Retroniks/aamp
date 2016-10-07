@@ -96,6 +96,8 @@ void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const
 // ----------------------------------------------------------------
 int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, bool bHintFlash)
 {
+	Widget->SetParent(this);
+
 	LTab Tab;
 	Tab.m_Widget = Widget;
 	Tab.m_Button = FClassFactory::Create<FButton>();
@@ -233,7 +235,7 @@ ivec2 FTabLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProc
 			TabsWidth += m_Tabs[i].m_Rect.GetWidth();
 			TabsHeight = FMax(TabsHeight, m_Tabs[i].m_Rect.GetHeight());
 		}
-		
+
 		DesiredSize.x = FMax(TabsWidth, DesiredSize.x);
 		DesiredSize.y += TabsHeight;
 

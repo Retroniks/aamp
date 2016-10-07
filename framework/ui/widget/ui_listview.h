@@ -20,9 +20,8 @@ class FListView : public FDockLayout
 	F_CLASS_DECLARE(FListView, FDockLayout);
 
 public:
-	FListView();
-	~FListView() { }
-
+	// Construct list view
+	virtual void ConstructClass() override;
 	// Construct list view
 	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
 	// Paint list view
