@@ -39,9 +39,9 @@ FScrollBar::FScrollBar()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FScrollBar::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FScrollBar::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	Properties.GetPropertyValue("SENSITIVITY", m_Sensitivity);
@@ -53,10 +53,10 @@ bool FScrollBar::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Propert
 }
 
 // ----------------------------------------------------------------
-// Function:	OnUpdate
+// Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FScrollBar::OnUpdate(const FStepInfo& StepInfo)
+void FScrollBar::Update(const FStepInfo& StepInfo)
 {
 	if (m_Speed != 0.0f || m_Error != 0.0f)
 	{
@@ -258,12 +258,12 @@ void FScrollBar::StopScrolling()
 F_CLASS_REGISTER(FScrollBarVertical);
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FScrollBarVertical::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FScrollBarVertical::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	FCanvasRect ThumbRect = GetThumbRect(Rect);
 

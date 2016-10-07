@@ -14,9 +14,9 @@ F_CLASS_REGISTER(FFlowLayoutHorizontal);
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFlowLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FFlowLayout::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	Properties.GetPropertyValue("BLINEBREAK", m_bLineBreak, true);
@@ -25,10 +25,10 @@ bool FFlowLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Proper
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FFlowLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	F_ASSERT(m_LeftAlignedRects.IsEmpty());
 	F_ASSERT(m_RightAlignedRects.IsEmpty());

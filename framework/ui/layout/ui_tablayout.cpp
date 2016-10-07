@@ -19,30 +19,40 @@ F_CLASS_REGISTER(FTabLayout);
 FTabLayout::FTabLayout()
 {
 	m_iActiveTab = -1;
-	m_BackgroundWidget = FClassFactory::Create<FWidget>();
-	m_BackgroundWidget ->SetStyle("FTABLAYOUT.TABBACKGROUND");
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+void FTabLayout::Construct()
+{
+	LSuperClass::Construct();
+
+	m_BackgroundWidget = New<FWidget>();
+	m_BackgroundWidget->SetStyle("FTABLAYOUT.TABBACKGROUND");
 }
 
 // ----------------------------------------------------------------
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTabLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FTabLayout::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_BackgroundWidget->Setup(pUI, Properties.GetMap("TABLAYOUT.BACKGROUND"));
+	m_BackgroundWidget->Setup(Properties.GetMap("TABLAYOUT.BACKGROUND"));
 	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ClickTab>(this));
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FTabLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FTabLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const FCanvasRect& LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	const int nTabs = m_Tabs.GetNum();
@@ -100,7 +110,7 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 
 	LTab Tab;
 	Tab.m_Widget = Widget;
-	Tab.m_Button = FClassFactory::Create<FButton>();
+	Tab.m_Button = New<FButton>();
 	Tab.m_Button->SetText(Name);
 	Tab.m_Button->SetType(FButton::TYPE_TAB);
 	Tab.m_Button->SetEvent("OnClickTab");
@@ -174,11 +184,11 @@ bool FTabLayout::Event_ClickTab(FUserInterface* pUI, const FSharedPtr<FWidgetEve
 	if (Button == F_INPUT_MOUSE_0)
 	{
 		SetActiveTab(iClickedTab);
-		InvokeEvent(pUI, "TabLayout:OnChangeTab", new FWidgetEvent_Parameters2<int, FSharedPtr<FButton>>(iClickedTab, Source));
+		InvokeEvent("TabLayout:OnChangeTab", new FWidgetEvent_Parameters2<int, FSharedPtr<FButton>>(iClickedTab, Source));
 	}
 	else if (Button == F_INPUT_MOUSE_2)
 	{
-		InvokeEvent(pUI, "TabLayout:OnCloseTab", new FWidgetEvent_Parameters2<int, FSharedPtr<FButton>>(iClickedTab, Source));
+		InvokeEvent("TabLayout:OnCloseTab", new FWidgetEvent_Parameters2<int, FSharedPtr<FButton>>(iClickedTab, Source));
 	}
 
 	return true;

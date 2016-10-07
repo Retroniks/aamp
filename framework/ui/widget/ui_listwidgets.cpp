@@ -22,12 +22,12 @@ FIconStringListWidget::FIconStringListWidget()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FIconStringListWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);

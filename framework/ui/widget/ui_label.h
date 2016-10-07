@@ -21,9 +21,9 @@ public:
 	~FLabel() { }
 
 	// Setup label
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint label
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 	// Set label text
 	void SetText(const FString& Text);

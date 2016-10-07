@@ -31,9 +31,9 @@ public:
 	FCheckBox() : m_Status(STATUS_UNCHECKED) { }
 
 	// Setup
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint check box
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Calculates the desired size

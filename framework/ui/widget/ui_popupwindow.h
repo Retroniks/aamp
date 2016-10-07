@@ -29,9 +29,9 @@ public:
 	~FPopupWindow();
 
 	// Setup
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Called when removed from user-interface
-	virtual void OnRemoved(FUserInterface*) override;
+	virtual void OnRemoved() override;
 	// Called when a key is pressed which is not considered as text input
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 

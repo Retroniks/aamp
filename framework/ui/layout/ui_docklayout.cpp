@@ -11,10 +11,10 @@ const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", nullptr 
 F_CLASS_REGISTER(FDockLayout);
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FDockLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;

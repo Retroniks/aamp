@@ -36,11 +36,11 @@ public:
 	FButton() : m_Type(TYPE_STANDARD), m_Status(STATUS_UP) { }
 
 	// Setup button
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Update toggle button status
-	virtual void OnUpdate(const FStepInfo&) override;
+	virtual void Update(const FStepInfo&) override;
 	// Paint button
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Mouse click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Mouse release event

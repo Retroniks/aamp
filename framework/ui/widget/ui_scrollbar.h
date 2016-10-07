@@ -21,9 +21,9 @@ public:
 	~FScrollBar() { }
 
 	// Setup scroll bar
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Update smooth scrolling
-	virtual void OnUpdate(const FStepInfo&) override;
+	virtual void Update(const FStepInfo&) override;
 	// Scroll event
 	virtual bool OnMouseWheel(const FInputState&, int Delta) override;
 	// Move event
@@ -90,7 +90,7 @@ class FScrollBarVertical : public FScrollBar
 
 public:
 	// Paints a vertical scroll bar
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 

@@ -69,7 +69,7 @@ public:
 	~FMenuItem();
 
 	// Setup menu item
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Called when the mouse moves. Returns true if handled otherwise false
 	virtual bool OnMouseMove(const FInputState&) override;
 	// Called when the mouse position leaves this widget
@@ -95,7 +95,7 @@ class FMenuItemButton : public FMenuItem
 
 public:
 	// Setup menu item
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Called when a mouse button is released. Returns true if handled otherwise false
@@ -118,7 +118,7 @@ class FMenuItemCheckBox : public FMenuItem
 
 public:
 	// Setup menu item
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 };
@@ -133,9 +133,9 @@ class FMenuItemSeparator : public FWidget
 
 public:
 	// Setup
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 private:
 	// Calculates the desired size
@@ -155,7 +155,7 @@ public:
 	~FMenuBarItem() { }
 
 	// Setup menu
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Called when the mouse position enters this widget
 	virtual void OnMouseEnter(const FInputState&) override;
 	// Called when the mouse position leaves this widget

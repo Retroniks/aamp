@@ -23,9 +23,9 @@ public:
 	// Construct list view
 	virtual void Construct() override;
 	// Setup list view
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint list view
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Rearrange stack layout
 	virtual void Rearrange(bool bRepaint = true) override;
 

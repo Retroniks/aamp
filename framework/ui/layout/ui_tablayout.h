@@ -32,10 +32,12 @@ public:
 	FTabLayout();
 	~FTabLayout() { }
 
+	// Construct
+	virtual void Construct() override;
 	// Setup
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Returns all children
 	virtual void GetChildren(FArray<FSharedPtr<FWidget>>&) const override;
 	// Returns the UI event handler

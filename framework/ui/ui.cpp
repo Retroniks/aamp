@@ -134,13 +134,8 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 
 		if (m_LockedFocusWidget)
 		{
-			if (m_LockedFocusWidget->IsArranged())
-			{
-				FocusedWidget = m_LockedFocusWidget;
-				NewHoveredWidget = m_LockedFocusWidget;
-			}
-			else
-				m_LockedFocusWidget.Reset();
+			FocusedWidget = m_LockedFocusWidget;
+			NewHoveredWidget = m_LockedFocusWidget;
 		}
 
 		if (NewHoveredWidget != OldHoveredWidget)
@@ -279,7 +274,7 @@ bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FShare
 		if (pEventHandler && HandleWidgetEvent(pEventHandler->FindDelegate(EventName), Event))
 			return true;
 
-		Widget = Widget->GetArranged().GetParent().Lock();
+		Widget = Widget->GetParent();
 	}
 
 #ifdef F_CONFIG_DEBUG
@@ -462,10 +457,10 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, FWidget* pWidge
 	if (pWidget->GetFlags().IsSet(FWidget::FLAG_UPDATE_IN_FOCUS))
 	{
 		if (pWidget == m_FocusedWidget.Lock())
-			pWidget->OnUpdate(StepInfo);
+			pWidget->Update(StepInfo);
 	}
 	else if (pWidget->GetFlags().IsSet(FWidget::FLAG_UPDATE))
-		pWidget->OnUpdate(StepInfo);
+		pWidget->Update(StepInfo);
 
 	const int nChildren = pWidget->GetArranged().GetNumChildren();
 	for (int i = 0; i < nChildren; i++)
@@ -479,7 +474,7 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, FWidget* pWidge
 void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport)
 {
 	FArrangedWidget& rArrangedRoot = m_RootWidget->m_Arranged;
-	rArrangedRoot.ArrangeRoot(this, pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
+	rArrangedRoot.ArrangeRoot(pStyleSheet, pTextProcessor, m_RootWidget, Viewport);
 
 	for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 	{
@@ -520,7 +515,7 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 		if (!bNoNewLayer)
 			pCanvas->NewLayer();
 
-		pWidget->OnPaint(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
+		pWidget->Paint(pStyleSheet, pCanvas, WidgetRect, PaintFlags);
 
 		// Paint children
 		const int nChildren = ArrangedWidget.GetNumChildren();
@@ -551,7 +546,7 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 				NotifyRemovedRecursively(Children[i]);
 		}
 
-		Widget->OnRemoved(this);
+		Widget->OnRemoved();
 	}
 }
 
@@ -601,7 +596,7 @@ FSharedPtr<FWidget> FUserInterface::FindHoveredWidgetHelper(const FWidget* pWidg
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseMove(const FInputState& InputState)
 {
-	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
 		if (Widget->OnMouseMove(InputState))
 			break;
@@ -614,7 +609,7 @@ void FUserInterface::HandleMouseMove(const FInputState& InputState)
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseWheel(const FInputState& InputState, int Value)
 {
-	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
 		if (Widget->OnMouseWheel(InputState, Value))
 			break;
@@ -632,7 +627,7 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 	{
 		SetFocusedWidget(HoveredWidget);
 
-		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 		{
 			if (Widget->OnMouseClick(InputState, Button))
 				break;
@@ -654,7 +649,7 @@ void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Butto
 	{
 		SetFocusedWidget(HoveredWidget);
 
-		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 		{
 			if (Widget->OnMouseDblClick(InputState, Button))
 				break;
@@ -672,7 +667,7 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 {
 	HandleDrop();
 
-	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
 		if (Widget->OnMouseRelease(InputState, Button))
 			break;
@@ -696,24 +691,22 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 		NewHoveredWidget->OnMouseEnter(InputState);
 	}
 
-	if (OldHoveredWidget && NewHoveredWidget && OldHoveredWidget->IsArranged() && NewHoveredWidget->IsArranged())
+	if (OldHoveredWidget && NewHoveredWidget)
 	{
-		const FArrangedWidget& NewHoveredWidgetArranged = NewHoveredWidget->GetArranged();
-		const FArrangedWidget& OldHoveredWidgetArranged = OldHoveredWidget->GetArranged();
 		FSharedPtr<FWidget> Parent;
 
-		Parent = OldHoveredWidgetArranged.GetParent().Lock();
-		while (Parent && !NewHoveredWidgetArranged.FindParent(Parent))
+		Parent = OldHoveredWidget->GetParent();
+		while (Parent && !NewHoveredWidget->FindParent(Parent))
 		{
 			Parent->OnMouseLeave(InputState);
-			Parent = Parent->GetArranged().GetParent().Lock();
+			Parent = Parent->GetParent();
 		}
 
-		Parent = NewHoveredWidgetArranged.GetParent().Lock();
-		while (Parent && !OldHoveredWidgetArranged.FindParent(Parent))
+		Parent = NewHoveredWidget->GetParent();
+		while (Parent && !OldHoveredWidget->FindParent(Parent))
 		{
 			Parent->OnMouseEnter(InputState);
-			Parent = Parent->GetArranged().GetParent().Lock();
+			Parent = Parent->GetParent();
 		}
 	}
 
@@ -726,9 +719,9 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 // ----------------------------------------------------------------
 void FUserInterface::HandleKeyboardType(const FInputState& InputState, const FInputEvent& InputEvent, const FString& TypedText)
 {
-	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (!Widget->IsArranged() || Widget->OnKeyboardType(InputState, InputEvent, TypedText))
+		if (Widget->OnKeyboardType(InputState, InputEvent, TypedText))
 			break;
 	}
 }
@@ -742,9 +735,9 @@ void FUserInterface::HandleKeyboardScanCode(const FInputState& InputState, const
 	if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
 		ClearDrag();
 
-	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (!Widget->IsArranged() || Widget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent))
+		if (Widget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent))
 			break;
 	}
 }
@@ -765,12 +758,12 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			Rect += HoveredWidget->GetMargin(pStyleSheet);
 
 			// Call OnDrag
-			for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+			for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 			{
 				m_DragWidgets = Widget->OnDrag();
 				if (m_DragWidgets.IsNonEmpty())
 				{
-					m_DragParent = Widget->GetArranged().GetParent();
+					m_DragParent = Widget->GetParent();
 					break;
 				}
 			}
@@ -791,7 +784,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 	else if (m_DragWidgets.IsNonEmpty())
 	{
 		// Dragging
-		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetArranged().GetParent().Lock())
+		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 		{
 			if (Widget->OnDragOver(InputState))
 				break;
@@ -875,14 +868,11 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 			PreviousFocusedWidget->Repaint();
 
 			// Call OnChildFocusLost
-			if (PreviousFocusedWidget->IsArranged())
+			FSharedPtr<FWidget> Parent = PreviousFocusedWidget->GetParent();
+			while (Parent && !Parent->GetArranged().FindChild(Widget))
 			{
-				FSharedPtr<FWidget> Parent = PreviousFocusedWidget->GetArranged().GetParent().Lock();
-				while (Parent && !Parent->GetArranged().FindChild(Widget))
-				{
-					Parent->OnChildFocusLost(Widget);
-					Parent = Parent->GetArranged().GetParent().Lock();
-				}
+				Parent->OnChildFocusLost(Widget);
+				Parent = Parent->GetParent();
 			}
 		}
 
@@ -893,14 +883,11 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 			Widget->Repaint();
 
 			// Call OnChildFocus
-			if (Widget->IsArranged())
+			FSharedPtr<FWidget> Parent = Widget->GetParent();
+			while (Parent)
 			{
-				FSharedPtr<FWidget> Parent = Widget->GetArranged().GetParent().Lock();
-				while (Parent)
-				{
-					Parent->OnChildFocus(Widget);
-					Parent = Parent->GetArranged().GetParent().Lock();
-				}
+				Parent->OnChildFocus(Widget);
+				Parent = Parent->GetParent();
 			}
 		}
 	}

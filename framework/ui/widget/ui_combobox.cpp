@@ -34,9 +34,9 @@ FComboBox::~FComboBox()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FComboBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FComboBox::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
@@ -59,7 +59,7 @@ bool FComboBox::OnMouseClick(const FInputState& InputState, int Button)
 {
 	LSuperClass::OnMouseClick(InputState, Button);
 
-	const auto LayerLayout = GetArranged().FindParent<FLayerLayout>();
+	const auto LayerLayout = FindParent<FLayerLayout>();
 
 	m_Menu = CreateMenu();
 	m_Menu->SetEventReceiver(GetThis());
@@ -69,12 +69,12 @@ bool FComboBox::OnMouseClick(const FInputState& InputState, int Button)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FComboBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	ivec2 TextOffset;
 
@@ -169,10 +169,7 @@ bool FComboBox::Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>& 
 		if (Event->GetName() == GetMenuItemEventName(iValue))
 		{
 			SetSelected(iValue);
-
-			if (IsArranged())
-				InvokeEvent(m_Event, new FWidgetEvent);
-
+			InvokeEvent(m_Event, new FWidgetEvent);
 			break;
 		}
 	}
@@ -189,17 +186,17 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 	m_EventHandler.Clear();
 
 	// Create stack layout forming the menu
-	auto StackLayout = FClassFactory::Create<FStackLayout>();
+	auto StackLayout = New<FStackLayout>();
 
 	for (int iValue = 0; iValue < m_Values.GetNum(); iValue++)
 	{
 		const FStringHash EventName = GetMenuItemEventName(iValue);
 
 		// Create menu item widgets
-		auto Label = FClassFactory::Create<FLabel>();
+		auto Label = New<FLabel>();
 		Label->SetText(m_Values[iValue]);
 
-		auto Button = FClassFactory::Create<FMenuItemButton>();
+		auto Button = New<FMenuItemButton>();
 		Button->AddChild(Label);
 		Button->SetEvent(EventName);
 		StackLayout->AddChild(Button);
@@ -208,7 +205,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 		m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SetValue>(this));
 	}
 
-	auto Menu = FClassFactory::Create<FMenu>();
+	auto Menu = New<FMenu>();
 	Menu->SetChild(StackLayout);
 
 	if (m_DropDownStyle)

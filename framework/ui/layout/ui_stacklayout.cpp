@@ -31,9 +31,9 @@ FStackLayout::FStackLayout()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FStackLayout::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_bSameHeightOptimization = Properties.GetPropertyValue("BSAMEHEIGHTOPTIMIZATION", false);
@@ -43,19 +43,19 @@ bool FStackLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Prope
 }
 
 // ----------------------------------------------------------------
-// Function:	OnUpdate
+// Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FStackLayout::OnUpdate(const FStepInfo& StepInfo)
+void FStackLayout::Update(const FStepInfo& StepInfo)
 {
-	m_ScrollBar->OnUpdate(StepInfo);
+	m_ScrollBar->Update(StepInfo);
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FStackLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FStackLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = m_Children.GetNum();
 	const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);

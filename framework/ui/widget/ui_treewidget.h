@@ -26,7 +26,7 @@ public:
 	~FTreeWidgetState() { }
 
 	// Paint button
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 
@@ -54,13 +54,12 @@ class FTreeWidget : public FCompoundWidget
 	F_CLASS_DECLARE(FTreeWidget, FCompoundWidget);
 
 public:
-	FTreeWidget();
-	~FTreeWidget() { }
-
+	// Construct widget
+	virtual void Construct() override;
 	// Setup widget
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override;
 	// Adds a child widget
@@ -82,7 +81,7 @@ public:
 	void DeselectChildren(FUserInterface*);
 
 	// Set root widget
-	void SetRootWidget(const FSharedPtr<FWidget>& Widget) { m_RootWidget = Widget; }
+	void SetRootWidget(const FSharedPtr<FWidget>& Widget);
 	// Set expanded flag
 	void SetExpanded(bool bExpanded, bool bAnimate) { m_State->SetExpanded(bExpanded, bAnimate); }
 	// Returns true if expanded, otherwise false

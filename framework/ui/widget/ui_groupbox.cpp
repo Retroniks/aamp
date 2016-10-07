@@ -14,9 +14,9 @@ F_CLASS_REGISTER(FGroupBox);
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGroupBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FGroupBox::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	Properties.GetPropertyValue("CAPTION", m_Caption);
@@ -25,10 +25,10 @@ bool FGroupBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properti
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FGroupBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FGroupBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 
@@ -36,10 +36,10 @@ void FGroupBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FGroupBox::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FGroupBox::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	FSharedPtr<FWidget> Child = GetChild();
 	if (Child)

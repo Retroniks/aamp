@@ -24,7 +24,7 @@ public:
 	};
 
 	// Setup
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 
 protected:
 	LSplitPosition m_SplitPosition;
@@ -35,9 +35,9 @@ protected:
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSplitLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second" };
@@ -60,7 +60,7 @@ class FSplitLayoutVertical : public FSplitLayout
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };
@@ -68,10 +68,10 @@ public:
 F_CLASS_REGISTER(FSplitLayoutVertical);
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FSplitLayoutVertical::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = GetNumChildren();
 	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");
@@ -132,7 +132,7 @@ class FSplitLayoutHorizontal : public FSplitLayout
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };
@@ -140,10 +140,10 @@ public:
 F_CLASS_REGISTER(FSplitLayoutHorizontal);
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FSplitLayoutHorizontal::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = GetNumChildren();
 	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");

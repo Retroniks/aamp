@@ -97,9 +97,9 @@ FColorWidget::FColorWidget()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FColorWidget::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	Properties.GetPropertyValue("PICKABLE", m_bPickable);
@@ -108,10 +108,10 @@ bool FColorWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Prope
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FColorWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	pCanvas->PaintRect(Rect, m_Color);
 }
@@ -179,9 +179,7 @@ void FColorWidget::SetColor(const FColor32& Color)
 	if (m_Color != Color)
 	{
 		m_Color = Color;
-
-		if (IsArranged())
-			InvokeEvent("FColorWidget:OnColorChanged", new FWidgetEvent);
+		InvokeEvent("FColorWidget:OnColorChanged", new FWidgetEvent);
 	}
 }
 
@@ -207,9 +205,9 @@ FColorPickerHSVComponent::FColorPickerHSVComponent()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FColorPickerHSVComponent::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");
@@ -218,10 +216,10 @@ bool FColorPickerHSVComponent::Setup(FUserInterface* pUI, const FPropertyMapStri
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorPickerHSVComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FColorPickerHSVComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FCanvasRect RectUV = FCanvasRect::SizeConstruct(1, 1);
 	pCanvas->PaintComplex(Rect, RectUV, &m_Attrib);
@@ -240,7 +238,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int B
 	m_bPicking = true;
 	m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
-	ArrangedWidget.GetUserInterface()->LockFocus(GetThis());
+	GetUserInterface()->LockFocus(GetThis());
 	InvokeEvent(m_Event, new FWidgetEvent);
 
 	return true;
@@ -306,12 +304,12 @@ FColorPickerHComponent::FColorPickerHComponent()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorPickerHComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FColorPickerHComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	// Paint vertical selector
 	const FHashKey BrushName("FCOLORPICKER.VERTICAL");
@@ -360,12 +358,12 @@ FColorPickerSVComponent::FColorPickerSVComponent()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorPickerSVComponent::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FColorPickerSVComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	// Paint point selector
 	ivec2 PickPosition = Rect.GetTopLeftPosition() + ivec2(m_HSVCoordinate * vec2(Rect.GetDimensions()));
@@ -401,9 +399,9 @@ F_CLASS_REGISTER(FColorPicker);
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPicker::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FColorPicker::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_PickerH = FindChild("FColorPicker.H");

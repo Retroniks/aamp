@@ -50,29 +50,23 @@ static FString GetDisplayNameFromKey(const FString& Key)
 }
 
 // ----------------------------------------------------------------
-// Function:	FPropertyGrid
+// Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-FPropertyGrid::FPropertyGrid()
+void FPropertyGrid::Construct()
 {
-	m_TreeWidget = FClassFactory::Create<FTreeWidget>();
-}
+	LSuperClass::Construct();
 
-// ----------------------------------------------------------------
-// Function:	~FPropertyGrid
-// Description: N/A
-// ----------------------------------------------------------------
-FPropertyGrid::~FPropertyGrid()
-{
+	m_TreeWidget = New<FTreeWidget>();
 }
 
 // ----------------------------------------------------------------
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyGrid::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FPropertyGrid::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_ChangeEvent = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");
@@ -81,10 +75,10 @@ bool FPropertyGrid::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Prop
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyGrid::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FPropertyGrid::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_TreeWidget, m_Arranged.GetLayoutRect(pStyleSheet));
 }
@@ -175,7 +169,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 				F_VERIFY(WidgetProperties.GetPropertyValue(F_TEMPLATE_KEY_WIDGET_TYPE, WidgetType));
 
 				// Create custom widget class
-				PropertyWidget = FClassFactory::Create("FPropertyWidget" + WidgetType);
+				PropertyWidget = New("FPropertyWidget" + WidgetType);
 				F_ASSERT(PropertyWidget != nullptr);
 
 				// Initialize widget
@@ -187,13 +181,13 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 				switch (ValueProperty.GetType())
 				{
 				case FProperty::T_BOOL:
-					PropertyWidget = FClassFactory::Create<FPropertyWidgetCheckBox>();
+					PropertyWidget = New<FPropertyWidgetCheckBox>();
 					break;
 				case FProperty::T_FLOAT32:
-					PropertyWidget = FClassFactory::Create<FPropertyWidgetFloat>();
+					PropertyWidget = New<FPropertyWidgetFloat>();
 					break;
 				default:
-					PropertyWidget = FClassFactory::Create<FPropertyWidgetTextBox>();
+					PropertyWidget = New<FPropertyWidgetTextBox>();
 					break;
 				}
 			}
@@ -221,11 +215,11 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 	else
 	{
 		// Category
-		FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
+		FSharedPtr<FLabel> Label = New<FLabel>();
 		Label->SetText(Key);
 		Label->SetStyle("FPROPERTYGRID.CATEGORY");
 
-		FSharedPtr<FTreeWidget> ChildTree = FClassFactory::Create<FTreeWidget>();
+		FSharedPtr<FTreeWidget> ChildTree = New<FTreeWidget>();
 		ChildTree->SetRootWidget(Label);
 		ChildTree->SetExpanded(true, false);
 

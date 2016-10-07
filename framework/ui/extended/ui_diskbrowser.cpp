@@ -131,9 +131,9 @@ FDiskBrowser::~FDiskBrowser()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FDiskBrowser::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	// Find widgets
@@ -192,7 +192,7 @@ void FDiskBrowser::ScheduleListingJob()
 	// Add ".."
 	if (m_CurrentPath.GetNumDirectories() > 0)
 	{
-		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+		FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 		Item->SetText("..");
 		Item->SetIcon(DirectoryIcon);
 
@@ -221,7 +221,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 	// Add directories
 	for (int i = 0; i < pListingJob->m_Subdirectories.GetNum(); i++)
 	{
-		FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+		FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 		Item->SetText(pListingJob->m_Subdirectories[i]);
 		Item->SetIcon(DirectoryIcon);
 
@@ -233,7 +233,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 	{
 		for (int i = 0; i < pListingJob->m_Files.GetNum(); i++)
 		{
-			FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+			FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 			Item->SetText(pListingJob->m_Files[i]);
 			Item->SetIcon(FileIcon);
 
@@ -250,7 +250,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 // ----------------------------------------------------------------
 void FDiskBrowser::OnListFile(const FPath& Name)
 {
-	FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+	FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 	Item->SetText(Name);
 	Item->SetIcon(FileIcon);
 
@@ -265,7 +265,7 @@ void FDiskBrowser::OnListFile(const FPath& Name)
 // ----------------------------------------------------------------
 void FDiskBrowser::OnListDirectory(const FPath& Name)
 {
-	FSharedPtr<FFileListWidget> Item = FClassFactory::Create<FFileListWidget>();
+	FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 	Item->SetText(Name);
 	Item->SetIcon(DirectoryIcon);
 

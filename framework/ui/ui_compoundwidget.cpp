@@ -11,9 +11,9 @@
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCompoundWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FCompoundWidget::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	// Create children
@@ -23,7 +23,7 @@ bool FCompoundWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Pr
 			if (It->IsMap())
 			{
 				const auto& Map = It->GetMap();
-				auto Widget = FWidget::CreateFromLayout(pUI, Map);
+				auto Widget = FWidget::CreateFromLayout(GetUserInterface(), Map);
 
 				if (Widget)
 					AddChildFromProperties(Widget, Map);
@@ -112,8 +112,52 @@ void FCompoundWidgetSingle::SetChild(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
+	AddChild(Widget);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddChild
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetLinear::AddChild(const FSharedPtr<FWidget>& Widget)
+{
+	Rearrange();
+
 	Widget->SetParent(this);
 	m_Children.PushBack(Widget);
+}
+
+// ----------------------------------------------------------------
+// Function:	RemoveChild
+// Description: N/A
+// ----------------------------------------------------------------
+bool FCompoundWidgetLinear::RemoveChild(const FSharedPtr<FWidget>& Widget)
+{
+	Rearrange();
+
+	return m_Children.Remove(Widget);
+}
+
+// ----------------------------------------------------------------
+// Function:	RemoveChild
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetLinear::RemoveChild(int iChild)
+{
+	Rearrange();
+
+	m_Children.RemoveAt(iChild);
+}
+
+// ----------------------------------------------------------------
+// Function:	RemoveAllChildren
+// Description: N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetLinear::RemoveAllChildren()
+{
+	Rearrange();
+
+	m_Children.Clear();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

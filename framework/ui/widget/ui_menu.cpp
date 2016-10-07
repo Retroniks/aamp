@@ -47,7 +47,7 @@ void FMenu::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
 	LSuperClass::OnFocusLost(FocusedWidget);
 
-	if (FocusedWidget && IsArranged() && !GetArranged().FindChild(FocusedWidget))
+	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
@@ -59,7 +59,7 @@ void FMenu::OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
 	LSuperClass::OnChildFocusLost(FocusedWidget);
 
-	if (FocusedWidget && IsArranged() && !GetArranged().FindChild(FocusedWidget))
+	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
@@ -139,7 +139,7 @@ bool FMenu::Event_OnAny(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Eve
 // ----------------------------------------------------------------
 FSharedPtr<FMenu> FMenu::New(FUserInterface* pUI, const FStringHash& MenuName)
 {
-	FSharedPtr<FMenu> Menu = FClassFactory::Create<FMenu>();
+	FSharedPtr<FMenu> Menu = FWidget::New<FMenu>(pUI);
 	Menu->SetChild(CreateFromLayout(pUI, pUI->GetLayout(MenuName)));
 	return Menu;
 }
@@ -168,9 +168,9 @@ FMenuItem::~FMenuItem()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItem::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FMenuItem::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	FString Text;
@@ -180,7 +180,7 @@ bool FMenuItem::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properti
 	if (Properties.GetPropertyValue("HOVEREDSTYLE", Style))
 		m_HoveredStyleName = Style;
 
-	FSharedPtr<FLabel> Label = FClassFactory::Create<FLabel>();
+	FSharedPtr<FLabel> Label = New<FLabel>();
 	Label->SetStyle("FMENUITEM.LABEL");
 	Label->SetText(Text);
 
@@ -233,7 +233,7 @@ const FStyle& FMenuItem::GetStyle(const FStyleSheet* pStyleSheet) const
 // ----------------------------------------------------------------
 bool FMenuItem::CloseMenu()
 {
-	auto Menu = GetArranged().FindParent<FMenu>();
+	auto Menu = FindParent<FMenu>();
 	return Menu->Close();
 }
 
@@ -243,9 +243,9 @@ bool FMenuItem::CloseMenu()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemButton::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FMenuItemButton::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
@@ -285,12 +285,12 @@ bool FMenuItemButton::OnMouseRelease(const FInputState&, int Button)
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemCheckBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FMenuItemCheckBox::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	FSharedPtr<FCheckBox> CheckBox = FClassFactory::Create<FCheckBox>();
+	FSharedPtr<FCheckBox> CheckBox = New<FCheckBox>();
 	CheckBox->SetStyle("FMENUITEMCHECKBOX.CHECKBOX");
 	AddChild(CheckBox);
 
@@ -312,21 +312,21 @@ bool FMenuItemCheckBox::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemSeparator::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FMenuItemSeparator::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FMenuItemSeparator::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FMenuItemSeparator::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	pStyleSheet->PaintBrush(pCanvas, "MENU.SEPARATOR", Rect);
 }
@@ -358,9 +358,9 @@ FMenuBarItem::FMenuBarItem()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuBarItem::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FMenuBarItem::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	FString Style;

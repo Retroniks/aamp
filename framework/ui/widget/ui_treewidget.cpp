@@ -26,12 +26,12 @@ static FSharedPtr<FWidget> GetWrappedWidget(const FSharedPtr<FWidget>& Widget)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidgetState::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FTreeWidgetState::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	if (m_bExpanded)
 		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.COLLAPSE", Rect);
@@ -72,12 +72,14 @@ void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FTreeWidget
+// Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-FTreeWidget::FTreeWidget()
+void FTreeWidget::Construct()
 {
-	m_State = FClassFactory::Create<FTreeWidgetState>();
+	LSuperClass::Construct();
+
+	m_State = New<FTreeWidgetState>();
 	m_State->SetTreeWidget(this);
 
 	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
@@ -91,9 +93,9 @@ FTreeWidget::FTreeWidget()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FTreeWidget::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	if (Properties.GetPropertyValue<bool>("bExpanded", false))
@@ -103,10 +105,10 @@ bool FTreeWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Proper
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FTreeWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
@@ -250,6 +252,7 @@ void FTreeWidget::Clear()
 // ----------------------------------------------------------------
 void FTreeWidget::AddChild(const FSharedPtr<FWidget>& Widget)
 {
+	Widget->SetParent(this);
 	m_Children.PushBack(Widget);
 
 	Rearrange();
@@ -304,6 +307,16 @@ void FTreeWidget::DeselectChildren(FUserInterface* pUI)
 		else
 			FSelectableWidget::Select(pUI, m_Children[i], F_WIDGET_SELECT_MODE_REMOVE);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetRootWidget
+// Description: N/A
+// ----------------------------------------------------------------
+void FTreeWidget::SetRootWidget(const FSharedPtr<FWidget>& Widget)
+{
+	m_RootWidget = Widget;
+	m_RootWidget->SetParent(this);
 }
 
 // ----------------------------------------------------------------
@@ -404,9 +417,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 // ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FArrangedWidget& SelectedArranged = Event->GetSource()->GetArranged();
-	const FSharedPtr<FWidget> Parent = SelectedArranged.GetParent().Lock();
-	const FArrangedWidget& ParentArranged = Parent->GetArranged();
+	const FSharedPtr<FWidget> Parent = Event->GetSource()->GetParent();
 
 	FSharedPtr<FTreeWidget> ParentTreeWidget = FDynamicCast<FTreeWidget>(Parent);
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
@@ -421,7 +432,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 		{
 			FSharedPtr<FWidget> Root;
 			if (Parent->IsClass<FTreeWidget>())
-				Root = GetWrappedWidget( ParentArranged.GetParent().Lock() );
+				Root = GetWrappedWidget( Parent->GetParent());
 			else
 				Root = GetWrappedWidget( Parent );
 
@@ -440,8 +451,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 // ----------------------------------------------------------------
 bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FArrangedWidget& SelectedArranged = Event->GetSource()->GetArranged();
-	const FSharedPtr<FWidget> Parent = SelectedArranged.GetParent().Lock();
+	const FSharedPtr<FWidget> Parent = Event->GetSource()->GetParent();
 
 	FSharedPtr<FTreeWidget> ParentTreeWidget = FDynamicCast<FTreeWidget>(Parent);
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;

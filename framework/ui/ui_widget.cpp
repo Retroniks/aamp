@@ -15,7 +15,7 @@
 // Function:	FArrangedWidget
 // Description: N/A
 // ----------------------------------------------------------------
-FArrangedWidget::FArrangedWidget(FWidget* pWidget) : m_pWidget(pWidget), m_pUI(nullptr), m_bRearrange(true)
+FArrangedWidget::FArrangedWidget(FWidget* pWidget) : m_pWidget(pWidget), m_bRearrange(true)
 {
 }
 
@@ -33,7 +33,6 @@ FArrangedWidget::~FArrangedWidget()
 // ----------------------------------------------------------------
 void FArrangedWidget::Clear()
 {
-	m_Parent.Reset();
 	m_Children.Clear();
 }
 
@@ -41,7 +40,7 @@ void FArrangedWidget::Clear()
 // Function:	ArrangeRoot
 // Description: N/A
 // ----------------------------------------------------------------
-void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
+void FArrangedWidget::ArrangeRoot(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
 {
 	if (m_bRearrange || Rect != m_Rect)
 	{
@@ -49,15 +48,14 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 
 		Clear();
 
-		m_pUI = pUI;
 		m_Rect = Rect;
 		m_bRearrange = false;
 
-		Root->OnArrange(pStyleSheet, pTextProcessor);
+		Root->Arrange(pStyleSheet, pTextProcessor);
 
 		// Repaint if the arranged widget has changed
 		if (*this != Root->m_PreviousArranged)
-			m_pUI->RepaintRect(Rect);
+			Root->GetUserInterface()->RepaintRect(Rect);
 
 		Root->m_PreviousArranged.Clear();
 	}
@@ -69,17 +67,14 @@ void FArrangedWidget::ArrangeRoot(FUserInterface* pUI, const FStyleSheet* pStyle
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect)
 {
- 	F_ASSERT(Child != nullptr && m_pUI != nullptr);
-	F_ASSERT(Child->GetParent() != nullptr);
-
-	FArrangedWidget& rArrangedChild = Child->m_Arranged;
-	rArrangedChild.m_pUI = m_pUI;
-	rArrangedChild.m_Parent = m_pWidget->GetThisWeak();
+	F_ASSERT(Child != nullptr && Child->GetParent() == m_pWidget);
 
 	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
 		m_Children.PushBack(Child);
+
+		FArrangedWidget& rArrangedChild = Child->m_Arranged;
 
 		const bool bRearrange = rArrangedChild.m_bRearrange || rArrangedChild.m_Rect != AlignedRect;
 		if (bRearrange)
@@ -87,15 +82,14 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 			Child->m_PreviousArranged = rArrangedChild;
 
 			rArrangedChild.m_Rect = AlignedRect;
-			rArrangedChild.m_Parent = m_pWidget->GetThisWeak();
 			rArrangedChild.m_Children.Clear();
 			rArrangedChild.m_bRearrange = false;
 
-			Child->OnArrange(pStyleSheet, pTextProcessor);
+			Child->Arrange(pStyleSheet, pTextProcessor);
 
 			// Repaint if the arranged widget has changed
 			if (rArrangedChild != Child->m_PreviousArranged)
-				m_pUI->RepaintRect(AlignedRect);
+				Child->GetUserInterface()->RepaintRect(AlignedRect);
 
 			Child->m_PreviousArranged.Clear();
 		}
@@ -108,8 +102,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 // ----------------------------------------------------------------
 void FArrangedWidget::Repaint() const
 {
-	if (m_pUI)
-		m_pUI->RepaintRect(m_Rect);
+	m_pWidget->GetUserInterface()->RepaintRect(m_Rect);
 }
 
 // ----------------------------------------------------------------
@@ -122,7 +115,7 @@ void FArrangedWidget::Rearrange()
 	{
 		m_bRearrange = true;
 
-		auto Parent = GetParent().Lock();
+		auto Parent = m_pWidget->GetParent();
 		if (Parent)
 			Parent->Rearrange(false);
 	}
@@ -144,9 +137,7 @@ FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 bool FArrangedWidget::operator != (const FArrangedWidget& Other) const
 {
 	return
-		m_pUI != Other.m_pUI ||
 		m_pWidget != Other.m_pWidget ||
-		m_Parent != Other.m_Parent ||
 		m_Rect != Other.m_Rect ||
 		m_Children != Other.m_Children;
 }
@@ -168,38 +159,6 @@ bool FArrangedWidget::FindChild(const FWidget* pWidget) const
 	}
 
 	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	FindParent
-// Description: N/A
-// ----------------------------------------------------------------
-bool FArrangedWidget::FindParent(const FWidget* pWidget) const
-{
-	if (m_pWidget == pWidget)
-		return true;
-
-	const auto Parent = m_Parent.Lock();
-	if (Parent)
-		return Parent->GetArranged().FindParent(pWidget);
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	FindParent
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FArrangedWidget::FindParent(const FStringHash& Name) const
-{
-	if (m_pWidget->GetName() == Name)
-		return m_pWidget->GetThis();
-
-	const auto Parent = m_Parent.Lock();
-	if (Parent)
-		return Parent->GetArranged().FindParent(Name);
-
-	return nullptr;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -235,7 +194,7 @@ void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 {
 	const char* ppFlagStrings[] = { nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
@@ -250,10 +209,10 @@ bool FWidget::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	if (Style.m_BrushName != F_HASH32_EMPTYSTRING)
@@ -306,16 +265,6 @@ const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 // ----------------------------------------------------------------
 bool FWidget::InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent)
 {
-	F_ASSERT(IsArranged());
-	return InvokeEvent(GetUserInterface(), EventName, pEvent);
-}
-
-// ----------------------------------------------------------------
-// Function:	InvokeEvent
-// Description: N/A
-// ----------------------------------------------------------------
-bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWidgetEvent* pEvent)
-{
 	F_ASSERT(pEvent != nullptr);
 
 	if (EventName != F_HASH32_EMPTYSTRING)
@@ -324,10 +273,42 @@ bool FWidget::InvokeEvent(FUserInterface* pUI, const FStringHash& EventName, FWi
 		Event->SetName(EventName);
 		Event->SetSource(GetThis());
 
-		return pUI->InvokeEvent(GetThis(), Event);
+		return m_pUserInterface->InvokeEvent(GetThis(), Event);
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	FindParent
+// Description: N/A
+// ----------------------------------------------------------------
+bool FWidget::FindParent(const FWidget* pWidget) const
+{
+	if (this == pWidget)
+		return true;
+
+	const auto Parent = GetParent();
+	if (Parent)
+		return Parent->FindParent(pWidget);
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	FindParent
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FWidget::FindParent(const FStringHash& Name) const
+{
+	if (m_Name == Name)
+		return GetThis();
+
+	const auto Parent = GetParent();
+	if (Parent)
+		return Parent->FindParent(Name);
+
+	return nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -459,7 +440,7 @@ FSharedPtr<FWidget> FWidget::CreateFromLayout(FUserInterface* pUI, const FProper
 		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
 
 		// Setup widget
-		if (!Widget->Setup(pUI, Properties))
+		if (!Widget->Setup(Properties))
 			Widget.Reset(); // Failed
 	}
 
@@ -508,12 +489,13 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // Function:	New
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::New(const FString& ClassName, FWidget* pParent)
+FSharedPtr<FWidget> FWidget::New(const FString& ClassName)
 {
-	F_ASSERT(pParent != nullptr && pParent->GetThis() != nullptr && pParent->GetUserInterface() != nullptr);
+	F_ASSERT(GetThis() != nullptr && GetUserInterface() != nullptr);
 
 	FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
-	Widget->m_pUserInterface = pParent->GetUserInterface();
+	Widget->m_pUserInterface = GetUserInterface();
+	Widget->m_Parent = GetThis();
 	Widget->Construct();
 
 	return Widget;
@@ -549,7 +531,6 @@ const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
 // ----------------------------------------------------------------
 FArrangedWidget& FWidget::GetArranged()
 {
-	F_ASSERT(m_Arranged.IsArranged());
 	return m_Arranged;
 }
 
@@ -559,6 +540,5 @@ FArrangedWidget& FWidget::GetArranged()
 // ----------------------------------------------------------------
 const FArrangedWidget& FWidget::GetArranged() const
 {
-	F_ASSERT(m_Arranged.IsArranged());
 	return m_Arranged;
 }

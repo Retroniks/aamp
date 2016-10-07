@@ -22,9 +22,9 @@ FLabel::FLabel()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FLabel::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FLabel::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_Text = Properties.GetPropertyValue<FString>("TEXT", "<Label>");
@@ -34,12 +34,12 @@ bool FLabel::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FLabel::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FLabel::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 

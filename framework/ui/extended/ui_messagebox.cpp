@@ -49,7 +49,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 		const FStringHash EventName = FStringFormat("FMessageBox.Button%i", i);
 
 		// Create button
-		FSharedPtr<FButton> Button = FClassFactory::Create<FButton>();
+		FSharedPtr<FButton> Button = New<FButton>();
 		Button->SetText(Params.m_Options[i]);
 		Button->SetEvent(EventName);
 		Button->SetStyle("FMESSAGEBOX.BUTTON");

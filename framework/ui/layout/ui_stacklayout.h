@@ -24,11 +24,11 @@ public:
 	~FStackLayout() { }
 
 	// Setup stack layout
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Update scrolling
-	virtual void OnUpdate(const FStepInfo&) override;
+	virtual void Update(const FStepInfo&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Called when dragging something over this widget
 	virtual bool OnDragOver(const FInputState&) override;
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
@@ -65,9 +65,9 @@ private:
 	FWidgetEventHandler m_EventHandler;
 	// Optional scroll bar
 	FSharedPtr<FScrollBar> m_ScrollBar;
-	// Item to scroll to during next OnArrange if != -1
+	// Item to scroll to during next Arrange if != -1
 	int m_iScrollTo;
-	// Assumes that all children have the same height. This considerably OnArrange for large stacks
+	// Assumes that all children have the same height. This considerably Arrange for large stacks
 	bool m_bSameHeightOptimization;
 	// Keep the scroll window at the end when adding new children
 	bool m_bKeepScrollWindowAtEnd;

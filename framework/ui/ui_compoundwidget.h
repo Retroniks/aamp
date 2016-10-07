@@ -18,7 +18,7 @@ class FCompoundWidget : public FWidget
 
 public:
 	// Setup widget
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Adds a child widget
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>&, const FPropertyMapStringKey&) { }
 	// Returns all children
@@ -68,13 +68,13 @@ public:
 	virtual void GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const override { rArray = m_Children; }
 
 	// Add a child at the end
-	void AddChild(const FSharedPtr<FWidget>& Widget) { Rearrange(); m_Children.PushBack(Widget); }
+	void AddChild(const FSharedPtr<FWidget>& Widget);
 	// Remove child and returns true if successful
-	bool RemoveChild(const FSharedPtr<FWidget>& Widget) { Rearrange(); return m_Children.Remove(Widget); }
+	bool RemoveChild(const FSharedPtr<FWidget>& Widget);
 	// Remove child with the specified index
-	void RemoveChild(int iChild) { Rearrange(); m_Children.RemoveAt(iChild); }
+	void RemoveChild(int iChild);
 	// Remove all children
-	void RemoveAllChildren() { Rearrange(); m_Children.Clear(); }
+	void RemoveAllChildren();
 	// Return the number of children
 	int GetNumChildren() const { return m_Children.GetNum(); }
 	// Return child with the specified index

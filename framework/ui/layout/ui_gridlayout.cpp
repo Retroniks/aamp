@@ -18,9 +18,9 @@ public:
 	FGridLayout() : m_nRows(1), m_nColumns(1) { }
 
 	// Setup grid layout
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 
 protected:
 	// Calculates the desired size of all childs
@@ -37,9 +37,9 @@ F_CLASS_REGISTER(FGridLayout);
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGridLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FGridLayout::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	Properties.GetPropertyValue("LAYOUTROWS", m_nRows);
@@ -49,10 +49,10 @@ bool FGridLayout::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Proper
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FGridLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FGridLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 

@@ -32,9 +32,9 @@ public:
 	FFlowLayout() : m_bLineBreak(true) { }
 
 	// Setup widget
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
@@ -50,7 +50,7 @@ protected:
 	// No line break
 	bool m_bLineBreak;
 
-	// These are stored as a member only to no reallocate every OnArrange
+	// These are stored as a member only to no reallocate every Arrange
 	FArrayPOD<LChildRectPair> m_LeftAlignedRects;
 	FArrayPOD<LChildRectPair> m_RightAlignedRects;
 };

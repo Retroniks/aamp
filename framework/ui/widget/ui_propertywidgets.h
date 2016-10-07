@@ -42,10 +42,12 @@ public:
 	FPropertyWidget();
 	~FPropertyWidget() { }
 
+	// Construct
+	virtual void Construct() override;
 	// Arrange name and value widgets
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Paint frame
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Returns all child widgets
@@ -137,6 +139,8 @@ public:
 	FPropertyWidgetTextBox();
 	~FPropertyWidgetTextBox();
 
+	// Construct
+	virtual void Construct() override;
 	// Returns the text box
 	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 	// Returns true the value widget is expanded across the entire property field
@@ -199,6 +203,8 @@ public:
 	FPropertyWidgetCheckBox();
 	~FPropertyWidgetCheckBox();
 
+	// Construct
+	virtual void Construct() override;
 	// Returns the check box
 	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 
@@ -224,6 +230,8 @@ public:
 	FPropertyWidgetComboBox();
 	~FPropertyWidgetComboBox();
 
+	// Construct
+	virtual void Construct() override;
 	// Initialize widget
 	virtual bool SetWidgetProperties(const FPropertyMapStringKey&) override;
 	// Returns the check box
@@ -251,6 +259,8 @@ public:
 	FPropertyWidgetColor();
 	~FPropertyWidgetColor();
 
+	// Construct
+	virtual void Construct() override;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Returns the check box

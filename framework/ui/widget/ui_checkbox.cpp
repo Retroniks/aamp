@@ -16,9 +16,9 @@ const int CHECKBOX_TEXTSPACING = 4;
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCheckBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FCheckBox::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_Text = Properties.GetPropertyValue<FString>("TEXT", "");
@@ -29,12 +29,12 @@ bool FCheckBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properti
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FCheckBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FUIBrush* pBrush;
 

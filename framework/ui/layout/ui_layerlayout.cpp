@@ -20,10 +20,10 @@ FLayer::FLayer()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayer::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	FColor32 Color = F_COLOR_WHITE;
 
@@ -45,14 +45,14 @@ void FLayer::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	if (m_LayerFlags.IsSet(FLAG_DIM_BACKGROUND))
 		pCanvas->PaintRect(Rect, FColor32(0, 0, 0, 64));
 
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayer::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FLayer::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	if (m_Child)
 	{
@@ -64,7 +64,7 @@ void FLayer::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProc
 			const ivec2 DesiredSize = m_Child->GetDesiredSize(pStyleSheet, pTextProcessor, LayerRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
 
-			if (AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect))
+			if (AnimateAndAlignRect(pStyleSheet, LayerRect))
 				Rearrange();
 		}
 
@@ -88,10 +88,10 @@ void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-bool FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect)
+bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect)
 {
 	fp32 AnimTime = 1.0f;
 
@@ -123,10 +123,10 @@ bool FLayer::AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* p
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FLayerLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
@@ -143,7 +143,7 @@ void FLayerLayout::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTe
 			// LAYERSIZERULE_DESIRED && !FLAG_MODAL
 			const ivec2 DesiredSize = Layer->GetChild()->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions());
 			LayerRect = FCanvasRect::SizeConstruct(DesiredSize);
-			if (Layer->AnimateAndAlignRect(m_Arranged.GetUserInterface(), pStyleSheet, LayerRect))
+			if (Layer->AnimateAndAlignRect(pStyleSheet, LayerRect))
 				Rearrange();
 		}
 
@@ -189,9 +189,8 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 	F_ASSERT(Widget != nullptr);
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	FSharedPtr<FLayer> Layer = FClassFactory::Create<FLayer>();
+	FSharedPtr<FLayer> Layer = New<FLayer>();
 	Layer->SetChild(Widget);
-	Layer->SetParent(this);
 	Layer->m_LayerSizeRule = SizeRule;
 	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
 	Layer->m_AlignRelative = AlignRelative;
@@ -200,8 +199,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 	m_Layers.PushBack(Layer);
 
 	// Move focus to the new layer
-	if (IsArranged())
-		GetUserInterface()->SetFocusedWidget(Widget);
+	GetUserInterface()->SetFocusedWidget(Widget);
 
 	Rearrange();
 
@@ -240,8 +238,7 @@ FSharedPtr<FLayerLayout> FLayerLayout::FindParentLayerLayout(FUserInterface* pUI
 {
 	pUI->LockMutex();
 
-	const auto& ArrangedWidget = Widget->GetArranged();
-	const auto Layer = ArrangedWidget.FindParent<FLayerLayout>();
+	const auto Layer = Widget->FindParent<FLayerLayout>();
 
 	pUI->UnlockMutex();
 

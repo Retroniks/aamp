@@ -42,13 +42,12 @@ class FPropertyGrid : public FCompoundWidget
 	F_CLASS_DECLARE(FPropertyGrid, FCompoundWidget);
 
 public:
-	FPropertyGrid();
-	~FPropertyGrid();
-
+	// Construct property grid
+	virtual void Construct() override;
 	// Setup property grid
-	virtual bool Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties) override;
+	virtual bool Setup(const FPropertyMapStringKey& Properties) override;
 	// Arrange tree
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Return m_TreeWidget
 	virtual void GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const override;
 	// Calculates the desired size

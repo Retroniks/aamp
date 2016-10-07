@@ -20,7 +20,7 @@ public:
 	FIconStringListWidget();
 
 	// Paint
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 	// Set text
 	void SetText(const FString& Text) { m_Text = Text; m_CachedDesiredSize.MarkDirty(); }

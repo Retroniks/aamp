@@ -36,15 +36,15 @@ public:
 	~FLayer() { }
 
 	// Changes color for fading
-	virtual void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Arrange child
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Reverts color change
 	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 private:
 	// Utility function to animate and align the arranged rectangle. Returns true if an animation is ongoing
-	bool AnimateAndAlignRect(const FUserInterface* pUI, const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect);
+	bool AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect);
 
 	FWeakPtr<FWidget> m_AlignRelative;
 	FFlagField<LLayerFlags> m_LayerFlags;
@@ -62,7 +62,7 @@ class FLayerLayout : public FCompoundWidget
 
 public:
 	// Arrange children
-	virtual void OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Adds a child from a declaration
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties) override;
 	// Returns all children

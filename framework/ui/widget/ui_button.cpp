@@ -17,11 +17,11 @@ F_CLASS_REGISTER(FButton);
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FButton::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FButton::Setup(const FPropertyMapStringKey& Properties)
 {
 	const char* pTypeNames[] = { "standard", "toggle" };
 
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_Type = Properties.ParseEnum<LType>("TYPE", pTypeNames, m_Type);
@@ -36,10 +36,10 @@ bool FButton::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties
 }
 
 // ----------------------------------------------------------------
-// Function:	OnUpdate
+// Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FButton::OnUpdate(const FStepInfo&)
+void FButton::Update(const FStepInfo&)
 {
 	if (m_Type != TYPE_TOGGLE)
 	{
@@ -53,12 +53,12 @@ void FButton::OnUpdate(const FStepInfo&)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FButton::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	ivec2 TextOffset;
 

@@ -15,9 +15,11 @@ F_CLASS_REGISTER(FListView);
 // ----------------------------------------------------------------
 void FListView::Construct()
 {
-	m_VerticalScrollBar = FWidget::New<FScrollBarVertical>(this);
+	LSuperClass::Construct();
+
+	m_VerticalScrollBar = New<FScrollBarVertical>();
 	m_VerticalScrollBar->SetStyle("FLISTVIEW.VERTICALSCROLLBAR");
-	m_StackLayout = FWidget::New<FStackLayout>(this);
+	m_StackLayout = New<FStackLayout>();
 	m_StackLayout->SetStyle("FLISTVIEW.STACKLAYOUT");
 	m_StackLayout->SetScrollBar(m_VerticalScrollBar);
 
@@ -29,24 +31,24 @@ void FListView::Construct()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FListView::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FListView::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_StackLayout->Setup(pUI, Properties.GetMap("LISTVIEW.STACKLAYOUT"));
-	m_VerticalScrollBar->Setup(pUI, Properties.GetMap("LISTVIEW.SCROLLBAR"));
+	m_StackLayout->Setup(Properties.GetMap("LISTVIEW.STACKLAYOUT"));
+	m_VerticalScrollBar->Setup(Properties.GetMap("LISTVIEW.SCROLLBAR"));
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FListView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FListView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	pStyleSheet->PaintBrush(pCanvas, "LISTVIEW", Rect);
 }

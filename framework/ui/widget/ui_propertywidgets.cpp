@@ -88,9 +88,6 @@ F_CLASS_REGISTER(FPropertyWidgetConstraint_Clamp);
 // ----------------------------------------------------------------
 FPropertyWidget::FPropertyWidget()
 {
-	m_Label = FClassFactory::Create<FLabel>();
-	m_Label->SetStyle("FPROPERTYWIDGET.KEY");
-
 	m_pPropertyGrid = nullptr;
 
 	m_bUnknown = false;
@@ -98,10 +95,22 @@ FPropertyWidget::FPropertyWidget()
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void FPropertyWidget::Construct()
+{
+	LSuperClass::Construct();
+
+	m_Label = New<FLabel>();
+	m_Label->SetStyle("FPROPERTYWIDGET.KEY");
+}
+
+// ----------------------------------------------------------------
+// Function:	Arrange
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
@@ -114,12 +123,12 @@ void FPropertyWidget::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* 
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FPropertyWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	FCanvasRect KeyRect;
 	FCanvasRect ValueRect;
@@ -276,13 +285,31 @@ F_CLASS_REGISTER(FPropertyWidgetTextBox);
 // Function:	FPropertyWidgetTextBox
 // Description: N/A
 // ----------------------------------------------------------------
-FPropertyWidgetTextBox::FPropertyWidgetTextBox()
+FPropertyWidgetTextBox::FPropertyWidgetTextBox() : m_bExpandedView(false)
 {
+}
+
+// ----------------------------------------------------------------
+// Function:	~FPropertyWidgetTextBox
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetTextBox::~FPropertyWidgetTextBox()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetTextBox::Construct()
+{
+	LSuperClass::Construct();
+
 	const FStringHash TypeEvent = "FPropertyWidgetTextBox.TextBox:OnType";
 	const FStringHash FocusEvent = "FPropertyWidgetTextBox.TextBox:OnFocus";
 	const FStringHash FocusLostEvent = "FPropertyWidgetTextBox.TextBox:OnFocusLost";
 
-	m_TextBox = FClassFactory::Create<FTextBox>();
+	m_TextBox = New<FTextBox>();
 	m_TextBox->SetStyle("FPROPERTYWIDGET.VALUE");
 	m_TextBox->SetTypeEvent(TypeEvent);
 	m_TextBox->SetFocusEvent(FocusEvent);
@@ -292,16 +319,6 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox()
 	m_EventHandler.Register(TypeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
 	m_EventHandler.Register(FocusEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocus>(this));
 	m_EventHandler.Register(FocusLostEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocusLost>(this));
-
-	m_bExpandedView = false;
-}
-
-// ----------------------------------------------------------------
-// Function:	~FPropertyWidgetTextBox
-// Description: N/A
-// ----------------------------------------------------------------
-FPropertyWidgetTextBox::~FPropertyWidgetTextBox()
-{
 }
 
 // ----------------------------------------------------------------
@@ -483,13 +500,6 @@ F_CLASS_REGISTER(FPropertyWidgetCheckBox);
 // ----------------------------------------------------------------
 FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 {
-	const FStringHash EventName = "FPropertyWidgetCheckBox.CheckBox:OnChanged";
-
-	m_CheckBox = FClassFactory::Create<FCheckBox>();
-	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
-	m_CheckBox->SetEvent(EventName);
-
-	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
 
 // ----------------------------------------------------------------
@@ -498,6 +508,23 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 // ----------------------------------------------------------------
 FPropertyWidgetCheckBox::~FPropertyWidgetCheckBox()
 {
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetCheckBox::Construct()
+{
+	LSuperClass::Construct();
+
+	const FStringHash EventName = "FPropertyWidgetCheckBox.CheckBox:OnChanged";
+
+	m_CheckBox = New<FCheckBox>();
+	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_CheckBox->SetEvent(EventName);
+
+	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
 }
 
 // ----------------------------------------------------------------
@@ -554,12 +581,6 @@ F_CLASS_REGISTER(FPropertyWidgetComboBox);
 // ----------------------------------------------------------------
 FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 {
-	const FStringHash EventName = "FPropertyWidgetComboBox.ComboBox:OnChanged";
-
-	m_ComboBox = FClassFactory::Create<FComboBox>();
-	m_ComboBox->SetEvent(EventName);
-
-	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ComboValueChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -568,6 +589,22 @@ FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 // ----------------------------------------------------------------
 FPropertyWidgetComboBox::~FPropertyWidgetComboBox()
 {
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetComboBox::Construct()
+{
+	LSuperClass::Construct();
+
+	const FStringHash EventName = "FPropertyWidgetComboBox.ComboBox:OnChanged";
+
+	m_ComboBox = New<FComboBox>();
+	m_ComboBox->SetEvent(EventName);
+
+	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ComboValueChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -643,10 +680,6 @@ F_CLASS_REGISTER(FPropertyWidgetColor);
 // ----------------------------------------------------------------
 FPropertyWidgetColor::FPropertyWidgetColor()
 {
-	m_ColorWidget = FClassFactory::Create<FColorWidget>();
-	m_ColorWidget->SetStyle("FPROPERTYWIDGET.VALUE");
-
-	m_EventHandler.Register("FColorWidget:OnColorChanged", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnColorChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -655,6 +688,20 @@ FPropertyWidgetColor::FPropertyWidgetColor()
 // ----------------------------------------------------------------
 FPropertyWidgetColor::~FPropertyWidgetColor()
 {
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetColor::Construct()
+{
+	LSuperClass::Construct();
+
+	m_ColorWidget = New<FColorWidget>();
+	m_ColorWidget->SetStyle("FPROPERTYWIDGET.VALUE");
+
+	m_EventHandler.Register("FColorWidget:OnColorChanged", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnColorChanged>(this));
 }
 
 // ----------------------------------------------------------------

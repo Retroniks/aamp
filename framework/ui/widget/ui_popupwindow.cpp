@@ -30,9 +30,9 @@ FPopupWindow::~FPopupWindow()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPopupWindow::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FPopupWindow::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	//m_Caption = Properties.GetValue<FString>("CAPTION", "<Window>");
@@ -77,7 +77,7 @@ void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 // Function:	OnRemoved
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::OnRemoved(FUserInterface*)
+void FPopupWindow::OnRemoved()
 {
 	CloseWindow(RETURNCODE_REMOVED);
 }

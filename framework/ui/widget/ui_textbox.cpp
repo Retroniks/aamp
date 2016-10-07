@@ -31,9 +31,9 @@ FTextBox::FTextBox()
 // Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTextBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool FTextBox::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Setup(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	const char* ppTextBoxFlagStrings[] = { "readonly", "multiline", "compact", nullptr };
@@ -47,12 +47,12 @@ bool FTextBox::Setup(FUserInterface* pUI, const FPropertyMapStringKey& Propertie
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FTextBox::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
