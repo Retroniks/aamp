@@ -15,7 +15,7 @@
 	"VUMeter":				vec4 "246, 150, 0, 255",
 	"Row":					vec4 "128, 128, 128, 255",
 	"RowLight":				vec4 "224, 224, 224, 255",
-	"RowPlaying":			vec4 "246, 180, 0, 255"
+	"RowPlaying":			vec4 "250, 180, 0, 255"
 },
 
 // Font data
@@ -24,6 +24,11 @@
 	"Default":
 	{
 		"Filename": "ui/font/segoeui.ttf",
+		"Size": int "12"
+	},
+	"Bold":
+	{
+		"Filename": "ui/font/segoeuib.ttf",
 		"Size": int "12"
 	},
 	"FixedSys":
@@ -306,6 +311,19 @@
 	},
 
 	//
+	// Playlist
+	//
+	"Playlist.Item":
+	{
+	},
+	"Playlist.Item.Playing":
+	{
+		"Font": "Bold",
+		"Brush": "Playlist.Playing",
+		"Padding": "4, 0, 0, 0"
+	},
+
+	//
 	// Channel View
 	//
 	"AChannelView":
@@ -363,14 +381,14 @@
 	{
 		"Bitmap": "ui/texture/selection.png",
 		"Type": "box",
-		"Color": vec4 "0.25, 0.5, 1, 0.5",
+		"Color": vec4 "0.25, 0.5, 1, 0.25",
 		"Margin": int "4"
 	},
 	"Selection.Inactive":
 	{
 		"Bitmap": "ui/texture/selection.png",
 		"Type": "box",
-		"Color": vec4 "0.25, 0.5, 1, 0.25",
+		"Color": vec4 "0.25, 0.5, 1, 0.1",
 		"Margin": int "4"
 	},
 
@@ -535,6 +553,15 @@
 	{
 		"Bitmap": "ui/texture/icon_file.png",
 		"Type": "unscaled"
+	},
+
+	// AAMP brushes
+	"Playlist.Playing":
+	{
+		"Bitmap": "ui/texture/selection.png",
+		"Type": "box",
+		"Color": vec4 "1, 1, 1, 0.05",
+		"Margin": int "4"
 	},
 	"Icon.Starred":
 	{

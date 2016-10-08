@@ -13,12 +13,12 @@
 F_CLASS_REGISTER(APreferences);
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool APreferences::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_EventHandler.Register("Preferences:Changed", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_PropertyChanged>(this));

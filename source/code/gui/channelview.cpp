@@ -103,27 +103,27 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 
 	for (int i = -1; i < pPlayer->GetNumChannels(); i++)
 	{
-		FSharedPtr<AChannelWidget> ChannelWidget = FClassFactory::Create<AChannelWidget>();
+		FSharedPtr<AChannelWidget> ChannelWidget = New<AChannelWidget>();
 		ChannelWidget->Initialize(this, i);
 		AddChild(ChannelWidget);
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	OnArrange
+// Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelView::OnArrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+void AChannelView::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	if (m_pPlayer && m_pPlayer->IsPlaying())
-		LSuperClass::OnArrange(pStyleSheet, pTextProcessor);
+		LSuperClass::Arrange(pStyleSheet, pTextProcessor);
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelView::OnPaint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvasRect&, int PaintFlags) const
+void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvasRect&, int PaintFlags) const
 {
 	if (m_pPlayer)
 	{
@@ -165,10 +165,10 @@ void AChannelWidget::Initialize(const AChannelView* pView, int iChannel)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnPaint
+// Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelWidget::OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const int FontSize = pFont->GetSize();

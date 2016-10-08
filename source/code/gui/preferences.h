@@ -18,7 +18,7 @@ class APreferences : public FListView
 	F_CLASS_DECLARE(APreferences, FListView);
 
 public:
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 private:

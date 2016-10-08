@@ -30,8 +30,8 @@ public:
 	AMainFrame();
 	~AMainFrame();
 
-	virtual bool Construct(FUserInterface* pUI, const FPropertyMapStringKey&) override;
-	virtual void OnUpdate(const FStepInfo&);
+	virtual bool Setup(const FPropertyMapStringKey&) override;
+	virtual void Update(const FStepInfo&);
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 

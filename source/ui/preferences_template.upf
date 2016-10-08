@@ -16,6 +16,27 @@ sequential:
 		]
 	}
 },
+// Mixing
+sequential:
+{
+	"Key": "Mixing"
+},
+sequential:
+{
+	"Key": "Headroom",
+	"Value": int "1",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"3 dB",
+			"6 dB",
+			"9 dB",
+			"12 dB"
+		]
+	}
+},
 // Replayer
 sequential:
 {
@@ -41,26 +62,5 @@ sequential:
 		"Type": "Clamp",
 		"Min": int "0",
 		"Max": int "100"
-	}
-},
-// Mixer
-sequential:
-{
-	"Key": "Mixer"
-},
-sequential:
-{
-	"Key": "Headroom",
-	"Value": int "1",
-
-	"Widget":
-	{
-		"Type": "ComboBox",
-		"Values": [
-			"3 dB",
-			"6 dB",
-			"9 dB",
-			"12 dB"
-		]
 	}
 }

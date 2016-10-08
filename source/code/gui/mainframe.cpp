@@ -62,9 +62,9 @@ public:
 		return LSuperClass::OnKeyboardScanCode(State, Event, ScanCode);
 	}
 
-	void OnPaint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+	void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 	{
-		LSuperClass::OnPaint(pStyleSheet, pCanvas, Rect, PaintFlags);
+		LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
@@ -163,12 +163,12 @@ AMainFrame::~AMainFrame()
 }
 
 // ----------------------------------------------------------------
-// Function:	Construct
+// Function:	Setup
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
+bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 {
-	if (!LSuperClass::Construct(pUI, Properties))
+	if (!LSuperClass::Setup(Properties))
 		return false;
 
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
@@ -191,10 +191,10 @@ bool AMainFrame::Construct(FUserInterface* pUI, const FPropertyMapStringKey& Pro
 }
 
 // ----------------------------------------------------------------
-// Function:	OnUpdate
+// Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::OnUpdate(const FStepInfo&)
+void AMainFrame::Update(const FStepInfo&)
 {
 	if (m_bPlaying && !m_Player->IsPlaying())
 	{
@@ -288,7 +288,7 @@ void AMainFrame::RefreshSongWidgets()
 	m_InstrumentsWidget->ClearList();
 	for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
 	{
-		FSharedPtr<FIconStringListWidget> Item = FClassFactory::Create<FIconStringListWidget>();
+		FSharedPtr<FIconStringListWidget> Item = New<FIconStringListWidget>();
 		Item->SetText(FStringFormat("%.2X: ", i) + m_Info.m_InstrumentNames[i]);
 		Item->SetStyle("MAINFRAME.INSTRUMENTNAME");
 		m_InstrumentsWidget->AddListItem(Item);
@@ -318,6 +318,8 @@ void AMainFrame::RefreshPlaylistWidget()
 
 	// Add songs
 	const int nSongs = m_Playlist.GetNum();
+	const int iPlaying = m_Playlist.GetPlaying();
+
 	for (int i = 0; i < nSongs; i++)
 	{
 		FPath Filename = m_Playlist.GetSong(i).GetFilename();
@@ -327,7 +329,7 @@ void AMainFrame::RefreshPlaylistWidget()
 		Filename.StripFileExtension();
 
 		// Create item
-		FSharedPtr<APlaylistSongWidget> Item = FClassFactory::Create<APlaylistSongWidget>();
+		FSharedPtr<APlaylistSongWidget> Item = New<APlaylistSongWidget>();
 		Item->m_Text = Filename;
 		Item->m_iOrder = i;
 		Item->m_iSong = m_Playlist.GetSongIndex(i);
@@ -343,6 +345,12 @@ void AMainFrame::RefreshPlaylistWidget()
 			Item->m_FormatIcon = "ICON.XM";
 		if (m_Playlist.IsStarredSong(i))
 			Item->m_AdditionalIcon = "ICON.STARRED";
+
+		// Set style
+		if (i == iPlaying)
+			Item->SetStyle("PLAYLIST.ITEM.PLAYING");
+		else
+			Item->SetStyle("PLAYLIST.ITEM");
 
 		// Add item
 		m_PlaylistWidget->AddListItem(Item);
@@ -389,6 +397,12 @@ void AMainFrame::Play()
 void AMainFrame::Stop()
 {
 	GetUserInterface()->LockMutex();
+
+	if (m_Playlist.GetPlaying() != -1)
+	{
+		FSharedPtr<APlaylistSongWidget> Item = m_PlaylistWidget->GetListItem(m_Playlist.GetPlaying());
+		Item->SetStyle("PLAYLIST.ITEM");
+	}
 
 	// Stop audio
 	m_AudioDriver->Stop();
@@ -556,17 +570,22 @@ bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<F
 // ----------------------------------------------------------------
 bool AMainFrame::Event_FilterClear(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
-	m_PlaylistFilterWidget->SetText("");
-	m_Playlist.Filter("");
-
-	RefreshPlaylistWidget();
-
-	const auto FirstSelected = m_PlaylistSelectionGroup->GetFirstSelected();
-	if (FirstSelected)
+	if (m_PlaylistFilterWidget->GetText().IsNonEmpty())
 	{
-		m_PlaylistWidget->ScrollTo(FirstSelected);
-		pUI->SetFocusedWidget(FirstSelected);
+		m_PlaylistFilterWidget->SetText("");
+		m_Playlist.Filter("");
+
+		RefreshPlaylistWidget();
+
+		const auto FirstSelected = m_PlaylistSelectionGroup->GetFirstSelected();
+		if (FirstSelected)
+		{
+			m_PlaylistWidget->ScrollTo(FirstSelected);
+			pUI->SetFocusedWidget(FirstSelected);
+		}
 	}
+	else
+		m_PlaylistSelectionGroup->SelectNone(false);
 
 	return true;
 }
@@ -613,15 +632,27 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	const FSharedPtr<APlaylistSongWidget>& Selected = m_PlaylistSelectionGroup->GetFirstSelected();
+	FSharedPtr<APlaylistSongWidget> Selected = m_PlaylistSelectionGroup->GetFirstSelected();
+
+	if (!Selected && m_PlaylistWidget->GetNumListItems() > 0)
+		Selected = m_PlaylistWidget->GetListItem(0);
+
 	if (Selected)
 	{
-		const int iOrder = Selected->m_iOrder;
+		if (m_Playlist.GetPlaying() != -1)
+		{
+			FSharedPtr<APlaylistSongWidget> Item = m_PlaylistWidget->GetListItem(m_Playlist.GetPlaying());
+			Item->SetStyle("PLAYLIST.ITEM");
+		}
 
-		m_Playlist.SetPlaying(iOrder);
+		m_Playlist.SetPlaying(Selected->m_iOrder);
 
 		Play();
+
+		Selected->SetStyle("PLAYLIST.ITEM.PLAYING");
 	}
+
+	m_PlaylistSelectionGroup->SelectNone(false);
 
 	return true;
 }
@@ -655,7 +686,15 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 	if (m_Player->IsPlaying())
 	{
 		m_bStarred = m_Playlist.StarPlaying();
-		RefreshPlaylistWidget();
+
+		FSharedPtr<APlaylistSongWidget> Item = m_PlaylistWidget->GetListItem(m_Playlist.GetPlaying());
+		if (m_bStarred)
+			Item->m_AdditionalIcon = "ICON.STARRED";
+		else
+			Item->m_AdditionalIcon = "";
+
+		Item->Repaint();
 	}
+
 	return true;
 }
