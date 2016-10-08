@@ -98,8 +98,10 @@ void FCompoundWidgetSingle::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) c
 // ----------------------------------------------------------------
 void FCompoundWidgetSingle::SetChild(const FSharedPtr<FWidget>& Widget)
 {
+	if (Widget)
+		Widget->SetParent(this);
+
 	m_Child = Widget;
-	m_Child->SetParent(this);
 
 	Rearrange();
 }

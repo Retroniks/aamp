@@ -67,7 +67,7 @@ void FArrangedWidget::ArrangeRoot(const FStyleSheet* pStyleSheet, FTextProcessor
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect)
 {
-	F_ASSERT(Child != nullptr && Child->GetParent() == m_pWidget);
+	F_ASSERT(Child != nullptr && Child->GetThis() != nullptr && Child->GetUserInterface() != nullptr && Child->GetParent() == m_pWidget);
 
 	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
@@ -487,7 +487,7 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // Function:	New
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::New(const FString& ClassName)
+FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName)
 {
 	F_ASSERT(GetThis() != nullptr && GetUserInterface() != nullptr);
 
@@ -503,7 +503,7 @@ FSharedPtr<FWidget> FWidget::New(const FString& ClassName)
 // Function:	New
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::New(const FString& ClassName, FUserInterface* pUserInterface)
+FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName, FUserInterface* pUserInterface)
 {
 	F_ASSERT(pUserInterface != nullptr);
 

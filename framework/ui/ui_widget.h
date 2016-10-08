@@ -220,9 +220,9 @@ public:
 	static FSharedPtr<FWidget> CreateFromLayout(FUserInterface* pUI, const FPropertyMapStringKey& PropertyTree);
 
 	// Create new widget from string
-	FSharedPtr<FWidget> New(const FString& ClassName);
+	FSharedPtr<FWidget> New(const FStringHash& ClassName);
 	// Create new widget from string
-	static FSharedPtr<FWidget> New(const FString& ClassName, FUserInterface* pUserInterface);
+	static FSharedPtr<FWidget> New(const FStringHash& ClassName, FUserInterface* pUserInterface);
 	// Create new widget from type
 	template <typename T> FSharedPtr<T> New();
 	// Create new widget from type
