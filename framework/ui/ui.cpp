@@ -680,34 +680,20 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, const FSharedPtr<FWidget>& OldHoveredWidget, const FSharedPtr<FWidget>& NewHoveredWidget)
 {
-	if (OldHoveredWidget)
+	FSharedPtr<FWidget> Widget;
+
+	Widget = OldHoveredWidget;
+	while (Widget && (!NewHoveredWidget || !NewHoveredWidget->FindParent(Widget)))
 	{
-		// OnMouseLeave
-		OldHoveredWidget->OnMouseLeave(InputState);
-	}
-	if (NewHoveredWidget)
-	{
-		// OnMouseEnter
-		NewHoveredWidget->OnMouseEnter(InputState);
+		Widget->OnMouseLeave(InputState);
+		Widget = Widget->GetParent();
 	}
 
-	if (OldHoveredWidget && NewHoveredWidget)
+	Widget = NewHoveredWidget;
+	while (Widget && (!OldHoveredWidget || !OldHoveredWidget->FindParent(Widget)))
 	{
-		FSharedPtr<FWidget> Parent;
-
-		Parent = OldHoveredWidget->GetParent();
-		while (Parent && !NewHoveredWidget->FindParent(Parent))
-		{
-			Parent->OnMouseLeave(InputState);
-			Parent = Parent->GetParent();
-		}
-
-		Parent = NewHoveredWidget->GetParent();
-		while (Parent && !OldHoveredWidget->FindParent(Parent))
-		{
-			Parent->OnMouseEnter(InputState);
-			Parent = Parent->GetParent();
-		}
+		Widget->OnMouseEnter(InputState);
+		Widget = Widget->GetParent();
 	}
 
 	m_DoubleClickTimer = 0.0f;
