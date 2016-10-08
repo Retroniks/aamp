@@ -209,7 +209,7 @@ bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetE
 			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(GetChild(iChild - 1));
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI, SelectEvent->GetMode());
+				NewSelected->Select(SelectEvent->GetMode());
 				ScrollTo(iChild - 1);
 			}
 
@@ -237,7 +237,7 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(GetChild(iChild + 1));
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI, SelectEvent->GetMode());
+				NewSelected->Select(SelectEvent->GetMode());
 				ScrollTo(iChild + 1);
 			}
 
@@ -261,7 +261,7 @@ bool FStackLayout::Event_SelectFirst(FUserInterface* pUI, const FSharedPtr<FWidg
 
 		if (NewSelected)
 		{
-			NewSelected->Select(pUI, SelectEvent->GetMode());
+			NewSelected->Select(SelectEvent->GetMode());
 			ScrollTo(0);
 		}
 
@@ -286,7 +286,7 @@ bool FStackLayout::Event_SelectLast(FUserInterface* pUI, const FSharedPtr<FWidge
 
 		if (NewSelected)
 		{
-			NewSelected->Select(pUI, SelectEvent->GetMode());
+			NewSelected->Select(SelectEvent->GetMode());
 			ScrollTo(iLast);
 		}
 
@@ -329,7 +329,7 @@ bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidg
 			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(m_Children[iSelect]);
 			if (Selectable)
 			{
-				Selectable->Select(pUI, Mode);
+				Selectable->Select(Mode);
 				Mode = F_WIDGET_SELECT_MODE_MULTI;
 			}
 		}

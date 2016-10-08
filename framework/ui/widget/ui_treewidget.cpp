@@ -50,7 +50,7 @@ bool FTreeWidgetState::OnMouseClick(const FInputState&, int Button)
 	if (!m_bExpanded)
 	{
 		// Don't keep widgets selected in collapsed position
-		m_pTreeWidget->DeselectChildren(GetUserInterface());
+		m_pTreeWidget->DeselectChildren();
 	}
 
 	return true;
@@ -291,7 +291,7 @@ bool FTreeWidget::ExpandTo(const FSharedPtr<FWidget>& Widget)
 // Function:	DeselectChildren
 // Description: N/A
 // ----------------------------------------------------------------
-void FTreeWidget::DeselectChildren(FUserInterface* pUI)
+void FTreeWidget::DeselectChildren()
 {
 	for (int i = 0; i < m_Children.GetNum(); i++)
 	{
@@ -299,13 +299,13 @@ void FTreeWidget::DeselectChildren(FUserInterface* pUI)
 		{
 			// Child is a subtree, recurse into it
 			FTreeWidget* pTreeWidget = FSafeCast<FTreeWidget>(m_Children[i].GetPtr());
-			pTreeWidget->DeselectChildren(pUI);
+			pTreeWidget->DeselectChildren();
 
 			// Deselect this level widget
-			FSelectableWidget::Select(pUI, pTreeWidget->GetRootWidget(), F_WIDGET_SELECT_MODE_REMOVE);
+			FSelectableWidget::Select(pTreeWidget->GetRootWidget(), F_WIDGET_SELECT_MODE_REMOVE);
 		}
 		else
-			FSelectableWidget::Select(pUI, m_Children[i], F_WIDGET_SELECT_MODE_REMOVE);
+			FSelectableWidget::Select(m_Children[i], F_WIDGET_SELECT_MODE_REMOVE);
 	}
 }
 
@@ -373,7 +373,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(FlattenedList[i - 1]);
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI, SelectEvent->GetMode());
+				NewSelected->Select(SelectEvent->GetMode());
 				return true;
 			}
 		}
@@ -402,7 +402,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 			FSharedPtr<FSelectableWidget> NewSelected = FDynamicCast<FSelectableWidget>(FlattenedList[i + 1]);
 			if (NewSelected)
 			{
-				NewSelected->Select(pUI, SelectEvent->GetMode());
+				NewSelected->Select(SelectEvent->GetMode());
 				return true;
 			}
 		}
@@ -438,7 +438,7 @@ bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidget
 
 			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(Root);
 			if (Selectable)
-				Selectable->Select(pUI, SelectEvent->GetMode());
+				Selectable->Select(SelectEvent->GetMode());
 		}
 	}
 
@@ -505,7 +505,7 @@ bool FTreeWidget::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidge
 			FSharedPtr<FSelectableWidget> Selectable = FDynamicCast<FSelectableWidget>(FlatArray[i]);
 			if (Selectable)
 			{
-				Selectable->Select(pUI, Mode);
+				Selectable->Select(Mode);
 				Mode = F_WIDGET_SELECT_MODE_MULTI;
 			}
 		}

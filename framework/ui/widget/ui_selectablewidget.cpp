@@ -24,7 +24,7 @@ FStringHash FSelectableWidget::m_SelectRangeEvent	= "SelectableWidget:SelectRang
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 {
-	SelectFromMouseEvent(GetUserInterface(), InputState);
+	SelectFromMouseEvent(InputState);
 	return false;
 }
 
@@ -41,7 +41,7 @@ bool FSelectableWidget::OnMouseRelease(const FInputState& InputState, int Button
 // Function:	Select
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::Select(FUserInterface* pUI, FWidgetSelectMode Mode)
+void FSelectableWidget::Select(FWidgetSelectMode Mode)
 {
 	InvokeEvent(m_SelectEvent, new FWidgetEvent_Select(Mode));
 }
@@ -111,11 +111,11 @@ void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* 
 // Function:	SelectFromMouseEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::SelectFromMouseEvent(FUserInterface* pUI, const FInputState& InputState)
+void FSelectableWidget::SelectFromMouseEvent(const FInputState& InputState)
 {
 	if (CheckMultiSelectModifier(InputState, true))
 	{
-		FSharedPtr<FSelectableWidget> From = FSafeCast<FSelectableWidget>(pUI->GetPreviousFocusedWidget());
+		FSharedPtr<FSelectableWidget> From = FSafeCast<FSelectableWidget>(GetUserInterface()->GetPreviousFocusedWidget());
 		FSharedPtr<FSelectableWidget> To = GetThis();
 
 		// Select a range
@@ -127,7 +127,7 @@ void FSelectableWidget::SelectFromMouseEvent(FUserInterface* pUI, const FInputSt
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, false);
 		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
 
-		Select(pUI, Mode);
+		Select(Mode);
 	}
 }
 
@@ -148,11 +148,11 @@ void FSelectableWidget::SetSelectedFlag(bool bSelected)
 // Function:	Select
 // Description: N/A
 // ----------------------------------------------------------------
-void FSelectableWidget::Select(FUserInterface* pUI, FWidget* pWidget, FWidgetSelectMode Mode)
+void FSelectableWidget::Select(FWidget* pWidget, FWidgetSelectMode Mode)
 {
 	if (pWidget->IsClass<FSelectableWidget>())
 	{
-		static_cast<FSelectableWidget*>(pWidget)->Select(pUI, Mode);
+		static_cast<FSelectableWidget*>(pWidget)->Select(Mode);
 	}
 }
 

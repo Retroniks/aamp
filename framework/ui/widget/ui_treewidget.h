@@ -78,7 +78,7 @@ public:
 	// Expand from root to the specified widget. Returns true if successful
 	bool ExpandTo(const FSharedPtr<FWidget>& Widget);
 	// Deselect all children
-	void DeselectChildren(FUserInterface*);
+	void DeselectChildren();
 
 	// Set root widget
 	void SetRootWidget(const FSharedPtr<FWidget>& Widget);

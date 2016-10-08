@@ -830,7 +830,7 @@ void FUserInterface::HandleDrop()
 		for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 		{
 			// De-select
-			FSelectableWidget::Select(this, m_DragWidgets[i], F_WIDGET_SELECT_MODE_REMOVE);
+			FSelectableWidget::Select(m_DragWidgets[i], F_WIDGET_SELECT_MODE_REMOVE);
 
 			// Drop
 			const ivec2 DropPosition = HoveredWidget->GetArranged().GetLocalPosition(m_MousePosition);

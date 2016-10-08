@@ -71,7 +71,7 @@ public:
 	virtual void OnDeselect(class FSelectableWidgetGroup*) { }
 
 	// Selects this widget
-	void Select(FUserInterface*, FWidgetSelectMode);
+	void Select(FWidgetSelectMode);
 	// Returns true if selected
 	bool IsSelected() const { return m_bSelected; }
 
@@ -81,7 +81,7 @@ public:
 	const FWeakPtr<FClass>& GetUserData() const { return m_UserData; }
 
 	// Selects this widget
-	static void Select(FUserInterface*, FWidget*, FWidgetSelectMode);
+	static void Select(FWidget*, FWidgetSelectMode);
 	// Returns true if multi-select is considered on
 	static bool CheckMultiSelectModifier(const FInputState&, bool bSelectRange);
 
@@ -106,7 +106,7 @@ protected:
 	// Paint selection
 	void PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Use by mouse click and release events
-	void SelectFromMouseEvent(FUserInterface*, const FInputState&);
+	void SelectFromMouseEvent(const FInputState&);
 	// Sets the selected status flag
 	void SetSelectedFlag(bool bSelected);
 
