@@ -618,10 +618,13 @@ const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path) cons
 template <typename TKey>
 void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey> &Other)
 {
-	Clear();
+	if (this != &Other)
+	{
+		Clear();
 
-	for (auto It = Other.GetIterator(); It; ++It)
-		SetValue(It.GetKey(), It->Clone());
+		for (auto It = Other.GetIterator(); It; ++It)
+			SetValue(It.GetKey(), It->Clone());
+	}
 }
 
 // ----------------------------------------------------------------

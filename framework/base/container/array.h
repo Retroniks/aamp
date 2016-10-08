@@ -718,11 +718,14 @@ const T& FArray<T, TMemCopy>::operator [] (int i) const
 template <typename T, bool TMemCopy>
 void FArray<T, TMemCopy>::operator = (const FArray<T, TMemCopy>& v)
 {
-	Clear();
-	InternalAllocate(v.m_Num);
+	if (this != &v)
+	{
+		Clear();
+		InternalAllocate(v.m_Num);
 
-	m_Num = v.m_Num;
-	ConstructRange(m_pData, 0, m_Num, v.m_pData);
+		m_Num = v.m_Num;
+		ConstructRange(m_pData, 0, m_Num, v.m_pData);
+	}
 }
 
 // ----------------------------------------------------------------

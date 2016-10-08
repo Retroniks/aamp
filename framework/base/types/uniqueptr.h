@@ -93,6 +93,9 @@ T* FUniquePtr<T, TDeleter>::Release()
 template <typename T, typename TDeleter>
 void FUniquePtr<T, TDeleter>::operator = (FUniquePtr<T, TDeleter>&& rOther)
 {
-	Reset(rOther.m_pPtr);
-	rOther.m_pPtr = nullptr; 
+	if (this != &rOther)
+	{
+		Reset(rOther.m_pPtr);
+		rOther.m_pPtr = nullptr;
+	}
 }

@@ -503,14 +503,17 @@ void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel) const
 // ----------------------------------------------------------------
 void FBitmap::operator = (const FBitmap& Bitmap)
 {
-	Destroy();
-
-	if (Bitmap.GetDataPtr())
+	if (this != &Bitmap)
 	{
-		Create(Bitmap.GetFormat(), Bitmap.GetWidth(), Bitmap.GetHeight());
-		SetPalette(Bitmap.GetPalette());
+		Destroy();
 
-		FMemory::Copy(m_pData, Bitmap.GetDataPtr(), Bitmap.GetDataSize());
+		if (Bitmap.GetDataPtr())
+		{
+			Create(Bitmap.GetFormat(), Bitmap.GetWidth(), Bitmap.GetHeight());
+			SetPalette(Bitmap.GetPalette());
+
+			FMemory::Copy(m_pData, Bitmap.GetDataPtr(), Bitmap.GetDataSize());
+		}
 	}
 }
 

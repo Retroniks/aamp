@@ -100,8 +100,11 @@ bool FBitArray::GetBit(uint iBit) const
 // ----------------------------------------------------------------
 void FBitArray::operator = (const FBitArray& Other)
 {
-	SetNum(Other.GetNum());
-	FMemory::Copy(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
+	if (this != &Other)
+	{
+		SetNum(Other.GetNum());
+		FMemory::Copy(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
+	}
 }
 
 // ----------------------------------------------------------------

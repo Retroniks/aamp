@@ -660,39 +660,42 @@ FProperty::LType FProperty::GetTypeFromString(const FString& TypeName)
 // ----------------------------------------------------------------
 void FProperty::operator = (const FProperty& Other)
 {
-	switch (Other.m_Type)
+	if (this != &Other)
 	{
-		case T_UNASSIGNED:
-			break;
-		case T_BOOL:
-			SetValue(Other.m_Value_Bool);
-			break;
-		case T_INT32:
-			SetValue(Other.m_Value_Int32);
-			break;
-		case T_INT64:
-			SetValue(Other.m_Value_Int64);
-			break;
-		case T_FLOAT32:
-			SetValue(Other.m_Value_Float);
-			break;
-		case T_VEC2:
-			SetValue(vec2(Other.m_Value_Vec2[0], Other.m_Value_Vec2[1]));
-			break;
-		case T_VEC3:
-			SetValue(vec3(Other.m_Value_Vec3[0], Other.m_Value_Vec3[1], Other.m_Value_Vec3[2]));
-			break;
-		case T_VEC4:
-			SetValue(vec4(Other.m_Value_Vec4[0], Other.m_Value_Vec4[1], Other.m_Value_Vec4[2], Other.m_Value_Vec4[3]));
-			break;
-		case T_MAT4:
-			SetValue(mat4(Other.m_Value_Mat4));
-			break;
-		case T_STRING:
-			SetValue(Other.m_Value_pString);
-			break;
-		default:
-			F_BREAKPOINT;
+		switch (Other.m_Type)
+		{
+			case T_UNASSIGNED:
+				break;
+			case T_BOOL:
+				SetValue(Other.m_Value_Bool);
+				break;
+			case T_INT32:
+				SetValue(Other.m_Value_Int32);
+				break;
+			case T_INT64:
+				SetValue(Other.m_Value_Int64);
+				break;
+			case T_FLOAT32:
+				SetValue(Other.m_Value_Float);
+				break;
+			case T_VEC2:
+				SetValue(vec2(Other.m_Value_Vec2[0], Other.m_Value_Vec2[1]));
+				break;
+			case T_VEC3:
+				SetValue(vec3(Other.m_Value_Vec3[0], Other.m_Value_Vec3[1], Other.m_Value_Vec3[2]));
+				break;
+			case T_VEC4:
+				SetValue(vec4(Other.m_Value_Vec4[0], Other.m_Value_Vec4[1], Other.m_Value_Vec4[2], Other.m_Value_Vec4[3]));
+				break;
+			case T_MAT4:
+				SetValue(mat4(Other.m_Value_Mat4));
+				break;
+			case T_STRING:
+				SetValue(Other.m_Value_pString);
+				break;
+			default:
+				F_BREAKPOINT;
+		}
 	}
 }
 
