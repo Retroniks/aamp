@@ -419,9 +419,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 {
 	F_ASSERT(ParamsIn.m_Layer != nullptr);
 
-	const auto& Layout = pUI->GetLayout("ui_diskbrowser");
-
-	FSharedPtr<FDiskBrowser> DiskBrowser = CreateFromLayout(pUI, Layout);
+	FSharedPtr<FDiskBrowser> DiskBrowser = pUI->InstanceLayout("ui_diskbrowser");
 	return DiskBrowser->OpenHelper(pUI, ParamsIn, rParamsOut);
 }
 

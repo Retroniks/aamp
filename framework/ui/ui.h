@@ -53,8 +53,12 @@ public:
 
 	// Load a layout file
 	bool LoadLayout(const FString& Filename);
-	// Returns a loaded layout
-	const FPropertyMapStringKey& GetLayout(const FStringHash& Name) const;
+	// Instance a previously loaded layout
+	FSharedPtr<FWidget> InstanceLayout(const FStringHash& Name);
+	// Instance a layout from memory
+	FSharedPtr<FWidget> InstanceLayout(const FPropertyMapStringKey& Layout);
+	// Instance a layout from disk
+	FSharedPtr<FWidget> InstanceLayoutFile(const FString& Filename);
 
 	// Lock focus to the specified widget
 	void LockFocus(const FSharedPtr<FWidget>& Widget);

@@ -568,6 +568,5 @@ bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEv
 // ----------------------------------------------------------------
 FSharedPtr<FColorPicker> FColorPicker::New(FUserInterface* pUI)
 {
-	const auto& Layout = pUI->GetLayout("ui_colorpicker");
-	return CreateFromLayout(pUI, Layout);
+	return pUI->InstanceLayout("ui_colorpicker");
 }

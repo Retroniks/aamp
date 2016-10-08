@@ -214,11 +214,6 @@ public:
 	// Returns the input rectangle but with padding subtracted
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;
 
-	// Create widgets from a markup file
-	static FSharedPtr<FWidget> CreateFromLayoutFile(FUserInterface* pUI, const FString& Filename);
-	// Create widgets from markup properties
-	static FSharedPtr<FWidget> CreateFromLayout(FUserInterface* pUI, const FPropertyMapStringKey& PropertyTree);
-
 	// Create new widget from string
 	FSharedPtr<FWidget> New(const FStringHash& ClassName);
 	// Create new widget from string

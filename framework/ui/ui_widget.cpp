@@ -404,48 +404,6 @@ FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanva
 }
 
 // ----------------------------------------------------------------
-// Function:	CreateFromLayoutFile
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::CreateFromLayoutFile(FUserInterface* pUI, const FString& Filename)
-{
-	FPropertyMapStringKey Properties;
-
-	if (FPropertyUtil::ParseText(Filename, Properties))
-	{
-		// Create widgets
-		FSharedPtr<FWidget> Widget = CreateFromLayout(pUI, Properties);
-		return Widget;
-	}
-
-	return nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateFromLayout
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::CreateFromLayout(FUserInterface* pUI, const FPropertyMapStringKey& Properties)
-{
-	FString ClassName;
-	FSharedPtr<FWidget> Widget;
-
-	if (Properties.GetPropertyValue("CLASSNAME", ClassName))
-	{
-		// Create class
-		Widget = FWidget::New(ClassName, pUI);
-
-		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
-
-		// Setup widget
-		if (!Widget->Setup(Properties))
-			Widget.Reset(); // Failed
-	}
-
-	return Widget;
-}
-
-// ----------------------------------------------------------------
 // Function:	Align
 // Description: N/A
 // ----------------------------------------------------------------

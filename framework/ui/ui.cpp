@@ -418,14 +418,54 @@ bool FUserInterface::LoadLayout(const FString& Filename)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetLayout
+// Function:	InstanceLayout
 // Description: N/A
 // ----------------------------------------------------------------
-const FPropertyMapStringKey& FUserInterface::GetLayout(const FStringHash& Name) const
+FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FStringHash& Name)
 {
 	auto It = m_Layouts.Find(Name);
-	F_ASSERT2(It.IsValid(), "Layout was not found");
-	return *It;
+	if (It.IsValid())
+		return InstanceLayout(*It);
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	InstanceLayout
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& Layout)
+{
+	FString ClassName;
+	FSharedPtr<FWidget> Widget;
+
+	if (Layout.GetPropertyValue("CLASSNAME", ClassName))
+	{
+		// Create class
+		Widget = FWidget::New(ClassName, this);
+
+		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
+
+		// Setup widget
+		if (!Widget->Setup(Layout))
+			Widget.Reset(); // Failed
+	}
+
+	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	InstanceLayoutFile
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::InstanceLayoutFile(const FString& Filename)
+{
+	FPropertyMapStringKey Properties;
+
+	if (FPropertyUtil::ParseText(Filename, Properties))
+		return InstanceLayout(Properties);
+
+	return nullptr;
 }
 
 // ----------------------------------------------------------------

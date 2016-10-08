@@ -140,7 +140,7 @@ bool FMenu::Event_OnAny(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Eve
 FSharedPtr<FMenu> FMenu::New(FUserInterface* pUI, const FStringHash& MenuName)
 {
 	FSharedPtr<FMenu> Menu = FWidget::New<FMenu>(pUI);
-	Menu->SetChild(CreateFromLayout(pUI, pUI->GetLayout(MenuName)));
+	Menu->SetChild(pUI->InstanceLayout(MenuName));
 	return Menu;
 }
 

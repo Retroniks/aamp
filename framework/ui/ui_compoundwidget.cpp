@@ -6,6 +6,7 @@
 
 #include <framework/base/container/propertyutil.h>
 #include "ui_compoundwidget.h"
+#include "ui.h"
 
 // ----------------------------------------------------------------
 // Function:	Setup
@@ -23,7 +24,7 @@ bool FCompoundWidget::Setup(const FPropertyMapStringKey& Properties)
 			if (It->IsMap())
 			{
 				const auto& Map = It->GetMap();
-				auto Widget = FWidget::CreateFromLayout(GetUserInterface(), Map);
+				auto Widget = GetUserInterface()->InstanceLayout(Map);
 
 				if (Widget)
 					AddChildFromProperties(Widget, Map);
