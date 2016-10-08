@@ -60,7 +60,9 @@ void FListView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 void FListView::Rearrange(bool bRepaint)
 {
 	LSuperClass::Rearrange(bRepaint);
-	m_StackLayout->Rearrange();
+
+	if (m_StackLayout)
+		m_StackLayout->Rearrange();
 }
 
 // ----------------------------------------------------------------
