@@ -310,6 +310,19 @@ FSharedPtr<FWidget> FWidget::FindParent(const FStringHash& Name) const
 }
 
 // ----------------------------------------------------------------
+// Function:	SetStyle
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidget::SetStyle(const FHashKey& Style)
+{
+	if (Style != m_DefaultStyleName)
+	{
+		m_DefaultStyleName = Style;
+		Rearrange();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	SetParent
 // Description: N/A
 // ----------------------------------------------------------------

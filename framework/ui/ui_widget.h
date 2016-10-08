@@ -178,7 +178,7 @@ public:
 	template <typename T> FSharedPtr<T> FindParent() const;
 
 	// Set widget style
-	void SetStyle(const FHashKey& Style) { m_DefaultStyleName = Style; }
+	void SetStyle(const FHashKey& Style);
 	// Set name
 	void SetName(const FStringHash& Name) { m_Name = Name; }
 	// Set focus event
