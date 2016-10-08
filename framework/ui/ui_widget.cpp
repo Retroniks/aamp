@@ -180,13 +180,11 @@ FWidget::~FWidget()
 }
 
 // ----------------------------------------------------------------
-// Function:	ClassConstruct
+// Function:	Construct
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::ClassConstruct(const FSharedPtr<FClass>& This)
+void FWidget::Construct()
 {
-	LSuperClass::ClassConstruct(This);
-
 	SetStyle(FString(GetClassName()));
 }
 

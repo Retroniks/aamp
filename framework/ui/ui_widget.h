@@ -108,7 +108,7 @@ public:
 	~FWidget();
 
 	// Construct widget
-	virtual void Construct() { }
+	virtual void Construct();
 	// Setup widget
 	virtual bool Setup(const FPropertyMapStringKey&);
 
@@ -219,18 +219,16 @@ public:
 	// Create widgets from markup properties
 	static FSharedPtr<FWidget> CreateFromLayout(FUserInterface* pUI, const FPropertyMapStringKey& PropertyTree);
 
-	// TBA
+	// Create new widget from string
 	FSharedPtr<FWidget> New(const FString& ClassName);
-	// TBA
+	// Create new widget from string
 	static FSharedPtr<FWidget> New(const FString& ClassName, FUserInterface* pUserInterface);
-	// TBA
+	// Create new widget from type
 	template <typename T> FSharedPtr<T> New();
-	// TBA
+	// Create new widget from type
 	template <typename T> static FSharedPtr<T> New(FUserInterface* pUserInterface);
 
 protected:
-	// Called when the FClass is instanced
-	virtual void ClassConstruct(const FSharedPtr<FClass>& This) override;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const;
 
