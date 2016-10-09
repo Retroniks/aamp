@@ -88,11 +88,12 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		}
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
-		ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet), &TextEditParams);
-		pCanvas->PopViewport();
 
 		// Keep track of text going outside the rectangle
+		const ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet), &TextEditParams);
 		m_bTextClippedLastPaint = TextMeasure.x > TextRect.GetWidth();
+
+		pCanvas->PopViewport();
 	}
 	else if (m_UsageText.IsNonEmpty())
 	{
