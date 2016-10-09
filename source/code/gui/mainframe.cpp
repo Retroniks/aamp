@@ -23,6 +23,33 @@
 F_CLASS_REGISTER(AMainFrame);
 
 // ----------------------------------------------------------------
+// Class:		AFilterTextBox
+// Description: N/A
+// ----------------------------------------------------------------
+class AFilterTextBox : public FTextBox
+{
+	F_CLASS_DECLARE(AFilterTextBox, FTextBox);
+
+public:
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override
+	{
+		LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
+
+		if (!(PaintFlags & PAINTFLAG_FOCUSED) && GetText().IsEmpty() && !m_SearchText.IsEmpty())
+		{
+			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+			const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+			const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
+
+			pCanvas->PaintText(TextRect, m_SearchText, pFont, pStyleSheet->GetColor("TEXTFILTER"), GetTextStyle(pStyleSheet));
+		}
+	}
+
+	FString m_SearchText;
+};
+F_CLASS_REGISTER(AFilterTextBox);
+
+// ----------------------------------------------------------------
 // Class:		FIconStringListWidget
 // Description: N/A
 // ----------------------------------------------------------------
@@ -38,7 +65,7 @@ public:
 		GetFlagsRef().Add(FLAG_NO_NEW_LAYER);
 	}
 
-	virtual bool OnMouseDblClick(const FInputState& InputState, int Button)
+	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button)
 	{
 		InvokeEvent("MainFrame:Play", new FWidgetEvent);
 		return true;
@@ -181,6 +208,9 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
 
+	FSharedPtr<FButton> PlayButton = FindChild("MainFrame.Play");
+	PlayButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPlaying>( GetThis() );
+
 	FSharedPtr<FButton> PauseButton = FindChild("MainFrame.Pause");
 	PauseButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPaused>( GetThis() );
 
@@ -227,6 +257,21 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 		case F_INPUT_KEY_F:
 			if (bCtrl)
 				GetUserInterface()->SetFocusedWidget(FindChild("MainFrame.PlaylistFilter"));
+			break;
+		case F_INPUT_KEY_S:
+			if (bCtrl)
+			{
+				m_Playlist.Shuffle();
+				RefreshPlaylistWidget();
+			}
+			break;
+		case F_INPUT_KEY_N:
+			if (bCtrl)
+				Next();
+			break;
+		case F_INPUT_KEY_P:
+			if (bCtrl)
+				Previous();
 			break;
 		case F_INPUT_KEY_SPACE:
 			Pause();
@@ -363,6 +408,13 @@ void AMainFrame::RefreshPlaylistWidget()
 		}
 	}
 
+	if (nSongs > 0)
+		m_PlaylistFilterWidget->m_SearchText = FStringFormat("Type to search among %s songs", FStringTools::FormatThousands(nSongs).GetPtr());
+	else
+		m_PlaylistFilterWidget->m_SearchText.Clear();
+
+	m_PlaylistFilterWidget->Repaint();
+
 	GetUserInterface()->UnlockMutex();
 }
 
@@ -435,7 +487,10 @@ void AMainFrame::Play()
 
 		const auto Item = GetPlayingListItem();
 		if (Item)
+		{
 			SetItemPlaying(Item, true);
+			m_PlaylistWidget->ScrollTo(Item);
+		}
 	}
 }
 
@@ -557,7 +612,7 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	//FPath ExePath = FSystem::GetInstance().GetInfo().m_ExeDirectoryPath;
 
 	Parameters.m_Layer = FindChild("MainFrame.LayerLayout");
-	//Parameters.m_InitialPathRelative = ;
+	Parameters.m_InitialPath = m_LastOpenPath;
 	Parameters.m_ListFileTypes.PushBack(".m3u");
 	Parameters.m_ListFileTypes.PushBack(".mod");
 	Parameters.m_ListFileTypes.PushBack(".mtm");
@@ -567,6 +622,8 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
 	{
+		m_LastOpenPath = Result.m_Path.GetDirectories();
+
 		ClearFilter();
 
 		if (Result.m_Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0)
@@ -592,6 +649,7 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 	FDiskBrowser::LOpenParamsOut Result;
 
 	Parameters.m_Layer = FindChild("MainFrame.LayerLayout");
+	Parameters.m_InitialPath = m_LastOpenPath;
 	Parameters.m_ListFileTypes.PushBack(".m3u");
 	Parameters.m_ListFileTypes.PushBack(".mod");
 	Parameters.m_ListFileTypes.PushBack(".mtm");
@@ -602,6 +660,8 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
 	{
+		m_LastOpenPath = Result.m_Path;
+
 		FPath Pattern = Result.m_Path;
 		Pattern.SetFilename("*.*");
 
@@ -688,7 +748,7 @@ bool AMainFrame::Event_FilterClear(FUserInterface* pUI, const FSharedPtr<FWidget
 // Function:	Event_FilterType
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+bool AMainFrame::Event_FilterType(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FWidgetEvent_Input> EventInput = Event;
 	const FInputEvent& InputEvent = EventInput->GetInputEvent();
@@ -716,8 +776,13 @@ bool AMainFrame::Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent
 		}
 		else if (ScanCode.IsPress() && ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
 		{
-			ClearFilter();
-			RefreshPlaylistWidget();
+			if (Filter.IsNonEmpty())
+			{
+				ClearFilter();
+				RefreshPlaylistWidget();
+			}
+			else
+				pUI->SetFocusedWidget(nullptr);
 		}
 	}
 

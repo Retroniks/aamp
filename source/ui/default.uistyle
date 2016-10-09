@@ -4,6 +4,7 @@
 "Palette":
 {
 	"TextDefault":			vec4 "240, 240, 240, 240",
+	"TextFilter":			vec4 "64, 64, 64, 255",
 	"TextDark":				vec4 "16, 16, 16, 255",
 	"TextWarning":			vec4 "255, 255, 0, 255",
 	"TextError":			vec4 "255, 0, 0, 255",

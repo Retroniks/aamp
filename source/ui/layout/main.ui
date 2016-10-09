@@ -84,7 +84,7 @@ sequential:
 
 					sequential:
 					{
-						"ClassName": "FTextBox",
+						"ClassName": "AFilterTextBox",
 						"Style": "MainFrame.PlaylistFilter",
 						"Name": "MainFrame.PlaylistFilter",
 						"TypeEvent": "MainFrame.PlaylistFilter:Type"
@@ -100,7 +100,9 @@ sequential:
 							"LayoutSlot": int "0",
 							"ClassName": "FButton",
 							"Event": "MainFrame:Play",
-							"Style": "MainFrame.Play"
+							"Style": "MainFrame.Play",
+							"Name": "MainFrame.Play",
+							"Type": "Toggle"
 						},
 						sequential:
 						{

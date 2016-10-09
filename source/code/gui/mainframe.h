@@ -17,6 +17,7 @@ class FTextBox;
 class FListView;
 class FSelectableWidgetGroup;
 class AChannelView;
+class AFilterTextBox;
 class APlaylistSongWidget;
 
 // ----------------------------------------------------------------
@@ -53,6 +54,7 @@ private:
 	void Next();
 	void Previous();
 
+	bool IsPlaying() { return m_bPlaying; }
 	bool IsPaused() { return m_bPaused; }
 	bool IsStarred() { return m_bStarred; }
 
@@ -76,7 +78,7 @@ private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
-	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
+	FSharedPtr<AFilterTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
 	FSharedPtr<FTextBox> m_ModuleNameWidget;
@@ -89,6 +91,8 @@ private:
 	FUniquePtr<FModuleAudioPlayer> m_Player;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
+
+	FPath m_LastOpenPath;
 
 	bool m_bPlaying;
 	bool m_bPaused;
