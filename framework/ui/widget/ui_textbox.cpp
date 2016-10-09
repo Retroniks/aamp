@@ -68,9 +68,9 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	if (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
-	// Paint text
 	if (m_Text.IsNonEmpty() || (PaintFlags & PAINTFLAG_FOCUSED))
 	{
+		// Paint text
 		const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
 
 		FTextEditParams TextEditParams;
@@ -84,7 +84,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		if (TextEditParams.m_bPaintCaret)
 		{
 			TextEditParams.m_bPaintCaret &= FMath::Modulo(FSystem::GetTime() - m_CaretBlinkStart, 1.0) <= 0.5;
-			Repaint(); // TEMP
+			Repaint();
 		}
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
@@ -93,6 +93,15 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 		// Keep track of text going outside the rectangle
 		m_bTextClippedLastPaint = TextMeasure.x > TextRect.GetWidth();
+	}
+	else if (m_UsageText.IsNonEmpty())
+	{
+		// Paint usage text
+		FColor32 TextColor = GetTextColor(pStyleSheet);
+		TextColor.SetAlphaI8(TextColor.GetAlphaI8() * 32 / 256);
+
+		const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
+		pCanvas->PaintText(TextRect, m_UsageText, pFont, TextColor, GetTextStyle(pStyleSheet));
 	}
 }
 
@@ -327,6 +336,19 @@ void FTextBox::SetText(const FString& Text)
 		RemoveSelection();
 		SetCaretPosition(m_Text.GetLength());
 		Rearrange();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetUsageText
+// Description: N/A
+// ----------------------------------------------------------------
+void FTextBox::SetUsageText(const FString& Text)
+{
+	if (Text != m_UsageText)
+	{
+		m_UsageText = Text;
+		Repaint();
 	}
 }
 
