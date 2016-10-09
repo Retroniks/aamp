@@ -631,6 +631,10 @@ bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
 		pModuleInfo->m_TrackerName.Trim();
 		pModuleInfo->m_Comment.Replace("\r", "\n");
 		pModuleInfo->m_Comment.TrimTrailing();
+
+		// FT2 did not update the version number after v2.00, so it means nothing really
+		if (pModuleInfo->m_TrackerName == "FastTracker v2.00")
+			pModuleInfo->m_TrackerName = "FastTracker v2.0x";
 	}
 
 	return true;
