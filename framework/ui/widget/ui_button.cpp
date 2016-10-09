@@ -25,7 +25,7 @@ bool FButton::Setup(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_Type = Properties.ParseEnum<LType>("TYPE", pTypeNames, m_Type);
-	m_Text = Properties.GetPropertyValue<FString>("TEXT", "<Button>");
+	m_Text = Properties.GetPropertyValue<FString>("TEXT", "");
 	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
@@ -58,9 +58,9 @@ void FButton::Update(const FStepInfo&)
 // ----------------------------------------------------------------
 void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
+	const FStyle& Style = GetStyle(pStyleSheet);
 
-	ivec2 TextOffset;
+	ivec2 ContentOffset(0, 0);
 
 	if (m_Type == TYPE_STANDARD || m_Type == TYPE_TOGGLE)
 	{
@@ -70,7 +70,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
 
 		if (m_Status == STATUS_DOWN)
-			TextOffset = ivec2(1);
+			ContentOffset = ivec2(1, 1);
 	}
 	else if (m_Type == TYPE_TAB)
 	{
@@ -95,10 +95,16 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 		}
 	}
 
-	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FColor32& TextColor = GetTextColor(pStyleSheet);
+	if (m_Text.IsNonEmpty())
+	{
+		const FFont* pFont = pStyleSheet->GetFont(Style);
+		const FColor32& TextColor = GetTextColor(pStyleSheet);
 
-	pCanvas->PaintText(Rect + TextOffset, m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(Rect + ContentOffset, m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+	}
+
+	if (Style.m_BrushName)
+		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect + ContentOffset);
 }
 
 // ----------------------------------------------------------------

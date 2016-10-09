@@ -213,10 +213,8 @@ bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 void FWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
-	if (Style.m_BrushName != F_HASH32_EMPTYSTRING)
-	{
+	if (Style.m_BrushName)
 		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect);
-	}
 }
 
 // ----------------------------------------------------------------
