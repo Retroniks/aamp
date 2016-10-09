@@ -78,7 +78,7 @@ private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
-	FSharedPtr<AFilterTextBox> m_PlaylistFilterWidget;
+	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
 	FSharedPtr<FTextBox> m_ModuleNameWidget;

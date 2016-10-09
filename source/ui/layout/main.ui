@@ -84,7 +84,7 @@ sequential:
 
 					sequential:
 					{
-						"ClassName": "AFilterTextBox",
+						"ClassName": "FTextBox",
 						"Style": "MainFrame.PlaylistFilter",
 						"Name": "MainFrame.PlaylistFilter",
 						"TypeEvent": "MainFrame.PlaylistFilter:Type"

@@ -23,33 +23,6 @@
 F_CLASS_REGISTER(AMainFrame);
 
 // ----------------------------------------------------------------
-// Class:		AFilterTextBox
-// Description: N/A
-// ----------------------------------------------------------------
-class AFilterTextBox : public FTextBox
-{
-	F_CLASS_DECLARE(AFilterTextBox, FTextBox);
-
-public:
-	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override
-	{
-		LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
-
-		if (!(PaintFlags & PAINTFLAG_FOCUSED) && GetText().IsEmpty() && !m_SearchText.IsEmpty())
-		{
-			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-			const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
-			const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
-
-			pCanvas->PaintText(TextRect, m_SearchText, pFont, pStyleSheet->GetColor("TEXTFILTER"), GetTextStyle(pStyleSheet));
-		}
-	}
-
-	FString m_SearchText;
-};
-F_CLASS_REGISTER(AFilterTextBox);
-
-// ----------------------------------------------------------------
 // Class:		FIconStringListWidget
 // Description: N/A
 // ----------------------------------------------------------------
@@ -409,9 +382,9 @@ void AMainFrame::RefreshPlaylistWidget()
 	}
 
 	if (nSongs > 0)
-		m_PlaylistFilterWidget->m_SearchText = FStringFormat("Type to search among %s songs", FStringTools::FormatThousands(nSongs).GetPtr());
+		m_PlaylistFilterWidget->SetUsageText(FStringFormat("Type to search among %s songs", FStringTools::FormatThousands(nSongs).GetPtr()));
 	else
-		m_PlaylistFilterWidget->m_SearchText.Clear();
+		m_PlaylistFilterWidget->SetUsageText("");
 
 	m_PlaylistFilterWidget->Repaint();
 
