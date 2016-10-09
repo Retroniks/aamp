@@ -17,6 +17,7 @@ class FTextBox;
 class FListView;
 class FSelectableWidgetGroup;
 class AChannelView;
+class APlaylistSongWidget;
 
 // ----------------------------------------------------------------
 // Class:		AMainFrame
@@ -37,11 +38,21 @@ public:
 
 private:
 	bool InitializeAudio();
+
+	void ClearFilter();
 	void RefreshSongWidgets();
 	void RefreshPlaylistWidget();
+
+	void SetItemPlaying(const FSharedPtr<APlaylistSongWidget>&, bool bPlaying);
+	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
+	FSharedPtr<APlaylistSongWidget> GetPlayingListItem();
+
 	void Play();
 	void Stop();
 	void Pause();
+	void Next();
+	void Previous();
+
 	bool IsPaused() { return m_bPaused; }
 	bool IsStarred() { return m_bStarred; }
 
@@ -57,6 +68,8 @@ private:
 	bool Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Previous(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Next(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:

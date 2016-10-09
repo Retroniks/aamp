@@ -93,38 +93,52 @@ sequential:
 					{
 						"ClassName": "FGridLayout",
 						"LayoutRows": int "1",
-						"LayoutColumns": int "4",
+						"LayoutColumns": int "6",
 	
 						sequential:
 						{
 							"LayoutSlot": int "0",
 							"ClassName": "FButton",
 							"Event": "MainFrame:Play",
-							"Text": "Play"
+							"Style": "MainFrame.Play"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "1",
 							"ClassName": "FButton",
-							"Event": "MainFrame:Stop",
-							"Text": "Stop"
+							"Event": "MainFrame:Pause",
+							"Style": "MainFrame.Pause",
+							"Name": "MainFrame.Pause",
+							"Type": "Toggle"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "2",
 							"ClassName": "FButton",
-							"Event": "MainFrame:Pause",
-							"Name": "MainFrame.Pause",
-							"Text": "Pause",
-							"Type": "Toggle"
+							"Event": "MainFrame:Stop",
+							"Style": "MainFrame.Stop"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "3",
 							"ClassName": "FButton",
+							"Event": "MainFrame:Previous",
+							"Style": "MainFrame.Previous"
+						},
+						sequential:
+						{
+							"LayoutSlot": int "4",
+							"ClassName": "FButton",
+							"Event": "MainFrame:Next",
+							"Style": "MainFrame.Next"
+						},
+						sequential:
+						{
+							"LayoutSlot": int "5",
+							"ClassName": "FButton",
 							"Event": "MainFrame:Star",
+							"Style": "MainFrame.Star",
 							"Name": "MainFrame.Star",
-							"Text": "Star",
 							"Type": "Toggle"
 						}
 					}

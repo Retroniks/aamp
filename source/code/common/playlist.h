@@ -55,6 +55,7 @@ public:
 
 	void SetStatus(int iOrder, LStatus Status) { m_Songs[m_FilteredOrder[iOrder]].m_Status = Status; }
 	bool SetNextPlaying();
+	bool SetPreviousPlaying();
 	bool SetPlaying(int iOrder);
 	void SetSelected(int iOrder);
 	int GetPlaying() const { return m_FilteredOrder.Find(m_iPlayingSong); }
@@ -67,14 +68,16 @@ public:
 	bool IsEmpty() const { return m_FilteredOrder.IsEmpty(); }
 	LStatus GetStatus(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Status; }
 
+	const FString& GetFilter() const { return m_LastFilter; }
+
 private:
 	void ReadStarredSongs();
 	void WriteStarredSongs();
 
 private:
 	FArray<LSong> m_Songs;
-	FArray<int> m_Order;
-	FArray<int> m_FilteredOrder;
+	FArrayPOD<int> m_Order;
+	FArrayPOD<int> m_FilteredOrder;
 	FUniqueArray<FPath> m_StarredSongs;
 	FString m_LastFilter;
 	FPath m_WorkingDirectory;

@@ -3,7 +3,7 @@
 // Color palette
 "Palette":
 {
-	"TextDefault":			vec4 "224, 224, 224, 255",
+	"TextDefault":			vec4 "240, 240, 240, 240",
 	"TextDark":				vec4 "16, 16, 16, 255",
 	"TextWarning":			vec4 "255, 255, 0, 255",
 	"TextError":			vec4 "255, 0, 0, 255",
@@ -309,6 +309,36 @@
 		"Font": "FixedSys",
 		"HorizontalAlignment": "right"
 	},
+	"MainFrame.Play":
+	{
+		"Padding": "6pt",
+		"Brush": "Icon.Play"
+	},
+	"MainFrame.Stop":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Stop"
+	},
+	"MainFrame.Pause":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Pause"
+	},
+	"MainFrame.Next":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Next"
+	},
+	"MainFrame.Previous":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Previous"
+	},
+	"MainFrame.Star":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Star"
+	},
 
 	//
 	// Playlist
@@ -319,8 +349,7 @@
 	"Playlist.Item.Playing":
 	{
 		"Font": "Bold",
-		"Brush": "Playlist.Playing",
-		"Padding": "4, 0, 0, 0"
+		"Brush": "Playlist.Playing"
 	},
 
 	//
@@ -381,7 +410,7 @@
 	{
 		"Bitmap": "ui/texture/selection.png",
 		"Type": "box",
-		"Color": vec4 "0.25, 0.5, 1, 0.25",
+		"Color": vec4 "0.25, 0.5, 1, 0.3",
 		"Margin": int "4"
 	},
 	"Selection.Inactive":
@@ -563,10 +592,58 @@
 		"Color": vec4 "1, 1, 1, 0.05",
 		"Margin": int "4"
 	},
+	"Icon.Playing":
+	{
+		"Bitmap": "ui/texture/icon_playing.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
 	"Icon.Starred":
 	{
-		"Bitmap": "ui/texture/icon_starred.png",
+		"Bitmap": "ui/texture/icon_star.png",
 		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
+	"Icon.Play":
+	{
+		"Bitmap": "ui/texture/icon_play.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "center",
+		"VerticalAlignment": "center"
+	},
+	"Icon.Stop":
+	{
+		"Bitmap": "ui/texture/icon_stop.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "center",
+		"VerticalAlignment": "center"
+	},
+	"Icon.Pause":
+	{
+		"Bitmap": "ui/texture/icon_pause.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "center",
+		"VerticalAlignment": "center"
+	},
+	"Icon.Next":
+	{
+		"Bitmap": "ui/texture/icon_next.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "center",
+		"VerticalAlignment": "center"
+	},
+	"Icon.Previous":
+	{
+		"Bitmap": "ui/texture/icon_prev.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "center",
+		"VerticalAlignment": "center"
+	},
+	"Icon.Star":
+	{
+		"Bitmap": "ui/texture/icon_star.png",
+		"Type": "unscaled",
+		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MOD":

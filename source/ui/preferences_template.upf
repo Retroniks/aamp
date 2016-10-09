@@ -1,7 +1,7 @@
-// Appearance
+// General
 sequential:
 {
-	"Key": "Appearance"
+	"Key": "General"
 },
 sequential:
 {
@@ -16,14 +16,9 @@ sequential:
 		]
 	}
 },
-// Mixing
 sequential:
 {
-	"Key": "Mixing"
-},
-sequential:
-{
-	"Key": "Headroom",
+	"Key": "Mixing Headroom",
 	"Value": int "1",
 
 	"Widget":
@@ -36,6 +31,11 @@ sequential:
 			"12 dB"
 		]
 	}
+},
+sequential:
+{
+	"Key": "Repeat Playlist",
+	"Value": bool "true"
 },
 // Replayer
 sequential:

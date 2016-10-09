@@ -104,7 +104,7 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 		m_Songs.PushBack(Path);
 	}
 
-	Filter("");
+	Filter(m_LastFilter);
 }
 
 // ----------------------------------------------------------------
@@ -160,10 +160,9 @@ void APlaylist::LoadStarred()
 // ----------------------------------------------------------------
 bool APlaylist::StarPlaying()
 {
-	const int iPlaying = GetPlaying();
-	if (iPlaying < GetNum())
+	if (m_Songs.IsValidIndex(m_iPlayingSong))
 	{
-		const FPath& Song = GetSong(iPlaying);
+		const FPath& Song = m_Songs[m_iPlayingSong].m_Path;
 		const bool bStarred = m_StarredSongs.Exists(Song);
 
 		if (bStarred)
@@ -231,7 +230,7 @@ void APlaylist::Filter(const FString& Filter)
 // ----------------------------------------------------------------
 void APlaylist::Shuffle()
 {
-	FArray<int> NewOrderTable;
+	FArrayPOD<int> NewOrderTable;
 	NewOrderTable.Reserve(m_Order.GetNum());
 
 	while (m_Order.GetNum() > 0)
@@ -300,6 +299,25 @@ bool APlaylist::SetNextPlaying()
 	if (m_Songs.IsValidIndex(m_iPlayingSong))
 	{
 		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong) + 1;
+		if (!m_FilteredOrder.IsValidIndex(iPlayingOrder))
+			return false;
+
+		m_iPlayingSong = m_FilteredOrder[iPlayingOrder];
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPreviousPlaying
+// Description: N/A
+// ----------------------------------------------------------------
+bool APlaylist::SetPreviousPlaying()
+{
+	if (m_Songs.IsValidIndex(m_iPlayingSong))
+	{
+		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong) - 1;
 		if (!m_FilteredOrder.IsValidIndex(iPlayingOrder))
 			return false;
 
