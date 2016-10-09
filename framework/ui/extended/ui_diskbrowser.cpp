@@ -374,6 +374,8 @@ bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidget
 
 			ScheduleListingJob();
 		}
+		else if (!m_ParamsIn.m_bBrowseDirectories)
+			CloseWindow(RETURNCODE_OK);
 	}
 
 	return true;
