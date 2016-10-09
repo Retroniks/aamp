@@ -18,6 +18,7 @@
 #include <framework/graphics/text/textprocessor.h>
 #include "channelview.h"
 #include "mainframe.h"
+#include "aamp_gui.h"
 
 F_CLASS_REGISTER(AMainFrame);
 
@@ -500,8 +501,18 @@ void AMainFrame::Next()
 	{
 		Stop();
 
-		if (m_Playlist.SetNextPlaying())
-			Play();
+		if (m_Playlist.GetNum() > 0)
+		{
+			if (m_Playlist.SetNextPlaying())
+			{
+				Play();
+			}
+			else if (FModulePlayerGUIApp::GetInstance().GetPreferences().GetPropertyValue<bool>("bRepeat"))
+			{
+				m_Playlist.SetPlaying(0);
+				Play();
+			}
+		}
 	}
 }
 

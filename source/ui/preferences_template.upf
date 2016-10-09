@@ -1,3 +1,10 @@
+sequential:
+{
+	"Key": "Version",
+	"Value": int "1",
+	"bHidden": bool "true"
+},
+
 // General
 sequential:
 {
@@ -18,7 +25,8 @@ sequential:
 },
 sequential:
 {
-	"Key": "Mixing Headroom",
+	"Key": "Headroom",
+	"DisplayName": "Mixing Headroom",
 	"Value": int "1",
 
 	"Widget":
@@ -34,7 +42,8 @@ sequential:
 },
 sequential:
 {
-	"Key": "Repeat Playlist",
+	"Key": "bRepeat",
+	"DisplayName": "Repeat Playlist",
 	"Value": bool "true"
 },
 // Replayer
@@ -44,17 +53,20 @@ sequential:
 },
 sequential:
 {
-	"Key": "Stereo",
+	"Key": "bStereo",
+	"DisplayName": "Stereo",
 	"Value": bool "true"
 },
 sequential:
 {
-	"Key": "No infinite loops",
+	"Key": "bNoJumpBack",
+	"DisplayName": "No infinite loops",
 	"Value": bool "true"
 },
 sequential:
 {
-	"Key": "Stereo Separation",
+	"Key": "StereoSeparation",
+	"DisplayName": "Stereo Separation",
 	"Value": int "100",
 
 	"Constraint":

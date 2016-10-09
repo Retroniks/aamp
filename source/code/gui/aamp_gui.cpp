@@ -4,19 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/system/system.h>
-#include <framework/base/container/path.h>
+#include <framework/base/container/propertyutil.h>
 #include <framework/app/commandline.h>
-#include <framework/app/application.h>
-#include <framework/app/window.h>
-#include <framework/ui/ui.h>
-#include <framework/ui/ui_stylesheet.h>
-#include <framework/ui/classlink.h>
 #include <framework/gpu/gpu_context.h>
 #include <framework/gpu/gpu_command.h>
-#include <framework/gpu/gpu_thread.h>
-#include <framework/graphics/renderer/defaultcanvas.h>
-#include <framework/graphics/renderer/rendercontext.h>
+#include <framework/ui/classlink.h>
+#include <framework/ui/widget/ui_propertygrid.h>
+#include "aamp_gui.h"
 
 F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FGpuContext_OpenGL_SDL);
@@ -41,44 +35,6 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 };
 
 // ----------------------------------------------------------------
-// Class:		FModulePlayerGUIApp
-// Description: N/A
-// ----------------------------------------------------------------
-class FModulePlayerGUIApp : public FApplication, public FWindowCallbacks
-{
-	F_CLASS_DECLARE(FModulePlayerGUIApp, FApplication);
-
-public:
-	FModulePlayerGUIApp() : m_Canvas(128) { }
-
-	virtual bool Initialize(int nArgs, const char** ppArgs) override;
-	virtual void Finalize() override;
-	virtual void Update(const FStepInfo&) override;
-	virtual void Render(FWindow*, const FStepInfo&) override;
-	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
-
-	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
-
-private:
-	virtual void OnClose(FWindow*) override { }
-	virtual void OnExposed(FWindow*) override;
-	virtual void OnResize(FWindow*, const ivec2&) override { }
-
-	void LoadMenus();
-	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
-	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
-
-private:
-	FSharedPtr<FWindow> m_MainWindow;
-	FRenderContext m_RenderContext;
-	FUserInterface m_UserInterface;
-	FDefaultCanvas m_Canvas;
-	FStyleSheet m_StyleSheet;
-	FGpuThread m_GpuThread;
-	FPath m_BasePath;
-};
-
-// ----------------------------------------------------------------
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
@@ -96,6 +52,9 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	}
 	else
 		return false;
+
+	// Preferences
+	LoadPreferences();
 
 	// Initialize user interface
 	{
@@ -228,6 +187,62 @@ void FModulePlayerGUIApp::OnExposed(FWindow*)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetPreferences
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preferences)
+{
+	m_Preferences = Preferences;
+
+	SavePreferences();
+	ApplyPreferences();
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadPreferences
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::LoadPreferences()
+{
+	// Read template
+	FPropertyUtil::ParseText("../ui/preferences_template.upf", m_PreferencesTemplate);
+
+	// Generate default preferences
+	FSharedPtr<FPropertyGrid> PreferencesWidget = FWidget::New<FPropertyGrid>(&m_UserInterface);
+	PreferencesWidget->Create(m_PreferencesTemplate, FPropertyMapStringKey());
+	const FPropertyMapStringKey& DefaultPreferences = PreferencesWidget->GetFinalProperties();
+
+	// Read preferences
+	if (!FPropertyUtil::ParseText("d:/preferences.upf", m_Preferences))
+		m_Preferences = DefaultPreferences;
+
+	// Check version
+	if (DefaultPreferences.GetPropertyValue<int>("VERSION") != m_Preferences.GetPropertyValue<int>("VERSION"))
+		m_Preferences = DefaultPreferences;
+
+	// Re-save and apply
+	SavePreferences();
+	ApplyPreferences();
+}
+
+// ----------------------------------------------------------------
+// Function:	SavePreferences
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::SavePreferences()
+{
+	FPropertyUtil::WriteText("d:/preferences.upf", m_Preferences);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyPreferences
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::ApplyPreferences()
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadMenus
 // Description: N/A
 // ----------------------------------------------------------------
@@ -266,11 +281,20 @@ FSharedPtr<const FTypeFace> FModulePlayerGUIApp::LoadTypeFace(const FString& Nam
 }
 
 // ----------------------------------------------------------------
+// Function:	GetInstance
+// Description: N/A
+// ----------------------------------------------------------------
+FModulePlayerGUIApp& FModulePlayerGUIApp::GetInstance()
+{
+	static FModulePlayerGUIApp App;
+	return App;
+}
+
+// ----------------------------------------------------------------
 // Function:	FMain
 // Description: N/A
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	FModulePlayerGUIApp App;
-	return App.Main(nArgs, ppArgs);
+	return FModulePlayerGUIApp::GetInstance().Main(nArgs, ppArgs);
 }
