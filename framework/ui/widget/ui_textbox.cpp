@@ -69,7 +69,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	// Paint text
-	if (m_Text.GetLength() > 0 || (PaintFlags & PAINTFLAG_FOCUSED))
+	if (m_Text.IsNonEmpty() || (PaintFlags & PAINTFLAG_FOCUSED))
 	{
 		const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
 
