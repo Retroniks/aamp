@@ -61,7 +61,7 @@ public:
 	// Arrange children
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override;
+	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) override;
 	// Adds a child widget
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey&) override;
 	// Returns all children

@@ -86,7 +86,7 @@ private:
 	// When de-selecting a item in the list view
 	bool Event_OnDeselect(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// When double clicking a item in the list view
-	bool Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// When typing in path textbox
 	bool Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Set drive

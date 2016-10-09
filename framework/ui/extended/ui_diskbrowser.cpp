@@ -98,10 +98,10 @@ public:
 		InvokeEvent("FDiskBrowser:OnDeselect", new FWidgetEvent);
 	}
 
-	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override
+	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) override
 	{
 		if (Button == F_INPUT_MOUSE_0)
-			InvokeEvent("FDiskBrowser:OnDblClick", new FWidgetEvent);
+			InvokeEvent("FDiskBrowser:OnDoubleClick", new FWidgetEvent);
 
 		return true;
 	}
@@ -148,7 +148,7 @@ bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
 	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
 	m_EventHandler.Register("FDiskBrowser:OnDeselect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDeselect>(this));
-	m_EventHandler.Register("FDiskBrowser:OnDblClick", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDblClick>(this));
+	m_EventHandler.Register("FDiskBrowser:OnDoubleClick", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDoubleClick>(this));
 	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
 	m_EventHandler.Register("FDiskBrowser:OnSetDrive", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSetDrive>(this));
 
@@ -357,10 +357,10 @@ bool FDiskBrowser::Event_OnDeselect(FUserInterface*, const FSharedPtr<FWidgetEve
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_OnDblClick
+// Function:	Event_OnDoubleClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FDiskBrowser::Event_OnDblClick(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	if (m_pThreadPool->TryWaitJob(m_hListingJob))
 	{

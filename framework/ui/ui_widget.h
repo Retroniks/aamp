@@ -133,7 +133,7 @@ public:
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button) { return false; }
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
-	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) { return OnMouseClick(InputState, Button); }
+	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) { return OnMouseClick(InputState, Button); }
 	// Called when a mouse button is released. Returns true if handled otherwise false
 	virtual bool OnMouseRelease(const FInputState&, int Button) { return false; }
 	// Called when the mouse moves. Returns true if handled otherwise false

@@ -691,7 +691,7 @@ void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Butto
 
 		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 		{
-			if (Widget->OnMouseDblClick(InputState, Button))
+			if (Widget->OnMouseDoubleClick(InputState, Button))
 				break;
 		}
 	}

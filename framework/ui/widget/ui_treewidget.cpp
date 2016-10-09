@@ -168,10 +168,10 @@ void FTreeWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseDblClick
+// Function:	OnMouseDoubleClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::OnMouseDblClick(const FInputState& InputState, int Button)
+bool FTreeWidget::OnMouseDoubleClick(const FInputState& InputState, int Button)
 {
 	SetExpanded(!IsExpanded(), true);
 	return true;
