@@ -8,6 +8,7 @@
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/widget/ui_selectablewidget.h>
 #include <framework/ui/ui.h>
+#include <framework/input/inputdrv.h>
 #include "ui_treewidget.h"
 
 F_CLASS_REGISTER(FTreeWidget);
@@ -45,12 +46,15 @@ void FTreeWidgetState::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 // ----------------------------------------------------------------
 bool FTreeWidgetState::OnMouseClick(const FInputState&, int Button)
 {
-	SetExpanded(!m_bExpanded, true);
-
-	if (!m_bExpanded)
+	if (Button == F_INPUT_MOUSE_0)
 	{
-		// Don't keep widgets selected in collapsed position
-		m_pTreeWidget->DeselectChildren();
+		SetExpanded(!m_bExpanded, true);
+
+		if (!m_bExpanded)
+		{
+			// Don't keep widgets selected in collapsed position
+			m_pTreeWidget->DeselectChildren();
+		}
 	}
 
 	return true;

@@ -9,6 +9,7 @@
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/input/inputdrv.h>
 #include "ui_button.h"
 
 F_CLASS_REGISTER(FButton);
@@ -116,14 +117,14 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 	switch (m_Type)
 	{
 		case TYPE_STANDARD:
-			if (Button == 0)
+			if (Button == F_INPUT_MOUSE_0)
 				SetStatus(STATUS_DOWN);
 			break;
 		case TYPE_TOGGLE:
 			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 		case TYPE_TAB:
-			if (Button == 0)
+			if (Button == F_INPUT_MOUSE_0)
 				SetStatus(STATUS_DOWN);
 			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;

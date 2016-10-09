@@ -24,7 +24,9 @@ FStringHash FSelectableWidget::m_SelectRangeEvent	= "SelectableWidget:SelectRang
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 {
-	SelectFromMouseEvent(InputState);
+	if (Button == F_INPUT_MOUSE_0)
+		SelectFromMouseEvent(InputState);
+
 	return false;
 }
 

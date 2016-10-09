@@ -9,6 +9,7 @@
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widget/ui_checkbox.h>
 #include <framework/ui/layout/ui_layerlayout.h>
+#include <framework/input/inputdrv.h>
 #include "ui_menu.h"
 
 const FStringHash MenuBarItemClickEvent = "FMenuBarItem:OnClick";
@@ -405,7 +406,7 @@ void FMenuBarItem::OnMouseLeave(const FInputState&)
 // ----------------------------------------------------------------
 bool FMenuBarItem::OnMouseClick(const FInputState&, int Button)
 {
-	if (Button == 0)
+	if (Button == F_INPUT_MOUSE_0)
 	{
 		FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
 		InvokeEvent(MenuBarItemClickEvent, pEvent);

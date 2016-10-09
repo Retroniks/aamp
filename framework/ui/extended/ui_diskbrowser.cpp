@@ -100,7 +100,9 @@ public:
 
 	virtual bool OnMouseDblClick(const FInputState& InputState, int Button) override
 	{
-		InvokeEvent("FDiskBrowser:OnDblClick", new FWidgetEvent);
+		if (Button == F_INPUT_MOUSE_0)
+			InvokeEvent("FDiskBrowser:OnDblClick", new FWidgetEvent);
+
 		return true;
 	}
 };
