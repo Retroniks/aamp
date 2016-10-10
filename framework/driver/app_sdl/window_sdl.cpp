@@ -66,6 +66,26 @@ void FWindow_SDL::SetCaption(const FString& Caption)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetPosition
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::SetPosition(const ivec2& Position) const
+{
+	SDL_SetWindowPosition(m_pSDLWindow, Position.x, Position.y);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPosition
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FWindow_SDL::GetPosition() const
+{
+	ivec2 Position;
+	SDL_GetWindowPosition(m_pSDLWindow, &Position.x, &Position.y);
+	return Position;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetSize
 // Description: N/A
 // ----------------------------------------------------------------

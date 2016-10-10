@@ -26,6 +26,10 @@ public:
 	virtual void Hide() override;
 	// Set caption text
 	virtual void SetCaption(const FString&) override;
+	// Set window position
+	virtual void SetPosition(const ivec2&) const override;
+	// Returns the window position
+	virtual ivec2 GetPosition() const override;
 	// Returns the window width and height
 	virtual ivec2 GetSize() const override;
 	// Returns the drawable size of the window

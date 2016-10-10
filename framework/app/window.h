@@ -103,6 +103,10 @@ public:
 	virtual void Hide() pure;
 	// Set caption text
 	virtual void SetCaption(const FString&) pure;
+	// Set window position
+	virtual void SetPosition(const ivec2&) const pure;
+	// Returns the window position
+	virtual ivec2 GetPosition() const pure;
 	// Returns the window width and height
 	virtual ivec2 GetSize() const pure;
 	// Returns the drawable size of the window
