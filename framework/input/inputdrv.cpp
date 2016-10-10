@@ -242,8 +242,8 @@ fp32 FInputState::GetValuef(FInputScanCode ScanCode, int iDevice) const
 // ----------------------------------------------------------------
 ivec2 FInputState::GetMousePosition(int iDevice) const
 {
-	int x = m_ScanCodeValue[F_INPUT_MOUSE_ABS_X][iDevice];
-	int y = m_ScanCodeValue[F_INPUT_MOUSE_ABS_Y][iDevice];
+	const int x = m_ScanCodeValue[F_INPUT_MOUSE_ABS_X][iDevice];
+	const int y = m_ScanCodeValue[F_INPUT_MOUSE_ABS_Y][iDevice];
 
 	return ivec2(x, y);
 }
@@ -254,8 +254,8 @@ ivec2 FInputState::GetMousePosition(int iDevice) const
 // ----------------------------------------------------------------
 ivec2 FInputState::GetMouseMovement(int iDevice) const
 {
-	int x = m_ScanCodeValue[F_INPUT_MOUSE_REL_X_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_X_NEG][iDevice];
-	int y = m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_NEG][iDevice];
+	const int x = m_ScanCodeValue[F_INPUT_MOUSE_REL_X_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_X_NEG][iDevice];
+	const int y = m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_NEG][iDevice];
 
 	return ivec2(x, y);
 }
@@ -266,7 +266,7 @@ ivec2 FInputState::GetMouseMovement(int iDevice) const
 // ----------------------------------------------------------------
 vec2 FInputState::GetMouseMovementf(int iDevice) const
 {
-	ivec2 Movement = GetMouseMovement(iDevice);
+	const ivec2 Movement = GetMouseMovement(iDevice);
 	return vec2((fp32)Movement.x, (fp32)Movement.y);
 }
 
