@@ -90,7 +90,6 @@ private:
 	FSubmixVoice* m_pSend;
 	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;
-	uint m_Flags;
 	uint m_SampleCounter;
 	bool m_bPlaying;
 	bool m_bStereo;
