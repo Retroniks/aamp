@@ -22,11 +22,6 @@ class FAudioDriver;
 class FModuleAudioPlayer : public FMixCallback
 {
 public:
-	enum
-	{
-		FLAG_MONO = F_BIT(0)
-	};
-
 	struct LChannelInfo
 	{
 		LChannelInfo()
@@ -52,7 +47,7 @@ public:
 		int m_iSample;
 	};
 
-	FModuleAudioPlayer(FAudioDriver*, int Flags = 0);
+	FModuleAudioPlayer(FAudioDriver*);
 	~FModuleAudioPlayer();
 
 	// Play module
@@ -66,6 +61,9 @@ public:
 	void Lock() const { m_Mutex.Lock(); }
 	// Unlock mutex after locking
 	void Unlock() const { m_Mutex.Unlock(); }
+
+	// Set stereo enabled/disabled
+	void SetStereo(bool bStereo) { m_bStereo = bStereo; }
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
@@ -95,4 +93,5 @@ private:
 	uint m_Flags;
 	uint m_SampleCounter;
 	bool m_bPlaying;
+	bool m_bStereo;
 };
