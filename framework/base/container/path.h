@@ -51,7 +51,7 @@ public:
 	void SetFileExtension(const FString&);
 
 	// Create all directories in the path on disk
-	bool CreateDirectoriesOnDisk();
+	bool CreateDirectoriesOnDisk() const;
 
 	// Returns just the filename
 	FPath GetFilename() const;

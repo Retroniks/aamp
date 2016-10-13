@@ -364,7 +364,7 @@ FPath FPath::operator + (const FPath& Path) const
 // Function:	CreateDirectoriesOnDisk
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPath::CreateDirectoriesOnDisk()
+bool FPath::CreateDirectoriesOnDisk() const
 {
 	if (FFileSystem::DirectoryExists(GetDirectories()))
 		return true;
