@@ -32,7 +32,7 @@ public:
 		LOpenParamsIn() : m_bBrowseDirectories(false) { }
 
 		// Parent widget
-		FSharedPtr<FLayerLayout> m_Layer;
+		FSharedPtr<FLayerLayout> m_LayerLayout;
 		// Align relative to
 		FSharedPtr<FWidget> m_AlignRelative;
 		// Initial path relative to root

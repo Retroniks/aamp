@@ -168,6 +168,8 @@ public:
 	void Repaint() const { m_Arranged.Repaint(); }
 
 	// Invoke event
+	bool InvokeEvent(const FStringHash& EventName);
+	// Invoke event
 	bool InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent);
 
 	// Returns true if the widgets if found by searching upwards

@@ -421,7 +421,7 @@ bool FDiskBrowser::Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEve
 // ----------------------------------------------------------------
 FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
 {
-	F_ASSERT(ParamsIn.m_Layer != nullptr);
+	F_ASSERT(ParamsIn.m_LayerLayout != nullptr);
 
 	FSharedPtr<FDiskBrowser> DiskBrowser = pUI->InstanceLayout("ui_diskbrowser");
 	return DiskBrowser->OpenHelper(pUI, ParamsIn, rParamsOut);
@@ -452,7 +452,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LO
 	ScheduleListingJob();
 
 	// Open window and wait until closed
-	OpenWindow(pUI, ParamsIn.m_Layer, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
+	OpenWindow(pUI, ParamsIn.m_LayerLayout, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
 
 	rParamsOut.m_Path = m_CurrentPath;
 

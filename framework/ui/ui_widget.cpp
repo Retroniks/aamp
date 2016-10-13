@@ -259,6 +259,15 @@ const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 // Function:	InvokeEvent
 // Description: N/A
 // ----------------------------------------------------------------
+bool FWidget::InvokeEvent(const FStringHash& EventName)
+{
+	return InvokeEvent(EventName, new FWidgetEvent);
+}
+
+// ----------------------------------------------------------------
+// Function:	InvokeEvent
+// Description: N/A
+// ----------------------------------------------------------------
 bool FWidget::InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent)
 {
 	F_ASSERT(pEvent != nullptr);
