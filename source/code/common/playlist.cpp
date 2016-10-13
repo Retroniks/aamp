@@ -9,12 +9,9 @@
 #include <framework/base/stream/streamutil.h>
 #include <framework/base/system/filesystem.h>
 #include "playlist.h"
+#include "common.h"
 
-#ifdef F_PLATFORM_WINDOWS
-const FString AAMP_FILE_STARRED = FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp-starred.m3u");
-#else
-const char * AAMP_FILE_STARRED = "~/aamp-starred.m3u";
-#endif
+const FPath AAMP_STARRED_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("starred.m3u");
 
 // ----------------------------------------------------------------
 // Function:	IsSupportedFile
@@ -118,7 +115,7 @@ void APlaylist::LoadM3U(const FString& Filename)
 	{
 		FString Line;
 		FArray<FPath> Songs;
-		Songs.Reserve(1024);
+		Songs.Reserve(4096);
 
 		while (!File.IsEOF())
 		{
@@ -358,7 +355,7 @@ void APlaylist::SetSelected(int iOrder)
 // ----------------------------------------------------------------
 void APlaylist::ReadStarredSongs()
 {
-	FBlockFileReader File(AAMP_FILE_STARRED);
+	FBlockFileReader File(AAMP_STARRED_FILE);
 	if (File.IsReady())
 	{
 		FString Line;
@@ -378,7 +375,7 @@ void APlaylist::WriteStarredSongs()
 {
 	if (m_StarredSongs.IsNonEmpty())
 	{
-		FBlockFileWriter File(AAMP_FILE_STARRED);
+		FBlockFileWriter File(AAMP_STARRED_FILE);
 		if (File.IsReady())
 		{
 			for (const auto& Song : m_StarredSongs)
@@ -386,5 +383,5 @@ void APlaylist::WriteStarredSongs()
 		}
 	}
 	else
-		FFileSystem::FileDelete(AAMP_FILE_STARRED);
+		FFileSystem::FileDelete(AAMP_STARRED_FILE);
 }

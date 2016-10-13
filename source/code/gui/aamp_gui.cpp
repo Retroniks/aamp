@@ -10,6 +10,7 @@
 #include <framework/gpu/gpu_command.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_propertygrid.h>
+#include "../common/common.h"
 #include "aamp_gui.h"
 
 F_CLASS_LINK(FInputDriver_SDL);
@@ -17,6 +18,8 @@ F_CLASS_LINK(FGpuContext_OpenGL_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
 
 //#define AAMP_USE_GPU_THREAD
+
+const FPath AAMP_PREFERENCES_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("preferences.upf");
 
 enum
 {
@@ -53,20 +56,27 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	else
 		return false;
 
-	// Preferences
-	LoadPreferences();
+	// Initialize audio
+	if (!InitializeAudio())
+		return false;
 
-	// Initialize user interface
+	// Create user interface
 	{
 		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
 		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
 		m_StyleSheet.Load(ResolvePath("ui/default.uistyle"), BitmapLoader, TypeFaceLoader);
 
-		FSharedPtr<FWidget> RootWidget = m_UserInterface.InstanceLayoutFile(ResolvePath("ui/layout/main.ui"));
-		m_UserInterface.SetRootWidget(RootWidget);
+		m_MainFrame = m_UserInterface.InstanceLayoutFile(ResolvePath("ui/layout/main.ui"));
+		m_MainFrame->Initialize(m_AudioDriver.GetPtr(), m_Player.GetPtr());
 
-		LoadMenus();
+		m_UserInterface.SetRootWidget(m_MainFrame);
+
+		LoadLayouts();
 	}
+
+	// Load preferences
+	if (!LoadPreferences())
+		return false;
 
 	// Create main window
 	FWindowInfo MainWindowInfo;
@@ -104,6 +114,9 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 void FModulePlayerGUIApp::Finalize()
 {
 	LSuperClass::Finalize();
+
+	m_Player->Stop();
+	m_AudioDriver->Uninstall();
 
 	m_GpuThread.Terminate();
 }
@@ -202,27 +215,31 @@ void FModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 // Function:	LoadPreferences
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::LoadPreferences()
+bool FModulePlayerGUIApp::LoadPreferences()
 {
 	// Read template
-	FPropertyUtil::ParseText("../ui/preferences_template.upf", m_PreferencesTemplate);
+	if (!FPropertyUtil::ParseText("../ui/preferences_template.upf", m_PreferencesTemplate))
+		return false;
 
 	// Generate default preferences
 	FSharedPtr<FPropertyGrid> PreferencesWidget = FWidget::New<FPropertyGrid>(&m_UserInterface);
 	PreferencesWidget->Create(m_PreferencesTemplate, FPropertyMapStringKey());
-	const FPropertyMapStringKey& DefaultPreferences = PreferencesWidget->GetFinalProperties();
+	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
 	// Read preferences
-	if (!FPropertyUtil::ParseText("d:/preferences.upf", m_Preferences))
-		m_Preferences = DefaultPreferences;
+	if (!FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences))
+		m_Preferences = m_DefaultPreferences;
 
-	// Check version
-	if (DefaultPreferences.GetPropertyValue<int>("VERSION") != m_Preferences.GetPropertyValue<int>("VERSION"))
-		m_Preferences = DefaultPreferences;
+	// Verify version
+	if (m_DefaultPreferences.GetPropertyValue<int>("VERSION") == m_Preferences.GetPropertyValue<int>("VERSION", -1))
+	{
+		SavePreferences();
+		ApplyPreferences();
+	}
+	else
+		RestorePreferences();
 
-	// Re-save and apply
-	SavePreferences();
-	ApplyPreferences();
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -231,7 +248,7 @@ void FModulePlayerGUIApp::LoadPreferences()
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::SavePreferences()
 {
-	FPropertyUtil::WriteText("d:/preferences.upf", m_Preferences);
+	FPropertyUtil::WriteText(AAMP_PREFERENCES_FILE, m_Preferences);
 }
 
 // ----------------------------------------------------------------
@@ -240,13 +257,56 @@ void FModulePlayerGUIApp::SavePreferences()
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::ApplyPreferences()
 {
+	const fp32 aHeadroom[4] = { -6.0f, -9.0f, -12.0f, -15.0f };
+
+	const auto bStereo = m_Preferences.GetPropertyValue<bool>("bStereo");
+	const auto iHeadroom = m_Preferences.GetPropertyValue<int>("iHeadroom");
+
+	// Verify
+	if (iHeadroom < 0 || iHeadroom >= F_STATICARRAYLENGTH(aHeadroom))
+		return RestorePreferences();
+
+	// Apply
+	m_Player->SetStereo(bStereo);
+	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aHeadroom[iHeadroom]);
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadMenus
+// Function:	RestorePreferences
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::LoadMenus()
+void FModulePlayerGUIApp::RestorePreferences()
+{
+	m_Preferences = m_DefaultPreferences;
+
+	SavePreferences();
+	ApplyPreferences();
+
+	m_MainFrame->InvokeEvent("MainFrame:OnPreferencesRestored");
+}
+
+// ----------------------------------------------------------------
+// Function:	InitializeAudio
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModulePlayerGUIApp::InitializeAudio()
+{
+	// Create audio driver
+	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
+	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO, 0))
+		return false;
+
+	// Create player
+	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver));
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadLayouts
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::LoadLayouts()
 {
 	const FPath Path = FPath::ConstructFilename(ResolvePath("ui/layout/persistent/*.ui"));
 

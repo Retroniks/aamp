@@ -25,7 +25,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "Headroom",
+	"Key": "iHeadroom",
 	"DisplayName": "Mixing Headroom",
 	"Value": int "1",
 
@@ -33,10 +33,10 @@ sequential:
 	{
 		"Type": "ComboBox",
 		"Values": [
-			"3 dB",
 			"6 dB",
 			"9 dB",
-			"12 dB"
+			"12 dB",
+			"15 dB"
 		]
 	}
 },

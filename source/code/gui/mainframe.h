@@ -37,9 +37,9 @@ public:
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
-private:
-	bool InitializeAudio();
+	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
 
+private:
 	void ClearFilter();
 	void RefreshSongWidgets();
 	void RefreshPlaylistWidget();
@@ -48,7 +48,7 @@ private:
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
 	FSharedPtr<APlaylistSongWidget> GetPlayingListItem();
 
-	void Play();
+	void Play(bool bScrollTo);
 	void Stop();
 	void Pause();
 	void Next();
@@ -73,6 +73,7 @@ private:
 	bool Event_Previous(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Next(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnPreferencesRestored(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	FWidgetEventHandler m_EventHandler;
@@ -87,8 +88,8 @@ private:
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
 
-	FSharedPtr<FAudioDriver> m_AudioDriver;
-	FUniquePtr<FModuleAudioPlayer> m_Player;
+	FAudioDriver* m_pAudioDriver;
+	FModuleAudioPlayer* m_pPlayer;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
 

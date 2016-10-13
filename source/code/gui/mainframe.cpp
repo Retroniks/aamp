@@ -14,6 +14,7 @@
 #include <framework/ui/widget/ui_textbox.h>
 #include <framework/ui/widget/ui_listview.h>
 #include <framework/ui/widget/ui_listwidgets.h>
+#include <framework/ui/extended/ui_messagebox.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
 #include "channelview.h"
@@ -127,6 +128,9 @@ private:
 // ----------------------------------------------------------------
 AMainFrame::AMainFrame()
 {
+	m_pAudioDriver = nullptr;
+	m_pPlayer = nullptr;
+
 	m_bPlaying = false;
 	m_bPaused = false;
 	m_bStarred = false;
@@ -148,8 +152,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:Previous", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Previous>(this));
 	m_EventHandler.Register("MainFrame:Next", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Next>(this));
 	m_EventHandler.Register("MainFrame:Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
-
-	InitializeAudio();
+	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
 }
 
 // ----------------------------------------------------------------
@@ -158,8 +161,6 @@ AMainFrame::AMainFrame()
 // ----------------------------------------------------------------
 AMainFrame::~AMainFrame()
 {
-	m_Player->Stop();
-	m_AudioDriver->Uninstall();
 }
 
 // ----------------------------------------------------------------
@@ -199,7 +200,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void AMainFrame::Update(const FStepInfo&)
 {
-	if (m_bPlaying && !m_Player->IsPlaying())
+	if (m_bPlaying && !m_pPlayer->IsPlaying())
 		Next();
 
 	if (m_bPlaying)
@@ -258,30 +259,13 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 }
 
 // ----------------------------------------------------------------
-// Function:	InitializeAudio
+// Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::InitializeAudio()
+void AMainFrame::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer)
 {
-	// Create audio driver
-	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO, 0))
-		return false;
-
-	// Set mixing headroom
-	{
-		fp32 Headroom = 9.0f;
-		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(-Headroom);
-	}
-
-	// Create player
-	uint PlayerFlags = 0;
-	//if (m_CommandLine.GetSwitch(SWITCH_MONO))
-	//	PlayerFlags |= FModuleAudioPlayer::FLAG_MONO;
-
-	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver, PlayerFlags));
-
-	return true;
+	m_pAudioDriver = pAudioDriver;
+	m_pPlayer = pPlayer;
 }
 
 // ----------------------------------------------------------------
@@ -302,7 +286,7 @@ void AMainFrame::RefreshSongWidgets()
 {
 	GetUserInterface()->LockMutex();
 
-	m_ChannelView->Initialize(m_Player.GetPtr(), &m_Info);
+	m_ChannelView->Initialize(m_pPlayer, &m_Info);
 	m_CommentWidget->SetText(m_Info.m_Comment);
 	m_ModuleNameWidget->SetText(m_Info.m_Name);
 	m_TrackerNameWidget->SetText(m_Info.m_TrackerName);
@@ -440,7 +424,7 @@ FSharedPtr<APlaylistSongWidget> AMainFrame::GetPlayingListItem()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::Play()
+void AMainFrame::Play(bool bScrollTo)
 {
 	F_ASSERT(!m_bPlaying);
 
@@ -448,10 +432,10 @@ void AMainFrame::Play()
 	FBlockFileReader Reader(m_Playlist.GetSong(iPlaying));
 	if (m_Song.Load(Reader, &m_Info))
 	{
-		m_Player->Lock();
-		m_Player->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
-		m_AudioDriver->Start();
-		m_Player->Unlock();
+		m_pPlayer->Lock();
+		m_pPlayer->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
+		m_pAudioDriver->Start();
+		m_pPlayer->Unlock();
 		m_bPlaying = true;
 		m_bPaused = false;
 		m_bStarred = m_Playlist.IsStarredSong(iPlaying);
@@ -462,7 +446,9 @@ void AMainFrame::Play()
 		if (Item)
 		{
 			SetItemPlaying(Item, true);
-			m_PlaylistWidget->ScrollTo(Item);
+
+			if (bScrollTo)
+				m_PlaylistWidget->ScrollTo(Item);
 		}
 	}
 }
@@ -480,8 +466,8 @@ void AMainFrame::Stop()
 		SetItemPlaying(Item, false);
 
 	// Stop audio
-	m_AudioDriver->Stop();
-	m_Player->Stop();
+	m_pAudioDriver->Stop();
+	m_pPlayer->Stop();
 
 	// Clear song widgets
 	m_CommentWidget->SetText("");
@@ -508,12 +494,12 @@ void AMainFrame::Pause()
 	{
 		if (m_bPaused)
 		{
-			m_AudioDriver->Start();
+			m_pAudioDriver->Start();
 			m_bPaused = false;
 		}
 		else
 		{
-			m_AudioDriver->Stop();
+			m_pAudioDriver->Stop();
 			m_bPaused = true;
 		}
 	}
@@ -533,12 +519,12 @@ void AMainFrame::Next()
 		{
 			if (m_Playlist.SetNextPlaying())
 			{
-				Play();
+				Play(true);
 			}
 			else if (FModulePlayerGUIApp::GetInstance().GetPreferences().GetPropertyValue<bool>("bRepeat"))
 			{
 				m_Playlist.SetPlaying(0);
-				Play();
+				Play(true);
 			}
 		}
 	}
@@ -555,7 +541,7 @@ void AMainFrame::Previous()
 		Stop();
 
 		if (m_Playlist.SetPreviousPlaying())
-			Play();
+			Play(true);
 	}
 }
 
@@ -582,9 +568,7 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	FDiskBrowser::LOpenParamsIn Parameters;
 	FDiskBrowser::LOpenParamsOut Result;
 
-	//FPath ExePath = FSystem::GetInstance().GetInfo().m_ExeDirectoryPath;
-
-	Parameters.m_Layer = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
 	Parameters.m_ListFileTypes.PushBack(".m3u");
 	Parameters.m_ListFileTypes.PushBack(".mod");
@@ -621,7 +605,7 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 	FDiskBrowser::LOpenParamsIn Parameters;
 	FDiskBrowser::LOpenParamsOut Result;
 
-	Parameters.m_Layer = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
 	Parameters.m_ListFileTypes.PushBack(".m3u");
 	Parameters.m_ListFileTypes.PushBack(".mod");
@@ -779,7 +763,7 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 		m_Playlist.SetPlaying(Selected->m_iOrder);
 
-		Play();
+		Play(false);
 	}
 
 	m_PlaylistSelectionGroup->SelectNone(false);
@@ -833,7 +817,7 @@ bool AMainFrame::Event_Next(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	if (m_Player->IsPlaying())
+	if (m_bPlaying)
 	{
 		m_bStarred = m_Playlist.StarPlaying();
 
@@ -841,6 +825,22 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 		if (Item)
 			SetItemStarred(Item, m_bStarred);
 	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnPreferencesRestored
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	FMessageBoxParams Parameters;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_Message = "Preferences was restored to default.";
+	Parameters.m_Options.PushBack("Close");
+
+	FMessageBox::Open(pUI, Parameters);
 
 	return true;
 }

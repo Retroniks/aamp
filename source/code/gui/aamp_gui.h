@@ -12,8 +12,11 @@
 #include <framework/gpu/gpu_thread.h>
 #include <framework/graphics/renderer/defaultcanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
+#include <framework/audio/audiodrv.h>
+#include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
+#include "mainframe.h"
 
 // ----------------------------------------------------------------
 // Class:		FModulePlayerGUIApp
@@ -45,16 +48,20 @@ public:
 	static FModulePlayerGUIApp& GetInstance();
 
 private:
-	void LoadPreferences();
+	bool InitializeAudio();
+
+	bool LoadPreferences();
 	void SavePreferences();
 	void ApplyPreferences();
+	void RestorePreferences();
 
-	void LoadMenus();
+	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
 
 private:
 	FSharedPtr<FWindow> m_MainWindow;
+	FSharedPtr<AMainFrame> m_MainFrame;
 	FRenderContext m_RenderContext;
 	FUserInterface m_UserInterface;
 	FDefaultCanvas m_Canvas;
@@ -62,6 +69,10 @@ private:
 	FGpuThread m_GpuThread;
 	FPath m_BasePath;
 
+	FSharedPtr<FAudioDriver> m_AudioDriver;
+	FUniquePtr<FModuleAudioPlayer> m_Player;
+
 	FPropertyMapStringKey m_Preferences;
+	FPropertyMapStringKey m_DefaultPreferences;
 	FPropertyMapStringKey m_PreferencesTemplate;
 };

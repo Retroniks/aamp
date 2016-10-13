@@ -188,7 +188,7 @@
 		"Animation": "+fade",
 		"VerticalAlignment": "center",
 		"HorizontalAlignment": "center",
-		"Padding": "6",
+		"Padding": "4",
 		"MinWidth": int "200",
 		"MaxWidth": int "400",
 		"MinHeight": int "75"
@@ -201,8 +201,7 @@
 	"FMessageBox.Message":
 	{
 		join: "FLabel",
-		"Margin": "8",
-		"TextStyle": "+wordwrap"
+		"Margin": "8"
 	},
 
 	//
