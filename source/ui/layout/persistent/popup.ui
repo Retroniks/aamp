@@ -1,0 +1,9 @@
+"ClassName": "FPopupWindow",
+"Style": "Popup",
+
+sequential:
+{
+	"ClassName": "FLabel",
+	"Style": "Popup.Message",
+	"Name": "Popup.Message"
+}

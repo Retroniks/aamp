@@ -199,22 +199,24 @@ void APlaylist::Filter(const FString& Filter)
 	m_FilteredOrder.Clear();
 	m_FilteredOrder.Reserve(m_Order.GetNum());
 
-	for (const int iSong : m_Order)
+	for (const auto iSong : m_Order)
 	{
-		const FString Filename = m_Songs[iSong].m_Path.GetFilename();
-		bool bMatch = true;
-
-		for (const FString& Keyword : Keywords)
+		if (Keywords.IsNonEmpty())
 		{
-			if (Filename.FindCaseInsensitive(Keyword) == F_STRING_INVALID_POSITION)
+			const FString& Path = m_Songs[iSong].m_Path.GetString();
+			const int iStart = Path.FindReverse('/') + 1;
+			bool bMatch = true;
+
+			for (const FString& Keyword : Keywords)
 			{
-				bMatch = false;
-				break;
+				if (Path.FindCaseInsensitive(Keyword, iStart) == F_STRING_INVALID_POSITION)
+					goto Next;
 			}
 		}
 
-		if (bMatch)
-			m_FilteredOrder.PushBack(iSong);
+		m_FilteredOrder.PushBack(iSong);
+
+	Next:;
 	}
 
 	if (m_FilteredOrder.Find(iSelectedSong) == -1)

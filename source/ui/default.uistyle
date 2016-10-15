@@ -22,12 +22,7 @@
 	"Default":
 	{
 		"Filename": "ui/font/segoeui.ttf",
-		"Size": int "12"
-	},
-	"Bold":
-	{
-		"Filename": "ui/font/segoeuib.ttf",
-		"Size": int "12"
+		"Size": int "13"
 	},
 	"FixedSys":
 	{
@@ -345,7 +340,6 @@
 	},
 	"Playlist.Item.Playing":
 	{
-		"Font": "Bold",
 		"Brush": "Playlist.Playing"
 	},
 
@@ -380,6 +374,23 @@
 	{
 		join: "FLabel",
 		"Margin": int "8"
+	},
+
+	//
+	// Popup
+	//
+	"Popup":
+	{
+		"Brush": "Window",
+		"ShadowBrush": "Shadow",
+		"SizeRule": "auto",
+		"Animation": "+fade",
+		"VerticalAlignment": "center",
+		"HorizontalAlignment": "center",
+		"Padding": "40, 20"
+	},
+	"Popup.Message":
+	{
 	}
 },
 
@@ -582,6 +593,13 @@
 	},
 
 	// AAMP brushes
+	"Popup.Background":
+	{
+		"Bitmap": "ui/texture/selection.png",
+		"Type": "box",
+		"Color": vec4 "0, 0, 0, 0.5",
+		"Margin": int "4"
+	},
 	"Playlist.Playing":
 	{
 		"Bitmap": "ui/texture/selection.png",

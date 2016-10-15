@@ -140,7 +140,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:AddFiles", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddFiles>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:AddDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddDirectory>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:AddStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddStarred>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:AddStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddStarred>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
@@ -274,7 +274,10 @@ void AMainFrame::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPla
 // ----------------------------------------------------------------
 void AMainFrame::ClearFilter()
 {
+	GetUserInterface()->LockMutex();
 	m_PlaylistFilterWidget->SetText("");
+	GetUserInterface()->UnlockMutex();
+
 	m_Playlist.Filter("");
 }
 
@@ -372,6 +375,33 @@ void AMainFrame::RefreshPlaylistWidget()
 
 	m_PlaylistFilterWidget->Repaint();
 
+	GetUserInterface()->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	OpenPopup
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::OpenPopup(const FString& Message)
+{
+	GetUserInterface()->LockMutex();
+
+	m_Popup = GetUserInterface()->InstanceLayout("popup");
+	FSafeCast<FLabel>(m_Popup->FindChild("Popup.Message"))->SetText(Message);
+
+	m_Popup->OpenWindow(FindChild("MainFrame.LayerLayout"), nullptr, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, false);
+
+	GetUserInterface()->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	ClosePopup
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::ClosePopup()
+{
+	GetUserInterface()->LockMutex();
+	m_Popup->CloseWindow(FPopupWindow::RETURNCODE_OK);
 	GetUserInterface()->UnlockMutex();
 }
 
@@ -579,9 +609,10 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
 	{
-		m_LastOpenPath = Result.m_Path.GetDirectories();
-
+		OpenPopup(FStringFormat("Opening %s", Result.m_Path.GetPtr()));
 		ClearFilter();
+
+		m_LastOpenPath = Result.m_Path.GetDirectories();
 
 		if (Result.m_Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0)
 			m_Playlist.LoadM3U(Result.m_Path);
@@ -589,6 +620,7 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 			m_Playlist.LoadPattern(Result.m_Path, false);
 
 		RefreshPlaylistWidget();
+		ClosePopup();
 
 		return true;
 	}
@@ -617,14 +649,17 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
 	{
+		OpenPopup(FStringFormat("Scanning %s", Result.m_Path.GetPtr()));
+		ClearFilter();
+
 		m_LastOpenPath = Result.m_Path;
 
 		FPath Pattern = Result.m_Path;
 		Pattern.SetFilename("*.*");
-
-		ClearFilter();
 		m_Playlist.LoadPattern(Pattern, true);
+
 		RefreshPlaylistWidget();
+		ClosePopup();
 
 		return true;
 	}
@@ -641,6 +676,7 @@ bool AMainFrame::Event_Playlist_AddStarred(FUserInterface*, const FSharedPtr<FWi
 	ClearFilter();
 	m_Playlist.LoadStarred();
 	RefreshPlaylistWidget();
+
 	return true;
 }
 

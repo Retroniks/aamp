@@ -64,12 +64,16 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	{
 		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
 		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
-		m_StyleSheet.Load(ResolvePath("ui/default.uistyle"), BitmapLoader, TypeFaceLoader);
 
-		m_MainFrame = m_UserInterface.InstanceLayoutFile(ResolvePath("ui/layout/main.ui"));
+		m_StyleSheet.Reset(new FStyleSheet);
+		m_StyleSheet->Load(ResolvePath("ui/default.uistyle"), BitmapLoader, TypeFaceLoader);
+
+		m_Canvas.Reset(new FDefaultCanvas(128));
+		m_UserInterface.Reset(new FUserInterface);
+
+		m_MainFrame = m_UserInterface->InstanceLayoutFile(ResolvePath("ui/layout/main.ui"));
 		m_MainFrame->Initialize(m_AudioDriver.GetPtr(), m_Player.GetPtr());
-
-		m_UserInterface.SetRootWidget(m_MainFrame);
+		m_UserInterface->SetRootWidget(m_MainFrame);
 
 		LoadLayouts();
 	}
@@ -95,8 +99,9 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	m_MainWindow->GetGpuContext()->LoadPrograms(ResolvePath("ui/shader/"));
 
 	// Create render context
-	m_RenderContext.Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(2048), F_KIBIBYTES(512), F_KIBIBYTES(64), nullptr);
-	m_RenderContext.DeclarePass(0, "UI", 512, false);
+	m_RenderContext.Reset(new FRenderContext);
+	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(2048), F_KIBIBYTES(512), F_KIBIBYTES(64), nullptr);
+	m_RenderContext->DeclarePass(0, "UI", 512, false);
 
 	// Create render thread
 #if defined AAMP_USE_GPU_THREAD
@@ -115,10 +120,17 @@ void FModulePlayerGUIApp::Finalize()
 {
 	LSuperClass::Finalize();
 
-	m_Player->Stop();
-	m_AudioDriver->Uninstall();
+	if (m_Player)
+		m_Player->Stop();
+	if (m_AudioDriver)
+		m_AudioDriver->Uninstall();
 
 	m_GpuThread.Terminate();
+	m_Canvas.Reset();
+	m_UserInterface.Reset();
+	m_StyleSheet.Reset();
+	m_RenderContext.Reset();
+	m_MainWindow.Reset();
 }
 
 // ----------------------------------------------------------------
@@ -149,26 +161,26 @@ void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	Viewport.SetOrthographicProjection();
 
 	// Update UI
-	m_UserInterface.UpdateAndPaint(&m_StyleSheet, &m_Canvas, Viewport.GetRect(), GetInputState(), StepInfo);
+	m_UserInterface->UpdateAndPaint(m_StyleSheet.GetPtr(), m_Canvas.GetPtr(), Viewport.GetRect(), GetInputState(), StepInfo);
 
 	// Sync with previous frame
 #if defined AAMP_USE_GPU_THREAD
 	m_GpuThread.Wait();
 #endif
 
-	m_RenderContext.Clear();
-	m_RenderContext.PushViewport(&Viewport);
+	m_RenderContext->Clear();
+	m_RenderContext->PushViewport(&Viewport);
 
-	m_Canvas.Render(&m_RenderContext, 0, 0, 1000);
+	m_Canvas->Render(m_RenderContext.GetPtr(), 0, 0, 1000);
 
-	if (!m_RenderContext.IsEmptyPass(0))
+	if (!m_RenderContext->IsEmptyPass(0))
 	{
-		m_RenderContext.AddPageFlip(0, F_INT32_MAX);
+		m_RenderContext->AddPageFlip(0, F_INT32_MAX);
 
 #if	defined AAMP_USE_GPU_THREAD
-		m_RenderContext.SubmitPass(0, m_GpuThread, pGpuContext);
+		m_RenderContext->SubmitPass(0, m_GpuThread, pGpuContext);
 #else
-		m_RenderContext.SubmitPass(0, pGpuContext);
+		m_RenderContext->SubmitPass(0, pGpuContext);
 #endif
 
 		// Show window after first page flip
@@ -187,7 +199,7 @@ void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
-	m_UserInterface.HandleInputEvent(InputState, InputEvent);
+	m_UserInterface->HandleInputEvent(InputState, InputEvent);
 }
 
 // ----------------------------------------------------------------
@@ -196,7 +208,7 @@ void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::OnExposed(FWindow*)
 {
-	m_UserInterface.RepaintAll();
+	m_UserInterface->RepaintAll();
 }
 
 // ----------------------------------------------------------------
@@ -222,7 +234,7 @@ bool FModulePlayerGUIApp::LoadPreferences()
 		return false;
 
 	// Generate default preferences
-	FSharedPtr<FPropertyGrid> PreferencesWidget = FWidget::New<FPropertyGrid>(&m_UserInterface);
+	FSharedPtr<FPropertyGrid> PreferencesWidget = FWidget::New<FPropertyGrid>(m_UserInterface.GetPtr());
 	PreferencesWidget->Create(m_PreferencesTemplate, FPropertyMapStringKey());
 	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
@@ -314,7 +326,7 @@ void FModulePlayerGUIApp::LoadLayouts()
 	FFileSystem::Walk(Path, true, &FileCollector);
 
 	for (int i = 0; i < FileCollector.GetNum(); i++)
-		F_VERIFY(m_UserInterface.LoadLayout(FileCollector.GetFile(i)));
+		F_VERIFY(m_UserInterface->LoadLayout(FileCollector.GetFile(i)));
 }
 
 // ----------------------------------------------------------------

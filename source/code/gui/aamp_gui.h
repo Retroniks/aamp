@@ -27,8 +27,6 @@ class FModulePlayerGUIApp : public FApplication, public FWindowCallbacks
 	F_CLASS_DECLARE(FModulePlayerGUIApp, FApplication);
 
 public:
-	FModulePlayerGUIApp() : m_Canvas(128) { }
-
 	virtual bool Initialize(int nArgs, const char** ppArgs) override;
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
@@ -62,10 +60,10 @@ private:
 private:
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;
-	FRenderContext m_RenderContext;
-	FUserInterface m_UserInterface;
-	FDefaultCanvas m_Canvas;
-	FStyleSheet m_StyleSheet;
+	FUniquePtr<FDefaultCanvas> m_Canvas;
+	FUniquePtr<FRenderContext> m_RenderContext;
+	FUniquePtr<FUserInterface> m_UserInterface;
+	FUniquePtr<FStyleSheet> m_StyleSheet;
 	FGpuThread m_GpuThread;
 	FPath m_BasePath;
 

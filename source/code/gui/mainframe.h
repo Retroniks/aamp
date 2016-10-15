@@ -15,6 +15,7 @@
 class FLabel;
 class FTextBox;
 class FListView;
+class FPopupWindow;
 class FSelectableWidgetGroup;
 class AChannelView;
 class AFilterTextBox;
@@ -43,6 +44,8 @@ private:
 	void ClearFilter();
 	void RefreshSongWidgets();
 	void RefreshPlaylistWidget();
+	void OpenPopup(const FString&);
+	void ClosePopup();
 
 	void SetItemPlaying(const FSharedPtr<APlaylistSongWidget>&, bool bPlaying);
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
@@ -79,6 +82,7 @@ private:
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
+	FSharedPtr<FPopupWindow> m_Popup;
 	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
