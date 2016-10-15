@@ -143,7 +143,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 
 	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
 	ColorPicker->m_OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
-	ColorPicker->OpenWindow(pUI, Layer, GetThis(), FLayer::LAYERSIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
+	ColorPicker->OpenWindow(Layer, GetThis(), FLayer::LAYERSIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
 	pUI->LockMutex();
 

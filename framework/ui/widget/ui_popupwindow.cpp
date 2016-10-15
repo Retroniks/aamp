@@ -9,6 +9,8 @@
 #include <framework/input/inputdrv.h>
 #include "ui_popupwindow.h"
 
+F_CLASS_REGISTER(FPopupWindow);
+
 // ----------------------------------------------------------------
 // Function:	FPopupWindow
 // Description: N/A
@@ -44,10 +46,8 @@ bool FPopupWindow::Setup(const FPropertyMapStringKey& Properties)
 // Function:	OpenWindow
 // Description: N/A
 // ----------------------------------------------------------------
-void FPopupWindow::OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking)
+void FPopupWindow::OpenWindow(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking)
 {
-	CreateContent(pUI);
-
 	m_LayerLayout = LayerLayout;
 	m_Layer = LayerLayout->AddLayer(GetThis(), AlignRelative, SizeRule, LayerFlags);
 

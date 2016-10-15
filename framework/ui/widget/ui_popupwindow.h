@@ -36,16 +36,13 @@ public:
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 
 	// Open window
-	void OpenWindow(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking);
+	void OpenWindow(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking);
 	// Close window
 	void CloseWindow(LReturnCode ReturnCode);
 	// Returns the return code from CloseWindow
 	LReturnCode GetReturnCode() const { return m_ReturnCode; }
 
 private:
-	// Create content layout
-	virtual void CreateContent(FUserInterface*) { }
-
 	// Layer layout
 	FWeakPtr<FWidget> m_LayerLayout;
 	// Layer

@@ -48,7 +48,7 @@ private:
 private:
 	// Event handler
 	FWidgetEventHandler m_EventHandler;
-	// Optino buttons
+	// Option buttons
 	FArray<FSharedPtr<FWidget>> m_Buttons;
 	// Option selected by the user
 	int m_iSelectedOption;

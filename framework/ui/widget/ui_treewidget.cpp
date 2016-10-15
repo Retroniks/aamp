@@ -163,7 +163,7 @@ void FTreeWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 		}
 	}
 
-	if (GetAnimTime() < 1.0f)
+	if (GetAnimTime(pStyleSheet) < 1.0f)
 		Rearrange();
 }
 
@@ -224,7 +224,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 		// Animate some
 		if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
-			fp32 AnimTime = GetAnimTime();
+			fp32 AnimTime = GetAnimTime(pStyleSheet);
 
 			if (bCollapsed)
 				AnimTime = 1.0f - AnimTime;
@@ -351,10 +351,11 @@ void FTreeWidget::GetFlattenedArray(FArray< FSharedPtr<FWidget> >& rList)
 // Function:	GetAnimTime
 // Description: N/A
 // ----------------------------------------------------------------
-fp32 FTreeWidget::GetAnimTime() const
+fp32 FTreeWidget::GetAnimTime(const FStyleSheet* pStyleSheet) const
 {
+	const FStyle& Style = GetStyle(pStyleSheet);
 	const FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
-	return FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceChange);
+	return FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceChange);
 }
 
 // ----------------------------------------------------------------

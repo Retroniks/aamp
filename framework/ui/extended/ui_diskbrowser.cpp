@@ -452,7 +452,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LO
 	ScheduleListingJob();
 
 	// Open window and wait until closed
-	OpenWindow(pUI, ParamsIn.m_LayerLayout, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
+	OpenWindow(ParamsIn.m_LayerLayout, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
 
 	rParamsOut.m_Path = m_CurrentPath;
 

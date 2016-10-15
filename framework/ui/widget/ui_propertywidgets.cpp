@@ -189,8 +189,10 @@ bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 
 	if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 	{
+		const FStyle& Style = GetStyle(pStyleSheet);
 		const FTime TimeSinceExpand = ExpandTimestamp;
-		AnimTime = FMath::SinStep(0.0f, 0.2f, (fp32)TimeSinceExpand);
+
+		AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceExpand);
 
 		if (bExpandedView)
 			KeyWidth = FMath::RoundInt(KeyWidth * (1.0f - AnimTime));

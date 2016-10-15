@@ -150,6 +150,8 @@ struct FStyle
 	FFlagField<LTextStyle> m_TextStyle;
 	// Animation
 	FFlagField<LAnimation> m_Animation;
+	// Animation duration
+	fp32 m_AnimDuration;
 	// Fixed width. Only valid if > 0
 	uint16 m_FixedWidth;
 	// Fixed height. Only valid if > 0

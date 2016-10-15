@@ -95,7 +95,7 @@ public:
 
 private:
 	// Returns current animation time for expand/collapse
-	fp32 GetAnimTime() const;
+	fp32 GetAnimTime(const FStyleSheet* pStyleSheet) const;
 
 	// Event sent by FSelectableWidget
 	bool Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

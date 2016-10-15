@@ -19,7 +19,7 @@ int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 {
 	FSharedPtr<FMessageBox> MessageBox = pUI->InstanceLayout("ui_messagebox");
 	MessageBox->ApplyParams(Params);
-	MessageBox->OpenWindow(pUI, Params.m_LayerLayout, nullptr, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
+	MessageBox->OpenWindow(Params.m_LayerLayout, nullptr, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
 
 	if (MessageBox->GetReturnCode() == FPopupWindow::RETURNCODE_OK)
 		return MessageBox->m_iSelectedOption;
@@ -67,13 +67,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 // ----------------------------------------------------------------
 bool FMessageBox::Event_OnClickOption(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FSharedPtr<FWidget>& Source = Event->GetSource();
-
-	for (int i = 0; i < m_Buttons.GetNum(); i++)
-	{
-		if (m_Buttons[i] == Source)
-			m_iSelectedOption = i;
-	}
+	m_iSelectedOption = m_Buttons.Find(Event->GetSource());
 
 	CloseWindow(RETURNCODE_OK);
 
