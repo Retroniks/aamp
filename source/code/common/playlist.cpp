@@ -205,7 +205,6 @@ void APlaylist::Filter(const FString& Filter)
 		{
 			const FString& Path = m_Songs[iSong].m_Path.GetString();
 			const int iStart = Path.FindReverse('/') + 1;
-			bool bMatch = true;
 
 			for (const FString& Keyword : Keywords)
 			{
