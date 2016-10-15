@@ -6,6 +6,7 @@
 
 #include <framework/base/stream/file.h>
 #include <framework/input/inputdrv.h>
+#include <framework/audio/mixer/mixer.h>
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>

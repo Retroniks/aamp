@@ -16,6 +16,7 @@
 #include <framework/app/commandline.h>
 #include <framework/app/consoleapplication.h>
 #include <framework/audio/audiodrv.h>
+#include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
 #include <framework/terminal/terminalutil.h>

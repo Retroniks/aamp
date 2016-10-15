@@ -10,6 +10,7 @@
 #include <framework/gpu/gpu_command.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_propertygrid.h>
+#include <framework/audio/mixer/mixer.h>
 #include "../common/common.h"
 #include "aamp_gui.h"
 

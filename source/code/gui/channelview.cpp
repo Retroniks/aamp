@@ -6,6 +6,7 @@
 
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/audio/mod/mod_audioplayer.h>
+#include <framework/audio/mixer/voice.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/graphics/renderer/commonprogramconstants.h>
 #include "channelview.h"
@@ -177,8 +178,11 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 	if (m_iChannel != -1)
 	{
 		const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_pView->m_aChannelInfo[m_iChannel];
-		const int VolumeL = int(ChannelInfo.m_VoiceVolumeL * 128 + 0.5f);
-		const int VolumeR = int(ChannelInfo.m_VoiceVolumeR * 128 + 0.5f);
+		const FVoice* pVoice = ChannelInfo.m_pVoice;
+		const fp32 EnvelopeL = pVoice != nullptr ? FMath::Sqrt(pVoice->GetEnvelopeL()) : 0.0f;
+		const fp32 EnvelopeR = pVoice != nullptr ? FMath::Sqrt(pVoice->GetEnvelopeR()) : 0.0f;
+		const int VolumeL = int(EnvelopeL * 128 + 0.5f);
+		const int VolumeR = int(EnvelopeR * 128 + 0.5f);
 
 		m_VolumeL = (m_VolumeL + VolumeL) >> 1;
 		m_VolumeR = (m_VolumeR + VolumeR) >> 1;
