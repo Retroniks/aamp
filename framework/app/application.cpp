@@ -44,7 +44,10 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 	CreateFileLogger(ppArgs[0]);
 
 	if (!Initialize(nArgs, ppArgs))
+	{
+		Finalize();
 		return 1;
+	}
 
 	FSystem* pSystem = &FSystem::GetInstance();
 	FTimer FrameLimiterTimer;

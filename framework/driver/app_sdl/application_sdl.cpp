@@ -67,8 +67,11 @@ bool FApplication::Initialize(int nArgs, const char** ppArgs)
 // ----------------------------------------------------------------
 void FApplication::Finalize()
 {
-	m_InputDrv->Uninstall();
-	m_InputDrv.Reset();
+	if (m_InputDrv)
+	{
+		m_InputDrv->Uninstall();
+		m_InputDrv.Reset();
+	}
 }
 
 // ----------------------------------------------------------------
