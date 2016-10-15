@@ -217,10 +217,10 @@ FPath FPath::GetFilename() const
 	if (IsDirectoryPath())
 		return ConstructFilename("");
 
-	int i0 = m_Path.FindReverse('/');
-	int i1 = m_Path.GetLength();
+	const int i0 = m_Path.FindReverse('/');
+	const int i1 = m_Path.GetLength();
 
-	return m_Path.GetSubstring(i0+1, i1);
+	return m_Path.GetSubstring(i0 + 1, i1);
 }
 
 // ----------------------------------------------------------------
@@ -231,10 +231,10 @@ FPath FPath::GetDirectory() const
 {
 	F_ASSERT(IsDirectoryPath());
 
-	int i0 = m_Path.FindReverse('/', m_Path.GetLength() - 2);
-	int i1 = m_Path.GetLength();
+	const int i0 = m_Path.FindReverse('/', m_Path.GetLength() - 2);
+	const int i1 = m_Path.GetLength();
 
-	return m_Path.GetSubstring(i0+1, i1);
+	return m_Path.GetSubstring(i0 + 1, i1);
 }
 
 // ----------------------------------------------------------------

@@ -14,6 +14,8 @@
 // ----------------------------------------------------------------
 ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextStyle, const ivec2* pLayoutSize)
 {
+	F_ASSERT(pFont != nullptr);
+
 	if (pLayoutSize)
 	{
 		const FRect<int> LayoutRect = FRect<int>::SizeConstruct(*pLayoutSize);
@@ -29,6 +31,7 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextS
 // ----------------------------------------------------------------
 ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, const int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
+	F_ASSERT(pFont != nullptr);
 	return InternalProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
 }
 
@@ -38,6 +41,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 // ----------------------------------------------------------------
 ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
+	F_ASSERT(pFont != nullptr);
 	F_ASSERT2(m_pGlyphCache, "Not initialized properly");
 
 	const FFontMetrics& FontMetrics = pFont->GetMetrics();
