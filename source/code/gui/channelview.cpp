@@ -84,7 +84,7 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowS
 // Function:	AChannelView
 // Description: N/A
 // ----------------------------------------------------------------
-AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr)
+AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualization(0)
 {
 	m_Attrib.SetProgram("vu");
 	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHAADD);
@@ -179,29 +179,42 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 	{
 		const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_pView->m_aChannelInfo[m_iChannel];
 		const FVoice* pVoice = ChannelInfo.m_pVoice;
-		const fp32 EnvelopeL = pVoice != nullptr ? FMath::Sqrt(pVoice->GetEnvelopeL()) : 0.0f;
-		const fp32 EnvelopeR = pVoice != nullptr ? FMath::Sqrt(pVoice->GetEnvelopeR()) : 0.0f;
-		const int VolumeL = int(EnvelopeL * 128 + 0.5f);
-		const int VolumeR = int(EnvelopeR * 128 + 0.5f);
+		const int EnvelopeL = pVoice != nullptr ? int(FMath::Sqrt(pVoice->GetEnvelopeL()) * 128 + 0.5f) : 0;
+		const int EnvelopeR = pVoice != nullptr ? int(FMath::Sqrt(pVoice->GetEnvelopeR()) * 128 + 0.5f) : 0;
 
-		m_VolumeL = (m_VolumeL + VolumeL) >> 1;
-		m_VolumeR = (m_VolumeR + VolumeR) >> 1;
+		m_EnvelopeL = (m_EnvelopeL + EnvelopeL) >> 1;
+		m_EnvelopeR = (m_EnvelopeR + EnvelopeR) >> 1;
 
-		pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
-
-		if (m_VolumeL > 0 || m_VolumeR > 0)
+		if (m_pView->m_Visualization == 0)
 		{
-			const FColor32 VUColor = m_pView->m_ColorVUMeter;
+			pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
 
-			FCanvasRect VolumeLRect(0, 0, 12, m_VolumeL);
-			FCanvasRect VolumeRRect(0, 0, 12, m_VolumeR);
+			if (m_EnvelopeL > 0 || m_EnvelopeR > 0)
+			{
+				const FColor32 VUColor = m_pView->m_ColorVUMeter;
 
-			VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-			VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
+				FCanvasRect VolumeLRect(0, 0, 12, m_EnvelopeL);
+				FCanvasRect VolumeRRect(0, 0, 12, m_EnvelopeR);
+				VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
+				VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
 
-			static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
-			pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + VolumeL)));
-			pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + VolumeR)));
+				static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
+				pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + m_EnvelopeL)));
+				pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + m_EnvelopeR)));
+			}
+		}
+		else
+		{
+			const int HalfWidth = Rect.GetWidth() >> 1;
+
+			FCanvasRect RectL = Rect;
+			FCanvasRect RectR = Rect;
+			RectL.MoveRightEdge(-HalfWidth);
+			RectR.MoveLeftEdge(HalfWidth);
+
+			pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
+			pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeL));
+			pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeR));
 		}
 
 		const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;

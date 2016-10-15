@@ -248,7 +248,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	}
 
 	// Create player
-	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver));
+	m_Player.Reset(new FModuleAudioPlayer);
 	m_Player->SetStereo(!m_CommandLine.GetSwitch(SWITCH_MONO));
 
 	// Play first song

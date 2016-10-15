@@ -12,6 +12,7 @@
 #include <framework/ui/widget/ui_propertygrid.h>
 #include <framework/audio/mixer/mixer.h>
 #include "../common/common.h"
+#include "channelview.h"
 #include "aamp_gui.h"
 
 F_CLASS_LINK(FInputDriver_SDL);
@@ -272,8 +273,9 @@ void FModulePlayerGUIApp::ApplyPreferences()
 {
 	const fp32 aHeadroom[4] = { -6.0f, -9.0f, -12.0f, -15.0f };
 
-	const auto bStereo = m_Preferences.GetPropertyValue<bool>("bStereo");
-	const auto iHeadroom = m_Preferences.GetPropertyValue<int>("iHeadroom");
+	const auto bStereo = m_Preferences.GetPropertyValue<bool>("STEREO", false);
+	const auto iHeadroom = m_Preferences.GetPropertyValue<int>("HEADROOM", 1);
+	const auto Visualization = m_Preferences.GetPropertyValue<int>("VISUALIZATION", 0);
 
 	// Verify
 	if (iHeadroom < 0 || iHeadroom >= F_STATICARRAYLENGTH(aHeadroom))
@@ -282,6 +284,9 @@ void FModulePlayerGUIApp::ApplyPreferences()
 	// Apply
 	m_Player->SetStereo(bStereo);
 	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aHeadroom[iHeadroom]);
+
+	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
+	ChannelView->SetVisualization(Visualization);
 }
 
 // ----------------------------------------------------------------
@@ -310,7 +315,7 @@ bool FModulePlayerGUIApp::InitializeAudio()
 		return false;
 
 	// Create player
-	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver));
+	m_Player.Reset(new FModuleAudioPlayer);
 
 	return true;
 }

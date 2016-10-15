@@ -53,6 +53,7 @@ public:
 	AChannelView();
 
 	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*);
+	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
 
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
@@ -63,6 +64,7 @@ private:
 	const FModuleAudioPlayer* m_pPlayer;
 	const FModuleInfo* m_pInfo;
 	FGpuAttrib m_Attrib;
+	int m_Visualization;
 
 	mutable FColor32 m_ColorRow;
 	mutable FColor32 m_ColorRowLight;
@@ -84,7 +86,7 @@ class AChannelWidget : public FWidget
 	F_CLASS_DECLARE(AChannelWidget, FWidget);
 
 public:
-	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_VolumeL(0), m_VolumeR(0) { }
+	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_EnvelopeL(0), m_EnvelopeR(0) { }
 
 	void Initialize(const AChannelView*, int iChannel);
 
@@ -94,6 +96,6 @@ public:
 private:
 	const AChannelView* m_pView;
 	int m_iChannel;
-	mutable int m_VolumeL;
-	mutable int m_VolumeR;
+	mutable int m_EnvelopeL;
+	mutable int m_EnvelopeR;
 };

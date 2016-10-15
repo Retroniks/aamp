@@ -25,7 +25,21 @@ sequential:
 },
 sequential:
 {
-	"Key": "iHeadroom",
+	"Key": "Visualization",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"Bars",
+			"Stripes"
+		]
+	}
+},
+sequential:
+{
+	"Key": "Headroom",
 	"DisplayName": "Mixing Headroom",
 	"Value": int "1",
 
@@ -42,7 +56,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "bRepeat",
+	"Key": "Repeat",
 	"DisplayName": "Repeat Playlist",
 	"Value": bool "true"
 },
@@ -53,13 +67,12 @@ sequential:
 },
 sequential:
 {
-	"Key": "bStereo",
-	"DisplayName": "Stereo",
+	"Key": "Stereo",
 	"Value": bool "true"
 },
 sequential:
 {
-	"Key": "bNoJumpBack",
+	"Key": "NoJumpBack",
 	"DisplayName": "No infinite loops",
 	"Value": bool "true"
 },
