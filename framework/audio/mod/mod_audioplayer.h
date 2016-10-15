@@ -8,7 +8,7 @@
 
 #include <framework/base/concurrency/mutex.h>
 #include <framework/audio/mixer/voicegroup.h>
-#include <framework/audio/mixer/mixer.h>
+#include <framework/audio/mixer/submixvoice.h>
 #include "mod_replayer.h"
 
 class FSubmixVoice;

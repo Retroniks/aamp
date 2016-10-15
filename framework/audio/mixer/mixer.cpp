@@ -5,8 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/system/system.h>
-#include "mixer.h"
+#include "submixvoice.h"
 #include "voice.h"
+#include "mixer.h"
 
 // ----------------------------------------------------------------
 // Function:	FMixer
@@ -15,7 +16,6 @@
 FMixer::FMixer()
 {
 	m_SampleRateFactor = 0;
-	m_SampleRate = 0;
 	m_nChannels = 0;
 
 #ifdef F_ENABLE_PROFILE
@@ -40,8 +40,12 @@ void FMixer::Initialize(int nChannels, int SampleRate)
 	F_ASSERT(nChannels == 2);
 
 	m_nChannels = nChannels;
-	m_SampleRate = SampleRate;
-	m_MasterSubmixVoice.Reset(new FSubmixVoice(nullptr, SampleRate));
+	m_MasterSubmixVoice.Reset(new FSubmixVoice);
+
+	m_Context.m_nChannels = nChannels;
+	m_Context.m_SampleRate = SampleRate;
+	m_Context.m_SampleRateRcp = (uint64(1) << (F_MIXER_FRACTION_BITS + F_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
+	m_Context.m_EnvelopeFollower.Initialize(SampleRate, 1.0f / 16.0f);
 }
 
 // ----------------------------------------------------------------
@@ -60,33 +64,16 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 	FMemory::Zero(pBuffer, sizeof(*pBuffer) * nSamples);
 
 	// Mix master voice
-	m_MasterSubmixVoice->Mix(pBuffer, nFrames, nSamples, m_nChannels, true);
+	m_Context.m_pBuffer = pBuffer;
+	m_Context.m_nFrames = nFrames;
+	m_Context.m_nSamples = nSamples;
+	m_MasterSubmixVoice->Mix(m_Context, true);
 
 #ifdef F_ENABLE_PROFILE
 	const auto ElapsedTime = FSystem::GetPerformanceCounter() - StartTime;
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_ProfileCounter = (m_ProfileCounter*63 + ElapsedTime) >> 6;
 #endif
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateVoice
-// Description: N/A
-// ----------------------------------------------------------------
-FVoice* FMixer::CreateVoice(FSubmixVoice& rSend)
-{
-	F_ASSERT(m_SampleRate > 0);
-	return new FVoice(&rSend, m_SampleRate);
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateSubmixVoice
-// Description: N/A
-// ----------------------------------------------------------------
-FSubmixVoice* FMixer::CreateSubmixVoice(FSubmixVoice& rSend)
-{
-	F_ASSERT(m_SampleRate > 0);
-	return new FSubmixVoice(&rSend, m_SampleRate);
 }
 
 #ifdef F_ENABLE_PROFILE

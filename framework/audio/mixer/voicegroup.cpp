@@ -30,7 +30,7 @@ FVoiceGroup::~FVoiceGroup()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoiceGroup::Create(const FStaticString& Name, FMixer& rMixer, FSubmixVoice& rSend, int nVoices)
+void FVoiceGroup::Create(const FStaticString& Name, FSubmixVoice& rSend, int nVoices)
 {
 	Destroy();
 
@@ -38,7 +38,7 @@ void FVoiceGroup::Create(const FStaticString& Name, FMixer& rMixer, FSubmixVoice
 	m_Voices.SetNum(nVoices);
 
 	for (int i = 0; i < nVoices; i++)
-		m_Voices[i] = rMixer.CreateVoice(rSend);
+		m_Voices[i] = new FVoice(rSend);
 }
 
 // ----------------------------------------------------------------

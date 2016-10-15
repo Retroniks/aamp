@@ -7,20 +7,31 @@
 #include <framework/audio/audioutil.h>
 #include "submixvoice.h"
 #include "voice.h"
+#include "mixer.h"
 
 // ----------------------------------------------------------------
 // Function:	FSubmixVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FSubmixVoice::FSubmixVoice(FSubmixVoice* pSend, int MixingSampleRate)
+FSubmixVoice::FSubmixVoice()
 	: m_pCallback(nullptr)
-	, m_pSend(pSend)
+	, m_pSend(nullptr)
 	, m_LinearGain(1.0f)
-	, m_MixingSampleRate(MixingSampleRate)
 	, m_bEnabled(true)
 {
-	if (pSend)
-		pSend->Add(this);
+}
+
+// ----------------------------------------------------------------
+// Function:	FSubmixVoice
+// Description: N/A
+// ----------------------------------------------------------------
+FSubmixVoice::FSubmixVoice(FSubmixVoice& rSend)
+	: m_pCallback(nullptr)
+	, m_pSend(&rSend)
+	, m_LinearGain(1.0f)
+	, m_bEnabled(true)
+{
+	rSend.Add(this);
 }
 
 // ----------------------------------------------------------------
@@ -57,7 +68,7 @@ void FSubmixVoice::SetCallback(FMixCallback* pCallback)
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, bool bMasterSubmix)
+void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 {
 	if (!m_bEnabled)
 		return;
@@ -66,32 +77,33 @@ void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, 
 
 	// Handle callback
 	if (m_pCallback)
-		m_pCallback->MixCallback(nFrames, m_MixingSampleRate);
+		m_pCallback->MixCallback(Context.m_nFrames, Context.m_SampleRate);
 
-	fp32* pMixBuffer = pBuffer;
+	fp32* pMixBuffer = Context.m_pBuffer;
 
 	// Get sub-mix buffer if needed
 	const bool bApplyGain = m_LinearGain != 1.0f;
 	if (!bMasterSubmix && bApplyGain)
 	{
-		m_SubmixBuffer.SetNum(nSamples);
+		m_SubmixBuffer.SetNum(Context.m_nSamples);
 		m_SubmixBuffer.SetMemoryZero();
 		pMixBuffer = m_SubmixBuffer.GetPtr();
 	}
 
 	// Mix sub-mix voices
 	for (auto& SubmixVoice : m_SubmixVoices)
-		SubmixVoice->Mix(pMixBuffer, nFrames, nSamples, nChannels, false);
+		SubmixVoice->Mix(Context, false);
 
 	// Mix voices
 	for (auto& Voice : m_Voices)
-		Voice->Mix(pMixBuffer, nFrames, nSamples, nChannels);
+		Voice->Mix(Context);
 
 	// Apply gain
 	if (bApplyGain)
 	{
+		fp32* pBuffer = Context.m_pBuffer;
+		const fp32* pBufferEnd = pBuffer + Context.m_nSamples;
 		const fp32 LinearGain = m_LinearGain;
-		const fp32* pBufferEnd = pBuffer + nSamples;
 
 		if (bMasterSubmix)
 		{
@@ -103,27 +115,6 @@ void FSubmixVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, 
 			while (pBuffer < pBufferEnd)
 				*pBuffer++ = *pMixBuffer++ * LinearGain;
 		}
-
-		//const v128 LinearGain = v128_Scalar(m_LinearGain);
-		//const fp32* pBufferEnd = pBuffer + nSamples;
-
-		//if (bMasterSubmix)
-		//{
-		//	while (pBuffer < pBufferEnd)
-		//	{
-		//		v128_Store(v128_Mul(v128_Load(pBuffer), LinearGain), pBuffer);
-		//		pBuffer += 4;
-		//	}
-		//}
-		//else
-		//{
-		//	while (pBuffer < pBufferEnd)
-		//	{
-		//		v128_Store(v128_Mul(v128_Load(pMixBuffer), LinearGain), pBuffer);
-		//		pMixBuffer += 4;
-		//		pBuffer += 4;
-		//	}
-		//}
 	}
 }
 

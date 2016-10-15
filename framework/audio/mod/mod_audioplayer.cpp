@@ -53,7 +53,7 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSu
 		m_ChannelInfos[i].m_iVoice = 2 * i;
 
 	// Create voice group
-	m_VoiceGroup.Create("Module Player", m_pAudioDrv->GetMixer(), rSend, pModule->GetNumChannels() * 2);
+	m_VoiceGroup.Create("Module Player", rSend, pModule->GetNumChannels() * 2);
 
 	// Render first frame
 	RenderFrame();

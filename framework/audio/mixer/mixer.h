@@ -8,9 +8,30 @@
 
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/concurrency/mutex.h>
-#include "submixvoice.h"
+#include "envelopefollower.h"
 
 class FVoice;
+class FSubmixVoice;
+
+// Constants
+const int F_MIXER_FRACTION_BITS = 24;
+const int F_MIXER_FRACTION_MASK = (1UL << F_MIXER_FRACTION_BITS) - 1;
+const int F_MIXER_SAMPLE_RATE_RCP_BITS = 32;
+
+// ----------------------------------------------------------------
+// Class:		FMixerContext
+// Description: N/A
+// ----------------------------------------------------------------
+struct FMixerContext
+{
+	uint64 m_SampleRateRcp;
+	fp32* m_pBuffer;
+	int32 m_SampleRate;
+	int32 m_nFrames;
+	int32 m_nSamples;
+	int32 m_nChannels;
+	FEnvelopeFollower m_EnvelopeFollower;
+};
 
 // ----------------------------------------------------------------
 // Class:		FMixer
@@ -27,13 +48,8 @@ public:
 	// Mix audio
 	void Mix(fp32* pBuffer, int nFrames);
 
-	// Create a new voice
-	FVoice* CreateVoice(FSubmixVoice& rSend);
-	// Create a new sub-mix voice
-	FSubmixVoice* CreateSubmixVoice(FSubmixVoice& rSend);
-
 	// Returns the sample rate
-	int GetSampleRate() const { return m_SampleRate; }
+	int GetSampleRate() const { return m_Context.m_SampleRate; }
 	// Returns the master sub-mix voice
 	FSubmixVoice& GetMasterSubmixVoice() { return *m_MasterSubmixVoice; }
 
@@ -43,9 +59,9 @@ public:
 
 public:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
+	FMixerContext m_Context;
 	FMutex m_Mutex;
 	uint64 m_SampleRateFactor;
-	int m_SampleRate;
 	int m_nChannels;
 
 #ifdef F_ENABLE_PROFILE

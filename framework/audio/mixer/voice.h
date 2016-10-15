@@ -19,11 +19,8 @@ class FVoice
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FVoice);
 
-	friend class FMixer;
-
-	FVoice(FSubmixVoice* pSend, int MixingSampleRate);
-
 public:
+	FVoice(FSubmixVoice& rSend);
 	~FVoice();
 
 	// Start voice at the specified offset
@@ -34,22 +31,25 @@ public:
 	bool Resume();
 
 	// Set volume
-	void SetVolume(fp32 Left, fp32 Right);
+	void SetVolume(fp32 Left, fp32 Right) { m_VolumeL = Left; m_VolumeR = Right; }
 	// Set sample rate
-	void SetSampleRate(uint);
+	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
 	// Set waveform and looping parameters
 	void SetWaveform(const FWaveform*);
 
 	// Returns true if currently playing
 	bool IsPlaying() const;
+	// Returns waveform level output for left channel
+	fp32 GetEnvelopeL() const { return m_Envelope * m_CurrentVolumeL; }
+	// Returns waveform level output for right channel
+	fp32 GetEnvelopeR() const { return m_Envelope * m_CurrentVolumeR; }
 
 	// Mix audio
-	void Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels);
+	void Mix(const struct FMixerContext&);
 
 private:
 	FSubmixVoice* m_pSend;
 	FWaveform const* m_pWaveform;
-	uint64 m_MixingSampleRateRcp;
 	sint64 m_Position;
 	sint64 m_ResumePosition;
 	sint32 m_Speed;
@@ -61,6 +61,7 @@ private:
 	fp32 m_VolumeR;
 	fp32 m_CurrentVolumeL;
 	fp32 m_CurrentVolumeR;
+	fp32 m_Envelope;
 	uint8 m_Flags;
 	uint8 m_ResumeFlags;
 };

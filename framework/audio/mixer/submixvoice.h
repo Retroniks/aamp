@@ -28,14 +28,13 @@ public:
 // ----------------------------------------------------------------
 class FSubmixVoice
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FSubmixVoice);
-
-	friend class FMixer;
 	friend class FVoice;
+	friend class FMixer;
 
-	FSubmixVoice(FSubmixVoice* pSend, int MixingSampleRate);
+	FSubmixVoice();
 
 public:
+	FSubmixVoice(FSubmixVoice& rSend);
 	~FSubmixVoice();
 
 	// Set gain in dB
@@ -48,10 +47,10 @@ public:
 	bool IsEnabled() const { return m_bEnabled; }
 
 	// Mix audio
-	void Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels, bool bMasterSubmix);
+	void Mix(const struct FMixerContext&, bool bMasterSubmix);
 
 private:
-	void Add(FVoice*); 
+	void Add(FVoice*);
 	void Add(FSubmixVoice*);
 	void Remove(FVoice*);
 	void Remove(FSubmixVoice*);
@@ -64,6 +63,5 @@ private:
 	FSubmixVoice* m_pSend;
 	FMutex m_Mutex;
 	fp32 m_LinearGain;
-	int m_MixingSampleRate;
 	bool m_bEnabled;
 };

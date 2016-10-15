@@ -9,6 +9,7 @@
 #include "waveform.h"
 #include "submixvoice.h"
 #include "voice.h"
+#include "mixer.h"
 
 // Configuration
 #define MIXER_INTERPOLATION
@@ -23,9 +24,6 @@ enum FVoiceFlags
 };
 
 // Constants
-const int F_MIXER_FRACTION_BITS = 24;
-const int F_MIXER_FRACTION_MASK = (1UL << F_MIXER_FRACTION_BITS) - 1;
-const int F_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 const fp32 F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 
 // ----------------------------------------------------------------
@@ -113,7 +111,8 @@ F_FORCEINLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64
 
 #define F_MIX_BEGIN						while ((Flags & F_VOICEFLAG_PLAYING) && nFrames--) \
 										{ \
-											Sample = SampleMonoWaveform(pWaveformData, Position);
+											Sample = SampleMonoWaveform(pWaveformData, Position); \
+											Context.m_EnvelopeFollower.Run(Sample, Envelope);
 #define F_MIX_RAMP_VOLUME					RampVolume(CurrentVolumeL, TargetVolumeL, F_MIXER_VOLUME_RAMP_SPEED); \
 											RampVolume(CurrentVolumeR, TargetVolumeR, F_MIXER_VOLUME_RAMP_SPEED);
 #define F_MIX_OUTPUT						*pBuffer++ += Sample * CurrentVolumeL; \
@@ -162,13 +161,10 @@ F_FORCEINLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64
 // Function:	FVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FVoice::FVoice(FSubmixVoice* pSend, int MixingSampleRate)
+FVoice::FVoice(FSubmixVoice& rSend)
 {
-	F_ASSERT(pSend != nullptr);
-
-	m_pSend = pSend;
+	m_pSend = &rSend;
 	m_pWaveform = nullptr;
-	m_MixingSampleRateRcp = (uint64(1) << (F_MIXER_FRACTION_BITS + F_MIXER_SAMPLE_RATE_RCP_BITS)) / MixingSampleRate;
 	m_Position = 0;
 	m_ResumePosition = -1;
 	m_Speed = 0;
@@ -182,8 +178,9 @@ FVoice::FVoice(FSubmixVoice* pSend, int MixingSampleRate)
 	m_CurrentVolumeR = 0.0f;
 	m_Flags = 0;
 	m_ResumeFlags = 0;
+	m_Envelope = 0.0f;
 
-	pSend->Add(this);
+	rSend.Add(this);
 }
 
 // ----------------------------------------------------------------
@@ -268,29 +265,6 @@ bool FVoice::Resume()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetVolume
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetVolume(fp32 Left, fp32 Right)
-{
-	m_VolumeL = Left;
-	m_VolumeR = Right;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetSampleRate
-// Description: N/A
-// ----------------------------------------------------------------
-void FVoice::SetSampleRate(uint SampleRate)
-{
-	if (SampleRate != m_SampleRate)
-	{
-		m_SampleRate = SampleRate;
-		m_Speed = int32(SampleRate * m_MixingSampleRateRcp >> F_MIXER_SAMPLE_RATE_RCP_BITS);
-	}
-}
-
-// ----------------------------------------------------------------
 // Function:	SetWaveform
 // Description: N/A
 // ----------------------------------------------------------------
@@ -315,14 +289,23 @@ bool FVoice::IsPlaying() const
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels)
+void FVoice::Mix(const FMixerContext& Context)
 {
-	F_ASSERT(nChannels == 2);
+	F_ASSERT(Context.m_nChannels == 2);
 
 	if ((m_Flags & F_VOICEFLAG_PLAYING) == 0)
 		return;
 
+	if (m_SampleRate > 0)
+	{
+		m_Speed = int32(m_SampleRate * Context.m_SampleRateRcp >> F_MIXER_SAMPLE_RATE_RCP_BITS);
+		m_SampleRate = 0;
+	}
+
 	const bool bStopping = (m_Flags & F_VOICEFLAG_STOPPING) != 0;
+	auto nFrames = Context.m_nFrames;
+	auto pBuffer = Context.m_pBuffer;
+	auto Envelope = m_Envelope;
 	auto CurrentVolumeL = m_CurrentVolumeL;
 	auto CurrentVolumeR = m_CurrentVolumeR;
 
@@ -352,6 +335,7 @@ void FVoice::Mix(fp32* pBuffer, int nFrames, int nSamples, int nChannels)
 	case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX_MONO_BIDIRLOOP_RAMP } else { F_MIX_MONO_BIDIRLOOP } break;
 	}
 
+	m_Envelope = Envelope;
 	m_CurrentVolumeL = CurrentVolumeL;
 	m_CurrentVolumeR = CurrentVolumeR;
 	m_Position = Position;

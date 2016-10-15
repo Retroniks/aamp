@@ -9,7 +9,6 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/staticstring.h>
 
-class FMixer;
 class FVoice;
 class FSubmixVoice;
 
@@ -26,7 +25,7 @@ public:
 	~FVoiceGroup();
 
 	// Create n voices
-	void Create(const FStaticString& Name, FMixer& rMixer, FSubmixVoice& rSend, int nVoices);
+	void Create(const FStaticString& Name, FSubmixVoice& rSend, int nVoices);
 	// Destroy
 	void Destroy();
 
