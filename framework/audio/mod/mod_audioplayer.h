@@ -13,7 +13,6 @@
 
 class FSubmixVoice;
 class FModuleSong;
-class FAudioDriver;
 
 // ----------------------------------------------------------------
 // Class:		FModuleAudioPlayer
@@ -47,7 +46,7 @@ public:
 		int m_iSample;
 	};
 
-	FModuleAudioPlayer(FAudioDriver*);
+	FModuleAudioPlayer();
 	~FModuleAudioPlayer();
 
 	// Play module
@@ -86,7 +85,6 @@ private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
-	FAudioDriver* m_pAudioDrv;
 	FSubmixVoice* m_pSend;
 	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;
