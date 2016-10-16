@@ -271,19 +271,19 @@ void FModulePlayerGUIApp::SavePreferences()
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::ApplyPreferences()
 {
-	const fp32 aHeadroom[4] = { -6.0f, -9.0f, -12.0f, -15.0f };
+	const fp32 aGain[3] = { -6.0f, -9.0f, -12.0f };
 
+	const auto iGain = m_Preferences.GetPropertyValue<int>("GAIN");
 	const auto bStereo = m_Preferences.GetPropertyValue<bool>("STEREO");
-	const auto iHeadroom = m_Preferences.GetPropertyValue<int>("HEADROOM");
 	const auto Visualization = m_Preferences.GetPropertyValue<int>("VISUALIZATION");
 
 	// Verify
-	if (iHeadroom < 0 || iHeadroom >= F_STATICARRAYLENGTH(aHeadroom))
+	if (iGain < 0 || iGain >= F_STATICARRAYLENGTH(aGain))
 		return RestorePreferences();
 
 	// Apply
 	m_Player->SetStereo(bStereo);
-	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aHeadroom[iHeadroom]);
+	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aGain[iGain]);
 
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
 	ChannelView->SetVisualization(Visualization);

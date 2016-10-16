@@ -87,7 +87,7 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowS
 AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualization(0)
 {
 	m_Attrib.SetProgram("vu");
-	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHAADD);
+	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
 }
 
 // ----------------------------------------------------------------
@@ -194,32 +194,35 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 
 		if (m_pView->m_Visualization == 1)
 		{
-			if (m_EnvelopeL > 0 || m_EnvelopeR > 0)
+			static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
+
+			if (m_EnvelopeL > 0)
 			{
-				const FColor32 VUColor = m_pView->m_ColorVUMeter;
-
 				FCanvasRect VolumeLRect(0, 0, 12, m_EnvelopeL);
-				FCanvasRect VolumeRRect(0, 0, 12, m_EnvelopeR);
 				VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
+				pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVUMeter, uint8(64 + m_EnvelopeL)));
+			}
+			if (m_EnvelopeR > 0)
+			{
+				FCanvasRect VolumeRRect(0, 0, 12, m_EnvelopeR);
 				VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
-
-				static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
-				pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + m_EnvelopeL)));
-				pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + m_EnvelopeR)));
+				pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVUMeter, uint8(64 + m_EnvelopeR)));
 			}
 		}
 		else if (m_pView->m_Visualization == 2)
 		{
 			const int HalfWidth = Rect.GetWidth() >> 1;
 
-			FCanvasRect RectL = Rect;
-			FCanvasRect RectR = Rect;
-			RectL.MoveRightEdge(-HalfWidth);
-			RectR.MoveLeftEdge(HalfWidth);
-
-			if (m_EnvelopeL > 0 || m_EnvelopeR > 0)
+			if (m_EnvelopeL > 0)
 			{
+				FCanvasRect RectL = Rect;
+				RectL.MoveRightEdge(-HalfWidth);
 				pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeL));
+			}
+			if (m_EnvelopeR > 0)
+			{
+				FCanvasRect RectR = Rect;
+				RectR.MoveLeftEdge(HalfWidth);
 				pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeR));
 			}
 		}

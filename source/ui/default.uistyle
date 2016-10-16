@@ -10,7 +10,7 @@
 	"SelectionInactive":	vec4 "255, 255, 255, 64",
 
 	"ChannelFrame":			vec4 "32, 32, 32, 255",
-	"VUMeter":				vec4 "246, 150, 0, 255",
+	"VUMeter":				vec4 "250, 130, 0, 255",
 	"Row":					vec4 "128, 128, 128, 255",
 	"RowLight":				vec4 "224, 224, 224, 255",
 	"RowPlaying":			vec4 "250, 180, 0, 255"

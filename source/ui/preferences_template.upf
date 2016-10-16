@@ -40,18 +40,17 @@ sequential:
 },
 sequential:
 {
-	"Key": "Headroom",
-	"DisplayName": "Mixing Headroom",
+	"Key": "Gain",
+	"DisplayName": "Output Gain",
 	"Value": int "1",
 
 	"Widget":
 	{
 		"Type": "ComboBox",
 		"Values": [
-			"6 dB",
-			"9 dB",
-			"12 dB",
-			"15 dB"
+			"-6 dB",
+			"-9 dB",
+			"-12 dB"
 		]
 	}
 },

@@ -412,15 +412,18 @@ void AMainFrame::ClosePopup()
 // ----------------------------------------------------------------
 void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, bool bPlaying)
 {
-	if (bPlaying)
+	if (Item)
 	{
-		Item->SetStyle("PLAYLIST.ITEM.PLAYING");
-		Item->m_aIcons[2] = "ICON.PLAYING";
-	}
-	else
-	{
-		Item->SetStyle("PLAYLIST.ITEM");
-		Item->m_aIcons[2] = "";
+		if (bPlaying)
+		{
+			Item->SetStyle("PLAYLIST.ITEM.PLAYING");
+			Item->m_aIcons[2] = "ICON.PLAYING";
+		}
+		else
+		{
+			Item->SetStyle("PLAYLIST.ITEM");
+			Item->m_aIcons[2] = "";
+		}
 	}
 }
 
@@ -491,10 +494,7 @@ void AMainFrame::Play(bool bScrollTo)
 void AMainFrame::Stop()
 {
 	GetUserInterface()->LockMutex();
-
-	const auto Item = GetPlayingListItem();
-	if (Item)
-		SetItemPlaying(Item, false);
+	SetItemPlaying(GetPlayingListItem(), false);
 
 	// Stop audio
 	m_pAudioDriver->Stop();
@@ -791,6 +791,8 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	FSharedPtr<APlaylistSongWidget> Selected = m_PlaylistSelectionGroup->GetFirstSelected();
 
+	if (!Selected)
+		Selected = GetPlayingListItem();
 	if (!Selected && m_PlaylistWidget->GetNumListItems() > 0)
 		Selected = m_PlaylistWidget->GetListItem(0);
 
