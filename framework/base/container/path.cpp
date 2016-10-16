@@ -301,6 +301,15 @@ int FPath::GetNumDirectories() const
 }
 
 // ----------------------------------------------------------------
+// Function:	IsRelative
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPath::IsRelative() const
+{
+	return !IsAbsolute() && !BeginsWithSlash();
+}
+
+// ----------------------------------------------------------------
 // Function:	IsAbsolute
 // Description: N/A
 // ----------------------------------------------------------------
