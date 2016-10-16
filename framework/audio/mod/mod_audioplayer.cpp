@@ -39,9 +39,8 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSu
 {
 	Stop();
 
-	if (!m_Replayer.Load(pModule, ReplayerFlags)) {
-		return true;
-	}
+	if (!m_Replayer.Load(pModule, ReplayerFlags))
+		return false;
 
 	m_pSend = &rSend;
 	m_SampleCounter = 0;
@@ -56,13 +55,16 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSu
 
 	// Render first frame
 	RenderFrame();
-	m_bPlaying = true;
 
 	// Enable background callback
-	m_pSend->SetEnabled(true);
-	m_pSend->SetCallback(this);
+	if (m_pSend)
+	{
+		m_bPlaying = true;
+		m_pSend->SetEnabled(true);
+		m_pSend->SetCallback(this);
+	}
 
-	return false;
+	return true;
 }
 
 // ----------------------------------------------------------------
