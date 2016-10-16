@@ -178,6 +178,9 @@ void FDiskBrowser::ScheduleListingJob()
 
 	if (!SetDriveFromPath())
 	{
+		if (!m_CurrentPath.IsRelative())
+			m_CurrentPath.Clear();
+
 		// Resolve a relative path
 		m_CurrentPath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent()) + m_CurrentPath;
 		F_VERIFY(SetDriveFromPath());
@@ -192,7 +195,7 @@ void FDiskBrowser::ScheduleListingJob()
 	m_pFileListWidget->ClearList();
 
 	// Add ".."
-	if (m_CurrentPath.GetNumDirectories() > 0)
+	if (m_CurrentPath.GetNumDirectories() > 1)
 	{
 		FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 		Item->SetText("..");
