@@ -179,16 +179,21 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 	{
 		const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_pView->m_aChannelInfo[m_iChannel];
 		const FVoice* pVoice = ChannelInfo.m_pVoice;
-		const int EnvelopeL = pVoice != nullptr ? int(FMath::Sqrt(pVoice->GetEnvelopeL()) * 128 + 0.5f) : 0;
-		const int EnvelopeR = pVoice != nullptr ? int(FMath::Sqrt(pVoice->GetEnvelopeR()) * 128 + 0.5f) : 0;
+		const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
 
-		m_EnvelopeL = (m_EnvelopeL + EnvelopeL) >> 1;
-		m_EnvelopeR = (m_EnvelopeR + EnvelopeR) >> 1;
+		pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
 
-		if (m_pView->m_Visualization == 0)
+		if (m_pView->m_Visualization)
 		{
-			pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
+			const int EnvelopeL = bVoicePlaying ? int(FMath::Sqrt(pVoice->GetEnvelopeL()) * 128 + 0.5f) : 0;
+			const int EnvelopeR = bVoicePlaying ? int(FMath::Sqrt(pVoice->GetEnvelopeR()) * 128 + 0.5f) : 0;
 
+			m_EnvelopeL = (m_EnvelopeL + EnvelopeL) >> 1;
+			m_EnvelopeR = (m_EnvelopeR + EnvelopeR) >> 1;
+		}
+
+		if (m_pView->m_Visualization == 1)
+		{
 			if (m_EnvelopeL > 0 || m_EnvelopeR > 0)
 			{
 				const FColor32 VUColor = m_pView->m_ColorVUMeter;
@@ -203,7 +208,7 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 				pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(VUColor, uint8(64 + m_EnvelopeR)));
 			}
 		}
-		else
+		else if (m_pView->m_Visualization == 2)
 		{
 			const int HalfWidth = Rect.GetWidth() >> 1;
 
@@ -212,12 +217,14 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 			RectL.MoveRightEdge(-HalfWidth);
 			RectR.MoveLeftEdge(HalfWidth);
 
-			pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
-			pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeL));
-			pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeR));
+			if (m_EnvelopeL > 0 || m_EnvelopeR > 0)
+			{
+				pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeL));
+				pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeR));
+			}
 		}
 
-		const FColor32 TextColor = (ChannelInfo.m_pVoice && ChannelInfo.m_Volume) ? F_COLOR_WHITE : F_COLOR_GREY;
+		const FColor32 TextColor = (bVoicePlaying && ChannelInfo.m_Volume > 0) ? F_COLOR_WHITE : F_COLOR_GREY;
 		pCanvas->PaintText(Rect, FStringFormat("%.2i", m_iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 	}
 

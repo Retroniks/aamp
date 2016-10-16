@@ -241,8 +241,8 @@ bool FModulePlayerGUIApp::LoadPreferences()
 	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
 	// Read preferences
-	if (!FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences))
-		m_Preferences = m_DefaultPreferences;
+	FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences);
+	m_Preferences.Join(m_DefaultPreferences);
 
 	// Verify version
 	if (m_DefaultPreferences.GetPropertyValue<int>("VERSION") == m_Preferences.GetPropertyValue<int>("VERSION", -1))
@@ -273,9 +273,9 @@ void FModulePlayerGUIApp::ApplyPreferences()
 {
 	const fp32 aHeadroom[4] = { -6.0f, -9.0f, -12.0f, -15.0f };
 
-	const auto bStereo = m_Preferences.GetPropertyValue<bool>("STEREO", false);
-	const auto iHeadroom = m_Preferences.GetPropertyValue<int>("HEADROOM", 1);
-	const auto Visualization = m_Preferences.GetPropertyValue<int>("VISUALIZATION", 0);
+	const auto bStereo = m_Preferences.GetPropertyValue<bool>("STEREO");
+	const auto iHeadroom = m_Preferences.GetPropertyValue<int>("HEADROOM");
+	const auto Visualization = m_Preferences.GetPropertyValue<int>("VISUALIZATION");
 
 	// Verify
 	if (iHeadroom < 0 || iHeadroom >= F_STATICARRAYLENGTH(aHeadroom))
