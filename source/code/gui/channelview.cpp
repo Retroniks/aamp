@@ -146,8 +146,8 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvas
 	m_ColorRow = pStyleSheet->GetColor("ROW");
 	m_ColorRowLight = pStyleSheet->GetColor("ROWLIGHT");
 	m_ColorRowPlaying = pStyleSheet->GetColor("ROWPLAYING");
-	m_ColorVUMeter = pStyleSheet->GetColor("VUMETER");
 	m_ColorChannelFrame = pStyleSheet->GetColor("CHANNELFRAME");
+	m_ColorVisualization = pStyleSheet->GetColor("VISUALIZATION");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -200,13 +200,13 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 			{
 				FCanvasRect VolumeLRect(0, 0, 12, m_EnvelopeL);
 				VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-				pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVUMeter, uint8(64 + m_EnvelopeL)));
+				pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeL)));
 			}
 			if (m_EnvelopeR > 0)
 			{
 				FCanvasRect VolumeRRect(0, 0, 12, m_EnvelopeR);
 				VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
-				pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVUMeter, uint8(64 + m_EnvelopeR)));
+				pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeR)));
 			}
 		}
 		else if (m_pView->m_Visualization == 2)
@@ -217,13 +217,13 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 			{
 				FCanvasRect RectL = Rect;
 				RectL.MoveRightEdge(-HalfWidth);
-				pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeL));
+				pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeL));
 			}
 			if (m_EnvelopeR > 0)
 			{
 				FCanvasRect RectR = Rect;
 				RectR.MoveLeftEdge(HalfWidth);
-				pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVUMeter, (uint8)m_EnvelopeR));
+				pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeR));
 			}
 		}
 

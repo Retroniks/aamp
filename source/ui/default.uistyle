@@ -3,17 +3,16 @@
 // Color palette
 "Palette":
 {
-	"TextDefault":			vec4 "240, 240, 240, 240",
-	"TextDark":				vec4 "16, 16, 16, 255",
+	"TextDefault":			vec4 "240, 240, 240, 255",
 
 	"Selection":			vec4 "64, 128, 255, 96",
 	"SelectionInactive":	vec4 "255, 255, 255, 64",
 
-	"ChannelFrame":			vec4 "32, 32, 32, 255",
-	"VUMeter":				vec4 "250, 130, 0, 255",
 	"Row":					vec4 "128, 128, 128, 255",
 	"RowLight":				vec4 "224, 224, 224, 255",
-	"RowPlaying":			vec4 "250, 180, 0, 255"
+	"RowPlaying":			vec4 "225, 170, 93, 255",
+	"ChannelFrame":			vec4 "32, 32, 32, 255",
+	"Visualization":		vec4 "225, 128, 64, 255"
 },
 
 // Font data
@@ -168,8 +167,7 @@
 	"FMenuBarItem:Open":
 	{
 		join: "FMenuBarItem",
-		"Brush": "MenuBarItem.Open",
-		"TextColor": "TextDark"
+		"Brush": "Button.Down"
 	},
 
 	//
@@ -444,12 +442,6 @@
 	"MenuBarItem.Clicked":
 	{
 		"Bitmap": "ui/texture/button_down.png",
-		"Type": "box",
-		"Margin": int "4"
-	},
-	"MenuBarItem.Open":
-	{
-		"Bitmap": "ui/texture/menubaritem_open.png",
 		"Type": "box",
 		"Margin": int "4"
 	},
