@@ -556,15 +556,9 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 	GetPropertyValue(bChecked);
 
 	if (bChecked)
-	{
-		m_CheckBox->SetText("True");
 		m_CheckBox->SetStatus(FCheckBox::STATUS_CHECKED);
-	}
 	else
-	{
-		m_CheckBox->SetText("False");
 		m_CheckBox->SetStatus(FCheckBox::STATUS_UNCHECKED);
-	}
 }
 
 // ----------------------------------------------------------------
