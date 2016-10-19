@@ -187,6 +187,7 @@ FStyle::FStyle()
 	m_TextColor = "TEXTDEFAULT";
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
 	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
+	m_AnimDuration = 0.2f;
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
 	m_MinWidth = 0;
@@ -225,7 +226,7 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 	m_TextColor = Properties.GetPropertyValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, m_VerticalAlignment);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, m_HorizontalAlignment);
-	m_AnimDuration = Properties.GetPropertyValue("ANIMDURATION", 0.2f);
+	m_AnimDuration = Properties.GetPropertyValue("ANIMDURATION", m_AnimDuration);
 	m_FixedWidth = Properties.GetPropertyValue("FIXEDWIDTH", 0);
 	m_FixedHeight = Properties.GetPropertyValue("FIXEDHEIGHT", 0);
 	m_MinWidth = Properties.GetPropertyValue("MINWIDTH", 0);
