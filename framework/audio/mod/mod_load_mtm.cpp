@@ -168,7 +168,7 @@ static bool MTM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, con
 // Function:	LoadMTM
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadMTM(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadMTM(FInputStream& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	MTM_Header Header;

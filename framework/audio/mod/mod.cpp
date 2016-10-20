@@ -29,7 +29,7 @@ FModuleSong::~FModuleSong()
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::Load(FInputStream& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
 	Clear();
 
@@ -49,13 +49,13 @@ bool FModuleSong::Load(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	bool bSuccess = false;
 
 	if (rStream.GetFormatHash() == FHash32("mod"))
-		bSuccess = LoadMOD(rStream, pModuleInfo);
+		bSuccess = LoadMOD(rStream, Preferences, pModuleInfo);
 	if (rStream.GetFormatHash() == FHash32("mtm"))
-		bSuccess = LoadMTM(rStream, pModuleInfo);
+		bSuccess = LoadMTM(rStream, Preferences, pModuleInfo);
 	if (rStream.GetFormatHash() == FHash32("s3m"))
-		bSuccess = LoadS3M(rStream, pModuleInfo);
+		bSuccess = LoadS3M(rStream, Preferences, pModuleInfo);
 	if (rStream.GetFormatHash() == FHash32("xm"))
-		bSuccess = LoadXM(rStream, pModuleInfo);
+		bSuccess = LoadXM(rStream, Preferences, pModuleInfo);
 
 	if (bSuccess)
 		Prepare();

@@ -294,7 +294,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // Function:	LoadS3M
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadS3M(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadS3M(FInputStream& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	S3M_Header Header;

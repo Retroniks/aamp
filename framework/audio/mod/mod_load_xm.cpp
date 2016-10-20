@@ -497,7 +497,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 // Function:	LoadXM
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadXM(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	XM_Header Header;

@@ -29,6 +29,17 @@ struct FModuleInfo
 };
 
 // ----------------------------------------------------------------
+// Class:		FModulePreferences
+// Description: N/A
+// ----------------------------------------------------------------
+struct FModulePreferences
+{
+	FModulePreferences() : m_StereoSeparation(50) { }
+
+	int m_StereoSeparation; // 0 - 100 (MOD only)
+};
+
+// ----------------------------------------------------------------
 // Class:		FModuleSong
 // Description: Mod container object
 // ----------------------------------------------------------------
@@ -48,7 +59,7 @@ public:
 	~FModuleSong();
 
 	// Loads any supported module
-	bool Load(FInputStream&, FModuleInfo * = nullptr);
+	bool Load(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Returns true if loaded
 	bool IsLoaded() const { return m_bLoaded; }
 	// Returns true if this song is emulating the specified tracker
@@ -95,13 +106,13 @@ private:
 	void AllocateInstruments(int n);
 
 	// Load .mod module
-	bool LoadMOD(FInputStream&, FModuleInfo * = nullptr);
+	bool LoadMOD(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Load .mtm module
-	bool LoadMTM(FInputStream&, FModuleInfo * = nullptr);
+	bool LoadMTM(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Load .s3m module
-	bool LoadS3M(FInputStream&, FModuleInfo * = nullptr);
+	bool LoadS3M(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Load .xm module
-	bool LoadXM(FInputStream&, FModuleInfo * = nullptr);
+	bool LoadXM(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
 
 private:
 	FArray<FModulePattern> m_Patterns;				// Pattern list

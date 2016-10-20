@@ -244,7 +244,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // Function:	LoadMOD
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadMOD(FInputStream& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
 	int nSamples;
 	int nChannels;
@@ -352,8 +352,10 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, FModuleInfo* pModuleInfo)
 	// Set initial panning
 	for (int i = 0; i < nChannels; i++)
 	{
-		const uint8 aPanTable[4] = { 56, 200, 200, 56 };
-		m_aInitialPanning[i] = aPanTable[i & 3];
+		int Panning = 128 - Preferences.m_StereoSeparation * 128 / 100;
+		if ((i & 3) == 1 || (i & 3) == 2)
+			Panning = 256 - Panning;
+		m_aInitialPanning[i] = FClamp(Panning, 0, 255);
 	}
 
 	// Initialize
