@@ -42,6 +42,7 @@ public:
 	void SetPreferences(const FPropertyMapStringKey&);
 	const FPropertyMapStringKey& GetPreferences() const { return m_Preferences; }
 	const FPropertyMapStringKey& GetPreferencesTemplate() const { return m_PreferencesTemplate; }
+	const FModulePreferences& GetModulePreferences() const { return m_ModulePreferences; }
 
 	static FModulePlayerGUIApp& GetInstance();
 
@@ -69,6 +70,7 @@ private:
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FModuleAudioPlayer> m_Player;
+	FModulePreferences m_ModulePreferences;
 
 	FPropertyMapStringKey m_Preferences;
 	FPropertyMapStringKey m_DefaultPreferences;

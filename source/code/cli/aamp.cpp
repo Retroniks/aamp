@@ -480,7 +480,8 @@ bool AMoudlePlayerApp::PlaySong()
 	FBlockFileReader Reader(m_Playlist.GetSong(iPlayingOrder));
 
 	// Try load
-	if (m_Song.Load(Reader, &m_Info))
+	FModulePreferences Preferences;
+	if (m_Song.Load(Reader, Preferences, &m_Info))
 	{
 		m_Playlist.SetSelected(iPlayingOrder);
 
@@ -888,6 +889,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 	FModuleInfo Info;
 	FModuleFrame Frame;
 	FModuleReplayer Replayer;
+	FModulePreferences Preferences;
 	FArrayPOD<LTestChannel> Channels;
 	FString Log;
 	int nFailed = 0;
@@ -909,7 +911,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 		{
 			FScopeLog ScopeLog(&LoadLog);
 			FBlockFileReader File(Filename);
-			bSongLoaded = Song.Load(File, &Info);
+			bSongLoaded = Song.Load(File, Preferences, &Info);
 		}
 
 		if (bSongLoaded)
@@ -1050,6 +1052,7 @@ void AMoudlePlayerApp::RunLoadTests()
 
 	FModuleInfo Info;
 	FModuleSong Song;
+	FModulePreferences Preferences;
 
 	int LastProgress = -1;
 
@@ -1062,7 +1065,7 @@ void AMoudlePlayerApp::RunLoadTests()
 		{
 			FScopeLog ScopeLog(&LoadLog);
 			FBlockFileReader File(Filename);
-			bSongLoaded = Song.Load(File, &Info);
+			bSongLoaded = Song.Load(File, Preferences, &Info);
 		}
 
 		if (bSongLoaded)

@@ -462,9 +462,11 @@ void AMainFrame::Play(bool bScrollTo)
 {
 	F_ASSERT(!m_bPlaying);
 
+	const auto ModulePreferences = FModulePlayerGUIApp::GetInstance().GetModulePreferences();
 	const int iPlaying = m_Playlist.GetPlaying();
+
 	FBlockFileReader Reader(m_Playlist.GetSong(iPlaying));
-	if (m_Song.Load(Reader, &m_Info))
+	if (m_Song.Load(Reader, ModulePreferences, &m_Info))
 	{
 		m_pPlayer->Lock();
 		m_pPlayer->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
