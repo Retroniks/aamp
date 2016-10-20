@@ -48,7 +48,7 @@ void FMenu::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
 	LSuperClass::OnFocusLost(FocusedWidget);
 
-	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
+	if (!FocusedWidget || !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
@@ -60,7 +60,7 @@ void FMenu::OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
 	LSuperClass::OnChildFocusLost(FocusedWidget);
 
-	if (FocusedWidget && !GetArranged().FindChild(FocusedWidget))
+	if (!FocusedWidget || !GetArranged().FindChild(FocusedWidget))
 		Close();
 }
 
