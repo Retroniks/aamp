@@ -539,6 +539,25 @@
 		"VerticalAlignment": "center"
 	},
 
+	// Slider
+	"Slider.Track":
+	{
+		"Bitmap": "ui/texture/slider_track.png",
+		"Type": "box",
+		"Margin": "4, 0"
+	},
+	"Slider.Progress":
+	{
+		"Bitmap": "ui/texture/slider_progress.png",
+		"Type": "box",
+		"Margin": "4, 0"
+	},
+	"Slider.Handle":
+	{
+		"Bitmap": "ui/texture/slider_handle.png",
+		"Type": "unscaled"
+	},
+
 	// Checkbox
 	"CheckBox.Checked":
 	{

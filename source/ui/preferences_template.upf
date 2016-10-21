@@ -41,7 +41,7 @@ sequential:
 sequential:
 {
 	"Key": "Gain",
-	"DisplayName": "Output Gain",
+	"DisplayName": "Output gain",
 	"Value": int "1",
 
 	"Widget":
@@ -56,24 +56,30 @@ sequential:
 },
 sequential:
 {
-	"Key": "Repeat",
-	"DisplayName": "Repeat Playlist",
+	"Key": "Stereo",
 	"Value": bool "true"
 },
-// Replayer
 sequential:
 {
-	"Key": "Replayer"
-},
-sequential:
-{
-	"Key": "Stereo",
+	"Key": "Repeat",
+	"DisplayName": "Repeat playlist",
 	"Value": bool "true"
 },
 sequential:
 {
 	"Key": "NoJumpBack",
 	"DisplayName": "No infinite loops",
+	"Value": bool "true"
+},
+// MOD
+sequential:
+{
+	"Key": "MOD"
+},
+sequential:
+{
+	"Key": "PALFrequency",
+	"DisplayName": "PAL frequency",
 	"Value": bool "true"
 },
 sequential:
