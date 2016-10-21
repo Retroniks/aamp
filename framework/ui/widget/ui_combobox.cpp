@@ -39,8 +39,8 @@ bool FComboBox::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
-	m_DropDownStyle = Properties.GetPropertyValue<FString>("DROPDOWNSTYLE", "FMenu");
+	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
+	m_DropDownStyle = Properties.ReturnPropertyValue<FString>("DROPDOWNSTYLE", "FMenu");
 
 	Properties.GetArrayValues("VALUES", m_Values);
 

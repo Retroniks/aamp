@@ -194,7 +194,7 @@ bool FSelectableWidgetGroup::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_SelectEvent = Properties.GetPropertyValue<FString>("SELECTEVENT", "");
+	m_SelectEvent = Properties.ReturnPropertyValue<FString>("SELECTEVENT", "");
 	Properties.ParseFlags("SELECTFLAGS", ppSelectFlagStrings, m_SelectFlags, 0);
 
 	return true;

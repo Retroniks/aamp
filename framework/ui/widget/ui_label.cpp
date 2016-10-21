@@ -27,7 +27,7 @@ bool FLabel::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Text = Properties.GetPropertyValue<FString>("TEXT", "<Label>");
+	m_Text = Properties.ReturnPropertyValue<FString>("TEXT", "<Label>");
 	m_CachedDesiredSize.MarkDirty();
 
 	return true;

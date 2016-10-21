@@ -30,8 +30,8 @@ void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 	const char* ppBrushTypeTable[] = { "unscaled", "tile", "box", "box_hollow", "outerborder", nullptr };
 
 	m_Type = Properties.ParseEnum<FUIBrush::LType>("TYPE", ppBrushTypeTable, FUIBrush::TYPE_BOX);
-	m_Color = Properties.GetPropertyValue<vec4>("COLOR", vec4(1.0f));
-	m_Offset = Properties.GetPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
+	m_Color = Properties.ReturnPropertyValue<vec4>("COLOR", vec4(1.0f));
+	m_Offset = Properties.ReturnPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
 	m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, F_RECT_HALIGN_LEFT);
@@ -220,19 +220,19 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
 
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_aSizeRuleEnumStrings, m_SizeRule);
-	m_FontName = Properties.GetPropertyValue<FString>("FONT", "DEFAULT");
-	m_BrushName = Properties.GetPropertyValue<FString>("BRUSH", "");
-	m_ShadowBrushName = Properties.GetPropertyValue<FString>("SHADOWBRUSH", "");
-	m_TextColor = Properties.GetPropertyValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
+	m_FontName = Properties.ReturnPropertyValue<FString>("FONT", "DEFAULT");
+	m_BrushName = Properties.ReturnPropertyValue<FString>("BRUSH", "");
+	m_ShadowBrushName = Properties.ReturnPropertyValue<FString>("SHADOWBRUSH", "");
+	m_TextColor = Properties.ReturnPropertyValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, m_VerticalAlignment);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, m_HorizontalAlignment);
-	m_AnimDuration = Properties.GetPropertyValue("ANIMDURATION", m_AnimDuration);
-	m_FixedWidth = Properties.GetPropertyValue("FIXEDWIDTH", 0);
-	m_FixedHeight = Properties.GetPropertyValue("FIXEDHEIGHT", 0);
-	m_MinWidth = Properties.GetPropertyValue("MINWIDTH", 0);
-	m_MinHeight = Properties.GetPropertyValue("MINHEIGHT", 0);
-	m_MaxWidth = Properties.GetPropertyValue("MAXWIDTH", (int)F_UINT16_MAX);
-	m_MaxHeight = Properties.GetPropertyValue("MAXHEIGHT", (int)F_UINT16_MAX);
+	m_AnimDuration = Properties.ReturnPropertyValue("ANIMDURATION", m_AnimDuration);
+	m_FixedWidth = Properties.ReturnPropertyValue("FIXEDWIDTH", 0);
+	m_FixedHeight = Properties.ReturnPropertyValue("FIXEDHEIGHT", 0);
+	m_MinWidth = Properties.ReturnPropertyValue("MINWIDTH", 0);
+	m_MinHeight = Properties.ReturnPropertyValue("MINHEIGHT", 0);
+	m_MaxWidth = Properties.ReturnPropertyValue("MAXWIDTH", (int)F_UINT16_MAX);
+	m_MaxHeight = Properties.ReturnPropertyValue("MAXHEIGHT", (int)F_UINT16_MAX);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -69,7 +69,7 @@ bool FPropertyGrid::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_ChangeEvent = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");
+	m_ChangeEvent = Properties.ReturnPropertyValue<FString>("CHANGEEVENT", "");
 
 	return true;
 }
@@ -140,9 +140,9 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 		const FProperty& ValueProperty = Template.GetProperty(F_TEMPLATE_KEY_VALUE);
 
 		// Read flags
-		const bool bHidden = Template.GetPropertyValue(F_TEMPLATE_KEY_HIDDEN, false);
-		const bool bUnknown = Template.GetPropertyValue(F_TEMPLATE_KEY_UNKNOWN, false);
-		const bool bReadOnly = Template.GetPropertyValue(F_TEMPLATE_KEY_READONLY, false);
+		const bool bHidden = Template.ReturnPropertyValue(F_TEMPLATE_KEY_HIDDEN, false);
+		const bool bUnknown = Template.ReturnPropertyValue(F_TEMPLATE_KEY_UNKNOWN, false);
+		const bool bReadOnly = Template.ReturnPropertyValue(F_TEMPLATE_KEY_READONLY, false);
 
 		// Add to default
 		m_DefaultProperties.SetProperty(Key, ValueProperty);

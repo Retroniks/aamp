@@ -39,8 +39,8 @@ bool FTextBox::Setup(const FPropertyMapStringKey& Properties)
 	const char* ppTextBoxFlagStrings[] = { "readonly", "multiline", "compact", nullptr };
 	Properties.ParseFlags("TEXTBOXFLAGS", ppTextBoxFlagStrings, m_TextBoxFlags);
 
-	m_Text = Properties.GetPropertyValue<FString>("TEXT", "");
-	m_TypeEvent = Properties.GetPropertyValue<FString>("TYPEEVENT", "");
+	m_Text = Properties.ReturnPropertyValue<FString>("TEXT", "");
+	m_TypeEvent = Properties.ReturnPropertyValue<FString>("TYPEEVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
 	return true;

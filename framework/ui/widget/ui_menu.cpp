@@ -249,7 +249,7 @@ bool FMenuItemButton::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
+	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
 
 	return true;
 }
@@ -371,7 +371,7 @@ bool FMenuBarItem::Setup(const FPropertyMapStringKey& Properties)
 	if (Properties.GetPropertyValue("CLICKEDSTYLE", Style))
 		m_ClickedStyleName = Style;
 
-	m_MenuLayout = Properties.GetPropertyValue<FString>("MENU");
+	m_MenuLayout = Properties.ReturnPropertyValue<FString>("MENU");
 
 	return true;
 }

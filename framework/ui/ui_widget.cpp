@@ -197,7 +197,7 @@ bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 	const char* ppFlagStrings[] = { nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
 
-	m_Name = Properties.GetPropertyValue<FString>("NAME", "");
+	m_Name = Properties.ReturnPropertyValue<FString>("NAME", "");
 
 	FString Style;
 	if (Properties.GetPropertyValue("STYLE", Style))

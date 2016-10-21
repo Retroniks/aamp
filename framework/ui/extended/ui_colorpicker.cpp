@@ -210,7 +210,7 @@ bool FColorPickerHSVComponent::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Event = Properties.GetPropertyValue<FString>("CHANGEEVENT", "");
+	m_Event = Properties.ReturnPropertyValue<FString>("CHANGEEVENT", "");
 
 	return true;
 }

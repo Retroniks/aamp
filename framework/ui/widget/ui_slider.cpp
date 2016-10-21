@@ -19,7 +19,7 @@ bool FSlider::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
+	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
 
 	return true;
 }

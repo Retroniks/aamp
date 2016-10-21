@@ -246,9 +246,9 @@ public:
 	// Get a property value and returns true on success. If failed the supplied default value will be put into rValue
 	template <typename TValue> bool GetPropertyValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const;
 	// Returns a property value, if not found an assertion will be triggered
-	template <typename TValue> TValue GetPropertyValue(LKeyCRef Key) const;
+	template <typename TValue> TValue ReturnPropertyValue(LKeyCRef Key) const;
 	// Returns a property value, if not found the supplied default value will be returned
-	template <typename TValue> TValue GetPropertyValue(LKeyCRef Key, const TValue& DefaultValue) const;
+	template <typename TValue> TValue ReturnPropertyValue(LKeyCRef Key, const TValue& DefaultValue) const;
 	// This assumes that all array values are of the same type
 	template <typename TValue> bool GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValues) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
@@ -717,12 +717,12 @@ bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue, const TV
 }
 
 // ----------------------------------------------------------------
-// Function:	GetPropertyValue
+// Function:	ReturnPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-TValue FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key) const
+TValue FPropertyMap<TKey>::ReturnPropertyValue(LKeyCRef Key) const
 {
 	TValue Value;
 
@@ -735,12 +735,12 @@ TValue FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key) const
 }
 
 // ----------------------------------------------------------------
-// Function:	GetPropertyValue
+// Function:	ReturnPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-TValue FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, const TValue& DefaultValue) const
+TValue FPropertyMap<TKey>::ReturnPropertyValue(LKeyCRef Key, const TValue& DefaultValue) const
 {
 	TValue Value;
 
