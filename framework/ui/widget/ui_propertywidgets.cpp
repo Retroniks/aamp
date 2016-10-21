@@ -8,6 +8,7 @@
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widget/ui_label.h>
+#include <framework/ui/widget/ui_slider.h>
 #include <framework/ui/widget/ui_textbox.h>
 #include <framework/ui/widget/ui_checkbox.h>
 #include <framework/ui/widget/ui_combobox.h>
@@ -40,18 +41,22 @@ public:
 		m_Min = Template.GetProperty("MIN");
 		m_Max = Template.GetProperty("MAX");
 
+		F_ASSERT(m_Min.GetType() == m_Max.GetType());
+
 		return true;
 	}
 
 	virtual void ApplyConstraint(FProperty& rProperty) override
 	{
+		F_ASSERT(m_Min.GetType() == rProperty.GetType());
+
 		if (rProperty.GetType() == FProperty::T_FLOAT32)
 		{
-			rProperty.m_Value_Int32 = FClamp(rProperty.m_Value_Int32, m_Min.m_Value_Int32, m_Max.m_Value_Int32);
+			rProperty.m_Value_Float = FClamp(rProperty.m_Value_Float, m_Min.m_Value_Float, m_Max.m_Value_Float);
 		}
 		else if (rProperty.GetType() == FProperty::T_INT32)
 		{
-			rProperty.m_Value_Float = FClamp(rProperty.m_Value_Float, m_Min.m_Value_Float, m_Max.m_Value_Float);
+			rProperty.m_Value_Int32 = FClamp(rProperty.m_Value_Int32, m_Min.m_Value_Int32, m_Max.m_Value_Int32);
 		}
 		else if (rProperty.GetType() == FProperty::T_VEC2)
 		{
@@ -71,6 +76,38 @@ public:
 			rProperty.m_Value_Vec4[2] = FClamp(rProperty.m_Value_Vec4[2], m_Min.m_Value_Vec4[2], m_Max.m_Value_Vec4[2]);
 			rProperty.m_Value_Vec4[3] = FClamp(rProperty.m_Value_Vec4[3], m_Min.m_Value_Vec4[3], m_Max.m_Value_Vec4[3]);
 		}
+		else
+			F_ASSERT2(false, "Unsupported type");
+	}
+
+	FProperty GetPropertyFromFraction(fp32 Fraction) const
+	{
+		F_ASSERT(Fraction >= 0.0f && Fraction <= 1.0f);
+
+		FProperty Property;
+
+		if (m_Min.GetType() == FProperty::T_INT32)
+			Property.SetValue(m_Min.m_Value_Int32 + int32(Fraction * (m_Max.m_Value_Int32 - m_Min.m_Value_Int32)));
+		else if (m_Min.GetType() == FProperty::T_FLOAT32)
+			Property.SetValue(m_Min.m_Value_Float + Fraction * (m_Max.m_Value_Float - m_Min.m_Value_Float));
+		else
+			F_ASSERT2(false, "Unsupported type");
+
+		return Property;
+	}
+
+	fp32 GetFractionFromProperty(const FProperty& Property) const
+	{
+		F_ASSERT(m_Min.GetType() == Property.GetType());
+
+		if (m_Min.GetType() == FProperty::T_INT32)
+			return fp32(Property.m_Value_Int32 - m_Min.m_Value_Int32) / fp32(m_Max.m_Value_Int32 - m_Min.m_Value_Int32);
+		else if (m_Min.GetType() == FProperty::T_FLOAT32)
+			return (Property.m_Value_Float - m_Min.m_Value_Float) / (m_Max.m_Value_Float - m_Min.m_Value_Float);
+		else
+			F_ASSERT2(false, "Unsupported type");
+
+		return 0.0f;
 	}
 
 private:
@@ -214,10 +251,10 @@ bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 }
 
 // ----------------------------------------------------------------
-// Function:	SetProperty
+// Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown)
+void FPropertyWidget::Initialize(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown)
 {
 	m_Key = Key;
 	m_Type = Type;
@@ -233,23 +270,43 @@ void FPropertyWidget::SetProperty(FPropertyGrid* pPropertyGrid, const FString& K
 }
 
 // ----------------------------------------------------------------
+// Function:	SetProperty
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidget::SetProperty(FProperty& rProperty)
+{
+	F_ASSERT(m_Type == rProperty.GetType());
+
+	if (!m_bReadOnly)
+	{
+		if (m_Constraint)
+			m_Constraint->ApplyConstraint(rProperty);
+
+		m_pPropertyGrid->SetProperty(m_Key, rProperty);
+
+		OnPropertyChanged();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetProperty
+// Description: N/A
+// ----------------------------------------------------------------
+const FProperty& FPropertyWidget::GetProperty() const
+{
+	return m_pPropertyGrid->GetProperty(m_Key);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetPropertyValueFromString
 // Description: N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 {
-	if (!m_bReadOnly)
-	{
-		FProperty Property;
-		Property.SetValue(m_Type, Value);
+	FProperty Property;
+	Property.SetValue(m_Type, Value);
 
-		if (m_Constraint)
-			m_Constraint->ApplyConstraint(Property);
-
-		m_pPropertyGrid->SetProperty(m_Key, Property);
-
-		OnPropertyChanged();
-	}
+	SetProperty(Property);
 }
 
 // ----------------------------------------------------------------
@@ -500,6 +557,83 @@ bool FPropertyWidgetFloat::SetWidgetProperties(const FPropertyMapStringKey& Prop
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+F_CLASS_REGISTER(FPropertyWidgetSlider);
+
+// ----------------------------------------------------------------
+// Function:	FPropertyWidgetSlider
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetSlider::FPropertyWidgetSlider()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	~FPropertyWidgetSlider
+// Description: N/A
+// ----------------------------------------------------------------
+FPropertyWidgetSlider::~FPropertyWidgetSlider()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	Construct
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetSlider::Construct()
+{
+	LSuperClass::Construct();
+
+	const FStringHash EventName = "FPropertyWidgetSlider.Slider:OnChanged";
+
+	m_Slider = New<FSlider>();
+	m_Slider->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_Slider->SetEvent(EventName);
+
+	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SliderChanged>(this));
+}
+
+// ----------------------------------------------------------------
+// Function:	GetValueWidget
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FPropertyWidgetSlider::GetValueWidget() const
+{
+	return m_Slider;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnPropertyChanged
+// Description: N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetSlider::OnPropertyChanged()
+{
+	FPropertyWidget::OnPropertyChanged();
+
+	const FSharedPtr<FPropertyWidgetConstraint_Clamp> ClampConstraint = m_Constraint;
+	const FProperty& Property = GetProperty();
+	const fp32 Fraction = ClampConstraint->GetFractionFromProperty(Property);
+
+	m_Slider->SetValue(Fraction);
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_SliderChanged
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetSlider::Event_SliderChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FSharedPtr<FPropertyWidgetConstraint_Clamp> ClampConstraint = m_Constraint;
+	const FSharedPtr<FSlider::LEventClass> EventSlider = Event;
+	const fp32 Fraction = EventSlider->GetParameter();
+
+	FProperty Property = ClampConstraint->GetPropertyFromFraction(Fraction);
+	SetProperty(Property);
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 F_CLASS_REGISTER(FPropertyWidgetCheckBox);
 
 // ----------------------------------------------------------------
@@ -532,7 +666,7 @@ void FPropertyWidgetCheckBox::Construct()
 	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
 	m_CheckBox->SetEvent(EventName);
 
-	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChange>(this));
+	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -562,10 +696,10 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_CheckBoxChange
+// Function:	Event_CheckBoxChanged
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetCheckBox::Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+bool FPropertyWidgetCheckBox::Event_CheckBoxChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FCheckBox::LEventClass> EventCheckBox = Event;
 	const bool bChecked = EventCheckBox->GetParameter() == FCheckBox::STATUS_CHECKED;

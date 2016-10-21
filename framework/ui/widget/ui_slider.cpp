@@ -1,0 +1,115 @@
+// ----------------------------------------------------------------
+// File: ui_slider.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/input/inputdrv.h>
+#include <framework/ui/ui_stylesheet.h>
+#include "ui_slider.h"
+
+F_CLASS_REGISTER(FSlider);
+
+// ----------------------------------------------------------------
+// Function:	Setup
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSlider::Setup(const FPropertyMapStringKey& Properties)
+{
+	if (!LSuperClass::Setup(Properties))
+		return false;
+
+	m_Event = Properties.GetPropertyValue<FString>("EVENT", "");
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Paint
+// Description: N/A
+// ----------------------------------------------------------------
+void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
+
+	const FUIBrush& TrackBrush = pStyleSheet->FindBrush("SLIDER.TRACK");
+	const FUIBrush& HandleBrush = pStyleSheet->FindBrush("SLIDER.HANDLE");
+	const FUIBrush& ProgressBrush = pStyleSheet->FindBrush("SLIDER.PROGRESS");
+	const int HandleBrushWidthHalf = HandleBrush.GetWidth() / 2;
+
+	FCanvasRect TrackRect = Rect;
+	TrackRect.MoveLeftEdge(HandleBrushWidthHalf);
+	TrackRect.MoveRightEdge(-HandleBrushWidthHalf);
+	TrackRect.SetHeight(TrackBrush.GetHeight());
+	TrackRect.Align(Rect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_CENTER);
+	TrackBrush.Paint(pCanvas, TrackRect);
+
+	FCanvasRect ProgressRect = TrackRect;
+	ProgressRect.SetWidth(FMath::RoundInt(m_Value * TrackRect.GetWidth()));
+	ProgressBrush.Paint(pCanvas, ProgressRect);
+
+	FCanvasRect HandleRect = FCanvasRect::SizeConstruct(HandleBrush.GetDimensions());
+ 	HandleRect.Align(ProgressRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_CENTER, HandleBrushWidthHalf);
+	HandleBrush.Paint(pCanvas, HandleRect);
+
+	m_TrackRect = TrackRect;
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description: N/A
+// ----------------------------------------------------------------
+ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+{
+	const FUIBrush& Brush = pStyleSheet->FindBrush("SLIDER.TRACK");
+	return Brush.GetDimensions();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSlider::OnMouseClick(const FInputState& InputState, int Button)
+{
+	return OnMouseMove(InputState);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseMove
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSlider::OnMouseMove(const FInputState& InputState)
+{
+	F_ASSERT(m_TrackRect.GetWidth() > 0);
+
+	if (InputState.IsDown(F_INPUT_MOUSE_0))
+	{
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		const fp32 Fraction = fp32(MousePosition.x - m_TrackRect.GetLeft()) / fp32(m_TrackRect.GetWidth());
+
+		if (Fraction >= 0.0f && Fraction <= 1.0f)
+		{
+			m_Value = Fraction;
+			InvokeEvent(m_Event, new LEventClass(m_Value));
+			Repaint();
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetValue
+// Description: N/A
+// ----------------------------------------------------------------
+void FSlider::SetValue(const fp32 Value)
+{
+	F_ASSERT(Value >= 0.0f && Value <= 1.0f);
+
+	if (Value != m_Value)
+	{
+		m_Value = Value;
+		Repaint();
+	}
+}

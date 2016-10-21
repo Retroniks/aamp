@@ -9,6 +9,7 @@
 #include <framework/base/class.h>
 
 F_CLASS_LINK(FButton);
+F_CLASS_LINK(FSlider);
 F_CLASS_LINK(FCheckBox);
 F_CLASS_LINK(FColorPicker);
 F_CLASS_LINK(FColorWidget);

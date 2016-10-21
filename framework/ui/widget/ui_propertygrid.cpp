@@ -159,6 +159,23 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 
 		if (!bHidden)
 		{
+			// Create constraint if any
+			FSharedPtr<FPropertyWidgetConstraint> Constraint;
+			if (Template.IsMap(F_TEMPLATE_KEY_CONSTRAINT))
+			{
+				const auto& ConstraintProperties = Template.GetMap(F_TEMPLATE_KEY_CONSTRAINT);
+
+				FString ConstraintType;
+				F_VERIFY(ConstraintProperties.GetPropertyValue(F_TEMPLATE_KEY_CONSTRAINT_TYPE, ConstraintType));
+
+				const FString ClassName = "FPropertyWidgetConstraint_" + ConstraintType;
+				Constraint = FClassFactory::Create(ClassName);
+
+				if (!Constraint || !Constraint->Construct(ConstraintProperties))
+					Constraint.Reset();
+			}
+
+			// Create property widget
 			FSharedPtr<FPropertyWidget> PropertyWidget;
 
 			if (Template.IsMap(F_TEMPLATE_KEY_WIDGET))
@@ -178,36 +195,33 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 			else
 			{
 				// Create a default widget class
+				const bool bCanCreateSlider = Constraint && Constraint->GetClassName() == "FPropertyWidgetConstraint_Clamp";
+
 				switch (ValueProperty.GetType())
 				{
 				case FProperty::T_BOOL:
 					PropertyWidget = New<FPropertyWidgetCheckBox>();
 					break;
-				case FProperty::T_FLOAT32:
-					PropertyWidget = New<FPropertyWidgetFloat>();
+				case FProperty::T_INT32:
+					if (bCanCreateSlider)
+						PropertyWidget = New<FPropertyWidgetSlider>();
+					else
+						PropertyWidget = New<FPropertyWidgetFloat>();
 					break;
-				default:
-					PropertyWidget = New<FPropertyWidgetTextBox>();
+				case FProperty::T_FLOAT32:
+					if (bCanCreateSlider)
+						PropertyWidget = New<FPropertyWidgetSlider>();
+					else
+						PropertyWidget = New<FPropertyWidgetFloat>();
 					break;
 				}
+
+				if (!PropertyWidget)
+					PropertyWidget = New<FPropertyWidgetTextBox>();
 			}
 
-			// Create constraint if any
-			if (Template.IsMap(F_TEMPLATE_KEY_CONSTRAINT))
-			{
-				const auto& ConstraintProperties = Template.GetMap(F_TEMPLATE_KEY_CONSTRAINT);
-
-				FString ConstraintType;
-				F_VERIFY(ConstraintProperties.GetPropertyValue(F_TEMPLATE_KEY_CONSTRAINT_TYPE, ConstraintType));
-
-				const FString ClassName = "FPropertyWidgetConstraint_" + ConstraintType;
-				FSharedPtr<FPropertyWidgetConstraint> Constraint = FClassFactory::Create(ClassName);
-
-				if (Constraint && Constraint->Construct(ConstraintProperties))
-					PropertyWidget->SetConstraint(Constraint);
-			}
-
-			PropertyWidget->SetProperty(this, Key, DisplayName, ValueProperty.GetType(), bReadOnly, bUnknown);
+			PropertyWidget->SetConstraint(Constraint);
+			PropertyWidget->Initialize(this, Key, DisplayName, ValueProperty.GetType(), bReadOnly, bUnknown);
 
 			rParent->AddChild(PropertyWidget);
 		}

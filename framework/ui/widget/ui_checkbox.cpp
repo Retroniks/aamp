@@ -47,10 +47,12 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	BrushRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_CENTER);
 	pBrush->Paint(pCanvas, BrushRect);
 
-	FCanvasRect TextRect = Rect;
-	TextRect.MoveLeftEdge(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
-
-	pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(GetStyle(pStyleSheet)), GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+	if (m_Text.IsNonEmpty())
+	{
+		FCanvasRect TextRect = Rect;
+		TextRect.MoveLeftEdge(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
+		pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(GetStyle(pStyleSheet)), GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -62,13 +64,17 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
 		const FUIBrush& Brush = pStyleSheet->FindBrush("CHECKBOX.CHECKED");
-		ivec2 BrushDimensions = Brush.GetDimensions();
+		const ivec2 BrushDimensions = Brush.GetDimensions();
 
-		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		ivec2 TextDimensions = pTextProcessor->Measure(m_Text, pFont, 0, &LayoutSize);
+		ivec2 TextDimensions(0, 0);
+		if (m_Text.IsNonEmpty())
+		{
+			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+			TextDimensions = pTextProcessor->Measure(m_Text, pFont, 0, &LayoutSize);
+			TextDimensions.x += CHECKBOX_TEXTSPACING;
+		}
 
-		ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x + CHECKBOX_TEXTSPACING + 1, FMax(BrushDimensions.y, TextDimensions.y));
-
+		const ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x, FMax(BrushDimensions.y, TextDimensions.y));
 		m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
 	}
 

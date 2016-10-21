@@ -10,6 +10,7 @@
 #include "ui_propertygrid.h"
 
 class FLabel;
+class FSlider;
 class FTextBox;
 class FCheckBox;
 class FComboBox;
@@ -64,21 +65,25 @@ public:
 	// Returns the widget used for editing or displaying the property value
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 
-	// Set property
-	void SetProperty(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown);
+	// Initialize property widget
+	void Initialize(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown);
 	// Set constraint
 	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
 	// Calculates the rectangles for the key and value widgets. Returns true if an animation is ongoing
 	bool CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const;
 
-	// Set property value
-	template <typename T> void SetPropertyValue(const T& Value);
-	// Get property value
-	template <typename T> void GetPropertyValue(T& rValue);
+	// Set property. Type must match type during Initialize
+	void SetProperty(FProperty&);
+	// Get property
+	const FProperty& GetProperty() const;
 	// Set property value from a string
 	void SetPropertyValueFromString(const FString& Value);
 	// Get property value as a string
 	FString GetPropertyValueAsString() const;
+	// Set property value
+	template <typename T> void SetPropertyValue(const T& Value);
+	// Get property value
+	template <typename T> void GetPropertyValue(T& rValue);
 
 protected:
 	// Pointer to the property view this widget belongs to
@@ -109,12 +114,7 @@ void FPropertyWidget::SetPropertyValue(const T& Value)
 	FProperty Property;
 	Property.SetValue(Value);
 
-	if (m_Constraint)
-		m_Constraint->ApplyConstraint(Property);
-
-	m_pPropertyGrid->SetProperty(m_Key, Property);
-
-	OnPropertyChanged();
+	SetProperty(Property);
 }
 
 // ----------------------------------------------------------------
@@ -192,6 +192,33 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FPropertyWidgetSlider
+// Description: N/A
+// ----------------------------------------------------------------
+class FPropertyWidgetSlider : public FPropertyWidget
+{
+	F_CLASS_DECLARE(FPropertyWidgetSlider, FPropertyWidget);
+
+public:
+	FPropertyWidgetSlider();
+	~FPropertyWidgetSlider();
+
+	// Construct
+	virtual void Construct() override;
+	// Returns the check box
+	virtual FSharedPtr<FWidget> GetValueWidget() const override;
+
+private:
+	// Callback when a property is changed
+	virtual void OnPropertyChanged() override;
+	// Check box changed event
+	bool Event_SliderChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+
+	// Editable property value
+	FSharedPtr<FSlider> m_Slider;
+};
+
+// ----------------------------------------------------------------
 // Class:		FPropertyWidgetCheckBox
 // Description: N/A
 // ----------------------------------------------------------------
@@ -211,8 +238,8 @@ public:
 private:
 	// Callback when a property is changed
 	virtual void OnPropertyChanged() override;
-	// Check box change event
-	bool Event_CheckBoxChange(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Check box changed event
+	bool Event_CheckBoxChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 	// Editable property value
 	FSharedPtr<FCheckBox> m_CheckBox;

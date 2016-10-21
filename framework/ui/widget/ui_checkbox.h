@@ -34,10 +34,10 @@ public:
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint check box
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
-	// Click event
-	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
+	// Called when a mouse button is clicked. Returns true if handled otherwise false
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
 
 	// Set text
 	void SetText(const FString& Text) { m_Text = Text; }
