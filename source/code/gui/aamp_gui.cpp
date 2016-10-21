@@ -245,7 +245,7 @@ bool FModulePlayerGUIApp::LoadPreferences()
 	m_Preferences.Join(m_DefaultPreferences);
 
 	// Verify version
-	if (m_DefaultPreferences.GetPropertyValue<int>("VERSION") == m_Preferences.GetPropertyValue<int>("VERSION", -1))
+	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") == m_Preferences.ReturnPropertyValue<int>("VERSION", -1))
 	{
 		SavePreferences();
 		ApplyPreferences();
@@ -273,10 +273,10 @@ void FModulePlayerGUIApp::ApplyPreferences()
 {
 	const fp32 aGain[3] = { -6.0f, -9.0f, -12.0f };
 
-	const auto iGain = m_Preferences.GetPropertyValue<int>("GAIN");
-	const auto bStereo = m_Preferences.GetPropertyValue<bool>("STEREO");
-	const auto Visualization = m_Preferences.GetPropertyValue<int>("VISUALIZATION");
-	const auto StereoSeparation = m_Preferences.GetPropertyValue<int>("STEREOSEPARATION");
+	const auto iGain = m_Preferences.ReturnPropertyValue<int>("GAIN");
+	const auto bStereo = m_Preferences.ReturnPropertyValue<bool>("STEREO");
+	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
+	const auto StereoSeparation = m_Preferences.ReturnPropertyValue<int>("STEREOSEPARATION");
 
 	// Verify
 	if (iGain < 0 || iGain >= F_STATICARRAYLENGTH(aGain) ||

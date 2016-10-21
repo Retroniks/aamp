@@ -554,7 +554,7 @@ void AMainFrame::Next()
 			{
 				Play(true);
 			}
-			else if (FModulePlayerGUIApp::GetInstance().GetPreferences().GetPropertyValue<bool>("bRepeat"))
+			else if (FModulePlayerGUIApp::GetInstance().GetPreferences().ReturnPropertyValue<bool>("bRepeat"))
 			{
 				m_Playlist.SetPlaying(0);
 				Play(true);
