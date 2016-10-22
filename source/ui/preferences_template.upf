@@ -78,13 +78,22 @@ sequential:
 },
 sequential:
 {
-	"Key": "PALFrequency",
-	"DisplayName": "PAL frequency",
-	"Value": bool "true"
+	"Key": "MODClockRate",
+	"DisplayName": "Clock rate",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"PAL",
+			"NTSC"
+		]
+	}
 },
 sequential:
 {
-	"Key": "StereoSeparation",
+	"Key": "MODStereoSeparation",
 	"DisplayName": "Stereo Separation",
 	"Value": int "50",
 

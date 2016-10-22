@@ -276,17 +276,19 @@ void FModulePlayerGUIApp::ApplyPreferences()
 	const auto iGain = m_Preferences.ReturnPropertyValue<int>("GAIN");
 	const auto bStereo = m_Preferences.ReturnPropertyValue<bool>("STEREO");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
-	const auto StereoSeparation = m_Preferences.ReturnPropertyValue<int>("STEREOSEPARATION");
+	const auto ModClockRate = m_Preferences.ReturnPropertyValue<int>("MODCLOCKRATE");
+	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MODSTEREOSEPARATION");
 
 	// Verify
 	if (iGain < 0 || iGain >= F_STATICARRAYLENGTH(aGain) ||
-		StereoSeparation < 0 || StereoSeparation > 100)
+		ModStereoSeparation < 0 || ModStereoSeparation > 100)
 		return RestorePreferences();
 
 	// Apply
 	m_Player->SetStereo(bStereo);
 	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aGain[iGain]);
-	m_ModulePreferences.m_StereoSeparation = StereoSeparation;
+	m_ModulePreferences.m_bNTSC = ModClockRate == 1;
+	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
 	ChannelView->SetVisualization(Visualization);
