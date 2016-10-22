@@ -234,13 +234,13 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 	// Notes
 	{
 		FCanvasRect TextRect = Rect;
-		TextRect.MoveTopEdge(FontSize);
+		TextRect.MoveTopEdge(FontSize * 2 - 1);
 
 		const FModuleFlowState& FlowState = m_pView->m_FlowState;
 		const int nVisibleRows = TextRect.GetHeight() /	FontSize;
-		const int PlayingRow = FlowState.GetPlayingRow();
-		const int StartRow = FlowState.GetPlayingRow() - nVisibleRows/2;
-		const int EndRow = FlowState.GetPlayingRow() + nVisibleRows/2;
+		const int PlayingRow = FlowState.GetLastRow();
+		const int StartRow = PlayingRow - nVisibleRows/2;
+		const int EndRow = PlayingRow + nVisibleRows/2;
 		const int nRows = m_pView->m_PatternVis.GetNumRows();
 		const int nChannels = m_pView->m_PatternVis.GetNumChannels();
 
@@ -248,7 +248,9 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 		const FColor32 ColorRowLight = m_pView->m_ColorRowLight;
 		const FColor32 ColorRowPlaying = m_pView->m_ColorRowPlaying;
 
-		for (int i = StartRow; i <= EndRow; i++)
+		TextRect -= ivec2(0, FontSize * FlowState.GetLastTick() / FlowState.GetSpeed());
+
+		for (int i = StartRow; i < EndRow; i++)
 		{
 			if (i >= 0 && i < nRows)
 			{

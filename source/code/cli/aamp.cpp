@@ -735,7 +735,7 @@ void AMoudlePlayerApp::PrintPlayback()
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
 		const FModuleFlowState& FlowState = m_Player->GetFlow();
-		const int Row = FlowState.GetPlayingRow();
+		const int Row = FlowState.GetLastRow();
 		const int Pos = FlowState.GetOrder();
 		const int Speed = FlowState.GetSpeed();
 		const int Tempo = FlowState.GetTempo();
@@ -964,7 +964,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 					}
 				}
 
-				Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", FlowState.GetPlayingRow(), FlowState.GetOrder(), FlowState.GetPattern(), FlowState.GetSpeed(), FlowState.GetTempo());
+				Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", FlowState.GetLastRow(), FlowState.GetOrder(), FlowState.GetPattern(), FlowState.GetSpeed(), FlowState.GetTempo());
 
 				for (int iChannel = 0; iChannel < Channels.GetNum(); iChannel++)
 				{
