@@ -63,8 +63,9 @@ public:
 	void SetPatternRepeatPos(int Pos) { m_PatternRepeatPos = Pos; }
 
 	int GetTick() const { return m_Tick; }
+	int GetLastTick() const { return m_LastTick; }
 	int GetRow() const { return m_Row; }
-	int GetPlayingRow() const { return m_PlayingRow; }
+	int GetLastRow() const { return m_LastRow; }
 	int GetOrder() const { return m_iOrder; }
 	int GetPattern() const { return m_iPattern; }
 
@@ -82,9 +83,10 @@ private:
 	int m_Speed;						// Ticks per row
 	int m_Flags;						// Flow flags
 
-	int m_Tick;							// Current tick from 0 to m_Speed - 1
-	int m_Row;							// Current row in pattern
-	int m_PlayingRow;					// TBA
+	int m_Tick;							// Tick counter from 0 to m_Speed - 1
+	int m_LastTick;						// Tick during last RenderFrame()
+	int m_Row;							// Row counter
+	int m_LastRow;						// Row during last RenderFrame()
 	int m_iOrder;						// Current order number
 	int m_iPattern;						// Current pattern number
 

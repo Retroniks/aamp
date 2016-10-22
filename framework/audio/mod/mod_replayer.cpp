@@ -47,7 +47,7 @@ void FModuleFlowState::ResetSong(const FModuleSong* pSong, int Flags)
 
 	m_Tick = 0;
 	m_Row = 0;
-	m_PlayingRow = m_Row;
+	m_LastRow = m_Row;
 	m_iOrder = 0;
 	m_iPattern = 0;
 
@@ -81,6 +81,8 @@ void FModuleFlowState::ResetTick()
 // ----------------------------------------------------------------
 void FModuleFlowState::StepTick()
 {
+	m_LastTick = m_Tick;
+
 	if (++m_Tick >= m_Speed)
 		m_Tick = 0;
 }
@@ -339,7 +341,7 @@ void FModuleReplayer::ProcessRow()
 	}
 
 	// Step row
-	m_FlowState.m_PlayingRow = m_FlowState.m_Row++;
+	m_FlowState.m_LastRow = m_FlowState.m_Row++;
 
 	// Pattern break
 	{
