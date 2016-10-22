@@ -89,9 +89,7 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 
 		if (Fraction >= 0.0f && Fraction <= 1.0f)
 		{
-			m_Value = Fraction;
-			InvokeEvent(m_Event, new LEventClass(m_Value));
-			Repaint();
+			SetValue(Fraction, true);
 			return true;
 		}
 	}
@@ -100,10 +98,21 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 }
 
 // ----------------------------------------------------------------
+// Function:	OnMouseWheel
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSlider::OnMouseWheel(const FInputState&, int Delta)
+{
+	const fp32 Value = FClamp01(m_Value + Delta * (1.0f / 32.0f));
+	SetValue(Value, true);
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetValue
 // Description: N/A
 // ----------------------------------------------------------------
-void FSlider::SetValue(const fp32 Value)
+void FSlider::SetValue(const fp32 Value, bool bInvokeEvent)
 {
 	F_ASSERT(Value >= 0.0f && Value <= 1.0f);
 
@@ -111,5 +120,8 @@ void FSlider::SetValue(const fp32 Value)
 	{
 		m_Value = Value;
 		Repaint();
+
+		if (bInvokeEvent)
+			InvokeEvent(m_Event, new LEventClass(m_Value));
 	}
 }

@@ -34,11 +34,13 @@ public:
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Called when the mouse moves. Returns true if handled otherwise false
 	virtual bool OnMouseMove(const FInputState&) override;
+	// Called when the mouse wheel moves. Returns true if handled otherwise false
+	virtual bool OnMouseWheel(const FInputState&, int Delta);
 
 	// Set event to trigger when status is changed
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Set value in interval [0,1]
-	void SetValue(const fp32 Value);
+	void SetValue(const fp32 Value, bool bInvokeEvent);
 
 private:
 	FStringHash m_Event;

@@ -613,7 +613,7 @@ void FPropertyWidgetSlider::OnPropertyChanged()
 	const FProperty& Property = GetProperty();
 	const fp32 Fraction = ClampConstraint->GetFractionFromProperty(Property);
 
-	m_Slider->SetValue(Fraction);
+	m_Slider->SetValue(Fraction, false);
 }
 
 // ----------------------------------------------------------------
