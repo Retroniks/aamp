@@ -24,6 +24,9 @@ void FGpuResource::Delete()
 // ----------------------------------------------------------------
 FGpuResourceDeferredDelete::~FGpuResourceDeferredDelete()
 {
+	// This will clean-up unreferenced resources
+	Update(nullptr, true);
+
 	F_ASSERT2(m_DeferredDelete.IsEmpty(), "GPU resource leak");
 }
 
