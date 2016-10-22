@@ -18,6 +18,8 @@ class FModuleChannel_PT : public FModuleChannel
 public:
 	enum
 	{
+		FLAG_NTSC_FREQUENCY					= F_BIT(0),
+
 		EFFECT_ARPEGGIO						= 0x0,
 		EFFECT_PORTA_UP						= 0x1,
 		EFFECT_PORTA_DOWN					= 0x2,
@@ -381,7 +383,11 @@ public:
 	virtual int ComputeFinalFrequency() const override
 	{
 		const int Period = ComputeFinalPeriod();
-		return 3546895 / Period;
+
+		if (m_pSong->HasFormatFlag(FLAG_NTSC_FREQUENCY))
+			return 3579545 / Period;
+		else
+			return 3546895 / Period;
 	}
 
 	// ----------------------------------------------------------------

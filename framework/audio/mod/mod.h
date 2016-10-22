@@ -34,9 +34,10 @@ struct FModuleInfo
 // ----------------------------------------------------------------
 struct FModulePreferences
 {
-	FModulePreferences() : m_StereoSeparation(50) { }
+	FModulePreferences() : m_bNTSC(false), m_StereoSeparation(50) { }
 
-	int m_StereoSeparation; // 0 - 100 (MOD only)
+	bool m_bNTSC;			// MOD only: Use NTSC clock rate as opposed to PAL
+	int m_StereoSeparation; // MOD only: 0 - 100
 };
 
 // ----------------------------------------------------------------

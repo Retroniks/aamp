@@ -6,6 +6,7 @@
 
 #include <framework/base/stream/stream.h>
 #include "mod_channel_ft2.h"
+#include "mod_channel_pt.h"
 #include "mod.h"
 
 #pragma pack(push, 1)
@@ -362,10 +363,15 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, const FModulePreferences& Prefe
 	m_bLoaded = true;
 	m_Tracker = TrackerEmulation;
 	m_nChannels = nChannels;
-	m_FormatFlags = FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
+	m_FormatFlags = 0;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
+
+	if (TrackerEmulation == TRACKER_FT2)
+		m_FormatFlags |= FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
+	else if (Preferences.m_bNTSC)
+		m_FormatFlags |= FModuleChannel_PT::FLAG_NTSC_FREQUENCY;
 
 	// Module info
 	if (pModuleInfo)
