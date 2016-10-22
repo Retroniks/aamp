@@ -247,6 +247,7 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 		const FColor32 ColorRow = m_pView->m_ColorRow;
 		const FColor32 ColorRowLight = m_pView->m_ColorRowLight;
 		const FColor32 ColorRowPlaying = m_pView->m_ColorRowPlaying;
+		FColor32 TextColor;
 
 		TextRect -= ivec2(0, FontSize * FlowState.GetLastTick() / FlowState.GetSpeed());
 
@@ -254,7 +255,14 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 		{
 			if (i >= 0 && i < nRows)
 			{
-				const FColor32& TextColor = i == PlayingRow ? ColorRowPlaying : ((i & 7) == 0 ? ColorRowLight : ColorRow);
+				if (i != PlayingRow)
+				{
+					TextColor = (i & 7) ? ColorRow : ColorRowLight;
+					if (i > PlayingRow)
+						TextColor.SetAlphaI8(128);
+				}
+				else
+					TextColor = ColorRowPlaying;
 
 				if (m_iChannel != -1)
 				{

@@ -56,11 +56,17 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 			m_BasePath = FPath::ConstructDirectory(BasePath);
 	}
 	else
+	{
+		FLog::Error("Failed to parse command line");
 		return false;
+	}
 
 	// Initialize audio
 	if (!InitializeAudio())
+	{
+		FLog::Error("Failed to initialize audio");
 		return false;
+	}
 
 	// Create user interface
 	{
@@ -74,6 +80,12 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 		m_UserInterface.Reset(new FUserInterface);
 
 		m_MainFrame = m_UserInterface->InstanceLayoutFile(ResolvePath("ui/layout/main.ui"));
+		if (!m_MainFrame)
+		{
+			FLog::Error("Failed to create mainframe");
+			return false;
+		}
+
 		m_MainFrame->Initialize(m_AudioDriver.GetPtr(), m_Player.GetPtr());
 		m_UserInterface->SetRootWidget(m_MainFrame);
 
@@ -82,7 +94,10 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Load preferences
 	if (!LoadPreferences())
+	{
+		FLog::Error("Failed to load preferences");
 		return false;
+	}
 
 	// Create main window
 	FWindowInfo MainWindowInfo;
@@ -129,6 +144,7 @@ void FModulePlayerGUIApp::Finalize()
 
 	m_GpuThread.Terminate();
 	m_Canvas.Reset();
+	m_MainFrame.Reset();
 	m_UserInterface.Reset();
 	m_StyleSheet.Reset();
 	m_RenderContext.Reset();
@@ -232,7 +248,7 @@ void FModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 bool FModulePlayerGUIApp::LoadPreferences()
 {
 	// Read template
-	if (!FPropertyUtil::ParseText("../ui/preferences_template.upf", m_PreferencesTemplate))
+	if (!FPropertyUtil::ParseText(ResolvePath("ui/preferences_template.upf"), m_PreferencesTemplate))
 		return false;
 
 	// Generate default preferences
