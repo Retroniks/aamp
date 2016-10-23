@@ -43,7 +43,7 @@ public:
 // Function:	FUserInterface
 // Description: N/A
 // ----------------------------------------------------------------
-FUserInterface::FUserInterface() : m_ThreadPool("UIEvent", UI_THREAD_POOL_SIZE)
+FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 {
 	m_ThreadId = FSystem::GetCallingThreadId();
 	m_DirtyRectFrameCounter = 0;

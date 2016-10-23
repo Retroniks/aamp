@@ -92,7 +92,7 @@ FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
 		for (int i = 0; i < m_Threads.GetNum(); i++)
 		{
 			char ThreadName[64];
-			FStringTools::Format(ThreadName, sizeof(ThreadName), "%s Worker Thread %i", pName, i);
+			FStringTools::Format(ThreadName, sizeof(ThreadName), "%s Worker #%i", pName, i);
 
 			m_Threads[i].m_pThreadPool = this;
 			m_Threads[i].m_Thread.Reset(new FThread);
