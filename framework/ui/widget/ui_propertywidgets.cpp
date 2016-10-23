@@ -87,7 +87,7 @@ public:
 		FProperty Property;
 
 		if (m_Min.GetType() == FProperty::T_INT32)
-			Property.SetValue(m_Min.m_Value_Int32 + int32(Fraction * (m_Max.m_Value_Int32 - m_Min.m_Value_Int32)));
+			Property.SetValue(FMath::RoundInt(m_Min.m_Value_Int32 + Fraction * (m_Max.m_Value_Int32 - m_Min.m_Value_Int32)));
 		else if (m_Min.GetType() == FProperty::T_FLOAT32)
 			Property.SetValue(m_Min.m_Value_Float + Fraction * (m_Max.m_Value_Float - m_Min.m_Value_Float));
 		else

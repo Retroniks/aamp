@@ -98,17 +98,6 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseWheel
-// Description: N/A
-// ----------------------------------------------------------------
-bool FSlider::OnMouseWheel(const FInputState&, int Delta)
-{
-	const fp32 Value = FClamp01(m_Value + Delta * (1.0f / 32.0f));
-	SetValue(Value, true);
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Function:	SetValue
 // Description: N/A
 // ----------------------------------------------------------------
