@@ -290,20 +290,23 @@ void FModulePlayerGUIApp::ApplyPreferences()
 	const fp32 aGain[3] = { -6.0f, -9.0f, -12.0f };
 
 	const auto iGain = m_Preferences.ReturnPropertyValue<int>("GAIN");
-	const auto bStereo = m_Preferences.ReturnPropertyValue<bool>("STEREO");
+	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
+	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
-	const auto ModClockRate = m_Preferences.ReturnPropertyValue<int>("MODCLOCKRATE");
+	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MODFREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MODSTEREOSEPARATION");
 
 	// Verify
 	if (iGain < 0 || iGain >= F_STATICARRAYLENGTH(aGain) ||
+		iLoopSong < 0 || iLoopSong >= 3 ||
 		ModStereoSeparation < 0 || ModStereoSeparation > 100)
 		return RestorePreferences();
 
 	// Apply
-	m_Player->SetStereo(bStereo);
+	m_Player->SetMono(bMono);
+	m_Player->SetLoopMode((FModuleLoopMode)iLoopSong);
 	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aGain[iGain]);
-	m_ModulePreferences.m_bNTSC = ModClockRate == 1;
+	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");

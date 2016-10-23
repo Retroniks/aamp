@@ -50,7 +50,7 @@ enum
 {
 	SWITCH_SHUFFLE,
 	SWITCH_RECURSIVE,
-	SWITCH_BACKWARD_JUMP,
+	SWITCH_NO_LOOP,
 	SWITCH_MONO,
 	SWITCH_LATENCY,
 	SWITCH_HEADROOM,
@@ -64,7 +64,7 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
 	{ 's', "shuffle",			"Shuffle playlist", 0 },
 	{ 'r', "recursive",			"Collect files recursively", 0 },
-	{ 'j', "backward-jump",		"Allow backward jump (endless loop)", 0 },
+	{ 'n', "no-loop",			"Never loop looping modules", 0 },
 	{ 0,   "mono",				"Force mono mixing", 0 },
 	{ 0,   "latency",			"Audio latency hint in milliseconds", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
 	{ 0,   "headroom",			"Mixing headroom in dB (default 9 dB)", 0 },
@@ -138,7 +138,6 @@ private:
 	int8 m_LastPrintedVolume[32];
 
 	bool m_bRenderPlaybackFrame;
-	bool m_bBackwardJump;
 	bool m_bFinding;
 };
 
@@ -184,7 +183,6 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Initialize
 	m_bFinding = false;
-	m_bBackwardJump = m_CommandLine.GetSwitch(SWITCH_BACKWARD_JUMP);
 
 	if (bLoadStarred)
 	{
@@ -249,7 +247,8 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Create player
 	m_Player.Reset(new FModuleAudioPlayer);
-	m_Player->SetStereo(!m_CommandLine.GetSwitch(SWITCH_MONO));
+	m_Player->SetMono(!m_CommandLine.GetSwitch(SWITCH_MONO));
+	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
 
 	// Play first song
 	PlayFirstSong();
@@ -501,7 +500,7 @@ bool AMoudlePlayerApp::PlaySong()
 			m_Playlist.SetStatus(iPlayingOrder, APlaylist::STATUS_LOAD_WITH_WARNINGS);
 
 		// And play
-		m_Player->Play(&m_Song, m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
+		m_Player->Play(&m_Song, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
 		m_AudioDriver->Start();
 
 		return true;
@@ -745,7 +744,7 @@ void AMoudlePlayerApp::PrintPlayback()
 		printf("%.3X", Row);
 
 		FTerminalUtil::SetCursorPosition(12, 5);
-		printf("%.2X/%.2X", Pos, m_Song.GetNumOrders());
+		printf("%.2X/%.2X", Pos, m_Song.GetNumOrders() - 1);
 
 		FTerminalUtil::SetCursorPosition(26, 5);
 		printf("%.2X", Pattern);
@@ -920,7 +919,8 @@ void AMoudlePlayerApp::RunRegressionTests()
 			Channels.SetNum(Song.GetNumChannels());
 
 			Log.Clear();
-			Replayer.Load(&Song, F_MOD_FLOWFLAG_NOJUMPBACK);
+			Replayer.SetLoopMode(FModuleLoopMode::NEVER);
+			Replayer.Load(&Song);
 
 			const FModuleFlowState& FlowState = Frame.m_FlowState;
 

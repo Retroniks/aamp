@@ -85,7 +85,7 @@
 	"FPropertyGrid.Category":
 	{
 		"Brush": "PROPERTYWIDGET",
-		"Padding": "10, 25%",
+		"Padding": "10, 2",
 		"Margin": "0, 20%, 0, 0",
 		"Font": "Default" // "Heading"
 	},
@@ -362,7 +362,7 @@
 	{
 		"Margin": int "1",
 		"FixedWidth": int "300",
-		"FixedHeight": int "250"
+		"FixedHeight": int "300"
 	},
 
 	//

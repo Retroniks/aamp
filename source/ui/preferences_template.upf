@@ -5,15 +5,11 @@ sequential:
 	"bHidden": bool "true"
 },
 
-// General
-sequential:
-{
-	"Key": "General"
-},
 sequential:
 {
 	"Key": "Theme",
 	"Value": int "0",
+	"bHidden": bool "true",
 
 	"Widget":
 	{
@@ -41,7 +37,6 @@ sequential:
 sequential:
 {
 	"Key": "Gain",
-	"DisplayName": "Output gain",
 	"Value": int "1",
 
 	"Widget":
@@ -56,30 +51,40 @@ sequential:
 },
 sequential:
 {
-	"Key": "Stereo",
-	"Value": bool "true"
+	"Key": "LoopSong",
+	"DisplayName": "Loop song",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"Auto",
+			"Never",
+			"Always"
+		]
+	}
 },
 sequential:
 {
-	"Key": "Repeat",
-	"DisplayName": "Repeat playlist",
-	"Value": bool "true"
+	"Key": "LoopPlaylist",
+	"DisplayName": "Loop playlist",
+	"Value": bool "false"
 },
 sequential:
 {
-	"Key": "NoJumpBack",
-	"DisplayName": "No infinite loops",
-	"Value": bool "true"
+	"Key": "Mono",
+	"Value": bool "false"
 },
 // MOD
 sequential:
 {
-	"Key": "MOD"
+	"Key": "MOD format"
 },
 sequential:
 {
-	"Key": "MODClockRate",
-	"DisplayName": "Clock rate",
+	"Key": "MODFrequency",
+	"DisplayName": "Frequency",
 	"Value": int "0",
 
 	"Widget":

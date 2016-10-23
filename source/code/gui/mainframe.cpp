@@ -210,8 +210,8 @@ void AMainFrame::Update(const FStepInfo&)
 
 		m_PlaybackInfoWidget->SetText(FStringFormat(
 			"Pos:%.2X/%.2X Pat:%.2X/%.2X Spd:%.02X BPM:%i",
-			FlowState.GetOrder(), m_Song.GetNumOrders(),
-			FlowState.GetPattern(), m_Song.GetNumPatterns(),
+			FlowState.GetOrder(), m_Song.GetNumOrders() - 1,
+			FlowState.GetPattern(), m_Song.GetNumPatterns() - 1,
 			FlowState.GetSpeed(), FlowState.GetTempo()
 		));
 	}
@@ -469,7 +469,7 @@ void AMainFrame::Play(bool bScrollTo)
 	if (m_Song.Load(Reader, ModulePreferences, &m_Info))
 	{
 		m_pPlayer->Lock();
-		m_pPlayer->Play(&m_Song, /*m_bBackwardJump ? 0 : F_MOD_FLOWFLAG_NOJUMPBACK*/0, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
+		m_pPlayer->Play(&m_Song, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
 		m_pAudioDriver->Start();
 		m_pPlayer->Unlock();
 		m_bPlaying = true;
@@ -554,7 +554,7 @@ void AMainFrame::Next()
 			{
 				Play(true);
 			}
-			else if (FModulePlayerGUIApp::GetInstance().GetPreferences().ReturnPropertyValue<bool>("bRepeat"))
+			else if (FModulePlayerGUIApp::GetInstance().GetPreferences().ReturnPropertyValue<bool>("LOOPPLAYLIST"))
 			{
 				m_Playlist.SetPlaying(0);
 				Play(true);
