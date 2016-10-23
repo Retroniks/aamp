@@ -7,10 +7,11 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/memory/memory.h>
 
 // ----------------------------------------------------------------
 // Class:		FBitArray
-// Description: Generic array class
+// Description: N/A
 // ----------------------------------------------------------------
 class FBitArray
 {
@@ -21,7 +22,7 @@ public:
 	FBitArray(uint nBits);
 	// Construct from another bit array
 	FBitArray(const FBitArray&);
-	// Deconstruct
+	// Destruct
 	~FBitArray();
 
 	// Clear all bits to 0
@@ -49,3 +50,109 @@ private:
 	uint8* m_pBuffer;
 	uint m_nBits;
 };
+
+// ----------------------------------------------------------------
+// Class:		FBitArrayStatic
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+class FBitArrayStatic
+{
+public:
+	// Construct a empty bit array
+	FBitArrayStatic();
+	// Construct from another bit array
+	FBitArrayStatic(const FBitArrayStatic<TNumBytes>&);
+
+	// Clear all bits to 0
+	void Clear();
+	// Set the value of the specified bit
+	void SetBit(uint iBit, bool bValue);
+	// Returns the value of the specified bit
+	bool GetBit(uint iBit) const;
+	// Returns the number of bits
+	uint GetNum() const { return TNumBytes * 8; }
+
+	// Copies the content of another array structure
+	void operator = (const FBitArrayStatic<TNumBytes>&);
+	// Compares this array with the other array
+	bool operator == (const FBitArrayStatic<TNumBytes>&) const;
+	// Compares this array with the other array
+	bool operator != (const FBitArrayStatic<TNumBytes>& Other) const { return !(*this == Other); }
+
+private:
+	uint8 m_aBuffer[TNumBytes];
+};
+
+// ----------------------------------------------------------------
+// Function:	FBitArrayStatic
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+FBitArrayStatic<TNumBytes>::FBitArrayStatic()
+{
+	Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	FBitArrayStatic
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+FBitArrayStatic<TNumBytes>::FBitArrayStatic(const FBitArrayStatic<TNumBytes>& Other)
+{
+	*this = Other;
+}
+
+// ----------------------------------------------------------------
+// Function:	Clear
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+void FBitArrayStatic<TNumBytes>::Clear()
+{
+	FMemory::Zero(m_aBuffer);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetBit
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+void FBitArrayStatic<TNumBytes>::SetBit(uint iBit, bool bValue)
+{
+	F_ASSERT(iBit < GetNum());
+	m_aBuffer[iBit >> 3] |= 1 << (iBit & 7);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetBit
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+bool FBitArrayStatic<TNumBytes>::GetBit(uint iBit) const
+{
+	F_ASSERT(iBit < GetNum());
+	return (m_aBuffer[iBit >> 3] & (1 << (iBit & 7))) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator=
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+void FBitArrayStatic<TNumBytes>::operator = (const FBitArrayStatic<TNumBytes>& Other)
+{
+	if (this != &Other)
+		FMemory::Copy(m_aBuffer, Other.m_aBuffer, TNumBytes);
+}
+
+// ----------------------------------------------------------------
+// Function:	operator==
+// Description: N/A
+// ----------------------------------------------------------------
+template <int TNumBytes>
+bool FBitArrayStatic<TNumBytes>::operator == (const FBitArrayStatic<TNumBytes>& Other) const
+{
+	return FMemory::Compare(m_aBuffer, Other.m_aBuffer, TNumBytes) == 0;
+}
