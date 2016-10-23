@@ -18,7 +18,7 @@ FModuleAudioPlayer::FModuleAudioPlayer()
 	: m_pSend(nullptr)
 	, m_SampleCounter(0)
 	, m_bPlaying(false)
-	, m_bStereo(false)
+	, m_bMono(false)
 {
 }
 
@@ -35,11 +35,11 @@ FModuleAudioPlayer::~FModuleAudioPlayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::Play(const FModuleSong* pModule, int ReplayerFlags, FSubmixVoice& rSend)
+bool FModuleAudioPlayer::Play(const FModuleSong* pModule, FSubmixVoice& rSend)
 {
 	Stop();
 
-	if (!m_Replayer.Load(pModule, ReplayerFlags))
+	if (!m_Replayer.Load(pModule))
 		return false;
 
 	m_pSend = &rSend;
@@ -187,7 +187,7 @@ void FModuleAudioPlayer::RenderFrame()
 		}
 		case FModuleEvent::PANNING:
 		{
-			rChannelInfo.m_Panning = m_bStereo ? (Event.m_Parameter0 * 128 / 255 - 64) : 0; // Convert 0 - 255 to -64 - 64
+			rChannelInfo.m_Panning = m_bMono ? 0 : (Event.m_Parameter0 * 128 / 255 - 64); // Convert 0 - 255 to -64 - 64
 			rChannelInfo.m_VoiceVolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
 			rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
 			if (rChannelInfo.m_pVoice)

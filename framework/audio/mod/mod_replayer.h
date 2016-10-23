@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/container/bitarray.h>
 #include "mod.h"
 
 class FModuleChannel;
@@ -46,7 +47,7 @@ class FModuleFlowState
 public:
 	FModuleFlowState();
 
-	void ResetSong(const FModuleSong*, int Flags);
+	void ResetSong(const FModuleSong*);
 	void ResetTick();
 	void StepTick();
 
@@ -61,6 +62,8 @@ public:
 	void SetPatternBreak(int Row);
 	void SetPatternDelay(int Delay) { m_PatternDelay = Delay; }
 	void SetPatternRepeatPos(int Pos) { m_PatternRepeatPos = Pos; }
+
+	void SetLoopMode(FModuleLoopMode LoopMode) { m_LoopMode = LoopMode; }
 
 	int GetTick() const { return m_Tick; }
 	int GetLastTick() const { return m_LastTick; }
@@ -99,6 +102,9 @@ private:
 	int m_PatternRepeatPos;				// TBA
 	int m_FT2_LastPatternRepeatPos;		// FT2 specific
 	bool m_bPatternBreak;				// Used both for break and jump
+
+	FModuleLoopMode m_LoopMode;			// Loop mode
+	FBitArrayStatic<32> m_PlayedOrders;	// Used for detecting loops
 };
 
 // ----------------------------------------------------------------
@@ -124,9 +130,12 @@ public:
 	~FModuleReplayer();
 
 	// Load
-	bool Load(const FModuleSong*, int FlowFlags = 0);
+	bool Load(const FModuleSong*);
 	// Render module frame. Returns false if song has ended
 	bool RenderFrame(FModuleFrame&);
+
+	// Set loop mode
+	void SetLoopMode(FModuleLoopMode LoopMode) { m_FlowState.SetLoopMode(LoopMode); }
 	// Returns the tempo (BPM)
 	int GetTempo() const { return m_FlowState.m_Tempo; }
 	// Returns a pointer to the song

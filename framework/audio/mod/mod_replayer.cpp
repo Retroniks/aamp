@@ -38,12 +38,11 @@ FModuleFlowState::FModuleFlowState()
 // Function:	ResetSong
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::ResetSong(const FModuleSong* pSong, int Flags)
+void FModuleFlowState::ResetSong(const FModuleSong* pSong)
 {
 	m_pSong = pSong;
 	m_Tempo = pSong->GetInitialTempo();
 	m_Speed = pSong->GetInitialSpeed();
-	m_Flags = Flags;
 
 	m_Tick = 0;
 	m_Row = 0;
@@ -60,6 +59,8 @@ void FModuleFlowState::ResetSong(const FModuleSong* pSong, int Flags)
 	m_PatternRepeatPos = -1;
 	m_FT2_LastPatternRepeatPos = 0;
 	m_bPatternBreak = false;
+
+	m_PlayedOrders.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -97,11 +98,11 @@ bool FModuleFlowState::SetOrder(int iOrder, int Row)
 	{
 		iOrder = m_pSong->GetRestartPosition();
 
-		if (!(m_Flags & F_MOD_FLOWFLAG_LOOP))
+		if (m_LoopMode != FModuleLoopMode::ALWAYS)
 			return false;
 	}
 
-	F_ASSERT(iOrder < m_pSong->GetNumOrders());
+	m_PlayedOrders.SetBit(iOrder, true);
 
 	const int iPattern = m_pSong->GetOrder(iOrder);
 	if (m_pSong->IsValidPattern(iPattern))
@@ -160,7 +161,7 @@ void FModuleFlowState::SetPatternJump(int iOrder)
 	if (iOrder >= m_pSong->GetNumOrders())
 		iOrder = 0; // TODO: Verify this
 
-	if (iOrder <= m_iOrder && m_Flags & F_MOD_FLOWFLAG_NOJUMPBACK)
+	if (m_LoopMode == FModuleLoopMode::NEVER && m_PlayedOrders.GetBit(iOrder))
 		return;
 
 	m_bPatternBreak = true;
@@ -246,13 +247,13 @@ void FModuleReplayer::FreeChannels()
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleReplayer::Load(const FModuleSong* pSong, int FlowFlags)
+bool FModuleReplayer::Load(const FModuleSong* pSong)
 {
 	FreeChannels();
 
 	if (pSong->IsLoaded())
 	{
-		m_FlowState.ResetSong(pSong, FlowFlags);
+		m_FlowState.ResetSong(pSong);
 		m_pSong = pSong;
 		m_bEndOfSong = false;
 

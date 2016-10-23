@@ -50,7 +50,7 @@ public:
 	~FModuleAudioPlayer();
 
 	// Play module
-	bool Play(const FModuleSong*, int ReplayerFlags, FSubmixVoice& rSend);
+	bool Play(const FModuleSong*, FSubmixVoice& rSend);
 	// Stop module
 	void Stop();
 	// Toggle pause on/off
@@ -61,8 +61,10 @@ public:
 	// Unlock mutex after locking
 	void Unlock() const { m_Mutex.Unlock(); }
 
-	// Set stereo enabled/disabled
-	void SetStereo(bool bStereo) { m_bStereo = bStereo; }
+	// Set mono enabled/disabled
+	void SetMono(bool bMono) { m_bMono = bMono; }
+	// Set loop mode
+	void SetLoopMode(FModuleLoopMode LoopMode) { m_Replayer.SetLoopMode(LoopMode); }
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
@@ -90,5 +92,5 @@ private:
 	FMutex m_Mutex;
 	uint m_SampleCounter;
 	bool m_bPlaying;
-	bool m_bStereo;
+	bool m_bMono;
 };
