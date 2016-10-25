@@ -13,18 +13,19 @@
 #include <framework/graphics/raster/canvas.h>
 #include "ui_common.h"
 
-class FArrangedWidget;
+class FPath;
+class FString;
+class FStepInfo;
+class FInputState;
+class FStyleSheet;
 class FInputEvent;
 class FInputEventScanCode;
-class FInputState;
-class FStepInfo;
-class FString;
-class FStyleSheet;
 class FTextProcessor;
 class FUserInterface;
 class FWidget;
 class FWidgetEvent;
 class FWidgetEventHandler;
+class FArrangedWidget;
 
 // ----------------------------------------------------------------
 // Class:		FArrangedWidget
@@ -146,6 +147,10 @@ public:
 	virtual bool OnDragOver(const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
 	virtual bool OnDrop(const FSharedPtr<FWidget>&, const ivec2& DropPosition, bool bTestCanDrop) { return false; }
+	// Called when a file is dropped by OS
+	virtual bool OnSystemDropFile(const FPath&) { return false; }
+	// Called when text is dropped by OS
+	virtual bool OnSystemDropText(const FString&) { return false; }
 	// Called when this widget gains focus
 	virtual void OnFocus();
 	// Called when this widget loses focus

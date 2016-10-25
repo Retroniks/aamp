@@ -45,6 +45,8 @@ public:
 	void Create(const FWindowInfo&);
 	// Handle window event
 	void OnEvent(const SDL_WindowEvent&);
+	// Handle drop event
+	void OnDropEvent(const SDL_DropEvent&);
 
 public:
 	SDL_Window* m_pSDLWindow;

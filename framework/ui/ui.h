@@ -40,8 +40,13 @@ public:
 	void Clear();
 	// Update and paint
 	void UpdateAndPaint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
+	// Handle file dropped by OS
+	void HandleSystemDropFile(const FPath&);
+	// Handle text dropped by OS
+	void HandleSystemDropText(const FString&);
 
 	// Invalidate a screen-space rectangle to force a repaint of that particular area
 	void RepaintRect(const FCanvasRect&);

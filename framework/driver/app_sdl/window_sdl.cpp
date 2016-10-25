@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <SDL2/SDL.h>
+#include <framework/base/system/filesystem.h>
 #include <framework/gpu/gpu_context.h>
 #include "window_sdl.h"
 
@@ -175,5 +176,26 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 		if (m_pCallbacks)
 			m_pCallbacks->OnResize(this, ivec2(Event.data1, Event.data2));
 		break;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	OnDropEvent
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
+{
+	if (m_pCallbacks && Event.file)
+	{
+		const FString Filename = Event.file;
+		if (Event.type == SDL_DROPFILE)
+		{
+			if (FFileSystem::DirectoryExists(Filename))
+				m_pCallbacks->OnDropFile(this, FPath::ConstructDirectory(Filename));
+			else
+				m_pCallbacks->OnDropFile(this, FPath::ConstructFilename(Filename));
+		}
+		else if (Event.type == SDL_DROPTEXT)
+			m_pCallbacks->OnDropText(this, Filename);
 	}
 }

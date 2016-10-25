@@ -100,6 +100,16 @@ void FApplication::Update(const FStepInfo&)
 				pWindow->OnEvent(Event.window);
 			break;
 		}
+		case SDL_DROPBEGIN:
+		case SDL_DROPFILE:
+		case SDL_DROPTEXT:
+		case SDL_DROPCOMPLETE:
+		{
+			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(Event.drop.windowID), "FWindow");
+			if (pWindow)
+				pWindow->OnDropEvent(Event.drop);
+
+		}
 		default:
 			// Feed input driver
 			pInputDrv->HandleSDLEvent(Event);

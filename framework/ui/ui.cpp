@@ -395,6 +395,32 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 }
 
 // ----------------------------------------------------------------
+// Function:	HandleSystemDropFile
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleSystemDropFile(const FPath& File)
+{
+	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
+	{
+		if (Widget->OnSystemDropFile(File))
+			break;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleSystemDropText
+// Description: N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleSystemDropText(const FString& Text)
+{
+	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
+	{
+		if (Widget->OnSystemDropText(Text))
+			break;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadLayout
 // Description: N/A
 // ----------------------------------------------------------------

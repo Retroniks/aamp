@@ -11,6 +11,7 @@
 #include <framework/base/types/delegate.h>
 #include <framework/base/container/staticstring.h>
 
+class FPath;
 class FWindow;
 class FGpuContext;
 
@@ -84,6 +85,10 @@ public:
 	virtual void OnExposed(FWindow*) pure;
 	// On resize window
 	virtual void OnResize(FWindow*, const ivec2& NewSize) pure;
+	// On drop file
+	virtual void OnDropFile(FWindow*, const FPath& File) pure;
+	// On drop text
+	virtual void OnDropText(FWindow*, const FString& Text) pure;
 };
 
 // ----------------------------------------------------------------
