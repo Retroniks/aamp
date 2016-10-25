@@ -230,6 +230,24 @@ void FModulePlayerGUIApp::OnExposed(FWindow*)
 }
 
 // ----------------------------------------------------------------
+// Function:	OnDropFile
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
+{
+	m_UserInterface->HandleSystemDropFile(File);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnDropText
+// Description: N/A
+// ----------------------------------------------------------------
+void FModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
+{
+	m_UserInterface->HandleSystemDropText(Text);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetPreferences
 // Description: N/A
 // ----------------------------------------------------------------

@@ -35,6 +35,7 @@ public:
 
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	virtual void Update(const FStepInfo&);
+	virtual bool OnSystemDropFile(const FPath&) override;
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
@@ -51,6 +52,7 @@ private:
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
 	FSharedPtr<APlaylistSongWidget> GetPlayingListItem();
 
+	void OpenPath(const FPath& Path);
 	void Play(bool bScrollTo);
 	void Stop();
 	void Pause();

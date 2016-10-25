@@ -218,6 +218,16 @@ void AMainFrame::Update(const FStepInfo&)
 }
 
 // ----------------------------------------------------------------
+// Function:	OnSystemDropFile
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::OnSystemDropFile(const FPath& Path)
+{
+	OpenPath(Path);
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	OnKeyboardScanCode
 // Description: N/A
 // ----------------------------------------------------------------
@@ -455,6 +465,40 @@ FSharedPtr<APlaylistSongWidget> AMainFrame::GetPlayingListItem()
 }
 
 // ----------------------------------------------------------------
+// Function:	OpenPath
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::OpenPath(const FPath& Path)
+{
+	if (Path.IsDirectoryPath())
+	{
+		OpenPopup(FStringFormat("Scanning %s", Path.GetPtr()));
+		ClearFilter();
+
+		m_LastOpenPath = Path;
+
+		FPath Pattern = Path;
+		Pattern.SetFilename("*.*");
+		m_Playlist.LoadPattern(Pattern, true);
+	}
+	else
+	{
+		OpenPopup(FStringFormat("Opening %s", Path.GetPtr()));
+		ClearFilter();
+
+		m_LastOpenPath = Path.GetDirectories();
+
+		if (Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0)
+			m_Playlist.LoadM3U(Path);
+		else
+			m_Playlist.LoadPattern(Path, false);
+	}
+
+	RefreshPlaylistWidget();
+	ClosePopup();
+}
+
+// ----------------------------------------------------------------
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
@@ -612,19 +656,7 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
 	{
-		OpenPopup(FStringFormat("Opening %s", Result.m_Path.GetPtr()));
-		ClearFilter();
-
-		m_LastOpenPath = Result.m_Path.GetDirectories();
-
-		if (Result.m_Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0)
-			m_Playlist.LoadM3U(Result.m_Path);
-		else
-			m_Playlist.LoadPattern(Result.m_Path, false);
-
-		RefreshPlaylistWidget();
-		ClosePopup();
-
+		OpenPath(Result.m_Path);
 		return true;
 	}
 
@@ -652,18 +684,7 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
 	{
-		OpenPopup(FStringFormat("Scanning %s", Result.m_Path.GetPtr()));
-		ClearFilter();
-
-		m_LastOpenPath = Result.m_Path;
-
-		FPath Pattern = Result.m_Path;
-		Pattern.SetFilename("*.*");
-		m_Playlist.LoadPattern(Pattern, true);
-
-		RefreshPlaylistWidget();
-		ClosePopup();
-
+		OpenPath(Result.m_Path);
 		return true;
 	}
 

@@ -36,6 +36,8 @@ public:
 	virtual void OnClose(FWindow*) override { }
 	virtual void OnExposed(FWindow*) override;
 	virtual void OnResize(FWindow*, const ivec2&) override { }
+	virtual void OnDropFile(FWindow*, const FPath& File) override;
+	virtual void OnDropText(FWindow*, const FString& Text) override;
 
 	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
 
