@@ -185,6 +185,7 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 // ----------------------------------------------------------------
 void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
 {
+#if SDL_VERSION_ATLEAST(2,0,5)
 	if (m_pCallbacks && Event.file)
 	{
 		const FString Filename = Event.file;
@@ -198,4 +199,5 @@ void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
 		else if (Event.type == SDL_DROPTEXT)
 			m_pCallbacks->OnDropText(this, Filename);
 	}
+#endif
 }

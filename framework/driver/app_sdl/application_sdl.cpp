@@ -100,6 +100,7 @@ void FApplication::Update(const FStepInfo&)
 				pWindow->OnEvent(Event.window);
 			break;
 		}
+#if SDL_VERSION_ATLEAST(2,0,5)
 		case SDL_DROPBEGIN:
 		case SDL_DROPFILE:
 		case SDL_DROPTEXT:
@@ -110,6 +111,7 @@ void FApplication::Update(const FStepInfo&)
 				pWindow->OnDropEvent(Event.drop);
 
 		}
+#endif
 		default:
 			// Feed input driver
 			pInputDrv->HandleSDLEvent(Event);
