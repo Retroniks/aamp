@@ -36,6 +36,8 @@ public:
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
 	// Set waveform and looping parameters
 	void SetWaveform(const FWaveform*);
+	// Copy envelope from other voice
+	void CopyEnvelope(const FVoice& Source) { m_Envelope = Source.m_Envelope; }
 
 	// Returns true if currently playing
 	bool IsPlaying() const;

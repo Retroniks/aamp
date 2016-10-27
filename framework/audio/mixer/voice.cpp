@@ -230,6 +230,7 @@ bool FVoice::Stop()
 	{
 		m_ResumeFlags = m_Flags;
 		m_ResumePosition = m_Position;
+		m_Envelope = 0.0f;
 
 		if (m_CurrentVolumeL < FAudioUtil::ms_Silence_Linear && m_CurrentVolumeR < FAudioUtil::ms_Silence_Linear)
 			m_Flags &= ~(F_VOICEFLAG_PLAYING | F_VOICEFLAG_STOPPING);

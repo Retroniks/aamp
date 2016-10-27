@@ -141,20 +141,26 @@ void FModuleAudioPlayer::RenderFrame()
 			const FModuleSong* pModule = m_Replayer.GetSong();
 			const FModuleSample& Sample = pModule->GetInstrument(rChannelInfo.m_iInstrument).GetSample(rChannelInfo.m_iSample);
 
+			// Toggle voice index
+			rChannelInfo.m_iVoice ^= 1;
+
+			// Get new voice
+			FVoice* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
+
 			// Stop previous voice
 			if (rChannelInfo.m_pVoice)
+			{
+				pNewVoice->CopyEnvelope(*rChannelInfo.m_pVoice);
 				rChannelInfo.m_pVoice->Stop();
-
-			// Get next voice
-			rChannelInfo.m_iVoice ^= 1;
-			rChannelInfo.m_pVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
-			F_ASSERT2(!rChannelInfo.m_pVoice->IsPlaying(), "Audio may click");
+			}
 
 			// Set parameters and start voice
-			rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
-			rChannelInfo.m_pVoice->SetWaveform(&Sample.m_Waveform);
-			rChannelInfo.m_pVoice->SetSampleRate(rChannelInfo.m_SampleRate);
-			rChannelInfo.m_pVoice->Start(Event.m_Parameter0);
+			pNewVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
+			pNewVoice->SetWaveform(&Sample.m_Waveform);
+			pNewVoice->SetSampleRate(rChannelInfo.m_SampleRate);
+			pNewVoice->Start(Event.m_Parameter0);
+
+			rChannelInfo.m_pVoice = pNewVoice;
 			break;
 		}
 		case FModuleEvent::STOP:
