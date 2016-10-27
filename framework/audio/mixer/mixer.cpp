@@ -15,8 +15,9 @@
 // ----------------------------------------------------------------
 FMixer::FMixer()
 {
+	FMemory::Zero(m_Context);
+
 	m_SampleRateFactor = 0;
-	m_nChannels = 0;
 
 #ifdef F_ENABLE_PROFILE
 	m_ProfileCounter  = 0;
@@ -39,13 +40,12 @@ void FMixer::Initialize(int nChannels, int SampleRate)
 {
 	F_ASSERT(nChannels == 2);
 
-	m_nChannels = nChannels;
 	m_MasterSubmixVoice.Reset(new FSubmixVoice);
 
 	m_Context.m_nChannels = nChannels;
 	m_Context.m_SampleRate = SampleRate;
 	m_Context.m_SampleRateRcp = (uint64(1) << (F_MIXER_FRACTION_BITS + F_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
-	m_Context.m_EnvelopeFollower.Initialize(SampleRate, 1.0f / 16.0f);
+	m_Context.m_EnvelopeFollower.Initialize(SampleRate, 1.0f / 32.0f);
 }
 
 // ----------------------------------------------------------------
@@ -54,7 +54,7 @@ void FMixer::Initialize(int nChannels, int SampleRate)
 // ----------------------------------------------------------------
 void FMixer::Mix(fp32* pBuffer, int nFrames)
 {
-	const int nSamples = nFrames * m_nChannels;
+	const int nSamples = nFrames * m_Context.m_nChannels;
 
 #ifdef F_ENABLE_PROFILE
 	const auto StartTime = FSystem::GetPerformanceCounter();

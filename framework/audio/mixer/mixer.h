@@ -62,7 +62,6 @@ public:
 	FMixerContext m_Context;
 	FMutex m_Mutex;
 	uint64 m_SampleRateFactor;
-	int m_nChannels;
 
 #ifdef F_ENABLE_PROFILE
 	uint64 m_ProfileCounter;
