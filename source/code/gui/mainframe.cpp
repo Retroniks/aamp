@@ -154,6 +154,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:Next", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Next>(this));
 	m_EventHandler.Register("MainFrame:Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
+	m_EventHandler.Register("MainFrame:OnDropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDropFile>(this), true);
 }
 
 // ----------------------------------------------------------------
@@ -223,7 +224,7 @@ void AMainFrame::Update(const FStepInfo&)
 // ----------------------------------------------------------------
 bool AMainFrame::OnSystemDropFile(const FPath& Path)
 {
-	OpenPath(Path);
+	InvokeEvent("MainFrame:OnDropFile", new FWidgetEvent_Parameter<FPath>(Path));
 	return true;
 }
 
@@ -904,5 +905,15 @@ bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* pUI, const FSharedP
 
 	FMessageBox::Open(pUI, Parameters);
 
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnDropFile
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_OnDropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	OpenPath(FSafeCast<FWidgetEvent_Parameter<FPath>>(Event)->GetParameter());
 	return true;
 }
