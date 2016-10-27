@@ -40,6 +40,7 @@ bool FTextBox::Setup(const FPropertyMapStringKey& Properties)
 	Properties.ParseFlags("TEXTBOXFLAGS", ppTextBoxFlagStrings, m_TextBoxFlags);
 
 	m_Text = Properties.ReturnPropertyValue<FString>("TEXT", "");
+	m_UsageText = Properties.ReturnPropertyValue<FString>("USAGETEXT", "");
 	m_TypeEvent = Properties.ReturnPropertyValue<FString>("TYPEEVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
@@ -266,7 +267,7 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		const ivec2 TextRectDimensions = TextRect.GetDimensions();
 
-		ivec2 Measure = pTextProcessor->Measure(m_Text, pFont, TextStyle, &TextRectDimensions);
+		ivec2 Measure = pTextProcessor->Measure(m_Text.IsEmpty() ? m_UsageText : m_Text, pFont, TextStyle, &TextRectDimensions);
 
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 			Measure += BorderBrush.m_TextureMargin;
@@ -349,6 +350,7 @@ void FTextBox::SetUsageText(const FString& Text)
 	if (Text != m_UsageText)
 	{
 		m_UsageText = Text;
+		m_CachedDesiredSize.MarkDirty();
 		Repaint();
 	}
 }
