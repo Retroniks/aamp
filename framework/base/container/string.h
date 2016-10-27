@@ -153,6 +153,8 @@ public:
 	int Find(char Char, int Start = 0) const;
 	// Find the specified char beginning from the end, returns F_STRING_INVALID_POSITION if not found
 	int FindReverse(char Char, int Start = -1) const;
+	// Replace the specified character with a new one
+	bool Replace(char Replace, char With);
 	// Replace the specified substring with a new one
 	bool Replace(const FString& Replace, const FString& With);
 	// Split string into multiple substrings separated by a char

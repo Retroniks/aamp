@@ -627,9 +627,12 @@ bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModu
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "FastTracker 2";
 		pModuleInfo->m_TrackerName = FString(Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
+		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
+		pModuleInfo->m_TrackerName.Replace('\0', ' ');
 		pModuleInfo->m_TrackerName.Trim();
-		pModuleInfo->m_Comment.Replace("\r", "\n");
+		pModuleInfo->m_Comment.Replace('\0', ' ');
+		pModuleInfo->m_Comment.Replace('\r', '\n');
 		pModuleInfo->m_Comment.TrimTrailing();
 
 		// FT2 did not update the version number after v2.00, so it means nothing really

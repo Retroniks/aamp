@@ -380,7 +380,7 @@ bool FModuleSong::LoadMOD(FInputStream& rStream, const FModulePreferences& Prefe
 		pModuleInfo->m_Format = nSamples == 15 ? "MOD (15 samples)" : "MOD (31 samples)";
 		pModuleInfo->m_Comment = "";
 		pModuleInfo->m_TrackerName = nSamples == 15 ? "The Ultimate SoundTracker" : FString(aSignature, 4);
-
+		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 	}
 

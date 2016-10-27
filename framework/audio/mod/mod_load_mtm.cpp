@@ -307,6 +307,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, const FModulePreferences&, FMod
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "MultiTracker Module (MTM)";
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
+		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 
 		// Comment is in rows of 40 characters including a null termination
@@ -318,7 +319,7 @@ bool FModuleSong::LoadMTM(FInputStream& rStream, const FModulePreferences&, FMod
 		}
 
 		// Replace remaining null terminators with spaces
-		pModuleInfo->m_Comment.Replace(FString("\0", 1), " ");
+		pModuleInfo->m_Comment.Replace('\0', ' ');
 		pModuleInfo->m_Comment.TrimTrailing();
 	}
 

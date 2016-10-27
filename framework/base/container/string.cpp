@@ -472,7 +472,13 @@ FString::FString(const char* pString)
 FString::FString(const char* pString, int Length)
 {
 	m_Array.Append(pString, Length);
-	m_Array.PushBack(0); // Insert trailing zero
+
+	// Remove trailing zeros
+	while (Length-- > 0 && m_Array.GetLast() == 0)
+		m_Array.PopBack();
+
+	// Insert one trailing zero
+	m_Array.PushBack(0);
 }
 
 // ----------------------------------------------------------------
@@ -600,7 +606,7 @@ FString FString::operator + (const FString& String) const
 // ----------------------------------------------------------------
 void FString::operator += (char Char)
 {
-	m_Array.GetLast() = Char; // Replace traling zero
+	m_Array.GetLast() = Char; // Replace trailing zero
 	m_Array.PushBack(0); // Insert trailing zero
 }
 
@@ -610,7 +616,7 @@ void FString::operator += (char Char)
 // ----------------------------------------------------------------
 void FString::operator += (const FString& String)
 {
-	m_Array.PopBack(); // Remove traling zero
+	m_Array.PopBack(); // Remove trailing zero
 	m_Array.Append(String.m_Array);
 }
 
@@ -954,6 +960,26 @@ int FString::FindReverse(char Char, int Start) const
 	}
 
 	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	Replace
+// Description: N/A
+// ----------------------------------------------------------------
+bool FString::Replace(char Replace, char With)
+{
+	bool bReplaced = false;
+
+	for (int i = GetLength(); i--;)
+	{
+		if (m_Array[i] == Replace)
+		{
+			m_Array[i] = With;
+			bReplaced = true;
+		}
+	}
+
+	return bReplaced;
 }
 
 // ----------------------------------------------------------------
