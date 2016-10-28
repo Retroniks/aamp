@@ -16,14 +16,24 @@ class FString;
 // ----------------------------------------------------------------
 class FPath
 {
+	enum class LConstruct
+	{
+		AUTO,
+		FILENAME,
+		DIRECTORY
+	};
+
 public:
 	FPath() { }
+	FPath(const FPath& Path) { m_Path = Path.m_Path; }
 	~FPath() { }
 
+	// Construct a path to a file or directory
+	static FPath ConstructAuto(const FString& String) { return FPath(String, LConstruct::AUTO); }
 	// Construct a path to a file
-	static FPath ConstructFilename(const FString& String) { return FPath(String, true); }
+	static FPath ConstructFilename(const FString& String) { return FPath(String, LConstruct::FILENAME); }
 	// Construct a path to a directory
-	static FPath ConstructDirectory(const FString& String) { return FPath(String, false); }
+	static FPath ConstructDirectory(const FString& String) { return FPath(String, LConstruct::DIRECTORY); }
 
 	// Make empty
 	void Clear();
@@ -98,7 +108,7 @@ public:
 
 private:
 	FPath(const FString& Path) { m_Path = Path; }
-	FPath(const FString& Path, bool bIsFilename);
+	FPath(const FString& Path, LConstruct);
 
 	bool BeginsWithSlash() const;
 	bool EndsWithSlash() const;

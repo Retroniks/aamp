@@ -12,10 +12,8 @@
 // Function:	FPath
 // Description: N/A
 // ----------------------------------------------------------------
-FPath::FPath(const FString& String, bool bIsFilename)
+FPath::FPath(const FString& String, LConstruct Method) : m_Path(String)
 {
-	m_Path = String;
-
 	bool bPreviousWasSlash = false;
 
 	for (int i = 0; i < m_Path.GetLength(); i++)
@@ -29,16 +27,10 @@ FPath::FPath(const FString& String, bool bIsFilename)
 			bPreviousWasSlash = m_Path[i] == '/';
 	}
 
-	if (bIsFilename && IsDirectoryPath() && m_Path.GetLength() > 0)
+	if (Method == LConstruct::FILENAME && IsDirectoryPath() && m_Path.GetLength() > 0)
 		m_Path.PopBack();
-	else if (!bIsFilename && !IsDirectoryPath())
+	else if (Method == LConstruct::DIRECTORY && !IsDirectoryPath())
 		m_Path += '/';
-
-	// Just to verify
-	if (m_Path.IsNonEmpty())
-	{
-		F_ASSERT(bIsFilename == IsFilePath());
-	}
 }
 
 // ----------------------------------------------------------------
@@ -182,8 +174,6 @@ void FPath::PopDirectory()
 // ----------------------------------------------------------------
 void FPath::SetFilename(const FString& Filename)
 {
-	F_ASSERT(Filename.GetLength() > 0);
-
 	if (!IsDirectoryPath())
 		StripFilename();
 
