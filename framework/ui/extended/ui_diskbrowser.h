@@ -27,9 +27,16 @@ class FDiskBrowser : public FPopupWindow
 	F_CLASS_DECLARE(FDiskBrowser, FPopupWindow);
 
 public:
-	struct LOpenParamsIn
+	enum class LMode
 	{
-		LOpenParamsIn() : m_bBrowseDirectories(false) { }
+		OPEN_FILE,
+		OPEN_DIRECTORY,
+		SAVE_FILE
+	};
+
+	struct LParams
+	{
+		LParams() : m_Mode(LMode::OPEN_FILE) { }
 
 		// Parent widget
 		FSharedPtr<FLayerLayout> m_LayerLayout;
@@ -39,11 +46,11 @@ public:
 		FPath m_InitialPath;
 		// Only show these file types unless empty
 		FArray<FString> m_ListFileTypes;
-		// Browse for directories as opposed to files
-		bool m_bBrowseDirectories;
+		// Mode
+		LMode m_Mode;
 	};
 
-	struct LOpenParamsOut
+	struct LResult
 	{
 		// File or directory that was selected
 		FPath m_Path;
@@ -53,7 +60,7 @@ public:
 	~FDiskBrowser();
 
 	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
-	static LReturnCode Open(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
+	static LReturnCode Open(FUserInterface*, const LParams&, LResult&);
 
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
@@ -62,7 +69,7 @@ public:
 
 private:
 	// Open window
-	LReturnCode OpenHelper(FUserInterface*, const LOpenParamsIn&, LOpenParamsOut&);
+	LReturnCode OpenHelper(FUserInterface*, const LParams&, LResult&);
 
 	// Wait for listing job
 	void WaitListingJob();
@@ -115,5 +122,5 @@ private:
 	int32 m_hListingJob;
 
 	// Input parameters
-	LOpenParamsIn m_ParamsIn;
+	LParams m_ParamsIn;
 };

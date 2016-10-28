@@ -176,6 +176,10 @@ void FDiskBrowser::ScheduleListingJob()
 
 	WaitListingJob();
 
+	const FPath Filename = m_CurrentPath.GetFilename();
+
+	m_CurrentPath.StripFilename();
+
 	if (!SetDriveFromPath())
 	{
 		if (!m_CurrentPath.IsRelative())
@@ -191,7 +195,6 @@ void FDiskBrowser::ScheduleListingJob()
 	while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath))
 		m_CurrentPath.PopDirectory();
 
-	m_pPathWidget->SetText(m_CurrentPath);
 	m_pFileListWidget->ClearList();
 
 	// Add ".."
@@ -203,6 +206,11 @@ void FDiskBrowser::ScheduleListingJob()
 
 		m_pFileListWidget->AddListItem(Item);
 	}
+
+	if (m_ParamsIn.m_Mode == LMode::OPEN_FILE || m_ParamsIn.m_Mode == LMode::SAVE_FILE)
+		m_CurrentPath.SetFilename(Filename);
+
+	m_pPathWidget->SetText(m_CurrentPath);
 
 	// Schedule job
 	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetDirectories(), m_ListFileTypes);
@@ -234,7 +242,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 	}
 
 	// Add files
-	if (!m_ParamsIn.m_bBrowseDirectories)
+	if (m_ParamsIn.m_Mode != LMode::OPEN_DIRECTORY)
 	{
 		for (int i = 0; i < pListingJob->m_Files.GetNum(); i++)
 		{
@@ -304,7 +312,9 @@ bool FDiskBrowser::SetDriveFromPath()
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	if (m_ParamsIn.m_bBrowseDirectories && m_CurrentPath.IsFilePath())
+//	m_CurrentPath = m_pPathWidget->GetText();
+
+	if (m_ParamsIn.m_Mode == LMode::OPEN_DIRECTORY && m_CurrentPath.IsFilePath())
 	{
 		// In directory mode we have to convert the filename, which actually is a directory name, to a directory path object
 		const FString Filename = m_CurrentPath.GetFilename();
@@ -339,7 +349,7 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 		const FSharedPtr<FFileListWidget> Item = Event->GetSource();
 		const bool bDirectory = Item->GetIcon() == DirectoryIcon;
 
-		if (bDirectory && m_ParamsIn.m_bBrowseDirectories || !bDirectory && !m_ParamsIn.m_bBrowseDirectories)
+		if (bDirectory && m_ParamsIn.m_Mode == LMode::OPEN_DIRECTORY || !bDirectory && m_ParamsIn.m_Mode != LMode::OPEN_DIRECTORY)
 		{
 			m_CurrentPath.StripFilename();
 			m_CurrentPath += FPath::ConstructFilename(Item->GetText());
@@ -377,7 +387,7 @@ bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidget
 
 			ScheduleListingJob();
 		}
-		else if (!m_ParamsIn.m_bBrowseDirectories)
+		else if (m_ParamsIn.m_Mode == LMode::OPEN_FILE)
 			CloseWindow(RETURNCODE_OK);
 	}
 
@@ -392,11 +402,18 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 {
 	const FInputEvent& InputEvent = FSafeCast<FWidgetEvent_Input>(Event)->GetInputEvent();
 
-	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
+	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress())
 	{
-		m_CurrentPath = FPath::ConstructDirectory(m_pPathWidget->GetText());
+		const FString& Text = m_pPathWidget->GetText();
+		const FPath Path = FPath::ConstructAuto(Text);
 
-		ScheduleListingJob();
+		if (Path.IsDirectoryPath() || FFileSystem::DirectoryExists(Path))
+			m_CurrentPath = FPath::ConstructDirectory(Text);
+		else
+			m_CurrentPath = FPath::ConstructFilename(Text);
+
+		if (InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
+			ScheduleListingJob();
 	}
 
 	return true;
@@ -422,7 +439,7 @@ bool FDiskBrowser::Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEve
 // Function:	Open
 // Description: N/A
 // ----------------------------------------------------------------
-FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
+FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LParams& ParamsIn, LResult& rParamsOut)
 {
 	F_ASSERT(ParamsIn.m_LayerLayout != nullptr);
 
@@ -434,7 +451,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LOpenPar
 // Function:	OpenHelper
 // Description: N/A
 // ----------------------------------------------------------------
-FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LOpenParamsIn& ParamsIn, LOpenParamsOut& rParamsOut)
+FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LParams& ParamsIn, LResult& rParamsOut)
 {
 	m_ParamsIn = ParamsIn;
 	m_CurrentPath = ParamsIn.m_InitialPath;
