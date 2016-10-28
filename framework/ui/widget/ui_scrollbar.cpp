@@ -300,7 +300,7 @@ FCanvasRect FScrollBarVertical::GetThumbRect(const FCanvasRect &Rect) const
 
 	if (m_ContentHeight > m_WindowHeight)
 	{
-		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 16);
+		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 24);
 		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_ContentHeight - m_WindowHeight);
 	}
 
