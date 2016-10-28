@@ -152,6 +152,24 @@ void APlaylist::LoadStarred()
 }
 
 // ----------------------------------------------------------------
+// Function:	Save
+// Description: N/A
+// ----------------------------------------------------------------
+bool APlaylist::Save(const FString& Filename)
+{
+	FBlockFileWriter File(Filename);
+	if (File.IsReady())
+	{
+		for (const LSong& Song : m_Songs)
+			FStreamUtil::WriteLine(File, Song.m_Path);
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	StarPlaying
 // Description: N/A
 // ----------------------------------------------------------------

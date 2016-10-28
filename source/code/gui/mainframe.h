@@ -47,6 +47,7 @@ private:
 	void RefreshPlaylistWidget();
 	void OpenPopup(const FString&);
 	void ClosePopup();
+	void ShowMessage(const FString&);
 
 	void SetItemPlaying(const FSharedPtr<APlaylistSongWidget>&, bool bPlaying);
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
@@ -64,9 +65,10 @@ private:
 	bool IsStarred() { return m_bStarred; }
 
 	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_Playlist_AddFiles(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_Playlist_AddDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_Playlist_AddStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_Open(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_OpenDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_SaveAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

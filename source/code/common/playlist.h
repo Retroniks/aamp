@@ -44,6 +44,7 @@ public:
 	void LoadM3U(const FString& Filename);
 	void LoadPattern(const FString& Filter, bool bRecursive);
 	void LoadStarred();
+	bool Save(const FString& Filename);
 
 	void Filter(const FString& Filter);
 	void Shuffle();
@@ -63,12 +64,11 @@ public:
 
 	int GetNum() const { return m_FilteredOrder.GetNum(); }
 	int GetSongIndex(int iOrder) const { return m_FilteredOrder[iOrder]; }
-	const FPath& GetSong(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Path; }
-
-	bool IsEmpty() const { return m_FilteredOrder.IsEmpty(); }
 	LStatus GetStatus(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Status; }
-
+	const FPath& GetSong(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Path; }
 	const FString& GetFilter() const { return m_LastFilter; }
+
+	bool IsEmpty() const { return m_Songs.IsEmpty(); }
 
 private:
 	void ReadStarredSongs();

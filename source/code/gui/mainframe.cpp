@@ -139,9 +139,10 @@ AMainFrame::AMainFrame()
 	m_Flags.Add(FWidget::FLAG_UPDATE);
 
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
-	m_EventHandler.Register("MainFrame.Playlist:AddFiles", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddFiles>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:AddDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddDirectory>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:AddStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_AddStarred>(this));
+	m_EventHandler.Register("MainFrame.Playlist:Open", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Open>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenDirectory>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenStarred>(this));
+	m_EventHandler.Register("MainFrame.Playlist:Save", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
@@ -418,6 +419,20 @@ void AMainFrame::ClosePopup()
 }
 
 // ----------------------------------------------------------------
+// Function:	ShowMessage
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::ShowMessage(const FString& Message)
+{
+	FMessageBoxParams Parameters;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_Message = Message;
+	Parameters.m_Options.PushBack("Close");
+
+	FMessageBox::Open(GetUserInterface(), Parameters);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetItemPlaying
 // Description: N/A
 // ----------------------------------------------------------------
@@ -638,14 +653,15 @@ bool AMainFrame::Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetE
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_Playlist_AddFiles
+// Function:	Event_Playlist_Open
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	FDiskBrowser::LOpenParamsIn Parameters;
-	FDiskBrowser::LOpenParamsOut Result;
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
 
+	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
 	Parameters.m_ListFileTypes.PushBack(".m3u");
@@ -665,14 +681,15 @@ bool AMainFrame::Event_Playlist_AddFiles(FUserInterface* pUI, const FSharedPtr<F
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_Playlist_AddDirectory
+// Function:	Event_Playlist_OpenDirectory
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	FDiskBrowser::LOpenParamsIn Parameters;
-	FDiskBrowser::LOpenParamsOut Result;
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
 
+	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
 	Parameters.m_ListFileTypes.PushBack(".m3u");
@@ -680,7 +697,6 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 	Parameters.m_ListFileTypes.PushBack(".mtm");
 	Parameters.m_ListFileTypes.PushBack(".s3m");
 	Parameters.m_ListFileTypes.PushBack(".xm");
-	Parameters.m_bBrowseDirectories = true;
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
@@ -693,14 +709,50 @@ bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedP
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_Playlist_AddStarred
+// Function:	Event_Playlist_OpenStarred
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Playlist_AddStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	ClearFilter();
 	m_Playlist.LoadStarred();
 	RefreshPlaylistWidget();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_SaveAs
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	if (m_Playlist.IsEmpty())
+	{
+		ShowMessage("Playlist is empty, will not save.");
+		return true;
+	}
+
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
+
+	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_ListFileTypes.PushBack(".m3u");
+
+	// Open dialog
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
+	{
+		if (Result.m_Path.IsFilePath())
+		{
+			Result.m_Path.SetFileExtension("m3u");
+			if (m_Playlist.Save(Result.m_Path))
+				return true;
+		}
+
+		ShowMessage(FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+	}
 
 	return true;
 }
@@ -898,12 +950,7 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // ----------------------------------------------------------------
 bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	FMessageBoxParams Parameters;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_Message = "Preferences was restored to default.";
-	Parameters.m_Options.PushBack("Close");
-
-	FMessageBox::Open(pUI, Parameters);
+	ShowMessage("Preferences was restored to default.");
 
 	return true;
 }
