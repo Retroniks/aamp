@@ -103,6 +103,8 @@ private:
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
 
+	FMutex m_OpenMutex;
+
 	FPath m_LastSongPath;
 	FPath m_LastOpenPath;
 

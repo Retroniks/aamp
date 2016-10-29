@@ -514,6 +514,8 @@ FSharedPtr<APlaylistSongWidget> AMainFrame::GetPlayingListItem()
 // ----------------------------------------------------------------
 void AMainFrame::OpenPath(const FPath& Path)
 {
+	F_CRITICAL_SECTION_SCOPE(m_OpenMutex);
+
 	if (Path.IsDirectoryPath())
 	{
 		OpenPopup(FStringFormat("Scanning %s", Path.GetPtr()));
@@ -745,6 +747,8 @@ bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FShared
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
+	F_CRITICAL_SECTION_SCOPE(m_OpenMutex);
+
 	ClearFilter();
 	m_Playlist.LoadStarred();
 	RefreshPlaylistWidget();
