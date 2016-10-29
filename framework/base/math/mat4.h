@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/memory/memory.h>
 #include "vec3.h"
 #include "vec4.h"
 
@@ -141,6 +142,8 @@ public:
 	template <typename T2> friend FVector3<T2> operator * (const FVector3<T2>&, const FMatrix4x4<T2>&);
 	// Vector multiplication v*M and returns the result
 	template <typename T2> friend FVector4<T2> operator * (const FVector4<T2>&, const FMatrix4x4<T2>&);
+	// operator ==
+	bool operator == (const FMatrix4x4<T>& Other) const { return FMemory::Compare(this, &Other, sizeof(T)) == 0; }
 
 	// Identity matrix
 	static FMatrix4x4<T> ms_Identity;

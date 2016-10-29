@@ -14,6 +14,7 @@
 
 class FGpuBuffer;
 class FRenderContext;
+struct FGpuProgramConstants_ConstantColor;
 
 // ----------------------------------------------------------------
 // Class:		FDefaultCanvas
@@ -63,6 +64,14 @@ class FDefaultCanvas : public FCanvas
 		};
 	};
 
+	struct LConstantBuffer
+	{
+		FGpuProgramConstants_ConstantColor* m_pData;
+		FGpuBuffer* m_pBuffer;
+	};
+
+	typedef FArrayPOD<LConstantBuffer> LConstantBufferCache;
+
 public:
 	FDefaultCanvas(int nMaxBatches);
 	~FDefaultCanvas();
@@ -94,8 +103,9 @@ private:
 
 	void RenderBatch(FRenderContext*, int iPass, LBatch*, FGpuBuffer* pVB, int Priority);
 
-	LBatch* CreateBatch(const FGpuAttrib*, const FColor32&);
-	LBatch* CreateBatch(LBatchType, FGpuTexture*, const FColor32&, FGpuBlendMode);
+	LBatch* AllocBatch(const FGpuAttrib*, const FColor32&);
+	LBatch* AllocBatch(LBatchType, FGpuTexture*, const FColor32&, FGpuBlendMode);
+	FGpuBuffer* AllocConstantBuffer(FRenderContext* pRC, const vec4& Color);
 
 	const FCanvasRect& GetViewport() const { return m_ViewportStack.GetLast(); }
 
@@ -110,6 +120,7 @@ private:
 	FArrayPOD<FCanvasBaseLayer> m_BaseLayerStack;
 	FArrayPOD<FTextProcessor::LTextGeometry> m_TextGeometry;
 	FFixedArray<LBatch> m_Batches;
+	LConstantBufferCache m_ConstantBufferCache;
 
 	int m_nBatches;
 	int m_CurrentLayer;

@@ -136,7 +136,7 @@ ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Te
 	const int nTextGeometry = m_TextGeometry.GetNum();
 	if (nTextGeometry > 0)
 	{
-		LBatch* pBatch = CreateBatch(BATCHTYPE_QUAD, m_GlyphCache.GetTexture(), Color, BlendMode);
+		LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD, m_GlyphCache.GetTexture(), Color, BlendMode);
 		for (int i = 0; i < nTextGeometry; i++)
 		{
 			const FTextProcessor::LTextGeometry& TextGeometry = m_TextGeometry[i];
@@ -166,7 +166,7 @@ ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Te
 // ----------------------------------------------------------------
 void FDefaultCanvas::PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FGpuBlendMode BlendMode)
 {
-	LBatch* pBatch = CreateBatch(BATCHTYPE_LINE, nullptr, Color, BlendMode);
+	LBatch* pBatch = AllocBatch(BATCHTYPE_LINE, nullptr, Color, BlendMode);
 	AddLine(pBatch, p0, p1, Color);
 }
 
@@ -185,7 +185,7 @@ void FDefaultCanvas::PaintRect(const FCanvasRect& Rect, const FColor32& Color, F
 // ----------------------------------------------------------------
 void FDefaultCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
-	LBatch* pBatch = CreateBatch(BATCHTYPE_QUAD_TILED, pTexture, Color, BlendMode);
+	LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD_TILED, pTexture, Color, BlendMode);
 	AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
 }
 
@@ -195,7 +195,7 @@ void FDefaultCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRec
 // ----------------------------------------------------------------
 void FDefaultCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
-	LBatch* pBatch = CreateBatch(BATCHTYPE_QUAD, pTexture, Color, BlendMode);
+	LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD, pTexture, Color, BlendMode);
 	AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
 }
 
@@ -205,7 +205,7 @@ void FDefaultCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanva
 // ----------------------------------------------------------------
 void FDefaultCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
 {
-	LBatch* pBatch = CreateBatch(pAttrib, Color);
+	LBatch* pBatch = AllocBatch(pAttrib, Color);
 	AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
 }
 
@@ -242,6 +242,7 @@ void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, in
 	m_ColorStack.Clear();
 	m_BaseLayerStack.Clear();
 	m_BaseLayerStack.PushBack(F_CANVAS_BASELAYER_BACK);
+	m_ConstantBufferCache.Clear();
 
 	m_nBatches = 0;
 	m_CurrentLayer = 0;
@@ -347,28 +348,10 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 	if (pBatch->m_Viewport.GetWidth() >= 0 && pBatch->m_Viewport.GetHeight() >= 0)
 		pAttrib->SetScissorRect(pBatch->m_Viewport.GetTopLeftPosition(), pBatch->m_Viewport.GetBottomRightPosition());
 
-	// Allocate index and constant buffer
-	FGpuBuffer* pIB = nullptr;
-	FGpuBuffer* pCB = nullptr;
-
-	// Index buffer
+	// Alloc buffers
 	void* pIBData = pRC->Alloc(nIBBytes, pBatch->m_Indices.GetPtr());
-	pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, nIBBytes, pIBData);
-
-	if (BatchType == BATCHTYPE_LINE)
-	{
-		// Constant buffer for lines
-		void* pCBData = pRC->Alloc(sizeof(mat4), &pRC->GetViewport()->GetProjectionMat());
-		pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(mat4), pCBData);
-	}
-	else
-	{
-		// Constant buffer
-		FGpuProgramConstants_ConstantColor* pCBData = pRC->Alloc<FGpuProgramConstants_ConstantColor>();
-		pCBData->m_ProjMat = pRC->GetViewport()->GetProjectionMat();
-		pCBData->m_Color = pBatch->m_Color;
-		pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(*pCBData), pCBData);
-	}
+	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, nIBBytes, pIBData);
+	FGpuBuffer* pCB = AllocConstantBuffer(pRC, pBatch->m_Color);
 
 	// Allocate geometry object
 	FGpuGeometry* pGeometry = pRC->AllocGeometry();
@@ -429,10 +412,10 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 }
 
 // ----------------------------------------------------------------
-// Function:	CreateBatch
+// Function:	AllocBatch
 // Description: N/A
 // ----------------------------------------------------------------
-FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAttrib, const FColor32& Color)
+FDefaultCanvas::LBatch* FDefaultCanvas::AllocBatch(const FGpuAttrib* pCustomAttrib, const FColor32& Color)
 {
 	const FCanvasRect& Viewport = GetViewport();
 	const FCanvasBaseLayer BaseLayer = m_BaseLayerStack.GetLast();
@@ -471,10 +454,10 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(const FGpuAttrib* pCustomAtt
 }
 
 // ----------------------------------------------------------------
-// Function:	CreateBatch
+// Function:	AllocBatch
 // Description: N/A
 // ----------------------------------------------------------------
-FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(LBatchType Type, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
+FDefaultCanvas::LBatch* FDefaultCanvas::AllocBatch(LBatchType Type, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	F_ASSERT(Type != BATCHTYPE_CUSTOM);
 
@@ -514,4 +497,27 @@ FDefaultCanvas::LBatch* FDefaultCanvas::CreateBatch(LBatchType Type, FGpuTexture
 	rBatch.m_Indices.Clear();
 
 	return &rBatch;
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocConstantBuffer
+// Description: N/A
+// ----------------------------------------------------------------
+FGpuBuffer* FDefaultCanvas::AllocConstantBuffer(FRenderContext* pRC, const vec4& Color)
+{
+	for (const LConstantBuffer& ConstantBuffer : m_ConstantBufferCache)
+	{
+		if (ConstantBuffer.m_pData->m_Color == Color)
+			return ConstantBuffer.m_pBuffer;
+	}
+
+	m_ConstantBufferCache.Expand(1);
+
+	LConstantBuffer& rConstantBuffer = m_ConstantBufferCache.GetLast();
+	rConstantBuffer.m_pData = pRC->Alloc<FGpuProgramConstants_ConstantColor>();
+	rConstantBuffer.m_pData->m_ProjMat = pRC->GetViewport()->GetProjectionMat();
+	rConstantBuffer.m_pData->m_Color = Color;
+	rConstantBuffer.m_pBuffer = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(*rConstantBuffer.m_pData), rConstantBuffer.m_pData);
+
+	return rConstantBuffer.m_pBuffer;
 }
