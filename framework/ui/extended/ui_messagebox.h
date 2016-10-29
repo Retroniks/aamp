@@ -18,6 +18,8 @@ struct FMessageBoxParams
 	FSharedPtr<FLayerLayout> m_LayerLayout;
 	// List of button options
 	FArray<FString> m_Options;
+	// Caption
+	FString m_Caption;
 	// Message
 	FString m_Message;
 };
