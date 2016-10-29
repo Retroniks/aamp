@@ -490,7 +490,7 @@ bool FModuleSong::LoadS3M(FInputStream& rStream, const FModulePreferences&, FMod
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
-		pModuleInfo->m_Format = "Scream Tracker 3";
+		pModuleInfo->m_Format = "S3M (Scream Tracker 3)";
 		pModuleInfo->m_Comment = "";
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
