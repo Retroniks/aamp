@@ -154,6 +154,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:Previous", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Previous>(this));
 	m_EventHandler.Register("MainFrame:Next", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Next>(this));
 	m_EventHandler.Register("MainFrame:Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
+	m_EventHandler.Register("MainFrame:OnPreferencesCreated", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesCreated>(this), true);
 	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
 	m_EventHandler.Register("MainFrame:OnDropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDropFile>(this), true);
 }
@@ -976,6 +977,15 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 			SetItemStarred(Item, m_bStarred);
 	}
 
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnPreferencesCreated
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
 	return true;
 }
 

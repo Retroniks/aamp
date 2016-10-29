@@ -80,6 +80,7 @@ private:
 	bool Event_Previous(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Next(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnPreferencesRestored(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnDropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 

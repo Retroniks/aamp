@@ -117,7 +117,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
-	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(2048), F_KIBIBYTES(512), F_KIBIBYTES(64), nullptr);
+	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(256), F_KIBIBYTES(128), F_KIBIBYTES(64), F_KIBIBYTES(16), nullptr);
 	m_RenderContext->DeclarePass(0, "UI", 512, false);
 
 	// Create render thread
@@ -296,6 +296,9 @@ bool FModulePlayerGUIApp::LoadPreferences()
 // ----------------------------------------------------------------
 void FModulePlayerGUIApp::SavePreferences()
 {
+	if (!FFileSystem::FileExist(AAMP_PREFERENCES_FILE))
+		m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
+
 	FPropertyUtil::WriteText(AAMP_PREFERENCES_FILE, m_Preferences);
 }
 
