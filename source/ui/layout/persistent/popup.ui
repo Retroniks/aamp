@@ -1,9 +1,9 @@
-"ClassName": "FPopupWindow",
+"Class": "FPopupWindow",
 "Style": "Popup",
 
 sequential:
 {
-	"ClassName": "FLabel",
+	"Class": "FLabel",
 	"Style": "Popup.Message",
 	"Name": "Popup.Message"
 }

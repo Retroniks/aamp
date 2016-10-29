@@ -59,9 +59,9 @@ public:
 	bool SetPreviousPlaying();
 	bool SetPlaying(int iOrder);
 	void SetSelected(int iOrder);
+
 	int GetPlaying() const { return m_FilteredOrder.Find(m_iPlayingSong); }
 	int GetSelected() const { return m_iSelectedOrder; }
-
 	int GetNum() const { return m_FilteredOrder.GetNum(); }
 	int GetSongIndex(int iOrder) const { return m_FilteredOrder[iOrder]; }
 	LStatus GetStatus(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Status; }

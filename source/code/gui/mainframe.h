@@ -47,7 +47,7 @@ private:
 	void RefreshPlaylistWidget();
 	void OpenPopup(const FString&);
 	void ClosePopup();
-	void ShowMessage(const FString&);
+	void ShowMessage(const FString& Caption, const FString& Message);
 
 	void SetItemPlaying(const FSharedPtr<APlaylistSongWidget>&, bool bPlaying);
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
@@ -93,6 +93,7 @@ private:
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
 	FSharedPtr<FTextBox> m_ModuleNameWidget;
 	FSharedPtr<FListView> m_PlaylistWidget;
+	FSharedPtr<FListView> m_InformationWidget;
 	FSharedPtr<FListView> m_InstrumentsWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
@@ -102,6 +103,7 @@ private:
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
 
+	FPath m_LastSongPath;
 	FPath m_LastOpenPath;
 
 	bool m_bPlaying;

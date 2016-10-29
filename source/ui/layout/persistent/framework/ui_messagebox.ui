@@ -1,20 +1,26 @@
-"ClassName": "FMessageBox",
+"Class": "FMessageBox",
 
 sequential:
 {
-	"ClassName": "FSplitLayoutVertical",
+	"Class": "FStackLayout",
 	"SplitPosition": "second",
 
 	sequential:
 	{
-		"ClassName": "FLabel",
+		"Class": "FLabel",
+		"Style": "FMessageBox.Caption",
+		"Name": "FMessageBox.Caption"
+	},
+	sequential:
+	{
+		"Class": "FLabel",
 		"Style": "FMessageBox.Message",
 		"Name": "FMessageBox.Message"
 	},
 
 	sequential:
 	{
-		"ClassName": "FFlowLayoutHorizontal",
+		"Class": "FFlowLayoutHorizontal",
 		"Name": "FMessageBox.ButtonLayout"
 	}
 }

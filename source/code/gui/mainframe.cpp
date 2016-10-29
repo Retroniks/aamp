@@ -178,6 +178,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
 	m_PlaylistFilterWidget = FindChild("MainFrame.PlaylistFilter");
 	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
+	m_InformationWidget = FindChild("MainFrame.Information");
 	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
 	m_ModuleNameWidget = FindChild("MainFrame.ModuleName");
@@ -300,6 +301,24 @@ void AMainFrame::ClearFilter()
 // ----------------------------------------------------------------
 void AMainFrame::RefreshSongWidgets()
 {
+	const auto AddInformation = [this](const FString& Key, const FString& Value)
+	{
+		FSharedPtr<FLabel> KeyLabel = New<FLabel>();
+		FSharedPtr<FLabel> ValueLabel = New<FLabel>();
+		FSharedPtr<FFlowLayoutHorizontal> Layout = New<FFlowLayoutHorizontal>();
+
+		KeyLabel->SetText(Key);
+		KeyLabel->SetStyle("MAINFRAME.INFORMATION.KEY");
+
+		ValueLabel->SetText(Value);
+		ValueLabel->SetStyle("MAINFRAME.INFORMATION.VALUE");
+
+		Layout->AddChild(KeyLabel);
+		Layout->AddChild(ValueLabel);
+
+		m_InformationWidget->AddListItem(Layout);
+	};
+
 	GetUserInterface()->LockMutex();
 
 	m_ChannelView->Initialize(m_pPlayer, &m_Info);
@@ -307,7 +326,15 @@ void AMainFrame::RefreshSongWidgets()
 	m_ModuleNameWidget->SetText(m_Info.m_Name);
 	m_TrackerNameWidget->SetText(m_Info.m_TrackerName);
 	m_PlaybackInfoWidget->SetText("");
+	m_InformationWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
+
+	AddInformation("Path", m_LastSongPath.GetPtr());
+	AddInformation("Size", FStringTools::FormatSizeAutomatic(FFileSystem::FileSize(m_LastSongPath)));
+	AddInformation("Date", FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED));
+	AddInformation("Format", m_Info.m_Format);
+	AddInformation("Module Name", m_Info.m_Name);
+	AddInformation("Created With", m_Info.m_TrackerName);
 
 	for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
 	{
@@ -422,10 +449,11 @@ void AMainFrame::ClosePopup()
 // Function:	ShowMessage
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::ShowMessage(const FString& Message)
+void AMainFrame::ShowMessage(const FString& Caption, const FString& Message)
 {
 	FMessageBoxParams Parameters;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_Caption = Caption;
 	Parameters.m_Message = Message;
 	Parameters.m_Options.PushBack("Close");
 
@@ -525,7 +553,9 @@ void AMainFrame::Play(bool bScrollTo)
 	const auto ModulePreferences = FModulePlayerGUIApp::GetInstance().GetModulePreferences();
 	const int iPlaying = m_Playlist.GetPlaying();
 
-	FBlockFileReader Reader(m_Playlist.GetSong(iPlaying));
+	m_LastSongPath = m_Playlist.GetSong(iPlaying);
+
+	FBlockFileReader Reader(m_LastSongPath);
 	if (m_Song.Load(Reader, ModulePreferences, &m_Info))
 	{
 		m_pPlayer->Lock();
@@ -567,6 +597,7 @@ void AMainFrame::Stop()
 	m_ModuleNameWidget->SetText("");
 	m_TrackerNameWidget->SetText("");
 	m_PlaybackInfoWidget->SetText("");
+	m_InformationWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
 	m_ChannelView->RemoveAllChildren();
 
@@ -729,7 +760,7 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 {
 	if (m_Playlist.IsEmpty())
 	{
-		ShowMessage("Playlist is empty, will not save.");
+		ShowMessage("Save As", "Playlist is empty");
 		return true;
 	}
 
@@ -747,11 +778,11 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 		if (Result.m_Path.IsFilePath())
 		{
 			Result.m_Path.SetFileExtension("m3u");
-			if (m_Playlist.Save(Result.m_Path))
-				return true;
+			if (!m_Playlist.Save(Result.m_Path))
+				ShowMessage("Save As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
 		}
-
-		ShowMessage(FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+		else
+			ShowMessage("Save As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
 	}
 
 	return true;
@@ -950,7 +981,7 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // ----------------------------------------------------------------
 bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	ShowMessage("Preferences was restored to default.");
+	ShowMessage("Notification", "Preferences was restored to default");
 
 	return true;
 }

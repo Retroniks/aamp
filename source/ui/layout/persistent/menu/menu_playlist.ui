@@ -1,54 +1,54 @@
-"ClassName": "FStackLayout",
+"Class": "FStackLayout",
 
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Clear",
 	"Text": "Clear"
 },
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Open",
 	"Text": "Open"
 },
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:OpenDirectory",
 	"Text": "Open Directory"
 },
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:OpenStarred",
 	"Text": "Open Starred"
 },
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Save",
 	"Text": "Save As"
 },
 sequential:
 {
-	"ClassName": "FMenuItemSeparator"
+	"Class": "FMenuItemSeparator"
 },
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Text": "Shuffle",
 	"Event": "MainFrame.Playlist:Shuffle"
 },
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Text": "Sort by Name",
 	"Event": "MainFrame.Playlist:SortByName"
 },
 sequential:
 {
-	"ClassName": "FMenuItemButton",
+	"Class": "FMenuItemButton",
 	"Text": "Sort by Format",
 	"Event": "MainFrame.Playlist:SortByFormat"
 }

@@ -1,74 +1,74 @@
-"ClassName": "AMainFrame",
+"Class": "AMainFrame",
 "Style": "MainFrame",
 
 sequential:
 {
-	"ClassName": "FLayerLayout",
+	"Class": "FLayerLayout",
 	"Name": "MainFrame.LayerLayout",
 
 	sequential:
 	{
-		"ClassName": "FSplitLayoutVertical",
+		"Class": "FSplitLayoutVertical",
 		"SplitPosition": "first",
 		"Style": "MainFrame.VerticalSplit",
 		"Name": "MainFrame.VerticalSplit",
 
 		sequential:
 		{
-			"ClassName": "FMenuBar",
+			"Class": "FMenuBar",
 			"Style": "MainFrame.MenuBar",
 			"bLineBreak": bool "false",
 
 			sequential:
 			{
-				"ClassName": "FMenuBarItem",
+				"Class": "FMenuBarItem",
 				"Text": "Playlist",
 				"Menu": "menu_playlist"
 			},
 			sequential:
 			{
-				"ClassName": "FMenuBarItem",
+				"Class": "FMenuBarItem",
 				"Text": "Preferences",
 				"Menu": "menu_preferences"
 			},
 			/*
 			sequential:
 			{
-				"ClassName": "FMenuBarItem",
+				"Class": "FMenuBarItem",
 				"Text": "About",
 				"Menu": "menu_about"
 			},
 			*/
 			sequential:
 			{
-				"ClassName": "FTextBox",
+				"Class": "FTextBox",
 				"Style": "MainFrame.PlaybackInfo",
 				"Name": "MainFrame.PlaybackInfo",
 				"Text": "",
-				"UsageText": "Playback info",
+				"UsageText": "Playback Info",
 				"TextBoxFlags": "+readonly"
 			}
 		},
 		sequential:
 		{
-			"ClassName": "FSplitLayoutHorizontal",
+			"Class": "FSplitLayoutHorizontal",
 			"SplitPosition": "first",
 			"SplitPercentage": float "25",
 
 			sequential:
 			{
-				"ClassName": "FSplitLayoutVertical",
+				"Class": "FSplitLayoutVertical",
 				"SplitPosition": "second",
 				"Style": "MainFrame.PlaylistLayout",
 
 				sequential:
 				{
-					"ClassName": "FSelectableWidgetGroup",
+					"Class": "FSelectableWidgetGroup",
 					"Name": "MainFrame.PlaylistSelectionGroup",
 
 					sequential:
 					{
-						"ClassName": "FListView",
+						"Class": "FListView",
 						"Event": "MainFrame.Stop",
 						"Style": "MainFrame.Playlist",
 						"Name": "MainFrame.Playlist",
@@ -81,25 +81,25 @@ sequential:
 				},
 				sequential:
 				{
-					"ClassName": "FStackLayout",
+					"Class": "FStackLayout",
 
 					sequential:
 					{
-						"ClassName": "FTextBox",
+						"Class": "FTextBox",
 						"Style": "MainFrame.PlaylistFilter",
 						"Name": "MainFrame.PlaylistFilter",
 						"TypeEvent": "MainFrame.PlaylistFilter:Type"
 					},
 					sequential:
 					{
-						"ClassName": "FGridLayout",
+						"Class": "FGridLayout",
 						"LayoutRows": int "1",
 						"LayoutColumns": int "6",
 	
 						sequential:
 						{
 							"LayoutSlot": int "0",
-							"ClassName": "FButton",
+							"Class": "FButton",
 							"Event": "MainFrame:Play",
 							"Style": "MainFrame.Play",
 							"Name": "MainFrame.Play",
@@ -108,7 +108,7 @@ sequential:
 						sequential:
 						{
 							"LayoutSlot": int "1",
-							"ClassName": "FButton",
+							"Class": "FButton",
 							"Event": "MainFrame:Pause",
 							"Style": "MainFrame.Pause",
 							"Name": "MainFrame.Pause",
@@ -117,28 +117,28 @@ sequential:
 						sequential:
 						{
 							"LayoutSlot": int "2",
-							"ClassName": "FButton",
+							"Class": "FButton",
 							"Event": "MainFrame:Stop",
 							"Style": "MainFrame.Stop"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "3",
-							"ClassName": "FButton",
+							"Class": "FButton",
 							"Event": "MainFrame:Previous",
 							"Style": "MainFrame.Previous"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "4",
-							"ClassName": "FButton",
+							"Class": "FButton",
 							"Event": "MainFrame:Next",
 							"Style": "MainFrame.Next"
 						},
 						sequential:
 						{
 							"LayoutSlot": int "5",
-							"ClassName": "FButton",
+							"Class": "FButton",
 							"Event": "MainFrame:Star",
 							"Style": "MainFrame.Star",
 							"Name": "MainFrame.Star",
@@ -149,26 +149,33 @@ sequential:
 			},
 			sequential:
 			{
-				"ClassName": "FSplitLayoutVertical",
+				"Class": "FSplitLayoutVertical",
 				"SplitPosition": "second",
 
 				sequential:
 				{
-					"ClassName": "FTabLayout",
+					"Class": "FTabLayout",
 					"Style": "MainFrame.TabLayout",
 					"Name": "MainFrame.TabLayout",
 
 					sequential:
 					{
 						"LayoutTabName": "Channels",
-						"ClassName": "AChannelView",
+						"Class": "AChannelView",
 						"Name": "MainFrame.ChannelView",
 						"bLineBreak": bool "false"
 					},
 					sequential:
 					{
+						"LayoutTabName": "Information",
+						"Class": "FListView",
+						"Style": "MainFrame.Information",
+						"Name": "MainFrame.Information"
+					},
+					sequential:
+					{
 						"LayoutTabName": "Instruments",
-						"ClassName": "FListView",
+						"Class": "FListView",
 						"Name": "MainFrame.Instruments",
 
 						"ListView.StackLayout":
@@ -179,12 +186,12 @@ sequential:
 					sequential:
 					{
 						"LayoutTabName": "Comment",
-						"ClassName": "FListView",
+						"Class": "FListView",
 						"Name": "MainFrame.TextView",
 
 						sequential:
 						{
-							"ClassName": "FLabel",
+							"Class": "FLabel",
 							"Style": "MainFrame.Comment",
 							"Name": "MainFrame.Comment",
 							"Text": ""
@@ -193,24 +200,24 @@ sequential:
 				},
 				sequential:
 				{
-					"ClassName": "FFlowLayoutHorizontal",
+					"Class": "FFlowLayoutHorizontal",
 
 					sequential:
 					{
-						"ClassName": "FTextBox",
+						"Class": "FTextBox",
 						"Style": "MainFrame.ModuleName",
 						"Name": "MainFrame.ModuleName",
 						"Text": "",
-						"UsageText": "Module name",
+						"UsageText": "Module Name",
 						"TextBoxFlags": "+readonly"
 					},
 					sequential:
 					{
-						"ClassName": "FTextBox",
+						"Class": "FTextBox",
 						"Style": "MainFrame.TrackerName",
 						"Name": "MainFrame.TrackerName",
 						"Text": "",
-						"UsageText": "Tracker name",
+						"UsageText": "Created With",
 						"TextBoxFlags": "+readonly"
 					}
 				}

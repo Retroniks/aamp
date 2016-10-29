@@ -1,8 +1,8 @@
-"ClassName": "APreferences",
+"Class": "APreferences",
 "Style": "Menu.Preferences",
 
 sequential:
 {
-	"ClassName": "FPropertyGrid",
+	"Class": "FPropertyGrid",
 	"Name": "Menu.Preferences.PropertyGrid"
 }

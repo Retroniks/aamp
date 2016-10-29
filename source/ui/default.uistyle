@@ -4,6 +4,7 @@
 "Palette":
 {
 	"TextDefault":			vec4 "240, 240, 240, 255",
+	"TextInfoKey":			vec4 "128, 128, 128, 255",
 
 	"Selection":			vec4 "64, 128, 255, 96",
 	"SelectionInactive":	vec4 "255, 255, 255, 64",
@@ -22,6 +23,11 @@
 	{
 		"Filename": "ui/font/segoeui.ttf",
 		"Size": int "13"
+	},
+	"Caption":
+	{
+		join: "Default",
+		"Size": int "18"
 	},
 	"FixedSys":
 	{
@@ -182,19 +188,25 @@
 		"VerticalAlignment": "center",
 		"HorizontalAlignment": "center",
 		"Padding": "4",
-		"MinWidth": int "200",
+		"MinWidth": int "300",
 		"MaxWidth": int "400",
 		"MinHeight": int "75"
+	},
+	"FMessageBox.Caption":
+	{
+		join: "FLabel",
+		"Margin": "8",
+		"Font": "Caption"
+	},
+	"FMessageBox.Message":
+	{
+		join: "FLabel",
+		"Margin": "8, 0, 8, 16"
 	},
 	"FMessageBox.Button":
 	{
 		join: "FButton",
 		"HorizontalAlignment": "right"
-	},
-	"FMessageBox.Message":
-	{
-		join: "FLabel",
-		"Margin": "8"
 	},
 
 	//
@@ -328,6 +340,22 @@
 	{
 		join: "MainFrame.Play",
 		"Brush": "Icon.Star"
+	},
+	"MainFrame.Information":
+	{
+	},
+	"MainFrame.Information.Key":
+	{
+		join: "FLabel",
+		"Font": "FixedSys",
+		"TextColor": "TextInfoKey",
+		"Margin": "0, 0, 6, 0"
+	},
+	"MainFrame.Information.Value":
+	{
+		join: "FLabel",
+		"Font": "FixedSys",
+		"Margin": "0, 0, 0, 0"
 	},
 
 	//
