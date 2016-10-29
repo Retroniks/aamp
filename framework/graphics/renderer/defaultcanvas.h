@@ -29,10 +29,14 @@ class FDefaultCanvas : public FCanvas
 		BATCHTYPE_CUSTOM,
 	};
 
-	struct F_ALIGN(16) LVertex
+	struct LVertex
 	{
-		vec4 m_Vertex;
-		vec4 m_Attrib;
+		int16 m_aPosition[2];
+		union
+		{
+			uint16 m_aUV[2];
+			uint32 m_Color;
+		};
 	};
 
 	struct LBatch

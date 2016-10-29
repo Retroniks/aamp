@@ -263,10 +263,14 @@ void FDefaultCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, c
 	pBatch->m_Indices[iIndex  ] = iVertex + 1;
 
 	m_Vertices.Expand(2);
-	m_Vertices[iVertex  ].m_Vertex = vec4((fp32)p0.x, (fp32)p0.y, 0.0f, 1.0f);
-	m_Vertices[iVertex++].m_Attrib = Color;
-	m_Vertices[iVertex  ].m_Vertex = vec4((fp32)p1.x, (fp32)p1.y, 0.0f, 1.0f);
-	m_Vertices[iVertex  ].m_Attrib = Color;
+	m_Vertices[iVertex].m_aPosition[0] = p0.x;
+	m_Vertices[iVertex].m_aPosition[1] = p0.y;
+	m_Vertices[iVertex].m_Color = Color.GetRGBA32();
+	++iVertex;
+
+	m_Vertices[iVertex].m_aPosition[0] = p1.x;
+	m_Vertices[iVertex].m_aPosition[1] = p1.y;
+	m_Vertices[iVertex].m_Color = Color.GetRGBA32();
 
 	F_ASSERT(m_Vertices.GetNum() < 0x10000);
 }
@@ -282,11 +286,6 @@ void FDefaultCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max,
 	if (!GetViewport().Overlaps(FCanvasRect::PositionConstruct(Min, Max)))
 		return;
 
-	const vec2 Minf(Min);
-	const vec2 Maxf(Max);
-	const vec2 UVMinf(MinUV);
-	const vec2 UVMaxf(MaxUV);
-
 	int iVertex = m_Vertices.GetNum();
 	int iIndex = pBatch->m_Indices.GetNum();
 
@@ -299,14 +298,28 @@ void FDefaultCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max,
 	pBatch->m_Indices[iIndex  ] = iVertex + 3;
 
 	m_Vertices.Expand(4);
-	m_Vertices[iVertex  ].m_Vertex = vec4(Minf.x,	Minf.y,		0.0f,	1.0f);
-	m_Vertices[iVertex++].m_Attrib = vec4(UVMinf.x,	UVMinf.y,	0.0f,	0.0f);
-	m_Vertices[iVertex  ].m_Vertex = vec4(Minf.x,	Maxf.y,		0.0f,	1.0f);
-	m_Vertices[iVertex++].m_Attrib = vec4(UVMinf.x,	UVMaxf.y,	0.0f,	0.0f);
-	m_Vertices[iVertex  ].m_Vertex = vec4(Maxf.x,	Maxf.y,		0.0f,	1.0f);
-	m_Vertices[iVertex++].m_Attrib = vec4(UVMaxf.x,	UVMaxf.y,	0.0f,	0.0f);
-	m_Vertices[iVertex  ].m_Vertex = vec4(Maxf.x,	Minf.y,		0.0f,	1.0f);
-	m_Vertices[iVertex  ].m_Attrib = vec4(UVMaxf.x,	UVMinf.y,	0.0f,	0.0f);
+	m_Vertices[iVertex].m_aPosition[0] = Min.x;
+	m_Vertices[iVertex].m_aPosition[1] = Min.y;
+	m_Vertices[iVertex].m_aUV[0] = MinUV.x;
+	m_Vertices[iVertex].m_aUV[1] = MinUV.y;
+	++iVertex;
+
+	m_Vertices[iVertex].m_aPosition[0] = Min.x;
+	m_Vertices[iVertex].m_aPosition[1] = Max.y;
+	m_Vertices[iVertex].m_aUV[0] = MinUV.x;
+	m_Vertices[iVertex].m_aUV[1] = MaxUV.y;
+	++iVertex;
+
+	m_Vertices[iVertex].m_aPosition[0] = Max.x;
+	m_Vertices[iVertex].m_aPosition[1] = Max.y;
+	m_Vertices[iVertex].m_aUV[0] = MaxUV.x;
+	m_Vertices[iVertex].m_aUV[1] = MaxUV.y;
+	++iVertex;
+
+	m_Vertices[iVertex].m_aPosition[0] = Max.x;
+	m_Vertices[iVertex].m_aPosition[1] = Min.y;
+	m_Vertices[iVertex].m_aUV[0] = MaxUV.x;
+	m_Vertices[iVertex].m_aUV[1] = MinUV.y;
 
 	F_ASSERT(m_Vertices.GetNum() < 0x10000);
 }
@@ -364,8 +377,8 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 	{
 		// Render quad with custom attributes
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 4);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 16, 4);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
 		pAttrib->SetProgramConstants(0, pCB);
 
@@ -375,8 +388,8 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 	{
 		// Render quad data
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 4);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 16, 4);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
 		if (BatchType == BATCHTYPE_QUAD)
 			pAttrib->SetProgram("gui");
@@ -393,8 +406,8 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 	{
 		// Render line data
 		pGeometry->Create(F_GPU_PRIMITIVE_LINE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 4);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_COLOR, 16, 4);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_COLOR, 4, 4, F_GPU_DATATYPE_UINT8);
 
 		pAttrib->SetProgram("vertexcolor");
 		pAttrib->SetProgramConstants(0, pCB);
