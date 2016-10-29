@@ -119,6 +119,24 @@ fint FFileSystem::FilePosition(FFileHandle hFile)
 }
 
 // ----------------------------------------------------------------
+// Function:	FileSize
+// Description: N/A
+// ----------------------------------------------------------------
+fint FFileSystem::FileSize(const FString& Filename)
+{
+	auto hFile = FileOpen(Filename, LOpenMode::READ);
+	if (hFile)
+	{
+		FileSeekEnd(hFile, 0);
+		const fint Size = FilePosition(hFile);
+		FileClose(hFile);
+		return Size;
+	}
+
+	return -1;
+}
+
+// ----------------------------------------------------------------
 // Function:	FileExist
 // Description: N/A
 // ----------------------------------------------------------------

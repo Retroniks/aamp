@@ -458,21 +458,54 @@ void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 }
 
 // ----------------------------------------------------------------
-// Function:	FileTimestamp
+// Function:	FileTime
 // Description: N/A
 // ----------------------------------------------------------------
-uint64 FFileSystem::FileTimestamp(const FString& File)
+uint64 FFileSystem::FileTime(const FString& File, LTime Time)
 {
 	HANDLE hFile = CreateFile(File.GetPtr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
 	if (hFile != INVALID_HANDLE_VALUE)
 	{
+		FILETIME CreatedTime;
 		FILETIME ModifiedTime;
-		GetFileTime(hFile, nullptr, nullptr, &ModifiedTime);
+
+		GetFileTime(hFile, &CreatedTime, nullptr, &ModifiedTime);
 		CloseHandle(hFile);
-		return ((uint64)ModifiedTime.dwHighDateTime << 32) | (uint64)ModifiedTime.dwLowDateTime;
+
+		if (Time == LTime::CREATED)
+			return ((uint64)CreatedTime.dwHighDateTime << 32) | (uint64)CreatedTime.dwLowDateTime;
+		else
+			return ((uint64)ModifiedTime.dwHighDateTime << 32) | (uint64)ModifiedTime.dwLowDateTime;
 	}
 
 	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	FileTimeLocal
+// Description: N/A
+// ----------------------------------------------------------------
+FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
+{
+	HANDLE hFile = CreateFile(File.GetPtr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+	if (hFile != INVALID_HANDLE_VALUE)
+	{
+		FILETIME CreatedTime;
+		FILETIME ModifiedTime;
+		SYSTEMTIME SystemTime;
+
+		GetFileTime(hFile, &CreatedTime, nullptr, &ModifiedTime);
+		CloseHandle(hFile);
+
+		if (Time == LTime::CREATED)
+			FileTimeToSystemTime(&CreatedTime, &SystemTime);
+		else
+			FileTimeToSystemTime(&ModifiedTime, &SystemTime);
+
+		return FStringFormat("%.4i-%.2i-%.2i", SystemTime.wYear, SystemTime.wMonth, SystemTime.wDay);
+	}
+
+	return "";
 }
 
 // ----------------------------------------------------------------

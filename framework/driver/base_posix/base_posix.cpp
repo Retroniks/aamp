@@ -313,14 +313,37 @@ void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 }
 
 // ----------------------------------------------------------------
-// Function:	FileTimestamp
+// Function:	FileTime
 // Description: N/A
 // ----------------------------------------------------------------
-uint64 FFileSystem::FileTimestamp(const FString& File)
+uint64 FFileSystem::FileTime(const FString& File, LTime Time)
 {
 	struct stat s;
 	if (stat(File.GetPtr(), &s) == 0)
-		return s.st_mtime;
+		return Time == LTime::CREATED ? s.st_ctime : s.st_mtime;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	FileTimeLocal
+// Description: N/A
+// ----------------------------------------------------------------
+FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
+{
+	struct stat s;
+	if (stat(File.GetPtr(), &s) == 0)
+	{
+		const time_t time = Time == LTime::CREATED ? s.st_ctime : s.st_mtime;
+
+		char aBuffer[80];
+		struct tm lt;
+		localtime_r(&time, &lt);
+		strftime(aBuffer, sizeof(aBuffer), "%F %X", &lt);
+
+		return aBuffer;
+	}
+
 	return 0;
 }
 

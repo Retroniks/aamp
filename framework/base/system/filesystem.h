@@ -24,6 +24,12 @@ public:
 		WRITE,		// Open file for write
 	};
 
+	enum class LTime
+	{
+		CREATED,
+		MODIFIED
+	};
+
 	// Walk all files in a directory and subdirectories
 	static bool Walk(const class FPath&, bool bRecursive, class FFileSystemWalker*);
 
@@ -46,6 +52,8 @@ public:
 	// Returns the current position of the file cursor
 	static fint FilePosition(FFileHandle hFile);
 
+	// Returns the size of a file in bytes
+	static fint FileSize(const FString& Filename);
 	// Checks if a file exists
 	static bool FileExist(const FString& File);
 	// Update timestamp of specified file
@@ -56,8 +64,10 @@ public:
 	static bool FileDelete(const FString& File);
 	// Rename a file. If the new file already exists it will be overwritten
 	static bool FileRename(const FString& OldFile, const FString& NewFile);
-	// Returns file timestamp
-	static uint64 FileTimestamp(const FString& File);
+	// Returns the file time
+	static uint64 FileTime(const FString& File, LTime);
+	// Returns the file time as a string
+	static FString FileTimeLocal(const FString& File, LTime);
 
 	// Check if a directory exists
 	static bool DirectoryExists(const FString& Path);
