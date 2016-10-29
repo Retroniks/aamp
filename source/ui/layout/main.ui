@@ -167,10 +167,10 @@ sequential:
 					},
 					sequential:
 					{
-						"LayoutTabName": "Information",
+						"LayoutTabName": "Details",
 						"Class": "FListView",
-						"Style": "MainFrame.Information",
-						"Name": "MainFrame.Information"
+						"Style": "MainFrame.Details",
+						"Name": "MainFrame.Details"
 					},
 					sequential:
 					{

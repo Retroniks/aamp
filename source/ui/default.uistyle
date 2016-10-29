@@ -341,17 +341,14 @@
 		join: "MainFrame.Play",
 		"Brush": "Icon.Star"
 	},
-	"MainFrame.Information":
-	{
-	},
-	"MainFrame.Information.Key":
+	"MainFrame.Details.Key":
 	{
 		join: "FLabel",
 		"Font": "FixedSys",
 		"TextColor": "TextInfoKey",
 		"Margin": "0, 0, 6, 0"
 	},
-	"MainFrame.Information.Value":
+	"MainFrame.Details.Value":
 	{
 		join: "FLabel",
 		"Font": "FixedSys",

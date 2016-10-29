@@ -93,7 +93,7 @@ private:
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
 	FSharedPtr<FTextBox> m_ModuleNameWidget;
 	FSharedPtr<FListView> m_PlaylistWidget;
-	FSharedPtr<FListView> m_InformationWidget;
+	FSharedPtr<FListView> m_DetailsWidget;
 	FSharedPtr<FListView> m_InstrumentsWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;

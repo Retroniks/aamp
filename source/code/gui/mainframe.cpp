@@ -178,11 +178,11 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
 	m_PlaylistFilterWidget = FindChild("MainFrame.PlaylistFilter");
 	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
-	m_InformationWidget = FindChild("MainFrame.Information");
 	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
 	m_ModuleNameWidget = FindChild("MainFrame.ModuleName");
 	m_PlaylistWidget = FindChild("MainFrame.Playlist");
+	m_DetailsWidget = FindChild("MainFrame.Details");
 	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
 
@@ -212,7 +212,7 @@ void AMainFrame::Update(const FStepInfo&)
 		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
 
 		m_PlaybackInfoWidget->SetText(FStringFormat(
-			"Pos:%.2X/%.2X Pat:%.2X/%.2X Spd:%.02X BPM:%i",
+			"Pos:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
 			FlowState.GetOrder(), m_Song.GetNumOrders() - 1,
 			FlowState.GetPattern(), m_Song.GetNumPatterns() - 1,
 			FlowState.GetSpeed(), FlowState.GetTempo()
@@ -301,22 +301,22 @@ void AMainFrame::ClearFilter()
 // ----------------------------------------------------------------
 void AMainFrame::RefreshSongWidgets()
 {
-	const auto AddInformation = [this](const FString& Key, const FString& Value)
+	const auto AddDetail = [this](const FString& Key, const FString& Value)
 	{
 		FSharedPtr<FLabel> KeyLabel = New<FLabel>();
 		FSharedPtr<FLabel> ValueLabel = New<FLabel>();
 		FSharedPtr<FFlowLayoutHorizontal> Layout = New<FFlowLayoutHorizontal>();
 
 		KeyLabel->SetText(Key);
-		KeyLabel->SetStyle("MAINFRAME.INFORMATION.KEY");
+		KeyLabel->SetStyle("MAINFRAME.DETAILS.KEY");
 
 		ValueLabel->SetText(Value);
-		ValueLabel->SetStyle("MAINFRAME.INFORMATION.VALUE");
+		ValueLabel->SetStyle("MAINFRAME.DETAILS.VALUE");
 
 		Layout->AddChild(KeyLabel);
 		Layout->AddChild(ValueLabel);
 
-		m_InformationWidget->AddListItem(Layout);
+		m_DetailsWidget->AddListItem(Layout);
 	};
 
 	GetUserInterface()->LockMutex();
@@ -326,15 +326,15 @@ void AMainFrame::RefreshSongWidgets()
 	m_ModuleNameWidget->SetText(m_Info.m_Name);
 	m_TrackerNameWidget->SetText(m_Info.m_TrackerName);
 	m_PlaybackInfoWidget->SetText("");
-	m_InformationWidget->ClearList();
+	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
 
-	AddInformation("Path", m_LastSongPath.GetPtr());
-	AddInformation("Size", FStringTools::FormatSizeAutomatic(FFileSystem::FileSize(m_LastSongPath)));
-	AddInformation("Date", FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED));
-	AddInformation("Format", m_Info.m_Format);
-	AddInformation("Module Name", m_Info.m_Name);
-	AddInformation("Created With", m_Info.m_TrackerName);
+	AddDetail("Path", m_LastSongPath.GetPtr());
+	AddDetail("Size", FStringTools::FormatSizeAutomatic(FFileSystem::FileSize(m_LastSongPath)));
+	AddDetail("Date", FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED));
+	AddDetail("Format", m_Info.m_Format);
+	AddDetail("Module Name", m_Info.m_Name);
+	AddDetail("Created With", m_Info.m_TrackerName);
 
 	for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
 	{
@@ -597,7 +597,7 @@ void AMainFrame::Stop()
 	m_ModuleNameWidget->SetText("");
 	m_TrackerNameWidget->SetText("");
 	m_PlaybackInfoWidget->SetText("");
-	m_InformationWidget->ClearList();
+	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
 	m_ChannelView->RemoveAllChildren();
 
