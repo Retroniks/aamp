@@ -402,7 +402,7 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 {
 	const FInputEvent& InputEvent = FSafeCast<FWidgetEvent_Input>(Event)->GetInputEvent();
 
-	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress())
+	if (InputEvent.IsTextEvent() || InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress())
 	{
 		const FString& Text = m_pPathWidget->GetText();
 		const FPath Path = FPath::ConstructAuto(Text);
@@ -411,10 +411,10 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 			m_CurrentPath = FPath::ConstructDirectory(Text);
 		else
 			m_CurrentPath = FPath::ConstructFilename(Text);
-
-		if (InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
-			ScheduleListingJob();
 	}
+
+	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
+		ScheduleListingJob();
 
 	return true;
 }
