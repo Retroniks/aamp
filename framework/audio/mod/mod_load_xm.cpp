@@ -19,8 +19,8 @@ enum
 	XM_ENVELOPE_SUSTAIN					= F_BIT(1),
 	XM_ENVELOPE_LOOP					= F_BIT(2),
 
-	XM_SAMPLE_FLAG_FORWARD_LOOP			= F_BIT(0),
-	XM_SAMPLE_FLAG_PINGPONG_LOOP		= F_BIT(1),
+	XM_SAMPLE_FLAG_LOOP					= F_BIT(0),
+	XM_SAMPLE_FLAG_LOOP_PINGPONG		= F_BIT(1),
 	XM_SAMPLE_FLAG_FLAG_16BIT			= F_BIT(4),
 	XM_SAMPLE_FLAG_FLAG_STEREO			= F_BIT(5), // Non-standard and not supported
 
@@ -405,10 +405,10 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 				rSample.m_FineTune = rXMSample.m_FineTune;
 				rSample.m_RelativeNote = rXMSample.m_RelativeNote;
 
-				if (rXMSample.m_Flags & XM_SAMPLE_FLAG_FORWARD_LOOP)
-					rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
-				else if (rXMSample.m_Flags & XM_SAMPLE_FLAG_PINGPONG_LOOP)
+				if (rXMSample.m_Flags & XM_SAMPLE_FLAG_LOOP_PINGPONG)
 					rSample.m_LoopMode = FWaveform::LOOP_BIDIRECTIONAL;
+				else if (rXMSample.m_Flags & XM_SAMPLE_FLAG_LOOP)
+					rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
 				else
 					rSample.m_LoopMode = FWaveform::LOOP_NONE;
 			}
@@ -592,6 +592,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModu
 	}
 
 	// Non-standard XM: Read comment if available
+	bool bHaveComment = false;
 	if (pModuleInfo && !rStream.IsEOF())
 	{
 		uint32 ExtSignature;
@@ -603,6 +604,8 @@ bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModu
 				pModuleInfo->m_Comment.SetLength(TextLength);
 				rStream.Read(pModuleInfo->m_Comment.GetPtr(), TextLength);
 			}
+
+			bHaveComment = true;
 		}
 	}
 
@@ -627,17 +630,28 @@ bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModu
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "XM (FastTracker 2)";
 		pModuleInfo->m_TrackerName = FString(Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
+
+		if (pModuleInfo->m_TrackerName == "FastTracker v2.00   ")
+		{
+			// FT2 did not update the version number after v2.00, so it means nothing really
+			pModuleInfo->m_TrackerName = "FastTracker v2.0X";
+
+			// Try to detect ModPlug Tracker which saves zero-padded strings instead of space-padded
+			if (pModuleInfo->m_Name.GetLength() < sizeof(Header.m_aSongName) || m_nChannels > 32 || bHaveComment)
+				pModuleInfo->m_TrackerName = "ModPlug Tracker";
+		}
+		else if (pModuleInfo->m_TrackerName == "FastTracker v 2.00  ")
+			pModuleInfo->m_TrackerName = "ModPlug Tracker 1.0";
+		else if (pModuleInfo->m_TrackerName == "*Converted  XM-File*")
+			pModuleInfo->m_TrackerName = "DigiTrakker";
+
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
-		pModuleInfo->m_TrackerName.Replace('\0', ' ');
-		pModuleInfo->m_TrackerName.Trim();
 		pModuleInfo->m_Comment.Replace('\0', ' ');
 		pModuleInfo->m_Comment.Replace('\r', '\n');
 		pModuleInfo->m_Comment.TrimTrailing();
-
-		// FT2 did not update the version number after v2.00, so it means nothing really
-		if (pModuleInfo->m_TrackerName == "FastTracker v2.00")
-			pModuleInfo->m_TrackerName = "FastTracker v2.0x";
+		pModuleInfo->m_TrackerName.Replace('\0', ' ');
+		pModuleInfo->m_TrackerName.Trim();
 	}
 
 	return true;
