@@ -1,12 +1,6 @@
-if IsPreferredFrameworkPlatformLib("c++11") then
-	Unit:Using("../base_c++11")
-else
-	Unit:Using("../base_sdl")
-end
-
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)
-	
+
 	-- Ubuntu libs: pthread, atomic?
 	-- PC-BSD libs: pthread
 

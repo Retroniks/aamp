@@ -76,25 +76,6 @@ void FSystem::Trace(const char* pMsg)
 	fputs(pMsg, stdout);
 }
 
-#if !defined F_PLATFORM_SDL
-// ----------------------------------------------------------------
-// Function:	SetClipboardText
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::SetClipboardText(const FString& Text)
-{
-}
-
-// ----------------------------------------------------------------
-// Function:	GetClipboardText
-// Description: N/A
-// ----------------------------------------------------------------
-FString FSystem::GetClipboardText()
-{
-	return "";
-}
-#endif
-
 // ----------------------------------------------------------------
 // Function:	CaptureStackTrace
 // Description: N/A

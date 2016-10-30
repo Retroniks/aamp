@@ -83,51 +83,6 @@ void FSystem::Trace(const char* pMsg)
 	OutputDebugStringA(pMsg);
 }
 
-#if !defined F_PLATFORM_SDL
-// ----------------------------------------------------------------
-// Function:	SetClipboardText
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::SetClipboardText(const FString& Text)
-{
-	HWND hWnd = GetTopWindow(GetDesktopWindow());
-	if (OpenClipboard(hWnd))
-	{
-		EmptyClipboard();
-		HGLOBAL hClipBuffer = GlobalAlloc(GMEM_DDESHARE, Text.GetLength() + 1);
-		if (hClipBuffer)
-		{
-			char* pBuffer = (char*)GlobalLock(hClipBuffer);
-			F_ASSERT(pBuffer != NULL);
-			strcpy(pBuffer, Text.GetPtr());
-			GlobalUnlock(hClipBuffer);
-			SetClipboardData(CF_TEXT, hClipBuffer);
-			CloseClipboard();
-		}
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	GetClipboardText
-// Description: N/A
-// ----------------------------------------------------------------
-FString FSystem::GetClipboardText()
-{
-	FString Text;
-
-	HWND hWnd = GetTopWindow(GetDesktopWindow());
-	if (OpenClipboard(hWnd))
-	{
-		HANDLE hData = GetClipboardData(CF_TEXT);
-		Text = (const char*)GlobalLock(hData);
-		GlobalUnlock(hData);
-		CloseClipboard();
-	}
-
-	return Text;
-}
-#endif
-
 // ----------------------------------------------------------------
 // Function:	CaptureStackTrace
 // Description: N/A

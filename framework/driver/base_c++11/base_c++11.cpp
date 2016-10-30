@@ -97,33 +97,22 @@ FTime FSystem::GetTime()
 	return Counter / Frequency;
 }
 
-//// ----------------------------------------------------------------
-//// Function:	ClipboardSetText
-//// Description: N/A
-//// ----------------------------------------------------------------
-//void FSystem::ClipboardSetText(const FString& Text)
-//{
-//	F_BREAKPOINT;
-//}
-//
-//// ----------------------------------------------------------------
-//// Function:	ClipboardGetText
-//// Description: N/A
-//// ----------------------------------------------------------------
-//FString FSystem::ClipboardGetText()
-//{
-//	F_BREAKPOINT;
-//	return "";
-//}
-//
-//// ----------------------------------------------------------------
-//// Function:	IsDebuggerPresent
-//// Description: N/A
-//// ----------------------------------------------------------------
-//bool FSystem::IsDebuggerPresent()
-//{
-//	return false;
-//}
+// ----------------------------------------------------------------
+// Function:	SetClipboardText
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::SetClipboardText(const FString& Text)
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	GetClipboardText
+// Description: N/A
+// ----------------------------------------------------------------
+FString FSystem::GetClipboardText()
+{
+	return "";
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
