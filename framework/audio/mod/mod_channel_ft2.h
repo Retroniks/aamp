@@ -391,7 +391,7 @@ public:
 							break;
 
 						case EFFECT_E_RETRIG:
-							if (EffectParamY == 0)
+							if (m_TrigPeriod != -1 && EffectParamY == 0)
 							{
 								SetPeriod(m_TrigPeriod);
 								RetrigVoice();
@@ -575,7 +575,7 @@ public:
 					switch (EffectParamX)
 					{
 						case EFFECT_E_RETRIG:
-							if (EffectParamY && Tick % EffectParamY == 0)
+							if (m_TrigPeriod != -1 && EffectParamY && Tick % EffectParamY == 0)
 							{
 								SetPeriod(m_TrigPeriod);
 								RetrigVoice();
@@ -819,7 +819,7 @@ public:
 		else
 			return 8363*1712 / Period;
 	}
-	
+
 	// ----------------------------------------------------------------
 	// Function:	ComputeFinalPeriod
 	// Description: N/A
@@ -1131,7 +1131,7 @@ public:
 					m_TonePortaPeriod = m_TonePortaPeriodTarget;
 			}
 
-			SetPeriod(m_TonePortaPeriod);	
+			SetPeriod(m_TonePortaPeriod);
 			UpdateGlissando();
 		}
 	}
@@ -1438,8 +1438,11 @@ public:
 		{
 			m_MultiRetrigTick = 0;
 
-			SetPeriod(m_TrigPeriod);
-			RetrigVoice();
+			if (m_TrigPeriod != -1)
+			{
+				SetPeriod(m_TrigPeriod);
+				RetrigVoice();
+			}
 
 			if (m_MultiRetrigVol)
 			{
