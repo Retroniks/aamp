@@ -24,6 +24,14 @@ class FGpuGeometry : public FGpuResource
 	FGpuGeometry();
 
 public:
+	struct LVertexAttrib
+	{
+		uint32 m_ByteOffset;
+		uint32 m_nComponents : 4;
+		uint32 m_DataType : 4;
+		uint32 m_bNormalize : 1;
+	};
+
 	~FGpuGeometry();
 
 	// Set geometry and primitive topology
@@ -33,7 +41,7 @@ public:
 	// Destroy geometry
 	void Destroy();
 	// Declare vertex attribute properties
-	void DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType = F_GPU_DATATYPE_FLOAT32);
+	void DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType = F_GPU_DATATYPE_FLOAT32, bool bNormalize = false);
 
 	// Returns pointer to index buffer
 	FGpuBuffer* GetIndexBuffer() { return m_pIB; }
@@ -61,7 +69,7 @@ public:
 	FGpuBuffer* m_pIB; // Index buffer
 	FGpuBuffer* m_pVB; // Vertex buffer
 
-	uint32 m_VertexAttribs[F_GPU_MAX_VATTRIB];
+	LVertexAttrib m_VertexAttribs[F_GPU_MAX_VATTRIB];
 	uint32 m_iFirst;
 	uint32 m_nCount;
 	uint16 m_Stride;

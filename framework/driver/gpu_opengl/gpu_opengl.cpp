@@ -961,19 +961,16 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 
 		for (int i = 0; i < F_GPU_MAX_VATTRIB; i++)
 		{
-			uint32 VertexAttrib = pGeometry->m_VertexAttribs[i];
+			const FGpuGeometry::LVertexAttrib& VertexAttrib = pGeometry->m_VertexAttribs[i];
+			F_ASSERT_STATIC(sizeof(VertexAttrib) == 8);
 
-			if (VertexAttrib > 0 && (VertexAttribUsageMask & (1<<i)))
+			if ((const uint64&)VertexAttrib > 0 && (VertexAttribUsageMask & (1<<i)))
 			{
-				pint Offset = (VertexAttrib) & 0xFFFFFF;
-				int nComp = (VertexAttrib >> 24) & 0xF;
-				int Type = (VertexAttrib >> 28) & 0xF;
-
-				Type = TranslateDataType((FGpuDataType)Type);
-				Offset += pGeometry->GetVertexBuffer()->m_ByteOffset;
+				const pint ByteOffset = VertexAttrib.m_ByteOffset + pGeometry->GetVertexBuffer()->m_ByteOffset;
+				const auto DataType = TranslateDataType((FGpuDataType)VertexAttrib.m_DataType);
 
 				glEnableVertexAttribArray(i);
-				glVertexAttribPointer(i, nComp, Type, GL_FALSE, pGeometry->m_Stride, (void*)Offset);
+				glVertexAttribPointer(i, VertexAttrib.m_nComponents, DataType, VertexAttrib.m_bNormalize, pGeometry->m_Stride, (void*)ByteOffset);
 			}
 			else
 				glDisableVertexAttribArray(i);

@@ -100,14 +100,13 @@ void FGpuGeometry::Destroy()
 // Function:	DeclareVertexAttrib
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuGeometry::DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType Type)
+void FGpuGeometry::DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType DataType, bool bNormalize)
 {
-	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
-
-	uint32 Attrib = 0;
-	Attrib |= uint32(ByteOffset);
-	Attrib |= uint32(nComponents) << 24;
-	Attrib |= uint32(Type) << 28;
+	LVertexAttrib Attrib;
+	Attrib.m_ByteOffset = ByteOffset;
+	Attrib.m_nComponents = nComponents;
+	Attrib.m_DataType = DataType;
+	Attrib.m_bNormalize = bNormalize;
 
 	m_VertexAttribs[iAttrib] = Attrib;
 }
