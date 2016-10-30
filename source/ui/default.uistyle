@@ -346,7 +346,7 @@
 		join: "FLabel",
 		"Font": "FixedSys",
 		"TextColor": "TextInfoKey",
-		"Margin": "0, 0, 6, 0"
+		"Margin": "0, 0, 8, 0"
 	},
 	"MainFrame.Details.Value":
 	{

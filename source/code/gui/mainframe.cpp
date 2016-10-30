@@ -42,7 +42,8 @@ public:
 
 	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button)
 	{
-		InvokeEvent("MainFrame:Play", new FWidgetEvent);
+		if (Button == F_INPUT_MOUSE_0)
+			InvokeEvent("MainFrame:Play", new FWidgetEvent);
 		return true;
 	}
 

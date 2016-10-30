@@ -160,8 +160,8 @@ bool APlaylist::Save(const FString& Filename)
 	FBlockFileWriter File(Filename);
 	if (File.IsReady())
 	{
-		for (const LSong& Song : m_Songs)
-			FStreamUtil::WriteLine(File, Song.m_Path);
+		for (const auto iSong : m_Order)
+			FStreamUtil::WriteLine(File, m_Songs[iSong].m_Path);
 
 		return true;
 	}
