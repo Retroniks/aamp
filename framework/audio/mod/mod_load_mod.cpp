@@ -31,7 +31,7 @@ struct MOD_Sample
 // Function:	MOD_Identify
 // Description: N/A
 // ----------------------------------------------------------------
-static bool MOD_Identify(char aSignature[4], int& rnSamples, int& rnChannels, FModuleSong::LTracker& rTrackerEmulation)
+static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChannels, FModuleSong::LTracker& rTrackerEmulation)
 {
 	/*
 	"M.K."  Protracker v1.x 4 channel
@@ -97,8 +97,7 @@ static bool MOD_Identify(char aSignature[4], int& rnSamples, int& rnChannels, FM
 	else if(!FStringTools::Compare(aSignature + 2, "CH", 2))
 	{
 		// 10CH - 32CH, 31 instruments
-		aSignature[2] = 0;
-		const int nSignChannels = FString(aSignature).ParseInt32();
+		const int nSignChannels = FString(aSignature, 2).ParseInt32();
 
 		if (nSignChannels < 10 || nSignChannels > 32)
 			return false;
