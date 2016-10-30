@@ -650,7 +650,6 @@ bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModu
 		pModuleInfo->m_Comment.Replace('\0', ' ');
 		pModuleInfo->m_Comment.Replace('\r', '\n');
 		pModuleInfo->m_Comment.TrimTrailing();
-		pModuleInfo->m_TrackerName.Replace('\0', ' ');
 		pModuleInfo->m_TrackerName.Trim();
 	}
 
