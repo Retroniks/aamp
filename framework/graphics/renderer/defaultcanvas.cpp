@@ -266,12 +266,12 @@ void FDefaultCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, c
 	m_Vertices.Expand(2);
 	m_Vertices[iVertex].m_aPosition[0] = p0.x;
 	m_Vertices[iVertex].m_aPosition[1] = p0.y;
-	m_Vertices[iVertex].m_Color = Color.GetRGBA32();
+	m_Vertices[iVertex].m_Color = Color.GetABGR32();
 	++iVertex;
 
 	m_Vertices[iVertex].m_aPosition[0] = p1.x;
 	m_Vertices[iVertex].m_aPosition[1] = p1.y;
-	m_Vertices[iVertex].m_Color = Color.GetRGBA32();
+	m_Vertices[iVertex].m_Color = m_Vertices[iVertex - 1].m_Color;
 
 	F_ASSERT(m_Vertices.GetNum() < 0x10000);
 }
@@ -390,7 +390,7 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 		// Render line data
 		pGeometry->Create(F_GPU_PRIMITIVE_LINE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_COLOR, 4, 4, F_GPU_DATATYPE_UINT8);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_COLOR, 4, 4, F_GPU_DATATYPE_UINT8, true);
 
 		pAttrib->SetProgram("vertexcolor");
 		pAttrib->SetProgramConstants(0, pCB);
