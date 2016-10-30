@@ -620,7 +620,7 @@ bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModu
 	m_nChannels = (uint8)Header.m_nChannels;
 	m_FormatFlags = (Header.m_Flags & XM_FLAG_LINEAR_FREQUENCY_TABLE) ? FModuleChannel_FT2::FLAG_LINEAR_FREQUENCY_TABLE : 0;
 	m_InitialTempo = (uint8)Header.m_Tempo;
-	m_InitialSpeed = (uint8)Header.m_Speed;
+	m_InitialSpeed = (uint8)FMax(Header.m_Speed, 1);
 	m_InitialGlobalVolume = 64;
 	m_iRestartPosition = Header.m_RestartPosition;
 
