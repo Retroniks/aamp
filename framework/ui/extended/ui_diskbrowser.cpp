@@ -75,8 +75,6 @@ public:
 	FArray<FString> m_Files;
 	FArray<FString> m_Subdirectories;
 	FDelegate1<FJob*> m_FinishedCallback;
-	FDelegate1<const FPath&> m_OnListFile;
-	FDelegate1<const FPath&> m_OnListDirectory;
 };
 
 // ----------------------------------------------------------------
@@ -215,8 +213,6 @@ void FDiskBrowser::ScheduleListingJob()
 	// Schedule job
 	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetDirectories(), m_ListFileTypes);
 	pJob->m_FinishedCallback = FDelegate1<FJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(GetThis());
-	pJob->m_OnListFile = FDelegate1<const FPath&>::MemberConstruct<LThisClass, &LThisClass::OnListFile>(GetThis());
-	pJob->m_OnListDirectory = FDelegate1<const FPath&>::MemberConstruct<LThisClass, &LThisClass::OnListDirectory>(GetThis());
 
 	m_hListingJob = m_pThreadPool->ScheduleJob(pJob);
 }
@@ -227,7 +223,15 @@ void FDiskBrowser::ScheduleListingJob()
 // ----------------------------------------------------------------
 void FDiskBrowser::OnListingFinished(FJob* pJob)
 {
+	const auto ComparePath = [](const FString& a, const FString& b, void*) { return a.CompareCaseInsensitive(b) < 0; };
+	const bool bAddFiles = m_ParamsIn.m_Mode != LMode::OPEN_DIRECTORY;
+
 	FFileListingJob* pListingJob = (FFileListingJob*)pJob;
+
+	// Sort
+	pListingJob->m_Subdirectories.Sort(ComparePath);
+	if (bAddFiles)
+		pListingJob->m_Files.Sort(ComparePath);
 
 	m_pUserInterface->LockMutex();
 
@@ -242,7 +246,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 	}
 
 	// Add files
-	if (m_ParamsIn.m_Mode != LMode::OPEN_DIRECTORY)
+	if (bAddFiles)
 	{
 		for (int i = 0; i < pListingJob->m_Files.GetNum(); i++)
 		{
@@ -254,36 +258,6 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 		}
 	}
 
-	m_pUserInterface->UnlockMutex();
-}
-
-// ----------------------------------------------------------------
-// Function:	OnListFile
-// Description: N/A
-// ----------------------------------------------------------------
-void FDiskBrowser::OnListFile(const FPath& Name)
-{
-	FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
-	Item->SetText(Name);
-	Item->SetIcon(FileIcon);
-
-	m_pUserInterface->LockMutex();
-	m_pFileListWidget->AddListItem(Item);
-	m_pUserInterface->UnlockMutex();
-}
-
-// ----------------------------------------------------------------
-// Function:	OnListDirectory
-// Description: N/A
-// ----------------------------------------------------------------
-void FDiskBrowser::OnListDirectory(const FPath& Name)
-{
-	FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
-	Item->SetText(Name);
-	Item->SetIcon(DirectoryIcon);
-
-	m_pUserInterface->LockMutex();
-	m_pFileListWidget->AddListItem(Item);
 	m_pUserInterface->UnlockMutex();
 }
 

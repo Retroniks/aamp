@@ -77,9 +77,6 @@ private:
 	void ScheduleListingJob();
 	// Callback when listing is finished
 	void OnListingFinished(FJob* pJob);
-	// Callback when listing is finished
-	void OnListFile(const FPath& Name);
-	void OnListDirectory(const FPath& Name);
 
 	// Helper function
 	bool SetDriveFromPath();
