@@ -112,6 +112,9 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 	m_MainWindow = CreateWindow(MainWindowInfo);
 	m_MainWindow->SetCallbacks(this);
 
+	if (m_MainWindow->GetGpuContext() == nullptr)
+		return false;
+
 	// Load shaders
 	m_MainWindow->GetGpuContext()->LoadPrograms(ResolvePath("ui/shader/"));
 
