@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#define STBI_HEADER_FILE_ONLY
-#include <sdk/stb_image/stb_image.cpp>
+#include <sdk/stb_image/stb_image.h>
+#include <sdk/stb_image/stb_image_write.h>
 #include <framework/base/hash/hash.h>
 #include <framework/base/stream/file.h>
 #include <framework/base/memory/memory.h>
@@ -147,39 +147,35 @@ bool FBitmap::Read(const FString& Filename)
 // ----------------------------------------------------------------
 bool FBitmap::Write(const FString& Filename) const
 {
-	const bool bTGA = Filename.EndsWith(".tga", false);
-	const bool bBMP = Filename.EndsWith(".bmp", false);
-
-	if (bTGA || bBMP)
+	if (m_Format == FMT_PALETTE8)
 	{
-		if (m_Format == FMT_PALETTE8)
+		FBitmap Final;
+		Final.Create(FMT_RGBA8, m_Width, m_Height);
+
+		for (int y = 0; y < m_Height; y++)
 		{
-			FBitmap Final;
-			Final.Create(FMT_RGBA8, m_Width, m_Height);
-
-			for (int y = 0; y < m_Height; y++)
-			{
-				for (int x = 0; x < m_Width; x++)
-					Final.SetPixel(x, y, GetPixel(x, y));
-			}
-
-			return Final.Write(Filename);
+			for (int x = 0; x < m_Width; x++)
+				Final.SetPixel(x, y, GetPixel(x, y));
 		}
 
-		int StbiFmt;
-		switch (m_Format)
-		{
-			case FMT_GREY8:	StbiFmt = STBI_grey; break;
-			case FMT_RGB8:	StbiFmt = STBI_rgb; break;
-			case FMT_RGBA8:	StbiFmt = STBI_rgb_alpha; break;
-			default: return false;
-		}
-
-		if (bTGA)
-			return stbi_write_tga(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
-		if (bBMP)
-			return stbi_write_bmp(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
+		return Final.Write(Filename);
 	}
+
+	int StbiFmt;
+	switch (m_Format)
+	{
+		case FMT_GREY8:	StbiFmt = STBI_grey; break;
+		case FMT_RGB8:	StbiFmt = STBI_rgb; break;
+		case FMT_RGBA8:	StbiFmt = STBI_rgb_alpha; break;
+		default: return false;
+	}
+
+	if (Filename.EndsWith(".tga", false))
+		return stbi_write_tga(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
+	if (Filename.EndsWith(".bmp", false))
+		return stbi_write_bmp(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
+	if (Filename.EndsWith(".png", false))
+		return stbi_write_png(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData, m_Pitch) != 0;
 
 	return false;
 }
