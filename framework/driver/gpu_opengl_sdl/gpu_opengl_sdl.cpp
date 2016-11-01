@@ -46,6 +46,9 @@ F_CLASS_REGISTER_EX(FGpuContext_OpenGL_SDL, "OpenGLDrv");
 // ----------------------------------------------------------------
 bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
+	const int MajorVersion = 4;
+	const int MinorVersion = 2;
+
 #if defined F_CONFIG_DEBUG
 	m_bDebugContext = true;
 #endif
@@ -55,8 +58,8 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	if (m_bDebugContext)
 		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG;
 
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, MajorVersion);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, MinorVersion);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
 	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, Info.m_bShare);
@@ -64,7 +67,17 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	m_pSDLGLContext = SDL_GL_CreateContext(m_pSDLWindow);
 	if (m_pSDLGLContext == nullptr)
 	{
-		FLog::Print("[OpenGLDrv] Context creation failed with error message '%s'\n", SDL_GetError());
+		const FString ErrorMessage = FStringFormat(
+			"Failed to initialize OpenGL %i.%i with error message \"%s\". Try updating your graphics drivers.",
+			MajorVersion,
+			MinorVersion,
+			SDL_GetError()
+		);
+
+		FLog::Error("[OpenGLDrv] %s", ErrorMessage.GetPtr());
+
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenGLDrv", ErrorMessage.GetPtr(), 0);
+
 		return false;
 	}
 

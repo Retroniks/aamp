@@ -135,8 +135,8 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextInfo.m_ClassName));
 		if (!m_pGpuContext->Create(this, Info.m_GpuContextInfo))
 		{
-			m_pGpuContext = nullptr;
 			delete m_pGpuContext;
+			m_pGpuContext = nullptr;
 		}
 	}
 }
