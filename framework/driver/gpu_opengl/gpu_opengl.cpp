@@ -766,13 +766,11 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		m_pLastProgram = pProgram;
 		bNewShader = true;
 
-#ifdef F_CONFIG_DEBUG
 		if (!bForce && !pProgram)
 		{
-			FLog::Warning("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Program.GetString().GetPtr());
+			FLog::Error("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Program.GetString().GetPtr());
 			return;
 		}
-#endif
 	}
 
 	// Attrib flags
