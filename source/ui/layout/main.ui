@@ -167,13 +167,6 @@ sequential:
 					},
 					sequential:
 					{
-						"LayoutTabName": "Details",
-						"Class": "FListView",
-						"Style": "MainFrame.Details",
-						"Name": "MainFrame.Details"
-					},
-					sequential:
-					{
 						"LayoutTabName": "Instruments",
 						"Class": "FListView",
 						"Name": "MainFrame.Instruments",
@@ -196,6 +189,13 @@ sequential:
 							"Name": "MainFrame.Comment",
 							"Text": ""
 						}
+					},
+					sequential:
+					{
+						"LayoutTabName": "Details",
+						"Class": "FListView",
+						"Style": "MainFrame.Details",
+						"Name": "MainFrame.Details"
 					}
 				},
 				sequential:

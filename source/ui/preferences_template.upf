@@ -29,7 +29,8 @@ sequential:
 		"Type": "ComboBox",
 		"Values": [
 			"Off",
-			"Bar",
+			"RMS",
+			"RMS + Peak",
 			"Stripe"
 		]
 	}

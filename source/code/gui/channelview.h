@@ -6,10 +6,19 @@
 
 #pragma once
 
+#include <framework/base/time/time.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/layout/ui_flowlayout.h>
 #include <framework/gpu/gpu_attribute.h>
 #include <framework/audio/mod/mod_audioplayer.h>
+
+// Visualization modes
+enum
+{
+	A_VIS_BAR		= F_BIT(0),
+	A_VIS_PEAK		= F_BIT(1),
+	A_VIS_STRIPE	= F_BIT(2)
+};
 
 // ----------------------------------------------------------------
 // Class:		APatternVis
@@ -86,7 +95,7 @@ class AChannelWidget : public FWidget
 	F_CLASS_DECLARE(AChannelWidget, FWidget);
 
 public:
-	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_EnvelopeL(0), m_EnvelopeR(0) { }
+	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_EnvelopeL(0), m_EnvelopeR(0), m_PeakL(0), m_PeakR(0) { }
 
 	void Initialize(const AChannelView*, int iChannel);
 
@@ -98,4 +107,8 @@ private:
 	int m_iChannel;
 	mutable int m_EnvelopeL;
 	mutable int m_EnvelopeR;
+	mutable fp32 m_PeakL;
+	mutable fp32 m_PeakR;
+	mutable FTime m_PeakLTime;
+	mutable FTime m_PeakRTime;
 };

@@ -334,7 +334,13 @@ void FModulePlayerGUIApp::ApplyPreferences()
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
-	ChannelView->SetVisualization(Visualization);
+	switch (Visualization)
+	{
+	case 0: ChannelView->SetVisualization(0); break;
+	case 1: ChannelView->SetVisualization(A_VIS_BAR); break;
+	case 2: ChannelView->SetVisualization(A_VIS_BAR | A_VIS_PEAK); break;
+	case 3: ChannelView->SetVisualization(A_VIS_STRIPE); break;
+	}
 }
 
 // ----------------------------------------------------------------

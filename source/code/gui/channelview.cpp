@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/system/system.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/audio/mixer/voice.h>
@@ -153,6 +154,16 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvas
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
+// Function:	PeakFalloff
+// Description: N/A
+// ----------------------------------------------------------------
+F_FORCEINLINE fp32 PeakFalloff(const FTime& Time, const FTime& m_PeakLTime)
+{
+	const fp32 f = FMax(0.0f, fp32(Time - m_PeakLTime) - 1.0f);
+	return f*f*f*f;
+}
+
+// ----------------------------------------------------------------
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
@@ -180,50 +191,84 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 		const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_pView->m_aChannelInfo[m_iChannel];
 		const FVoice* pVoice = ChannelInfo.m_pVoice;
 		const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
+		const int Visualization = m_pView->m_Visualization;
 
 		pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
 
-		if (m_pView->m_Visualization)
+		if (Visualization)
 		{
 			const int EnvelopeL = bVoicePlaying ? int(FMath::Sqrt(pVoice->GetEnvelopeL()) * 128 + 0.5f) : 0;
 			const int EnvelopeR = bVoicePlaying ? int(FMath::Sqrt(pVoice->GetEnvelopeR()) * 128 + 0.5f) : 0;
 
 			m_EnvelopeL = (m_EnvelopeL + EnvelopeL) >> 1;
 			m_EnvelopeR = (m_EnvelopeR + EnvelopeR) >> 1;
-		}
 
-		if (m_pView->m_Visualization == 1)
-		{
-			static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
+			if (Visualization & A_VIS_BAR)
+			{
+				static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
 
-			if (m_EnvelopeL > 0)
-			{
-				FCanvasRect VolumeLRect(0, 0, 12, m_EnvelopeL);
-				VolumeLRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-				pCanvas->PaintComplex(VolumeLRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeL)));
+				if (m_EnvelopeL > 0)
+				{
+					FCanvasRect VisRect(0, 0, 12, m_EnvelopeL);
+					VisRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
+					pCanvas->PaintComplex(VisRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeL)));
+				}
+				if (m_EnvelopeR > 0)
+				{
+					FCanvasRect VisRect(0, 0, 12, m_EnvelopeR);
+					VisRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
+					pCanvas->PaintComplex(VisRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeR)));
+				}
 			}
-			if (m_EnvelopeR > 0)
-			{
-				FCanvasRect VolumeRRect(0, 0, 12, m_EnvelopeR);
-				VolumeRRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
-				pCanvas->PaintComplex(VolumeRRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeR)));
-			}
-		}
-		else if (m_pView->m_Visualization == 2)
-		{
-			const int HalfWidth = Rect.GetWidth() >> 1;
 
-			if (m_EnvelopeL > 0)
+			if (Visualization & A_VIS_PEAK)
 			{
-				FCanvasRect RectL = Rect;
-				RectL.MoveRightEdge(-HalfWidth);
-				pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeL));
+				const FTime Time = FSystem::GetTime();
+
+				if (m_EnvelopeL > m_PeakL)
+				{
+					m_PeakL = (fp32)m_EnvelopeL;
+					m_PeakLTime = Time;
+				}
+				else if (m_PeakL > 0)
+					m_PeakL -= PeakFalloff(Time, m_PeakLTime);
+
+				if (m_EnvelopeR > m_PeakR)
+				{
+					m_PeakR = (fp32)m_EnvelopeR;
+					m_PeakRTime = Time;
+				}
+				else if (m_PeakR > 0)
+					m_PeakR -= PeakFalloff(Time, m_PeakRTime);
+
+				if (m_PeakL > 0)
+				{
+					const int y = Rect.GetBottom() - FMath::RoundInt(m_PeakL);
+					pCanvas->PaintLine(ivec2(Rect.GetLeft(), y), ivec2(Rect.GetLeft() + 12, y), m_pView->m_ColorVisualization);
+				}
+				if (m_PeakR > 0)
+				{
+					const int y = Rect.GetBottom() - FMath::RoundInt(m_PeakR);
+					pCanvas->PaintLine(ivec2(Rect.GetRight() - 12, y), ivec2(Rect.GetRight(), y), m_pView->m_ColorVisualization);
+				}
 			}
-			if (m_EnvelopeR > 0)
+
+			if (Visualization & A_VIS_STRIPE)
 			{
-				FCanvasRect RectR = Rect;
-				RectR.MoveLeftEdge(HalfWidth);
-				pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeR));
+				const int HalfWidth = Rect.GetWidth() >> 1;
+
+				if (m_EnvelopeL > 0)
+				{
+					FCanvasRect RectL = Rect;
+					RectL.MoveRightEdge(-HalfWidth);
+					pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeL));
+				}
+				if (m_EnvelopeR > 0)
+				{
+					FCanvasRect RectR = Rect;
+					RectR.MoveLeftEdge(HalfWidth);
+					pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeR));
+				}
 			}
 		}
 
