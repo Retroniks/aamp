@@ -166,7 +166,7 @@ ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Te
 // ----------------------------------------------------------------
 void FDefaultCanvas::PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FGpuBlendMode BlendMode)
 {
-	LBatch* pBatch = AllocBatch(BATCHTYPE_LINE, nullptr, Color, BlendMode);
+	LBatch* pBatch = AllocBatch(BATCHTYPE_LINE, nullptr, F_COLOR_WHITE, BlendMode);
 	AddLine(pBatch, p0, p1, Color);
 }
 
