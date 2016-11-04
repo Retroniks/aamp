@@ -96,7 +96,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = GetNumChannels();
-	AudioSpecDesired.samples = 256;
+	AudioSpecDesired.samples = 512;
 	AudioSpecDesired.userdata = this;
 
 	// Open default device
@@ -106,7 +106,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 		FLog::Error("[SDLAudioDrv] SDL_OpenAudioDevice failed with error message '%s'", SDL_GetError());
 		return false;
 	}
-	
+
 	// Initialize mixer
 	m_Mixer.Initialize(GetNumChannels(), AudioSpecObtained.freq);
 
