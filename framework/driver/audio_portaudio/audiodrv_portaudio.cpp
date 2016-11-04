@@ -92,39 +92,39 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 
 	m_Format = Format;
 
-	FLog::Info("[PortAudioDrv] Using '%s'", Pa_GetVersionText());
-
-	// Initialize Portaudio
-	int Status = Pa_Initialize();
-	if (Status != paNoError)
+	// Initialize PortAudio
+	PaError ErrorCode = Pa_Initialize();
+	if (ErrorCode != paNoError)
 	{
-		FLog::Error("[PortAudioDrv] Pa_Initialize failed with error '%s'", Pa_GetErrorText(Status));
+		FLog::Error("[PortAudioDrv] Pa_Initialize failed with error message '%s'", Pa_GetErrorText(ErrorCode));
 		return false;
 	}
 
-	// Open Stream
-	const int32 nFrames = 128;
-
-	PaStreamParameters StreamParams;
-	StreamParams.device = Pa_GetDefaultOutputDevice();
-	StreamParams.channelCount = GetNumChannels();
-	StreamParams.sampleFormat = paFloat32;
-	StreamParams.hostApiSpecificStreamInfo = nullptr;
+	FLog::Info("[PortAudioDrv] Using '%s'", Pa_GetVersionText());
 
 	// Check if we have a valid device
-	if (StreamParams.device == paNoDevice)
+	const PaDeviceIndex iDevice = Pa_GetDefaultOutputDevice();
+	if (iDevice == paNoDevice)
 	{
 		FLog::Error("[PortAudioDrv] No audio device available");
 		return false;
 	}
 
-	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
-	StreamParams.suggestedLatency = 0.001f;//SuggestedLatency > 0 ? SuggestedLatency / 1000.0 : pDeviceInfo->defaultLowOutputLatency;
+	// Setup audio format
+	const int nFramesPerBuffer = 128;
+	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(iDevice);
+	PaStreamParameters StreamParams;
+	StreamParams.device = iDevice;
+	StreamParams.channelCount = GetNumChannels();
+	StreamParams.sampleFormat = paFloat32;
+	StreamParams.hostApiSpecificStreamInfo = nullptr;
+	StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
 
-	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFrames, paDitherOff, PortAudioCallback, this);
-	if (Status != paNoError)
+	// Open device
+	ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFramesPerBuffer, paDitherOff, PortAudioCallback, this);
+	if (ErrorCode != paNoError)
 	{
-		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error '%s'", Pa_GetErrorText(Status));
+		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error message '%s'", Pa_GetErrorText(ErrorCode));
 		return false;
 	}
 

@@ -50,7 +50,9 @@ static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 // ----------------------------------------------------------------
 bool FApplication::Initialize(int nArgs, const char** ppArgs)
 {
+	// Init SDL video subsystem
 	SDL_Init(SDL_INIT_VIDEO);
+
 #if defined WINDOW_RESIZE_HACK
 	SDL_SetEventFilter(SDLEventFilter, this);
 #endif

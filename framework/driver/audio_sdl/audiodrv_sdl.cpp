@@ -41,6 +41,7 @@ public:
 private:
 	FMixer m_Mixer;
 	FAudioFormat m_Format;
+	SDL_AudioDeviceID m_hDevice;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
@@ -59,7 +60,7 @@ static void SDLAudioCallback(void* pUserData, uint8* pOutputBuffer, int nBytes)
 // Function:	FAudioDriver
 // Description: N/A
 // ----------------------------------------------------------------
-FAudioDriver_SDL::FAudioDriver_SDL()
+FAudioDriver_SDL::FAudioDriver_SDL() : m_hDevice(0)
 {
 }
 
@@ -82,22 +83,31 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 
 	m_Format = Format;
 
+	// Init SDL audio subsystem
+	SDL_Init(SDL_INIT_AUDIO);
+
+	// Setup audio format
 	SDL_AudioSpec AudioSpecDesired;
 	SDL_AudioSpec AudioSpecObtained;
-	AudioSpecDesired.freq = 44100;
+	FMemory::Zero(AudioSpecDesired);
+	FMemory::Zero(AudioSpecObtained);
+
+	AudioSpecDesired.freq = 44100; // TODO: Should use device default
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = GetNumChannels();
-	AudioSpecDesired.samples = 512;
+	AudioSpecDesired.samples = 256;
 	AudioSpecDesired.userdata = this;
 
-	if (SDL_OpenAudio(&AudioSpecDesired, &AudioSpecObtained) < 0)
+	// Open default device
+	m_hDevice = SDL_OpenAudioDevice(nullptr, false, &AudioSpecDesired, &AudioSpecObtained, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+	if (m_hDevice == 0)
 	{
-		FLog::Print("[SDLAudioDrv] SDL_OpenAudio failed\n");
+		FLog::Error("[SDLAudioDrv] SDL_OpenAudioDevice failed with error message '%s'", SDL_GetError());
 		return false;
 	}
-
-	// Initialize Mixer
+	
+	// Initialize mixer
 	m_Mixer.Initialize(GetNumChannels(), AudioSpecObtained.freq);
 
 	return true;
@@ -110,7 +120,8 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 void FAudioDriver_SDL::Uninstall()
 {
 	Stop();
-	SDL_CloseAudio();
+	SDL_CloseAudioDevice(m_hDevice);
+	m_hDevice = 0;
 }
 
 // ----------------------------------------------------------------
@@ -119,7 +130,7 @@ void FAudioDriver_SDL::Uninstall()
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Start()
 {
-	SDL_PauseAudio(false);
+	SDL_PauseAudioDevice(m_hDevice, false);
 }
 
 // ----------------------------------------------------------------
@@ -128,7 +139,7 @@ void FAudioDriver_SDL::Start()
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Stop()
 {
-	SDL_PauseAudio(true);
+	SDL_PauseAudioDevice(m_hDevice, true);
 }
 
 // ----------------------------------------------------------------
@@ -137,7 +148,7 @@ void FAudioDriver_SDL::Stop()
 // ----------------------------------------------------------------
 bool FAudioDriver_SDL::IsStopped() const
 {
-	return SDL_GetAudioStatus() != SDL_AUDIO_PLAYING;
+	return SDL_GetAudioDeviceStatus(m_hDevice) != SDL_AUDIO_PLAYING;
 }
 
 // ----------------------------------------------------------------

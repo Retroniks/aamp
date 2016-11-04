@@ -99,6 +99,7 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 // ----------------------------------------------------------------
 bool FInputDriver_SDL::Install()
 {
+	// Init SDL input subsystem
 	SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
 
 	return true;
