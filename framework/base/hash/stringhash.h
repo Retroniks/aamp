@@ -19,6 +19,7 @@ public:
 	F_FORCEINLINE FStringHash() : m_Hash(F_HASH32_EMPTYSTRING) { }
 	F_FORCEINLINE FStringHash(uint32 Hash) { m_Hash = Hash; }
 	F_FORCEINLINE FStringHash(const FString& Str);
+	F_FORCEINLINE FStringHash(const FStaticString& Str);
 	template <int N> F_FORCEINLINE FStringHash(const char (&Str)[N]);
 
 	F_FORCEINLINE operator uint32 () { return m_Hash; }
@@ -43,6 +44,18 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 F_FORCEINLINE FStringHash::FStringHash(const FString& Str)
+{
+	m_Hash = FHash32(Str);
+#ifdef F_CONFIG_DEBUG
+	m_String = Str;
+#endif
+}
+
+// ----------------------------------------------------------------
+// Function:	FStringHash
+// Description: N/A
+// ----------------------------------------------------------------
+F_FORCEINLINE FStringHash::FStringHash(const FStaticString& Str)
 {
 	m_Hash = FHash32(Str);
 #ifdef F_CONFIG_DEBUG
