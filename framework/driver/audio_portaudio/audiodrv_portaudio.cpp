@@ -31,7 +31,7 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override;
+	virtual bool Install(FAudioFormat Format) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
@@ -86,7 +86,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
+bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 {
 	F_ASSERT2(Format == FAudioFormat::STEREO, "Only stereo format supported");
 
@@ -98,7 +98,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	int Status = Pa_Initialize();
 	if (Status != paNoError)
 	{
-		FLog::Error("[PortAudioDrv] Pa_Initialize failed with error '%s'\n", Pa_GetErrorText(Status));
+		FLog::Error("[PortAudioDrv] Pa_Initialize failed with error '%s'", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -111,13 +111,20 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	StreamParams.sampleFormat = paFloat32;
 	StreamParams.hostApiSpecificStreamInfo = nullptr;
 
+	// Check if we have a valid device
+	if (StreamParams.device == paNoDevice)
+	{
+		FLog::Error("[PortAudioDrv] No audio device available");
+		return false;
+	}
+
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(StreamParams.device);
-	StreamParams.suggestedLatency = SuggestedLatency > 0 ? SuggestedLatency / 1000.0 : pDeviceInfo->defaultLowOutputLatency;
+	StreamParams.suggestedLatency = 0.001f;//SuggestedLatency > 0 ? SuggestedLatency / 1000.0 : pDeviceInfo->defaultLowOutputLatency;
 
 	Status = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFrames, paDitherOff, PortAudioCallback, this);
 	if (Status != paNoError)
 	{
-		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error '%s'\n", Pa_GetErrorText(Status));
+		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error '%s'", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -129,7 +136,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format, int SuggestedLatency)
 	// Print stream information
 	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
-	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, (int)pStreamInfo->sampleRate, int(1000*pStreamInfo->outputLatency));
+	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
 	m_Mixer.Initialize(GetNumChannels(), FMath::RoundInt(pStreamInfo->sampleRate));

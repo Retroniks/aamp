@@ -24,7 +24,7 @@ public:
 	FAudioDriver_SDL();
 	virtual ~FAudioDriver_SDL();
 
-	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override;
+	virtual bool Install(FAudioFormat Format) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
@@ -76,7 +76,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_SDL::Install(FAudioFormat Format, int SuggestedLatency)
+bool FAudioDriver_SDL::Install(FAudioFormat Format)
 {
 	F_ASSERT2(Format == FAudioFormat::STEREO, "Only stereo format are supported.");
 

@@ -37,7 +37,7 @@ class FAudioDriver : public FDeviceDriver
 
 public:
 	// Install driver and start audio processing
-	virtual bool Install(FAudioFormat Format, int SuggestedLatency = 0) pure;
+	virtual bool Install(FAudioFormat Format) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
 	// Start audio processing
