@@ -365,7 +365,7 @@ bool FModulePlayerGUIApp::InitializeAudio()
 {
 	// Create audio driver
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO, 0))
+	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO))
 		return false;
 
 	// Create player

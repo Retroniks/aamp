@@ -52,7 +52,6 @@ enum
 	SWITCH_RECURSIVE,
 	SWITCH_NO_LOOP,
 	SWITCH_MONO,
-	SWITCH_LATENCY,
 	SWITCH_HEADROOM,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
@@ -66,7 +65,6 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 	{ 'r', "recursive",			"Collect files recursively", 0 },
 	{ 'n', "no-loop",			"Never loop looping modules", 0 },
 	{ 0,   "mono",				"Force mono mixing", 0 },
-	{ 0,   "latency",			"Audio latency hint in milliseconds", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
 	{ 0,   "headroom",			"Mixing headroom in dB (default 9 dB)", 0 },
 	{ 0,   "load-starred",		"Load starred songs", 0 },
 	{ 0,   "load-playlist",		"Load songs from text file", 0 },
@@ -226,10 +224,8 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	}
 
 	// Create audio driver
-	FString SuggestedLatency = "0";
-	m_CommandLine.GetSwitch(SWITCH_LATENCY, &SuggestedLatency);
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO, SuggestedLatency.ParseInt32()))
+	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO))
 	{
 		print("\rFailed to initialize audio device, exiting\n");
 		return false;
