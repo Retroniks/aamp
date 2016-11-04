@@ -275,13 +275,22 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 }
 
 // ----------------------------------------------------------------
-// Function:	Initialize
+// Function:	InitializeAudio
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer)
+void AMainFrame::InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer)
 {
 	m_pAudioDriver = pAudioDriver;
 	m_pPlayer = pPlayer;
+}
+
+// ----------------------------------------------------------------
+// Function:	ShutdownAudio
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::ShutdownAudio()
+{
+	Stop();
 }
 
 // ----------------------------------------------------------------
@@ -331,7 +340,8 @@ void AMainFrame::RefreshSongWidgets()
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
 
-	AddDetail("Path", m_LastSongPath.GetPtr());
+	AddDetail("Directory", m_LastSongPath.GetDirectories().GetPtr());
+	AddDetail("Filename", m_LastSongPath.GetFilename().GetPtr());
 	AddDetail("Size", FStringTools::FormatSizeAutomatic(FFileSystem::FileSize(m_LastSongPath)));
 	AddDetail("Date", FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED));
 	AddDetail("Format", m_Info.m_Format);
@@ -593,8 +603,10 @@ void AMainFrame::Stop()
 	SetItemPlaying(GetPlayingListItem(), false);
 
 	// Stop audio
-	m_pAudioDriver->Stop();
-	m_pPlayer->Stop();
+	if (m_pAudioDriver)
+		m_pAudioDriver->Stop();
+	if (m_pPlayer)
+		m_pPlayer->Stop();
 
 	// Clear song widgets
 	m_CommentWidget->SetText("");

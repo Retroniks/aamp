@@ -6,6 +6,7 @@ Unit:Using("../../framework/driver/base_sdl")
 Unit:Using("../../framework/driver/app_sdl")
 Unit:Using("../../framework/driver/input_sdl")
 Unit:Using("../../framework/driver/gpu_opengl_sdl")
+Unit:Using("../../framework/driver/audio_sdl")
 Unit:Using("../../framework/driver/audio_portaudio")
 
 function Unit:Init()

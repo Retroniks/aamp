@@ -37,6 +37,21 @@ sequential:
 },
 sequential:
 {
+	"Key": "API",
+	"DisplayName": "Audio API",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"PortAudio",
+			"SDL"
+		]
+	}
+},
+sequential:
+{
 	"Key": "Gain",
 	"Value": int "1",
 

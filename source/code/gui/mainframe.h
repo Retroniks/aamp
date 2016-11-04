@@ -39,7 +39,8 @@ public:
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
-	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
+	void InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
+	void ShutdownAudio();
 
 private:
 	void ClearFilter();

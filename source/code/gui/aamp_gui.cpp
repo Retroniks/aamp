@@ -16,8 +16,9 @@
 #include "aamp_gui.h"
 
 F_CLASS_LINK(FInputDriver_SDL);
-F_CLASS_LINK(FGpuContext_OpenGL_SDL);
+F_CLASS_LINK(FAudioDriver_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
+F_CLASS_LINK(FGpuContext_OpenGL_SDL);
 
 //#define AAMP_USE_GPU_THREAD
 
@@ -38,6 +39,8 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 	nullptr, 0,
 	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
+
+const FStaticString g_aAudioAPI[2] = { "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -61,13 +64,6 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
-	// Initialize audio
-	if (!InitializeAudio())
-	{
-		FLog::Error("Failed to initialize audio");
-		return false;
-	}
-
 	// Create user interface
 	{
 		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
@@ -86,7 +82,6 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 			return false;
 		}
 
-		m_MainFrame->Initialize(m_AudioDriver.GetPtr(), m_Player.GetPtr());
 		m_UserInterface->SetRootWidget(m_MainFrame);
 
 		LoadLayouts();
@@ -98,6 +93,16 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 		FLog::Error("Failed to load preferences");
 		return false;
 	}
+
+	// InitializeAudio audio
+	if (!InitializeAudio())
+	{
+		FLog::Error("Failed to initialize audio");
+		return false;
+	}
+
+	// Apply preferences
+	ApplyPreferences();
 
 	// Create main window
 	FWindowInfo MainWindowInfo;
@@ -282,13 +287,10 @@ bool FModulePlayerGUIApp::LoadPreferences()
 	m_Preferences.Join(m_DefaultPreferences);
 
 	// Verify version
-	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") == m_Preferences.ReturnPropertyValue<int>("VERSION", -1))
-	{
-		SavePreferences();
-		ApplyPreferences();
-	}
-	else
+	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") != m_Preferences.ReturnPropertyValue<int>("VERSION", -1))
 		RestorePreferences();
+	else
+		SavePreferences();
 
 	return true;
 }
@@ -313,6 +315,7 @@ void FModulePlayerGUIApp::ApplyPreferences()
 {
 	const fp32 aGain[3] = { -6.0f, -9.0f, -12.0f };
 
+	const auto iAPI = m_Preferences.ReturnPropertyValue<int>("API");
 	const auto iGain = m_Preferences.ReturnPropertyValue<int>("GAIN");
 	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
@@ -321,12 +324,20 @@ void FModulePlayerGUIApp::ApplyPreferences()
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MODSTEREOSEPARATION");
 
 	// Verify
-	if (iGain < 0 || iGain >= F_STATICARRAYLENGTH(aGain) ||
+	if (iAPI < 0 || iAPI >= F_STATICARRAYLENGTH(g_aAudioAPI) ||
+		iGain < 0 || iGain >= F_STATICARRAYLENGTH(aGain) ||
 		iLoopSong < 0 || iLoopSong >= 3 ||
 		ModStereoSeparation < 0 || ModStereoSeparation > 100)
-		return RestorePreferences();
+	{
+		RestorePreferences();
+		ApplyPreferences();
+		return;
+	}
 
 	// Apply
+	if (g_aAudioAPI[iAPI] != m_AudioDriver->GetClassName())
+		InitializeAudio();
+
 	m_Player->SetMono(bMono);
 	m_Player->SetLoopMode((FModuleLoopMode)iLoopSong);
 	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aGain[iGain]);
@@ -352,7 +363,6 @@ void FModulePlayerGUIApp::RestorePreferences()
 	m_Preferences = m_DefaultPreferences;
 
 	SavePreferences();
-	ApplyPreferences();
 
 	m_MainFrame->InvokeEvent("MainFrame:OnPreferencesRestored");
 }
@@ -363,13 +373,20 @@ void FModulePlayerGUIApp::RestorePreferences()
 // ----------------------------------------------------------------
 bool FModulePlayerGUIApp::InitializeAudio()
 {
+	m_MainFrame->ShutdownAudio();
+
 	// Create audio driver
-	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
+	const auto iAPI = m_Preferences.ReturnPropertyValue<int>("API");
+	m_AudioDriver = FClassFactory::Create(g_aAudioAPI[iAPI]);
 	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO))
 		return false;
 
 	// Create player
-	m_Player.Reset(new FModuleAudioPlayer);
+	if (!m_Player)
+		m_Player.Reset(new FModuleAudioPlayer);
+
+	// InitializeAudio mainframe
+	m_MainFrame->InitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr());
 
 	return true;
 }
