@@ -23,13 +23,13 @@ public:
 	// Construct a black color
 	FColor32() : m_R(0), m_G(0), m_B(0), m_A(0) { }
 	// Construct from a single value ranging from 0 to 1
-	FColor32(fp32 X) { m_R = m_G = m_B = m_A = F_COLOR_F2I(X); }
+	explicit FColor32(fp32 X) { m_R = m_G = m_B = m_A = F_COLOR_F2I(X); }
 	// Construct from four RGBA values ranging from 0 to 1
 	FColor32(fp32 R, fp32 G, fp32 B, fp32 A = 1.0f) : m_R(F_COLOR_F2I(R)), m_G(F_COLOR_F2I(G)), m_B(F_COLOR_F2I(B)), m_A(F_COLOR_F2I(A)) { }
 	// Construct from a single value ranging from 0 to 255
-	FColor32(uint8 c) : m_R(c), m_G(c), m_B(c), m_A(c) { }
+	explicit FColor32(uint8 c) : m_R(c), m_G(c), m_B(c), m_A(c) { }
 	// Construct from a single 32-bit value with 8-bits components in order RGBA
-	FColor32(uint32 c) : m_R(c>>24), m_G((c>>16)&0xFF), m_B((c>>8)&0xFF), m_A(c&0xFF) { }
+	explicit FColor32(uint32 c) : m_R(c>>24), m_G((c>>16)&0xFF), m_B((c>>8)&0xFF), m_A(c&0xFF) { }
 	// Construct from four RGBA values ranging from 0 to 255
 	FColor32(uint8 R, uint8 G, uint8 B, uint8 A = 255) : m_R(R), m_G(G), m_B(B), m_A(A) { }
 	// Construct from four RGBA values ranging from 0 to 255
@@ -115,15 +115,6 @@ public:
 	{
 		return FColor32(FClamp((int)m_R*c.m_R/255, 0, 255), FClamp((int)m_G*c.m_G/255, 0, 255),
 						FClamp((int)m_B*c.m_B/255, 0, 255), FClamp((int)m_A*c.m_A/255, 0, 255));
-	}
-
-	// operator *=
-	void operator *= (fp32 s)
-	{
-		m_R = (uint8)FClamp(int(m_R*s), 0, 255);
-		m_G = (uint8)FClamp(int(m_G*s), 0, 255);
-		m_B = (uint8)FClamp(int(m_B*s), 0, 255);
-		m_A = (uint8)FClamp(int(m_A*s), 0, 255);
 	}
 
 	// operator *=
