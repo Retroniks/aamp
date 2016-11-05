@@ -24,6 +24,9 @@ public:
 	void LogError(const FString&);
 
 protected:
+	static int CountLineBreaks(const char* pString, int nLength);
+
+protected:
 	FString m_Source;
 	FString m_SourceName;
 	char* m_pCursor;

@@ -29,9 +29,9 @@ next:
 	re2c:indent:top				= 1;
 
 	"//".*						{ goto next; }
-	"/*"[^*/]*"*/"				{ goto next; }
-	[ \t\r\f]					{ goto next; }
+	"/*"[^*/]*"*/"				{ m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken)); goto next; }
 	[\n]						{ m_LineNumber++; goto next; }
+	[ \t\r\f]					{ goto next; }
 	"["[^\]]+"]"				{
 		rTokenString = FString(pToken + 1, int(m_pCursor - pToken) - 2);
 		return TOKEN_SECTION;

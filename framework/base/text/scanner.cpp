@@ -32,3 +32,18 @@ void FScanner::LogError(const FString& Message)
 {
 	FLog::FatalError("%s(%i) : error : %s", m_SourceName.GetPtr(), m_LineNumber, Message.GetPtr());
 }
+
+// ----------------------------------------------------------------
+// Function:	CountLineBreaks
+// Description: N/A
+// ----------------------------------------------------------------
+int FScanner::CountLineBreaks(const char* pString, int nLength)
+{
+	int nLineBreaks = 0;
+	for (int i = 0; i < nLength; i++)
+	{
+		if (pString[i] == '\n')
+			++nLineBreaks;
+	}
+	return nLineBreaks;
+}

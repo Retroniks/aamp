@@ -29,9 +29,9 @@ next:
 	re2c:indent:top				= 1;
 
 	"//".*						{ goto next; }
-	"/*"[^*/]*"*/"				{ goto next; }
-	[ \t\r\f]					{ goto next; }
+	"/*"[^*/]*"*/"				{ m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken)); goto next; }
 	[\n]						{ m_LineNumber++; goto next; }
+	[ \t\r\f]					{ goto next; }
 	":"							{ rTokenString = ":"; return TOKEN_COLON; }
 	","							{ rTokenString = ","; return TOKEN_COMMA; }
 	"{"							{ rTokenString = "{"; return TOKEN_MAP_BEGIN; }
