@@ -46,3 +46,4 @@ F_CLASS_LINK(FTabLayout);
 F_CLASS_LINK(FTextBox);
 F_CLASS_LINK(FTreeWidget);
 F_CLASS_LINK(FSplitLayoutVertical);
+F_CLASS_LINK(FWidget_Brush);

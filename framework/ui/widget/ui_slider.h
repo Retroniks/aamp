@@ -9,7 +9,6 @@
 #include <framework/base/container/string.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_widget.h>
-#include <framework/ui/ui_event.h>
 
 // ----------------------------------------------------------------
 // Class:		FSlider
