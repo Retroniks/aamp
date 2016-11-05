@@ -19,14 +19,16 @@
 #include "mainframe.h"
 
 // ----------------------------------------------------------------
-// Class:		FModulePlayerGUIApp
+// Class:		AModulePlayerGUIApp
 // Description: N/A
 // ----------------------------------------------------------------
-class FModulePlayerGUIApp : public FApplication, public FWindowCallbacks
+class AModulePlayerGUIApp : public FApplication, public FWindowCallbacks
 {
-	F_CLASS_DECLARE(FModulePlayerGUIApp, FApplication);
+	F_CLASS_DECLARE(AModulePlayerGUIApp, FApplication);
 
 public:
+	AModulePlayerGUIApp() : m_Volume(1.0f) { }
+
 	virtual bool Initialize(int nArgs, const char** ppArgs) override;
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
@@ -39,17 +41,17 @@ public:
 	virtual void OnDropFile(FWindow*, const FPath& File) override;
 	virtual void OnDropText(FWindow*, const FString& Text) override;
 
-	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
-
+	void SetVolume(fp32 Volume) { m_Volume = Volume; ApplyVolume(); }
 	void SetPreferences(const FPropertyMapStringKey&);
 	const FPropertyMapStringKey& GetPreferences() const { return m_Preferences; }
 	const FPropertyMapStringKey& GetPreferencesTemplate() const { return m_PreferencesTemplate; }
 	const FModulePreferences& GetModulePreferences() const { return m_ModulePreferences; }
 
-	static FModulePlayerGUIApp& GetInstance();
+	static AModulePlayerGUIApp& GetInstance();
 
 private:
 	bool InitializeAudio();
+	void ApplyVolume();
 
 	bool LoadPreferences();
 	void SavePreferences();
@@ -59,6 +61,8 @@ private:
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
+
+	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
 
 private:
 	FSharedPtr<FWindow> m_MainWindow;
@@ -77,4 +81,6 @@ private:
 	FPropertyMapStringKey m_Preferences;
 	FPropertyMapStringKey m_DefaultPreferences;
 	FPropertyMapStringKey m_PreferencesTemplate;
+
+	fp32 m_Volume;
 };

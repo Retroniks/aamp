@@ -8,11 +8,13 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/layout/ui_filllayout.h>
+#include <framework/ui/widget/ui_slider.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include "../common/playlist.h"
 
 class FLabel;
+class FSlider;
 class FTextBox;
 class FListView;
 class FPopupWindow;
@@ -20,6 +22,7 @@ class FSelectableWidgetGroup;
 class AChannelView;
 class AFilterTextBox;
 class APlaylistSongWidget;
+class AModulePlayerGUIApp;
 
 // ----------------------------------------------------------------
 // Class:		AMainFrame
@@ -39,6 +42,7 @@ public:
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
+	void Initialize(AModulePlayerGUIApp* pApp);
 	void InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
 	void ShutdownAudio();
 
@@ -83,9 +87,11 @@ private:
 	bool Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnPreferencesRestored(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_OnDropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
+	AModulePlayerGUIApp* m_pApp;
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
@@ -97,6 +103,7 @@ private:
 	FSharedPtr<FListView> m_PlaylistWidget;
 	FSharedPtr<FListView> m_DetailsWidget;
 	FSharedPtr<FListView> m_InstrumentsWidget;
+	FSharedPtr<FSlider> m_VolumeWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
 

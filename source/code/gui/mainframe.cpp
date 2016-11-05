@@ -130,6 +130,7 @@ private:
 // ----------------------------------------------------------------
 AMainFrame::AMainFrame()
 {
+	m_pApp = nullptr;
 	m_pAudioDriver = nullptr;
 	m_pPlayer = nullptr;
 
@@ -157,7 +158,8 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
 	m_EventHandler.Register("MainFrame:OnPreferencesCreated", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesCreated>(this), true);
 	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
-	m_EventHandler.Register("MainFrame:OnDropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDropFile>(this), true);
+	m_EventHandler.Register("MainFrame:DropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_DropFile>(this), true);
+	m_EventHandler.Register("MainFrame:ChangeVolume", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangeVolume>(this), true);
 }
 
 // ----------------------------------------------------------------
@@ -186,6 +188,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_PlaylistWidget = FindChild("MainFrame.Playlist");
 	m_DetailsWidget = FindChild("MainFrame.Details");
 	m_CommentWidget = FindChild("MainFrame.Comment");
+	m_VolumeWidget = FindChild("MainFrame.VolumeSlider");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
 
 	FSharedPtr<FButton> PlayButton = FindChild("MainFrame.Play");
@@ -228,7 +231,7 @@ void AMainFrame::Update(const FStepInfo&)
 // ----------------------------------------------------------------
 bool AMainFrame::OnSystemDropFile(const FPath& Path)
 {
-	InvokeEvent("MainFrame:OnDropFile", new FWidgetEvent_Parameter<FPath>(Path));
+	InvokeEvent("MainFrame:DropFile", new FWidgetEvent_Parameter<FPath>(Path));
 	return true;
 }
 
@@ -272,6 +275,15 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Initialize
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
+{
+	m_pApp = pApp;
 }
 
 // ----------------------------------------------------------------
@@ -564,7 +576,7 @@ void AMainFrame::Play(bool bScrollTo)
 {
 	F_ASSERT(!m_bPlaying);
 
-	const auto ModulePreferences = FModulePlayerGUIApp::GetInstance().GetModulePreferences();
+	const auto ModulePreferences = m_pApp->GetModulePreferences();
 	const int iPlaying = m_Playlist.GetPlaying();
 
 	m_LastSongPath = m_Playlist.GetSong(iPlaying);
@@ -661,7 +673,7 @@ void AMainFrame::Next()
 			{
 				Play(true);
 			}
-			else if (FModulePlayerGUIApp::GetInstance().GetPreferences().ReturnPropertyValue<bool>("LOOPPLAYLIST"))
+			else if (m_pApp->GetPreferences().ReturnPropertyValue<bool>("LOOPPLAYLIST"))
 			{
 				m_Playlist.SetPlaying(0);
 				Play(true);
@@ -871,7 +883,6 @@ bool AMainFrame::Event_FilterType(FUserInterface* pUI, const FSharedPtr<FWidgetE
 {
 	const FSharedPtr<FWidgetEvent_Input> EventInput = Event;
 	const FInputEvent& InputEvent = EventInput->GetInputEvent();
-
 	const FString& Filter = m_PlaylistFilterWidget->GetText();
 
 	if (Filter != m_Playlist.GetFilter())
@@ -1014,11 +1025,23 @@ bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* pUI, const FSharedP
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_OnDropFile
+// Function:	Event_DropFile
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_OnDropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	OpenPath(FSafeCast<FWidgetEvent_Parameter<FPath>>(Event)->GetParameter());
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_ChangeVolume
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const fp32 Volume = FSafeCast<FWidgetEvent_Parameter<fp32>>(Event)->GetParameter();
+	m_pApp->SetVolume(Volume);
+
 	return true;
 }

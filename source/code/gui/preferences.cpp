@@ -22,7 +22,7 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 
 	m_EventHandler.Register("Preferences:Changed", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_PropertyChanged>(this));
 
-	const auto& App = FModulePlayerGUIApp::GetInstance();
+	const auto& App = AModulePlayerGUIApp::GetInstance();
 
 	FSharedPtr<FPropertyGrid> PreferencesWidget = FindChild("Menu.Preferences.PropertyGrid");
 	PreferencesWidget->Create(App.GetPreferencesTemplate(), App.GetPreferences());
@@ -38,7 +38,7 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 bool APreferences::Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FPropertyGrid> PropertyGrid = Event->GetSource();
-	FModulePlayerGUIApp::GetInstance().SetPreferences(PropertyGrid->GetFinalProperties());
+	AModulePlayerGUIApp::GetInstance().SetPreferences(PropertyGrid->GetFinalProperties());
 
 	return true;
 }

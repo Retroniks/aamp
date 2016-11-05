@@ -92,6 +92,26 @@ sequential:
 					},
 					sequential:
 					{
+						"Class": "FSplitLayoutHorizontal",
+						"SplitPosition": "first",
+						"Style": "MainFrame.VolumeGroup",
+
+						sequential:
+						{
+							"Class": "FWidget_Brush",
+							"Style": "MainFrame.VolumeIcon"
+						},
+						sequential:
+						{
+							"Class": "FSlider",
+							"Style": "MainFrame.VolumeSlider",
+							"Name": "MainFrame.VolumeSlider",
+							"Event": "MainFrame:ChangeVolume",
+							"Value": float "1.0"
+						}
+					},
+					sequential:
+					{
 						"Class": "FGridLayout",
 						"LayoutRows": int "1",
 						"LayoutColumns": int "6",

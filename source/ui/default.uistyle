@@ -265,7 +265,7 @@
 	},
 	"MainFrame.MenuBar":
 	{
-		"Margin": vec4 "0, 0, 0, 4"
+		"Margin": "0, 0, 0, 4"
 	},
 	"MainFrame.VerticalSplit":
 	{
@@ -277,15 +277,28 @@
 	},
 	"MainFrame.PlaylistLayout":
 	{
-		"Margin": vec4 "0, 0, 4, 0"
+		"Margin": "0, 0, 4, 0"
 	},
 	"MainFrame.Playlist":
 	{
-		"FixedWidth": int "250"
+		"FixedWidth": int "250",
+		"Margin": "0, 0, 0, 4"
 	},
 	"MainFrame.PlaylistFilter":
 	{
-		"Margin": vec2 "0, 4"
+		"Margin": "0, 0, 0, 2"
+	},
+	"MainFrame.VolumeGroup":
+	{
+		"Margin": "0, 0, 0, 2"
+	},
+	"MainFrame.VolumeIcon":
+	{
+		"Brush": "Icon.Playing"
+	},
+	"MainFrame.VolumeSlider":
+	{
+		"FixedHeight": int "18"
 	},
 	"MainFrame.InstrumentName":
 	{

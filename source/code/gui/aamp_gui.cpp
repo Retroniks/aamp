@@ -10,6 +10,7 @@
 #include <framework/gpu/gpu_command.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_propertygrid.h>
+#include <framework/audio/audioutil.h>
 #include <framework/audio/mixer/mixer.h>
 #include "../common/common.h"
 #include "channelview.h"
@@ -41,12 +42,13 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 };
 
 const FStaticString g_aAudioAPI[2] = { "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
+const fp32 g_aHeadroomdB[3] = { 6.0f, 9.0f, 12.0f };
 
 // ----------------------------------------------------------------
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
+bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 {
 	if (!LSuperClass::Initialize(nArgs, ppArgs))
 		return false;
@@ -82,6 +84,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 			return false;
 		}
 
+		m_MainFrame->Initialize(this);
 		m_UserInterface->SetRootWidget(m_MainFrame);
 
 		LoadLayouts();
@@ -141,7 +144,7 @@ bool FModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 // Function:	Finalize
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::Finalize()
+void AModulePlayerGUIApp::Finalize()
 {
 	LSuperClass::Finalize();
 
@@ -163,7 +166,7 @@ void FModulePlayerGUIApp::Finalize()
 // Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
+void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 {
 	LSuperClass::Update(StepInfo);
 
@@ -178,7 +181,7 @@ void FModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 // Function:	Render
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
+void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 {
 	FGpuContext* pGpuContext = pWindow->GetGpuContext();
 
@@ -223,7 +226,7 @@ void FModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 // Function:	OnInputEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
+void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
 	m_UserInterface->HandleInputEvent(InputState, InputEvent);
 }
@@ -232,7 +235,7 @@ void FModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // Function:	OnExposed
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::OnExposed(FWindow*)
+void AModulePlayerGUIApp::OnExposed(FWindow*)
 {
 	m_UserInterface->RepaintAll();
 }
@@ -241,7 +244,7 @@ void FModulePlayerGUIApp::OnExposed(FWindow*)
 // Function:	OnDropFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
+void AModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
 {
 	m_UserInterface->HandleSystemDropFile(File);
 }
@@ -250,7 +253,7 @@ void FModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
 // Function:	OnDropText
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
+void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 {
 	m_UserInterface->HandleSystemDropText(Text);
 }
@@ -259,7 +262,7 @@ void FModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 // Function:	SetPreferences
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preferences)
+void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preferences)
 {
 	m_Preferences = Preferences;
 
@@ -271,7 +274,7 @@ void FModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 // Function:	LoadPreferences
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModulePlayerGUIApp::LoadPreferences()
+bool AModulePlayerGUIApp::LoadPreferences()
 {
 	// Read template
 	if (!FPropertyUtil::ParseText(ResolvePath("ui/preferences_template.upf"), m_PreferencesTemplate))
@@ -299,7 +302,7 @@ bool FModulePlayerGUIApp::LoadPreferences()
 // Function:	SavePreferences
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::SavePreferences()
+void AModulePlayerGUIApp::SavePreferences()
 {
 	if (!FFileSystem::FileExist(AAMP_PREFERENCES_FILE))
 		m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
@@ -311,21 +314,19 @@ void FModulePlayerGUIApp::SavePreferences()
 // Function:	ApplyPreferences
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::ApplyPreferences()
+void AModulePlayerGUIApp::ApplyPreferences()
 {
-	const fp32 aGain[3] = { -6.0f, -9.0f, -12.0f };
-
 	const auto iAPI = m_Preferences.ReturnPropertyValue<int>("API");
-	const auto iGain = m_Preferences.ReturnPropertyValue<int>("GAIN");
 	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
+	const auto iHeadroom = m_Preferences.ReturnPropertyValue<int>("HEADROOM");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MODFREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MODSTEREOSEPARATION");
 
 	// Verify
 	if (iAPI < 0 || iAPI >= F_STATICARRAYLENGTH(g_aAudioAPI) ||
-		iGain < 0 || iGain >= F_STATICARRAYLENGTH(aGain) ||
+		iHeadroom < 0 || iHeadroom >= F_STATICARRAYLENGTH(g_aHeadroomdB) ||
 		iLoopSong < 0 || iLoopSong >= 3 ||
 		ModStereoSeparation < 0 || ModStereoSeparation > 100)
 	{
@@ -338,9 +339,10 @@ void FModulePlayerGUIApp::ApplyPreferences()
 	if (g_aAudioAPI[iAPI] != m_AudioDriver->GetClassName())
 		InitializeAudio();
 
+	ApplyVolume();
+
 	m_Player->SetMono(bMono);
 	m_Player->SetLoopMode((FModuleLoopMode)iLoopSong);
-	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(aGain[iGain]);
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
@@ -358,7 +360,7 @@ void FModulePlayerGUIApp::ApplyPreferences()
 // Function:	RestorePreferences
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::RestorePreferences()
+void AModulePlayerGUIApp::RestorePreferences()
 {
 	m_Preferences = m_DefaultPreferences;
 
@@ -371,7 +373,7 @@ void FModulePlayerGUIApp::RestorePreferences()
 // Function:	InitializeAudio
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModulePlayerGUIApp::InitializeAudio()
+bool AModulePlayerGUIApp::InitializeAudio()
 {
 	m_MainFrame->ShutdownAudio();
 
@@ -388,14 +390,30 @@ bool FModulePlayerGUIApp::InitializeAudio()
 	// InitializeAudio mainframe
 	m_MainFrame->InitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr());
 
+	ApplyVolume();
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyVolume
+// Description: N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::ApplyVolume()
+{
+	const auto iHeadroom = m_Preferences.ReturnPropertyValue<int>("HEADROOM");
+	const fp32 HeadroomLinear = FAudioUtil::ConvertdB2Linear(-g_aHeadroomdB[iHeadroom]);
+	const fp32 VolumeLinear = FMath::Square(m_Volume) * HeadroomLinear;
+	const fp32 VolumedB = FAudioUtil::ConvertLinear2dB(VolumeLinear);
+
+	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(VolumedB);
 }
 
 // ----------------------------------------------------------------
 // Function:	LoadLayouts
 // Description: N/A
 // ----------------------------------------------------------------
-void FModulePlayerGUIApp::LoadLayouts()
+void AModulePlayerGUIApp::LoadLayouts()
 {
 	const FPath Path = FPath::ConstructFilename(ResolvePath("ui/layout/persistent/*.ui"));
 
@@ -410,7 +428,7 @@ void FModulePlayerGUIApp::LoadLayouts()
 // Function:	LoadBitmap
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
+bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 {
 	return rBitmap.Read(ResolvePath(Filename));
 }
@@ -419,7 +437,7 @@ bool FModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 // Function:	LoadTypeFace
 // Description: N/A
 // ----------------------------------------------------------------
-FSharedPtr<const FTypeFace> FModulePlayerGUIApp::LoadTypeFace(const FString& Name)
+FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Name)
 {
 	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
 	FBlockFileReader File(ResolvePath(Name));
@@ -433,9 +451,9 @@ FSharedPtr<const FTypeFace> FModulePlayerGUIApp::LoadTypeFace(const FString& Nam
 // Function:	GetInstance
 // Description: N/A
 // ----------------------------------------------------------------
-FModulePlayerGUIApp& FModulePlayerGUIApp::GetInstance()
+AModulePlayerGUIApp& AModulePlayerGUIApp::GetInstance()
 {
-	static FModulePlayerGUIApp App;
+	static AModulePlayerGUIApp App;
 	return App;
 }
 
@@ -445,5 +463,5 @@ FModulePlayerGUIApp& FModulePlayerGUIApp::GetInstance()
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	return FModulePlayerGUIApp::GetInstance().Main(nArgs, ppArgs);
+	return AModulePlayerGUIApp::GetInstance().Main(nArgs, ppArgs);
 }
