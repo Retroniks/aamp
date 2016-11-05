@@ -61,7 +61,7 @@ public:
 	// Callback when a property is changed
 	virtual void OnPropertyChanged();
 	// Returns true if the value widget is expanded across the entire property field
-	virtual bool GetExpandedView(FTimestamp& rTimestamp) const { return false; }
+	virtual bool GetExpandedView(FTime& rTimeSinceExpand) const { return false; }
 	// Returns the widget used for editing or displaying the property value
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 
@@ -144,7 +144,7 @@ public:
 	// Returns the text box
 	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 	// Returns true the value widget is expanded across the entire property field
-	virtual bool GetExpandedView(FTimestamp& rTimestamp) const override;
+	virtual bool GetExpandedView(FTime& rTimeSinceExpand) const override;
 
 private:
 	// Callback when a property is changed
@@ -159,7 +159,7 @@ private:
 	// Editable property value
 	FSharedPtr<FTextBox> m_TextBox;
 	// Timestamp when m_bExpandedView was changed
-	FTimestamp m_ExpandTimestamp;
+	FTimestamp m_ExpandStartTime;
 	// If true the value widget is expanded across the entire property field
 	bool m_bExpandedView;
 };

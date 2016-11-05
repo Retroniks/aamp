@@ -218,27 +218,20 @@ void FPropertyWidget::GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const
 // ----------------------------------------------------------------
 bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
-	FTimestamp ExpandTimestamp = FTime::ms_Origin;
-	const bool bExpandedView = GetExpandedView(ExpandTimestamp);
-
-	int KeyWidth = Rect.GetWidth() / 2;
+	FTime TimeSinceExpand;
 	fp32 AnimTime = 1.0f;
+	int KeyWidth = Rect.GetWidth() / 2;
 
-	if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
+	if (GetExpandedView(TimeSinceExpand))
 	{
-		const FStyle& Style = GetStyle(pStyleSheet);
-		const FTime TimeSinceExpand = ExpandTimestamp;
-
-		AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceExpand);
-
-		if (bExpandedView)
+		if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
+		{
+			const FStyle& Style = GetStyle(pStyleSheet);
+			AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceExpand);
 			KeyWidth = FMath::RoundInt(KeyWidth * (1.0f - AnimTime));
+		}
 		else
-			KeyWidth = FMath::RoundInt(KeyWidth * AnimTime);
-	}
-	else if (bExpandedView)
-	{
-		KeyWidth = 0;
+			KeyWidth = 0;
 	}
 
 	rKeyRect = Rect;
@@ -433,7 +426,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 	if (!m_bExpandedView && bExpand)
 	{
 		m_bExpandedView = true;
-		m_ExpandTimestamp.Snapshot();
+		m_ExpandStartTime.Snapshot();
 		Rearrange();
 	}
 
@@ -450,7 +443,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPt
 	if (m_TextBox->GetTextClippedLastPaint())
 	{
 		m_bExpandedView = true;
-		m_ExpandTimestamp.Snapshot();
+		m_ExpandStartTime.Snapshot();
 		Rearrange();
 	}
 	return true;
@@ -466,7 +459,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 	if (m_bExpandedView)
 	{
 		m_bExpandedView = false;
-		m_ExpandTimestamp.Snapshot();
+		m_ExpandStartTime.Snapshot();
 		Rearrange();
 	}
 	return true;
@@ -476,9 +469,9 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 // Function:	GetExpandedView
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetTextBox::GetExpandedView(FTimestamp& rTimestamp) const
+bool FPropertyWidgetTextBox::GetExpandedView(FTime& rTimeSinceExpand) const
 {
-	rTimestamp = m_ExpandTimestamp;
+	rTimeSinceExpand = m_ExpandStartTime.GetTimeSince();
 	return m_bExpandedView;
 }
 

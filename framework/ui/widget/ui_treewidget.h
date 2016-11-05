@@ -37,7 +37,7 @@ public:
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed
-	FTime GetTimeSinceStateChange() const { return (FTime)m_ChangedTimestamp; }
+	FTime GetTimeSinceStateChange() const { return m_ChangedTimestamp.GetTimeSince(); }
 
 private:
 	FTreeWidget* m_pTreeWidget;

@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/ui/layout/ui_filllayout.h>
+#include <framework/ui/ui_widget.h>
 
 // ----------------------------------------------------------------
 // Class:		FSeparatorVertical
@@ -16,7 +16,6 @@ class FSeparatorVertical : public FWidget
 {
 	F_CLASS_DECLARE(FSeparatorVertical, FWidget);
 
-public:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 };

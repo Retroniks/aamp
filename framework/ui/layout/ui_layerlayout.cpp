@@ -32,7 +32,7 @@ void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 
 	if (bAnimateEnabled && Style.m_Animation.IsSet(FStyle::ANIMATION_FADE))
 	{
-		const FTime TimeSinceOpen = m_AddedTime;
+		const FTime TimeSinceOpen = m_AddedTime.GetTimeSince();
 		if (TimeSinceOpen < Style.m_AnimDuration && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
 			Color.SetAlphaF32(fp32(TimeSinceOpen) / Style.m_AnimDuration);
@@ -100,7 +100,7 @@ bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& La
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	if (bAnimateEnabled && Style.m_Animation.IsAnySet(FStyle::ANIMATION_WIDTH | FStyle::ANIMATION_HEIGHT))
 	{
-		const FTime TimeSinceOpen = m_AddedTime;
+		const FTime TimeSinceOpen = m_AddedTime.GetTimeSince();
 		AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceOpen);
 
 		if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))

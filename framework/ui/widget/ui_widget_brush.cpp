@@ -10,6 +10,30 @@
 F_CLASS_REGISTER(FWidget_Brush);
 
 // ----------------------------------------------------------------
+// Function:	Paint
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidget_Brush::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	const FStyle& Style = GetStyle(pStyleSheet);
+	if (Style.m_BrushName)
+		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect, m_Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetColor
+// Description: N/A
+// ----------------------------------------------------------------
+void FWidget_Brush::SetColor(const FColor32& Color)
+{
+	if (m_Color != Color)
+	{
+		m_Color = Color;
+		Repaint();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------

@@ -47,7 +47,7 @@ public:
 	// Create timestamp from current time
 	void Snapshot();
 	// Returns elapsed time since the last snapshot
-	operator FTime () const;
+	FTime GetTimeSince() const;
 
 private:
 	FTime m_Time;

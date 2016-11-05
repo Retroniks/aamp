@@ -19,10 +19,10 @@ void FTimestamp::Snapshot()
 }
 
 // ----------------------------------------------------------------
-// Function:	operator FTime
+// Function:	GetTimeSince
 // Description: N/A
 // ----------------------------------------------------------------
-FTimestamp::operator FTime () const
+FTime FTimestamp::GetTimeSince() const
 {
 	return FSystem::GetTime() - m_Time;
 }
