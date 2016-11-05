@@ -140,10 +140,9 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(Type
 bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 {
 	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
-	const uint32 iGlyph = FT_Get_Char_Index(FTFace, Char);
 
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
-	FT_VERIFY( FT_Load_Glyph(FTFace, iGlyph, FT_LOAD_RENDER) );
+	FT_VERIFY( FT_Load_Char(FTFace, Char, FT_LOAD_RENDER) );
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
 
