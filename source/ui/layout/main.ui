@@ -99,7 +99,8 @@ sequential:
 						sequential:
 						{
 							"Class": "FWidget_Brush",
-							"Style": "MainFrame.VolumeIcon"
+							"Style": "MainFrame.VolumeIcon",
+							"Name": "MainFrame.VolumeIcon"
 						},
 						sequential:
 						{

@@ -27,22 +27,6 @@ sequential:
 },
 sequential:
 {
-	"Key": "Visualization",
-	"Value": int "1",
-
-	"Widget":
-	{
-		"Type": "ComboBox",
-		"Values": [
-			"Off",
-			"RMS",
-			"RMS + Peak",
-			"Stripe"
-		]
-	}
-},
-sequential:
-{
 	"Key": "API",
 	"DisplayName": "Audio API",
 	"Value": int "0",
@@ -58,16 +42,17 @@ sequential:
 },
 sequential:
 {
-	"Key": "Headroom",
+	"Key": "Visualization",
 	"Value": int "1",
 
 	"Widget":
 	{
 		"Type": "ComboBox",
 		"Values": [
-			"6 dB",
-			"9 dB",
-			"12 dB"
+			"Off",
+			"RMS",
+			"RMS + Peak",
+			"Stripe"
 		]
 	}
 },
@@ -101,7 +86,7 @@ sequential:
 // MOD
 sequential:
 {
-	"Key": "MOD format"
+	"Key": "Amiga MOD"
 },
 sequential:
 {

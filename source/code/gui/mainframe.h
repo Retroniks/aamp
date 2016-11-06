@@ -8,7 +8,6 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/layout/ui_filllayout.h>
-#include <framework/ui/widget/ui_slider.h>
 #include <framework/audio/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include "../common/playlist.h"
@@ -18,6 +17,7 @@ class FSlider;
 class FTextBox;
 class FListView;
 class FPopupWindow;
+class FWidget_Brush;
 class FSelectableWidgetGroup;
 class AChannelView;
 class AFilterTextBox;
@@ -37,7 +37,8 @@ public:
 	~AMainFrame();
 
 	virtual bool Setup(const FPropertyMapStringKey&) override;
-	virtual void Update(const FStepInfo&);
+	virtual void Update(const FStepInfo&) override;
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	virtual bool OnSystemDropFile(const FPath&) override;
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
@@ -45,6 +46,8 @@ public:
 	void Initialize(AModulePlayerGUIApp* pApp);
 	void InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
 	void ShutdownAudio();
+
+	void NotifyClipping() { m_LastClipTime.Snapshot(); }
 
 private:
 	void ClearFilter();
@@ -104,6 +107,7 @@ private:
 	FSharedPtr<FListView> m_DetailsWidget;
 	FSharedPtr<FListView> m_InstrumentsWidget;
 	FSharedPtr<FSlider> m_VolumeWidget;
+	FSharedPtr<FWidget_Brush> m_VolumeIconWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
 
@@ -111,6 +115,7 @@ private:
 	FModuleAudioPlayer* m_pPlayer;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
+	FTimestamp m_LastClipTime;
 
 	FMutex m_OpenMutex;
 

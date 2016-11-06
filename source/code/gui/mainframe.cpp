@@ -15,6 +15,8 @@
 #include <framework/ui/widget/ui_textbox.h>
 #include <framework/ui/widget/ui_listview.h>
 #include <framework/ui/widget/ui_listwidgets.h>
+#include <framework/ui/widget/ui_slider.h>
+#include <framework/ui/widget/ui_widget_brush.h>
 #include <framework/ui/extended/ui_messagebox.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
@@ -184,6 +186,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
 	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
+	m_VolumeIconWidget = FindChild("MainFrame.VolumeIcon");
 	m_ModuleNameWidget = FindChild("MainFrame.ModuleName");
 	m_PlaylistWidget = FindChild("MainFrame.Playlist");
 	m_DetailsWidget = FindChild("MainFrame.Details");
@@ -223,6 +226,25 @@ void AMainFrame::Update(const FStepInfo&)
 			FlowState.GetSpeed(), FlowState.GetTempo()
 		));
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Paint
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+{
+	const fp32 TimeSinceLastClip = (fp32)m_LastClipTime.GetTimeSince();
+	if (TimeSinceLastClip < 1.0f)
+	{
+		FColor32 ClipColor = pStyleSheet->GetColor("CLIPWARNING");
+		ClipColor = ClipColor + (F_COLOR_WHITE - ClipColor) * FColor32(TimeSinceLastClip);
+		m_VolumeIconWidget->SetColor(ClipColor);
+	}
+	else
+		m_VolumeIconWidget->SetColor(F_COLOR_WHITE);
+
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 }
 
 // ----------------------------------------------------------------

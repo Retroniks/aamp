@@ -42,7 +42,24 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 };
 
 const FStaticString g_aAudioAPI[2] = { "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
-const fp32 g_aHeadroomdB[3] = { 6.0f, 9.0f, 12.0f };
+
+// ----------------------------------------------------------------
+// Function:	AModulePlayerGUIApp
+// Description: N/A
+// ----------------------------------------------------------------
+AModulePlayerGUIApp::AModulePlayerGUIApp()
+{
+	m_Volume = 1.0f; // Linear
+	m_GainReduction = -10.0f; // dB
+}
+
+// ----------------------------------------------------------------
+// Function:	~AModulePlayerGUIApp
+// Description: N/A
+// ----------------------------------------------------------------
+AModulePlayerGUIApp::~AModulePlayerGUIApp()
+{
+}
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -97,7 +114,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 		return false;
 	}
 
-	// InitializeAudio audio
+	// Initialize audio
 	if (!InitializeAudio())
 	{
 		FLog::Error("Failed to initialize audio");
@@ -128,7 +145,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
-	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(256), F_KIBIBYTES(128), F_KIBIBYTES(64), F_KIBIBYTES(16), nullptr);
+	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(256), F_KIBIBYTES(128), F_KIBIBYTES(64), F_KIBIBYTES(32), nullptr);
 	m_RenderContext->DeclarePass(0, "UI", 512, false);
 
 	// Create render thread
@@ -173,8 +190,12 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
 	SetMaxFPS(bFocus ? 65 : 35);
 
-	//FProcessInfo ProcessInfo = FSystem::GetProcessInfo();
-	//FLog::Print("CPU: %i%%, Mem: %iK\n", ProcessInfo.m_CPUUsage, ProcessInfo.m_MemoryUsageKB);
+	if (m_AudioDriver->GetMixer().CheckClipStatus())
+	{
+		m_MainFrame->NotifyClipping();
+		m_GainReduction -= 0.25f;
+		ApplyVolume();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -319,14 +340,12 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	const auto iAPI = m_Preferences.ReturnPropertyValue<int>("API");
 	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
-	const auto iHeadroom = m_Preferences.ReturnPropertyValue<int>("HEADROOM");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MODFREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MODSTEREOSEPARATION");
 
 	// Verify
 	if (iAPI < 0 || iAPI >= F_STATICARRAYLENGTH(g_aAudioAPI) ||
-		iHeadroom < 0 || iHeadroom >= F_STATICARRAYLENGTH(g_aHeadroomdB) ||
 		iLoopSong < 0 || iLoopSong >= 3 ||
 		ModStereoSeparation < 0 || ModStereoSeparation > 100)
 	{
@@ -383,6 +402,9 @@ bool AModulePlayerGUIApp::InitializeAudio()
 	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO))
 		return false;
 
+	// Enable clip detection
+	m_AudioDriver->GetMixer().SetClipDetection(true);
+
 	// Create player
 	if (!m_Player)
 		m_Player.Reset(new FModuleAudioPlayer);
@@ -401,12 +423,11 @@ bool AModulePlayerGUIApp::InitializeAudio()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyVolume()
 {
-	const auto iHeadroom = m_Preferences.ReturnPropertyValue<int>("HEADROOM");
-	const fp32 HeadroomLinear = FAudioUtil::ConvertdB2Linear(-g_aHeadroomdB[iHeadroom]);
-	const fp32 VolumeLinear = FMath::Square(m_Volume) * HeadroomLinear;
-	const fp32 VolumedB = FAudioUtil::ConvertLinear2dB(VolumeLinear);
+	const fp32 MaxVolume = FAudioUtil::ConvertdB2Linear(m_GainReduction);
+	const fp32 Volume = FMath::Square(m_Volume) * MaxVolume;
+	const fp32 Gain = FAudioUtil::ConvertLinear2dB(Volume);
 
-	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(VolumedB);
+	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(Gain);
 }
 
 // ----------------------------------------------------------------
