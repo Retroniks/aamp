@@ -33,8 +33,6 @@ public:
 	virtual FAudioDriverInfo GetInfo() const override;
 
 	int GetNumChannels() const { return (int)m_Format; }
-	int GetFramesFromTime(int ms) const { return m_Mixer.GetSampleRate() * ms / 1000; }
-	int GetFramesFromTime(fp32 ms) const { return FMath::RoundInt(m_Mixer.GetSampleRate() * ms / 1000.0f); }
 
 	void MixCallback(fp32* pOutput, int nFrames);
 

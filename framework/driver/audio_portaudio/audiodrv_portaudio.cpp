@@ -40,8 +40,6 @@ public:
 	virtual FAudioDriverInfo GetInfo() const override;
 
 	int GetNumChannels() const { return (int)m_Format; }
-	int GetFramesFromTime(int ms) const { return m_Mixer.GetSampleRate() * ms / 1000; }
-	int GetFramesFromTime(fp32 ms) const { return FMath::RoundInt(m_Mixer.GetSampleRate() * ms / 1000.0f); }
 
 	void MixCallback(fp32* pOutput, int nFrames);
 
@@ -121,7 +119,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
 
 	// Open device
-	ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFramesPerBuffer, paDitherOff, PortAudioCallback, this);
+	ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFramesPerBuffer, paClipOff, PortAudioCallback, this);
 	if (ErrorCode != paNoError)
 	{
 		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error message '%s'", Pa_GetErrorText(ErrorCode));

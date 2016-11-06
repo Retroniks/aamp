@@ -18,6 +18,8 @@ FMixer::FMixer()
 	FMemory::Zero(m_Context);
 
 	m_SampleRateFactor = 0;
+	m_bClipDetection = false;
+	m_bClipStatus = false;
 
 #ifdef F_ENABLE_PROFILE
 	m_ProfileCounter  = 0;
@@ -55,6 +57,7 @@ void FMixer::Initialize(int nChannels, int SampleRate)
 void FMixer::Mix(fp32* pBuffer, int nFrames)
 {
 	const int nSamples = nFrames * m_Context.m_nChannels;
+	const fp32* pBufferEnd = pBuffer + nSamples;
 
 #ifdef F_ENABLE_PROFILE
 	const auto StartTime = FSystem::GetPerformanceCounter();
@@ -68,6 +71,43 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 	m_Context.m_nFrames = nFrames;
 	m_Context.m_nSamples = nSamples;
 	m_MasterSubmixVoice->Mix(m_Context, true);
+
+	// Clip signal
+	if (m_bClipDetection)
+	{
+		bool bClipStatus = false;
+		while (pBuffer < pBufferEnd)
+		{
+			fp32 Sample = *pBuffer;
+			if (Sample > 1.0f)
+			{
+				Sample = 1.0f;
+				bClipStatus = true;
+			}
+			else if (Sample < -1.0f)
+			{
+				Sample = -1.0f;
+				bClipStatus = true;
+			}
+
+			*pBuffer++ = Sample;
+		}
+
+		m_bClipStatus |= bClipStatus;
+	}
+	else
+	{
+		while (pBuffer < pBufferEnd)
+		{
+			fp32 Sample = *pBuffer;
+			if (Sample > 1.0f)
+				Sample = 1.0f;
+			else if (Sample < -1.0f)
+				Sample = -1.0f;
+
+			*pBuffer++ = Sample;
+		}
+	}
 
 #ifdef F_ENABLE_PROFILE
 	const auto ElapsedTime = FSystem::GetPerformanceCounter() - StartTime;

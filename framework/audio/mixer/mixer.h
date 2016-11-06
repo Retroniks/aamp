@@ -48,6 +48,11 @@ public:
 	// Mix audio
 	void Mix(fp32* pBuffer, int nFrames);
 
+	// Enable or disable clip detection
+	void SetClipDetection(bool bEnabled) { m_bClipDetection = bEnabled; }
+	// Returns true if the output signal previously have been clipped and then resets the status
+	bool CheckClipStatus() { bool s = m_bClipStatus; m_bClipStatus = false; return s; }
+
 	// Returns the sample rate
 	int GetSampleRate() const { return m_Context.m_SampleRate; }
 	// Returns the master sub-mix voice
@@ -57,11 +62,14 @@ public:
 	uint64 GetProfileCounter() const;
 #endif
 
-public:
+private:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
 	FMixerContext m_Context;
 	FMutex m_Mutex;
 	uint64 m_SampleRateFactor;
+
+	bool m_bClipDetection;
+	bool m_bClipStatus;
 
 #ifdef F_ENABLE_PROFILE
 	uint64 m_ProfileCounter;
