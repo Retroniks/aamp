@@ -96,7 +96,7 @@ public:
 	// Returns the number of samples this instrument have
 	int GetNumSamples() const { return m_Samples.GetNum(); }
 	// Returns the sample index to use for the specified note number
-	int GetSampleIndexForNote(int Note) const { F_ASSERT(Note >= 0 && Note < 96); return m_aNoteToSample[Note]; }
+	int GetSampleIndexForNote(int Note) const { F_ASSERT(Note >= 0 && Note < F_MOD_MAX_NOTES); return m_aNoteToSample[Note]; }
 	// Returns a sample by index
 	FModuleSample& GetSample(int i) { return m_Samples[i]; }
 	// Returns a sample by index

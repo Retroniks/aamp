@@ -244,6 +244,13 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 			if (Mask & XM_PATTERN_ENTRY_EFFECT_PARAM)
 				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_EffectParam));
 
+			// Kill invalid note numbers
+			if (Note.m_NoteNumber < -1 || Note.m_NoteNumber > 96)
+			{
+				FLog::Warning("XM: Invalid note number %i", (uint8)Note.m_NoteNumber);
+				Note.m_NoteNumber = -1;
+			}
+
 			// Key Off
 			if (Note.m_NoteNumber == XM_NOTE_KEY_OFF)
 				Note.m_NoteNumber = F_MOD_NOTE_KEY_OFF;
