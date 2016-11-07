@@ -13,6 +13,7 @@ function SettingsUtil.DisableWarnings(settings)
 		settings.cc.flags:Add("/w")
 	else
 		settings.cc.flags:Add("-w")
+		settings.cc.flags:Remove("-ansi")
 	end
 end
 

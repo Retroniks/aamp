@@ -7,8 +7,8 @@
 #define WIN32_LEAN_AND_MEAN
 #define WIN32_EXTRA_LEAN
 #define VC_EXTRA_LEAN
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_opengl.h>
+#include <framework/sdk/SDL2/SDL.h>
+#include <framework/sdk/SDL2/SDL_opengl.h>
 #undef CreateWindow
 
 #include <framework/base/debug/profile.h>

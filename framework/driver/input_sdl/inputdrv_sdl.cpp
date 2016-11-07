@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <framework/sdk/SDL2/SDL.h>
 #include <framework/base/time/stepinfo.h>
 #include "inputdrv_sdl.h"
 

@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_AUDIODRIVER_PORTAUDIO
-
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/array.h>
@@ -205,5 +203,3 @@ FAudioDriverInfo FAudioDriver_PortAudio::GetInfo() const
 	Info.m_SampleRate = m_Mixer.GetSampleRate();
 	return Info;
 }
-
-#endif

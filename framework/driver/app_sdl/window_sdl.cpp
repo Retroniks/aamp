@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <framework/sdk/SDL2/SDL.h>
 #include <framework/base/system/filesystem.h>
 #include <framework/gpu/gpu_context.h>
 #include "window_sdl.h"

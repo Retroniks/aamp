@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <framework/sdk/SDL2/SDL.h>
 #include <framework/base/container/array.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
