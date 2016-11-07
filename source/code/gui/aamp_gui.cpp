@@ -197,7 +197,7 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 		ApplyVolume();
 	}
 
-	m_MainFrame->Update();
+	m_MainFrame->UpdateApp();
 }
 
 // ----------------------------------------------------------------

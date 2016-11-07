@@ -287,10 +287,10 @@ void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
 }
 
 // ----------------------------------------------------------------
-// Function:	Update
+// Function:	UpdateApp
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::Update()
+void AMainFrame::UpdateApp()
 {
 	if (m_bPlaying && !m_pPlayer->IsPlaying())
 		Next();

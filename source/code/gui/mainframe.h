@@ -43,7 +43,7 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	void Initialize(AModulePlayerGUIApp* pApp);
-	void Update();
+	void UpdateApp();
 
 	void InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
 	void ShutdownAudio();
