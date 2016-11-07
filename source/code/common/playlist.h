@@ -45,6 +45,7 @@ public:
 	void LoadPattern(const FString& Filter, bool bRecursive);
 	void LoadStarred();
 	bool Save(const FString& Filename);
+	bool SaveFiltered(const FString& Filename);
 
 	void Filter(const FString& Filter);
 	void Shuffle();

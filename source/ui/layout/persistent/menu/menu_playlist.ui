@@ -27,8 +27,14 @@ sequential:
 sequential:
 {
 	"Class": "FMenuItemButton",
-	"Event": "MainFrame.Playlist:Save",
+	"Event": "MainFrame.Playlist:SaveAs",
 	"Text": "Save As"
+},
+sequential:
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:SaveFilteredAs",
+	"Text": "Save Filtered As"
 },
 sequential:
 {

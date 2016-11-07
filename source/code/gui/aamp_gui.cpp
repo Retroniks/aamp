@@ -196,6 +196,8 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 		m_GainReduction -= 0.25f;
 		ApplyVolume();
 	}
+
+	m_MainFrame->Update();
 }
 
 // ----------------------------------------------------------------

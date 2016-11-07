@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/stream/file.h>
+#include <framework/base/system/system.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/ui/ui.h>
@@ -140,13 +141,12 @@ AMainFrame::AMainFrame()
 	m_bPaused = false;
 	m_bStarred = false;
 
-	m_Flags.Add(FWidget::FLAG_UPDATE);
-
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Open", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Open>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenDirectory>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenStarred>(this));
-	m_EventHandler.Register("MainFrame.Playlist:Save", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveAs>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveAs>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
@@ -161,7 +161,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:OnPreferencesCreated", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesCreated>(this), true);
 	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
 	m_EventHandler.Register("MainFrame:DropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_DropFile>(this), true);
-	m_EventHandler.Register("MainFrame:ChangeVolume", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangeVolume>(this), true);
+	m_EventHandler.Register("MainFrame:ChangeVolume", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangeVolume>(this));
 }
 
 // ----------------------------------------------------------------
@@ -204,28 +204,6 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	StarButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsStarred>( GetThis() );
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	Update
-// Description: N/A
-// ----------------------------------------------------------------
-void AMainFrame::Update(const FStepInfo&)
-{
-	if (m_bPlaying && !m_pPlayer->IsPlaying())
-		Next();
-
-	if (m_bPlaying)
-	{
-		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
-
-		m_PlaybackInfoWidget->SetText(FStringFormat(
-			"Pos:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
-			FlowState.GetOrder(), m_Song.GetNumOrders() - 1,
-			FlowState.GetPattern(), m_Song.GetNumPatterns() - 1,
-			FlowState.GetSpeed(), FlowState.GetTempo()
-		));
-	}
 }
 
 // ----------------------------------------------------------------
@@ -306,6 +284,28 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
 {
 	m_pApp = pApp;
+}
+
+// ----------------------------------------------------------------
+// Function:	Update
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::Update()
+{
+	if (m_bPlaying && !m_pPlayer->IsPlaying())
+		Next();
+
+	if (m_bPlaying)
+	{
+		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
+
+		m_PlaybackInfoWidget->SetText(FStringFormat(
+			"Pos:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
+			FlowState.GetOrder(), m_Song.GetNumOrders() - 1,
+			FlowState.GetPattern(), m_Song.GetNumPatterns() - 1,
+			FlowState.GetSpeed(), FlowState.GetTempo()
+		));
+	}
 }
 
 // ----------------------------------------------------------------
@@ -597,6 +597,7 @@ void AMainFrame::OpenPath(const FPath& Path)
 void AMainFrame::Play(bool bScrollTo)
 {
 	F_ASSERT(!m_bPlaying);
+	F_ASSERT(FSystem::IsMainThread());
 
 	const auto ModulePreferences = m_pApp->GetModulePreferences();
 	const int iPlaying = m_Playlist.GetPlaying();
@@ -606,10 +607,8 @@ void AMainFrame::Play(bool bScrollTo)
 	FBlockFileReader Reader(m_LastSongPath);
 	if (m_Song.Load(Reader, ModulePreferences, &m_Info))
 	{
-		m_pPlayer->Lock();
 		m_pPlayer->Play(&m_Song, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
 		m_pAudioDriver->Start();
-		m_pPlayer->Unlock();
 		m_bPlaying = true;
 		m_bPaused = false;
 		m_bStarred = m_Playlist.IsStarredSong(iPlaying);
@@ -835,6 +834,42 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 		}
 		else
 			ShowMessage("Save As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_SaveFilteredAs
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	if (m_Playlist.IsEmpty())
+	{
+		ShowMessage("Save Filtered As", "Playlist is empty");
+		return true;
+	}
+
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
+
+	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_ListFileTypes.PushBack(".m3u");
+
+	// Open dialog
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
+	{
+		if (Result.m_Path.IsFilePath())
+		{
+			Result.m_Path.SetFileExtension("m3u");
+			if (!m_Playlist.SaveFiltered(Result.m_Path))
+				ShowMessage("Save Filtered As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+		}
+		else
+			ShowMessage("Save Filtered As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
 	}
 
 	return true;

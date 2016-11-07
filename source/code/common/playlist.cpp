@@ -170,6 +170,24 @@ bool APlaylist::Save(const FString& Filename)
 }
 
 // ----------------------------------------------------------------
+// Function:	SaveFiltered
+// Description: N/A
+// ----------------------------------------------------------------
+bool APlaylist::SaveFiltered(const FString& Filename)
+{
+	FBlockFileWriter File(Filename);
+	if (File.IsReady())
+	{
+		for (const auto iSong : m_FilteredOrder)
+			FStreamUtil::WriteLine(File, m_Songs[iSong].m_Path);
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	StarPlaying
 // Description: N/A
 // ----------------------------------------------------------------

@@ -37,13 +37,14 @@ public:
 	~AMainFrame();
 
 	virtual bool Setup(const FPropertyMapStringKey&) override;
-	virtual void Update(const FStepInfo&) override;
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	virtual bool OnSystemDropFile(const FPath&) override;
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	void Initialize(AModulePlayerGUIApp* pApp);
+	void Update();
+
 	void InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
 	void ShutdownAudio();
 
@@ -77,6 +78,7 @@ private:
 	bool Event_Playlist_OpenDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_SaveFilteredAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
