@@ -94,7 +94,6 @@ class FTypeFace : public FClass
 	F_CLASS_DECLARE(FTypeFace, FClass);
 
 	friend class FFont; // Not nice but these classes are so nested together because of freetype
-	typedef FMap< uint32, FSharedPtr<FFont> > LFontMap;
 
 public:
 	FTypeFace();
@@ -106,7 +105,6 @@ public:
 	FSharedPtr<FFont> GetFont(int Size) const;
 
 private:
-	mutable LFontMap m_FontCache;
 	struct FTypeFacePrivateData* m_pPrivateData;
 	static uint16 ms_NextUniqueId;
 	uint16 m_UniqueId;

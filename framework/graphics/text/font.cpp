@@ -4,12 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/stream/file.h>
+#include <framework/base/stream/stream.h>
 #include <framework/base/container/string.h>
-#include <framework/base/container/propertyutil.h>
-#include <framework/base/container/propertymap.h>
-#include <framework/graphics/util/color.h>
-#include <framework/graphics/util/atlaspacker.h>
 #include "font.h"
 
 // FreeType 2
@@ -83,10 +79,7 @@ bool FTypeFace::Load(FInputStream& rStream)
 	m_pPrivateData = new FTypeFacePrivateData;
 	m_pPrivateData->m_Data << rStream;
 
-	if (FT_New_Memory_Face(g_FTLibrary, m_pPrivateData->m_Data.GetPtr(), (FT_Long)m_pPrivateData->m_Data.GetSize(), 0, &m_pPrivateData->m_FTFace))
-		return false;
-
-	return true;
+	return !FT_New_Memory_Face(g_FTLibrary, m_pPrivateData->m_Data.GetPtr(), (FT_Long)m_pPrivateData->m_Data.GetSize(), 0, &m_pPrivateData->m_FTFace);
 }
 
 // ----------------------------------------------------------------
@@ -95,17 +88,7 @@ bool FTypeFace::Load(FInputStream& rStream)
 // ----------------------------------------------------------------
 FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
 {
-	uint32 Key = (m_UniqueId << 16) | Size;
-
-	// Check if font is cached
-	auto It = m_FontCache.Find(Key);
-	if (It)
-		return *It;
-
-	// Add to the cache
-	FSharedPtr<FFont> Font(new FFont(GetThis(), Size));
-	//m_FontCache[Key] = Font; // Disabled until circular dependency is fixed
-	return Font;
+	return FSharedPtr<FFont>(new FFont(GetThis(), Size));
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
