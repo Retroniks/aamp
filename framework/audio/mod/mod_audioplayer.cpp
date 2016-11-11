@@ -102,14 +102,14 @@ void FModuleAudioPlayer::TogglePause()
 void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
 {
 	// Mixing rate to BPM conversion
-	const int SampleCounterTarget = SampleRate * 5;
-	m_SampleCounter += nFrames * m_Replayer.GetTempo() << 1;
-	if (m_SampleCounter < SampleCounterTarget)
-		return;
-	m_SampleCounter -= SampleCounterTarget;
+	m_SampleCounter += nFrames * m_Replayer.GetTempo() * 2;
 
-	// Render next frame
-	RenderFrame();
+	const int SampleCounterTarget = SampleRate * 5;
+	while (m_SampleCounter >= SampleCounterTarget)
+	{
+		m_SampleCounter -= SampleCounterTarget;
+		RenderFrame();
+	}
 }
 
 // ----------------------------------------------------------------
