@@ -275,7 +275,6 @@
 	},
 	"MainFrame.TabLayout":
 	{
-		"Margin": "0, 0, 0, 4"
 	},
 	"MainFrame.PlaylistLayout":
 	{
@@ -386,12 +385,12 @@
 	//
 	"AChannelView":
 	{
-		"Margin": int "4",
+		"Margin": "4, 4, 1, 4",
 		"Font": "FixedSys"
 	},
 	"AChannelWidget":
 	{
-		"Margin": int "1",
+		"Margin":  "1",
 		"Font": "FixedSys"
 	},
 
@@ -400,7 +399,7 @@
 	//
 	"Menu.Preferences":
 	{
-		"Margin": int "1",
+		"Margin": "1",
 		"FixedWidth": int "300",
 		"FixedHeight": int "300"
 	},
