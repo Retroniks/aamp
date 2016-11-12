@@ -751,15 +751,15 @@ void AMoudlePlayerApp::PrintPlayback()
 		FTerminalUtil::SetCursorPosition(44, 5);
 		printf("%d ", Tempo);
 
-#ifdef F_ENABLE_PROFILE
-		const auto CounterFrequency = FSystem::GetPerformanceFrequency();
-		const auto ProfileCounter = m_AudioDriver->GetMixer().GetProfileCounter();
-		FTerminalUtil::SetCursorPosition(38, 3);
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-		print("Profile ");
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		printf("%ius    ", int(1000000 * ProfileCounter / CounterFrequency));
-#endif
+//#ifdef F_ENABLE_PROFILE
+//		const auto CounterFrequency = FSystem::GetPerformanceFrequency();
+//		const auto ProfileCounter = m_AudioDriver->GetMixer().GetProfileCounter();
+//		FTerminalUtil::SetCursorPosition(38, 3);
+//		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+//		print("Profile ");
+//		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+//		printf("%ius    ", int(1000000 * ProfileCounter / CounterFrequency));
+//#endif
 	}
 
 	const int StartingRow = 8;
