@@ -20,10 +20,6 @@ FMixer::FMixer()
 	m_SampleRateFactor = 0;
 	m_bClipDetection = false;
 	m_bClipStatus = false;
-
-#ifdef F_ENABLE_PROFILE
-	m_ProfileCounter  = 0;
-#endif
 }
 
 // ----------------------------------------------------------------
@@ -58,10 +54,6 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 {
 	const int nSamples = nFrames * m_Context.m_nChannels;
 	const fp32* pBufferEnd = pBuffer + nSamples;
-
-#ifdef F_ENABLE_PROFILE
-	const auto StartTime = FSystem::GetPerformanceCounter();
-#endif
 
 	// Make silence
 	FMemory::Zero(pBuffer, sizeof(*pBuffer) * nSamples);
@@ -108,22 +100,4 @@ void FMixer::Mix(fp32* pBuffer, int nFrames)
 			*pBuffer++ = Sample;
 		}
 	}
-
-#ifdef F_ENABLE_PROFILE
-	const auto ElapsedTime = FSystem::GetPerformanceCounter() - StartTime;
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_ProfileCounter = (m_ProfileCounter*63 + ElapsedTime) >> 6;
-#endif
 }
-
-#ifdef F_ENABLE_PROFILE
-// ----------------------------------------------------------------
-// Function:	GetProfileCounter
-// Description: N/A
-// ----------------------------------------------------------------
-uint64 FMixer::GetProfileCounter() const
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	return m_ProfileCounter;
-}
-#endif

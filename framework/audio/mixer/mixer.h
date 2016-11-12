@@ -58,10 +58,6 @@ public:
 	// Returns the master sub-mix voice
 	FSubmixVoice& GetMasterSubmixVoice() { return *m_MasterSubmixVoice; }
 
-#ifdef F_ENABLE_PROFILE
-	uint64 GetProfileCounter() const;
-#endif
-
 private:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
 	FMixerContext m_Context;
@@ -70,8 +66,4 @@ private:
 
 	bool m_bClipDetection;
 	bool m_bClipStatus;
-
-#ifdef F_ENABLE_PROFILE
-	uint64 m_ProfileCounter;
-#endif
 };
