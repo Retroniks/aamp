@@ -16,21 +16,17 @@ class FAudioDriver_Stub : public FAudioDriver
 	F_CLASS_DECLARE(FAudioDriver_Stub, FAudioDriver);
 
 public:
-	FAudioDriver_Stub() { m_VoiceMixer.Initialize(128, 44100); }
-	~FAudioDriver_Stub() { }
-
-	virtual bool Install(FAudioFormat Format, int SuggestedLatency) override { return true; }
+	virtual bool Install(FAudioFormat Format) override { return true; }
 	virtual void Uninstall() override { }
-
-	virtual FVoicePool* CreateVoicePool(int nChannels) override { return new FVoicePool(nChannels); }
-	virtual bool DestroyVoicePool(FVoicePool* pVoicePool) override { delete pVoicePool; return true; }
-
-	virtual void SetMusic(FMusic*) override { }
-
+	virtual void Start() override { }
+	virtual void Stop() override { }
+	virtual bool IsStopped() const override { return false; }
+	virtual FMixer& GetMixer() override { return m_Mixer; }
+	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override { return FAudioDriverInfo(); }
 
 private:
-	FMixer m_VoiceMixer;
+	FMixer m_Mixer;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_Stub, "StubAudioDrv");

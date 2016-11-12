@@ -48,6 +48,8 @@ public:
 	virtual bool IsStopped() const pure;
 	// Returns the mixer
 	virtual FMixer& GetMixer() pure;
+	// Returns CPU load [0, 1]
+	virtual fp32 GetLoad() const pure;
 	// Returns info struct
 	virtual FAudioDriverInfo GetInfo() const pure;
 };

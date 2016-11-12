@@ -30,6 +30,7 @@ public:
 	virtual void Stop() override;
 	virtual bool IsStopped() const override;
 	virtual FMixer& GetMixer() override { return m_Mixer; }
+	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override;
 
 	int GetNumChannels() const { return (int)m_Format; }

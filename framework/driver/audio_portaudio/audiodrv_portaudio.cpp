@@ -35,6 +35,7 @@ public:
 	virtual void Stop() override;
 	virtual bool IsStopped() const override;
 	virtual FMixer& GetMixer() override { return m_Mixer; }
+	virtual fp32 GetLoad() const override;
 	virtual FAudioDriverInfo GetInfo() const override;
 
 	int GetNumChannels() const { return (int)m_Format; }
@@ -190,6 +191,15 @@ bool FAudioDriver_PortAudio::IsStopped() const
 void FAudioDriver_PortAudio::MixCallback(fp32* pOutput, int nFrames)
 {
 	m_Mixer.Mix(pOutput, nFrames);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetLoad
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FAudioDriver_PortAudio::GetLoad() const
+{
+	return (fp32)Pa_GetStreamCpuLoad(m_pStream);
 }
 
 // ----------------------------------------------------------------
