@@ -30,7 +30,7 @@ struct FMixerContext
 	int32 m_nFrames;
 	int32 m_nSamples;
 	int32 m_nChannels;
-	FEnvelopeFollower m_EnvelopeFollower;
+	FEnvelopeFollower m_MeanSquareFollower;
 };
 
 // ----------------------------------------------------------------

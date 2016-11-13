@@ -150,7 +150,7 @@ void FModuleAudioPlayer::RenderFrame()
 			// Stop previous voice
 			if (rChannelInfo.m_pVoice)
 			{
-				pNewVoice->CopyEnvelope(*rChannelInfo.m_pVoice);
+				pNewVoice->CopyRMS(*rChannelInfo.m_pVoice);
 				rChannelInfo.m_pVoice->Stop();
 			}
 

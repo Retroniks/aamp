@@ -31,20 +31,20 @@ public:
 	bool Resume();
 
 	// Set volume
-	void SetVolume(fp32 Left, fp32 Right) { m_VolumeL = Left; m_VolumeR = Right; }
+	void SetVolume(fp32 Left, fp32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
 	// Set sample rate
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
 	// Set waveform and looping parameters
 	void SetWaveform(const FWaveform*);
-	// Copy envelope from other voice
-	void CopyEnvelope(const FVoice& Source) { m_Envelope = Source.m_Envelope; }
+	// Copy RMS from other voice
+	void CopyRMS(const FVoice& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
 
 	// Returns true if currently playing
 	bool IsPlaying() const;
-	// Returns waveform level output for left channel
-	fp32 GetEnvelopeL() const { return m_Envelope * m_CurrentVolumeL; }
-	// Returns waveform level output for right channel
-	fp32 GetEnvelopeR() const { return m_Envelope * m_CurrentVolumeR; }
+	// Returns RMS without any volume applied
+	fp32 GetRMS() const { return FMath::Sqrt(m_MeanSquareEnvelope); }
+	// Returns the current channel volume
+	fp32 GetVolume(int iChannel) const { return m_aCurrentVolume[iChannel]; }
 
 	// Mix audio
 	void Mix(const struct FMixerContext&);
@@ -59,11 +59,9 @@ private:
 	sint64 m_LoopStart;
 	sint64 m_LoopEnd;
 	uint32 m_SampleRate;
-	fp32 m_VolumeL;
-	fp32 m_VolumeR;
-	fp32 m_CurrentVolumeL;
-	fp32 m_CurrentVolumeR;
-	fp32 m_Envelope;
+	fp32 m_aVolume[2];
+	fp32 m_aCurrentVolume[2];
+	fp32 m_MeanSquareEnvelope;
 	uint8 m_Flags;
 	uint8 m_ResumeFlags;
 };

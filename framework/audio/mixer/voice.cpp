@@ -112,7 +112,7 @@ F_FORCEINLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64
 #define F_MIX_BEGIN						while ((Flags & F_VOICEFLAG_PLAYING) && nFrames--) \
 										{ \
 											Sample = SampleMonoWaveform(pWaveformData, Position); \
-											Context.m_EnvelopeFollower.Run(Sample, Envelope);
+											Context.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
 #define F_MIX_RAMP_VOLUME					RampVolume(CurrentVolumeL, TargetVolumeL, F_MIXER_VOLUME_RAMP_SPEED); \
 											RampVolume(CurrentVolumeR, TargetVolumeR, F_MIXER_VOLUME_RAMP_SPEED);
 #define F_MIX_OUTPUT						*pBuffer++ += Sample * CurrentVolumeL; \
@@ -172,13 +172,12 @@ FVoice::FVoice(FSubmixVoice& rSend)
 	m_LoopStart = 0;
 	m_LoopEnd = 0;
 	m_SampleRate = 0;
-	m_VolumeL = 0.0f;
-	m_VolumeR = 0.0f;
-	m_CurrentVolumeL = 0.0f;
-	m_CurrentVolumeR = 0.0f;
 	m_Flags = 0;
 	m_ResumeFlags = 0;
-	m_Envelope = 0.0f;
+	m_MeanSquareEnvelope = 0.0f;
+
+	FMemory::Zero(m_aVolume);
+	FMemory::Zero(m_aCurrentVolume);
 
 	rSend.Add(this);
 }
@@ -207,14 +206,12 @@ bool FVoice::Start(uint SampleOffset)
 	if (SampleOffset == 0)
 	{
 		// Start with full volume
-		m_CurrentVolumeL = m_VolumeL;
-		m_CurrentVolumeR = m_VolumeR;
+		FMemory::Copy(m_aCurrentVolume, m_aVolume);
 	}
 	else
 	{
 		// Start with volume ramping
-		m_CurrentVolumeL = 0.0f;
-		m_CurrentVolumeR = 0.0f;
+		FMemory::Zero(m_aCurrentVolume);
 	}
 
 	return true;
@@ -230,9 +227,9 @@ bool FVoice::Stop()
 	{
 		m_ResumeFlags = m_Flags;
 		m_ResumePosition = m_Position;
-		m_Envelope = 0.0f;
+		m_MeanSquareEnvelope = 0.0f;
 
-		if (m_CurrentVolumeL < FAudioUtil::ms_Silence_Linear && m_CurrentVolumeR < FAudioUtil::ms_Silence_Linear)
+		if (m_aCurrentVolume[0] < FAudioUtil::ms_Silence_Linear && m_aCurrentVolume[1] < FAudioUtil::ms_Silence_Linear)
 			m_Flags &= ~(F_VOICEFLAG_PLAYING | F_VOICEFLAG_STOPPING);
 		else
 			m_Flags |= F_VOICEFLAG_STOPPING;
@@ -306,9 +303,9 @@ void FVoice::Mix(const FMixerContext& Context)
 	const bool bStopping = (m_Flags & F_VOICEFLAG_STOPPING) != 0;
 	auto nFrames = Context.m_nFrames;
 	auto pBuffer = Context.m_pBuffer;
-	auto Envelope = m_Envelope;
-	auto CurrentVolumeL = m_CurrentVolumeL;
-	auto CurrentVolumeR = m_CurrentVolumeR;
+	auto CurrentVolumeL = m_aCurrentVolume[0];
+	auto CurrentVolumeR = m_aCurrentVolume[1];
+	auto MeanSquareEnvelope = m_MeanSquareEnvelope;
 
 	if (bStopping && CurrentVolumeL < FAudioUtil::ms_Silence_Linear && CurrentVolumeR < FAudioUtil::ms_Silence_Linear)
 	{
@@ -317,8 +314,8 @@ void FVoice::Mix(const FMixerContext& Context)
 	}
 
 	const auto* pWaveformData = m_pWaveform->GetPCM();
-	const auto TargetVolumeL = bStopping ? 0.0f : m_VolumeL;
-	const auto TargetVolumeR = bStopping ? 0.0f : m_VolumeR;
+	const auto TargetVolumeL = bStopping ? 0.0f : m_aVolume[0];
+	const auto TargetVolumeR = bStopping ? 0.0f : m_aVolume[1];
 	const auto WaveformEnd = m_WaveformEnd;
 	const auto LoopStart = m_LoopStart;
 	const auto LoopEnd = m_LoopEnd;
@@ -336,9 +333,9 @@ void FVoice::Mix(const FMixerContext& Context)
 	case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX_MONO_BIDIRLOOP_RAMP } else { F_MIX_MONO_BIDIRLOOP } break;
 	}
 
-	m_Envelope = Envelope;
-	m_CurrentVolumeL = CurrentVolumeL;
-	m_CurrentVolumeR = CurrentVolumeR;
+	m_MeanSquareEnvelope = MeanSquareEnvelope;
+	m_aCurrentVolume[0] = CurrentVolumeL;
+	m_aCurrentVolume[1] = CurrentVolumeR;
 	m_Position = Position;
 	m_Flags = Flags;
 }

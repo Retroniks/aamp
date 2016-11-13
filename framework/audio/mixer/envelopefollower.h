@@ -19,7 +19,6 @@ public:
 
 	F_FORCEINLINE void Run(fp32 Input, fp32& rState) const
 	{
-		Input = FMath::Abs(Input);
 		rState = Input + m_Decay * (rState - Input);
 	}
 
