@@ -24,6 +24,8 @@ public:
 	// Fill memory range with the specified byte value
 	template <typename T> static void Fill(T* pDest, uint8 Pattern) { FMemory::Fill(pDest, sizeof(T), Pattern); }
 	// Copy memory range from pSrc to pDest
+	template <typename T> static void Copy(T& rDest, const T& rSrc) { FMemory::Copy(&rDest, &rSrc, sizeof(T)); }
+	// Copy memory range from pSrc to pDest
 	static void Copy(void* pDest, const void* pSrc, int Size);
 	// Move memory range from pSrc to pDest
 	static void Move(void* pDest, const void* pSrc, int Size);
