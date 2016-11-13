@@ -197,27 +197,32 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 
 		if (Visualization)
 		{
-			const int EnvelopeL = bVoicePlaying ? int(FMath::Sqrt(pVoice->GetEnvelopeL()) * 128 + 0.5f) : 0;
-			const int EnvelopeR = bVoicePlaying ? int(FMath::Sqrt(pVoice->GetEnvelopeR()) * 128 + 0.5f) : 0;
+			int aEnvelope[2] = { 0, 0 };
+			if (bVoicePlaying)
+			{
+				const fp32 RMS = pVoice->GetRMS();
+				aEnvelope[0] = int(FMath::Sqrt(RMS * pVoice->GetVolume(0)) * 128 + 0.5f);
+				aEnvelope[1] = int(FMath::Sqrt(RMS * pVoice->GetVolume(1)) * 128 + 0.5f);
+			}
 
-			m_EnvelopeL = (m_EnvelopeL + EnvelopeL) >> 1;
-			m_EnvelopeR = (m_EnvelopeR + EnvelopeR) >> 1;
+			m_aSmoothEnvelope[0] = (m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
+			m_aSmoothEnvelope[1] = (m_aSmoothEnvelope[1] + aEnvelope[1]) >> 1;
 
 			if (Visualization & A_VIS_BAR)
 			{
 				static FCanvasRect TextureRect = FCanvasRect::PositionConstruct(0, 1, 1, 0);
 
-				if (m_EnvelopeL > 0)
+				if (m_aSmoothEnvelope[0] > 0)
 				{
-					FCanvasRect VisRect(0, 0, 12, m_EnvelopeL);
+					FCanvasRect VisRect(0, 0, 12, m_aSmoothEnvelope[0]);
 					VisRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-					pCanvas->PaintComplex(VisRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeL)));
+					pCanvas->PaintComplex(VisRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_aSmoothEnvelope[0])));
 				}
-				if (m_EnvelopeR > 0)
+				if (m_aSmoothEnvelope[1] > 0)
 				{
-					FCanvasRect VisRect(0, 0, 12, m_EnvelopeR);
+					FCanvasRect VisRect(0, 0, 12, m_aSmoothEnvelope[1]);
 					VisRect.Align(Rect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
-					pCanvas->PaintComplex(VisRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_EnvelopeR)));
+					pCanvas->PaintComplex(VisRect, TextureRect, &m_pView->m_Attrib, FColor32(m_pView->m_ColorVisualization, uint8(96 + m_aSmoothEnvelope[1])));
 				}
 			}
 
@@ -225,17 +230,17 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 			{
 				const FTime Time = FSystem::GetTime();
 
-				if (m_EnvelopeL > m_PeakL)
+				if (m_aSmoothEnvelope[0] > m_PeakL)
 				{
-					m_PeakL = (fp32)m_EnvelopeL;
+					m_PeakL = (fp32)m_aSmoothEnvelope[0];
 					m_PeakLTime = Time;
 				}
 				else if (m_PeakL > 0)
 					m_PeakL -= PeakFalloff(Time, m_PeakLTime);
 
-				if (m_EnvelopeR > m_PeakR)
+				if (m_aSmoothEnvelope[1] > m_PeakR)
 				{
-					m_PeakR = (fp32)m_EnvelopeR;
+					m_PeakR = (fp32)m_aSmoothEnvelope[1];
 					m_PeakRTime = Time;
 				}
 				else if (m_PeakR > 0)
@@ -257,17 +262,17 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 			{
 				const int HalfWidth = Rect.GetWidth() >> 1;
 
-				if (m_EnvelopeL > 0)
+				if (m_aSmoothEnvelope[0] > 0)
 				{
 					FCanvasRect RectL = Rect;
 					RectL.MoveRightEdge(-HalfWidth);
-					pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeL));
+					pCanvas->PaintRect(RectL, FColor32(m_pView->m_ColorVisualization, (uint8)m_aSmoothEnvelope[0]));
 				}
-				if (m_EnvelopeR > 0)
+				if (m_aSmoothEnvelope[1] > 0)
 				{
 					FCanvasRect RectR = Rect;
 					RectR.MoveLeftEdge(HalfWidth);
-					pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVisualization, (uint8)m_EnvelopeR));
+					pCanvas->PaintRect(RectR, FColor32(m_pView->m_ColorVisualization, (uint8)m_aSmoothEnvelope[1]));
 				}
 			}
 		}

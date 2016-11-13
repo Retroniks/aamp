@@ -95,7 +95,7 @@ class AChannelWidget : public FWidget
 	F_CLASS_DECLARE(AChannelWidget, FWidget);
 
 public:
-	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_EnvelopeL(0), m_EnvelopeR(0), m_PeakL(0), m_PeakR(0) { }
+	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_PeakL(0), m_PeakR(0) { FMemory::Zero(m_aSmoothEnvelope); }
 
 	void Initialize(const AChannelView*, int iChannel);
 
@@ -105,8 +105,7 @@ public:
 private:
 	const AChannelView* m_pView;
 	int m_iChannel;
-	mutable int m_EnvelopeL;
-	mutable int m_EnvelopeR;
+	mutable int m_aSmoothEnvelope[2];
 	mutable fp32 m_PeakL;
 	mutable fp32 m_PeakR;
 	mutable FTime m_PeakLTime;
