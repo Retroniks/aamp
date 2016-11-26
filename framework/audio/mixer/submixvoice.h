@@ -10,16 +10,27 @@
 #include <framework/base/concurrency/mutex.h>
 
 class FVoice;
+struct FMixerContext;
 
 // ----------------------------------------------------------------
-// Class:		FMixCallback
-// Description: Callback for background music playback etc
+// Class:		FMusicCallback
+// Description: Callback for background music playback
 // ----------------------------------------------------------------
-class FMixCallback
+class FMusicCallback
 {
 public:
-	virtual ~FMixCallback() { }
-	virtual void MixCallback(int nFrames, int SampleRate) pure;
+	FMusicCallback() : m_Tempo(0) { }
+	virtual ~FMusicCallback() { }
+
+	// Render music beat
+	virtual void RenderBeat() pure;
+	// Set tempo in beats per minute
+	void SetTempo(int Tempo) { F_ASSERT(Tempo > 0); m_Tempo = Tempo; }
+	// Returns the number of audio frames per beat
+	uint GetFramesPerBeat(int SampleRate) const { F_ASSERT(m_Tempo > 0); return (SampleRate * 5 + m_Tempo) / (m_Tempo * 2); }
+
+private:
+	uint m_Tempo;
 };
 
 // ----------------------------------------------------------------
@@ -42,14 +53,17 @@ public:
 	// Set enable/disable flag
 	void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }
 	// Set mixer callback, pass nullptr to disable
-	void SetCallback(FMixCallback*);
+	void SetMusicCallback(FMusicCallback*);
 	// Returns true if enabled
 	bool IsEnabled() const { return m_bEnabled; }
 
 	// Mix audio
-	void Mix(const struct FMixerContext&, bool bMasterSubmix);
+	void Mix(const FMixerContext&, bool bMasterSubmix);
 
 private:
+	void MixVoices(const FMixerContext&);
+	void MixVoices(FMixerContext&, uint nFrames);
+
 	void Add(FVoice*);
 	void Add(FSubmixVoice*);
 	void Remove(FVoice*);
@@ -59,9 +73,10 @@ private:
 	FArrayPOD<FSubmixVoice*> m_SubmixVoices;
 	FArrayPOD<FVoice*> m_Voices;
 	FArrayPOD<fp32> m_SubmixBuffer;
-	FMixCallback* m_pCallback;
+	FMusicCallback* m_pMusic;
 	FSubmixVoice* m_pSend;
 	FMutex m_Mutex;
 	fp32 m_LinearGain;
+	uint m_nMusicFramesLeft;
 	bool m_bEnabled;
 };

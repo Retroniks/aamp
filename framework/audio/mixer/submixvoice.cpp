@@ -14,9 +14,10 @@
 // Description: N/A
 // ----------------------------------------------------------------
 FSubmixVoice::FSubmixVoice()
-	: m_pCallback(nullptr)
+	: m_pMusic(nullptr)
 	, m_pSend(nullptr)
 	, m_LinearGain(1.0f)
+	, m_nMusicFramesLeft(0)
 	, m_bEnabled(true)
 {
 }
@@ -26,7 +27,7 @@ FSubmixVoice::FSubmixVoice()
 // Description: N/A
 // ----------------------------------------------------------------
 FSubmixVoice::FSubmixVoice(FSubmixVoice& rSend)
-	: m_pCallback(nullptr)
+	: m_pMusic(nullptr)
 	, m_pSend(&rSend)
 	, m_LinearGain(1.0f)
 	, m_bEnabled(true)
@@ -55,13 +56,14 @@ void FSubmixVoice::SetGain(fp32 dB)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetCallback
+// Function:	SetMusicCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::SetCallback(FMixCallback* pCallback)
+void FSubmixVoice::SetMusicCallback(FMusicCallback* pCallback)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_pCallback = pCallback;
+	m_pMusic = pCallback;
+	m_nMusicFramesLeft = 0;
 }
 
 // ----------------------------------------------------------------
@@ -75,10 +77,6 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	// Handle callback
-	if (m_pCallback)
-		m_pCallback->MixCallback(Context.m_nFrames, Context.m_SampleRate);
-
 	fp32* pMixBuffer = Context.m_pBuffer;
 
 	// Get sub-mix buffer if needed
@@ -90,13 +88,37 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 		pMixBuffer = m_SubmixBuffer.GetPtr();
 	}
 
-	// Mix sub-mix voices
-	for (auto& SubmixVoice : m_SubmixVoices)
-		SubmixVoice->Mix(Context, false);
+	// Handle music callback
+	if (m_pMusic)
+	{
+		FMixerContext ContextCopy = Context;
+		uint nFramesLeft = Context.m_nFrames;
+		uint nMusicFramesLeft = m_nMusicFramesLeft;
 
-	// Mix voices
-	for (auto& Voice : m_Voices)
-		Voice->Mix(Context);
+		while (nFramesLeft)
+		{
+			if (nMusicFramesLeft == 0)
+			{
+				m_pMusic->RenderBeat();
+
+				if (m_pMusic)
+					nMusicFramesLeft = m_pMusic->GetFramesPerBeat(Context.m_SampleRate);
+				else
+					nMusicFramesLeft = nFramesLeft;
+			}
+			else
+			{
+				const uint nMixFrames = FMin(nFramesLeft, nMusicFramesLeft);
+				nFramesLeft -= nMixFrames;
+				nMusicFramesLeft -= nMixFrames;
+				MixVoices(ContextCopy, nMixFrames);
+			}
+		}
+
+		m_nMusicFramesLeft = nMusicFramesLeft;
+	}
+	else
+		MixVoices(Context);
 
 	// Apply gain
 	if (bApplyGain)
@@ -116,6 +138,41 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 				*pBuffer++ = *pMixBuffer++ * LinearGain;
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	MixVoices
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::MixVoices(const FMixerContext& Context)
+{
+	// Mix sub-mix voices
+	for (auto& rSubmixVoice : m_SubmixVoices)
+		rSubmixVoice->Mix(Context, false);
+
+	// Mix voices
+	for (auto& rVoice : m_Voices)
+		rVoice->Mix(Context);
+}
+
+// ----------------------------------------------------------------
+// Function:	MixVoices
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::MixVoices(FMixerContext& rContext, uint nFrames)
+{
+	rContext.m_nFrames = nFrames;
+	rContext.m_nSamples = nFrames * rContext.m_nChannels;
+
+	// Mix sub-mix voices
+	for (auto& rSubmixVoice : m_SubmixVoices)
+		rSubmixVoice->Mix(rContext, false);
+
+	// Mix voices
+	for (auto& rVoice : m_Voices)
+		rVoice->Mix(rContext);
+
+	rContext.m_pBuffer += rContext.m_nSamples;
 }
 
 // ----------------------------------------------------------------

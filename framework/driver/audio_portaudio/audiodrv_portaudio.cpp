@@ -40,7 +40,7 @@ public:
 
 	int GetNumChannels() const { return (int)m_Format; }
 
-	void MixCallback(fp32* pOutput, int nFrames);
+	void MixCallback(fp32* pOutput, uint nFrames);
 
 private:
 	FMixer m_Mixer;
@@ -108,7 +108,6 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	}
 
 	// Setup audio format
-	const int nFramesPerBuffer = 128;
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(iDevice);
 	PaStreamParameters StreamParams;
 	StreamParams.device = iDevice;
@@ -118,7 +117,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
 
 	// Open device
-	ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, nFramesPerBuffer, paClipOff, PortAudioCallback, this);
+	ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, paFramesPerBufferUnspecified, paClipOff, PortAudioCallback, this);
 	if (ErrorCode != paNoError)
 	{
 		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error message '%s'", Pa_GetErrorText(ErrorCode));
@@ -188,7 +187,7 @@ bool FAudioDriver_PortAudio::IsStopped() const
 // Function:	MixCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioDriver_PortAudio::MixCallback(fp32* pOutput, int nFrames)
+void FAudioDriver_PortAudio::MixCallback(fp32* pOutput, uint nFrames)
 {
 	m_Mixer.Mix(pOutput, nFrames);
 }

@@ -26,10 +26,10 @@ struct FMixerContext
 {
 	uint64 m_SampleRateRcp;
 	fp32* m_pBuffer;
-	int32 m_SampleRate;
-	int32 m_nFrames;
-	int32 m_nSamples;
-	int32 m_nChannels;
+	uint32 m_SampleRate;
+	uint32 m_nFrames;
+	uint32 m_nSamples;
+	uint32 m_nChannels;
 	FEnvelopeFollower m_MeanSquareFollower;
 };
 
@@ -44,9 +44,9 @@ public:
 	~FMixer();
 
 	// Initialize mixer
-	void Initialize(int nChannels, int SampleRate);
+	void Initialize(uint nChannels, uint SampleRate);
 	// Mix audio
-	void Mix(fp32* pBuffer, int nFrames);
+	void Mix(fp32* pBuffer, uint nFrames);
 
 	// Enable or disable clip detection
 	void SetClipDetection(bool bEnabled) { m_bClipDetection = bEnabled; }

@@ -18,7 +18,7 @@ class FModuleSong;
 // Class:		FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-class FModuleAudioPlayer : public FMixCallback
+class FModuleAudioPlayer : protected FMusicCallback
 {
 public:
 	struct LChannelInfo
@@ -68,6 +68,8 @@ public:
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
+	// Returns true if module is playing
+	bool HasPlayedFirstFrame() const { return m_bPlayedFirstFrame; }
 	// Returns the number of channels in the current module
 	int GetNumChannels() const { return m_ChannelInfos.GetNum(); }
 	// Returns channel info for the specified channel
@@ -78,8 +80,8 @@ public:
 	const FModuleSong* GetSong() const { return m_Replayer.GetSong(); }
 
 private:
-	// Override from FMixCallback
-	virtual void MixCallback(int nFrames, int SampleRate) override;
+	// Override from FMusicCallback
+	virtual void RenderBeat() override { RenderFrame(); }
 	// Render module frame
 	void RenderFrame();
 
@@ -90,7 +92,7 @@ private:
 	FSubmixVoice* m_pSend;
 	FVoiceGroup m_VoiceGroup;
 	FMutex m_Mutex;
-	uint m_SampleCounter;
 	bool m_bPlaying;
+	bool m_bPlayedFirstFrame;
 	bool m_bMono;
 };

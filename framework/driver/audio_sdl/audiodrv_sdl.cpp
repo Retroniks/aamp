@@ -35,7 +35,7 @@ public:
 
 	int GetNumChannels() const { return (int)m_Format; }
 
-	void MixCallback(fp32* pOutput, int nFrames);
+	void MixCallback(fp32* pOutput, uint nFrames);
 
 private:
 	FMixer m_Mixer;
@@ -52,7 +52,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
 static void SDLAudioCallback(void* pUserData, uint8* pOutputBuffer, int nBytes)
 {
 	FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
-	pAudioDrv->MixCallback((fp32*)pOutputBuffer, nBytes / (4 * pAudioDrv->GetNumChannels()));
+	pAudioDrv->MixCallback((fp32*)pOutputBuffer, nBytes >> 3);
 }
 
 // ----------------------------------------------------------------
@@ -154,7 +154,7 @@ bool FAudioDriver_SDL::IsStopped() const
 // Function:	MixCallback
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioDriver_SDL::MixCallback(fp32* pOutput, int nFrames)
+void FAudioDriver_SDL::MixCallback(fp32* pOutput, uint nFrames)
 {
 	m_Mixer.Mix(pOutput, nFrames);
 }

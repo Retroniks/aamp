@@ -16,8 +16,8 @@
 // ----------------------------------------------------------------
 FModuleAudioPlayer::FModuleAudioPlayer()
 	: m_pSend(nullptr)
-	, m_SampleCounter(0)
 	, m_bPlaying(false)
+	, m_bPlayedFirstFrame(false)
 	, m_bMono(false)
 {
 }
@@ -43,7 +43,8 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, FSubmixVoice& rSend)
 		return false;
 
 	m_pSend = &rSend;
-	m_SampleCounter = 0;
+	m_bPlaying = true;
+	m_bPlayedFirstFrame = false;
 
 	// Initialize channel info
 	m_ChannelInfos.SetNum(pModule->GetNumChannels());
@@ -53,16 +54,9 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, FSubmixVoice& rSend)
 	// Create voice group
 	m_VoiceGroup.Create("Module Player", rSend, pModule->GetNumChannels() * 2);
 
-	// Render first frame
-	RenderFrame();
-
 	// Enable background callback
-	if (m_pSend)
-	{
-		m_bPlaying = true;
-		m_pSend->SetEnabled(true);
-		m_pSend->SetCallback(this);
-	}
+	m_pSend->SetMusicCallback(this);
+	m_pSend->SetEnabled(true);
 
 	return true;
 }
@@ -75,7 +69,7 @@ void FModuleAudioPlayer::Stop()
 {
 	if (m_pSend)
 	{
-		m_pSend->SetCallback(nullptr);
+		m_pSend->SetMusicCallback(nullptr);
 		m_pSend = nullptr;
 	}
 
@@ -83,6 +77,7 @@ void FModuleAudioPlayer::Stop()
 	m_ChannelInfos.Clear();
 	m_VoiceGroup.Destroy();
 	m_bPlaying = false;
+	m_bPlayedFirstFrame = false;
 }
 
 // ----------------------------------------------------------------
@@ -93,23 +88,6 @@ void FModuleAudioPlayer::TogglePause()
 {
 	if (m_bPlaying)
 		m_pSend->SetEnabled(!m_pSend->IsEnabled());
-}
-
-// ----------------------------------------------------------------
-// Function:	MixCallback
-// Description: N/A
-// ----------------------------------------------------------------
-void FModuleAudioPlayer::MixCallback(int nFrames, int SampleRate)
-{
-	// Mixing rate to BPM conversion
-	m_SampleCounter += nFrames * m_Replayer.GetTempo() * 2;
-
-	const int SampleCounterTarget = SampleRate * 5;
-	while (m_SampleCounter >= SampleCounterTarget)
-	{
-		m_SampleCounter -= SampleCounterTarget;
-		RenderFrame();
-	}
 }
 
 // ----------------------------------------------------------------
@@ -208,4 +186,8 @@ void FModuleAudioPlayer::RenderFrame()
 	// Stop playback if reached end
 	if (bEndOfSong)
 		Stop();
+	else
+		FMusicCallback::SetTempo(m_Frame.m_FlowState.GetTempo());
+
+	m_bPlayedFirstFrame = true;
 }

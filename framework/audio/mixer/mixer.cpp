@@ -34,7 +34,7 @@ FMixer::~FMixer()
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::Initialize(int nChannels, int SampleRate)
+void FMixer::Initialize(uint nChannels, uint SampleRate)
 {
 	F_ASSERT(nChannels == 2);
 
@@ -50,9 +50,9 @@ void FMixer::Initialize(int nChannels, int SampleRate)
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::Mix(fp32* pBuffer, int nFrames)
+void FMixer::Mix(fp32* pBuffer, uint nFrames)
 {
-	const int nSamples = nFrames * m_Context.m_nChannels;
+	const uint nSamples = nFrames * m_Context.m_nChannels;
 	const fp32* pBufferEnd = pBuffer + nSamples;
 
 	// Make silence
