@@ -118,7 +118,12 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 void AChannelView::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	if (m_pPlayer && m_pPlayer->IsPlaying())
-		LSuperClass::Arrange(pStyleSheet, pTextProcessor);
+	{
+		if (m_pPlayer->HasPlayedFirstFrame())
+			LSuperClass::Arrange(pStyleSheet, pTextProcessor);
+		else
+			Rearrange(false);
+	}
 }
 
 // ----------------------------------------------------------------
