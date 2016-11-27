@@ -30,7 +30,7 @@ public:
 	AModulePlayerGUIApp();
 	~AModulePlayerGUIApp();
 
-	virtual bool Initialize(int nArgs, const char** ppArgs) override;
+	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions) override;
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
 	virtual void Render(FWindow*, const FStepInfo&) override;

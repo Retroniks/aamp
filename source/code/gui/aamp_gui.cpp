@@ -20,7 +20,7 @@ F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FAudioDriver_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
 F_CLASS_LINK(FGpuContext_OpenGL_SDL);
-
+ 
 //#define AAMP_USE_GPU_THREAD
 
 const FPath AAMP_PREFERENCES_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("preferences.upf");
@@ -65,9 +65,9 @@ AModulePlayerGUIApp::~AModulePlayerGUIApp()
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs)
+bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
-	if (!LSuperClass::Initialize(nArgs, ppArgs))
+	if (!LSuperClass::Initialize(nArgs, ppArgs, Options))
 		return false;
 
 	FCommandLine CommandLine;
