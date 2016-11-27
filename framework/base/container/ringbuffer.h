@@ -12,7 +12,7 @@
 // Class:		FRingBuffer
 // Description: TCapacity must be a power-of-two
 // ----------------------------------------------------------------
-template <typename T, int TCapacity>
+template <typename TIndex, typename TValue, int TCapacity>
 class FRingBuffer
 {
 public:
@@ -20,24 +20,24 @@ public:
 	~FRingBuffer() { }
 
 	// Gets the first value and returns true or returns false if the buffer was empty
-	bool Get(T&);
+	bool Get(TValue&);
 	// Put a new value at the end of the ring buffer
-	void Put(const T&);
+	void Put(const TValue&);
 	// Returns true if empty
 	bool IsEmpty() const { return m_iHead == m_iTail; }
 
 private:
-	int m_iHead;
-	int m_iTail;
-	T m_aBuffer[TCapacity];
+	TIndex m_iHead;
+	TIndex m_iTail;
+	TValue m_aBuffer[TCapacity];
 };
 
 // ----------------------------------------------------------------
 // Function:	Get
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T, int TCapacity>
-bool FRingBuffer<T, TCapacity>::Get(T& rValue)
+template <typename TIndex, typename TValue, int TCapacity>
+bool FRingBuffer<TIndex, TValue, TCapacity>::Get(TValue& rValue)
 {
 	if (m_iTail > m_iHead)
 	{
@@ -52,8 +52,8 @@ bool FRingBuffer<T, TCapacity>::Get(T& rValue)
 // Function:	Put
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T, int TCapacity>
-void FRingBuffer<T, TCapacity>::Put(const T& Value)
+template <typename TIndex, typename TValue, int TCapacity>
+void FRingBuffer<TIndex, TValue, TCapacity>::Put(const TValue& Value)
 {
 	F_ASSERT(m_iTail - m_iHead < TCapacity);
 	m_aBuffer[m_iTail++ & (TCapacity - 1)] = Value;

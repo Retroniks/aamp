@@ -44,7 +44,7 @@ public:
 	virtual void VirtualEntry() override;
 
 private:
-	FRingBuffer<LSubmitInfo, 128> m_Queue;
+	FRingBuffer<int, LSubmitInfo, 128> m_Queue;
 	FAtomicFlag m_bReloadPrograms;
 	FCondition m_QueueEmpty;
 	FCondition m_QueueNotEmpty;
