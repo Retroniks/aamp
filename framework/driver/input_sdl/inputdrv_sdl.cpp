@@ -97,10 +97,11 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FInputDriver_SDL::Install()
+bool FInputDriver_SDL::Install(bool bSupportGameController)
 {
 	// Init SDL input subsystem
-	SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
+	if (bSupportGameController)
+		SDL_Init(SDL_INIT_GAMECONTROLLER);
 
 	return true;
 }

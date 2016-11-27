@@ -375,7 +375,7 @@ public:
 	~FInputDriver();
 
 	// Install driver
-	virtual bool Install() pure;
+	virtual bool Install(bool bSupportGameController) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
 

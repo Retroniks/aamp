@@ -43,7 +43,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 {
 	CreateFileLogger(ppArgs[0]);
 
-	if (!Initialize(nArgs, ppArgs))
+	if (!Initialize(nArgs, ppArgs, LOptions()))
 	{
 		Finalize();
 		return 1;

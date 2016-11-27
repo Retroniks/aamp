@@ -48,7 +48,7 @@ static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool FApplication::Initialize(int nArgs, const char** ppArgs)
+bool FApplication::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
 	// Init SDL video subsystem
 	SDL_Init(SDL_INIT_VIDEO);
@@ -58,7 +58,7 @@ bool FApplication::Initialize(int nArgs, const char** ppArgs)
 #endif
 
 	m_InputDrv.Reset(new FInputDriver_SDL);
-	m_InputDrv->Install();
+	m_InputDrv->Install(Options.m_bSupportGameController);
 
 	return true;
 }

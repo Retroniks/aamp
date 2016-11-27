@@ -25,6 +25,14 @@ class FApplication : public FSubsystem
 	F_CLASS_DECLARE(FApplication, FSubsystem);
 
 public:
+	struct LOptions
+	{
+		LOptions() : m_bSupportGameController(false) { }
+
+		// Support game controller input devices
+		bool m_bSupportGameController;
+	};
+
 	FApplication();
 	~FApplication();
 
@@ -32,7 +40,7 @@ public:
 	int Main(int nArgs, const char** ppArgs);
 
 	// Initialize
-	virtual bool Initialize(int nArgs, const char** ppArgs);
+	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions);
 	// Finalize
 	virtual void Finalize();
 	// Update frame
