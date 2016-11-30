@@ -4,10 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#if defined F_PLATFORM_IPHONE
-#	define F_RENDER_OPENGL_ES2 // OpenGL ES 2.0
-#endif
-
 #define WIN32_LEAN_AND_MEAN
 #define WIN32_EXTRA_LEAN
 #define VC_EXTRA_LEAN
