@@ -611,11 +611,11 @@ void FGpuContext_OpenGL::OnWindowResize(FWindow* pWindow)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::Clear(int ClearFlags)
 {
-	int glClearFlags = TranslateClearFlags(ClearFlags);
+	const int glClearFlags = TranslateClearFlags(ClearFlags);
 
-	bool bScissorSet = m_CachedState.m_ScissorRect != 0;
-	bool bSetDepthMask = (ClearFlags & F_GPU_CLEAR_DEPTH) && !m_CachedState.m_bWriteZ;
-	bool bSetColorMask = (ClearFlags & F_GPU_CLEAR_COLOR) && !m_CachedState.m_bWriteColor;
+	const bool bScissorSet = m_CachedState.m_ScissorRect != 0;
+	const bool bSetDepthMask = (ClearFlags & F_GPU_CLEAR_DEPTH) && !m_CachedState.m_bWriteZ;
+	const bool bSetColorMask = (ClearFlags & F_GPU_CLEAR_COLOR) && !m_CachedState.m_bWriteColor;
 
 	if (bScissorSet)
 		glDisable(GL_SCISSOR_TEST);
@@ -957,7 +957,7 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 	// Vertex attributes
 	if (pGeometry)
 	{
-		uint32 VertexAttribUsageMask = pAttrib->m_VertexAttribUsageMask;
+		const uint32 VertexAttribUsageMask = pAttrib->m_VertexAttribUsageMask;
 
 		for (int i = 0; i < F_GPU_MAX_VATTRIB; i++)
 		{
@@ -1040,7 +1040,7 @@ void FGpuContext_OpenGL::SetFramebuffer(const FGpuCommand_SetFramebuffer* pCmd)
 			GL_COLOR_ATTACHMENT6, GL_COLOR_ATTACHMENT7
 		};
 
-		int nColorAttachments = pFramebuffer->GetNumColorAttachments();
+		const int nColorAttachments = pFramebuffer->GetNumColorAttachments();
 		if (nColorAttachments > 0)
 		{
 			glDrawBuffers(nColorAttachments, DrawBuffersConstants);
