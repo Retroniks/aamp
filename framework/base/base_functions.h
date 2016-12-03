@@ -61,6 +61,12 @@ template <typename T> F_FORCEINLINE T FAlignDown(T Value, int Alignment) { retur
 template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c = a; a = b; b = c; }
 
 // ----------------------------------------------------------------
+// Function:	FExchange
+// Description: Exchange value and return the old value
+// ----------------------------------------------------------------
+template <typename T1, typename T2> F_FORCEINLINE T1 FExchange(T1& a, const T2& b) { T1 c = a; a = b; return c; }
+
+// ----------------------------------------------------------------
 // Function:	FSafeCast
 // Description: N/A
 // ----------------------------------------------------------------
