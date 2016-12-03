@@ -28,7 +28,7 @@ public:
 	FArray(int Num, T DefaultValue = T());
 	// Constructs a copy of another array
 	FArray(const FArray<T, TMemCopy>&);
-	// Constructs a from a rvalue reference
+	// Constructs from rvalue reference
 	FArray(FArray<T, TMemCopy>&&);
 	// Constructs a zero length array from user allocated memory
 	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);

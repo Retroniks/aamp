@@ -31,6 +31,16 @@ FBitArray::FBitArray(uint nBits)
 // Function:	FBitArray
 // Description: N/A
 // ----------------------------------------------------------------
+FBitArray::FBitArray(FBitArray&& rOther)
+{
+	m_pBuffer = FExchange(rOther.m_pBuffer, nullptr);
+	m_nBits = FExchange(rOther.m_nBits, 0);
+}
+
+// ----------------------------------------------------------------
+// Function:	FBitArray
+// Description: N/A
+// ----------------------------------------------------------------
 FBitArray::FBitArray(const FBitArray& Other)
 {
 	m_pBuffer = nullptr;

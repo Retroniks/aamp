@@ -16,11 +16,13 @@
 class FBitArray
 {
 public:
-	// Construct a empty bit array
+	// Constructs an empty bit array
 	FBitArray();
-	// Construct a bit array with the specified length
+	// Constructs a bit array with the specified length
 	FBitArray(uint nBits);
-	// Construct from another bit array
+	// Constructs a copy of another array
+	FBitArray(FBitArray&&);
+	// Constructs from another bit array
 	FBitArray(const FBitArray&);
 	// Destruct
 	~FBitArray();
