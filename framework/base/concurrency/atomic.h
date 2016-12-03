@@ -25,11 +25,11 @@ public:
 	// Destruct
 	~FAtomic16();
 
-	// Obtains the value of the atomic object 
+	// Obtains the value of the atomic object
 	LAtomicType Load() const;
-	// Adds the argument to the value stored in the atomic object and obtains the value held previously 
+	// Adds the argument to the value stored in the atomic object and obtains the value held previously
 	LAtomicType LoadAdd(LAtomicType v);
-	// Subtracts the argument from the value stored in the atomic object and obtains the value held previously 
+	// Subtracts the argument from the value stored in the atomic object and obtains the value held previously
 	LAtomicType LoadSubtract(LAtomicType v);
 	// Replace the value of the atomic object and obtains the value held previously
 	LAtomicType Exchange(LAtomicType v);
@@ -78,11 +78,11 @@ public:
 	// Destruct
 	~FAtomic32();
 
-	// Obtains the value of the atomic object 
+	// Obtains the value of the atomic object
 	LAtomicType Load() const;
-	// Adds the argument to the value stored in the atomic object and obtains the value held previously 
+	// Adds the argument to the value stored in the atomic object and obtains the value held previously
 	LAtomicType LoadAdd(LAtomicType v);
-	// Subtracts the argument from the value stored in the atomic object and obtains the value held previously 
+	// Subtracts the argument from the value stored in the atomic object and obtains the value held previously
 	LAtomicType LoadSubtract(LAtomicType v);
 	// Replace the value of the atomic object and obtains the value held previously
 	LAtomicType Exchange(LAtomicType v);
@@ -130,7 +130,7 @@ public:
 	// Destruct
 	~FAtomicVoidPointer();
 
-	// Obtains the value of the atomic object 
+	// Obtains the value of the atomic object
 	LAtomicType Load() const;
 	// Replace the value of the atomic object and obtains the value held previously
 	LAtomicType Exchange(LAtomicType v);
@@ -163,7 +163,7 @@ public:
 	// Construct from a non-atomic value
 	FAtomicPointer(T* v) { m_Value.Exchange(v); }
 
-	// Obtains the value of the atomic object 
+	// Obtains the value of the atomic object
 	T* Load() const { return (T*)m_Value.Load(); }
 	// Replace the value of the atomic object and obtains the value held previously
 	T* Exchange(T* v) { return (T*)m_Value.Exchange(v); }
@@ -197,7 +197,7 @@ public:
 	// Destruct
 	~FAtomicFlag() { }
 
-	// Obtains the value of the atomic object 
+	// Obtains the value of the atomic object
 	bool Load() const { return m_Value.Load() != 0; }
 	// Replace the value of the atomic object and obtains the value held previously
 	bool Exchange(bool v) { return m_Value.Exchange(v) != 0; }
