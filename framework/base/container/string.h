@@ -113,10 +113,10 @@ public:
 	FString(const char* pString);
 	// Constructs a string from a char array with a specified length
 	FString(const char* pString, int Length);
+	// Constructs from rvalue reference
+	FString(FString&& rString) : m_Array((LArray&&)rString.m_Array) { }
 	// Constructs a copy of another string
 	FString(const FString&);
-	// Constructs a from a rvalue reference
-	FString(FString&&);
 	// Constructs a copy of another string
 	FString(const FStaticString&);
 	// Destruct string

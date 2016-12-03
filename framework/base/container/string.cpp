@@ -493,14 +493,6 @@ FString::FString(const FString& String) : m_Array(String.m_Array)
 // Function:	FString
 // Description: N/A
 // ----------------------------------------------------------------
-FString::FString(FString&& rString) : m_Array((LArray&&)rString.m_Array)
-{
-}
-
-// ----------------------------------------------------------------
-// Function:	FString
-// Description: N/A
-// ----------------------------------------------------------------
 FString::FString(const FStaticString& String)
 {
 	m_Array.Append(String.GetPtr(), String.GetLength() + 1);
