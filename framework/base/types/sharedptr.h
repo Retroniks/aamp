@@ -66,6 +66,16 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
+	FSharedPtr(FSharedPtr<T>&& p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
+	{
+		p.m_pPtr = nullptr;
+		p.m_pRefCount = nullptr;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	FSharedPtr
+	// Description: N/A
+	// ----------------------------------------------------------------
 	FSharedPtr(const FSharedPtr<T>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 		if (p)
@@ -195,6 +205,16 @@ public:
 	// ----------------------------------------------------------------
 	F_FORCEINLINE FWeakPtr() : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	FWeakPtr
+	// Description: N/A
+	// ----------------------------------------------------------------
+	FWeakPtr(FWeakPtr<T>&& wp) : m_pPtr(wp.m_pPtr), m_pRefCount(wp.m_pRefCount)
+	{
+		wp.m_pPtr = nullptr;
+		wp.m_pRefCount = nullptr;
 	}
 
 	// ----------------------------------------------------------------
