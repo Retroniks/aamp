@@ -67,7 +67,7 @@ void FArrangedWidget::ArrangeRoot(const FStyleSheet* pStyleSheet, FTextProcessor
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect)
 {
-	F_ASSERT(Child != nullptr && Child->GetThis() != nullptr && Child->GetUserInterface() != nullptr && Child->GetParent() == m_pWidget);
+	F_ASSERT(Child != nullptr && Child->GetThis() != nullptr && Child->GetUserInterface() != nullptr);
 
 	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
