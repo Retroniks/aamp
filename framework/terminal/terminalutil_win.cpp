@@ -6,9 +6,11 @@
 
 #ifdef F_PLATFORM_WINDOWS
 
-#define WIN32_LEAN_AND_MEAN
-#include <stdio.h>
+#include <framework/driver/base_win/windows_h_pre.h>
 #include <windows.h>
+#include <framework/driver/base_win/windows_h_post.h>
+
+#include <stdio.h>
 #include "terminalutil.h"
 
 bool FTerminalUtil::ms_bEnabled = true;

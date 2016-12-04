@@ -10,13 +10,12 @@
 #include <framework/network/netdrv.h>
 
 #ifdef F_PLATFORM_WINDOWS
-#	define WIN32_LEAN_AND_MEAN
-#	define WIN32_EXTRA_LEAN
-#	define VC_EXTRA_LEAN
+#	include <framework/driver/base_win/windows_h_pre.h>
 #	include <winsock2.h>
 #	include <ws2tcpip.h>
 #	pragma comment(lib, "Ws2_32.lib")
 #	define ioctl ioctlsocket
+#	include <framework/driver/base_win/windows_h_post.h>
 #else
 #	include <sys/types.h>
 #	include <sys/socket.h>
@@ -159,7 +158,7 @@ bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
 		return false;
 
 	F_BREAKPOINT; // TODO: Fix this function
-	
+
 #if 0
 	for (addrinfo* pIt = pResult; pIt; pIt = pIt->ai_next)
 	{
@@ -248,7 +247,7 @@ bool FNetSocketUDP::Close()
 		return true;
 	}
 
-	return false;	
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -306,7 +305,7 @@ bool FNetSocketTCP::Close()
 		return true;
 	}
 
-	return false;	
+	return false;
 }
 
 // ----------------------------------------------------------------

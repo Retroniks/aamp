@@ -16,17 +16,12 @@
 #include <framework/base/container/path.h>
 
 // Feel the pain of including windows.h, ARGH
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#define VC_EXTRA_LEAN
+#include "windows_h_pre.h"
 #include <signal.h>
 #include <windows.h>
 #include <dbghelp.h>
 #include <Psapi.h>
-#undef Yield
-#undef CopyFile
-#undef CreateDirectory
-#undef GetCurrentDirectory
+#include "windows_h_post.h"
 #include "win_cpuusage.h"
 
 static void SetupSignalCallbacks();

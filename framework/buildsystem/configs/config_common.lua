@@ -1,6 +1,5 @@
 function Config.Execute()
 	if config.settings.compiler == "cl" then
-		config.settings.cc.flags:Add("/MT")
 		config.settings.cc.flags:Add("/Oi")				-- enable intrinsic
 		config.settings.cc.flags:Add("/W3")				-- warning level
 		config.settings.cc.flags:Add("/WX")				-- warnings as errors

@@ -4,11 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#define VC_EXTRA_LEAN
+#if defined F_PLATFORM_WINDOWS
+#	include <framework/driver/base_win/windows_h_pre.h>
+#endif
 #include "gl_core_4_4.h"
-#undef CreateWindow
+#if defined F_PLATFORM_WINDOWS
+#	include <framework/driver/base_win/windows_h_post.h>
+#endif
 
 #include <stdlib.h>
 #include <framework/base/system/system.h>
