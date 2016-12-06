@@ -29,90 +29,90 @@ const FString F_STRING_EMPTY;
 // Function:	IsPrint
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsPrint(int Char)
+bool FStringTools::IsPrint(char Char)
 {
-	return Char >= 0 && Char < 256 && isprint(Char) != 0;
+	return isprint((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsGraph
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsGraph(int Char)
+bool FStringTools::IsGraph(char Char)
 {
-	return Char >= 0 && Char < 256 && isgraph(Char) != 0;
+	return isgraph((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsSpace
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsSpace(int Char)
+bool FStringTools::IsSpace(char Char)
 {
-	return isspace(Char) != 0;
+	return isspace((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsAlpha
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsAlpha(int Char)
+bool FStringTools::IsAlpha(char Char)
 {
-	return isalpha(Char) != 0;
+	return isalpha((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsNumeric
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsNumeric(int Char)
+bool FStringTools::IsNumeric(char Char)
 {
-	return isdigit(Char) != 0;
+	return isdigit((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsAlphanumeric
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsAlphanumeric(int Char)
+bool FStringTools::IsAlphanumeric(char Char)
 {
-	return isalpha(Char) != 0 || isdigit(Char) != 0;
+	return isalpha((unsigned char)Char) != 0 || isdigit((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsUpper
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsUpper(int Char)
+bool FStringTools::IsUpper(char Char)
 {
-	return isupper(Char) != 0;
+	return isupper((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsLower
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStringTools::IsLower(int Char)
+bool FStringTools::IsLower(char Char)
 {
-	return islower(Char) != 0;
+	return islower((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	ToUpper
 // Description: N/A
 // ----------------------------------------------------------------
-char FStringTools::ToUpper(int Char)
+char FStringTools::ToUpper(char Char)
 {
-	return toupper(Char);
+	return toupper((unsigned char)Char);
 }
 
 // ----------------------------------------------------------------
 // Function:	ToLower
 // Description: N/A
 // ----------------------------------------------------------------
-char FStringTools::ToLower(int Char)
+char FStringTools::ToLower(char Char)
 {
-	return tolower(Char);
+	return tolower((unsigned char)Char);
 }
 
 // ----------------------------------------------------------------
@@ -678,7 +678,7 @@ bool FString::EndsWith(const FString& Substring, bool bCaseSensitive) const
 // Function:	InsertAt
 // Description: N/A
 // ----------------------------------------------------------------
-void FString::InsertAt(int Index, int Char)
+void FString::InsertAt(int Index, char Char)
 {
 	m_Array.InsertAt(Index, Char);
 }

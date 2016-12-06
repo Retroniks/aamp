@@ -28,25 +28,25 @@ class FStringTools
 {
 public:
 	// Returns true if the parameter is any printable character including space
-	static bool IsPrint(int Char);
+	static bool IsPrint(char Char);
 	// Returns true if the parameter is any printable character not including whitespace
-	static bool IsGraph(int Char);
+	static bool IsGraph(char Char);
 	// Returns true if the parameter is a whitespace space character, including tab
-	static bool IsSpace(int Char);
+	static bool IsSpace(char Char);
 	// Returns true if the parameter is a alphabetic character
-	static bool IsAlpha(int Char);
+	static bool IsAlpha(char Char);
 	// Returns true if the parameter is a numeric character
-	static bool IsNumeric(int Char);
+	static bool IsNumeric(char Char);
 	// Returns true if the parameter is a alphabetic or numeric character
-	static bool IsAlphanumeric(int Char);
+	static bool IsAlphanumeric(char Char);
 	// Returns true if the parameter is an uppercase alphabetic letter
-	static bool IsUpper(int Char);
+	static bool IsUpper(char Char);
 	// Returns true if the parameter is an lowercase alphabetic letter
-	static bool IsLower(int Char);
+	static bool IsLower(char Char);
 	// Converts parameter c to its uppercase equivalent
-	static char ToUpper(int Char);
+	static char ToUpper(char Char);
 	// Converts parameter c to its lowercase equivalent
-	static char ToLower(int Char);
+	static char ToLower(char Char);
 
 	// Interpreters the string as an integral value
 	static int32 ParseInt32(const char* pStr);
@@ -131,7 +131,7 @@ public:
 	// Tries to reduce the capacity to avoid wasting storage
 	void OptimizeCapacity();
 	// Inserts a char at the specified index
-	void InsertAt(int Index, int Char);
+	void InsertAt(int Index, char Char);
 	// Inserts a string at the specified index
 	void InsertAt(int Index, const FString& Text);
 	// Removes the char at the specified index
