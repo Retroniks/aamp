@@ -51,7 +51,7 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	const int MajorVersion = 4;
 	const int MinorVersion = 2;
 
-#if defined F_CONFIG_DEBUG
+#if defined F_DEBUG
 	m_bDebugContext = true;
 #endif
 	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;

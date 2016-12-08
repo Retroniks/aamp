@@ -75,7 +75,7 @@ void FLog::DebugInfo(const char* pFormat, ...)
 {
 	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
 
-#ifdef F_CONFIG_DEBUG
+#ifdef F_DEBUG
 	va_list ArgList;
 	va_start(ArgList, pFormat);
 	InternalPrint("[DEBUG] ", pFormat, ArgList, &LCallback::OnInfo, true);

@@ -30,7 +30,7 @@ public:
 
 private:
 	uint32 m_Hash;
-#ifdef F_CONFIG_DEBUG
+#ifdef F_DEBUG
 	FString m_String;
 #endif
 };
@@ -43,7 +43,7 @@ FHashKey::FHashKey(const FString& Str)
 {
 	const FString StrUpper = Str.GetUpperCase();
 	m_Hash = FHash32(StrUpper);
-#ifdef F_CONFIG_DEBUG
+#ifdef F_DEBUG
 	m_String = StrUpper;
 #endif
 }
@@ -62,7 +62,7 @@ FHashKey::FHashKey(const char (&Str)[N])
 #endif
 
 	m_Hash = FHash32(Str);
-#ifdef F_CONFIG_DEBUG
+#ifdef F_DEBUG
 	m_String = Str;
 #endif
 }

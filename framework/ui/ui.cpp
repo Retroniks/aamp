@@ -277,7 +277,7 @@ bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FShare
 		Widget = Widget->GetParent();
 	}
 
-#ifdef F_CONFIG_DEBUG
+#ifdef F_DEBUG
 	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetString().GetPtr());
 #endif
 
@@ -327,7 +327,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 // ----------------------------------------------------------------
 bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
 {
-#ifndef F_CONFIG_RELEASE
+#ifndef F_RELEASE
 	const fp32 TimeThresholdMsec = 10.0f;
 	FTimer Timer;
 	Timer.Start();
@@ -336,7 +336,7 @@ bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FS
 	// Call immediately
 	bool bReturnValue = Delegate(this, Event);
 
-#ifndef F_CONFIG_RELEASE
+#ifndef F_RELEASE
 	const fp32 ElapsedMsec = (fp32)Timer.Stop() * 1000.0f;
 	if (ElapsedMsec > TimeThresholdMsec)
 		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetString().GetPtr(), ElapsedMsec);

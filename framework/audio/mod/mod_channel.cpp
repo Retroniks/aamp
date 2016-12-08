@@ -96,7 +96,7 @@ void FModuleChannel::ResumeVoice()
 // ----------------------------------------------------------------
 void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFrame& rFrame)
 {
-#ifdef F_CONFIG_DEBUG
+#ifdef F_DEBUG
 	// Good way to detect mixer state bugs, but it breaks global volume in ST3 which is broken by design
 //	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
 #endif

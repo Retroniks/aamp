@@ -2,7 +2,7 @@ Import(PathJoin(PathDir(ModuleFilename()), "buildsystem/buildsystem.lua"))
 
 AddConfig("debug", 			"buildsystem/configs/config_debug.lua")
 AddConfig("analyze",		"buildsystem/configs/config_analyze.lua")
-AddConfig("development", 	"buildsystem/configs/config_development.lua")
+AddConfig("optimized", 		"buildsystem/configs/config_optimized.lua")
 AddConfig("profile", 		"buildsystem/configs/config_profile.lua")
 AddConfig("release", 		"buildsystem/configs/config_release.lua")
 
