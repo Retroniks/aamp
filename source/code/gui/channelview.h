@@ -62,6 +62,7 @@ public:
 	AChannelView();
 
 	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*);
+	void UpdatePlayerState();
 	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
 
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
@@ -75,15 +76,16 @@ private:
 	FGpuAttrib m_Attrib;
 	int m_Visualization;
 
+	bool m_bPlaying;
+	APatternVis m_PatternVis;
+	FModuleFlowState m_FlowState;
+	FModuleAudioPlayer::LChannelInfo m_aChannelInfo[F_MOD_MAX_CHANNELS];
+
 	mutable FColor32 m_ColorRow;
 	mutable FColor32 m_ColorRowLight;
 	mutable FColor32 m_ColorRowPlaying;
 	mutable FColor32 m_ColorChannelFrame;
 	mutable FColor32 m_ColorVisualization;
-
-	mutable APatternVis m_PatternVis;
-	mutable FModuleFlowState m_FlowState;
-	mutable FModuleAudioPlayer::LChannelInfo m_aChannelInfo[F_MOD_MAX_CHANNELS];
 };
 
 // ----------------------------------------------------------------

@@ -297,6 +297,8 @@ void AMainFrame::UpdateApp()
 
 	if (m_bPlaying)
 	{
+		m_ChannelView->UpdatePlayerState();
+
 		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
 
 		m_PlaybackInfoWidget->SetText(FStringFormat(

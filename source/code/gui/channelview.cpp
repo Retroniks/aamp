@@ -85,7 +85,7 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowS
 // Function:	AChannelView
 // Description: N/A
 // ----------------------------------------------------------------
-AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualization(0)
+AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualization(0), m_bPlaying(false)
 {
 	m_Attrib.SetProgram("vu");
 	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
@@ -112,12 +112,38 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 }
 
 // ----------------------------------------------------------------
+// Function:	UpdatePlayerState
+// Description: N/A
+// ----------------------------------------------------------------
+void AChannelView::UpdatePlayerState()
+{
+	m_bPlaying = false;
+
+	if (m_pPlayer)
+	{
+		m_pPlayer->Lock();
+
+		if (m_pPlayer->IsPlaying())
+		{
+			m_bPlaying = true;
+			m_FlowState = m_pPlayer->GetFlow();
+
+			for (int i = m_pPlayer->GetNumChannels(); i--;)
+				m_aChannelInfo[i] = m_pPlayer->GetChannelInfo(i);
+		}
+
+		m_pPlayer->Unlock();
+		m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	Arrange
 // Description: N/A
 // ----------------------------------------------------------------
 void AChannelView::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
-	if (m_pPlayer && m_pPlayer->IsPlaying())
+	if (m_bPlaying)
 	{
 		if (m_pPlayer->HasPlayedFirstFrame())
 			LSuperClass::Arrange(pStyleSheet, pTextProcessor);
@@ -132,22 +158,6 @@ void AChannelView::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // ----------------------------------------------------------------
 void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvasRect&, int PaintFlags) const
 {
-	if (m_pPlayer)
-	{
-		m_pPlayer->Lock();
-
-		if (m_pPlayer->IsPlaying())
-		{
-			m_FlowState = m_pPlayer->GetFlow();
-
-			for (int i = m_pPlayer->GetNumChannels(); i--;)
-				m_aChannelInfo[i] = m_pPlayer->GetChannelInfo(i);
-		}
-
-		m_pPlayer->Unlock();
-		m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
-	}
-
 	// Cache colors to avoid getting them for every channel
 	m_ColorRow = pStyleSheet->GetColor("ROW");
 	m_ColorRowLight = pStyleSheet->GetColor("ROWLIGHT");
