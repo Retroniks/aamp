@@ -3,6 +3,7 @@ ImportConfig("config_common.lua")
 function Config.Execute()
 	config.settings.config_ext = config.settings.config_ext .. "_d"
 
+	config.settings.cc.defines:Add("DEBUG=1")
 	config.settings.cc.defines:Add("F_CONFIG_DEBUG=1")
 	config.settings.cc.defines:Add("F_ENABLE_ASSERT=1")
 	config.settings.cc.defines:Add("F_NATIVE_RTTI=1")
