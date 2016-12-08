@@ -40,7 +40,7 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
-#ifdef F_CONFIG_DEBUG
+#ifdef F_DEBUG
 	const int LogSuppressFlags = 0;
 #else
 	const int LogSuppressFlags = FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING;
