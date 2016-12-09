@@ -133,20 +133,30 @@ function BuildUnits()
 	if ScriptArgs["target"] then
 		local split_targets = SplitString(ScriptArgs["target"], ",")
 		for _,v in ipairs(split_targets) do
+			if buildsystem.targets[v] == nil then
+				print("buildsystem: target '" .. v .. "' does not exist")
+				return
+			end
 			table.insert(target_names, v)
 		end
 	else
-		print("buildsys: no targets provided. syntax: target=<name>[,<name2>,...]")
+		print("buildsystem: no targets provided. syntax: target=<name>[,<name2>,...]")
+		return
 	end
 
 	local config_names = {}
 	if ScriptArgs["config"] then
 		local split_configs = SplitString(ScriptArgs["config"], ",")
 		for _,v in ipairs(split_configs) do
+			if buildsystem.configs[v] == nil then
+				print("buildsystem: config '" .. v .. "' does not exist")
+				return
+			end
 			table.insert(config_names, v)
 		end
 	else
-		print("buildsys: no configs provided. syntax: config=<name>[,<name2>,...]")
+		print("buildsystem: no configs provided. syntax: config=<name>[,<name2>,...]")
+		return
 	end
 
 	local print_units = ScriptArgs["printunits"] and ScriptArgs["printunits"] ~= "0"
