@@ -465,11 +465,8 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& 
 	FString ClassName;
 	FSharedPtr<FWidget> Widget;
 
-	if (Layout.GetPropertyValue("CLASS", ClassName) || Layout.GetPropertyValue("CLASSNAME", ClassName)) // CLASSNAME is deprecated
+	if (Layout.GetPropertyValue("CLASS", ClassName))
 	{
-		if (Layout.IsKeyUsed("CLASSNAME"))
-			FLog::Warning("FUserInterface: Deprecated key CLASSNAME used");
-
 		// Create class
 		Widget = FWidget::New(ClassName, this);
 

@@ -1,133 +1,133 @@
-string ClassName "FColorPicker"
+"Class": "FColorPicker",
 
-struct
+sequential:
 {
-	string ClassName "FFlowLayoutHorizontal"
-	string Style "FColorPicker.Content"
+	"Class": "FFlowLayoutHorizontal",
+	"Style": "FColorPicker.Content",
 
-	struct
+	sequential:
 	{
-		string ClassName "FFlowLayoutHorizontal"
-		string Style "FColorPicker.HSVPanel"
+		"Class": "FFlowLayoutHorizontal",
+		"Style": "FColorPicker.HSVPanel",
 
-		struct
+		sequential:
 		{
-			string ClassName "FColorPickerHComponent"
-			string ChangeEvent "FColorPicker:OnChangeH"
-			string Style "FColorPicker.H.Color"
-			string Name "FColorPicker.H"
-		}
-		struct
+			"Class": "FColorPickerHComponent",
+			"ChangeEvent": "FColorPicker:OnChangeH",
+			"Style": "FColorPicker.H.Color",
+			"Name": "FColorPicker.H"
+		},
+		sequential:
 		{
-			string ClassName "FColorPickerSVComponent"
-			string ChangeEvent "FColorPicker:OnChangeSV"
-			string Style "FColorPicker.SV.Color"
-			string Name "FColorPicker.SV"
+			"Class": "FColorPickerSVComponent",
+			"ChangeEvent": "FColorPicker:OnChangeSV",
+			"Style": "FColorPicker.SV.Color",
+			"Name": "FColorPicker.SV"
 		}
-	}
+	},
 
-	struct
+	sequential:
 	{
-		string ClassName "FFlowLayoutVertical"
+		"Class": "FFlowLayoutVertical",
 
-		struct
+		sequential:
 		{
-			string ClassName "FColorWidget"
-			string Style "FColorPicker.Color"
-			string Name "FColorPicker.Color"
-			bool Pickable "false"
-		}
+			"Class": "FColorWidget",
+			"Style": "FColorPicker.Color",
+			"Name": "FColorPicker.Color",
+			"Pickable": bool "false"
+		},
 
-		struct
+		sequential:
 		{
-			string ClassName "FFlowLayoutHorizontal"
+			"Class": "FFlowLayoutHorizontal",
 
-			struct
+			sequential:
 			{
-				string ClassName "FLabel"
-				string Style "FColorPicker.R.Label"
-				string Text "Red:"
-			}
-			struct
+				"Class": "FLabel",
+				"Style": "FColorPicker.R.Label",
+				"Text": "Red:"
+			},
+			sequential:
 			{
-				string ClassName "FTextBox"
-				string TypeEvent "FColorPicker:OnChangeR"
-				string Style "FColorPicker.R.TextBox"
-				string Name "FColorPicker.R.TextBox"
+				"Class": "FTextBox",
+				"TypeEvent": "FColorPicker:OnChangeR",
+				"Style": "FColorPicker.R.TextBox",
+				"Name": "FColorPicker.R.TextBox"
 			}
-		}
-		struct
+		},
+		sequential:
 		{
-			string ClassName "FFlowLayoutHorizontal"
+			"Class": "FFlowLayoutHorizontal",
 
-			struct
+			sequential:
 			{
-				string ClassName "FLabel"
-				string Style "FColorPicker.G.Label"
-				string Text "Green:"
-			}
-			struct
+				"Class": "FLabel",
+				"Style": "FColorPicker.G.Label",
+				"Text": "Green:"
+			},
+			sequential:
 			{
-				string ClassName "FTextBox"
-				string TypeEvent "FColorPicker:OnChangeG"
-				string Style "FColorPicker.G.TextBox"
-				string Name "FColorPicker.G.TextBox"
+				"Class": "FTextBox",
+				"TypeEvent": "FColorPicker:OnChangeG",
+				"Style": "FColorPicker.G.TextBox",
+				"Name": "FColorPicker.G.TextBox"
 			}
-		}
-		struct
+		},
+		sequential:
 		{
-			string ClassName "FFlowLayoutHorizontal"
+			"Class": "FFlowLayoutHorizontal",
 
-			struct
+			sequential:
 			{
-				string ClassName "FLabel"
-				string Style "FColorPicker.B.Label"
-				string Text "Blue:"
-			}
-			struct
+				"Class": "FLabel",
+				"Style": "FColorPicker.B.Label",
+				"Text": "Blue:"
+			},
+			sequential:
 			{
-				string ClassName "FTextBox"
-				string TypeEvent "FColorPicker:OnChangeB"
-				string Style "FColorPicker.B.TextBox"
-				string Name "FColorPicker.B.TextBox"
+				"Class": "FTextBox",
+				"TypeEvent": "FColorPicker:OnChangeB",
+				"Style": "FColorPicker.B.TextBox",
+				"Name": "FColorPicker.B.TextBox"
 			}
-		}
-		struct
+		},
+		sequential:
 		{
-			string ClassName "FFlowLayoutHorizontal"
+			"Class": "FFlowLayoutHorizontal",
 
-			struct
+			sequential:
 			{
-				string ClassName "FLabel"
-				string Style "FColorPicker.Hex.Label"
-				string Text "Hex:"
-			}
-			struct
+				"Class": "FLabel",
+				"Style": "FColorPicker.Hex.Label",
+				"Text": "Hex:"
+			},
+			sequential:
 			{
-				string ClassName "FTextBox"
-				string TypeEvent "FColorPicker:OnChangeHex"
-				string Style "FColorPicker.Hex.TextBox"
-				string Name "FColorPicker.Hex.TextBox"
+				"Class": "FTextBox",
+				"TypeEvent": "FColorPicker:OnChangeHex",
+				"Style": "FColorPicker.Hex.TextBox",
+				"Name": "FColorPicker.Hex.TextBox"
 			}
-		}
-		struct
+		},
+		sequential:
 		{
-			string ClassName "FFlowLayoutHorizontal"
-			string Style "FColorPicker.ButtonPanel"
+			"Class": "FFlowLayoutHorizontal",
+			"Style": "FColorPicker.ButtonPanel",
 
-			struct
+			sequential:
 			{
-				string ClassName "FButton"
-				string Event "FColorPicker:OnOK"
-				string Style "FColorPicker.OK"
-				string Text "OK"
-			}
-			struct
+				"Class": "FButton",
+				"Event": "FColorPicker:OnOK",
+				"Style": "FColorPicker.OK",
+				"Text": "OK"
+			},
+			sequential:
 			{
-				string ClassName "FButton"
-				string Event "FColorPicker:OnCancel"
-				string Style "FColorPicker.Cancel"
-				string Text "Cancel"
+				"Class": "FButton",
+				"Event": "FColorPicker:OnCancel",
+				"Style": "FColorPicker.Cancel",
+				"Text": "Cancel"
 			}
 		}
 	}
