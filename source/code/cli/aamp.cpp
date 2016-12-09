@@ -751,7 +751,7 @@ void AMoudlePlayerApp::PrintPlayback()
 		FTerminalUtil::SetCursorPosition(44, 5);
 		printf("%d ", Tempo);
 
-//#ifdef F_ENABLE_PROFILE
+//#ifdef F_PROFILE
 //		const auto CounterFrequency = FSystem::GetPerformanceFrequency();
 //		const auto ProfileCounter = m_AudioDriver->GetMixer().GetProfileCounter();
 //		FTerminalUtil::SetCursorPosition(38, 3);
