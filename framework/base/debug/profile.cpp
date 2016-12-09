@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef F_ENABLE_PROFILE
+#ifdef F_PROFILE
 
 #include <framework/base/container/map.h>
 #include <framework/base/container/array.h>

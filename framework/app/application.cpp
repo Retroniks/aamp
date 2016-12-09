@@ -21,7 +21,7 @@ FApplication::FApplication()
 	m_DesiredFrameTime = 0.0f;
 	m_bTerminate = false;
 
-#ifdef F_ENABLE_PROFILE
+#ifdef F_PROFILE
 	FProfiler::Reset();
 #endif
 }
@@ -59,7 +59,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 	// Main loop
 	while (!m_bTerminate)
 	{
-#ifdef F_ENABLE_PROFILE
+#ifdef F_PROFILE
 		FProfiler::Reset();
 #endif
 

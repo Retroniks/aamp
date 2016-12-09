@@ -157,7 +157,7 @@ int FMain(int, const char**)
 
 		Display.PageFlip();
 
-#ifdef F_ENABLE_PROFILER
+#ifdef F_PROFILER
 		FProfiler::Reset();
 #endif
 		//FThread_Sleep(0.001f);

@@ -1,4 +1,3 @@
-ImportConfig("preset_common.lua")
 ImportConfig("preset_debug.lua")
 
 function Config.Execute()

@@ -28,13 +28,13 @@ public:
 	F_FORCEINLINE bool operator > (const FStringHash& Other) const { return m_Hash > Other.m_Hash; }
 	F_FORCEINLINE bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
 
-#ifdef F_DEBUG
+#ifndef F_RELEASE
 	const FString& GetString() const { return m_String; }
 #endif
 
 private:
 	uint32 m_Hash;
-#ifdef F_DEBUG
+#ifndef F_RELEASE
 	FString m_String;
 #endif
 };
@@ -46,7 +46,7 @@ private:
 F_FORCEINLINE FStringHash::FStringHash(const FString& Str)
 {
 	m_Hash = FHash32(Str);
-#ifdef F_DEBUG
+#ifndef F_RELEASE
 	m_String = Str;
 #endif
 }
@@ -58,7 +58,7 @@ F_FORCEINLINE FStringHash::FStringHash(const FString& Str)
 F_FORCEINLINE FStringHash::FStringHash(const FStaticString& Str)
 {
 	m_Hash = FHash32(Str);
-#ifdef F_DEBUG
+#ifndef F_RELEASE
 	m_String = Str;
 #endif
 }
@@ -71,7 +71,7 @@ template <int N>
 F_FORCEINLINE FStringHash::FStringHash(const char (&Str)[N])
 {
 	m_Hash = FHash32(Str);
-#ifdef F_DEBUG
+#ifndef F_RELEASE
 	m_String = Str;
 #endif
 }

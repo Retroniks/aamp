@@ -1,3 +1,6 @@
+ImportConfig("preset_common.lua")
+ImportConfig("preset_debug_info.lua")
+
 function Config.Execute()
 	config.settings.cc.defines:Add("DEBUG=1")
 	config.settings.cc.defines:Add("F_DEBUG=1")
@@ -13,8 +16,5 @@ function Config.Execute()
 		config.settings.cc.flags:Add("/RTC1")			-- enable run-time checks
 
 		config.settings.cc.defines:Add("_DEBUG=1")
-		config.settings.link.flags:Add("/DEBUG")
-	else
-		config.settings.cc.flags:Add("-g")				-- debug information
 	end
 end

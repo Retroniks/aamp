@@ -6,7 +6,7 @@
 
 #pragma once
 
-#ifdef F_ENABLE_PROFILE
+#ifdef F_PROFILE
 
 #include <framework/base/container/array.h>
 #include <framework/base/memory/allocator_linear.h>
