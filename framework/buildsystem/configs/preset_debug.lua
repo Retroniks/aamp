@@ -8,7 +8,7 @@ function Config.Execute()
 	config.settings.cc.defines:Add("F_NATIVE_RTTI=1")
 
 	if config.settings.compiler == "cl" then
-		config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
+		--config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
 
 		config.settings.cc.flags:Add("/MTd")			-- debug runtime
 		config.settings.cc.flags:Add("/Od")				-- disable optimizations
