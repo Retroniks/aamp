@@ -62,9 +62,6 @@ F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 	template <typename T> friend T* FPlacementNew(void*); \
 	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue)
 
-#define F_SAFEDELETE(p)			{ delete p; p = nullptr; }
-#define F_SAFEARRAYDELETE(p)	{ delete [] p; p = nullptr; }
-
 namespace NMemoryManager
 {
 struct SMemoryStats

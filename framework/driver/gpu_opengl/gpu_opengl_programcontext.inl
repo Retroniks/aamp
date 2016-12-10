@@ -313,12 +313,9 @@ static bool CompileProgram(GLuint hProgram)
 
 	if (!Status && LogLength > 0)
 	{
-		char* pLog = new char[LogLength + 1];
-
-		glGetShaderInfoLog(hProgram, LogLength, nullptr, pLog);
-
-		FLog::Print("[OpenGLDrv] Program compilation error: %s\n", pLog);
-		F_SAFEARRAYDELETE(pLog);
+		FArrayPOD<char> Log(LogLength + 1, '\0');
+		glGetShaderInfoLog(hProgram, LogLength, nullptr, Log.GetPtr());
+		FLog::Print("[OpenGLDrv] Program compilation error: %s\n", Log.GetPtr());
 	}
 
 	return Status != 0;
@@ -500,14 +497,12 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 
 		if (!Status && LogLength > 0)
 		{
-			char* pLog = new char [LogLength + 1];
+			FArrayPOD<char> Log(LogLength + 1, '\0');
 
-			glGetProgramInfoLog(hProgram, LogLength, nullptr, pLog);
+			glGetProgramInfoLog(hProgram, LogLength, nullptr, Log.GetPtr());
 			glDeleteProgram(hProgram);
 
-			FLog::Print("[OpenGLDrv] pProgram link error: %s\n", pLog);
-
-			F_SAFEARRAYDELETE(pLog);
+			FLog::Print("[OpenGLDrv] pProgram link error: %s\n", Log.GetPtr());
 
 			return nullptr;
 		}

@@ -68,7 +68,8 @@ void FProperty::Clear()
 		case T_MAT4:
 			break;
 		case T_STRING:
-			F_SAFEARRAYDELETE(m_Value_pString);
+			delete [] m_Value_pString;
+			m_Value_pString = nullptr;
 			break;
 		default:
 			F_BREAKPOINT;

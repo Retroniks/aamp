@@ -131,7 +131,7 @@ FBlockReader::FBlockReader(FInputStream& rStream) :
 // ----------------------------------------------------------------
 FBlockReader::~FBlockReader()
 {
-	F_SAFEARRAYDELETE(m_pBuffer);
+	delete [] m_pBuffer;
 }
 
 // ----------------------------------------------------------------
@@ -244,7 +244,7 @@ FBlockWriter::~FBlockWriter()
 {
 	InternalFlush();
 
-	F_SAFEARRAYDELETE(m_pBuffer);
+	delete [] m_pBuffer;
 }
 
 // ----------------------------------------------------------------

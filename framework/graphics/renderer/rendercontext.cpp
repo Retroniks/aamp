@@ -195,9 +195,7 @@ FRenderContext::FRenderContext()
 FRenderContext::~FRenderContext()
 {
 	if (!m_bFork)
-	{
-		F_SAFEDELETE(m_pSharedData);
-	}
+		delete m_pSharedData;
 }
 
 // ----------------------------------------------------------------

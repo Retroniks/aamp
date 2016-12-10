@@ -26,7 +26,10 @@ FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 {
 	if (!m_bUserStorage)
-		F_SAFEARRAYDELETE(m_pStorage);
+	{
+		delete [] m_pStorage;
+		m_pStorage = nullptr;
+	}
 }
 
 // ----------------------------------------------------------------

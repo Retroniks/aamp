@@ -42,8 +42,8 @@ FAtlasPacker::FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize)
 // ----------------------------------------------------------------
 FAtlasPacker::~FAtlasPacker()
 {
-	F_SAFEDELETE(m_pChilds[0]);
-	F_SAFEDELETE(m_pChilds[1]);
+	delete m_pChilds[0];
+	delete m_pChilds[1];
 }
 
 // ----------------------------------------------------------------

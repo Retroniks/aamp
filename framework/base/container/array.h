@@ -1004,12 +1004,12 @@ public:
 
 	~FFixedArray()
 	{
-		F_SAFEARRAYDELETE(m_pData);
+		delete [] m_pData;
 	}
 
 	void SetNum(int Length)
 	{
-		F_SAFEARRAYDELETE(m_pData);
+		delete [] m_pData;
 
 		m_Num = Length;
 		m_pData = new T [Length];
