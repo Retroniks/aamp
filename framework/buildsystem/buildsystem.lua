@@ -4,9 +4,9 @@ Import("buildsystem_config.lua")
 Import("buildsystem_target.lua")
 Import("buildsystem_visualstudio.lua")
 
-Import("drivers/driver_cl.lua")
-Import("drivers/driver_gcc.lua")
-Import("drivers/driver_clang.lua")
+Import("driver/driver_cl.lua")
+Import("driver/driver_gcc.lua")
+Import("driver/driver_clang.lua")
 
 --Import("local.lua")
 
