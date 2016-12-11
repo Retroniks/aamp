@@ -88,7 +88,7 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 		pMixBuffer = m_SubmixBuffer.GetPtr();
 	}
 
-	// Handle music callback
+	// Mix voices and handle music callback
 	if (m_pMusic)
 	{
 		FMixerContext ContextCopy = Context;
