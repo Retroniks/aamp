@@ -97,6 +97,7 @@ AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualiza
 // ----------------------------------------------------------------
 void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
 {
+	m_bPlaying = false;
 	m_pPlayer = pPlayer;
 	m_pInfo = pInfo;
 	m_PatternVis.Clear();
@@ -117,23 +118,33 @@ void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleIn
 // ----------------------------------------------------------------
 void AChannelView::UpdatePlayerState()
 {
+	const bool bWasPlaying = m_bPlaying;
+
 	m_bPlaying = false;
 
 	if (m_pPlayer)
 	{
 		m_pPlayer->Lock();
 
-		if (m_pPlayer->IsPlaying())
+		if (m_pPlayer->IsPlaying() && m_pPlayer->HasPlayedFirstFrame())
 		{
 			m_bPlaying = true;
 			m_FlowState = m_pPlayer->GetFlow();
+			F_ASSERT(m_FlowState.GetSpeed() > 0);
 
 			for (int i = m_pPlayer->GetNumChannels(); i--;)
 				m_aChannelInfo[i] = m_pPlayer->GetChannelInfo(i);
 		}
 
 		m_pPlayer->Unlock();
-		m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
+
+		if (m_bPlaying)
+		{
+			m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
+
+			if (!bWasPlaying)
+				Rearrange();
+		}
 	}
 }
 
@@ -144,12 +155,7 @@ void AChannelView::UpdatePlayerState()
 void AChannelView::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	if (m_bPlaying)
-	{
-		if (m_pPlayer->HasPlayedFirstFrame())
-			LSuperClass::Arrange(pStyleSheet, pTextProcessor);
-		else
-			Rearrange(false);
-	}
+		LSuperClass::Arrange(pStyleSheet, pTextProcessor);
 }
 
 // ----------------------------------------------------------------
