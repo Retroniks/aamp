@@ -473,18 +473,14 @@ public:
 	// Function:	ComputeFinalVolume
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputeFinalVolume() const override
+	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
-		return FClamp(GetVolume() + GetVolumeAdd(), 0, 64) << 6;
-	}
+		const int FinalVolume = FClamp(GetVolume() + GetVolumeAdd(), 0, 64) << 6;
+		const int FinalPanning = GetPanning();
+		const int FinalPanning64 = FinalPanning * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64;
 
-	// ----------------------------------------------------------------
-	// Function:	ComputeFinalPanning
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeFinalPanning() const override
-	{
-		return GetPanning();
+		rVolumeL = FinalVolume * (64 - FinalPanning64) >> 6;
+		rVolumeR = FinalVolume * (64 + FinalPanning64) >> 6;
 	}
 
 	// ----------------------------------------------------------------
@@ -510,7 +506,7 @@ public:
 		else
 			return FMax(64, Period);
 	}
-		
+
 	// ----------------------------------------------------------------
 	// Function:	ComputeNotePeriod
 	// Description: N/A
@@ -542,7 +538,7 @@ public:
 
 		if (m_bKeyOff && GetPeriod() > 0)
 			RetrigVoice();
-		
+
 		m_bKeyOff = false;
 		m_0VolOptimization = 0;
 	}

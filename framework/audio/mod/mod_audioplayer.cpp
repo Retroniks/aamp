@@ -162,18 +162,20 @@ void FModuleAudioPlayer::RenderFrame()
 		}
 		case FModuleEvent::VOLUME:
 		{
-			rChannelInfo.m_Volume = Event.m_Parameter0; // 0 - 4096
-			rChannelInfo.m_VoiceVolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
-			rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
-			if (rChannelInfo.m_pVoice)
-				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
-			break;
-		}
-		case FModuleEvent::PANNING:
-		{
-			rChannelInfo.m_Panning = m_bMono ? 0 : (Event.m_Parameter0 * 128 / 255 - 64); // Convert 0 - 255 to -64 - 64
-			rChannelInfo.m_VoiceVolumeL = (rChannelInfo.m_Volume * (64 - rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
-			rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_Volume * (64 + rChannelInfo.m_Panning) >> 6) * (1.0f / 8192.0f);
+			rChannelInfo.m_VolumeL = Event.m_Parameter0; // 0 - 8192
+			rChannelInfo.m_VolumeR = Event.m_Parameter1; // 0 - 8192
+
+			if (m_bMono)
+			{
+				rChannelInfo.m_VoiceVolumeL =
+				rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_VolumeL + rChannelInfo.m_VolumeR) * (0.5f / 8192.0f);
+			}
+			else
+			{
+				rChannelInfo.m_VoiceVolumeL = rChannelInfo.m_VolumeL * (1.0f / 8192.0f);
+				rChannelInfo.m_VoiceVolumeR = rChannelInfo.m_VolumeR * (1.0f / 8192.0f);
+			}
+
 			if (rChannelInfo.m_pVoice)
 				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
 			break;

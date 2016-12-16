@@ -29,9 +29,7 @@ public:
 	virtual void ProcessEffects(FModuleFlowState*) pure;
 
 	// Compute final volume (0 - 4096)
-	virtual int ComputeFinalVolume() const pure;
-	// Compute final panning (0 - 255)
-	virtual int ComputeFinalPanning() const pure;
+	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const pure;
 	// Compute frequency from current period
 	virtual int ComputeFinalFrequency() const pure;
 

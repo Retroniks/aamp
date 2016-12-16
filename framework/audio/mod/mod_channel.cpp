@@ -29,7 +29,7 @@ FModuleChannel::FModuleChannel()
 	m_Period = 0;
 	m_PeriodAdd = 0;
 	m_PeriodAdd2 = 0;
-	m_MixerChanges = F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
+	m_MixerChanges = F_MOD_MIXERCHANGE_VOLUME;
 	m_Panning = 128;
 	m_Volume = 0;
 	m_VolumeAdd = 0;
@@ -110,21 +110,18 @@ void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFra
 	{
 		if (!m_bMuted)
 		{
-			const int ChannelVolume = ComputeFinalVolume();					// 0 - 4096
-			const int GlobalVolume = pFlow->GetGlobalVolume();				// 0 - 64
-			const int VoiceVolume = GlobalVolume * ChannelVolume >> 6;		// 0 - 4096
+			int VolumeL;												// 0 - 8192
+			int VolumeR;												// 0 - 8192
+			ComputeFinalVolume(VolumeL, VolumeR);
 
-			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, VoiceVolume, 0));
+			const int GlobalVolume = pFlow->GetGlobalVolume();			// 0 - 64
+			const int FinalVolumeL = GlobalVolume * VolumeL >> 6;		// 0 - 8192
+			const int FinalVolumeR = GlobalVolume * VolumeR >> 6;		// 0 - 8192
+
+			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, FinalVolumeL, FinalVolumeR));
 		}
 		else
 			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, 0, 0));
-	}
-
-	// Panning
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_PANNING)
-	{
-		const int ChannelPanning = ComputeFinalPanning();					// 0 - 255
-		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::PANNING, m_iChannel, ChannelPanning, 0));
 	}
 
 	// Retrig
@@ -206,7 +203,7 @@ void FModuleChannel::SetPanning(int Panning)
 	if (m_Panning != Panning)
 	{
 		m_Panning = FClamp(Panning, 0, 255);
-		m_MixerChanges |= F_MOD_MIXERCHANGE_PANNING;
+		m_MixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
 	}
 }
 

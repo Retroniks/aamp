@@ -772,7 +772,7 @@ public:
 		if (m_EnvelopePanning != EnvelopePanning)
 		{
 			m_EnvelopePanning = EnvelopePanning;
-			FlagMixerChange(F_MOD_MIXERCHANGE_PANNING);
+			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
 		// Sustain
@@ -792,18 +792,14 @@ public:
 	// Function:	ComputeFinalVolume
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual int ComputeFinalVolume() const override
+	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
-		return m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
-	}
+		const int FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
+		const int FinalPanning = GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
+		const int FinalPanning64 = FinalPanning * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64;
 
-	// ----------------------------------------------------------------
-	// Function:	ComputeFinalPanning
-	// Description: N/A
-	// ----------------------------------------------------------------
-	virtual int ComputeFinalPanning() const override
-	{
-		return GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
+		rVolumeL = FinalVolume * (64 - FinalPanning64) >> 6;
+		rVolumeR = FinalVolume * (64 + FinalPanning64) >> 6;
 	}
 
 	// ----------------------------------------------------------------
@@ -920,7 +916,7 @@ public:
 		m_EnvelopePanning = 32;
 		m_bKeyOff = false;
 
-		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING);
+		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 	}
 
 	// ----------------------------------------------------------------

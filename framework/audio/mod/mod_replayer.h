@@ -24,8 +24,7 @@ struct FModuleEvent
 		STOP,		// Stop voice. No parameters
 		RESUME,		// Resume voice. No parameters
 		RATE,		// Sample rate change. Parameter0 = Rate in Hz
-		VOLUME,		// Volume change. Parameter0 = Volume
-		PANNING,	// Panning change. Parameter0 = Panning
+		VOLUME		// Volume change. Parameter0 = Volume Left, Parameter0 = Volume Right
 	};
 
 	FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1);
