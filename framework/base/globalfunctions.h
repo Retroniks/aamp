@@ -64,25 +64,25 @@ template <typename T> constexpr T&& FRValueCast(T& Value) { return static_cast<T
 // Function:	FCopyConstruct
 // Description: Copy construct source to destination
 // ----------------------------------------------------------------
-template <typename T> constexpr void FCopyConstruct(T& rDst, const T& Src) { FPlacementNew(&rDst, Src); }
+template <typename T> F_FORCEINLINE void FCopyConstruct(T& rDst, const T& Src) { FPlacementNew(&rDst, Src); }
 
 // ----------------------------------------------------------------
 // Function:	FMoveConstruct
 // Description: Move construct source to destination
 // ----------------------------------------------------------------
-template <typename T> constexpr void FMoveConstruct(T& rDst, T& rSrc) { FPlacementNew(&rDst, FRValueCast(rSrc)); }
+template <typename T> F_FORCEINLINE void FMoveConstruct(T& rDst, T& rSrc) { FPlacementNew(&rDst, FRValueCast(rSrc)); }
 
 // ----------------------------------------------------------------
 // Function:	FDestruct
 // Description: Destruct object
 // ----------------------------------------------------------------
-template <typename T> constexpr void FDestruct(T& rObject) { rObject.~T(); }
+template <typename T> F_FORCEINLINE void FDestruct(T& rObject) { rObject.~T(); }
 
 // ----------------------------------------------------------------
 // Function:	FMove
 // Description: Move source to destination
 // ----------------------------------------------------------------
-template <typename T> constexpr void FMove(T& rDst, T& rSrc) { rDst = FRValueCast(rSrc); }
+template <typename T> F_FORCEINLINE void FMove(T& rDst, T& rSrc) { rDst = FRValueCast(rSrc); }
 
 // ----------------------------------------------------------------
 // Function:	FSwap
