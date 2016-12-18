@@ -30,7 +30,7 @@ public:
 	// Absolute value
 	static fp64 Abs(fp64);
 	// Returns the sign
-	static F_FORCEINLINE int Sign(int x) { return x >= 0 ? 1 : -1; }
+	static F_INLINE int Sign(int x) { return x >= 0 ? 1 : -1; }
 	// Returns the sign
 	static fp32 Sign(fp32);
 	// Returns the sign
@@ -74,9 +74,9 @@ public:
 	// x^y
 	static fp64 Pow(fp64, fp64);
 	// 1/x
-	template <typename T> static F_FORCEINLINE T Rcp(T v) { return T(1) / v; }
+	template <typename T> static F_INLINE T Rcp(T v) { return T(1) / v; }
 	// Square
-	template <typename T> static F_FORCEINLINE T Square(T v) { return v * v; }
+	template <typename T> static F_INLINE T Square(T v) { return v * v; }
 	// Square root
 	static fp32 Sqrt(fp32);
 	// Square root
@@ -165,7 +165,7 @@ public:
 	// Interpolation
 
 	// Linear interpolation
-	template <typename T1, typename T2> static F_FORCEINLINE T1 Lerp(const T1& a, const T1& b, T2 t);
+	template <typename T1, typename T2> static F_INLINE T1 Lerp(const T1& a, const T1& b, T2 t);
 
 	// Returns 1 if the Value parameter is greater than or equal to the Edge parameter, otherwise 0
 	template <typename T> static T Step(T Edge, T Value);

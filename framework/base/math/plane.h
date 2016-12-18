@@ -65,7 +65,7 @@ public:
 	// Set plane coefficients
 	void SetCoefficients(const FVector4<T>& Coefficients) { m_Coefficients = Coefficients; }
 	// Returns the plane coefficients
-	F_FORCEINLINE const FVector4<T>& GetCoefficients() const { return m_Coefficients; }
+	F_INLINE const FVector4<T>& GetCoefficients() const { return m_Coefficients; }
 	// Returns the plane normal
 	FVector3<T> GetNormal() const { return m_Coefficients.GetXYZ(); }
 	// Returns the closest point on this plane to the specified point

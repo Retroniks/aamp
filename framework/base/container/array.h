@@ -83,29 +83,29 @@ public:
 	bool BinarySearch(const T& Value, int* piIndex) const;
 
 	// Returns a reference to the first value
-	F_FORCEINLINE T& GetFirst();
+	F_INLINE T& GetFirst();
 	// Returns a reference to the last value
-	F_FORCEINLINE T& GetLast();
+	F_INLINE T& GetLast();
 	// Returns a reference to the first value
-	F_FORCEINLINE const T& GetFirst() const;
+	F_INLINE const T& GetFirst() const;
 	// Returns a reference to the last value
-	F_FORCEINLINE const T& GetLast() const;
+	F_INLINE const T& GetLast() const;
 	// Returns a pointer to the first value of the array
-	F_FORCEINLINE const T* GetPtr() const { return m_pData; }
+	F_INLINE const T* GetPtr() const { return m_pData; }
 	// Returns a pointer to the first value of the array
-	F_FORCEINLINE T* GetPtr() { return m_pData; }
+	F_INLINE T* GetPtr() { return m_pData; }
 	// Returns the number of values in the array
-	F_FORCEINLINE int GetNum() const { return m_Num; }
+	F_INLINE int GetNum() const { return m_Num; }
 	// Returns the size in bytes
-	F_FORCEINLINE int GetByteSize() const { return m_Num * sizeof(T); }
+	F_INLINE int GetByteSize() const { return m_Num * sizeof(T); }
 	// Returns the number of values this array currently can hold
-	F_FORCEINLINE int GetCapacity() const { return m_Capacity; }
+	F_INLINE int GetCapacity() const { return m_Capacity; }
 	// Returns true if this array is empty
-	F_FORCEINLINE bool IsEmpty() const { return m_Num == 0; }
+	F_INLINE bool IsEmpty() const { return m_Num == 0; }
 	// Returns true if this array is non-empty
-	F_FORCEINLINE bool IsNonEmpty() const { return m_Num > 0; }
+	F_INLINE bool IsNonEmpty() const { return m_Num > 0; }
 	// Returns true if the specified index is a valid index
-	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
+	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
 
 	// Copies the content of another array structure
 	void operator = (const FArray<T, TMemCopy>&);
@@ -116,9 +116,9 @@ public:
 	// Inequality comparison
 	bool operator != (const FArray<T, TMemCopy>& Other) const { return !(*this == Other); }
 	// Returns a reference to the i'th value
-	F_FORCEINLINE T& operator [] (int i);
+	F_INLINE T& operator [] (int i);
 	// Returns a const reference to the i'th value
-	F_FORCEINLINE const T& operator [] (int i) const;
+	F_INLINE const T& operator [] (int i) const;
 
 	// Compatibility with range-based for loops in C++11
 	T* begin() { return GetPtr(); }
@@ -133,12 +133,12 @@ private:
 	void InternalShrink(int n);
 	void InternalAllocate(int Capacity, bool bAllowShrink = false);
 
-	F_FORCEINLINE static void CopyConstruct(T& rDst, const T& Src);
-	F_FORCEINLINE static void MoveConstruct(T& rDst, T& rSrc);
-	F_FORCEINLINE static void CopyConstructRange(T* pDst, int iStart, int iEnd, const T& Src);
-	F_FORCEINLINE static void CopyConstructRange(T* pDst, int iStart, int iEnd, const T* pSrc);
-	F_FORCEINLINE static void Destruct(T& rValue);
-	F_FORCEINLINE static void DestructRange(T* pValues, int iStart, int iEnd);
+	F_INLINE static void CopyConstruct(T& rDst, const T& Src);
+	F_INLINE static void MoveConstruct(T& rDst, T& rSrc);
+	F_INLINE static void CopyConstructRange(T* pDst, int iStart, int iEnd, const T& Src);
+	F_INLINE static void CopyConstructRange(T* pDst, int iStart, int iEnd, const T* pSrc);
+	F_INLINE static void Destruct(T& rValue);
+	F_INLINE static void DestructRange(T* pValues, int iStart, int iEnd);
 
 protected:
 	// Pointer to first value
@@ -982,12 +982,12 @@ public:
 		m_pData = new T [Length];
 	}
 
-	F_FORCEINLINE T* GetPtr() { return m_pData; }
-	F_FORCEINLINE int GetNum() const { return m_Num; }
-	F_FORCEINLINE const T* GetPtr() const { return m_pData; }
-	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
+	F_INLINE T* GetPtr() { return m_pData; }
+	F_INLINE int GetNum() const { return m_Num; }
+	F_INLINE const T* GetPtr() const { return m_pData; }
+	F_INLINE T& operator [] (int i) { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_INLINE const T& operator [] (int i) const { F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
 
 private:
 	FFixedArray(const FFixedArray<T>& v) = delete;

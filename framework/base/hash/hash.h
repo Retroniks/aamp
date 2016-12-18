@@ -25,7 +25,7 @@ uint32 FHash32(const class FString&);
 // Function:	FHash32Helper
 // Description: Hash 1 character. For compile-time hashing
 // ----------------------------------------------------------------
-F_FORCEINLINE uint32 FHash32Helper(const char(&Str)[2])
+F_INLINE uint32 FHash32Helper(const char(&Str)[2])
 {
 	// Single character
 	uint32 Hash = Str[0];
@@ -39,7 +39,7 @@ F_FORCEINLINE uint32 FHash32Helper(const char(&Str)[2])
 // Description: Hash N character. For compile-time hashing
 // ----------------------------------------------------------------
 template <int N>
-F_FORCEINLINE uint32 FHash32Helper(const char (&Str)[N])
+F_INLINE uint32 FHash32Helper(const char (&Str)[N])
 {
 	typedef const char (&LTruncatedString)[N-1];
 	uint32 Hash = FHash32Helper((LTruncatedString)Str) + Str[N-2];
@@ -52,7 +52,7 @@ F_FORCEINLINE uint32 FHash32Helper(const char (&Str)[N])
 // Function:	FHash32
 // Description: Hash empty string
 // ----------------------------------------------------------------
-F_FORCEINLINE uint32 FHash32(const char(&Str)[1])
+F_INLINE uint32 FHash32(const char(&Str)[1])
 {
 	// Empty string
 	return 0;
@@ -64,7 +64,7 @@ F_FORCEINLINE uint32 FHash32(const char(&Str)[1])
 //				optimizations on
 // ----------------------------------------------------------------
 template <int N>
-F_FORCEINLINE uint32 FHash32(const char (&Str)[N])
+F_INLINE uint32 FHash32(const char (&Str)[N])
 {
 	typedef const char (&LTruncatedString)[N-1];
 	uint32 Hash = FHash32Helper((LTruncatedString)Str) + Str[N-2];

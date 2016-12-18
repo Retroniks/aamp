@@ -71,30 +71,30 @@ public:
 	void ClearActiveInstrumentSample();
 
 	// Returns the volume
-	F_FORCEINLINE int GetVolume() const { return m_Volume; }
+	F_INLINE int GetVolume() const { return m_Volume; }
 	// Returns the volume add
-	F_FORCEINLINE int GetVolumeAdd() const { return m_VolumeAdd; }
+	F_INLINE int GetVolumeAdd() const { return m_VolumeAdd; }
 	// Returns the panning
-	F_FORCEINLINE int GetPanning() const { return m_Panning; }
+	F_INLINE int GetPanning() const { return m_Panning; }
 	// Returns the period
-	F_FORCEINLINE int GetPeriod() const { return m_Period; }
+	F_INLINE int GetPeriod() const { return m_Period; }
 	// Returns the period add
-	F_FORCEINLINE int GetPeriodAdd() const { return m_PeriodAdd; }
+	F_INLINE int GetPeriodAdd() const { return m_PeriodAdd; }
 	// Returns the second period add
-	F_FORCEINLINE int GetPeriodAdd2() const { return m_PeriodAdd2; }
+	F_INLINE int GetPeriodAdd2() const { return m_PeriodAdd2; }
 	// Returns a pointer to the active sample
 	const FModuleSample* GetActiveSample() const { return m_pSample; }
 	// Returns a pointer to the active instrument
 	const FModuleInstrument* GetActiveInstrument() const { return m_pInstrument; }
 
 	// Returns true if muted
-	F_FORCEINLINE bool IsMuted() const { return m_bMuted; }
+	F_INLINE bool IsMuted() const { return m_bMuted; }
 	// Returns true if playing
-	F_FORCEINLINE bool IsPlaying() const { return m_bPlaying; }
+	F_INLINE bool IsPlaying() const { return m_bPlaying; }
 	// Returns true if the specified note is valid for the specified instrument
-	F_FORCEINLINE bool IsValidNote(int iInstrument, int Note) const { return m_pSong->IsValidNote(iInstrument, Note); }
+	F_INLINE bool IsValidNote(int iInstrument, int Note) const { return m_pSong->IsValidNote(iInstrument, Note); }
 	// Returns true if the specified index is a valid instrument
-	F_FORCEINLINE bool IsValidInstrument(int iInstrument) const { return m_pSong->IsValidInstrument(iInstrument); }
+	F_INLINE bool IsValidInstrument(int iInstrument) const { return m_pSong->IsValidInstrument(iInstrument); }
 
 protected:
 	const FModuleSong* m_pSong;				// Pointer to song

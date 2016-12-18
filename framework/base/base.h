@@ -23,14 +23,14 @@
 
 // Compiler specifics
 #if defined F_COMPILER_GCC || defined F_COMPILER_CLANG
-#	define F_FORCEINLINE						inline __attribute__((always_inline))
-#	define F_NEVERINLINE						__attribute__((noinline))
+#	define F_INLINE								inline __attribute__((always_inline))
+#	define F_NOINLINE							__attribute__((noinline))
 #	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
 #	define F_RESTRICT							__restrict__
 #	define F_FUNCTION							__func__
 #elif defined F_COMPILER_CL
-#	define F_FORCEINLINE						__forceinline
-#	define F_NEVERINLINE						__declspec(noinline)
+#	define F_INLINE								__forceinline
+#	define F_NOINLINE							__declspec(noinline)
 #	define F_ALIGN(Align)						__declspec(align(Align))
 #	define F_RESTRICT							__restrict
 #	define F_FUNCTION							__FUNCTION__

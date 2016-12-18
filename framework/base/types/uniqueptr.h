@@ -35,13 +35,13 @@ public:
 	T* GetPtr() const { return m_pPtr; }
 
 	// Operators
-	F_FORCEINLINE T& operator * () { return *m_pPtr; }
-	F_FORCEINLINE T* operator -> () { return m_pPtr; }
-	F_FORCEINLINE const T* operator -> () const { return m_pPtr; }
-	F_FORCEINLINE const T& operator * () const { return *m_pPtr; }
-	F_FORCEINLINE operator bool () const { return m_pPtr != nullptr; }
-	F_FORCEINLINE bool operator == (T* pPtr) const { return m_pPtr == pPtr; }
-	F_FORCEINLINE bool operator != (T* pPtr) const { return m_pPtr != pPtr; }
+	F_INLINE T& operator * () { return *m_pPtr; }
+	F_INLINE T* operator -> () { return m_pPtr; }
+	F_INLINE const T* operator -> () const { return m_pPtr; }
+	F_INLINE const T& operator * () const { return *m_pPtr; }
+	F_INLINE operator bool () const { return m_pPtr != nullptr; }
+	F_INLINE bool operator == (T* pPtr) const { return m_pPtr == pPtr; }
+	F_INLINE bool operator != (T* pPtr) const { return m_pPtr != pPtr; }
 
 	void operator = (const FUniquePtr<T, TDeleter>&) = delete;
 	void operator = (FUniquePtr<T, TDeleter>&&);

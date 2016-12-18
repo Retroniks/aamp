@@ -16,10 +16,10 @@
 class FAudioUtil
 {
 public:
-	F_FORCEINLINE static fp32 ConvertdB2Linear(fp32 dB);
-	F_FORCEINLINE static v128 ConvertdB2Linear(v128 dB);
-	F_FORCEINLINE static fp32 ConvertLinear2dB(fp32 Linear);
-	F_FORCEINLINE static v128 ConvertLinear2dB(v128 Linear);
+	F_INLINE static fp32 ConvertdB2Linear(fp32 dB);
+	F_INLINE static v128 ConvertdB2Linear(v128 dB);
+	F_INLINE static fp32 ConvertLinear2dB(fp32 Linear);
+	F_INLINE static v128 ConvertLinear2dB(v128 Linear);
 
 	static const fp32 ms_Silence_dB;
 	static const fp32 ms_Silence_Linear;

@@ -20,17 +20,17 @@ public:
 	virtual ~FReferenceCountBase() { }
 
 	// Increments weak reference count and returns the new value
-	F_FORCEINLINE int32 IncrementWeak() { return ++m_Weak; }
+	F_INLINE int32 IncrementWeak() { return ++m_Weak; }
 	// Increments hard reference count and returns the new value
-	F_FORCEINLINE int32 IncrementHard() { return ++m_Hard; }
+	F_INLINE int32 IncrementHard() { return ++m_Hard; }
 	// Decrements weak reference count and returns the new value
-	F_FORCEINLINE int32 DecrementWeak() { F_ASSERT(m_Weak > 0); return --m_Weak; }
+	F_INLINE int32 DecrementWeak() { F_ASSERT(m_Weak > 0); return --m_Weak; }
 	// Decrements hard reference count and returns the new value
-	F_FORCEINLINE int32 DecrementHard() { F_ASSERT(m_Hard > 0); return --m_Hard; }
+	F_INLINE int32 DecrementHard() { F_ASSERT(m_Hard > 0); return --m_Hard; }
 	// Returns the number of weak references
-	F_FORCEINLINE int32 GetWeakCount() { return m_Weak; }
+	F_INLINE int32 GetWeakCount() { return m_Weak; }
 	// Returns the number of hard references
-	F_FORCEINLINE int32 GetHardCount() { return m_Hard; }
+	F_INLINE int32 GetHardCount() { return m_Hard; }
 
 	// Delete implementation
 	virtual void Delete(const void* pPtr) pure;

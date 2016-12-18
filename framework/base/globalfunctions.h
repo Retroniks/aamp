@@ -65,7 +65,7 @@ template <typename T> constexpr T&& FRValueCast(T& Value) { return static_cast<T
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere)
+F_INLINE T* FPlacementNew(void* pWhere)
 {
 #	undef new
 	return new (pWhere) T;
@@ -77,7 +77,7 @@ F_FORCEINLINE T* FPlacementNew(void* pWhere)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
+F_INLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 {
 #	pragma push_macro("new")
 #	undef new
@@ -90,7 +90,7 @@ F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
+F_INLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
 {
 #	pragma push_macro("new")
 #	undef new
@@ -102,44 +102,44 @@ F_FORCEINLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
 // Function:	FCopyConstruct
 // Description: Copy construct source to destination
 // ----------------------------------------------------------------
-template <typename T> F_FORCEINLINE void FCopyConstruct(T& rDst, const T& Src) { FPlacementNew(&rDst, Src); }
+template <typename T> F_INLINE void FCopyConstruct(T& rDst, const T& Src) { FPlacementNew(&rDst, Src); }
 
 // ----------------------------------------------------------------
 // Function:	FMoveConstruct
 // Description: Move construct source to destination
 // ----------------------------------------------------------------
-template <typename T> F_FORCEINLINE void FMoveConstruct(T& rDst, T& rSrc) { FPlacementNew(&rDst, FRValueCast(rSrc)); }
+template <typename T> F_INLINE void FMoveConstruct(T& rDst, T& rSrc) { FPlacementNew(&rDst, FRValueCast(rSrc)); }
 
 // ----------------------------------------------------------------
 // Function:	FDestruct
 // Description: Destruct object
 // ----------------------------------------------------------------
-template <typename T> F_FORCEINLINE void FDestruct(T& rObject) { rObject.~T(); }
+template <typename T> F_INLINE void FDestruct(T& rObject) { rObject.~T(); }
 
 // ----------------------------------------------------------------
 // Function:	FMove
 // Description: Move source to destination
 // ----------------------------------------------------------------
-template <typename T> F_FORCEINLINE void FMove(T& rDst, T& rSrc) { rDst = FRValueCast(rSrc); }
+template <typename T> F_INLINE void FMove(T& rDst, T& rSrc) { rDst = FRValueCast(rSrc); }
 
 // ----------------------------------------------------------------
 // Function:	FSwap
 // Description: Swap two values
 // ----------------------------------------------------------------
-template <typename T> F_FORCEINLINE void FSwap(T& a, T& b) { T c(a); FMove(a, b); FMove(b, c); }
+template <typename T> F_INLINE void FSwap(T& a, T& b) { T c(a); FMove(a, b); FMove(b, c); }
 
 // ----------------------------------------------------------------
 // Function:	FExchange
 // Description: Exchange value and return the old value
 // ----------------------------------------------------------------
-template <typename T1, typename T2> F_FORCEINLINE T1 FExchange(T1& a, const T2& b) { T1 c; FMove(c, a); a = b; return c; }
+template <typename T1, typename T2> F_INLINE T1 FExchange(T1& a, const T2& b) { T1 c; FMove(c, a); a = b; return c; }
 
 // ----------------------------------------------------------------
 // Function:	FSafeCast
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-F_FORCEINLINE T0* FSafeCast(T1* pObject)
+F_INLINE T0* FSafeCast(T1* pObject)
 {
 #if defined F_NATIVE_RTTI
 	if (pObject != nullptr)

@@ -77,8 +77,8 @@ class FCodec_Huffman : public FCodec
 		LNodeAllocator() { m_pNodes = new LHuffmanNode [256+255]; m_iNextNode = 0; }
 		~LNodeAllocator() { delete [] m_pNodes; }
 
-		F_FORCEINLINE LHuffmanNode* Alloc() { return FPlacementNew<LHuffmanNode>(m_pNodes+m_iNextNode++); }
-		F_FORCEINLINE LHuffmanNode* Alloc(uint8 Byte, uint32 Count) { return FPlacementNew(m_pNodes+m_iNextNode++, LHuffmanNode(Byte, Count)); }
+		F_INLINE LHuffmanNode* Alloc() { return FPlacementNew<LHuffmanNode>(m_pNodes+m_iNextNode++); }
+		F_INLINE LHuffmanNode* Alloc(uint8 Byte, uint32 Count) { return FPlacementNew(m_pNodes+m_iNextNode++, LHuffmanNode(Byte, Count)); }
 
 		LHuffmanNode* m_pNodes;
 		int32 m_iNextNode;

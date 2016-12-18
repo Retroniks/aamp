@@ -16,15 +16,15 @@
 class FHashKey
 {
 public:
-	F_FORCEINLINE FHashKey() : m_Hash(F_HASH32_EMPTYSTRING) { }
-	F_FORCEINLINE FHashKey(uint32 Hash) : m_Hash(Hash) { }
-	F_FORCEINLINE FHashKey(const FString& Str);
-	template <int N> F_FORCEINLINE FHashKey(const char (&Str)[N]);
+	F_INLINE FHashKey() : m_Hash(F_HASH32_EMPTYSTRING) { }
+	F_INLINE FHashKey(uint32 Hash) : m_Hash(Hash) { }
+	F_INLINE FHashKey(const FString& Str);
+	template <int N> F_INLINE FHashKey(const char (&Str)[N]);
 
-	F_FORCEINLINE operator uint32 () { return m_Hash; }
-	F_FORCEINLINE operator uint32 () const { return m_Hash; }
-	F_FORCEINLINE bool operator < (const FHashKey& Other) const { return m_Hash < Other.m_Hash; }
-	F_FORCEINLINE bool operator == (const FHashKey& Other) const { return m_Hash == Other.m_Hash; }
+	F_INLINE operator uint32 () { return m_Hash; }
+	F_INLINE operator uint32 () const { return m_Hash; }
+	F_INLINE bool operator < (const FHashKey& Other) const { return m_Hash < Other.m_Hash; }
+	F_INLINE bool operator == (const FHashKey& Other) const { return m_Hash == Other.m_Hash; }
 
 	static FHashKey GenerateSequential(int Index) { return FHashKey(Index); }
 

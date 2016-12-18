@@ -26,7 +26,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE FSharedPtr(decltype(nullptr) = nullptr) : m_pPtr(nullptr), m_pRefCount(nullptr)
+	F_INLINE FSharedPtr(decltype(nullptr) = nullptr) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 	}
 
@@ -34,7 +34,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount<T>)
+	F_INLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount<T>)
 	{
 		F_ASSERT(p != nullptr);
 		m_pRefCount->IncrementHard();
@@ -45,7 +45,7 @@ public:
 	// Description: N/A
 	// ----------------------------------------------------------------
 	template <typename TDeleter>
-	F_FORCEINLINE explicit FSharedPtr(T* p, const TDeleter& Dummy) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
+	F_INLINE explicit FSharedPtr(T* p, const TDeleter& Dummy) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
 	{
 		F_ASSERT(p != nullptr);
 		m_pRefCount->IncrementHard();
@@ -55,7 +55,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE explicit FSharedPtr(T* p, FReferenceCountBase* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
+	F_INLINE explicit FSharedPtr(T* p, FReferenceCountBase* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 	{
 		F_ASSERT(m_pPtr && m_pRefCount);
 		F_ASSERT(m_pRefCount->GetHardCount() > 0);
@@ -188,18 +188,18 @@ public:
 		return m_pRefCount->GetHardCount();
 	}
 
-	F_FORCEINLINE T& operator * () const { return *m_pPtr; }
-	F_FORCEINLINE T* operator -> () const { return m_pPtr; }
-	F_FORCEINLINE bool operator <  (const FWeakPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
-	F_FORCEINLINE bool operator == (const FWeakPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
-	F_FORCEINLINE bool operator != (const FWeakPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
-	F_FORCEINLINE bool operator <  (const FSharedPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
-	F_FORCEINLINE bool operator == (const FSharedPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
-	F_FORCEINLINE bool operator != (const FSharedPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
-	F_FORCEINLINE bool operator == (decltype(nullptr)) const { return m_pRefCount == nullptr; }
-	F_FORCEINLINE bool operator != (decltype(nullptr)) const { return m_pRefCount != nullptr; }
-	F_FORCEINLINE operator T* () const { return m_pPtr; }
-	F_FORCEINLINE T* GetPtr () const { return m_pPtr; }
+	F_INLINE T& operator * () const { return *m_pPtr; }
+	F_INLINE T* operator -> () const { return m_pPtr; }
+	F_INLINE bool operator <  (const FWeakPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
+	F_INLINE bool operator == (const FWeakPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
+	F_INLINE bool operator != (const FWeakPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
+	F_INLINE bool operator <  (const FSharedPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
+	F_INLINE bool operator == (const FSharedPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
+	F_INLINE bool operator != (const FSharedPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
+	F_INLINE bool operator == (decltype(nullptr)) const { return m_pRefCount == nullptr; }
+	F_INLINE bool operator != (decltype(nullptr)) const { return m_pRefCount != nullptr; }
+	F_INLINE operator T* () const { return m_pPtr; }
+	F_INLINE T* GetPtr () const { return m_pPtr; }
 
 private:
 	template <typename T0, typename T1>	friend FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>&);
@@ -223,7 +223,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ----------------------------------------------------------------
-	F_FORCEINLINE FWeakPtr() : m_pPtr(nullptr), m_pRefCount(nullptr)
+	F_INLINE FWeakPtr() : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
 	}
 
@@ -355,11 +355,11 @@ public:
 		return *this;
 	}
 
-	F_FORCEINLINE bool operator <  (const FWeakPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
-	F_FORCEINLINE bool operator == (const FWeakPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
-	F_FORCEINLINE bool operator != (const FWeakPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
-	F_FORCEINLINE bool operator == (const FSharedPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
-	F_FORCEINLINE bool operator != (const FSharedPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
+	F_INLINE bool operator <  (const FWeakPtr<T>& o) const { return m_pRefCount < o.m_pRefCount; }
+	F_INLINE bool operator == (const FWeakPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
+	F_INLINE bool operator != (const FWeakPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
+	F_INLINE bool operator == (const FSharedPtr<T>& o) const { return m_pRefCount == o.m_pRefCount; }
+	F_INLINE bool operator != (const FSharedPtr<T>& o) const { return m_pRefCount != o.m_pRefCount; }
 
 private:
 	T* m_pPtr;

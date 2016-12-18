@@ -37,30 +37,30 @@ public:
 	bool Exists(const T& Elem) const { return m_Array.BinarySearch(Elem, nullptr); }
 
 	// Returns a reference to the i'th element
-	F_FORCEINLINE T& operator [] (int i) { return m_Array[i]; }
+	F_INLINE T& operator [] (int i) { return m_Array[i]; }
 	// Returns a const reference to the i'th element
-	F_FORCEINLINE const T& operator [] (int i) const { return m_Array[i]; }
+	F_INLINE const T& operator [] (int i) const { return m_Array[i]; }
 	// Copies the content of another set structure
-	F_FORCEINLINE void operator = (const FUniqueArray<T, TArray>& Other) { m_Array = Other.m_Array; }
+	F_INLINE void operator = (const FUniqueArray<T, TArray>& Other) { m_Array = Other.m_Array; }
 	// Moves the content from another set structure
-	F_FORCEINLINE void operator = (FUniqueArray<T, TArray>&& Other) { FMove(m_Array, Other.m_Array); }
+	F_INLINE void operator = (FUniqueArray<T, TArray>&& Other) { FMove(m_Array, Other.m_Array); }
 	// Compares this array with the other array
-	F_FORCEINLINE bool operator == (const FUniqueArray<T, TArray>& Other) const { return m_Array == Other.m_Array; }
+	F_INLINE bool operator == (const FUniqueArray<T, TArray>& Other) const { return m_Array == Other.m_Array; }
 
 	// Returns a reference to the first element
-	F_FORCEINLINE const T& GetFirst() const { return m_Array.GetFirst(); }
+	F_INLINE const T& GetFirst() const { return m_Array.GetFirst(); }
 	// Returns a reference to the last element
-	F_FORCEINLINE const T& GetLast() const { return m_Array.GetLast(); }
+	F_INLINE const T& GetLast() const { return m_Array.GetLast(); }
 	// Returns a pointer to the first element of the array
-	F_FORCEINLINE const T* GetPtr() const { return m_Array.GetPtr(); }
+	F_INLINE const T* GetPtr() const { return m_Array.GetPtr(); }
 	// Returns the number of elements in the array
-	F_FORCEINLINE int GetNum() const { return m_Array.GetNum(); }
+	F_INLINE int GetNum() const { return m_Array.GetNum(); }
 	// Returns the internal array
-	F_FORCEINLINE const TArray& GetArray() const { return m_Array; }
+	F_INLINE const TArray& GetArray() const { return m_Array; }
 	// Returns true if this array is empty
-	F_FORCEINLINE bool IsEmpty() const { return m_Array.IsEmpty(); }
+	F_INLINE bool IsEmpty() const { return m_Array.IsEmpty(); }
 	// Returns true if this array is non-empty
-	F_FORCEINLINE bool IsNonEmpty() const { return m_Array.IsNonEmpty(); }
+	F_INLINE bool IsNonEmpty() const { return m_Array.IsNonEmpty(); }
 
 	// Compatibility with range-based for loops in C++11
 	const T* begin() const { return GetPtr(); }

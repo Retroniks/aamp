@@ -17,7 +17,7 @@ class FEnvelopeFollower
 public:
 	void Initialize(int SampleRate, fp32 Time);
 
-	F_FORCEINLINE void Run(fp32 Input, fp32& rState) const
+	F_INLINE void Run(fp32 Input, fp32& rState) const
 	{
 		rState = Input + m_Decay * (rState - Input);
 	}

@@ -18,62 +18,62 @@ class F_ALIGN(16) FVector4
 {
 public:
 	// Construct a zero vector
-	F_FORCEINLINE FVector4() { x = y = z = w = 0;  }
+	F_INLINE FVector4() { x = y = z = w = 0;  }
 	// Construct from three scalars representing x, y, z and w is set to 1
-	F_FORCEINLINE FVector4(T a, T b, T c) { x = a; y = b; z = c; w = 1; }
+	F_INLINE FVector4(T a, T b, T c) { x = a; y = b; z = c; w = 1; }
 	// Construct from four scalars representing x, y, z, w
-	F_FORCEINLINE FVector4(T a, T b, T c, T d) { x = a; y = b; z = c; w = d; }
+	F_INLINE FVector4(T a, T b, T c, T d) { x = a; y = b; z = c; w = d; }
 	// Construct from a SIMD vector
-	F_FORCEINLINE FVector4(v128 a) { v = a; }
+	F_INLINE FVector4(v128 a) { v = a; }
 	// Construct a copy of another vector
-	F_FORCEINLINE FVector4(const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; }
+	F_INLINE FVector4(const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; }
 	// Construct from a scalar representing all componenets
-	F_FORCEINLINE explicit FVector4(T a) { x = a; y = a; z = a; w = a; }
+	F_INLINE explicit FVector4(T a) { x = a; y = a; z = a; w = a; }
 	// Construct from a pointer to four scalars
-	F_FORCEINLINE explicit FVector4(T* p) { x = *p++; y = *p++; z = *p++; w = *p; }
+	F_INLINE explicit FVector4(T* p) { x = *p++; y = *p++; z = *p++; w = *p; }
 	// Constrcut from a 3-dimensional vector representing x, y, z and a scalar representing w
-	F_FORCEINLINE explicit FVector4(const FVector3<T>& xyz, T w = 1) { x = xyz.x; y = xyz.y; z = xyz.z; this->w = w; }
+	F_INLINE explicit FVector4(const FVector3<T>& xyz, T w = 1) { x = xyz.x; y = xyz.y; z = xyz.z; this->w = w; }
 	// Typecast a vector of another type
-	template <typename T2> explicit F_FORCEINLINE FVector4(const FVector4<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; w = (T)a.w; }
+	template <typename T2> explicit F_INLINE FVector4(const FVector4<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; w = (T)a.w; }
 
 	// operator -
-	F_FORCEINLINE FVector4<T> operator - () const { return FVector4(-x, -y, -z, -w); }
+	F_INLINE FVector4<T> operator - () const { return FVector4(-x, -y, -z, -w); }
 	// operator +
-	F_FORCEINLINE FVector4<T> operator + (const FVector4<T>& a) const { return FVector4(x + a.x, y + a.y, z + a.z, w + a.w); }
+	F_INLINE FVector4<T> operator + (const FVector4<T>& a) const { return FVector4(x + a.x, y + a.y, z + a.z, w + a.w); }
 	// operator -
-	F_FORCEINLINE FVector4<T> operator - (const FVector4<T>& a) const { return FVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
+	F_INLINE FVector4<T> operator - (const FVector4<T>& a) const { return FVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
 	// operator *
-	F_FORCEINLINE FVector4<T> operator * (const FVector4<T>& a) const { return FVector4(x * a.x, y * a.y, z * a.z, w * a.w); }
+	F_INLINE FVector4<T> operator * (const FVector4<T>& a) const { return FVector4(x * a.x, y * a.y, z * a.z, w * a.w); }
 	// operator /
-	F_FORCEINLINE FVector4<T> operator / (const FVector4<T>& a) const { return FVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
+	F_INLINE FVector4<T> operator / (const FVector4<T>& a) const { return FVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
 	// operator +=
-	F_FORCEINLINE void operator += (const FVector4<T>& a) { x += a.x; y += a.y; z += a.z; w += a.w; }
+	F_INLINE void operator += (const FVector4<T>& a) { x += a.x; y += a.y; z += a.z; w += a.w; }
 	// operator -=
-	F_FORCEINLINE void operator -= (const FVector4<T>& a) { x -= a.x; y -= a.y; z -= a.z; w -= a.w; }
+	F_INLINE void operator -= (const FVector4<T>& a) { x -= a.x; y -= a.y; z -= a.z; w -= a.w; }
 	// operator *=
-	F_FORCEINLINE void operator *= (const FVector4<T>& a) { x *= a.x; y *= a.y; z *= a.z; w *= a.w; }
+	F_INLINE void operator *= (const FVector4<T>& a) { x *= a.x; y *= a.y; z *= a.z; w *= a.w; }
 	// operator *=
-	F_FORCEINLINE void operator *= (T a) { x *= a; y *= a; z *= a; w *= a; }
+	F_INLINE void operator *= (T a) { x *= a; y *= a; z *= a; w *= a; }
 	// operator /=
-	F_FORCEINLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; w *= Rcp; }
+	F_INLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; w *= Rcp; }
 	// operator ==
-	F_FORCEINLINE bool operator == (const FVector4<T>& a) const { return (x == a.x && y == a.y && z == a.z && w == a.w); }
+	F_INLINE bool operator == (const FVector4<T>& a) const { return (x == a.x && y == a.y && z == a.z && w == a.w); }
 	// operator !=
-	F_FORCEINLINE bool operator != (const FVector4<T>& a) const { return (x != a.x || y != a.y || z != a.z || w != a.w); }
+	F_INLINE bool operator != (const FVector4<T>& a) const { return (x != a.x || y != a.y || z != a.z || w != a.w); }
 	// operator =
-	F_FORCEINLINE const FVector4<T>& operator = (const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; return *this; }
+	F_INLINE const FVector4<T>& operator = (const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; return *this; }
 	// operator []
-	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
 	// operator []
-	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+	F_INLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
 	// operator v128
-	F_FORCEINLINE operator v128 () const { return v; }
+	F_INLINE operator v128 () const { return v; }
 	// operator *
-	F_FORCEINLINE friend FVector4<T> operator * (const FVector4<T>& a, const T& b) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+	F_INLINE friend FVector4<T> operator * (const FVector4<T>& a, const T& b) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
 	// operator *
-	F_FORCEINLINE friend FVector4<T> operator * (const T& b, const FVector4<T>& a) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+	F_INLINE friend FVector4<T> operator * (const T& b, const FVector4<T>& a) { return FVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
 	// operator /
-	F_FORCEINLINE friend FVector4<T> operator / (const FVector4<T>& a, const T& b) { return FVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
+	F_INLINE friend FVector4<T> operator / (const FVector4<T>& a, const T& b) { return FVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
 
 	// Set the xyz components
 	void SetXYZ(const FVector3<T>& xyz) { x = xyz.x; y = xyz.y; z = xyz.z; }
@@ -83,22 +83,22 @@ public:
 	bool IsZero() const { return x == (T)0 && y == (T)0 && z == (T)0 && w == (T)0; }
 
 	// Normalize xyz and return the previous length
-	F_FORCEINLINE T Normalize3();
+	F_INLINE T Normalize3();
 	// Divide by w
-	F_FORCEINLINE void NormalizeW();
+	F_INLINE void NormalizeW();
 
 	// Returns the dot product
-	F_FORCEINLINE static T Dot4(const FVector4<T>& a, const FVector4<T>& b);
+	F_INLINE static T Dot4(const FVector4<T>& a, const FVector4<T>& b);
 	// Returns the dot product of the x,y,z components only
-	F_FORCEINLINE static T Dot3(const FVector4<T>& a, const FVector3<T>& b);
+	F_INLINE static T Dot3(const FVector4<T>& a, const FVector3<T>& b);
 	// Returns the dot product of the x,y,z components only
-	F_FORCEINLINE static T Dot3(const FVector4<T>& a, const FVector4<T>& b);
+	F_INLINE static T Dot3(const FVector4<T>& a, const FVector4<T>& b);
 	// Clamp all components to the specified min and max values
-	F_FORCEINLINE static FVector4<T> Clamp(FVector4<T>& rValue, const FVector4<T>& Min, const FVector4<T>& Max);
+	F_INLINE static FVector4<T> Clamp(FVector4<T>& rValue, const FVector4<T>& Min, const FVector4<T>& Max);
 	// Returns the normalized xyz input vector
-	F_FORCEINLINE static FVector4<T> Normalize3(const FVector4<T>& v);
+	F_INLINE static FVector4<T> Normalize3(const FVector4<T>& v);
 	// Returns the input vector divided by w
-	F_FORCEINLINE static FVector4<T> NormalizeW(const FVector4<T>& v);
+	F_INLINE static FVector4<T> NormalizeW(const FVector4<T>& v);
 
 public:
 	union

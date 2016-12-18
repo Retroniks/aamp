@@ -30,7 +30,7 @@ const fp32 F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 // Function:	SampleMonoWaveform
 // Description: Sample a mono waveform. Supports interpolation
 // ----------------------------------------------------------------
-F_FORCEINLINE static fp32 SampleMonoWaveform(const int16* pData, const int64& Position)
+F_INLINE static fp32 SampleMonoWaveform(const int16* pData, const int64& Position)
 {
 #ifdef MIXER_INTERPOLATION
 	const int iSample = int(Position >> F_MIXER_FRACTION_BITS);
@@ -49,7 +49,7 @@ F_FORCEINLINE static fp32 SampleMonoWaveform(const int16* pData, const int64& Po
 // Function:	RampVolume
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE static void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
+F_INLINE static void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
 {
 	if (Target > rCurrent)
 		rCurrent = FMin(Target, rCurrent + Speed);
@@ -61,7 +61,7 @@ F_FORCEINLINE static void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
 // Function:	StepOneShot
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE void StepOneShot(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
+F_INLINE void StepOneShot(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
 {
 	rPosition += Speed;
 
@@ -73,7 +73,7 @@ F_FORCEINLINE void StepOneShot(int64& rPosition, uint8& rFlags, const int64 Spee
 // Function:	StepLoopForward
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE void StepLoopForward(int64& rPosition, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
+F_INLINE void StepLoopForward(int64& rPosition, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
 	rPosition += Speed;
 
@@ -85,7 +85,7 @@ F_FORCEINLINE void StepLoopForward(int64& rPosition, const int64 Speed, const in
 // Function:	StepLoopPingPong
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
+F_INLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
 	if (rFlags & F_VOICEFLAG_REVERSE)
 	{

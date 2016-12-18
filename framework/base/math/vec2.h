@@ -17,54 +17,54 @@ class FVector2
 {
 public:
 	// Construct a zero vector
-	F_FORCEINLINE FVector2() { x = y = 0; }
+	F_INLINE FVector2() { x = y = 0; }
 	// Construct from two scalars representing x, y
-	F_FORCEINLINE FVector2(T a, T b) { x = a; y = b; }
+	F_INLINE FVector2(T a, T b) { x = a; y = b; }
 	// Construct a copy of another vector
-	F_FORCEINLINE FVector2(const FVector2<T>& a) { x = a.x; y = a.y; }
+	F_INLINE FVector2(const FVector2<T>& a) { x = a.x; y = a.y; }
 	// Construct from a scalar representing all componenets
-	F_FORCEINLINE explicit FVector2(T a) { x = a; y = a; }
+	F_INLINE explicit FVector2(T a) { x = a; y = a; }
 	// Construct from a pointer to two scalars
-	F_FORCEINLINE explicit FVector2(T* p) { x = *p++; y = *p; }
+	F_INLINE explicit FVector2(T* p) { x = *p++; y = *p; }
 	// Typecast a vector of another type
-	template <typename T2> explicit F_FORCEINLINE FVector2(const FVector2<T2>& a) { x = (T)a.x; y = (T)a.y; }
+	template <typename T2> explicit F_INLINE FVector2(const FVector2<T2>& a) { x = (T)a.x; y = (T)a.y; }
 
 	// operator -
-	F_FORCEINLINE FVector2<T> operator - () const { return FVector2(-x, -y); }
+	F_INLINE FVector2<T> operator - () const { return FVector2(-x, -y); }
 	// operator +
-	F_FORCEINLINE FVector2<T> operator + (const FVector2<T>& a) const { return FVector2(x + a.x, y + a.y); }
+	F_INLINE FVector2<T> operator + (const FVector2<T>& a) const { return FVector2(x + a.x, y + a.y); }
 	// operator -
-	F_FORCEINLINE FVector2<T> operator - (const FVector2<T>& a) const { return FVector2(x - a.x, y - a.y); }
+	F_INLINE FVector2<T> operator - (const FVector2<T>& a) const { return FVector2(x - a.x, y - a.y); }
 	// operator *
-	F_FORCEINLINE FVector2<T> operator * (const FVector2<T>& a) const { return FVector2(x * a.x, y * a.y); }
+	F_INLINE FVector2<T> operator * (const FVector2<T>& a) const { return FVector2(x * a.x, y * a.y); }
 	// operator /
-	F_FORCEINLINE FVector2<T> operator / (const FVector2<T>& a) const { return FVector2(x / a.x, y / a.y); }
+	F_INLINE FVector2<T> operator / (const FVector2<T>& a) const { return FVector2(x / a.x, y / a.y); }
 	// operator +=
-	F_FORCEINLINE void operator += (const FVector2<T>& a) { x += a.x; y += a.y; }
+	F_INLINE void operator += (const FVector2<T>& a) { x += a.x; y += a.y; }
 	// operator -=
-	F_FORCEINLINE void operator -= (const FVector2<T>& a) { x -= a.x; y -= a.y; }
+	F_INLINE void operator -= (const FVector2<T>& a) { x -= a.x; y -= a.y; }
 	// operator *=
-	F_FORCEINLINE void operator *= (const FVector2<T>& a) { x *= a.x; y *= a.y; }
+	F_INLINE void operator *= (const FVector2<T>& a) { x *= a.x; y *= a.y; }
 	// operator *=
-	F_FORCEINLINE void operator *= (T a) { x *= a; y *= a; }
+	F_INLINE void operator *= (T a) { x *= a; y *= a; }
 	// operator /=
-	F_FORCEINLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; }
+	F_INLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; }
 	// operator ==
-	F_FORCEINLINE bool operator == (const FVector2<T>& a) const { return (x == a.x && y == a.y); }
+	F_INLINE bool operator == (const FVector2<T>& a) const { return (x == a.x && y == a.y); }
 	// operator !=
-	F_FORCEINLINE bool operator != (const FVector2<T>& a) const { return (x != a.x || y != a.y); }
+	F_INLINE bool operator != (const FVector2<T>& a) const { return (x != a.x || y != a.y); }
 	// operator =
-	F_FORCEINLINE const FVector2<T>& operator = (const FVector2<T>& a) { x = a.x; y = a.y; return *this; }
+	F_INLINE const FVector2<T>& operator = (const FVector2<T>& a) { x = a.x; y = a.y; return *this; }
 	// operator []
-	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
 	// operator []
-	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+	F_INLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
 	// operator *
-	F_FORCEINLINE friend FVector2<T> operator * (const FVector2<T>& a, const T& b) { return FVector2(a.x * b, a.y * b); }
+	F_INLINE friend FVector2<T> operator * (const FVector2<T>& a, const T& b) { return FVector2(a.x * b, a.y * b); }
 	// operator *
-	F_FORCEINLINE friend FVector2<T> operator * (const T& b, const FVector2<T>& a) { return FVector2(a.x * b, a.y * b); }
+	F_INLINE friend FVector2<T> operator * (const T& b, const FVector2<T>& a) { return FVector2(a.x * b, a.y * b); }
 	// operator /
-	F_FORCEINLINE friend FVector2<T> operator / (const FVector2<T>& a, const T& b) { return FVector2(a.x / b, a.y / b); }
+	F_INLINE friend FVector2<T> operator / (const FVector2<T>& a, const T& b) { return FVector2(a.x / b, a.y / b); }
 	
 	// Returns the length/magnitude of this vector
 	T GetLength() const { return (T)FMath::Sqrt(x * x + y * y); }
@@ -91,9 +91,9 @@ public:
 	T NormalizeSafe();
 
 	// Returns the dot product
-	F_FORCEINLINE static T Dot(const FVector2<T>& a, const FVector2<T>& b);
+	F_INLINE static T Dot(const FVector2<T>& a, const FVector2<T>& b);
 	// Returns a vector with all its components clamped to the given min and max values
-	F_FORCEINLINE static FVector2<T> Clamp(FVector2<T>& rValue, const FVector2<T>& Min, const FVector2<T>& Max);
+	F_INLINE static FVector2<T> Clamp(FVector2<T>& rValue, const FVector2<T>& Min, const FVector2<T>& Max);
 	// Returns the normalized input vector
 	static FVector2<T> Normalize(const FVector2<T>& v);
 	// Returns the normalized input vector with zero-length safe check

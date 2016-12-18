@@ -17,54 +17,54 @@ class FVector3
 {
 public:
 	// Construct a zero vector
-	F_FORCEINLINE FVector3() { x = y = z = 0; }
+	F_INLINE FVector3() { x = y = z = 0; }
 	// Construct from three scalars representing x, y, z
-	F_FORCEINLINE FVector3(T a, T b, T c) { x = a; y = b; z = c; }
+	F_INLINE FVector3(T a, T b, T c) { x = a; y = b; z = c; }
 	// Construct a copy of another vector
-	F_FORCEINLINE FVector3(const FVector3<T>& a) { x = a.x; y = a.y; z = a.z; }
+	F_INLINE FVector3(const FVector3<T>& a) { x = a.x; y = a.y; z = a.z; }
 	// Construct from a scalar representing all componenets
-	F_FORCEINLINE explicit FVector3(T a) { x = a; y = a; z = a; }
+	F_INLINE explicit FVector3(T a) { x = a; y = a; z = a; }
 	// Construct from a pointer to three scalars
-	F_FORCEINLINE explicit FVector3(T* p) { x = *p++; y = *p++; z = *p; }
+	F_INLINE explicit FVector3(T* p) { x = *p++; y = *p++; z = *p; }
 	// Typecast a vector of another type
-	template <typename T2> explicit F_FORCEINLINE FVector3(const FVector3<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; }
+	template <typename T2> explicit F_INLINE FVector3(const FVector3<T2>& a) { x = (T)a.x; y = (T)a.y; z = (T)a.z; }
 
 	// operator -
-	F_FORCEINLINE FVector3<T> operator - () const { return FVector3(-x, -y, -z); }
+	F_INLINE FVector3<T> operator - () const { return FVector3(-x, -y, -z); }
 	// operator +
-	F_FORCEINLINE FVector3<T> operator + (const FVector3<T>& a) const { return FVector3(x + a.x, y + a.y, z + a.z); }
+	F_INLINE FVector3<T> operator + (const FVector3<T>& a) const { return FVector3(x + a.x, y + a.y, z + a.z); }
 	// operator -
-	F_FORCEINLINE FVector3<T> operator - (const FVector3<T>& a) const { return FVector3(x - a.x, y - a.y, z - a.z); }
+	F_INLINE FVector3<T> operator - (const FVector3<T>& a) const { return FVector3(x - a.x, y - a.y, z - a.z); }
 	// operator *
-	F_FORCEINLINE FVector3<T> operator * (const FVector3<T>& a) const { return FVector3(x * a.x, y * a.y, z * a.z); }
+	F_INLINE FVector3<T> operator * (const FVector3<T>& a) const { return FVector3(x * a.x, y * a.y, z * a.z); }
 	// operator /
-	F_FORCEINLINE FVector3<T> operator / (const FVector3<T>& a) const { return FVector3(x / a.x, y / a.y, z / a.z); }
+	F_INLINE FVector3<T> operator / (const FVector3<T>& a) const { return FVector3(x / a.x, y / a.y, z / a.z); }
 	// operator +=
-	F_FORCEINLINE void operator += (const FVector3<T>& a) { x += a.x; y += a.y; z += a.z; }
+	F_INLINE void operator += (const FVector3<T>& a) { x += a.x; y += a.y; z += a.z; }
 	// operator -=
-	F_FORCEINLINE void operator -= (const FVector3<T>& a) { x -= a.x; y -= a.y; z -= a.z; }
+	F_INLINE void operator -= (const FVector3<T>& a) { x -= a.x; y -= a.y; z -= a.z; }
 	// operator *=
-	F_FORCEINLINE void operator *= (const FVector3<T>& a) { x *= a.x; y *= a.y; z *= a.z; }
+	F_INLINE void operator *= (const FVector3<T>& a) { x *= a.x; y *= a.y; z *= a.z; }
 	// operator *=
-	F_FORCEINLINE void operator *= (T a) { x *= a; y *= a; z *= a; }
+	F_INLINE void operator *= (T a) { x *= a; y *= a; z *= a; }
 	// operator /=
-	F_FORCEINLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; }
+	F_INLINE void operator /= (T a) { T Rcp = 1/a; x *= Rcp; y *= Rcp; z *= Rcp; }
 	// operator ==
-	F_FORCEINLINE bool operator == (const FVector3<T>& a) const { return (x == a.x && y == a.y && z == a.z); }
+	F_INLINE bool operator == (const FVector3<T>& a) const { return (x == a.x && y == a.y && z == a.z); }
 	// operator !=
-	F_FORCEINLINE bool operator != (const FVector3<T>& a) const { return (x != a.x || y != a.y || z != a.z); }
+	F_INLINE bool operator != (const FVector3<T>& a) const { return (x != a.x || y != a.y || z != a.z); }
 	// operator =
-	F_FORCEINLINE const FVector3<T>& operator = (const FVector3<T>& a) { x = a.x; y = a.y; z = a.z; return *this; }
+	F_INLINE const FVector3<T>& operator = (const FVector3<T>& a) { x = a.x; y = a.y; z = a.z; return *this; }
 	// operator []
-	F_FORCEINLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
 	// operator []
-	F_FORCEINLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+	F_INLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
 	// operator *
-	F_FORCEINLINE friend FVector3<T> operator * (const FVector3<T>& a, const T& b) { return FVector3(a.x * b, a.y * b, a.z * b); }
+	F_INLINE friend FVector3<T> operator * (const FVector3<T>& a, const T& b) { return FVector3(a.x * b, a.y * b, a.z * b); }
 	// operator *
-	F_FORCEINLINE friend FVector3<T> operator * (const T& b, const FVector3<T>& a) { return FVector3(a.x * b, a.y * b, a.z * b); }
+	F_INLINE friend FVector3<T> operator * (const T& b, const FVector3<T>& a) { return FVector3(a.x * b, a.y * b, a.z * b); }
 	// operator /
-	F_FORCEINLINE friend FVector3<T> operator / (const FVector3<T>& a, const T& b) { return FVector3(a.x / b, a.y / b, a.z / b); }
+	F_INLINE friend FVector3<T> operator / (const FVector3<T>& a, const T& b) { return FVector3(a.x / b, a.y / b, a.z / b); }
 
 	// Returns the length/magnitude of this vector
 	T GetLength() const	{ return (T)FMath::Sqrt(x * x + y * y + z * z); }
@@ -89,11 +89,11 @@ public:
 	T NormalizeSafe();
 
 	// Returns the dot product
-	F_FORCEINLINE static T Dot(const FVector3<T>& a, const FVector3<T>& b);
+	F_INLINE static T Dot(const FVector3<T>& a, const FVector3<T>& b);
 	// Returns the cross product
-	F_FORCEINLINE static FVector3<T> Cross(const FVector3<T>& a, const FVector3<T>& b);
+	F_INLINE static FVector3<T> Cross(const FVector3<T>& a, const FVector3<T>& b);
 	// Returns a vector with all its components clamped to the given min and max values
-	F_FORCEINLINE static FVector3<T> Clamp(FVector3<T>& rValue, const FVector3<T>& Min, const FVector3<T>& Max);
+	F_INLINE static FVector3<T> Clamp(FVector3<T>& rValue, const FVector3<T>& Min, const FVector3<T>& Max);
 	// Returns the normalized input vector
 	static FVector3<T> Normalize(const FVector3<T>& v);
 	// Returns the normalized input vector with zero-length safe check

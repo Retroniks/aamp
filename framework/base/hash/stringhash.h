@@ -16,17 +16,17 @@
 class FStringHash
 {
 public:
-	F_FORCEINLINE FStringHash() : m_Hash(F_HASH32_EMPTYSTRING) { }
-	F_FORCEINLINE FStringHash(uint32 Hash) { m_Hash = Hash; }
-	F_FORCEINLINE FStringHash(const FString& Str);
-	F_FORCEINLINE FStringHash(const FStaticString& Str);
-	template <int N> F_FORCEINLINE FStringHash(const char (&Str)[N]);
+	F_INLINE FStringHash() : m_Hash(F_HASH32_EMPTYSTRING) { }
+	F_INLINE FStringHash(uint32 Hash) { m_Hash = Hash; }
+	F_INLINE FStringHash(const FString& Str);
+	F_INLINE FStringHash(const FStaticString& Str);
+	template <int N> F_INLINE FStringHash(const char (&Str)[N]);
 
-	F_FORCEINLINE operator uint32 () { return m_Hash; }
-	F_FORCEINLINE operator uint32 () const { return m_Hash; }
-	F_FORCEINLINE bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
-	F_FORCEINLINE bool operator > (const FStringHash& Other) const { return m_Hash > Other.m_Hash; }
-	F_FORCEINLINE bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
+	F_INLINE operator uint32 () { return m_Hash; }
+	F_INLINE operator uint32 () const { return m_Hash; }
+	F_INLINE bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
+	F_INLINE bool operator > (const FStringHash& Other) const { return m_Hash > Other.m_Hash; }
+	F_INLINE bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
 
 #ifndef F_RELEASE
 	const FString& GetString() const { return m_String; }
@@ -43,7 +43,7 @@ private:
 // Function:	FStringHash
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE FStringHash::FStringHash(const FString& Str)
+F_INLINE FStringHash::FStringHash(const FString& Str)
 {
 	m_Hash = FHash32(Str);
 #ifndef F_RELEASE
@@ -55,7 +55,7 @@ F_FORCEINLINE FStringHash::FStringHash(const FString& Str)
 // Function:	FStringHash
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE FStringHash::FStringHash(const FStaticString& Str)
+F_INLINE FStringHash::FStringHash(const FStaticString& Str)
 {
 	m_Hash = FHash32(Str);
 #ifndef F_RELEASE
@@ -68,7 +68,7 @@ F_FORCEINLINE FStringHash::FStringHash(const FStaticString& Str)
 // Description: N/A
 // ----------------------------------------------------------------
 template <int N>
-F_FORCEINLINE FStringHash::FStringHash(const char (&Str)[N])
+F_INLINE FStringHash::FStringHash(const char (&Str)[N])
 {
 	m_Hash = FHash32(Str);
 #ifndef F_RELEASE

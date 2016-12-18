@@ -88,47 +88,47 @@ public:
 	FMatrix4x4<T> GetTranspose3x3() const;
 
 	// Set xyz in the specified row
-	F_FORCEINLINE void SetRowV3(int i, const FVector3<T>& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; }
+	F_INLINE void SetRowV3(int i, const FVector3<T>& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; }
 	// Set xyzw in the specified row
-	F_FORCEINLINE void SetRowV4(int i, const FVector4<T>& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; m_c[3][i] = v.w; }
+	F_INLINE void SetRowV4(int i, const FVector4<T>& v) { m_c[0][i] = v.x; m_c[1][i] = v.y; m_c[2][i] = v.z; m_c[3][i] = v.w; }
 	// Set xyz in the specified column
-	F_FORCEINLINE void SetColumnV3(int i, const FVector3<T>& v) { m_c[i][0] = v.x; m_c[i][1] = v.y; m_c[i][2] = v.z; }
+	F_INLINE void SetColumnV3(int i, const FVector3<T>& v) { m_c[i][0] = v.x; m_c[i][1] = v.y; m_c[i][2] = v.z; }
 	// Set xyzw in the specified column
-	F_FORCEINLINE void SetColumnV4(int i, const FVector4<T>& v) { m_c[i][0] = v.x; m_c[i][1] = v.y; m_c[i][2] = v.z; m_c[i][3] = v.w; }
+	F_INLINE void SetColumnV4(int i, const FVector4<T>& v) { m_c[i][0] = v.x; m_c[i][1] = v.y; m_c[i][2] = v.z; m_c[i][3] = v.w; }
 	// Set X-axis in a transformation matrix
-	F_FORCEINLINE void SetXAxis(const FVector3<T>& v) { SetColumnV3(0, v); }
+	F_INLINE void SetXAxis(const FVector3<T>& v) { SetColumnV3(0, v); }
 	// Set Y-axis in a transformation matrix
-	F_FORCEINLINE void SetYAxis(const FVector3<T>& v) { SetColumnV3(1, v); }
+	F_INLINE void SetYAxis(const FVector3<T>& v) { SetColumnV3(1, v); }
 	// Set Z-axis in a transformation matrix
-	F_FORCEINLINE void SetZAxis(const FVector3<T>& v) { SetColumnV3(2, v); }
+	F_INLINE void SetZAxis(const FVector3<T>& v) { SetColumnV3(2, v); }
 	// Set translation in a transformation matrix
-	F_FORCEINLINE void SetTranslation(const FVector3<T>& v) { SetColumnV3(3, v); }
+	F_INLINE void SetTranslation(const FVector3<T>& v) { SetColumnV3(3, v); }
 
 	// Returns a 3-dimensional vector of the specified row
-	F_FORCEINLINE FVector3<T> GetRowV3(int i) const { return FVector3<T>(m_c[0][i], m_c[1][i], m_c[2][i]); }
+	F_INLINE FVector3<T> GetRowV3(int i) const { return FVector3<T>(m_c[0][i], m_c[1][i], m_c[2][i]); }
 	// Returns a 4-dimensional vector of the specified row
-	F_FORCEINLINE FVector4<T> GetRowV4(int i) const { return FVector4<T>(m_c[0][i], m_c[1][i], m_c[2][i], m_c[3][i]); }
+	F_INLINE FVector4<T> GetRowV4(int i) const { return FVector4<T>(m_c[0][i], m_c[1][i], m_c[2][i], m_c[3][i]); }
 	// Returns a 3-dimensional vector of the specified column
-	F_FORCEINLINE FVector3<T> GetColumnV3(int i) const { return FVector3<T>(m_c[i][0], m_c[i][1], m_c[i][2]); }
+	F_INLINE FVector3<T> GetColumnV3(int i) const { return FVector3<T>(m_c[i][0], m_c[i][1], m_c[i][2]); }
 	// Returns a 4-dimensional vector of the specified column
-	F_FORCEINLINE FVector4<T> GetColumnV4(int i) const { return FVector4<T>(m_c[i][0], m_c[i][1], m_c[i][2], m_c[i][3]); }
+	F_INLINE FVector4<T> GetColumnV4(int i) const { return FVector4<T>(m_c[i][0], m_c[i][1], m_c[i][2], m_c[i][3]); }
 	// Returns the X axis of a transformation matrix
-	F_FORCEINLINE FVector3<T> GetXAxis() const { return GetColumnV3(0); }
+	F_INLINE FVector3<T> GetXAxis() const { return GetColumnV3(0); }
 	// Returns the Y axis of a transformation matrix
-	F_FORCEINLINE FVector3<T> GetYAxis() const { return GetColumnV3(1); }
+	F_INLINE FVector3<T> GetYAxis() const { return GetColumnV3(1); }
 	// Returns the Z axis of a transformation matrix
-	F_FORCEINLINE FVector3<T> GetZAxis() const { return GetColumnV3(2); }
+	F_INLINE FVector3<T> GetZAxis() const { return GetColumnV3(2); }
 	// Returns the translation of a transformation matrix
-	F_FORCEINLINE FVector3<T> GetTranslation() const { return GetColumnV3(3); }
+	F_INLINE FVector3<T> GetTranslation() const { return GetColumnV3(3); }
 	// Returns a pointer all 16 floats in column order
-	F_FORCEINLINE T* GetPtr() { return &m_c[0][0]; }
+	F_INLINE T* GetPtr() { return &m_c[0][0]; }
 	// Returns a const pointer all 16 floats in column order
-	F_FORCEINLINE const T* GetPtr() const { return &m_c[0][0]; }
+	F_INLINE const T* GetPtr() const { return &m_c[0][0]; }
 
 	// Returns a pointer to a row specified by the an index
-	F_FORCEINLINE T* operator [] (int i) { return m_c[i]; }
+	F_INLINE T* operator [] (int i) { return m_c[i]; }
 	// Returns a const pointer to a row specified by the an index
-	F_FORCEINLINE const T* operator [] (int i) const { return m_c[i]; }
+	F_INLINE const T* operator [] (int i) const { return m_c[i]; }
 
 	// Matrix multiplication M = M*N
 	void operator *= (const FMatrix4x4<T>&);

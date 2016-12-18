@@ -12,36 +12,36 @@
  | Complex bit and byte twiddling
 \*-----------------------------------------------------------------*/
 
-F_FORCEINLINE v128 v128_Cross3(v128 v1, v128 v2);
+F_INLINE v128 v128_Cross3(v128 v1, v128 v2);
 
-F_FORCEINLINE void v128_Transpose(const v128& _rvS0,const v128& _rvS1, const v128& _rvS2, const v128& _rvS3, v128& _rvD0, v128& _rvD1, v128& _rvD2, v128& _rvD3);
-F_FORCEINLINE void v128_Transpose(v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3);
-F_FORCEINLINE void v128_Transpose(const v128* _rvSrc, v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3);
-//F_FORCEINLINE void v128_Transpose(v128 *_rvSrc, v128 *_rvDst);
+F_INLINE void v128_Transpose(const v128& _rvS0,const v128& _rvS1, const v128& _rvS2, const v128& _rvS3, v128& _rvD0, v128& _rvD1, v128& _rvD2, v128& _rvD3);
+F_INLINE void v128_Transpose(v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3);
+F_INLINE void v128_Transpose(const v128* _rvSrc, v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3);
+//F_INLINE void v128_Transpose(v128 *_rvSrc, v128 *_rvDst);
 
-F_FORCEINLINE v128 v128_MulV(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS);
-F_FORCEINLINE v128 v128_MulVT(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS);
-F_FORCEINLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v128& _rvM1S2, const v128& _rvM1S3,
+F_INLINE v128 v128_MulV(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS);
+F_INLINE v128 v128_MulVT(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS);
+F_INLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v128& _rvM1S2, const v128& _rvM1S3,
                          const v128& _rvM2S0, const v128& _rvM2S1, const v128& _rvM2S2, const v128& _rvM2S3,
                          v128& _rvMD0, v128& _rvMD1, v128& _rvMD2, v128& _rvMD3);
 
-void F_FORCEINLINE v128_FromPosFwdUp_Slow(const v128& _rvPos, const v128& _rvFwd, const v128& _rvUp,
+void F_INLINE v128_FromPosFwdUp_Slow(const v128& _rvPos, const v128& _rvFwd, const v128& _rvUp,
                                       v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst);
-void F_FORCEINLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX, const v128& _rvY, const v128& _rvZ,
+void F_INLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX, const v128& _rvY, const v128& _rvZ,
                                      v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst);
 
 /*-----------------------------------------------------------------*\
  | Math utility functions
 \*-----------------------------------------------------------------*/
 
-F_FORCEINLINE v128 v128_AddH(v128 _v);
-F_FORCEINLINE v128 v128_AddH3(v128 _v);
-F_FORCEINLINE v128 v128_AddH4x4(const v128& _v0, const v128& _v1, v128& _v2, v128& _v3);
-F_FORCEINLINE v128 v128_AddH4x3(const v128& _v0, const v128& _v1, v128& _v2, v128& _v3);
+F_INLINE v128 v128_AddH(v128 _v);
+F_INLINE v128 v128_AddH3(v128 _v);
+F_INLINE v128 v128_AddH4x4(const v128& _v0, const v128& _v1, v128& _v2, v128& _v3);
+F_INLINE v128 v128_AddH4x3(const v128& _v0, const v128& _v1, v128& _v2, v128& _v3);
 
-F_FORCEINLINE v128 v128_Normalize(v128 _v);
-F_FORCEINLINE v128 v128_Normalize3(v128 _v);
-F_FORCEINLINE v128 v128_NormalizeW(v128 _v);
+F_INLINE v128 v128_Normalize(v128 _v);
+F_INLINE v128 v128_Normalize3(v128 _v);
+F_INLINE v128 v128_NormalizeW(v128 _v);
 
 /*-----------------------------------------------------------------*\
  | THE IMPLEMENTATION
@@ -59,7 +59,7 @@ F_FORCEINLINE v128 v128_NormalizeW(v128 _v);
 	Returns:
 		Cross product vector, w is carried from v1.
 */
-F_FORCEINLINE v128 v128_Cross3(v128 v1, v128 v2)
+F_INLINE v128 v128_Cross3(v128 v1, v128 v2)
 {
 	v128 v1yzxw = v128_Shuffle1(v1, 1, 2, 0, 3);
 	v128 v2zxyw = v128_Shuffle1(v2, 2, 0, 1, 3);
@@ -72,7 +72,7 @@ F_FORCEINLINE v128 v128_Cross3(v128 v1, v128 v2)
 }
 
 
-F_FORCEINLINE void v128_Transpose(const v128& _rvS0,const v128& _rvS1, const v128& _rvS2, const v128& _rvS3, v128& _rvD0, v128& _rvD1, v128& _rvD2, v128& _rvD3)
+F_INLINE void v128_Transpose(const v128& _rvS0,const v128& _rvS1, const v128& _rvS2, const v128& _rvS3, v128& _rvD0, v128& _rvD1, v128& _rvD2, v128& _rvD3)
 {
 	const v128 v0 = _rvS0;
 	const v128 v1 = _rvS1;
@@ -95,12 +95,12 @@ F_FORCEINLINE void v128_Transpose(const v128& _rvS0,const v128& _rvS1, const v12
 	_rvD3 = vTrans3;
 }
 
-F_FORCEINLINE void v128_Transpose(v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3)
+F_INLINE void v128_Transpose(v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3)
 {
 	v128_Transpose(_rv0, _rv1, _rv2, _rv3, _rv0, _rv1, _rv2, _rv3);
 }
 
-F_FORCEINLINE void v128_Transpose(const v128* _rvSrc, v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3)
+F_INLINE void v128_Transpose(const v128* _rvSrc, v128& _rv0, v128& _rv1, v128& _rv2, v128& _rv3)
 {
 	const v128 vS0 = _rvSrc[0];
 	const v128 vS1 = _rvSrc[1];
@@ -110,7 +110,7 @@ F_FORCEINLINE void v128_Transpose(const v128* _rvSrc, v128& _rv0, v128& _rv1, v1
 }
 
 /*
-F_FORCEINLINE void v128_Transpose	(v128 *_rvSrc, v128 *_rvDst)
+F_INLINE void v128_Transpose	(v128 *_rvSrc, v128 *_rvDst)
 {
 #if defined(SIMD_ALTIVEC)
 #elif defined(SIMD_SPU)
@@ -130,14 +130,14 @@ F_FORCEINLINE void v128_Transpose	(v128 *_rvSrc, v128 *_rvDst)
 
 } */
 
-F_FORCEINLINE v128 v128_MulV(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS)
+F_INLINE v128 v128_MulV(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS)
 {
 	v128 t0, t1, t2, t3;
 	v128_Transpose(_rvMS0, _rvMS1, _rvMS2, _rvMS3, t0, t1, t2, t3);
 	return v128_MulVT(t0, t1, t2, t3, _rvVS);
 }
 
-F_FORCEINLINE v128 v128_MulVT(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS)
+F_INLINE v128 v128_MulVT(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS)
 {
 
 	v128 vVD = v128_Mul(v128_Splat(_rvVS, 0), _rvMS0);
@@ -147,7 +147,7 @@ F_FORCEINLINE v128 v128_MulVT(const v128& _rvMS0, const v128& _rvMS1, const v128
 	return vVD;
 }
 
-F_FORCEINLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v128& _rvM1S2, const v128& _rvM1S3,
+F_INLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v128& _rvM1S2, const v128& _rvM1S3,
                          const v128& _rvM2S0, const v128& _rvM2S1, const v128& _rvM2S2, const v128& _rvM2S3,
                          v128& _rvMD0, v128& _rvMD1, v128& _rvMD2, v128& _rvMD3)
 {
@@ -173,7 +173,7 @@ F_FORCEINLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v12
 }
 
 
-void F_FORCEINLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX, const v128& _rvY, const v128& _rvZ,
+void F_INLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX, const v128& _rvY, const v128& _rvZ,
                                      v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst)
 {
 	fp32* rfTrans = (fp32*)&_rvTrans;
@@ -187,7 +187,7 @@ void F_FORCEINLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX,
 	_rM3Dst = v128_Load(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-void F_FORCEINLINE v128_FromPosFwdUp_Slow(const v128& _rvPos, const v128& _rvFwd, const v128& _rvUp,
+void F_INLINE v128_FromPosFwdUp_Slow(const v128& _rvPos, const v128& _rvFwd, const v128& _rvUp,
                                       v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst)
 {
 	v128 vX = v128_Cross3(_rvUp, _rvFwd);
@@ -200,7 +200,7 @@ void F_FORCEINLINE v128_FromPosFwdUp_Slow(const v128& _rvPos, const v128& _rvFwd
  | Math utility functions
 \*-----------------------------------------------------------------*/
 
-F_FORCEINLINE v128 v128_AddH(v128 _v)
+F_INLINE v128 v128_AddH(v128 _v)
 {
 	v128 v0 = v128_Splat(_v, 0);
 	v128 v1 = v128_Splat(_v, 1);
@@ -209,7 +209,7 @@ F_FORCEINLINE v128 v128_AddH(v128 _v)
 	return v128_Add(v128_Add(v0, v1), v128_Add(v2, v3));
 }
 
-F_FORCEINLINE v128 v128_AddH3(v128 _v)
+F_INLINE v128 v128_AddH3(v128 _v)
 {
 	v128 v0 = v128_Splat(_v, 0);
 	v128 v1 = v128_Splat(_v, 1);
@@ -217,21 +217,21 @@ F_FORCEINLINE v128 v128_AddH3(v128 _v)
 	return v128_Add(v128_Add(v0, v1), v2);
 }
 
-F_FORCEINLINE v128 v128_Normalize(v128 _v)
+F_INLINE v128 v128_Normalize(v128 _v)
 {
 	v128 vLen2 = v128_AddH(v128_Mul(_v, _v));
 	v128 vLenRcp = v128_RSqrt(vLen2);
 	return v128_Mul(vLenRcp, _v);
 }
 
-F_FORCEINLINE v128 v128_Normalize3(v128 _v)
+F_INLINE v128 v128_Normalize3(v128 _v)
 {
 	v128 vLen2 = v128_AddH3(v128_Mul(_v, _v));
 	v128 vLenRcp = v128_RSqrt(vLen2);
 	return v128_MskW(v128_Mul(vLenRcp, _v), _v);
 }
 
-F_FORCEINLINE v128 v128_NormalizeW(v128 _v)
+F_INLINE v128 v128_NormalizeW(v128 _v)
 {
 	v128 WRcp = v128_Rcp(v128_Splat(_v, 3));
 	return v128_Mul(WRcp, _v);

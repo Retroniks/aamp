@@ -116,8 +116,8 @@ class FCriticalSectionScope
 	F_DISALLOW_COPY_AND_ASSIGN(FCriticalSectionScope);
 
 public:
-	F_FORCEINLINE FCriticalSectionScope(const T& LockType) : m_LockType(LockType) { m_LockType.Lock(); }
-	F_FORCEINLINE ~FCriticalSectionScope() { m_LockType.Unlock(); }
+	F_INLINE FCriticalSectionScope(const T& LockType) : m_LockType(LockType) { m_LockType.Lock(); }
+	F_INLINE ~FCriticalSectionScope() { m_LockType.Unlock(); }
 
 private:
 	const T& m_LockType;

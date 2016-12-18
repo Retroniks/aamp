@@ -72,12 +72,12 @@ public:
 		return vec3(xz.x, WorldPos.y - m_Position.z, xz.y);
 	}
 
-	F_FORCEINLINE fp32 GetAngle() const { return m_Angle; }
-	F_FORCEINLINE fp32 GetAngleSin() const { return m_AngleSin; }
-	F_FORCEINLINE fp32 GetAngleCos() const { return m_AngleCos; }
-	F_FORCEINLINE fp32 GetShearing() const { return m_Shearing; }
-	F_FORCEINLINE vec2 GetPosition2D() const { return vec2(m_Position.x, m_Position.y); }
-	F_FORCEINLINE const vec3& GetPosition() const { return m_Position; }
+	F_INLINE fp32 GetAngle() const { return m_Angle; }
+	F_INLINE fp32 GetAngleSin() const { return m_AngleSin; }
+	F_INLINE fp32 GetAngleCos() const { return m_AngleCos; }
+	F_INLINE fp32 GetShearing() const { return m_Shearing; }
+	F_INLINE vec2 GetPosition2D() const { return vec2(m_Position.x, m_Position.y); }
+	F_INLINE const vec3& GetPosition() const { return m_Position; }
 
 private:
 	vec3 m_Position;
@@ -177,7 +177,7 @@ public:
 		m_ColumnSpan[iColumn] = (YMin << 16) | YMax;
 	}
 
-	F_FORCEINLINE void GetColumnSpan(int iColumn, int& rYMin, int& rYMax)
+	F_INLINE void GetColumnSpan(int iColumn, int& rYMin, int& rYMax)
 	{
 		rYMin = m_ColumnSpan[iColumn] >> 16;
 		rYMax = m_ColumnSpan[iColumn] & 0xFFFF;

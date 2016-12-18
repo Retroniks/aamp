@@ -96,15 +96,15 @@ public:
 };
 
 #if defined F_CPU_ENDIAN_LITTLE
-	template<class T> F_FORCEINLINE void FByteSwapLEtoCPU(T& v) { }
-	template<class T> F_FORCEINLINE void FByteSwapBEtoCPU(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
-	template<class T> F_FORCEINLINE void FByteSwapCPUtoLE(T& v) { }
-	template<class T> F_FORCEINLINE void FByteSwapCPUtoBE(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
+	template<class T> F_INLINE void FByteSwapLEtoCPU(T& v) { }
+	template<class T> F_INLINE void FByteSwapBEtoCPU(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
+	template<class T> F_INLINE void FByteSwapCPUtoLE(T& v) { }
+	template<class T> F_INLINE void FByteSwapCPUtoBE(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
 #elif defined F_CPU_ENDIAN_BIG
-	template<class T> F_FORCEINLINE void FByteSwapLEtoCPU(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
-	template<class T> F_FORCEINLINE void FByteSwapBEtoCPU(T& v) { }
-	template<class T> F_FORCEINLINE void FByteSwapCPUtoLE(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
-	template<class T> F_FORCEINLINE void FByteSwapCPUtoBE(T& v) { }
+	template<class T> F_INLINE void FByteSwapLEtoCPU(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
+	template<class T> F_INLINE void FByteSwapBEtoCPU(T& v) { }
+	template<class T> F_INLINE void FByteSwapCPUtoLE(T& v) { FByteSwapUtil<T, sizeof(T)>::Swap(v); }
+	template<class T> F_INLINE void FByteSwapCPUtoBE(T& v) { }
 #else
 #	error "CPU endian not defined"
 #endif

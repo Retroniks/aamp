@@ -52,27 +52,27 @@ public:
 		LIterator() : m_pCurrent(nullptr), m_pLast(nullptr) { }
 		LIterator(LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
-		F_FORCEINLINE void operator ++ ()
+		F_INLINE void operator ++ ()
 		{
 			F_ASSERT(IsValid());
 			++m_pCurrent;
 		}
 
-		F_FORCEINLINE TValue& operator * () const
+		F_INLINE TValue& operator * () const
 		{
 			F_ASSERT(IsValid());
 			return m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE TValue* operator -> () const
+		F_INLINE TValue* operator -> () const
 		{
 			F_ASSERT(IsValid());
 			return &m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
-		F_FORCEINLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
-		F_FORCEINLINE operator bool () const { return IsValid(); }
+		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_INLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
+		F_INLINE operator bool () const { return IsValid(); }
 
 	private:
 		LKeyValuePair* m_pCurrent;
@@ -89,27 +89,27 @@ public:
 		LConstIterator(const LIterator& It) : m_pCurrent(It.m_pCurrent), m_pLast(It.m_pLast) { }
 		LConstIterator(const LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
-		F_FORCEINLINE void operator ++ ()
+		F_INLINE void operator ++ ()
 		{
 			F_ASSERT(IsValid());
 			++m_pCurrent;
 		}
 
-		F_FORCEINLINE const TValue& operator * () const
+		F_INLINE const TValue& operator * () const
 		{
 			F_ASSERT(IsValid());
 			return m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TValue* operator -> () const
+		F_INLINE const TValue* operator -> () const
 		{
 			F_ASSERT(IsValid());
 			return &m_pCurrent->m_Value;
 		}
 
-		F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
-		F_FORCEINLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
-		F_FORCEINLINE operator bool () const { return IsValid(); }
+		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_INLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
+		F_INLINE operator bool () const { return IsValid(); }
 
 	private:
 		const LKeyValuePair* m_pCurrent;
