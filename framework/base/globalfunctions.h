@@ -100,7 +100,8 @@ template <typename T1, typename T2> F_FORCEINLINE T1 FExchange(T1& a, const T2& 
 // Function:	FSafeCast
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T0, typename T1> F_FORCEINLINE T0* FSafeCast(T1* pObject)
+template <typename T0, typename T1>
+F_FORCEINLINE T0* FSafeCast(T1* pObject)
 {
 #if defined F_NATIVE_RTTI
 	if (pObject != nullptr)
@@ -114,4 +115,42 @@ template <typename T0, typename T1> F_FORCEINLINE T0* FSafeCast(T1* pObject)
 #else
 	return static_cast<T0*>(pObject);
 #endif
+}
+
+// ----------------------------------------------------------------
+// Function:	FPlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere)
+{
+#	undef new
+	return new (pWhere) T;
+#	define new F_DEBUG_NEW
+}
+
+// ----------------------------------------------------------------
+// Function:	FPlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
+{
+#	pragma push_macro("new")
+#	undef new
+	return new (pWhere) T(DefaultValue);
+#	define new F_DEBUG_NEW
+}
+
+// ----------------------------------------------------------------
+// Function:	FPlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
+{
+#	pragma push_macro("new")
+#	undef new
+	return new (pWhere) T(FRValueCast(DefaultValue));
+#	define new F_DEBUG_NEW
 }

@@ -40,33 +40,6 @@ void* operator new (size_t Size, void* pPtr);
 #	define FAllocStack(Type, Num) (Type*)__builtin_alloca(FAlignUp((Num) * sizeof(Type), 16))
 #endif
 
-
-template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere)
-{
-#	undef new
-	return new (pWhere) T;
-#	define new F_DEBUG_NEW
-}
-
-template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
-{
-#	pragma push_macro("new")
-#	undef new
-	return new (pWhere) T(DefaultValue);
-#	define new F_DEBUG_NEW
-}
-
-template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
-{
-#	pragma push_macro("new")
-#	undef new
-	return new (pWhere) T(FRValueCast(DefaultValue));
-#	define new F_DEBUG_NEW
-}
-
 #define F_ALLOW_PLACEMENT_NEW() \
 	template <typename T> friend T* FPlacementNew(void*); \
 	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue)
