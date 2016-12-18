@@ -118,6 +118,21 @@ void FBitArray::operator = (const FBitArray& Other)
 }
 
 // ----------------------------------------------------------------
+// Function:	operator =
+// Description: N/A
+// ----------------------------------------------------------------
+void FBitArray::operator = (FBitArray&& rOther)
+{
+	if (this != &rOther)
+	{
+		delete [] m_pBuffer;
+
+		m_nBits = FExchange(rOther.m_nBits, 0);
+		m_pBuffer = FExchange(rOther.m_pBuffer, nullptr);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	operator ==
 // Description: N/A
 // ----------------------------------------------------------------

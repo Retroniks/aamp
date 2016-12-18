@@ -132,7 +132,7 @@ template <typename T> F_INLINE void FSwap(T& a, T& b) { T c(a); FMove(a, b); FMo
 // Function:	FExchange
 // Description: Exchange value and return the old value
 // ----------------------------------------------------------------
-template <typename T1, typename T2> F_INLINE T1 FExchange(T1& a, const T2& b) { T1 c; FMove(c, a); a = b; return c; }
+template <typename T1, typename T2> F_INLINE T1 FExchange(T1& a, const T2& b) { T1 c(a); a = b; return c; }
 
 // ----------------------------------------------------------------
 // Function:	FSafeCast

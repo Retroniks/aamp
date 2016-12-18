@@ -38,8 +38,10 @@ public:
 	// Returns the number of bits
 	uint GetNum() const { return m_nBits; }
 
-	// Copies the content of another array structure
+	// Copies the content of another instance
 	void operator = (const FBitArray&);
+	// Moves the content from another instance
+	void operator = (FBitArray&&);
 	// Compares this array with the other array
 	bool operator == (const FBitArray&) const;
 	// Compares this array with the other array
@@ -75,11 +77,11 @@ public:
 	// Returns the number of bits
 	uint GetNum() const { return TNumBytes * 8; }
 
-	// Copies the content of another array structure
+	// Copies the content of another instance
 	void operator = (const FBitArrayStatic<TNumBytes>&);
-	// Compares this array with the other array
+	// Compares this array with the other instance
 	bool operator == (const FBitArrayStatic<TNumBytes>&) const;
-	// Compares this array with the other array
+	// Compares this array with the other instance
 	bool operator != (const FBitArrayStatic<TNumBytes>& Other) const { return !(*this == Other); }
 
 private:
@@ -139,7 +141,7 @@ bool FBitArrayStatic<TNumBytes>::GetBit(uint iBit) const
 }
 
 // ----------------------------------------------------------------
-// Function:	operator=
+// Function:	operator =
 // Description: N/A
 // ----------------------------------------------------------------
 template <int TNumBytes>
@@ -150,7 +152,7 @@ void FBitArrayStatic<TNumBytes>::operator = (const FBitArrayStatic<TNumBytes>& O
 }
 
 // ----------------------------------------------------------------
-// Function:	operator==
+// Function:	operator ==
 // Description: N/A
 // ----------------------------------------------------------------
 template <int TNumBytes>
