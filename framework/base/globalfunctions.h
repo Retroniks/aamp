@@ -61,6 +61,44 @@ template <typename T> constexpr T FAlignDown(T Value, int Alignment) { return Va
 template <typename T> constexpr T&& FRValueCast(T& Value) { return static_cast<T&&>(Value); }
 
 // ----------------------------------------------------------------
+// Function:	FPlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere)
+{
+#	undef new
+	return new (pWhere) T;
+#	define new F_DEBUG_NEW
+}
+
+// ----------------------------------------------------------------
+// Function:	FPlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
+{
+#	pragma push_macro("new")
+#	undef new
+	return new (pWhere) T(DefaultValue);
+#	define new F_DEBUG_NEW
+}
+
+// ----------------------------------------------------------------
+// Function:	FPlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
+{
+#	pragma push_macro("new")
+#	undef new
+	return new (pWhere) T(FRValueCast(DefaultValue));
+#	define new F_DEBUG_NEW
+}
+
+// ----------------------------------------------------------------
 // Function:	FCopyConstruct
 // Description: Copy construct source to destination
 // ----------------------------------------------------------------
@@ -115,42 +153,4 @@ F_FORCEINLINE T0* FSafeCast(T1* pObject)
 #else
 	return static_cast<T0*>(pObject);
 #endif
-}
-
-// ----------------------------------------------------------------
-// Function:	FPlacementNew
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere)
-{
-#	undef new
-	return new (pWhere) T;
-#	define new F_DEBUG_NEW
-}
-
-// ----------------------------------------------------------------
-// Function:	FPlacementNew
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
-{
-#	pragma push_macro("new")
-#	undef new
-	return new (pWhere) T(DefaultValue);
-#	define new F_DEBUG_NEW
-}
-
-// ----------------------------------------------------------------
-// Function:	FPlacementNew
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-F_FORCEINLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
-{
-#	pragma push_macro("new")
-#	undef new
-	return new (pWhere) T(FRValueCast(DefaultValue));
-#	define new F_DEBUG_NEW
 }
