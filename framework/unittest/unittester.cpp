@@ -35,7 +35,7 @@ int FUnitTester::ms_nUnitTests = 0;
 void FUnitTester::Register(const char* pName, FUnitTestFunc pfnUnitTest)
 {
 	F_ASSERT(ms_nUnitTests < MAX_UNITTESTS);
-	
+
 	LUnitTest UnitTest;
 	UnitTest.m_pName = pName;
 	UnitTest.m_pfnRun = pfnUnitTest;

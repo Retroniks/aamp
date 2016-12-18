@@ -9,10 +9,10 @@
 #include "unittester.h"
 
 // ----------------------------------------------------------------
-// Function:	FUnitTest_FileSystem
+// Function:	FUnitTest_FFileSystem
 // Description: N/A
 // ----------------------------------------------------------------
-static int FUnitTest_FileSystem()
+static int FUnitTest_FFileSystem()
 {
 	FGuid64 aGuid[2];
 	aGuid[0].Generate();
@@ -79,4 +79,4 @@ static int FUnitTest_FileSystem()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FileSystem", FUnitTest_FileSystem);
+F_UNITTEST_REGISTER("FFileSystem", FUnitTest_FFileSystem);

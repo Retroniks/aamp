@@ -8,7 +8,7 @@
 #include <framework/base/math/vec4.h>
 #include "unittester.h"
 
-const float EqualEpsilon = 1e-4f;
+const fp32 EqualEpsilon = 1e-4f;
 
 // ----------------------------------------------------------------
 // Function:	IsEqual

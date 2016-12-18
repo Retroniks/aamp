@@ -5,8 +5,8 @@ Unit:Using("../driver/base_c++11")
 
 function Unit:Init()
 	self.executable = true
-	self.targetname = "unittester"
-	self.postcopy = { "./" }
+	self.targetname = "unittest"
+	self.postcopy = { "workspace" }
 end
 
 function Unit:Patch(settings)
