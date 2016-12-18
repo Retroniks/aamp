@@ -14,5 +14,5 @@ else:
 	Run(["bam", "target=unix", "config=debug,release", "-s", "unittest/bam.lua"])
 
 # Run unittester
-Run(["unittest/unittester_d", "--no-colors"])
-Run(["unittest/unittester", "--no-colors"])
+Run(["unittest/workspace/unittester_d", "--no-colors"])
+Run(["unittest/workspace/unittester", "--no-colors"])
