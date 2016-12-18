@@ -24,7 +24,7 @@ void FWidgetEventHandler::Clear()
 // ----------------------------------------------------------------
 void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEvent::LDelegate& Delegate, bool bAsync)
 {
-	F_ASSERT2(!m_GlobalDelegate.m_Delegate, "A global delegate already registered");
+	F_ASSERT_MSG(!m_GlobalDelegate.m_Delegate, "A global delegate already registered");
 
 	FWidgetEventDelegate& rEventCallback = m_EventCallbacks[EventName];
 	rEventCallback.m_bAsync = bAsync;

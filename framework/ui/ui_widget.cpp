@@ -385,7 +385,7 @@ ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 // ----------------------------------------------------------------
 ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal, bool bCalculateVertical) const
 {
-	F_ASSERT2(bCalculateHorizontal || bCalculateVertical, "Nonsense");
+	F_ASSERT_MSG(bCalculateHorizontal || bCalculateVertical, "Nonsense");
 
 	const FStyle& Style = GetStyle(pStyleSheet);
 

@@ -28,21 +28,18 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 
 #ifdef F_ENABLE_ASSERT
 #	define F_ASSERT(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
-#	define F_ASSERT2(p, m)			do { if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
+#	define F_ASSERT_MSG(p, m)		do { if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
 #	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
 #	define F_VERIFY_EMBED(p)		( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), FAssertDebuggerPresent() ? F_BREAKPOINT : 0, false) )
 #else
 #	define F_ASSERT(p)				F_ASSUME(p)
-#	define F_ASSERT2(p, m)			F_ASSUME(p)
+#	define F_ASSERT_MSG(p, m)		F_ASSUME(p)
 #	define F_VERIFY(p)				(void)(p)
 #	define F_VERIFY_EMBED(p)		(p)
 #endif
 
-#define F_ASSERT_STATIC(p)			static_assert(p, #p) //typedef int _staticassert_test[p?1:-1]
-//#define F_ASSERT_ONCE(p)			if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT(p); } }
-//#define F_ASSERT2_ONCE(p, m)		if(!(p)) { static bool bBreak=true; if(bBreak) { bBreak=false; F_ASSERT2(p, Mess); } }
-
-#define F_ASSERT_ALIGNED_16(p)		F_ASSERT2((pint(p) & 15) == 0, #p " is not 16-byte aligned")
+#define F_ASSERT_ALIGNED_16(p)		F_ASSERT_MSG((pint(p) & 15) == 0, #p " is not 16-byte aligned")
+#define F_ASSERT_STATIC(p)			static_assert(p, #p)
 
 // Unused
 #if defined F_COMPILER_CLANG || defined F_COMPILER_GCC

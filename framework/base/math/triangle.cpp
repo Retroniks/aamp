@@ -40,7 +40,7 @@ void FTriangle::Rebuild()
 	m_EdgeNormals[1].Normalize();
 	m_EdgeNormals[2].Normalize();
 
-	F_ASSERT2(m_Plane.Classify(*this) == FPlane::CLASS_INFRONT, "Floating point precision issues");
+	F_ASSERT_MSG(m_Plane.Classify(*this) == FPlane::CLASS_INFRONT, "Floating point precision issues");
 }
 
 // ----------------------------------------------------------------

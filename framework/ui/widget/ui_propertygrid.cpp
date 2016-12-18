@@ -269,7 +269,7 @@ ivec2 FPropertyGrid::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextP
 // ----------------------------------------------------------------
 void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 {
-	F_ASSERT2(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
+	F_ASSERT_MSG(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
 
 #ifdef TEST_REMOVE_UNCHANGED
 	if (m_DefaultProperties.GetProperty(Key) == Property)

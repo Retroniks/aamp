@@ -113,7 +113,7 @@ void FRenderPassContext::Clear()
 // ----------------------------------------------------------------
 void FRenderPassContext::Declare(const char* pName, int nMaxCommands, bool bSort)
 {
-	F_ASSERT2(!IsCreated(), "Pass already created");
+	F_ASSERT_MSG(!IsCreated(), "Pass already created");
 
 	Clear();
 
@@ -130,7 +130,7 @@ void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pC
 {
 	F_ASSERT(IsCreated());
 	F_ASSERT(!IsSubmitted());
-	F_ASSERT2(m_nCommands < m_nMaxCommands, "Max render commands reached");
+	F_ASSERT_MSG(m_nCommands < m_nMaxCommands, "Max render commands reached");
 
 	const uint32 iCommand = m_nCommands++;
 

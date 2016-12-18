@@ -258,8 +258,8 @@ void FUserInterface::RepaintAll()
 // ----------------------------------------------------------------
 bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event)
 {
-	F_ASSERT2(Event->GetName() != F_HASH32_EMPTYSTRING, "No event name set");
-	F_ASSERT2(Event->GetSource() != nullptr, "No event source set");
+	F_ASSERT_MSG(Event->GetName() != F_HASH32_EMPTYSTRING, "No event name set");
+	F_ASSERT_MSG(Event->GetSource() != nullptr, "No event source set");
 
 	const FStringHash& EventName = Event->GetName();
 
@@ -470,7 +470,7 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& 
 		// Create class
 		Widget = FWidget::New(ClassName, this);
 
-		F_ASSERT2(Widget != nullptr, "Failed to create widget class");
+		F_ASSERT_MSG(Widget != nullptr, "Failed to create widget class");
 
 		// Setup widget
 		if (!Widget->Setup(Layout))

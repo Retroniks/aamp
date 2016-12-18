@@ -92,7 +92,7 @@ public:
 
 		if (TexFlags & F_GPU_TEXTURE_FLAG_SHADOWMAP)
 		{
-			F_ASSERT2(pTexture->m_Format & F_GPU_TEXTURE_BIT_ZFMT, "Shadow texture must have depth format");
+			F_ASSERT_MSG(pTexture->m_Format & F_GPU_TEXTURE_BIT_ZFMT, "Shadow texture must have depth format");
 			//glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);

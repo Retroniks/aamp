@@ -68,7 +68,7 @@ public:
 
 	void Add(FGpuCommand* pCmd)
 	{
-		F_ASSERT2(m_nCommands < m_nMaxCommands, "Command chain overrun");
+		F_ASSERT_MSG(m_nCommands < m_nMaxCommands, "Command chain overrun");
 		m_ppCommands[m_nCommands++] = pCmd;
 	}
 

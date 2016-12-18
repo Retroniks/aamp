@@ -58,7 +58,7 @@ FHashKey::FHashKey(const char (&Str)[N])
 #ifdef F_ENABLE_ASSERT
 	// Make sure keys have correct casing
 	for (int i = 0; i < N; i++)
-		F_ASSERT2(!FStringTools::IsLower(Str[i]), "Keys must be in uppercase");
+		F_ASSERT_MSG(!FStringTools::IsLower(Str[i]), "Keys must be in uppercase");
 #endif
 
 	m_Hash = FHash32(Str);

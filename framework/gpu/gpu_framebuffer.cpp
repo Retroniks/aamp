@@ -59,16 +59,16 @@ void FGpuFramebuffer::Destroy()
 // ----------------------------------------------------------------
 void FGpuFramebuffer::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 {
-	F_ASSERT2(m_Width == Texture->GetWidth() && m_Height == Texture->GetHeight(), "Render target and texture dimensions must match");
+	F_ASSERT_MSG(m_Width == Texture->GetWidth() && m_Height == Texture->GetHeight(), "Render target and texture dimensions must match");
 
 	if (Texture->IsDepthTexture())
 	{
-		F_ASSERT2(m_DepthAttachment == nullptr, "Depth texture already attached");
+		F_ASSERT_MSG(m_DepthAttachment == nullptr, "Depth texture already attached");
 		m_DepthAttachment = Texture;
 	}
 	else
 	{
-		F_ASSERT2(m_nColorAttachments < F_GPU_MAX_COLORATTACHMENTS, "Too many color attachments");
+		F_ASSERT_MSG(m_nColorAttachments < F_GPU_MAX_COLORATTACHMENTS, "Too many color attachments");
 		m_ColorAttachments[m_nColorAttachments++] = Texture;
 	}
 }

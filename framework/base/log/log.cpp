@@ -59,7 +59,7 @@ void FLog::Print(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::Info(const char* pFormat, ...)
 {
-	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+	F_ASSERT_MSG(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
@@ -73,7 +73,7 @@ void FLog::Info(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::DebugInfo(const char* pFormat, ...)
 {
-	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+	F_ASSERT_MSG(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
 
 #ifdef F_DEBUG
 	va_list ArgList;
@@ -89,7 +89,7 @@ void FLog::DebugInfo(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::Warning(const char* pFormat, ...)
 {
-	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+	F_ASSERT_MSG(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
@@ -103,7 +103,7 @@ void FLog::Warning(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::Error(const char* pFormat, ...)
 {
-	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+	F_ASSERT_MSG(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
@@ -117,7 +117,7 @@ void FLog::Error(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::FatalError(const char* pFormat, ...)
 {
-	F_ASSERT2(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
+	F_ASSERT_MSG(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);

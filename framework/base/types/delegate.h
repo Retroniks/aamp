@@ -25,7 +25,7 @@ public:
 	// Invocation
 	TRETURN operator () () const
 	{
-		F_ASSERT2(m_pfnInvoke, "Delegate not constructed");
+		F_ASSERT_MSG(m_pfnInvoke, "Delegate not constructed");
 		return (*m_pfnInvoke)(this);
 	}
 	// Constructs a delegate invoking a static function
@@ -108,7 +108,7 @@ public:
 	// Invocation
 	TRETURN operator () (TPARAM0 Param0) const
 	{
-		F_ASSERT2(m_pfnInvoke, "Delegate not constructed");
+		F_ASSERT_MSG(m_pfnInvoke, "Delegate not constructed");
 		return (*m_pfnInvoke)(this, Param0);
 	}
 	// Constructs a delegate invoking a static function
@@ -191,7 +191,7 @@ public:
 	// Invocation
 	TRETURN operator () (TPARAM0 Param0, TPARAM1 Param1) const
 	{
-		F_ASSERT2(m_pfnInvoke, "Delegate not constructed");
+		F_ASSERT_MSG(m_pfnInvoke, "Delegate not constructed");
 		return (*m_pfnInvoke)(this, Param0, Param1);
 	}
 	// Constructs a delegate invoking a static function

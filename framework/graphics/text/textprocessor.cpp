@@ -42,7 +42,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT(pFont != nullptr);
-	F_ASSERT2(m_pGlyphCache, "Not initialized properly");
+	F_ASSERT_MSG(m_pGlyphCache, "Not initialized properly");
 
 	const FFontMetrics& FontMetrics = pFont->GetMetrics();
 	LTextEditState TextEditState(pTextEditParams);

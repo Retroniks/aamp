@@ -187,7 +187,7 @@ void FPath::SetFilename(const FString& Filename)
 void FPath::SetFileExtension(const FString& Ext)
 {
 	F_ASSERT(Ext.GetLength() > 0);
-	F_ASSERT2(Ext[0] != '.', "Do not include . in file extension");
+	F_ASSERT_MSG(Ext[0] != '.', "Do not include . in file extension");
 
 	if (IsDirectoryPath())
 		return;

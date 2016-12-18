@@ -58,7 +58,7 @@ public:
 
 	void operator += (int32 hJob)
 	{
-		F_ASSERT2(m_nJobs < m_nMaxJobs, "Job list too small");
+		F_ASSERT_MSG(m_nJobs < m_nMaxJobs, "Job list too small");
 		m_pJobs[m_nJobs++] = hJob;
 	}
 

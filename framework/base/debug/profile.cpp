@@ -49,7 +49,7 @@ FProfileMeasureScope::~FProfileMeasureScope()
 void FProfiler::Reset()
 {
 	F_ASSERT(ms_RootScope.m_iSuper == -1);
-	F_ASSERT2(ms_iActiveScope == 0, "Not a good idea to run this function inside a scope");
+	F_ASSERT_MSG(ms_iActiveScope == 0, "Not a good idea to run this function inside a scope");
 
 	if (!ms_AllScopes.IsEmpty() && ms_AllScopes[0]->m_iSuper == -1)
 	{

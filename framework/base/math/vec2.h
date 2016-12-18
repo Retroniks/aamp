@@ -193,7 +193,7 @@ FVector2<T> FVector2<T>::NormalizeSafe(const FVector2<T>& v)
 template <typename T>
 FVector2<T> FVector2<T>::Reflect(const FVector2<T>& Input, const FVector2<T>& Normal)
 {
-	F_ASSERT2(Normal.IsNormalized(), "Normal not normalized");
+	F_ASSERT_MSG(Normal.IsNormalized(), "Normal not normalized");
 	return Input - 2 * Normal * FVector2<T>::Dot(Input, Normal);
 }
 
@@ -204,7 +204,7 @@ FVector2<T> FVector2<T>::Reflect(const FVector2<T>& Input, const FVector2<T>& No
 template <typename T>
 FVector2<T> FVector2<T>::Project(const FVector2<T>& Input, const FVector2<T>& Normal)
 {
-	F_ASSERT2(Normal.IsNormalized(), "Normal not normalized");
+	F_ASSERT_MSG(Normal.IsNormalized(), "Normal not normalized");
 	return Normal * FVector2<T>::Dot(Input, Normal);
 }
 

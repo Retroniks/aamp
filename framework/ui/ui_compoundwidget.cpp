@@ -77,7 +77,7 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 // ----------------------------------------------------------------
 void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
-	F_ASSERT2(!m_Child, "Only one child allowed");
+	F_ASSERT_MSG(!m_Child, "Only one child allowed");
 
 	SetChild(Widget);
 }
@@ -179,7 +179,7 @@ void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Wi
 		m_Children[LayoutSlot] = Widget;
 	}
 	else
-		F_ASSERT2(false, "'LAYOUTSLOT' key is missing or is of the wrong type");
+		F_ASSERT_MSG(false, "'LAYOUTSLOT' key is missing or is of the wrong type");
 
 	Rearrange();
 }

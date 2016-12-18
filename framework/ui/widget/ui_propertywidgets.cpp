@@ -77,7 +77,7 @@ public:
 			rProperty.m_Value_Vec4[3] = FClamp(rProperty.m_Value_Vec4[3], m_Min.m_Value_Vec4[3], m_Max.m_Value_Vec4[3]);
 		}
 		else
-			F_ASSERT2(false, "Unsupported type");
+			F_ASSERT_MSG(false, "Unsupported type");
 	}
 
 	FProperty GetPropertyFromFraction(fp32 Fraction) const
@@ -91,7 +91,7 @@ public:
 		else if (m_Min.GetType() == FProperty::T_FLOAT32)
 			Property.SetValue(m_Min.m_Value_Float + Fraction * (m_Max.m_Value_Float - m_Min.m_Value_Float));
 		else
-			F_ASSERT2(false, "Unsupported type");
+			F_ASSERT_MSG(false, "Unsupported type");
 
 		return Property;
 	}
@@ -105,7 +105,7 @@ public:
 		else if (m_Min.GetType() == FProperty::T_FLOAT32)
 			return (Property.m_Value_Float - m_Min.m_Value_Float) / (m_Max.m_Value_Float - m_Min.m_Value_Float);
 		else
-			F_ASSERT2(false, "Unsupported type");
+			F_ASSERT_MSG(false, "Unsupported type");
 
 		return 0.0f;
 	}
@@ -780,7 +780,7 @@ void FPropertyWidgetComboBox::OnPropertyChanged()
 		m_ComboBox->SetSelected(iValue);
 	}
 	else
-		F_ASSERT2(false, "Unsupported property value for combobox widget, must be either int or string.");
+		F_ASSERT_MSG(false, "Unsupported property value for combobox widget, must be either int or string.");
 }
 
 // ----------------------------------------------------------------
@@ -794,7 +794,7 @@ bool FPropertyWidgetComboBox::Event_ComboValueChanged(FUserInterface*, const FSh
 	else if (m_Type == FProperty::T_INT32)
 		SetPropertyValue(m_ComboBox->GetSelectedIndex());
 	else
-		F_ASSERT2(false, "Unsupported property value for combobox widget, must be either int or string.");
+		F_ASSERT_MSG(false, "Unsupported property value for combobox widget, must be either int or string.");
 
 	return true;
 }

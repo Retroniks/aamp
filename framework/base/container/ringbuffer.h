@@ -16,7 +16,7 @@ template <typename TIndex, typename TValue, int TCapacity>
 class FRingBuffer
 {
 public:
-	FRingBuffer() : m_iHead(0), m_iTail(0) { F_ASSERT2(TCapacity && !(TCapacity & (TCapacity - 1)), "TCapacity must be a power-of-two"); }
+	FRingBuffer() : m_iHead(0), m_iTail(0) { F_ASSERT_MSG(TCapacity && !(TCapacity & (TCapacity - 1)), "TCapacity must be a power-of-two"); }
 	~FRingBuffer() { }
 
 	// Gets the first value and returns true or returns false if the buffer was empty

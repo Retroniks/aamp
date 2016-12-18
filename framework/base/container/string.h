@@ -289,7 +289,7 @@ TENUM FString::ParseEnum(const char** ppTbl, int Base)
 		++Value;
 	}
 
-	F_ASSERT2(false, "Invalid enum value");
+	F_ASSERT_MSG(false, "Invalid enum value");
 	return TENUM();
 }
 
@@ -318,7 +318,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 		while (iChar < StrLower.GetLength() && StrLower[iChar] != '-' && StrLower[iChar] != '+')
 		{
 			char Char = StrLower[iChar++];
-			F_ASSERT2(Char == FStringTools::ToLower(Char), "All flags should be in lower case");
+			F_ASSERT_MSG(Char == FStringTools::ToLower(Char), "All flags should be in lower case");
 			FlagStr += Char;
 		}
 

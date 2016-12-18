@@ -78,7 +78,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // ----------------------------------------------------------------
 bool FAudioDriver_SDL::Install(FAudioFormat Format)
 {
-	F_ASSERT2(Format == FAudioFormat::STEREO, "Only stereo format are supported.");
+	F_ASSERT_MSG(Format == FAudioFormat::STEREO, "Only stereo format are supported.");
 
 	m_Format = Format;
 

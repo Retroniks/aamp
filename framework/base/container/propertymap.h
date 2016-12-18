@@ -746,7 +746,7 @@ TValue FPropertyMap<TKey>::ReturnPropertyValue(LKeyCRef Key) const
 	if (It && It->IsProperty() && It->GetProperty().GetValue(Value))
 		return Value;
 
-	F_ASSERT2(false, "FPropertyMap::GetPropertyValue failed. The specified key was not found.");
+	F_ASSERT_MSG(false, "FPropertyMap::GetPropertyValue failed. The specified key was not found.");
 	return TValue();
 }
 

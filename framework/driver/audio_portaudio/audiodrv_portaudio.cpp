@@ -85,7 +85,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 {
-	F_ASSERT2(Format == FAudioFormat::STEREO, "Only stereo format supported");
+	F_ASSERT_MSG(Format == FAudioFormat::STEREO, "Only stereo format supported");
 
 	m_Format = Format;
 

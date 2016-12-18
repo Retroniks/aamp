@@ -145,7 +145,7 @@ F_INLINE T0* FSafeCast(T1* pObject)
 	if (pObject != nullptr)
 	{
 		T0* pCasted = dynamic_cast<T0*>(pObject);
-		F_ASSERT2(pCasted != nullptr, "Invalid FSafeCast");
+		F_ASSERT_MSG(pCasted != nullptr, "Invalid FSafeCast");
 		return pCasted;
 	}
 	else

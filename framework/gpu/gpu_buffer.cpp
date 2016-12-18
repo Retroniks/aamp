@@ -89,7 +89,7 @@ void FGpuBuffer::Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalDat
 	if (ByteWidth < 0)
 		ByteWidth = m_ByteWidth;
 
-	F_ASSERT2(ByteOffset >= 0 && ByteOffset+ByteWidth <= m_ByteWidth, "Out of bounds");
+	F_ASSERT_MSG(ByteOffset >= 0 && ByteOffset+ByteWidth <= m_ByteWidth, "Out of bounds");
 
 	const bool bOldPendingDataNeedFree = m_PendingUpdate.m_bNeedFree;
 

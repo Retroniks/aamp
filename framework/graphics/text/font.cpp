@@ -71,7 +71,7 @@ FTypeFace::~FTypeFace()
 // ----------------------------------------------------------------
 bool FTypeFace::Load(FInputStream& rStream)
 {
-	F_ASSERT2(m_pPrivateData == nullptr, "Type face already loaded");
+	F_ASSERT_MSG(m_pPrivateData == nullptr, "Type face already loaded");
 
 	if (!rStream.IsReady())
 		return false;

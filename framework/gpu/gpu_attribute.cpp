@@ -125,7 +125,7 @@ void FGpuAttrib::SetProgram(const FStringHash& Name, uint32 Combination)
 void FGpuAttrib::SetProgramConstants(int iBinding, FGpuBuffer* pBuffer)
 {
 	F_ASSERT(pBuffer->m_Type == F_GPU_BUFFER_CONSTANT);
-	F_ASSERT2(iBinding >= 0 && iBinding < F_GPU_MAX_CONSTANTBINDINGS, "Index out of range");
+	F_ASSERT_MSG(iBinding >= 0 && iBinding < F_GPU_MAX_CONSTANTBINDINGS, "Index out of range");
 	m_pProgramConstants[iBinding] = pBuffer;
 }
 

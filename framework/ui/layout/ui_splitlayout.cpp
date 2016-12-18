@@ -74,7 +74,7 @@ F_CLASS_REGISTER(FSplitLayoutVertical);
 void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = GetNumChildren();
-	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");
+	F_ASSERT_MSG(nChildren <= 2, "A split layout cannot have more than two children");
 
 	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect Rect0 = LayoutRect;
@@ -146,7 +146,7 @@ F_CLASS_REGISTER(FSplitLayoutHorizontal);
 void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
 	const int nChildren = GetNumChildren();
-	F_ASSERT2(nChildren <= 2, "A split layout cannot have more than two children");
+	F_ASSERT_MSG(nChildren <= 2, "A split layout cannot have more than two children");
 
 	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect Rect0 = LayoutRect;

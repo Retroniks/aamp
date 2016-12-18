@@ -296,7 +296,7 @@ FRect<T2> FPropertyUtil::ParseRect(const FPropertyMap<T>& Properties, const T& K
 			return FRect<T2>::PositionConstruct((T2)Value[0], (T2)Value[1], (T2)Value[2], (T2)Value[3]);
 		}
 		else
-			F_ASSERT2(false, "Rect properties have to use vec4 type");
+			F_ASSERT_MSG(false, "Rect properties have to use vec4 type");
 	}
 
 	return Default;
@@ -346,7 +346,7 @@ FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyMap<T>& Properties, const 
 			return FMargin<T2>(Property.m_Value_pString);
 		}
 		else
-			F_ASSERT2(false, "Margin properties have to use int/float/vec2/vec4 types");
+			F_ASSERT_MSG(false, "Margin properties have to use int/float/vec2/vec4 types");
 	}
 
 	return Default;

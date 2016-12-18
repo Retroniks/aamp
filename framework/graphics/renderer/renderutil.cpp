@@ -72,7 +72,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		return FMath::Exp(-x*x / (2 * q*q)) / FMath::Sqrt(FMath::PI_TWO * q * q);
 	};
 
-	F_ASSERT2(pFramebuffer->GetColorAttachment(0)->HasBilinearFilter(), "Bilinear filtering required");
+	F_ASSERT_MSG(pFramebuffer->GetColorAttachment(0)->HasBilinearFilter(), "Bilinear filtering required");
 	F_ASSERT(pFramebuffer->GetWidth(iMipmap) == pTempFramebuffer->GetWidth(iTempMipmap));
 	F_ASSERT(pFramebuffer->GetHeight(iMipmap) == pTempFramebuffer->GetHeight(iTempMipmap));
 

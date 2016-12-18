@@ -218,7 +218,7 @@ FVector3<T> FVector3<T>::OrthoNormalize(const FVector3<T>& Input, const FVector3
 template <typename T>
 FVector3<T> FVector3<T>::Reflect(const FVector3<T>& Input, const FVector3<T>& Normal)
 {
-	F_ASSERT2(Normal.IsNormalized(), "Normal not normalized");
+	F_ASSERT_MSG(Normal.IsNormalized(), "Normal not normalized");
 	return Input - 2 * Normal * FVector3<T>::Dot(Input, Normal);
 }
 
@@ -229,7 +229,7 @@ FVector3<T> FVector3<T>::Reflect(const FVector3<T>& Input, const FVector3<T>& No
 template <typename T>
 FVector3<T> FVector3<T>::Project(const FVector3<T>& Input, const FVector3<T>& Normal)
 {
-	F_ASSERT2(Normal.IsNormalized(), "Normal not normalized");
+	F_ASSERT_MSG(Normal.IsNormalized(), "Normal not normalized");
 	return Normal * FVector3<T>::Dot(Input, Normal);
 }
 
