@@ -114,7 +114,7 @@ public:
 	// Constructs a string from a char array with a specified length
 	FString(const char* pString, int Length);
 	// Constructs from rvalue reference
-	FString(FString&& rString) : m_Array((LArray&&)rString.m_Array) { }
+	FString(FString&& rString) : m_Array(FRValueCast(rString.m_Array)) { }
 	// Constructs a copy of another string
 	FString(const FString&);
 	// Constructs a copy of another string
@@ -209,8 +209,10 @@ public:
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
 	int CompareCaseInsensitive(const FString& Other) const;
 
-	// Copies the content of another string to this string
-	void operator = (const FString&);
+	// Copies the content of another string
+	void operator = (const FString& Other) { m_Array = Other.m_Array; }
+	// Moves the content from another string
+	void operator = (FString&& rOther) { FMove(m_Array, rOther.m_Array); }
 	// Returns true if the two strings are equal, otherwise false
 	bool operator == (const char*) const;
 	// Returns true if the two strings are equal, otherwise false

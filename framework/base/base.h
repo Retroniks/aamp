@@ -74,7 +74,7 @@ const uint32	F_UINT32_MAX					= 0xFFFFFFFF;
 const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
 
 // Common includes
-#include "base_functions.h"
+#include "globalfunctions.h"
 #include "memory/memorymanager.h"
 #include "log/log.h"
 

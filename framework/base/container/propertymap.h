@@ -260,8 +260,10 @@ public:
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
 	template <typename TEnum> TEnum ParseEnum(LKeyCRef Key, const char** ppTbl, TEnum Default, int Base = 0) const;
 
-	// Copies the content of another property tree structure
+	// Copies the content of another property tree
 	void operator = (const FPropertyMap<TKey>&);
+	// Moves the content from another property tree
+	void operator = (FPropertyMap<TKey>&&);
 	// Equality comparison
 	bool operator == (const FPropertyMap<TKey>& Other) const { return m_Values == Other.m_Values; }
 	// Inequality comparison
@@ -305,7 +307,7 @@ FPropertyMap<TKey>::FPropertyMap(const FPropertyMap<TKey>& Other)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Values((FMap<TKey, LValue>&&)rOther.m_Values)
+FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Values(FRValueCast(rOther.m_Values))
 {
 }
 
@@ -616,7 +618,7 @@ const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path) cons
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey> &Other)
+void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey>& Other)
 {
 	if (this != &Other)
 	{
@@ -624,6 +626,20 @@ void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey> &Other)
 
 		for (auto It = Other.GetIterator(); It; ++It)
 			SetValue(It.GetKey(), It->Clone());
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	operator =
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey>
+void FPropertyMap<TKey>::operator = (FPropertyMap<TKey>&& rOther)
+{
+	if (this != &rOther)
+	{
+		Clear();
+		FMove(m_Values, rOther.m_Values);
 	}
 }
 

@@ -156,6 +156,26 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	operator =
+	// Description: N/A
+	// ----------------------------------------------------------------
+	FSharedPtr<T>& operator = (FSharedPtr<T>&& sp)
+	{
+		if (m_pRefCount != sp.m_pRefCount)
+		{
+			Reset();
+
+			m_pPtr = sp.m_pPtr;
+			m_pRefCount = sp.m_pRefCount;
+
+			sp.m_pPtr = nullptr;
+			sp.m_pRefCount = nullptr;
+		}
+
+		return *this;
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	GetHardReferenceCount
 	// Description: N/A
 	// ----------------------------------------------------------------

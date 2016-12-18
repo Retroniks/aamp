@@ -58,6 +58,15 @@ F_FORCEINLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 #	define new F_DEBUG_NEW
 }
 
+template <typename T>
+F_FORCEINLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
+{
+#	pragma push_macro("new")
+#	undef new
+	return new (pWhere) T(FRValueCast(DefaultValue));
+#	define new F_DEBUG_NEW
+}
+
 #define F_ALLOW_PLACEMENT_NEW() \
 	template <typename T> friend T* FPlacementNew(void*); \
 	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue)

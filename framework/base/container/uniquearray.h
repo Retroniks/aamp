@@ -20,14 +20,14 @@ public:
 	FUniqueArray() { }
 	// Constructs a copy of another array
 	FUniqueArray(const FUniqueArray<T, TArray>& Other) : m_Array(Other.m_Array) { }
-	// Constructs a from a rvalue reference
-	FUniqueArray(FUniqueArray<T, TArray>&& rOther) : m_Array((TArray&&)rOther.m_Array) { }
+	// Constructs a from rvalue reference
+	FUniqueArray(FUniqueArray<T, TArray>&& rOther) : m_Array(FRValueCast(rOther.m_Array)) { }
 
 	// Clear all elements
 	void Clear() { m_Array.Clear(); }
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Capacity) { m_Array.Reserve(Capacity); }
-	// Insert element and returns true if successfull or false if already existing
+	// Insert element and returns true if successful or false if already existing
 	bool Insert(const T& Elem);
 	// Remove element
 	bool Remove(const T& Elem);
@@ -41,9 +41,11 @@ public:
 	// Returns a const reference to the i'th element
 	F_FORCEINLINE const T& operator [] (int i) const { return m_Array[i]; }
 	// Copies the content of another set structure
-	void operator = (const FUniqueArray<T, TArray>& Other) { m_Array = Other.m_Array; }
+	F_FORCEINLINE void operator = (const FUniqueArray<T, TArray>& Other) { m_Array = Other.m_Array; }
+	// Moves the content from another set structure
+	F_FORCEINLINE void operator = (FUniqueArray<T, TArray>&& Other) { FMove(m_Array, Other.m_Array); }
 	// Compares this array with the other array
-	bool operator == (const FUniqueArray<T, TArray>& Other) const { return m_Array == Other.m_Array; }
+	F_FORCEINLINE bool operator == (const FUniqueArray<T, TArray>& Other) const { return m_Array == Other.m_Array; }
 
 	// Returns a reference to the first element
 	F_FORCEINLINE const T& GetFirst() const { return m_Array.GetFirst(); }

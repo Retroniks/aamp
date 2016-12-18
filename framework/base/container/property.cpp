@@ -35,9 +35,18 @@ FProperty::FProperty() : m_Value_pString(nullptr), m_Type(T_UNASSIGNED)
 // Function:	FProperty
 // Description: N/A
 // ----------------------------------------------------------------
-FProperty::FProperty(const FProperty& Other) : m_Value_pString(nullptr), m_Type(T_UNASSIGNED)
+FProperty::FProperty(const FProperty& Other) : FProperty()
 {
 	*this = Other;
+}
+
+// ----------------------------------------------------------------
+// Function:	FProperty
+// Description: N/A
+// ----------------------------------------------------------------
+FProperty::FProperty(FProperty&& rOther) : FProperty()
+{
+	FMove(*this, rOther);
 }
 
 // ----------------------------------------------------------------
@@ -666,6 +675,7 @@ void FProperty::operator = (const FProperty& Other)
 		switch (Other.m_Type)
 		{
 			case T_UNASSIGNED:
+				Clear();
 				break;
 			case T_BOOL:
 				SetValue(Other.m_Value_Bool);
@@ -697,6 +707,19 @@ void FProperty::operator = (const FProperty& Other)
 			default:
 				F_BREAKPOINT;
 		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	operator =
+// Description: N/A
+// ----------------------------------------------------------------
+void FProperty::operator = (FProperty&& rOther)
+{
+	if (this != &rOther)
+	{
+		FMemory::Copy(this, &rOther, sizeof(FProperty));
+		FMemory::Zero(&rOther, sizeof(FProperty));
 	}
 }
 
