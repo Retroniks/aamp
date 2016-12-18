@@ -5,7 +5,7 @@ Unit:Using("../driver/base_c++11")
 
 function Unit:Init()
 	self.executable = true
-	self.targetname = "unittest"
+	self.targetname = "unittester"
 	self.postcopy = { "workspace" }
 end
 

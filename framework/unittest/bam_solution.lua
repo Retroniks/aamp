@@ -7,7 +7,7 @@ local info = {
 	bam_args = "",
 	build = true,
 	script = "../bam.lua",
-	exe_base = "unittest",
+	exe_base = "unittester",
 	exe_args = ""
 }
 
