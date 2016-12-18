@@ -782,8 +782,12 @@ void AMoudlePlayerApp::PrintPlayback()
 
 			// Voice pan and volume from 0 to 128
 			const auto ChannelInfo = m_Player->GetChannelInfo(iChannel);
-			VoicePan128 = ChannelInfo.m_Panning + 64;
-			VoiceVolume128 = ChannelInfo.m_pVoice != nullptr ? (ChannelInfo.m_Volume >> 5) : 0;
+			if (ChannelInfo.m_VolumeL > 0 ||ChannelInfo.m_VolumeR > 0)
+				VoicePan128 = 64 + 64 * (ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) / FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR);
+			else
+				VoicePan128 = 64;
+			//VoicePan128 = (8192 + ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) >> 7;
+			VoiceVolume128 = FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR) >> 6;
 		}
 		m_Player->Unlock();
 
@@ -869,13 +873,13 @@ void AMoudlePlayerApp::RunRegressionTests()
 {
 	struct LTestChannel
 	{
-		LTestChannel() : m_bPlaying(false), m_bCanResume(false), m_Rate(-1), m_Volume(-1), m_Panning(-1), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
+		LTestChannel() : m_bPlaying(false), m_bCanResume(false), m_Rate(-1), m_VolumeL(-1), m_VolumeR(-1), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
 
 		bool m_bPlaying;
 		bool m_bCanResume;
 		int m_Rate;
-		int m_Volume;
-		int m_Panning;
+		int m_VolumeL;
+		int m_VolumeR;
 		int m_iInstrument;
 		int m_iSample;
 		int m_Tick;
@@ -950,10 +954,8 @@ void AMoudlePlayerApp::RunRegressionTests()
 						Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
 						break;
 					case FModuleEvent::VOLUME:
-						Channels[Event.m_iChannel].m_Volume = Event.m_Parameter0 >> 5;
-						break;
-					case FModuleEvent::PANNING:
-						Channels[Event.m_iChannel].m_Panning = Event.m_Parameter0;
+						Channels[Event.m_iChannel].m_VolumeL = Event.m_Parameter0 >> 5;
+						Channels[Event.m_iChannel].m_VolumeR = Event.m_Parameter1 >> 5;
 						break;
 					default:
 						F_BREAKPOINT;
@@ -972,8 +974,8 @@ void AMoudlePlayerApp::RunRegressionTests()
 							iChannel,
 							rChannel.m_iInstrument,
 							rChannel.m_iSample,
-							rChannel.m_Volume,
-							rChannel.m_Panning,
+							rChannel.m_VolumeL,
+							rChannel.m_VolumeR,
 							rChannel.m_Rate,
 							rChannel.m_Tick
 						);

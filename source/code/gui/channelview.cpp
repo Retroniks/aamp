@@ -178,7 +178,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvas
 // Function:	PeakFalloff
 // Description: N/A
 // ----------------------------------------------------------------
-F_FORCEINLINE fp32 PeakFalloff(const FTime& Time, const FTime& m_PeakLTime)
+F_INLINE fp32 PeakFalloff(const FTime& Time, const FTime& m_PeakLTime)
 {
 	const fp32 f = FMax(0.0f, fp32(Time - m_PeakLTime) - 1.0f);
 	return f*f*f*f;
@@ -298,7 +298,7 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 			}
 		}
 
-		const FColor32 TextColor = (bVoicePlaying && ChannelInfo.m_Volume > 0) ? F_COLOR_WHITE : F_COLOR_GREY;
+		const FColor32 TextColor = (bVoicePlaying && (ChannelInfo.m_VolumeL > 0 || ChannelInfo.m_VolumeR > 0)) ? F_COLOR_WHITE : F_COLOR_GREY;
 		pCanvas->PaintText(Rect, FStringFormat("%.2i", m_iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 	}
 
