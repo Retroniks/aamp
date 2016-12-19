@@ -19,6 +19,7 @@ template <typename TKey, typename TValue>
 class FKeyValuePair
 {
 public:
+	FKeyValuePair() { }
 	FKeyValuePair(const TKey& Key) : m_Key(Key) { }
 	FKeyValuePair(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
 	FKeyValuePair(const FKeyValuePair& Other) : m_Key(Other.m_Key), m_Value(Other.m_Value) { }

@@ -35,6 +35,9 @@ public:
 	// Deallocates array memory
 	~FArray();
 
+	// Initialize array with user allocated memory
+	void SetUserMemory(void* pMem, int nBytes, bool bAllowHeapGrow);
+
 	// Insert a new value at the specified index
 	void InsertAt(int iIndex, const T& Value);
 	// Insert another array the end of this array
@@ -204,10 +207,7 @@ FArray<T, TMemCopy>::FArray(FArray<T, TMemCopy>&& rOther) : FArray()
 template <typename T, bool TMemCopy>
 FArray<T, TMemCopy>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow) : FArray()
 {
-	m_pData = (T*)pMem;
-	m_Capacity = nBytes / sizeof(T);
-	m_bUserAllocated = true;
-	m_bUserAllowHeapGrow = bAllowHeapGrow;
+	SetUserMemory(pMem, nBytes, bAllowHeapGrow);
 }
 
 // ----------------------------------------------------------------
@@ -218,6 +218,21 @@ template <typename T, bool TMemCopy>
 FArray<T, TMemCopy>::~FArray()
 {
 	ClearAndDeallocate();
+}
+
+// ----------------------------------------------------------------
+// Function:	SetUserMemory
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMemCopy>
+void FArray<T, TMemCopy>::SetUserMemory(void* pMem, int nBytes, bool bAllowHeapGrow)
+{
+	ClearAndDeallocate();
+
+	m_pData = (T*)pMem;
+	m_Capacity = nBytes / sizeof(T);
+	m_bUserAllocated = true;
+	m_bUserAllowHeapGrow = bAllowHeapGrow;
 }
 
 // ----------------------------------------------------------------
