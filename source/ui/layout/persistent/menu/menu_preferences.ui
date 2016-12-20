@@ -3,6 +3,24 @@
 
 sequential:
 {
-	"Class": "FPropertyGrid",
-	"Name": "Menu.Preferences.PropertyGrid"
+	"Class": "FSplitLayoutVertical",
+	"SplitPosition": "second",
+
+	sequential:
+	{
+		"Class": "FListView",
+	
+		sequential:
+		{
+			"Class": "FPropertyGrid",
+			"Name": "Menu.Preferences.PropertyGrid"
+		}
+	},
+	sequential:
+	{
+		"Class": "FButton",
+		"Name": "Menu.Preferences.Restore",
+		"Event": "Preferences:Restore",
+		"Text": "Restore default"
+	}
 }

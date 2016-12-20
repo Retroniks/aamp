@@ -20,6 +20,7 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
+	m_EventHandler.Register("Preferences:Restore", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Restore>(this));
 	m_EventHandler.Register("Preferences:Changed", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_PropertyChanged>(this));
 
 	const auto& App = AModulePlayerGUIApp::GetInstance();
@@ -27,6 +28,22 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 	FSharedPtr<FPropertyGrid> PreferencesWidget = FindChild("Menu.Preferences.PropertyGrid");
 	PreferencesWidget->Create(App.GetPreferencesTemplate(), App.GetPreferences());
 	PreferencesWidget->SetChangeEvent("Preferences:Changed");
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Restore
+// Description: N/A
+// ----------------------------------------------------------------
+bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	auto& rApp = AModulePlayerGUIApp::GetInstance();
+
+	rApp.RestorePreferences();
+
+	FSharedPtr<FPropertyGrid> PreferencesWidget = FindChild("Menu.Preferences.PropertyGrid");
+	PreferencesWidget->Create(rApp.GetPreferencesTemplate(), rApp.GetPreferences());
 
 	return true;
 }

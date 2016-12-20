@@ -44,6 +44,8 @@ public:
 
 	void SetVolume(fp32 Volume) { m_Volume = Volume; ApplyVolume(); }
 	void SetPreferences(const FPropertyMapStringKey&);
+	void RestorePreferences();
+
 	const FPropertyMapStringKey& GetPreferences() const { return m_Preferences; }
 	const FPropertyMapStringKey& GetPreferencesTemplate() const { return m_PreferencesTemplate; }
 	const FModulePreferences& GetModulePreferences() const { return m_ModulePreferences; }
@@ -57,7 +59,6 @@ private:
 	bool LoadPreferences();
 	void SavePreferences();
 	void ApplyPreferences();
-	void RestorePreferences();
 
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);

@@ -7,21 +7,21 @@
 #pragma once
 
 #include <framework/ui/layout/ui_filllayout.h>
-#include <framework/ui/widget/ui_listview.h>
 
 // ----------------------------------------------------------------
 // Class:		APreferences
 // Description: N/A
 // ----------------------------------------------------------------
-class APreferences : public FListView
+class APreferences : public FFillLayout
 {
-	F_CLASS_DECLARE(APreferences, FListView);
+	F_CLASS_DECLARE(APreferences, FFillLayout);
 
 public:
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 private:
+	bool Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
