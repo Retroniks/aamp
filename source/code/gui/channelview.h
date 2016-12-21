@@ -84,8 +84,9 @@ private:
 	mutable FColor32 m_ColorRow;
 	mutable FColor32 m_ColorRowLight;
 	mutable FColor32 m_ColorRowPlaying;
-	mutable FColor32 m_ColorChannelFrame;
 	mutable FColor32 m_ColorVisualization;
+	mutable FColor32 m_ColorChannelBackground0;
+	mutable FColor32 m_ColorChannelBackground1;
 };
 
 // ----------------------------------------------------------------

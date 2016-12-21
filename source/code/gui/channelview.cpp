@@ -168,8 +168,9 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas*, const FCanvas
 	m_ColorRow = pStyleSheet->GetColor("ROW");
 	m_ColorRowLight = pStyleSheet->GetColor("ROWLIGHT");
 	m_ColorRowPlaying = pStyleSheet->GetColor("ROWPLAYING");
-	m_ColorChannelFrame = pStyleSheet->GetColor("CHANNELFRAME");
 	m_ColorVisualization = pStyleSheet->GetColor("VISUALIZATION");
+	m_ColorChannelBackground0 = pStyleSheet->GetColor("CHANNELBACKGROUND0");
+	m_ColorChannelBackground1 = pStyleSheet->GetColor("CHANNELBACKGROUND1");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -214,7 +215,10 @@ void AChannelWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, con
 		const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
 		const int Visualization = m_pView->m_Visualization;
 
-		pCanvas->PaintRect(Rect, m_pView->m_ColorChannelFrame);
+		if (Visualization & A_VIS_STRIPE)
+			pCanvas->PaintRect(Rect, m_pView->m_ColorChannelBackground0);
+		else
+			pCanvas->PaintRect(Rect, (m_iChannel & 1) ? m_pView->m_ColorChannelBackground1 : m_pView->m_ColorChannelBackground0);
 
 		if (Visualization)
 		{
