@@ -41,6 +41,7 @@ bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>
 	auto& rApp = AModulePlayerGUIApp::GetInstance();
 
 	rApp.RestorePreferences();
+	rApp.ApplyPreferences();
 
 	FSharedPtr<FPropertyGrid> PreferencesWidget = FindChild("Menu.Preferences.PropertyGrid");
 	PreferencesWidget->Create(rApp.GetPreferencesTemplate(), rApp.GetPreferences());

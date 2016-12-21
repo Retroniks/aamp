@@ -44,6 +44,9 @@ public:
 
 	void SetVolume(fp32 Volume) { m_Volume = Volume; ApplyVolume(); }
 	void SetPreferences(const FPropertyMapStringKey&);
+	void ApplyPreferences();
+	bool LoadPreferences();
+	void SavePreferences();
 	void RestorePreferences();
 
 	const FPropertyMapStringKey& GetPreferences() const { return m_Preferences; }
@@ -55,10 +58,6 @@ public:
 private:
 	bool InitializeAudio();
 	void ApplyVolume();
-
-	bool LoadPreferences();
-	void SavePreferences();
-	void ApplyPreferences();
 
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
