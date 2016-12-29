@@ -340,10 +340,13 @@ int NMemoryManager::DumpAllocations()
 		pCurrentBlock = pCurrentBlock->m_pNext;
 	}
 
-	if  (TotalLeakedBytes > 0)
+	if (TotalLeakedBytes > 0)
 	{
 		FStringTools::Format(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
 		FSystem::Trace(Buffer);
+
+		F_BREAKPOINT;
+		while (1);
 	}
 
 	return TotalLeakedBytes;
