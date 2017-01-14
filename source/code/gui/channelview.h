@@ -8,7 +8,7 @@
 
 #include <framework/base/time/time.h>
 #include <framework/ui/ui_widget.h>
-#include <framework/ui/layout/ui_flowlayout.h>
+#include <framework/ui/layout/ui_filllayout.h>
 #include <framework/gpu/gpu_attribute.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 
@@ -52,11 +52,20 @@ private:
 // Class:		AChannelView
 // Description: N/A
 // ----------------------------------------------------------------
-class AChannelView : public FFlowLayoutHorizontal
+class AChannelView : public FFillLayout
 {
-	F_CLASS_DECLARE(AChannelView, FFlowLayoutHorizontal);
+	F_CLASS_DECLARE(AChannelView, FFillLayout);
 
-	friend class AChannelWidget;
+	struct LChannelVisInfo
+	{
+		LChannelVisInfo() { FMemory::Zero(*this); }
+
+		int m_aSmoothEnvelope[2];
+		fp32 m_PeakL;
+		fp32 m_PeakR;
+		FTime m_PeakLTime;
+		FTime m_PeakRTime;
+	};
 
 public:
 	AChannelView();
@@ -81,36 +90,5 @@ private:
 	FModuleFlowState m_FlowState;
 	FModuleAudioPlayer::LChannelInfo m_aChannelInfo[F_MOD_MAX_CHANNELS];
 
-	mutable FColor32 m_ColorRow;
-	mutable FColor32 m_ColorRowLight;
-	mutable FColor32 m_ColorRowPlaying;
-	mutable FColor32 m_ColorVisualization;
-	mutable FColor32 m_ColorChannelBackground0;
-	mutable FColor32 m_ColorChannelBackground1;
-};
-
-// ----------------------------------------------------------------
-// Class:		AChannelWidget
-// Description: N/A
-// ----------------------------------------------------------------
-class AChannelWidget : public FWidget
-{
-	F_CLASS_DECLARE(AChannelWidget, FWidget);
-
-public:
-	AChannelWidget() : m_pView(nullptr), m_iChannel(-1), m_PeakL(0), m_PeakR(0) { FMemory::Zero(m_aSmoothEnvelope); }
-
-	void Initialize(const AChannelView*, int iChannel);
-
-	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
-
-private:
-	const AChannelView* m_pView;
-	int m_iChannel;
-	mutable int m_aSmoothEnvelope[2];
-	mutable fp32 m_PeakL;
-	mutable fp32 m_PeakR;
-	mutable FTime m_PeakLTime;
-	mutable FTime m_PeakRTime;
+	mutable FArrayPOD<LChannelVisInfo> m_ChannelVisInfo;
 };

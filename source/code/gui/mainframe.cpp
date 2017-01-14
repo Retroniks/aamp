@@ -18,6 +18,7 @@
 #include <framework/ui/widget/ui_listwidgets.h>
 #include <framework/ui/widget/ui_slider.h>
 #include <framework/ui/widget/ui_widget_brush.h>
+#include <framework/ui/layout/ui_flowlayout.h>
 #include <framework/ui/extended/ui_messagebox.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
@@ -84,7 +85,7 @@ public:
 			{
 				const FUIBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
 				Brush.Paint(pCanvas, TextRect);
-				TextRect.MoveLeftEdge(Brush.GetWidth() + 2);
+				TextRect.TranslateLeft(Brush.GetWidth() + 2);
 			}
 		}
 
@@ -650,7 +651,6 @@ void AMainFrame::Stop()
 	m_PlaybackInfoWidget->SetText("");
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
-	m_ChannelView->RemoveAllChildren();
 
 	// Update status
 	m_bPlaying = false;
