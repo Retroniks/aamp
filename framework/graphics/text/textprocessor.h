@@ -10,6 +10,11 @@
 #include <framework/base/math/rect.h>
 #include <framework/graphics/util/color.h>
 
+class FFont;
+class FString;
+class FGlyphCache;
+struct FFontMetrics;
+
 enum FTextStyle
 {
 	F_TEXTSTYLE_ALIGN_H_RIGHT	= F_BIT(0),	// Text is aligned to the right inside of the layout rectangle
@@ -19,11 +24,6 @@ enum FTextStyle
 	F_TEXTSTYLE_WORDWRAP		= F_BIT(4), // Lines wider than the layout rectangle will continue on a new line
 	F_TEXTSTYLE_OUTLINE			= F_BIT(5),
 };
-
-class FFont;
-class FString;
-class FGlyphCache;
-struct FFontMetrics;
 
 // ----------------------------------------------------------------
 // Class:		FTextEditParams
@@ -106,5 +106,6 @@ private:
 	// Returns true if the glyph can be followed by a line break
 	bool IsWordWrapGlyph(uint32 GlyphCode) const;
 
+private:
 	FGlyphCache* m_pGlyphCache;
 };
