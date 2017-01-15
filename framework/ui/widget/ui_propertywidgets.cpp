@@ -238,7 +238,7 @@ bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 	rKeyRect.SetWidth(KeyWidth);
 
 	rValueRect = Rect;
-	rValueRect.MoveLeftEdge(rKeyRect.GetWidth());
+	rValueRect.TranslateLeft(rKeyRect.GetWidth());
 
 	return AnimTime < 1.0f;
 }

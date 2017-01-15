@@ -74,7 +74,7 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 // ----------------------------------------------------------------
 void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	pCanvas->PaintTextureTiled(Rect, m_TextureRect + m_Offset, m_pTexture, m_Color * Color);
+	pCanvas->PaintTextureTiled(Rect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
@@ -86,7 +86,7 @@ void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 	FCanvasRect AlignedRect = m_TextureRect;
 	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
 
-	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect + m_Offset, m_pTexture, m_Color * Color);
+	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color);
 }
 
 // ----------------------------------------------------------------
@@ -95,7 +95,7 @@ void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 // ----------------------------------------------------------------
 void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	PaintBoxInternal(pCanvas, Rect + m_Offset, Color, true);
+	PaintBoxInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, true);
 }
 
 // ----------------------------------------------------------------
@@ -104,7 +104,7 @@ void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 // ----------------------------------------------------------------
 void FUIBrush::PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	PaintBoxInternal(pCanvas, Rect + m_Offset, Color, false);
+	PaintBoxInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, false);
 }
 
 // ----------------------------------------------------------------
@@ -113,7 +113,11 @@ void FUIBrush::PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const F
 // ----------------------------------------------------------------
 void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	PaintBoxInternal(pCanvas, Rect + m_TextureMargin + m_Offset, Color, false);
+	FCanvasRect OuterRect = Rect;
+	OuterRect += m_TextureMargin;
+	OuterRect.Translate(m_Offset);
+
+	PaintBoxInternal(pCanvas, OuterRect, Color, false);
 }
 
 // ----------------------------------------------------------------

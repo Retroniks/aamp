@@ -101,11 +101,11 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 		const FFont* pFont = pStyleSheet->GetFont(Style);
 		const FColor32& TextColor = GetTextColor(pStyleSheet);
 
-		pCanvas->PaintText(Rect + ContentOffset, m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(Rect.GetTranslated(ContentOffset), m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
 	if (Style.m_BrushName)
-		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect + ContentOffset);
+		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect.GetTranslated(ContentOffset));
 }
 
 // ----------------------------------------------------------------

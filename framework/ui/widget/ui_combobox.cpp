@@ -92,10 +92,10 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	if (m_Values.IsValidIndex(m_iSelected))
 	{
 		const FCanvasRect TextRect = Rect - GetPadding(pStyleSheet);
-		pCanvas->PaintText(TextRect + TextOffset, m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(TextRect.GetTranslated(TextOffset), m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
-	pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect + TextOffset);
+	pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect.GetTranslated(TextOffset));
 }
 
 // ----------------------------------------------------------------

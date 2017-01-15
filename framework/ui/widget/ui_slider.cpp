@@ -39,8 +39,8 @@ void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	const int HandleBrushWidthHalf = HandleBrush.GetWidth() / 2;
 
 	FCanvasRect TrackRect = Rect;
-	TrackRect.MoveLeftEdge(HandleBrushWidthHalf);
-	TrackRect.MoveRightEdge(-HandleBrushWidthHalf);
+	TrackRect.TranslateLeft(HandleBrushWidthHalf);
+	TrackRect.TranslateRight(-HandleBrushWidthHalf);
 	TrackRect.SetHeight(TrackBrush.GetHeight());
 	TrackRect.Align(Rect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_CENTER);
 	TrackBrush.Paint(pCanvas, TrackRect);

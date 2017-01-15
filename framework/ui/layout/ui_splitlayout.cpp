@@ -89,8 +89,8 @@ void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcesso
 	else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
 		DividerPosition = LayoutRect.GetHeight() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 
-	Rect0.MoveBottomEdge(-(LayoutRect.GetHeight() - DividerPosition));
-	Rect1.MoveTopEdge(DividerPosition);
+	Rect0.TranslateBottom(-(LayoutRect.GetHeight() - DividerPosition));
+	Rect1.TranslateTop(DividerPosition);
 
 	if (nChildren > 0)
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
@@ -161,8 +161,8 @@ void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProces
 	else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
 		DividerPosition = LayoutRect.GetWidth() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
 
-	Rect0.MoveRightEdge(-(LayoutRect.GetWidth() - DividerPosition));
-	Rect1.MoveLeftEdge(DividerPosition);
+	Rect0.TranslateRight(-(LayoutRect.GetWidth() - DividerPosition));
+	Rect1.TranslateLeft(DividerPosition);
 
 	if (nChildren > 0)
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);

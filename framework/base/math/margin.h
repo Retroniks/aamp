@@ -173,27 +173,27 @@ FRect<T> operator + (const FRect<T>& Rect, const FMargin<T>& Margin)
 
 	// Left
 	if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Left -= Rect.GetWidth() * Margin.m_Left / T(100);
+		NewRect.TranslateLeft(-Rect.GetWidth() * Margin.m_Left / T(100));
 	else
-		NewRect.m_Left -= Margin.m_Left;
+		NewRect.TranslateLeft(-Margin.m_Left);
 
 	// Right
 	if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Right += Rect.GetWidth() * Margin.m_Right / T(100);
+		NewRect.TranslateRight(Rect.GetWidth() * Margin.m_Right / T(100));
 	else
-		NewRect.m_Right += Margin.m_Right;
+		NewRect.TranslateRight(Margin.m_Right);
 
 	// Top
 	if (Margin.m_TopUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Top -= Rect.GetHeight() * Margin.m_Top / T(100);
+		NewRect.TranslateTop(-Rect.GetHeight() * Margin.m_Top / T(100));
 	else
-		NewRect.m_Top -= Margin.m_Top;
+		NewRect.TranslateTop(-Margin.m_Top);
 
 	// Bottom
 	if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
-		NewRect.m_Bottom += Rect.GetHeight() * Margin.m_Bottom / T(100);
+		NewRect.TranslateBottom(Rect.GetHeight() * Margin.m_Bottom / T(100));
 	else
-		NewRect.m_Bottom += Margin.m_Bottom;
+		NewRect.TranslateBottom(Margin.m_Bottom);
 
 	return NewRect;
 }
@@ -223,36 +223,36 @@ FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 	if (Margin.m_Left)
 	{
 		if (Margin.m_LeftUnit == FMargin<T>::UNIT_PERCENT)
-			NewRect.m_Left += (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Left / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
+			NewRect.TranslateLeft((Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Left / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]));
 		else
-			NewRect.m_Left += Margin.m_Left;
+			NewRect.TranslateLeft(Margin.m_Left);
 	}
 
 	// Right
 	if (Margin.m_Right)
 	{
 		if (Margin.m_RightUnit == FMargin<T>::UNIT_PERCENT)
-			NewRect.m_Right -= (Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Right / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]);
+			NewRect.TranslateRight(-(Width - HorizontalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Right / (T(100) + HorizontalMargin[FMargin<T>::UNIT_PERCENT]));
 		else
-			NewRect.m_Right -= Margin.m_Right;
+			NewRect.TranslateRight(-Margin.m_Right);
 	}
 
 	// Top
 	if (Margin.m_Top)
 	{
 		if (Margin.m_TopUnit == FMargin<T>::UNIT_PERCENT)
-			NewRect.m_Top += (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Top / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
+			NewRect.TranslateTop((Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Top / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]));
 		else
-			NewRect.m_Top += Margin.m_Top;
+			NewRect.TranslateTop(Margin.m_Top);
 	}
 
 	// Bottom
 	if (Margin.m_Bottom)
 	{
 		if (Margin.m_BottomUnit == FMargin<T>::UNIT_PERCENT)
-			NewRect.m_Bottom -= (Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Bottom / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]);
+			NewRect.TranslateBottom(-(Height - VerticalMargin[FMargin<T>::UNIT_POINT]) * Margin.m_Bottom / (T(100) + VerticalMargin[FMargin<T>::UNIT_PERCENT]));
 		else
-			NewRect.m_Bottom -= Margin.m_Bottom;
+			NewRect.TranslateBottom(-Margin.m_Bottom);
 	}
 
 	return NewRect;

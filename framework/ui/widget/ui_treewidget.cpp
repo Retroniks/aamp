@@ -134,7 +134,7 @@ void FTreeWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 			if (m_Children.IsNonEmpty())
 				m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_State, ButtonRect);
 
-			LayoutRect.MoveLeftEdge(ButtonRect.GetWidth());
+			LayoutRect.TranslateLeft(ButtonRect.GetWidth());
 		}
 
 		// Arrange widget

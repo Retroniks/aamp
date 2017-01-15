@@ -67,22 +67,24 @@ public:
 	bool Overlaps(const FRect<T>& Rect) const;
 	// Returns true if this rect overlaps the specified point
 	bool Overlaps(const LVec2& Point) const;
-
 	// Positions this rectangle in relation to the layout rectangle
 	void Align(const FRect<T>& LayoutRect, FRectHorizontalAlign, FRectVerticalAlign, T HorizontalOffset = 0, T VerticalOffset = 0);
-
 	// Uniformly move all edges by the specified offset
 	void Resize(T Delta) { m_Left -= Delta; m_Top -= Delta; m_Right += Delta; m_Bottom += Delta; }
 	// Non-uniformly move all edges by the specified offset
 	void Resize(const LVec2& Delta) { m_Left -= Delta.x; m_Top -= Delta.y; m_Right += Delta.x; m_Bottom += Delta.y; }
+	// Translate rectangle
+	void Translate(T DeltaX, T DeltaY) { m_Left += DeltaX; m_Top += DeltaY; m_Right += DeltaX; m_Bottom += DeltaY; }
+	// Translate rectangle
+	void Translate(const LVec2& Delta) { m_Left += Delta.x; m_Top += Delta.y; m_Right += Delta.x; m_Bottom += Delta.y; }
 	// Move top edge by the specified offset
-	void MoveTopEdge(T Delta) { m_Top = FMin(m_Top + Delta, m_Bottom); }
+	void TranslateTop(T Delta) { m_Top = FMin(m_Top + Delta, m_Bottom); }
 	// Move left edge by the specified offset
-	void MoveLeftEdge(T Delta) { m_Left = FMin(m_Left + Delta, m_Right); }
+	void TranslateLeft(T Delta) { m_Left = FMin(m_Left + Delta, m_Right); }
 	// Move right edge by the specified offset
-	void MoveRightEdge(T Delta) { m_Right = FMax(m_Right + Delta, m_Left); }
+	void TranslateRight(T Delta) { m_Right = FMax(m_Right + Delta, m_Left); }
 	// Move bottom edge by the specified offset
-	void MoveBottomEdge(T Delta) { m_Bottom = FMax(m_Bottom + Delta, m_Top); }
+	void TranslateBottom(T Delta) { m_Bottom = FMax(m_Bottom + Delta, m_Top); }
 	// Set top edge
 	void SetTop(T s) { m_Top = s; }
 	// Set left edge
@@ -95,7 +97,6 @@ public:
 	void SetWidth(T w) { m_Right = m_Left + w; }
 	// Set height, extending down
 	void SetHeight(T h) { m_Bottom = m_Top + h; }
-
 	// Get top edge
 	T GetTop() const { return m_Top; }
 	// Get left edge
@@ -114,24 +115,24 @@ public:
 	LVec2 GetTopLeftPosition() const { return LVec2(m_Left, m_Top); }
 	// Get max coordinates
 	LVec2 GetBottomRightPosition() const { return LVec2(m_Right, m_Bottom); }
+	// Returns resized rectangle
+	FRect<T> GetResized(T DeltaX, T DeltaY) const { auto Temp = *this; Temp.Resize(DeltaX, DeltaY); return Temp; }
+	// Returns resized rectangle
+	FRect<T> GetResized(const LVec2& Delta) const { auto Temp = *this; Temp.Resize(Delta); return Temp; }
+	// Returns translated rectangle
+	FRect<T> GetTranslated(T DeltaX, T DeltaY) const { auto Temp = *this; Temp.Translate(DeltaX, DeltaY); return Temp; }
+	// Returns translated rectangle
+	FRect<T> GetTranslated(const LVec2& Delta) const { auto Temp = *this; Temp.Translate(Delta); return Temp; }
 
-	// Returns true if this rectangle have a positive area
-	bool HavePositiveArea() const { return GetWidth() > 0 && GetHeight() > 0; }
+	// Returns true if the rectangle area is positive
+	bool IsValid() const { return GetWidth() > 0 && GetHeight() > 0; }
 
-	// Offset position by the offset vector
-	FRect<int> operator + (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Left + Offset[0], m_Top + Offset[1], m_Right + Offset[0], m_Bottom + Offset[1]); }
-	// Offset position by the offset vector
-	FRect<int> operator - (const LVec2& Offset) const { return FRect<T>::PositionConstruct(m_Left - Offset[0], m_Top - Offset[1], m_Right - Offset[0], m_Bottom - Offset[1]); }
-	// Offset position by the offset vector
-	void operator += (const LVec2& Offset) { m_Left += Offset[0]; m_Top += Offset[1]; m_Right += Offset[0]; m_Bottom += Offset[1]; }
-	// Offset position by the offset vector
-	void operator -= (const LVec2& Offset) { m_Left -= Offset[0]; m_Top -= Offset[1]; m_Right -= Offset[0]; m_Bottom -= Offset[1]; }
 	// Returns true if the rects are equal
 	bool operator == (const FRect<T>& Rect) const { return m_Top == Rect.m_Top && m_Left == Rect.m_Left && m_Right == Rect.m_Right && m_Bottom == Rect.m_Bottom; }
 	// Returns true if the rects are not equal
 	bool operator != (const FRect<T>& Rect) const { return !(*this == Rect); }
 
-//private:
+private:
 	T m_Left;
 	T m_Top;
 	T m_Right;

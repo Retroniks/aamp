@@ -43,7 +43,7 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 			IconRect.SetRight(IconRect.GetLeft() + Brush.GetWidth());
 			Brush.Paint(pCanvas, IconRect);
 
-			TextRect.MoveLeftEdge(Brush.GetWidth() + 4);
+			TextRect.TranslateLeft(Brush.GetWidth() + 4);
 		}
 	}
 

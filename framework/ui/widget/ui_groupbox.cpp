@@ -47,7 +47,7 @@ void FGroupBox::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPro
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 
 		FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
-		LayoutRect.MoveTopEdge(pFont->GetMetrics().m_Height);
+		LayoutRect.TranslateTop(pFont->GetMetrics().m_Height);
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, Child, LayoutRect);
 	}
 }

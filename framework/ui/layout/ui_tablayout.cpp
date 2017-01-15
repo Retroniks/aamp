@@ -85,7 +85,7 @@ void FTabLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPr
 	if (m_Tabs.IsValidIndex(m_iActiveTab))
 	{
 		FCanvasRect ChildRect = LayoutRect;
-		ChildRect.MoveTopEdge(TabBounds.GetHeight());
+		ChildRect.TranslateTop(TabBounds.GetHeight());
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Tabs[m_iActiveTab].m_Widget, ChildRect);
 	}
 }

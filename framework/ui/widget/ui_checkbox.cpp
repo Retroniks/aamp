@@ -50,7 +50,7 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	if (m_Text.IsNonEmpty())
 	{
 		FCanvasRect TextRect = Rect;
-		TextRect.MoveLeftEdge(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
+		TextRect.TranslateLeft(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
 		pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(GetStyle(pStyleSheet)), GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 }
