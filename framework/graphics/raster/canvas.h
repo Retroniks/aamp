@@ -27,12 +27,6 @@ enum FCanvasSpace
 	F_CANVAS_SPACE_SCREEN,	// Screen-space for pixel perfect rendering
 };
 
-enum FCanvasBaseLayer
-{
-	F_CANVAS_BASELAYER_BACK,	// Back
-	F_CANVAS_BASELAYER_FORE,	// Fore
-};
-
 // ----------------------------------------------------------------
 // Class:		FCanvas
 // Description: Interface for drawing 2D elements
@@ -42,12 +36,8 @@ class FCanvas
 public:
 	virtual ~FCanvas() { }
 
-	// Push layer
-	virtual void PushBaseLayer(FCanvasBaseLayer) pure;
-	// Pop layer
-	virtual void PopBaseLayer() pure;
 	// Creating a new layer means that no previous draw calls will be reused
-	virtual void NewLayer() pure;
+	virtual void NewLayer(int Priority = 0) pure;
 
 	// Push color multiplied with the top of the stack
 	virtual void PushColor(const FColor32&) pure;

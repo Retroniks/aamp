@@ -47,7 +47,6 @@ class FDefaultCanvas : public FCanvas
 		FArrayPOD<uint16> m_Indices;
 		LBatchType m_Type;
 		FCanvasRect m_Viewport;
-		FCanvasBaseLayer m_BaseLayer;
 		FColor32 m_Color;
 		int32 m_Layer;
 		uint8 m_IndicesDeallocateCounter;
@@ -78,9 +77,7 @@ public:
 
 	void Render(FRenderContext*, int iPass, int BackPriority, int ForePriority);
 
-	virtual void PushBaseLayer(FCanvasBaseLayer) override;
-	virtual void PopBaseLayer() override;
-	virtual void NewLayer() override;
+	virtual void NewLayer(int Priority) override;
 
 	virtual void PushColor(const FColor32&) override;
 	virtual void PopColor() override;
@@ -117,7 +114,6 @@ private:
 	FArrayPOD<LVertex> m_Vertices;
 	FArrayPOD<FColor32> m_ColorStack;
 	FArrayPOD<FCanvasRect> m_ViewportStack;
-	FArrayPOD<FCanvasBaseLayer> m_BaseLayerStack;
 	FArrayPOD<FTextProcessor::LTextGeometry> m_TextGeometry;
 	FFixedArray<LBatch> m_Batches;
 	LConstantBufferCache m_ConstantBufferCache;
