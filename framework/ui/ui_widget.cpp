@@ -154,7 +154,7 @@ bool FArrangedWidget::FindChild(const FWidget* pWidget) const
 	const int nChildren = m_Children.GetNum();
 	for (int i = 0; i < nChildren; i++)
 	{
-		if (m_Children[i]->GetArranged().FindChild(pWidget))
+		if (GetChild(i)->GetArranged().FindChild(pWidget))
 			return true;
 	}
 

@@ -70,8 +70,10 @@ void FUserInterface::Clear()
 {
 	NotifyRemovedRecursively(m_RootWidget);
 
-	m_RootWidget.Reset();
+	m_ThreadPool.WaitAllJobs();
+	m_QueuedWidgetEvents.Clear();
 	m_LockedFocusWidget.Reset();
+	m_RootWidget.Reset();
 }
 
 // ----------------------------------------------------------------

@@ -267,19 +267,6 @@ bool FMenuItemButton::OnMouseClick(const FInputState&, int Button)
 	return true;
 }
 
-// ----------------------------------------------------------------
-// Function:	OnMouseRelease
-// Description: N/A
-// ----------------------------------------------------------------
-bool FMenuItemButton::OnMouseRelease(const FInputState&, int Button)
-{
-	F_VERIFY(CloseMenu());
-
-	InvokeEvent(m_Event, new FWidgetEvent);
-
-	return true;
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------

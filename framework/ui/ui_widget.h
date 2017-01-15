@@ -160,7 +160,7 @@ public:
 	// Called when no child widget no longer have focus
 	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget) { }
 	// Called when removed from user-interface
-	virtual void OnRemoved() { }
+	virtual void OnRemoved() { m_Arranged.Clear(); }
 
 	// Returns the current widget style
 	virtual const FStyle& GetStyle(const FStyleSheet*) const;

@@ -79,6 +79,8 @@ void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 // ----------------------------------------------------------------
 void FPopupWindow::OnRemoved()
 {
+	LSuperClass::OnRemoved();
+
 	CloseWindow(RETURNCODE_REMOVED);
 }
 
