@@ -120,7 +120,7 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 // Function:	MOD_LoadSample
 // Description: N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
+static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
 {
 	// Read sample
 	MOD_Sample MODSample;
@@ -172,7 +172,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FModuleInstrument& rInstrument
 // Function:	MOD_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode)
+static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode)
 {
 	const int PatternLength = 64;
 	const int nNotes = PatternLength * NumChannels;
@@ -244,7 +244,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // Function:	LoadMOD
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadMOD(FInputStream& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
 	int nSamples;
 	int nChannels;

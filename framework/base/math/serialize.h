@@ -18,7 +18,7 @@
 // Description: FVector2 serialization
 // ----------------------------------------------------------------
 template <typename T>
-FInputStream& operator >> (FInputStream& s, FVector2<T>& v)
+FReader& operator >> (FReader& s, FVector2<T>& v)
 {
 	return s >> v.x >> v.y;
 }
@@ -28,7 +28,7 @@ FInputStream& operator >> (FInputStream& s, FVector2<T>& v)
 // Description: FVector2 serialization
 // ----------------------------------------------------------------
 template <typename T>
-FOutputStream& operator << (FOutputStream& s, const FVector2<T>& v)
+FWriter& operator << (FWriter& s, const FVector2<T>& v)
 {
 	return s << v.x << v.y;
 }
@@ -38,7 +38,7 @@ FOutputStream& operator << (FOutputStream& s, const FVector2<T>& v)
 // Description: FVector3 serialization
 // ----------------------------------------------------------------
 template <typename T>
-FInputStream& operator >> (FInputStream& s, FVector3<T>& v)
+FReader& operator >> (FReader& s, FVector3<T>& v)
 {
 	return s >> v.x >> v.y >> v.z;
 }
@@ -48,7 +48,7 @@ FInputStream& operator >> (FInputStream& s, FVector3<T>& v)
 // Description: FVector3 serialization
 // ----------------------------------------------------------------
 template <typename T>
-FOutputStream& operator << (FOutputStream& s, const FVector3<T>& v)
+FWriter& operator << (FWriter& s, const FVector3<T>& v)
 {
 	return s << v.x << v.y << v.z;
 }
@@ -58,7 +58,7 @@ FOutputStream& operator << (FOutputStream& s, const FVector3<T>& v)
 // Description: FVector4 serialization
 // ----------------------------------------------------------------
 template <typename T>
-FInputStream& operator >> (FInputStream& s, FVector4<T>& v)
+FReader& operator >> (FReader& s, FVector4<T>& v)
 {
 	return s >> v.x >> v.y >> v.z >> v.w;
 }
@@ -68,7 +68,7 @@ FInputStream& operator >> (FInputStream& s, FVector4<T>& v)
 // Description: FVector4 serialization
 // ----------------------------------------------------------------
 template <typename T>
-FOutputStream& operator << (FOutputStream& s, const FVector4<T>& v)
+FWriter& operator << (FWriter& s, const FVector4<T>& v)
 {
 	return s << v.x << v.y << v.z << v.w;
 }
@@ -78,7 +78,7 @@ FOutputStream& operator << (FOutputStream& s, const FVector4<T>& v)
 // Description: Plane serialization
 // ----------------------------------------------------------------
 template <typename T>
-FInputStream& operator >> (FInputStream& s, FPlane<T>& p)
+FReader& operator >> (FReader& s, FPlane<T>& p)
 {
 	return s >> p.m_Coefficients;
 }
@@ -88,7 +88,7 @@ FInputStream& operator >> (FInputStream& s, FPlane<T>& p)
 // Description: Plane serialization
 // ----------------------------------------------------------------
 template <typename T>
-FOutputStream& operator << (FOutputStream& s, const FPlane<T>& p)
+FWriter& operator << (FWriter& s, const FPlane<T>& p)
 {
 	return s << p.m_Coefficients;
 }
@@ -98,7 +98,7 @@ FOutputStream& operator << (FOutputStream& s, const FPlane<T>& p)
 // Description: Winding serialization
 // ----------------------------------------------------------------
 template <typename T>
-FInputStream& operator >> (FInputStream& s, FWinding<T>& w)
+FReader& operator >> (FReader& s, FWinding<T>& w)
 {
 	return s >> w.m_Vertices;
 }
@@ -108,7 +108,7 @@ FInputStream& operator >> (FInputStream& s, FWinding<T>& w)
 // Description: Winding serialization
 // ----------------------------------------------------------------
 template <typename T>
-FOutputStream& operator << (FOutputStream& s, const FWinding<T>& w)
+FWriter& operator << (FWriter& s, const FWinding<T>& w)
 {
 	return s << w.m_Vertices;
 }

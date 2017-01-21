@@ -16,7 +16,7 @@ class FString;
 // Class:		FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileReader : public FInputStream
+class FFileReader : public FReader
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FFileReader);
 
@@ -68,7 +68,7 @@ private:
 // Class:		FFileWriter
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileWriter : public FOutputStream
+class FFileWriter : public FWriter
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FFileWriter);
 

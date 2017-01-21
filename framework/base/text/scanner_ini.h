@@ -8,7 +8,7 @@
 
 #include <framework/base/text/scanner.h>
 
-class FInputStream;
+class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FScanner_INI
@@ -25,7 +25,7 @@ public:
 	};
 
 	// Construct from stream
-	FScanner_INI(FInputStream& rStream) : FScanner(rStream) { }
+	FScanner_INI(FReader& rStream) : FScanner(rStream) { }
 	// Scan next token
 	LToken ScanNext(FString& rTokenString);
 };

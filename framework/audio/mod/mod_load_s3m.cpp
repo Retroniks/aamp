@@ -97,7 +97,7 @@ struct S3M_Sample
 // Function:	S3M_LoadInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
+static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
 {
 	// Read sample type
 	uint8 Type;
@@ -204,7 +204,7 @@ static bool S3M_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstru
 // Function:	S3M_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels)
+static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels)
 {
 	uint8 PackedData;
 	FArray<FModuleNote> Notes;
@@ -294,7 +294,7 @@ static bool S3M_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int
 // Function:	LoadS3M
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadS3M(FInputStream& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	S3M_Header Header;

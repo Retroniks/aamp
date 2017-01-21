@@ -69,7 +69,7 @@ FTypeFace::~FTypeFace()
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTypeFace::Load(FInputStream& rStream)
+bool FTypeFace::Load(FReader& rStream)
 {
 	F_ASSERT_MSG(m_pPrivateData == nullptr, "Type face already loaded");
 

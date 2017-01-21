@@ -29,7 +29,7 @@ FModuleSong::~FModuleSong()
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::Load(FInputStream& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
+bool FModuleSong::Load(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
 	Clear();
 

@@ -1,13 +1,13 @@
 #include <framework/base/hash.h>
 #include "pak.h"
 
-FInputStream& operator >> (FInputStream& s, PAKHeader& v)
+FReader& operator >> (FReader& s, PAKHeader& v)
 {
 	s.Read(v.m_Magic, 4);
 	return s >> v.m_DirectoryOffset >> v.m_DirectoryLength;
 }
 
-FInputStream& operator >> (FInputStream& s, PAKFile& v)
+FReader& operator >> (FReader& s, PAKFile& v)
 {
 	s.Read(v.m_Filename, 56);
 	return s >> v.m_Offset >> v.m_Length;
@@ -65,7 +65,7 @@ void PAK::Close()
 // Function:	GetFile
 // Description: N/A
 // ----------------------------------------------------------------
-bool PAK::GetFile(const FString& Filename, FSharedPtr<FInputStream>& rStream)
+bool PAK::GetFile(const FString& Filename, FSharedPtr<FReader>& rStream)
 {
 	uint32 FileHash = FHash32(Filename);
 

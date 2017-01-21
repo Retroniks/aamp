@@ -9,8 +9,8 @@
 #include "vec3.h"
 #include "vec4.h"
 
-class FInputStream;
-class FOutputStream;
+class FReader;
+class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FPlane
@@ -83,9 +83,9 @@ public:
 	T& operator [] (int i) { return m_Coefficients[i]; }
 
 	// Deserialize
-	template <typename T2> friend FInputStream& operator >> (FInputStream&, FPlane<T2>&);
+	template <typename T2> friend FReader& operator >> (FReader&, FPlane<T2>&);
 	// Serialize
-	template <typename T2> friend FOutputStream& operator << (FOutputStream&, const FPlane<T2>&);
+	template <typename T2> friend FWriter& operator << (FWriter&, const FPlane<T2>&);
 
 private:
 	FVector4<T> m_Coefficients;

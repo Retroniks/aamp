@@ -12,7 +12,7 @@
 // Function:	ReadLine
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamUtil::ReadLine(FInputStream& rStream, FString& rString)
+void FStreamUtil::ReadLine(FReader& rStream, FString& rString)
 {
 	char Char = 0;
 	rString.Clear();
@@ -30,7 +30,7 @@ void FStreamUtil::ReadLine(FInputStream& rStream, FString& rString)
 // Function:	ReadStream
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamUtil::ReadStream(FInputStream& rStream, FString& rString)
+void FStreamUtil::ReadStream(FReader& rStream, FString& rString)
 {
 	const fint Size = rStream.GetSize() - rStream.GetPosition();
 
@@ -42,7 +42,7 @@ void FStreamUtil::ReadStream(FInputStream& rStream, FString& rString)
 // Function:	ReadStreamAsText
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamUtil::ReadStreamAsText(FInputStream& rStream, FString& rString)
+void FStreamUtil::ReadStreamAsText(FReader& rStream, FString& rString)
 {
 	FString Line;
 	rString.Clear();
@@ -59,7 +59,7 @@ void FStreamUtil::ReadStreamAsText(FInputStream& rStream, FString& rString)
 // Function:	WriteLine
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamUtil::WriteLine(FOutputStream& rStream, const FString& String)
+void FStreamUtil::WriteLine(FWriter& rStream, const FString& String)
 {
 	WriteString(rStream, String);
 	WriteNewLine(rStream);
@@ -69,7 +69,7 @@ void FStreamUtil::WriteLine(FOutputStream& rStream, const FString& String)
 // Function:	WriteString
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamUtil::WriteString(FOutputStream& rStream, const char* pString)
+void FStreamUtil::WriteString(FWriter& rStream, const char* pString)
 {
 	rStream.Write(pString, FStringTools::Length(pString));
 }
@@ -78,7 +78,7 @@ void FStreamUtil::WriteString(FOutputStream& rStream, const char* pString)
 // Function:	WriteString
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamUtil::WriteString(FOutputStream& rStream, const FString& String)
+void FStreamUtil::WriteString(FWriter& rStream, const FString& String)
 {
 	rStream.Write(String.GetPtr(), String.GetLength());
 }
@@ -87,7 +87,7 @@ void FStreamUtil::WriteString(FOutputStream& rStream, const FString& String)
 // Function:	WriteNewLine
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamUtil::WriteNewLine(FOutputStream& rStream)
+void FStreamUtil::WriteNewLine(FWriter& rStream)
 {
 	rStream.Write('\n');
 }

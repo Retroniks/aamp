@@ -224,7 +224,7 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 // Name:		ReadBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-static void ReadBinaryProperty(FInputStream& rStream, FProperty& rProperty)
+static void ReadBinaryProperty(FReader& rStream, FProperty& rProperty)
 {
 	int32 Type;
 	rStream.ReadLE(Type);
@@ -279,7 +279,7 @@ static void ReadBinaryProperty(FInputStream& rStream, FProperty& rProperty)
 // Name:		WriteBinaryProperty
 // Description: N/A
 // ----------------------------------------------------------------
-static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Property)
+static void WriteBinaryProperty(FWriter& rStream, const FProperty& Property)
 {
 	const FProperty::LType Type = Property.GetType();
 	rStream.WriteLE<int32>(Type);
@@ -327,7 +327,7 @@ static void WriteBinaryProperty(FOutputStream& rStream, const FProperty& Propert
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static void ReadBinaryPropertyValue(FInputStream& rStream, FPropertyMapValue<T>& rValue)
+static void ReadBinaryPropertyValue(FReader& rStream, FPropertyMapValue<T>& rValue)
 {
 	int16 nCount;
 	rStream.ReadLE(nCount);
@@ -365,7 +365,7 @@ static void ReadBinaryPropertyValue(FInputStream& rStream, FPropertyMapValue<T>&
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-static void WriteBinaryPropertyValue(FOutputStream& rStream, const FPropertyMapValue<T>& Value)
+static void WriteBinaryPropertyValue(FWriter& rStream, const FPropertyMapValue<T>& Value)
 {
 	if (Value.IsMap())
 	{
@@ -394,7 +394,7 @@ static void WriteBinaryPropertyValue(FOutputStream& rStream, const FPropertyMapV
 // Name:		ReadBinary
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyMapHashKey& rProperties)
+bool FPropertyUtil::ReadBinary(FReader& rStream, FPropertyMapHashKey& rProperties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -424,7 +424,7 @@ bool FPropertyUtil::ReadBinary(FInputStream& rStream, FPropertyMapHashKey& rProp
 // Name:		WriteBinary
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::WriteBinary(FOutputStream& rStream, const FPropertyMapHashKey& Properties)
+bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Properties)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -456,7 +456,7 @@ bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyMapStringK
 // Function:	WriteText
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyMapStringKey& Map, int Indentation)
+bool FPropertyUtil::WriteText(FWriter& rStream, const FPropertyMapStringKey& Map, int Indentation)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -493,7 +493,7 @@ bool FPropertyUtil::WriteText(FOutputStream& rStream, const FPropertyMapStringKe
 // Function:	WriteTextPropertyValue
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteTextPropertyValue(FOutputStream& rStream, const FPropertyMapValue<FStringKeyUpper>& Value, int Indentation)
+void FPropertyUtil::WriteTextPropertyValue(FWriter& rStream, const FPropertyMapValue<FStringKeyUpper>& Value, int Indentation)
 {
 	if (Value.IsProperty())
 	{
@@ -548,7 +548,7 @@ void FPropertyUtil::WriteTextPropertyValue(FOutputStream& rStream, const FProper
 // Function:	WriteNewLine
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteNewLine(FOutputStream& rStream, int Indentation)
+void FPropertyUtil::WriteNewLine(FWriter& rStream, int Indentation)
 {
 	FStreamUtil::WriteNewLine(rStream);
 
@@ -560,7 +560,7 @@ void FPropertyUtil::WriteNewLine(FOutputStream& rStream, int Indentation)
 // Function:	ReportError
 // Description: N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
+void FPropertyUtil::ReportError(FReader& rStream, const FString& Msg, int LineNumber)
 {
 	FLog::Error("%s(%i) : error : %s", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
 }

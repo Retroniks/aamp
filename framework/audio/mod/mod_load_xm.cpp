@@ -197,7 +197,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 // Function:	XM_LoadPattern
 // Description: N/A
 // ----------------------------------------------------------------
-static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int nChannels)
+static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8 PatternPackingType;
@@ -272,7 +272,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FModulePattern& rPattern, int 
 // Function:	XM_LoadInstrument
 // Description: N/A
 // ----------------------------------------------------------------
-static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
+static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
 {
 	XM_Instrument XMInstrument;
 	FMemory::Zero(XMInstrument);
@@ -504,7 +504,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FModuleInstrument& rInstrum
 // Function:	LoadXM
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadXM(FInputStream& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	XM_Header Header;

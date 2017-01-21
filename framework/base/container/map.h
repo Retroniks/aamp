@@ -8,8 +8,8 @@
 
 #include "array.h"
 
-class FInputStream;
-class FOutputStream;
+class FReader;
+class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FKeyValuePair
@@ -296,9 +296,9 @@ public:
 	bool operator != (const FMap<TKey, TValue>& Other) const { return !(*this == Other); }
 
 	// Deserialize
-	template <typename T0, typename T1> friend FInputStream& operator >> (FInputStream&, FMap<T0, T1>&);
+	template <typename T0, typename T1> friend FReader& operator >> (FReader&, FMap<T0, T1>&);
 	// Serialize
-	template <typename T0, typename T1> friend FOutputStream& operator << (FOutputStream&, const FMap<T0, T1>&);
+	template <typename T0, typename T1> friend FWriter& operator << (FWriter&, const FMap<T0, T1>&);
 
 	// Compatibility with range-based for loops in C++11
 	LIterator begin() { return LIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }

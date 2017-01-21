@@ -13,7 +13,7 @@
 #include "mod_constants.h"
 #include "mod_pattern.h"
 
-class FInputStream;
+class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FModuleInfo
@@ -60,7 +60,7 @@ public:
 	~FModuleSong();
 
 	// Loads any supported module
-	bool Load(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
+	bool Load(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Returns true if loaded
 	bool IsLoaded() const { return m_bLoaded; }
 	// Returns true if this song is emulating the specified tracker
@@ -107,13 +107,13 @@ private:
 	void AllocateInstruments(int n);
 
 	// Load .mod module
-	bool LoadMOD(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
+	bool LoadMOD(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Load .mtm module
-	bool LoadMTM(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
+	bool LoadMTM(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Load .s3m module
-	bool LoadS3M(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
+	bool LoadS3M(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Load .xm module
-	bool LoadXM(FInputStream&, const FModulePreferences&, FModuleInfo * = nullptr);
+	bool LoadXM(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 
 private:
 	FArray<FModulePattern> m_Patterns;				// Pattern list

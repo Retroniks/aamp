@@ -11,7 +11,7 @@
 // Function:	FScanner
 // Description: N/A
 // ----------------------------------------------------------------
-FScanner::FScanner(FInputStream& rStream)
+FScanner::FScanner(FReader& rStream)
 {
 	const fint Size = rStream.GetSize();
 	m_Source.SetLength(int(Size));

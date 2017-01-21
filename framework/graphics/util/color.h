@@ -134,9 +134,9 @@ public:
 	operator vec3 () const { return vec3(GetRedF32(), GetGreenF32(), GetBlueF32()); }
 
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FColor32& c) { return s >> c.m_R >> c.m_G >> c.m_B >> c.m_A; }
+	friend FReader& operator >> (FReader& s, FColor32& c) { return s >> c.m_R >> c.m_G >> c.m_B >> c.m_A; }
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FColor32& c) { return s << c.m_R << c.m_G << c.m_B << c.m_A; }
+	friend FWriter& operator << (FWriter& s, const FColor32& c) { return s << c.m_R << c.m_G << c.m_B << c.m_A; }
 
 public:
 	uint8 m_R;
@@ -260,9 +260,9 @@ public:
 	operator FColor32 () const { return FColor32(m_R, m_G, m_B, m_A); }
 
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FColor128f& c) { return s >> c.m_R >> c.m_G >> c.m_B >> c.m_A; }
+	friend FReader& operator >> (FReader& s, FColor128f& c) { return s >> c.m_R >> c.m_G >> c.m_B >> c.m_A; }
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FColor128f& c) { return s << c.m_R << c.m_G << c.m_B << c.m_A; }
+	friend FWriter& operator << (FWriter& s, const FColor128f& c) { return s << c.m_R << c.m_G << c.m_B << c.m_A; }
 
 public:
 	fp32 m_R;

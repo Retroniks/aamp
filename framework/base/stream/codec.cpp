@@ -18,7 +18,7 @@ const uint8 RLE_LEAD = 5;
 // Function:	EncodeWriteRun
 // Description: N/A
 // ----------------------------------------------------------------
-void FCodec_RLE::EncodeWriteRun(FOutputStream& rOut, uint8 Byte, uint8 Count)
+void FCodec_RLE::EncodeWriteRun(FWriter& rOut, uint8 Byte, uint8 Count)
 {
 	for (int i = FMin(Count, RLE_LEAD); i--;)
 		rOut << Byte;
@@ -31,7 +31,7 @@ void FCodec_RLE::EncodeWriteRun(FOutputStream& rOut, uint8 Byte, uint8 Count)
 // Function:	Encode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
+bool FCodec_RLE::Encode(FReader& rIn, FWriter& rOut, int nBytes)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -63,7 +63,7 @@ bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 // Function:	Decode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
+bool FCodec_RLE::Decode(FReader& rIn, FWriter& rOut, int nBytes)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -105,7 +105,7 @@ bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 // Function:	Encode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
+bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut, int nBytes)
 {
 	// Count byte frequencies
 	uint32 ByteCounts[256] = { 0 };
@@ -185,7 +185,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
 // Function:	Decode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut, int nBytes)
+bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut, int nBytes)
 {
 	uint8 nTrailBits;
 	rIn.Read(nTrailBits);

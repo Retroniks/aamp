@@ -117,7 +117,7 @@ struct BSP2TextureInfo
 class BSP2World
 {
 public:
-	bool Load(FInputStream&);
+	bool Load(FReader&);
 	void Render(class QRasterizer& Raster, const vec3& ViewPos);
 
 	const BSP2Leaf* FindLeaf(const vec3& Position) const;
@@ -127,15 +127,15 @@ private:
 	void RenderFace(class QRasterizer&, const vec3& Normal, uint16* piV, int nV);
 	void RenderBackToFront(class QRasterizer&, const BSP2Cluster&, const vec3& ViewPos, int iNode);
 
-	void LoadLump_Nodes(FInputStream&, const BSP2Header&);
-	void LoadLump_Leafs(FInputStream&, const BSP2Header&);
-	void LoadLump_Edges(FInputStream&, const BSP2Header&);
-	void LoadLump_Faces(FInputStream&, const BSP2Header&);
-	void LoadLump_Planes(FInputStream&, const BSP2Header&);
-	void LoadLump_Vertices(FInputStream&, const BSP2Header&);
-	void LoadLump_FaceEdges(FInputStream&, const BSP2Header&);
-	void LoadLump_LeafFaces(FInputStream&, const BSP2Header&);
-	void LoadLump_Visibility(FInputStream&, const BSP2Header&);
+	void LoadLump_Nodes(FReader&, const BSP2Header&);
+	void LoadLump_Leafs(FReader&, const BSP2Header&);
+	void LoadLump_Edges(FReader&, const BSP2Header&);
+	void LoadLump_Faces(FReader&, const BSP2Header&);
+	void LoadLump_Planes(FReader&, const BSP2Header&);
+	void LoadLump_Vertices(FReader&, const BSP2Header&);
+	void LoadLump_FaceEdges(FReader&, const BSP2Header&);
+	void LoadLump_LeafFaces(FReader&, const BSP2Header&);
+	void LoadLump_Visibility(FReader&, const BSP2Header&);
 
 	FArray<vec3> m_Vertices;
 	FArray<int32> m_iFaceEdges;

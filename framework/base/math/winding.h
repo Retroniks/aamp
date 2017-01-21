@@ -48,9 +48,9 @@ public:
 	void Split(const FPlane<T>& Plane, FWinding<T>* pFrontWinding, FWinding<T>* pBackWinding, T Epsilon = 1e-10) const;
 
 	// Deserialize
-	template <typename T2> friend FInputStream& operator >> (FInputStream&, FWinding<T2>&);
+	template <typename T2> friend FReader& operator >> (FReader&, FWinding<T2>&);
 	// Serialize
-	template <typename T2> friend FOutputStream& operator << (FOutputStream&, const FWinding<T2>&);
+	template <typename T2> friend FWriter& operator << (FWriter&, const FWinding<T2>&);
 
 private:
 	FArrayInplace<FVector3<T>, 32, true> m_Vertices;

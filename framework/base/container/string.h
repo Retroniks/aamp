@@ -11,8 +11,8 @@
 
 class FTime;
 class FString;
-class FInputStream;
-class FOutputStream;
+class FReader;
+class FWriter;
 class FStaticString;
 
 enum
@@ -255,9 +255,9 @@ public:
 	F_INLINE char* GetPtr() { return m_Array.GetPtr(); }
 
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream&, FString&);
+	friend FReader& operator >> (FReader&, FString&);
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream&, const FString&);
+	friend FWriter& operator << (FWriter&, const FString&);
 
 	// Compatibility with range-based for loops in C++11
 	char* begin() { return GetPtr(); }

@@ -20,7 +20,7 @@ struct DStr8
 		return Str;
 	}
 
-	friend FInputStream& operator >> (FInputStream& s, DStr8& o)
+	friend FReader& operator >> (FReader& s, DStr8& o)
 	{
 		s.Read(o.m_Data, 8);
 		return s;
@@ -34,7 +34,7 @@ class DBoundRect
 	int16 m_Left;
 	int16 m_Right;
 
-	friend FInputStream& operator >> (FInputStream& s, DBoundRect& o)
+	friend FReader& operator >> (FReader& s, DBoundRect& o)
 	{
 		return s >> o.m_Top >> o.m_Bottom >> o.m_Left >> o.m_Right;
 	}
@@ -45,7 +45,7 @@ struct DWad_Vertex
 	int16 m_X;
 	int16 m_Y;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_Vertex& o)
+	friend FReader& operator >> (FReader& s, DWad_Vertex& o)
 	{
 		return s >> o.m_X >> o.m_Y;
 	}
@@ -61,7 +61,7 @@ struct DWad_LineDef
 	int16 m_iSideRight;
 	int16 m_iSideLeft;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_LineDef& o)
+	friend FReader& operator >> (FReader& s, DWad_LineDef& o)
 	{
 		return s 
 			>> o.m_iVertex0 
@@ -81,7 +81,7 @@ struct DWad_LineDef_Hexen
 	uint8 m_Function;
 	uint8 m_Args[5];
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_LineDef_Hexen& o)
+	friend FReader& operator >> (FReader& s, DWad_LineDef_Hexen& o)
 	{
 		return s 
 			>> o.m_iVertex0 >> o.m_iVertex1
@@ -103,7 +103,7 @@ struct DWad_SideDef
 	int16 m_OffsetX;
 	int16 m_OffsetY;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_SideDef& o)
+	friend FReader& operator >> (FReader& s, DWad_SideDef& o)
 	{
 		return s 
 			>> o.m_OffsetX >> o.m_OffsetY
@@ -123,7 +123,7 @@ struct DWad_Sector
 	int16 m_Type;
 	int16 m_Tag;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_Sector& o)
+	friend FReader& operator >> (FReader& s, DWad_Sector& o)
 	{
 		return s 
 			>> o.m_FloorHeight >> o.m_CeilingHeight
@@ -137,7 +137,7 @@ struct DWad_Subsector
 	uint16 m_nSegs;
 	uint16 m_iFirstSeg;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_Subsector& o)
+	friend FReader& operator >> (FReader& s, DWad_Subsector& o)
 	{
 		return s >> o.m_nSegs >> o.m_iFirstSeg;
 	}
@@ -152,7 +152,7 @@ struct DWad_Segment
 	int16 m_Offset;
 	int16 m_Angle;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_Segment& o)
+	friend FReader& operator >> (FReader& s, DWad_Segment& o)
 	{
 		return s
 			>> o.m_iVertex0 >> o.m_iVertex1
@@ -172,7 +172,7 @@ struct DWad_Node
 	int16 m_LineDX;
 	int16 m_LineDY;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_Node& o)
+	friend FReader& operator >> (FReader& s, DWad_Node& o)
 	{
 		return s
 			>> o.m_LineX >> o.m_LineY
@@ -190,7 +190,7 @@ struct DWad_Thing
 	int16 m_Type;
 	int16 m_Flags;
 
-	friend FInputStream& operator >> (FInputStream& s, DWad_Thing& o)
+	friend FReader& operator >> (FReader& s, DWad_Thing& o)
 	{
 		return s >> o.m_PosX >> o.m_PosY >> o.m_Angle >> o.m_Type >> o.m_Flags;
 	}

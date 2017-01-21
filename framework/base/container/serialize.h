@@ -15,7 +15,7 @@
 // Description: Array serialization
 // ----------------------------------------------------------------
 template <typename T0, bool T1>
-FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v)
+FReader& operator >> (FReader& s, FArray<T0, T1>& v)
 {
 	int Length;
 	s >> Length;
@@ -30,7 +30,7 @@ FInputStream& operator >> (FInputStream& s, FArray<T0, T1>& v)
 // Description: Array serialization
 // ----------------------------------------------------------------
 template <typename T0, bool T1>
-FOutputStream& operator << (FOutputStream& s, const FArray<T0, T1>& v)
+FWriter& operator << (FWriter& s, const FArray<T0, T1>& v)
 {
 	const int Length = v.GetNum();
 	s << Length;
@@ -44,7 +44,7 @@ FOutputStream& operator << (FOutputStream& s, const FArray<T0, T1>& v)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FInputStream& operator >> (FInputStream& s, FKeyValuePair<T0, T1>& v)
+FReader& operator >> (FReader& s, FKeyValuePair<T0, T1>& v)
 {
 	return s >> v.m_Key >> v.m_Value;
 }
@@ -54,7 +54,7 @@ FInputStream& operator >> (FInputStream& s, FKeyValuePair<T0, T1>& v)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FOutputStream& operator << (FOutputStream& s, const FKeyValuePair<T0, T1>& v)
+FWriter& operator << (FWriter& s, const FKeyValuePair<T0, T1>& v)
 {
 	return s << v.m_Key << v.m_Value;
 }
@@ -64,7 +64,7 @@ FOutputStream& operator << (FOutputStream& s, const FKeyValuePair<T0, T1>& v)
 // Description: Map serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FInputStream& operator >> (FInputStream& s, FMap<T0, T1>& v)
+FReader& operator >> (FReader& s, FMap<T0, T1>& v)
 {
 	return s >> v.m_Array;
 }
@@ -74,7 +74,7 @@ FInputStream& operator >> (FInputStream& s, FMap<T0, T1>& v)
 // Description: Map serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FOutputStream& operator << (FOutputStream& s, const FMap<T0, T1>& v)
+FWriter& operator << (FWriter& s, const FMap<T0, T1>& v)
 {
 	return s << v.m_Array;
 }

@@ -59,9 +59,9 @@ public:
 	static bool WriteINI(const FString& Filename, const FPropertyMapStringKey&);
 
 	// Read binary property tree
-	static bool ReadBinary(FInputStream&, FPropertyMapHashKey&);
+	static bool ReadBinary(FReader&, FPropertyMapHashKey&);
 	// Write binary property tree
-	static bool WriteBinary(FOutputStream&, const FPropertyMapHashKey&);
+	static bool WriteBinary(FWriter&, const FPropertyMapHashKey&);
 
 	// Read text property tree
 	template <typename T> static bool ParseText(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext = nullptr);
@@ -81,11 +81,11 @@ private:
 	template <typename T> static bool ParseMap(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>, LLoadContext* pContext, bool bAllowEOF);
 	template <typename T> static bool ParseValue(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>&, FPropertyMapValue<T>&, LLoadContext* pContext);
 
-	static bool WriteText(FOutputStream&, const FPropertyMapStringKey&, int Indentation);
-	static void WriteTextPropertyValue(FOutputStream&, const FPropertyMapValue<FStringKeyUpper>&, int Indentation);
+	static bool WriteText(FWriter&, const FPropertyMapStringKey&, int Indentation);
+	static void WriteTextPropertyValue(FWriter&, const FPropertyMapValue<FStringKeyUpper>&, int Indentation);
 
-	static void WriteNewLine(FOutputStream&, int Indentation = 0);
-	static void ReportError(FInputStream&, const FString&, int LineNumber);
+	static void WriteNewLine(FWriter&, int Indentation = 0);
+	static void ReportError(FReader&, const FString&, int LineNumber);
 
 	static uint32 ms_SequentialKey;
 };

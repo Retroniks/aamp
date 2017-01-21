@@ -13,7 +13,7 @@
 class FBitmap;
 class FString;
 class FTypeFace;
-class FInputStream;
+class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FFontMetrics
@@ -100,7 +100,7 @@ public:
 	~FTypeFace();
 
 	// Load from stream
-	bool Load(FInputStream&);
+	bool Load(FReader&);
 	// Returns a specific font from this typeface
 	FSharedPtr<FFont> GetFont(int Size) const;
 

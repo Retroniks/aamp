@@ -8,7 +8,7 @@
 
 #include <framework/base/text/scanner.h>
 
-class FInputStream;
+class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FScanner_PropertyFile
@@ -34,7 +34,7 @@ public:
 	};
 
 	// Construct from stream
-	FScanner_PropertyFile(FInputStream& rStream) : FScanner(rStream) { }
+	FScanner_PropertyFile(FReader& rStream) : FScanner(rStream) { }
 	// Scan next token
 	LToken ScanNext(FString& rTokenString);
 };

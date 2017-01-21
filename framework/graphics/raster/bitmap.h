@@ -12,8 +12,8 @@
 #include <framework/graphics/util/color.h>
 
 class FString;
-class FInputStream;
-class FOutputStream;
+class FReader;
+class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FPalette
@@ -79,7 +79,7 @@ public:
 	void Destroy();
 
 	// Read from input stream
-	bool Read(FInputStream&);
+	bool Read(FReader&);
 	// Read from file
 	bool Read(const FString& Filename);
 	// Write to file

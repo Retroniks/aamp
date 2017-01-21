@@ -46,9 +46,9 @@ public:
 
 	// Sets the value as a bool
 	void SetValue(bool bValue);
-	// Sets the value as a 32-bit interger
+	// Sets the value as a 32-bit integer
 	void SetValue(int32 Value);
-	// Sets the value as a 64-bit interger
+	// Sets the value as a 64-bit integer
 	void SetValue(int64 Value);
 	// Sets the value as a 32-bit float
 	void SetValue(fp32 Value);

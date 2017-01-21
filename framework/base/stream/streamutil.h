@@ -10,8 +10,8 @@
 #include <framework/base/types/sharedptr.h>
 
 class FString;
-class FInputStream;
-class FOutputStream;
+class FReader;
+class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FStreamUtil
@@ -20,21 +20,21 @@ class FOutputStream;
 class FStreamUtil
 {
 public:
-	static void ReadLine(FInputStream&, FString&);
-	static void ReadStream(FInputStream&, FString&);
-	static void ReadStreamAsText(FInputStream&, FString&);
+	static void ReadLine(FReader&, FString&);
+	static void ReadStream(FReader&, FString&);
+	static void ReadStreamAsText(FReader&, FString&);
 
-	static void WriteLine(FOutputStream&, const FString&);
-	static void WriteString(FOutputStream&, const char*);
-	static void WriteString(FOutputStream&, const FString&);
-	static void WriteNewLine(FOutputStream&);
+	static void WriteLine(FWriter&, const FString&);
+	static void WriteString(FWriter&, const char*);
+	static void WriteString(FWriter&, const FString&);
+	static void WriteNewLine(FWriter&);
 };
 
 // ----------------------------------------------------------------
 // Class:		operator >>
 // Description: Serialize with smart pointer to stream
 // ----------------------------------------------------------------
-template <typename T> FInputStream& operator >> (FUniquePtr<FInputStream>& s, T& v)
+template <typename T> FReader& operator >> (FUniquePtr<FReader>& s, T& v)
 {
 	return (*s) >> v;
 }
@@ -43,7 +43,7 @@ template <typename T> FInputStream& operator >> (FUniquePtr<FInputStream>& s, T&
 // Class:		operator >>
 // Description: Serialize with smart pointer to stream
 // ----------------------------------------------------------------
-template <typename T> FInputStream& operator >> (FSharedPtr<FInputStream>& s, T& v)
+template <typename T> FReader& operator >> (FSharedPtr<FReader>& s, T& v)
 {
 	return (*s) >> v;
 }
@@ -52,7 +52,7 @@ template <typename T> FInputStream& operator >> (FSharedPtr<FInputStream>& s, T&
 // Class:		operator <<
 // Description: Serialize with smart pointer to stream
 // ----------------------------------------------------------------
-template <typename T> FOutputStream& operator << (FUniquePtr<FOutputStream>& s, T& v)
+template <typename T> FWriter& operator << (FUniquePtr<FWriter>& s, T& v)
 {
 	return (*s) << v;
 }
@@ -61,7 +61,7 @@ template <typename T> FOutputStream& operator << (FUniquePtr<FOutputStream>& s, 
 // Class:		operator <<
 // Description: Serialize with smart pointer to stream
 // ----------------------------------------------------------------
-template <typename T> FOutputStream& operator << (FSharedPtr<FOutputStream>& s, T& v)
+template <typename T> FWriter& operator << (FSharedPtr<FWriter>& s, T& v)
 {
 	return (*s) << v;
 }

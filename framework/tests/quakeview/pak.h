@@ -30,7 +30,7 @@ public:
 	bool Open(const FString&);
 	void Close();
 
-	bool GetFile(const FString& Filename, FSharedPtr<FInputStream>& rStream);
+	bool GetFile(const FString& Filename, FSharedPtr<FReader>& rStream);
 
 private:
 	FBlockFileReader m_SourceFile;

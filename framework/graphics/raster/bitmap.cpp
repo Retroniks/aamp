@@ -98,7 +98,7 @@ bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 // Function:	Read
 // Description: N/A
 // ----------------------------------------------------------------
-bool FBitmap::Read(FInputStream& rStream)
+bool FBitmap::Read(FReader& rStream)
 {
 	if (!rStream.IsReady())
 		return false;

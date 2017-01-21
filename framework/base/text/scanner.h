@@ -8,7 +8,7 @@
 
 #include <framework/base/container/string.h>
 
-class FInputStream;
+class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FScanner
@@ -17,7 +17,7 @@ class FInputStream;
 class FScanner
 {
 public:
-	FScanner(FInputStream&);
+	FScanner(FReader&);
 	virtual ~FScanner() { }
 
 	// Log error at the current line number

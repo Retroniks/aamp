@@ -45,9 +45,9 @@ public:
 	T GetValue() const { return m_Flags; }
 
 	// Serialize
-	friend FOutputStream& operator << (FOutputStream& s, const FFlagField& v) { return s << v.m_Flags; }
+	friend FWriter& operator << (FWriter& s, const FFlagField& v) { return s << v.m_Flags; }
 	// Deserialize
-	friend FInputStream& operator >> (FInputStream& s, FFlagField& v) { return s >> v.m_Flags; }
+	friend FReader& operator >> (FReader& s, FFlagField& v) { return s >> v.m_Flags; }
 
 private:
 	T m_Flags;
