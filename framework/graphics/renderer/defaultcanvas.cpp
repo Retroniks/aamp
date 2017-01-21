@@ -211,7 +211,7 @@ void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, in
 	// Render batches
 	for (int iBatch = 0; iBatch < m_nBatches; iBatch++)
 	{
-		int Priority = /*m_Batches[iBatch].m_BaseLayer == F_CANVAS_BASELAYER_BACK ? BackPriority :*/ ForePriority;
+		int Priority = BackPriority;/*m_Batches[iBatch].m_BaseLayer == F_CANVAS_BASELAYER_BACK ? BackPriority : ForePriority*/;
 		Priority += iBatch;
 
 		RenderBatch(pRC, iPass, &m_Batches[iBatch], pVB, Priority);
