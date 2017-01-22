@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/sdk/miniz/miniz.h>
 #include <framework/base/container/string.h>
 #include "codec.h"
 
@@ -12,7 +13,7 @@
 //
 F_CLASS_REGISTER(FCodec_RLE);
 
-const uint8 RLE_LEAD = 5;
+const uint8 RLE_LEAD = 3;
 
 // ----------------------------------------------------------------
 // Function:	EncodeWriteRun
@@ -31,7 +32,7 @@ void FCodec_RLE::EncodeWriteRun(FWriter& rOut, uint8 Byte, uint8 Count)
 // Function:	Encode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_RLE::Encode(FReader& rIn, FWriter& rOut, int nBytes)
+bool FCodec_RLE::Encode(FReader& rIn, FWriter& rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -40,7 +41,7 @@ bool FCodec_RLE::Encode(FReader& rIn, FWriter& rOut, int nBytes)
 	uint8 PrevByte = 0;
 	uint8 PrevCount = 0;
 
-	for (int i = 0; i < nBytes; i++)
+	while (!rIn.IsEOF())
 	{
 		rIn >> Byte;
 
@@ -63,7 +64,7 @@ bool FCodec_RLE::Encode(FReader& rIn, FWriter& rOut, int nBytes)
 // Function:	Decode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_RLE::Decode(FReader& rIn, FWriter& rOut, int nBytes)
+bool FCodec_RLE::Decode(FReader& rIn, FWriter& rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -72,7 +73,7 @@ bool FCodec_RLE::Decode(FReader& rIn, FWriter& rOut, int nBytes)
 	uint8 Count = 0;
 	uint8 PrevByte = 0;
 
-	for (int i = 0; i < nBytes; i++)
+	while (!rIn.IsEOF())
 	{
 		rIn >> Byte;
 		rOut << Byte;
@@ -100,24 +101,27 @@ bool FCodec_RLE::Decode(FReader& rIn, FWriter& rOut, int nBytes)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FCodec_Huffman
 //
+F_CLASS_REGISTER(FCodec_Huffman);
 
 // ----------------------------------------------------------------
 // Function:	Encode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut, int nBytes)
+bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 {
+	const fint SavedPos = rIn.GetPosition();
+
 	// Count byte frequencies
 	uint32 ByteCounts[256] = { 0 };
 
-	for (int i = 0; i < nBytes; i++)
+	while (!rIn.IsEOF())
 	{
 		uint8 Byte;
 		rIn.Read(Byte);
 		ByteCounts[Byte]++;
 	}
 
-	rIn.Seek(F_SEEK_CURRENT, -nBytes);
+	rIn.Seek(F_SEEK_BEGIN, SavedPos);
 
 	// Create nodes
 	LNodeAllocator NodeAllocator;
@@ -162,7 +166,7 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut, int nBytes)
 	pRoot->WriteTable(BitWriter);
 
 	// Write bitstream
-	while (nBytes--)
+	while (!rIn.IsEOF())
 	{
 		uint8 Byte;
 		rIn.Read(Byte);
@@ -185,13 +189,13 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut, int nBytes)
 // Function:	Decode
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut, int nBytes)
+bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut)
 {
 	uint8 nTrailBits;
 	rIn.Read(nTrailBits);
 
 	FBitReader BitReader(rIn, nTrailBits);
-	if (nBytes == 0)
+	if (BitReader.IsEOF())
 		return true;
 
 	LHuffmanNode* pNode;
@@ -200,11 +204,12 @@ bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut, int nBytes)
 	LHuffmanNode Root;
 	Root.ReadTable(BitReader, NodeAllocator);
 
-	while (BitReader.GetPosition() < nBytes)
+	do
 	{
 		for (pNode = &Root; pNode->m_pChilds[0]; pNode = pNode->m_pChilds[BitReader.ReadBit()]);
 		rOut << pNode->m_Byte;
 	}
+	while (!BitReader.IsEOF());
 
 	return true;
 }
@@ -215,7 +220,7 @@ bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut, int nBytes)
 // ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAllocator& rNodeAllocator)
 {
-	int bLeaf = rBitReader.ReadBit();
+	const int bLeaf = rBitReader.ReadBit();
 
 	if (!bLeaf)
 	{
@@ -266,4 +271,103 @@ void FCodec_Huffman::LHuffmanNode::BuildTableBitCodes(FString BitCodes[256], FSt
 	rCurrent.GetLast() = 1; // Replace 0 with 1
 	m_pChilds[1]->BuildTableBitCodes(BitCodes, rCurrent);
 	rCurrent.PopBack();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// FCodec_MiniZ
+//
+F_CLASS_REGISTER(FCodec_MiniZ);
+
+// ----------------------------------------------------------------
+// Function:	Encode
+// Description: N/A
+// ----------------------------------------------------------------
+bool FCodec_MiniZ::Encode(FReader& rIn, FWriter& rOut)
+{
+	const int BufferSize = F_KIBIBYTES(64);
+
+	FFixedArray<uint8> InputBuffer(BufferSize);
+	FFixedArray<uint8> OutputBuffer(BufferSize);
+
+	int Status;
+	mz_stream Stream;
+	FMemory::Zero(Stream);
+	Stream.next_out = OutputBuffer.GetPtr();
+	Stream.avail_out = BufferSize;
+
+	if (mz_deflateInit(&Stream, MZ_DEFAULT_LEVEL) != MZ_OK)
+		return false;
+
+	while (true)
+	{
+		if (Stream.avail_in == 0)
+		{
+			Stream.next_in = InputBuffer.GetPtr();
+			Stream.avail_in = (unsigned int)rIn.Read(InputBuffer.GetPtr(), BufferSize);
+		}
+
+		Status = mz_deflate(&Stream, rIn.IsEOF() ? MZ_FINISH : MZ_NO_FLUSH);
+
+		if (Status == MZ_STREAM_END || Stream.avail_out == 0)
+		{
+			rOut.Write(OutputBuffer.GetPtr(), BufferSize - Stream.avail_out);
+			Stream.next_out = OutputBuffer.GetPtr();
+			Stream.avail_out = BufferSize;
+		}
+		if (Status == MZ_STREAM_END)
+			break;
+		if (Status != MZ_OK)
+			return false;
+	}
+
+	mz_deflateEnd(&Stream);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Decode
+// Description: N/A
+// ----------------------------------------------------------------
+bool FCodec_MiniZ::Decode(FReader& rIn, FWriter& rOut)
+{
+	const int BufferSize = F_KIBIBYTES(64);
+
+	FFixedArray<uint8> InputBuffer(BufferSize);
+	FFixedArray<uint8> OutputBuffer(BufferSize);
+
+	int Status;
+	mz_stream Stream;
+	FMemory::Zero(Stream);
+	Stream.next_out = OutputBuffer.GetPtr();
+	Stream.avail_out = BufferSize;
+
+	if (mz_inflateInit(&Stream) != MZ_OK)
+		return false;
+
+	while (true)
+	{
+		if (Stream.avail_in == 0)
+		{
+			Stream.next_in = InputBuffer.GetPtr();
+			Stream.avail_in = (unsigned int)rIn.Read(InputBuffer.GetPtr(), BufferSize);
+		}
+
+		Status = mz_inflate(&Stream, MZ_SYNC_FLUSH);
+
+		if (Status == MZ_STREAM_END || Stream.avail_out == 0)
+		{
+			rOut.Write(OutputBuffer.GetPtr(), BufferSize - Stream.avail_out);
+			Stream.next_out = OutputBuffer.GetPtr();
+			Stream.avail_out = BufferSize;
+		}
+		if (Status == MZ_STREAM_END)
+			break;
+		if (Status != MZ_OK)
+			return false;
+	}
+
+	mz_inflateEnd(&Stream);
+
+	return true;
 }

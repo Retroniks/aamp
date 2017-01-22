@@ -478,9 +478,7 @@ FMemoryReader::~FMemoryReader()
 // ----------------------------------------------------------------
 fint FMemoryReader::Read(void* pDest, fint nBytes)
 {
-	fint Left = m_Size - m_Position;
-	F_ASSERT(Left > 0);
-
+	const fint Left = m_Size - m_Position;
 	if (nBytes > Left)
 		nBytes = Left;
 

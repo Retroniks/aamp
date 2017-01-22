@@ -462,7 +462,7 @@ FString::FString()
 // ----------------------------------------------------------------
 FString::FString(const char* pString)
 {
-	m_Array.Append(pString, FStringTools::Length(pString)+1);
+	m_Array.Append(pString, FStringTools::Length(pString) + 1);
 }
 
 // ----------------------------------------------------------------

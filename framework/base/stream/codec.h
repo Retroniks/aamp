@@ -18,8 +18,8 @@ class FCodec : public FClass
 	F_CLASS_DECLARE(FCodec, FClass);
 
 public:
-	virtual bool Encode(FReader&, FWriter&, int nBytes) pure;
-	virtual bool Decode(FReader&, FWriter&, int nBytes) pure;
+	virtual bool Encode(FReader&, FWriter&) pure;
+	virtual bool Decode(FReader&, FWriter&) pure;
 };
 
 // ----------------------------------------------------------------
@@ -31,8 +31,8 @@ class FCodec_RLE : public FCodec
 	F_CLASS_DECLARE(FCodec_RLE, FCodec);
 
 public:
-	virtual bool Encode(FReader&, FWriter&, int nBytes) override;
-	virtual bool Decode(FReader&, FWriter&, int nBytes) override;
+	virtual bool Encode(FReader&, FWriter&) override;
+	virtual bool Decode(FReader&, FWriter&) override;
 
 private:
 	void EncodeWriteRun(FWriter&, uint8 Byte, uint8 Count);
@@ -74,17 +74,30 @@ class FCodec_Huffman : public FCodec
 	// ----------------------------------------------------------------
 	struct LNodeAllocator
 	{
-		LNodeAllocator() { m_pNodes = new LHuffmanNode [256+255]; m_iNextNode = 0; }
-		~LNodeAllocator() { delete [] m_pNodes; }
+		LNodeAllocator() : m_iNextNode(0) { }
+		~LNodeAllocator() { }
 
-		F_INLINE LHuffmanNode* Alloc() { return FPlacementNew<LHuffmanNode>(m_pNodes+m_iNextNode++); }
-		F_INLINE LHuffmanNode* Alloc(uint8 Byte, uint32 Count) { return FPlacementNew(m_pNodes+m_iNextNode++, LHuffmanNode(Byte, Count)); }
+		F_INLINE LHuffmanNode* Alloc() { return FPlacementNew<LHuffmanNode>(m_aNodes + m_iNextNode++); }
+		F_INLINE LHuffmanNode* Alloc(uint8 Byte, uint32 Count) { return FPlacementNew(m_aNodes + m_iNextNode++, LHuffmanNode(Byte, Count)); }
 
-		LHuffmanNode* m_pNodes;
+		LHuffmanNode m_aNodes[256 + 255];
 		int32 m_iNextNode;
 	};
 
 public:
-	virtual bool Encode(FReader&, FWriter&, int nBytes) override;
-	virtual bool Decode(FReader&, FWriter&, int nBytes) override;
+	virtual bool Encode(FReader&, FWriter&) override;
+	virtual bool Decode(FReader&, FWriter&) override;
+};
+
+// ----------------------------------------------------------------
+// Class:		FCodec_MiniZ
+// Description: MiniZ compressor
+// ----------------------------------------------------------------
+class FCodec_MiniZ : public FCodec
+{
+	F_CLASS_DECLARE(FCodec_MiniZ, FCodec);
+
+public:
+	virtual bool Encode(FReader&, FWriter&) override;
+	virtual bool Decode(FReader&, FWriter&) override;
 };
