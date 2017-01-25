@@ -17,7 +17,7 @@ class FUniquePtr
 {
 public:
 	// Construct nullptr
-	FUniquePtr() : m_pPtr(nullptr) { }
+	FUniquePtr(decltype(nullptr) = nullptr) : m_pPtr(nullptr) { }
 	// Construct from raw pointer
 	explicit FUniquePtr(T* p) : m_pPtr(p) { F_ASSERT(p != nullptr); }
 	// Copy constructor
