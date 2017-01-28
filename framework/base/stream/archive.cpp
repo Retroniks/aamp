@@ -113,7 +113,7 @@ FUniquePtr<FReader> FArchiveReader::GetFile(int iFile)
 
 	mz_zip_archive_file_stat Stat;
 	if (!mz_zip_reader_file_stat(m_pArchive, iFile, &Stat))
-		return false;
+		return nullptr;
 
 	size_t Size;
 	void* pData = mz_zip_reader_extract_to_heap(m_pArchive, iFile, &Size, 0);
