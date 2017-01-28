@@ -41,6 +41,7 @@ void FGpuThread::Create()
 void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCommandBufferDesc)
 {
 	F_ASSERT(!IsTerminating());
+	F_ASSERT(pContext && pCommandBufferDesc || !pContext && !pCommandBufferDesc);
 
 	LSubmitInfo SubmitInfo;
 	SubmitInfo.m_pContext = pContext;
@@ -126,7 +127,16 @@ void FGpuThread::VirtualEntry()
 		if (IsTerminating())
 			break;
 
-		F_ASSERT(SubmitInfo.m_pContext != nullptr && SubmitInfo.m_pCommandBufferDesc != nullptr);
+		// Check for null context which is used for deactivating the active context
+		if (SubmitInfo.m_pContext == nullptr)
+		{
+			if (pActiveContext)
+			{
+				pActiveContext->Deactivate();
+				pActiveContext = nullptr;
+			}
+			continue;
+		}
 
 		// Switch context
 		if (pActiveContext != SubmitInfo.m_pContext)
