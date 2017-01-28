@@ -1,0 +1,150 @@
+// ----------------------------------------------------------------
+// File: archive.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/sdk/miniz/miniz.h>
+#include <framework/base/stream/stream.h>
+#include <framework/base/container/path.h>
+#include "archive.h"
+
+// ----------------------------------------------------------------
+// Class:		FArchiveMemoryReader
+// Description: N/A
+// ----------------------------------------------------------------
+class FArchiveMemoryReader : public FMemoryReader
+{
+public:
+	FArchiveMemoryReader(void* pData, int Size, const char* pFilename)
+		: FMemoryReader(pData, Size, pFilename)
+		, m_pData(pData)
+	{ }
+
+	~FArchiveMemoryReader() { mz_free(m_pData); }
+
+private:
+	void* m_pData;
+};
+
+// ----------------------------------------------------------------
+// Function:	FArchiveReader
+// Description: N/A
+// ----------------------------------------------------------------
+FArchiveReader::FArchiveReader() : m_pArchive(nullptr)
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	~FArchiveReader
+// Description: N/A
+// ----------------------------------------------------------------
+FArchiveReader::~FArchiveReader()
+{
+	Close();
+}
+
+// ----------------------------------------------------------------
+// Function:	Open
+// Description: N/A
+// ----------------------------------------------------------------
+bool FArchiveReader::Open(const FString& Filename)
+{
+	Close();
+
+	m_pArchive = new mz_zip_archive;
+	FMemory::Zero(*m_pArchive);
+
+	if (!mz_zip_reader_init_file(m_pArchive, Filename.GetPtr(), 0))
+	{
+		delete m_pArchive;
+		m_pArchive = nullptr;
+		return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Close
+// Description: N/A
+// ----------------------------------------------------------------
+void FArchiveReader::Close()
+{
+	if (m_pArchive)
+	{
+		mz_zip_reader_end(m_pArchive);
+		delete m_pArchive;
+		m_pArchive = nullptr;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetNumFiles
+// Description: N/A
+// ----------------------------------------------------------------
+int FArchiveReader::GetNumFiles() const
+{
+	F_ASSERT(m_pArchive != nullptr);
+	return mz_zip_reader_get_num_files(m_pArchive);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFilename
+// Description: N/A
+// ----------------------------------------------------------------
+FPath FArchiveReader::GetFilename(int iFile) const
+{
+	F_ASSERT(m_pArchive != nullptr);
+
+	mz_zip_archive_file_stat Stat;
+	F_VERIFY(mz_zip_reader_file_stat(m_pArchive, iFile, &Stat));
+
+	return FPath::ConstructFilename(Stat.m_filename);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFile
+// Description: N/A
+// ----------------------------------------------------------------
+FUniquePtr<FReader> FArchiveReader::GetFile(int iFile)
+{
+	F_ASSERT(m_pArchive != nullptr);
+
+	mz_zip_archive_file_stat Stat;
+	if (!mz_zip_reader_file_stat(m_pArchive, iFile, &Stat))
+		return false;
+
+	size_t Size;
+	void* pData = mz_zip_reader_extract_to_heap(m_pArchive, iFile, &Size, 0);
+
+	if (pData)
+	{
+		FUniquePtr<FReader> Reader;
+		Reader.Reset(new FArchiveMemoryReader(pData, (int)Size, Stat.m_filename));
+		return Reader;
+	}
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFile
+// Description: N/A
+// ----------------------------------------------------------------
+FUniquePtr<FReader> FArchiveReader::GetFile(const FString& Filename)
+{
+	F_ASSERT(m_pArchive != nullptr);
+
+	size_t Size;
+	void* pData = mz_zip_reader_extract_file_to_heap(m_pArchive, Filename.GetPtr(), &Size, 0);
+
+	if (pData)
+	{
+		FUniquePtr<FReader> Reader;
+		Reader.Reset(new FArchiveMemoryReader(pData, (int)Size, Filename.GetPtr()));
+		return Reader;
+	}
+
+	return nullptr;
+}
