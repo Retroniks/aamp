@@ -64,6 +64,8 @@ public:
 
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
+	// Called when a key is pressed which is not considered as text input. Returns true if event is handled
+	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 

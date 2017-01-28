@@ -103,6 +103,17 @@ public:
 
 		return true;
 	}
+
+	virtual bool OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& InputEvent, const FInputEventScanCode& InputScanCode) override
+	{
+		if (InputScanCode.IsPress() && InputScanCode.GetScanCode() == F_INPUT_KEY_RETURN)
+		{
+			InvokeEvent("FDiskBrowser:OnDoubleClick", new FWidgetEvent);
+			return true;
+		}
+
+		return LSuperClass::OnKeyboardScanCode(InputState, InputEvent, InputScanCode);
+	}
 };
 
 // ----------------------------------------------------------------
@@ -151,6 +162,31 @@ bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 	m_EventHandler.Register("FDiskBrowser:OnSetDrive", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSetDrive>(this));
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnKeyboardScanCode
+// Description: N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& InputEvent, const FInputEventScanCode& InputScanCode)
+{
+	if (InputScanCode.IsPress())
+	{
+		switch (InputScanCode.GetScanCode())
+		{
+		case F_INPUT_KEY_UP:
+		case F_INPUT_KEY_DOWN:
+			if (m_pFileListWidget->GetNumListItems() > 0)
+			{
+				// Select first
+				FSharedPtr<FSelectableWidget> ListItem = m_pFileListWidget->GetListItem(0);
+				ListItem->Select(F_WIDGET_SELECT_MODE_SET);
+			}
+			return true;
+		}
+	}
+
+	return LSuperClass::OnKeyboardScanCode(InputState, InputEvent, InputScanCode);
 }
 
 // ----------------------------------------------------------------
