@@ -34,7 +34,6 @@ public:
 	// Return pointer
 	T* GetPtr() const { return m_pPtr; }
 
-	// Operators
 	F_INLINE T& operator * () { return *m_pPtr; }
 	F_INLINE T* operator -> () { return m_pPtr; }
 	F_INLINE const T* operator -> () const { return m_pPtr; }
@@ -81,9 +80,7 @@ void FUniquePtr<T, TDeleter>::Reset(T* p)
 template <typename T, typename TDeleter>
 T* FUniquePtr<T, TDeleter>::Release()
 {
-	T* pPtr = m_pPtr;
-	m_pPtr = nullptr;
-	return pPtr;
+	return FExchange(m_pPtr, nullptr);
 }
 
 // ----------------------------------------------------------------
