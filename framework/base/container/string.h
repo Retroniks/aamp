@@ -61,10 +61,12 @@ public:
 	static void Copy(char* pDest, const char* pSrc, int BufferSize);
 	// Concatenate c-string pStc to pDest
 	static void Concat(char* pDest, const char* pSrc, int BufferSize);
-	// Returns the position of the specified character if found, otherwise F_STRING_INVALID_POSITION
+	// Finds the position of the specified character, returns F_STRING_INVALID_POSITION if not found
 	static int Find(const char* pStr, char ToFind);
-	// Returns the position of the specified sub-string if found, otherwise F_STRING_INVALID_POSITION
+	// Finds the position of the specified sub-string, returns F_STRING_INVALID_POSITION if not found
 	static int Find(const char* pStr, const char* pToFind);
+	// Finds the position of the specified character starting from the end, returns F_STRING_INVALID_POSITION if not found
+	static int FindReverse(const char* pStr, char ToFind);
 	// Returns the length of the string
 	static int Length(const char* pSrc);
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)

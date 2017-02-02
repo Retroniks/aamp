@@ -212,6 +212,20 @@ int FStringTools::Find(const char* pStr, const char* pToFind)
 }
 
 // ----------------------------------------------------------------
+// Function:	FindReverse
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::FindReverse(const char* pStr, char ToFind)
+{
+	const char* pRes = strrchr(pStr, ToFind);
+
+	if (pRes)
+		return int(pRes - pStr);
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
 // Function:	Length
 // Description: N/A
 // ----------------------------------------------------------------

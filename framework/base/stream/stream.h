@@ -39,8 +39,6 @@ public:
 	virtual fint GetSize() const pure;
 	// Position in the stream
 	virtual fint GetPosition() const pure;
-	// Hash of the source filename or similar
-	virtual uint32 GetSourceHash() const { return 0; }
 	// Hash of the extension of the source filename
 	virtual uint32 GetFormatHash() const { return 0; }
 	// Source filename for debugging purposes
@@ -72,6 +70,9 @@ public:
 	friend FReader& operator >> (FReader& s, uint16& v) { F_VERIFY(s.ReadLE(v)); return s; }
 	friend FReader& operator >> (FReader& s, uint32& v) { F_VERIFY(s.ReadLE(v)); return s; }
 	friend FReader& operator >> (FReader& s, uint64& v) { F_VERIFY(s.ReadLE(v)); return s; }
+
+protected:
+	static uint32 GetFormatFromFilename(const char* pFilename);
 };
 
 // ----------------------------------------------------------------
@@ -210,7 +211,6 @@ public:
 	virtual bool IsReady() const override { return m_pSource->IsReady(); }
 	virtual fint GetSize() const override { return m_pSource->GetSize(); }
 	virtual fint GetPosition() const override { return m_pSource->GetPosition(); }
-	virtual uint32 GetSourceHash() const override { return m_pSource->GetSourceHash(); }
 	virtual uint32 GetFormatHash() const override { return m_pSource->GetFormatHash(); }
 	virtual FStaticString GetDebugName() const override { return m_pSource->GetDebugName(); }
 
@@ -375,13 +375,11 @@ public:
 	virtual bool IsReady() const override { return m_pData != nullptr && m_Size > 0; }
 	virtual fint GetSize() const override { return m_Size; }
 	virtual fint GetPosition() const override { return m_Position; }
-	virtual uint32 GetSourceHash() const override { return m_SourceHash; }
 	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
 
 private:
 	const uint8* m_pData;
 	fint m_Size;
 	fint m_Position;
-	uint32 m_SourceHash;
 	uint32 m_FormatHash;
 };

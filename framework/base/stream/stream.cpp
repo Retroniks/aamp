@@ -25,6 +25,22 @@ bool FReader::IsEOF() const
 	return GetPosition() >= GetSize();
 }
 
+// ----------------------------------------------------------------
+// Function:	GetFormatFromFilename
+// Description: N/A
+// ----------------------------------------------------------------
+uint32 FReader::GetFormatFromFilename(const char* pFilename)
+{
+	const int ExtensionPosition = FStringTools::FindReverse(pFilename, '.');
+	if (ExtensionPosition == -1)
+		return F_HASH32_EMPTYSTRING;
+
+	FString Extension = pFilename + ExtensionPosition + 1;
+	Extension.MakeLowerCase();
+
+	return FHash32(Extension);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FWriter
 //
@@ -437,13 +453,7 @@ FMemoryReader::FMemoryReader(const FMemoryWriter& Writer, const char* pFilename)
 	m_Size = Writer.GetSize();
 	m_pData = Writer.GetPtr();
 	m_Position = 0;
-	m_SourceHash = FHash32(pFilename);
-
-	int Pos = FStringTools::Find(pFilename, '.');
-	if (Pos != -1)
-		m_FormatHash = FHash32(pFilename+Pos);
-	else
-		m_FormatHash = FHash32("");
+	m_FormatHash = GetFormatFromFilename(pFilename);
 }
 
 // ----------------------------------------------------------------
@@ -455,13 +465,7 @@ FMemoryReader::FMemoryReader(const void* pData, int Size, const char* pFilename)
 	m_Size = Size;
 	m_pData = (const uint8*)pData;
 	m_Position = 0;
-	m_SourceHash = FHash32(pFilename);
-
-	int Pos = FStringTools::Find(pFilename, '.');
-	if (Pos != -1)
-		m_FormatHash = FHash32(pFilename+Pos);
-	else
-		m_FormatHash = FHash32("");
+	m_FormatHash = GetFormatFromFilename(pFilename);
 }
 
 // ----------------------------------------------------------------

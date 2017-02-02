@@ -15,19 +15,6 @@
 #endif
 
 // ----------------------------------------------------------------
-// Function:	GetFormatFromFilename
-// Description: N/A
-// ----------------------------------------------------------------
-static const char* GetFormatFromFilename(const FString& Filename)
-{
-	int Pos = Filename.FindReverse('.');
-	if (Pos == -1)
-		return "";
-
-	return Filename.GetPtr() + Pos + 1;
-}
-
-// ----------------------------------------------------------------
 // Function:	FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
@@ -39,7 +26,7 @@ FFileReader::FFileReader() : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0)
 // Function:	FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
-FFileReader::FFileReader(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_FormatHash(0)
 {
 	Open(pFilename);
 }
@@ -48,7 +35,7 @@ FFileReader::FFileReader(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE)
 // Function:	FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
-FFileReader::FFileReader(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_FormatHash(0)
 {
 	Open(Filename);
 }
@@ -75,8 +62,7 @@ bool FFileReader::Open(const FString& Filename)
 	Source.MakeLowerCase();
 
 	m_Filename = Filename;
-	m_SourceHash = FHash32(Source);
-	m_FormatHash = FHash32(GetFormatFromFilename(Source));
+	m_FormatHash = GetFormatFromFilename(Filename.GetPtr());
 
 	// Open file
 	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::LOpenMode::READ);
@@ -226,7 +212,7 @@ bool FFileWriter::Open(const FString& Filename)
 	Close();
 
 	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::LOpenMode::WRITE);
-	
+
 	return m_hFile != F_FILE_INVALID_HANDLE;
 }
 

@@ -10,8 +10,6 @@
 #include "stream.h"
 #include "string.h"
 
-class FString;
-
 // ----------------------------------------------------------------
 // Class:		FFileReader
 // Description: N/A
@@ -35,14 +33,12 @@ public:
 	virtual bool IsReady() const override { return m_hFile != F_FILE_INVALID_HANDLE; }
 	virtual fint GetSize() const override { return m_Size; }
 	virtual fint GetPosition() const override;
-	virtual uint32 GetSourceHash() const override { return m_SourceHash; }
 	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
 	virtual FStaticString GetDebugName() const override { return m_Filename.GetPtr(); }
 
 private:
 	FFileHandle m_hFile;
 	fint m_Size;
-	uint32 m_SourceHash;
 	uint32 m_FormatHash;
 	FString m_Filename;
 };
