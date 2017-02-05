@@ -8,8 +8,6 @@
 
 #include <framework/base/container/string.h>
 
-class FString;
-
 // ----------------------------------------------------------------
 // Class:		FPath
 // Description: Represents a path to a file or directory
