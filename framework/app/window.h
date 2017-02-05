@@ -44,9 +44,9 @@ struct FWindowInfo
 	FWindowInfo()
 	{
 		m_Caption = "Window";
-		m_Width = 1280;
-		m_Height = 720;
+		m_Size = ivec2(1280, 720);
 		m_bHidden = false;
+		m_bCentered = true;
 		m_bResizeable = false;
 		m_bResizeContent = false;
 	}
@@ -54,17 +54,19 @@ struct FWindowInfo
 	// Window caption
 	FString m_Caption;
 
-	// Window width
-	int m_Width;
-	// Window height
-	int m_Height;
+	// Window position
+	ivec2 m_Position;
+	// Window size
+	ivec2 m_Size;
 
+	// Window is created as hidden
+	bool m_bHidden;
+	// Window is centered
+	bool m_bCentered;
 	// Window is resizable
 	bool m_bResizeable;
 	// Attempt to render window content during resize, might not work on all platforms
 	bool m_bResizeContent;
-	// Window is created as hidden
-	bool m_bHidden;
 
 	// GPU context info
 	FWindowGpuContextInfo m_GpuContextInfo;

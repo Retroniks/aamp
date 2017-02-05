@@ -125,7 +125,14 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 
 	// Create window
 	m_bResizeContent = Info.m_bResizeContent;
-	m_pSDLWindow = SDL_CreateWindow(Info.m_Caption.GetPtr(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Info.m_Width, Info.m_Height, Flags);
+	m_pSDLWindow = SDL_CreateWindow(
+		Info.m_Caption.GetPtr(),
+		Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.x,
+		Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.y,
+		Info.m_Size.x,
+		Info.m_Size.y,
+		Flags
+	);
 
 	SDL_SetWindowData(m_pSDLWindow, "FWindow", this);
 
