@@ -53,11 +53,11 @@ bool FArchiveReader::Open(const FString& Filename)
 	Close();
 
 	m_pArchive = new mz_zip_archive;
-	FMemory::Zero(*m_pArchive);
+	FMemory::Zero(*(mz_zip_archive*)m_pArchive);
 
-	if (!mz_zip_reader_init_file(m_pArchive, Filename.GetPtr(), 0))
+	if (!mz_zip_reader_init_file((mz_zip_archive*)m_pArchive, Filename.GetPtr(), 0, 0, 0))
 	{
-		delete m_pArchive;
+		delete (mz_zip_archive*)m_pArchive;
 		m_pArchive = nullptr;
 		return false;
 	}
@@ -73,7 +73,7 @@ void FArchiveReader::Close()
 {
 	if (m_pArchive)
 	{
-		mz_zip_reader_end(m_pArchive);
+		mz_zip_reader_end((mz_zip_archive*)m_pArchive);
 		delete m_pArchive;
 		m_pArchive = nullptr;
 	}
@@ -86,7 +86,7 @@ void FArchiveReader::Close()
 int FArchiveReader::GetNumFiles() const
 {
 	F_ASSERT(m_pArchive != nullptr);
-	return mz_zip_reader_get_num_files(m_pArchive);
+	return mz_zip_get_num_files((mz_zip_archive*)m_pArchive);
 }
 
 // ----------------------------------------------------------------
@@ -98,7 +98,7 @@ FPath FArchiveReader::GetFilename(int iFile) const
 	F_ASSERT(m_pArchive != nullptr);
 
 	mz_zip_archive_file_stat Stat;
-	F_VERIFY(mz_zip_reader_file_stat(m_pArchive, iFile, &Stat));
+	F_VERIFY(mz_zip_file_stat((mz_zip_archive*)m_pArchive, iFile, &Stat));
 
 	return FPath::ConstructFilename(Stat.m_filename);
 }
@@ -112,11 +112,11 @@ FUniquePtr<FReader> FArchiveReader::GetFile(int iFile)
 	F_ASSERT(m_pArchive != nullptr);
 
 	mz_zip_archive_file_stat Stat;
-	if (!mz_zip_reader_file_stat(m_pArchive, iFile, &Stat))
+	if (!mz_zip_file_stat((mz_zip_archive*)m_pArchive, iFile, &Stat))
 		return nullptr;
 
 	size_t Size;
-	void* pData = mz_zip_reader_extract_to_heap(m_pArchive, iFile, &Size, 0);
+	void* pData = mz_zip_extract_to_heap((mz_zip_archive*)m_pArchive, iFile, &Size, 0);
 
 	if (pData)
 	{
@@ -137,7 +137,7 @@ FUniquePtr<FReader> FArchiveReader::GetFile(const FString& Filename)
 	F_ASSERT(m_pArchive != nullptr);
 
 	size_t Size;
-	void* pData = mz_zip_reader_extract_file_to_heap(m_pArchive, Filename.GetPtr(), &Size, 0);
+	void* pData = mz_zip_extract_file_to_heap((mz_zip_archive*)m_pArchive, Filename.GetPtr(), &Size, 0);
 
 	if (pData)
 	{

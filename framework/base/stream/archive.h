@@ -40,5 +40,5 @@ public:
 	FUniquePtr<FReader> GetFile(const FString& Filename);
 
 private:
-	struct mz_zip_archive_tag* m_pArchive;
+	void* m_pArchive;
 };
