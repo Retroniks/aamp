@@ -74,7 +74,7 @@ void FArchiveReader::Close()
 	if (m_pArchive)
 	{
 		mz_zip_reader_end((mz_zip_archive*)m_pArchive);
-		delete m_pArchive;
+		delete (mz_zip_archive*)m_pArchive;
 		m_pArchive = nullptr;
 	}
 }
