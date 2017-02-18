@@ -183,6 +183,8 @@ bool FDiskBrowser::OnKeyboardScanCode(const FInputState& InputState, const FInpu
 				ListItem->Select(F_WIDGET_SELECT_MODE_SET);
 			}
 			return true;
+		default:
+			break;
 		}
 	}
 
