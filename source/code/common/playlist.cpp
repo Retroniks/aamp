@@ -29,7 +29,6 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 		FHash32("zip")
 	};
 
-	const int nSupported = F_STATICARRAYLENGTH(aSupported) - bIncludeArchive;
 	const uint32 FileExtHash = FHash32(Path.GetFileExtension().GetLowerCase());
 
 	for (int i = F_STATICARRAYLENGTH(aSupported); i--;)
