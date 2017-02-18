@@ -74,7 +74,6 @@ public:
 	void UpdatePlayerState();
 	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
 
-	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
 
 	const FModuleFlowState& GetFlowState() const { return m_FlowState; }

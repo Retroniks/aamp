@@ -6,6 +6,7 @@
 
 #include <framework/base/stream/file.h>
 #include <framework/base/system/system.h>
+#include <framework/base/stream/archive.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/ui/ui.h>
@@ -129,6 +130,42 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		ASongReaderUtil
+// Description: N/A
+// ----------------------------------------------------------------
+class ASongReaderUtil
+{
+public:
+	FUniquePtr<FReader> Open(const FPath& SongPath)
+	{
+		FUniquePtr<FReader> Reader(new FBlockFileReader(SongPath));
+
+		if (!Reader->IsReady())
+		{
+			Reader.Reset();
+
+			// Check for zip file
+			const int Position = SongPath.GetString().FindCaseInsensitive(".zip/");
+			if (Position > 0)
+			{
+				const FString ZipPath = SongPath.GetString().GetSubstring(0, Position + 4);
+
+				if (m_ArchiveReader.Open(ZipPath))
+				{
+					const FString SongName = SongPath.GetString().GetSubstring(Position + 5);
+					Reader = m_ArchiveReader.GetFile(SongName);
+				}
+			}
+		}
+
+		return Reader;
+	}
+
+private:
+	FArchiveReader m_ArchiveReader;
+};
+
+// ----------------------------------------------------------------
 // Function:	AMainFrame
 // Description: N/A
 // ----------------------------------------------------------------
@@ -148,6 +185,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenStarred>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:WriteZip", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_WriteZip>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
@@ -163,6 +201,8 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
 	m_EventHandler.Register("MainFrame:DropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_DropFile>(this), true);
 	m_EventHandler.Register("MainFrame:ChangeVolume", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangeVolume>(this));
+
+	m_Playlist.SetNumFilterLevels(nDirectoresInPlaylist);
 }
 
 // ----------------------------------------------------------------
@@ -270,6 +310,17 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 		case F_INPUT_KEY_SPACE:
 			Pause();
 			break;
+		case F_INPUT_KEY_UP:
+		case F_INPUT_KEY_DOWN:
+			if (!m_PlaylistSelectionGroup->GetFirstSelected() && m_PlaylistWidget->GetNumListItems() > 0)
+			{
+				// Select first
+				FSharedPtr<FSelectableWidget> ListItem = m_PlaylistWidget->GetListItem(0);
+				ListItem->Select(F_WIDGET_SELECT_MODE_SET);
+			}
+			else if (m_PlaylistSelectionGroup->GetFirstSelected())
+				GetUserInterface()->SetFocusedWidget(m_PlaylistSelectionGroup->GetFirstSelected());
+			return true;
 		default:
 			break;
 		}
@@ -379,7 +430,7 @@ void AMainFrame::RefreshSongWidgets()
 
 	AddDetail("Directory", m_LastSongPath.GetDirectories().GetPtr());
 	AddDetail("Filename", m_LastSongPath.GetFilename().GetPtr());
-	AddDetail("Size", FStringTools::FormatSizeAutomatic(FFileSystem::FileSize(m_LastSongPath)));
+	AddDetail("Size", FStringTools::FormatSizeAutomatic(m_LastSongSize));
 	AddDetail("Date", FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED));
 	AddDetail("Format", m_Info.m_Format);
 	AddDetail("Module Name", m_Info.m_Name);
@@ -421,7 +472,9 @@ void AMainFrame::RefreshPlaylistWidget()
 
 	for (int i = 0; i < nSongs; i++)
 	{
-		FPath Filename = m_Playlist.GetSong(i).GetFilename();
+		const FPath& Path = m_Playlist.GetSong(i);
+
+		FPath Filename = Path.GetTail(nDirectoresInPlaylist);
 		Filename.MakeLowerCase();
 
 		FString Extension = Filename.GetFileExtension();
@@ -606,10 +659,14 @@ void AMainFrame::Play(bool bScrollTo)
 	const int iPlaying = m_Playlist.GetPlaying();
 
 	m_LastSongPath = m_Playlist.GetSong(iPlaying);
+	m_LastSongSize = 0;
 
-	FBlockFileReader Reader(m_LastSongPath);
-	if (m_Song.Load(Reader, ModulePreferences, &m_Info))
+	ASongReaderUtil SongReaderUtil;
+	FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_LastSongPath);
+
+	if (Reader && m_Song.Load(*Reader, ModulePreferences, &m_Info))
 	{
+		m_LastSongSize = Reader->GetSize();
 		m_pPlayer->Play(&m_Song, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
 		m_pAudioDriver->Start();
 		m_bPlaying = true;
@@ -751,6 +808,7 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 	Parameters.m_ListFileTypes.PushBack(".mtm");
 	Parameters.m_ListFileTypes.PushBack(".s3m");
 	Parameters.m_ListFileTypes.PushBack(".xm");
+	Parameters.m_ListFileTypes.PushBack(".zip");
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
@@ -774,11 +832,6 @@ bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FShared
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
-	Parameters.m_ListFileTypes.PushBack(".m3u");
-	Parameters.m_ListFileTypes.PushBack(".mod");
-	Parameters.m_ListFileTypes.PushBack(".mtm");
-	Parameters.m_ListFileTypes.PushBack(".s3m");
-	Parameters.m_ListFileTypes.PushBack(".xm");
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
@@ -811,9 +864,11 @@ bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FW
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
+	const char* pCaption = "Save As";
+
 	if (m_Playlist.IsEmpty())
 	{
-		ShowMessage("Save As", "Playlist is empty");
+		ShowMessage(pCaption, "Playlist is empty");
 		return true;
 	}
 
@@ -830,12 +885,16 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 	{
 		if (Result.m_Path.IsFilePath())
 		{
-			Result.m_Path.SetFileExtension("m3u");
-			if (!m_Playlist.Save(Result.m_Path))
-				ShowMessage("Save As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
+			return true;
 		}
-		else
-			ShowMessage("Save As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+
+		Result.m_Path.SetFileExtension("m3u");
+		if (!m_Playlist.Save(Result.m_Path))
+		{
+			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Result.m_Path.GetPtr()));
+			return true;
+		}
 	}
 
 	return true;
@@ -847,9 +906,11 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
+	const char* pCaption = "Save Filtered As";
+
 	if (m_Playlist.IsEmpty())
 	{
-		ShowMessage("Save Filtered As", "Playlist is empty");
+		ShowMessage(pCaption, "Playlist is empty");
 		return true;
 	}
 
@@ -866,12 +927,87 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 	{
 		if (Result.m_Path.IsFilePath())
 		{
-			Result.m_Path.SetFileExtension("m3u");
-			if (!m_Playlist.SaveFiltered(Result.m_Path))
-				ShowMessage("Save Filtered As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
+			return true;
 		}
-		else
-			ShowMessage("Save Filtered As", FStringFormat("Failed saving playlist to %s", Result.m_Path.GetPtr()));
+
+		Result.m_Path.SetFileExtension("m3u");
+		if (!m_Playlist.SaveFiltered(Result.m_Path))
+		{
+			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Result.m_Path.GetPtr()));
+			return true;
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_WriteZip
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	const char* pCaption = "Write Zip";
+
+	if (m_Playlist.IsEmpty())
+	{
+		ShowMessage(pCaption, "Playlist is empty");
+		return true;
+	}
+
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
+
+	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_ListFileTypes.PushBack(".zip");
+
+	// Open dialog
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
+	{
+		if (!Result.m_Path.IsFilePath())
+		{
+			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
+			return true;
+		}
+
+		Result.m_Path.SetFileExtension("zip");
+
+		FArchiveWriter ArchiveWriter;
+		if (!ArchiveWriter.Open(Result.m_Path))
+		{
+			ShowMessage(pCaption, FStringFormat("Failed writing zip to %s", Result.m_Path.GetPtr()));
+			return true;
+		}
+
+		OpenPopup(FStringFormat("Writing %s", Result.m_Path.GetPtr()));
+
+		FMemoryWriter MemoryWriter;
+		ASongReaderUtil SongReaderUtil;
+
+		int nAdded = 0;
+		int nFailed = 0;
+
+		for (int i = 0; i < m_Playlist.GetNum(); i++)
+		{
+			const FPath& Song = m_Playlist.GetSong(i);
+			const auto& SongReader = SongReaderUtil.Open(Song);
+
+			MemoryWriter.Clear();
+			MemoryWriter << SongReader.GetPtr();
+
+			if (SongReader && ArchiveWriter.AddFile(Song.GetFilename(), MemoryWriter.GetPtr(), MemoryWriter.GetSize()))
+				nAdded++;
+			else
+				nFailed++;
+		}
+
+		ArchiveWriter.Close();
+
+		ClosePopup();
+		ShowMessage(pCaption, FStringFormat("%s\n%i files added\n%i files failed", Result.m_Path.GetPtr(), nAdded, nFailed));
 	}
 
 	return true;

@@ -4,8 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/hash/hash.h>
 #include <framework/base/random/random.h>
 #include <framework/base/stream/file.h>
+#include <framework/base/stream/archive.h>
 #include <framework/base/stream/streamutil.h>
 #include <framework/base/system/filesystem.h>
 #include "playlist.h"
@@ -14,13 +16,29 @@
 const FPath AAMP_STARRED_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("starred.m3u");
 
 // ----------------------------------------------------------------
-// Function:	IsSupportedFile
+// Function:	IsSupportedFormat
 // Description: N/A
 // ----------------------------------------------------------------
-static bool IsSupportedFile(const FPath& Path)
+static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 {
-	const FString FileExt = Path.GetFileExtension().GetLowerCase();
-	return FileExt == "xm" || FileExt == "s3m" || FileExt == "mtm" || FileExt == "mod";
+	const uint32 aSupported[] = {
+		FHash32("xm"),
+		FHash32("s3m"),
+		FHash32("mtm"),
+		FHash32("mod"),
+		FHash32("zip")
+	};
+
+	const int nSupported = F_STATICARRAYLENGTH(aSupported) - bIncludeArchive;
+	const uint32 FileExtHash = FHash32(Path.GetFileExtension().GetLowerCase());
+
+	for (int i = F_STATICARRAYLENGTH(aSupported); i--;)
+	{
+		if (FileExtHash == aSupported[i])
+			return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -34,7 +52,7 @@ public:
 
 	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override
 	{
-		if (IsSupportedFile(Name))
+		if (IsSupportedFormat(Name, true))
 			FFileCollectWalker::OnWalkFile(ParentDirectory, Name);
 	}
 };
@@ -43,7 +61,7 @@ public:
 // Function:	APlaylist
 // Description: N/A
 // ----------------------------------------------------------------
-APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1)
+APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLevels(0)
 {
 	m_WorkingDirectory = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
 
@@ -97,8 +115,32 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 		Path.MakeLowerCase();
 #endif
 
-		m_Order.PushBack(m_Order.GetNum());
-		m_Songs.PushBack(Path);
+		if (Path.GetFileExtension() == "zip")
+		{
+			FArchiveReader ArchiveReader;
+			if (ArchiveReader.Open(Path))
+			{
+				const int nFiles = ArchiveReader.GetNumFiles();
+				for (int i = 0; i < nFiles; i++)
+				{
+					FPath Filename = ArchiveReader.GetFilename(i);
+#ifdef F_PLATFORM_WINDOWS
+					Filename.MakeLowerCase();
+#endif
+
+					if (IsSupportedFormat(Filename, false))
+					{
+						m_Order.PushBack(m_Order.GetNum());
+						m_Songs.PushBack(FPath::ConstructDirectory(Path) + Filename);
+					}
+				}
+			}
+		}
+		else
+		{
+			m_Order.PushBack(m_Order.GetNum());
+			m_Songs.PushBack(Path);
+		}
 	}
 
 	Filter(m_LastFilter);
@@ -123,7 +165,7 @@ void APlaylist::LoadM3U(const FString& Filename)
 			Line.RemoveAll('"');
 
 			const FPath Song = FPath::ConstructFilename(Line);
-			if (IsSupportedFile(Song))
+			if (IsSupportedFormat(Song, true))
 				Songs.PushBack(Song);
 		}
 
@@ -240,7 +282,10 @@ void APlaylist::Filter(const FString& Filter)
 		if (Keywords.IsNonEmpty())
 		{
 			const FString& Path = m_Songs[iSong].m_Path.GetString();
-			const int iStart = Path.FindReverse('/') + 1;
+			int iStart = Path.GetLength();
+			int nLevels = m_nFilterLevels;
+			while (iStart > 0 && nLevels-- >= 0)
+				iStart = Path.FindReverse('/', iStart - 1);
 
 			for (const FString& Keyword : Keywords)
 			{
@@ -399,6 +444,11 @@ void APlaylist::ReadStarredSongs()
 		while (!File.IsEOF())
 		{
 			FStreamUtil::ReadLine(File, Line);
+
+#ifdef F_PLATFORM_WINDOWS
+			Line.MakeLowerCase();
+#endif
+
 			m_StarredSongs.Insert(FPath::ConstructFilename(Line));
 		}
 	}

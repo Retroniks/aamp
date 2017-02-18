@@ -125,11 +125,15 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	ApplyPreferences();
 
 	// Create main window
+	const ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
+	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWPOSITION", ivec2(-1, -1));
+
 	FWindowInfo MainWindowInfo;
-	MainWindowInfo.m_Width = 900;
-	MainWindowInfo.m_Height = 400;
-	MainWindowInfo.m_Caption = "aamp GUI";
+	MainWindowInfo.m_Size = WindowSize;
+	MainWindowInfo.m_Position = WindowPosition;
+	MainWindowInfo.m_Caption = "aamp " AAMP_VERSION;
 	MainWindowInfo.m_bHidden = true;
+	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	MainWindowInfo.m_bResizeable = true;
 	MainWindowInfo.m_bResizeContent = true;
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGLDrv";
@@ -164,6 +168,11 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 void AModulePlayerGUIApp::Finalize()
 {
 	LSuperClass::Finalize();
+
+	m_Preferences.SetPropertyValue("WINDOWSIZE", m_MainWindow->GetSize());
+	m_Preferences.SetPropertyValue("WINDOWPOSITION", m_MainWindow->GetPosition());
+
+	SavePreferences();
 
 	if (m_Player)
 		m_Player->Stop();
@@ -258,8 +267,17 @@ void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // Function:	OnExposed
 // Description: N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnExposed(FWindow*)
+void AModulePlayerGUIApp::OnExposed(FWindow* pWindow)
 {
+	// Intel driver workaround
+#ifdef AAMP_USE_GPU_THREAD
+	m_GpuThread.Submit(nullptr, nullptr);
+#else
+	pWindow->GetGpuContext()->Deactivate();
+	pWindow->GetGpuContext()->Activate();
+#endif
+
+	// Repaint user interface
 	m_UserInterface->RepaintAll();
 }
 

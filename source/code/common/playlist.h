@@ -60,6 +60,7 @@ public:
 	bool SetPreviousPlaying();
 	bool SetPlaying(int iOrder);
 	void SetSelected(int iOrder);
+	void SetNumFilterLevels(int n) { m_nFilterLevels = n; }
 
 	int GetPlaying() const { return m_FilteredOrder.Find(m_iPlayingSong); }
 	int GetSelected() const { return m_iSelectedOrder; }
@@ -85,4 +86,5 @@ private:
 
 	int m_iPlayingSong;
 	int m_iSelectedOrder;
+	int m_nFilterLevels;
 };

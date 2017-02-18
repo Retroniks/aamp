@@ -20,7 +20,6 @@ class FPopupWindow;
 class FWidget_Brush;
 class FSelectableWidgetGroup;
 class AChannelView;
-class AFilterTextBox;
 class APlaylistSongWidget;
 class AModulePlayerGUIApp;
 
@@ -79,6 +78,7 @@ private:
 	bool Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveFilteredAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_WriteZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
@@ -123,8 +123,11 @@ private:
 
 	FPath m_LastSongPath;
 	FPath m_LastOpenPath;
+	fint m_LastSongSize;
 
 	bool m_bPlaying;
 	bool m_bPaused;
 	bool m_bStarred;
+
+	const int nDirectoresInPlaylist = 1;
 };

@@ -20,6 +20,7 @@
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
 #include <framework/terminal/terminalutil.h>
+#include "../common/common.h"
 #include "../common/playlist.h"
 
 F_CLASS_LINK(FAudioDriver_PortAudio);
@@ -29,16 +30,6 @@ F_CLASS_LINK(FAudioDriver_PortAudio);
 #else
 	F_CLASS_LINK(FInputDriver_NixConsole);
 #endif
-
-#ifdef F_CPU_FEATURE_64BIT
-#	define AAMP_ARCH "x86-64"
-#else
-#	define AAMP_ARCH "x86"
-#endif
-
-#define AAMP_VERSION "version 2.alpha, " AAMP_ARCH
-#define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
-#define AAMP_DATE __DATE__ " " __TIME__
 
 #ifdef F_DEBUG
 	const int LogSuppressFlags = 0;
@@ -970,7 +961,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 
 					if (rChannel.m_bPlaying)
 					{
-						Log += FStringFormat(" | CH:%.2i I:%i S:%i V:%.2X P:%.2X R:%i T:%i",
+						Log += FStringFormat(" | CH:%.2i I:%i S:%i VL:%.2X VR:%.2X R:%i T:%i",
 							iChannel,
 							rChannel.m_iInstrument,
 							rChannel.m_iSample,

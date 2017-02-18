@@ -141,23 +141,11 @@ void AChannelView::UpdatePlayerState()
 		m_pPlayer->Unlock();
 
 		if (m_bPlaying)
-		{
 			m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
 
-			if (!bWasPlaying)
-				Rearrange();
-		}
+		if (m_bPlaying != bWasPlaying)
+			Repaint();
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	Arrange
-// Description: N/A
-// ----------------------------------------------------------------
-void AChannelView::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
-{
-	if (m_bPlaying)
-		LSuperClass::Arrange(pStyleSheet, pTextProcessor);
 }
 
 // ----------------------------------------------------------------
@@ -166,8 +154,10 @@ void AChannelView::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // ----------------------------------------------------------------
 void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	if (m_pPlayer == nullptr)
+	if (!m_bPlaying)
 		return;
+
+	F_ASSERT(m_pPlayer != nullptr);
 
 	const FColor32& ColorRow = pStyleSheet->GetColor("ROW");
 	const FColor32& ColorRowLight = pStyleSheet->GetColor("ROWLIGHT");
@@ -197,66 +187,6 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 			break;
 	}
 
-	// Paint text
-	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-
-	for (int iChannel = -1; iChannel < nChannels; iChannel++)
-	{
-		FCanvasRect TextRect = ChannelRect;
-		TextRect.TranslateTop(FontSize * 2 - 1);
-
-		const FModuleFlowState& FlowState = m_FlowState;
-		const int nVisibleRows = TextRect.GetHeight() /	FontSize;
-		const int PlayingRow = FlowState.GetLastRow();
-		const int StartRow = PlayingRow - nVisibleRows/2;
-		const int EndRow = PlayingRow + nVisibleRows/2;
-		const int nRows = m_PatternVis.GetNumRows();
-
-		FColor32 TextColor;
-		TextRect.Translate(0, -FontSize * FlowState.GetLastTick() / FlowState.GetSpeed());
-
-		for (int i = StartRow; i < EndRow; i++)
-		{
-			if (i >= 0 && i < nRows)
-			{
-				if (i != PlayingRow)
-				{
-					TextColor = (i & 7) ? ColorRow : ColorRowLight;
-					if (i > PlayingRow)
-						TextColor.SetAlphaI8(128);
-				}
-				else
-					TextColor = ColorRowPlaying;
-
-				if (iChannel != -1)
-				{
-					const int iNote = i * nChannels + iChannel;
-					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-				}
-				else if (i <= 256)
-					pCanvas->PaintText(TextRect, g_aRowStrings[i], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-				else
-					pCanvas->PaintText(TextRect, FStringFormat("%.2X", i), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-			}
-
-			TextRect.Translate(0, FontSize);
-		}
-
-		if (iChannel != -1)
-		{
-			const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
-			const FVoice* pVoice = ChannelInfo.m_pVoice;
-			const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
-
-			TextColor = (bVoicePlaying && (ChannelInfo.m_VolumeL > 0 || ChannelInfo.m_VolumeR > 0)) ? F_COLOR_WHITE : F_COLOR_GREY;
-			pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-		}
-
-		ChannelRect.Translate(ChannelRect.GetWidth(), 0);
-		if (!ChannelRect.Overlaps(Rect))
-			break;
-	}
-
 	// Paint visualization
 	if (m_Visualization)
 	{
@@ -279,6 +209,8 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 					const fp32 RMS = pVoice->GetRMS();
 					aEnvelope[0] = int(FMath::Sqrt(RMS * pVoice->GetVolume(0)) * 128 + 0.5f);
 					aEnvelope[1] = int(FMath::Sqrt(RMS * pVoice->GetVolume(1)) * 128 + 0.5f);
+
+					F_ASSERT((uint)aEnvelope[0] <= 128);
 				}
 
 				rVisInfo.m_aSmoothEnvelope[0] = (rVisInfo.m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
@@ -357,6 +289,67 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 			if (!ChannelRect.Overlaps(Rect))
 				break;
 		}
+	}
+
+
+	// Paint text
+	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
+
+	for (int iChannel = -1; iChannel < nChannels; iChannel++)
+	{
+		FCanvasRect TextRect = ChannelRect;
+		TextRect.TranslateTop(FontSize * 2 - 1);
+
+		const FModuleFlowState& FlowState = m_FlowState;
+		const int nVisibleRows = TextRect.GetHeight() /	FontSize;
+		const int PlayingRow = FlowState.GetLastRow();
+		const int StartRow = PlayingRow - nVisibleRows/2;
+		const int EndRow = PlayingRow + nVisibleRows/2;
+		const int nRows = m_PatternVis.GetNumRows();
+
+		FColor32 TextColor;
+		TextRect.Translate(0, -FontSize * FlowState.GetLastTick() / FlowState.GetSpeed());
+
+		for (int i = StartRow; i < EndRow; i++)
+		{
+			if (i >= 0 && i < nRows)
+			{
+				if (i != PlayingRow)
+				{
+					TextColor = (i & 7) ? ColorRow : ColorRowLight;
+					if (i > PlayingRow)
+						TextColor.SetAlphaI8(128);
+				}
+				else
+					TextColor = ColorRowPlaying;
+
+				if (iChannel != -1)
+				{
+					const int iNote = i * nChannels + iChannel;
+					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+				}
+				else if (i <= 256)
+					pCanvas->PaintText(TextRect, g_aRowStrings[i], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+				else
+					pCanvas->PaintText(TextRect, FStringFormat("%.2X", i), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+			}
+
+			TextRect.Translate(0, FontSize);
+		}
+
+		if (iChannel != -1)
+		{
+			const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
+			const FVoice* pVoice = ChannelInfo.m_pVoice;
+			const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
+
+			TextColor = (bVoicePlaying && (ChannelInfo.m_VolumeL > 0 || ChannelInfo.m_VolumeR > 0)) ? F_COLOR_WHITE : F_COLOR_GREY;
+			pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+		}
+
+		ChannelRect.Translate(ChannelRect.GetWidth(), 0);
+		if (!ChannelRect.Overlaps(Rect))
+			break;
 	}
 
 	Repaint();
