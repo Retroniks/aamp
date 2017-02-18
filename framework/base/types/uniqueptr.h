@@ -38,7 +38,8 @@ public:
 	F_INLINE T* operator -> () { return m_pPtr; }
 	F_INLINE const T* operator -> () const { return m_pPtr; }
 	F_INLINE const T& operator * () const { return *m_pPtr; }
-	F_INLINE operator bool () const { return m_pPtr != nullptr; }
+	F_INLINE operator T* () { return m_pPtr; }
+	F_INLINE operator const T* () const { return m_pPtr; }
 	F_INLINE bool operator == (T* pPtr) const { return m_pPtr == pPtr; }
 	F_INLINE bool operator != (T* pPtr) const { return m_pPtr != pPtr; }
 

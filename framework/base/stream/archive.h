@@ -40,5 +40,31 @@ public:
 	FUniquePtr<FReader> GetFile(const FString& Filename);
 
 private:
-	void* m_pArchive;
+	void* m_pArchive = nullptr;
+};
+
+// ----------------------------------------------------------------
+// Class:		FArchiveWriter
+// Description: N/A
+// ----------------------------------------------------------------
+class FArchiveWriter
+{
+	F_DISALLOW_COPY_AND_ASSIGN(FArchiveWriter);
+
+public:
+	FArchiveWriter();
+	~FArchiveWriter();
+
+	// Open archive
+	bool Open(const FString& Filename);
+	// Close archive
+	void Close();
+
+	// Add file to archive
+	bool AddFile(const FString& Filename, const FString& DiskFilename, uint CompressionLevel = 6);
+	// Add file to archive
+	bool AddFile(const FString& Filename, const void* pContents, fint Size, uint CompressionLevel = 6);
+
+private:
+	void* m_pArchive = nullptr;
 };

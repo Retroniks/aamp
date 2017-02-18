@@ -63,14 +63,14 @@ public:
 
 	// Returns just the filename
 	FPath GetFilename() const;
-	// Returns just the tail directory (assumes there is no filename)
-	FPath GetDirectory() const;
 	// Returns all directories in the path
 	FPath GetDirectories() const;
+	// Returns a path from end and n levels up
+	FPath GetTail(int nLevels) const;
 	// Returns file extension
 	FString GetFileExtension() const;
 	// Returns filename with out extension
-	FPath GetFilenameWithoutExtension() const;
+	FString GetFilenameWithoutExtension() const;
 	// Returns the number of directories
 	int GetNumDirectories() const;
 	// Returns a pointer to the internal string representation

@@ -169,6 +169,7 @@ public:
 	friend FWriter& operator << (FWriter& s, uint64 v) { s.WriteLE(v); return s; }
 	friend FWriter& operator << (FWriter& s, const char* v);
 	friend FWriter& operator << (FWriter& s, FReader& s2);
+	friend FWriter& operator << (FWriter& s, FReader* s2) { return s << *s2; }
 };
 
 // ----------------------------------------------------------------

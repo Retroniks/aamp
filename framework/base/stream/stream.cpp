@@ -482,9 +482,9 @@ FMemoryReader::~FMemoryReader()
 // ----------------------------------------------------------------
 fint FMemoryReader::Read(void* pDest, fint nBytes)
 {
-	const fint Left = m_Size - m_Position;
-	if (nBytes > Left)
-		nBytes = Left;
+	const fint nBytesLeft = m_Size - m_Position;
+	if (nBytes > nBytesLeft)
+		nBytes = nBytesLeft;
 
 	FMemory::Copy(pDest, m_pData + m_Position, (int)nBytes);
 	m_Position += nBytes;
@@ -511,7 +511,7 @@ bool FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 			break;
 	}
 
-	return m_Position >= 0 && m_Position < m_Size;
+	return m_Position >= 0 && m_Position <= m_Size;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

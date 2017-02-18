@@ -207,39 +207,50 @@ FPath FPath::GetFilename() const
 	if (IsDirectoryPath())
 		return ConstructFilename("");
 
-	const int i0 = m_Path.FindReverse('/');
-	const int i1 = m_Path.GetLength();
-
-	return m_Path.GetSubstring(i0 + 1, i1);
+	return m_Path.GetSubstring(m_Path.FindReverse('/') + 1);
 }
 
 // ----------------------------------------------------------------
-// Function:	GetDirectory
+// Function:	GetDirectories
 // Description: N/A
 // ----------------------------------------------------------------
-FPath FPath::GetDirectory() const
+FPath FPath::GetDirectories() const
 {
-	F_ASSERT(IsDirectoryPath());
+	int i = m_Path.FindReverse('/');
 
-	const int i0 = m_Path.FindReverse('/', m_Path.GetLength() - 2);
-	const int i1 = m_Path.GetLength();
+	if (i == F_STRING_INVALID_POSITION)
+		return ConstructDirectory("");
 
-	return m_Path.GetSubstring(i0 + 1, i1);
+	return m_Path.GetSubstring(0, i + 1);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetTail
+// Description: N/A
+// ----------------------------------------------------------------
+FPath FPath::GetTail(int nLevels) const
+{
+	int i0 = m_Path.GetLength();
+
+	while (i0 > 0 && nLevels-- >= 0)
+		i0 = m_Path.FindReverse('/', i0 - 1);
+
+	return m_Path.GetSubstring(i0 + 1);
 }
 
 // ----------------------------------------------------------------
 // Function:	GetFilenameWithoutExtension
 // Description: N/A
 // ----------------------------------------------------------------
-FPath FPath::GetFilenameWithoutExtension() const
+FString FPath::GetFilenameWithoutExtension() const
 {
 	if (IsDirectoryPath())
-		return FPath::ConstructFilename("");
+		return "";
 
 	const int i0 = m_Path.FindReverse('/');
 	const int i1 = m_Path.FindReverse('.');
 
-	return FPath::ConstructFilename(m_Path.GetSubstring(i0+1, i1));
+	return m_Path.GetSubstring(i0 + 1, i1);
 }
 
 // ----------------------------------------------------------------
@@ -256,20 +267,6 @@ FString FPath::GetFileExtension() const
 		return "";
 
 	return FString(m_Path.GetPtr() + Pos + 1);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetDirectories
-// Description: N/A
-// ----------------------------------------------------------------
-FPath FPath::GetDirectories() const
-{
-	int i = m_Path.FindReverse('/');
-
-	if (i == F_STRING_INVALID_POSITION)
-		return ConstructDirectory("");
-
-	return m_Path.GetSubstring(0, i+1);
 }
 
 // ----------------------------------------------------------------

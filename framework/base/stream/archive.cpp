@@ -31,7 +31,7 @@ private:
 // Function:	FArchiveReader
 // Description: N/A
 // ----------------------------------------------------------------
-FArchiveReader::FArchiveReader() : m_pArchive(nullptr)
+FArchiveReader::FArchiveReader()
 {
 }
 
@@ -137,14 +137,90 @@ FUniquePtr<FReader> FArchiveReader::GetFile(const FString& Filename)
 	F_ASSERT(m_pArchive != nullptr);
 
 	size_t Size;
-	void* pData = mz_zip_extract_file_to_heap((mz_zip_archive*)m_pArchive, Filename.GetPtr(), &Size, 0);
+	void* pContents = mz_zip_extract_file_to_heap((mz_zip_archive*)m_pArchive, Filename.GetPtr(), &Size, 0);
 
-	if (pData)
+	if (pContents)
 	{
 		FUniquePtr<FReader> Reader;
-		Reader.Reset(new FArchiveMemoryReader(pData, (int)Size, Filename.GetPtr()));
+		Reader.Reset(new FArchiveMemoryReader(pContents, (int)Size, Filename.GetPtr()));
 		return Reader;
 	}
 
 	return nullptr;
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	FArchiveWriter
+// Description: N/A
+// ----------------------------------------------------------------
+FArchiveWriter::FArchiveWriter()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	~FArchiveWriter
+// Description: N/A
+// ----------------------------------------------------------------
+FArchiveWriter::~FArchiveWriter()
+{
+	Close();
+}
+
+// ----------------------------------------------------------------
+// Function:	Open
+// Description: N/A
+// ----------------------------------------------------------------
+bool FArchiveWriter::Open(const FString& Filename)
+{
+	Close();
+
+	m_pArchive = new mz_zip_archive;
+	FMemory::Zero(*(mz_zip_archive*)m_pArchive);
+
+	if (!mz_zip_writer_init_file((mz_zip_archive*)m_pArchive, Filename.GetPtr(), 0, 0))
+	{
+		delete (mz_zip_archive*)m_pArchive;
+		m_pArchive = nullptr;
+		return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Close
+// Description: N/A
+// ----------------------------------------------------------------
+void FArchiveWriter::Close()
+{
+	if (m_pArchive)
+	{
+		mz_zip_writer_finalize_archive((mz_zip_archive*)m_pArchive);
+		mz_zip_writer_end((mz_zip_archive*)m_pArchive);
+		delete (mz_zip_archive*)m_pArchive;
+		m_pArchive = nullptr;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	AddFile
+// Description: N/A
+// ----------------------------------------------------------------
+bool FArchiveWriter::AddFile(const FString& Filename, const FString& DiskFilename, uint CompressionLevel)
+{
+	F_ASSERT(CompressionLevel <= 10);
+	return mz_zip_writer_add_file((mz_zip_archive*)m_pArchive, Filename.GetPtr(), DiskFilename.GetPtr(), "", 0, CompressionLevel | MZ_ZIP_FLAG_WRITE_ZIP64) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	AddFile
+// Description: N/A
+// ----------------------------------------------------------------
+bool FArchiveWriter::AddFile(const FString& Filename, const void* pContents, fint Size, uint CompressionLevel)
+{
+	F_ASSERT(CompressionLevel <= 10);
+	return mz_zip_writer_add_mem((mz_zip_archive*)m_pArchive, Filename.GetPtr(), pContents, Size, CompressionLevel | MZ_ZIP_FLAG_WRITE_ZIP64) != 0;
+
 }

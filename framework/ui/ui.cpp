@@ -433,11 +433,11 @@ bool FUserInterface::LoadLayout(const FString& Filename)
 	if (FPropertyUtil::ParseText(Filename, Properties))
 	{
 		const FPath Path = FPath::ConstructFilename(Filename);
-		const FPath Key = Path.GetFilenameWithoutExtension();
+		const FString Key = Path.GetFilenameWithoutExtension();
 
-		F_ASSERT(!m_Layouts.IsKeyUsed(Key.GetString()));
+		F_ASSERT(!m_Layouts.IsKeyUsed(Key));
 
-		m_Layouts[Key.GetString()] = Properties;
+		m_Layouts[Key] = Properties;
 
 		return true;
 	}
