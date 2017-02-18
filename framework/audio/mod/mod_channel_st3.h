@@ -360,7 +360,7 @@ public:
 		// 0 Volume Optimization
 		if (m_pSong->HasFormatFlag(FLAG_0VOL_OPTIMIZATION))
 		{
-			if (IsPlaying() && GetVolume() == 0 && GetActiveSample()->m_LoopMode != FWaveform::LOOP_NONE)
+			if (IsPlaying() && GetVolume() == 0 && GetActiveSample() && GetActiveSample()->m_LoopMode != FWaveform::LOOP_NONE)
 			{
 				if (m_0VolOptimization++ > 2)
 				{
