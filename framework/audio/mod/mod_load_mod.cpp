@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/stream/stream.h>
+#include <framework/base/io/stream.h>
 #include "mod_channel_ft2.h"
 #include "mod_channel_pt.h"
 #include "mod.h"

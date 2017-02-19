@@ -1,7 +1,7 @@
 #ifndef ENGINE_WAD_H
 #define ENGINE_WAD_H
 
-#include <framework/base/stream/file.h>
+#include <framework/base/io/file.h>
 #include <framework/base/container/map.h>
 #include <framework/base/container/string.h>
 #include "world.h"

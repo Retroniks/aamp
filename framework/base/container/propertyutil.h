@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/base/stream/file.h>
-#include <framework/base/stream/stream.h>
-#include <framework/base/stream/streamutil.h>
+#include <framework/base/io/file.h>
+#include <framework/base/io/stream.h>
+#include <framework/base/io/streamutil.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/string.h>

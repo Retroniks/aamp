@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/stream/stream.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/container/string.h>
 
 // ----------------------------------------------------------------

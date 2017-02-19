@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <framework/base/stream/file.h>
-#include <framework/base/stream/streamutil.h>
+#include <framework/base/io/file.h>
+#include <framework/base/io/streamutil.h>
 #include <framework/base/system/filesystem.h>
 #include <framework/base/container/map.h>
 #include <framework/base/container/path.h>

@@ -7,7 +7,7 @@
 #include <sdk/stb_image/stb_image.h>
 #include <sdk/stb_image/stb_image_write.h>
 #include <framework/base/hash/hash.h>
-#include <framework/base/stream/file.h>
+#include <framework/base/io/file.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/string.h>
 #include <framework/graphics/util/color.h>

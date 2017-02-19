@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <framework/base/stream/stream.h>
 #include <framework/base/class.h>
+#include <framework/base/io/stream.h>
 
 // ----------------------------------------------------------------
 // Class:		FCodec

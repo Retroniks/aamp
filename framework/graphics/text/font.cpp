@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/stream/stream.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/container/string.h>
 #include "font.h"
 

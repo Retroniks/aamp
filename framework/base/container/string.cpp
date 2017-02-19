@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <framework/base/stream/stream.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/time/time.h>
 #include "staticstring.h"
 #include "string.h"

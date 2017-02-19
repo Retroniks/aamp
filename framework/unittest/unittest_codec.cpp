@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/stream/codec.h>
+#include <framework/base/io/codec.h>
 #include <framework/base/random/random.h>
 #include <framework/base/container/array.h>
 #include "unittester.h"

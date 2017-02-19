@@ -6,7 +6,7 @@
 
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/array.h>
-#include <framework/base/stream/stream.h>
+#include <framework/base/io/stream.h>
 #include "mod.h"
 
 // MTM constants

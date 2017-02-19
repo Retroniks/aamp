@@ -1,6 +1,6 @@
 #pragma once
 
-#include <framework/base/stream/file.h>
+#include <framework/base/io/file.h>
 #include <framework/base/container/map.h>
 #include <framework/base/container/sharedptr.h>
 

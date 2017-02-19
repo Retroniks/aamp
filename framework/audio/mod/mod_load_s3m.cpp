@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/array.h>
-#include <framework/base/stream/stream.h>
+#include <framework/base/io/stream.h>
 #include "mod.h"
 
 // S3M constants

@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/sdk/miniz/miniz.h>
-#include <framework/base/stream/stream.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/container/path.h>
 #include "archive.h"
 
