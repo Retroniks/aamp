@@ -21,7 +21,7 @@ public:
 	// Construct from raw pointer
 	explicit FUniquePtr(T* p) : m_pPtr(p) { F_ASSERT(p != nullptr); }
 	// Copy constructor
-	FUniquePtr(FUniquePtr<T, TDeleter>& rOther) : m_pPtr(rOther.m_pPtr) { rOther.m_pPtr = nullptr; }
+	FUniquePtr(const FUniquePtr<T, TDeleter>& rOther) : m_pPtr(rOther.m_pPtr) { rOther.m_pPtr = nullptr; }
 	// Move constructor
 	FUniquePtr(FUniquePtr<T, TDeleter>&& rOther) : m_pPtr(rOther.m_pPtr) { rOther.m_pPtr = nullptr; }
 	// Destruct and delete pointer
@@ -43,11 +43,11 @@ public:
 	F_INLINE bool operator == (T* pPtr) const { return m_pPtr == pPtr; }
 	F_INLINE bool operator != (T* pPtr) const { return m_pPtr != pPtr; }
 
-	void operator = (const FUniquePtr<T, TDeleter>&) = delete;
+	void operator = (const FUniquePtr<T, TDeleter>& Other);
 	void operator = (FUniquePtr<T, TDeleter>&&);
 
 private:
-	T* m_pPtr;
+	mutable T* m_pPtr;
 };
 
 // ----------------------------------------------------------------
@@ -82,6 +82,20 @@ template <typename T, typename TDeleter>
 T* FUniquePtr<T, TDeleter>::Release()
 {
 	return FExchange(m_pPtr, nullptr);
+}
+
+// ----------------------------------------------------------------
+// Function:	operator =
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TDeleter>
+void FUniquePtr<T, TDeleter>::operator = (const FUniquePtr<T, TDeleter>& Other)
+{
+	if (this != &Other)
+	{
+		Reset(Other.m_pPtr);
+		Other.m_pPtr = nullptr;
+	}
 }
 
 // ----------------------------------------------------------------
