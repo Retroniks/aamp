@@ -6,6 +6,7 @@
 
 #define F_ENABLE_RELOAD_SHADERS
 
+#include <framework/base/io/layeredfilesystem.h>
 #include <framework/base/container/propertyutil.h>
 
 // ----------------------------------------------------------------
@@ -63,7 +64,23 @@ void FGpuProgramContext_OpenGL::LoadPrograms(const FString& Path)
 {
 	FLog::Info("[OpenGLDrv] Loading programs from '%s'", Path.GetPtr());
 
-	FFileSystem::Walk(FPath::ConstructDirectory(Path), true, this);
+	const auto CollectPath = FPath::ConstructDirectory(Path) + FPath::ConstructFilename("*.fshader");
+	const auto Files = g_LayeredFileSystem.Collect(CollectPath);
+
+	for (const auto& File : Files)
+	{
+		if (LoadProgram(File))
+		{
+#ifdef F_ENABLE_RELOAD_SHADERS
+			m_LoadedFiles.PushBack(File);
+#endif
+		}
+		else
+		{
+			FLog::Print("[OpenGLDrv] Failed to load program '%s'\n", File.GetPtr());
+			F_BREAKPOINT;
+		}
+	}
 
 	// Clear temp buffers
 	m_VertexProgramTempSource.Clear();
@@ -83,8 +100,8 @@ void FGpuProgramContext_OpenGL::ReloadPrograms()
 #ifdef F_ENABLE_RELOAD_SHADERS
 	DeletePrograms();
 
-	for (int i = 0; i < m_Filenames.GetNum(); i++)
-		LoadProgram(FPath::ConstructFilename(m_Filenames[i]));
+	for (int i = 0; i < m_LoadedFiles.GetNum(); i++)
+		LoadProgram(FPath::ConstructFilename(m_LoadedFiles[i]));
 #endif
 }
 
@@ -95,7 +112,7 @@ void FGpuProgramContext_OpenGL::ReloadPrograms()
 void FGpuProgramContext_OpenGL::UnloadPrograms()
 {
 	DeletePrograms();
-	m_Filenames.Clear();
+	m_LoadedFiles.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -114,41 +131,16 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::GetProgram(uint32 ProgramHash, ui
 }
 
 // ----------------------------------------------------------------
-// Name:		OnWalkFile
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuProgramContext_OpenGL::OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
-{
-	FPath CompletePath = ParentDirectory;
-	CompletePath += Name;
-
-	if (CompletePath.GetFileExtension() != "fshader")
-		return;
-
-	if (LoadProgram(CompletePath))
-	{
-#ifdef F_ENABLE_RELOAD_SHADERS
-		m_Filenames.PushBack(CompletePath);
-#endif
-	}
-	else
-	{
-		FLog::Print("[OpenGLDrv] Failed to load program '%s'\n", Name.GetPtr());
-		F_BREAKPOINT;
-	}
-}
-
-// ----------------------------------------------------------------
 // Name:		LoadProgram
 // Description: N/A
 // ----------------------------------------------------------------
-bool FGpuProgramContext_OpenGL::LoadProgram(const FPath& Filename)
+bool FGpuProgramContext_OpenGL::LoadProgram(const FString& Filename)
 {
 	// Parse file
 	FPropertyMap<FStringKey> PropertyMap;
 	if (!FPropertyUtil::ParseText(Filename, PropertyMap))
 	{
-		FLog::Print("[OpenGLDrv] Failed to parse program '%s'\n", Filename.GetString().GetPtr());
+		FLog::Print("[OpenGLDrv] Failed to parse program '%s'\n", Filename.GetPtr());
 		return false;
 	}
 
@@ -207,7 +199,7 @@ bool FGpuProgramContext_OpenGL::LoadProgram(const FPath& Filename)
 	}
 
 	// Compute hash of program name
-	FPath ProgramName(Filename);
+	FPath ProgramName = FPath::ConstructFilename(Filename);
 	ProgramName.StripFileExtension();
 	ProgramName.StripDirectories();
 
@@ -277,16 +269,16 @@ bool FGpuProgramContext_OpenGL::ResolveIncludes(const FString& Filename, FString
 		rSource.RemoveRange(iIncludeDirective, iNewLine - 1);
 
 		// Read include source
-		FBlockFileReader File;
-		if (!File.Open(IncludePath))
+		auto Reader = g_LayeredFileSystem.Open(IncludePath);
+		if (!Reader)
 		{
 			FLog::Print("  error: include file '%s' in '%s' not found.\n", Filename.GetPtr(), IncludePath.GetPtr());
 			F_ASSERT(false);
 			continue;
 		}
 
-		IncludeSource.SetLength((int)File.GetSize());
-		File.Read(IncludeSource.GetPtr(), File.GetSize());
+		IncludeSource.SetLength((int)Reader->GetSize());
+		Reader->Read(IncludeSource.GetPtr(), Reader->GetSize());
 
 		// Resolve includes recursively
 		ResolveIncludes(IncludePath, IncludeSource);

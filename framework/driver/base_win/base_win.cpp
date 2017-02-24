@@ -265,26 +265,33 @@ void Mutex_Unlock(MutexT hMutex)
 // Function:	Walk
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
+bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
-	const FPath DirectoryPath = PathPattern.GetDirectories();
-	FString Pattern = PathPattern.GetFilename();
+	F_ASSERT(BasePath.IsDirectoryPath());
 
-	if (Pattern.IsEmpty())
-		Pattern = "*.*";
+	FPath PatternPath = FPath::ConstructAuto(Pattern);
+	FPath PatternFilename = PatternPath.GetFilename();
+	FPath FullPathAndPattern = BasePath + PatternPath;
+	PatternPath.StripFilename();
+
+	const FPath FullPath = FullPathAndPattern.GetDirectories();
 
 	WIN32_FIND_DATA File;
 
 	// Find files
 	{
-		const HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + Pattern).GetPtr(), &File);
+		if (FullPathAndPattern.IsDirectoryPath())
+			FullPathAndPattern.SetFilename("*");
+
+		const HANDLE hHandle = FindFirstFileA(FullPathAndPattern.GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
 			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			pCallback->OnWalkFile(DirectoryPath, FPath::ConstructFilename(File.cFileName));
+			const FPath FilePath = PatternPath + FPath::ConstructFilename(File.cFileName);
+			pCallback->OnWalkFile(BasePath, FilePath);
 		}
 		while (FindNextFileA(hHandle, &File));
 
@@ -293,26 +300,27 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 	// Find directories
 	{
-		const HANDLE hHandle = FindFirstFileA((DirectoryPath.GetString() + "*.").GetPtr(), &File);
+		FullPathAndPattern.SetFilename("*.");
+
+		const HANDLE hHandle = FindFirstFileA(FullPathAndPattern.GetPtr(), &File);
 
 		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
 			if (File.cFileName[0] == '\0' || File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			const FPath Directory = FPath::ConstructDirectory(File.cFileName);
+			const FPath DirectoryPath = PatternPath + FPath::ConstructDirectory(File.cFileName);
 
-			pCallback->OnEnterDirectory(DirectoryPath, Directory);
+			pCallback->OnEnterDirectory(BasePath, DirectoryPath);
 
 			if (bRecursive)
 			{
-				FPath NewPathPattern = DirectoryPath;
-				NewPathPattern += Directory;
-				NewPathPattern.SetFilename(Pattern);
-				FFileSystem::Walk(NewPathPattern, true, pCallback);
+				FPath NewPattern = DirectoryPath;
+				NewPattern.SetFilename(PatternFilename);
+				FFileSystem::Walk(BasePath, NewPattern, true, pCallback);
 			}
 
-			pCallback->OnLeaveDirectory(DirectoryPath, Directory);
+			pCallback->OnLeaveDirectory(BasePath, DirectoryPath);
 		}
 		while (FindNextFileA(hHandle, &File));
 

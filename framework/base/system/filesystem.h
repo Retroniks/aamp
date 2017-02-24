@@ -13,7 +13,7 @@ const FFileHandle F_FILE_INVALID_HANDLE = nullptr;
 
 // ----------------------------------------------------------------
 // Class:		FFileSystem
-// Description: N/A
+// Description: Low-level file system functions
 // ----------------------------------------------------------------
 class FFileSystem
 {
@@ -31,7 +31,7 @@ public:
 	};
 
 	// Walk all files in a directory and subdirectories
-	static bool Walk(const class FPath&, bool bRecursive, class FFileSystemWalker*);
+	static bool Walk(const FPath& Path, const FString& Pattern, bool bRecursive, class FFileSystemWalker*);
 
 	// Open a file for read/write
 	static FFileHandle FileOpen(const FString& Filename, LOpenMode Mode);
@@ -93,23 +93,26 @@ class FFileSystemWalker
 public:
 	virtual ~FFileSystemWalker() { }
 	// Called for each file	in the walk
-	virtual void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) { }
+	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) { }
 	// Called when stepping in to a directory
-	virtual void OnEnterDirectory(const FPath& ParentDirectory, const FPath& Name) { }
+	virtual void OnEnterDirectory(const FPath& BasePath, const FPath& DirectoryPath) { }
 	// Called when stepping out of a directory
-	virtual void OnLeaveDirectory(const FPath& ParentDirectory, const FPath& Name) { }
+	virtual void OnLeaveDirectory(const FPath& BasePath, const FPath& DirectoryPath) { }
 };
 
 // ----------------------------------------------------------------
-// Class:		FFileCollectWalker
+// Class:		FFileCollector
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileCollectWalker : public FFileSystemWalker
+class FFileCollector : public FFileSystemWalker
 {
 public:
-	FFileCollectWalker(bool bCollectWithPath, int ReserveNumFiles = 256) : m_bCollectWithPath(bCollectWithPath) { m_Files.Reserve(ReserveNumFiles); }
+	FFileCollector(bool bIncludeBasePath, int ReserveNumFiles = 256) : m_bIncludeBasePath(bIncludeBasePath) { m_Files.Reserve(ReserveNumFiles); }
 
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override;
+	// Clear files
+	void Clear() { m_Files.Clear(); }
+	// Collect files
+	bool Collect(const FPath& Path, const FString& Pattern, bool bRecursive);
 
 	// Returns the number of files collected
 	int GetNum() const { return m_Files.GetNum(); }
@@ -118,19 +121,9 @@ public:
 	// Returns all files
 	const FArray<FPath>& GetFiles() const { return m_Files; }
 
-private:
+protected:
+	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override;
+
 	FArray<FPath> m_Files;
-	bool m_bCollectWithPath;
-};
-
-// ----------------------------------------------------------------
-// Class:		FFileTouchWalker
-// Description: N/A
-// ----------------------------------------------------------------
-class FFileTouchWalker : public FFileSystemWalker
-{
-public:
-	static void Walk(const class FPath&, bool bRecursive);
-
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override;
+	bool m_bIncludeBasePath;
 };

@@ -317,10 +317,8 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 			FUIBrush Brush;
 			FString BitmapFile;
 
-			BrushProperties.GetPropertyValue("BITMAP", BitmapFile);
-
 			// Load brush image
-			if (pfnBitmapLoader(BitmapFile, BrushBitmap))
+			if (BrushProperties.GetPropertyValue("BITMAP", BitmapFile) && pfnBitmapLoader(BitmapFile, BrushBitmap))
 			{
 				const ivec2 BrushDimensions = BrushBitmap.GetDimensions();
 				ivec2 BrushPosition;

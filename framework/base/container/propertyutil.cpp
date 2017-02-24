@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: propertyutil.cpp
+// Reader: propertyutil.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -129,14 +129,14 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 // ----------------------------------------------------------------
 bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rProperties)
 {
-	FBlockFileReader File(Filename);
-	if (!File.IsReady())
+	auto Reader = g_LayeredFileSystem.Open(Filename);
+	if (!Reader)
 		return false;
 
 	rProperties.Clear();
 
 	FString TokenString;
-	FScanner_INI Scanner(File);
+	FScanner_INI Scanner(Reader);
 	FPropertyMapStringKey* pSection = &rProperties;
 
 	while (true)

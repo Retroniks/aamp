@@ -69,15 +69,15 @@ FTypeFace::~FTypeFace()
 // Function:	Load
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTypeFace::Load(FReader& rStream)
+bool FTypeFace::Load(FReader& rReader)
 {
 	F_ASSERT_MSG(m_pPrivateData == nullptr, "Type face already loaded");
 
-	if (!rStream.IsReady())
+	if (!rReader.IsReady())
 		return false;
 
 	m_pPrivateData = new FTypeFacePrivateData;
-	m_pPrivateData->m_Data << rStream;
+	m_pPrivateData->m_Data << rReader;
 
 	return !FT_New_Memory_Face(g_FTLibrary, m_pPrivateData->m_Data.GetPtr(), (FT_Long)m_pPrivateData->m_Data.GetSize(), 0, &m_pPrivateData->m_FTFace);
 }

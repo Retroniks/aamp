@@ -172,41 +172,26 @@ bool FFileSystem::FileRename(const FString& OldFile, const FString& NewFile)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	OnWalkFile
+// Function:	Collect
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileCollectWalker::OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
+bool FFileCollector::Collect(const FPath& Path, const FString& Pattern, bool bRecursive)
 {
-	if (m_bCollectWithPath)
-	{
-		FPath Path = ParentDirectory;
-		Path += Name;
-		m_Files.PushBack(Path);
-	}
-	else
-		m_Files.PushBack(Name);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	Walk
-// Description: N/A
-// ----------------------------------------------------------------
-void FFileTouchWalker::Walk(const class FPath& Path, bool bRecursive)
-{
-	FFileTouchWalker Toucher;
-	FFileSystem::Walk(Path, bRecursive, &Toucher);
+	return FFileSystem::Walk(Path, Pattern, bRecursive, this);
 }
 
 // ----------------------------------------------------------------
 // Function:	OnWalkFile
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileTouchWalker::OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
+void FFileCollector::OnWalkFile(const FPath& BasePath, const FPath& FilePath)
 {
-	FPath Filename = ParentDirectory;
-	Filename += Name;
+	m_Files.Expand(1);
 
-	FFileSystem::FileTouch(Filename, false);
+	FPath& rPath = m_Files.GetLast();
+
+	if (m_bIncludeBasePath)
+		rPath += BasePath;
+
+	rPath += FilePath;
 }

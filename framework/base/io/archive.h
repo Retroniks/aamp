@@ -34,9 +34,9 @@ public:
 	int GetNumFiles() const;
 	// Returns the filename at the
 	FPath GetFilename(int iFile) const;
-	// Returns a reader
+	// Open file by index
 	FUniquePtr<FReader> GetFile(int iFile);
-	// Open file
+	// Open file by name
 	FUniquePtr<FReader> GetFile(const FString& Filename);
 
 private:

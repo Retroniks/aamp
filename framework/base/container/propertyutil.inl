@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/io/layeredfilesystem.h>
+
 // ----------------------------------------------------------------
 // Function:	ParseText
 // Description: N/A
@@ -11,8 +13,8 @@
 template <typename T>
 bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropertyMap, LLoadContext* pContext)
 {
-	FBlockFileReader File(Filename);
-	if (!File.IsReady())
+	auto Reader = g_LayeredFileSystem.Open(Filename);
+	if (!Reader)
 		return false;
 
 	LLoadContext Context;
@@ -20,7 +22,7 @@ bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropert
 		pContext = &Context;
 	pContext->m_Path = FPath::ConstructFilename(Filename).GetDirectories();
 
-	FScanner_PropertyFile Scanner(File);
+	FScanner_PropertyFile Scanner(Reader);
 	FArray<FPropertyMap<T>*> PropertyMapStack;
 	PropertyMapStack.PushBack(&rPropertyMap);
 
@@ -75,7 +77,7 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 				rScanner.LogError("expected ':' after 'join'");
 				return false;
 			}
-			
+
 			auto NextToken = rScanner.ScanNext(TokenString);
 			bool bJoinWithFile = false;
 
@@ -169,7 +171,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING;
 			break;
 		}
-		
+
 		case FScanner_PropertyFile::TOKEN_STRING:
 		{
 			FProperty* pProperty = new FProperty;
@@ -177,7 +179,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			rValue = FPropertyMapValue<T>(pProperty);
 			return true;
 		}
-		
+
 		case FScanner_PropertyFile::TOKEN_MAP_BEGIN:
 		{
 			auto* pPropertyMap = new FPropertyMap<T>;
@@ -193,7 +195,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			rValue = FPropertyMapValue<T>(pPropertyMap);
 			return true;
 		}
-		
+
 		case FScanner_PropertyFile::TOKEN_ARRAY_BEGIN:
 		{
 			FPropertyMapValue<T> Value;
@@ -229,7 +231,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 			rValue = FPropertyMapValue<T>(pArray, Values.GetNum());
 			return true;
 		}
-		
+
 		case FScanner_PropertyFile::TOKEN_ARRAY_END:
 			return true;
 

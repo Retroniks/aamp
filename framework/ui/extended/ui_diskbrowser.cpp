@@ -35,22 +35,25 @@ public:
 
 	virtual void operator() ()
 	{
-		FFileSystem::Walk(m_Path, false, this);
+		FFileSystem::Walk(m_Path, "*", false, this);
 
 		m_FinishedCallback(this);
 	}
 
-	virtual void OnWalkFile(const FPath& ParentDirectory, const FPath& Name)
+	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath)
 	{
 		if (m_ListFileTypes.IsNonEmpty())
 		{
+			FString FileExtension = FilePath.GetFileExtension();
+			FileExtension.MakeLowerCase();
+
 			// Only list files with a type that can be found in m_ListFileTypes
 			for (int i = 0; i < m_ListFileTypes.GetNum(); i++)
 			{
-				if (Name.GetString().FindCaseInsensitive(m_ListFileTypes[i]) != -1)
+				if (FileExtension == m_ListFileTypes[i])
 				{
 					// Found
-					m_Files.PushBack(Name);
+					m_Files.PushBack(FilePath);
 					//m_OnListFile(Name);
 					break;
 				}
@@ -59,14 +62,14 @@ public:
 		else
 		{
 			// List every file
-			m_Files.PushBack(Name);
+			m_Files.PushBack(FilePath);
 			//m_OnListFile(Name);
 		}
 	}
 
-	virtual void OnEnterDirectory(const FPath& ParentDirectory, const FPath& Name)
+	virtual void OnEnterDirectory(const FPath& BasePath, const FPath& DirectoryPath)
 	{
-		m_Subdirectories.PushBack(Name);
+		m_Subdirectories.PushBack(DirectoryPath);
 		//m_OnListDirectory(Name);
 	}
 

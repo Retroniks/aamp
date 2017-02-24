@@ -8,7 +8,6 @@
 
 #include <framework/base/io/file.h>
 #include <framework/base/io/streamutil.h>
-#include <framework/base/system/filesystem.h>
 #include <framework/base/container/map.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/propertymap.h>
@@ -37,7 +36,7 @@ private:
 // Class:		FGpuProgramContext_OpenGL
 // Description: OpenGL program context
 // ----------------------------------------------------------------
-class FGpuProgramContext_OpenGL : public FFileSystemWalker
+class FGpuProgramContext_OpenGL
 {
 public:
 	struct LProgramContent
@@ -63,15 +62,14 @@ public:
 	FGpuProgram_OpenGL* GetProgram(uint32 ProgramHash, uint32 Combination);
 
 private:
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name);
-	bool LoadProgram(const FPath& Filename);
+	bool LoadProgram(const FString& Filename);
 	void DeletePrograms();
 	bool ResolveIncludes(const FString& Filename, FString& rSource);
 	FGpuProgram_OpenGL* CompileCombination(const LProgramContent&, uint32 Combination);
 
 private:
 	FMap<uint64, FGpuProgram_OpenGL*> m_Programs;
-	FArray<FString> m_Filenames;
+	FArray<FString> m_LoadedFiles;
 
 	FString m_VertexProgramTempSource;
 	FString m_GeometryProgramTempSource;

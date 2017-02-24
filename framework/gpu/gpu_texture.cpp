@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/file.h>
+#include <framework/base/io/layeredfilesystem.h>
 #include <framework/graphics/raster/bitmap.h>
 #include "gpu_texture.h"
 #include "gpu_context.h"
@@ -70,9 +70,11 @@ bool FGpuTexture::Create(const FBitmap& Bitmap, FGpuTextureFilter Filter, FGpuTe
 // ----------------------------------------------------------------
 bool FGpuTexture::Create(const FString& Filename, FGpuTextureFilter Filter, FGpuTextureWrap Wrap)
 {
-	FBitmap Bitmap;
-	FBlockFileReader Reader(Filename);
+	auto Reader = g_LayeredFileSystem.Open(Filename);
+	if (!Reader)
+		return false;
 
+	FBitmap Bitmap;
 	if (Bitmap.Read(Reader))
 		return Create(Bitmap, Filter, Wrap);
 
@@ -136,7 +138,7 @@ vec3 FGpuTexture::FetchTexel(fp32 u, fp32 v) const
 // ----------------------------------------------------------------
 // Function:	GetFormatBytesPerPixel
 // Description: N/A
-// ----------------------------------------------------------------																																	   
+// ----------------------------------------------------------------
 int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Fmt)
 {
 	switch (Fmt)

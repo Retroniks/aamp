@@ -125,21 +125,27 @@ bool FSystem::IsDebuggerPresent()
 // Function:	Walk
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWalker* pCallback)
+bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
-	FPath DirectoryPath = PathPattern.GetDirectories();
-	FPath Pattern = PathPattern.GetFilename();
+	F_ASSERT(BasePath.IsDirectoryPath());
 
-	if (Pattern.IsEmpty())
-		Pattern.SetFilename("*");
+	FPath PatternPath = FPath::ConstructAuto(Pattern);
+	FPath PatternFilename = PatternPath.GetFilename();
+	FPath FullPathAndPattern = BasePath + PatternPath;
+	PatternPath.StripFilename();
+
+	const FPath FullPath = FullPathAndPattern.GetDirectories();
 
 	struct stat Stat;
 	struct dirent* pEntry;
 
 	// Walk files
 	{
+		if (FullPathAndPattern.IsDirectoryPath())
+			FullPathAndPattern.SetFilename("*");
+
 		glob_t GlobResult;
-		glob(PathPattern.GetPtr(), GLOB_TILDE, 0, &GlobResult);
+		glob(FullPathAndPattern.GetPtr(), GLOB_TILDE, 0, &GlobResult);
 
 		for (int i = 0; i < GlobResult.gl_pathc; i++)
 		{
@@ -148,10 +154,7 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			stat(pEntry, &Stat);
 
 			if (!S_ISDIR(Stat.st_mode))
-			{
-				FPath Filename = FPath::ConstructFilename(pEntry).GetFilename();
-				pCallback->OnWalkFile(DirectoryPath, Filename);
-			}
+				pCallback->OnWalkFile(BasePath, PatternPath + FPath::ConstructFilename(pEntry).GetFilename());
 		}
 
 		globfree(&GlobResult);
@@ -159,7 +162,9 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 
 	// Walk directories
 	{
-		DIR* hDir = opendir(DirectoryPath.IsEmpty() ? "." : DirectoryPath.GetPtr());
+		FullPathAndPattern.StripFilename();
+
+		DIR* hDir = opendir(FullPathAndPattern.IsEmpty() ? "." : FullPathAndPattern.GetPtr());
 		if (hDir == nullptr)
 			return false;
 
@@ -170,26 +175,25 @@ bool FFileSystem::Walk(const FPath& PathPattern, bool bRecursive, FFileSystemWal
 			if (pEntry->d_name[0] == '.')
 				continue;
 
-			StatPath.Clear();
-			StatPath += DirectoryPath;
+			StatPath = FullPathAndPattern;
 			StatPath += pEntry->d_name;
 
 			stat(StatPath.GetPtr(), &Stat);
 
 			if (S_ISDIR(Stat.st_mode))
 			{
-				FPath Directory = FPath::ConstructDirectory(pEntry->d_name);
+				const FPath DirectoryPath = PatternPath + FPath::ConstructDirectory(pEntry->d_name);
 
-				pCallback->OnEnterDirectory(DirectoryPath, Directory);
+				pCallback->OnEnterDirectory(BasePath, DirectoryPath);
 
 				if (bRecursive)
 				{
-					FPath NewPathPattern = FPath::ConstructDirectory(StatPath);
-					NewPathPattern.SetFilename(Pattern);
-					FFileSystem::Walk(NewPathPattern, true, pCallback);
+					FPath NewPattern = DirectoryPath;
+					NewPattern.SetFilename(PatternFilename);
+					FFileSystem::Walk(BasePath, NewPattern, true, pCallback);
 				}
 
-				pCallback->OnLeaveDirectory(DirectoryPath, Directory);
+				pCallback->OnLeaveDirectory(BasePath, DirectoryPath);
 			}
 		}
 
