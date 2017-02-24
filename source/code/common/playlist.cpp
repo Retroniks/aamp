@@ -6,9 +6,9 @@
 
 #include <framework/base/hash/hash.h>
 #include <framework/base/random/random.h>
-#include <framework/base/stream/file.h>
-#include <framework/base/stream/archive.h>
-#include <framework/base/stream/streamutil.h>
+#include <framework/base/io/file.h>
+#include <framework/base/io/archive.h>
+#include <framework/base/io/streamutil.h>
 #include <framework/base/system/filesystem.h>
 #include "playlist.h"
 #include "common.h"
@@ -41,18 +41,18 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 }
 
 // ----------------------------------------------------------------
-// Class:		AModuleCollectWalker
+// Class:		AModuleCollector
 // Description: N/A
 // ----------------------------------------------------------------
-class AModuleCollectWalker : public FFileCollectWalker
+class AModuleCollector : public FFileCollector
 {
 public:
-	AModuleCollectWalker() : FFileCollectWalker(true, 512) { }
+	AModuleCollector() : FFileCollector(true, 512) { }
 
-	void OnWalkFile(const FPath& ParentDirectory, const FPath& Name) override
+	void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
 	{
-		if (IsSupportedFormat(Name, true))
-			FFileCollectWalker::OnWalkFile(ParentDirectory, Name);
+		if (IsSupportedFormat(FilePath, true))
+			FFileCollector::OnWalkFile(BasePath, FilePath);
 	}
 };
 
@@ -178,8 +178,11 @@ void APlaylist::LoadM3U(const FString& Filename)
 // ----------------------------------------------------------------
 void APlaylist::LoadPattern(const FString& Filter, bool bRecursive)
 {
-	AModuleCollectWalker ModuleCollector;
-	FFileSystem::Walk(FPath::ConstructFilename(Filter), bRecursive, &ModuleCollector);
+	const FPath Path = FPath::ConstructFilename(Filter);
+
+	AModuleCollector ModuleCollector;
+	ModuleCollector.Collect(Path.GetDirectories(), Path.GetFilename(), bRecursive);
+
 	Load(ModuleCollector.GetFiles());
 }
 

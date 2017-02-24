@@ -8,8 +8,8 @@
 #include <framework/base/log/threadlogger.h>
 #include <framework/base/time/timer.h>
 #include <framework/base/system/system.h>
-#include <framework/base/stream/file.h>
-#include <framework/base/stream/streamutil.h>
+#include <framework/base/io/file.h>
+#include <framework/base/io/streamutil.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/uniquearray.h>
 #include <framework/base/concurrency/thread.h>

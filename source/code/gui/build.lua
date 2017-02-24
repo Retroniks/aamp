@@ -12,7 +12,7 @@ Unit:Using("../../framework/driver/audio_portaudio")
 
 function Unit:Init()
 	self.executable = true
-	self.targetname = "aampg"
+	self.targetname = "aamp"
 	self.postcopy = "workspace"
 end
 

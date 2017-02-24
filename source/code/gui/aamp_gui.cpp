@@ -70,12 +70,14 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	if (!LSuperClass::Initialize(nArgs, ppArgs, Options))
 		return false;
 
+	FPath BasePath;
 	FCommandLine CommandLine;
+
 	if (CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl))
 	{
-		FString BasePath;
-		if (CommandLine.GetSwitch(SWITCH_BASEPATH, &BasePath))
-			m_BasePath = FPath::ConstructDirectory(BasePath);
+		FString BasePathString;
+		if (CommandLine.GetSwitch(SWITCH_BASEPATH, &BasePathString))
+			BasePath = FPath::ConstructDirectory(BasePathString);
 	}
 	else
 	{
@@ -83,18 +85,26 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 		return false;
 	}
 
+	g_LayeredFileSystem.AddPath(BasePath);
+	g_LayeredFileSystem.AddArchive(FPath::ConstructFilename("aamp.bin"));
+
 	// Create user interface
 	{
 		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
 		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
 
 		m_StyleSheet.Reset(new FStyleSheet);
-		m_StyleSheet->Load(ResolvePath("ui/default.uistyle"), BitmapLoader, TypeFaceLoader);
+		if (!m_StyleSheet->Load("ui/default.uistyle", BitmapLoader, TypeFaceLoader))
+			return false;
+
+		FPropertyMapStringKey MainFrameLayout;
+		if (!LoadPropertyMap("ui/layout/main.ui", MainFrameLayout))
+			return false;
 
 		m_Canvas.Reset(new FDefaultCanvas(128));
 		m_UserInterface.Reset(new FUserInterface);
 
-		m_MainFrame = m_UserInterface->InstanceLayoutFile(ResolvePath("ui/layout/main.ui"));
+		m_MainFrame = m_UserInterface->InstanceLayout(MainFrameLayout);
 		if (!m_MainFrame)
 		{
 			FLog::Error("Failed to create mainframe");
@@ -145,7 +155,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 		return false;
 
 	// Load shaders
-	m_MainWindow->GetGpuContext()->LoadPrograms(ResolvePath("ui/shader/"));
+	m_MainWindow->GetGpuContext()->LoadPrograms("ui/shader/");
 
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
@@ -169,10 +179,15 @@ void AModulePlayerGUIApp::Finalize()
 {
 	LSuperClass::Finalize();
 
-	m_Preferences.SetPropertyValue("WINDOWSIZE", m_MainWindow->GetSize());
-	m_Preferences.SetPropertyValue("WINDOWPOSITION", m_MainWindow->GetPosition());
+	if (m_MainWindow)
+	{
+		m_Preferences.SetPropertyValue("WINDOWSIZE", m_MainWindow->GetSize());
+		m_Preferences.SetPropertyValue("WINDOWPOSITION", m_MainWindow->GetPosition());
 
-	SavePreferences();
+		SavePreferences();
+
+		m_MainFrame.Reset();
+	}
 
 	if (m_Player)
 		m_Player->Stop();
@@ -181,7 +196,6 @@ void AModulePlayerGUIApp::Finalize()
 
 	m_GpuThread.Terminate();
 	m_Canvas.Reset();
-	m_MainFrame.Reset();
 	m_UserInterface.Reset();
 	m_StyleSheet.Reset();
 	m_RenderContext.Reset();
@@ -318,7 +332,7 @@ void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 bool AModulePlayerGUIApp::LoadPreferences()
 {
 	// Read template
-	if (!FPropertyUtil::ParseText(ResolvePath("ui/preferences_template.upf"), m_PreferencesTemplate))
+	if (!LoadPropertyMap("ui/preferences_template.upf", m_PreferencesTemplate))
 		return false;
 
 	// Generate default preferences
@@ -456,13 +470,9 @@ void AModulePlayerGUIApp::ApplyVolume()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::LoadLayouts()
 {
-	const FPath Path = FPath::ConstructFilename(ResolvePath("ui/layout/persistent/*.ui"));
-
-	FFileCollectWalker FileCollector(true);
-	FFileSystem::Walk(Path, true, &FileCollector);
-
-	for (int i = 0; i < FileCollector.GetNum(); i++)
-		F_VERIFY(m_UserInterface->LoadLayout(FileCollector.GetFile(i)));
+	const auto Files = g_LayeredFileSystem.Collect("ui/layout/persistent/*.ui");
+	for (const auto& File : Files)
+		F_VERIFY(m_UserInterface->LoadLayout(File));
 }
 
 // ----------------------------------------------------------------
@@ -471,7 +481,11 @@ void AModulePlayerGUIApp::LoadLayouts()
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 {
-	return rBitmap.Read(ResolvePath(Filename));
+	FUniquePtr<FReader> Reader = g_LayeredFileSystem.Open(Filename);
+	if (Reader)
+		return rBitmap.Read(Reader);
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -481,11 +495,20 @@ bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Name)
 {
 	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-	FBlockFileReader File(ResolvePath(Name));
-	if (TypeFace->Load(File))
+	FUniquePtr<FReader> Reader = g_LayeredFileSystem.Open(Name);
+	if (Reader && TypeFace->Load(Reader))
 		return TypeFace;
 
 	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadPropertyMap
+// Description: N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGUIApp::LoadPropertyMap(const FString& Filename, FPropertyMapStringKey& rPropertyMap)
+{
+	return FPropertyUtil::ParseText(Filename, rPropertyMap);
 }
 
 // ----------------------------------------------------------------

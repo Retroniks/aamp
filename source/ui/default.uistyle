@@ -639,8 +639,8 @@
 	},
 	"FDiskBrowser.Icon.File":
 	{
-		"Bitmap": "ui/texture/icon_file.png",
-		"Type": "unscaled"
+		//"Bitmap": "ui/texture/icon_folder.png",
+		//"Type": "unscaled"
 	},
 
 	// AAMP brushes

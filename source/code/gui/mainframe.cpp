@@ -4,9 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/stream/file.h>
+#include <framework/base/io/file.h>
 #include <framework/base/system/system.h>
-#include <framework/base/stream/archive.h>
+#include <framework/base/io/archive.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/ui/ui.h>
@@ -347,10 +347,10 @@ void AMainFrame::UpdateApp()
 	if (m_bPlaying && !m_pPlayer->IsPlaying())
 		Next();
 
+	m_ChannelView->UpdatePlayerState();
+
 	if (m_bPlaying)
 	{
-		m_ChannelView->UpdatePlayerState();
-
 		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
 
 		m_PlaybackInfoWidget->SetText(FStringFormat(
@@ -803,12 +803,12 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
-	Parameters.m_ListFileTypes.PushBack(".m3u");
-	Parameters.m_ListFileTypes.PushBack(".mod");
-	Parameters.m_ListFileTypes.PushBack(".mtm");
-	Parameters.m_ListFileTypes.PushBack(".s3m");
-	Parameters.m_ListFileTypes.PushBack(".xm");
-	Parameters.m_ListFileTypes.PushBack(".zip");
+	Parameters.m_ListFileTypes.PushBack("m3u");
+	Parameters.m_ListFileTypes.PushBack("mod");
+	Parameters.m_ListFileTypes.PushBack("mtm");
+	Parameters.m_ListFileTypes.PushBack("s3m");
+	Parameters.m_ListFileTypes.PushBack("xm");
+	Parameters.m_ListFileTypes.PushBack("zip");
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
@@ -878,7 +878,7 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
-	Parameters.m_ListFileTypes.PushBack(".m3u");
+	Parameters.m_ListFileTypes.PushBack("m3u");
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
@@ -920,7 +920,7 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
-	Parameters.m_ListFileTypes.PushBack(".m3u");
+	Parameters.m_ListFileTypes.PushBack("m3u");
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
@@ -962,7 +962,7 @@ bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<F
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_LastOpenPath;
-	Parameters.m_ListFileTypes.PushBack(".zip");
+	Parameters.m_ListFileTypes.PushBack("zip");
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)

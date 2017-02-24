@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include <framework/base/io/layeredfilesystem.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
 #include <framework/gpu/gpu_thread.h>
@@ -62,8 +63,7 @@ private:
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
-
-	FString ResolvePath(const FString& In) { return m_BasePath.GetString() + In; }
+	bool LoadPropertyMap(const FString& Filename, FPropertyMapStringKey&);
 
 private:
 	FSharedPtr<FWindow> m_MainWindow;
@@ -73,7 +73,6 @@ private:
 	FUniquePtr<FUserInterface> m_UserInterface;
 	FUniquePtr<FStyleSheet> m_StyleSheet;
 	FGpuThread m_GpuThread;
-	FPath m_BasePath;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FModuleAudioPlayer> m_Player;
