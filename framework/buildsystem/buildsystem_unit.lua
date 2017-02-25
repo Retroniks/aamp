@@ -99,6 +99,14 @@ function DefaultBuild(self)
 		end
 	end
 
+	self:PostBuild(output)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	DefaultPostBuild
+-- Description: N/A
+-- -----------------------------------------------------------------
+function DefaultPostBuild(self, output)
 	-- post copy
 	if self.postcopy ~= nil and ScriptArgs["nopostcopy"] ~= "1" then
 		if type(self.postcopy) == "string" then
@@ -148,6 +156,8 @@ function NewUnit(path)
 	unit.DefaultPatchLocal = DefaultPatchLocal
 	unit.Build = DefaultBuild
 	unit.DefaultBuild = DefaultBuild
+	unit.PostBuild = DefaultPostBuild
+	unit.DefaultPostBuild = DefaultPostBuild
 	unit.IncludeInTarget = DefaultIncludeInTarget
 	unit.DefaultIncludeInTarget = DefaultIncludeInTarget
 
