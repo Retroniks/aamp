@@ -23,3 +23,20 @@ function Unit:Patch(settings)
 		settings.link.flags:Add("/subsystem:windows")
 	end
 end
+
+function Unit:PostBuild(output)
+	if self.postcopy ~= nil and ScriptArgs["nopostcopy"] ~= "1" then
+		local dest = PathJoin(PathJoin(_bam_path, self.postcopy), PathFilename(output))
+
+		if family == "windows" then
+			AddJob(
+				dest,
+				"copy " .. output .. " -> " .. dest,
+				"..\\bin\\wincopy.bat " .. WinPath(output) .. " " .. WinPath(PathDir(dest)) .. " " .. WinPath(dest),
+				output
+			)
+		else
+			CopyFile(dest, output)
+		end
+	end
+end

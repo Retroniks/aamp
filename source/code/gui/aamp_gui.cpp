@@ -86,7 +86,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	}
 
 	g_LayeredFileSystem.AddPath(BasePath);
-	g_LayeredFileSystem.AddArchive(FPath::ConstructFilename("aamp.bin"));
+	g_LayeredFileSystem.AddArchive(FPath::ConstructFilename("aamp.dat"));
 
 	// Create user interface
 	{
@@ -148,6 +148,8 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	MainWindowInfo.m_bResizeContent = true;
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGLDrv";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
+	MainWindowInfo.m_Icon.Read("ui/app/icon.png");
+
 	m_MainWindow = CreateWindow(MainWindowInfo);
 	m_MainWindow->SetCallbacks(this);
 
