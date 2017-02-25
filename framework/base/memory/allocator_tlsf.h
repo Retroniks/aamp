@@ -12,7 +12,7 @@
 // Class:		FMemoryAllocatorTLSF
 // Description: N/A
 // ----------------------------------------------------------------
-class F_ALIGN(16) FMemoryAllocatorTLSF
+class FMemoryAllocatorTLSF
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FMemoryAllocatorTLSF);
 

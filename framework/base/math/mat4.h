@@ -16,7 +16,7 @@
 // Description: 4x4 matrix stored as column major
 // ----------------------------------------------------------------
 template <typename T>
-class F_ALIGN(16) FMatrix4x4
+class FMatrix4x4
 {
 public:
 	// Construct an uninitialized matrix
@@ -42,7 +42,7 @@ public:
 	void ConstructRotationY(T Angle);
 	// Construct a rotation matrix around the Z-axis
 	void ConstructRotationZ(T Angle);
-	// Construct a rotation matrix around all three axies in that order
+	// Construct a rotation matrix around all three axises in that order
 	void ConstructRotationXYZ(T AngleX, T AngleY, T AngleZ);
 	// Construct a translation matrix
 	void ConstructTranslation(const FVector3<T>& Translation);

@@ -22,7 +22,7 @@ class FRenderContext;
 // ----------------------------------------------------------------
 class FWireRenderer
 {
-	struct F_ALIGN(16) LWireVertex
+	struct LWireVertex
 	{
 	    vec4 m_Color;
 	    vec3 m_Position;

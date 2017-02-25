@@ -221,6 +221,5 @@ bool FArchiveWriter::AddFile(const FString& Filename, const FString& DiskFilenam
 bool FArchiveWriter::AddFile(const FString& Filename, const void* pContents, fint Size, uint CompressionLevel)
 {
 	F_ASSERT(CompressionLevel <= 10);
-	return mz_zip_writer_add_mem((mz_zip_archive*)m_pArchive, Filename.GetPtr(), pContents, Size, CompressionLevel | MZ_ZIP_FLAG_WRITE_ZIP64) != 0;
-
+	return mz_zip_writer_add_mem((mz_zip_archive*)m_pArchive, Filename.GetPtr(), pContents, (size_t)Size, CompressionLevel | MZ_ZIP_FLAG_WRITE_ZIP64) != 0;
 }

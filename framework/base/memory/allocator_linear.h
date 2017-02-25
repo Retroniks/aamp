@@ -13,7 +13,7 @@
 // Class:		FMemoryAllocatorLinear
 // Description: N/A
 // ----------------------------------------------------------------
-class F_ALIGN(16) FMemoryAllocatorLinear
+class FMemoryAllocatorLinear
 {
 	F_DISALLOW_COPY_AND_ASSIGN(FMemoryAllocatorLinear);
 

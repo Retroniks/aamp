@@ -25,7 +25,7 @@ public:
 	// Constructs an empty array
 	FArray();
 	// Constructs with the specified length and default value
-	FArray(int Num, T DefaultValue = T());
+	FArray(int Num, const T& DefaultValue = T());
 	// Constructs a copy of another array
 	FArray(const FArray<T, TMemCopy>&);
 	// Constructs from rvalue reference
@@ -175,7 +175,7 @@ FArray<T, TMemCopy>::FArray()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::FArray(int Num, T DefaultValue) : FArray()
+FArray<T, TMemCopy>::FArray(int Num, const T& DefaultValue) : FArray()
 {
 	SetNum(Num, DefaultValue);
 }
@@ -916,7 +916,7 @@ class FArrayInplace : public FArray<T, TMemCopy>
 {
 public:
 	FArrayInplace() : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { }
-	FArrayInplace(int Num, T DefaultValue = T()) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { SetNum(Num, DefaultValue); }
+	FArrayInplace(int Num, const T& DefaultValue = T()) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { SetNum(Num, DefaultValue); }
 	FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>& Other) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { *this = Other; }
 	FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>&&);
 	~FArrayInplace() { FArray<T, TMemCopy>::ClearAndDeallocate(); }

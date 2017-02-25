@@ -18,7 +18,7 @@ class FRenderContext;
 // ----------------------------------------------------------------
 class FRenderUtil
 {
-	struct F_ALIGN(16) LBillboardVertex
+	struct LBillboardVertex
 	{
 		vec2 m_TexCoord;
 		vec3 m_Position;
