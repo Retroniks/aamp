@@ -136,6 +136,24 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 
 	SDL_SetWindowData(m_pSDLWindow, "FWindow", this);
 
+	if (Info.m_Icon.IsValid() && Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8)
+	{
+		SDL_Surface* pSurface = SDL_CreateRGBSurfaceFrom(
+			(void*)Info.m_Icon.GetDataPtr(),
+			Info.m_Icon.GetWidth(),
+			Info.m_Icon.GetHeight(),
+			32,
+			Info.m_Icon.GetPitch(),
+			0x000000FF,
+			0x0000FF00,
+			0x00FF0000,
+			0xFF000000
+		);
+
+		SDL_SetWindowIcon(m_pSDLWindow, pSurface);
+		SDL_FreeSurface(pSurface);
+	}
+
 	// Create GPU context
 	if (Info.m_GpuContextInfo.m_ClassName)
 	{

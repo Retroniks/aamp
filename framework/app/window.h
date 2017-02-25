@@ -10,6 +10,7 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/types/delegate.h>
 #include <framework/base/container/staticstring.h>
+#include <framework/graphics/raster/bitmap.h>
 
 class FPath;
 class FWindow;
@@ -68,6 +69,8 @@ struct FWindowInfo
 	// Attempt to render window content during resize, might not work on all platforms
 	bool m_bResizeContent;
 
+	// Window icon
+	FBitmap m_Icon;
 	// GPU context info
 	FWindowGpuContextInfo m_GpuContextInfo;
 };
