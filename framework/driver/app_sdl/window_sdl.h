@@ -37,9 +37,9 @@ public:
 	// Returns the GPU rendering context or nullptr if not created
 	virtual FGpuContext* GetGpuContext() override { return m_pGpuContext;  }
 	// Returns true if window have mouse focus
-	virtual bool HaveMouseFocus() const { return m_bMouseFocus; }
+	virtual bool HaveMouseFocus() const override { return m_bMouseFocus; }
 	// Returns true if window have keyboard focus
-	virtual bool HaveKeyboardFocus() const { return m_bKeyboardFocus; }
+	virtual bool HaveKeyboardFocus() const override { return m_bKeyboardFocus; }
 
 	// Create window
 	void Create(const FWindowInfo&);

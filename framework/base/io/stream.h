@@ -345,9 +345,9 @@ public:
 	void Clear();
 	void Reserve(int Size);
 
-	virtual void Seek(FSeekOrigin, fint Offset);
-	virtual fint Write(const void* pSrc, fint nBytes);
-	virtual void Flush() { }
+	virtual void Seek(FSeekOrigin, fint Offset) override;
+	virtual fint Write(const void* pSrc, fint nBytes) override;
+	virtual void Flush() override { }
 
 	virtual bool IsReady() const override { return true; }
 	virtual fint GetPosition() const override { return m_Position; }

@@ -27,13 +27,13 @@ function Target.Execute()
 
 	-- compiler specific settings
 	if use_clang then
-		print("buildsys: compiling with clang")
+		print("buildsystem: compiling with clang")
 		SetDriversClangMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_CLANG=1")
 		target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
 	else
-		print("buildsys: compiling with gcc")
+		print("buildsystem: compiling with gcc")
 		SetDriversGCCMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_GCC=1")
