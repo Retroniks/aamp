@@ -45,14 +45,14 @@ public:
 		GetFlagsRef().Add(FLAG_NO_NEW_LAYER);
 	}
 
-	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button)
+	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) override
 	{
 		if (Button == F_INPUT_MOUSE_0)
 			InvokeEvent("MainFrame:Play", new FWidgetEvent);
 		return true;
 	}
 
-	virtual bool OnKeyboardScanCode(const FInputState& State, const FInputEvent& Event, const FInputEventScanCode& ScanCode)
+	virtual bool OnKeyboardScanCode(const FInputState& State, const FInputEvent& Event, const FInputEventScanCode& ScanCode) override
 	{
 		if (ScanCode.IsPress())
 		{
@@ -71,7 +71,7 @@ public:
 		return LSuperClass::OnKeyboardScanCode(State, Event, ScanCode);
 	}
 
-	void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+	void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override
 	{
 		LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
@@ -95,7 +95,7 @@ public:
 		PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
 	}
 
-	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override
 	{
 		if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 		{

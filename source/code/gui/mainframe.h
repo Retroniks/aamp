@@ -38,7 +38,7 @@ public:
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	virtual bool OnSystemDropFile(const FPath&) override;
-	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&);
+	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	void Initialize(AModulePlayerGUIApp* pApp);
