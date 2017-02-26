@@ -1,7 +1,10 @@
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)
 
-	settings.link.libs:Add("atomic")
+	if platform == "linux" then
+		settings.link.libs:Add("atomic")
+	end
+
 	settings.link.libs:Add("pthread")
 
 	settings.cc.includes:Add(PathJoin(self.path, "../../."))
