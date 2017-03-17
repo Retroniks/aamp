@@ -8,7 +8,7 @@
 #include <framework/base/system/system.h>
 #include <framework/base/io/archive.h>
 #include <framework/input/inputdrv.h>
-#include <framework/audio/mixer/mixer.h>
+#include <framework/audio/base/mixer/mixer.h>
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>

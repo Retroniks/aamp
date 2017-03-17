@@ -1,6 +1,5 @@
 Unit:Using("../common")
 Unit:Using("../../framework/app")
-Unit:Using("../../framework/audio")
 Unit:Using("../../framework/terminal")
 Unit:Using("../../framework/driver/base_c++11")
 Unit:Using("../../framework/driver/audio_portaudio")

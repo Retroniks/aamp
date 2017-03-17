@@ -13,7 +13,7 @@
 #include <framework/gpu/gpu_thread.h>
 #include <framework/graphics/renderer/defaultcanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
-#include <framework/audio/audiodrv.h>
+#include <framework/audio/base/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>

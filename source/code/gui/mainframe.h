@@ -8,7 +8,7 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/layout/ui_filllayout.h>
-#include <framework/audio/audiodrv.h>
+#include <framework/audio/base/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include "../common/playlist.h"
 

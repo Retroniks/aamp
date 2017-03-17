@@ -6,8 +6,8 @@
 
 #include <framework/base/system/system.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/audio/base/mixer/voice.h>
 #include <framework/audio/mod/mod_audioplayer.h>
-#include <framework/audio/mixer/voice.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/graphics/renderer/commonprogramconstants.h>
 #include "channelview.h"
