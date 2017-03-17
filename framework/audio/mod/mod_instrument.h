@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/audio/mixer/waveform.h>
+#include <framework/audio/base/mixer/waveform.h>
 #include "mod_constants.h"
 
 // ----------------------------------------------------------------

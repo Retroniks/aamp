@@ -4,10 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <audio/audiodrv.h>
-#include <audio/mixer/mixer.h>
-#include <audio/mixer/voice.h>
-#include <audio/mixer/submixvoice.h>
+#include <audio/base/audiodrv.h>
+#include <audio/base/mixer/mixer.h>
+#include <audio/base/mixer/voice.h>
+#include <audio/base/mixer/submixvoice.h>
 #include "mod_audioplayer.h"
 
 // ----------------------------------------------------------------

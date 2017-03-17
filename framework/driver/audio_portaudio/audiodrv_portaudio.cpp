@@ -8,8 +8,8 @@
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
-#include <framework/audio/mixer/mixer.h>
-#include <framework/audio/audiodrv.h>
+#include <framework/audio/base/audiodrv.h>
+#include <framework/audio/base/mixer/mixer.h>
 
 #if defined F_PLATFORM_WINDOWS
 #	include <sdk/portaudio/pa_win_wasapi.h>

@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/concurrency/mutex.h>
-#include <framework/audio/mixer/voicegroup.h>
-#include <framework/audio/mixer/submixvoice.h>
+#include <framework/audio/base/mixer/voicegroup.h>
+#include <framework/audio/base/mixer/submixvoice.h>
 #include "mod_replayer.h"
 
 class FSubmixVoice;

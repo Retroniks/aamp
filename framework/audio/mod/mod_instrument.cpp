@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/memory/memory.h>
-#include <framework/audio/audiodrv.h>
+#include <framework/audio/base/audiodrv.h>
 #include "mod.h"
 
 // ----------------------------------------------------------------

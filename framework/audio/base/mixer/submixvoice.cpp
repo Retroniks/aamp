@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audioutil.h>
+#include <framework/audio/base/audioutil.h>
 #include "submixvoice.h"
 #include "voice.h"
 #include "mixer.h"

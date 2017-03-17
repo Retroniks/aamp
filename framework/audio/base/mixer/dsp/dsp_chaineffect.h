@@ -1,26 +1,27 @@
 // ----------------------------------------------------------------
-// File: dsp_foldbackdistortion.h
+// File: dsp_chaineffect.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once
 
-#include <framework/audio/mixer/mixerdsp.h>
+#include <framework/base/container/array.h>
+#include <framework/audio/base/mixer/mixerdsp.h>
 
 //
-// Simple Distortion
+// Chain Effect
 //
-class CFoldBackDistortion : public FMixerDSP
+class CChainEffect : public FMixerDSP
 {
 public:
-	CFoldBackDistortion(FAudioDriver*, int Threshold);
-
-	void	Reset() { }
+	void	Reset();
 	void	Process(int32 Input, int32& rOutput);
 	void	Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR);
-	bool	IsDone(int Position, int Length) { return true; }
+	bool	IsDone(int Position, int Length);
+
+	void	AddEffect(FMixerDSP*);
 
 private:
-	int32	m_Threshold;
+	FArray<FMixerDSP*> m_Effects;
 };

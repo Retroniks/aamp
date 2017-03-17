@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audiodrv.h>
-#include <framework/audio/audioutil.h>
+#include <framework/audio/base/audiodrv.h>
+#include <framework/audio/base/audioutil.h>
 #include "waveform.h"
 #include "submixvoice.h"
 #include "voice.h"

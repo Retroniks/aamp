@@ -8,9 +8,9 @@
 #include <framework/base/container/array.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
-#include <framework/audio/mixer/mixerdsp.h>
-#include <framework/audio/mixer/mixer.h>
-#include <framework/audio/audiodrv.h>
+#include <framework/audio/base/audiodrv.h>
+#include <framework/audio/base/mixer/mixer.h>
+#include <framework/audio/base/mixer/mixerdsp.h>
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_SDL
@@ -118,7 +118,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Uninstall()
 {
-	Stop();
+	SDL_PauseAudioDevice(m_hDevice, true);
 	SDL_CloseAudioDevice(m_hDevice);
 	m_hDevice = 0;
 }

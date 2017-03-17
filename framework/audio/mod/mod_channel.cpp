@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audiodrv.h>
-#include <framework/audio/mixer/mixer.h>
+#include <framework/audio/base/audiodrv.h>
+#include <framework/audio/base/mixer/mixer.h>
 #include "mod_replayer.h"
 #include "mod_channel.h"
 #include "mod_util.h"
