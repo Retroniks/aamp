@@ -32,7 +32,7 @@ public:
 	// Open file for reading
 	FUniquePtr<FReader> Open(const FString& Filename);
 	// Collect all files matching the specified pattern
-	const FUniqueArray<FString> Collect(const FString& Pattern);
+	FUniqueArray<FString> Collect(const FString& Pattern);
 
 private:
 	FArray<LSearchEntry> m_SearchEntries;

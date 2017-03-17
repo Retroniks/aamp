@@ -93,7 +93,7 @@ FUniquePtr<FReader> FLayeredFileSystem::Open(const FString& Filename)
 // Function:	Collect
 // Description: N/A
 // ----------------------------------------------------------------
-const FUniqueArray<FString> FLayeredFileSystem::Collect(const FString& Pattern)
+FUniqueArray<FString> FLayeredFileSystem::Collect(const FString& Pattern)
 {
 	FUniqueArray<FString> Files;
 	FFileCollector FileCollector(false);
