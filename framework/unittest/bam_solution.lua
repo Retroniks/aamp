@@ -12,6 +12,6 @@ local info = {
 }
 
 local projects = {}
-table.insert(projects, GenerateVisualStudioProject("libframework", "../../", {"*.h", "*.c", "*.cpp", "*.lua"}, info))
+table.insert(projects, GenerateVisualStudioProject("libframework", "../../", {}, info))
 
 GenerateVisualStudioSolution("unittest", projects)

@@ -18,7 +18,7 @@ end
 -- Function:	RandomGuid
 -- Description: N/A
 -- -----------------------------------------------------------------
-function RandomGuid() 
+function RandomGuid()
 	local chars = "0123456789ABCDEF"
 	local pattern = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942"
 	local ret = ""
@@ -72,13 +72,14 @@ end
 -- Function:	GenerateVisualStudioProject
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVisualStudioProject(name, source_path, file_filters, buildinfo)
+function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
+	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
 	local filename = name .. ".vcxproj"
 
 	project = {}
+	project["guid"] = RandomGuid()
 	project["name"] = name
 	project["filename"] = filename
-	project["guid"] = RandomGuid()
 
 	print('Generating Visual Studio project: ' .. filename)
 
@@ -86,8 +87,11 @@ function GenerateVisualStudioProject(name, source_path, file_filters, buildinfo)
 	local vcxproj = io.open(filename, 'w')
 
 	local files = {}
-	for fid,filter in pairs(file_filters) do
-		files[fid] = CollectRecursive(PathJoin(source_path, filter))
+	for _,filter in pairs(default_filters) do
+		table.insert(files, CollectRecursive(PathJoin(source_path, filter)))
+	end
+	for _,filter in pairs(user_filters) do
+		table.insert(files, CollectRecursive(PathJoin(source_path, filter)))
 	end
 	files = TableFlatten(files)
 

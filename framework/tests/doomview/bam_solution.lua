@@ -11,6 +11,6 @@ local info = {
 }
 
 local projects = {}
-table.insert(projects, GenerateMSVCProject("libframework", "../../../", {"*.h", "*.c", "*.cpp", "*.lua"}, info))
+table.insert(projects, GenerateMSVCProject("libframework", "../../../", {}, info))
 
 GenerateMSVCSolution("doomview", projects)
