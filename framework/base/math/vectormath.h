@@ -68,7 +68,7 @@ public:
 	// Returns the angle between two 3-dimensional vectors
 	template <typename T> static T GetAngle(const FVector3<T>& u, const FVector3<T>& v);
 	// Returns a vector that is orthogonal to the input vector. Note that the length will be different
-	template <typename T> static void GetPlaneTangentVectors(const FVector3<T>& Normal, FVector3<T>& rAxis0, FVector3<T>& rAxis1);
+	template <typename T> static void GetOrthonormalBasis(const FVector3<T>& Normal, FVector3<T>& rAxis0, FVector3<T>& rAxis1);
 
 private:
 	// Helper function for IntersectPolygonPolygon2D
@@ -140,22 +140,31 @@ T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetPlaneTangentVectors
+// Function:	GetOrthonormalBasis
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVectorMath::GetPlaneTangentVectors(const FVector3<T>& Normal, FVector3<T>& rTangent0, FVector3<T>& rTangent1)
+void FVectorMath::GetOrthonormalBasis(const FVector3<T>& Normal, FVector3<T>& rBasis0, FVector3<T>& rBasis1)
 {
+	// Journal of Computer Graphics Techniques - Building an Orthonormal Basis, Revisited
+	const T Sign = FMath::Sign(Normal.z);
+	const T a = T(-1.0) / (Sign + Normal.z);
+	const T b = Normal.x * Normal.y * a;
+	rBasis0 = FVector3<T>(T(1.0) + Sign * Normal.x * Normal.x * a, Sign * b, -Sign * Normal.x);
+	rBasis1 = FVector3<T>(b, Sign + Normal.y * Normal.y * a, -Normal.y);
+
+	/*
 	const T x = FMath::Abs(Normal.x);
 	const T y = FMath::Abs(Normal.y);
 	const T z = FMath::Abs(Normal.z);
 
 	if (y > x && y > z)
-		rTangent0 = FVector3<T>::OrthoNormalize(FVector3<T>(1, 0, 0), Normal);
+		rBasis0 = FVector3<T>::OrthoNormalize(FVector3<T>(1, 0, 0), Normal);
 	else
-		rTangent0 = FVector3<T>::OrthoNormalize(FVector3<T>(0, 1, 0), Normal);
+		rBasis0 = FVector3<T>::OrthoNormalize(FVector3<T>(0, 1, 0), Normal);
 
-	rTangent1 = FVector3<T>::Cross(Normal, rTangent0);
+	rBasis1 = FVector3<T>::Cross(Normal, rBasis0);
+	*/
 }
 
 // ----------------------------------------------------------------

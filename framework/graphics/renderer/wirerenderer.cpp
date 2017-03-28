@@ -202,7 +202,7 @@ void FWireRenderer::RenderVector(const vec3& Positon, const vec3& Direction, con
 
 	vec3 Normal0;
 	vec3 Normal1;
-	FVectorMath::GetPlaneTangentVectors(NormalizedDirection, Normal0, Normal1);
+	FVectorMath::GetOrthonormalBasis(NormalizedDirection, Normal0, Normal1);
 
 	Normal0 *= Length;
 	Normal1 *= Length;
