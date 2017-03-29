@@ -240,7 +240,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 					if (rVisInfo.m_aSmoothEnvelope[0] > rVisInfo.m_PeakL)
 					{
-						rVisInfo.m_PeakL = (fp32)rVisInfo.m_aSmoothEnvelope[0];
+						rVisInfo.m_PeakL = (fp32)aEnvelope[0];
 						rVisInfo.m_PeakLTime = Time;
 					}
 					else if (rVisInfo.m_PeakL > 0)
@@ -248,7 +248,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 					if (rVisInfo.m_aSmoothEnvelope[1] > rVisInfo.m_PeakR)
 					{
-						rVisInfo.m_PeakR = (fp32)rVisInfo.m_aSmoothEnvelope[1];
+						rVisInfo.m_PeakR = (fp32)aEnvelope[1];
 						rVisInfo.m_PeakRTime = Time;
 					}
 					else if (rVisInfo.m_PeakR > 0)
