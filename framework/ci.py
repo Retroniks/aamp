@@ -11,7 +11,8 @@ def Run(Arguments):
 if platform.system() == "Windows":
 	Run(["tools/bam", "target=win64", "config=debug,release", "-s", "unittest/bam.lua"])
 else:
-	Run(["bam", "target=unix", "config=debug,release", "-s", "unittest/bam.lua"])
+	Run(["bam", "target=unix", "config=debug,release", "compiler=gcc", "-s", "unittest/bam.lua"])
+	Run(["bam", "target=unix", "config=debug,release", "compiler=clang", "-s", "unittest/bam.lua"])
 
 # Run unittester
 Run(["unittest/workspace/unittester_d", "--no-colors"])
