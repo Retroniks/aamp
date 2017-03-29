@@ -168,13 +168,17 @@ public:
 	template <typename T1, typename T2> static F_INLINE T1 Lerp(const T1& a, const T1& b, T2 t);
 
 	// Returns 1 if the Value parameter is greater than or equal to the Edge parameter, otherwise 0
-	template <typename T> static T Step(T Edge, T Value);
+	template <typename T> static F_INLINE T Step(T Edge, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a Sin curve between 0 and 1 is used
-	template <typename T> static T SinStep(T Min, T Max, T Value);
+	template <typename T> static F_INLINE T SinStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a boing-like curve is used. This curve goes beyond 1
-	template <typename T> static T BoingStep(T Min, T Max, T Value);
+	template <typename T> static F_INLINE T BoingStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a smooth Hermite curve between 0 and 1 is used
-	template <typename T> static T SmoothStep(T Min, T Max, T Value);
+	template <typename T> static F_INLINE T SmoothStep(T Min, T Max, T Value);
+	// Returns 0 for values less than Min and 1 for values greater than Max. For other values Ken Perlins improved smooth step function is used which has zero 1st and 2nd order derivatives at x=0 and x=1
+	template <typename T> static F_INLINE T SmootherStep(T Min, T Max, T Value);
+	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
+	template <typename T> static F_INLINE T EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
 };
 
 // ----------------------------------------------------------------
@@ -209,8 +213,8 @@ T FMath::SinStep(T Min, T Max, T Value)
 	if (Value >= Max)
 		return T(1);
 
-	T t = (Value - Min) / (Max - Min);
-	return Sin(T(FMath::PI_HALF_FP64) * t);
+	const T x = (Value - Min) / (Max - Min);
+	return Sin(T(FMath::PI_HALF_FP64) * x);
 }
 
 // ----------------------------------------------------------------
@@ -225,8 +229,8 @@ T FMath::BoingStep(T Min, T Max, T Value)
 	if (Value >= Max)
 		return T(1);
 
-	T t = (Value - Min) / (Max - Min);
-	return Sin((t * (T)FMath::PI_FP64 * ((T)0.2 + (T)2.5 * t * t * t)) * Pow((T)1 - t, (T)2.2) + t) * ((T)1 + ((T)1.2 * ((T)1 - t)));
+	const T x = (Value - Min) / (Max - Min);
+	return (Sin(x * (T)FMath::PI_FP64 * ((T)0.2 + (T)2.5 * x * x * x)) * Pow((T)1 - x, (T)2.2) + x) * ((T)1 + ((T)1.2 * ((T)1 - x)));
 }
 
 // ----------------------------------------------------------------
@@ -241,6 +245,94 @@ T FMath::SmoothStep(T Min, T Max, T Value)
 	if (Value >= Max)
 		return T(1);
 
-	T t = (Value - Min) / (Max - Min);
-	return t * t * (T(3) - t - t);
+	const T x = (Value - Min) / (Max - Min);
+	return x * x * (T(3) - x - x);
+}
+
+// ----------------------------------------------------------------
+// Function:	SmootherStep
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+T FMath::SmootherStep(T Min, T Max, T Value)
+{
+	if (Value <= Min)
+		return T(0);
+	if (Value >= Max)
+		return T(1);
+
+	const T x = (Value - Min) / (Max - Min);
+	return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+// ----------------------------------------------------------------
+// Function:	EaseStep
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
+{
+	/*
+		f(x) = A + Bx + Cx^2
+		f'(x) = B + 2Cx
+
+	Ease in:
+		f(0) = 0 => A = 0
+		f'(0) = 0 => B = 0
+		f'(s) = k => B + 2Cs = k => C = (k - B) / 2s => k / 2s
+
+	Ease out:
+		f(0) = 0 => A = 0
+		f'(0) = k => B = k
+		f'(t) = 0 => B + 2Ct = 0 => C = -k / 2t
+
+	Linear:
+		w = 1 - s - t
+		h = 1 - k*s/2 - k*t/2
+		k = h/w
+
+		k = (1 - k*s/2 - k*t/2) / (1 - s - t)
+		k * (1 - s - t) = 1 - k*s/2 - k*t/2
+		k - k*s - k*t = 1 - k*s/2 - k*t/2
+		k = 1 + k*s/2 + k*t/2
+		1 = k - k*s/2 + k*t/2
+		1 = k * (1 - s/2 - t/2)
+		k = 1 / (1 - s/2 - t/2)
+		k = 2 / (2 - s - t)
+
+	Evaldraw script:
+		(x)
+		{
+		   s = 0.8;
+		   t = 0.2;
+		   k = 2 / (2 - s - t);
+
+		   if (s > 0 && x < s)
+			  return k*x^2 / (2*s);
+		   else if (t > 0 && x > 1 - t)
+			  return k*(x - 0.5*s - (t + x - 1)^2 / (2*t));
+		   else
+			  return k*(x - 0.5*s);
+		}
+	*/
+
+	F_ASSERT(EaseIn >= 0 && EaseOut >= 0 && EaseIn + EaseOut <= Max - Min);
+
+	if (Value <= Min)
+		return T(0);
+	if (Value >= Max)
+		return T(1);
+
+	const T DurationRcp = 1 / (Max - Min);
+	const T s = EaseIn * DurationRcp; // Normalized ease-in
+	const T t = EaseOut * DurationRcp; // Normalized ease-out
+	const T x = (Value - Min) * DurationRcp; // Normalized time
+	const T k = 2 / (2 - s - t); // Linear slope
+
+	if (s > 0 && x < s)
+		return k * x * x / (2 * s); // Ease-in polynomial
+	else if (t > 0 && x > 1 - t)
+		return k * (x - T(0.5) * s - (t + x - 1) * (t + x - 1) / (2 * t)); // Ease-out polynomial
+	else
+		return k * (x - T(0.5) * s); // Linear
 }
