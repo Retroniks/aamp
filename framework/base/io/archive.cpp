@@ -124,6 +124,8 @@ FUniquePtr<FReader> FArchiveReader::GetFile(int iFile)
 		Reader.Reset(new FArchiveMemoryReader(pData, (int)Size, Stat.m_filename));
 		return Reader;
 	}
+	else
+		FLog::Warning("[FArchiveReader] Failed to open file '%s' with error message '%s'", Stat.m_filename, mz_zip_get_error_string(mz_zip_get_last_error((mz_zip_archive*)m_pArchive)));
 
 	return nullptr;
 }
@@ -145,6 +147,8 @@ FUniquePtr<FReader> FArchiveReader::GetFile(const FString& Filename)
 		Reader.Reset(new FArchiveMemoryReader(pContents, (int)Size, Filename.GetPtr()));
 		return Reader;
 	}
+	else
+		FLog::Warning("[FArchiveReader] Failed to open file '%s' with error message '%s'", Filename.GetPtr(), mz_zip_get_error_string(mz_zip_get_last_error((mz_zip_archive*)m_pArchive)));
 
 	return nullptr;
 }
