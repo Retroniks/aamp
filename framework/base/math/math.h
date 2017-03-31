@@ -179,6 +179,8 @@ public:
 	template <typename T> static F_INLINE T SmootherStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
 	template <typename T> static F_INLINE T EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
+	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
+	template <typename T> static F_INLINE T EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
 };
 
 // ----------------------------------------------------------------
@@ -267,7 +269,7 @@ T FMath::SmootherStep(T Min, T Max, T Value)
 
 // ----------------------------------------------------------------
 // Function:	EaseStep
-// Description: N/A
+// Description: 2nd degree function with continuous 1st derivative (velocity)
 // ----------------------------------------------------------------
 template <typename T>
 T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
@@ -301,18 +303,16 @@ T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 		k = 2 / (2 - s - t)
 
 	Evaldraw script:
-		(x)
+		easeStep(x,s,t)
 		{
-		   s = 0.8;
-		   t = 0.2;
 		   k = 2 / (2 - s - t);
 
 		   if (s > 0 && x < s)
-			  return k*x^2 / (2*s);
+			  return k * x^2 / (2 * s);
 		   else if (t > 0 && x > 1 - t)
-			  return k*(x - 0.5*s - (t + x - 1)^2 / (2*t));
+			  return k * (x - s / 2 - (t + x - 1)^2 / (2 * t));
 		   else
-			  return k*(x - 0.5*s);
+			  return k * (x - s / 2);
 		}
 	*/
 
@@ -335,4 +335,47 @@ T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 		return k * (x - T(0.5) * s - (t + x - 1) * (t + x - 1) / (2 * t)); // Ease-out polynomial
 	else
 		return k * (x - T(0.5) * s); // Linear
+}
+
+// ----------------------------------------------------------------
+// Function:	EaserStep
+// Description: 3rd degree function with continuous 2nd derivative (acceleration)
+// ----------------------------------------------------------------
+template <typename T>
+T FMath::EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
+{
+	/*
+	Evaldraw script:
+		easerStep(x,s,t)
+		{
+		   k = 3 / (3 - s - t);
+
+		   if (s > 0 && x < s)
+			  return k * x^2 * (3 * s - x) / (3 * s^2);
+		   else if (t > 0 && x > 1 - t)
+			  return k*(x - s / 3 - (t + x - 1)^3 / (3 * t^2));
+		   else
+			  return k*(x - s / 3);
+		}
+	*/
+
+	F_ASSERT(EaseIn >= 0 && EaseOut >= 0 && EaseIn + EaseOut <= Max - Min);
+
+	if (Value <= Min)
+		return T(0);
+	if (Value >= Max)
+		return T(1);
+
+	const T DurationRcp = 1 / (Max - Min);
+	const T s = EaseIn * DurationRcp; // Normalized ease-in
+	const T t = EaseOut * DurationRcp; // Normalized ease-out
+	const T x = (Value - Min) * DurationRcp; // Normalized time
+	const T k = 3 / (3 - s - t); // Linear slope
+
+	if (s > 0 && x < s)
+		return k * x * x * (3 * s - x) / (3 * s * s); // Ease-in polynomial
+	else if (t > 0 && x > 1 - t)
+		return k * (x - s / 3 - (t + x - 1) * (t + x - 1) * (t + x - 1) / (3 * t * t)); // Ease-out polynomial
+	else
+		return k * (x - s / 3); // Linear
 }
