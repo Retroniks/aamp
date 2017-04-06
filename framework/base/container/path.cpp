@@ -49,15 +49,23 @@ void FPath::Clear()
 void FPath::CleanUp()
 {
 	// Remove ../ if we can
-	int FindPosition;
-	while ((FindPosition = m_Path.Find("/..")) > 0)
+	int FindPosition = 0;
+	while ((FindPosition = m_Path.Find("/..", FindPosition)) > 0)
 	{
 		const int RemoveFrom = m_Path.FindReverse('/', FindPosition - 1) + 1;
-		m_Path.RemoveRange(RemoveFrom, FindPosition + 4);
+		if (m_Path.GetSubstring(RemoveFrom, FindPosition) != "..")
+		{
+			m_Path.RemoveRange(RemoveFrom, FindPosition + 4);
+			FindPosition = RemoveFrom - 1;
+		}
+		else
+			FindPosition += 3;
 	}
 
 	// Remove /./
-	m_Path.Replace("/./", "");
+	while (m_Path.Replace("/./", "/"));
+
+	// Remove ./ from beginning
 	if (m_Path.BeginsWith("./", true))
 		m_Path.RemoveRange(0, 2);
 }
