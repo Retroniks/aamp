@@ -8,7 +8,7 @@ def Run(Arguments):
 		sys.exit(Process.returncode)
 
 if platform.system() == "Windows":
-	#Windows
+	# Windows
 	Run(["tools/bam", "target=win64", "config=debug,release", "-s", "unittest/bam.lua"])
 	Run(["unittest/workspace/unittester_d", "--no-colors"])
 	Run(["unittest/workspace/unittester", "--no-colors"])
@@ -17,7 +17,6 @@ else:
 	Run(["bam", "target=unix", "config=debug,release", "compiler=clang", "-s", "unittest/bam.lua"])
 	Run(["unittest/workspace/unittester_d", "--no-colors"])
 	Run(["unittest/workspace/unittester", "--no-colors"])
-
 	# GCC
 	Run(["bam", "target=unix", "config=debug,release", "compiler=gcc", "-s", "unittest/bam.lua"])
 	Run(["unittest/workspace/unittester_d", "--no-colors"])
