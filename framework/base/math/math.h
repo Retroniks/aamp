@@ -305,14 +305,14 @@ T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 	Evaldraw script:
 		easeStep(x,s,t)
 		{
-		   k = 2 / (2 - s - t);
+			k = 2 / (2 - s - t);
 
-		   if (s > 0 && x < s)
-			  return k * x^2 / (2 * s);
-		   else if (t > 0 && x > 1 - t)
-			  return k * (x - s / 2 - (t + x - 1)^2 / (2 * t));
-		   else
-			  return k * (x - s / 2);
+			if (s > 0 && x < s)
+				return k * x^2 / (2 * s);
+			else if (t > 0 && x > 1 - t)
+				return k * (x - s / 2 - (t + x - 1)^2 / (2 * t));
+			else
+				return k * (x - s / 2);
 		}
 	*/
 
@@ -348,14 +348,14 @@ T FMath::EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 	Evaldraw script:
 		easerStep(x,s,t)
 		{
-		   k = 3 / (3 - s - t);
+			k = 3 / (3 - s - t);
 
-		   if (s > 0 && x < s)
-			  return k * x^2 * (3 * s - x) / (3 * s^2);
-		   else if (t > 0 && x > 1 - t)
-			  return k*(x - s / 3 - (t + x - 1)^3 / (3 * t^2));
-		   else
-			  return k*(x - s / 3);
+			if (s > 0 && x < s)
+				return k * x^2 * (3 * s - x) / (3 * s^2);
+			else if (t > 0 && x > 1 - t)
+				return k * (x - s / 3 - (t + x - 1)^3 / (3 * t^2));
+			else
+				return k * (x - s / 3);
 		}
 	*/
 
