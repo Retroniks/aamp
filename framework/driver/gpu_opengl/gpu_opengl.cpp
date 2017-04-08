@@ -46,7 +46,6 @@ public:
 	void Update(void* pData, int ByteOffset, int ByteWidth)
 	{
 		glBindBuffer(m_TargetGL, m_hBufferGL);
-		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, nullptr);
 		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, pData);
 	}
 
