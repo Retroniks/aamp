@@ -17,15 +17,15 @@ enum FGpuVendor
 	F_GPU_VENDOR_UNKNOWN,
 };
 
-// GPU features
-enum FGpuFeature
+// GPU capability
+enum FGpuCapability
 {
-	F_GPU_FEATURE_PROGRAM_GEOMETRY,												// Geometry program support
-	F_GPU_FEATURE_PROGRAM_TESSELLATION,											// Tessellation program support
-	F_GPU_FEATURE_ALIGNMENT_INDEXBUFFER,										// All index buffers must be aligned to this value
-	F_GPU_FEATURE_ALIGNMENT_VERTEXBUFFER,										// All vertex buffers must be aligned to this value
-	F_GPU_FEATURE_ALIGNMENT_CONSTANTBUFFER,										// All constant buffers must be aligned to this value
-	F_GPU_FEATURE_HARDWARE_PCF,													// Supports hardware shadow map PCF
+	F_GPU_CAPABILITY_PROGRAM_GEOMETRY,											// Geometry program support
+	F_GPU_CAPABILITY_PROGRAM_TESSELLATION,										// Tessellation program support
+	F_GPU_CAPABILITY_ALIGNMENT_INDEXBUFFER,										// All index buffers must be aligned to this value
+	F_GPU_CAPABILITY_ALIGNMENT_VERTEXBUFFER,									// All vertex buffers must be aligned to this value
+	F_GPU_CAPABILITY_ALIGNMENT_CONSTANTBUFFER,									// All constant buffers must be aligned to this value
+	F_GPU_CAPABILITY_HARDWARE_PCF,												// Supports hardware shadow map PCF
 };
 
 // Clear flags

@@ -53,7 +53,7 @@ public:
 	FGpuProgramContext_OpenGL();
 	~FGpuProgramContext_OpenGL();
 
-	void Initialize(FGpuContext* pDrv);
+	void Initialize(FGpuContext*, const FStaticString& Version);
 
 	void LoadPrograms(const FString& Path);
 	void ReloadPrograms();
@@ -71,6 +71,7 @@ private:
 	FMap<uint64, FGpuProgram_OpenGL*> m_Programs;
 	FArray<FString> m_LoadedFiles;
 
+	FStaticString m_Version;
 	FString m_VertexProgramTempSource;
 	FString m_GeometryProgramTempSource;
 	FString m_FragmentProgramTempSource;

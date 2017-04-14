@@ -17,9 +17,9 @@
 // ----------------------------------------------------------------
 UGpuBufferAllocator::UGpuBufferAllocator(FGpuContext* pGpuContext, int VBSize, int IBSize, int CBSize)
 {
-	const int IBAlign = pGpuContext->GetFeature(F_GPU_FEATURE_ALIGNMENT_INDEXBUFFER);
-	const int VBAlign = pGpuContext->GetFeature(F_GPU_FEATURE_ALIGNMENT_VERTEXBUFFER);
-	const int CBAlign = pGpuContext->GetFeature(F_GPU_FEATURE_ALIGNMENT_CONSTANTBUFFER);
+	const int IBAlign = pGpuContext->GetCapability(F_GPU_CAPABILITY_ALIGNMENT_INDEXBUFFER);
+	const int VBAlign = pGpuContext->GetCapability(F_GPU_CAPABILITY_ALIGNMENT_VERTEXBUFFER);
+	const int CBAlign = pGpuContext->GetCapability(F_GPU_CAPABILITY_ALIGNMENT_CONSTANTBUFFER);
 
 	m_IBAllocator.Create(IBSize, nullptr, IBAlign);
 	m_VBAllocator.Create(VBSize, nullptr, VBAlign);

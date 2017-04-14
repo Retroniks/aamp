@@ -148,7 +148,7 @@ public:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
 			case F_GPU_TEXTURE_FILTER_SHADOW:
-				if (pContext->GetFeature(F_GPU_FEATURE_HARDWARE_PCF))
+				if (pContext->GetCapability(F_GPU_CAPABILITY_HARDWARE_PCF))
 					SetGLFilter(F_GPU_TEXTURE_FILTER_BILINEAR); // Supports hardware PCF
 				else
 					SetGLFilter(F_GPU_TEXTURE_FILTER_NEAREST);
@@ -467,6 +467,7 @@ FGpuContext_OpenGL::FGpuContext_OpenGL()
 	m_BackbufferHeight = 0;
 	m_FramebufferHeight = 0;
 	m_bDebugContext = false;
+	m_Version = 0;
 }
 
 // ----------------------------------------------------------------
@@ -539,7 +540,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo&)
 	// Get capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
 
-	m_ProgramContext.Initialize(this);
+	m_ProgramContext.Initialize(this, m_ShadingLanguageVersion);
 
 	return true;
 }
@@ -1327,29 +1328,24 @@ void FGpuContext_OpenGL::RefreshFramebuffer(FGpuFramebuffer* pFramebuffer)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFeature
+// Function:	GetCapability
 // Description: N/A
 // ----------------------------------------------------------------
-int FGpuContext_OpenGL::GetFeature(FGpuFeature Cap)
+int FGpuContext_OpenGL::GetCapability(FGpuCapability Capability)
 {
-	switch (Cap)
+	switch (Capability)
 	{
-#if defined RS_OPENGL_ES2
-		case F_GPU_FEATURE_PROGRAM_GEOMETRY:
-		case F_GPU_FEATURE_PROGRAM_TESSELLATION:
-			return 0;
-#else
-		case F_GPU_FEATURE_PROGRAM_GEOMETRY:
-		case F_GPU_FEATURE_PROGRAM_TESSELLATION:
+		case F_GPU_CAPABILITY_PROGRAM_GEOMETRY:
 			return 1;
-#endif
-		case F_GPU_FEATURE_ALIGNMENT_INDEXBUFFER:
+		case F_GPU_CAPABILITY_PROGRAM_TESSELLATION:
+			return 0;
+		case F_GPU_CAPABILITY_ALIGNMENT_INDEXBUFFER:
 			return 32;
-		case F_GPU_FEATURE_ALIGNMENT_VERTEXBUFFER:
+		case F_GPU_CAPABILITY_ALIGNMENT_VERTEXBUFFER:
 			return 32;
-		case F_GPU_FEATURE_ALIGNMENT_CONSTANTBUFFER:
+		case F_GPU_CAPABILITY_ALIGNMENT_CONSTANTBUFFER:
 			return m_UniformBufferAlignment;
-		case F_GPU_FEATURE_HARDWARE_PCF:
+		case F_GPU_CAPABILITY_HARDWARE_PCF:
 			return m_Vendor == F_GPU_VENDOR_NVIDIA || m_Vendor == F_GPU_VENDOR_INTEL;
 		default:
 			F_BREAKPOINT;

@@ -39,7 +39,7 @@ public:
 
 	virtual void OnWindowResize(FWindow*) override;
 
-	virtual int GetFeature(FGpuFeature) override;
+	virtual int GetCapability(FGpuCapability) override;
 	virtual ivec2 GetBackbufferSize() const override { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual FGpuVendor GetVendor() const override { return m_Vendor; };
 	virtual const FGpuContextStats& GetInfo() const override { return m_Stat; }
@@ -87,4 +87,7 @@ protected:
 	int32 m_FramebufferHeight;
 
 	bool m_bDebugContext;
+
+	FStaticString m_ShadingLanguageVersion;
+	uint8 m_Version;
 };

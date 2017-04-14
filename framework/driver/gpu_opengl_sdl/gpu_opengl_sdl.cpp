@@ -40,16 +40,16 @@ private:
 	SDL_GLContext m_pSDLGLContext;
 };
 
-F_CLASS_REGISTER_EX(FGpuContext_OpenGL_SDL, "OpenGLDrv");
-
 // ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
 bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
-	const int MajorVersion = 4;
-	const int MinorVersion = 2;
+	F_ASSERT(m_Version > 0);
+
+	const int MajorVersion = m_Version >> 4;
+	const int MinorVersion = m_Version & 0xF;
 
 #if defined F_DEBUG
 	m_bDebugContext = true;
@@ -136,3 +136,43 @@ void FGpuContext_OpenGL_SDL::PageFlip()
 
 	LSuperClass::PageFlip();
 }
+
+//////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Class:		FGpuContext_OpenGL3_SDL
+// Description: N/A
+// ----------------------------------------------------------------
+class FGpuContext_OpenGL3_SDL : public FGpuContext_OpenGL_SDL
+{
+	F_CLASS_DECLARE(FGpuContext_OpenGL3_SDL, FGpuContext_OpenGL_SDL);
+
+public:
+	FGpuContext_OpenGL3_SDL()
+	{
+		m_Version = 0x33;
+		m_ShadingLanguageVersion = "330";
+	}
+};
+
+F_CLASS_REGISTER_EX(FGpuContext_OpenGL3_SDL, "OpenGL3Drv");
+
+//////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Class:		FGpuContext_OpenGL4_SDL
+// Description: N/A
+// ----------------------------------------------------------------
+class FGpuContext_OpenGL4_SDL : public FGpuContext_OpenGL_SDL
+{
+	F_CLASS_DECLARE(FGpuContext_OpenGL4_SDL, FGpuContext_OpenGL_SDL);
+
+public:
+	FGpuContext_OpenGL4_SDL()
+	{
+		m_Version = 0x42;
+		m_ShadingLanguageVersion = "420";
+	}
+};
+
+F_CLASS_REGISTER_EX(FGpuContext_OpenGL4_SDL, "OpenGL4Drv");

@@ -47,13 +47,14 @@ FGpuProgramContext_OpenGL::~FGpuProgramContext_OpenGL()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGpuProgramContext_OpenGL
+// Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuProgramContext_OpenGL::Initialize(FGpuContext* pGpuContext)
+void FGpuProgramContext_OpenGL::Initialize(FGpuContext* pGpuContext, const FStaticString& Version)
 {
+	m_Version = Version;
 	m_Programs.Reserve(512);
-	m_bFeatureHardwarePCF = pGpuContext->GetFeature(F_GPU_FEATURE_HARDWARE_PCF);
+	m_bFeatureHardwarePCF = pGpuContext->GetCapability(F_GPU_CAPABILITY_HARDWARE_PCF);
 }
 
 // ----------------------------------------------------------------
@@ -322,6 +323,7 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 	const bool bVertexProgramPresent = ProgramContent.m_VertexSource.GetLength() > 0;
 	const bool bGeometryProgramPresent = ProgramContent.m_GeometrySource.GetLength() > 0;
 	const bool bFragmentProgramPresent = ProgramContent.m_FragmentSource.GetLength() > 0;
+	const FString VersionString = FStringFormat("#version %s\n", m_Version.GetPtr());
 
 	m_VertexProgramTempSource.Clear();
 	m_GeometryProgramTempSource.Clear();
@@ -329,14 +331,14 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 
 	if (bVertexProgramPresent)
 	{
-		m_VertexProgramTempSource += "#version 420\n";
+		m_VertexProgramTempSource += VersionString;
 		m_VertexProgramTempSource += "#define VERTEXPROGRAM\n";
 		m_VertexProgramTempSource += "layout(std140) uniform;\n";
 		m_VertexProgramTempSource += "precision highp float;\n";
 	}
 	if (bGeometryProgramPresent)
 	{
-		m_GeometryProgramTempSource += "#version 420\n";
+		m_GeometryProgramTempSource += VersionString;
 		m_GeometryProgramTempSource += "#extension GL_EXT_geometry_shader4 : enable\n";
 		m_GeometryProgramTempSource += "#define GEOMETRYPROGRAM\n";
 		m_GeometryProgramTempSource += "layout(std140) uniform;\n";
@@ -344,7 +346,7 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 	}
 	if (bFragmentProgramPresent)
 	{
-		m_FragmentProgramTempSource += "#version 420\n";
+		m_FragmentProgramTempSource += VersionString;
 		m_FragmentProgramTempSource += "#define FRAGMENTPROGRAM\n";
 		m_FragmentProgramTempSource += "layout(std140) uniform;\n";
 		m_FragmentProgramTempSource += "precision highp float;\n";

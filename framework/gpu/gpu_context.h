@@ -80,8 +80,8 @@ public:
 	// Called when the window that owns this context is resized
 	virtual void OnWindowResize(FWindow*) pure;
 
-	// Returns the value of the specified feature
-	virtual int GetFeature(FGpuFeature) pure;
+	// Returns the value of the specified capability
+	virtual int GetCapability(FGpuCapability) pure;
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferSize() const pure;
 	// Returns the backend vendor
