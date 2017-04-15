@@ -19,7 +19,7 @@
 F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FAudioDriver_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
-F_CLASS_LINK(FGpuContext_OpenGL_SDL);
+F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 
 //#define AAMP_USE_GPU_THREAD
 
@@ -146,7 +146,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	MainWindowInfo.m_bResizeable = true;
 	MainWindowInfo.m_bResizeContent = true;
-	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGLDrv";
+	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGL3Drv";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
 	MainWindowInfo.m_Icon.Read("ui/app/icon.png");
 
