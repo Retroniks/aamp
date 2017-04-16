@@ -376,15 +376,18 @@ bool FPath::CreateDirectoriesOnDisk() const
 	int iPosition = -1;
 	while ((iPosition = m_Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
 	{
+		if (iPosition == 0)
+			continue;
+
 		const FString Directories = m_Path.GetSubstring(0, iPosition);
 
-		FFileSystem::DirectoryCreate(Directories);
-
-		if (!FFileSystem::DirectoryExists(Directories))
+		if (!FFileSystem::DirectoryExists(Directories) && !FFileSystem::DirectoryCreate(Directories))
 		{
 			FLog::Warning("Failed to create directory '%s'", Directories.GetPtr());
 			return false;
 		}
+
+		F_ASSERT(FFileSystem::DirectoryExists(Directories));
 	}
 
 	return true;
