@@ -33,7 +33,7 @@ public:
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
-	virtual bool IsStopped() const override;
+	virtual bool IsStarted() const override;
 	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override;
 	virtual FAudioDriverInfo GetInfo() const override;
@@ -129,9 +129,10 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	PaAlsa_EnableRealtimeScheduling(m_pStream, true);
 #endif
 
-	// Print stream information
-	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
+	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(Pa_GetDefaultHostApi());
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
+
+	// Print stream information
 	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
@@ -174,13 +175,13 @@ void FAudioDriver_PortAudio::Stop()
 }
 
 // ----------------------------------------------------------------
-// Function:	IsStopped
+// Function:	IsStarted
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::IsStopped() const
+bool FAudioDriver_PortAudio::IsStarted() const
 {
 	F_ASSERT(m_pStream);
-	return Pa_IsStreamStopped(m_pStream) != 0;
+	return Pa_IsStreamStopped(m_pStream) == 0;
 }
 
 // ----------------------------------------------------------------

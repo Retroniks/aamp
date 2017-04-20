@@ -28,7 +28,7 @@ public:
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
-	virtual bool IsStopped() const override;
+	virtual bool IsStarted() const override;
 	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override;
@@ -142,12 +142,12 @@ void FAudioDriver_SDL::Stop()
 }
 
 // ----------------------------------------------------------------
-// Function:	IsStopped
+// Function:	IsStarted
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_SDL::IsStopped() const
+bool FAudioDriver_SDL::IsStarted() const
 {
-	return SDL_GetAudioDeviceStatus(m_hDevice) != SDL_AUDIO_PLAYING;
+	return SDL_GetAudioDeviceStatus(m_hDevice) == SDL_AUDIO_PLAYING;
 }
 
 // ----------------------------------------------------------------

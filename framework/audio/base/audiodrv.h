@@ -44,8 +44,8 @@ public:
 	virtual void Start() pure;
 	// Stop audio processing
 	virtual void Stop() pure;
-	// Returns true if audio is stopped
-	virtual bool IsStopped() const pure;
+	// Returns true if audio is started
+	virtual bool IsStarted() const pure;
 	// Returns the mixer
 	virtual FMixer& GetMixer() pure;
 	// Returns CPU load [0, 1]
