@@ -79,8 +79,8 @@ public:
 		glGenTextures(1, &m_hTextureGL);
 		glBindTexture(GL_TEXTURE_2D, m_hTextureGL);
 
-		SetGLClamp(pTexture->m_Wrap);
-		SetGLFilter(pTexture->m_Filter);
+		ReplicateClamp(pTexture->m_Wrap);
+		ReplicateFilter(pTexture->m_Filter);
 
 		const int TexFlags = pTexture->m_Flags;
 		const GLenum TypeGL = GetGLType(pTexture->m_Format);
@@ -106,7 +106,7 @@ public:
 		glDeleteTextures(1, &m_hTextureGL);
 	}
 
-	void SetGLClamp(FGpuTextureWrap Clamp)
+	void ReplicateClamp(FGpuTextureWrap Clamp)
 	{
 		switch (Clamp)
 		{
@@ -125,7 +125,7 @@ public:
 		}
 	}
 
-	void SetGLFilter(FGpuTextureFilter Filter)
+	void ReplicateFilter(FGpuTextureFilter Filter)
 	{
 		FGpuContext* pContext = m_pContext;
 
@@ -149,9 +149,9 @@ public:
 				break;
 			case F_GPU_TEXTURE_FILTER_SHADOW:
 				if (pContext->GetCapability(F_GPU_CAPABILITY_HARDWARE_PCF))
-					SetGLFilter(F_GPU_TEXTURE_FILTER_BILINEAR); // Supports hardware PCF
+					ReplicateFilter(F_GPU_TEXTURE_FILTER_BILINEAR); // Supports hardware PCF
 				else
-					SetGLFilter(F_GPU_TEXTURE_FILTER_NEAREST);
+					ReplicateFilter(F_GPU_TEXTURE_FILTER_NEAREST);
 				break;
 			default:
 				F_BREAKPOINT;
@@ -405,8 +405,6 @@ F_INLINE static void ReplicateRasterMode(int RasterMode)
 	}
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 // ----------------------------------------------------------------
 // Function:	GL_DebugMessage
 // Description: N/A
@@ -505,7 +503,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo&)
 	else if (FStringTools::Find(pVendorString, "Intel") != -1)
 		m_Vendor = F_GPU_VENDOR_INTEL;
 	else if (FStringTools::Find(pVendorString, "ATI") != -1 || FStringTools::Find(pVendorString, "AMD") != -1)
-		m_Vendor = F_GPU_VENDOR_ATI;
+		m_Vendor = F_GPU_VENDOR_AMD;
 	else
 		m_Vendor = F_GPU_VENDOR_UNKNOWN;
 
@@ -528,6 +526,9 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo&)
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
+	// Get capabilities
+	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
+
 	// Create a global VAO and bind it
 	GLuint hGlobalVAO;
 	glGenVertexArrays(1, &hGlobalVAO);
@@ -536,9 +537,6 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo&)
 	// Set default states
 	ReplicateAttrib(nullptr, &m_CachedState, true);
 	SetViewport(ivec2(0, 0), ivec2(m_BackbufferWidth, m_BackbufferHeight), true);
-
-	// Get capabilities
-	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
 
 	m_ProgramContext.Initialize(this, m_ShadingLanguageVersion);
 
@@ -676,16 +674,16 @@ void FGpuContext_OpenGL::Dispatch(const FGpuCommandBufferDesc& Buffer)
 				Clear(ClearFlags);
 				break;
 			}
-			case F_GPU_COMMAND_SETFRAMEBUFFER:
+			case F_GPU_COMMAND_FRAMEBUFFER:
 			{
-				const FGpuCommand_SetFramebuffer* pCommandData = (FGpuCommand_SetFramebuffer*)pCommand;
+				const FGpuCommand_Framebuffer* pCommandData = (FGpuCommand_Framebuffer*)pCommand;
 				SetFramebuffer(pCommandData);
 				Viewport = 0; // Reset viewport
 				break;
 			}
-			case F_GPU_COMMAND_RENDER:
+			case F_GPU_COMMAND_GEOMETRY:
 			{
-				const FGpuCommand_Render* pCommandData = (FGpuCommand_Render*)pCommand;
+				const FGpuCommand_Geometry* pCommandData = (FGpuCommand_Geometry*)pCommand;
 				RenderGeometry(pCommandData->m_pGeometry, pCommandData->m_pAttrib);
 				break;
 			}
@@ -708,8 +706,8 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGp
 
 	if (pGeometry->m_pIB)
 	{
-		RefreshBuffer(pGeometry->m_pIB);
-		RefreshBuffer(pGeometry->m_pVB);
+		UpdateBuffer(pGeometry->m_pIB);
+		UpdateBuffer(pGeometry->m_pVB);
 
 		FOpenGLBuffer* pIBGL = FOpenGLBuffer::Get(pGeometry->m_pIB);
 		FOpenGLBuffer* pVBGL = FOpenGLBuffer::Get(pGeometry->m_pVB);
@@ -723,7 +721,7 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuGeometry* pGeometry, const FGp
 	}
 	else
 	{
-		RefreshBuffer(pGeometry->m_pVB);
+		UpdateBuffer(pGeometry->m_pVB);
 
 		FOpenGLBuffer* pVBGL = FOpenGLBuffer::Get(pGeometry->m_pVB);
 
@@ -849,10 +847,10 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		m_CachedState.m_ScissorRect = pAttrib->m_ScissorRect;
 		if (m_CachedState.m_ScissorRect)
 		{
-			int MinX = (m_CachedState.m_ScissorRect      ) & 0xFFF;
-			int MinY = (m_CachedState.m_ScissorRect >> 12) & 0xFFF;
-			int MaxX = (m_CachedState.m_ScissorRect >> 24) & 0xFFF;
-			int MaxY = (m_CachedState.m_ScissorRect >> 36) & 0xFFF;
+			const int MinX = (m_CachedState.m_ScissorRect      ) & 0xFFF;
+			const int MinY = (m_CachedState.m_ScissorRect >> 12) & 0xFFF;
+			const int MaxX = (m_CachedState.m_ScissorRect >> 24) & 0xFFF;
+			const int MaxY = (m_CachedState.m_ScissorRect >> 36) & 0xFFF;
 
 			glEnable(GL_SCISSOR_TEST);
 			glScissor(MinX, m_BackbufferHeight-MaxY, MaxX-MinX, MaxY-MinY);
@@ -882,11 +880,9 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		{
 			m_CachedState.m_StencilTestBack = pAttrib->m_StencilTestBack;
 
-			int Test = (m_CachedState.m_StencilTestBack) & 0x0F;
-			int Ref = (m_CachedState.m_StencilTestBack >> 4) & 0xFF;
-			int Mask = (m_CachedState.m_StencilTestBack >> 12) & 0xFF;
-
-			Test = TranslateStencilTest(FGpuTest(Test));
+			const int Test = TranslateStencilTest(FGpuTest(m_CachedState.m_StencilTestBack & 0x0F));
+			const int Ref = (m_CachedState.m_StencilTestBack >> 4) & 0xFF;
+			const int Mask = (m_CachedState.m_StencilTestBack >> 12) & 0xFF;
 
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
@@ -895,11 +891,9 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		{
 			m_CachedState.m_StencilTestFront = pAttrib->m_StencilTestFront;
 
-			int Test = (m_CachedState.m_StencilTestFront) & 0x0F;
-			int Ref = (m_CachedState.m_StencilTestFront >> 4) & 0xFF;
-			int Mask = (m_CachedState.m_StencilTestFront >> 12) & 0xFF;
-
-			Test = TranslateStencilTest(FGpuTest(Test));
+			const int Test = TranslateStencilTest(FGpuTest(m_CachedState.m_StencilTestFront & 0x0F));
+			const int Ref = (m_CachedState.m_StencilTestFront >> 4) & 0xFF;
+			const int Mask = (m_CachedState.m_StencilTestFront >> 12) & 0xFF;
 
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
@@ -908,13 +902,9 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		{
 			m_CachedState.m_StencilOpBack = pAttrib->m_StencilOpBack;
 
-			int StencilFail	= (m_CachedState.m_StencilOpBack) & 0xF;
-			int ZFail = (m_CachedState.m_StencilOpBack >> 4)  & 0xF;
-			int ZPass = (m_CachedState.m_StencilOpBack >> 8)  & 0xF;
-
-			StencilFail = TranslateStencilOp(FGpuStencilOperation(StencilFail));
-			ZFail = TranslateStencilOp(FGpuStencilOperation(ZFail));
-			ZPass = TranslateStencilOp(FGpuStencilOperation(ZPass));
+			const int StencilFail = TranslateStencilOp(FGpuStencilOperation(m_CachedState.m_StencilOpBack  & 0xF));
+			const int ZFail = TranslateStencilOp(FGpuStencilOperation((m_CachedState.m_StencilOpBack >> 4) & 0xF));
+			const int ZPass = TranslateStencilOp(FGpuStencilOperation((m_CachedState.m_StencilOpBack >> 8) & 0xF));
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
@@ -923,13 +913,9 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		{
 			m_CachedState.m_StencilOpFront = pAttrib->m_StencilOpFront;
 
-			int StencilFail	= (m_CachedState.m_StencilOpFront) & 0xF;
-			int ZFail = (m_CachedState.m_StencilOpFront >> 4)  & 0xF;
-			int ZPass = (m_CachedState.m_StencilOpFront >> 8)  & 0xF;
-
-			StencilFail = TranslateStencilOp(FGpuStencilOperation(StencilFail));
-			ZFail = TranslateStencilOp(FGpuStencilOperation(ZFail));
-			ZPass = TranslateStencilOp(FGpuStencilOperation(ZPass));
+			const int StencilFail = TranslateStencilOp(FGpuStencilOperation(m_CachedState.m_StencilOpFront  & 0xF));
+			const int ZFail = TranslateStencilOp(FGpuStencilOperation((m_CachedState.m_StencilOpFront >> 4) & 0xF));
+			const int ZPass = TranslateStencilOp(FGpuStencilOperation((m_CachedState.m_StencilOpFront >> 8) & 0xF));
 
 			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
 		}
@@ -945,7 +931,7 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 			FGpuBuffer* pBuffer = pAttrib->m_pProgramConstants[i];
 			if (pBuffer)
 			{
-				RefreshBuffer(pBuffer);
+				UpdateBuffer(pBuffer);
 
 				FOpenGLBuffer* pBufferGL = FOpenGLBuffer::Get(pBuffer);
 				glBindBufferRange(GL_UNIFORM_BUFFER, i, pBufferGL->m_hBufferGL, pBuffer->m_ByteOffset, pBuffer->m_ByteWidth);
@@ -985,7 +971,7 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 			glActiveTexture(GL_TEXTURE0 + i);
 
 			if (pTexture)
-				RefreshTexture(pTexture);
+				UpdateTexture(pTexture);
 
 			if (pTexture && pTexture->GetApiResource())
 				glBindTexture(GL_TEXTURE_2D, static_cast<FOpenGLTexture*>(pTexture->GetApiResource())->m_hTextureGL);
@@ -1016,7 +1002,7 @@ void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensi
 // Function:	SetFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::SetFramebuffer(const FGpuCommand_SetFramebuffer* pCmd)
+void FGpuContext_OpenGL::SetFramebuffer(const FGpuCommand_Framebuffer* pCmd)
 {
 	FGpuFramebuffer* pFramebuffer = pCmd->m_pFramebuffer;
 
@@ -1025,7 +1011,7 @@ void FGpuContext_OpenGL::SetFramebuffer(const FGpuCommand_SetFramebuffer* pCmd)
 	if (pFramebuffer)
 	{
 		// Set framebuffer
-		RefreshFramebuffer(pFramebuffer);
+		UpdateFramebuffer(pFramebuffer);
 
 		FOpenGLFramebuffer* pFBO = static_cast<FOpenGLFramebuffer*>(pFramebuffer->GetApiResource());
 		pFBO->Bind(pCmd->m_ColorAttachmentMipLevel);
@@ -1261,10 +1247,10 @@ int FGpuContext_OpenGL::TranslateBufferType(FGpuBufferType Type)
 }
 
 // ----------------------------------------------------------------
-// Function:	RefreshBuffer
+// Function:	UpdateBuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::RefreshBuffer(FGpuBuffer* pBuffer)
+void FGpuContext_OpenGL::UpdateBuffer(FGpuBuffer* pBuffer)
 {
 	uint8* pLocalData = pBuffer->m_PendingUpdate.m_pLocalData.Exchange(nullptr);
 
@@ -1278,7 +1264,7 @@ void FGpuContext_OpenGL::RefreshBuffer(FGpuBuffer* pBuffer)
 
 		if (pBuffer->m_pReferenceBuffer)
 		{
-			RefreshBuffer(pBuffer->m_pReferenceBuffer);
+			UpdateBuffer(pBuffer->m_pReferenceBuffer);
 			RealByteOffset += pBuffer->m_pReferenceBuffer->m_ByteOffset;
 		}
 
@@ -1291,10 +1277,10 @@ void FGpuContext_OpenGL::RefreshBuffer(FGpuBuffer* pBuffer)
 }
 
 // ----------------------------------------------------------------
-// Function:	RefreshTexture
+// Function:	UpdateTexture
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::RefreshTexture(FGpuTexture* pTexture)
+void FGpuContext_OpenGL::UpdateTexture(FGpuTexture* pTexture)
 {
 	void* pData = pTexture->m_pLocalData.Exchange(nullptr);
 
@@ -1307,10 +1293,10 @@ void FGpuContext_OpenGL::RefreshTexture(FGpuTexture* pTexture)
 }
 
 // ----------------------------------------------------------------
-// Function:	RefreshFramebuffer
+// Function:	UpdateFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::RefreshFramebuffer(FGpuFramebuffer* pFramebuffer)
+void FGpuContext_OpenGL::UpdateFramebuffer(FGpuFramebuffer* pFramebuffer)
 {
 	if (!pFramebuffer->GetApiResource())
 	{
@@ -1318,10 +1304,10 @@ void FGpuContext_OpenGL::RefreshFramebuffer(FGpuFramebuffer* pFramebuffer)
 		m_CachedState.m_pTextures[0] = nullptr;
 
 		if (pFramebuffer->m_DepthAttachment)
-			RefreshTexture(pFramebuffer->m_DepthAttachment);
+			UpdateTexture(pFramebuffer->m_DepthAttachment);
 
 		for (int i = pFramebuffer->GetNumColorAttachments(); i--;)
-			RefreshTexture(pFramebuffer->m_ColorAttachments[i]);
+			UpdateTexture(pFramebuffer->m_ColorAttachments[i]);
 
 		pFramebuffer->SetApiResource(new FOpenGLFramebuffer(this, pFramebuffer));
 	}
@@ -1338,6 +1324,8 @@ int FGpuContext_OpenGL::GetCapability(FGpuCapability Capability)
 		case F_GPU_CAPABILITY_PROGRAM_GEOMETRY:
 			return 1;
 		case F_GPU_CAPABILITY_PROGRAM_TESSELLATION:
+			return 0;
+		case F_GPU_CAPABILITY_PROGRAM_COMPUTE:
 			return 0;
 		case F_GPU_CAPABILITY_ALIGNMENT_INDEXBUFFER:
 			return 32;

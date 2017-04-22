@@ -11,7 +11,7 @@
 // GPU vendor
 enum FGpuVendor
 {
-	F_GPU_VENDOR_ATI,
+	F_GPU_VENDOR_AMD,
 	F_GPU_VENDOR_INTEL,
 	F_GPU_VENDOR_NVIDIA,
 	F_GPU_VENDOR_UNKNOWN,
@@ -22,6 +22,7 @@ enum FGpuCapability
 {
 	F_GPU_CAPABILITY_PROGRAM_GEOMETRY,											// Geometry program support
 	F_GPU_CAPABILITY_PROGRAM_TESSELLATION,										// Tessellation program support
+	F_GPU_CAPABILITY_PROGRAM_COMPUTE,											// Compute program support
 	F_GPU_CAPABILITY_ALIGNMENT_INDEXBUFFER,										// All index buffers must be aligned to this value
 	F_GPU_CAPABILITY_ALIGNMENT_VERTEXBUFFER,									// All vertex buffers must be aligned to this value
 	F_GPU_CAPABILITY_ALIGNMENT_CONSTANTBUFFER,									// All constant buffers must be aligned to this value

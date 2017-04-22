@@ -47,7 +47,7 @@ public:
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions, bool bOriginTopLeft);
 
 	void Clear(int ClearFlags);
-	void SetFramebuffer(const FGpuCommand_SetFramebuffer*);
+	void SetFramebuffer(const FGpuCommand_Framebuffer*);
 	void RenderGeometry(const FGpuGeometry*, const FGpuAttrib*);
 
 	static int TranslateUsage(FGpuUsage);
@@ -64,9 +64,9 @@ public:
 private:
 	void ReplicateAttrib(const FGpuGeometry*, const FGpuAttrib*, bool bForce = false);
 
-	void RefreshBuffer(FGpuBuffer*);
-	void RefreshTexture(FGpuTexture*);
-	void RefreshFramebuffer(FGpuFramebuffer*);
+	void UpdateBuffer(FGpuBuffer*);
+	void UpdateTexture(FGpuTexture*);
+	void UpdateFramebuffer(FGpuFramebuffer*);
 
 protected:
 	FGpuProgramContext_OpenGL m_ProgramContext;

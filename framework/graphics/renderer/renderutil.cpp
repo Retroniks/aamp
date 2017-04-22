@@ -120,7 +120,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		pAttrib->SetProgram("postprocess_gaussianblur13x13", 0);
 		pAttrib->SetProgramConstants(0, pCB);
 
-		pRC->AddSetFramebuffer(iPass, 0, pTempFramebuffer, iTempMipmap);
+		pRC->AddFramebuffer(iPass, 0, pTempFramebuffer, iTempMipmap);
 		pRC->AddGeometry(iPass, 0, pAttrib, m_UnitQuadGeometry.GetPtr());
 	}
 
@@ -133,7 +133,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		pAttrib->SetProgram("postprocess_gaussianblur13x13", 1);
 		pAttrib->SetProgramConstants(0, pCB);
 
-		pRC->AddSetFramebuffer(iPass, 0, pFramebuffer, iMipmap);
+		pRC->AddFramebuffer(iPass, 0, pFramebuffer, iMipmap);
 		pRC->AddGeometry(iPass, 0, pAttrib, m_UnitQuadGeometry.GetPtr());
 	}
 }

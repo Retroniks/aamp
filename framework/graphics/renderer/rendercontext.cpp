@@ -333,7 +333,7 @@ void FRenderContext::AddClear(int iPass, int32 Priority, int ClearFlags, const F
 // ----------------------------------------------------------------
 void FRenderContext::AddGeometry(int iPass, int32 Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry)
 {
-	FGpuCommand_Render* pCommand = Alloc<FGpuCommand_Render>();
+	FGpuCommand_Geometry* pCommand = Alloc<FGpuCommand_Geometry>();
 	pCommand->SetAttrib(pAttrib);
 	pCommand->SetPriority(Priority);
 	pCommand->SetGeometry(pGeometry);
@@ -342,12 +342,12 @@ void FRenderContext::AddGeometry(int iPass, int32 Priority, FGpuAttrib* pAttrib,
 }
 
 // ----------------------------------------------------------------
-// Function:	AddSetFramebuffer
+// Function:	AddFramebuffer
 // Description: N/A
 // ----------------------------------------------------------------
-void FRenderContext::AddSetFramebuffer(int iPass, int32 Priority, const FGpuFramebuffer* pFramebuffer, int iMipLevel)
+void FRenderContext::AddFramebuffer(int iPass, int32 Priority, const FGpuFramebuffer* pFramebuffer, int iMipLevel)
 {
-	FGpuCommand_SetFramebuffer* pCommand = Alloc<FGpuCommand_SetFramebuffer>();
+	FGpuCommand_Framebuffer* pCommand = Alloc<FGpuCommand_Framebuffer>();
 	pCommand->SetPriority(Priority);
 	pCommand->SetFramebuffer(pFramebuffer);
 	pCommand->m_ColorAttachmentMipLevel = iMipLevel;
@@ -363,6 +363,7 @@ void FRenderContext::AddPageFlip(int iPass, int32 Priority)
 {
 	FGpuCommand_PageFlip* pCommand = Alloc<FGpuCommand_PageFlip>();
 	pCommand->SetPriority(Priority);
+
 	Add(0, pCommand);
 }
 
@@ -556,10 +557,10 @@ FGpuCommand_Chain* FRenderContext::AllocChain(int nMaxCommands)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetIncrementalPriority
+// Function:	GetNextSequentialPriority
 // Description: N/A
 // ----------------------------------------------------------------
-int32 FRenderContext::GetIncrementalPriority(int nIncrements)
+int32 FRenderContext::GetNextSequentialPriority(int nIncrements)
 {
 	return m_IncrementalPriority.LoadAdd(nIncrements);
 }

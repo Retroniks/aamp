@@ -142,8 +142,8 @@ public:
 	void AddClear(int iPass, int32 Priority, int ClearFlags, const FColor128f& Color, fp32 Depth = 1.0f, uint8 Stencil = 0);
 	// Helper: Adds a geometry command
 	void AddGeometry(int iPass, int32 Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry);
-	// Helper: Adds a set render target command
-	void AddSetFramebuffer(int iPass, int32 Priority, const FGpuFramebuffer*, int iMipLevel = 0);
+	// Helper: Adds a framebuffer command
+	void AddFramebuffer(int iPass, int32 Priority, const FGpuFramebuffer*, int iMipLevel = 0);
 	// Helper: Adds a page-flip command
 	void AddPageFlip(int iPass, int32 Priority);
 
@@ -186,8 +186,8 @@ public:
 	// Helper: Allocates a command chain
 	FGpuCommand_Chain* AllocChain(int nMaxCommands);
 
-	// Returns a next sequential priority
-	int32 GetIncrementalPriority(int nIncrements);
+	// Returns the next sequential priority
+	int32 GetNextSequentialPriority(int nIncrements);
 
 	// Returns the last heap usage in bytes
 	int GetHeapLastUsage() const { return m_pSharedData->m_Allocator.GetBytesAllocated(); }

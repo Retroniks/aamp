@@ -18,8 +18,8 @@ enum FGpuCommandType
 {
 	F_GPU_COMMAND_CHAIN,			// Chain of commands
 	F_GPU_COMMAND_CLEAR,			// Clear buffers
-	F_GPU_COMMAND_SETFRAMEBUFFER,	// Set render target
-	F_GPU_COMMAND_RENDER,			// Render geometry
+	F_GPU_COMMAND_GEOMETRY,			// Push geometry
+	F_GPU_COMMAND_FRAMEBUFFER,		// Switch framebuffer
 	F_GPU_COMMAND_PAGEFLIP,			// Page flip
 };
 
@@ -121,31 +121,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuCommand_SetFramebuffer
+// Class:		FGpuCommand_Geometry
 // Description: N/A
 // ----------------------------------------------------------------
-class FGpuCommand_SetFramebuffer : public FGpuCommand
+class FGpuCommand_Geometry : public FGpuCommand
 {
 public:
-	FGpuCommand_SetFramebuffer() : m_pFramebuffer(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_SETFRAMEBUFFER; }
-
-	// Set framebuffer to switch to
-	void SetFramebuffer(const FGpuFramebuffer* pFramebuffer) { m_pFramebuffer = const_cast<FGpuFramebuffer*>(pFramebuffer); }
-
-	// What render target to switch to
-	FGpuFramebuffer* m_pFramebuffer;
-	// What mipmap level to render to (default 0)
-	uint16 m_ColorAttachmentMipLevel;
-};
-
-// ----------------------------------------------------------------
-// Class:		FGpuCommand_Render
-// Description: N/A
-// ----------------------------------------------------------------
-class FGpuCommand_Render : public FGpuCommand
-{
-public:
-	FGpuCommand_Render() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_RENDER; }
+	FGpuCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_GEOMETRY; }
 
 	// Set geometry
 	void SetGeometry(const FGpuGeometry* pGeometry) { m_pGeometry = pGeometry; }
@@ -154,6 +136,24 @@ public:
 
 	// Pointer to geometry
 	FGpuGeometry const* m_pGeometry;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuCommand_Framebuffer
+// Description: N/A
+// ----------------------------------------------------------------
+class FGpuCommand_Framebuffer : public FGpuCommand
+{
+public:
+	FGpuCommand_Framebuffer() : m_pFramebuffer(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_FRAMEBUFFER; }
+
+	// Set framebuffer to switch to
+	void SetFramebuffer(const FGpuFramebuffer* pFramebuffer) { m_pFramebuffer = const_cast<FGpuFramebuffer*>(pFramebuffer); }
+
+	// Framebuffer to switch to
+	FGpuFramebuffer* m_pFramebuffer;
+	// What mipmap level to render to (default 0)
+	uint16 m_ColorAttachmentMipLevel;
 };
 
 // ----------------------------------------------------------------
