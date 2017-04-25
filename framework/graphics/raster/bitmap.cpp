@@ -10,7 +10,7 @@
 #include <framework/base/io/layeredfilesystem.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/string.h>
-#include <framework/graphics/util/color.h>
+#include <framework/base/types/color.h>
 #include "bitmap.h"
 
 static int8 g_pFormatToBPP[FBitmap::MAX_FORMATS] = { 0, 1, 1, 3, 4, 12 };

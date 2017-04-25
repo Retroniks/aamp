@@ -8,9 +8,9 @@
 
 #include <framework/ui/ui_event.h>
 #include <framework/ui/widget/ui_popupwindow.h>
-#include <framework/graphics/util/color.h>
-#include <framework/gpu/gpu_attribute.h>
-#include <framework/gpu/gpu_buffer.h>
+#include <framework/base/types/color.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_buffer.h>
 
 class FTextBox;
 

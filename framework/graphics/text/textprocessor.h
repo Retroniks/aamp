@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include <framework/base/container/array.h>
 #include <framework/base/math/rect.h>
-#include <framework/graphics/util/color.h>
+#include <framework/base/types/color.h>
+#include <framework/base/container/array.h>
 
 class FFont;
 class FString;

@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: wirerenderer.h
+// File: debugrenderer.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -17,10 +17,10 @@ class FGpuGeometry;
 class FRenderContext;
 
 // ----------------------------------------------------------------
-// Class:		FWireRenderer
+// Class:		FDebugRenderer
 // Description: N/A
 // ----------------------------------------------------------------
-class FWireRenderer
+class FDebugRenderer
 {
 	struct LWireVertex
 	{

@@ -8,8 +8,8 @@
 
 #include <framework/base/base.h>
 #include <framework/base/math/vec2.h>
+#include <framework/base/types/color.h>
 #include <framework/base/types/sharedptr.h>
-#include <framework/graphics/util/color.h>
 
 class FString;
 class FReader;

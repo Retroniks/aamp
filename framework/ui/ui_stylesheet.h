@@ -10,8 +10,8 @@
 #include <framework/base/container/map.h>
 #include <framework/base/container/propertykey.h>
 #include <framework/graphics/text/font.h>
-#include <framework/graphics/raster/canvas.h>
-#include <framework/gpu/gpu_texture.h>
+#include <framework/graphics/renderer/canvas.h>
+#include <framework/graphics/gpu/gpu_texture.h>
 #include "ui_widget.h"
 
 class FTextProcessor;

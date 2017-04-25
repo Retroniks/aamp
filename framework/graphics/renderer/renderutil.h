@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/math/mat4.h>
-#include <framework/gpu/gpu_geometry.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
 
 class FGpuFramebuffer;
 class FRenderContext;

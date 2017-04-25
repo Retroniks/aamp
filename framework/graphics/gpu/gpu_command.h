@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/graphics/util/color.h>
+#include <framework/base/types/color.h>
 #include "gpu_types.h"
 
 class FGpuAttrib;

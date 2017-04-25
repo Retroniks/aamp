@@ -8,7 +8,7 @@
 
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/threadpool.h>
-#include <framework/graphics/raster/canvas.h>
+#include <framework/graphics/renderer/canvas.h>
 #include "ui_compoundwidget.h"
 #include "ui_event.h"
 

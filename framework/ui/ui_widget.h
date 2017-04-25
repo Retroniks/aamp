@@ -10,7 +10,7 @@
 #include <framework/base/types/flagfield.h>
 #include <framework/base/container/propertymap.h>
 #include <framework/base/math/vec2.h>
-#include <framework/graphics/raster/canvas.h>
+#include <framework/graphics/renderer/canvas.h>
 #include "ui_common.h"
 
 class FPath;

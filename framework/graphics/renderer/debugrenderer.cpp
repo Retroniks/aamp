@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: wirerenderer.cpp
+// File: debugrenderer.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,18 +7,18 @@
 #include <framework/base/debug/profile.h>
 #include <framework/base/math/boundbox.h>
 #include <framework/base/math/vectormath.h>
-#include <framework/gpu/gpu_attribute.h>
-#include <framework/gpu/gpu_geometry.h>
-#include <framework/graphics/util/color.h>
+#include <framework/base/types/color.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include "commonprogramconstants.h"
-#include "wirerenderer.h"
+#include "debugrenderer.h"
 
 // ----------------------------------------------------------------
 // Function:	Clear
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::LWireArray::Clear()
+void FDebugRenderer::LWireArray::Clear()
 {
 	m_Indices.Clear();
 	m_Vertices.Clear();
@@ -28,7 +28,7 @@ void FWireRenderer::LWireArray::Clear()
 // Function:	Submit
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZTest)
+void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZTest)
 {
 	if (m_Vertices.IsEmpty())
 		return;
@@ -77,7 +77,7 @@ void FWireRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZTe
 // Function:	AddWire
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::LWireArray::AddWire(const vec3& a, const vec3& b, const vec4& Color)
+void FDebugRenderer::LWireArray::AddWire(const vec3& a, const vec3& b, const vec4& Color)
 {
 	LWireVertex Vertex;
 	Vertex.m_Color = Color;
@@ -97,7 +97,7 @@ void FWireRenderer::LWireArray::AddWire(const vec3& a, const vec3& b, const vec4
 // Function:	Clear
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::LGeometryArray::Clear()
+void FDebugRenderer::LGeometryArray::Clear()
 {
 	m_Array.Clear();
 }
@@ -106,7 +106,7 @@ void FWireRenderer::LGeometryArray::Clear()
 // Function:	Submit
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool bZTest)
+void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool bZTest)
 {
 	if (m_Array.IsEmpty())
 		return;
@@ -151,7 +151,7 @@ void FWireRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool 
 // Function:	AddGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::LGeometryArray::AddGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const vec4& Color)
+void FDebugRenderer::LGeometryArray::AddGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const vec4& Color)
 {
 	m_Array.Expand(1);
 	LEntry& rEntry = m_Array.GetLast();
@@ -166,7 +166,7 @@ void FWireRenderer::LGeometryArray::AddGeometry(const mat4& Transform, const FGp
 // Function:	Submit
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::Submit(FRenderContext* pRC, int iPass)
+void FDebugRenderer::Submit(FRenderContext* pRC, int iPass)
 {
 	F_PROFILER_SCOPE();
 
@@ -180,7 +180,7 @@ void FWireRenderer::Submit(FRenderContext* pRC, int iPass)
 // Function:	RenderWire
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::RenderWire(const vec3& a, const vec3& b, const FColor32& Color, bool bZTest)
+void FDebugRenderer::RenderWire(const vec3& a, const vec3& b, const FColor32& Color, bool bZTest)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
@@ -194,7 +194,7 @@ void FWireRenderer::RenderWire(const vec3& a, const vec3& b, const FColor32& Col
 // Function:	RenderVector
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::RenderVector(const vec3& Positon, const vec3& Direction, const FColor32& Color, bool bZTest /*= true*/)
+void FDebugRenderer::RenderVector(const vec3& Positon, const vec3& Direction, const FColor32& Color, bool bZTest /*= true*/)
 {
 	vec3 EndPosition = Positon + Direction;
 	vec3 NormalizedDirection = Direction;
@@ -218,7 +218,7 @@ void FWireRenderer::RenderVector(const vec3& Positon, const vec3& Direction, con
 // Function:	RenderBasis
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::RenderBasis(const mat4& M, fp32 Size, bool bZTest)
+void FDebugRenderer::RenderBasis(const mat4& M, fp32 Size, bool bZTest)
 {
 	const vec3& o = M.GetTranslation();
 	const vec3& x = M.GetXAxis();
@@ -234,7 +234,7 @@ void FWireRenderer::RenderBasis(const mat4& M, fp32 Size, bool bZTest)
 // Function:	RenderCircle
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
+void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
 	FFixedArray<vec3> Points(Sides+1);
 
@@ -254,7 +254,7 @@ void FWireRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const FC
 // Function:	RenderSphere
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
+void FDebugRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
 	mat4 Rot;
 	Rot.ConstructRotationX(FMath::PI_HALF);
@@ -267,7 +267,7 @@ void FWireRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const FC
 // Function:	RenderBoundBox
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::RenderBoundBox(const FBoundBox& BoundBox, const FColor32& Color, bool bZTest)
+void FDebugRenderer::RenderBoundBox(const FBoundBox& BoundBox, const FColor32& Color, bool bZTest)
 {
 	vec3 pP[8];
 	BoundBox.GetCorners(pP);
@@ -292,7 +292,7 @@ void FWireRenderer::RenderBoundBox(const FBoundBox& BoundBox, const FColor32& Co
 // Function:	RenderWireGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-void FWireRenderer::RenderWireGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const FColor32& Color, bool bZTest)
+void FDebugRenderer::RenderWireGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const FColor32& Color, bool bZTest)
 {
 	if (bZTest)
 		m_GeometryArrayZ.AddGeometry(Transform, Geometry, Color);

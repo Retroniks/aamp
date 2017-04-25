@@ -9,9 +9,9 @@
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
+#include <framework/base/types/color.h>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/concurrency/atomic.h>
-#include <framework/graphics/util/color.h>
 #include "gpu_types.h"
 #include "gpu_resource.h"
 

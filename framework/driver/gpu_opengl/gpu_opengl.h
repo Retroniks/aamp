@@ -6,14 +6,14 @@
 
 #pragma once
 
-#include <framework/gpu/gpu_context.h>
-#include <framework/gpu/gpu_buffer.h>
-#include <framework/gpu/gpu_framebuffer.h>
-#include <framework/gpu/gpu_command.h>
-#include <framework/gpu/gpu_texture.h>
-#include <framework/gpu/gpu_geometry.h>
-#include <framework/gpu/gpu_resource.h>
-#include <framework/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_buffer.h>
+#include <framework/graphics/gpu/gpu_framebuffer.h>
+#include <framework/graphics/gpu/gpu_command.h>
+#include <framework/graphics/gpu/gpu_texture.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
+#include <framework/graphics/gpu/gpu_resource.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
 #include "gpu_opengl_programcontext.h"
 
 // ----------------------------------------------------------------

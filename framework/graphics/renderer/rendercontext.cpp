@@ -4,11 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/gpu/gpu_thread.h>
-#include <framework/gpu/gpu_context.h>
-#include <framework/gpu/gpu_command.h>
-#include <framework/gpu/gpu_geometry.h>
-#include <framework/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_thread.h>
+#include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_command.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
 #include "rendercontext.h"
 
 // ----------------------------------------------------------------

@@ -8,8 +8,8 @@
 
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/map.h>
-#include <framework/gpu/gpu_texture.h>
 #include <framework/graphics/raster/bitmap.h>
+#include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/util/atlaspacker.h>
 
 class FFont;

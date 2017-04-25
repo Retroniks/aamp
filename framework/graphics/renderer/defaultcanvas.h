@@ -8,9 +8,9 @@
 
 #include <framework/base/container/array.h>
 #include <framework/base/math/vec2.h>
-#include <framework/graphics/raster/canvas.h>
 #include <framework/graphics/text/glyphcache.h>
 #include <framework/graphics/text/textprocessor.h>
+#include "canvas.h"
 
 class FGpuBuffer;
 class FRenderContext;
@@ -18,7 +18,7 @@ struct FGpuProgramConstants_ConstantColor;
 
 // ----------------------------------------------------------------
 // Class:		FDefaultCanvas
-// Description: Default GPU implementation
+// Description: Default implementation
 // ----------------------------------------------------------------
 class FDefaultCanvas : public FCanvas
 {

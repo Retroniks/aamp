@@ -11,8 +11,8 @@
 #include <framework/base/container/map.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/propertymap.h>
-#include <framework/gpu/gpu_context.h>
-#include <framework/gpu/gpu_program.h>
+#include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_program.h>
 
 // ----------------------------------------------------------------
 // Class:		FGpuProgram_OpenGL

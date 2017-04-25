@@ -5,13 +5,13 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/debug/profile.h>
-#include <framework/gpu/gpu_geometry.h>
-#include <framework/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/text/font.h>
-#include <framework/graphics/raster/canvas.h>
 #include "commonprogramconstants.h"
 #include "rendercontext.h"
 #include "defaultcanvas.h"
+#include "canvas.h"
 
 // ----------------------------------------------------------------
 // Function:	FDefaultCanvas

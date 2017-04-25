@@ -13,8 +13,8 @@
 #include <framework/base/math/mat4.h>
 #include <framework/base/math/viewfrustum.h>
 #include <framework/base/memory/allocator_linear.h>
-#include <framework/gpu/gpu_types.h>
-#include <framework/gpu/gpu_buffer.h>
+#include <framework/graphics/gpu/gpu_types.h>
+#include <framework/graphics/gpu/gpu_buffer.h>
 #include "viewport.h"
 
 class FColor128f;

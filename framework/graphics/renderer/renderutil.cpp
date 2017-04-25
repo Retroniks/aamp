@@ -5,9 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/math/vectormath.h>
-#include <framework/gpu/gpu_texture.h>
-#include <framework/gpu/gpu_attribute.h>
-#include <framework/gpu/gpu_framebuffer.h>
+#include <framework/graphics/gpu/gpu_texture.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_framebuffer.h>
 #include "rendercontext.h"
 #include "renderutil.h"
 

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/gpu/gpu_texture.h>
+#include <framework/graphics/gpu/gpu_texture.h>
 #include "canvas.h"
 
 // ----------------------------------------------------------------
