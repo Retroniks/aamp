@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_context.h>
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_Stub
@@ -28,7 +28,7 @@ public:
 
 	virtual void OnWindowResize(FWindow*) override { }
 
-	virtual int GetFeature(FGpuCapability) override { return 0; }
+	virtual int GetCapability(FGpuCapability) override { return 0; }
 	virtual ivec2 GetBackbufferSize() const override { return ivec2(1280, 720); }
 	virtual FGpuVendor GetVendor() const override { return F_GPU_VENDOR_UNKNOWN; };
 	virtual const FGpuContextStats& GetInfo() const override { static FGpuContextStats Stat; return Stat; }
