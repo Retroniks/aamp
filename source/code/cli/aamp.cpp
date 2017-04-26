@@ -319,10 +319,10 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState& State, const FInputEvent&
 		}
 		else if (ScanCode == F_INPUT_KEY_SPACE)
 		{
-			if (m_AudioDriver->IsStopped())
-				m_AudioDriver->Start();
-			else
+			if (m_AudioDriver->IsStarted())
 				m_AudioDriver->Stop();
+			else
+				m_AudioDriver->Start();
 		}
 		else if (ScanCode == F_INPUT_KEY_BACKSPACE)
 		{

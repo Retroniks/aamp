@@ -1,6 +1,7 @@
 Unit:Using("../common")
 Unit:Using("../framework/ui")
 Unit:Using("../framework/app")
+Unit:Using("../framework/graphics/renderer")
 Unit:Using("../framework/sdk/miniz")
 Unit:Using("../framework/driver/base_sdl")
 Unit:Using("../framework/driver/app_sdl")

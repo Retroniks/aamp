@@ -9,8 +9,8 @@
 #include <framework/base/time/time.h>
 #include <framework/ui/ui_widget.h>
 #include <framework/ui/layout/ui_filllayout.h>
-#include <framework/gpu/gpu_attribute.h>
 #include <framework/audio/mod/mod_audioplayer.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
 
 // Visualization modes
 enum

@@ -10,7 +10,7 @@
 #include <framework/base/io/layeredfilesystem.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
-#include <framework/gpu/gpu_thread.h>
+#include <framework/graphics/gpu/gpu_thread.h>
 #include <framework/graphics/renderer/defaultcanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/audio/base/audiodrv.h>

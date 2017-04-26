@@ -6,12 +6,12 @@
 
 #include <framework/base/container/propertyutil.h>
 #include <framework/app/commandline.h>
-#include <framework/gpu/gpu_context.h>
-#include <framework/gpu/gpu_command.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_propertygrid.h>
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/mixer.h>
+#include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_command.h>
 #include "../common/common.h"
 #include "channelview.h"
 #include "aamp_gui.h"
