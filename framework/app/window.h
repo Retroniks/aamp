@@ -29,7 +29,7 @@ struct FWindowGpuContextInfo
 	}
 
 	// Name GPU context class
-	FStringHash m_ClassName;
+	FString m_ClassName;
 	// Default swap interval
 	int m_SwapInterval;
 	// Set to true to share resources with active context

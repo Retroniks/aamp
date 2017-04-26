@@ -155,9 +155,20 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 	}
 
 	// Create GPU context
-	if (Info.m_GpuContextInfo.m_ClassName)
+	if (Info.m_GpuContextInfo.m_ClassName.IsNonEmpty())
 	{
 		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextInfo.m_ClassName));
+
+		if (!m_pGpuContext)
+		{
+			FString ErrorMessage = FStringFormat(
+				"Failed to create GPU context class '%s'",
+				Info.m_GpuContextInfo.m_ClassName.GetPtr()
+			);
+
+			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
+		}
+
 		if (!m_pGpuContext->Create(this, Info.m_GpuContextInfo))
 		{
 			delete m_pGpuContext;
