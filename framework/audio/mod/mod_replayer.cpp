@@ -125,12 +125,10 @@ void FModuleFlowState::StepTick()
 bool FModuleFlowState::SetOrder(int iOrder, int Row)
 {
 	if (iOrder >= m_pSong->GetNumOrders())
-	{
 		iOrder = m_pSong->GetRestartPosition();
 
-		if (m_LoopMode != FModuleLoopMode::ALWAYS)
-			return false;
-	}
+	if (m_LoopMode == FModuleLoopMode::NEVER && m_PlayedOrders.GetBit(iOrder))
+		return false;
 
 	m_PlayedOrders.SetBit(iOrder, true);
 
@@ -161,6 +159,10 @@ bool FModuleFlowState::SetNextOrder()
 		StartingRow = m_FT2_LastPatternRepeatPos;
 		m_FT2_LastPatternRepeatPos = 0;
 	}
+
+	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders();
+	if (bLastOrder && m_LoopMode != FModuleLoopMode::ALWAYS)
+		return false;
 
 	return SetOrder(m_iOrder + 1, StartingRow);
 }
