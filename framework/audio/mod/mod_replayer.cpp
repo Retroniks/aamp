@@ -64,15 +64,45 @@ void FModuleFlowState::ResetSong(const FModuleSong* pSong)
 }
 
 // ----------------------------------------------------------------
+// Function:	ResetRow
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleFlowState::ResetRow()
+{
+	// Pattern break
+	{
+		bool bPatternBreak = m_bPatternBreak;
+
+		// ST3: Only do pattern break if repeat pos is not set
+		if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
+			bPatternBreak &= m_PatternRepeatPos < 0;
+
+		if (bPatternBreak)
+		{
+			const int iOrder = (m_PatternBreakOrder >= 0) ? m_PatternBreakOrder : (m_iOrder + 1);
+			SetOrder(iOrder, m_PatternBreakRow);
+		}
+	}
+
+	// Pattern repeat
+	if (m_PatternRepeatPos >= 0)
+	{
+		m_Row = m_PatternRepeatPos;
+		m_FT2_LastPatternRepeatPos = m_PatternRepeatPos;
+	}
+
+	m_bPatternBreak = false;
+	m_PatternBreakRow = 0;
+	m_PatternRepeatPos = -1;
+	m_PatternBreakOrder = -1;
+}
+
+// ----------------------------------------------------------------
 // Function:	ResetTick
 // Description: N/A
 // ----------------------------------------------------------------
 void FModuleFlowState::ResetTick()
 {
-	m_bPatternBreak = false;
-	m_PatternRepeatPos = -1;
-	m_PatternBreakOrder = -1;
-	m_PatternBreakRow = 0;
 	m_GlobalMixerChanges = 0;
 }
 
@@ -319,6 +349,8 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 // ----------------------------------------------------------------
 void FModuleReplayer::ProcessRow()
 {
+	m_FlowState.ResetRow();
+
 	// End of pattern?
 	{
 		const FModulePattern& Pattern = m_pSong->GetPattern(m_FlowState.m_iPattern);
@@ -343,28 +375,6 @@ void FModuleReplayer::ProcessRow()
 
 	// Step row
 	m_FlowState.m_LastRow = m_FlowState.m_Row++;
-
-	// Pattern break
-	{
-		bool bPatternBreak = m_FlowState.m_bPatternBreak;
-
-		// ST3: Only do pattern break if repeat pos is not set
-		if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
-			bPatternBreak &= m_FlowState.m_PatternRepeatPos < 0;
-
-		if (bPatternBreak)
-		{
-			const int iOrder = (m_FlowState.m_PatternBreakOrder >= 0) ? m_FlowState.m_PatternBreakOrder : (m_FlowState.m_iOrder + 1);
-			SetOrder(iOrder, m_FlowState.m_PatternBreakRow);
-		}
-	}
-
-	// Pattern repeat
-	if (m_FlowState.m_PatternRepeatPos >= 0)
-	{
-		m_FlowState.m_Row = m_FlowState.m_PatternRepeatPos;
-		m_FlowState.m_FT2_LastPatternRepeatPos= m_FlowState.m_PatternRepeatPos;
-	}
 }
 
 // ----------------------------------------------------------------

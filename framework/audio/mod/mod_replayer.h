@@ -47,6 +47,7 @@ public:
 	FModuleFlowState();
 
 	void ResetSong(const FModuleSong*);
+	void ResetRow();
 	void ResetTick();
 	void StepTick();
 
