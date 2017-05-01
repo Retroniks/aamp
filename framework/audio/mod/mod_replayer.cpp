@@ -160,7 +160,7 @@ bool FModuleFlowState::SetNextOrder()
 		m_FT2_LastPatternRepeatPos = 0;
 	}
 
-	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders();
+	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders() - 1;
 	if (bLastOrder && m_LoopMode != FModuleLoopMode::ALWAYS)
 		return false;
 
