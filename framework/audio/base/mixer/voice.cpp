@@ -24,7 +24,8 @@ enum FVoiceFlags
 };
 
 // Constants
-const fp32 F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
+const auto F_MIXER_RAMP_SENSITIVITY = 256;
+const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoWaveform
@@ -203,15 +204,17 @@ bool FVoice::Start(uint SampleOffset)
 	m_Position = int64(SampleOffset) << F_MIXER_FRACTION_BITS;
 	m_Flags = F_VOICEFLAG_PLAYING;
 
-	if (SampleOffset == 0)
-	{
-		// Start with full volume
-		FMemory::Copy(m_aCurrentVolume, m_aVolume);
-	}
-	else
+	const bool bVolumeRamp = SampleOffset > 0 || m_pWaveform->GetLoopMode() != FWaveform::LOOP_NONE && FMath::Abs(m_pWaveform->GetPCM()[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
+
+	if (bVolumeRamp)
 	{
 		// Start with volume ramping
 		FMemory::Zero(m_aCurrentVolume);
+	}
+	else
+	{
+		// Start with full volume
+		FMemory::Copy(m_aCurrentVolume, m_aVolume);
 	}
 
 	return true;
