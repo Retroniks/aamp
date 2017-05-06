@@ -187,7 +187,6 @@ public:
 	int HandleNewNote()
 	{
 		const bool bTonePorta = IsTonePortamento();
-
 		if (!bTonePorta)
 		{
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
@@ -213,7 +212,10 @@ public:
 
 		if (GetActiveSample())
 		{
-			const int AbsoluteNoteNumber = GetAbsoluteNoteNumber(m_Note.m_NoteNumber);
+			const int AbsoluteNoteNumber = m_Note.m_NoteNumber + GetActiveSample()->m_RelativeNote;
+			if (AbsoluteNoteNumber < 0 || AbsoluteNoteNumber > 118)
+				return 0; // Note out of range
+
 			const int NotePeriod = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
 
 			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
@@ -1586,15 +1588,6 @@ public:
 	bool IsKeyOff() const
 	{
 		return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF || m_Note.m_Effect == EFFECT_KEY_OFF;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	GetAbsoluteNoteNumber
-	// Description: N/A
-	// ----------------------------------------------------------------
-	int GetAbsoluteNoteNumber(int NoteNumber) const
-	{
-		return FClamp(NoteNumber + GetActiveSample()->m_RelativeNote, 0, 118);
 	}
 
 private:
