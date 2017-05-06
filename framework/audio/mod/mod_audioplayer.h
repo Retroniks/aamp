@@ -11,8 +11,8 @@
 #include <framework/audio/base/mixer/submixvoice.h>
 #include "mod_replayer.h"
 
-class FSubmixVoice;
 class FModuleSong;
+class FSubmixVoice;
 
 // ----------------------------------------------------------------
 // Class:		FModuleAudioPlayer
@@ -33,6 +33,7 @@ public:
 			, m_SampleRate(0)
 			, m_iInstrument(-1)
 			, m_iSample(-1)
+			, m_bMute(false)
 		{ }
 
 		FVoice* m_pVoice;
@@ -44,6 +45,7 @@ public:
 		int m_SampleRate;
 		int m_iInstrument;
 		int m_iSample;
+		bool m_bMute;
 	};
 
 	FModuleAudioPlayer();
@@ -65,6 +67,10 @@ public:
 	void SetMono(bool bMono) { m_bMono = bMono; }
 	// Set loop mode
 	void SetLoopMode(FModuleLoopMode LoopMode) { m_Replayer.SetLoopMode(LoopMode); }
+	// Set channel mute on/off
+	void SetChannelMute(int iChannel, bool bMute) { m_ChannelInfos[iChannel].m_bMute = bMute;}
+	// Returns true if the specified channel is currently muted
+	bool IsChannelMuted(int iChannel) const { return m_ChannelInfos[iChannel].m_bMute; }
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
