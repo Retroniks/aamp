@@ -70,16 +70,17 @@ class AChannelView : public FFillLayout
 public:
 	AChannelView();
 
-	void Initialize(const FModuleAudioPlayer*, const FModuleInfo*);
+	void Initialize(FModuleAudioPlayer*, const FModuleInfo*);
 	void UpdatePlayerState();
 	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
 
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
+	virtual bool OnMouseClick(const FInputState&, int Button);
 
 	const FModuleFlowState& GetFlowState() const { return m_FlowState; }
 
 private:
-	const FModuleAudioPlayer* m_pPlayer;
+	FModuleAudioPlayer* m_pPlayer;
 	const FModuleInfo* m_pInfo;
 	FGpuAttrib m_Attrib;
 	int m_Visualization;

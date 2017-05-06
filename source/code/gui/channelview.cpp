@@ -6,6 +6,7 @@
 
 #include <framework/base/system/system.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/input/inputdrv.h>
 #include <framework/audio/base/mixer/voice.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/text/textprocessor.h>
@@ -13,6 +14,8 @@
 #include "channelview.h"
 
 F_CLASS_REGISTER(AChannelView);
+
+const int ColumnWidth = 24;
 
 const char* g_aRowStrings[257] = {
 	"00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0A", "0B", "0C", "0D", "0E", "0F",
@@ -104,7 +107,7 @@ AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualiza
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelView::Initialize(const FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
+void AChannelView::Initialize(FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
 {
 	m_bPlaying = false;
 	m_pPlayer = pPlayer;
@@ -159,17 +162,20 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 	F_ASSERT(m_pPlayer != nullptr);
 
-	const FColor32& ColorRow = pStyleSheet->GetColor("ROW");
-	const FColor32& ColorRowLight = pStyleSheet->GetColor("ROWLIGHT");
-	const FColor32& ColorRowPlaying = pStyleSheet->GetColor("ROWPLAYING");
+	const FColor32& ColorNote = pStyleSheet->GetColor("NOTE");
+	const FColor32& ColorNoteLight = pStyleSheet->GetColor("NOTELIGHT");
+	const FColor32& ColorNoteCurrent = pStyleSheet->GetColor("NOTECURRENT");
 	const FColor32& ColorVisualization = pStyleSheet->GetColor("VISUALIZATION");
+	const FColor32& ColorChannelOn = pStyleSheet->GetColor("CHANNELON");
+	const FColor32& ColorChannelOff = pStyleSheet->GetColor("CHANNELOFF");
+	const FColor32& ColorChannelMuted = pStyleSheet->GetColor("CHANNELMUTED");
 	const FColor32& ColorChannelBackground0 = pStyleSheet->GetColor("CHANNELBACKGROUND0");
 	const FColor32& ColorChannelBackground1 = pStyleSheet->GetColor("CHANNELBACKGROUND1");
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const int FontSize = pFont->GetSize();
 	const int nChannels = m_pPlayer->GetNumChannels();
 
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(24, Rect.GetHeight());
+	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(ColumnWidth, Rect.GetHeight());
 
 	// Paint background
 	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
@@ -291,7 +297,6 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		}
 	}
 
-
 	// Paint text
 	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
 
@@ -316,17 +321,19 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 			{
 				if (i != PlayingRow)
 				{
-					TextColor = (i & 7) ? ColorRow : ColorRowLight;
+					TextColor = (i & 7) ? ColorNote : ColorNoteLight;
 					if (i > PlayingRow)
 						TextColor.SetAlphaI8(128);
 				}
 				else
-					TextColor = ColorRowPlaying;
+					TextColor = ColorNoteCurrent;
 
 				if (iChannel != -1)
 				{
+					const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
 					const int iNote = i * nChannels + iChannel;
-					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+
+					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, ChannelInfo.m_bMute ? ColorChannelMuted : TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 				}
 				else if (i <= 256)
 					pCanvas->PaintText(TextRect, g_aRowStrings[i], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
@@ -340,11 +347,17 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		if (iChannel != -1)
 		{
 			const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
-			const FVoice* pVoice = ChannelInfo.m_pVoice;
-			const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
 
-			TextColor = (bVoicePlaying && (ChannelInfo.m_VolumeL > 0 || ChannelInfo.m_VolumeR > 0)) ? F_COLOR_WHITE : F_COLOR_GREY;
-			pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+			if (!ChannelInfo.m_bMute)
+			{
+				const FVoice* pVoice = ChannelInfo.m_pVoice;
+				const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
+				TextColor = (bVoicePlaying && (ChannelInfo.m_VolumeL > 0 || ChannelInfo.m_VolumeR > 0)) ? ColorChannelOn : ColorChannelOff;
+				pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+			}
+			else
+				pCanvas->PaintText(ChannelRect, "--", pFont, ColorChannelMuted, F_TEXTSTYLE_ALIGN_H_CENTER);
+
 		}
 
 		ChannelRect.Translate(ChannelRect.GetWidth(), 0);
@@ -353,4 +366,22 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	}
 
 	Repaint();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description: N/A
+// ----------------------------------------------------------------
+bool AChannelView::OnMouseClick(const FInputState& InputState, int Button)
+{
+	if (Button == 0)
+	{
+		const int iChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / ColumnWidth - 1;
+		if (iChannel >= 0 && iChannel < m_pPlayer->GetNumChannels())
+			m_pPlayer->SetChannelMute(iChannel, !m_pPlayer->IsChannelMuted(iChannel));
+
+		return true;
+	}
+
+	return false;
 }
