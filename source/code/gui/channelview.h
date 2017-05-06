@@ -75,7 +75,7 @@ public:
 	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
 
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
-	virtual bool OnMouseClick(const FInputState&, int Button);
+	virtual bool OnMouseDoubleClick(const FInputState&, int Button) override;
 
 	const FModuleFlowState& GetFlowState() const { return m_FlowState; }
 

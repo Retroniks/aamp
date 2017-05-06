@@ -369,10 +369,10 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseClick
+// Function:	OnMouseDoubleClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseClick(const FInputState& InputState, int Button)
+bool AChannelView::OnMouseDoubleClick(const FInputState& InputState, int Button)
 {
 	if (Button == 0)
 	{
