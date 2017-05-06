@@ -534,7 +534,7 @@ public:
 			switch (m_Note.m_Effect)
 			{
 				case EFFECT_ARPEGGIO:
-					DoArpeggio(Tick);
+					DoArpeggio(pFlow);
 					break;
 
 				case EFFECT_PORTA_UP:
@@ -1255,7 +1255,7 @@ public:
 	// Function:	DoArpeggio
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoArpeggio(int Tick)
+	void DoArpeggio(FModuleFlowState* pFlow)
 	{
 		if (!GetActiveSample())
 			return;
@@ -1263,9 +1263,19 @@ public:
 		const int Note0 = m_Note.GetEffectParamX();
 		const int Note1 = m_Note.GetEffectParamY();
 
+		int Tick = pFlow->GetSpeed() - pFlow->GetTick();
+
+		// LUT overflow emulation
+		if (Tick == 16)
+			Tick = 0;
+		else if (Tick > 16)
+			Tick = 2;
+		else
+			Tick %= 3;
+
 		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
 		{
-			switch (Tick % 3)
+			switch (Tick)
 			{
 				case 0:
 					SetPeriodAdd(0);
@@ -1280,7 +1290,7 @@ public:
 		}
 		else
 		{
-			switch (Tick % 3)
+			switch (Tick)
 			{
 				case 0:
 					SetPeriodAdd(0);
