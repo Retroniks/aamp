@@ -96,7 +96,7 @@ FUniquePtr<FReader> FLayeredFileSystem::Open(const FString& Filename)
 FUniqueArray<FString> FLayeredFileSystem::Collect(const FString& Pattern)
 {
 	FUniqueArray<FString> Files;
-	FFileCollector FileCollector(false);
+	FFileCollector FileCollector;
 
 	for (auto& rEntry : m_SearchEntries)
 	{
@@ -115,7 +115,7 @@ FUniqueArray<FString> FLayeredFileSystem::Collect(const FString& Pattern)
 		{
 			// Search path
 			FileCollector.Clear();
-			FileCollector.Collect(rEntry.m_Path, Pattern, true);
+			FileCollector.Collect(rEntry.m_Path, Pattern, true, false);
 
 			const int nFiles = FileCollector.GetNum();
 			for (int i = 0; i < nFiles; i++)

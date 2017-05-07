@@ -175,8 +175,9 @@ bool FFileSystem::FileRename(const FString& OldFile, const FString& NewFile)
 // Function:	Collect
 // Description: N/A
 // ----------------------------------------------------------------
-bool FFileCollector::Collect(const FPath& Path, const FString& Pattern, bool bRecursive)
+bool FFileCollector::Collect(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath)
 {
+	m_bIncludeBasePath = bIncludeBasePath;
 	return FFileSystem::Walk(Path, Pattern, bRecursive, this);
 }
 

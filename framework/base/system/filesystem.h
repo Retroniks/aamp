@@ -107,12 +107,12 @@ public:
 class FFileCollector : public FFileSystemWalker
 {
 public:
-	FFileCollector(bool bIncludeBasePath, int ReserveNumFiles = 256) : m_bIncludeBasePath(bIncludeBasePath) { m_Files.Reserve(ReserveNumFiles); }
+	FFileCollector(int ReserveNumFiles = 256) : m_bIncludeBasePath(false) { m_Files.Reserve(ReserveNumFiles); }
 
 	// Clear files
 	void Clear() { m_Files.Clear(); }
 	// Collect files
-	bool Collect(const FPath& Path, const FString& Pattern, bool bRecursive);
+	bool Collect(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath);
 
 	// Returns the number of files collected
 	int GetNum() const { return m_Files.GetNum(); }
