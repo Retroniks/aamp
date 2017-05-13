@@ -47,7 +47,7 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 class AModuleCollector : public FFileCollector
 {
 public:
-	AModuleCollector() : FFileCollector(true, 512) { }
+	AModuleCollector() : FFileCollector(512) { }
 
 	void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
 	{
@@ -181,7 +181,7 @@ void APlaylist::LoadPattern(const FString& Filter, bool bRecursive)
 	const FPath Path = FPath::ConstructFilename(Filter);
 
 	AModuleCollector ModuleCollector;
-	ModuleCollector.Collect(Path.GetDirectories(), Path.GetFilename(), bRecursive);
+	ModuleCollector.Collect(Path.GetDirectories(), Path.GetFilename(), bRecursive, true);
 
 	Load(ModuleCollector.GetFiles());
 }

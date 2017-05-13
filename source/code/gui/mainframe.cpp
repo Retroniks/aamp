@@ -623,7 +623,7 @@ void AMainFrame::OpenPath(const FPath& Path)
 		OpenPopup(FStringFormat("Scanning %s", Path.GetPtr()));
 		ClearFilter();
 
-		m_LastOpenPath = Path;
+		m_DefaultOpenPath = Path;
 
 		FPath Pattern = Path;
 		Pattern.SetFilename("*.*");
@@ -634,7 +634,7 @@ void AMainFrame::OpenPath(const FPath& Path)
 		OpenPopup(FStringFormat("Opening %s", Path.GetPtr()));
 		ClearFilter();
 
-		m_LastOpenPath = Path.GetDirectories();
+		m_DefaultOpenPath = Path.GetDirectories();
 
 		if (Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0)
 			m_Playlist.LoadM3U(Path);
@@ -802,7 +802,7 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("m3u");
 	Parameters.m_ListFileTypes.PushBack("mod");
 	Parameters.m_ListFileTypes.PushBack("mtm");
@@ -831,7 +831,7 @@ bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FShared
 
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_InitialPath = m_DefaultOpenPath;
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
@@ -877,7 +877,7 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("m3u");
 
 	// Open dialog
@@ -919,7 +919,7 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("m3u");
 
 	// Open dialog
@@ -961,7 +961,7 @@ bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<F
 
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_InitialPath = m_LastOpenPath;
+	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("zip");
 
 	// Open dialog

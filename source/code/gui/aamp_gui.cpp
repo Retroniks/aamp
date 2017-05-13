@@ -170,6 +170,9 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	m_GpuThread.Create();
 #endif
 
+	// Set default path
+	m_MainFrame->SetDefaultOpenPath(m_Preferences.ReturnPropertyValue<FString>("DEFAULTPATH", ""));
+
 	return true;
 }
 
@@ -185,6 +188,7 @@ void AModulePlayerGUIApp::Finalize()
 	{
 		m_Preferences.SetPropertyValue("WINDOWSIZE", m_MainWindow->GetSize());
 		m_Preferences.SetPropertyValue("WINDOWPOSITION", m_MainWindow->GetPosition());
+		m_Preferences.SetPropertyValue("DEFAULTPATH", m_MainFrame->GetDefaultOpenPath());
 
 		SavePreferences();
 

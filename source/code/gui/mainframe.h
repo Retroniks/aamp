@@ -49,6 +49,9 @@ public:
 
 	void NotifyClipping() { m_LastClipTime.Snapshot(); }
 
+	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
+	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }
+
 private:
 	void ClearFilter();
 	void RefreshSongWidgets();
@@ -122,7 +125,7 @@ private:
 	FMutex m_OpenMutex;
 
 	FPath m_LastSongPath;
-	FPath m_LastOpenPath;
+	FPath m_DefaultOpenPath;
 	fint m_LastSongSize;
 
 	bool m_bPlaying;
