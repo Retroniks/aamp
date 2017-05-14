@@ -29,4 +29,7 @@ public:
 	// Waveform Tables
 	static int16 ms_aSinVibratoTable[64];
 	static int8 ms_aXMInstSinVibratoTable[256];
+
+	// XM Panning Table
+	static uint32 ms_aXMPanningTable[257];
 };

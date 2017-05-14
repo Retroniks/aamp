@@ -285,7 +285,7 @@ public:
 					break;
 
 				case VOLCOL_SET_PANNING_POSITION:
-					SetPanning((VolumeColumnParam << 4) + 8);
+					SetPanning(VolumeColumnParam << 4);
 					break;
 
 				case VOLCOL_PANNING_SLIDE_LEFT:
@@ -796,12 +796,11 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
-		const int FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
-		const int FinalPanning = GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
-		const int FinalPanning64 = FinalPanning * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64;
+		const uint64 FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
+		const uint FinalPanning = GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
 
-		rVolumeL = FinalVolume * (64 - FinalPanning64) >> 6;
-		rVolumeR = FinalVolume * (64 + FinalPanning64) >> 6;
+		rVolumeL = int(FinalVolume * (uint64)FModuleUtil::ms_aXMPanningTable[256 - FinalPanning] >> 16);
+		rVolumeR = int(FinalVolume * (uint64)FModuleUtil::ms_aXMPanningTable[FinalPanning] >> 16);
 	}
 
 	// ----------------------------------------------------------------
