@@ -234,7 +234,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Create player
 	m_Player.Reset(new FModuleAudioPlayer);
-	m_Player->SetMono(!m_CommandLine.GetSwitch(SWITCH_MONO));
+	m_Player->SetMono(m_CommandLine.GetSwitch(SWITCH_MONO));
 	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
 
 	// Play first song
