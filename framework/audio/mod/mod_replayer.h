@@ -78,6 +78,7 @@ public:
 	int GetFlags() const { return m_Flags; }
 
 	bool IsPatternDelay() const { return m_PatternDelay > 0; }
+	bool CheckResetPattern() { return FExchange(m_bResetPattern, false); }
 
 private:
 	const FModuleSong* m_pSong;
@@ -102,6 +103,8 @@ private:
 	int m_PatternRepeatPos;				// TBA
 	int m_FT2_LastPatternRepeatPos;		// FT2 specific
 	bool m_bPatternBreak;				// Used both for break and jump
+
+	bool m_bResetPattern;				// Reset pattern on next row
 
 	FModuleLoopMode m_LoopMode;			// Loop mode
 	FBitArrayStatic<32> m_PlayedOrders;	// Used for detecting loops

@@ -60,6 +60,8 @@ void FModuleFlowState::ResetSong(const FModuleSong* pSong)
 	m_FT2_LastPatternRepeatPos = 0;
 	m_bPatternBreak = false;
 
+	m_bResetPattern = true;
+
 	m_PlayedOrders.Clear();
 }
 
@@ -138,6 +140,7 @@ bool FModuleFlowState::SetOrder(int iOrder, int Row)
 		m_Row = Row;
 		m_iOrder = iOrder;
 		m_iPattern = iPattern;
+		m_bResetPattern = true;
 
 		return true;
 	}
@@ -354,25 +357,29 @@ void FModuleReplayer::ProcessRow()
 	m_FlowState.ResetRow();
 
 	// End of pattern?
+	if (m_FlowState.m_Row >= m_pSong->GetPattern(m_FlowState.m_iPattern).GetNumRows())
 	{
-		const FModulePattern& Pattern = m_pSong->GetPattern(m_FlowState.m_iPattern);
-		if (m_FlowState.m_Row >= Pattern.GetNumRows())
-		{
-			if (!SetNextOrder())
-				return;
-		}
+		if (!SetNextOrder())
+			return;
 	}
 
-	const FModulePattern& Pattern = m_pSong->GetPattern(m_FlowState.m_iPattern);
+	// Reset on new pattern
+	if (m_FlowState.CheckResetPattern())
+	{
+		for (FModuleChannel* pChannel : m_Channels)
+			pChannel->ResetPattern(&m_FlowState);
+	}
 
 	// Process each channel
-	const int nChannels = m_Channels.GetNum();
-	int CurrentNote = m_FlowState.m_Row * nChannels;
-
-	for (FModuleChannel* pChannel : m_Channels)
 	{
-		const FModuleNote& Note = Pattern.GetNote(CurrentNote++, m_CachedNoteIndex);
-		pChannel->ProcessRow(&m_FlowState, Note);
+		const FModulePattern& Pattern = m_pSong->GetPattern(m_FlowState.m_iPattern);
+		int NodeIndex = m_FlowState.m_Row * m_Channels.GetNum();
+
+		for (FModuleChannel* pChannel : m_Channels)
+		{
+			const FModuleNote& Note = Pattern.GetNote(NodeIndex++, m_CachedNoteIndex);
+			pChannel->ProcessRow(&m_FlowState, Note);
+		}
 	}
 
 	// Step row
@@ -401,8 +408,8 @@ bool FModuleReplayer::SetOrder(int iOrder, int Row)
 		return false;
 	}
 
-	for (FModuleChannel* pChannel : m_Channels)
-		pChannel->ResetPattern(&m_FlowState);
+	//for (FModuleChannel* pChannel : m_Channels)
+	//	pChannel->ResetPattern(&m_FlowState);
 
 	return true;
 }
@@ -419,8 +426,8 @@ bool FModuleReplayer::SetNextOrder()
 		return false;
 	}
 
-	for (FModuleChannel* pChannel : m_Channels)
-		pChannel->ResetPattern(&m_FlowState);
+	//for (FModuleChannel* pChannel : m_Channels)
+	//	pChannel->ResetPattern(&m_FlowState);
 
 	return true;
 }
