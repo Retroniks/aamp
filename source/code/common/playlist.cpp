@@ -328,7 +328,7 @@ void APlaylist::Shuffle()
 // Function:	CompareByName
 // Description: N/A
 // ----------------------------------------------------------------
-static bool CompareByName(const int& a, const int& b, void* pContext)
+bool CompareByName(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
 	const FString& PathA = pPlaylist->m_Songs[a].m_Path.GetString();
@@ -353,7 +353,7 @@ void APlaylist::SortByName()
 // Function:	CompareByFormat
 // Description: N/A
 // ----------------------------------------------------------------
-static bool CompareByFormat(const int& a, const int& b, void* pContext)
+bool CompareByFormat(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
 	const FString ExtensionA = pPlaylist->m_Songs[a].m_Path.GetFileExtension();
@@ -439,20 +439,6 @@ void APlaylist::SetSelected(int iOrder)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetDisplayNameStart
-// Description: N/A
-// ----------------------------------------------------------------
-int APlaylist::GetDisplayNameStart(const FString& Path) const
-{
-	int iStart = Path.GetLength();
-	int nLevels = m_nFilterLevels;
-	while (iStart > 0 && nLevels-- >= 0)
-		iStart = Path.FindReverse('/', iStart - 1);
-
-	return iStart;
-}
-
-// ----------------------------------------------------------------
 // Function:	ReadStarredSongs
 // Description: N/A
 // ----------------------------------------------------------------
@@ -492,4 +478,18 @@ void APlaylist::WriteStarredSongs()
 	}
 	else
 		FFileSystem::FileDelete(AAMP_STARRED_FILE);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDisplayNameStart
+// Description: N/A
+// ----------------------------------------------------------------
+int APlaylist::GetDisplayNameStart(const FString& Path) const
+{
+	int iStart = Path.GetLength();
+	int nLevels = m_nFilterLevels;
+	while (iStart > 0 && nLevels-- >= 0)
+		iStart = Path.FindReverse('/', iStart - 1);
+
+	return iStart;
 }

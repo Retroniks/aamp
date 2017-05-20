@@ -69,13 +69,14 @@ public:
 	LStatus GetStatus(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Status; }
 	const FPath& GetSong(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Path; }
 	const FString& GetFilter() const { return m_LastFilter; }
-	int GetDisplayNameStart(const FString& Path) const;
 
 	bool IsEmpty() const { return m_Songs.IsEmpty(); }
 
 private:
 	void ReadStarredSongs();
 	void WriteStarredSongs();
+
+	int GetDisplayNameStart(const FString& Path) const;
 
 private:
 	FArray<LSong> m_Songs;
