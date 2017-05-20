@@ -284,10 +284,7 @@ void APlaylist::Filter(const FString& Filter)
 		if (Keywords.IsNonEmpty())
 		{
 			const FString& Path = m_Songs[iSong].m_Path.GetString();
-			int iStart = Path.GetLength();
-			int nLevels = m_nFilterLevels;
-			while (iStart > 0 && nLevels-- >= 0)
-				iStart = Path.FindReverse('/', iStart - 1);
+			const int iStart = GetDisplayNameStart(Path);
 
 			for (const FString& Keyword : Keywords)
 			{
@@ -331,10 +328,15 @@ void APlaylist::Shuffle()
 // Function:	CompareByName
 // Description: N/A
 // ----------------------------------------------------------------
-bool CompareByName(const int& a, const int& b, void* pContext)
+static bool CompareByName(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
-	return pPlaylist->m_Songs[a].m_Path.GetFilename().GetString().CompareCaseInsensitive(pPlaylist->m_Songs[b].m_Path.GetFilename()) < 0;
+	const FString& PathA = pPlaylist->m_Songs[a].m_Path.GetString();
+	const FString& PathB = pPlaylist->m_Songs[b].m_Path.GetString();
+	const int iStartA = pPlaylist->GetDisplayNameStart(PathA);
+	const int iStartB = pPlaylist->GetDisplayNameStart(PathB);
+
+	return FStringTools::CompareCaseInsensitive(PathA.GetPtr() + iStartA, PathB.GetPtr() + iStartB) < 0;
 }
 
 // ----------------------------------------------------------------
@@ -351,10 +353,13 @@ void APlaylist::SortByName()
 // Function:	CompareByFormat
 // Description: N/A
 // ----------------------------------------------------------------
-bool CompareByFormat(const int& a, const int& b, void* pContext)
+static bool CompareByFormat(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
-	const int Result = pPlaylist->m_Songs[a].m_Path.GetFileExtension().CompareCaseInsensitive(pPlaylist->m_Songs[b].m_Path.GetFileExtension());
+	const FString ExtensionA = pPlaylist->m_Songs[a].m_Path.GetFileExtension();
+	const FString ExtensionB = pPlaylist->m_Songs[b].m_Path.GetFileExtension();
+
+	const int Result = ExtensionA.CompareCaseInsensitive(ExtensionB);
 	if (Result)
 		return Result < 0;
 
@@ -431,6 +436,20 @@ bool APlaylist::SetPlaying(int iOrder)
 void APlaylist::SetSelected(int iOrder)
 {
 	m_iSelectedOrder = FClamp(iOrder, 0, m_FilteredOrder.GetNum() - 1);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDisplayNameStart
+// Description: N/A
+// ----------------------------------------------------------------
+int APlaylist::GetDisplayNameStart(const FString& Path) const
+{
+	int iStart = Path.GetLength();
+	int nLevels = m_nFilterLevels;
+	while (iStart > 0 && nLevels-- >= 0)
+		iStart = Path.FindReverse('/', iStart - 1);
+
+	return iStart;
 }
 
 // ----------------------------------------------------------------
