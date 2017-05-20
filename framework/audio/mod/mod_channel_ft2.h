@@ -835,30 +835,15 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeNotePeriod(int Note, int FineTune) const
 	{
+		// Emulate same precision as FT2
+		const uint FT2FineTune = uint8(FineTune >> 3);
+		const uint FT2Tone = (Note << 4) + ((FT2FineTune + 16) & 0xFF);
+		F_ASSERT(FT2Tone < 12*10*16 + 16);
+
 		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
-		{
-			// Linear Periods
-			return 7680 - (Note << 6) - (FineTune >> 1);
-		}
+			return ((12*10*16 + 16) * 4) - (FT2Tone << 2); // Linear periods
 		else
-		{
-			// Amiga Periods
-			const int RelNote	= Note % 12;
-			const int Octave	= Note / 12;
-
-			// Table Indices
-			const int Index0	= (RelNote << 3) + (FineTune >> 4) + 8;
-			const int Index1	= Index0 + 1;
-
-			// Period Values
-			const int Period0	= FModuleUtil::ms_aXMAmigaPeriodTable[Index0];
-			const int Period1	= FModuleUtil::ms_aXMAmigaPeriodTable[Index1];
-
-			// Interpolate for finer tuning
-			const int Period	= Period0 + ((Period1 - Period0) * (FineTune & 0xF) >> 4);
-
-			return Period >> Octave;
-		}
+			return FModuleUtil::ms_aXMAmigaPeriodTable[FT2Tone]; // Amiga periods
 	}
 
 	// ----------------------------------------------------------------
