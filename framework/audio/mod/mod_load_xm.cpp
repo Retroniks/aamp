@@ -199,15 +199,27 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 // ----------------------------------------------------------------
 static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChannels)
 {
+	const int MIN_HEADER_SIZE = 9;
+
 	uint32 PatternHeaderSize;
 	uint8 PatternPackingType;
 	uint16 PatternLength;
 	uint16 PatternDataSize;
 
 	F_MOD_HANDLE_IO(rStream.ReadLE(PatternHeaderSize));
+
+	if (PatternHeaderSize < MIN_HEADER_SIZE)
+	{
+		FLog::Error("XM: Invalid pattern header size");
+		return false;
+	}
+
 	F_MOD_HANDLE_IO(rStream.ReadLE(PatternPackingType));
 	F_MOD_HANDLE_IO(rStream.ReadLE(PatternLength));
 	F_MOD_HANDLE_IO(rStream.ReadLE(PatternDataSize));
+
+	if (PatternHeaderSize > MIN_HEADER_SIZE)
+		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, PatternHeaderSize - MIN_HEADER_SIZE));
 
 	if (PatternDataSize > 0)
 	{
