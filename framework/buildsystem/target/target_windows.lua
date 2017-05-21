@@ -21,7 +21,7 @@ function ExecuteWindowsTarget(target, amd64)
 		target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 		target.settings.link.libpath:Add(vcpath .. "lib/amd64")
 		target.settings.link.libpath:Add("%ProgramFiles(x86)%/Windows Kits/8.1/Lib/winv6.3/um/x64")
-		target.settings.link.libpath:Add("%ProgramFiles(x86)%/Windows Kits/10/Lib/10.0.10150.0/ucrt/x64")
+		target.settings.link.libpath:Add("%ProgramFiles(x86)%/Windows Kits/10/Lib/10.0.15063.0/ucrt/x64")
 	else
 		toolchain = toolchain .. "bin/"
 		rawset(target.settings, "target_64bit", false)
@@ -30,7 +30,7 @@ function ExecuteWindowsTarget(target, amd64)
 		target.settings.cc.defines:Add("F_CPU_FEATURE_32BIT=1")
 		target.settings.link.libpath:Add(vcpath .. "lib")
 		target.settings.link.libpath:Add("%ProgramFiles(x86)%/Windows Kits/8.1/Lib/winv6.3/um/x86")
-		target.settings.link.libpath:Add("%ProgramFiles(x86)%/Windows Kits/10/Lib/10.0.10150.0/ucrt/x86")
+		target.settings.link.libpath:Add("%ProgramFiles(x86)%/Windows Kits/10/Lib/10.0.15063.0/ucrt/x86")
 	end
 
 	target.settings.cc.defines:Add("F_COMPILER_CL=1")
@@ -38,11 +38,6 @@ function ExecuteWindowsTarget(target, amd64)
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
 	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 	target.settings.cc.defines:Add("_HAS_ITERATOR_DEBUGGING=0")
-
-	target.settings.cc.includes:Add(vcpath .. "include")
-	target.settings.cc.includes:Add("%ProgramFiles(x86)%/Windows Kits/8.1/Include/um")
-	target.settings.cc.includes:Add("%ProgramFiles(x86)%/Windows Kits/8.1/Include/shared")
-	target.settings.cc.includes:Add("%ProgramFiles(x86)%/Windows Kits/10/Include/10.0.10150.0/ucrt")
 
 	target.settings.link.libs:Add("user32")
 	target.settings.link.libs:Add("dbghelp")
