@@ -364,7 +364,7 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 		const FSharedPtr<FFileListWidget> Item = Event->GetSource();
 		const bool bDirectory = Item->GetIcon() == DirectoryIcon;
 
-		if (bDirectory && m_ParamsIn.m_Mode == LMode::OPEN_DIRECTORY || !bDirectory && m_ParamsIn.m_Mode != LMode::OPEN_DIRECTORY)
+		if ((bDirectory && m_ParamsIn.m_Mode == LMode::OPEN_DIRECTORY) || (!bDirectory && m_ParamsIn.m_Mode != LMode::OPEN_DIRECTORY))
 		{
 			m_CurrentPath.StripFilename();
 			m_CurrentPath += FPath::ConstructFilename(Item->GetText());
@@ -417,7 +417,7 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 {
 	const FInputEvent& InputEvent = FSafeCast<FWidgetEvent_Input>(Event)->GetInputEvent();
 
-	if (InputEvent.IsTextEvent() || InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress())
+	if (InputEvent.IsTextEvent() || (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress()))
 	{
 		const FString& Text = m_pPathWidget->GetText();
 		const FPath Path = FPath::ConstructAuto(Text);

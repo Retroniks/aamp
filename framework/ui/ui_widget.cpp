@@ -391,7 +391,7 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 
 	ivec2 Size(0, 0);
 
-	if (Style.m_FixedWidth <= 0 && bCalculateHorizontal || Style.m_FixedHeight <= 0 && bCalculateVertical)
+	if ((Style.m_FixedWidth <= 0 && bCalculateHorizontal) || (Style.m_FixedHeight <= 0 && bCalculateVertical))
 	{
 		ivec2 LayoutSizeReal = LayoutSize;
 		LayoutSizeReal -= GetMargin(pStyleSheet);

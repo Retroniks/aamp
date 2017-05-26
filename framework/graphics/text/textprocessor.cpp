@@ -292,8 +292,8 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 		const int SelectionStart = FMin(pTextEditParams->m_CaretPosition, pTextEditParams->m_SelectionPosition);
 		const int SelectionEnd = FMax(pTextEditParams->m_CaretPosition, pTextEditParams->m_SelectionPosition);
 
-		if (rState.m_SelectionState == SELECTION_NOT_STARTED && PenPosition == SelectionStart ||
-			rState.m_SelectionState == SELECTION_START_ON_NEXT_LINE && !bLineBreak)
+		if ((rState.m_SelectionState == SELECTION_NOT_STARTED && PenPosition == SelectionStart) ||
+			(rState.m_SelectionState == SELECTION_START_ON_NEXT_LINE && !bLineBreak))
 		{
 			// Start selection, but never on line breaks
 			if (bLineBreak)

@@ -214,7 +214,7 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	const bool bCollapsed = m_RootWidget && !m_State->IsExpanded();
 	const FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
 
-	if (!bCollapsed || bCollapsed && TimeSinceChange > 0.0)
+	if (!bCollapsed || (bCollapsed && TimeSinceChange > 0.0))
 	{
 		// Measure children
 		int ChildrenHeight = 0;

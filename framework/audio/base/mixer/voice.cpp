@@ -204,7 +204,7 @@ bool FVoice::Start(uint SampleOffset)
 	m_Position = int64(SampleOffset) << F_MIXER_FRACTION_BITS;
 	m_Flags = F_VOICEFLAG_PLAYING;
 
-	const bool bVolumeRamp = SampleOffset > 0 || m_pWaveform->GetLoopMode() != FWaveform::LOOP_NONE && FMath::Abs(m_pWaveform->GetPCM()[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
+	const bool bVolumeRamp = SampleOffset > 0 || (m_pWaveform->GetLoopMode() != FWaveform::LOOP_NONE && FMath::Abs(m_pWaveform->GetPCM()[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY);
 
 	if (bVolumeRamp)
 	{

@@ -281,7 +281,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 			Widget->SetSelectedFlag(false);
 			Widget->OnDeselect(this);
 		}
-		else if (!Widget->IsSelected() && Mode == F_WIDGET_SELECT_MODE_MULTI || Mode == F_WIDGET_SELECT_MODE_SET)
+		else if ((!Widget->IsSelected() && Mode == F_WIDGET_SELECT_MODE_MULTI) || Mode == F_WIDGET_SELECT_MODE_SET)
 		{
 			// Add to selection
 			m_Selected.PushBack(Widget);

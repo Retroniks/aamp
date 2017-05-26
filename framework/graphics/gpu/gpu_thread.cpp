@@ -41,7 +41,7 @@ void FGpuThread::Create()
 void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCommandBufferDesc)
 {
 	F_ASSERT(!IsTerminating());
-	F_ASSERT(pContext && pCommandBufferDesc || !pContext && !pCommandBufferDesc);
+	F_ASSERT((pContext && pCommandBufferDesc) || (!pContext && !pCommandBufferDesc));
 
 	LSubmitInfo SubmitInfo;
 	SubmitInfo.m_pContext = pContext;
