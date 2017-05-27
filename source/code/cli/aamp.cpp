@@ -144,10 +144,10 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	m_CommandLine.GetExecutableArguments(Arguments);
 
 	if (!bParseSuccessful ||
-		bLoadStarred && bLoadPlaylist ||
-		Arguments.GetNum() < 1 && !bLoadStarred ||
-		Arguments.GetNum() != 0 && bLoadStarred ||
-		Arguments.GetNum() != 1 && bLoadPlaylist)
+		(bLoadStarred && bLoadPlaylist) ||
+		(Arguments.GetNum() < 1 && !bLoadStarred) ||
+		(Arguments.GetNum() != 0 && bLoadStarred) ||
+		(Arguments.GetNum() != 1 && bLoadPlaylist))
 	{
 		if (bParseSuccessful)
 			PrintHeading(true, false);
@@ -628,7 +628,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 		else
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
 
-		if (iOrder == iFirst && iFirst > 0 || iOrder == iLast - 1 && iLast < nSongs)
+		if ((iOrder == iFirst && iFirst > 0) || (iOrder == iLast - 1 && iLast < nSongs))
 		{
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 			print("<more>");
