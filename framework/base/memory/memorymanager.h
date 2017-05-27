@@ -32,12 +32,11 @@ void* operator new (size_t Size, void* pPtr);
 
 // alloca
 #if defined F_COMPILER_CL
-#	pragma warning(disable : 6255) // _alloca indicates failure by raising a stack overflow exception. Consider using _malloca instead
 	extern "C" void* _alloca(size_t);
-#	define FAllocStack(Type, Num) (Type*)_alloca(FAlignUp((Num) * sizeof(Type), 16))
+#	define FAllocStack(Type, Num) (Type*)_alloca(Num * sizeof(Type))
 #else
 	extern "C" void* alloca(size_t);
-#	define FAllocStack(Type, Num) (Type*)__builtin_alloca(FAlignUp((Num) * sizeof(Type), 16))
+#	define FAllocStack(Type, Num) (Type*)__builtin_alloca(Num * sizeof(Type))
 #endif
 
 #define F_ALLOW_PLACEMENT_NEW() \
