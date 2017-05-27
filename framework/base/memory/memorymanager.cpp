@@ -52,6 +52,7 @@ namespace
 
 //tlsf_pool g_hPool;
 
+#if F_MEMORY_SAVE_STACKTRACE()
 // ----------------------------------------------------------------
 // Function:	PrintStackTrace
 // Description: N/A
@@ -69,6 +70,7 @@ static void PrintStackTrace(const FStackTrace& StackTrace)
 
 	FSystem::Trace("\n");
 }
+#endif
 
 // ----------------------------------------------------------------
 // Function:	AddBlock

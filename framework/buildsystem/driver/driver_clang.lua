@@ -13,6 +13,26 @@ end
 function SetDriversClangMod(settings)
 	SetDriversClang(settings)
 
+	if settings.cc then
+		local cc = os.getenv("CC")
+		if cc ~= nil then
+			print("buildsystem: CC=" .. cc)
+			settings.cc.exe_c = cc
+		else
+			settings.cc.exe_c = "clang"
+		end
+
+		local cxx = os.getenv("CXX")
+		if cxx ~= nil then
+			print("buildsystem: CXX=" .. cxx)
+			settings.cc.exe_cxx = cxx
+		else
+			settings.cc.exe_cxx = "clang++"
+		end
+
+		settings.cc.DriverCTest = DriverClang_CTest
+	end
+
 	if settings.link then
 		settings.link.Driver = DriverClangMod_Link
 	end

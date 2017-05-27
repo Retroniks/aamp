@@ -16,9 +16,12 @@
 #endif
 
 // Analysis assume (inform analyzer that the expression evaluates to true)
-#if defined F_ANALYZE
+#if defined F_ANALYZE && defined F_COMPILER_CL
 #	include <stddef.h>
 #	define F_ANALYSIS_ASSUME(p)		__analysis_assume(p)
+#elif defined F_ANALYZE && defined F_COMPILER_CLANG
+	inline void ClangAnalyzerNoReturn() __attribute__((analyzer_noreturn)) { }
+#	define F_ANALYSIS_ASSUME(p)		do { if (!(p)) ClangAnalyzerNoReturn(); } while (0)
 #else
 #	define F_ANALYSIS_ASSUME(p)
 #endif
@@ -27,7 +30,7 @@
 #if defined F_COMPILER_CL
 #	define F_ASSUME(p)				__assume(p)
 #else
-#	define F_ASSUME(p)				do { if (!(p)) __builtin_unreachable(); } while (false)
+#	define F_ASSUME(p)				do { F_ANALYSIS_ASSUME(p); if (!(p)) __builtin_unreachable(); } while (0)
 #endif
 
 // Assert
@@ -35,9 +38,9 @@ bool FAssertDebuggerPresent();
 void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
 
 #if defined F_ENABLE_ASSERT
-#	define F_ASSERT(p)				do { F_ANALYSIS_ASSUME(p); if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
-#	define F_ASSERT_MSG(p, m)		do { F_ANALYSIS_ASSUME(p); if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
-#	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
+#	define F_ASSERT(p)				do { F_ANALYSIS_ASSUME(p); if (!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (0)
+#	define F_ASSERT_MSG(p, m)		do { F_ANALYSIS_ASSUME(p); if (!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (0)
+#	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (0)
 #	define F_VERIFY_EMBED(p)		( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), FAssertDebuggerPresent() ? F_BREAKPOINT : 0, false) )
 #else
 #	define F_ASSERT(p)				F_ASSUME(p)
