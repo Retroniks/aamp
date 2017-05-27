@@ -24,6 +24,7 @@
 	typedef unsigned __int32           			uint32;
 	typedef unsigned __int64		  			uint64;
 #elif defined F_COMPILER_GCC || defined F_COMPILER_CLANG
+#	include <stddef.h>
 #	include <stdint.h>
 
 	typedef int8_t             					int8;
@@ -56,9 +57,5 @@ typedef int										bint;
 typedef int64									fint;
 typedef float									fp32;
 typedef double									fp64;
-
-#if defined F_PLATFORM_UNIX
-	typedef unsigned long						size_t;		// STD C++ type
-#endif
 
 typedef uint64									FThreadId;

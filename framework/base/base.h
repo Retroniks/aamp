@@ -40,7 +40,6 @@
 
 // Includes
 #include "cpu/cpu.h"
-#include "debug/debug.h"
 
 #define FLT_MIN									1.175494351e-38F        /* min positive value */
 #define FLT_MAX									3.402823466e+38F        /* max value */
@@ -74,6 +73,7 @@ const uint32	F_UINT32_MAX					= 0xFFFFFFFF;
 const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
 
 // Common includes
+#include "debug/debug.h"
 #include "memory/memorymanager.h"
 #include "globalfunctions.h"
 #include "log/log.h"

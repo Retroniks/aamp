@@ -15,8 +15,16 @@
 #	error "F_BREAKPOINT not defined for this compiler"
 #endif
 
-// Assume
-#ifdef F_COMPILER_CL
+// Analysis assume (inform analyzer that the expression evaluates to true)
+#if defined F_ANALYZE
+#	include <stddef.h>
+#	define F_ANALYSIS_ASSUME(p)		__analysis_assume(p)
+#else
+#	define F_ANALYSIS_ASSUME(p)
+#endif
+
+// Assume (inform optimizer and analyzer that the expression evaluates to true)
+#if defined F_COMPILER_CL
 #	define F_ASSUME(p)				__assume(p)
 #else
 #	define F_ASSUME(p)				do { if (!(p)) __builtin_unreachable(); } while (false)
@@ -26,9 +34,9 @@
 bool FAssertDebuggerPresent();
 void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line);
 
-#ifdef F_ENABLE_ASSERT
-#	define F_ASSERT(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
-#	define F_ASSERT_MSG(p, m)		do { if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
+#if defined F_ENABLE_ASSERT
+#	define F_ASSERT(p)				do { F_ANALYSIS_ASSUME(p); if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
+#	define F_ASSERT_MSG(p, m)		do { F_ANALYSIS_ASSUME(p); if(!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
 #	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (false)
 #	define F_VERIFY_EMBED(p)		( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), FAssertDebuggerPresent() ? F_BREAKPOINT : 0, false) )
 #else
