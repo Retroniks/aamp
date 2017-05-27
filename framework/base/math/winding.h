@@ -77,7 +77,7 @@ FWinding<T>::FWinding(const FWinding<T2>& Other)
 template <typename T>
 void FWinding<T>::Add(const FVector3<T>& Point)
 {
-	if (m_Vertices.GetNum() == 0 || m_Vertices.GetFirst() != Point && m_Vertices.GetLast() != Point)
+	if (m_Vertices.GetNum() == 0 || (m_Vertices.GetFirst() != Point && m_Vertices.GetLast() != Point))
 		m_Vertices.PushBack(Point);
 }
 
