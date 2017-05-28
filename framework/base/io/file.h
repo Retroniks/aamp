@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/system/filesystem.h>
+#include <framework/base/container/string.h>
 #include "stream.h"
-#include "string.h"
 
 // ----------------------------------------------------------------
 // Class:		FFileReader

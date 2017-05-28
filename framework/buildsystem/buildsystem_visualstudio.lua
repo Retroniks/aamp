@@ -96,7 +96,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	files = TableFlatten(files)
 
 	WriteLine( vcxproj, '<?xml version="1.0" encoding="utf-8"?>' )
-	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
+	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
 	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
 	for cid,config in pairs(buildsystem.configs) do
 		for tid,target in pairs(buildsystem.targets) do
@@ -127,7 +127,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 		for tid,target in pairs(buildsystem.targets) do
 			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
-			WriteLine( vcxproj, '    <PlatformToolset>v140</PlatformToolset>' )
+			WriteLine( vcxproj, '    <PlatformToolset>v141</PlatformToolset>' )
 			WriteLine( vcxproj, '    <CharacterSet>Unicode</CharacterSet>' )
 			WriteLine( vcxproj, '  </PropertyGroup>' )
 		end
@@ -245,7 +245,9 @@ function GenerateVisualStudioSolution(name, projects)
 	print("Generating Visual Studio solution: " .. filename)
 
 	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
-	WriteLine( sln, '# Visual Studio 14' )
+	WriteLine( sln, '# Visual Studio 15' )
+	WriteLine( sln, 'VisualStudioVersion = 15.0.26430.6' )
+	WriteLine( sln, 'MinimumVisualStudioVersion = 10.0.40219.1' )
 
 	for _, project in pairs( projects ) do
 		local project_type_guid = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942" -- C++
