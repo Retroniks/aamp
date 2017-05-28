@@ -23,8 +23,10 @@ F_ASSERT_STATIC(sizeof(pint) == sizeof(void*));
 F_ASSERT_STATIC(sizeof(puint) == sizeof(void*));
 
 #ifdef F_COMPILER_CL
+#	pragma warning(push)
 #	pragma warning(disable : 4073)
 #	pragma init_seg(lib)
+#	pragma warning(pop)
 	static FSystem g_System;
 #else
 	static FSystem g_System __attribute__ ((init_priority (101)));
