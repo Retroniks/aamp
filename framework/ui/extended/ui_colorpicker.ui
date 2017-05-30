@@ -113,6 +113,24 @@ sequential:
 		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
+
+			sequential:
+			{
+				"Class": "FLabel",
+				"Style": "FColorPicker.Kelvin.Label",
+				"Text": "Kelvin:"
+			},
+			sequential:
+			{
+				"Class": "FTextBox",
+				"TypeEvent": "FColorPicker:OnChangeKelvin",
+				"Style": "FColorPicker.Kelvin.TextBox",
+				"Name": "FColorPicker.Kelvin.TextBox"
+			}
+		},
+		sequential:
+		{
+			"Class": "FFlowLayoutHorizontal",
 			"Style": "FColorPicker.ButtonPanel",
 
 			sequential:

@@ -185,6 +185,8 @@ private:
 	bool Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Changing hex value
 	bool Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	// Changing kelvin value
+	bool Event_OnChangeKelvin(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	// Event handler
@@ -203,6 +205,8 @@ private:
 	FSharedPtr<FTextBox> m_TextBoxB;
 	// Hex text box
 	FSharedPtr<FTextBox> m_TextBoxHex;
+	// Kelvin text box
+	FSharedPtr<FTextBox> m_TextBoxKelvin;
 	// Current color
 	FColor32 m_Color;
 };

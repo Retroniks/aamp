@@ -78,6 +78,40 @@ static vec3 RGBToHSV(const FColor32& Color)
 	return HSV;
 }
 
+// ----------------------------------------------------------------
+// Function:	KelvinToRGB
+// Description: N/A
+// ----------------------------------------------------------------
+static FColor32 KelvinToRGB(fp32 Kelvin)
+{
+	float Temp = Kelvin / 100.0f;
+	float Red = 0.0f;
+	float Green = 0.0f;
+	float Blue = 0.0f;
+
+	if (Temp <= 66)
+	{
+		Red = 255;
+		Green = 99.4708025861f * FMath::Log(Temp) - 161.1195681661f;
+		Blue = 0;
+
+		if (Temp > 19)
+			Blue = 138.5177312231f * FMath::Log(Temp - 10) - 305.0447927307f;
+	}
+	else
+	{
+		Red = 329.698727446f * FMath::Pow(Temp - 60, -0.1332047592f);
+		Green = 288.1221695283f * FMath::Pow(Temp - 60, -0.0755148492f);
+		Blue = 255;
+	}
+
+	return FColor32(
+		FClamp(FMath::RoundInt(Red), 0, 255),
+		FClamp(FMath::RoundInt(Green), 0, 255),
+		FClamp(FMath::RoundInt(Blue), 0, 255)
+	);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -410,6 +444,7 @@ bool FColorPicker::Setup(const FPropertyMapStringKey& Properties)
 	m_TextBoxG = FindChild("FColorPicker.G.TextBox");
 	m_TextBoxB = FindChild("FColorPicker.B.TextBox");
 	m_TextBoxHex = FindChild("FColorPicker.Hex.TextBox");
+	m_TextBoxKelvin = FindChild("FColorPicker.Kelvin.TextBox");
 	m_ColorWidget = FindChild("FColorPicker.Color");
 
 	m_EventHandler.Register("FColorPicker:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
@@ -420,6 +455,7 @@ bool FColorPicker::Setup(const FPropertyMapStringKey& Properties)
 	m_EventHandler.Register("FColorPicker:OnChangeG", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeG>(this));
 	m_EventHandler.Register("FColorPicker:OnChangeB", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeB>(this));
 	m_EventHandler.Register("FColorPicker:OnChangeHex", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeHex>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeKelvin", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeKelvin>(this));
 
 	SetColor(F_COLOR_BLACK, RGBToHSV(F_COLOR_BLACK));
 
@@ -553,8 +589,30 @@ bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEv
 		uint32 Color = 0;
 		m_TextBoxHex->GetText().Parse("%x", &Color);
 
-		FColor32 RGB((Color << 8) | 0xFF);
-		vec3 HSV = RGBToHSV(RGB);
+		const FColor32 RGB((Color << 8) | 0xFF);
+		const vec3 HSV = RGBToHSV(RGB);
+
+		SetColor(RGB, HSV);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_OnChangeKelvin
+// Description: N/A
+// ----------------------------------------------------------------
+bool FColorPicker::Event_OnChangeKelvin(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FInputEvent& InputEvent = FSafeCast<FWidgetEvent_Input>(Event)->GetInputEvent();
+
+	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_RETURN)
+	{
+		float Kelvin = 6500.0f;
+		m_TextBoxKelvin->GetText().Parse("%f", &Kelvin);
+
+		const FColor32 RGB(KelvinToRGB(Kelvin));
+		const vec3 HSV = RGBToHSV(RGB);
 
 		SetColor(RGB, HSV);
 	}
