@@ -6,6 +6,7 @@
 
 #include <framework/input/inputdrv.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include "ui_slider.h"
 
 F_CLASS_REGISTER(FSlider);
@@ -72,7 +73,18 @@ ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 // ----------------------------------------------------------------
 bool FSlider::OnMouseClick(const FInputState& InputState, int Button)
 {
+	GetUserInterface()->LockFocus(GetThis());
 	return OnMouseMove(InputState);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description: N/A
+// ----------------------------------------------------------------
+bool FSlider::OnMouseRelease(const FInputState& InputState, int Button)
+{
+	GetUserInterface()->UnlockFocus(GetThis());
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -86,13 +98,10 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 	if (InputState.IsDown(F_INPUT_MOUSE_0))
 	{
 		const ivec2 MousePosition = InputState.GetMousePosition();
-		const fp32 Fraction = fp32(MousePosition.x - m_TrackRect.GetLeft()) / fp32(m_TrackRect.GetWidth());
+		const fp32 Fraction = FClamp01(fp32(MousePosition.x - m_TrackRect.GetLeft()) / fp32(m_TrackRect.GetWidth()));
 
-		if (Fraction >= 0.0f && Fraction <= 1.0f)
-		{
-			SetValue(Fraction, true);
-			return true;
-		}
+		SetValue(Fraction, true);
+		return true;
 	}
 
 	return false;

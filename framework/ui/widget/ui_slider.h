@@ -31,6 +31,8 @@ public:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
+	// Called when a mouse button is released. Returns true if handled otherwise false
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Called when the mouse moves. Returns true if handled otherwise false
 	virtual bool OnMouseMove(const FInputState&) override;
 
