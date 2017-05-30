@@ -1,19 +1,3 @@
-Import("buildsystem_util.lua")
-Import("buildsystem_batch.lua")
-
--- -----------------------------------------------------------------
--- Function:	GetNameFromPath
--- Description: N/A
--- -----------------------------------------------------------------
-function GetNameFromPath(path)
-	-- remove leading /
-	path = string.gsub(Path(path), "^/", "")
-	-- remove ../
-	path = string.gsub(Path(path), "%../", "")
-
-	return path
-end
-
 -- -----------------------------------------------------------------
 -- Function:	IsUsing
 -- Description: N/A
@@ -21,7 +5,7 @@ end
 function IsUsing(self, other_unit)
 	local other_path = PathJoin(ModulePath(), other_unit)
 
-	for path,unit in pairs(buildsystem.units) do
+	for path,unit in pairs(BuildSystem.units) do
 		if path == other_path then
 			return true
 		end
@@ -84,10 +68,6 @@ function DefaultBuild(self)
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
 	local output = nil
 
-	if self.batchbuild then
-		cpp_src = BatchCFiles(cpp_src, "unit_" .. self.targetname, 64)
-	end
-
 	if next(c_src) ~= nil or next(cpp_src) ~= nil then
 		local obj = Compile(self.settings, c_src, cpp_src)
 		if self.static_library then
@@ -141,7 +121,6 @@ function NewUnit(path)
 	unit.shared_library = false
 	unit.executable = false
 	unit.postcopy = nil
-	unit.batchbuild = ScriptArgs["batchbuild"] == "1"
 
 	unit.using_table = {}
 	unit.IsUsing = IsUsing

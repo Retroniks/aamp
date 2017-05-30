@@ -1,30 +1,28 @@
-Import("buildsystem_util.lua")
-Import("buildsystem_unit.lua")
-Import("buildsystem_config.lua")
-Import("buildsystem_target.lua")
-Import("buildsystem_visualstudio.lua")
+Import("util.lua")
+Import("unit.lua")
+Import("config.lua")
+Import("target.lua")
+Import("settingsutil.lua")
+Import("generate_sln.lua")
 
 Import("driver/driver_cl.lua")
 Import("driver/driver_gcc.lua")
 Import("driver/driver_clang.lua")
 
---Import("local.lua")
-
-buildsystem = {}
-buildsystem.path = ModulePath()
-buildsystem.framework_path = PathJoin(buildsystem.path, "../../");
-buildsystem.targets = {}
-buildsystem.configs = {}
-buildsystem.units = {}
-buildsystem.unitstack = {}
-buildsystem.deoptimizeunits = {}
+BuildSystem = {}
+BuildSystem.path = ModulePath()
+BuildSystem.units = {}
+BuildSystem.targets = {}
+BuildSystem.configs = {}
+BuildSystem.unitstack = {}
+BuildSystem.deoptimized_units = {}
 
 -- -----------------------------------------------------------------
 -- Function:	DeoptimizeUnit
 -- Description: N/A
 -- -----------------------------------------------------------------
 function DeoptimizeUnit(config, unit_name)
-	buildsystem.deoptimizeunits[config .. "_" .. unit_name] = true
+	BuildSystem.deoptimized_units[config .. "_" .. unit_name] = true
 end
 
 -- -----------------------------------------------------------------
@@ -32,7 +30,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function IsUnitDeoptimized(config, unit_name)
-	return buildsystem.deoptimizeunits[config .. "_" .. unit_name] == true
+	return BuildSystem.deoptimized_units[config .. "_" .. unit_name] == true
 end
 
 -- -----------------------------------------------------------------
@@ -44,12 +42,12 @@ function AddUnit(path)
 	local unit = NewUnit(fullpath, fullpath)
 
 	Unit = unit
-	table.insert(buildsystem.unitstack, unit)
+	table.insert(BuildSystem.unitstack, unit)
 	Import(PathJoin(unit.path, "build.lua"))
-	table.remove(buildsystem.unitstack, #buildsystem.unitstack)
-	Unit = buildsystem.unitstack[#buildsystem.unitstack]
+	table.remove(BuildSystem.unitstack, #BuildSystem.unitstack)
+	Unit = BuildSystem.unitstack[#BuildSystem.unitstack]
 
-	buildsystem.units[fullpath] = unit
+	BuildSystem.units[fullpath] = unit
 end
 
 -- -----------------------------------------------------------------
@@ -106,7 +104,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSettings()
-	for _,t in pairs(buildsystem.targets) do
+	for _,t in pairs(BuildSystem.targets) do
 		target = t
 		target.settings = NewSettings()
 		for _,hook in ipairs(target.hooks) do
@@ -114,7 +112,7 @@ function BuildSettings()
 		end
 	end
 
-	for _,c in pairs(buildsystem.configs) do
+	for _,c in pairs(BuildSystem.configs) do
 		config = c
 		config.settings = NewSettings()
 
@@ -131,31 +129,31 @@ end
 function BuildUnits()
 	local target_names = {}
 	if ScriptArgs["target"] then
-		local split_targets = SplitString(ScriptArgs["target"], ",")
+		local split_targets = string.split(ScriptArgs["target"], ",")
 		for _,v in ipairs(split_targets) do
-			if buildsystem.targets[v] == nil then
-				print("buildsystem: target '" .. v .. "' does not exist")
+			if BuildSystem.targets[v] == nil then
+				print("BuildSystem: target '" .. v .. "' does not exist")
 				return
 			end
 			table.insert(target_names, v)
 		end
 	else
-		print("buildsystem: no targets provided. syntax: target=<name>[,<name2>,...]")
+		print("BuildSystem: no targets provided. syntax: target=<name>[,<name2>,...]")
 		return
 	end
 
 	local config_names = {}
 	if ScriptArgs["config"] then
-		local split_configs = SplitString(ScriptArgs["config"], ",")
+		local split_configs = string.split(ScriptArgs["config"], ",")
 		for _,v in ipairs(split_configs) do
-			if buildsystem.configs[v] == nil then
-				print("buildsystem: config '" .. v .. "' does not exist")
+			if BuildSystem.configs[v] == nil then
+				print("BuildSystem: config '" .. v .. "' does not exist")
 				return
 			end
 			table.insert(config_names, v)
 		end
 	else
-		print("buildsystem: no configs provided. syntax: config=<name>[,<name2>,...]")
+		print("BuildSystem: no configs provided. syntax: config=<name>[,<name2>,...]")
 		return
 	end
 
@@ -170,14 +168,14 @@ function BuildUnits()
 	settings.dll.Output = IntermediateOutput
 
 	for _,t in ipairs(target_names) do
-		target = buildsystem.targets[t]
+		target = BuildSystem.targets[t]
 		target.settings = settings:Copy()
 		for _,hook in ipairs(target.hooks) do
 			hook:Execute()
 		end
 
 		for _,c in ipairs(config_names) do
-			config = buildsystem.configs[c]
+			config = BuildSystem.configs[c]
 			config.outdir = ".bam/" .. config.name .. "/" .. target.name .. "/" .. target.settings.compiler
 			config.settings = target.settings:Copy()
 
@@ -185,15 +183,15 @@ function BuildUnits()
 				hook:Execute()
 			end
 
-			for path,unit in pairs(buildsystem.units) do
+			for path,unit in pairs(BuildSystem.units) do
 				unit:Init()
 			end
 
-			for path,unit in pairs(buildsystem.units) do
+			for path,unit in pairs(BuildSystem.units) do
 				unit.settings = config.settings:Copy()
 
 				if unit:IncludeInTarget(target) then
-					local patch_list = BuildPatchList(unit, buildsystem.units, target)
+					local patch_list = BuildPatchList(unit, BuildSystem.units, target)
 
 					if printunits then
 						print("Unit " .. path)
@@ -209,7 +207,7 @@ function BuildUnits()
 					end
 
 					for _,inc in ripairs(patch_list) do
-						local other_unit = buildsystem.units[inc]
+						local other_unit = BuildSystem.units[inc]
 						other_unit:Patch(unit.settings)
 					end
 
@@ -218,7 +216,7 @@ function BuildUnits()
 				end
 			end
 
-			for path,unit in pairs(buildsystem.units) do
+			for path,unit in pairs(BuildSystem.units) do
 				if unit:IncludeInTarget(target) then
 					unit:Build()
 				end

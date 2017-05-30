@@ -2,27 +2,19 @@
 -- Function:	WriteLine
 -- Description: N/A
 -- -----------------------------------------------------------------
-function WriteLine(f, fmt, ...)
-	f:write( string.format( fmt .. '\n', ... ) )
-end
-
--- -----------------------------------------------------------------
--- Function:	PathTrimLeadingDots
--- Description: N/A
--- -----------------------------------------------------------------
-function PathTrimLeadingDots( str )
-	return string.gsub( str, '%.%./', '' )
+local function WriteLine(f, fmt, ...)
+	f:write(string.format( fmt .. '\n', ... ))
 end
 
 -- -----------------------------------------------------------------
 -- Function:	RandomGuid
 -- Description: N/A
 -- -----------------------------------------------------------------
-function RandomGuid()
+local function RandomGuid()
 	local chars = "0123456789ABCDEF"
 	local pattern = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942"
 	local ret = ""
-	--for _,c in pairs(pattern) do
+
 	for i = 1, #pattern do
 		local c = pattern:sub(i, i)
 		if c == '-' then
@@ -32,6 +24,7 @@ function RandomGuid()
 			ret = ret .. chars:sub(x, x)
 		end
 	end
+
 	return ret
 end
 
@@ -39,7 +32,7 @@ end
 -- Function:	GetDirs
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GetDirs( path, result )
+local function GetDirs(path, result)
 	local i = 1
 	while 1 do
 		local j = path:find( '/', i, true )
@@ -57,7 +50,7 @@ end
 -- Function:	GetItemType
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GetItemType(filename)
+local function GetItemType(filename)
 	local exts = {
 		h = 'ClInclude',
 		c = 'ClCompile',
@@ -98,8 +91,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine( vcxproj, '<?xml version="1.0" encoding="utf-8"?>' )
 	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
 	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
-	for cid,config in pairs(buildsystem.configs) do
-		for tid,target in pairs(buildsystem.targets) do
+	for cid,config in pairs(BuildSystem.configs) do
+		for tid,target in pairs(BuildSystem.targets) do
 			WriteLine( vcxproj, '    <ProjectConfiguration Include="%s-%s|Win32">', config.name, target.name )
 			WriteLine( vcxproj, '      <Configuration>%s-%s</Configuration>', config.name, target.name )
 			WriteLine( vcxproj, '      <Platform>Win32</Platform>', target.name )
@@ -123,8 +116,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine( vcxproj, '  </PropertyGroup>' )
 
 	WriteLine( vcxproj, '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />' )
-	for cid,config in pairs(buildsystem.configs) do
-		for tid,target in pairs(buildsystem.targets) do
+	for cid,config in pairs(BuildSystem.configs) do
+		for tid,target in pairs(BuildSystem.targets) do
 			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
 			WriteLine( vcxproj, '    <PlatformToolset>v141</PlatformToolset>' )
@@ -140,8 +133,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	if buildinfo then
 		project['build'] = buildinfo.build
 
-		for cid,config in pairs(buildsystem.configs) do
-			for tid,target in pairs(buildsystem.targets) do
+		for cid,config in pairs(BuildSystem.configs) do
+			for tid,target in pairs(BuildSystem.targets) do
 				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"]) .. " --win-msvc-mode " .. buildinfo.bam_args
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
@@ -169,8 +162,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	end
 
 	--[[
-	for cid,config in pairs(buildsystem.configs) do
-		for tid,target in pairs(buildsystem.targets) do
+	for cid,config in pairs(BuildSystem.configs) do
+		for tid,target in pairs(BuildSystem.targets) do
 			local cn = get_config_name( cid, pid, platforms )
 			WriteLine( vcxproj, '  <ItemDefinitionGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s\'">', cn.combined )
 			if pid == 'xenon' then
@@ -258,8 +251,8 @@ function GenerateVisualStudioSolution(name, projects)
 	WriteLine( sln, 'Global' )
 	WriteLine( sln, '	GlobalSection(SolutionConfigurationPlatforms) = preSolution' )
 
-	for cid,config in pairs(buildsystem.configs) do
-		for tid,target in pairs(buildsystem.targets) do
+	for cid,config in pairs(BuildSystem.configs) do
+		for tid,target in pairs(BuildSystem.targets) do
 			WriteLine( sln, '		%s|%s = %s|%s', config.name, target.name, config.name, target.name )
 		end
 	end
@@ -268,8 +261,8 @@ function GenerateVisualStudioSolution(name, projects)
 	WriteLine( sln, '	GlobalSection(ProjectConfigurationPlatforms) = postSolution' )
 
 	for _,project in pairs(projects) do
-		for cid,config in pairs(buildsystem.configs) do
-			for tid,target in pairs(buildsystem.targets) do
+		for cid,config in pairs(BuildSystem.configs) do
+			for tid,target in pairs(BuildSystem.targets) do
 				WriteLine( sln, '		{%s}.%s|%s.ActiveCfg = %s-%s|Win32', project['guid'], config.name, target.name, config.name, target.name )
 				if project['build'] then --and ( InTable( tid, project['platforms'] ) or tid == 'all' ) then
 					WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s-%s|Win32', project['guid'], config.name, target.name, config.name, target.name )
