@@ -96,6 +96,15 @@ public:
 	// Returns a 32-bit integer with ABGR byte order
 	uint32 GetABGR32() const { return (GetAlphaI8()<<24) | (GetBlueI8()<<16) | (GetGreenI8()<<8) | GetRedI8(); }
 
+	// Interpolate to destination color
+	void LerpTo(const FColor32& DestinationColor, fp32 t)
+	{
+		m_R = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_R, (fp32)DestinationColor.m_R, t));
+		m_G = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_G, (fp32)DestinationColor.m_G, t));
+		m_B = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_B, (fp32)DestinationColor.m_B, t));
+		m_A = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_A, (fp32)DestinationColor.m_A, t));
+	}
+
 	// operator +
 	FColor32 operator + (const FColor32& c) const
 	{
