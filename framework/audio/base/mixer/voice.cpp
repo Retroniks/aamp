@@ -31,7 +31,7 @@ const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 // Function:	SampleMonoWaveform
 // Description: Sample a mono waveform. Supports interpolation
 // ----------------------------------------------------------------
-F_INLINE static fp32 SampleMonoWaveform(const int16* pData, const int64& Position)
+F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64& Position)
 {
 #ifdef MIXER_INTERPOLATION
 	const int iSample = int(Position >> F_MIXER_FRACTION_BITS);
@@ -50,7 +50,7 @@ F_INLINE static fp32 SampleMonoWaveform(const int16* pData, const int64& Positio
 // Function:	RampVolume
 // Description: N/A
 // ----------------------------------------------------------------
-F_INLINE static void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
+F_INLINE void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
 {
 	if (Target > rCurrent)
 		rCurrent = FMin(Target, rCurrent + Speed);
