@@ -449,7 +449,7 @@ bool AModulePlayerGUIApp::InitializeAudio()
 	if (!m_Player)
 		m_Player.Reset(new FModuleAudioPlayer);
 
-	// InitializeAudio mainframe
+	// Initialize mainframe audio
 	m_MainFrame->InitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr());
 
 	ApplyVolume();

@@ -43,6 +43,7 @@
 	void main()
 	{
 		OutColor = Color;
-		OutColor.a *= mod(gl_FragCoord.y + 1.0, 4.0) > 1.0 ? 1.0 : 0.5;
+		OutColor.a *= mod(TexCoord.x, 3.0) < 2.0 ? 1.0 : 0.25;
+		OutColor.a *= mod(TexCoord.y, 3.0) < 2.0 ? 1.0 : 0.25;
 	}
 ''
