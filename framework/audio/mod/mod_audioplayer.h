@@ -33,6 +33,7 @@ public:
 			, m_SampleRate(0)
 			, m_iInstrument(-1)
 			, m_iSample(-1)
+			, m_NoteAge(0)
 			, m_bMute(false)
 		{ }
 
@@ -45,6 +46,7 @@ public:
 		int m_SampleRate;
 		int m_iInstrument;
 		int m_iSample;
+		int m_NoteAge;
 		bool m_bMute;
 	};
 

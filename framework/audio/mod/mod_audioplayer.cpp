@@ -119,6 +119,9 @@ void FModuleAudioPlayer::RenderFrame()
 			const FModuleSong* pModule = m_Replayer.GetSong();
 			const FModuleSample& Sample = pModule->GetInstrument(rChannelInfo.m_iInstrument).GetSample(rChannelInfo.m_iSample);
 
+			// Reset age
+			rChannelInfo.m_NoteAge = -1;
+
 			// Toggle voice index
 			rChannelInfo.m_iVoice ^= 1;
 
@@ -188,6 +191,8 @@ void FModuleAudioPlayer::RenderFrame()
 	// Mute channels
 	for (LChannelInfo& rChannelInfo : m_ChannelInfos)
 	{
+		++rChannelInfo.m_NoteAge;
+
 		if (rChannelInfo.m_bMute && rChannelInfo.m_pVoice)
 			rChannelInfo.m_pVoice->SetVolume(0.0f, 0.0f);
 	}
