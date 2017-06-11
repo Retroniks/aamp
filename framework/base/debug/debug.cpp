@@ -8,6 +8,14 @@
 #include <framework/base/system/system.h>
 
 // ----------------------------------------------------------------
+// Function:	ClangAnalyzerNoReturn
+// Description: N/A
+// ----------------------------------------------------------------
+void ClangAnalyzerNoReturn()
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	FAssertDebuggerPresent
 // Description: N/A
 // ----------------------------------------------------------------

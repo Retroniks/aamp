@@ -20,7 +20,7 @@
 #	include <stddef.h>
 #	define F_ANALYSIS_ASSUME(p)		__analysis_assume(p)
 #elif defined F_ANALYZE && defined F_COMPILER_CLANG
-	inline void ClangAnalyzerNoReturn() __attribute__((analyzer_noreturn)) { }
+	void ClangAnalyzerNoReturn() __attribute__((analyzer_noreturn));
 #	define F_ANALYSIS_ASSUME(p)		do { if (!(p)) ClangAnalyzerNoReturn(); } while (0)
 #else
 #	define F_ANALYSIS_ASSUME(p)
