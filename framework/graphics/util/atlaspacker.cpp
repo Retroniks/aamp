@@ -87,6 +87,8 @@ bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 	}
 	else
 	{
+		F_ANALYSIS_ASSUME(m_pChilds[0] != nullptr && m_pChilds[1] != nullptr);
+
 		if (m_pChilds[0]->Pack(RectSize, rRectPos))
 			return true;
 

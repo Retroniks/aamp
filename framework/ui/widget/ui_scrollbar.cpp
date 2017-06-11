@@ -104,9 +104,11 @@ bool FScrollBar::OnMouseMove(const FInputState& InputState)
 		const ivec2 MousePosition = InputState.GetMousePosition();
 		const ivec2 LocalMousePosition = ArrangedWidget.GetLocalPosition(MousePosition);
 
-		const int WindowPosition = m_ContentHeight * (LocalMousePosition[1] - m_ThumbClickOffset) / ArrangedRect.GetDimensions()[1];
-
-		SetWindowPosition(WindowPosition);
+		if (ArrangedRect.GetHeight() > 0)
+		{
+			const int WindowPosition = m_ContentHeight * (LocalMousePosition[1] - m_ThumbClickOffset) / ArrangedRect.GetHeight();
+			SetWindowPosition(WindowPosition);
+		}
 	}
 
 	return true;
