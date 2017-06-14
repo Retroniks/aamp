@@ -6,87 +6,49 @@
 
 #pragma once
 
+#include "array.h"
+
 // ----------------------------------------------------------------
 // Class:		FIndexPool
 // Description: N/A
 // ----------------------------------------------------------------
-template <int TSize>
 class FIndexPool
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FIndexPool);
-
 public:
 	FIndexPool();
-	~FIndexPool() { }
+	FIndexPool(int nSize);
 
 	// Returns an unused index or -1 if all are used
 	int Alloc();
 	// Recycle a previously allocated index
-	void Recycle(int Index);
-
-	// Returns the number of used indices
-	int GetNumUsed() const { return m_nUsed; }
-	// Returns a used index
-	int GetUsedIndex(int i) const { F_ASSERT(i >= 0 && i < m_nUsed); return m_Indices[i]; }
+	void Free(int iIndex);
+	// Returns true if full
+	bool IsFull() const { return m_iFree == -1; }
 
 private:
-	int m_Indices[TSize];
-	int m_nUsed; 
+	FFixedArray<int> m_iNext;
+	int m_iFree;
 };
 
 // ----------------------------------------------------------------
-// Function:	FIndexPool
+// Class:		FIndexPoolWithList
 // Description: N/A
 // ----------------------------------------------------------------
-template <int TSize>
-FIndexPool<TSize>::FIndexPool()
+class FIndexPoolWithList : public FIndexPool
 {
-	m_nUsed = 0;
+public:
+	FIndexPoolWithList();
+	FIndexPoolWithList(int nSize);
 
-	for (int i = 0; i < TSize; i++)
-		m_Indices[i] = i;
-}
+	// Returns an unused index or -1 if all are used
+	int Alloc();
+	// Recycle a previously allocated index
+	void Free(int iIndex);
+	// Returns true if full
+	bool IsFull() const { return FIndexPool::IsFull(); }
+	// Returns all currently allocated indices
+	const FArray<int>& GetAllocated() const { return m_Allocated; }
 
-// ----------------------------------------------------------------
-// Function:	Alloc
-// Description: N/A
-// ----------------------------------------------------------------
-template <int TSize>
-int FIndexPool<TSize>::Alloc()
-{
-	if (m_nUsed == TSize)
-		return -1;
-
-	return m_Indices[m_nUsed++];
-}
-
-// ----------------------------------------------------------------
-// Function:	Recycle
-// Description: N/A
-// ----------------------------------------------------------------
-template <int TSize>
-void FIndexPool<TSize>::Recycle(int Index)
-{
-	F_ASSERT(m_nUsed > 0);
-
-	// Find where in the use list 'Index' is
-	int iRemove = -1;
-	for (int i = 0; i < m_nUsed; i++)
-	{
-		if (m_Indices[i] == Index)
-		{
-			iRemove = i;
-			break;
-		}
-	}
-
-	// Move 'Index' to the free list
-	const int iSwap = m_nUsed - 1;
-	if (iRemove != iSwap)
-	{
-		F_ASSERT(iRemove != -1);
-		FSwap(m_Indices[iRemove], m_Indices[iSwap]);
-	}
-
-	m_nUsed--;
-}
+private:
+	FArray<int> m_Allocated;
+};
