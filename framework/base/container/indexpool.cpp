@@ -18,8 +18,10 @@ FIndexPool::FIndexPool() : m_iFree(-1)
 // Function:	FIndexPool
 // Description: N/A
 // ----------------------------------------------------------------
-FIndexPool::FIndexPool(int nSize) : m_iFree(0), m_iNext(nSize)
+FIndexPool::FIndexPool(int nSize) : m_iNext(nSize), m_iFree(0)
 {
+	F_ASSERT(nSize > 0);
+
 	for (int i = 0; i < nSize - 1; i++)
 		m_iNext[i] = i + 1;
 
