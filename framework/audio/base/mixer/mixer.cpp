@@ -43,7 +43,7 @@ void FMixer::Initialize(uint nChannels, uint SampleRate)
 	m_Context.m_nChannels = nChannels;
 	m_Context.m_SampleRate = SampleRate;
 	m_Context.m_SampleRateRcp = (uint64(1) << (F_MIXER_FRACTION_BITS + F_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
-	m_Context.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 32.0f);
+	m_Context.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 192.0f, 1.0f / 32.0f);
 }
 
 // ----------------------------------------------------------------
