@@ -170,7 +170,7 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
 		}
 
-		if (!m_pGpuContext->Create(this, Info.m_GpuContextInfo))
+		if (m_pGpuContext && !m_pGpuContext->Create(this, Info.m_GpuContextInfo))
 		{
 			delete m_pGpuContext;
 			m_pGpuContext = nullptr;
