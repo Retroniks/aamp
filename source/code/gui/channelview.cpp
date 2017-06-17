@@ -267,12 +267,12 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 				if (rVisInfo.m_PeakL > 0)
 				{
 					const int y = ChannelRect.GetBottom() - FMath::RoundInt(rVisInfo.m_PeakL);
-					pCanvas->PaintLine(ivec2(ChannelRect.GetLeft(), y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), ColorVisualization0);
+					pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + 1, y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), ColorVisualization0);
 				}
 				if (rVisInfo.m_PeakR > 0)
 				{
 					const int y = ChannelRect.GetBottom() - FMath::RoundInt(rVisInfo.m_PeakR);
-					pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight(), y), ColorVisualization0);
+					pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight() - 1, y), ColorVisualization0);
 				}
 			}
 
@@ -283,13 +283,13 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 				if (rVisInfo.m_aSmoothEnvelope[0] > 0)
 				{
 					FCanvasRect RectL = ChannelRect;
-					RectL.TranslateRight(-HalfWidth);
+					RectL.TranslateRight(-HalfWidth - 1);
 					pCanvas->PaintRect(RectL, FColor32(ColorVisualization, (uint8)rVisInfo.m_aSmoothEnvelope[0]));
 				}
 				if (rVisInfo.m_aSmoothEnvelope[1] > 0)
 				{
 					FCanvasRect RectR = ChannelRect;
-					RectR.TranslateLeft(HalfWidth);
+					RectR.TranslateLeft(HalfWidth + 1);
 					pCanvas->PaintRect(RectR, FColor32(ColorVisualization, (uint8)rVisInfo.m_aSmoothEnvelope[1]));
 				}
 			}
