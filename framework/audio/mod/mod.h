@@ -81,6 +81,8 @@ public:
 	int GetNumPatterns() const { return m_Patterns.GetNum(); }
 	// Returns the number of orders
 	int GetNumOrders() const { return m_nOrders; }
+	// Returns the number of instruments
+	int GetNumInstruments() const { return m_Instruments.GetNum(); }
 	// Returns a pattern order by index
 	int GetOrder(int i) const { return m_aOrders[i]; }
 	// Returns a pattern by index
