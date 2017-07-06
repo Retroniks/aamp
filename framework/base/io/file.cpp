@@ -309,7 +309,6 @@ FBlockFileWriter::FBlockFileWriter(const FString& Filename) : FBlockWriter(m_Fil
 // ----------------------------------------------------------------
 FBlockFileWriter::~FBlockFileWriter()
 {
-	Flush();
 	Close();
 }
 
@@ -328,6 +327,8 @@ bool FBlockFileWriter::Open(const FString& Filename)
 // ----------------------------------------------------------------
 void FBlockFileWriter::Close()
 {
+	Flush();
+
 	m_File.Close();
 }
 
