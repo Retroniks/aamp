@@ -123,6 +123,17 @@ bool FModuleSong::IsValidInstrument(int iInstrument) const
 }
 
 // ----------------------------------------------------------------
+// Function:	IsValidInstrumentSample
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModuleSong::IsValidInstrumentSample(int iInstrument, int iSample) const
+{
+	if (!IsValidInstrument(iInstrument))
+		return false;
+	return GetInstrument(iInstrument).IsValidSample(iSample);
+}
+
+// ----------------------------------------------------------------
 // Function:	AllocatePatterns
 // Description: N/A
 // ----------------------------------------------------------------

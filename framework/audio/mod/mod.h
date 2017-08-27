@@ -96,6 +96,8 @@ public:
 	bool IsValidPattern(int iPattern) const { return m_Patterns.IsValidIndex(iPattern); }
 	// Returns true if the specified index is a valid instrument
 	bool IsValidInstrument(int iInstrument) const;
+	// Returns true if the specified instrument and sample index is valid
+	bool IsValidInstrumentSample(int iInstrument, int iSample) const;
 
 private:
 	// Clear memory

@@ -95,6 +95,8 @@ public:
 	F_INLINE bool IsValidNote(int iInstrument, int Note) const { return m_pSong->IsValidNote(iInstrument, Note); }
 	// Returns true if the specified index is a valid instrument
 	F_INLINE bool IsValidInstrument(int iInstrument) const { return m_pSong->IsValidInstrument(iInstrument); }
+	// Returns true if the specified instrument and sample index is valid
+	F_INLINE bool IsValidInstrumentSample(int iInstrument, int iSample) const { return m_pSong->IsValidInstrumentSample(iInstrument, iSample); }
 
 protected:
 	const FModuleSong* m_pSong;				// Pointer to song
