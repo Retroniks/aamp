@@ -11,7 +11,7 @@ function ExecuteWindowsTarget(x64)
 
 	SetDriversCLMod(target.settings)
 
-	local msvc_format = "%%ProgramFiles(x86)%%/Microsoft Visual Studio/2017/%s/VC/Tools/MSVC/14.10.25017/"
+	local msvc_format = "%%ProgramFiles(x86)%%/Microsoft Visual Studio/2017/%s/VC/Tools/MSVC/14.11.25503/"
 	local winsdk_format = "%%ProgramFiles(x86)%%/Windows Kits/10/%s/10.0.15063.0/"
 
 	local msvc_path = string.format(msvc_format, "Community")
