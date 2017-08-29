@@ -244,6 +244,8 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	FSharedPtr<FButton> StarButton = FindChild("MainFrame.Star");
 	StarButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsStarred>( GetThis() );
 
+	RefreshPlaylistWidget();
+
 	return true;
 }
 
@@ -883,14 +885,14 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
 	{
-		if (Result.m_Path.IsFilePath())
+		if (!Result.m_Path.IsFilePath())
 		{
 			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
 			return true;
 		}
 
 		Result.m_Path.SetFileExtension("m3u");
-		if (!m_Playlist.Save(Result.m_Path))
+		if (!m_Playlist.SaveM3U(Result.m_Path, false))
 		{
 			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Result.m_Path.GetPtr()));
 			return true;
@@ -925,14 +927,14 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
 	{
-		if (Result.m_Path.IsFilePath())
+		if (!Result.m_Path.IsFilePath())
 		{
 			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
 			return true;
 		}
 
 		Result.m_Path.SetFileExtension("m3u");
-		if (!m_Playlist.SaveFiltered(Result.m_Path))
+		if (!m_Playlist.SaveM3U(Result.m_Path, true))
 		{
 			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Result.m_Path.GetPtr()));
 			return true;

@@ -13,7 +13,8 @@
 #include "playlist.h"
 #include "common.h"
 
-const FPath AAMP_STARRED_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("starred.m3u");
+const FPath AAMP_PLAYLIST_LAST = AGetUserProfileDirectory() + FPath::ConstructFilename("last.m3u");
+const FPath AAMP_PLAYLIST_STARRED = AGetUserProfileDirectory() + FPath::ConstructFilename("starred.m3u");
 
 // ----------------------------------------------------------------
 // Function:	IsSupportedFormat
@@ -65,6 +66,8 @@ APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLeve
 	m_WorkingDirectory = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
 
 	ReadStarredSongs();
+
+	LoadM3U(AAMP_PLAYLIST_LAST);
 }
 
 // ----------------------------------------------------------------
@@ -73,6 +76,7 @@ APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLeve
 // ----------------------------------------------------------------
 APlaylist::~APlaylist()
 {
+	SaveM3U(AAMP_PLAYLIST_LAST, false);
 }
 
 // ----------------------------------------------------------------
@@ -196,33 +200,15 @@ void APlaylist::LoadStarred()
 }
 
 // ----------------------------------------------------------------
-// Function:	Save
+// Function:	SaveM3U
 // Description: N/A
 // ----------------------------------------------------------------
-bool APlaylist::Save(const FString& Filename)
+bool APlaylist::SaveM3U(const FString& Filename, bool bFiltered)
 {
 	FBlockFileWriter File(Filename);
 	if (File.IsReady())
 	{
-		for (const auto iSong : m_Order)
-			FStreamUtil::WriteLine(File, m_Songs[iSong].m_Path);
-
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	SaveFiltered
-// Description: N/A
-// ----------------------------------------------------------------
-bool APlaylist::SaveFiltered(const FString& Filename)
-{
-	FBlockFileWriter File(Filename);
-	if (File.IsReady())
-	{
-		for (const auto iSong : m_FilteredOrder)
+		for (const auto iSong : bFiltered ? m_FilteredOrder : m_Order)
 			FStreamUtil::WriteLine(File, m_Songs[iSong].m_Path);
 
 		return true;
@@ -444,7 +430,7 @@ void APlaylist::SetSelected(int iOrder)
 // ----------------------------------------------------------------
 void APlaylist::ReadStarredSongs()
 {
-	FBlockFileReader File(AAMP_STARRED_FILE);
+	FBlockFileReader File(AAMP_PLAYLIST_STARRED);
 	if (File.IsReady())
 	{
 		FString Line;
@@ -469,7 +455,7 @@ void APlaylist::WriteStarredSongs()
 {
 	if (m_StarredSongs.IsNonEmpty())
 	{
-		FBlockFileWriter File(AAMP_STARRED_FILE);
+		FBlockFileWriter File(AAMP_PLAYLIST_STARRED);
 		if (File.IsReady())
 		{
 			for (const auto& Song : m_StarredSongs)
@@ -477,7 +463,7 @@ void APlaylist::WriteStarredSongs()
 		}
 	}
 	else
-		FFileSystem::FileDelete(AAMP_STARRED_FILE);
+		FFileSystem::FileDelete(AAMP_PLAYLIST_STARRED);
 }
 
 // ----------------------------------------------------------------

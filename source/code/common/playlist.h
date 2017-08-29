@@ -44,8 +44,7 @@ public:
 	void LoadM3U(const FString& Filename);
 	void LoadPattern(const FString& Filter, bool bRecursive);
 	void LoadStarred();
-	bool Save(const FString& Filename);
-	bool SaveFiltered(const FString& Filename);
+	bool SaveM3U(const FString& Filename, bool bFiltered);
 
 	void Filter(const FString& Filter);
 	void Shuffle();
