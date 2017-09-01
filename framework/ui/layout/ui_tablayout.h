@@ -50,7 +50,7 @@ public:
 	// Remove tab by index
 	bool RemoveTab(int iTab);
 	// Set active tab index
-	void SetActiveTab(int iTab);
+	bool SetActiveTab(int iTab);
 	// Returns an index to the active tab
 	int GetActiveTab() const { return m_iActiveTab; }
 

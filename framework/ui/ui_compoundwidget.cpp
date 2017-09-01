@@ -42,7 +42,6 @@ bool FCompoundWidget::Setup(const FPropertyMapStringKey& Properties)
 FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 {
 	FArray< FSharedPtr<FWidget> > Children;
-
 	GetChildren(Children);
 
 	// Search in the array
@@ -58,7 +57,6 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 		if (Children[i]->IsClass<FCompoundWidget>())
 		{
 			FSharedPtr<FCompoundWidget> CompundChild = Children[i];
-
 			FSharedPtr<FWidget> Result = CompundChild->FindChild(Name);
 			if (Result)
 				return Result;

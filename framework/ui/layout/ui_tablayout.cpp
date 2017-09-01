@@ -135,28 +135,37 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 // ----------------------------------------------------------------
 bool FTabLayout::RemoveTab(int iTab)
 {
-	if (!m_Tabs.IsValidIndex(iTab))
-		return false;
+	if (m_Tabs.IsValidIndex(iTab))
+	{
+		m_Tabs.RemoveAt(iTab);
 
-	m_Tabs.RemoveAt(iTab);
+		if (m_iActiveTab >= iTab)
+			SetActiveTab(m_iActiveTab - 1);
+		else
+			Rearrange();
 
-	if (m_iActiveTab >= iTab)
-		SetActiveTab(m_iActiveTab - 1);
-	else
-		Rearrange();
+		return true;
+	}
 
-	return true;
+	return false;
 }
 
 // ----------------------------------------------------------------
 // Function:	SetActiveTab
 // Description: N/A
 // ----------------------------------------------------------------
-void FTabLayout::SetActiveTab(int iTab)
+bool FTabLayout::SetActiveTab(int iTab)
 {
-	m_iActiveTab = iTab;
-	UpdateButtonStatus();
-	Rearrange();
+	if (m_Tabs.IsValidIndex(iTab))
+	{
+		m_iActiveTab = iTab;
+		UpdateButtonStatus();
+		Rearrange();
+
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -204,7 +213,7 @@ void FTabLayout::UpdateButtonStatus()
 
 	for (int iTab = 0; iTab < nTabs; iTab++)
 	{
-		FButton::LStatus Status = m_iActiveTab == iTab ? FButton::STATUS_DOWN : FButton::STATUS_UP;
+		const FButton::LStatus Status = m_iActiveTab == iTab ? FButton::STATUS_DOWN : FButton::STATUS_UP;
 		m_Tabs[iTab].m_Button->SetStatus(Status);
 	}
 }
