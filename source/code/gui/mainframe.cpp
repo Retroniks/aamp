@@ -19,6 +19,7 @@
 #include <framework/ui/widget/ui_listwidgets.h>
 #include <framework/ui/widget/ui_slider.h>
 #include <framework/ui/widget/ui_widget_brush.h>
+#include <framework/ui/layout/ui_tablayout.h>
 #include <framework/ui/layout/ui_flowlayout.h>
 #include <framework/ui/extended/ui_messagebox.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
@@ -234,6 +235,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_VolumeWidget = FindChild("MainFrame.VolumeSlider");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
+	m_TabLayout = FindChild("MainFrame.TabLayout");
 
 	FSharedPtr<FButton> PlayButton = FindChild("MainFrame.Play");
 	PlayButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPlaying>( GetThis() );
@@ -323,6 +325,12 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 			else if (m_PlaylistSelectionGroup->GetFirstSelected())
 				GetUserInterface()->SetFocusedWidget(m_PlaylistSelectionGroup->GetFirstSelected());
 			return true;
+		case F_INPUT_KEY_F1:
+		case F_INPUT_KEY_F2:
+		case F_INPUT_KEY_F3:
+		case F_INPUT_KEY_F4:
+			m_TabLayout->SetActiveTab(int(Event.GetScanCodeEvent().GetScanCode()) - int(F_INPUT_KEY_F1));
+			break;
 		default:
 			break;
 		}

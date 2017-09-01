@@ -16,6 +16,7 @@ class FLabel;
 class FSlider;
 class FTextBox;
 class FListView;
+class FTabLayout;
 class FPopupWindow;
 class FWidget_Brush;
 class FSelectableWidgetGroup;
@@ -104,6 +105,7 @@ private:
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
 	FSharedPtr<FPopupWindow> m_Popup;
+	FSharedPtr<FTabLayout> m_TabLayout;
 	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
