@@ -750,9 +750,10 @@ public:
 				Slide = m_LastParam << 2;
 			}
 
-			SetPeriod(GetPeriod() + GetPeriodAdd());
+			const int NewPeriod = GetPeriod() + GetPeriodAdd() + Slide;
+
 			SetPeriodAdd(0);
-			SetPeriodWithLimit(GetPeriod() + Slide);
+			SetPeriodWithLimit(NewPeriod);
 		}
 	}
 
