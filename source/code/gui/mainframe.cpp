@@ -24,11 +24,14 @@
 #include <framework/ui/extended/ui_messagebox.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
+#include "common/common.h"
 #include "channelview.h"
 #include "mainframe.h"
 #include "aamp_gui.h"
 
 F_CLASS_REGISTER(AMainFrame);
+
+const FPath AAMP_PLAYLIST_LAST = AGetUserProfileDirectory() + FPath::ConstructFilename("last.m3u");
 
 // ----------------------------------------------------------------
 // Class:		FIconStringListWidget
@@ -204,6 +207,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:ChangeVolume", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangeVolume>(this));
 
 	m_Playlist.SetNumFilterLevels(nDirectoresInPlaylist);
+	m_Playlist.LoadM3U(AAMP_PLAYLIST_LAST);
 }
 
 // ----------------------------------------------------------------
@@ -212,6 +216,7 @@ AMainFrame::AMainFrame()
 // ----------------------------------------------------------------
 AMainFrame::~AMainFrame()
 {
+	m_Playlist.SaveM3U(AAMP_PLAYLIST_LAST, false);
 }
 
 // ----------------------------------------------------------------

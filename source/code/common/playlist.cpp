@@ -13,7 +13,6 @@
 #include "playlist.h"
 #include "common.h"
 
-const FPath AAMP_PLAYLIST_LAST = AGetUserProfileDirectory() + FPath::ConstructFilename("last.m3u");
 const FPath AAMP_PLAYLIST_STARRED = AGetUserProfileDirectory() + FPath::ConstructFilename("starred.m3u");
 
 // ----------------------------------------------------------------
@@ -66,8 +65,6 @@ APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLeve
 	m_WorkingDirectory = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
 
 	ReadStarredSongs();
-
-	LoadM3U(AAMP_PLAYLIST_LAST);
 }
 
 // ----------------------------------------------------------------
@@ -76,7 +73,6 @@ APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLeve
 // ----------------------------------------------------------------
 APlaylist::~APlaylist()
 {
-	SaveM3U(AAMP_PLAYLIST_LAST, false);
 }
 
 // ----------------------------------------------------------------
