@@ -92,7 +92,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 	FMemory::Zero(AudioSpecDesired);
 	FMemory::Zero(AudioSpecObtained);
 
-	AudioSpecDesired.freq = 44100; // TODO: Should use device default
+	AudioSpecDesired.freq = 0;
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = GetNumChannels();
