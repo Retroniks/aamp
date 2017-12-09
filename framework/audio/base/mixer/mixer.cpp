@@ -15,8 +15,6 @@
 // ----------------------------------------------------------------
 FMixer::FMixer()
 {
-	FMemory::Zero(m_Context);
-
 	m_SampleRateFactor = 0;
 	m_bClipDetection = false;
 	m_bClipStatus = false;

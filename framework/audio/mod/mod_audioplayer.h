@@ -13,6 +13,7 @@
 
 class FModuleSong;
 class FSubmixVoice;
+enum class FResampleInterpolation;
 
 // ----------------------------------------------------------------
 // Class:		FModuleAudioPlayer
@@ -71,9 +72,11 @@ public:
 	void SetLoopMode(FModuleLoopMode LoopMode) { m_Replayer.SetLoopMode(LoopMode); }
 	// Set channel mute on/off
 	void SetChannelMute(int iChannel, bool bMute) { m_ChannelInfos[iChannel].m_bMute = bMute;}
+	// Set resample interpolation
+	void SetResampleInterpolation(FResampleInterpolation);
+
 	// Returns true if the specified channel is currently muted
 	bool IsChannelMuted(int iChannel) const { return m_ChannelInfos[iChannel].m_bMute; }
-
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
 	// Returns true if module is playing

@@ -25,6 +25,6 @@ public:
 	}
 
 private:
-	fp32 m_AttackCoeff;
-	fp32 m_ReleaseCoeff;
+	fp32 m_AttackCoeff = 0.0f;
+	fp32 m_ReleaseCoeff = 0.0f;
 };

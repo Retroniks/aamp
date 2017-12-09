@@ -11,6 +11,13 @@
 class FWaveform;
 class FSubmixVoice;
 
+// Resample interpolation
+enum class FResampleInterpolation
+{
+	NONE,
+	CUBIC
+};
+
 // ----------------------------------------------------------------
 // Class:		FVoice
 // Description: N/A
@@ -36,6 +43,8 @@ public:
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
 	// Set waveform and looping parameters
 	void SetWaveform(const FWaveform*);
+	// Set resample interpolation
+	void SetResampleInterpolation(FResampleInterpolation Interpolation) { m_Interpolation = Interpolation; }
 	// Copy RMS from other voice
 	void CopyRMS(const FVoice& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
 
@@ -50,18 +59,19 @@ public:
 	void Mix(const struct FMixerContext&);
 
 private:
-	FSubmixVoice* m_pSend;
-	FWaveform const* m_pWaveform;
-	sint64 m_Position;
-	sint64 m_ResumePosition;
-	sint32 m_Speed;
-	sint64 m_WaveformEnd;
-	sint64 m_LoopStart;
-	sint64 m_LoopEnd;
-	uint32 m_SampleRate;
-	fp32 m_aVolume[2];
-	fp32 m_aCurrentVolume[2];
-	fp32 m_MeanSquareEnvelope;
-	uint8 m_Flags;
-	uint8 m_ResumeFlags;
+	FSubmixVoice* m_pSend = nullptr;
+	FWaveform const* m_pWaveform = nullptr;
+	sint64 m_Position = 0;
+	sint64 m_ResumePosition = 0;
+	sint32 m_Speed = 0;
+	sint64 m_WaveformEnd = 0;
+	sint64 m_LoopStart = 0;
+	sint64 m_LoopEnd = 0;
+	uint32 m_SampleRate = 0;
+	fp32 m_aVolume[2] = { 0.0f, 0.0f };
+	fp32 m_aCurrentVolume[2] = { 0.0f, 0.0f };
+	fp32 m_MeanSquareEnvelope = 0.0f;
+	uint8 m_Flags = 0;
+	uint8 m_ResumeFlags = 0;
+	FResampleInterpolation m_Interpolation = FResampleInterpolation::CUBIC;
 };

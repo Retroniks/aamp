@@ -91,6 +91,16 @@ void FModuleAudioPlayer::TogglePause()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetResampleInterpolation
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::SetResampleInterpolation(FResampleInterpolation Interpolation)
+{
+	for (int i = 0; i < m_VoiceGroup.GetNumVoices(); i++)
+		m_VoiceGroup.GetVoice(i).SetResampleInterpolation(Interpolation);
+}
+
+// ----------------------------------------------------------------
 // Function:	RenderFrame
 // Description: N/A
 // ----------------------------------------------------------------

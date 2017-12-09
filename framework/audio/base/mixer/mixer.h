@@ -23,12 +23,12 @@ const int F_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 // ----------------------------------------------------------------
 struct FMixerContext
 {
-	uint64 m_SampleRateRcp;
-	fp32* m_pBuffer;
-	uint32 m_SampleRate;
-	uint32 m_nFrames;
-	uint32 m_nSamples;
-	uint32 m_nChannels;
+	uint64 m_SampleRateRcp = 0;
+	fp32* m_pBuffer = nullptr;
+	uint32 m_SampleRate = 0;
+	uint32 m_nFrames = 0;
+	uint32 m_nSamples = 0;
+	uint32 m_nChannels = 0;
 	FEnvelopeFollower m_MeanSquareFollower;
 };
 

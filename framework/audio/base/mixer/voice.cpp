@@ -11,9 +11,6 @@
 #include "voice.h"
 #include "mixer.h"
 
-// Configuration
-#define MIXER_INTERPOLATION
-
 // Voice flags
 enum FVoiceFlags
 {
@@ -31,11 +28,19 @@ const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoWaveform
-// Description: Sample a mono waveform. Supports interpolation
+// Description: Sample a mono waveform
 // ----------------------------------------------------------------
 F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
 {
-#ifdef MIXER_INTERPOLATION
+	return fp32(pData[Position >> F_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
+}
+
+// ----------------------------------------------------------------
+// Function:	SampleMonoWaveformCubic
+// Description: Sample a mono waveform with cubic interpolation
+// ----------------------------------------------------------------
+F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
+{
 	const int iSample = int(Position >> F_MIXER_FRACTION_BITS);
 	const fp32 Fraction = fp32(Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
 
@@ -56,9 +61,6 @@ F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
 	Interpolated *= 1.0f / 0x8000;
 
 	return Interpolated;
-#else
-	return fp32(pData[Position >> F_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
-#endif
 }
 
 // ----------------------------------------------------------------
@@ -74,10 +76,10 @@ F_INLINE void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
 }
 
 // ----------------------------------------------------------------
-// Function:	StepOneShot
+// Function:	StepLoopNone
 // Description: N/A
 // ----------------------------------------------------------------
-F_INLINE void StepOneShot(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
+F_INLINE void StepLoopNone(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
 {
 	rPosition += Speed;
 
@@ -98,10 +100,10 @@ F_INLINE void StepLoopForward(int64& rPosition, const int64 Speed, const int64& 
 }
 
 // ----------------------------------------------------------------
-// Function:	StepLoopPingPong
+// Function:	StepLoopBidirectional
 // Description: N/A
 // ----------------------------------------------------------------
-F_INLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
+F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
 	if (rFlags & F_VOICEFLAG_REVERSE)
 	{
@@ -126,49 +128,26 @@ F_INLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64 Spee
 }
 
 #define F_MIX_BEGIN						while ((Flags & F_VOICEFLAG_PLAYING) && nFrames--) \
-										{ \
-											Sample = SampleMonoWaveform(pWaveformData, Position); \
-											Context.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
-#define F_MIX_RAMP_VOLUME					RampVolume(CurrentVolumeL, TargetVolumeL, F_MIXER_VOLUME_RAMP_SPEED); \
+										{
+#define F_MIX_SAMPLE_MONO					Sample = SampleMonoWaveform(pWaveformData, Position);
+#define F_MIX_SAMPLE_MONO_CUBIC				Sample = SampleMonoWaveformCubic(pWaveformData, Position);
+#define F_MIX_RUN_ENVELOPE					Context.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
+#define F_MIX_RAMP_ON						RampVolume(CurrentVolumeL, TargetVolumeL, F_MIXER_VOLUME_RAMP_SPEED); \
 											RampVolume(CurrentVolumeR, TargetVolumeR, F_MIXER_VOLUME_RAMP_SPEED);
+#define F_MIX_RAMP_OFF
 #define F_MIX_OUTPUT						*pBuffer++ += Sample * CurrentVolumeL; \
 											*pBuffer++ += Sample * CurrentVolumeR;
-#define F_MIX_STEP_ONE_SHOT					StepOneShot(Position, Flags, Speed, WaveformEnd);
+#define F_MIX_STEP_LOOP_NONE				StepLoopNone(Position, Flags, Speed, WaveformEnd);
 #define F_MIX_STEP_LOOP_FORWARD				StepLoopForward(Position, Speed, LoopStart, LoopEnd);
-#define F_MIX_STEP_LOOP_PING_PONG			StepLoopPingPong(Position, Flags, Speed, LoopStart, LoopEnd);
+#define F_MIX_STEP_LOOP_BIDIRECTIONAL		StepLoopBidirectional(Position, Flags, Speed, LoopStart, LoopEnd);
 #define F_MIX_END						}
 
-#define F_MIX_MONO_NOLOOP				F_MIX_BEGIN \
+#define F_MIX(FUNCTION, LOOP, RAMP)		F_MIX_BEGIN \
+										F_MIX_SAMPLE_##FUNCTION \
+										F_MIX_RUN_ENVELOPE \
+										F_MIX_##RAMP \
 										F_MIX_OUTPUT \
-										F_MIX_STEP_ONE_SHOT \
-										F_MIX_END
-
-#define F_MIX_MONO_FWDLOOP				F_MIX_BEGIN \
-										F_MIX_OUTPUT \
-										F_MIX_STEP_LOOP_FORWARD \
-										F_MIX_END
-
-#define F_MIX_MONO_BIDIRLOOP			F_MIX_BEGIN \
-										F_MIX_OUTPUT \
-										F_MIX_STEP_LOOP_PING_PONG \
-										F_MIX_END
-
-#define F_MIX_MONO_NOLOOP_RAMP			F_MIX_BEGIN \
-										F_MIX_RAMP_VOLUME \
-										F_MIX_OUTPUT \
-										F_MIX_STEP_ONE_SHOT \
-										F_MIX_END
-
-#define F_MIX_MONO_FWDLOOP_RAMP			F_MIX_BEGIN \
-										F_MIX_RAMP_VOLUME \
-										F_MIX_OUTPUT \
-										F_MIX_STEP_LOOP_FORWARD \
-										F_MIX_END
-
-#define F_MIX_MONO_BIDIRLOOP_RAMP		F_MIX_BEGIN \
-										F_MIX_RAMP_VOLUME \
-										F_MIX_OUTPUT \
-										F_MIX_STEP_LOOP_PING_PONG \
+										F_MIX_STEP_##LOOP \
 										F_MIX_END
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -177,25 +156,9 @@ F_INLINE void StepLoopPingPong(int64& rPosition, uint8& rFlags, const int64 Spee
 // Function:	FVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FVoice::FVoice(FSubmixVoice& rSend)
+FVoice::FVoice(FSubmixVoice& rSend) : m_pSend(&rSend)
 {
-	m_pSend = &rSend;
-	m_pWaveform = nullptr;
-	m_Position = 0;
-	m_ResumePosition = -1;
-	m_Speed = 0;
-	m_WaveformEnd = 0;
-	m_LoopStart = 0;
-	m_LoopEnd = 0;
-	m_SampleRate = 0;
-	m_Flags = 0;
-	m_ResumeFlags = 0;
-	m_MeanSquareEnvelope = 0.0f;
-
-	FMemory::Zero(m_aVolume);
-	FMemory::Zero(m_aCurrentVolume);
-
-	rSend.Add(this);
+	m_pSend->Add(this);
 }
 
 // ----------------------------------------------------------------
@@ -341,14 +304,25 @@ void FVoice::Mix(const FMixerContext& Context)
 	const bool bRamping = CurrentVolumeL != TargetVolumeL || CurrentVolumeR != TargetVolumeR;
 	auto Position = m_Position;
 	auto Flags = m_Flags;
-
 	fp32 Sample;
 
-	switch (m_pWaveform->GetLoopMode())
+	if (m_Interpolation == FResampleInterpolation::CUBIC)
 	{
-	case FWaveform::LOOP_NONE:			if (bRamping) { F_MIX_MONO_NOLOOP_RAMP } else { F_MIX_MONO_NOLOOP } break;
-	case FWaveform::LOOP_FORWARD:		if (bRamping) { F_MIX_MONO_FWDLOOP_RAMP } else { F_MIX_MONO_FWDLOOP } break;
-	case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX_MONO_BIDIRLOOP_RAMP } else { F_MIX_MONO_BIDIRLOOP } break;
+		switch (m_pWaveform->GetLoopMode())
+		{
+		case FWaveform::LOOP_NONE:			if (bRamping) { F_MIX(MONO_CUBIC, LOOP_NONE, RAMP_ON);			} else { F_MIX(MONO_CUBIC, LOOP_NONE, RAMP_OFF);			} break;
+		case FWaveform::LOOP_FORWARD:		if (bRamping) { F_MIX(MONO_CUBIC, LOOP_FORWARD, RAMP_ON);		} else { F_MIX(MONO_CUBIC, LOOP_FORWARD, RAMP_OFF);			} break;
+		case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX(MONO_CUBIC, LOOP_BIDIRECTIONAL, RAMP_ON);	} else { F_MIX(MONO_CUBIC, LOOP_BIDIRECTIONAL, RAMP_OFF);	} break;
+		}
+	}
+	else
+	{
+		switch (m_pWaveform->GetLoopMode())
+		{
+		case FWaveform::LOOP_NONE:			if (bRamping) { F_MIX(MONO, LOOP_NONE, RAMP_ON);			} else { F_MIX(MONO, LOOP_NONE, RAMP_OFF);			} break;
+		case FWaveform::LOOP_FORWARD:		if (bRamping) { F_MIX(MONO, LOOP_FORWARD, RAMP_ON);			} else { F_MIX(MONO, LOOP_FORWARD, RAMP_OFF);		} break;
+		case FWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX(MONO, LOOP_BIDIRECTIONAL, RAMP_ON);	} else { F_MIX(MONO, LOOP_BIDIRECTIONAL, RAMP_OFF);	} break;
+		}
 	}
 
 	m_MeanSquareEnvelope = MeanSquareEnvelope;
