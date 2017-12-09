@@ -683,12 +683,14 @@ void AMainFrame::Play(bool bScrollTo)
 	{
 		m_LastSongSize = Reader->GetSize();
 		m_pPlayer->Play(&m_Song, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
+
+		RefreshSongWidgets();
+		m_pApp->ApplyInterpolation();
+
 		m_pAudioDriver->Start();
 		m_bPlaying = true;
 		m_bPaused = false;
 		m_bStarred = m_Playlist.IsStarredSong(iPlaying);
-
-		RefreshSongWidgets();
 
 		const auto Item = GetPlayingListItem();
 		if (Item)

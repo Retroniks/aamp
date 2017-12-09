@@ -10,6 +10,7 @@
 #include <framework/ui/widget/ui_propertygrid.h>
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/mixer.h>
+#include <framework/audio/base/mixer/voice.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include "../common/common.h"
@@ -320,6 +321,42 @@ void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 }
 
 // ----------------------------------------------------------------
+// Function:	ApplyVolume
+// Description: N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::ApplyVolume()
+{
+	const fp32 MaxVolume = FAudioUtil::ConvertdB2Linear(m_GainReduction);
+	const fp32 Volume = FMath::Square(m_Volume) * MaxVolume;
+	const fp32 Gain = FAudioUtil::ConvertLinear2dB(Volume);
+
+	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(Gain);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyInterpolation
+// Description: N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::ApplyInterpolation()
+{
+	const FModuleSong* pSong = m_Player->GetSong();
+	if (pSong)
+	{
+		const bool bMODInterpolation = m_Preferences.ReturnPropertyValue<bool>("MODInterpolation");
+		const bool bS3MInterpolation = m_Preferences.ReturnPropertyValue<bool>("S3MInterpolation");
+		const bool bXMInterpolation = m_Preferences.ReturnPropertyValue<bool>("XMInterpolation");
+
+		bool bInterpolation = bMODInterpolation;
+		if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
+			bInterpolation = bXMInterpolation;
+		else if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
+			bInterpolation = bS3MInterpolation;
+
+		m_Player->SetResampleInterpolation(bInterpolation ? FResampleInterpolation::CUBIC : FResampleInterpolation::NONE);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	SetPreferences
 // Description: N/A
 // ----------------------------------------------------------------
@@ -399,9 +436,11 @@ void AModulePlayerGUIApp::ApplyPreferences()
 		InitializeAudio();
 
 	ApplyVolume();
+	ApplyInterpolation();
 
 	m_Player->SetMono(bMono);
 	m_Player->SetLoopMode((FModuleLoopMode)iLoopSong);
+
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
@@ -455,19 +494,6 @@ bool AModulePlayerGUIApp::InitializeAudio()
 	ApplyVolume();
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	ApplyVolume
-// Description: N/A
-// ----------------------------------------------------------------
-void AModulePlayerGUIApp::ApplyVolume()
-{
-	const fp32 MaxVolume = FAudioUtil::ConvertdB2Linear(m_GainReduction);
-	const fp32 Volume = FMath::Square(m_Volume) * MaxVolume;
-	const fp32 Gain = FAudioUtil::ConvertLinear2dB(Volume);
-
-	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(Gain);
 }
 
 // ----------------------------------------------------------------

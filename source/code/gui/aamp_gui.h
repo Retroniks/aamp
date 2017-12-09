@@ -44,6 +44,9 @@ public:
 	virtual void OnDropText(FWindow*, const FString& Text) override;
 
 	void SetVolume(fp32 Volume) { m_Volume = Volume; ApplyVolume(); }
+	void ApplyVolume();
+	void ApplyInterpolation();
+
 	void SetPreferences(const FPropertyMapStringKey&);
 	void ApplyPreferences();
 	bool LoadPreferences();
@@ -58,7 +61,6 @@ public:
 
 private:
 	bool InitializeAudio();
-	void ApplyVolume();
 
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);

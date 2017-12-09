@@ -83,10 +83,32 @@ sequential:
 	"Key": "Mono",
 	"Value": bool "false"
 },
+// XM
+sequential:
+{
+	"Key": "XM"
+},
+sequential:
+{
+	"Key": "XMInterpolation",
+	"DisplayName": "Interpolation",
+        "Value": bool "true"
+},
+// S3M
+sequential:
+{
+	"Key": "S3M"
+},
+sequential:
+{
+	"Key": "S3MInterpolation",
+	"DisplayName": "Interpolation",
+        "Value": bool "true"
+},
 // MOD
 sequential:
 {
-	"Key": "Amiga MOD"
+	"Key": "MOD"
 },
 sequential:
 {
@@ -115,4 +137,10 @@ sequential:
 		"Min": int "0",
 		"Max": int "100"
 	}
+},
+sequential:
+{
+	"Key": "MODInterpolation",
+	"DisplayName": "Interpolation",
+        "Value": bool "true"
 }
