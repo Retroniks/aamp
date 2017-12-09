@@ -39,7 +39,7 @@ void FWaveform::Allocate(const int8* pPCM, uint nSamples)
 
 	if (nSamples > 0)
 	{
-		m_pPCM = new int16 [nSamples + 1];
+		m_pPCM = new int16 [nSamples + 2];
 		m_nSamples = nSamples;
 
 		for (int i = 0; i < nSamples; i++)
@@ -57,7 +57,7 @@ void FWaveform::Allocate(const int16* pPCM, uint nSamples)
 
 	if (nSamples > 0)
 	{
-		m_pPCM = new int16 [nSamples + 1];
+		m_pPCM = new int16 [nSamples + 2];
 		m_nSamples = nSamples;
 
 		FMemory::Copy(m_pPCM, pPCM, nSamples * 2);
@@ -79,8 +79,9 @@ void FWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
 	m_LoopEnd = LoopEnd;
 	m_LoopMode = LoopMode;
 
-	// Padding needed by linear interpolation
+	// Padding needed by interpolation
 	m_pPCM[m_nSamples] = m_pPCM[m_nSamples - 1];
+	m_pPCM[m_nSamples + 1] = m_pPCM[m_nSamples - 1];
 
 	if (LoopMode == LOOP_FORWARD)
 	{

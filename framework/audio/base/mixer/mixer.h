@@ -15,7 +15,6 @@ class FSubmixVoice;
 
 // Constants
 const int F_MIXER_FRACTION_BITS = 24;
-const int F_MIXER_FRACTION_MASK = (1UL << F_MIXER_FRACTION_BITS) - 1;
 const int F_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 
 // ----------------------------------------------------------------

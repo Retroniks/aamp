@@ -24,6 +24,8 @@ enum FVoiceFlags
 };
 
 // Constants
+const auto F_MIXER_FRACTION_MASK = (1UL << F_MIXER_FRACTION_BITS) - 1;
+const auto F_MIXER_FRACTION_RCP = 1.0f / fp32(1UL << F_MIXER_FRACTION_BITS);
 const auto F_MIXER_RAMP_SENSITIVITY = 256;
 const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 
@@ -31,16 +33,29 @@ const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 // Function:	SampleMonoWaveform
 // Description: Sample a mono waveform. Supports interpolation
 // ----------------------------------------------------------------
-F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64& Position)
+F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
 {
 #ifdef MIXER_INTERPOLATION
 	const int iSample = int(Position >> F_MIXER_FRACTION_BITS);
-	const int Weight = int(Position & F_MIXER_FRACTION_MASK);
-	const int Data0 = pData[iSample];
-	const int Data1 = pData[iSample + 1];
-	const int Interpolated = Data0 + int(int64(Data1 - Data0) * Weight >> F_MIXER_FRACTION_BITS);
+	const fp32 Fraction = fp32(Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
 
-	return fp32(Interpolated) * (1.0f / 0x8000);
+	const int s0 = pData[FMax(0, iSample - 1)];
+	const int s1 = pData[iSample];
+	const int s2 = pData[iSample + 1];
+	const int s3 = pData[iSample + 2];
+
+	// Hermite polynomial
+	const int a = (3 * (s1 - s2) - s0 + s3) / 2;
+	const int b = 2 * s2 + s0 - (5 * s1 + s3) / 2;
+	const int c = (s2 - s0) / 2;
+
+	fp32 Interpolated;
+	Interpolated = a * Fraction + b;
+	Interpolated = Interpolated * Fraction + c;
+	Interpolated = Interpolated * Fraction + s1;
+	Interpolated *= 1.0f / 0x8000;
+
+	return Interpolated;
 #else
 	return fp32(pData[Position >> F_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
 #endif
